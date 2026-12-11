@@ -2795,13 +2795,26 @@ def die_pad_rule(kit):
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
 
-def reservation_geometry(kit, check, scan):
+def reservation_geometry(kit, check, scan, db_sha=None):
     """R25 B6: the M9 / added-layer reservation verdict from the ROUTED DATABASE, not from the kit's text.  check: the file
     check of m9_reservation_check; scan: the record short scan of that database.  An added-layer kit FAILs when the scan has
     no pad map, found no pad, or found foreign metal in one; a stack13 / stack14 kit also FAILs when the database was built
     with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays."""
     if check.get("verdict") == "NA" or not isinstance(scan, dict) or scan.get("verdict") not in ("PASS", "FAIL"):
         return check
+    # M9-UNUSED (COORD 12-11, QC-KEEPOUT / AUTO-CLOSE2 rip-only ECO of slw_hc1__cl68f9248e__cle683a076: kitless kit, MAX_ROUTING_LAYER M9, no die
+    # reservation lines, no net of the database on M9): the plain-M9 file check's FAIL guards "the route may sit on the die's own M9".  It becomes PASS
+    # (kit_reservation_missing) only when the record's own short_scan census (wire_layers: signal / clock nets whose wire or via touches a layer, PG
+    # special wire excluded) is non-empty, has no M9 entry, and was taken on THIS database (scan odb_sha256 == db_sha).  An M9 net, a missing or empty
+    # census, an unknown or different sha, stack13 / stack14 kits and kits that carry the reservation keep their verdict.  OT_M9_UNUSED_PASS=0 = off.
+    wl = scan.get("wire_layers")
+    if (check.get("verdict") == "FAIL" and check.get("max_routing_layer") == "M9" and "m9_obstructions" in check
+            and db_sha and scan.get("odb_sha256") == db_sha
+            and isinstance(wl, dict) and any(isinstance(v, int) and v > 0 for v in wl.values()) and not wl.get("M9")
+            and os.environ.get("OT_M9_UNUSED_PASS", "1") != "0"):
+        return dict(check, verdict="PASS", kit_reservation_missing=True, wire_layers=wl,
+                    evidence="no signal / clock net of the routed database touches M9 (short_scan wire_layers, database %s): the die M9 reservation is "
+                             "not needed; the kit has none (%s)" % (str(db_sha)[:12], str(check.get("reason"))[:120]))
     mode, dp = die_pad_rule(kit), scan.get("die_pads")
     geom = dict(mode=mode, die_pads={k: v for k, v in dp.items() if k != "first"} if dp else "NOT CHECKED",
                 wire_layers=scan.get("wire_layers"), tech_top=scan.get("tech_top"))
@@ -2927,7 +2940,8 @@ def m9_reservation_guard(rec):
     """an M9 route without the die reservation is never signed off or exported, under every profile (applied like pg_connectivity_guard);
     records of kits that do not route M9 are unchanged"""
     kit = (rec.get("inputs") or {}).get("kit")
-    c = reservation_geometry(kit, m9_reservation_check(kit), rec.get("short_scan") or (rec.get("checks") or {}).get("short_scan_raw"))
+    c = reservation_geometry(kit, m9_reservation_check(kit), rec.get("short_scan") or (rec.get("checks") or {}).get("short_scan_raw"),
+                             (rec.get("inputs") or {}).get("odb_sha256"))
     if c["verdict"] == "NA":
         return rec
     rec.setdefault("checks", {})["m9_reservation"] = c
@@ -4478,7 +4492,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
     if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
         why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
     # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
-    m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss)
+    m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss, sha)
     if m9["verdict"] == "FAIL":
         why.append(f"m9_reservation: FAIL {m9['reason']}")
     bays = run_die_bays(disc, out, image, docker)

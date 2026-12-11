@@ -84,3 +84,58 @@ def test_one_hand_strap_without_a_grant_is_not_the_reservation(tmp_path):
     assert c["verdict"] == "FAIL" and c["m9_obstructions"] == 1
     bands = "set lay [[ord::get_db_tech] findLayer M9]\n" + "odb::dbObstruction_create $blk $lay 0 0 10 10\n" * 8
     assert signoff.m9_reservation_check(kit(tmp_path, "M9", bands))["verdict"] == "PASS"      # die PG bands, no grant header
+
+
+SHA = "ab" * 32
+
+
+def _kit_m9_no_reservation(tmp_path):
+    k = tmp_path / "k"; k.mkdir()
+    (k / "config.mk").write_text("export MAX_ROUTING_LAYER = M9\n")
+    return str(k)
+
+
+def test_m9_unused_by_the_routed_database_passes_but_a_used_m9_still_fails(tmp_path, monkeypatch):
+    """COORD 12-11: a plain-M9 kit with no die reservation is not stopped when the record's census of THIS database has no net on M9"""
+    import signoff as SO
+    monkeypatch.delenv("OT_M9_UNUSED_PASS", raising=False)
+    kit = _kit_m9_no_reservation(tmp_path)
+    chk = SO.m9_reservation_check(kit)
+    assert chk["verdict"] == "FAIL" and chk["m9_obstructions"] == 0
+    scan = lambda **k: dict({"verdict": "PASS", "odb_sha256": SHA, "wire_layers": {"M2": 900, "M3": 700, "M8": 136}}, **k)
+    r = SO.reservation_geometry(kit, chk, scan(), SHA)
+    assert r["verdict"] == "PASS" and r["kit_reservation_missing"] is True and "no signal / clock net" in r["evidence"]
+    # a net on M9 on an unreserved track MUST still fail
+    assert SO.reservation_geometry(kit, chk, scan(wire_layers={"M2": 900, "M8": 136, "M9": 1}), SHA)["verdict"] == "FAIL"
+    # census of another database, unknown record sha, no / empty census, no scan: unchanged FAIL
+    assert SO.reservation_geometry(kit, chk, scan(odb_sha256="cd" * 32), SHA)["verdict"] == "FAIL"
+    assert SO.reservation_geometry(kit, chk, scan(), None)["verdict"] == "FAIL"
+    assert SO.reservation_geometry(kit, chk, scan(odb_sha256=None), SHA)["verdict"] == "FAIL"
+    assert SO.reservation_geometry(kit, chk, {"verdict": "PASS", "odb_sha256": SHA}, SHA)["verdict"] == "FAIL"
+    assert SO.reservation_geometry(kit, chk, scan(wire_layers={}), SHA)["verdict"] == "FAIL"
+    assert SO.reservation_geometry(kit, chk, None, SHA)["verdict"] == "FAIL"
+    monkeypatch.setenv("OT_M9_UNUSED_PASS", "0")
+    assert SO.reservation_geometry(kit, chk, scan(), SHA)["verdict"] == "FAIL"
+
+
+def test_m9_unused_rule_does_not_touch_a_kit_with_the_reservation(tmp_path):
+    import signoff as SO
+    kit = _kit_m9_no_reservation(tmp_path)
+    (Path(kit) / "pdn.tcl").write_text("set lay [[ord::get_db_tech] findLayer M9]\n" + "odb::dbObstruction_create $blk $lay 0 0 10 10\n" * 8)
+    chk = SO.m9_reservation_check(kit)
+    assert chk["verdict"] == "PASS"
+    r = SO.reservation_geometry(kit, chk, {"verdict": "PASS", "odb_sha256": SHA, "wire_layers": {"M2": 5}}, SHA)
+    assert r["verdict"] == "PASS" and "kit_reservation_missing" not in r
+
+
+def test_the_guard_reads_the_record_database_sha(tmp_path, monkeypatch):
+    """the record's inputs.odb_sha256 is the sha the census must carry; a record whose census is of another database stays NOT SIGNED"""
+    import signoff as SO
+    monkeypatch.delenv("OT_M9_UNUSED_PASS", raising=False)
+    kit = _kit_m9_no_reservation(tmp_path)
+    rec = lambda cs: {"verdict": "SIGNED", "reasons": [], "inputs": {"kit": kit, "odb_sha256": SHA}, "checks": {},
+                      "short_scan": {"verdict": "PASS", "odb_sha256": cs, "wire_layers": {"M2": 5, "M8": 1}}}
+    ok = SO.m9_reservation_guard(rec(SHA))
+    assert ok["verdict"] == "SIGNED" and ok["checks"]["m9_reservation"]["verdict"] == "PASS"
+    bad = SO.m9_reservation_guard(rec("cd" * 32))
+    assert bad["verdict"] == "NOT SIGNED" and any(r.startswith("m9_reservation:") for r in bad["reasons"])
