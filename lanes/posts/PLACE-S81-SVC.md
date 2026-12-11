@@ -212,3 +212,12 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
 - gunit__t1: router DRC 0, finish died rc 137 (OOM) 12-08; databases copied epyc13 -> epyc7 with ot-copy-par -n 6, sha256 verified (6_final.odb 2,833,572,119 B, 5_2_route.odb 1,259,635,050 B), FLEET approved; finish unit gunit-finish.service (ot-run oth-ubuntu-452824-1796953279, epyc7, 128 GB), result pending.
 - PVG arms (placement + GRT measurement, epyc10, units pvso1-PVG_A..E.service; baseline 58,550): A pin spread + 2 gaps, 1218.24 x 2877.12; B 1330.56 wide; C 1537.92 wide (width over the 34 mm budget in B/C); D +207.36 um height, E +604.8 um height (both 1218.24 wide). Review issues: vertical channels unchanged in A-C; die PG/clocks not re-planned; status points x >= 1000 unmoved in A/B/C. CHANNEL-AUDIT misses explained (A: x >= 260 gaps untouched by design; B/C: west pocket row fixed; 29.69 um = vertical gap). No overflow numbers yet.
 - FLEET: three pids (epyc10 2011948, 2012283, epyc8 1397619) are running jobs, not waiters; retracted by FLEET. Keep markers (.ot-keep-until, 24 h, to renew) written on PLACE-S81-SVC entries on epyc7/8/9/10/13.
+
+## PLACE-S81-SVC 2026-12-10 dated dispositions (R42-TRIAGE T45) and open items
+- Lane id: PLACE-S81-SVC owns the S81-SVC / DSDV-svc rows named in R42 (renaming of the rows in the ledgers is left to the ledger owner; I have not edited other lanes' records).
+- dsdv_svc_sx_hrow, 2026-12-10: PARKED until pre_gendry is clean (H8LX strict bind already fixed: bisect-fixB oth-ubuntu-2589439-1796872871, 0 errors). Not launched: no kit, no row. The 216x216 vs 138.24x164.16 outline mismatch is not yet read by me: stated as OPEN, not resolved.
+- bk_sel__t2, 2026-12-10: detail-route resume on a copy (bksel-drt2.service, epyc7, from 5_1_grt.odb, OT_FF_DRT = 0); result pending.
+- gunit__t1, 2026-12-10: router DRC 0; finish step (short scan + PG) running as gunit-finish.service (ot-run oth-ubuntu-452824-1796953279, epyc7); result pending.
+- T6RS_W west-strip crossing-net count: NOT done; needs the 3_place or GRT database of T6RS_W (pvso1-T6RS_W.service); the floorplan has no routing. Done when that database exists.
+- T46 (third DSDV revival arm; pause dsdv_slice_lepe_mu_C__t1): NOT acted on. COORD told me earlier today that dsdv is retired (no work); this request conflicts. Waiting for COORD to confirm before pausing a unit I do not own or starting a revival arm.
+- T68: every arm release carries a PRE-RELEASE REVIEW line (done for T6RS_W, PVG_A-E).
