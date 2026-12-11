@@ -2513,3 +2513,4 @@
 - 2026-12-10 23:22 PST FLEET ALERT hub scratch2 free 392 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:22 PST FLEET: the 23:40 hourly head sync had not run at 23:13, so I ran the urgent sync by hand: rt/current = bdba3b07935d on epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3 and the hub (read from each host), it contains bdba3b07935d (core_margin_fix tap handling) and 9b4e183fc539 (hopfix_kv fixes); KV-AREA-HUB and STACK-TOOLS are told (STACK-TOOLS passes it on to KV-REFLOW); 9a1ef962c840 (reflow_kv egress, head now) is not in it yet and goes in the 23:40 sync.
 - 2026-12-10 23:23 PST FLEET ALERT hub scratch2 free 391 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:24 PST FLEET ALERT hub scratch2 free 389 GB < 400 GB during the 13-database relay: stop the relay by exact pid

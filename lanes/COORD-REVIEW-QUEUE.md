@@ -121015,3 +121015,4 @@ chain n (row138n: t29 west +164.16, die 34.02 mm): epyc7 unit oth-ubuntu-1829242
 chain c (row138 control): epyc8 courtrows/logs/chain_c.out, ch_c: reflow rc 0, hopfix rc 1 (198 hops on 96 lanes -> 2 on 2), fstart scan MISMATCH=24 OK=617 (24 fstart depth mismatches; 'seqhost__t1 LandingError' unchecked), fstart fix running since 07:07.
 chain i (row138i): epyc8 courtrows/logs/chain_i.out: ended: G0 FAIL 9 schema (t29 clk_t35), bind rc 1.
 Finding (all lane-side chains): leaf_grow WEST growth leaves added taps covered by shifted cores (t29 clk_t35 / grid taps, t36 clk_t88): G0 stops on 'added tap ... violates outline/halo/tap spacing' before judging anything else; added_tap_recentre cannot move them (t29: grid taps covered; t36: ValueError).
+- 2026-12-10 23:24 PST FLEET ALERT hub scratch2 free 389 GB < 400 GB during the 13-database relay: stop the relay by exact pid
