@@ -1,0 +1,4 @@
+unit	db_sha256	agidock dir	evidence
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	94f78dad5538725ce467ed3eff179ec8561d9e68fc83ae584a233355fc922a11	/archive/opentallas-signed-1114/s81/col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a__ax_94f78dad55	AGIdock copy streamed to epyc14, sha256 equal to the tally sha, pins-only scan shorts 0 (12-10)
+col_h9_r0_p5__t1__pvf71da13a	f6f1ca21d9abb3e62bb5d0a07c231c64955a3ce8012b64e94f54be500c47dd04	/archive/opentallas-signed-1114/s81/col_h9_r0_p5__t1__pvf71da13a__ax_f6f1ca21d9	same (6_final.odb 1,632,917,802 bytes)
+col_h9_r0_p6__t1__pv082a7609	ea38af232356e31338dcf501718ed9d5b614d8d11d333afde5295e7db4f30033	/archive/opentallas-signed-1114/s81/col_h9_r0_p6__t1__pv082a7609__ax_ea38af2323	same
