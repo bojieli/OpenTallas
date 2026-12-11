@@ -126571,3 +126571,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-11 11:26 PST STATE tools sync recovered after 27 min (rt/current 9ebc5881d782)
+- 2026-12-11 11:27 PST DIED [HEAD-FIX] ot-run oth-ubuntu-2730181-1797008354 on renewed-glider: rc=1 after 8927 s, ended 19:27:56, log /srv/opentallas-scratch2/claude/HEAD-FIX/arms/hd_st_n3_turn/rung.log, cmd: --die --mem 90 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-FIX/arms/hd_st_n3_turn --hosts epyc9 --no-spill -- python3 -I /srv/ope | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rung.log: ECO_REROUTE REFUSED STUCK: DRC-RESIDUAL x9 -> /srv/opentallas-scratch2/claude/HEAD | evidence=./rung.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9104dee93246 (current; TOOLSTALE reference for the whole run) ./rung.log: ot-heavy: admitted on renewed-glider as oth-ubuntu-2730181-1797008354 after 1 s ./rung.log: ot-heavy: die class: container memory 
