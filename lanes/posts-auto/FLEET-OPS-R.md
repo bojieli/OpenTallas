@@ -30,3 +30,4 @@
 - 2026-12-10 23:47 PST DIED [fleet-ops-r] ot-push-main otpush-tolerant-swine-2013464 on tolerant-swine: rc=4 after 36 s, ended 23:47:10, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-10 23:48 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-2084082 on tolerant-swine: rc=0 after 42 s, ended 23:48:06, log none, cmd: ot-push-main 
 - 2026-12-11 00:29 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-180496 on tolerant-swine: rc=0 after 14 s, ended 00:29:38, log none, cmd: ot-push-main 
+- 2026-12-11 00:30 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-259179 on tolerant-swine: rc=0 after 19 s, ended 00:30:58, log none, cmd: ot-push-main 
