@@ -2796,3 +2796,4 @@
 - 2026-12-11 04:40 PST FLEET epyc8 disk 04:40 PST: 96% used, 299 GB free
 - 2026-12-11 04:42 PST FLEET epyc8 /srv/opentallas-scratch2 at 04:42 PST (df): 299 GB free of 7,393 GB, 96% used (root / has 158 GB free, 65%). Both lanes are right for their time: 430 GB free after my varF delete at 03:xx, 299 GB now, so epyc8 lost about 130 GB in about 1.5 h. Above the 200 GB stop line I set, but avoid it for new writers over about 20 GB (TOKEN's ~10 GB compile is fine); send big writers to epyc13 or epyc14 (819 GB).
 - 2026-12-11 04:47 PST FLEET hourly rt/current promotion: d02049104c6a -> 988773a1d14c (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-11 04:50 PST FLEET epyc8 disk 04:50 PST: 97% used, 285 GB free
