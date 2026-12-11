@@ -480,3 +480,11 @@ Kit-tree grep (rtl, json, mk, tcl; root_settle_cycles | SETTLE(n)) per kit, inst
 Only the die bind carries the constant: varH/out/bind/rtl/kv3_hub_C_part.sv (the only file with SETTLE(<n>) in the full bind).
 VERDICT: type kits (PV, hg, PC, hub_Wi, hub_Wo) do NOT carry 763/796 and need NO rebuild for START. A START rebuild touches only the die-level kv3_hub_C part (die landing root), generated from the die bind (varP5/varP6/varF2 = 796/447). Marks "stale START" on 3916-lineage TYPE records are not justified; the 3916 bind itself (hub_C part) is stale-START. This supersedes my earlier 09:25/09:37 posts on the kit rebuild obligation.
 varF2 (unit oth-ubuntu-2443584-1796982307): state marks repair, e17rows, northrows, adp5, pvrefs, padram, fixcore, tapname. G0 started ~09:45 -> PASS 0 errors 5489 warnings, 1561 s (ended ~10:11). Now elab (+PRE thread), then prepass1, refresh/colregen, prepass2/3, bind; 10-min heartbeat monitor armed.
+
+## varF2 BIND VERDICT (R44-17), read from the bind log 12-11 12:05 UTC (KV-AREA-HUB)
+TWO different binds, both real:
+1) otrun13 bind on plan 45f28b546ce9ac79 (ended 10:56 UTC): FAILED, rc 1, 1873 s, 3 EMIT errors (bind_report.json errors): kv3_pv_v4e origin reset phase/equation differs rst_n_t110 != rst_n_t112; kv3_pv_v4ne collector source ft1_i reset tap rst_n_t126 absent; kv3_pv_v6e collector source ft0_i reset tap rst_n_t162 absent. The unit exited 0 because the chain script does not fail the unit on a failed bind (it prints "EX bind rc 1 errors 3" and "EX END"): read errors, not the exit code. My KV-AREA.md post did not record this failure; I told COORD at ~10:56. The review is right on this.
+2) otrun15 bind on plan 8659d062f4c948ef (after the resetfix: pvrefs2 + reset_refresh on those 3 types; G0 PASS 1647 s, PRE PASS 861 s): RUNNING now. bind log at 12:04: "EMIT 0/93 types", bind.py processes alive (j=32), bind_report.json not written yet. No verdict yet; ETA ~12:35 UTC.
+Rule from now: a bind counts only when bind_report.json errors == [] (not the unit exit code, not "EX END").
+R44-19: 3_place numbers-only review: a rendered look (floorplan render of the 25 changed PV types on the bound varF2 view, incl. the moved cores and re-seated bands) will be done before KV-PVPC generates the kits; I have not done it yet.
+R44-14: wide trial bind stays the next step after varF2 binds.
