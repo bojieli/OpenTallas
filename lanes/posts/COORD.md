@@ -2853,3 +2853,4 @@
   2026-12-11 07:16:01 post-checkout flag=0 prev=0e042d0e7aac new=0e042d0e7aac user=ubuntu cwd=/home/ubuntu/coord cmd:[2738378 git checkout -q -- RELEASE_TREE.md ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh SMELL-WATCH: SMELL post lanes/posts/SMELL-WATCH.md ]
   2026-12-11 07:32:06 post-checkout flag=0 prev=4d042070acd8 new=4d042070acd8 user=ubuntu cwd=/home/ubuntu/coord cmd:[3271915 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-11 08:00 PST FLEET epyc8 disk 08:00 PST: 97% used, 252 GB free
+- 2026-12-11 08:05 PST FLEET watch: epyc8 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 65 GB /otc-3735207-29142 paused=false oth-ubuntu-3249403-1796924148;63 GB /prd-s2eco-dp_ot_s81sl_leaf__t11-3629212 paused=true oth-ubuntu-1784275-1796882699;61 GB /prd-s2eco-dp_kv3_hgi_v6-2259629 paused=false oth-ubuntu-978833-1796918849; No action by me.
