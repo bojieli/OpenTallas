@@ -2793,3 +2793,4 @@
 - 2026-12-11 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 380G; epyc14 89% 824G; epyc9 61% 2.8T; epyc10 64% 2.7T; epyc7 69% 2.3T; intel3 69% 1.1T;
 - 2026-12-11 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 354 GB free
 - 2026-12-11 04:30 PST FLEET 04:30 PST T3 report: the T3 chain unit oth-ubuntu-2013380-1796979486 (chainT3b) is no longer running: the ledger shows DONE rc=0 after 5406 s, ended 02:27 PST (earlier than the 04:30 estimate). Its work dir DIE-S1-OTHERS/cnt/t3c is 80 GB (chain dir only; inputs are elsewhere). epyc14 now: 819 GB free, MemAvailable 161 GB, so there is no T3 memory or write load left on epyc14; the never_pause entry on it can lapse. The three big openroad processes still on epyc14 are QC-CL622B's frozen eco_reroute arms (58 + 57 GB) and a 57 GB hold_eco_internal_route.
+- 2026-12-11 04:40 PST FLEET epyc8 disk 04:40 PST: 96% used, 299 GB free
