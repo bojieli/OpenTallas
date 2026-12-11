@@ -2992,3 +2992,4 @@
     > fi
   + bin/autosave_posts.sh (new, cron :40 hourly: pure-append post/journal files go through coord-commit.sh); + .gitattributes: 17 more append-only tsv journals merge=union (zero deleted lines in 30 days).
   Not found: no script, skill or lane doc in ~/coord, rt/current tools or the lane dirs runs reset --keep or reset --hard against coord (grep, nothing); reset --keep cannot lose uncommitted appends (shown), so the 21:46 loss was a reset --hard / checkout -- / restore typed by an agent: not provable from the reflog.
+- 2026-12-10 22:29 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 7ae741e2d64f: exit 4 (see /home/ubuntu/merge-queue/log)
