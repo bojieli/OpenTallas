@@ -120195,3 +120195,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 22:27 PST DIED [KV-AREA] ot-run oth-ubuntu-1622603-1796970212 on outgoing-giraffe: rc=1 after 232 s, ended 06:27:11, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2/otrun3.log, cmd: --die --mem 128 --threads 32 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2 -- bash /srv/opentallas-scratc | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./otrun3.log: ValueError: kv3_pv_v1e: density added tap names/order must be clk_t157..clk_t191 | evidence=./otrun3.log: taps.density_taps(P, tn); break ./otrun3.log: ~~~~~~~~~~~~~~~~~^^^^^^^ ./otrun3.log: File "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2/out/tree/tools/die_plan/taps.py", line 1244, in density_taps ./otrun3.log: raise ValueError(f"{tn}: density added tap names/order must
