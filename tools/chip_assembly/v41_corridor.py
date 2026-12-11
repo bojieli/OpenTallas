@@ -33,6 +33,18 @@ ROW_UM = 0.270
 SITE_UM = 0.054
 
 
+def _grt_usage_pct(log, m):
+    """GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS 12-11): usage % recomputed from the layer rows (the printed Total wraps int32 on a big die)"""
+    if not m:
+        return None
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import grt_usage
+    t = grt_usage.total_row(log)
+    return t["usage_pct"] if t else float(m.group(3))
+
+
+
 def write(work: Path, length_mm: float, width_um: float, wires: int, spacings: list[float],
           adjust: float, min_layer: str = "M2", rc_layer: str | None = None) -> dict[str, Any]:
     work.mkdir(parents=True, exist_ok=True)
@@ -155,7 +167,7 @@ def record(work: Path) -> dict[str, Any]:
                   log, re.S)
     buf = re.findall(r"Inserted (\d+) buffers", log)
     rec = {"schema": "opentallas.v41.die_corridor.v1", **man, "groups": per_group,
-           "grt_overflow": int(m.group(6)) if m else None, "grt_usage_pct": float(m.group(3)) if m else None,
+           "grt_overflow": int(m.group(6)) if m else None, "grt_usage_pct": _grt_usage_pct(log, m),
            "repair_buffers_inserted": [int(b) for b in buf],
            "errors": re.findall(r"\[ERROR [^\]]+\].*", log)[:5],
            "peak_rss_mb": max((int(x) for x in re.findall(r"OTMEM \S+ (\d+) MB", log)), default=None),

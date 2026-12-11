@@ -214,6 +214,14 @@ def grt_summary(case, plan_path):
                 out['overflow_H_V_total'] = [int(x) for x in hv[0]]
         out['per_layer'] = {ln.split()[0]: ln.split('%')[-1].strip() for ln in m.group(1).splitlines()
                             if re.match(r'M\d', ln) and not re.search(r'\b0 /\s+0 /\s+0\s*$', ln)}
+    try:    # GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS 12-11): Total usage recomputed from the layer rows (the printed Total wraps int32: S81 die Total -34515646)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import grt_usage
+        _t = grt_usage.total_row(txt)
+        if _t is not None:
+            out['grt_total'] = dict(resource=_t['resource'], demand=_t['demand'], usage_pct=_t['usage_pct'], printed_wrapped=_t['wrapped'])
+    except Exception:  # noqa: BLE001
+        pass
     for key in ('OT_GRT_S', 'OT_DIE_REP PASS', 'OT_DIE_REP FAIL', 'OT_DIE_REP post-GRT violators', 'OT_DIE_REP_FCLK fclk',
                 'OT_DONE', 'GRT-0116', 'ERROR'):
         hits = [ln.strip()[:200] for ln in txt.splitlines() if key in ln]

@@ -40,6 +40,17 @@ def parse_final_report(text):
     return out
 
 
+def total_row(text):
+    """-> dict(resource, demand, usage_pct, max_h, max_v, overflow, wrapped, printed) of the LAST Final congestion report with the Total row recomputed
+    from the layer rows in Python integers (the printed Total is int32-wrapped on a big die: S81 die grt.log "Total -34515646 3753249 -10.87%" for
+    layer rows summing to 4260451650), or None when there is no report.  `printed` is the printed Total row dict (or None)."""
+    r = parse_final_report(text)
+    if r is None or not r["layers"]:
+        return None
+    return dict(resource=r["resource"], demand=r["demand"], usage_pct=r["usage_pct"], max_h=r["max_h"], max_v=r["max_v"],
+                overflow=r["total_overflow"], wrapped=r["total_wrapped"], printed=r["reported"])
+
+
 MIN_LAYERS = 8          # the stack's signal layers M2-M9 at the least
 NETS = re.compile(r"\b(\d+)\s+nets\b|\bnets?\s*[:=]\s*(\d+)\b", re.I)
 

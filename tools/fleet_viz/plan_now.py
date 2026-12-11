@@ -279,6 +279,17 @@ def grt(logp):
                 u = re.findall(r"([\d.]+)%", ln)
                 if u: r["grt_usage_pct"] = float(u[0])
                 break
+        # GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS 12-11): the printed Total wraps int32 on a big die (S81 die: -34515646, -10.87%); this script runs
+        # on the hosts without the repo, so the Total usage is recomputed here from the per-layer rows of the same report (Python integers)
+        _res = _dem = 0
+        for ln in txt[i:i + 6000].splitlines():
+            _m = re.match(r"^(M\d+)\s+(-?\d+)\s+(-?\d+)\s", ln)
+            if _m:
+                _res += int(_m.group(2)); _dem += int(_m.group(3))
+            elif ln.startswith("Total"):
+                break
+        if _res > 0:
+            r["grt_usage_pct"] = round(100.0 * _dem / _res, 2)
     m = re.findall(r"GRT-0018\] Total wirelength: ([\d.]+)", txt)
     if m: r["grt_wl_um"] = float(m[-1])
     if "GRT-0116" in txt or "GRT-0119" in txt: r["grt_error"] = (re.findall(r"\[ERROR GRT-\d+\][^\n]*", txt) or [""])[-1][:200]

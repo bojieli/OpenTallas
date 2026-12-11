@@ -714,6 +714,15 @@ def parse_log(text: str) -> dict[str, Any]:
                                        "overflow_h": int(f[4]), "overflow_v": int(f[6]), "overflow_total": int(f[8])}
         out["total"] = {"resource": int(m.group(2)), "demand": int(m.group(3)), "usage_pct": float(m.group(4)),
                         "overflow_h": int(m.group(5)), "overflow_v": int(m.group(6)), "overflow_total": int(m.group(7))}
+        # GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS 12-11): the printed Total is int32-wrapped on a big die; recompute it from the layer rows
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import grt_usage
+        _t = grt_usage.total_row(text)
+        if _t is not None:
+            out["total_printed"] = dict(out["total"])
+            out["total_wrapped"] = _t["wrapped"]
+            out["total"] = {"resource": _t["resource"], "demand": _t["demand"], "usage_pct": _t["usage_pct"],
+                            "overflow_h": _t["max_h"], "overflow_v": _t["max_v"], "overflow_total": _t["overflow"]}
     m = re.search(r"GRT-0018\] Total wirelength: ([\d.]+) um", text)
     out["total_wirelength_bundle_um"] = float(m.group(1)) if m else None
     m = re.search(r"GRT-0303\] Global routing runtime = (\S+)", text)

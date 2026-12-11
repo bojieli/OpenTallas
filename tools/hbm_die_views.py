@@ -1026,6 +1026,15 @@ def parse_case_log(t):
         a, b, u, h, v, o = tot[-1]
         r.update(grt_capacity=int(a), grt_demand=int(b), grt_usage_pct=float(u), overflow_h=int(h), overflow_v=int(v),
                  overflow=int(o))
+        # GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS 12-11): the printed Total wraps int32 on a big die; recompute from the layer rows
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import grt_usage
+            _t = grt_usage.total_row(t)
+        except ImportError:   # run without the repo: the printed numbers stay
+            _t = None
+        if _t is not None:
+            r.update(grt_capacity=_t["resource"], grt_demand=_t["demand"], grt_usage_pct=_t["usage_pct"], grt_total_wrapped=_t["wrapped"])
     err = re.search(r'^Error: .*$', t, re.M)
     if err:
         r['error'] = err.group(0)
