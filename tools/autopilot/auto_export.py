@@ -883,14 +883,39 @@ def row_not_signed(row):
 def superseded_records(L, u, osha, rows):
     """-> the archived record ids of ODB `osha` that the SIGNED record of candidate `u` supersedes, else None"""
     rec = u.get('record')
-    if u.get('verdict') != 'SIGNED' or not osha or not isinstance(rec, str) or not re.fullmatch(r'[0-9a-f]{64}', rec):
+    if not osha or not isinstance(rec, str) or not re.fullmatch(r'[0-9a-f]{64}', rec):
         return None
+    if u.get('verdict') != 'SIGNED':
+        return stronger_evidence_supersedes(L, u, osha, rows)
     mine = [r for r in rows or () if r[7] == osha]
     if not mine or any(r[3] == rec for r in mine) or not all(row_not_signed(r) for r in mine):
         return None
     for x in L['units'].values():
         if isinstance(x, dict) and x.get('odb_sha') == osha and (
                 rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done'))):
+            return None
+    return sorted({r[3] for r in mine if r[3]}) or ['-']
+
+
+def stronger_evidence_supersedes(L, u, osha, rows):
+    """EXPORT-GATE 12-11 (COORD, S81 dsdv_svc_sx_hrow 1d90495c546d): two records of ONE database sha, the archived one a SIGNED minimal record WITHOUT a short
+    scan (b78f8e87a3c2: no short scan, no drc_truth, no route-layer check), the candidate a ROUTED record WITH one (stage-1 e74b36e142026b71: router DRC
+    recorded, short scan PASS 0 shorts bound to this very database, powered; routed_ok).  The stronger evidence is exported as the unit's own ROUTED record
+    (new unit __r<record10>, own INDEX row), the weaker record stays as it is and is named as superseded.  Conservative: every ledger unit of that sha must
+    have been probed (carries a short_sha field) and show no short scan of this database; unknown (older entries without the field) never supersedes."""
+    rec = u.get('record')
+    if u.get('tier') != 'ROUTED' or not u.get('routed_ok') or u.get('short_sha') != osha:
+        return None
+    mine = [r for r in rows or () if r[7] == osha]
+    if not mine or any(r[3] == rec for r in mine):
+        return None
+    units = [x for x in L['units'].values() if isinstance(x, dict) and x.get('odb_sha') == osha]
+    if not units:
+        return None
+    for x in units:
+        if rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done')):
+            return None
+        if 'short_sha' not in x or x.get('short_sha') == osha:
             return None
     return sorted({r[3] for r in mine if r[3]}) or ['-']
 
@@ -1373,7 +1398,7 @@ def spool_triage(L, cands, now=None, rows=None):
         k2 = supersede_key(okey, u['record']) if okey and isinstance(u.get('record'), str) else None
         if k2 in L['units']:                           # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
             prev = L['units'][k2] or {}
-        elif prev.get('state') in ('done', 'skip') and superseded_records(L, u, prev.get('odb_sha'), rows):
+        elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
             prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
         if prev.get('state') in ('done', 'skip'):
             drop.setdefault(h, []).append(f)
@@ -2147,7 +2172,7 @@ def drain(a):
             if k2 in L['units']:                       # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
                 key, prev = k2, L['units'][k2] or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
-            elif prev.get('state') in ('done', 'skip'):
+            elif prev.get('state') in ('done', 'skip') or (prev.get('state') in ('agi', 'meta') and u.get('tier') == 'ROUTED'):
                 sup = superseded_records(L, u, prev.get('odb_sha'), rows)
                 if sup:
                     key, prev = k2, {}
@@ -2215,7 +2240,7 @@ def drain(a):
             SRC_TAG, u['host'], u['signoff'], u['via'], how,
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
-            ' SUPERSEDES record %s of the same ODB (archived record not SIGNED; its unit and row are kept)' % ','.join(x[:12] for x in u['supersedes'])
+            ' SUPERSEDES record %s of the same ODB (archived record %s; its unit and row are kept)' % (','.join(x[:12] for x in u['supersedes']), 'has no short scan, this ROUTED record has one' if u.get('verdict') != 'SIGNED' else 'not SIGNED')
             if u.get('supersedes') else ''))
         if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
             u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off%s] ' % (u.get('drc_router'), ', ' + u['drc_gate'] if u.get('drc_gate') else ''), 1)
