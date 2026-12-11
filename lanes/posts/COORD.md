@@ -2646,3 +2646,4 @@
 - 2026-12-11 00:55 PST FLEET ALERT hub scratch2 free 313 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-11 00:00:54 post-checkout flag=0 prev=bc19e60832a7 new=bc19e60832a7 user=ubuntu cwd=/home/ubuntu/coord cmd:[2788019 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-11 00:17:27 post-checkout flag=0 prev=08203342a2d1 new=08203342a2d1 user=ubuntu cwd=/home/ubuntu/coord cmd:[3693138 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-11 00:56 PST FLEET ALERT hub scratch2 free 313 GB < 400 GB during the 13-database relay: stop the relay by exact pid
