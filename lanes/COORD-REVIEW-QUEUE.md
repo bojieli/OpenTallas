@@ -121319,3 +121319,4 @@ intel3: ok
 - 2026-12-11 00:40 PST FLEET ALERT hub scratch2 free 310 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:40 PST FLEET epyc8 MemAvailable 00:40 PST: 23% (237 GB); earlyoom at 3%
 - 2026-12-11 00:40 PST FLEET epyc8 MemAvailable now 23% (> 10%): the 10-minute epyc8 reports stop
+- 2026-12-11 00:40 PST DIED [fleet-ops-r] ot-run otrun-tolerant-swine-4143638 on tolerant-swine: rc=78 after 4 s, ended 00:40:16, log none, cmd: --mem 40 --threads 3 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-2-work -- nice -n 19 /srv/opentallas-scratch2/claude/explo | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2/tools/fleet_viz/design_export.py; NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2-work/rt/node
