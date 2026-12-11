@@ -30,7 +30,11 @@ from pathlib import Path
 CTX_FILES = ("constraint.sdc", "sdc_lint.json", "pins.json", "face_guard.json", "land_slots.json", "straps.json", "dead_inputs.json",
              "spare_out.json", "timed_face.json", "seam_face.json", "ft_ports.json", "ft_stations.txt", "freeze.json",
              "core_latency.txt", "core_taps.txt", "boundary_guard_context.json", "core_taps_ff.sdc")
+# RESERVATION-FILES (COORD 12-11, QC-KEEPOUT m9_reservation false stop): the die's own reservation of a kit that routes up to M9 on the 13-layer stack is
+# the STACK13 keepout block of its pdn.tcl (stack13.keepout_tcl: PG via-stack sites on the M7 straps + the clock / reset tap pads on M8..M9) with the
+# taps of stack13_kit.json and the pins of plan_pins.json.  A donor dir (exact sha, or an explicit donor) that holds all three is copied as it is
 SEARCH_DEPTH = 6
+RESERVATION_FILES = ("pdn.tcl", "stack13_kit.json", "plan_pins.json")
 
 
 class KitlessError(Exception):
@@ -149,7 +153,7 @@ def capsule_donors(unit, sha, export_roots, dirs, dest):
         try:
             with tarfile.open(d / "stage2_kit.tar.gz") as t:
                 for m in t.getmembers():
-                    if m.isfile() and os.path.basename(m.name) in CTX_FILES and m.name.count("/") <= 1:
+                    if m.isfile() and os.path.basename(m.name) in CTX_FILES + RESERVATION_FILES and m.name.count("/") <= 1:
                         f = t.extractfile(m)
                         (target / os.path.basename(m.name)).write_bytes(f.read())
         except (tarfile.TarError, OSError):
@@ -309,6 +313,20 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
                 (out / "POSTROUTE_SDC.json").write_text(json.dumps({"constraint.sdc": str(f),
                     "warning": "post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc: valid for a routing-only "
                                "ECO re-check of this exact odb, never for a from-scratch rebuild"}, indent=1) + "\n")
+    # the die M9 reservation of a kit that routes M9 (stack13 config): taken from ONE donor dir that carries pdn.tcl with the STACK13 block, stack13_kit.json
+    # and plan_pins.json; nothing is derived, so a kit with no such donor carries none and signoff's m9_reservation check keeps failing it
+    if (no_sdc if stack13_cfg is None else stack13_cfg):
+        for d in dd:
+            if not sha_dir_ok(d, sha) or not all((Path(d) / f).is_file() for f in RESERVATION_FILES):
+                continue
+            if "# STACK13 BEGIN" not in (Path(d) / "pdn.tcl").read_text(errors="replace"):
+                continue
+            for f in RESERVATION_FILES:
+                shutil.copyfile(Path(d) / f, out / f)
+            src["m9_reservation"] = "copied pdn.tcl + stack13_kit.json + plan_pins.json from %s" % d
+            break
+        else:
+            src["m9_reservation"] = "ABSENT: no exact-sha donor dir carries pdn.tcl (STACK13 block) + stack13_kit.json + plan_pins.json; the m9_reservation check will fail this kit"
     if not no_sdc and not (out / "constraint.sdc").is_file():
         raise KitlessError("no golden constraint.sdc survives for %s (looked in %d donor dirs); nothing is derived and no SDC is stripped"
                            % (unit, len(dd)))

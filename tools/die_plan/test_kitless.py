@@ -260,3 +260,52 @@ def test_sha_dir_ok():
     assert KL.sha_dir_ok("/x/y/u__ax_abcdef0123/z", "abcdef0123" + "0" * 54)
     assert not KL.sha_dir_ok("/x/y/u__ax_ffffffffff/z", "abcdef0123" + "0" * 54)
     assert KL.sha_dir_ok("/x/donor/kit", "abcdef0123" + "0" * 54)
+
+
+def _donor_with_reservation(tmp_path, name="rsv"):
+    """a donor dir holding the pdn.tcl STACK13 block (stack13.keepout_tcl, as a signed kit has it), stack13_kit.json and plan_pins.json"""
+    import stack13 as S13
+    d = tmp_path / name
+    d.mkdir()
+    taps = [(10.0, 20.0), (30.0, 40.0)]
+    pdn = "add_pdn_stripe -layer {M7} -width {0.288} -spacing {0.072} -pitch {5.76} -offset {1.44}\n" + S13.keepout_tcl((0.288, 0.072, 5.76, 1.44), taps, "M9")
+    (d / "pdn.tcl").write_text(pdn)
+    (d / "stack13_kit.json").write_text(json.dumps({"taps": [list(t) for t in taps]}))
+    (d / "plan_pins.json").write_text(json.dumps({"pins": []}))
+    return d
+
+
+def test_kitless_m9_kit_carries_the_die_reservation_of_its_donor_and_passes_the_check(tmp_path):
+    """COORD 12-11: a kitless kit routing M9 (stack13 config) takes pdn.tcl + stack13_kit.json + plan_pins.json from a donor dir that has them, so
+    signoff's m9_reservation check passes on that content; the files are the donor's own bytes"""
+    import signoff as SO
+    odb, sha, exp, don, mac = world(tmp_path)
+    rsv = _donor_with_reservation(tmp_path)
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent, rsv], [mac], stack13_cfg=True)
+    k = Path(r["kit"])
+    for f in KL.RESERVATION_FILES:
+        assert (k / f).read_bytes() == (rsv / f).read_bytes()
+    assert r["sources"]["m9_reservation"].startswith("copied")
+    chk = SO.m9_reservation_check(k)
+    assert chk["verdict"] == "PASS" and chk["max_routing_layer"] == "M9" and chk["tap_pads"] == 2, chk
+
+
+def test_kitless_m9_kit_without_a_reservation_donor_or_without_stack13_config_still_fails(tmp_path):
+    import signoff as SO
+    odb, sha, exp, don, mac = world(tmp_path)
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit_nodonor", [exp / "qwen_compute"], [don.parent], [mac], stack13_cfg=True)
+    assert r["sources"]["m9_reservation"].startswith("ABSENT") and not (Path(r["kit"]) / "pdn.tcl").exists()
+    assert SO.m9_reservation_check(r["kit"])["verdict"] == "FAIL"                      # nothing is derived: the check keeps failing it
+    (tmp_path / "w2").mkdir()
+    odb2, sha2, exp2, don2, mac2 = world(tmp_path / "w2")
+    rsv = _donor_with_reservation(tmp_path, "rsv2")
+    r2 = KL.build_kit(UNIT, odb2, sha2, tmp_path / "kit_nocfg", [exp2 / "qwen_compute"], [don2.parent, rsv], [mac2], stack13_cfg=False)
+    assert "m9_reservation" not in r2["sources"] and not (Path(r2["kit"]) / "pdn.tcl").exists()
+
+
+def test_reservation_of_another_sha_export_dir_is_never_copied(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    decoy = _donor_with_reservation(exp / "qwen_compute", "%s__ax_%s" % (UNIT, "f" * 10))
+    (decoy / "signoff.json").write_text("{}")
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], stack13_cfg=True)
+    assert r["sources"]["m9_reservation"].startswith("ABSENT") and not (Path(r["kit"]) / "pdn.tcl").exists()
