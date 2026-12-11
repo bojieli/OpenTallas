@@ -24,3 +24,4 @@ DSDV	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 
 HEAD-PDN	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/HEAD-PDN newer than since
 CORRIDOR-GATE	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/CORRIDOR-GATE newer than since
 LEAF-GATE	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/LEAF-GATE newer than since
+EPYC8-DISK	2026-12-11 13:10	done 12-11: CODEX2-COLREP and CODEX3-QCNODE copied to epyc10 EPYC8-RELIEF, sha256 verified, hub rows edited; epyc8 source removal waits for COORD OK; revived by lanes/heartbeat/EPYC8-DISK newer than since
