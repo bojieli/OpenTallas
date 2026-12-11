@@ -3050,3 +3050,5 @@
 - 2026-12-11 12:33 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 339 GB of ?, scratch2 free 1432 GB, load 183 (hw threads ?), job threads 195/192. Redirect the next launches.
 - 2026-12-11 12:33 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 195 GB of 1007, scratch2 free 551 GB, load 163.44 (hw threads 96), job threads 188/192. Redirect the next launches.
 - 2026-12-11 12:34 PST FLEET watch: epyc8 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 73 GB /prd-s2eco-dp_kv3_pv_v12e-3361433 paused=false oth-ubuntu-1915102-1796958574;65 GB /otc-3735207-29142 paused=false oth-ubuntu-3249403-1796924148;63 GB /prd-s2eco-dp_ot_s81sl_leaf__t11-3629212 paused=true oth-ubuntu-1784275-1796882699; No action by me.
+- 2026-12-11 12:40 PST FLEET epyc8 disk 12:40 PST: 94% used, 448 GB free
+- 2026-12-11 12:40 PST FLEET epyc14 scratch2 free 550 GB (< 600): T3 + the 851-tile cut live there; floor alarm

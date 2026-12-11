@@ -126975,3 +126975,5 @@ GATE: batches of three are NOT started: the pv91095415 record is still being wri
 (2) Class C untouched (S81-SLIVER-SHORTS). (3) Class D/D2 untouched (KV-PVPC).
 (4) Class E: the three epyc13 units' raw 12-11 12:38 autopilot records are being read (bounded find running); I will compare their 8 short overlaps with pv5c8f2166's 8 M5 VDD-vs-clock-tree shorts before launching an E example; F (pva2e3974f, die_bays) example only when capacity is free.
 - 12:39 DIE-QC epyc14 scratch2 free 550 GB, falling 11 GB/h, floor ETA 47 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-11 12:40 PST FLEET epyc8 disk 12:40 PST: 94% used, 448 GB free
+- 2026-12-11 12:40 PST FLEET epyc14 scratch2 free 550 GB (< 600): T3 + the 851-tile cut live there; floor alarm
