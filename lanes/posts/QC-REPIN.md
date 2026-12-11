@@ -1,0 +1,21 @@
+# QC-REPIN (COORD opentallas-6b) - 2026-12-10 19:10 PST
+Finding (EXTRACTED): SIGN-HQ is stale. All 5 "re-pin rebuild" units already have re-pinned, routed (stage-1 ROUTED, DRC 0) databases (QC-PLACE 12-09 17:27; evidence/DIE-QC/qcplace_final_db_table.tsv). No rebuild launched. What they lacked was a stage-2 close: 4 waited 30+ h in the stage2_queue host slot cap (2 per host, intel3). Same documented recipe (stage2_queue final command, rt 8b8a271f9c0c) started directly; ot-heavy does memory admission (intel3 admit 195 GB).
+| unit | cause | arm | unit id | host | state |
+| sle_sc_v1__cl7479a5ec db 94cf8890 | pre-SUC-N pins, already re-pinned | stage-2 close | qcrepin-sle_sc_v1__cl7479a5ec | intel3 | RUNNING since 03:04 UTC 12-11 (EXTRACTED) |
+| sle_sc_v2 db 83aefdee | same | stage-2 close | qcrepin-sle_sc_v2 | intel3 | RUNNING (stale holder log said waiting) |
+| slw_sc_v2 db f4320c4b | same | stage-2 close | qcrepin-slw_sc_v2 | intel3 | RUNNING |
+| slw_stm_v1__cle34a73c3 db d0609d4f | same | stage-2 close | qcrepin-slw_stm_v1__cle34a73c3 | intel3 | RUNNING |
+| sle_sc_v3 db 2434e624 | same | stage-2 close done | (queue) | intel3 | S2CLOSE PASS: TT +121.18, internal hold 0 (EXTRACTED, s2close/S2CLOSE.json); equivalence PENDING; needs final sign-off record read |
+| slw_sc_v1__cl63e5a7a2, slw_sc_v3 | rebuilt | AUTO-CLOSE2 | - | - | not touched |
+| qfd_qc_su_lane_w_l0..l7 (PARENT-PAIR) | rebuilt from die RTL already | QC-STAGE su_rehard | kits epyc7 l0-l3, epyc9 l4-l7 | epyc7/9 | 8 core receipts SIGNED + routed LEC EQUIVALENT (QC-STAGE 12-10 01:49 PST); remaining step = re-time 9 parent types; no rebuild by me |
+| cbf_q01_s2 | PG macro + FF hold | ATTEND / SIGN-QC-HEAD | - | - | owned, not duplicated |
+| cbx_q10__cl94a12200_h | child short + PG + stale child lib | SIGN-QC-HEAD native-ff-grt | setup_trial route_ready, DRT iteration-3 1791 viol (11:16 PST) | epyc13 | in flight, not duplicated |
+| sle_fw_v3 | real M7 short | STACK-TOOLS eco_reroute | asked a53ef0855dd4cde7d | - | waiting for reply |
+| qfd_dv_s8_crh_rp1 | LEC/outline | lookup | - | - | ANSWERED (EXTRACTED, QC-STAGE 12-08 17:58): 3e0ef071c217 IS the MIF=1 PRL route db, SIGNED TT +294.42, LEC 4327/4327; a6f9421e is the m4fix release of it. Class b: lift the row. |
+Logs: intel3:/srv/opentallas-scratch2/claude/QC-REPIN/*.log. Hourly refresh to follow.
+19:25 PST sle_fw_v3 (EXTRACTED, STACK-TOOLS reply): no eco_reroute rung moves block pin geometry. If the M7 overlap is pin vs pin, the fix is a pin re-seat in the plan plus a rebuild from floorplan (owner plan_pins = QC-REPIN/DIE-QC). If pin vs wire, STACK-TOOLS reroutes on a copy. Next: classify with odb_short_scan.py <334b0adcd025 odb> --pins-only (not run yet).
+- 12-10 19:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING so0 so0.log |sle_sc_v2 RUNNING so0 so0.log |slw_sc_v2 RUNNING so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING so0 so0.log |
+19:50 PST COORD tasks. (1) PARENT retime: NOT launched, QC-STAGE already owns it (su_parent_retime_1210 on intel3; 5 L0 parents have holdpad ECO plans, slw_su_l0__cl1e5219ea pad pilot routing; these are custom timing kits, not stage-2 kits, so a second closer would collide). (2) sle_sc_v3 final record: SIGNED minimal, db 1d09c5f6..., so_out/signoff.json under s2close/i3_pads/eco; export spooled intel3 ~/.local/state/ot-auto-export/spool/b952acb797aef8bc.json (EXTRACTED). (3) sle_fw_v3: short is PIN vs PIN, ATTEND pin-trim ECO already made db 4a50cb423815 (shorts 0); no reroute or rebuild needed; STACK-TOOLS told; open: stage-2 hold -5.17 ps on 2 ends (SIGN-QC-HEAD epyc13). (4) Hourly refresh: hub ~/coord/lanes/qc-repin/refresh.sh (nohup, appends HOURLY lines here).
+- 12-10 20:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING so0 so0.log |sle_sc_v2 RUNNING so0 so0.log |slw_sc_v2 RUNNING so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING so0 so0.log |
+- 12-10 21:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING so0 so0.log |
+- 12-10 22:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |

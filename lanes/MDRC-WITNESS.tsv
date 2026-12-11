@@ -1,0 +1,9 @@
+# die	unit	witness_sha_run (RECORDS-HYGIENE 12-10; SIGN-HQ.md item 5: merged-DRC PASS row 12-09 run 7b7709a45883 keyed by record sha; fields: record sha | witness odb sha)
+QC	cbf_q00__cl1b5a6458	record 38d05ccfc27a | odb 61d58a295f71 | merged-DRC PASS run 7b7709a45883
+QC	cbf_q00__cl870de686	record 7c71191f6e94 | odb a0a3c821089e | merged-DRC PASS run 7b7709a45883
+QC	cbf_q11	record 15c193dcb786 | odb de788517823e | merged-DRC PASS run 7b7709a45883
+QC	cbn_q01__clab6e67f2	record 875626ff00fa | odb bedb9975fedc | merged-DRC PASS run 7b7709a45883
+QC	cbn_q01__cld9ff4c40	record 7c9fe7a2c7d7 | odb 207cb0332d28 | merged-DRC PASS run 7b7709a45883
+QC	cbn_q11__cl49ae4555	record 22a6e088994a | odb 9d13c03eed0d | merged-DRC PASS run 7b7709a45883
+QC	cbn_q11__cl5cc92dfe	record 021d73e9fb7c | odb b353a1f9b2a1 | merged-DRC PASS run 7b7709a45883
+QC	sle_sc_v1__cl115da35f	record b2aa7858e3a7 | odb 1c4c88463481 (basis moved to the witness db) | pins-only scan 0 + PG PASS 12-10

@@ -1,0 +1,8 @@
+- 2026-12-06 11:00 PST GRT-RETRY RESULT: no retry launched; no candidate is resumable with the GRT-only variable (all checked on the hosts, 12-06 ~18:30 UTC).
+  (1) CODEX-K native3b: dir gone on epyc7/8/9/10/13 (only CODEX-K/native5p on epyc7). Not retryable.
+  (2) S81 bk_sel__t2: epyc7 11-29 kit gone. The epyc9 copy (s81-own-bksel/formg2e_crs4_1201/gated_reseat/native_route2/gen/bk_sel__t2, GRT-0116) has residual overflow 3732 (OT_GRT_RESID_REFUSE, run_route.log:8872), only 4_cts_pre_tt.odb remains; run/ (synth/floorplan/place/cts results) is deleted, so resume is impossible (would be a fresh place+CTS). Not retried.
+  (3) S81 eng__t1 ftreseat (epyc13 S81-OWN-ENG/ftreseat_1202): only bind/gate/dry dirs; no kit, no 4_cts.odb. Gone.
+  (4) CODEX2-COLREP col_h9_r2__t1__clce45cab5__pvdc7d4221 (epyc8 wing/gen): 4_cts.odb exists (12-06 02:23) but its last 5_1_grt.log ends in DRT-0073 "No access point for u_u_e13w/e13e.u_view/clk_c0 (ot_s81_bfwing__t1)" (pin access, 02:28), not GRT-0116 congestion, so OT_GRT_ALLOW_CONGESTION=1 would not help; CODEX3-COLHOLD is live on the same col_h9_r2 family (epyc8 route units oth-ubuntu-2371571-1796579980 / -2371226-1796579979). Not touched.
+  (5) CODEX3-SVCRT T2: owner is live and already doing the single-GRT-pass stage-1 route (epyc8 oth-ubuntu-2550825-1796580335, epyc10 oth-ubuntu-1143043-1796576886); not duplicated.
+  Extra four from FLOW-RESUME: t75_b, t75_c2, t75_e dirs are deleted (S81-LEAF-REP/probe has only t75_a, t75_d on epyc9; not in the list, not examined); bk_sel__t2 epyc9 = item (2), 3732 overflow, no run dir.
+  Only live evidence stays ECTLK q2 oth-ubuntu-2875820-1796581139 (detail route). Not done: no unit launched, no signoff/export queued.

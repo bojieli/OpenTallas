@@ -1,0 +1,2 @@
+ot_s81sl_leaf__t24__cl81374cd8 | 5_2_route detailed route (ADOPTED, not duplicated) | DRT violations RISING 48.6k@40% -> 55.8k@50% -> 67.1k@60% (sibling t38 died at 98k unfinished) | none yet | wait for route end; if DRC>0 at end classify (lpad reset fanout/vp driver/tap load per S81-ROWS-R2-LEAF), rerun from grt db | epyc2 docker dpkit-ot_s81sl_leaf__t24__cl81374cd8-4091062, job dir /srv/opentallas-scratch3/claude/ot-jobs/ot_s81sl_leaf__t24__cl81374cd8-route-dear-crayfish-4069912-1796155987
+12-01 19:02 adopt: live, mem ~32G, scratch3 epyc2 90% (362G free)

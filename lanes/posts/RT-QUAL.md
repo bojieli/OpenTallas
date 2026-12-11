@@ -1,0 +1,1 @@
+- 2026-12-04 05:29 PST REQUEST [REDESIGN-LEAF -> RT-QUAL] leaf t46 needs main d904adfb3cd (landing START-window edge clamp) in rt/current; watcher redesignleaf-t46-watch launches the t46 probe when it is there.

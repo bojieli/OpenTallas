@@ -1,0 +1,67 @@
+unit	family	opens_total	opens_cfg7_seq	opens_other	wrong_net	other_by_master
+cl31d0dc4b	F3	228	227	1	0	{"dsfd_qbank_N": 1}
+cl87f3ff59	F2	178	177	1	0	{"dsfd_qbank_N": 1}
+clac068e56	F5	176	175	1	0	{"dsfd_qbank_N": 1}
+pv0713a75a	F4	146	146	0	0	{}
+pv09b9967e	F2	164	164	0	0	{}
+pv11c696bc	F1	166	165	1	0	{"dsfd_qbank_N": 1}
+pv11dcdcd2	F1	170	170	0	0	{}
+pv1489a898	F6	177	176	1	0	{"dsfd_qbank_N": 1}
+pv152ea348	F1	182	181	1	0	{"dsfd_qbank_N": 1}
+pv16277ca6	F5	181	180	1	0	{"dsfd_qbank_N": 1}
+pv1c15776f	F1	172	170	2	0	{"dsfd_qbank_N": 2}
+pv2cabd9a9	F1	171	169	2	0	{"dsfd_qbank_N": 2}
+pv2ec9c8a9	F1	157	156	1	0	{"dsfd_qbank_N": 1}
+pv2f96c04f	F1	183	182	1	0	{"dsfd_qbank_N": 1}
+pv31e47bd5	F2	167	167	0	0	{}
+pv35382794	F6	218	218	0	0	{}
+pv387d6579	F8	182	181	1	0	{"dsfd_qbank_N": 1}
+pv3a0a8b60	F1	169	167	2	0	{"dsfd_qbank_N": 2}
+pv3b9ba75c	F1	175	175	0	0	{}
+pv4108910d	F1	189	188	1	0	{"dsfd_qbank_N": 1}
+pv418d3dc0	F5	181	181	0	0	{}
+pv461b5256	F1	180	179	1	0	{"dsfd_qbank_N": 1}
+pv49f0ba38	F1	189	188	1	0	{"dsfd_qbank_N": 1}
+pv4c1f67ff	F5	171	171	0	0	{}
+pv4ef1b59c	F1	181	180	1	0	{"dsfd_qbank_N": 1}
+pv534ef85e	F1	184	184	0	0	{}
+pv5752c4ff	F3	226	226	0	0	{}
+pv5bdf9f51	F1	179	178	1	0	{"dsfd_qbank_N": 1}
+pv5ffbfb8b	F1	181	180	1	0	{"dsfd_qbank_N": 1}
+pv6827937d	F2	179	179	0	0	{}
+pv6882e5ea	F3	229	229	0	0	{}
+pv69c7e9a6	F4	149	148	1	0	{"dsfd_qbank_N": 1}
+pv6a2b031b	F2	170	170	0	0	{}
+pv6a7ae122	F4	154	154	0	0	{}
+pv70731479	F3	228	228	0	0	{}
+pv799da6f8	F4	160	160	0	0	{}
+pv7a8a5452	F5	179	179	0	0	{}
+pv86f5e3b9	F4	148	148	0	0	{}
+pv87d52780	F1	179	178	1	0	{"dsfd_qbank_N": 1}
+pv89bf360c	F3	228	228	0	0	{}
+pv8aaf8508	F1	181	180	1	0	{"dsfd_qbank_N": 1}
+pv8c197f8e	F3	220	219	1	0	{"dsfd_qbank_N": 1}
+pv8d57997d	F2	170	170	0	0	{}
+pv8d617470	F3	234	233	1	0	{"dsfd_qbank_N": 1}
+pv982ec12c	F2	184	183	1	0	{"dsfd_qbank_N": 1}
+pv9a22736e	F2	158	158	0	0	{}
+pv9a5bd576	F1	189	188	1	0	{"dsfd_qbank_N": 1}
+pv9ae398c2	F5	191	190	1	0	{"dsfd_qbank_N": 1}
+pva3a8bfd1	F4	147	147	0	0	{}
+pvadb6c679	F1	157	156	1	0	{"dsfd_qbank_N": 1}
+pvb3258867	F2	177	177	0	0	{}
+pvb3e2a60a	F3	225	224	1	0	{"dsfd_qbank_N": 1}
+pvb49c16c8	F3	217	217	0	0	{}
+pvc22584f3	F1	184	184	0	0	{}
+pvce76611c	F4	140	140	0	0	{}
+pvd2454d1a	F2	173	173	0	0	{}
+pvd86cb19a	F3	230	229	1	0	{"dsfd_qbank_N": 1}
+pvdc7d4221	F2	165	165	0	0	{}
+pve28d14fa	F4	142	141	1	0	{"dsfd_qbank_N": 1}
+pvea45273b	F2	165	164	1	0	{"dsfd_qbank_N": 1}
+pvee46d7b8	F1	176	176	0	0	{}
+pvf1512c16	F5	176	176	0	0	{}
+pvf724da2a	F4	149	149	0	0	{}
+pvf731e6ec	F6	234	234	0	0	{}
+pvf8d9f9e5	F2	167	167	0	0	{}
+pvfef7c177	F2	174	174	0	0	{}

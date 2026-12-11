@@ -1,0 +1,21 @@
+# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-10 22:05
+class	baseline_units	baseline_time	units_now	cleared	fix_route	job_id	note
+merged-deck-not-run	162	2026-12-10 13:41	167	-5	check-only	lane:COL-CREDIT	
+layout-to-replace	147	2026-12-10 13:41	150	-3	re-route	lane:COL-CREDIT	
+keepout	92	2026-12-10 13:41	91	1	ECO	lane:QC-PLACE	
+open-pins-cfg7_seq	65	2026-12-10 13:41	65	0	ECO	lane:COL-CREDIT	
+die-obligation	46	2026-12-10 13:41	58	-12	ECO	lane:DIE-QC	
+PRL	37	2026-12-10 13:41	37	0	re-route	lane:COL-CREDIT	
+router-DRC>0	29	2026-12-10 15:41	27	2	ECO	lane:S81-WIDEN-BIND	68 of the 97 at 13:41 were read from archived signoff.json (not cleared by a fix); re-baselined at 29 (28-29 real counts)
+no-die-bay-readback	14	2026-12-10 13:41	15	-1	check-only	lane:S81-WIDEN-BIND	
+equivalence-unproven	15	2026-12-10 13:41	15	0	check-only	lane:QC-STAGE	
+repair-controls-unproven	12	2026-12-10 13:41	12	0	check-only	lane:COL-CREDIT	
+signed-source-unverified	20	2026-12-10 13:41	12	8	re-sign-off	lane:RECORDS-HYGIENE	
+old-stack	12	2026-12-10 13:41	12	0	re-route	lane:KV-DISPATCH	
+slot-fit	12	2026-12-10 13:41	11	1	re-route	lane:QC-PLACE	
+pin-moved	8	2026-12-10 13:41	7	1	re-route	lane:S81-WIDEN-BIND	
+not-equivalent	4	2026-12-10 13:41	4	0	re-route	lane:QC-STAGE	
+slot-not-checked	4	2026-12-10 13:41	4	0	check-only	lane:KV-DISPATCH	
+gate-unverifiable	2	2026-12-10 13:41	2	0	re-sign-off	lane:RECORDS-HYGIENE	
+mdrc-recheck	2	2026-12-10 13:41	2	0	check-only	lane:HEAD-FIX	
+parameters-default	1	2026-12-10 13:41	1	0	re-route	lane:KV-AREA	

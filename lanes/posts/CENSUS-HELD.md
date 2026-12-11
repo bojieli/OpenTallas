@@ -1,0 +1,10 @@
+# CENSUS-HELD (2026-12-04) class UNCENSUSED/HELD, 18 S81 types (CLASS-OWNERS.tsv 17:45 PST)
+
+| family | n | types | why held | waits on rep / rep state | legit? | action |
+|---|---|---|---|---|---|---|
+| col (col_h10_r0_p4) | 2 | pvcc166a6d, pvd11cc58b | route hold col3-pg-omission-33aebeb712-1201 WAIT-STRUCTURE (variant-volume family hold); place/geom stage, plan 33aebeb712 current | col_h9_r2 pvdc7d4221 (ONEBUILD) + col_h9_r1 pv0bab1162 (P1 clock). ONEBUILD-v2 bind rc0 12-04 12:05; lock-step u_t6/7/8 go/f_prog gap closed (PASS 325 pins, mutants FAIL); rep not signed, not countable until SEATFIX passes | yes (owner rule: family hold until a rep signs) | keep; no release |
+| leaf | 14 | t13 t16 t17 t21 t25(cl431c660f, cl55642d17) t28 t29 t38 t47 t53(cl958451dd) t54(cl501e5681, cl706d9749) t67 | S81-LEAF-GEN hold, reason: leaf v2 daf7cdbe4f74 live but 866fe34574 v2 leaf kits fail GRT-0116 congestion in VP macro core; no measurement on type (t28 old plan 11-20, t53 failed floorplan global_place soft CS bank) | leaf probes t27 (stopped at pre-route triage, est -227 ps, limit -150) and t42 (held, no run); t12 (grt setup -59.6, not routed) and t23 re-place (grt hat_gate running, overflow 2559). No rep signed. REDESIGN-LEAF t74 court2 result 14:55: GRT 651 but setup -115 at GRT, failed; t35/t72 need restage/strip-tile, not built | yes (variant-volume leaf family hold) | keep; flag stale metadata |
+| kv_leaf | 2 | t1, t2 | same S81-LEAF-GEN hold text, none/none stage | same leaf reps | yes | keep; flag stale metadata |
+
+Findings: no hold is paperwork-only; none released (no gate-tool release is justified). Stale items for COORD: owner S81-LEAF-GEN eta 2026-12-04 12:00 is overdue and its lane was stopped (re-owned 12-03 18:01 to REDESIGN-LEAF); hold text should be re-dated to the rep probe results. t53 has its own defect (floorplan global_place failure) that belongs in the failure census when its family releases. t28 plan 224567138ab is not current.
+Evidence: CLASS-OWNERS.tsv cause_full + posts/REDESIGN-LEAF.md, posts/S81-COL-ONEBUILD-PREP.md.

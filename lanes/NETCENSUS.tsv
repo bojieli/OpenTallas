@@ -1,0 +1,464 @@
+# NETCENSUS-ALL static census 12-05 12:28: pred_* = PREDICTED by tools/netpipe a5eb1499f4c (placed frame, ideal clocks, inserter-only, no CTS/route); measured_setup_wns_ps = MEASURED (CLASS-OWNERS record); meas_frame_* = netpipe re-timing of the type's CTS/GRT/final DB
+die	type	family	cls	ts_cause	measured_setup_wns_ps	db_stage	db_host	mode	pred_flops	pred_area_um2	pred_wns_before	pred_wns_after	pred_nfail_before	pred_nfail_after	meas_frame_wns	meas_frame_nfail	residue	cat	note
+S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc13											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc9											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h10_r2__t1__cl8b686b3e	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc9											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc8											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h10_r2__t1__clac068e56	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT														CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	intel1											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc7											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	col_h#_r#__t#	WAITS-FAMILY-ROUTE	KNOWN-DEFECT														CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	col_h#_r#__t#	S81-COL-ONEBUILD-PREP	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc8											CANNOT-FUNCTIONAL-DEFECT	
+S81	col_h9_r2__t1__clce45cab5__pvb6ec679e	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc13											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pve0486b40	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pv6827937d	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pva8c07948	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD														CANNOT-HOLD	
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc8											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc9											CANNOT-HOLD	
+S81	col_h9_r2__t1__clce45cab5__pv9e92407b	col_h#_r#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	epyc9											CANNOT-HOLD	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	HOLD		3_place/5_1_grt/cts	intel1											CANNOT-HOLD	
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	col_h#_r#_p#__t#	UNCENSUSED/HOLD	HOLD		3_place/5_1_grt/cts	epyc8											CANNOT-HOLD	
+S81	serdes__t13	serdes__t#	S81-C5-LPL-LANDING	SETUP	-132.7	3_place/5_1_grt/cts	epyc7	iter	0	0.0	-223.8	-223.8	92	92	-76.8	1	{"LATCH-START": 1}	TOOL-NO-CUT	
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC														CANNOT-DRC	
+S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	DRC														CANNOT-DRC	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	col_h#_r#_p#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	col_h9_r2__t1__cl87f3ff59	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	ot_s81sl_leaf__t24__cl81374cd8	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	DRC		3_place/5_1_grt/cts	epyc13											CANNOT-DRC	
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	SETUP	-148.7	3_place/5_1_grt/cts	epyc10	iter	0	0.0	94.2	94.2	0	0	0.0	0	{}	TOOL-NO-CUT	
+S81	dsdv_slice_lepe_nh_mus_LP__t1	dsdv_slice_lepe_nh_mus_LP__t#	S81-C-LNLAND-CKPIN	DRC	-76.2	3_place/5_1_grt/cts	intel1	iter	0	0.0	-18.7	-18.7	0	0	5.6	0	{}	TOOL-NO-CUT	setup part only; CANNOT-DRC remains
+S81	dsdv_slice_lepe_mu_LP__t2	dsdv_slice_lepe_mu_LP__t#	S81-C-LNLAND-CKPIN	DRC	-78.4													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC	-71.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	col_h9_r1__t1__cl49d7a23e__pv36da905c	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC	-92.7	3_place/5_1_grt/cts	epyc9	iter										NOT-FINISHED	
+S81	col_h10_r1__t1__cl95b37463__pv0713a75a	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC	-76.7	3_place/5_1_grt/cts	epyc7	iter	0	0.0	48.9	48.9	0	0	65.8	0	{}	TOOL-NO-CUT	setup part only; CANNOT-DRC remains
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pvce76611c	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING	-60.4	3_place/cts	intel1	iter	0	0.0	18.5	18.5	0	0	-2.9	0	{}	TOOL-NO-CUT	
+S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING	-60.4	3_place/5_1_grt/cts	epyc13	iter	0	0.0	18.5	18.5	0	0	0.0	0	{}	TOOL-NO-CUT	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING	-189.5	3_place/5_1_grt/cts	intel1	iter	0	0.0	94.4	94.4	0	0	41.5	0	{}	TOOL-NO-CUT	
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvc1b82625	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place	epyc10											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvc93af856	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pveda1ecc9	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvee6f8140	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvf731e6ec	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc2											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv58f6356d	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc2											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv62bca836	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv70f04488	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pva7e46565	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pve273b259	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv2833ee2b	col_h#_r#__t#	WAITS-FAMILY-ROUTE	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pva119e808	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pve0bffaf8	col_h#_r#__t#	WAITS-FAMILY-ROUTE	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pvf9c773d5	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	ot_s81sl_leaf__t23	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	serdes__t1__clb45db5be	serdes__t#	S81-C5-LPL-LANDING	SETUP	-111.0	3_place/5_1_grt/cts	epyc9	iter	2357	857.1	-228.1	-229.7	75	76	-154.6	90	{"LATCH-START": 3, "LOGIC": 1}	PARTIAL-PREDICTED	
+S81	serdes__t3	serdes__t#	UNCENSUSED/RUNNING	RUNNING	-137.5	3_place/5_1_grt/cts	epyc7	iter	0	0.0	-214.2	-214.2	76	76	-149.6	10	{"LATCH-START": 3}	TOOL-NO-CUT	
+S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	col_h#_r#_p#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	col_h#_r#__t#	WAITS-FAMILY-ROUTE	SETUP	-218.8	3_place/5_1_grt/cts	epyc9	iter	0	0.0	50.3	50.3	0	0	69.0	0	{}	TOOL-NO-CUT	
+S81	serdes__t16	serdes__t#	UNCENSUSED/SETUP	SETUP	-224.1	3_place/5_1_grt/cts	epyc10	iter	0	0.0	-330.7	-330.7	230	230	-25.8	0	{}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t31	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	DRC	-92.0	3_place/5_1_grt/cts	epyc9	iter	1214	424.876	-22.8	-23.3	0	0	-103.6	12	{}	ADDRESSABLE-PREDICTED	placed frame already passed before insertion: not a predicted gain; setup part only; CANNOT-DRC remains
+S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	col_h#_r#_p#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	col_h#_r#_p#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r0_p6__t1__pv0012ba28	col_h#_r#_p#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED														NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r1__t1__cl49d7a23e__pv7466df46	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc2											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc13											CANNOT-DRC	
+S81	col_h9_r1__t1__clf32cde8d__pv387d6579	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv06a1adf6	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv2f87774f	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv467913cc	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv7a260fc0	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv7b8853b5	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv7c30fd4e	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv9cc104a8	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvaa9a1324	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvb11188eb	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvb3f647ea	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvb7e88dd2	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvd60e699f	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pve171243a	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc8											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvfb42a1ad	col_h#_r#__t#	UNCENSUSED/DRC	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	col_h#_r#__t#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc13											CANNOT-DRC	
+S81	ot_s81sl_leaf__t11	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	ot_s81sl_leaf__t24__cl2456157b	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	DRC		3_place/5_1_grt/cts	epyc13											CANNOT-DRC	
+S81	ot_s81sl_leaf__t55	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	DRC		3_place/5_1_grt/cts	epyc9											CANNOT-DRC	
+S81	ot_s81sl_leaf__t68	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	DRC		3_place/5_1_grt/cts	epyc13											CANNOT-DRC	
+S81	serdes__t12	serdes__t#	S81-C6-CHN-BOUNDARY	DRC		3_place/cts	epyc8											CANNOT-DRC	
+S81	ot_s81sl_leaf__t12	ot_s#sl_leaf__t#	WAITS-FAMILY-ROUTE	SETUP	-59.6	3_place/5_1_grt/cts	epyc10	iter	0	0.0	-131.2	-131.2	26	26	-59.6	3	{}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t15	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	DRC		3_place/5_1_grt/cts	epyc7											CANNOT-DRC	
+S81	dsdv_slice_lepw_mus_LP__t2	dsdv_slice_lepw_mus_LP__t#	S81-C-LNLAND-CKPIN	SETUP		3_place/5_1_grt/cts	epyc13											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	serdes__t1__clfe1f0815	serdes__t#	UNCENSUSED/SETUP	SETUP		3_place/cts	epyc7											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	dsdv_slice_lepw_mu_LP__t2	dsdv_slice_lepw_mu_LP__t#	S81-DSDV-D7-LEPRX	SETUP		3_place/5_1_grt/cts	intel1											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	ot_s81sl_leaf__t74	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	ot_s81sl_leaf__t53__clb66fa5cb	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	ot_s81sl_leaf__t27	ot_s#sl_leaf__t#	S81-LEAF-REP	SETUP		3_place/5_1_grt/cts	epyc10											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	serdes__t15__cla3d02796	serdes__t#	S81-C5-LPL-LANDING	SETUP		3_place/5_1_grt/cts	epyc10											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	ot_s81sl_leaf__t56	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP		3_place/5_1_grt/cts	epyc10											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	ot_s81sl_kv_leaf__t3	ot_s#sl_kv_leaf__t#	S81-LEAF-WAITS-REP	OVERFLOW		3_place/5_1_grt/cts	epyc9											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t1	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	HELD		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h10_r0_p4__t1__pv5b623e07	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r0_p4__t1__pvc9270d09	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r1__t1__cld01bb4ae	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pv8c197f8e	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING	-2.7	3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pvb3e2a60a	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED														NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pv35382794	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pv8995e794	col_h#_r#_p#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvb22875c0	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvbca8d846	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvc6e5797f	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p5__t1__pvf71da13a	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	col_h#_r#__t#	UNCENSUSED/RUNNING	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	intel1											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pva2370bfd	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	col_h#_r#__t#	UNCENSUSED/QUEUED	QUEUED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class QUEUED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc7											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv8b5a5980	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	eng__t1	eng__t#	S81-H-ENG-CONG	OVERFLOW	-2.9	3_place/cts	epyc13											CANNOT-CONGESTION	
+S81	ot_s81sl_kv_leaf__t4	ot_s#sl_kv_leaf__t#	S81-LEAF-WAITS-REP	OVERFLOW		3_place/cts	epyc13											CANNOT-CONGESTION	
+S81	ot_s81sl_kv_leaf__t5	ot_s#sl_kv_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-6.7	3_place/cts	epyc8											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t30	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	OVERFLOW	-1.5	3_place/cts	epyc9											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t32	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW		3_place/cts	epyc9											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t33	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW														CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t34	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-1.9	3_place/cts	epyc13											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t35	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW		3_place/cts	epyc13											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t46	ot_s#sl_leaf__t#	S81-LEAF-RINGHOP-HOLDPAD	RUNNING		3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	ot_s81sl_leaf__t59	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	HELD		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t6	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW		3_place	epyc8											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t60	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	OVERFLOW		3_place/cts	epyc13											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t69	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW		3_place/cts	epyc9											CANNOT-CONGESTION	
+S81	serdes__t4	serdes__t#	UNCENSUSED/RUNNING	RUNNING	-18.1	3_place/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	bk_sel__t2	bk_sel__t#	S81-H-BKSEL-CONG	OVERFLOW	-43.4													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	serdes__t2	serdes__t#	S81-C6-CHN-BOUNDARY	RUNNING	-46.8	3_place/cts	epyc8	iter	1143	407.219	-235.1	-328.8	78	84	-124.0	82	{"LATCH-START": 2}	PARTIAL-PREDICTED	
+S81	ot_s81sl_leaf__t66	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-63.0	3_place/cts	epyc10	iter	0	0.0	-260.2	-260.2	344	344	-57.1	1	{"LATCH-START": 1}	TOOL-NO-CUT	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t26	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-84.8	3_place/cts	epyc13	iter	128	44.79	34.0	33.0	0	0	-162.4	10	{"LATCH-START": 2}	ADDRESSABLE-PREDICTED	placed frame already passed before insertion: not a predicted gain
+S81	ot_s81sl_leaf__t75	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-108.9	3_place/cts	intel1	iter	603	211.425	-98.8	-101.0	1	1	-106.1	10	{"LOOP": 1}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	serdes__t14	serdes__t#	S81-H-SERDES-CONG	OVERFLOW	-114.8	3_place/cts	epyc9	iter	547	196.13	-215.5	-217.1	74	74	-119.4	5	{"LATCH-START": 2}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	serdes__t15__cla2127225	serdes__t#	S81-H-SERDES-CONG	OVERFLOW	-121.9	3_place/cts	epyc8	iter	551	192.981	-232.2	-232.2	171	173	-111.1	10	{"LOOP": 1, "LATCH-START": 2}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t10	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-140.0	3_place/cts	epyc9	iter	257	89.929	-109.4	-24.8	40	0	-98.5	28	{}	ADDRESSABLE-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t44__clf6cf8492	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-143.8	3_place/cts	epyc13	iter	664	234.374	-403.5	-403.5	2845	2845	-100.1	1698	{"LATCH-START": 3, "LATCH-END": 2, "LOGIC": 2}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t72	ot_s#sl_leaf__t#	S81-LEAF-FEEDTHRU-CONG	OVERFLOW	-157.2	3_place/cts	epyc13	iter	958	335.952	-307.1	-310.9	1912	2116	-89.9	12	{"WIRE": 1, "LOGIC": 1, "LATCH-START": 1}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t50	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-167.3	3_place/cts	epyc13	iter	684	239.535	47.2	45.2	0	0	-71.3	3	{}	ADDRESSABLE-PREDICTED	placed frame already passed before insertion: not a predicted gain; setup part only; CANNOT-CONGESTION remains
+S81	gunit__t1	gunit__t#	S81-C8-GUNIT	SETUP	-208.0	3_place/cts	epyc9	iter										TOOL-ERROR	loop_bound 1 Error: run.tcl, 807 invalid command name "NULL" netpipe: OpenROAD failed rc=1 (see /srv/opentallas-scratch2/NETCENSUS/out/gunit__t1/iter/loop.log)
+S81	ot_s81sl_leaf__t43	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	OVERFLOW	-241.6	3_place	epyc2	post	1243	436.919	-174.9	-174.8	25	7			{"WIRE": 3}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t36	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-267.5	3_place/cts	epyc13	iter	1	0.35	-195.0	-22.0	2	0	-240.8	2	{}	ADDRESSABLE-PREDICTED	
+S81	col_h9_r0_p5__t1__pv5c8f2166	col_h#_r#_p#__t#	UNCENSUSED/OVERFLOW	OVERFLOW	-306.8	3_place/cts	epyc10	iter	347	121.422	-285.4	-297.2	907	912	-293.5	1000	{"WIRE": 1}	PARTIAL-PREDICTED	setup part only; CANNOT-CONGESTION remains
+S81	ot_s81sl_leaf__t52	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	SETUP	-335.5	3_place/cts	epyc10	iter	16	5.599	-151.8	-157.5	5	5	-272.5	92	{"WIRE": 7, "LATCH-START": 3, "LOGIC": 2}	PARTIAL-PREDICTED	
+S81	dsdv_slice_c1x_C__t8	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	SETUP	-436.7	3_place/cts	epyc9	iter	13747	4907.847	-366.9	-240.1	3372	1804	-436.7	3956	{"LOGIC": 13, "WIRE": 9}	PARTIAL-PREDICTED	
+S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc2											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	dsdv_slice_c1x_C__t3	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	HELD		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	dsdv_slice_c3x_C__t1	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	HELD		3_place/cts	intel1											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	dsdv_slice_lepw_mu_C__t1	dsdv_slice_lepw_mu_C__t#	S81-DSDV-D3-XFIN-OUTREG	HELD		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	dsdv_slice_lepw_mus_C__t1	dsdv_slice_lepw_mus_C__t#	S81-DSDV-D3-XFIN-OUTREG	HELD		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	col_h10_r0_p1__t1__cl911743eb	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h10_r0_p4__t1__pvcc166a6d	col_h#_r#_p#__t#	UNCENSUSED/HELD	HELD		3_place	epyc8											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	col_h10_r0_p4__t1__pvd11cc58b	col_h#_r#_p#__t#	UNCENSUSED/HELD	HELD		3_place	epyc8											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pv799da6f8	col_h#_r#__t#	UNCENSUSED/ROUTE-NOT-LAUNCHED	ROUTE-NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	col_h#_r#__t#	WAITS-FAMILY-ROUTE	STAGE-FAIL		3_place	epyc10											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pv697f40c9	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place	epyc9											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pva2e3974f	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	STOPPED		3_place	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place	intel1											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl31d0dc4b	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	col_h#_r#_p#__t#	WAITS-FAMILY-ROUTE	HELD		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv47efee8f	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place	epyc10											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv637e5d47	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv88891f20	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place	epyc9											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvafa6f454	col_h#_r#__t#	UNCENSUSED/QUEUED	QUEUED		3_place	epyc8											NO-FAILING-MEASUREMENT	class QUEUED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL		3_place	intel1											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv14626557	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv40e9fb5a	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	intel1											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv4754d912	col_h#_r#__t#	UNCENSUSED/ROUTE-NOT-LAUNCHED	ROUTE-NOT-LAUNCHED		3_place	epyc8											NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv843b0fff	col_h#_r#__t#	WAITS-FAMILY-ROUTE	ROUTE-NOT-LAUNCHED		3_place	epyc8											NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pvb3258867	col_h#_r#__t#	UNCENSUSED/STOPPED	STOPPED		3_place	epyc8											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	ot_s81sl_leaf__t28	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD		3_place	epyc10											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t58	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-125.9	3_place	epyc8	post	0	0.0	-71.4	-71.4	2	2			{"WIRE": 2}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t7	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-136.3	3_place	epyc2	post	379	132.984	-78.4	-79.3	2	1			{"WIRE": 1}	PARTIAL-PREDICTED	
+S81	ot_s81sl_leaf__t57	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-143.4	3_place	epyc2	post										TOOL-ERROR	ile or directory: '/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/18a2688b741/items/ot_s81sl_leaf__t57/gen/ot_s81sl_leaf__t57/config.mk'
+S81	ot_s81sl_leaf__t22	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-239.1	3_place	epyc8	post	0	0.0	-220.9	-220.9	302	302			{"LATCH-END": 1}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t40__cl86ea32b3	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-245.6	3_place	epyc8	post	0	0.0	-200.7	-200.7	2	2			{"WIRE": 2}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t40__clf8bbdae1	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-268.8	3_place	epyc8	post	280	102.089	-222.1	-221.4	26	27			{"WIRE": 2, "LATCH-END": 2, "LOGIC": 1}	PARTIAL-PREDICTED	
+S81	ot_s81sl_leaf__t2	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	STAGE-FAIL	-401.4	3_place	epyc8	post	0	617.915	-401.4	-401.4	159	159			{"CLK-LATENCY": 1, "LATCH-END": 2}	TOOL-NO-CUT	
+S81	ot_s81sl_leaf__t65	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-468.5	3_place	epyc8	post	256	89.58	-408.3	-410.0	30	29			{"WIRE": 2, "LATCH-END": 1}	PARTIAL-PREDICTED	
+S81	ot_s81sl_leaf__t14	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	SETUP	-573.3	3_place	epyc8	post	1272	449.778	-511.9	-245.4	98	14			{"WIRE": 2}	PARTIAL-PREDICTED	
+S81	dsdv_slice_c1x_C__t5	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	HELD	-631.8	3_place	epyc2	post										TOOL-ERROR	
+S81	ot_s81sl_leaf__t70	ot_s#sl_leaf__t#	UNCENSUSED/SETUP	SETUP	-645.9	3_place	epyc13	post	1955	685.129	-902.0	-904.4	47	20			{"PORT-IN": 1, "LATCH-END": 1}	PARTIAL-PREDICTED	
+S81	dsdv_slice_c1x_C__t1	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	HELD	-752.7	3_place	epyc2	post	50475	18012.803	-752.7	-762.0	2791	656			{"LOGIC": 4, "LATCH-END": 7, "WIRE": 12, "LOOP": 1}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_rs__t6_rs	svc_hi_dsdv_svc_rs__t#_rs	S81-SVC-REACH	STAGE-FAIL	-854.8	3_place	epyc8	post	16840	8984.167	-854.8	-808.7	5048	3414			{"WIRE": 34, "LOGIC": 15, "PORT-IN": 1, "LOOP": 13, "LATCH-START": 1, "LATCH-END": 2}	PARTIAL-PREDICTED	
+S81	dsdv_slice_c1x_C__t6	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	SETUP	-879.2													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_rs__t2	svc_hi_dsdv_svc_rs__t#	S81-SVC-REACH	STAGE-FAIL	-1258.9	3_place	epyc8	post	15732	8720.765	-1258.9	-1202.2	3897	1841			{"LOOP": 10, "LOGIC": 24, "WIRE": 7, "CLK-LATENCY": 1}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_rs__t2_att	svc_hi_dsdv_svc_rs__t#_att	UNCENSUSED/SETUP	SETUP	-1769.7	3_place	epyc8	post	12576	6607.466	-1631.0	-2656.0	20005	20005			{"LOGIC": 20, "LOOP": 34, "CLK-LATENCY-FRAME": 10, "WIRE": 12}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	svc_hi_dsdv_svc_pvso_entry__t#_rs	S81-SVC-REACH	SETUP	-1820.4													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_rs__t4	svc_hi_dsdv_svc_rs__t#	S81-SVC-REACH	SETUP	-1872.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_rs__t1_rs	svc_hi_dsdv_svc_rs__t#_rs	S81-SVC-REACH	SETUP	-2145.8	3_place	epyc9	post	35131	12458.493	-2003.7	-1981.2	5124	59			{"LOOP": 5, "PORT-IN": 1, "WIRE": 5, "LOGIC": 2}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_rs__t4_att	svc_hi_dsdv_svc_rs__t#_att	S81-SVC-REACH	SETUP	-2443.5	3_place	epyc9	post	33639	15239.862	-2238.6	-1102.2	20272	20278			{"CLK-LATENCY-FRAME": 10, "LOOP": 56, "LOGIC": 18, "WIRE": 43, "PORT-IN": 1, "LATCH-END": 1, "CLK-LATENCY": 2}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_rs__t5_att	svc_hi_dsdv_svc_rs__t#_att	S81-SVC-REACH	SETUP	-2645.0													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_rs__t3_rs	svc_hi_dsdv_svc_rs__t#_rs	S81-SVC-REACH	SETUP	-2645.9													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_rs__t5	svc_hi_dsdv_svc_rs__t#	S81-SVC-REACH	SETUP	-2699.8													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_hi_dsdv_svc_pvso_entry__t2	svc_hi_dsdv_svc_pvso_entry__t#	S81-SVC-REACH	SETUP	-2739.5													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_lo_dsdv_svc_rs__t6	svc_lo_dsdv_svc_rs__t#	S81-SVC-REACH	SETUP	-3178.9	3_place	epyc10	post	83044	29370.244	-3031.3	-2824.9	20266	20323			{"LOOP": 128, "LOGIC": 42, "CLK-LATENCY-FRAME": 10, "WIRE": 58, "LATCH-END": 7}	PARTIAL-PREDICTED	
+S81	svc_lo_dsdv_svc_rs__t4	svc_lo_dsdv_svc_rs__t#	S81-SVC-REACH	SETUP	-3459.0	3_place	epyc10	post	34683	16908.732	-3265.3	-2388.9	20213	20215			{"LOGIC": 57, "LOOP": 120, "WIRE": 95, "CLK-LATENCY-FRAME": 9, "LATCH-END": 1}	PARTIAL-PREDICTED	
+S81	svc_lo_dsdv_svc_rs_w__t1	svc_lo_dsdv_svc_rs_w__t#	S81-SVC-REACH	SETUP	-3551.0	3_place	epyc8	post										NOT-FINISHED	stopped by lane NETCENSUS-ALL after >16 h without result
+S81	svc_lo_dsdv_svc_rs__t3	svc_lo_dsdv_svc_rs__t#	UNCENSUSED/SETUP	SETUP	-3899.3	3_place	epyc10	post	32451	18056.834	-4703.1	-4157.2	20078	20106			{"LOOP": 147, "LOGIC": 62, "WIRE": 66, "CLK-LATENCY-FRAME": 9, "LATCH-END": 1}	PARTIAL-PREDICTED	
+S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	svc_hi_dsdv_svc_pvso_entry__t#_rs	S81-SVC-REACH	SETUP	-4114.9													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	dsdv_slice_c1x_C__t7	dsdv_slice_c#x_C__t#	S81-DSDV-D4-LANDSEAT	SETUP	-4319.7													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_lo_dsdv_svc_rs__t5	svc_lo_dsdv_svc_rs__t#	S81-SVC-REACH	SETUP	-4888.0	3_place	epyc10	post	74044	34808.846	-4540.8	-5622.7	20606	20606			{"LOOP": 128, "LOGIC": 62, "CLK-LATENCY-FRAME": 10, "WIRE": 58, "LATCH-END": 2, "LATCH-START": 2}	PARTIAL-PREDICTED	
+S81	dsdv_slice_c1x_C__t9	dsdv_slice_c#x_C__t#	S81-DSDV-D1-XSRAM	SETUP	-5589.4													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	dsdv_slice_c1x_C__t10	dsdv_slice_c#x_C__t#	S81-DSDV-D3-XFIN-OUTREG	SETUP	-7256.0													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	dsdv_slice_c1x_C__t4	dsdv_slice_c#x_C__t#	S81-DSDV-D2-RINGSTOP	SETUP	-10069.0													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	dsdv_slice_kv512_C__t1	dsdv_slice_kv#_C__t#	S81-DSDV-D5-OLD-XG	SETUP	-10241.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	dsdv_slice_lepe_nh_mus_C__t1	dsdv_slice_lepe_nh_mus_C__t#	S81-DSDV-RINGSTOP-FENCE	OVERFLOW		3_place	epyc9											CANNOT-CONGESTION	
+S81	ot_s81sl_leaf__t53__cl958451dd	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	svc_hi_dsdv_svc_pvso_entry__t1	svc_hi_dsdv_svc_pvso_entry__t#	S81-SVC-REACH	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	svc_hi_dsdv_svc_rs__t1	svc_hi_dsdv_svc_rs__t#	UNCENSUSED/STOPPED	STOPPED														NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+S81	svc_hi_dsdv_svc_rs__t3	svc_hi_dsdv_svc_rs__t#	UNCENSUSED/ROUTE-NOT-LAUNCHED	ROUTE-NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+S81	svc_hi_dsdv_svc_rs__t6	svc_hi_dsdv_svc_rs__t#	UNCENSUSED/RUNNING	RUNNING														NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+S81	svc_lo_dsdv_svc_rs__t2	svc_lo_dsdv_svc_rs__t#	S81-D-SVC-MACRONAME	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv4937edd4	col_h#_r#__t#	UNCENSUSED/DRC	DRC														CANNOT-DRC	
+S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	col_h#_r#_p#__t#	UNCENSUSED/STOPPED	STOPPED	-46.6													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+S81	svc_lo_dsdv_svc_rs__t1	svc_lo_dsdv_svc_rs__t#	S81-D-SVC-MACRONAME	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	svc_lo_dsdv_svc_rs__t7	svc_lo_dsdv_svc_rs__t#	S81-D-SVC-MACRONAME	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	col_h#_r#__t#	UNCENSUSED/SETUP	SETUP														SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+S81	col_h10_r0_p4__t1__pv07945c1e	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h10_r0_p4__t1__pvd8c0565f	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	col_h#_r#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pvb49c16c8	col_h#_r#_p#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p1__t1__pvf9acce4c	col_h#_r#_p#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	col_h#_r#_p#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	col_h#_r#_p#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	col_h#_r#_p#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	col_h#_r#_p#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv082a7609	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv6398a5b7	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv7808008f	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv8241ebb8	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv87853a7e	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv8d617470	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pv9da72aa7	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pvb38a9d6c	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pvbdbd69f2	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pvde240d6d	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r0_p6__t1__pvea45abf3	col_h#_r#_p#__t#	UNCENSUSED/NEVER-LAUNCHED	NEVER-LAUNCHED														NO-FAILING-MEASUREMENT	class NEVER-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv49636389	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvac06e607	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv09b9967e	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pv37074264	col_h#_r#__t#	UNCENSUSED/STAGE-FAIL	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pvc6132d1e	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	col_h#_r#__t#	UNCENSUSED/NOT-LAUNCHED	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+S81	dsdv_slice_iq_C__t1	dsdv_slice_iq_C__t#	S81-DSDV-D5-OLD-XG	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	dsdv_slice_lepe_mu_C__t1	dsdv_slice_lepe_mu_C__t#	S81-DSDV-D2-RINGSTOP	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_kv_leaf__t1	ot_s#sl_kv_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_kv_leaf__t2	ot_s#sl_kv_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t13	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t16	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t17	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t21	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t25__cl431c660f	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t25__cl55642d17	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t29	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t3	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t37	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t38	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t39	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t4	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	ot_s#sl_leaf__t#__cl#ea#b#__sid#S	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t41	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t42	ot_s#sl_leaf__t#	S81-LEAF-REP	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t44__clf4ea6d4b	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t45	ot_s#sl_leaf__t#	WAITS-FAMILY-ROUTE	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t47	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t5	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t51	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t54__cl501e5681	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t54__cl706d9749	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t61	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t62	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t67	ot_s#sl_leaf__t#	UNCENSUSED/HELD	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t71	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t73	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t8	ot_s#sl_leaf__t#	S81-LEAF-WAITS-REP	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+S81	ot_s81sl_leaf__t9	ot_s#sl_leaf__t#	S81-LEAF-INHERENT-HICHAIN	HELD														NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+HEAD	hd_lep0N	hd_lep#N	HEAD-EAST-SPLIT	OVERFLOW		3_place/5_1_grt/cts	epyc13											CANNOT-CONGESTION	
+QC	cbf_q11	cbf_q#	QC-PG-UNPOWERED	PASS-NOT-COUNTED		3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class PASS-NOT-COUNTED: no setup number below -42 ps
+QC	cbf_q00__cl1b5a6458	cbf_q#	QC-PG-UNPOWERED	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc13											CANNOT-FUNCTIONAL-DEFECT	
+QC	slw_su_l1__clcc9d0155	slw_su_l#	QC-SL-NEARMISS	SETUP	-55.4	3_place/5_1_grt/cts	epyc13	iter	515	181.973	16.6	16.6	0	0	-120.0	121	{}	ADDRESSABLE-PREDICTED	placed frame already passed before insertion: not a predicted gain
+QC	sle_fw_v2__cl69f5e854	sle_fw_v#	QC-SL-NEARMISS	HOLD		3_place/5_1_grt/cts	intel1											CANNOT-HOLD	
+QC	cbn_q11__cl49ae4555	cbn_q#	QC-PG-UNPOWERED	SETUP	-135.1	3_place/5_1_grt/cts	epyc2	iter										TOOL-ERROR	netpipe: expected one results base under /srv/opentallas-scratch3/claude/ot-jobs/cbn_q11__cl49ae4555-route-dear-crayfish-2242556-1796388116/work, found 0
+QC	slw_su_l1__cla2a78701	slw_su_l#	QC-SL-NEARMISS	DRC	-42.6	3_place/5_1_grt/cts	epyc13	iter	0	0.0	16.8	16.8	0	0	-30.4	0	{}	TOOL-NO-CUT	setup part only; CANNOT-DRC remains
+QC	cbf_q00__cl870de686	cbf_q#	QC-PG-UNPOWERED	RUNNING		3_place	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	cbn_q01__cld9ff4c40	cbn_q#	QC-PG-UNPOWERED	RUNNING		3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	glue	glue	QC-GLUE-PERIOD	RUNNING		3_place/5_1_grt/cts	epyc2											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	sle_st_a_v2__pv4242de79	sle_st_a_v#	QC-SL-ST_A-CORNER	RUNNING	-4.3	3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	sle_su_l1__cl5ea486db	sle_su_l#	QC-SL-STATION-STRIP	RUNNING		3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	slw_fe_v1__clfe325744__cl08d14f0d	slw_fe_v#	QC-SL-FE-KNEE-CONG	RUNNING		3_place/5_1_grt/cts	epyc2											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	coll_core	coll_core	QC-COLL-STRUCT	OVERFLOW		3_place/5_1_grt/cts	epyc9											CANNOT-CONGESTION	
+QC	cbn_q00__cl622f65d2	cbn_q#	QC-PG-UNPOWERED	OVERFLOW		3_place/5_1_grt/cts	epyc10											CANNOT-CONGESTION	
+QC	cbf_q01_s2	cbf_q#_s#	QC-PG-UNPOWERED	DRC		3_place/5_1_grt/cts	intel1											CANNOT-DRC	
+QC	slw_su_c__cl92142dac	slw_su_c	QC-SU_C-SEAT	SETUP		3_place/5_1_grt/cts	epyc8											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+QC	cbx_q10__cl89936551_h	cbx_q#__cl#_h	QC-PG-UNPOWERED	SETUP		3_place/5_1_grt/cts	epyc10											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+QC	cbn_q00__cldbcda913	cbn_q#	QC-PG-UNPOWERED	SETUP		3_place/5_1_grt/cts	epyc10											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+QC	sle_ctl__cla4f6f12f	sle_ctl	QC-SLECTL-HC-STATION	RUNNING		3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+QC	sle_su_c	sle_su_c	QC-SU_C-SEAT	HELD		3_place/cts	epyc2											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+QC	slw_su_c__cl19bb38ef	slw_su_c	QC-SU_C-SEAT	HELD		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+QC	cbf_q00_s2	cbf_q#_s#	QC-PG-UNPOWERED	HELD		3_place	epyc8											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+QC	cbn_q01__clab6e67f2	cbn_q#	QC-PG-UNPOWERED	SETUP	-137.7	3_place	epyc8	post	0	0.0	-137.7	-137.7	4958	4958			{"CLK-LATENCY": 1, "LATCH-START": 3}	TOOL-NO-CUT	
+QC	cbn_q11__cl5cc92dfe	cbn_q#	QC-PG-UNPOWERED	SETUP	-138.0	3_place	epyc8	post	0	0.0	-138.0	-138.0	4	4			{"CLK-LATENCY": 1}	TOOL-NO-CUT	
+KV	kv3_sys_c	kv#_sys_c	KV-SYSC-ABI-CALENDAR	KNOWN-DEFECT		3_place/5_1_grt/cts	epyc7											CANNOT-FUNCTIONAL-DEFECT	
+KV	kv3_hg_v1p5	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	RUNNING	-124.7	3_place/5_1_grt/cts	epyc8	iter	3729	1333.326	-213.2	-200.8	793	80	-497.0	1347	{"WIRE": 14, "LOOP": 2, "LOGIC": 6, "LATCH-START": 2, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_hgi	kv#_hgi	KV-K2-ROUTABILITY	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+KV	kv3_hgi_v8	kv#_hgi_v#	WAITS-FAMILY-ROUTE	RUNNING		3_place/5_1_grt/cts	epyc9											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+KV	kv3_pv	kv#_pv	WAITS-FAMILY-ROUTE	RUNNING	-21.9	3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+KV	kv3_pv_v3e	kv#_pv_v#e	WAITS-FAMILY-ROUTE	RUNNING	-116.0	3_place/cts	intel1	iter	3692	1296.76	-243.7	-209.3	879	807	-299.2	517	{"LOGIC": 6, "LATCH-START": 3, "WIRE": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v8	kv#_pv_v#	WAITS-FAMILY-ROUTE	RUNNING		3_place/5_1_grt/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+KV	kv3_hgi_v2__cl2862d491	kv#_hgi_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-38.9	3_place/5_1_grt/cts	epyc10											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+KV	kv3_hgi_v2__cle0015330	kv#_hgi_v#	WAITS-FAMILY-ROUTE	STOPPED		3_place/5_1_grt/cts	epyc13											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+KV	kv3_pv_v1	kv#_pv_v#	WAITS-FAMILY-ROUTE	DRC		3_place/5_1_grt/cts	epyc10											CANNOT-DRC	
+KV	kv3_pv_v7	kv#_pv_v#	UNCENSUSED/DRC	DRC		3_place/cts	epyc10											CANNOT-DRC	
+KV	kv3_pv_v8e	kv#_pv_v#e	UNCENSUSED/STOPPED	STOPPED	-16.6	3_place/5_1_grt/cts	intel1											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+KV	kv3_hgi_v4	kv#_hgi_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-81.0	3_place/5_1_grt/cts	epyc13	iter	1592	567.658	-56.1	-157.1	23	46	-81.0	12	{}	PARTIAL-PREDICTED	
+KV	kv3_pv_v4e	kv#_pv_v#e	WAITS-FAMILY-ROUTE	STOPPED	-94.6	3_place/5_1_grt/cts	epyc9	iter	3696	1298.116	-260.3	-260.4	854	995	-315.5	466	{"LATCH-START": 5, "WIRE": 1, "PORT-IN": 3}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1__r88f4bfb40	kv#_hg_v#	WAITS-FAMILY-ROUTE	STOPPED	-106.7	3_place/5_1_grt/cts	epyc8	iter	5425	1929.167	-196.9	-183.1	498	76	-545.8	1570	{"WIRE": 10, "LOOP": 2, "LOGIC": 2}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1p3__r81da466fe	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	OVERFLOW		3_place/5_1_grt/cts	epyc8											CANNOT-CONGESTION	
+KV	kv3_hg_v1p3__r838481cd7	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	STOPPED	-121.8	3_place/5_1_grt/cts	epyc2	iter	5432	1924.764	-272.2	-196.3	495	55	-728.8	1736	{"WIRE": 13, "LOOP": 6, "LOGIC": 3, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v6ne	kv#_pv_v#ne	WAITS-FAMILY-ROUTE	STOPPED	-128.9	3_place/5_1_grt/cts	intel1	iter	2021	715.353	-178.0	-142.2	734	636	-128.9	117	{"LATCH-START": 6}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1p6	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	OVERFLOW		3_place/5_1_grt/cts	epyc8											CANNOT-CONGESTION	
+KV	kv3_pve	kv#_pve	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_pv_v2	kv#_pv_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	epyc13											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_pv_v5ne	kv#_pv_v#ne	WAITS-FAMILY-ROUTE	STOPPED	-162.9	3_place/5_1_grt/cts	epyc10	iter	5059	1772.155	-238.8	-247.0	664	741	-496.3	724	{"LATCH-START": 13, "LOGIC": 4, "LATCH-END": 1, "WIRE": 5, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_hgi_v3	kv#_hgi_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_hg	kv#_hg	WAITS-FAMILY-ROUTE	STOPPED	-175.1	3_place/5_1_grt/cts	epyc7	iter	3686	1310.173	-175.1	-253.9	112	293	-674.5	853	{"WIRE": 20, "LOGIC": 1, "LOOP": 1, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v6e	kv#_pv_v#e	WAITS-FAMILY-ROUTE	STOPPED	-179.0	3_place/5_1_grt/cts	intel1	iter	2439	867.408	-279.4	-282.6	930	769	-359.2	565	{"WIRE": 1, "LATCH-START": 5, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1__r8dffc461a	kv#_hg_v#	WAITS-FAMILY-ROUTE	OVERFLOW		3_place/5_1_grt/cts	epyc8											CANNOT-CONGESTION	
+KV	kv3_hgi_v7	kv#_hgi_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	intel1											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_hg_v1__r889141819	kv#_hg_v#	WAITS-FAMILY-ROUTE	OVERFLOW		3_place/5_1_grt/cts	epyc8											CANNOT-CONGESTION	
+KV	kv3_hgi_v1__cl141fc26e	kv#_hgi_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_pv_v3	kv#_pv_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_pv_v4	kv#_pv_v#	WAITS-FAMILY-ROUTE	SETUP		3_place/5_1_grt/cts	epyc9											SETUP-CLASS-NO-MEASURED-FAIL	class SETUP but no number below -42 ps in record; not run
+KV	kv3_hgi_v1__cl42bc8b12	kv#_hgi_v#	WAITS-FAMILY-ROUTE	UNKNOWN		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class UNKNOWN: no setup number below -42 ps
+KV	kv3_hgi_v5	kv#_hgi_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+KV	kv3_hgi_v6	kv#_hgi_v#	WAITS-FAMILY-ROUTE	STOPPED		3_place/cts	epyc9											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+KV	kv3_pv_v12e	kv#_pv_v#e	UNCENSUSED/UNKNOWN	UNKNOWN	-35.7	3_place/5_1_grt/cts	epyc7											NO-FAILING-MEASUREMENT	class UNKNOWN: no setup number below -42 ps
+KV	kv3_pv_v1e	kv#_pv_v#e	WAITS-FAMILY-ROUTE	RUNNING		3_place/cts	epyc8											NO-FAILING-MEASUREMENT	class RUNNING: no setup number below -42 ps
+KV	kv3_pv_v2e	kv#_pv_v#e	WAITS-FAMILY-ROUTE	STOPPED	-77.9	3_place/cts	epyc2	iter	1453	512.924	-259.7	-260.1	950	722	-435.1	666	{"PORT-IN": 2, "WIRE": 2, "LATCH-START": 3}	PARTIAL-PREDICTED	
+KV	kv3_pv_v5	kv#_pv_v#	WAITS-FAMILY-ROUTE	SETUP	-91.4	3_place/cts	epyc13	iter	997	348.972	-372.7	-191.7	1008	809	-202.0	332	{"WIRE": 5, "LATCH-START": 3}	PARTIAL-PREDICTED	
+KV	kv3_pv_v4ne	kv#_pv_v#ne	WAITS-FAMILY-ROUTE	STOPPED	-99.3	3_place/cts	intel1	iter	3439	1208.39	-231.9	-141.8	1099	698	-233.8	511	{"LATCH-START": 4, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_hub_Eo	kv#_hub_Eo	WAITS-FAMILY-ROUTE	SETUP	-110.4	3_place/cts	epyc9	iter	41	15.426	-387.3	-387.1	2876	2875	-275.2	144	{"WIRE": 3, "LATCH-END": 13}	PARTIAL-PREDICTED	
+KV	kv3_pv_v7e	kv#_pv_v#e	UNCENSUSED/STAGE-FAIL	STAGE-FAIL	-110.4	3_place/5_1_grt/cts	epyc10	iter	5887	2081.368	-903.2	-800.1	1795	983	-1496.5	7989	{"LOGIC": 18, "PORT-IN": 2, "LATCH-START": 22, "WIRE": 27, "LATCH-END": 4, "MACRO-ARC": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v2ne	kv#_pv_v#ne	WAITS-FAMILY-ROUTE	SETUP	-145.5	3_place/cts	intel1	iter	2971	1051.16	-210.6	-153.7	917	980	-345.2	598	{"LATCH-START": 7, "PORT-IN": 4}	PARTIAL-PREDICTED	
+KV	kv3_pv_v2n	kv#_pv_v#n	WAITS-FAMILY-ROUTE	SETUP	-214.7	3_place/cts	epyc10	iter	1830	643.62	-231.2	-233.5	724	729	-279.5	1318	{"LATCH-START": 9, "WIRE": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v3n	kv#_pv_v#n	WAITS-FAMILY-ROUTE	STOPPED	-216.9	3_place/cts	epyc2	iter	3239	1139.237	-283.6	-230.0	861	852	-336.1	225	{"LATCH-START": 9, "LOGIC": 1}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1p3__r8c662a835	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	SETUP	-279.4	3_place/cts	epyc8	iter	3854	1360.97	-273.4	-127.6	537	34	-301.9	4687	{"LATCH-START": 13, "LOOP": 6, "WIRE": 4, "LOGIC": 14}	PARTIAL-PREDICTED	
+KV	kv3_pv_v6n	kv#_pv_v#n	WAITS-FAMILY-ROUTE	STOPPED	-366.7	3_place/cts	epyc9	iter	2089	731.712	-139.4	-140.6	665	688	-419.7	2807	{"LATCH-START": 14, "WIRE": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v4n	kv#_pv_v#n	WAITS-FAMILY-ROUTE	SETUP	-374.3	3_place/cts	epyc13	iter	2198	792.758	-638.7	-509.1	8317	8518	-524.6	4377	{"LATCH-START": 8, "LATCH-END": 2, "LOGIC": 3, "WIRE": 2, "PORT-IN": 3}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1p4	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	RUNNING	-394.9	3_place/cts	epyc8	iter	4721	1685.477	-211.4	-177.4	467	14	-440.4	3806	{"LATCH-START": 12, "LOOP": 3, "LOGIC": 5, "WIRE": 6}	PARTIAL-PREDICTED	
+KV	kv3_hub_Wo	kv#_hub_Wo	WAITS-FAMILY-ROUTE	SETUP	-563.9	3_place/5_1_grt/cts	epyc10	iter	1128	396.62	-110.4	-102.3	955	952	-251.6	481	{"WIRE": 8, "LATCH-END": 3, "LOGIC": 2, "PORT-IN": 1}	PARTIAL-PREDICTED	
+KV	kv3_hg_v1p2	kv#_hg_v#p#	WAITS-FAMILY-ROUTE	RUNNING	-1137.9	3_place/cts	epyc9	iter	3664	1298.174	-289.9	-122.5	751	40	-342.9	637	{"WIRE": 7, "LOOP": 2, "LOGIC": 1}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-1144.0													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+KV	kv3_hub_Wi	kv#_hub_Wi	WAITS-FAMILY-ROUTE	SETUP	-1727.8	3_place/cts	epyc13	iter	10050	3629.254	-2179.7	-2182.9	44108	44204	-2077.0	27930	{"MACRO-ARC": 9, "LOOP": 64, "WIRE": 19, "LOGIC": 11, "LATCH-END": 87, "ARC-CELL": 4, "PORT-IN": 1, "LATCH-START": 1}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl23f6a148	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-239.3	3_place	epyc10	post	15806	6734.764	-320.2	-408.4	3138	1557			{"WIRE": 3, "LATCH-END": 67, "CLK-LATENCY": 2, "CLK-LATENCY-FRAME": 1, "LOOP": 3}	PARTIAL-PREDICTED	
+KV	kv3_pc_v3	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-262.1	3_place/5_1_grt/cts	epyc10	iter	3620	1292.459	-599.1	-497.8	737	570	-811.7	2539	{"LOGIC": 14, "WIRE": 28, "LOOP": 16, "LATCH-START": 1}	PARTIAL-PREDICTED	
+KV	kv3_pv_v12	kv#_pv_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-283.4	3_place/cts	epyc10	iter	4452	1564.084	-734.6	-496.1	2550	2059	-708.5	876	{"LOGIC": 23, "LATCH-START": 2, "WIRE": 3}	PARTIAL-PREDICTED	
+KV	kv3_pc__cl254f2e73__r8b421e514	kv#_pc	WAITS-FAMILY-ROUTE	SETUP	-283.6	3_place	epyc10	post	2174	1695.567	-388.4	-561.8	639	527			{"WIRE": 1, "LOOP": 9, "LATCH-END": 33, "CLK-LATENCY-FRAME": 2, "CLK-LATENCY": 1, "LOGIC": 1}	PARTIAL-PREDICTED	
+KV	kv3_hg_v3	kv#_hg_v#	WAITS-FAMILY-ROUTE	SETUP	-325.8	3_place/cts	epyc10	iter	4344	1545.116	-487.5	-389.2	1023	364	-564.3	1642	{"WIRE": 13, "LOGIC": 4, "LOOP": 2, "LATCH-START": 6}	PARTIAL-PREDICTED	
+KV	kv3_pc__cl254f2e73__r872e39b5a	kv#_pc	WAITS-FAMILY-ROUTE	SETUP	-350.8	3_place	epyc7	post	5261	1861.312	-447.1	-453.6	657	592			{"CLK-LATENCY-FRAME": 4, "LOOP": 4, "WIRE": 1, "LATCH-END": 35, "CLK-LATENCY": 3}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-395.3	3_place	epyc13	post	13009	5699.103	-518.4	-501.2	4894	1861			{"LOOP": 23, "CLK-LATENCY-FRAME": 2, "WIRE": 7, "LATCH-END": 64, "CLK-LATENCY": 6, "LOGIC": 2}	PARTIAL-PREDICTED	
+KV	kv3_pv_v3ne	kv#_pv_v#ne	WAITS-FAMILY-ROUTE	STAGE-FAIL	-463.4	3_place/cts	intel1	iter	1514	530.129	-957.3	-958.1	783	516	-1115.7	2465	{"LOGIC": 6, "LATCH-START": 20, "WIRE": 2}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl7f648944__r817e6c402	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-540.1	3_place	epyc9	post	15355	6581.266	-652.1	-681.7	3865	1386			{"CLK-LATENCY-FRAME": 2, "LOOP": 8, "LATCH-END": 63, "CLK-LATENCY": 2, "LOGIC": 1, "WIRE": 1}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl7f648944__r8422a4b86	kv#_pc_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-603.4	3_place	intel1	post	10236	4715.245	-603.4	-650.0	6892	2079			{"CLK-LATENCY-FRAME": 2, "LOOP": 21, "WIRE": 17, "LATCH-END": 66, "CLK-LATENCY": 5, "LOGIC": 2}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl7f648944__r8c6505067	kv#_pc_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-887.6	3_place	epyc10	post	17567	6219.609	-887.6	-904.2	6148	2852			{"LOOP": 29, "CLK-LATENCY-FRAME": 2, "WIRE": 16, "LOGIC": 2, "LATCH-END": 64, "CLK-LATENCY": 7}	PARTIAL-PREDICTED	
+KV	kv3_pv_v1n	kv#_pv_v#n	WAITS-FAMILY-ROUTE	STAGE-FAIL	-922.9	3_place/cts	epyc10	iter	6938	2482.697	-1241.5	-722.9	3818	1420	-1303.0	5465	{"LOGIC": 6, "LATCH-START": 15, "WIRE": 3}	PARTIAL-PREDICTED	
+KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	kv#_pc_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL	-1056.7	3_place	intel1	post										NOT-FINISHED	
+KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-1100.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	kv#_pc_v#	WAITS-FAMILY-ROUTE	SETUP	-1829.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+KV	kv3_pv_v5e	kv#_pv_v#e	UNCENSUSED/STOPPED	STOPPED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STOPPED: no setup number below -42 ps
+KV	kv3_pv_v5n	kv#_pv_v#n	UNCENSUSED/ROUTE-NOT-LAUNCHED	ROUTE-NOT-LAUNCHED		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_hub_C	kv#_hub_C	WAITS-FAMILY-ROUTE	HELD		3_place/cts	epyc2											NO-FAILING-MEASUREMENT	class HELD: no setup number below -42 ps
+KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	kv#_pc_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r87bd89c1f	kv#_pc_v#	WAITS-FAMILY-ROUTE	ROUTE-NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8f64f1de3	kv#_pc_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL														NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+KV	kv3_pv_v6	kv#_pv_v#	WAITS-FAMILY-ROUTE	STAGE-FAIL		3_place/cts	epyc10											NO-FAILING-MEASUREMENT	class STAGE-FAIL: no setup number below -42 ps
+KV	kv3_pc__cl5a95b461__r85c02c25c	kv#_pc	WAITS-FAMILY-ROUTE	STAGE-FAIL	-246.3													SETUP-FAIL-NO-DATABASE	no placed database found on any fleet host
+KV	kv3_pc__cl5a95b461__r882954158	kv#_pc	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl4ea58a5c__r884969661	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r825eb3cd0	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8898d69cf	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8b2213035	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8e08b358d	kv#_pc_v#	WAITS-FAMILY-ROUTE	NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class NOT-LAUNCHED: no setup number below -42 ps
+KV	kv3_pc_v1__cl7f648944__r8e7d31598	kv#_pc_v#	WAITS-FAMILY-ROUTE	ROUTE-NOT-LAUNCHED														NO-FAILING-MEASUREMENT	class ROUTE-NOT-LAUNCHED: no setup number below -42 ps

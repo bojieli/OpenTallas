@@ -1,0 +1,430 @@
+# 2026-12-07 05:44 FLEET: every stage-1-open unit by cause
+die	owner	unit	class	detail
+S81	S81-BLOCKS	bk_sel__t2	1 BUILDING	
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl574cc59d__pv67036687	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p1__t1__cl911743eb	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pv07945c1e	3 COLUMN one-example / tile-composed (owner rule: kept)	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pv5b623e07	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pvc9270d09	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pvcc166a6d	1 BUILDING	
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pvd11cc58b	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r0_p4__t1__pvd8c0565f	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv0713a75a	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv69c7e9a6	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv6a7ae122	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv74ebbc00	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv799da6f8	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pv86f5e3b9	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pva3a8bfd1	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pvce76611c	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pve28d14fa	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h10_r1__t1__cl95b37463__pvf724da2a	1 BUILDING	
+S81	S81-COLUMNS	col_h10_r1__t1__cld01bb4ae	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD, owner frame one example 
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pv697f40c9	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pv8c197f8e	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pva2e3974f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pvb3e2a60a	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pvb49c16c8	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p1__t1__pvf9acce4c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl0045af7b__pva2793873	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl0045af7b__pve183b536	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl31d0dc4b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pv35382794	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pv5c8f2166	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pv8995e794	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvb22875c0	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvbca8d846	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvc1b82625	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvc6e5797f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvc93af856	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pveda1ecc9	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvee6f8140	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvf71da13a	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p5__t1__pvf731e6ec	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv0012ba28	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv082a7609	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv6398a5b7	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv7808008f	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv8241ebb8	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv87853a7e	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv8d617470	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pv9da72aa7	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pvb38a9d6c	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pvbdbd69f2	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pvde240d6d	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r0_p6__t1__pvea45abf3	2 NO-CURRENT-PLAN-ROW	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	3 COLUMN one-example / tile-composed (owner rule: kept)	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv0a45e191	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv0bab1162	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv11c696bc	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv152ea348	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv1c15776f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv36da905c	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv4108910d	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv461b5256	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv47efee8f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv49636389	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv534ef85e	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv58f6356d	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv62bca836	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv637e5d47	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv70f04488	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv7466df46	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv87d52780	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv88891f20	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pva2370bfd	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pva7e46565	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvac06e607	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvadb6c679	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvadbd1880	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvafa6f454	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvbb600efe	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvc22584f3	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvc382fb14	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pve273b259	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvebe696ff	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pv387d6579	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pv48cfde67	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pv63f488e9	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pvd9381c1d	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r1__t1__clf32cde8d__pvee46d7b8	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__cl774acf45__pvea45273b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__cl87f3ff59	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clb8d86cd5__pv8d57997d	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clb8d86cd5__pv982ec12c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clb8d86cd5__pvf1445dce	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clc9ad8f7e__pvf079625b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	3 COLUMN one-example / tile-composed (owner rule: kept)	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv06a1adf6	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv09b9967e	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv14626557	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv1aac64f0	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv22267ca0	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv2833ee2b	3 COLUMN one-example / tile-composed (owner rule: kept)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv2f87774f	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv31e47bd5	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv37074264	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv40e9fb5a	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv467913cc	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv4754d912	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv4937edd4	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv6827937d	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv7a260fc0	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv7b8853b5	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv7c30fd4e	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv843b0fff	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv8b5a5980	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv9a22736e	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv9cc104a8	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pv9e92407b	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pva119e808	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvaa9a1324	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvb11188eb	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvb3258867	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvb3f647ea	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvb6ec679e	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvb7e88dd2	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvc6132d1e	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvd2454d1a	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvd60e699f	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pve0486b40	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pve0bffaf8	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pve171243a	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvf390b1f5	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvf57acd2b	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvf9c773d5	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvfb42a1ad	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-COLUMNS	col_h9_r2__t1__clce45cab5__pvfd79e8b6	3 COLUMN one-example / tile-composed (owner rule: kept)	STRUCT-STOP STRUCTURAL [owner COL-CREDIT]: COL-CREDIT N-N (COORD): type is covered by tile
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t10	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t3	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t4	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t5	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t6	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t7	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t8	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c1x_C__t9	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_c3x_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_iq_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_kv512_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepe_mu_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepe_mu_LP__t2	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepe_nh_mus_C__t1	15 other FAIL/FLOW	tool / Tcl error @place: FAIL_route make exit N: N_N_place_gp.log: Error: global_place.tcl
+S81	S81-BLOCKS	dsdv_slice_lepe_nh_mus_LP__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepw_mu_C__t1	2 NO-CURRENT-PLAN-ROW	S81-PG-UNPOWERED
+S81	S81-BLOCKS	dsdv_slice_lepw_mu_LP__t2	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepw_mus_C__t1	1 BUILDING	
+S81	S81-BLOCKS	dsdv_slice_lepw_mus_LP__t2	15 other QUEUE-FAIL/ROUTING	drt-nopath: drc N DRT-NOPATH net netN: FAIL_route [ERROR DRT-N] Maze Route cannot find pat
+S81	S81-BLOCKS	eng__t1	1 BUILDING	
+S81	S81-BLOCKS	gunit__t1	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_kv_leaf__t1	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_kv_leaf__t2	15 other FAIL/RTL	RTL hierarchy / undriven / multi-driven at gen (GEN_LINT) @gen_lint: - GEN_LINT FAIL rtl_c
+S81	S81-BLOCKS	ot_s81sl_kv_leaf__t3	5 CANCELLED PLAN	STRUCT-STOP GEOMETRY [owner SN-DISPATCH]: base-outline route stopped by the GRT overflow r
+S81	S81-BLOCKS	ot_s81sl_kv_leaf__t4	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_kv_le
+S81	S81-BLOCKS	ot_s81sl_kv_leaf__t5	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_kv_le
+S81	S81-BLOCKS	ot_s81sl_leaf__t1	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t10	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t11	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t12	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t13	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t14	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t15	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t16	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t17	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t2	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t21	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t22	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t23	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t24__cl2456157b	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t24__cl81374cd8	5 CANCELLED PLAN	STRUCT-STOP GEOMETRY [owner SN-DISPATCH]: base-outline route stopped by the GRT overflow r
+S81	S81-BLOCKS	ot_s81sl_leaf__t25__cl431c660f	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t25__cl55642d17	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t26	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t27	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t28	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t29	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t3	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t30	15 other QUEUE-FAIL/FLOW	route-make-fail: FAIL_route make exit N: N_N_grt.log: Error: global_route.tcl, N GRT-N glo
+S81	S81-BLOCKS	ot_s81sl_leaf__t31	13 built, awaiting credit	
+S81	S81-BLOCKS	ot_s81sl_leaf__t32	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t33	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t34	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t35	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t36	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t37	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t38	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t39	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t4	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t40__cl86ea32b3	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t40__clf8bbdae1	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t41	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t42	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t43	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t44__clf4ea6d4b	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t44__clf6cf8492	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t45	11 placement diverged (HPWL)	tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: global placement left at HPWL Ne
+S81	S81-BLOCKS	ot_s81sl_leaf__t46	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t47	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t5	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t50	15 other QUEUE-FAIL/FLOW	route-make-fail: FAIL_route make exit N: N_N_grt.log: Error: global_route.tcl, N GRT-N glo
+S81	S81-BLOCKS	ot_s81sl_leaf__t51	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t52	15 other FAIL/FLOW	synth (yosys) stop inside the place stage @place: OT-RUN-EVIDENCE .<p>: read_sdc <p>
+S81	S81-BLOCKS	ot_s81sl_leaf__t53__cl958451dd	5 CANCELLED PLAN	STRUCT-STOP GEOMETRY [owner SN-DISPATCH]: base-outline route stopped by the GRT overflow r
+S81	S81-BLOCKS	ot_s81sl_leaf__t53__clb66fa5cb	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t54__cl501e5681	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t54__cl706d9749	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t55	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t56	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t57	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t58	13 built, awaiting credit	
+S81	S81-BLOCKS	ot_s81sl_leaf__t59	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t6	11 placement diverged (HPWL)	tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: global placement left at HPWL Ne
+S81	S81-BLOCKS	ot_s81sl_leaf__t60	13 built, awaiting credit	
+S81	S81-BLOCKS	ot_s81sl_leaf__t61	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t62	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t65	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t66	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t67	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t68	15 other FAIL/FLOW	tool / Tcl error @place: FAIL_route make exit N: N_N_place_gp.log: Error: global_place.tcl
+S81	S81-BLOCKS	ot_s81sl_leaf__t69	15 other QUEUE-FAIL/ROUTING	grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_sNsl_leaf_
+S81	S81-BLOCKS	ot_s81sl_leaf__t7	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t70	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t71	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t72	11 placement diverged (HPWL)	tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: global placement left at HPWL Ne
+S81	S81-BLOCKS	ot_s81sl_leaf__t73	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t75	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t8	1 BUILDING	
+S81	S81-BLOCKS	ot_s81sl_leaf__t9	1 BUILDING	
+S81	S81-BLOCKS	serdes__t12	5 CANCELLED PLAN	STRUCT-STOP GEOMETRY [owner SN-DISPATCH]: base-outline route stopped by the GRT overflow r
+S81	S81-BLOCKS	serdes__t13	15 other FAIL/FLOW	KIT_INPUT_MISSING: a kit input exists on no die host; restore it or repoint the die config
+S81	S81-BLOCKS	serdes__t14	1 BUILDING	
+S81	S81-BLOCKS	serdes__t15__cla2127225	1 BUILDING	
+S81	S81-BLOCKS	serdes__t15__cla3d02796	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+S81	S81-BLOCKS	serdes__t16	1 BUILDING	
+S81	S81-BLOCKS	serdes__t1__clfe1f0815	12 unit ended with no verdict (stopped mid-stage)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+S81	S81-BLOCKS	serdes__t2	1 BUILDING	
+S81	S81-BLOCKS	serdes__t3	1 BUILDING	
+S81	S81-BLOCKS	serdes__t4	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+S81	S81-BLOCKS	svc_hi_dsdv_svc_pvso_entry__t1	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_pvso_entry__t1_rs	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_pvso_entry__t2	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_pvso_entry__t2_rs	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t1	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t1_rs	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t2	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t2_att	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t3	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t3_rs	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t4	2 NO-CURRENT-PLAN-ROW	S81DISP-D-HELD-PRIVATE-M9-ROUTE
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t4_att	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t5	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t5_att	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t6	1 BUILDING	
+S81	S81-BLOCKS	svc_hi_dsdv_svc_rs__t6_rs	1 BUILDING	
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t1	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t2	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t3	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t4	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t5	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t6	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs__t7	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+S81	S81-BLOCKS	svc_lo_dsdv_svc_rs_w__t1	8 macro placement error (MPL)	tool / Tcl error @place: Error: macro_place.tcl, N MPL-N
+HEAD	HEAD-BLOCK	hd_lep0N	2 NO-CURRENT-PLAN-ROW	HEAD-EAST-SPLIT
+QC	QC	cbf_q00_s2	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+QC	QC	cbf_q01_s2	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+QC	QC	cbn_q00__cl622f65d2	1 BUILDING	
+QC	QC	cbn_q00__cldbcda913	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+QC	QC	cbx_q10__cl89936551	13 built, awaiting credit	signed off, archived epycN:<p> flow flow-<h>-lv-qc
+QC	QC	cbx_q10__cl89936551_h	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+QC	QC	cbx_q10__cl94a12200_h	2 NO-CURRENT-PLAN-ROW	QC-CB-RUNNING
+QC	QC	coll_core	2 NO-CURRENT-PLAN-ROW	QC-COLL-STRUCT
+QC	QC	sle_ctl__cla4f6f12f	10 kit not self-contained	KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging @gen: <p>
+QC	QC	sle_fe_v2	2 NO-CURRENT-PLAN-ROW	UNCENSUSED/RUNNING
+QC	QC	sle_fw_v3	2 NO-CURRENT-PLAN-ROW	UNCENSUSED/RUNNING
+QC	QC	sle_su_c	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+QC	QC	slw_su_c__cl19bb38ef	14 queue rejected: kit dir missing	queue row rejected: kit dir missing
+QC	QC	slw_su_c__cl92142dac	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_hg	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_hg_v1__r889141819	15 other FAIL/INFRA	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+KV	KV	kv3_hg_v1__r88f4bfb40	15 other FAIL/INFRA	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+KV	KV	kv3_hg_v1__r8dffc461a	9 input missing	INPUT-MISSING <p> @kit_rtl: the input is on no host; no retry until the inputs change
+KV	KV	kv3_hg_v1p2	15 other FAIL/INFRA	infra (ssh transport) @kit_snap: kex_exchange_identification: read: Connection reset by pe
+KV	KV	kv3_hg_v1p3__r81da466fe	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_hg_v1p3__r838481cd7	15 other FAIL/INFRA	OOM (host earlyoom SIGTERM<p> victim, make Error N<p> / rc N<p>: not a design result, auto
+KV	KV	kv3_hg_v1p3__r8c662a835	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_hg_v1p4	15 other FAIL/INFRA	infra (ssh transport) @kit_snap: kex_exchange_identification: read: Connection reset by pe
+KV	KV	kv3_hg_v1p5	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_hg_v1p6	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_hg_v3	9 input missing	INPUT-MISSING <p> @kit_rtl: the input is on no host; no retry until the inputs change
+KV	KV	kv3_hgi	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hgi unroutable on the old stack; waits for the N-layer represe
+KV	KV	kv3_hgi_v1__cl141fc26e	15 other FAIL/INFRA	infra @place: FAIL_route make exit N (see run_place.log)
+KV	KV	kv3_hgi_v1__cl42bc8b12	9 input missing	INPUT-MISSING <p> @kit_rtl: the input is on no host; no retry until the inputs change
+KV	KV	kv3_hgi_v2__cl2862d491	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+KV	KV	kv3_hgi_v2__cle0015330	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hgi unroutable on the old stack; waits for the N-layer represe
+KV	KV	kv3_hgi_v3	14 queue rejected: kit dir missing	queue row rejected: kit dir missing
+KV	KV	kv3_hgi_v4	15 other FAIL/FLOW	kit snapshot could not be built, copied or verified @kit_snap: KIT-SNAP snapshot failed on
+KV	KV	kv3_hgi_v5	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFL
+KV	KV	kv3_hgi_v6	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_hgi_v7	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hgi unroutable on the old stack; waits for the N-layer represe
+KV	KV	kv3_hgi_v8	14 queue rejected: kit dir missing	queue row rejected: kit dir missing
+KV	KV	kv3_hub_C	2 NO-CURRENT-PLAN-ROW	WAITS-FAMILY-ROUTE
+KV	KV	kv3_hub_Eo	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_hub_Wi	15 other FAIL/PLAN	plan geometry / site @place: Error: pdn.tcl, N PDN-N
+KV	KV	kv3_hub_Wo	1 BUILDING	
+KV	KV	kv3_pc__cl254f2e73__r872e39b5a	1 BUILDING	
+KV	KV	kv3_pc__cl254f2e73__r8b421e514	1 BUILDING	
+KV	KV	kv3_pc__cl5a95b461__r85c02c25c	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pc__cl5a95b461__r882954158	1 BUILDING	
+KV	KV	kv3_pc_v1__cl23f6a148	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	1 BUILDING	
+KV	KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	1 BUILDING	
+KV	KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	1 BUILDING	
+KV	KV	kv3_pc_v1__cl4ea58a5c__r884969661	1 BUILDING	
+KV	KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	1 BUILDING	
+KV	KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r817e6c402	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8422a4b86	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r87bd89c1f	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8898d69cf	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8b2213035	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8c6505067	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pc_v1__cl7f648944__r8e08b358d	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8e7d31598	1 BUILDING	
+KV	KV	kv3_pc_v1__cl7f648944__r8f64f1de3	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pc_v3	1 BUILDING	
+KV	KV	kv3_pv	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v1	15 other RETRY-INFRA/INFRA	INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an atte
+KV	KV	kv3_pv_v12	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v12e	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v1e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v1n	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v2	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v2e	12 unit ended with no verdict (stopped mid-stage)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+KV	KV	kv3_pv_v2n	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v2ne	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v3	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v3e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v3n	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v3ne	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v4	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v4e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v4n	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v4ne	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v5	12 unit ended with no verdict (stopped mid-stage)	unclassified failure @src_manifest (see log): SRC_MANIFEST OK <h> main <h> files N
+KV	KV	kv3_pv_v5e	15 other RETRY-INFRA/INFRA	INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an atte
+KV	KV	kv3_pv_v5n	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v5ne	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v6	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v6e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v6n	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v6ne	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v7	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pv_v7e	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v8	5 CANCELLED OPERATOR	CANCEL [owner KV-DISPATCH]: hg<p> unroutable on MN-MN at today's size (LAYERS-MNMN layer t
+KV	KV	kv3_pv_v8e	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N
+KV	KV	kv3_pve	7 KIT_PREFLIGHT FAIL	kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N

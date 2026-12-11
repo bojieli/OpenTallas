@@ -1,0 +1,4078 @@
+# CODEX3-SPINE
+
+## EXTRACTED | 2026-12-07 02:44 UTC
+
+- h9r2. The lane-owned physical generator now emits `create_clock -name fclk_in_cland_dn_0 -period 833.0000 [get_ports fclk_in_cland_dn_0]` in `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/constraint.sdc`. The exact original inner cut remains byte-identical. The inverse data-slice check printed `SPINE PORT REMAP PASS ot_s81_spine_h9r2__t1: forwarded_clocks=1 unchanged_inner_wrapper=1` at 02:43:41 UTC in epyc13 `CODEX3-SPINE/port_remap.log`. The route job on epyc10 printed `ot-heavy: admitted on civil-redfish as oth-ubuntu-3134124-1796611382` at 02:43 UTC in `h9r2/route.log`. Native synthesis logs exist.
+- h9r0a / h9r0b1 / h9r0b2 / h9r0c. Old saved preflight reproduced `module_closure: module dsfd_cfifo_crs4 ... has no definition in VERILOG_FILES`. Corrected kits all report `KIT_PREFLIGHT PASS issues 0` in epyc13 `<kind>/closure_local.log` after the 02:43 UTC admission. The last transitive dependency was `RTL-CLOSURE ot_s81_land <- .../s81_dv/land/ot_s81_land.sv`. The exact-lane route controllers were started with eligible hosts epyc9, epyc10, epyc13. Their logs are `<kind>/route.log` on epyc13. The remapping files `<kind>/port_remap.json` identify scalar forwarded clocks and the original bus-bit indices for composition.
+- Flat h10r0/r1. The gapped-plan trial was stopped before kit generation by `REFUSED BIND-PLAN-MISMATCH` in epyc8 `flat/*/route.log` at 02:40–02:41 UTC. The corrected arm uses exact G2g bind/plan identity. Its epyc8 `flat-bound/*/route.log` printed `KW_ACTION_CACHE on: front-end stages gen, gen_lint, kit_rtl, kit_topology, preflight, type_overlay run as cached actions` at 02:43–02:44 UTC. No Stage-1 export has been credited.
+
+All lane artifacts use `/srv/opentallas-scratch2/claude/CODEX3-SPINE`. Route controllers are separate from the existing SPINE-H10 / TILES2 jobs.
+
+
+### EXTRACTED | Root-cause update, 2026-12-07 03:09 UTC
+
+- Static kit preflight passed before native lint exposed an invalid old cut. Epyc10 `h9r0a/corrected/gen/ot_s81_spine_h9r0a__t1/rtl_lint.log` reported “multiple conflicting drivers” for `i_cland_ft0_i`, driven by both “port q[1104] of cell u_cland_ft0_i” and “module input i_cland_ft0_i[1104]”. The sibling logs report the same defect class on cascaded landing outputs and CFIFO outputs. The direction-aware re-cut carries these drivers inside the spine or exposes real outbound terminal bits. It also stages the gated-slot implementation `ot_hdc_cg.sv`.
+- Recomposition, including rejection of a swapped-input-bit mutation, reports `RECUT PROOF PASS 1526 152502` for h9r0a, `RECUT PROOF PASS 1374 146132` for h9r0b1, `RECUT PROOF PASS 1333 146065` for h9r0b2 in epyc10 `<kind>/recut_proof.log` at 02:52–02:53 UTC, and `RECUT PROOF PASS 1457 128855` for h9r0c in `h9r0c/recut_actual.log` at 02:52 UTC. Native `<kind>/recut/gen/<module>/rtl_lint.json` records `"verdict": "PASS", "rc": 0` at 02:57:40Z, 02:57:30Z, 02:58:38Z and 02:57:59Z respectively. Use these recut kits and their `cut_bus_map.json` for composition. The initial h9r0 port-remap artifacts describe the rejected cut.
+- Independent h9r2 placement arm epyc9 `h9r2-paid-iop/prepare.log` records `PAID IOP REUSED sha256=b410035c9006f7c9e51bbce31a4062f812e8afdb15aa9a32ee8e1cfe36050c2d` at 03:07:08Z. Its `route.log` says `will queue: admits 10 GB < 32 GB` at 03:07 UTC. The original h9r2 arm remains in native placement on epyc10. The native runtime route profile uses ot6.
+
+
+## EXTRACTED | 2026-12-07 03:11:19Z
+
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 02:59:59Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 02:55:49Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2377818-1796611581): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 02:59:57Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 02:55:45Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2374896-1796611579): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:01:18Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 02:58:14Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2379049-1796611582): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:59:53Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:54:49Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2387736-1796611593): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 02:59:10Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 02:54:31Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2372515-1796611576): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:08:54Z, `h9r2-paid-iop/route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-321146-1796612870): exit 12`.
+- h9r2 paid IOP on epyc9, 2026-12-07 02:51:47Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_2_place_iop.log` — `Design area 34806 um^2 8% utilization.`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 03:09:39Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.559, keep resizer changes at: 0.25, HPWL: 1689979107`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:32Z, `h9r0a/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3717680-1796612200): exit 1`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:08:14Z, `h9r0b1/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3730088-1796612212): exit 1`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:10:35Z, `h9r0b2/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3746209-1796612227): exit 1`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:08:16Z, `h9r0c/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3734329-1796612216): exit 1`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 03:36:23Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:14Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 02:55:49Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2377818-1796611581): exit 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:24Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 84 - 48 headroom - 30 expected growth of 71 running [stage peaks 210 GB over 35 build procs] (x0) - 0 unstarted = 7 GB vs expected peak 13 GB of class 'rt_launch_tree.sh:]' (p90 of its completed runs, else the request), admissible 7 GB`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 02:55:45Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2374896-1796611579): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:15Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 62 - 48 headroom - 22 expected growth of 70 running [stage peaks 205 GB over 36 build procs] (x0) - 104 unstarted = -112 GB vs expected peak 13 GB of class 'rt_launch_tree.sh:]' (p90 of its completed runs, else the request), admissible 0 GB`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:32:56Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC sync_hub 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 02:58:14Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2379049-1796611582): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:30:27Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/preflight.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-1332831-1796614070): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:54:49Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2387736-1796611593): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:27Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 59 - 48 headroom - 21 expected growth of 70 running [stage peaks 206 GB over 36 build procs] (x0) - 120 unstarted = -130 GB vs expected peak 13 GB of class 'rt_launch_tree.sh:]' (p90 of its completed runs, else the request), admissible 0 GB`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 02:54:31Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2372515-1796611576): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:53Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 59 - 48 headroom - 21 expected growth of 69 running [stage peaks 211 GB over 37 build procs] (x0) - 72 unstarted = -82 GB vs expected peak 13 GB of class 'rt_launch_tree.sh:]' (p90 of its completed runs, else the request), admissible 0 GB`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:34:22Z, `h9r2-paid-iop/resume.log` — `ot-heavy: waiting for memory on renewed-glider: SIMPLE_PEAK: MemAvailable 43 - 48 headroom - 15 expected growth of 99 running [stage peaks 211 GB over 59 build procs] (x0) - 0 unstarted = -20 GB vs expected peak 14 GB of class 'route_spine.sh' (p90 of its completed runs, else the request), admissible 0 GB`.
+- h9r2 paid IOP on epyc9, 2026-12-07 02:51:47Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_2_place_iop.log` — `Design area 34806 um^2 8% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc9, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc9, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 03:34:00Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.559, keep resizer changes at: 0.25, HPWL: 1689979107`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:35:34Z, `h9r0a/rebalance_route.log` — `ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 49 - 48 headroom - 17 expected growth of 212 running [stage peaks 240 GB over 198 build procs] (x0) - 0 unstarted = -16 GB vs expected peak 13 GB of class 'route_spine.sh' (p90 of its completed runs, else the request), admissible 0 GB`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:36:21Z, `h9r0b1/rebalance_route.log` — `ot-run: -> epyc10 (will queue: admits 0 GB < 32 GB)`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:36:20Z, `h9r0b2/rebalance_route.log` — `ot-run: -> epyc10 (will queue: admits 0 GB < 32 GB)`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:36:22Z, `h9r0c/rebalance_route.log` — `ot-run: -> epyc10 (will queue: admits 0 GB < 32 GB)`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+### EXTRACTED | Resume disposition, 2026-12-07 03:36 UTC
+
+- The corrected h9r0 synthesis checkpoints are valid. Epyc10 `h9r0b1/dont_use_attempt/checkpoint.log` reports `"upto": "synth"` with `"complete": true, "passed": true`. The failed native runs recorded `DONT_USE_CHECK FAIL 1_2_yosys.v: 16 DONT_USE instances {'ICGx1_ASAP7_75t_R': 16}` in `<kind>/recut_route.log` at 03:08–03:10 UTC. The exact netlists locate every flagged cell in the explicit CFIFO gated-slot RTL. Both platform LEF and typical Liberty carry the cell. The dedicated Stage-1 resume converts only that exact match to `STAGE1-ADVISORY DONT_USE gate cells explicitly instantiated by CFIFO RTL: ICGx1_ASAP7_75t_R=16` in `<kind>/postsynth_prep.log`. The resumed jobs retain the paid synth and wait across epyc8/epyc9/epyc10. `<kind>/rebalance_route.log` reports `ot-heavy: waiting for memory` at 03:33–03:34 UTC.
+- Exact-bind flat h10r0/r1 representatives all report `KW_STAGE_RC preflight_route 0` in epyc8 `flat-bound/<item>/route.log` by 03:35 UTC. Native placement admission is waiting for memory in `flat-bound/<item>/spec/place.live.log`. Exact-unit flat export watches and the hub status watch are active. The hub watch posted its latest snapshot at 03:36:23 UTC. Stage-1 detailed-route exports remain unverified.
+
+
+## EXTRACTED | 2026-12-07 04:01:24Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:14Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 04:01:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/1_2_yosys.log` — `3.18. Executing OPT_CLEAN pass (remove unused cells and wires).`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:58:12Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 04:01:22Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/1_1_yosys_canonicalize.log` — `87.16. Executing OPT_CLEAN pass (remove unused cells and wires).`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:59:48Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 04:01:23Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/1_1_yosys_canonicalize.log` — `89.4. Executing OPT_CLEAN pass (remove unused cells and wires).`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:54:49Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2387736-1796611593): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:00:32Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 04:01:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/1_2_yosys.log` — `3.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:57:40Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 04:00:53Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `230 |   0.3384 |  1.706682e+06 |   -0.17% |  6.80e-09 |`.
+- h9r0a recut on epyc9, 2026-12-07 04:01:23Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/2_1_floorplan.tmp.log` — `365* |       0 |       3 |        0 |      0 |     0 |    +0.0% |  -50.990 |     -113.8 |   -31891.7 |   1662 | u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\[1\].ch\[0\].u_wen/q$_DFF_N_/D`.
+- h9r0b1 recut on epyc9, 2026-12-07 04:01:21Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/2_1_floorplan.tmp.log` — `540* |       0 |       3 |        0 |      0 |     0 |    +0.0% |   -5.898 |      -11.8 |    -3338.2 |   1102 | u_bound.u_u_r0_u_y_xa_1_bs0_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- h9r0b2 recut on epyc9, 2026-12-07 04:01:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/2_1_floorplan.tmp.log` — `652* |       0 |       4 |        0 |      0 |     0 |    +0.0% |   -5.898 |       -5.9 |    -1669.1 |   1102 | u_bound.u_u_r0_u_y_xa_2_0.o\[0\]$_DFF_PN0_/RESETN`.
+- h9r0c recut on epyc9, 2026-12-07 04:01:23Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/2_1_floorplan.tmp.log` — `840* |       0 |       5 |        0 |      0 |     0 |    +0.0% |    9.513 |        0.0 |        0.0 |   1102 | u_bound.u_cland_ft0_i/u_ring.dch\[0\].sd_c\[143\]$_DFFE_NP_/D`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 03:58:30Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.559, keep resizer changes at: 0.25, HPWL: 1689979107`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 04:26:26Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:14Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 04:26:24Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/2_1_floorplan.tmp.log` — `661* |       0 |      10 |        0 |      0 |     0 |    +0.0% | -312.886 |     -655.3 |  -343759.8 |   3559 | u_bound.u_u_y_x2_6_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:58:12Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 04:26:23Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/2_1_floorplan.tmp.log` — `156* |       0 |       9 |        0 |      0 |     0 |    +0.0% | -312.886 |     -974.0 |  -513136.0 |   3842 | u_bound.u_u_r0_u_y_x2_2_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:59:48Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 04:25:06Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/1_synth.log` — `Design area 908018 um^2 100% utilization.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:26:23Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/2_1_floorplan.tmp.log` — `372* |       0 |       9 |        0 |      0 |     0 |    +0.0% | -312.886 |     -968.1 |  -511466.9 |   3559 | u_bound.u_u_y_x2_5_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:00:32Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 04:26:23Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/2_1_floorplan.tmp.log` — `734* |       0 |       8 |        0 |      0 |     0 |    +0.0% | -312.886 |     -348.3 |  -177721.8 |   3306 | u_bound.u_u_r0_u_y_x2_3_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:57:40Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 04:26:23Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/4_1_cts.tmp.log` — `ROUTECUT ot_s81_spine_h9r2__t1: PASS (overflow H 0 V 0, usage 4.7%, max layer M8, 0 cuts, 26 s)`.
+- h9r0a recut on epyc9, 2026-12-07 04:26:23Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/2_1_floorplan.tmp.log` — `3772* |       0 |       3 |        0 |      0 |     0 |    +0.0% |  -50.990 |     -113.8 |   -31891.7 |   1662 | u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\[1\].ch\[0\].u_wen/q$_DFF_N_/D`.
+- h9r0b1 recut on epyc9, 2026-12-07 04:26:13Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 1 conjugate gradient residual: 0.01356256 HPWL: 20849375943`.
+- h9r0b2 recut on epyc9, 2026-12-07 04:25:54Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00008235 HPWL: 6745937724`.
+- h9r0c recut on epyc9, 2026-12-07 04:24:38Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00724852 HPWL: 17125448419`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 04:25:58Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.559, keep resizer changes at: 0.25, HPWL: 1689979107`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 04:51:28Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:14Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 04:51:03Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/3_3_place_gp.tmp.log` — `OT_FACE_FLOPS placed 3150 pin registers FIRM at their faces (0 signal ports without a flop within 2 buffers; 0 cells duplicated for output ports sharing a merged flop); 0 ft stations j>=1 FIRM on their routes (0 missing)`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:58:12Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 04:51:26Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/2_1_floorplan.tmp.log` — `1045* |       0 |      10 |        0 |      0 |     0 |    +0.0% | -312.886 |     -661.2 |  -345428.9 |   3842 | u_bound.u_u_r0_u_y_x2_2_t2_payload_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:59:48Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 04:51:25Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/2_1_floorplan.tmp.log` — `271* |       0 |       7 |        0 |      0 |     0 |    +0.0% | -312.886 |     -661.2 |  -345428.9 |   3306 | u_bound.u_u_r0_u_y_x2_2_0.u.o\[0\]$_DFF_PN0_/RESETN`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:50:49Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/2_1_floorplan.tmp.log` — `Report metrics stage 2, floorplan final...`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:00:32Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 04:49:38Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/2_4_floorplan_pdn.tmp.log` — `source /work/post_pdn.tcl`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:57:40Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 04:51:20Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 1813942 um`.
+- h9r0a recut on epyc9, 2026-12-07 04:49:09Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `global_placement -density 0.5 -pad_left 0 -pad_right 0 -routability_driven -timing_driven -keep_resize_below_overflow 0.25 -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -overflow 0.2`.
+- h9r0b1 recut on epyc9, 2026-12-07 04:51:16Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00000632 HPWL: 5985117966`.
+- h9r0b2 recut on epyc9, 2026-12-07 04:50:17Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 7 conjugate gradient residual: 0.00000847 HPWL: 5970106022`.
+- h9r0c recut on epyc9, 2026-12-07 04:50:30Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00000720 HPWL: 4877787722`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 04:51:21Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_1_grt.tmp.log` — `OT_OBS_GCELL sliver gcells cut 13301 of 49812 partly covered (pin-exempt 11095, tap pins in reserved rects 38); sources 49062 (block masters 10); regions by layer M3 706 M4 2333 M5 669 M2 86; errors 0 (gcell_um 0.57 min_tracks 3 eps_dbu 10 layers M2 M3 M4 M5 M6 M7)`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 05:16:30Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:28:14Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:16:17Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.456, keep resizer changes at: 0.25, HPWL: 11202740385`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 03:58:12Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 05:16:10Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/3_1_place_gp_skip_io.tmp.log` — `global_placement -skip_io -density 0.5 -pad_left 0 -pad_right 0 -overflow 0.2`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:59:48Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 05:16:14Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/2_4_floorplan_pdn.tmp.log` — `[INFO PDN-0001] Inserting grid: top`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:16:09Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.466, keep resizer changes at: 0.25, HPWL: 10361962460`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:00:32Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:16:13Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.417, keep resizer changes at: 0.25, HPWL: 15603591890`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:57:40Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 05:16:27Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `[INFO DRT-0150] Reading design.`.
+- h9r0a recut on epyc9, 2026-12-07 05:16:01Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[InitialPlace]  Iter: 9 conjugate gradient residual: 0.00000649 HPWL: 6036093154`.
+- h9r0b1 recut on epyc9, 2026-12-07 05:16:28Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/3_5_place_dp.tmp.log` — `detailed_placement`.
+- h9r0b2 recut on epyc9, 2026-12-07 05:16:27Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/3_5_place_dp.tmp.log` — `read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz`.
+- h9r0c recut on epyc9, 2026-12-07 05:16:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/3_5_place_dp.tmp.log` — `180 |       2565 |       713 |      1852`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 05:13:29Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `[INFO DRT-0195] Start 0th optimization iteration.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 05:41:31Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:41:29Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC place_render_probe 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:39:53Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/3_5_place_dp.log` — `Design area 1064168 um^2 55% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:29:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 05:41:02Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.482, keep resizer changes at: 0.25, HPWL: 12585170639`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 03:59:48Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 05:41:13Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/3_1_place_gp_skip_io.tmp.log` — `global_placement -skip_io -density 0.5 -pad_left 0 -pad_right 0 -overflow 0.2`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 03:29:17Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:41:24Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/3_5_place_dp.tmp.log` — `Design area 1061226 um^2 55% utilization.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 04:00:32Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 03:29:43Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:03Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/3_5_place_dp.log` — `Design area 923768 um^2 46% utilization.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 05:40:13Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:14:31, memory = 15175.30 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 05:41:22Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 32701 (2.37%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 05:41:11Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_1_cts.tmp.log` — `ROUTECUT ot_s81_spine_h9r0b1__t1: PASS (overflow H 98 V 2, usage 16.4%, max layer M8, 0 cuts, 15 s)`.
+- h9r0b2 recut on epyc9, 2026-12-07 05:41:06Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_1_cts.tmp.log` — `ROUTECUT ot_s81_spine_h9r0b2__t1: PASS (overflow H 1 V 0, usage 16.4%, max layer M8, 0 cuts, 14 s)`.
+- h9r0c recut on epyc9, 2026-12-07 05:41:24Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_1_cts.tmp.log` — `380 |        211 |        67 |       144`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 05:38:12Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:24:42, memory = 17683.11 (MB).`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 06:06:33Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 06:06:18Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_1_cts.tmp.log` — `ROUTECUT col_h10_r1__t1__cld01bb4ae: PASS (overflow H 0 V 6, usage 11.3%, max layer M8, 0 cuts, 44 s)`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:15Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/3_5_place_dp.log` — `Design area 914348 um^2 49% utilization.`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.337, keep resizer changes at: 0.25, HPWL: 16716255520`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 06:06:18Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_1_cts.tmp.log` — `10 |       4657 |       396 |      4258`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 06:05:47Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_1_cts.tmp.log` — `ROUTECUT col_h10_r0_p1__t1__cl911743eb: PASS (overflow H 304 V 66, usage 14.3%, max layer M8, 0 cuts, 42 s)`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 06:02:17Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:36:36, memory = 15527.20 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 06:06:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 31234 (2.27%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 06:06:07Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_1_cts.tmp.log` — `Design area 75706 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-07 06:06:18Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_1_cts.tmp.log` — `Design area 75808 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-07 06:06:27Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9132] OT congestion iteration 0/30: 2D overflow 126744 (H 124754 V 1990) max 284 on 31145 edges.`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 06:06:01Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:52:31, memory = 18365.98 (MB).`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 06:31:36Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 06:31:31Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_1_cts.tmp.log` — `Design area 1066264 um^2 56% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:31:03Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_1_cts.tmp.log` — `ROUTECUT col_h10_r0_p4__t1__pv07945c1e: PASS (overflow H 19 V 70, usage 12.5%, max layer M8, 0 cuts, 39 s)`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 06:30:45Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.337, keep resizer changes at: 0.25, HPWL: 16716255520`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 06:31:27Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 06:30:08Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_1_cts.tmp.log` — `[INFO CTS-0207]  Dummy loads inserted 1`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 06:19:28Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:53:47, memory = 16408.53 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 06:30:57Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 31316 (2.27%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 06:30:39Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 1/30: 2D overflow 65580 (H 64259 V 1321) max 19 on 26690 edges, delta -36810.`.
+- h9r0b2 recut on epyc9, 2026-12-07 06:30:29Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 5/30: 2D overflow 6293 (H 6198 V 95) max 13 on 2777 edges, delta -7910.`.
+- h9r0c recut on epyc9, 2026-12-07 06:29:34Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 10/30: 2D overflow 71 (H 60 V 11) max 5 on 44 edges, delta -56.`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 06:29:06Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 01:15:36, memory = 18405.52 (MB).`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 06:56:38Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 06:54:22Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:56:35Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_1_cts.tmp.log` — `Design area 916278 um^2 49% utilization.`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:37:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC place_mode 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 06:55:17Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/3_5_place_dp.tmp.log` — `[INFO DPL-0326] Random improver cost string is (a).`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:58:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `KIT_PREFLIGHT PASS issues 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 06:55:23Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_1_cts.tmp.log` — `OT_TAP_CHECK WARN trees over 470 ps: clk_c18=471 clk_t25=472; re-pitch taps to <= 209 um (partition clock.tap_pitch_um)`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 06:56:27Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_1_cts.tmp.log` — `[INFO DPL-1101] Legalizing using diamond search.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 06:55:21Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `[INFO DRT-0195] Start 1st optimization iteration.`.
+- h9r0a recut on epyc9, 2026-12-07 06:56:33Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 30845 (2.24%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 06:56:08Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 7/30: 2D overflow 2772 (H 2746 V 26) max 7 on 1315 edges, delta -4742.`.
+- h9r0b2 recut on epyc9, 2026-12-07 06:50:27Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 8/30: 2D overflow 877 (H 825 V 52) max 12 on 574 edges, delta -1615.`.
+- h9r0c recut on epyc9, 2026-12-07 06:55:46Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 5164266 um`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 06:51:10Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:15:52, memory = 19004.75 (MB).`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 07:21:40Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 07:21:10Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_1_cts.tmp.log` — `Report metrics stage 4, cts final...`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 07:20:10Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/3_5_place_dp.log` — `Design area 941542 um^2 47% utilization.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 07:21:22Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 5/30`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 07:20:46Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 07:17:50Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:22:29, memory = 16407.35 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 07:20:52Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 30440 (2.21%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 07:18:42Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 11/30: 2D overflow 227 (H 208 V 19) max 9 on 173 edges, delta -159.`.
+- h9r0b2 recut on epyc9, 2026-12-07 07:18:17Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 12/30: 2D overflow 55 (H 48 V 7) max 4 on 47 edges, delta -64.`.
+- h9r0c recut on epyc9, 2026-12-07 07:21:30Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 5164266 um`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 07:16:28Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:41:09, memory = 19372.83 (MB).`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 07:46:44Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 07:36:33Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 3/30`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 07:46:39Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_1_cts.tmp.log` — `OT_RST_REMOVAL iter 1 violators 9 groups 9 cells 9`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:46:21Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `ROUTECUT col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97: PASS (overflow H 10 V 190, usage 15.2%, max layer M8, 0 cuts, 120 s)`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 07:46:20Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 11524771 um`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 07:43:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_1_cts.tmp.log` — `OT_TAP_CHECK WARN trees over 470 ps: clk_t14=572 clk_t25=505 clk_t5=514 clk_t53=486; re-pitch taps to <= 401 um (partition clock.tap_pitch_um)`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 07:36:14Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 00:40:52, memory = 16330.54 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 07:46:35Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 30069 (2.18%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 07:42:55Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 16/30: 2D overflow 21 (H 21 V 0) max 1 on 21 edges, delta -12.`.
+- h9r0b2 recut on epyc9, 2026-12-07 07:42:38Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 17/30: 2D overflow 4 (H 4 V 0) max 1 on 4 edges, delta -4.`.
+- h9r0c recut on epyc9, 2026-12-07 07:41:54Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0081]   Complete 384 unique inst patterns.`.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 07:46:39Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.tmp.log` — `[INFO RCX-0045] Extract 43316 nets, 344006 rsegs, 344006 caps, 338771 ccs`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 08:11:46Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 08:06:47Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 2/30`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 08:11:32Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `ROUTECUT col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97: PASS (overflow H 10 V 190, usage 15.2%, max layer M8, 0 cuts, 120 s)`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:10:57Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/5_2_route.tmp.log` — `elapsed time = 01:15:36, memory = 17110.04 (MB).`.
+- h9r0a recut on epyc9, 2026-12-07 08:10:57Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 29559 (2.15%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 08:04:08Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 20/30: 2D overflow 6 (H 6 V 0) max 1 on 6 edges, delta +2.`.
+- h9r0b2 recut on epyc9, 2026-12-07 08:11:44Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 6421040 um`.
+- h9r0c recut on epyc9, 2026-12-07 08:10:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_1_grt.tmp.log` — `[INFO GRT-9130] OT congestion iteration 3/10: 2D overflow 39857 (H 39290 V 567) max 21 on 20084 edges, delta -21724.`.
+- h9r2 on epyc10, 2026-12-07 08:04:48Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 08:36:48Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 08:36:02Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 7/30`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 08:36:39Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `OT_RST_TREE keep_stock u_bound.u_d15_u_r0_u_cf_rs_r140/q$_DFF_P_ level 0: setup 529.203979 -> 481.549133 hold/removal -42.012409 -> -52.317799 (ps; edit undone)`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:39:03Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 08:30:18Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 29559 (2.15%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 08:36:43Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `OT_HOLD_GUARD_GRT installed (single-mode GRT hold repair progress/time bound)`.
+- h9r0b2 recut on epyc9, 2026-12-07 08:36:28Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0c recut on epyc9, 2026-12-07 08:36:18Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_1_grt.tmp.log` — `Design area 71984 um^2 17% utilization.`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 09:01:49Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 09:01:02Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 14933440 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 09:00:50Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `Report metrics stage 4, cts final...`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:48:35Z, `h9r2-paid-iop/resume.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 09:00:06Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 29559 (2.15%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 08:58:48Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 3414 (H 3284 V 130) max 12 on 2482 edges, delta -3186.`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 09:00:07Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_2_route.tmp.log` — `elapsed time = 00:16:11, memory = 20228.24 (MB).`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:50:25Z, `h9r0b1/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:50:56Z, `h9r0b2/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+- 2026-12-07 01:12 PST NOTE [COORD -> all CODEX lanes] OWNER: consolidate to about 8 owners and stop new experiments. Start no new experiment arms or kits. Finish the builds you already have toward an exported route; stop your arms that are M9-only or die-growth (superseded by the 14-layer stack in OWNER-RULES-1206.md). Then post a handover (live units, directories, next step) for the family owner and exit.
+
+## EXTRACTED | 2026-12-07 09:26:50Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 09:23:31Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 09:23:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 09:26:46Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 28924 (2.10%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 09:21:11Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_2_route.tmp.log` — `elapsed time = 00:11:25, memory = 20834.40 (MB).`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 09:51:52Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 09:50:26Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 181986 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 09:48:54Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 09:51:38Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 28582 (2.08%)`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 09:48:20Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_2_route.tmp.log` — `elapsed time = 00:38:35, memory = 21994.11 (MB).`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 10:16:54Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 10:12:45Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 5/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 10:16:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `[INFO DPL-1101] Legalizing using diamond search.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 10:15:25Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_5_place_dp.tmp.log` — `Report metrics stage 3, detailed place...`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:16:50Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/5_2_route.tmp.log` — `elapsed time = 00:00:21, memory = 20030.27 (MB).`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 10:41:55Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 10:35:54Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 8/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 10:35:48Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 3/30`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 10:41:53Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/4_1_cts.tmp.log` — `Design area 84030 um^2 19% utilization.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:41:45Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.tmp.log` — `[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 11:06:57Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 11:01:08Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 11/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 10:57:44Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 6/30`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 11:05:34Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/4_1_cts.tmp.log` — `Design area 84030 um^2 19% utilization.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:50:53Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 11:31:58Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 11:30:24Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 14/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 11:29:23Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_2_tapbal_grt.log` — `[INFO GRT-0102] Start extra iteration 12/30`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 11:31:56Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 13/30: 2D overflow 122 (H 120 V 2) max 2 on 115 edges, delta +2.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:20:40Z, `h9r0c/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 11:57:00Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 11:50:31Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 16/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 11:56:37Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 20390579 um`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 11:56:43Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 6355682 um`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 12:22:01Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 12:19:11Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 19/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 12:21:18Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 20390579 um`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 12:47:03Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 12:46:23Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 21/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 12:46:55Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_OBS_GCELL sliver gcells cut 80703 of 635487 partly covered (pin-exempt 113081, tap pins in reserved rects 88); sources 463437 (block masters 95); regions by layer M3 854 M4 15768 M5 2136 M6 1113 M2 265; errors 0 (gcell_um 0.57 min_tracks 3 eps_dbu 10 layers M2 M3 M4 M5 M6 M7)`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 13:12:04Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 13:07:23Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 23/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 13:07:57Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 200000 groups.`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 13:37:06Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 13:32:30Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 25/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 13:36:34Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 4/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 14:02:07Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 14:00:20Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 27/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 13:52:41Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 6/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 14:27:08Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 14:15:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 28/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 14:21:11Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 9/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 14:52:10Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 14:41:33Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 30/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 14:50:22Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 12/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 03:51:39Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 15:17:11Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 15:10:18Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 32/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 15:12:28Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 14/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 15:42:13Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 15:27:22Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 33/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 15:36:59Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 16/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 16:07:14Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 15:59:45Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 35/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 16:00:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 18/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 16:32:16Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 16:15:36Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 36/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 16:13:26Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 19/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 16:57:17Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 16:52:36Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 38/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 16:52:30Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 21/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 17:22:19Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 17:15:06Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 39/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 17:08:05Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 22/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 17:47:20Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 17:40:31Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 40/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 17:44:10Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 24/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 18:12:22Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 18:07:31Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 41/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 18:05:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 25/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 18:37:23Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 18:32:02Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 42/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 18:28:37Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 26/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 19:02:24Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 18:57:06Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 43/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 18:52:08Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 27/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 19:27:26Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 19:22:52Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 44/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 19:14:38Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 28/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 19:52:27Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 19:52:07Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 45/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 19:39:18Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 29/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 20:17:29Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 19:52:07Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 45/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 20:02:08Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 30/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 20:42:30Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 20:22:06Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 46/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 20:30:28Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 31/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 21:07:31Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 20:52:40Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 47/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 20:49:53Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 32/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 21:32:33Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 21:30:14Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 48/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 21:11:37Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 33/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 21:57:34Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 21:30:14Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 48/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 21:54:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 35/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 22:22:36Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 22:04:14Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 49/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 22:16:44Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 36/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 22:47:37Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 22:37:06Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 50/50`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 22:40:00Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 37/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 23:12:39Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:12:32Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0112] Final usage 3D: 33242088`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 23:01:02Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 38/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-07 23:37:40Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 23:22:27Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 39/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 00:02:42Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 23:44:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 40/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 00:27:43Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 00:23:53Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 42/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-07 09:02:06Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6324933 um`.
+- h9r0b2 recut on epyc9, 2026-12-07 09:00:22Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 6345527 um`.
+- h9r0c recut on epyc9, 2026-12-07 10:47:28Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/6_report.log` — `Design area 71984 um^2 17% utilization.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 00:52:45Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 00:46:17Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 43/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 00:50:08Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 8/30: 2D overflow 1320 (H 1258 V 62) max 15 on 873 edges, delta -1808.`.
+- h9r0b2 recut on epyc9, 2026-12-08 00:51:15Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 8/30: 2D overflow 1011 (H 961 V 50) max 13 on 693 edges, delta -1989.`.
+- h9r0c recut on epyc9, 2026-12-08 00:49:36Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 11/30: 2D overflow 44 (H 35 V 9) max 3 on 29 edges, delta -31.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 01:17:46Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 01:09:24Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 44/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 01:17:05Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 2/30: 2D overflow 10987 (H 8305 V 2682) max 14 on 4226 edges, delta -7024.`.
+- h9r0b2 recut on epyc9, 2026-12-08 01:16:30Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 17/30: 2D overflow 6 (H 6 V 0) max 1 on 6 edges, delta -5.`.
+- h9r0c recut on epyc9, 2026-12-08 01:17:43Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 5164478 um`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 01:42:48Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 01:34:12Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 45/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 01:41:09Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9130] OT congestion iteration 13/30: 2D overflow 5 (H 3 V 2) max 1 on 5 edges, delta -6.`.
+- h9r0b2 recut on epyc9, 2026-12-08 01:42:28Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-0018] Total wirelength: 6414893 um`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 02:07:50Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 01:59:29Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 46/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 01:47:41Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9131] OT layer overflow after layer assignment: total 0 :: M2 ovf 0 edges 0 max 0 use 20.6%; M3 ovf 0 edges 0 max 0 use 33.3%; M4 ovf 0 edges 0 max 0 use 10.9%; M5 ovf 0 edges 0 max 0 use 8.4%; M6 ovf 0 edges 0 max 0 use 11.1%; M7 ovf 0 edges 0 max 0 use 6.9%; M8 ovf 0 edges 0 max 0 use 6.6%;`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:07:33Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `[WARNING EST-0026] message limit (1000) reached. This message will no longer print.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 02:32:51Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 02:27:50Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 47/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 01:47:41Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/4_2_tapbal_grt.log` — `[INFO GRT-9131] OT layer overflow after layer assignment: total 0 :: M2 ovf 0 edges 0 max 0 use 20.6%; M3 ovf 0 edges 0 max 0 use 33.3%; M4 ovf 0 edges 0 max 0 use 10.9%; M5 ovf 0 edges 0 max 0 use 8.4%; M6 ovf 0 edges 0 max 0 use 11.1%; M7 ovf 0 edges 0 max 0 use 6.9%; M8 ovf 0 edges 0 max 0 use 6.6%;`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 02:57:53Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 02:57:38Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 48/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 02:56:36Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0081]   Complete 378 unique inst patterns.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 03:22:55Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 02:57:38Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 48/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:21:59Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-9130] OT congestion iteration 8/10: 2D overflow 6409 (H 6221 V 188) max 14 on 4182 edges, delta -3838.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 03:47:56Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 03:27:21Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 49/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 04:12:58Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 03:56:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 50/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 04:38:00Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 03:56:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 50/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 05:03:01Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 03:56:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 50/50`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 05:28:05Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 05:53:06Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 06:18:08Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 06:43:09Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 07:08:11Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 07:33:13Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 07:58:15Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 08:23:16Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 08:48:18Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 09:13:20Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 09:38:22Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 10:03:24Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 10:28:27Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 10:53:28Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 11:18:30Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 11:43:32Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 12:08:35Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 12:33:37Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 12:58:40Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 13:23:42Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+
+## EXTRACTED | 2026-12-08 13:48:45Z
+
+- h9r0a recut on epyc8, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc8, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc8, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc8, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:44:19Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 08:09:00Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae/run/logs/asap7/dp_col_h10_r1__t1__cld01bb4ae/base/4_2_tapbal_grt.log` — `Elapsed time: 44:53.76[h:]min:sec. CPU time: user 1187.65 sys 27.84 (45%). Peak memory: 12502588KB.`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 05:40:05Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2762330-1796615320): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:06:21Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 23:22:04Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 15667564 um`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 06:02:27Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2830462-1796615383): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:16:20Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-08 05:10:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 110 <= 5000 in 3 bins (top-3 share 100%); finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-08 05:04:27`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 07:08:52Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2712694-1796615269): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:45:52Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 08:08:14Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122/run/logs/asap7/dp_col_h10_r1__t1__cl95b37463__pv6a7ae122/base/4_2_tapbal_grt.log` — `Elapsed time: 1:04:06.71[h:]min:sec. CPU time: user 1940.80 sys 133.82 (53%). Peak memory: 19368528KB.`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 05:42:08Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2851383-1796615405): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:45:44Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC visual_checkpoint 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 08:10:36Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/run/logs/asap7/dp_col_h10_r0_p1__t1__cl911743eb/base/4_2_tapbal_grt.log` — `Elapsed time: 7:56.18[h:]min:sec. CPU time: user 206.63 sys 20.71 (47%). Peak memory: 11947020KB.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 05:41:16Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/place.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2871082-1796615424): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 09:10:41Z, `h9r2-paid-iop/resume.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1195275-1796614459): exit 0`.
+- h9r2 paid IOP on epyc9, 2026-12-07 08:36:29Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37968 um^2 9% utilization.`.
+- h9r0a recut on epyc9, 2026-12-07 12:04:04Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/5_1_grt.tmp.log` — `[INFO DRT-0082]   Complete 10000 groups.`.
+- h9r0b1 recut on epyc9, 2026-12-08 03:32:32Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `Design area 75800 um^2 17% utilization.`.
+- h9r0b2 recut on epyc9, 2026-12-08 02:31:04Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/5_1_grt.tmp.log` — `Design area 75937 um^2 17% utilization.`.
+- h9r0c recut on epyc9, 2026-12-08 01:20:17Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/4_2_tapbal_grt.log` — `Elapsed time: 49:22.96[h:]min:sec. CPU time: user 2721.02 sys 71.50 (94%). Peak memory: 6074096KB.`.
+- exports on epyc9, 2026-12-07 09:10:40Z, `exports/ot_s81_spine_h9r2__t1/a44f242fb22944956aff0907a5175314ee2879f460b22f87e7cab1b7da3c7ec8/stage1/signoff.json` — `"tier": "ROUTED"`.
+- exports on epyc9, 2026-12-07 11:50:12Z, `exports/ot_s81_spine_h9r0c__t1/8f76f2c33e0a603f1f80a2484240ad958b4406a9fb5254f1ece6477b5bac24b4/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r2 on epyc10, 2026-12-07 08:35:50Z, `h9r2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3134124-1796611382): exit 0`.
+- h9r2 on epyc10, 2026-12-07 07:48:22Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/6_report.log` — `Design area 37846 um^2 9% utilization.`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r0a recut on epyc10, 2026-12-07 15:08:51Z, `h9r0a/rebalance_route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 09:02:47Z, `h9r0b1/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1599859-1796615390): exit 143`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 09:02:12Z, `h9r0b2/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1614003-1796615422): exit 143`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 11:50:15Z, `h9r0c/rebalance_route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-1613966-1796615422): exit 0`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- exports on epyc10, 2026-12-07 08:35:47Z, `exports/ot_s81_spine_h9r2__t1/4f6f97d28cf5af595beb7a8eb92de4c39477078fa17eb67175a656dd4972582a/stage1/signoff.json` — `"tier": "ROUTED"`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.

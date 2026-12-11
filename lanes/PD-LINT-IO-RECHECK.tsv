@@ -1,0 +1,164 @@
+# 12-08 06:56: IO-PINS-BOXED and die-edge PINFACE-AT-EDGE re-judged on the nets that actually run along the strip (pd_lint.py strip_demand; QC-TILECORE).
+die	unit	class	old_severity	verdict	measured (face: gap um, pins, nets along strip, target um)	owning_lane	counted
+KV	qkd_ectlk_q0	IO-PINS-BOXED	HIGH	CONFIRMED	S: 13.26 um, 346 pins, 346 nets, target 28	KV	yes
+KV	qkd_ectlk_q0	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 15.55 um, 410 pins, 425 nets, target 17; W: 15.55 um, 410 pins, 382 nets, target 16	KV	yes
+KV	qkd_ectlk_q1	IO-PINS-BOXED	HIGH	CONFIRMED	S: 13.26 um, 407 pins, 356 nets, target 29; S: 13.26 um, 346 pins, 279 nets, target 23	KV	yes
+KV	qkd_ectlk_q1	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 15.12 um, 410 pins, 403 nets, target 17; W: 15.12 um, 410 pins, 275 nets, target 15; E: 15.34 um, 409 pins, 188 nets, target 15	KV	yes
+KV	qkd_ectlk_q2	IO-PINS-BOXED	HIGH	CONFIRMED	S: 13.28 um, 408 pins, 387 nets, target 18; S: 13.28 um, 346 pins, 346 nets, target 16	KV	yes
+KV	qkd_ectlk_q3	IO-PINS-BOXED	HIGH	CONFIRMED	S: 13.26 um, 403 pins, 296 nets, target 24	KV	yes
+KV	qkd_ectlk_q2	PINFACE-AT-EDGE	MED	WITHDRAWN	E: 15.34 um, 409 pins, 138 nets, target 15; E: 15.34 um, 409 pins, 61 nets, target 15	KV	yes
+KV	kv3_hg	PINFACE-AT-EDGE	HIGH	CONFIRMED	W: 8.65 um, 1065 pins, 1003 nets, target 30; W: 8.65 um, 1059 pins, 624 nets, target 19; E: 14.23 um, 218 pins, 95 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r889141819	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 652 pins, 358 nets, target 15; W: 8.65 um, 1078 pins, 348 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r889141819	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1059 pins, 358 nets, target 15; W: 8.65 um, 1065 pins, 348 nets, target 15; E: 14.23 um, 218 pins, 103 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r88f4bfb40	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1078 pins, 353 nets, target 15; W: 8.65 um, 652 pins, 345 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r88f4bfb40	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1065 pins, 353 nets, target 15; W: 8.65 um, 1059 pins, 345 nets, target 15; E: 15.96 um, 214 pins, 132 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r8dffc461a	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1078 pins, 356 nets, target 15; W: 8.65 um, 650 pins, 350 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1__r8dffc461a	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1065 pins, 356 nets, target 15; W: 8.65 um, 1059 pins, 350 nets, target 15; E: 15.96 um, 214 pins, 101 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r81da466fe	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 650 pins, 356 nets, target 15; W: 8.65 um, 1078 pins, 333 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r81da466fe	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 991 nets, target 23; W: 8.65 um, 1059 pins, 356 nets, target 15; W: 8.65 um, 1065 pins, 333 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r838481cd7	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 650 pins, 356 nets, target 15; W: 8.65 um, 1078 pins, 333 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r838481cd7	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 991 nets, target 23; W: 8.65 um, 1059 pins, 356 nets, target 15; W: 8.65 um, 1065 pins, 333 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r8c662a835	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 650 pins, 350 nets, target 15; W: 8.65 um, 1078 pins, 330 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p3__r8c662a835	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 969 nets, target 23; W: 8.65 um, 1059 pins, 350 nets, target 15; W: 8.65 um, 1065 pins, 330 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p4	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 650 pins, 359 nets, target 15; W: 8.65 um, 1078 pins, 343 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p4	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 973 nets, target 23; W: 8.65 um, 1059 pins, 359 nets, target 15; W: 8.65 um, 1065 pins, 343 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p5	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 650 pins, 345 nets, target 15; W: 8.65 um, 1078 pins, 342 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p5	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 1001 nets, target 24; W: 8.65 um, 1059 pins, 345 nets, target 15; W: 8.65 um, 1065 pins, 342 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p6	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1078 pins, 346 nets, target 15; W: 8.65 um, 650 pins, 339 nets, target 15	KV-AREA	no
+KV	kv3_hg_v1p6	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.28 um, 1318 pins, 1001 nets, target 24; W: 8.65 um, 1065 pins, 346 nets, target 15; W: 8.65 um, 1059 pins, 339 nets, target 15	KV-AREA	no
+KV	kv3_hg_v3	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 667 pins, 472 nets, target 15; W: 8.65 um, 1078 pins, 356 nets, target 15	KV-AREA	no
+KV	kv3_hg_v3	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 1059 pins, 472 nets, target 15; W: 8.65 um, 1065 pins, 356 nets, target 15; E: 15.96 um, 214 pins, 166 nets, target 15	KV-AREA	no
+KV	kv3_hgi_v6	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	N: 14.24 um, 552 pins, 500 nets, target 15; N: 14.24 um, 551 pins, 450 nets, target 15	KV-AREA	yes
+KV	kv3_hgi_v7	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	N: 14.24 um, 780 pins, 320 nets, target 15; N: 12.08 um, 1092 pins, 318 nets, target 15; N: 14.24 um, 557 pins, 168 nets, target 15	KV-AREA	yes
+KV	kv3_hgi_v7	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	N: 14.24 um, 552 pins, 320 nets, target 15; N: 12.08 um, 1047 pins, 318 nets, target 15; N: 14.24 um, 551 pins, 168 nets, target 15	KV-AREA	yes
+KV	kv3_hgi_v8	PINFACE-AT-EDGE	HIGH	CONFIRMED	N: 12.08 um, 1047 pins, 998 nets, target 24	KV-AREA	yes
+KV	kv3_hub_C	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	E: 10.36 um, 653 pins, None nets, target 15; W: 8.65 um, 366 pins, None nets, target 15; W: 8.65 um, 422 pins, None nets, target 15	KV-AREA	no
+KV	kv3_hub_C	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	E: 10.79 um, 302 pins, None nets, target 15; E: 10.36 um, 525 pins, None nets, target 15	KV-AREA	no
+KV	kv3_hub_Eo	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 25.54 um, 769 pins, 943 nets, target 35; N: 26.3 um, 769 pins, 881 nets, target 33	KV-AREA	yes
+KV	kv3_hub_Wo	PINFACE-AT-EDGE	HIGH	CONFIRMED	N: 26.3 um, 769 pins, 1086 nets, target 41; S: 25.54 um, 769 pins, 1007 nets, target 38	KV-AREA	no
+KV	kv3_hg	IO-PINS-BOXED	MED	CONFIRMED	W: 8.65 um, 258 pins, 624 nets, target 19	KV-AREA	no
+KV	kv3_hgi_v6	IO-PINS-BOXED	MED	CONFIRMED	N: 14.24 um, 487 pins, 500 nets, target 15; N: 14.24 um, 557 pins, 450 nets, target 15	KV-AREA	yes
+KV	kv3_hgi_v8	IO-PINS-BOXED	MED	CONFIRMED	N: 12.08 um, 294 pins, 998 nets, target 24; S: 17.28 um, 749 pins, 814 nets, target 19	KV-AREA	yes
+KV	kv3_hub_Eo	IO-PINS-BOXED	MED	CONFIRMED	S: 25.54 um, 831 pins, 943 nets, target 35; N: 26.3 um, 834 pins, 881 nets, target 33	KV-AREA	yes
+KV	kv3_hub_Wo	IO-PINS-BOXED	MED	CONFIRMED	N: 26.3 um, 831 pins, 1086 nets, target 41; S: 25.54 um, 832 pins, 1007 nets, target 38	KV-AREA	no
+KV	kv3_pv_v12e	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 8.65 um, 539 pins, 494 nets, target 15	KV-PV	no
+KV	kv3_pv_v3	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	E: 4.74 um, 574 pins, None nets, target 17; E: 52.22 um, 2313 pins, None nets, target 68; W: 8.65 um, 300 pins, None nets, target 15	KV-PV	no
+KV	kv3_pv_v5e	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	S: 8.27 um, 675 pins, None nets, target 25; W: 52.22 um, 1890 pins, None nets, target 56	KV-PV	no
+KV	kv3_pv_v5e	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	S: 8.27 um, 261 pins, None nets, target 15	KV-PV	no
+KV	kv3_pv_v5n	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	N: 25.04 um, 1059 pins, None nets, target 39; N: 20.72 um, 1102 pins, None nets, target 41; N: 30.23 um, 783 pins, None nets, target 29	KV-PV	no
+KV	kv3_pv_v8	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	N: 20.72 um, 1102 pins, None nets, target 41	KV-PV	no
+KV	kv3_pv_v8e	IO-PINS-BOXED	HIGH	CONFIRMED	E: 23.76 um, 1058 pins, 2647 nets, target 78	KV-PV	no
+KV	kv3_pv_v1e	IO-PINS-BOXED	MED	WITHDRAWN	S: 43.2 um, 1401 pins, 1173 nets, target 43	KV-PV	no
+KV	kv3_pv_v5n	IO-PINS-BOXED	MED	NOT-REMEASURED (not placed)	N: 25.04 um, 791 pins, None nets, target 29	KV-PV	no
+KV	kv3_pv_v7	IO-PINS-BOXED	MED	CONFIRMED	E: 52.22 um, 1956 pins, 2254 nets, target 66	KV-PV	no
+KV	kv3_pve	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		KV-PV	no
+QC	cbn_q00__cl622f65d2	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	W: 60.48 um, 2056 pins, 2243 nets, target 66; S: 17.29 um, 519 pins, 271 nets, target 15; S: 17.29 um, 519 pins, 175 nets, target 15	QC	yes
+QC	cbn_q00__cldbcda913	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	S: 17.29 um, 519 pins, 498 nets, target 19; E: 8.63 um, 301 pins, 230 nets, target 15; N: 30.23 um, 812 pins, 654 nets, target 25	QC	yes
+QC	cbn_q00__cldbcda913	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	S: 17.29 um, 519 pins, 498 nets, target 19; S: 17.29 um, 519 pins, 321 nets, target 15	QC	yes
+QC	qfd_dv_s8x_btab	IO-PINS-BOXED	HIGH	CONFIRMED	S: 17.28 um, 395 pins, 376 nets, target 31; S: 17.28 um, 392 pins, 343 nets, target 28	QC	yes
+QC	qfd_dv_s8x_btab	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 17.28 um, 409 pins, 206 nets, target 15; W: 17.28 um, 409 pins, 205 nets, target 15	QC	yes
+QC	qfd_tile_nk_a0c	IO-PINS-BOXED	HIGH	WITHDRAWN	W: 25.92 um, 2056 pins, 830 nets, target 24	QC	yes
+QC	qfd_tile_nk_a0c	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 25.92 um, 2051 pins, 830 nets, target 24	QC	yes
+QC	sle_st_a_v1__cl67389ecd	IO-PINS-BOXED	HIGH	WITHDRAWN	E: 21.59 um, 1500 pins, 190 nets, target 15; E: 23.75 um, 1074 pins, 180 nets, target 15; S: 16.91 um, 531 pins, 154 nets, target 15	QC	yes
+QC	sle_st_a_v1__cl67389ecd	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 21.59 um, 634 pins, 334 nets, target 15; E: 21.59 um, 1576 pins, 190 nets, target 15; S: 17.29 um, 261 pins, 182 nets, target 15	QC	yes
+QC	sle_st_a_v1__cl989804f6__cl18eece69	IO-PINS-BOXED	HIGH	WITHDRAWN	E: 23.75 um, 1074 pins, 191 nets, target 15; E: 21.59 um, 1500 pins, 189 nets, target 15; S: 16.91 um, 531 pins, 143 nets, target 15	QC	yes
+QC	sle_st_a_v1__cl989804f6__cl18eece69	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 21.59 um, 634 pins, 358 nets, target 15; E: 23.75 um, 1083 pins, 191 nets, target 15; E: 21.59 um, 1576 pins, 189 nets, target 15	QC	yes
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	IO-PINS-BOXED	HIGH	WITHDRAWN	E: 23.75 um, 1074 pins, 232 nets, target 15; E: 21.59 um, 1500 pins, 189 nets, target 15; S: 16.91 um, 531 pins, 163 nets, target 15	QC	yes
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 21.59 um, 634 pins, 319 nets, target 15; E: 23.75 um, 1083 pins, 232 nets, target 15; S: 17.29 um, 261 pins, 208 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	S: 16.91 um, 531 pins, 416 nets, target 17; E: 21.59 um, 1500 pins, 197 nets, target 15; S: 17.29 um, 461 pins, 153 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	S: 16.91 um, 539 pins, 416 nets, target 17; E: 21.59 um, 1576 pins, 197 nets, target 15; S: 17.29 um, 517 pins, 153 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	IO-PINS-BOXED	HIGH	WITHDRAWN	S: 16.91 um, 531 pins, 372 nets, target 15; E: 8.63 um, 1500 pins, 181 nets, target 15; S: 17.29 um, 461 pins, 144 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	PINFACE-AT-EDGE	HIGH	WITHDRAWN	S: 16.91 um, 539 pins, 372 nets, target 15; E: 8.63 um, 1576 pins, 181 nets, target 15; E: 21.59 um, 634 pins, 154 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv4242de79	IO-PINS-BOXED	HIGH	WITHDRAWN	S: 16.91 um, 531 pins, 373 nets, target 15; E: 21.59 um, 1500 pins, 309 nets, target 15; S: 17.29 um, 461 pins, 142 nets, target 15	QC	yes
+QC	sle_st_a_v2__pv4242de79	PINFACE-AT-EDGE	HIGH	WITHDRAWN	S: 16.91 um, 539 pins, 373 nets, target 15; E: 21.59 um, 1576 pins, 309 nets, target 15; S: 17.29 um, 517 pins, 142 nets, target 15	QC	yes
+QC	sle_su_l1__cl5ea486db	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	N: 34.55 um, 1008 pins, 835 nets, target 41	QC	yes
+QC	slw_st_a_v1__clb036e152	IO-PINS-BOXED	HIGH	WITHDRAWN	E: 21.59 um, 1500 pins, 181 nets, target 15; E: 23.75 um, 1074 pins, 165 nets, target 15; S: 16.91 um, 531 pins, 135 nets, target 15	QC	yes
+QC	slw_st_a_v1__clb036e152	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 21.59 um, 634 pins, 355 nets, target 15; E: 21.59 um, 1576 pins, 181 nets, target 15; S: 17.29 um, 261 pins, 181 nets, target 15	QC	yes
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	IO-PINS-BOXED	HIGH	WITHDRAWN	E: 21.59 um, 1500 pins, 179 nets, target 15; S: 16.91 um, 531 pins, 162 nets, target 15; E: 23.75 um, 1074 pins, 133 nets, target 15	QC	yes
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 21.59 um, 634 pins, 222 nets, target 15; E: 21.59 um, 1576 pins, 179 nets, target 15; S: 17.29 um, 261 pins, 177 nets, target 15	QC	yes
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	IO-PINS-BOXED	HIGH	WITHDRAWN	S: 16.91 um, 531 pins, 182 nets, target 15; E: 21.59 um, 1500 pins, 178 nets, target 15; E: 23.75 um, 1074 pins, 123 nets, target 15	QC	yes
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	PINFACE-AT-EDGE	HIGH	WITHDRAWN	S: 16.91 um, 539 pins, 182 nets, target 15; S: 17.29 um, 261 pins, 180 nets, target 15; E: 21.59 um, 634 pins, 179 nets, target 15	QC	yes
+QC	slw_st_a_v2__cl9f076a5c	IO-PINS-BOXED	HIGH	CONFIRMED	S: 16.91 um, 531 pins, 642 nets, target 25; E: 21.59 um, 1500 pins, 421 nets, target 15; E: 23.75 um, 1074 pins, 157 nets, target 15	QC	yes
+QC	slw_st_a_v2__cl9f076a5c	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 16.91 um, 539 pins, 642 nets, target 25; E: 21.59 um, 1576 pins, 421 nets, target 15; E: 21.59 um, 634 pins, 281 nets, target 15	QC	yes
+QC	slw_st_a_v2__clf4365a62	IO-PINS-BOXED	HIGH	CONFIRMED	S: 16.91 um, 531 pins, 732 nets, target 29; E: 21.59 um, 1500 pins, 353 nets, target 15; E: 23.75 um, 1074 pins, 335 nets, target 15	QC	yes
+QC	slw_st_a_v2__clf4365a62	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 16.91 um, 520 pins, 732 nets, target 29; E: 21.59 um, 1575 pins, 353 nets, target 15; E: 23.75 um, 1083 pins, 335 nets, target 15	QC	yes
+QC	slw_su_l1__cla2a78701	IO-PINS-BOXED	HIGH	WITHDRAWN	S: 18.06 um, 655 pins, 409 nets, target 16	QC	yes
+QC	slw_su_l1__cla2a78701	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 17.27 um, 767 pins, 571 nets, target 17; E: 17.27 um, 769 pins, 421 nets, target 15; S: 18.06 um, 517 pins, 409 nets, target 16	QC	yes
+QC	slw_su_l1__clcc9d0155	IO-PINS-BOXED	HIGH	WITHDRAWN	S: 18.06 um, 655 pins, 402 nets, target 16	QC	yes
+QC	slw_su_l1__clcc9d0155	PINFACE-AT-EDGE	HIGH	WITHDRAWN	E: 17.27 um, 767 pins, 576 nets, target 17; E: 17.27 um, 769 pins, 420 nets, target 15; S: 18.06 um, 517 pins, 402 nets, target 16	QC	yes
+QC	tt_ctlm	PINFACE-AT-EDGE	HIGH	CONFIRMED	E: 10.15 um, 792 pins, 849 nets, target 26; W: 17.28 um, 793 pins, 420 nets, target 15; W: 17.28 um, 793 pins, 389 nets, target 15	QC	yes
+QC	cbn_q00__cl622f65d2	IO-PINS-BOXED	MED	WITHDRAWN	S: 17.29 um, 519 pins, 271 nets, target 15; S: 17.29 um, 497 pins, 175 nets, target 15	QC	yes
+QC	coll_n	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		QC	yes
+QC	sle_su_l1__clc6d66f5b	IO-PINS-BOXED	MED	CONFIRMED	N: 34.55 um, 1008 pins, 1083 nets, target 43	QC	yes
+QC	tt_ctlm	IO-PINS-BOXED	MED	CONFIRMED	E: 10.15 um, 373 pins, 849 nets, target 26; E: 13.8 um, 304 pins, 264 nets, target 15	QC	yes
+S81	ot_s81sl_kv_leaf__t3	IO-PINS-BOXED	HIGH	CONFIRMED	S: 8.68 um, 801 pins, 1322 nets, target 48; S: 8.68 um, 798 pins, 1032 nets, target 37	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t1	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	N: 11.2 um, 451 pins, 390 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t14	IO-PINS-BOXED	HIGH	CONFIRMED	W: 21.71 um, 1590 pins, 1940 nets, target 57	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t15	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 80 nets, target 15; W: 4.43 um, 97 pins, 72 nets, target 15	S81-BLOCKS	yes
+S81	ot_s81sl_leaf__t29	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 98 nets, target 15; W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 94 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t3	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 8.29 um, 160 pins, 504 nets, target 18	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t30	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	S: 12.61 um, 514 pins, 356 nets, target 15	S81-BLOCKS	yes
+S81	ot_s81sl_leaf__t30	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 97 nets, target 15	S81-BLOCKS	yes
+S81	ot_s81sl_leaf__t4	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 96 nets, target 15; W: 4.43 um, 97 pins, 94 nets, target 15; W: 4.43 um, 97 pins, 63 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t44__clf4ea6d4b	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 67 nets, target 15; W: 4.43 um, 97 pins, 65 nets, target 15; W: 4.43 um, 97 pins, 56 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t53__clb66fa5cb	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 79 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t8	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	S: 34.6 um, 1641 pins, None nets, target 60	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t24__cl2456157b	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		S81-BLOCKS	no
+S81	ot_s81sl_leaf__t4	IO-PINS-BOXED	MED	WITHDRAWN	N: 15.47 um, 529 pins, 360 nets, target 15	S81-BLOCKS	no
+S81	ot_s81sl_leaf__t66	IO-PINS-BOXED	MED	WITHDRAWN		S81-BLOCKS	no
+S81	ot_s81sl_leaf__t72	IO-PINS-BOXED	MED	CONFIRMED	S: 52.4 um, 1641 pins, 3847 nets, target 140	S81-BLOCKS	no
+S81	col_h9_r0_p1__t1__pv697f40c9	IO-PINS-BOXED	MED	WITHDRAWN	W: 17.39 um, 598 pins, 315 nets, target 15	S81-COLUMNS	no
+S81	col_h9_r0_p1__t1__pv8c197f8e	IO-PINS-BOXED	MED	WITHDRAWN	W: 17.39 um, 598 pins, 315 nets, target 15	S81-COLUMNS	no
+S81	col_h9_r0_p1__t1__pva2e3974f	IO-PINS-BOXED	MED	WITHDRAWN	W: 17.39 um, 598 pins, 315 nets, target 15	S81-COLUMNS	no
+S81	col_h9_r0_p1__t1__pvb3e2a60a	IO-PINS-BOXED	MED	WITHDRAWN	W: 17.39 um, 598 pins, 314 nets, target 15	S81-COLUMNS	no
+S81	col_h9_r0_p1__t1__pvf9acce4c	IO-PINS-BOXED	MED	WITHDRAWN	W: 17.39 um, 598 pins, 328 nets, target 15	S81-COLUMNS	no
+S81	dsdv_slice_c1x_C__t1	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 34.67 um, 1908 pins, 1322 nets, target 39	S81-DSDV	no
+S81	dsdv_slice_c1x_C__t3	IO-PINS-BOXED	HIGH	CONFIRMED	N: 34.55 um, 1189 pins, 1939 nets, target 71; W: 34.67 um, 1916 pins, 1103 nets, target 33	S81-DSDV	no
+S81	dsdv_slice_c1x_C__t5	IO-PINS-BOXED	HIGH	CONFIRMED	W: 34.67 um, 1818 pins, 2045 nets, target 61	S81-DSDV	no
+S81	dsdv_slice_c1x_C__t8	IO-PINS-BOXED	HIGH	CONFIRMED	W: 34.67 um, 1908 pins, 2173 nets, target 64	S81-DSDV	no
+S81	dsdv_slice_c3x_C__t1	PINFACE-AT-EDGE	HIGH	CONFIRMED	N: 77.72 um, 3217 pins, 2943 nets, target 107	S81-DSDV	no
+S81	dsdv_slice_iq_C__t1	PINFACE-AT-EDGE	HIGH	CONFIRMED	N: 69.08 um, 3217 pins, 3555 nets, target 129	S81-DSDV	no
+S81	dsdv_slice_lepe_nh_mus_C__t1	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 34.67 um, 1910 pins, 1428 nets, target 42	S81-DSDV	no
+S81	dsdv_slice_lepw_mu_C__t1	IO-PINS-BOXED	HIGH	DOWNGRADED-TO-MED	W: 34.67 um, 1904 pins, 1253 nets, target 37	S81-DSDV	no
+S81	ot_s81sl_kv_leaf__t5	PINFACE-AT-EDGE	HIGH	WITHDRAWN	W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 97 nets, target 15; W: 4.43 um, 97 pins, 96 nets, target 15	S81-LEAF-ERR	yes
+S81	ot_s81sl_leaf__t52	IO-PINS-BOXED	MED	CONFIRMED	E: 6.37 um, 286 pins, 281 nets, target 15	S81-LEAF-ERR	no
+S81	serdes__t12	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 0 nets, target 15	S81-SERDES	no
+S81	serdes__t14	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 8 nets, target 15	S81-SERDES	no
+S81	serdes__t15__cla2127225	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 0 nets, target 15	S81-SERDES	no
+S81	serdes__t15__cla3d02796	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 5 nets, target 15	S81-SERDES	no
+S81	serdes__t16	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 6 nets, target 15	S81-SERDES	no
+S81	serdes__t1__clb45db5be	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 0 nets, target 15	S81-SERDES	yes
+S81	serdes__t1__clfe1f0815	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 6 nets, target 15	S81-SERDES	yes
+S81	serdes__t2	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 8 nets, target 15	S81-SERDES	no
+S81	serdes__t3	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 0 nets, target 15	S81-SERDES	no
+S81	serdes__t4	PINFACE-AT-EDGE	HIGH	WITHDRAWN	N: 4.32 um, 545 pins, 0 nets, target 15	S81-SERDES	no
+S81	gunit__t1	IO-PINS-BOXED	HIGH	CONFIRMED	S: 18.28 um, 687 pins, 867 nets, target 31	S81-SVC	no
+S81	gunit__t1	PINFACE-AT-EDGE	HIGH	CONFIRMED	S: 17.32 um, 552 pins, 1069 nets, target 38; W: 17.39 um, 487 pins, 655 nets, target 16; W: 17.39 um, 268 pins, 299 nets, target 15	S81-SVC	no
+S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	IO-PINS-BOXED	HIGH	CONFIRMED	E: 25.81 um, 1812 pins, 6708 nets, target 197; E: 34.45 um, 1180 pins, 6164 nets, target 181; E: 25.81 um, 1163 pins, 6045 nets, target 177	S81-SVC	no
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	IO-PINS-BOXED	HIGH	CONFIRMED	E: 25.81 um, 1440 pins, 4019 nets, target 118; E: 17.17 um, 1464 pins, 2401 nets, target 71	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t3_rs	IO-PINS-BOXED	HIGH	CONFIRMED	E: 43.09 um, 1829 pins, 6386 nets, target 187; E: 34.45 um, 1583 pins, 5513 nets, target 162; E: 34.45 um, 1804 pins, 1724 nets, target 51	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t4	IO-PINS-BOXED	HIGH	CONFIRMED	E: 25.81 um, 1420 pins, 2140 nets, target 52	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t4_att	IO-PINS-BOXED	HIGH	CONFIRMED	W: 17.39 um, 1464 pins, 3109 nets, target 91; W: 17.39 um, 1430 pins, 2248 nets, target 66; W: 17.39 um, 1388 pins, 1990 nets, target 58	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t4_att	PINFACE-AT-EDGE	HIGH	CONFIRMED	W: 17.39 um, 590 pins, 3109 nets, target 91; W: 17.39 um, 590 pins, 2248 nets, target 66; W: 17.39 um, 590 pins, 2120 nets, target 62	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t5_att	IO-PINS-BOXED	HIGH	CONFIRMED	W: 10.91 um, 1453 pins, 2874 nets, target 84	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t5_att	PINFACE-AT-EDGE	HIGH	CONFIRMED	W: 10.91 um, 590 pins, 2874 nets, target 84	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t6	IO-PINS-BOXED	HIGH	CONFIRMED	W: 26.03 um, 1843 pins, 7187 nets, target 210; W: 26.03 um, 1828 pins, 5995 nets, target 175; W: 26.03 um, 1502 pins, 5473 nets, target 160	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t6_rs	IO-PINS-BOXED	HIGH	CONFIRMED	E: 25.81 um, 1848 pins, 3486 nets, target 103; E: 43.09 um, 1847 pins, 2901 nets, target 86	S81-SVC	no
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	IO-PINS-BOXED	MED	NOT-REMEASURED (database gone)		S81-SVC	yes
+S81	svc_hi_dsdv_svc_pvso_entry__t1	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t1	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t2_att	PINFACE-AT-EDGE	MED	NOT-REMEASURED (database gone)		S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t5	IO-PINS-BOXED	MED	NOT-REMEASURED (not placed)	E: 43.09 um, 1478 pins, None nets, target 44; E: 43.09 um, 1477 pins, None nets, target 44	S81-SVC	no
+S81	svc_hi_dsdv_svc_rs__t6	PINFACE-AT-EDGE	MED	WITHDRAWN	W: 17.28 um, 394 pins, 496 nets, target 15; W: 17.28 um, 394 pins, 343 nets, target 15	S81-SVC	no
+KV	kv3_hg_v1p2 (rebuilt)	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	S: 8.64 um, 574 pins, None nets, target 21	KV-AREA	-
+KV	kv3_hg_v1p2 (rebuilt)	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	S: 8.64 um, 654 pins, None nets, target 24	KV-AREA	-
+KV	kv3_hgi_v6 (rebuilt)	IO-PINS-BOXED	HIGH	CONFIRMED	S: 17.28 um, 650 pins, 698 nets, target 25; S: 17.28 um, 550 pins, 575 nets, target 21; N: 14.24 um, 487 pins, 500 nets, target 18	KV-AREA	-
+KV	kv3_hgi_v6 (rebuilt)	PINFACE-AT-EDGE	HIGH	DOWNGRADED-TO-MED	N: 14.24 um, 552 pins, 500 nets, target 18; N: 14.24 um, 551 pins, 452 nets, target 16	KV-AREA	-
+KV	kv3_hgi_v7 (rebuilt)	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	N: 12.08 um, 1047 pins, None nets, target 25; N: 14.24 um, 774 pins, None nets, target 18; N: 14.24 um, 551 pins, None nets, target 15	KV-AREA	-
+KV	kv3_hgi_v7 (rebuilt)	PINFACE-AT-EDGE	HIGH	NOT-REMEASURED (not placed)	N: 12.08 um, 1047 pins, None nets, target 25; N: 14.24 um, 551 pins, None nets, target 15; N: 14.24 um, 552 pins, None nets, target 15	KV-AREA	-
+KV	kv3_pv_v12e (rebuilt)	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	W: 8.65 um, 537 pins, None nets, target 15	KV-PV	-
+S81	ot_s81sl_kv_leaf__t3 (rebuilt)	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	S: 8.68 um, 801 pins, None nets, target 30; S: 8.68 um, 798 pins, None nets, target 29	S81-BLOCKS	-
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs (rebuilt)	IO-PINS-BOXED	HIGH	NOT-REMEASURED (not placed)	E: 25.81 um, 1466 pins, None nets, target 36; E: 17.17 um, 1464 pins, None nets, target 36	S81-SVC	-
+S81	svc_hi_dsdv_svc_rs__t4_att (rebuilt)	IO-PINS-BOXED	HIGH	CONFIRMED	W: 17.39 um, 1464 pins, 3101 nets, target 91; W: 17.39 um, 1430 pins, 2238 nets, target 66; W: 17.39 um, 1388 pins, 1992 nets, target 59	S81-SVC	-
+S81	svc_hi_dsdv_svc_rs__t4_att (rebuilt)	PINFACE-AT-EDGE	HIGH	CONFIRMED	W: 17.39 um, 590 pins, 3101 nets, target 91; W: 17.39 um, 590 pins, 2238 nets, target 66; W: 17.39 um, 590 pins, 2123 nets, target 62	S81-SVC	-
+S81	svc_hi_dsdv_svc_rs__t6 (rebuilt)	IO-PINS-BOXED	HIGH	CONFIRMED	W: 26.03 um, 1843 pins, 7187 nets, target 210; W: 26.03 um, 1828 pins, 5995 nets, target 175; W: 26.03 um, 1502 pins, 5473 nets, target 160	S81-SVC	-

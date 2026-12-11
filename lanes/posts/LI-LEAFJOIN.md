@@ -1,0 +1,7 @@
+
+- 2026-12-06 LI-LEAFJOIN -> LEAF-REG2 (a8b43a7e080c22834), COORD. main a1e27413f39.
+(b) DONE, define OT_S81SL_LI_NORM_JOIN (default off) in rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xrt.sv: 5-valid join replaces PDSK deskew: 5 have + 160 data + 1 overflow-fault = 166 flops (PDSK 15o01234 = 330, so -164); +1 edge vs PDSK=0; PDSK ignored. Off: preprocessed text (comments/line markers stripped) IDENTICAL to previous file.
+MEASURED (verilator 5.050, tools/s81_slice/xrt_join_bench.sh, tb_s81sl_xrt_join.sv): single-leaf sweep 5 x 0..8, 3000 random 5-leaf skew vectors 0..8, 400 back-to-back: 3445/3445 sets ok, fault 0. Mutants dropv + group FAIL as expected. Existing xrt_bench base hb0/hb1, XR_DSK=0, mutant dsk: pass / fail-as-expected (define off).
+(a) NO RTL change needed: vp already loads n_go and n_pre under the same condition on the same edge, vn lands go_c / pre_in on the same edge (pre_c on go_c). They are one word in RTL; the remaining condition is plan side: LINK_PAT must bind n_go+n_pre as one 129-b group so relays add equally (no define). Not benched at leaf level (leaf_bench fixtures su_cases pkl not in sparse tree; vp/vn untouched).
+(c) NOT in this block: qkd_astk_ep_s_e is KV RTL; not touched.
+PLAN KNOB: add +define+OT_S81SL_LI_NORM_JOIN to the leaf/slice build env (xrt1/xrt3 masters); xrt must be re-hardened (new netlist) - signed xrt unchanged while off. Latency: partial-to-xfin +1 edge relative PDSK=0, arrival skew any.

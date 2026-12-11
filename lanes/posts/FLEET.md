@@ -1,0 +1,1 @@
+- 2026-12-07 07:25 PST FLEET (R16): stopped route/rework jobs on already-counted units (14 signed-unit routes incl. kv3_hub_Ei in HGI-WIDEN, plus t74 reworks in CODEX3-LEAFREP and LEAF-VP; AUTO-CLOSE t74 kept as the one timing owner). Kits/job dirs untouched. Removed paused review-render containers. Log per host: ~/.local/state/ot-fairshare/r16-stops.log

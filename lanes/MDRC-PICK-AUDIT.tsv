@@ -1,0 +1,32 @@
+# MDRC-CORES 12-09 PICK AUDIT: my merged-deck core pick (first view-gap tie) differed from the counted build (STAGE1-TALLY) on 7 of 15 S81 masters: LLd 218b0171/932488f0, LLfd 576f0b77/f9cb03b4, LLfu 5230e052/db095894, NNfd 7446189f/8b35d3fe, NNfu 3eeff6b0/6a9459a0, cfg7_seq 470743d7/9de8cd81, qbank_S 21dc0752 (view receipt)/9449f1c8 (counted, now pinned).			
+item	status	reason	action
+pvfef7c177 deck FAIL (db 8d48209d)	STANDS (count may drop)	478 S.5: 419 on correctly picked cores (front_roots 300, col3_c 89, base566 45... ), 59 on cfg7_seq/NNfd; PRL-less FAIL stands	rerun pinned not planned
+pvfef7c177 open pin u_u_s12 q5[28] (cfg7_seq)	REDO	pin metal from cfg7_seq build 470743d7, counted is 9de8cd81	landing rerun pinned
+pv387d6579 V4.S.1-2-3 on bf_col3_c(5) bfp(4) qbank_N(2)	STANDS	builds equal counted	
+pv387d6579 V4.S.1-2-3 on cfg7_seq(10)	REDO	cfg7_seq wrong build	pinned deck running
+pv387d6579 V4.M5.AUX.2 base566 x3	STANDS	build equal counted	
+pv387d6579 M4.W.3 NNfd x3	WITHDRAWN	stub exists only in 7446189f, not in counted 8b35d3fe	pinned deck confirms
+pv387d6579 open pin d_r1[11]	STANDS	qbank_N build equal counted; pvee46d7b8 patch proven	
+OBS views v2 bf_front_roots, bf16_half, bfp	STANDS	builds equal counted	
+OBS views v2 cfg7_seq, qbank_S	REDO	derived against picked builds, not counted	regenerate on 9de8cd81 / 9449f1c8
+OBS effect claim '21 of 27'	REDO	cfg7_seq + qbank_S parts depend on builds	after pinned deck
+NNfd clk[0] stub-widen ECO (DIE-S81-KV)	WITHDRAWN	counted core has no stub	
+landing row pv0a45e191 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv4bd36c74 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv5752c4ff (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv6398a5b7 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv74ebbc00 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv7808008f (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv8241ebb8 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv86f5e3b9 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv87853a7e (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pv9da72aa7 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pva3a8bfd1 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pvb38a9d6c (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pvbdbd69f2 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pvde240d6d (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pvea45abf3 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+landing row pvee46d7b8 (and its eco row)	REDO	pin metal from picked builds on 7 masters (LLd LLfd LLfu NNfd NNfu cfg7_seq qbank_S)	landing rerun pinned, 20 min each
+decks pv86f5e3b9, pva3a8bfd1 (first launch)	WITHDRAWN	stale pick	pinned reruns running
+QC cb/su/cbx merged-DRC PASS rows, hd_lep0N	STANDS	builds forced explicitly (nk bfa23d1f, nl 68815b07, others per tally)	
+pvee46d7b8 pin ECO method	STANDS	qbank_N build equal counted	

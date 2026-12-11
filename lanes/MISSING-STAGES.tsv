@@ -1,0 +1,15 @@
+# AUTO-CLOSE2 12-08: missing-register-stage endpoints (PD-LINT units sum) by family; routed/units from STAGE1-TALLY
+family	pdlint_missing_stage_endpoints	routed/units	mechanism	owner	state	affects_stage1_routing	one_placement_check (placement-fixable and stage-missing NOT separated; "both ends fixed" = macro/port to macro/port, needs a stage or a macro/pin move)
+S81 svc	328408	0/24	RTL stage parameters (SX scatter; gather needs a new sx_hrow harden); landing bands	S81-SVC	two stage arms running; gather harden not done; hrow ROM question open	not shown; unrouted units are building	svc_hi_rs__t2: 21,586 of 95,854 over 405 um end to end; both ends fixed 2
+S81 dsdv slice C	273367	0/16	RTL parameters OT_S81SL_XS4_RDQ/RHOP/PHOP (not netpipe: my trial did not converge)	S81-DSDV	t9.hops example re-synthesised	not shown; M9 congestion handled by macro moves	iq_C__t1: 25,102 of 140,094; both ends fixed 0
+KV hg	97588	1/12	plan key clock.core_link_pipe (about 7.3k forward-only); hard-core class needs ECTL quarter re-harden	KV-HG-STAGES / KV-AREA	waits the one hg example (plan C4)	not shown	v1p2: 17,255 of 85,951; both ends fixed 10
+S81 leaf	41657	27/75	plan feed-through stations (ft chain)	S81-BLOCKS	no stage work seen	NO: 27 units routed with these legs	t57: 3,606 of 75,678; both ends fixed 132
+KV pc	25967	5/24	RTL RSEL_COPIES / OT_KV_PC_HOP	KV-PC	example launched	NO: 5 routed	pc_v1: 22,207 of 95,474; both ends fixed 632
+KV hub	20251	1/5	plan station / RTL (Wi serdes receive flit)	KV-AREA	not started that I found	NO: 1 routed	hub_Wi: 39,536 of 159,590; both ends fixed 6,938
+S81 columns	14725	1/216 (73 at sign-off)	none yet (payload -> lpl chunk)	S81-COLUMNS	flat builds pending	not shown	col_h9_r1: 1,156 of 59,105 (worst 550 um); both ends fixed 26
+S81 other (serdes, gunit, bk_sel...)	12905	126/134	per block	S81-SERDES / S81-SVC	-	NO: 126 routed	not checked
+KV pv	9274	1/32	OT_PV_VPORT_SELPIPE, internal stations, landing placement	KV-PV	SELPIPE allowed in next rows	not shown	no placement to check
+KV hgi	7013	11/11	none needed for routing	KV-AREA	-	NO: all routed	not checked
+S81 dsdv slice LP	3167	4/4	none needed for routing	S81-DSDV	-	NO: all routed	not checked
+S81 kv_leaf	1591	4/5	netlist-level insertion (lane-to-vn links 580-917 um; base design has no plan station rows)	S81-LEAF-ERR (insertion); S81-WIDEN-BIND measures t3 placed db	measurement pending; no insertion started	NO unless the t3 measurement shows a routability effect (timing only); 4 of 5 routed	t3 (reported by COORD, not checked by me): about 294 stage-missing, 2,195 placement-fixable
+KV other	1191	93/93	-	KV	-	NO: all routed	not checked
