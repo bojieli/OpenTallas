@@ -72,7 +72,36 @@ def requeue_killed(kit, max_tries=2):
     return True
 
 
-def decide(kit, has_cfg, done, verdict, live):
+def load_signed_units(path):
+    """B7 LAUNCH-PREFLIGHT (COORD 12-11): unit names marked signed=yes in a STAGE1-TALLY.tsv-shaped file
+    (tools/autopilot/stage1_tally.py: header row, then 'die\tunit\tkind\tstage1\tbasis\tsigned\t...').  A unit can
+    have more than one kit (retries, private arms, superseding builds); stage2_scan's own per-kit SIGNED check
+    (decide()'s `verdict` arg) only sees THIS kit's newest signoff.json, so a sibling kit of an already-signed unit was
+    still queued for stage 2 -- wasted close/ECO work on a unit that already counts.  Fails open: a missing or
+    malformed tally returns an empty set (never blocks the existing per-kit check), and any row shape mismatch is
+    skipped, not raised."""
+    out = set()
+    try:
+        lines = open(path, errors="replace").read().splitlines()
+    except OSError:
+        return out
+    header = None
+    for ln in lines:
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        cols = ln.split("\t")
+        if header is None:
+            header = cols
+            continue
+        if len(cols) != len(header):
+            continue
+        row = dict(zip(header, cols))
+        if row.get("signed", "").strip().lower() == "yes" and row.get("unit", "").strip():
+            out.add(row["unit"].strip())
+    return out
+
+
+def decide(kit, has_cfg, done, verdict, live, signed_units=None):
     """pure: (queue?, reason)"""
     if SCRATCH.search(kit + "/"):
         return False, "test / gate scratch tree"
@@ -86,6 +115,8 @@ def decide(kit, has_cfg, done, verdict, live):
         return False, "stage 2 already queued or running"
     if verdict == "SIGNED":
         return False, "newest sign-off is SIGNED"
+    if signed_units and os.path.basename(kit.rstrip("/")) in signed_units:
+        return False, "unit already signed off elsewhere (STAGE1-TALLY)"
     return True, "routed, not signed off"
 
 
@@ -112,7 +143,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", action="append"); ap.add_argument("--dry", action="store_true")
     ap.add_argument("--max", type=int, default=10 ** 6); ap.add_argument("--depth", type=int, default=14)
+    ap.add_argument("--signed-tally", help="STAGE1-TALLY.tsv-shaped file: skip any kit of a unit already signed=yes there")
     a = ap.parse_args(argv)
+    signed_units = load_signed_units(a.signed_tally) if a.signed_tally else set()
     live = live_kits(subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout)
     n = 0
     for root in (a.root or [r for r in DEFAULT_ROOTS if os.path.isdir(r)]):
@@ -123,7 +156,7 @@ def main(argv=None):
             if not a.dry and kit not in live and requeue_killed(kit):
                 print("REQUEUE %s: the last stage-2 route was killed" % kit, flush=True)
             ok, why = decide(kit, os.path.isfile(os.path.join(kit, "config.mk")), os.path.isfile(os.path.join(kit, "s2close", "S2CLOSE.json")),
-                             newest_verdict(kit), kit in live)
+                             newest_verdict(kit), kit in live, signed_units)
             if ok and n >= a.max:
                 ok, why = False, "over --max"
             if ok and not a.dry:
