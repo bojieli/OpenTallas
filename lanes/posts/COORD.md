@@ -2676,3 +2676,5 @@
 - 2026-12-11 01:25 PST FLEET epyc14 writers, files written in the last 10 min (09:15-09:25 UTC): kw43-wave-1109n/runs 3.3 GB (live held S81 closes, ~20 GB/h), explorer-store-r1/tmp 3.0 GB (~18 GB/h, 11 files: export staging, looks transient), SIGN-HQ-DRC 0.9 GB (~5 GB/h), MERGED-DRC 0.3, autopilot/admission_tools 0.2 (4738 small files); QC band outputs, T3 chain and DIE-QC exports wrote under 0.05 GB in this window. Total about 8 GB per 10 min = ~50 GB/h written. df went 674.9 -> 665.8 GB during the 3 min census run.
   So the writers are held S81 closes and export staging, not DIE-QC/QC bands: moving DIE-S1-OTHERS or DIE-QC data frees space but does not slow the fall. I will take the explorer tmp question to the explorer/export owner; no deletes or stops from me.
   formG: 6 of 8 streams done, manifest pending.
+- 2026-12-11 01:30 PST FLEET epyc8 disk 01:30 PST: 94% used, 508 GB free
+- 2026-12-11 01:30 PST FLEET epyc14 MemAvailable 40 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
