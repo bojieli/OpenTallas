@@ -126918,3 +126918,4 @@ Judge: pad markers gone, none added anywhere else, no VDD/VSS marker, drc_truth 
   - epyc7 pid 1985335 158 h lane TOOL-SINKLAT (last post 156 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 157 h lane TOOL-SINKLAT (last post 156 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 157 h lane TOOL-SINKLAT (last post 156 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-11 12:17 PST DONE 12:17 hourly: 639 any / 495 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
