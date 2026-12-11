@@ -71,6 +71,23 @@ if [ -f "$_g" ] && ! _gm=$(python3 -I "$_g" --files "$C" "$@" 2>&1); then
   report_error "$(printf '%s\n' "FAILED $_gm" | head -6)"; flock -u 9; exit 1
 fi
 git add -- "$@"
+# SIZE-GUARD 12-10 (COORD, RECORDS-HYGIENE): the 12-10 DIED-post step committed 0-byte EXPLORER-PACKS.md (18:23) and QC-CL622.md (18:02).
+# A post or journal whose staged size is under 50 % of its HEAD size (HEAD >= 2000 bytes) is NOT committed: it is unstaged, logged and
+# reported (never silently skipped).  COORD_SIZE_GUARD=off for a deliberate truncation.  Log: ~/.local/state/coord-size-guard.log
+if [ "${COORD_SIZE_GUARD:-on}" != off ]; then
+  _sg=""
+  for _p in "$@"; do
+    case "$_p" in lanes/*.md|lanes/*.tsv|lanes/posts/*.md|lanes/posts-auto/*.md|HANDOFF.md|CODEX-LOG.md|autopilot/*.tsv) ;; *) continue;; esac
+    _old=$(git cat-file -s "HEAD:$_p" 2>/dev/null) || continue
+    _new=$(git cat-file -s ":$_p" 2>/dev/null) || _new=0
+    if [ "$_old" -ge 2000 ] && [ $((_new * 2)) -lt "$_old" ]; then _sg="$_sg $_p($_old->$_new bytes)"; fi
+  done
+  if [ -n "$_sg" ]; then
+    git reset -q -- "$@" 2>/dev/null || true
+    printf '%s size-guard REFUSED msg=%s paths:%s\n' "$(date '+%F %T')" "${msg:0:60}" "$_sg" >> "${COORD_SIZE_GUARD_LOG:-$HOME/.local/state/coord-size-guard.log}" 2>/dev/null || true
+    report_error "FAILED SIZE-GUARD: new size under 50% of HEAD, nothing committed (is the file truncated or overwritten? COORD_SIZE_GUARD=off to force):$_sg"; flock -u 9; exit 1
+  fi
+fi
 # NOTHING-COMMITTED (COORD 11-19, SONNET-FIX-QC): "no changes added to commit" followed by PUSHED hid a handoff that never committed.
 # After staging, the named paths must differ from HEAD; if not, say so, exit 1 (nothing is pushed on their behalf).
 if git diff --cached --quiet -- "$@"; then
