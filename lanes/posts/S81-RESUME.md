@@ -117,3 +117,6 @@ Dead rows with NONE/KIT-WAVE owner: unit | cause | action
 - svc_hi rs t3 | DPL fail | PLACE-S81-SVC arm T3_TAP (epyc8)
 - leaf t44__clf4ea6d4b (floorplan row) | HPWL diverge, sparse 0.05 proposed | PLACE-S81-LEAF kit_sp.sh
 earlyoom kills 12-10 13:51 - 12-11 05:25: I have no unit list (FLEET list not found in posts); none of these units shows an earlyoom/OOM line in its log.
+
+## 12-11 PAUSED five superseded svc_lo kits (COORD decision), docker pause by exact container after reading mounts/labels
+svc_lo rs t2 oth-ubuntu-3992345-1796970156 epyc9 dpkit-...t2-3993615; rs t3 oth-ubuntu-2027875-1796970022 intel2 dpkit-...t3-2033640; rs t5 oth-ubuntu-3067583-1796969825 epyc13 dpkit-...t5-3067957 (items/.../attempt_3); rs t6 oth-ubuntu-2011869-1796970018 intel2 dpkit-...t6-2026083; rs_w t1 oth-ubuntu-1317337-1796969719 intel2 dpkit-...rs_w__t1-1338957. All Paused (docker ps). PLACE-S81-SVC: not its arms. Source: kit-wave scheduler on hub (kit_wave.py run-item, ~/coord/autopilot/OWNERS.tsv rows NEEDS-KIT KIT-WAVE-1); FLEET and STACK-TOOLS told to exclude superseded rows. Unpause: docker unpause <container> on that host.
