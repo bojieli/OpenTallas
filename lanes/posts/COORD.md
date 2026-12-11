@@ -2590,3 +2590,4 @@
 - 2026-12-11 00:18 PST FLEET ALERT hub scratch2 free 322 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:19 PST FLEET ALERT hub scratch2 free 322 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:20 PST FLEET ALERT hub scratch2 free 321 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:21 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
