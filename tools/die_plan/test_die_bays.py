@@ -450,3 +450,17 @@ def test_spot_list_header_line_is_not_a_row(tmp_path):
     lst.write_text("x0\ty0\tx1\ty1\n" + "".join("%d.0\t16.2\t%d.0\t16.5\n" % (i, i + 1) for i in range(24)))
     exp, got, sha, ok = B.spot_count_gate(["die_clock"] * 24, str(lst))
     assert (exp, got, ok) == (24, 24, True)
+
+
+def test_row_parity_fails_an_odd_row_move_and_passes_an_even_one(tmp_path):
+    ref = tmp_path / "ref.tsv"
+    ref.write_text("x0\ty0\tx1\ty1\n340.740\t8.100\t342.360\t8.370\n350.000\t16.200\t351.620\t16.470\n360.000\t24.300\t361.620\t24.570\n")
+    even = tmp_path / "even.tsv"          # v8h-like: boxes kept or moved by an even number of rows
+    even.write_text("x0\ty0\tx1\ty1\n340.740\t8.100\t342.360\t8.370\n350.000\t16.740\t351.620\t17.010\n360.000\t24.300\t361.620\t24.570\n370.000\t30.000\t371.620\t30.270\n")
+    odd = tmp_path / "odd.tsv"            # v8g-like: a box one row (0.27 um) away
+    odd.write_text("x0\ty0\tx1\ty1\n340.740\t8.370\t342.360\t8.640\n350.000\t16.200\t351.620\t16.470\n360.000\t24.570\t361.620\t24.840\n")
+    bad, m, u = B.row_parity(even, ref)
+    assert bad == [] and m == 3 and u == 1                                # 2 rows (0.54) is fine; the new box is unmatched, not judged
+    bad, m, u = B.row_parity(odd, ref)
+    assert len(bad) == 2 and [b[2] for b in bad] == [1, 1] and m == 3
+    assert B.row_parity(ref, ref)[0] == []

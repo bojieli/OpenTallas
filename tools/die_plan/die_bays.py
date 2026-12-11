@@ -234,6 +234,39 @@ def sha_gate(sha, want):
     return not want or (sha is not None and sha.startswith(want[:12]) or (sha is not None and want.startswith(sha)))
 
 
+ROW_PITCH_UM = 0.27     # the row height: orientation alternates every row (R0 / MX), a bay for a die cell needs the row orientation of the original row
+
+
+def _rows(path):
+    out = []
+    for ln in Path(path).read_text().splitlines():
+        t = ln.split()
+        try:
+            out.append(tuple(float(v) for v in t[:4]))
+        except ValueError:
+            continue
+    return out
+
+
+def row_parity(new_file, ref_file, pitch=ROW_PITCH_UM, tol=0.02, xtol=0.005):
+    """HEAD-LEP0N 12-11 (v8g: 44 of 48 boxes moved one row and flipped orientation; the old spot check said PASS, the die bay legalizer failed 36 cells):
+    a box that moved an odd number of rows from its original row sits on a row of the other orientation.  Each box of NEW is matched to the box of REF
+    with the same x0 / x1 and the nearest y; |dy| = k rows with k odd -> violation.  A box with no counterpart in REF is new (not judged, counted).
+    -> (violations [(new_box, ref_box, rows)], matched, unmatched)"""
+    ref, bad, matched, unmatched = _rows(ref_file), [], 0, 0
+    for b in _rows(new_file):
+        cand = [r for r in ref if abs(r[0] - b[0]) <= xtol and abs(r[2] - b[2]) <= xtol and abs((r[3] - r[1]) - (b[3] - b[1])) <= xtol]
+        if not cand:
+            unmatched += 1
+            continue
+        r = min(cand, key=lambda q: abs(q[1] - b[1]))
+        k = (b[1] - r[1]) / pitch
+        matched += 1
+        if abs(k - round(k)) <= tol and int(round(k)) % 2:
+            bad.append((b, r, int(round(k))))
+    return bad, matched, unmatched
+
+
 def check(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -248,11 +281,16 @@ def check(env=os.environ):
     if not sha_gate(gate[2], env.get("BAYS_SPOTS_SHA")):
         gate = (gate[0], gate[1], gate[2], False)
     verdict, reason = decide(len(bays), len(shapes), len(block.getInsts()), gate, len(bad))
+    rp_bad = []
+    if env.get("BAYS_REF_LIST") and env.get("BAYS_SPOTS_LIST") and env.get("BAYS_ROW_PARITY", "1") != "0":
+        rp_bad, rp_m, rp_u = row_parity(env["BAYS_SPOTS_LIST"], env["BAYS_REF_LIST"])
+        if rp_bad and verdict == "PASS":
+            verdict, reason = "FAIL", "ROW-PARITY %d of %d matched boxes moved an odd number of %.2f um rows from the reference list (first %s)" % (len(rp_bad), rp_m, ROW_PITCH_UM, rp_bad[0][0])
     out = dict(schema="opentallas.die_bays_check.v1", reason=reason, odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
                spots_expected=gate[0], spots_inspected=gate[1], spots_list_sha=gate[2], shapes_inspected=len(shapes),
                verdict=verdict, rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
-               examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
+               row_parity_odd=len(rp_bad), examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
     print("DIE_BAYS_CHECK", out["verdict"] + (" " + reason if reason else ""), "rule", "strict" if env.get("BAYS_STRICT") == "1" else "relaxed", "bays", len(bays), "spots expected", out["spots_expected"], "inspected", out["spots_inspected"], "list_sha", out["spots_list_sha"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
@@ -264,6 +302,12 @@ def check(env=os.environ):
 if __name__ in ("__main__", "builtins"):
     if os.environ.get("BAYS_ODB"):
         check()
+    elif len(sys.argv) == 4 and sys.argv[1] == "rowparity":          # die_bays.py rowparity NEW.tsv REF.tsv : exit 1 on an odd-row move
+        _b, _m, _u = row_parity(sys.argv[2], sys.argv[3])
+        print("DIE_BAYS_ROWPARITY %s odd_row_moves %d matched %d unmatched %d" % ("FAIL" if _b else "PASS", len(_b), _m, _u))
+        for _x in _b[:10]:
+            print("  moved %d rows: %s <- %s" % (_x[2], _x[0], _x[1]))
+        sys.exit(1 if _b else 0)
     elif len(sys.argv) == 3 and sys.argv[1] == "patch":
         print("DIE_BAYS patched" if patch(sys.argv[2]) else "DIE_BAYS already patched", sys.argv[2])
     else:
