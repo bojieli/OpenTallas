@@ -14,7 +14,7 @@ ROUTED-DB-NO-STAGE1-RECORD			run short scan + PG + export on the routed database
 NEVER-STARTED-S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER			COL-CREDIT: these 13 are credited only by tile composition; no kit will ever start; needs the seam merge (S81-COLUMN-SEAM-MERGE-NEVER-RUN)
 NEVER-STARTED-*			no kit, no queue row: launch or state why not
 ROUTE-CAPACITY-ON-QC-DIE-TILES-THAT-SHORT	DIE-QC	2026-12-07 00:19	CORRECTED 12-09 (DIE-QC via COORD): the short counts of this row are the OLD pass-1 recipe; on the new recipe 378 tiles are done with 583 violations (1.5 per tile, was about 39) and only 24 tiles still show a Short. Owner DIE-QC; no capacity action (do not pause or move the DIE-S1-OTHERS / CODEX3-QCSEAM route containers for this row)
-DEAD-AFTER-CTS-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
-DEAD-AFTER-GRT-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
-DEAD-AFTER-PLACE-NO-ERROR-LINE	KV-PVPC af248df0ddab492f9	2026-12-10 (COORD)	KV-PVPC owns the KV-DISPATCH rows T24/T58 (KV-DISPATCH 7, KV-PVPC 3, PLACE-KV 1)
+DEAD-AFTER-CTS-*		2026-12-10 (COORD)	the unit's owner (column owner) reads the log named in first_blocker and posts the cause; a resume only helps when S81-DEAD-RESUME / KV-DEAD-RESUME says so (class-level owner S81-RESUME removed 12-11: not a live lane)
+DEAD-AFTER-GRT-*		2026-12-10 (COORD)	the unit's owner (column owner) reads the log named in first_blocker and posts the cause; a resume only helps when S81-DEAD-RESUME / KV-DEAD-RESUME says so (class-level owner S81-RESUME removed 12-11: not a live lane)
+DEAD-AFTER-PLACE-NO-ERROR-LINE		2026-12-10 (COORD)	KV-PVPC owns the KV-DISPATCH rows T24/T58 (KV-DISPATCH 7, KV-PVPC 3, PLACE-KV 1)
 DEAD-AFTER-*-GRT-OVERFLOW-STOP		2026-12-11	global-route overflow watchdog stop (log ends OT_GRT_STOP; overflow count and fix class in NEXT_ITERATION.json): a resume repeats the same GRT; change floorplan/placement per the fix class named in first_blocker, then rebuild
