@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-11 02:22 PST
+# AUTOLOOP dry list 2026-12-11 02:32 PST
 # SETUP rows 77 measured (+66 left out: setup not measured 66) | HELD-REDESIGN 70, NOADAPTER 1, NOT-AUTO 3, WATCH 3
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 4; held for redesign: KV 20, S81 50
 action	die	type	stage	wns	host	family	owner	why	kit
