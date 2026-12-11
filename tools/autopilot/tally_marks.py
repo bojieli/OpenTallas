@@ -278,6 +278,20 @@ def drc_fail_line(rows):
     return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
 
 
+def strict_drc_text(rows):
+    """R44-04: strict-DRC signed total (a labelled alternative; the headline does not change), per die, with the withheld units named,
+    and the per-die split of the 'counter source failed' total"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    bad = drc_fail_signed(rows)
+    un = [r for r in sg if "counter source unverified" in (r.get("die_obligation") or "")]
+    split = lambda xs: ", ".join("%s %d" % (d, sum(r["die"] == d for r in xs)) for d in sorted(ACTIVE) if sum(r["die"] == d for r in xs))
+    rest = [r for r in sg if r not in bad]
+    return ("STRICT-DRC SIGNED TOTAL (labelled alternative, headline unchanged; signed units with a fresh drc_truth real > 0 withheld): %d (%s); withheld %d: %s (EXTRACTED)\n"
+            "COUNTER-SOURCE-FAILED SPLIT: %d signed units withheld in the alternative above (%s); signed left %d (%s)\n") % (
+        len(rest), split(rest), len(bad), ", ".join("%s %s" % (r["die"], r["unit"]) for r in bad) or "none",
+        len(un), split(un) or "none", len(sg) - len(un), split([r for r in sg if r not in un]))
+
+
 def gate_unverifiable(rows):
     sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
     bad = [r for r in sg if r.get("gate_check")]
