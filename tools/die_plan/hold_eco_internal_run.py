@@ -527,6 +527,8 @@ def grt_checkpoint(previous):
 
 
 def signoff_cmd(rt, base, kit, name, out, image):
+    if (Path(kit) / "NO_SDC.json").is_file():       # kitless.py --no-sdc kit: physical-only, timing NOT MEASURED, never signed
+        raise SystemExit("hold_eco_internal_run: kit %s has no constraint.sdc (NO_SDC.json): the timing sign-off needs the golden SDC" % kit)
     cmd = [sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "run", "--base", str(base), "--kit", str(kit),
            "--sdc", str(kit / "constraint.sdc"), "--name", name, "--corners", "tt,ff", "--margin-policy", "nominal",
            "--image", image, "--docker", "docker", "--out", str(out)]

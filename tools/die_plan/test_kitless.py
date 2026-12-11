@@ -143,3 +143,38 @@ def test_spef_binding(tmp_path):
     man.write_text(json.dumps({"odb_sha256": "0" * 64, "files": {}}))
     with pytest.raises(KL.KitlessError, match="keyed by odb"):
         KL.build_kit(UNIT, odb, sha, tmp_path / "kit2", [exp / "qwen_compute"], [don.parent], [mac], spef=sp, spef_manifest=man)
+
+
+def test_no_sdc_kit_has_config_libs_and_base_but_no_timing_claim(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    out = tmp_path / "kit"
+    r = KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac], no_sdc=True)
+    assert not (out / "constraint.sdc").exists() and not (out / "sdc_lint.json").exists() and not (out / "core_taps_ff.sdc").exists()
+    assert (out / "config.mk").is_file() and "PLATFORM = asap7" in (out / "config.mk").read_text() and (out / "base" / "6_final.odb").is_file()
+    assert (out / "macros" / "ch_l0_tt.lib").is_file() and (out / "record.json").is_file()
+    assert r["no_sdc"] is True and r["timing"].startswith("NOT MEASURED") and json.loads((out / "NO_SDC.json").read_text())["timing"].startswith("NOT MEASURED")
+    assert json.loads((out / "KITLESS.json").read_text())["no_sdc"] is True
+
+
+def test_no_sdc_kit_is_refused_by_the_timing_signoff_command(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    out = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac], no_sdc=True)
+    with pytest.raises(SystemExit, match="no constraint.sdc"):
+        HR.signoff_cmd(tmp_path, out / "base", out, "n", tmp_path / "o", "img")
+
+
+def test_default_still_refuses_a_missing_sdc(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    with pytest.raises(KL.KitlessError, match="no golden constraint.sdc"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp], [don], [mac])
+
+
+def test_eco_reroute_kit_parse_needs_no_sdc(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "physloop" / "actions"))
+    import eco_reroute as E
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    out = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac], no_sdc=True)
+    db, rpt, sdc = E.kit_files(out)
+    assert sdc == ""                       # no kit SDC: eco_reroute then reads timing as not measured
