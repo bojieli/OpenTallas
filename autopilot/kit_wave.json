@@ -39563,7 +39563,12 @@
     "col_h9_r0_p6__t1__pvde240d6d": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
     "col_h9_r0_p6__t1__pvea45abf3": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
     "col_h9_r0_p6__t1__pv8d617470": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
-    "col_h9_r0_p6__t1__pv082a7609": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it."
+    "col_h9_r0_p6__t1__pv082a7609": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "svc_lo_dsdv_svc_rs__t2": "owner=PLACE-S81-SVC eta=2026-12-20 12:00 superseded by PLACE-S81-SVC widening/court arms (CT_*): the scheduler must not relaunch the old-plan placement kit [FLEET 12-11 COORD]",
+    "svc_lo_dsdv_svc_rs__t3": "owner=PLACE-S81-SVC eta=2026-12-20 12:00 superseded by PLACE-S81-SVC widening/court arms (CT_*): the scheduler must not relaunch the old-plan placement kit [FLEET 12-11 COORD]",
+    "svc_lo_dsdv_svc_rs__t5": "owner=PLACE-S81-SVC eta=2026-12-20 12:00 superseded by PLACE-S81-SVC widening/court arms (CT_*): the scheduler must not relaunch the old-plan placement kit [FLEET 12-11 COORD]",
+    "svc_lo_dsdv_svc_rs__t6": "owner=PLACE-S81-SVC eta=2026-12-20 12:00 superseded by PLACE-S81-SVC widening/court arms (CT_*): the scheduler must not relaunch the old-plan placement kit [FLEET 12-11 COORD]",
+    "svc_lo_dsdv_svc_rs_w__t1": "owner=PLACE-S81-SVC eta=2026-12-20 12:00 superseded by PLACE-S81-SVC widening/court arms (CT_*): the scheduler must not relaunch the old-plan placement kit [FLEET 12-11 COORD]"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
