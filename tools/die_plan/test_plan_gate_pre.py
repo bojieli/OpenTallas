@@ -442,3 +442,47 @@ def test_missing_optional_seat_receipt_allows_bind_report(tmp_path):
     digest = G.hashlib.sha256(plan.read_bytes()).hexdigest()
     (tmp_path / "bind_report.json").write_text(json.dumps({"plan_sha256": digest}))
     assert G.seat_bind_is_of_plan(plan, tmp_path)
+
+
+def _stale_sidecar():
+    """the stale KV-AREA sidecar: release 414, settle 763 = 414 + 21 ring train + 328 root depth (the e17 / base lineage numbers)"""
+    return {"count_aligned": {"root_settle_cycles": 763},
+            "collector": {"root": "r", "boot_budget": {"ring_train_max_cycles": 21, "raw_reset_release_max_cycles": 414,
+                                                        "local_registered_depths": {"r": 328}}, "edges": []}}
+
+
+def test_stale_414_763_sidecar_passes_its_own_plan_and_fails_the_3916_plan(tmp_path):
+    sc = tmp_path / "sc.json"
+    sc.write_text(json.dumps(_stale_sidecar()))
+    assert G.start_settle_bound(_stale_sidecar(), 414) == 763 and G.start_settle_bound(_stale_sidecar(), 447) == 796
+    assert G.check_startsettle(str(tmp_path), "unused", str(sc), None, max_release=414)[0].startswith("PASS START-SETTLE root_settle_cycles 763 >= ready bound 763")
+    got = G.check_startsettle(str(tmp_path), "unused", str(sc), None, max_release=447)         # the plain 3916 plan: release 447, bound 796
+    assert any("root_settle_cycles 763 < ready bound 796" in w for w in got)
+    assert any("raw_reset_release_max_cycles 414 != plan max release 447" in w for w in got)
+    assert all(w.startswith("FAIL") for w in got)
+
+
+def test_verify_record_refuses_a_pre_json_of_another_plan(tmp_path):
+    a, b = tmp_path / "plan_e17.json", tmp_path / "plan_3916.json"
+    a.write_text('{"x": 1}')
+    b.write_text('{"x": 2}')
+    rec = G.pre_record(str(a), None, None, None, [], ["PASS START-SETTLE root_settle_cycles 763 >= ready bound 763"])
+    assert G.verify_record(rec, str(a)) == []                                  # its own plan: accepted
+    bad = G.verify_record(rec, str(b))                                          # copied into the 3916 chain: refused
+    assert len(bad) == 1 and bad[0].startswith("FAIL PRE-STALE") and "this plan is" in bad[0]
+    assert G.verify_record({"result": "PASS"}, str(b))[0].startswith("FAIL PRE-STALE pre.json carries no plan_sha256")   # unstamped
+    failed = dict(rec, result="FAIL")
+    assert any("not PASS" in x for x in G.verify_record(failed, str(a)))
+    assert G.verify_record(None, str(a))[0].startswith("FAIL PRE-STALE")
+
+
+def test_verify_subcommand_exit_codes(tmp_path, capsys):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text('{"x": 1}')
+    b.write_text('{"x": 2}')
+    j = tmp_path / "pre.json"
+    j.write_text(json.dumps({"plan_sha256": G.file_sha(str(a)), "result": "PASS"}))
+    assert G.main(["verify", "--json", str(j), "--plan", str(a)]) == 0
+    assert G.main(["verify", "--json", str(j), "--plan", str(b)]) == 1
+    assert "PRE-VERIFY FAIL" in capsys.readouterr().out
+    assert G.main(["verify", "--json", str(tmp_path / "none.json"), "--plan", str(a)]) == 1

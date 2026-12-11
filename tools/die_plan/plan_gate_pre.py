@@ -4332,6 +4332,30 @@ def pre_record(plan, asbuilt, baseline, scope, skip, lines, seconds=None, tree=N
             "reset_forms": reset_forms_of(plan, scope), "crash_warn": os.environ.get("OT_PRE_CRASH_WARN") == "1"}
 
 
+def verify_record(rec, plan, asbuilt=None):
+    """STALE-PRE guard (KV-AREA-HUB 12-10: pre.json + pre.done copied from the e17 chain into varD / varV / varH made the chain skip its own PRE;
+    the copied START-SETTLE PASS was genuine for plan 297b6440fe69 and wrong for plan 3916d45f3c23).  -> list of FAIL lines, [] when the record
+    was written by a PRE of THIS plan (sha256 of the plan file), passed, and (when --asbuilt is given) of this as-built."""
+    out = []
+    if not isinstance(rec, dict):
+        return ["FAIL PRE-STALE pre.json is not a PRE record"]
+    want = file_sha(plan)
+    got = rec.get("plan_sha256") or (rec.get("pre_record") or {}).get("plan_sha256")
+    if not want:
+        out.append(f"FAIL PRE-STALE plan {plan} unreadable: cannot stamp-check pre.json")
+    elif not got:
+        out.append("FAIL PRE-STALE pre.json carries no plan_sha256 stamp: it was not written by this gate (re-run PRE on this plan)")
+    elif got != want:
+        out.append(f"FAIL PRE-STALE pre.json is the PRE of plan sha {got[:12]}, this plan is {want[:12]}: copied or leftover record, re-run PRE")
+    if asbuilt:
+        ab = (rec.get("pre_record") or {}).get("asbuilt_sha256")
+        if ab and ab != file_sha(asbuilt):
+            out.append(f"FAIL PRE-STALE pre.json was run on another as-built (sha {ab[:12]}, this {str(file_sha(asbuilt))[:12]})")
+    if rec.get("result") != "PASS":
+        out.append(f"FAIL PRE-STALE pre.json result is {rec.get('result')!r}, not PASS")
+    return out
+
+
 def store_record(rec, env=None):
     """write rec into the record store (<store>/<plan sha 16>/<record sha 16>.json, atomic) -> path, or None"""
     env = os.environ if env is None else env
@@ -4394,6 +4418,10 @@ def main(argv=None):
     rp.add_argument("--out", required=True)
     rp.add_argument("--asbuilt", help="ISTCYC-KIT-1129: the bind as-built (kit_source_station_pricing scope); default: as PRE resolves it")
     rp.add_argument("--tree")
+    vr = sub.add_parser("verify", help="STALE-PRE: exit 1 unless pre.json was written by a passing PRE of THIS plan (plan sha stamp); the chain's join step runs it")
+    vr.add_argument("--json", required=True)
+    vr.add_argument("--plan", required=True)
+    vr.add_argument("--asbuilt")
     m = sub.add_parser("mkproof")
     m.add_argument("--plan", required=True)
     m.add_argument("--baseline-plan")
@@ -4411,6 +4439,17 @@ def main(argv=None):
         print(f"localize: {n} outside input file(s) copied into {Path(a.plan).absolute().parent / 'inputs'}; wrote {a.out}"
               + (f"; NOT localized (missing / not a file): {'; '.join(left[:8])}" if left else ""))
         return 1 if left else 0
+    if a.cmd == "verify":
+        try:
+            rec = json.loads(Path(a.json).read_text())
+        except (OSError, ValueError) as e:
+            rec = None
+            print(f"FAIL PRE-STALE {a.json} unreadable: {type(e).__name__}")
+        bad = verify_record(rec, a.plan, a.asbuilt) if rec is not None else ["FAIL PRE-STALE no record"]
+        for b in bad:
+            print(b)
+        print(f"PRE-VERIFY {'FAIL' if bad else 'PASS'} json={a.json} plan_sha256={str(file_sha(a.plan))[:12]}")
+        return 1 if bad else 0
     if a.cmd == "mkproof":
         pr = mkproof(a.plan, a.baseline_plan, a.lane, a.evidence, a.result)
         Path(a.out).write_text(json.dumps(pr, indent=1) + "\n")
