@@ -126615,3 +126615,5 @@ For KV-REFLOW: check KV arm G the same way (are the 3 errors keyed on a sidecar 
 - 2026-12-11 11:42 PST HOST-DOWN epyc7 since 12-11 19:40 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-11 11:42 PST DIED [KV-REFLOW] ot-run oth-ubuntu-12993-1797018124 on outgoing-giraffe: rc=1 after 16 s, ended 19:42:16, log /srv/opentallas-scratch2/claude/KV-REFLOW/repub.otrun, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-REFLOW -- python3 -I -B /srv/opentallas-scratch2/claude/KV-REFLO | class=TOOL-TRACEBACK cause=ValueError: kv3_pv: sidecar collector tree differs from the plan's published collector_tree
 - 2026-12-11 11:42 PST FLEET hourly rt/current promotion: 9ebc5881d782 -> 4b7c77b174e9 (rc 4); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-11 11:42 PST WATCH [S81-SERDES2 timer] padeco2-t2 unit=inactive |padeco2-t12 unit=inactive |t3-route |t14-pmagap |t14-stg |t15a212-record 0 0 |t3-redo unit=inactive stage=6_final.odb fail=0 ||
+- 2026-12-11 11:43 PST HOST-DOWN epyc7 since 12-11 19:40 UTC: Connection to 93.115.25.103 port 22 timed out
