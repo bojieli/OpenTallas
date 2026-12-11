@@ -85,7 +85,7 @@ def test_push_gate_prints_summary_and_fails_on_zero_tests(tmp_path):
     ldr.exec_module(m)
     good = write(tmp_path)
     assert m.report_summary(good, ["t/test_a.py"], 0) == 0 or True      # xml has failures: rc 0 from pytest cannot happen, turned to 4
-    assert m.report_summary(good, ["t/test_a.py"], 0) == 4        # failures in the xml but pytest said 0: still refused
+    assert m.report_summary(good, ["t/test_a.py"], 0) == 4
     assert m.report_summary(str(tmp_path / "missing.xml"), ["t/test_a.py"], 0) == 4
     assert m.report_summary(str(tmp_path / "missing.xml"), ["t/test_a.py"], 1) == 1
     assert m.report_summary(good, ["t/test_a.py"], 1) == 1
@@ -95,3 +95,28 @@ def test_push_gate_prints_summary_and_fails_on_zero_tests(tmp_path):
 def test_full_suite_remote_flag_parses():
     r = subprocess.run([sys.executable, "-I", str(HERE / "ot-full-suite"), "--help"], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "--remote" in r.stdout and "--from-junit" in r.stdout
+
+
+def test_collection_error_name_is_a_path_and_incomplete_run_blocks(tmp_path):
+    x = tmp_path / "c.xml"
+    x.write_text('<testsuites><testsuite><testcase classname="" name="tools.explorer.test_record_meta"><error message="e"/></testcase></testsuite></testsuites>')
+    s = PS.summarize(str(x))
+    assert s["errored"] == ["tools/explorer/test_record_meta.py"]
+    import importlib.machinery
+    import importlib.util
+    ldr = importlib.machinery.SourceFileLoader("otfs", str(HERE / "ot-full-suite"))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("otfs", ldr))
+    ldr.exec_module(m)
+    ok = PS.summarize(write(tmp_path, '<testsuites><testsuite><testcase classname="a.test_x" name="t"/></testsuite></testsuites>'))
+    assert m.render(ok, set(), dict(rc=1))[1] == "OK"
+    txt, verdict = m.render(ok, set(), dict(rc=3))
+    assert verdict == "BLOCK" and "INCOMPLETE-RUN pytest rc=3" in txt
+
+
+def test_collect_guard_turns_import_time_sys_exit_into_one_collection_error(tmp_path):
+    (tmp_path / "test_script_style.py").write_text("import sys\nprint('x')\nsys.exit(0)\n")
+    (tmp_path / "test_fine.py").write_text("def test_ok():\n    assert True\n")
+    env = dict(os.environ, PYTHONPATH=str(HERE))
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "ot_collect_guard", "--continue-on-collection-errors",
+                        str(tmp_path)], capture_output=True, text=True, env=env, cwd=tmp_path, timeout=120)
+    assert "1 passed" in r.stdout and "1 error" in r.stdout and "INTERNALERROR" not in r.stdout + r.stderr, r.stdout

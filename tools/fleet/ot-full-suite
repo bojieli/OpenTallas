@@ -16,6 +16,7 @@ import argparse
 import datetime
 import os
 import re
+import shlex
 import socket
 import subprocess as S
 import sys
@@ -32,6 +33,10 @@ HUB_DIR = "~/coord/lanes"
 def render(s, known, meta):
     """-> (text, verdict).  Pure: the summary file body from a parsed junit summary, the known set and a meta dict."""
     new, old, fixed = PS.classify(s, known)
+    rc = meta.get("rc", "")
+    incomplete = rc not in ("", 0, 1)           # pytest rc 2 interrupted, 3 internal error, 4 usage, 124 timeout: the census is partial
+    if incomplete:
+        new = new + [f"INCOMPLETE-RUN pytest rc={rc} (interrupted / internal error / timeout: the census above is partial)"]
     verdict = "BLOCK" if new else "OK"
     L = [f"FULL-SUITE {meta.get('when', '')} host={meta.get('host', '')} sha={meta.get('sha', '')} verdict={verdict}",
          PS.format_line(s, "RESULT"),
@@ -49,7 +54,7 @@ def render(s, known, meta):
 def publish(text, line, hub=None):
     hub = hub if hub is not None else os.environ.get("OT_HUB", "intel2")
     here = socket.gethostname() == hub or hub in ("", "localhost")
-    script = f"mkdir -p {HUB_DIR} && cat > {HUB_DIR}/FULL-SUITE.txt.tmp && mv {HUB_DIR}/FULL-SUITE.txt.tmp {HUB_DIR}/FULL-SUITE.txt && printf '%s\\n' {line!r} >> {HUB_DIR}/FULL-SUITE-HISTORY.tsv"
+    script = f"mkdir -p {HUB_DIR} && cat > {HUB_DIR}/FULL-SUITE.txt.tmp && mv {HUB_DIR}/FULL-SUITE.txt.tmp {HUB_DIR}/FULL-SUITE.txt && printf '%s\\n' {shlex.quote(line)} >> {HUB_DIR}/FULL-SUITE-HISTORY.tsv"
     cmd = ["bash", "-c", script] if here else ["ssh", "-o", "ConnectTimeout=60", "-o", "BatchMode=yes", hub, script]
     r = S.run(cmd, input=text, text=True, capture_output=True, timeout=300)
     if r.returncode:
@@ -124,10 +129,10 @@ def main(argv=None):
                                if os.path.isdir("/srv/opentallas-scratch2/claude/.push-tmp") else None)
         xml = a.junit or os.path.join(tmp, "full.xml")
         par = ["-n", str(n), "--dist", "loadfile"] if n > 1 and S.run([py, "-c", "import xdist"], capture_output=True).returncode == 0 else []
-        argv_p = [py, "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "--basetemp", os.path.join(tmp, "bt"), f"--junitxml={xml}", *par, *a.paths]
+        argv_p = [py, "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "-p", "ot_collect_guard", "--continue-on-collection-errors", "--basetemp", os.path.join(tmp, "bt"), f"--junitxml={xml}", *par, *a.paths]
         cmd = " ".join(argv_p[2:])
         print("ot-full-suite: " + cmd, flush=True)
-        env = dict(os.environ, TMPDIR=tmp)
+        env = dict(os.environ, TMPDIR=tmp, PYTHONPATH=os.pathsep.join([os.path.join(top, "tools", "fleet")] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])))
         try:
             rc = S.run(argv_p, env=env, timeout=a.timeout).returncode
         except S.TimeoutExpired:

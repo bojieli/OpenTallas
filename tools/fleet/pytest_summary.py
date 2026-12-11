@@ -13,6 +13,8 @@ def _nodeid(case):
     """junit classname is the dotted module path (+ Class); rebuild path/to/test_x.py::Class::name"""
     cls = case.get("classname", "")
     name = case.get("name", "")
+    if not cls and "." in name and "[" not in name and "::" not in name:       # a collection error: name is the dotted module
+        return name.replace(".", "/") + ".py"
     parts = cls.split(".") if cls else []
     mod_end = len(parts)
     for i, p in enumerate(parts):
