@@ -1,0 +1,1 @@
+- 2026-12-10 21:28 PST DONE [KV-CHANNELS] ot-run oth-ubuntu-1081752-1796960719 on outgoing-giraffe: rc=0 after 6189 s, ended 05:28:17, log /srv/opentallas-scratch2/claude/KV-CHANNELS/pvA/otrun1.log, cmd: --die --mem 96 --threads 24 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-CHANNELS/pvA -- bash /srv/opentallas-scratch2/claude/KV-C
