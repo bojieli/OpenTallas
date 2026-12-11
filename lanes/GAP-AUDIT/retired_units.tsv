@@ -1,0 +1,16 @@
+# RETIRED units (hand-kept; source lanes/posts/S81-RETIRE-REQUEST-1211.tsv, COORD relay 12-11, S81-DSDV evidence: plan-RTL arms cannot count; dirs kept, no resume). gap_audit.py skips them in the open-unit list. die	unit	note
+S81	dsdv_slice_c1x_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t3	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t4	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t5	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t6	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t7	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t8	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t10	RETIRED S81-DSDV
+S81	dsdv_slice_c3x_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_kv512_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_lepw_mu_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_lepe_nh_mus_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_iq_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_lepw_mus_C__t1	RETIRED S81-DSDV
+S81	dsdv_slice_c1x_C__t9	RETIRED-SUCCESSOR gone dir; successor S81-STAGES t9.hops / xrt-reseat
