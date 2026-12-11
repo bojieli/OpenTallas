@@ -2518,3 +2518,4 @@
 - 2026-12-10 23:25 PST FLEET ALERT hub scratch2 free 379 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 452G; epyc14 90% 752G; epyc9 54% 3.3T; epyc10 63% 2.7T; epyc7 65% 2.6T; intel3 61% 1.3T;
 - 2026-12-10 23:26 PST FLEET ALERT hub scratch2 free 369 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:27 PST FLEET ALERT hub scratch2 free 367 GB < 400 GB during the 13-database relay: stop the relay by exact pid
