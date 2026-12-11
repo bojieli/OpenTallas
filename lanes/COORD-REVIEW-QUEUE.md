@@ -119697,3 +119697,12 @@ Each rebuild = new floorplan at the new outline + bind on the adopted plan + ful
 - 2026-12-10 PST HEAD-FIX correction to the pin-gate line: the exact missing count was cut off in my log (my output was truncated); what is measured is the FAIL COUNT-MISMATCH verdict on the renamed-pin copy and none on the good pins.json; that it names exactly 1 missing pin follows from the code path (one row renamed) and is not read from the printed line.
 - 2026-12-10 20:23 PST FLEET hd_ctl arm A/C kits (2 lines): (1) The sweep only deletes lane-root entries (here the entry is kw43-wave-1109n/runs, which keep_check REFUSES: sealed file inside, and a running process uses the kit dirs), so the two kit dirs hd_ctl_1210143627 and hd_ctl_1210184935 under it are not deletion units; I still wrote +47 h markers on both and refreshed the real guard point kw43-wave-1109n/runs/.ot-keep-until (now 1797132174 = 12-12 ~04:22 UTC); the marker was already there from 12-10 04:52 and was close to its 48 h cap. (2) The hourly/10-min hub renew loop (keep_renew_all.sh) already covers every existing lane-entry marker on epyc14 including kw43-wave-1109n/runs (renews at under 6 h to expiry); it reports no problem row for it now.
 - 2026-12-10 20:25 PST AUTO-EXPORT s81/ot_s81sl_leaf__t59 (spool epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t59/kit/gen__s2r1/ot_s81sl_leaf__t59/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t59__ax_f0498f83ef (full record rtx-pro, metadata+display AGIdock), ODB sha f0498f83efa3, record ad4c943741df, TT None FF None, INDEX rows on both
+# UNIT-FAIL 2026-12-10 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: layers2-hdtile2.service,layers2-rstc1.service,layers2-rstc2.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
