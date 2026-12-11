@@ -148,6 +148,19 @@ def check_type(t):
     return bad
 
 
+def apply_start_settle(raw, side, plan_path, mod=None):
+    """re-derive the landing sidecar START boot numbers from the (fixed) plan with rows_start_settle.derive (the tool the PRE START-SETTLE check
+    is made for: max wavefront release from reset_tree.wf_plan, ready bound = plan_gate_pre.start_settle_bound, root_settle_cycles = max(recorded,
+    ready)).  A collector re-attach changes which taps the collectors hang on, so these numbers have to follow it; never a hand edit.
+    -> (side', report); the plan's clock.landing_network.count_aligned_bind.root_settle_cycles follows when present"""
+    if mod is None:
+        import importlib
+        mod = importlib.import_module("rows_start_settle")
+    side2, rep = mod.derive(raw, plan_path, side)
+    mod.apply_plan(raw, side2["count_aligned"]["root_settle_cycles"])
+    return side2, rep
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan_in"), ap.add_argument("plan_out"), ap.add_argument("report")
@@ -157,6 +170,7 @@ def main(argv=None):
     ap.add_argument("--sidecar", help="landing sidecar json (collector.types.<type>) the bind reads; rewritten to --sidecar-out")
     ap.add_argument("--sidecar-out")
     ap.add_argument("--tools", help="die_plan tools directory (default: this file's directory)")
+    ap.add_argument("--start-settle", action="store_true", help="after the collector fix, re-derive the sidecar START boot numbers (needs --sidecar): rows_start_settle.derive")
     a = ap.parse_args(argv)
     if Path(a.plan_in).resolve() == Path(a.plan_out).resolve():
         raise SystemExit("PLAN_OUT must differ from PLAN_IN")
@@ -193,6 +207,10 @@ def main(argv=None):
             r = rep[tn]
             print("PVRESETREFS", tn, "sources", r["sources_absent"], "->", r["sources_fixed"], "stages", r["stages_absent"], "->",
                   r["stages_fixed"], "absent after", len(left), flush=True)
+    if side and a.start_settle:
+        side, ss = apply_start_settle(raw, side, here / "die_plan.json")
+        rep["_start_settle"] = ss
+        print("PVRESETREFS start-settle", ss, flush=True)
     if side:
         Path(a.sidecar_out).write_text(json.dumps(side, separators=(",", ":")) + "\n")
         print("PVRESETREFS sidecar", a.sidecar, "->", a.sidecar_out, "sources fixed", sum(r.get("sidecar", {}).get("fixed", 0) for r in rep.values()), flush=True)

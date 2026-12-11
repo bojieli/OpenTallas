@@ -54,3 +54,30 @@ def test_child_collector_and_sidecar_children():
     assert R.sidecar_mismatch(side, t) == [("child", 0)]
     R.fix_sidecar(side, t, TAPS)
     assert side["children"][0]["node"] == "rst_n_t1" and R.sidecar_mismatch(side, t) == []
+
+
+class FakeSettle:
+    @staticmethod
+    def derive(raw, plan_path, side):
+        import copy
+        s2 = copy.deepcopy(side)
+        s2.setdefault("count_aligned", {})["root_settle_cycles"] = 796
+        s2.setdefault("collector", {}).setdefault("boot_budget", {})["raw_reset_release_max_cycles"] = 447
+        return s2, dict(old=dict(release=414, settle=763), new=dict(release=447, settle=796))
+
+    @staticmethod
+    def apply_plan(raw, settle):
+        cb = raw.setdefault("clock", {}).setdefault("landing_network", {}).setdefault("count_aligned_bind", {})
+        cb["root_settle_cycles"] = settle
+        return True
+
+
+def test_start_settle_sidecar_and_plan_follow_the_derived_numbers():
+    raw = {"clock": {"landing_network": {"count_aligned_bind": {"root_settle_cycles": 763}}}}
+    side = {"count_aligned": {"root_settle_cycles": 763}, "collector": {"boot_budget": {"raw_reset_release_max_cycles": 414}}}
+    side2, rep = R.apply_start_settle(raw, side, "plan.json", mod=FakeSettle)
+    assert side2["count_aligned"]["root_settle_cycles"] == 796
+    assert side2["collector"]["boot_budget"]["raw_reset_release_max_cycles"] == 447
+    assert raw["clock"]["landing_network"]["count_aligned_bind"]["root_settle_cycles"] == 796
+    assert side["count_aligned"]["root_settle_cycles"] == 763                      # the input sidecar is not modified
+    assert rep["new"]["settle"] == 796
