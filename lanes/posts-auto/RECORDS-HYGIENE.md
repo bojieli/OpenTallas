@@ -261,3 +261,4 @@
 - 2026-12-10 17:41 PST DONE [RECORDS-HYGIENE] ot-run oth-ubuntu-2271520-1796952405 on tolerant-swine: rc=0 after 887 s, ended 17:41:29, log none, cmd: --mem 24 --threads 4 --hosts intel3 -- bash /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/job9/run_b5e9e244b33a.sh
 - 2026-12-10 17:47 PST DONE [RECORDS-HYGIENE] ot-run oth-ubuntu-1248247-1796952665 on tolerant-swine: rc=0 after 975 s, ended 17:47:11, log none, cmd: --mem 24 --threads 4 --hosts epyc14 -- bash /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/job9/run_ce9a8eaacceb.sh
 - 2026-12-10 17:50 PST DONE [RECORDS-HYGIENE] ot-run oth-ubuntu-1399944-1796953324 on tolerant-swine: rc=0 after 518 s, ended 17:50:33, log none, cmd: --mem 24 --threads 4 --hosts epyc14 -- bash /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/job9/run_2660cd9b54cd.sh
+- 2026-12-10 17:52 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-3990338 on tolerant-swine: rc=0 after 28 s, ended 17:52:58, log none, cmd: ot-push-main 
