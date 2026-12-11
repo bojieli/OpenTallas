@@ -121268,3 +121268,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 00:26 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
