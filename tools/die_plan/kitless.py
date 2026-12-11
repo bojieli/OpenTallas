@@ -296,8 +296,10 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
                     shutil.copyfile(f, out / "macros" / s)
             elif s == n:
                 missing.append(n)
-    if missing:
+    if missing and not no_sdc:
         raise KitlessError("macro libraries not found under --macro-root: %s" % " ".join(missing))
+    if missing:        # --no-sdc: no timing is run from this kit (eco_reroute reads libs only with an SDC): the gap is recorded, not fatal
+        src["missing_macro_libs"] = sorted(missing)
     (out / "config.mk").write_text(config_mk(design, libs))
     if no_sdc:
         (out / "NO_SDC.json").write_text(json.dumps({"timing": "NOT MEASURED: this kit has no constraint.sdc; no setup / hold / insertion claim may be made from it",

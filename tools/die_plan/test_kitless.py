@@ -178,3 +178,11 @@ def test_eco_reroute_kit_parse_needs_no_sdc(tmp_path):
     KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac], no_sdc=True)
     db, rpt, sdc = E.kit_files(out)
     assert sdc == ""                       # no kit SDC: eco_reroute then reads timing as not measured
+
+
+def test_no_sdc_kit_records_missing_macro_libs_instead_of_failing(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=True, libs=False)
+    with pytest.raises(KL.KitlessError, match="macro libraries not found"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "k1", [exp], [don], [mac])           # default: still fatal
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "k2", [exp], [don], [mac], no_sdc=True)
+    assert r["sources"]["missing_macro_libs"] == ["ch_l0_ff.lib", "ch_l0_tt.lib"] and (tmp_path / "k2" / "config.mk").is_file()
