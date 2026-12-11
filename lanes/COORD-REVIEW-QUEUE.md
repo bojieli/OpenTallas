@@ -124663,3 +124663,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 08:27 PST AUTO-EXPORT qwen_kvsys/kv3_io_cor_v1 (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_io_cor_v1/gen/kv3_io_cor_v1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_io_cor_v1__ax_f003b17097 (full record rtx-pro, metadata+display AGIdock), ODB sha f003b1709733, record 96d405bd7391, TT None FF None, INDEX rows on both
