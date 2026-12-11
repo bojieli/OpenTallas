@@ -1283,3 +1283,4 @@
 - 2026-12-11 00:25 PST HOST-DOWN epyc8 since 12-11 08:22 UTC: Connection to 185.8.107.160 port 22 timed out
 - 2026-12-11 00:26 PST HOST-DOWN epyc8 since 12-11 08:22 UTC: Connection to 185.8.107.160 port 22 timed out
 - 2026-12-11 00:28 PST HOST-UP epyc8 after 6 min
+- 2026-12-11 03:45 PST HOST-DOWN intel2 since 12-11 11:41 UTC: timeout
