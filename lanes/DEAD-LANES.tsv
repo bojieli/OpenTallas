@@ -1469,7 +1469,6 @@ PRECHECK-DERIVED-DROP			-	2026-11-23 22:36	dead	COORD	no heartbeat, no recent di
 PRECHECK-LEDGER-R3			-	2026-11-24 05:47	dead	COORD	no heartbeat, no recent distinct post or job
 PRECHECK-R2			-	2026-11-23 04:18	dead	COORD	no heartbeat, no recent distinct post or job
 PRECHECK-R3			-	2026-11-25 23:03	dead	COORD	no heartbeat, no recent distinct post or job
-PROGRESS-WATCH			-	2026-12-10 05:07	dead	COORD	no heartbeat, no recent distinct post or job
 PROP-BITORDER			-	2026-11-29 03:19	dead	COORD	no heartbeat, no recent distinct post or job
 PROP-CLKLAND-R2			-	2026-11-29 22:26	dead	COORD	no heartbeat, no recent distinct post or job
 PROP-CLKLAND			-	2026-11-29 23:03	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1524,6 +1523,7 @@ QC-CBGLUE-1116	QC		-	2026-11-16 07:29	dead	QC-PUB	no heartbeat, no recent distin
 QC-CBGLUE	QC		-	2026-11-20 08:15	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-CBN	QC		-	2026-12-01 20:25	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-CBX-CLOCK	QC		-	2026-11-24 04:24	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-CL622	QC		-	2026-12-10 18:03	jobs-only	QC-PUB	automatic job lines only: no post by the lane
 QC-CLK-MESH	QC		-	2026-11-25 15:05	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-CLK-R2	QC		-	2026-11-17 03:59	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-COLL-CORE-1118	QC		-	2026-11-19 13:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1976,7 +1976,6 @@ S81-COLH10-SETUP	S81		-	2026-11-24 22:53	dead	COORD	no heartbeat, no recent dist
 S81-COLH10-STALE	S81		-	2026-11-23 20:55	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLH9R2-PINFACE	S81		-	2026-11-25 13:10	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLLECTOR-P2	S81		-	2026-11-26 20:10	dead	COORD	no heartbeat, no recent distinct post or job
-S81-COLMERGE	S81		-	2026-12-09 23:15	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLROUTE-CONG	S81		-	2026-12-01 13:28	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLROUTE-HOPS	S81		-	2026-12-02 22:17	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLROUTE-R0	S81		-	2026-12-01 22:23	dead	COORD	no heartbeat, no recent distinct post or job
