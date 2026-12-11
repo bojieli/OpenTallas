@@ -421,3 +421,15 @@ varF2 NOT BOUND. Banded plan 32cc98f820b18b7c passed G0 (1181 s) and elab (302 s
 
 ## varF2 STATE 12-11 08:53 UTC (KV-AREA-HUB)
 Unit oth-ubuntu-1261344-1796977269 (epyc8, alive). Plan c841e18860dc7363 (after tapname fix): G0 PASS 0 errors (1560 s), elab done, now PRE (pre.log last write 08:52:39). Next: refresh/prepass, then full bind (~1.5 h). ETA bound plan + view ~11:00 UTC. Sha still changes only if PRE fails again. Do NOT use 36d0144e/13d26397/32cc98f8.
+
+## varP6 VIEW + SETTLE KIT TABLE 12-11 09:25 UTC (KV-AREA-HUB) [R43-26, R43-25]
+varP6: BOUND, bind 0 errors, plan_sha 51f8705223e97107 (unchanged varP5 plan rebound), rt 7ae741e2d64f, START-SETTLE 796/447. View: /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varP6/out/view (epyc8, .ready 08:39 UTC). bind_report: c5land/varP6/out/bind/bind_report.json. Unit oth-ubuntu-1966684-1796970903. For the 6 unchanged PV types (kv3_pv_v2, v2n, v7, v7e, v8e, kv3_pve). Sent to KV-PVPC 08:40.
+kit | bind source | SETTLE | action   (only kits I know of; owners hold the full list)
+kv3_pv_v7e, v6n, v8e (epyc9), kv3_pve (epyc10), v3e/v3ne (failed epyc10) | varV (3916 lineage) | 763 | paused examples, replaced by sibP6 kits on varP6 (796)
+kv3_hg_v1p2 old kit | varH | 763 | dead (3_3 cland-band overlap); regen on varP5 (796) READY, held
+kv3_hg_v3 (placekv-ex-kv3-hg-v3, global route) | varH | 763 | running example; rebuild on 796 lineage after its GRT number (PLACE-KV, ~2 h); varH view must be kept until it ends
+kv3_hub_Wo | varZ | 763 | stopped 12-11 ~01:10 PST (GRT overflow 6); rebuild on varP5/varP6 view
+kv3_hub_Wi_q | varQ | 763 | ended 06:13 UTC (GRT overflow 2617 FAIL); rebuild on 796
+hub_Wi V1 re-seat kit | hubV1d (plan 3032328550250aaa) | not varD/V/H; check its sidecar before counting
+PC rebuild/backfill kits (11+6) | type-level, no die SETTLE | none | no rebuild for SETTLE
+Rule: any kit whose bind came from varD/varV/varH carries SETTLE 763 and is wrong by 33 cycles for 447-release plans; rebuild on varP5/varP6/varF2 (796/447).
