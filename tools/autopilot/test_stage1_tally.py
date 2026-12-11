@@ -335,3 +335,11 @@ def test_router_drc_read_table(tmp_path):                                       
     sha = "c" * 64
     (tmp_path / "ROUTER-DRC-READ.tsv").write_text("# h\nQC\tu\t%s\t0\tarchived signoff.json\nQC\tv\t%s\t3\tx\n" % (sha, "d" * 64))
     assert M.router_drc_read(tmp_path) == {sha: (0.0, "archived signoff.json"), "d" * 64: (3.0, "x")}
+
+
+def test_summary_counts_one_selected_set():
+    rows = [dict(die="S81", unit="a", stage1="yes", basis=S.EVIDENCE, signed="yes", outline=""),
+            dict(die="S81", unit="b", stage1="no", basis=S.EVIDENCE, signed="no", outline=""),     # a routed record dropped later by a gate: remaining, not evidence
+            dict(die="S81", unit="c", stage1="no", basis="", signed="no", outline="")]
+    t = S.summary(rows)["S81"]
+    assert (t["stage1"], t[S.EVIDENCE], t["remaining"]) == (1, 1, 2) and t["units"] == 3

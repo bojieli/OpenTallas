@@ -65,7 +65,7 @@ def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_sign
     (tmp_path / "lanes" / "SHORT-SCAN.tsv").write_text("%s\t0\tx\n" % A)
     S.write([], cache, tmp_path, "now")
     head = (tmp_path / "lanes" / "STAGE1-TALLY.tsv").read_text().split("\n")[1].split("\t")
-    assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-len(M.COLS):] == list(M.COLS)
+    assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-len(M.COLS) - 1:-1] == list(M.COLS) and head[-1] == "signed_record"
     summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
     assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" not in summary   # COORD 12-10: a verified signed-flag unit is EVIDENCE
     assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()

@@ -280,13 +280,12 @@ def summary(rows):
         c["signed"] += r["signed"] == "yes"
         c["unsigned_stage1"] += r["stage1"] == "yes" and r["signed"] == "no"
         c["private"] += bool(r["outline"])
-        if r["basis"] == COMPOSED:
-            c[COMPOSED] += 1
+        if r["stage1"] != "yes":             # R43-06: ONE selected set (stage1 == yes); every other row is remaining, whatever its basis label says
             c["remaining"] += 1
+            if r["basis"] == COMPOSED:
+                c[COMPOSED] += 1
         elif r["basis"]:
             c[r["basis"]] += 1
-        else:
-            c["remaining"] += 1
     return t
 
 
@@ -352,7 +351,7 @@ def replication_text(rows, stamp, capacity=""):
     return "\n".join(out) + "\n"
 
 
-COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of") + tally_marks.COLS
+COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of") + tally_marks.COLS + ("signed_record",)
 
 
 def _put(path, text):
@@ -484,31 +483,48 @@ def _scan_flag(j, st):
     return ";".join(f)
 
 
-def explorer_numbers(lanes):
-    """R41 B11: counted / resolved on the explorer / layout viewable, from evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv (die unit counted export-row state pack; searched 12-10)"""
-    p = Path(lanes) / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+def attach_signed_records(rows, cache, lanes):
+    """R43-07: signed_record = the counter's signed record (store_id sha256) whose odb_sha equals the cited database of a signed row; the column
+    `record` stays the exported (EVIDENCE) record.  '' when no signed record names that database (e.g. a record that predates odb_sha256)."""
+    by = {}
+    for rec in cache.get("signed_records") or []:
+        sid, sha = str(rec.get("store_id") or ""), str(rec.get("odb_sha") or "")
+        if sid and sha:
+            by.setdefault(sha, sid)
     try:
-        t = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip()]
-    except OSError:
-        return "THREE NUMBERS: explorer table not found\n"
-    c = [r for r in t if len(r) >= 6 and r[2] == "yes"]
-    res = [r for r in c if r[4] not in ("not served", "ERR")]
-    return "THREE NUMBERS (counted / resolved on explorer / layout viewable, explorer searched %s): %d / %d / %d (no pack: %d)\n" % (
-        time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime)), len(c), len(res), sum(r[5] == "Y" for r in res), sum(r[5] != "Y" for r in res))
+        rdb = merged_drc_gate.load_record_dbs(Path(lanes) / "RECORD-DB.tsv")
+    except Exception:
+        rdb = {}
+    for rid, db in rdb.items():          # a hashless record bound to its database by RECORD-DB.tsv
+        if len(rid) == 64:
+            by.setdefault(db, rid)
+    for r in rows:
+        r["signed_record"] = by.get(r.get("odb_sha256") or "", "") if r.get("signed") == "yes" else ""
 
 
-def viewable_counts(rows, lanes):
-    """(routed viewable, exported awaiting pack, counted units missing from the explorer snapshot): owner 12-10 routed = export + served + layout pack;
-    snapshot = evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv (die unit counted export state pack; the 8 #WxH/hash aliases are looked up by donor name there)"""
+def explorer_split(rows, lanes):
+    """R43-06: counted / resolved / viewable / awaiting pack / not in the snapshot, all over the SAME selected set (rows with stage1 == yes, HBM out);
+    snapshot = evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv (die unit counted export state pack).  None without the snapshot."""
     p = Path(lanes) / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
     try:
         snap = {(f[0], f[1]): f for f in (ln.split("\t") for ln in p.read_text().splitlines()) if len(f) >= 6}
+        when = time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime))
     except OSError:
         return None
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
-    view = sum(1 for r in one if (snap.get((r["die"], r["unit"])) or [0] * 6)[5] == "Y")
-    miss = sum(1 for r in one if (r["die"], r["unit"]) not in snap)
-    return view, len(one) - view, miss
+    got = [snap.get((r["die"], r["unit"])) for r in one]
+    miss = sum(g is None for g in got)
+    resolved = sum(g is not None and g[4] not in ("not served", "ERR") for g in got)
+    view = sum(g is not None and g[5] == "Y" for g in got)
+    return dict(counted=len(one), resolved=resolved, viewable=view, awaiting=len(one) - view - miss, unknown=miss, when=when)
+
+
+def explorer_numbers(rows, lanes):
+    x = explorer_split(rows, lanes)
+    if x is None:
+        return "THREE NUMBERS: explorer table not found\n"
+    return "THREE NUMBERS (counted / resolved on explorer / layout viewable, same selected set as the headline, explorer searched %s): %d / %d / %d (awaiting pack %d, not in the snapshot %d)\n" % (
+        x["when"], x["counted"], x["resolved"], x["viewable"], x["awaiting"], x["unknown"])
 
 
 def alias_line(lanes):
@@ -564,7 +580,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
                 run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
-                ("routed (viewable) %d, exported awaiting pack %d%s" % (viewable[0], viewable[1], ", %d not in the explorer snapshot" % viewable[2] if viewable[2] else "")) if viewable else "viewable not computed",
+                ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
                 tally_marks.clean_counts(act)[0], "%d of %d" % proven if proven else "not computed",
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), tally_marks.no_readback_count(act),
@@ -623,6 +639,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
     tally_marks.apply(rows, lanes)
+    attach_signed_records(rows, cache, lanes)
     scanned = float(cache.get("generated") or 0)
     try:
         last = float((lanes / ".tally.scan").read_text())
@@ -642,10 +659,10 @@ def _write_locked(items, cache_path, coord, stamp=None):
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
-        ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
+        ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
@@ -666,7 +683,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      viewable_counts(rows, lanes)))
+                                                      explorer_split(rows, lanes)))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
