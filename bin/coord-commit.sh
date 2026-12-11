@@ -71,6 +71,14 @@ if [ -f "$_g" ] && ! _gm=$(python3 -I "$_g" --files "$C" "$@" 2>&1); then
   report_error "$(printf '%s\n' "FAILED $_gm" | head -6)"; flock -u 9; exit 1
 fi
 git add -- "$@"
+# GUARD-VISIBLE 12-10 (COORD): every guard refusal is written to the size-guard log AND to lanes/COORD-GUARD-REFUSALS.tsv (time, file, pid cmd, parent cmd, reason);
+# the hourly FLEET look posts new rows to COORD, so a refused post never stalls silently.
+guard_refusal() {   # $1 = reason, $2.. = "path(info)"
+  local why=$1 f t=$C/lanes/COORD-GUARD-REFUSALS.tsv pc; shift
+  pc=$(tr '\0' ' ' </proc/$PPID/cmdline 2>/dev/null | cut -c1-120 | tr '\t\n' '  ')
+  [ -f "$t" ] || printf 'time\tfile\tcommit_msg\tpid\tparent_cmd\treason\n' > "$t" 2>/dev/null || true
+  for f in "$@"; do printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$f" "${msg:0:60}" "$$" "$pc" "$why" >> "$t" 2>/dev/null || true; done
+}
 # SIZE-GUARD 12-10 (COORD, RECORDS-HYGIENE): the 12-10 DIED-post step committed 0-byte EXPLORER-PACKS.md (18:23) and QC-CL622.md (18:02).
 # A post or journal whose staged size is under 50 % of its HEAD size (HEAD >= 2000 bytes) is NOT committed: it is unstaged, logged and
 # reported (never silently skipped).  COORD_SIZE_GUARD=off for a deliberate truncation.  Log: ~/.local/state/coord-size-guard.log
@@ -80,11 +88,12 @@ if [ "${COORD_SIZE_GUARD:-on}" != off ]; then
     case "$_p" in lanes/*.md|lanes/*.tsv|lanes/posts/*.md|lanes/posts-auto/*.md|HANDOFF.md|CODEX-LOG.md|autopilot/*.tsv) ;; *) continue;; esac
     _old=$(git cat-file -s "HEAD:$_p" 2>/dev/null) || continue
     _new=$(git cat-file -s ":$_p" 2>/dev/null) || _new=0
-    if [ "$_old" -ge 2000 ] && [ $((_new * 2)) -lt "$_old" ]; then _sg="$_sg $_p($_old->$_new bytes)"; fi
+    if [ "$_old" -ge 2000 ] && [ $((_new * 2)) -lt "$_old" ]; then _sg="$_sg $_p($_old->$_new)"; fi
   done
   if [ -n "$_sg" ]; then
     git reset -q -- "$@" 2>/dev/null || true
     printf '%s size-guard REFUSED msg=%s paths:%s\n' "$(date '+%F %T')" "${msg:0:60}" "$_sg" >> "${COORD_SIZE_GUARD_LOG:-$HOME/.local/state/coord-size-guard.log}" 2>/dev/null || true
+    guard_refusal "size-guard: new size under 50% of HEAD" $_sg
     report_error "FAILED SIZE-GUARD: new size under 50% of HEAD, nothing committed (is the file truncated or overwritten? COORD_SIZE_GUARD=off to force):$_sg"; flock -u 9; exit 1
   fi
 fi
@@ -103,6 +112,7 @@ if [ "${COORD_APPEND_GUARD:-on}" != off ]; then
   if [ -n "$_ag" ]; then
     git reset -q -- "$@" 2>/dev/null || true
     printf '%s append-guard REFUSED msg=%s paths:%s\n' "$(date '+%F %T')" "${msg:0:60}" "$_ag" >> "${COORD_SIZE_GUARD_LOG:-$HOME/.local/state/coord-size-guard.log}" 2>/dev/null || true
+    guard_refusal "append-guard: new content does not start with HEAD content" $_ag
     report_error "FAILED APPEND-GUARD: the new content of a lane post does not start with its HEAD content (existing lines were changed or removed), nothing committed (COORD_APPEND_GUARD=off to force; or list the path in bin/inplace_posts.txt):$_ag"; flock -u 9; exit 1
   fi
 fi
