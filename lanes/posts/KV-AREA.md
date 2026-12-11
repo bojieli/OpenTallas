@@ -400,3 +400,9 @@ Inputs: plan, type regex, sidecar. Choice: for each reset reference that names a
 
 ## varF2 status 12-11 07:20 UTC (KV-AREA-HUB)
 fixcore rc0 201s, tapfix rc0 419s, remap rc0 490s (25 types changed) -> plan 36d0144e76819046. G0 FAIL 1467s: 5 new errors, landing band overlaps another core (kv3_pv_v3n i_vport_W_N_vo_d2/cl_i_vport_E_N_vo_d2; v4e, v4ne ft8_i/cl_i_vport_W_N_vo; v5n i_slg_W_N_rsp/cl_i_slg_E_N_rsp_d1; +1). Chain stopped before PRE/bind; no view yet. Fix: band re-seat row (bands moved with/away from cores), rerun G0+PRE+bind; plan sha will CHANGE from 36d0144e76819046, do not recompose on it.
+
+## varF2 SHA TABLE + UNIT 12-11 07:50 UTC (KV-AREA-HUB)
+- 36d0144e76819046 : FAILED G0 (5 band-vs-core errors). DO NOT USE.
+- 13d26397484123dc : FAILED G0 (same 5 errors). DO NOT USE.
+- 32cc98f820b18b7c : banded plan (band_reseat + core_margin_fix + tapfix + remap). Offline: 0 new band-vs-core, audit.py 0 blocking on 25 types. NOW AT G0, then PRE, bind.
+- Unit: oth-ubuntu-3366131-1796973590 on epyc8 (host outgoing-giraffe), ADMITTED after 0 s (not queued), dir c5land/varF2, rt 9b4e183fc539, parent 51f8705223e97107. Memory ref: varP5 unit oth-ubuntu-1777118-1796964280 (128 GB cap).
