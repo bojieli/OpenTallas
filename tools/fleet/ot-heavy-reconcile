@@ -1928,8 +1928,19 @@ def gate_locked(mem, argv):
                             open(f"{D}/plan.admit.{_wpid}", "w").write(str(int(time.time())))      # PLANMARK
                         except OSError:
                             pass
+                        die_wait_clear(_wpid or os.getpid())
                         print(f"OK {_pneed} {cls} | PLAN_PRIO{_early}: plan job admitted ahead of the growth reserve: MemAvailable {avail:.0f} - {_pneed} >= {_pfloor:.0f} GB, {_prun} of {conf('PLAN_MAX_RUNNING'):g} plan jobs running")
                         return
+                    _dadm, _dnote = die_overcommit_admit(_wpid or os.getpid(), _pneed, avail)      # DIE-ADMIT (COORD 12-11): never blocked for hours
+                    if _dadm:
+                        try:
+                            open(f"{D}/plan.admit.{_wpid}", "w").write(str(int(time.time())))
+                        except OSError:
+                            pass
+                        print(f"OK {_pneed} {cls} | PLAN_PRIO {_dnote}")
+                        return
+                    if _dnote:
+                        print(f"# {_dnote}", file=sys.stderr)
             elif not small_like(mem) and _pwait and conf("PLAN_DRAIN_S") <= max(_pwait) < conf("PLAN_HOLD_MAX_S"):   # PLAN_DRAIN_S: a plan job waiting this long puts the host in drain (no new non-plan admits > SMALL_JOB_GB)
                 print(f"NO {mem} {cls} | PLAN-FIRST: host held for {len(_pwait)} waiting plan job(s) (oldest {max(_pwait):.0f} s, hold ends at {conf('PLAN_HOLD_MAX_S'):g} s)")
                 return

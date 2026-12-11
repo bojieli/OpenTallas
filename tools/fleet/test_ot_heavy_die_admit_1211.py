@@ -30,3 +30,21 @@ def test_zero_means_off_and_clear_resets(tmp_path):
     m.die_wait_clear(6, d=d)
     a, n = m.die_overcommit_admit(6, 64, 10, now=5000.0, d=d, max_wait=600)
     assert a is False and "wait 0 s" in n
+
+
+def test_gate_prints_die_admit_for_a_die_job_that_cannot_fit(tmp_path, monkeypatch, capsys):
+    m = reconcile(); d = str(tmp_path)
+    monkeypatch.setattr(m, "D", d)
+    monkeypatch.setenv("OT_HEAVY_PRIO", "die"); monkeypatch.setenv("DIE_MAX_WAIT_S", "1")
+    monkeypatch.setattr(m, "meminfo", lambda: (1000.0, 50.0))
+    monkeypatch.setattr(m, "sizes", lambda: {}); monkeypatch.setattr(m, "classify", lambda a: "gen")
+    monkeypatch.setattr(m, "plan_census", lambda w: (0, [])); monkeypatch.setattr(m, "waiter_pid", lambda start=None: 4242)
+    monkeypatch.setattr(m, "running_units_light", lambda: []); monkeypatch.setattr(m, "peak_history", lambda: {})
+    monkeypatch.setattr(m, "_reap_completed_thread_charges_locked", lambda: None, raising=False)
+    m.gate_locked(128, ["python3", "x"])
+    first = capsys.readouterr().out
+    assert first.startswith("NO"), first                                   # does not fit: still waits at first
+    import time as _t; _t.sleep(1.2)
+    m.gate_locked(128, ["python3", "x"])
+    out = capsys.readouterr().out
+    assert out.startswith("OK 128") and "DIE-ADMIT over-commit: request 128 GB, avail 50 GB" in out, out
