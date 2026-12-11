@@ -121269,3 +121269,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-11 00:26 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:26 PST FLEET epyc8 MemAvailable 00:26 PST: 7% (73 GB); earlyoom at 3%
+- 2026-12-11 00:26 PST HOST-DOWN epyc8 since 12-11 08:22 UTC: Connection to 185.8.107.160 port 22 timed out
