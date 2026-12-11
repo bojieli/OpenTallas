@@ -118804,3 +118804,4 @@ intel3: ok
 | S81 | slice_station__t51 | 9df50695c3ea | dd1ff9c1618d | epyc9 | /archive/opentallas-signed-1114/s81/slice_station__t51__ax_dd1ff9c161/6_final.odb |
 | S81 | slice_station__t52 | ad78d4aeb85e | 68c895d45444 | epyc10,epyc8,epyc9,intel1(TERMINATED) | /archive/opentallas-signed-1114/s81/slice_station__t52__ax_68c895d454/6_final.odb |
 Per die: KV 18, QC 53, S81 24
+- 2026-12-10 18:57 PST DIED [COL-FP] ot-run otrun-tolerant-swine-3000504 on tolerant-swine: rc=78 after 3 s, ended 18:56:37, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/COL-FP/s81_col_h9_r0_p2__t1__cl0045af7b__pva2793873_1210182620/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p2__t1_ | class=NOT-RUN cause=NOT-RUN no candidate host has the job's input paths
