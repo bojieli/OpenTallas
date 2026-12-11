@@ -375,3 +375,4 @@ recu.sh line22: ...| tail -1)  ->  | tail -1); rsn=$(python3 -I $B/reason.py $KD
 recu.sh line23: results.tsv lines end \t0s -> \t0s\t$rsn
 repair_one.sh line6 fin(): $(( ...))s -> ...s\t$(python3 -I $B/reason.py $KD)
 repair_one.sh line13: rm -rf $KD/signoff.json ... stage1* -> bash $B/keepprev.sh $KD; rm -rf ... (STACK-TOOLS not involved: files are in COL-CREDIT/cfg7, not rt).
+12-11 04:54 COL-CREDIT pvef55eb84 (col_h9_r0_p2__t1__cl9f71e63d, fixed-pad arm, kit _1210181910 on epyc10, 6_final.odb 12:47 UTC): record link (recu.sh, short scan + PG + export, keepprev/REASON now on) submitted via ot-run --hosts epyc10, log epyc10:/tmp/rec_pvef55eb84.log; currently WAITING FOR MEMORY on epyc10 (MemAvailable ~108 GB, 48 GB needed); result not yet. Stale-pad check = the REASON column of the result line (die_pads / m9_reservation). pv291547b4 (dead after place) is a different unit, not touched.
