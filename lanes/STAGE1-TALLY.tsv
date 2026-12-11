@@ -1,6 +1,6 @@
-# 2026-12-11 12:05 tools/autopilot/stage1_tally.py
+# 2026-12-11 12:44 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record
-S81	bk_sel__t2	type	no		no					cts	S81-PG-UNPOWERED	S81-SVC																	
+S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -42,7 +42,7 @@ S81	col_h9_r0_p1__t1__pv8c197f8e	type	yes	EVIDENCE	no		f4ff0a846a7627435c166f92d
 S81	col_h9_r0_p1__t1__pva2e3974f	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p1__t1__pvb3e2a60a	type	yes	EVIDENCE	no		579acce21b80f57b3f68f232e40607d2868feb7f0aea8d3b4b2c2e29bbb6123a	062c263762d6dac2def13b057dfdf4ccb320daa875da58fbcf8ac7576e15c009	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r0_p1__t1__pvb49c16c8	type	yes	EVIDENCE	no		03b45c9010898c5c8726e7cd4c09de353cdfe14dfe11fc2e0a6d92c0468d1053	f765c97fab352df364eb1e12f8aff575b178c3ef021ecb4802fb2ce4a192328c	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
-S81	col_h9_r0_p1__t1__pvf9acce4c	type	no		no					grt	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r0_p1__t1__pvf9acce4c	type	no		no					signoff	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	type	yes	EVIDENCE	no		528e12b7a1ef38f5d3deca8b5c47d3f9e7fbc0f81adf6eeea71fd0a633b271de	6a2480d0776fa146e5bff18fadbe21d819720b775bf2774bc0c7c567e260b3ef	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	type	yes	EVIDENCE	no		296c29c192d1b1654d94fc6a3f62bfa020cd061f258c5b62bb0267b1de7aade6	9dfb925d7a5662769f641f4c91f3de7ea516650310f4f90362b771ca33bba083	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -55,12 +55,12 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	type	yes	EVIDENCE	no		b650bbe952c48
 S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	type	yes	EVIDENCE	no		0c4a126976baf6425f06f5211735aee371e40f2fc50fa46fbae2e62cf82a94e0	7365be64b7e9760be15c6597d9140086546399b1220f534540818f0a52aa75f2	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	type	yes	EVIDENCE	no		bab4f1ee33250e69dfbf0d4333b7abd8006f52548b3fe5ccbeee16f05d76acf7	7c57108191870e0fdc8c9532a9d20e4122b1030c3092501e68abf5608fad91a5	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run												
-S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	type	no		no					cts	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	type	yes	EVIDENCE	no		576e91417237fcbf0fe56f46247f2f1b4ef5894290221fd413d1f5ee75e71db3	1e258fdb7691ac5fa536f3df38ac6b996e8a7d5ef6256b556280000e3acae9ba	60.0			COL-CREDIT				PENDING	merged deck not run						router DRC 60						
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	type	no		no					cts	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
-S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	type	no		no					place	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	type	no		no					grt	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p3__t1__cl31d0dc4b	type	yes	EVIDENCE	no		6fe25b4f1ef45cdf265fa1791d1c2a8f125c8ccebf57b7a7678e48d2a5cd4bed	410ee0a9ec5c98767327ee1c7367719e6adc9bd6f9a00c91a41f4f3bb1bc886c	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	type	yes	EVIDENCE	no		6818f890e5793043fe65b83ad27c49a42de7dbe1b32befc132e3333d1ef2c2d2	fb770e8394407e0965edb1e5b34c38a6efbf9b224a010e6aa580b857947f1d15	0.0			COL-CREDIT		PD-LINT HIGH: CLUMP-AT-PINFACE		PENDING	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued; merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
@@ -76,7 +76,7 @@ S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	type	yes	EVIDENCE	no		c87e9ee2dc105
 S81	col_h9_r0_p5__t1__pv35382794	type	yes	EVIDENCE	no		7b3dc9d0bed44982e89c292786a7822b2f6e80530addc2eb6958ba421d174e3e	3ac4e60d61f76dfd077259230c44415b0b16b2463770bccadfd9fbadd3598923	0.0			COL-CREDIT				PENDING	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued; merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r0_p5__t1__pv5c8f2166	type	no		no					signoff	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p5__t1__pv8995e794	type	yes	EVIDENCE	no		08cb3d11744f53b744adea1c4f08572bc922ce7e267ced1a0d446bdfb6585671	175d93fc3a2c47acebf37db50c9d83c381ca1531353579b74ae79a745cdb2398	56.0			COL-CREDIT				PENDING	merged deck not run						router DRC 56						
-S81	col_h9_r0_p5__t1__pvb22875c0	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r0_p5__t1__pvb22875c0	type	no		no					signoff	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p5__t1__pvbca8d846	type	yes	EVIDENCE	no		9c264ae36b6584a8dd60880c9a79d937895a620664f849b80f78d00f9b7e508a	8b57bd0e8972d44a6c6bb024e5775779c749fd83aa604e9e741e26846a5d7c82	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p5__t1__pvc1b82625	type	yes	EVIDENCE	no		b17ca3f866153f3cf5d4a59965f6772ab9f412e6eadb5f76750a8ea9f3d7ec42	32683fdfb57a872b63ccf487c559888a9d16dd95d88641bf484558672d614e9e	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p5__t1__pvc6e5797f	type	yes	EVIDENCE	no		66ad59b7112850537b23eac1976c2c19a195a12c7172e5c2d65142728b2c6d92	1ae3ac64656baf6cc788465b0b17f84973a93c6becf62e634884c6765f8ae2d9	0.0			COL-CREDIT				PENDING	merged deck not run												
@@ -144,7 +144,7 @@ S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	type	yes	EVIDENCE	no		fe73046c18c62b00
 S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	type	yes	EVIDENCE	no		c713b6f7bac2aa829fb72f23d9b3c44978cfda8512f449ddc550bbdcf48430a5	53c485bea06140d86f3651e8825339b314d71a7910ae433c29c4d60f99787643	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	type	yes	EVIDENCE	no		d88f04f57e3aa3e87981af2a70bed6217e5f8f7e13957bedabd071c8f14aab52	c43c2b4bd149777ea41bfbff0a83883555f8e6875ab2e5e7c308976bcb7f5b8f	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	type	yes	EVIDENCE	no		8def0b42ae93032a85915a60017e487f409d6ef5291ccb24128a16d77de6bbee	54ca50a0254a5a3ebe94084d999bce2d32676ef715351305f3cd24be17202dd2	1.0			COL-CREDIT				PENDING	merged deck not run						router DRC 1						
-S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	type	no		no					signoff	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r1__t1__cl49d7a23e__pve273b259	type	yes	EVIDENCE	no		e1d54b15abbab32e96edc4615f1d55cbd708c2022750318d770851e2261a1d71	4ed2203f9eb2694fe39f9bd19fc010ee5bebfcf12510d1064d540e179ee48c2e	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	type	yes	EVIDENCE	no		acc9950692fa20eec211fb2e514f30bda48709a7570d712160081c7e30519299	81c3c653fc8585f22be7df83d628c3ce0fb879b7aa7d4ca73e754f4bdc4e4b5e	0.0			COL-CREDIT				PENDING	merged deck not run												
@@ -248,8 +248,8 @@ S81	dsdv_slice_c1x_C__t8	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV
 S81	dsdv_slice_c1x_C__t9	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																	
 S81	dsdv_slice_c3x_C__t1	type	no		no					synth	S81DISP-DSDV-BUILDING	S81-DSDV																	
 S81	dsdv_slice_iq_C__t1	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																	
-S81	dsdv_slice_kv512_C__t1	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																	
-S81	dsdv_slice_lepe_mu_C__t1	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																	
+S81	dsdv_slice_kv512_C__t1	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																	
+S81	dsdv_slice_lepe_mu_C__t1	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																	
 S81	dsdv_slice_lepe_mu_LP__t2	type	yes	EVIDENCE	no		61a2b6de4f60f9f69d48165e28903c3dcb5381d00baf34214a86333167eae306	7f5c9e6ec7b3c44c6354ce4d3a805bba6bbaed25e1b331d72d661acfb385a623	16.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 16						
 S81	dsdv_slice_lepe_nh_mus_C__t1	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																	
 S81	dsdv_slice_lepe_nh_mus_LP__t1	type	yes	EVIDENCE	no		62023db8f609222d8773f8fe2498c7f7f00a27425789b80c68a8a3bfcf4f99ef	494deb43d6e749be859516aee1c16866677e8f0c49f813431245a5d374c2b69d	4.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 4						
@@ -315,7 +315,7 @@ S81	ot_s81sl_leaf__t16	type	yes	EVIDENCE	no		7fe4e89fab683f5eb45680b08d0d0d9d914
 S81	ot_s81sl_leaf__t17	type	yes	EVIDENCE	no		9b8d41608b1d1b08795822d31e857ecbe115f87e3a213f7d8c18a156e4df13b7	64ca9989ecebfe8fff1f120e618fc0bbd11f777ee30d3de80605d8a8b1a8cf1a	0.0			S81-WIDEN-BIND				PENDING			die relay spot near a macro edge / tapcell column (5 relay spots, nearest macro edge 1.07 um / tap column 0.68 um; DIE-S81-KV 12-09); block-contains-reservation: unchecked		die-bay read-back FAIL (windows 38, pinface 151.93); 41 (DIE-S81-KV 12-10); mark only			no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
 S81	ot_s81sl_leaf__t2	type	yes	EVIDENCE	no		03ec070fdab2b76553dc24579d15458e927e2add0228d5d7acc43f3800f31a39	14ab45cae1e25fb25503798748fb721e29f128b7ab6e4806314971a6850ac50c	0.0			S81-WIDEN-BIND				PENDING													
 S81	ot_s81sl_leaf__t21	type	yes	EVIDENCE	no		d8b0ad38841d5165bb7a11a6b7d13c63fc23d6a317bf10267abfd226880aaabc	5fa4a3d71f4e2fc512cf7ffdd7d9380d0be962aea65db168e8ac260ec2e5a19a	0.0			S81-WIDEN-BIND				PENDING													
-S81	ot_s81sl_leaf__t22	type	no		no					none	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
+S81	ot_s81sl_leaf__t22	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t23	type	yes	EVIDENCE	no		db5fdedc089922ead5ff77d187729f2bcc6a1a9e9e551d35612cf35f4ce16cf7	54781a9dff48860975d6a867048bf0ced746fad724eaf073ba78398220fd51f5	0.0			S81-WIDEN-BIND				PENDING		STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	die keepout violated										
 S81	ot_s81sl_leaf__t24__cl2456157b	type	yes	EVIDENCE	no		918ab8a11896c9bf68889bf5edd56e109737c8363364c329b08a99b701333c17	c15a18a1bc3619c53da96bae5b41c1b247e681c63da5138ad93d92c74342c756	0.0			S81-WIDEN-BIND				PENDING			die keepout violated										
 S81	ot_s81sl_leaf__t24__cl81374cd8	type	yes	EVIDENCE	no		24cdbf908daeb5fea7018606d441fe4445b095ce5975da372ff76036170222ff	aa38994b87d551bbf74bca56193febb7c32f4e22ba0d81dd174858544efdad28	0.0			S81-WIDEN-BIND				PENDING					die-bay read-back FAIL (windows 34, pinface 160.29); 30 (DIE-S81-KV 12-10); mark only			no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
@@ -346,7 +346,7 @@ S81	ot_s81sl_leaf__t43	type	yes	EVIDENCE	no		42d9d714c6f4b279c42a1b6e51f13a418e7
 S81	ot_s81sl_leaf__t44__clf4ea6d4b	type	no		no					floorplan	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t44__clf6cf8492	type	yes	EVIDENCE	no		bb20fba0ef0d500bc398261155579db04682ef20eebacfe4b70b53c408ba5a28	c698b80cd870a5894dca2475a7e0ae2477eb3fb26dd0c98d6f234a3d7d61fd49	0.0			S81-WIDEN-BIND				PENDING					die-bay read-back FAIL (windows 13, pinface 112.84); 24 (DIE-S81-KV 12-10); mark only			no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
 S81	ot_s81sl_leaf__t45	type	yes	EVIDENCE	no		8bcbb16365a9ed139bfd7c604d0bd806a7e226ca418eef39f5675db14859742e	883264caf1d622cc5eea0dc6c78b90aa68a53cfca8b5373842a8d7eed6f07fa8	0.0			S81-WIDEN-BIND				PENDING													
-S81	ot_s81sl_leaf__t46	type	no		no					place	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
+S81	ot_s81sl_leaf__t46	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t47	type	no		no					grt	S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t5	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t50	type	yes	EVIDENCE	no		3b6d1d4903f4d9bff0ab3a6db1f16bec27897132694b8725845bdf0cef06f100	28c0e445c4c30f82ed115127dc0a82c7ed7b1bcd174496d6453a1b6af35b85cb	0.0			S81-WIDEN-BIND		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING			die keepout violated										
@@ -373,7 +373,7 @@ S81	ot_s81sl_leaf__t69	type	no		no					grt	S81DISP-B-BUILDING	S81-WIDEN-BIND
 S81	ot_s81sl_leaf__t7	type	no		no					grt	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t70	type	yes	EVIDENCE	no		d1e254e8fb72287beebfd912c0de64f6e86ba00faed0c10f0c368c11b22841f9	b5e9e244b33a18a8e5fa612273fa402d1a1e295ec4b17f6b15c761f8fea8e12e	3.0			S81-WIDEN-BIND				PENDING							fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"						
 S81	ot_s81sl_leaf__t71	type	yes	EVIDENCE	no		465852cbf53bd6e007eb79d54506bd4786c300c08e6e6d7f835ae6a839e2b710	4fe7675d95f6ce2e7e1fa10d967fc279f3dba537290672f5d67db9c5e8eb4f21	0.0			S81-WIDEN-BIND				PENDING					die-bay read-back FAIL (windows 19, pinface 152.31); 19 (DIE-S81-KV 12-10); mark only		fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
-S81	ot_s81sl_leaf__t72	type	no		no					none	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
+S81	ot_s81sl_leaf__t72	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t73	type	yes	EVIDENCE	no		9dbc85d9ba5810d6309ead96f8456e7194cda72489527f05a1e1371a91626390	5ea954cdeb757ec15d9a336bf723064da51f6e4cb6ef78c1609a65716aa4c0dd	0.0			S81-WIDEN-BIND				PENDING													
 S81	ot_s81sl_leaf__t74	type	yes	EVIDENCE	no		18d9a474673d09c4ccf92f1e417546b5af633aff35d7368ecb29fb85e8904181	08a2d5729337a9186ec7a2112f43a6d9f05aecd8374cd75df850c4201cf4f42b	0.0			S81-WIDEN-BIND		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING													
 S81	ot_s81sl_leaf__t75	type	no		no					grt	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
@@ -469,7 +469,7 @@ S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																	
 S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																	
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					none	S81DISP-B-BUILDING	S81-SVC																	
-S81	svc_lo_dsdv_svc_rs__t4	type	no		no					none	S81DISP-B-BUILDING	S81-SVC																	
+S81	svc_lo_dsdv_svc_rs__t4	type	no		no					place	S81DISP-B-BUILDING	S81-SVC																	
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																	
 S81	svc_lo_dsdv_svc_rs__t6	type	no		no					none	S81DISP-B-BUILDING	S81-SVC																	
 S81	svc_lo_dsdv_svc_rs__t7	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																	
@@ -502,8 +502,8 @@ HEAD	hd_tile	type	yes	EVIDENCE	no		14b80db2544c9c5b31686e5f46431eff6600ae177a287
 HEAD	hd_turn_a	type	yes	EVIDENCE	yes		b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e	d1ad2183862681fdd0f0d27f2a627414c0968dd6295dcf499601f84bf6f8b26d	0.0							EQUIVALENT			die clock spots not reserved in the kit: 74 spots with signal wire over them of 416 checked (HEAD-FIX census 12-08 21:24, die-bound database); die obligation: ECO reroute (HEAD-FIX) then re-time. Unit-level: shows whichever database is cited										b0b23db099a5aa6aa072a1abe904930f51b8a12573c739848eecf28cddb7fe0e
 HEAD	hd_turn_b	type	yes	EVIDENCE	yes		95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6	4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6	0.0							EQUIVALENT			die clock spots not reserved in the kit: 9 spots with signal wire over them of 20 checked (HEAD-FIX census 12-08 21:24, die-bound database); die obligation: ECO reroute (HEAD-FIX) then re-time. Unit-level: shows whichever database is cited										95c085d86ae3a6f72da15d98549f7ff832c943cf7c1b37db1da49c7886f68ef6
 HEAD	ot_s81_kp4_dchn	core	yes	EVIDENCE	yes		7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0.0							EQUIVALENT													7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c
-HEAD	ot_s81hd_elemA_cv	core	yes	EVIDENCE	yes		8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	None							PENDING													6f038f9f2601f52c5dfd2b0ea5679347912e460df5ef7393e7ba28e95f7aa292
-HEAD	ot_s81hd_elemB_cv	core	yes	EVIDENCE	yes		ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	None							PENDING													e574117b8751e2fb6c1e46e750822bf0b906c029a3a7f00382eb9916d0c21e0c
+HEAD	ot_s81hd_elemA_cv	core	yes	EVIDENCE	yes		8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a								PENDING													6f038f9f2601f52c5dfd2b0ea5679347912e460df5ef7393e7ba28e95f7aa292
+HEAD	ot_s81hd_elemB_cv	core	yes	EVIDENCE	yes		ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140								PENDING													e574117b8751e2fb6c1e46e750822bf0b906c029a3a7f00382eb9916d0c21e0c
 HEAD	ot_s81hd_he_epc	core	yes	EVIDENCE	yes			63bb24d399d3a9043b9112e9ac1376518fea35118eafc905cfd62082d76f5898							PASS	PENDING					record bound to database by archive co-location + exact instance count 216,527 (not a sha bind; the record predates odb_sha256; SIGN-HQ 12-10 judged it sufficient to keep counted; a fresh sign-off would give a hash bind)								2d275b9fa9bf6e31b37d9358005c986dc34002e3532c865995f4c8faa35e6323
 HEAD	ot_s81hd_lep_pair	core	yes	EVIDENCE	yes		68e0bd3c34b6e38b93dd26c41a5ca2d051db7ae3b848b5c5f6f0055c88a2ca2f	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	0.0							PENDING													68e0bd3c34b6e38b93dd26c41a5ca2d051db7ae3b848b5c5f6f0055c88a2ca2f
 QC	cbf_q00__cl1b5a6458	type	yes	EVIDENCE	yes		38d05ccfc27aa19e81548fd8a3a0c081d8dd0d1be69ff20673309725599103cc	61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70	0.0					PD-LINT HIGH: CLUMP-AT-PINFACE		EQUIVALENT					signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, re-STA not needed; archived record verifies the original result; historical live source failure retained								38d05ccfc27aa19e81548fd8a3a0c081d8dd0d1be69ff20673309725599103cc
@@ -589,7 +589,7 @@ QC	sle_cland_w653_w_s12	core	yes	EVIDENCE	yes			607df2b4b8d9dfff3f2bc90eff6c3bf5
 QC	sle_cland_w765_e_200	core	yes	EVIDENCE	yes		c1be12d00c8cb9bd3b43384005b6e4a186fd683edc4f5402c0273ba38189f83f	ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3	0.0							EQUIVALENT													c1be12d00c8cb9bd3b43384005b6e4a186fd683edc4f5402c0273ba38189f83f
 QC	sle_cland_w767_e_200	core	yes	EVIDENCE	yes		0b8cb56d95bcf88e863c9257efed31279452c71f7dd321e5cd6bd601faa2a74c	0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2	0.0							EQUIVALENT													0b8cb56d95bcf88e863c9257efed31279452c71f7dd321e5cd6bd601faa2a74c
 QC	sle_cland_w94_s_s3	core	yes	EVIDENCE	yes			ec9cb20bdffa8c249e44157f6c29c7b36f80aa8eb3a64ab42c43582fe8fb19d2							PASS	EQUIVALENT													d6852fd77f5e7c473af6f024bf7bcd065468c1d0da67bf56f9ca32fba41a5478
-QC	sle_ctl__cla4f6f12f	type	no		no					cts	QC-SLECTL-HC-STATION	ATTEND																	
+QC	sle_ctl__cla4f6f12f	type	no		no					grt	QC-SLECTL-HC-STATION	ATTEND																	
 QC	sle_fe_v1__cl1cbb7497	type	yes	EVIDENCE	yes		376388636e983d703f3582ab5720dfcfc0385348a8ebd71fad907be3c6ba07ac	cbc1bc130d33fe598efdb3ac751387af194787c8220745bc376be37de79eaeb3	0.0							EQUIVALENT			die keepout violated										376388636e983d703f3582ab5720dfcfc0385348a8ebd71fad907be3c6ba07ac
 QC	sle_fe_v1__cl8210183c	type	yes	EVIDENCE	yes		5764ff4ba7fec00a146b8d600167e7b3fd75296017b70a12e6a1f1279c07f20d	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	0.0					PD-LINT HIGH: LONG-DATA-LEG		PENDING			die keepout violated										5764ff4ba7fec00a146b8d600167e7b3fd75296017b70a12e6a1f1279c07f20d
 QC	sle_fe_v2	type	yes	EVIDENCE	no		a0d98b1049c58e8ebadf139eb6a50df870cb18fe88738608fd0b989b65d1f44f	d5ff5524eae179ccf55773bc08c9cfba00480de141ad354590ead62e73cef51f	0.0			QC-PLACE		PD-LINT HIGH: LONG-DATA-LEG		PENDING			die keepout violated										
@@ -755,7 +755,7 @@ KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	type	yes	EVIDENCE	no		fabecab4e53b863a50607
 KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	type	yes	EVIDENCE	no		ed3487c46d486eb28b10bd3a10ba32809337f2dc3458a3c0714105248409f86d	f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	0.0			KV-PC				PENDING													
 KV	kv3_pc_v1__cl7f648944__r817e6c402	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r825eb3cd0	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
-KV	kv3_pc_v1__cl7f648944__r8422a4b86	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
+KV	kv3_pc_v1__cl7f648944__r8422a4b86	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r87bd89c1f	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8898d69cf	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8b2213035	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
@@ -776,7 +776,7 @@ KV	kv3_pv_v1e	type	no		no					floorplan	UNCENSUSED/HELD	KV-PV
 KV	kv3_pv_v1n	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v2	type	no		no					cts	UNCENSUSED/RUNNING	KV-PV																	
 KV	kv3_pv_v2e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
-KV	kv3_pv_v2n	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
+KV	kv3_pv_v2n	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v2ne	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v3	type	no		no					none	UNCENSUSED/HELD	KV-PV																	
 KV	kv3_pv_v3e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-PV																	
