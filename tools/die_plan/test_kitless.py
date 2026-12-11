@@ -186,3 +186,26 @@ def test_no_sdc_kit_records_missing_macro_libs_instead_of_failing(tmp_path):
         KL.build_kit(UNIT, odb, sha, tmp_path / "k1", [exp], [don], [mac])           # default: still fatal
     r = KL.build_kit(UNIT, odb, sha, tmp_path / "k2", [exp], [don], [mac], no_sdc=True)
     assert r["sources"]["missing_macro_libs"] == ["ch_l0_ff.lib", "ch_l0_tt.lib"] and (tmp_path / "k2" / "config.mk").is_file()
+
+
+def test_no_sdc_kit_carries_the_13_layer_routing_environment(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    out = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac], no_sdc=True)
+    import re
+    cfg = (out / "config.mk").read_text()
+    assert re.findall(r"(?m)^export MAX_ROUTING_LAYER = (\S+)$", cfg) == ["M9"] and re.findall(r"(?m)^export MIN_ROUTING_LAYER = (\S+)$", cfg) == ["M2"]
+    assert "export OT_DRT_TOP_WRONGWAY = 1" in cfg and "export SET_RC_TCL = /work/setRC_rcx.tcl" in cfg and "override export RCX_RULES = /work/stack13.rcx.rules" in cfg
+    assert (out / "stack13.rcx.rules").is_file() and (out / "stack13.lef").is_file()
+    rc = (out / "setRC_rcx.tcl").read_text()
+    assert "STACK13 BEGIN" in rc and "set_layer_rc -layer M10" in rc
+
+
+def test_default_kitless_config_is_unchanged_without_the_flag(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    out = tmp_path / "kit"
+    KL.build_kit(UNIT, odb, sha, out, [exp], [don], [mac])
+    assert "MAX_ROUTING_LAYER" not in (out / "config.mk").read_text() and not (out / "setRC_rcx.tcl").exists()
+    out2 = tmp_path / "kit2"
+    KL.build_kit(UNIT, odb, sha, out2, [exp], [don], [mac], stack13_cfg=True)
+    assert "export MAX_ROUTING_LAYER = M9" in (out2 / "config.mk").read_text()

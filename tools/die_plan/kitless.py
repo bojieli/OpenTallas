@@ -227,7 +227,26 @@ def config_mk(design, libs):
             % (design, " ".join("/work/macros/" + n for n in libs["tt"]), " ".join("/work/macros/" + n for n in libs["ff"])))
 
 
-def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False, spef_manifest=None, no_sdc=False):
+def stack13_config(out):
+    """STACK-TOOLS 12-11 (QC-KEEPOUT: a kitless config.mk had no MAX_ROUTING_LAYER, DRT defaulted to M7 and died on an M8 guide): copy the stack13 platform
+    files and the RC calibration into the kit and return the config.mk lines of a real 13-layer kit (ATTEND/slectl_plan2 sle_ctl: MIN/MAX_ROUTING_LAYER M2/M9,
+    SET_RC_TCL / LAYER_PARASITICS_FILE = /work/setRC_rcx.tcl, RCX_RULES override, OT_DRT_TOP_WRONGWAY=1 for the patched detailed router)."""
+    here = Path(__file__).resolve().parent
+    files = here.parent.parent / "physical" / "common_flow" / "stack13"
+    sys.path.insert(0, str(here))
+    import stack13 as S13
+    for n in ("stack13.lef", "stack13.lyt", "stack13.lydrc", "stack13.rcx.rules"):
+        shutil.copyfile(files / n, Path(out) / n)
+    (Path(out) / "setRC_rcx.tcl").write_text((here / "setRC_rcx_asap7.tcl").read_text() + S13.rc_lines())
+    return ("\nexport MIN_ROUTING_LAYER = M2\nexport MAX_ROUTING_LAYER = M9\n"
+            "export LAYER_PARASITICS_FILE = /work/setRC_rcx.tcl\nexport SET_RC_TCL = /work/setRC_rcx.tcl\n"
+            "export OT_DRT_TOP_WRONGWAY = 1\n"
+            "# STACK13 BEGIN %s: ASAP7 + 4 added layers (kitless: routing / RC environment only)\n"
+            "override export TECH_LEF = /work/stack13.lef\noverride export KLAYOUT_TECH_FILE = /work/stack13.lyt\n"
+            "override export KLAYOUT_DRC_FILE = /work/stack13.lydrc\noverride export RCX_RULES = /work/stack13.rcx.rules\n# STACK13 END\n" % S13.VERSION)
+
+
+def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False, spef_manifest=None, no_sdc=False, stack13_cfg=None):
     """build the private kit at OUT (must not hold a kit already); -> dict(kit, base, design, sources).  Raises KitlessError.
     no_sdc (STACK-TOOLS 12-11, QC keepout units with no capsule): no golden SDC is looked for, none is written and nothing about timing is claimed:
     config.mk, the macro libs / lef, record.json and the base db only (what eco_reroute --kit needs); NO_SDC.json marks the kit and the stage-2 sign-off
@@ -300,7 +319,11 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         raise KitlessError("macro libraries not found under --macro-root: %s" % " ".join(missing))
     if missing:        # --no-sdc: no timing is run from this kit (eco_reroute reads libs only with an SDC): the gap is recorded, not fatal
         src["missing_macro_libs"] = sorted(missing)
-    (out / "config.mk").write_text(config_mk(design, libs))
+    cfg_text = config_mk(design, libs)
+    if (no_sdc if stack13_cfg is None else stack13_cfg):
+        cfg_text += stack13_config(out)          # the 13-layer routing/RC environment of a real stack13 kit (eco_reroute without MAX_ROUTING_LAYER routes to M7 and dies)
+        src["stack13_config"] = "MIN/MAX_ROUTING_LAYER M2/M9, setRC_rcx.tcl, stack13.rcx.rules, OT_DRT_TOP_WRONGWAY=1"
+    (out / "config.mk").write_text(cfg_text)
     if no_sdc:
         (out / "NO_SDC.json").write_text(json.dumps({"timing": "NOT MEASURED: this kit has no constraint.sdc; no setup / hold / insertion claim may be made from it",
                                                       "use": "eco_reroute --kit (config.mk + libs + image) and other physical-only steps"}, indent=1) + "\n")
@@ -358,10 +381,12 @@ def main(argv=None):
     ap.add_argument("--allow-missing-overlay", action="store_true", help="no donor / plan overlay: write an empty overlay, FF hold diagnostic only")
     ap.add_argument("--spef-manifest", help="MANIFEST.json of the archive dir the SPEF came from (binds the SPEF sha256 to the odb sha)")
     ap.add_argument("--no-sdc", action="store_true", help="physical-only kit (config.mk, libs, base db) without a golden SDC: timing is NOT MEASURED and the stage-2 sign-off refuses it")
+    ap.add_argument("--stack13-config", dest="s13", action="store_true", default=None, help="write the 13-layer routing/RC environment into config.mk (default ON with --no-sdc, OFF otherwise: it changes RC)")
+    ap.add_argument("--no-stack13-config", dest="s13", action="store_false")
     ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc), indent=1))
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc, stack13_cfg=a.s13), indent=1))
     except KitlessError as e:
         print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
         return 3
