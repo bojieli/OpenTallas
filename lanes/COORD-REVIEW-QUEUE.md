@@ -121282,3 +121282,5 @@ intel3: ok
 - 2026-12-11 00:28 PST HOST-UP epyc8 after 6 min
 - 2026-12-11 00:29 PST FLEET ALERT hub scratch2 free 319 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:29 PST AUTO-EXPORT qwen_compute/coll_s (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_s_1208031108/gen/coll_s/s2close/i3_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META qwen_compute/coll_s__ax_adb5072c30 (full record rtx-pro, metadata+display AGIdock), ODB sha adb5072c3004, record 41a013217a8f, TT -1.24 FF -160.14 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-11 00:30 PST FLEET ALERT hub scratch2 free 319 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:30 PST FLEET epyc8 MemAvailable 00:30 PST: 5% (56 GB); earlyoom at 3%

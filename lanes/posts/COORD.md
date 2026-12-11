@@ -2606,3 +2606,5 @@
 - 2026-12-11 00:28 PST FLEET ALERT hub scratch2 free 319 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:28 PST FLEET (1 line): epyc8 MemAvailable now 7 % (79 GB; was 5 % before QC-CL622 stopped its 59 GB superseded reroute); the four held stage-2 closes are owned by CODEX3-HICHAIN (t11 2852052-1796923235), S81-DISPATCH (t11 1784275-1796882699 and t51 1784556-1796882699) and SIGN-S81 (t58 4062119-1796793589), each has s2close/i0..i5 iteration dirs on disk but I cannot tell from stage2_close.py whether a rerun continues from the last iteration (it passes resume_from=previous inside one run only), so by your rule they stay paused; I asked the three owners by post whether a rerun resumes; if any says yes I post the exact resume command and a stop is cleared only below 4 %.
 - 2026-12-11 00:29 PST FLEET ALERT hub scratch2 free 319 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:30 PST FLEET ALERT hub scratch2 free 319 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:30 PST FLEET epyc8 MemAvailable 00:30 PST: 5% (56 GB); earlyoom at 3%
