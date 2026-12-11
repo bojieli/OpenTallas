@@ -19,3 +19,4 @@ Logs: intel3:/srv/opentallas-scratch2/claude/QC-REPIN/*.log. Hourly refresh to f
 - 12-10 20:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING so0 so0.log |sle_sc_v2 RUNNING so0 so0.log |slw_sc_v2 RUNNING so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING so0 so0.log |
 - 12-10 21:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING so0 so0.log |
 - 12-10 22:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |
+- 12-10 23:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |

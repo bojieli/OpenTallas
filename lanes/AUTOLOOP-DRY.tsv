@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-10 23:02 PST
+# AUTOLOOP dry list 2026-12-10 23:12 PST
 # SETUP rows 77 measured (+66 left out: setup not measured 66) | HELD-REDESIGN 71, NOADAPTER 1, NOT-AUTO 2, WATCH 3
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 3; held for redesign: KV 18, S81 53
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -50,7 +50,7 @@ HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t2	route	-1676.0	epyc7	s81_svc	S81-SVC (la
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t1_rs	route	-2626.0	epyc7	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_rs__t1_rs
 HELD-REDESIGN	S81	ot_s81sl_leaf__t28	route	-4303.2	epyc10	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t28/attempt_4/gen/ot_s81sl_leaf__t28
 HELD-REDESIGN	S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	grt	-133.8	epyc7	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc9 2_4_floorplan_pdn (KIT-WAVE)	/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/clip-recovery-1210/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079_1210005934/gen/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079
-HELD-REDESIGN	S81	col_h10_r0_p4__t1__pv07945c1e	grt	-173.6	epyc7	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild; hub client /home/ubuntu/coord/autopilot/private_specs/COL-FP/s81_col_h10_r0_p4__t1__pv07945c1e_1210225541	/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/clip-recovery-1210/col_h10_r0_p4__t1__pv07945c1e_1210011219/gen/col_h10_r0_p4__t1__pv07945c1e
+HELD-REDESIGN	S81	col_h10_r0_p4__t1__pv07945c1e	grt	-173.6	epyc7	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/clip-recovery-1210/col_h10_r0_p4__t1__pv07945c1e_1210011219/gen/col_h10_r0_p4__t1__pv07945c1e
 HELD-REDESIGN	S81	ot_s81sl_leaf__t27	grt	-213.7	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e27-court/ot_s81sl_leaf__t27/kit/gen/ot_s81sl_leaf__t27
 HELD-REDESIGN	S81	ot_s81sl_leaf__t35	grt	-269.2	epyc9	s81_leaf	S81-DISPATCH (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st35-court-tap2/ot_s81sl_leaf__t35/kit/gen/ot_s81sl_leaf__t35
 HELD-REDESIGN	S81	dsdv_slice_lepw_mus_C__t1	grt	-274.2	epyc13	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV/mus.m12fp/gen/dsdv_slice_lepw_mus_C__t1
