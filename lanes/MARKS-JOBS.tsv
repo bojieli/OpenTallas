@@ -1,20 +1,20 @@
 # class	owner lane (most rows of the class; lane name, not a job id: lanes add a job id here when a job runs) RECORDS-HYGIENE 12-10 from MARKS-TO-CLEAR.tsv
 die-obligation	lane:DIE-QC
-keepout	lane:QC-PLACE
+keepout	lane:HEAD-FIX (HEAD rows; jobs layers2-serdesflip oth-ubuntu-2467736-1796978329, layers2-spnend3, layers2-hdctlb4) + QC-CL622B (QC rows); S81 and KV keepout rows: no owner named yet
 layout-to-replace	lane:COL-CREDIT
 mdrc-recheck	lane:HEAD-FIX
 old-stack	lane:KV-DISPATCH
-router-DRC>0	lane:S81-WIDEN-BIND
+router-DRC>0	lane:UNASSIGNED (was lane S81-WIDEN-BIND, not a live lane 12-11; COL-CREDIT carries the S81 column rows)
 equivalence-unproven	lane:QC-STAGE
 not-equivalent	lane:QC-STAGE
 signed-source-unverified	lane:RECORDS-HYGIENE
-slot-fit	lane:QC-PLACE
+slot-fit	lane:UNASSIGNED (was lane QC-PLACE, not a live lane 12-11)
 PRL	lane:COL-CREDIT
 gate-unverifiable	lane:RECORDS-HYGIENE
 merged-deck-not-run	lane:COL-CREDIT
-no-die-bay-readback	lane:S81-WIDEN-BIND
+no-die-bay-readback	lane:UNASSIGNED (was lane S81-WIDEN-BIND, not a live lane 12-11)
 open-pins-cfg7_seq	lane:COL-CREDIT
-pin-moved	lane:S81-WIDEN-BIND
+pin-moved	lane:UNASSIGNED (was lane S81-WIDEN-BIND, not a live lane 12-11)
 repair-controls-unproven	lane:COL-CREDIT
 slot-not-checked	lane:KV-DISPATCH
 parameters-default	lane:KV-AREA
