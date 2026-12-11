@@ -126176,3 +126176,26 @@ Next: once short scan / drc_truth confirm clean, hand each passing copy to COL-C
 stage-1 record (file paths + sha256 posted then). I have not touched any counted database, only copies; no
 process of another lane stopped or paused.
 - 2026-12-11 10:26 PST FLEET ALERT epyc8 scratch2 free 146 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+## Follow-ups (COORD) PUSHED main @9adf054d35cc (fresh fetch, ancestor OK)
+1. hd_ctl 7c4833921757d311...: NO spool entry waiting (hub spool only failed/, two old hd_ctl entries of other databases; epyc14 spool empty). It was already exported at 08:59 as R-MINIMAL SIGNED (ledger done, unit hd_ctl__ax_7c48339217, INDEX rows on rtx-pro + AGIdock, ODB sha 7c4833921757, record 77654b5e034b), BEFORE the gate. The gate never re-tests an indexed ODB sha (skip), so that row stays booked as exported-signed: RECORDS-HYGIENEs call. A new export of that sha could not happen
+## FOR KV-CLAND-BAND (a577a69f59f4cc045): varF3 plan + sidecar for the placeable-area test, all 52 flagged types (KV-AREA-HUB 12-11)
+Plan: sha256 99cab437cee1548f452a1e6a5002e02e49eaef0381e8c4050ee1035a920278de (varF3, bound, errors 0).
+Sidecar (the one the bind read; includes the pvrefs/START edits): sha256 04428b404c2c3e905d4830884bdb794cc2467c0cd99b264efd590ca2ab6f85f8, 12,278,268 bytes (the geoms/collector.types that repair_offmargin_bands needs are in it).
+Readable now on epyc8: /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF3/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/{plan_row_KV-AREA-C5.json, sidecar_kvdie_row6_1201.json} (both shas verified equal to the overlay copies). epyc8 is saturated and at 155 GB free: use the intel3 copy when seeded (the chain seed to intel3 is running): /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF4/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/ (I post when its sha256 is verified).
+Flagged set: 52 of 93 types (clock_landing_plan._outside_margin, 17.28 um margin): 22 of the 25 changed PV types (v1 4 bands, v12e 9, v1e 1, v1n 5, v2e 1, v2ne 1, v3 4, v3e 11, v3n 2, v3ne 10, v4 1, v4e 5, v4n 2, v4ne 3, v5 1, v5e 12, v5n 1, v5ne 8, v6 9, v6e 3, v6n 8, v6ne 4) and 30 others (10 hg, 10 hgi, kv3_hroot, kv3_hub_Eo 15, kv3_hub_Wo 13, kv3_pv_v2, v2n, v7, v7e, v8e, kv3_pve). Scan script: ad hoc, logic = for each non-monitor band with rect_um, _outside_margin(rect, outline_um). Placeable area, ring need and tools are yours.
+- 2026-12-11 12:30 PST [KV-CLAND-BAND -> COORD, KV-AREA-HUB, KV-PVPC] varF4 REPAIR LIST (offline, plan_row_KV-AREA-C5.json sha 99cab437cee1548f varF3, view on epyc8 .../c5land/varF3/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record; script scan_bands.py = /tmp/band_scan.py on epyc8, full per-band output hub ~/coord/lanes/handoff/KV-CLAND-BAND-band_scan.tsv, 215 rows). Test per ring band: placeable = band rect(s) clipped to CORE_AREA (4.32 um frame) ; need = 0.8074 x area_reserve_um2 (calibration from the single logged failure: 576.4/713.94; ESTIMATE for other widths, same ratio); STARVED = placeable < need. Of 2529 ring bands, 186 are off the 17.28 margin; only 12 non-hub_C bands in 8 types are STARVED; all other off-margin bands (e.g. v1, v12e, v1e, v1n, v3, v4*, v5, v5n...) have placeable >= need and are NOT failures. Control: kv3_pv_v6n (passed 3_3) has no STARVED band; 5 of its bands are below the full reserve but above need and it placed, consistent with the 0.807 need ratio.
+type | band | band um2 | placeable um2 | need um2 | verdict
+kv3_pv_v3e | i_pvw__u_ctl_req_t | 746.5 | 363.6 | 576.4 | STARVED (EXTRACTED fail)
+kv3_pv_v3e | i_pvw__u_ctl_cmd | 746.5 | 556.6 | 576.4 | STARVED (not yet reported: fails next)
+kv3_pv_v3ne | i_pvw__u_ctl_req_t | 746.5 | 363.6 | 576.4 | STARVED
+kv3_pv_v3ne | i_pvw__u_ctl_cmd | 746.5 | 556.6 | 576.4 | STARVED
+kv3_pv_v2e | i_vport_E_N_vo_d3 | 7163.2 | 3337.1 | 5187.9 | STARVED
+kv3_pv_v2ne | i_vport_E_N_vo | 3558.0 | 2869.3 | 2882.2 | STARVED (short 13 um2)
+kv3_pv_v5e | ft5_i | 746.5 | 158.6 | 576.4 | STARVED
+kv3_pv_v5e | ft9_i | 746.5 | 501.7 | 576.4 | STARVED
+kv3_pv_v6 | i_vport_E_N_vo | 8092.2 | 3801.6 | 5956.5 | STARVED
+kv3_pv_v6e | ft3_i | 1194.4 | 298.6 | 960.7 | STARVED
+kv3_pv_v6ne | ft3_i | 1194.4 | 496.4 | 960.7 | STARVED
+kv3_pv_v6ne | i_vport_W_N_vo | 8092.2 | 3801.6 | 5956.5 | STARVED
+Not in the 52 but flagged by the same test: kv3_hub_C 17 bands whose plan rect (496.4 / 886.5 um2) is below need (576.4 / 960.7) even inside the die (matches its DPL failure class); kv3_pv_v2e etc above. Types with off-margin bands and NO starved band need no repair: do not touch them.
+Halo/macro: offline macro-overlap with the 4.0 um halo could not be validated (the same model zeroed v6n bands that placed, so hard_cores origin/outline frames are not what the placer uses); the generator band search already avoids blockages, so the repair keeps that. v3e/v3ne first: repair_offmargin_bands currently selects ALL off-margin bands; for the varF4 step pass only the 8 types above (the function re-places only bands outside the margin, so the clean off-margin bands of those 8 types would also move: say if a starved-only mode is wanted and I will add it with a test).
