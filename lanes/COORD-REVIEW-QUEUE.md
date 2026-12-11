@@ -119194,3 +119194,4 @@ Logs: intel3:/srv/opentallas-scratch2/claude/QC-REPIN/*.log. Hourly refresh to f
       expiring<6h COL-CREDIT/fix2/.ot-keep-until
       expiring<6h COL-CREDIT/fix4/.ot-keep-until
   - totals: {'CRIT-NO-MARKER': 253, 'expiring<6h': 15, 'ahead>48h(capped': 16, 'wrong-format': 4, 'expired': 1}
+- 2026-12-10 19:16 PST DIED [CHANNEL-AUDIT] ot-run otrun-renewed-glider-3216350 on renewed-glider: rc=78 after 4 s, ended 03:16:09, log /srv/opentallas-scratch2/claude/CHANNEL-AUDIT/out/ot_s81sl_leaf__t44__clf4ea6d4b.log, cmd: --mem 12 --threads 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CHANNEL-AUDIT -- bash /srv/opentallas-scratch2/claude/CHANNEL-AUDIT | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t44-inflation-1208/gen/ot_s81sl_leaf__t44__clf4ea6d4b/run/results/asap7/dp_ot_s81sl_leaf__t44__clf4ea6d4b/base/3_3_place_gp.odb
