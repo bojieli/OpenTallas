@@ -23,3 +23,8 @@
   Second seam-merge arm, same 6 tiles (bftile, etile t1/t2/t3, spine h10r2; same unit col_h10_r2__t1__cl99efd374__pv9ae398c2), spine abstract replaced by write_abstract_lef -bloat_occupied_layers (per-layer obstruction boxes instead of 7.98M RECT; pins stay exact), so GRT should run in minutes. Measurement only (EXAMPLE, not a record); goal = seam proof: merged short scan + opens + PG.
   Host epyc7, dir COL-CREDIT/seam/arm2, ot-run --mem 100 (abstract step, merge, opens, short scan, PG in one set -e script). Unit oth-ubuntu-876526-1796953817.
   Arm 1 (oth-ubuntu-899123-1796936325, epyc14, exact abstracts) keeps running, never killed: 5 h in GRT, 14.7 GB flat, oom_kill 0.
+- 2026-12-10 17:59 PST WAVE TABLE S81-COLMERGE -> COORD (2026-12-10 18:10 PST)
+  column | arm | unit id | host
+  col_h10_r2__t1__cl99efd374__pv9ae398c2 | 1 exact spine (7.98M RECT, 5 h in GRT, never killed) | oth-ubuntu-899123-1796936325 | epyc14
+  col_h10_r2__t1__cl99efd374__pv9ae398c2 | 2 simplified spine (bloat abstract, 10,607 RECT vs 7.98M; GRT started 01:51 UTC) | oth-ubuntu-876526-1796953817 | epyc7
+  other 11 counted columns | not launched: no per-type seam work dir yet (only pv9ae398c2 has k/<type>/work: bound netlist, ports.json, recomposed spine); per-column compose_top.py + tile copies are the prep, started when arm 2 passes short scan + PG. Two bloat margins per column when memory allows.

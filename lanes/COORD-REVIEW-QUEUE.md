@@ -118280,3 +118280,8 @@ intel3: ok
 - 2026-12-10 17:55 PST STATE [KV-AREA-HUB] GRT-DONE kv3_hub_Wo EXAMPLES-ONLY, EQUIVALENCE PENDING. M9 total overflow=6 reserved_on_macro=0 pads: S81B_TAPPADS obstructions on M8 M9 over 305 clock / reset pin pads. NOMACROS [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wo/work/gen/kv3_hub_Wo/kit_plan.json' overflow_total=6 by_layer=M6:2,M8:4 | hot 100um tiles: H(3400,600) 5 [?]; H(3400,700) 1 [?] | pin-access/unvisited msgs 0 (landing own-net reset 0)  GRT log + congestion reports: epyc8:/srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wo/grt 
 - 2026-12-10 17:55 PST STATE [KV-AREA-HUB] LOOK-GO kv3_hub_Wo 2026-12-10 14:55 PST LOOK_GO KV-AREA-HUB: look round 1 issues 3, round 2 accepted (no physical lever, successor decision a); GRT only; detail route needs GRT<1000
 - 2026-12-10 17:55 PST STATE [KV-AREA-HUB] ROUTE kv3_hub_Wo detail route at M9 (overflow 6 < 1000, no reserved die site on a macro)
+- 2026-12-10 17:59 PST WAVE TABLE S81-COLMERGE -> COORD (2026-12-10 18:10 PST)
+  column | arm | unit id | host
+  col_h10_r2__t1__cl99efd374__pv9ae398c2 | 1 exact spine (7.98M RECT, 5 h in GRT, never killed) | oth-ubuntu-899123-1796936325 | epyc14
+  col_h10_r2__t1__cl99efd374__pv9ae398c2 | 2 simplified spine (bloat abstract, 10,607 RECT vs 7.98M; GRT started 01:51 UTC) | oth-ubuntu-876526-1796953817 | epyc7
+  other 11 counted columns | not launched: no per-type seam work dir yet (only pv9ae398c2 has k/<type>/work: bound netlist, ports.json, recomposed spine); per-column compose_top.py + tile copies are the prep, started when arm 2 passes short scan + PG. Two bloat margins per column when memory allows.
