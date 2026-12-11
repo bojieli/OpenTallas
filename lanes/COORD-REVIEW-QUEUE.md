@@ -121091,3 +121091,4 @@ FAILED [AUTOPILOT 9b077feab0a7] 2026-12-10 23:28:02 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-10 23:43 PST FLEET ALERT hub scratch2 free 339 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:44 PST FLEET ALERT hub scratch2 free 338 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:45 PST FLEET ALERT hub scratch2 free 332 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:45 PST DIED [fleet-ops-r] ot-push-main otpush-tolerant-swine-1910416 on tolerant-swine: rc=4 after 37 s, ended 23:45:42, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
