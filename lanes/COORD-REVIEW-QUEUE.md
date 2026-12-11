@@ -121067,3 +121067,5 @@ FAILED [AUTOPILOT 9b077feab0a7] 2026-12-10 23:28:02 PST AUTOPILOT -> KIT-WAVE-3:
 - 23:38 DIE-QC epyc14 scratch2 free 747 GB, falling 25 GB/h, floor ETA 28 h; exported 1237 tiles, region.odb deleted 1164
 - 12-10 23:39 PST ARM | v1t72-1210 t72 | 23.76 | 23.38 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | MISS | 3_place.odb 7 ch |
 - 2026-12-10 23:39 PST FLEET ALERT hub scratch2 free 343 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 12-10 23:39 PST ARM | v2t72-1210 t72 | 30.24 | 32.02 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | PASS | 3_place.odb 7 ch |
+- 2026-12-10 23:39 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-740218 on tolerant-swine: rc=78 after 2 s, ended 23:39:22, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/qwen_compute/sle_fe_v1__cl8210183c__ax_9b18360b43/
