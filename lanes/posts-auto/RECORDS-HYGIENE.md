@@ -286,3 +286,5 @@
 - 2026-12-11 01:11 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2577359 on tolerant-swine: rc=0 after 1 s, ended 01:11:03, log none, cmd: ot-push-main 
 - 2026-12-11 01:13 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2714308 on tolerant-swine: rc=0 after 22 s, ended 01:13:47, log none, cmd: ot-push-main 
 - 2026-12-11 01:13 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2733090 on tolerant-swine: rc=0 after 1 s, ended 01:13:48, log none, cmd: ot-push-main 
+- 2026-12-11 03:44 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2638587 on tolerant-swine: rc=0 after 32 s, ended 03:44:48, log none, cmd: ot-push-main 
+- 2026-12-11 03:44 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2664434 on tolerant-swine: rc=0 after 2 s, ended 03:44:50, log none, cmd: ot-push-main 
