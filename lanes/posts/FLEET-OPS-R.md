@@ -3012,3 +3012,4 @@
 - 2026-12-11 01:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 92 min, rt/current 0b990810bea0: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-11 01:37 PST STATE tools sync recovered after 117 min (rt/current d5e3c6ec11d0)
 - 2026-12-11 02:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc14 wrote 34 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-11 02:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm

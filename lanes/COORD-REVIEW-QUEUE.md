@@ -122374,3 +122374,4 @@ varH real PRE (pre3916b, unit oth-ubuntu-3561753-1796983070) handed to the KV-AR
 - Process: before every OpenROAD script on a large database I now run a 1-line probe on the command names first (done for drt::check_drc).
 - 2026-12-11 02:00 PST SMELL [SMELL-WATCH -> QC-WIDEN, QC-PUB; cc COORD] 1 kit-class(es): 6_final.odb scan [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] QC-WIDEN -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-11 02:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
