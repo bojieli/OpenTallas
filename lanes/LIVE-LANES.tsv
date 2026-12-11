@@ -52,3 +52,4 @@ S81-SERDES-1207	S81		-	2026-12-10 22:16	live	COORD	running ot-run job
 S81-WIDEN-BIND	S81		-	2026-12-11 08:11	live	COORD	post 2026-12-11 08:11
 SIGN-HQ			-	2026-12-11 05:39	live	COORD	post 2026-12-11 05:39
 STACK-TOOLS			-	2026-12-11 09:02	live	COORD	post 2026-12-11 09:02
+LAUNCH-PREFLIGHT	ALL	ot-run preflight + insert-rc1 root cause + stage2 signed-unit skip	-	2026-12-11 09:45	live	COORD	post 2026-12-11 09:45
