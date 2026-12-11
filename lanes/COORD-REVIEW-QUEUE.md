@@ -127778,3 +127778,4 @@ FAILED [AUTOPILOT 570dbad31f75] 2026-12-11 14:58:38 PST AUTOPILOT -> KIT-WAVE-12
   epyc14 | 364 / 1007 | 483 | 208.90 / 96 | 259 / 192 |  THR>=80%cap
   intel3 | 274 / 1007 | 844 | 153.37 / 112 | 164 / 224 | -
   intel2 | 479 / 1007 | 355 | 109.47 / 112 | 108 / 224 | -
+- 2026-12-11 15:01 PST RENDER [SMELL-WATCH -> PLACE-S81-LEAF; cc COORD] 1 checkpoint render(s) started: ot_s81sl_leaf__t61 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w61-1210/ot_s81sl_leaf__t61/kit/gen/ot_s81sl_leaf__t61/vis_review/place-gp-1211-1500PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
