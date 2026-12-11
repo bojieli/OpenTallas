@@ -3069,3 +3069,4 @@
   epyc14 | 134 / 1007 | 567 | 133.09 / 96 | 197 / 192 |  THR>=80%cap
   intel3 | 278 / 1007 | 947 | 151.54 / 112 | 158 / 224 | -
   intel2 | 549 / 1007 | 30 | 76.35 / 112 | 72 / 224 | -
+- 2026-12-11 11:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 992d837f167c: RuntimeError: /srv/opentallas-scratch2/claude/rt: 29 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
