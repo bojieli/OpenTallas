@@ -1247,3 +1247,4 @@ time	die	class	state	posted	text
 2026-12-10 05:07:09	qwen_kvsys	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 0 overdue, next eta 12-10 12:00; NO-LAUNCH x253
 2026-12-10 17:14:11	qwen_kvsys	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 24 overdue, next eta 12-10 18:00; NO-LAUNCH x303
 2026-12-10 18:14:38	qwen_kvsys	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 35 overdue; NO-LAUNCH x307
+2026-12-10 21:55:29	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
