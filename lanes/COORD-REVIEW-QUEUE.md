@@ -121220,3 +121220,4 @@ KIT_MACRO_GEOMETRY FINDINGS (advisory) macro_channels=PASS clock_entry_clear=FAI
 - 2026-12-11 00:15 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_routed' with no hold naming it
 - 2026-12-11 00:15 PST SMELL [SMELL-WATCH -> SIGN-S81, COORD; cc COORD] 1 kit-class(es): pg_connectivity pg_check [SILENT] intel2: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] SIGN-S81 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-11 00:16 PST FLEET ALERT hub scratch2 free 323 GB < 400 GB during the 13-database relay: stop the relay by exact pid
