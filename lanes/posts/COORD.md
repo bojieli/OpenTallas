@@ -3133,3 +3133,4 @@
 - 2026-12-11 14:40 PST FLEET epyc8 disk 14:40 PST: 93% used, 591 GB free
 - 2026-12-11 14:40 PST FLEET epyc14 scratch2 free 473 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 14:47 PST FLEET watch: epyc8 MemAvailable 2.5% (line 10%, level 2). Top 3 by memory: 73 GB /prd-s2eco-dp_kv3_pv_v12e-3361433 paused=false oth-ubuntu-1915102-1796958574;65 GB /otc-3735207-29142 paused=true oth-ubuntu-3249403-1796924148;63 GB /prd-s2eco-dp_ot_s81sl_leaf__t11-3629212 paused=true oth-ubuntu-1784275-1796882699; No action by me.
+- 2026-12-11 14:48 PST FLEET watch: epyc10 MemAvailable 2.4% (line 10%, level 2). Top 3 by memory: 52 GB /prd-s2eco-dp_ot_s81sl_leaf__t60-252830 paused=true oth-ubuntu-331018-1796995129;46 GB /prd-s2eco-dp_ot_s81sl_leaf__t65-3289760 paused=true oth-ubuntu-3355921-1796959171;45 GB /prd-s2eco-dp_ot_s81sl_leaf__t53__clb66fa5cb-253889 paused=true oth-ubuntu-804957-1796971956; No action by me.
