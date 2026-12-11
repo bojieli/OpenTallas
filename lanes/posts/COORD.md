@@ -3144,3 +3144,4 @@
   2026-12-11 14:32:03 ref=ORIG_HEAD old=000000000000 new=aefb5ab5f28c user=ubuntu cwd=/home/ubuntu/coord chain: <- [785047 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [782334 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
 - 2026-12-11 15:00 PST FLEET epyc8 disk 15:00 PST: 93% used, 563 GB free
 - 2026-12-11 15:00 PST FLEET epyc14 scratch2 free 484 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 15:00 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 364 GB of 1007, scratch2 free 483 GB, load 208.90 (hw threads 96), job threads 259/192. Redirect the next launches.
