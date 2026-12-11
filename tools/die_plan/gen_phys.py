@@ -10908,9 +10908,11 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.patch(kd)
         if _spots:
             die_bays.add_spots(kd, _spots)
-        _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
-        if _halo:
-            die_bays.add_macro_halo(kd, _halo)
+    _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
+    if _halo:        # STACK-TOOLS 12-10 (PLACE-S81-LEAF: 5 leaf arms had the plan key but no config line): written whenever the plan type has the key,
+        die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
+        (Path(kd) / "die_bays_halo.json").write_text(json.dumps(dict(type=tn, die_bays_macro_halo_um=_halo, config_line="export DIE_BAYS_MACRO_HALO_UM"), indent=1) + "\n")
+        print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
@@ -12093,6 +12095,12 @@ if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
         if [ -n "$DPL" ]; then FL="$DPL"; fi
       fi
       [ -z "$FL" ] || { FE="make exit $rc: $(basename "$LL"): $FL"; break; }; done; fi
+  # STACK-TOOLS 12-10 (dead-with-no-error-line class: 'make exit 2 (Error 241)'): no tool error line anywhere -> the last make error line and the last log lines
+  if [ -z "$FE" ]; then
+    ML=$(grep -hE 'make.*\*\*\*.*Error [0-9]+' "$K/run_$GOAL.log" 2>/dev/null | tail -1 | cut -c1-200)
+    TL=$(tail -n 3 "$K/run_$GOAL.log" 2>/dev/null | tr '\n' '|' | cut -c1-260)
+    case "$ML" in *"Error 241"*) FE="make exit $rc: stopped by signal 15 (make Error 241; unit stopped from outside, not a tool error): $ML";; *) [ -z "$ML$TL" ] || FE="make exit $rc: ${ML:-no make error line}: tail ${TL}";; esac
+  fi
   echo "FAIL_route ${FE:-make exit $rc (see run_$GOAL.log)}" | tee -a "$K/FAIL_route"
 fi
 # a route that finished but whose later step failed still has its record: let the early writer end; a run that never routed has none

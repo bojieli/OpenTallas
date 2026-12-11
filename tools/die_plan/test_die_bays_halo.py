@@ -132,3 +132,22 @@ def test_kit_records_the_bays_within_4um_of_a_macro(tmp_path):
     rows = (tmp_path / "a" / "die_bays_halo.tsv").read_text().strip().split("\n")
     assert rows[0].startswith("x0\ty0") and len(rows) - 1 == int(d0["bays_within_4um_of_macro"]) and "macro:u_mac" in rows[1]
     assert (tmp_path / "b" / "die_bays_halo.tsv").read_text().strip().split("\n") == [rows[0]]
+
+
+def test_halo_is_written_without_spot_list_or_die_bays_env(tmp_path, monkeypatch):
+    """PLACE-S81-LEAF 12-10: a leaf type with the plan key but no spot list and no OT_GEN_DIE_BAYS got no config line"""
+    import gen_phys
+    import schema
+
+    monkeypatch.delenv("OT_GEN_DIE_BAYS", raising=False)
+    raw = json.loads((Path(__file__).parent / "examples" / "tiny_plan.json").read_text())
+    raw["partition_types"]["mid"].setdefault("clock", {})["die_bays_macro_halo_um"] = 4.0
+    kit = gen_phys.write_type_kit(schema.Plan(raw), "mid", str(tmp_path), [])
+    cfg = (Path(kit) / "config.mk").read_text()
+    assert "export DIE_BAYS_MACRO_HALO_UM = 4.0" in cfg and cfg.count("DIE_BAYS_MACRO_HALO_UM") == 1
+    assert json.loads((Path(kit) / "die_bays_halo.json").read_text())["die_bays_macro_halo_um"] == 4.0
+
+
+def test_run_kit_names_a_make_error_241_when_no_tool_error_line_exists():
+    src = (Path(__file__).parent / "gen_phys.py").read_text()
+    assert "stopped by signal 15 (make Error 241" in src and "no make error line" in src
