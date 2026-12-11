@@ -1,0 +1,6 @@
+# EXPORT-GATE 12-11 (R46-06)
+PUSHED main @9d07bd37a6ac (fresh fetch, ancestor check OK).
+Gate: tools/autopilot/auto_export.py signed_drc_gate(), applied in the drain right after infer() (die known, exported ODB sha osha hashed). NEW units on s81_head / qwen_compute only; counted releases, other dies, already-indexed shas untouched. Probe (remote unit()) now returns drc_truth records (checks.drc_truth + drc_truth*.json beside the record/DB), short_sha, routed_ok, drc_count.
+Rule: SIGNED export needs a drc_truth with odb_sha256 == osha, no error, real_candidates == 0 (any bound record with real > 0 fails). Else exported as TIER-ROUTED with mark DRC-FAIL real N / DRC-NOT-RUN in the INDEX src, no R-MINIMAL token, so not counted signed. If also not routed-eligible (short scan not of this ODB / tier predicate) it is not exported (logged). No env opt-out.
+Tests (pytest -n 16, ot-push-main, passed): the 20 test_auto_export*.py files incl. new test_auto_export_signed_drc_gate_1211.py (match passes; stale sha, missing, real>0, error each block; probe carries evidence) and test_auto_export_tier_routed_1206.py.
+NOT done: signoff.py CLI exit code (verdict SIGNED) unchanged; netlist==database check not added; hd_ctl spool entry presence not checked (R46-06 asks to confirm); already-counted units not touched (RECORDS-HYGIENE).
