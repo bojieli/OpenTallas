@@ -1,4 +1,4 @@
-# 2026-12-11 13:45 tools/autopilot/stage1_tally.py
+# 2026-12-11 14:13 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record
 S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -52,7 +52,7 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	type	no		no					signoff	COLUMN-FLAT
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	type	yes	EVIDENCE	no		94c7dd402a087db8199af5b40d9723ff66e48c34b4bcae5f6e5b9fb1c96ef301	a9b783df5ecb632e8d446914f510fdd21864a3e8699315aad68396eb297c45a0	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	type	no		no					place	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	type	yes	EVIDENCE	no		b650bbe952c4864a3b680c8734037f522dca76157ba8f70d086b5d14f10bed20	7aa56f55803cf687e60b3b1d756e2903c414aff9db3d9c7910c69a030e84e488	0.0			COL-CREDIT				PENDING	merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
-S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	no		no					signoff	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	type	yes	EVIDENCE	no		0c4a126976baf6425f06f5211735aee371e40f2fc50fa46fbae2e62cf82a94e0	7365be64b7e9760be15c6597d9140086546399b1220f534540818f0a52aa75f2	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	type	yes	EVIDENCE	no		bab4f1ee33250e69dfbf0d4333b7abd8006f52548b3fe5ccbeee16f05d76acf7	7c57108191870e0fdc8c9532a9d20e4122b1030c3092501e68abf5608fad91a5	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run												
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	type	no		no					route	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																	
@@ -757,12 +757,12 @@ KV	kv3_pc_v1__cl7f648944__r817e6c402	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-P
 KV	kv3_pc_v1__cl7f648944__r825eb3cd0	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8422a4b86	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r87bd89c1f	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
-KV	kv3_pc_v1__cl7f648944__r8898d69cf	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
+KV	kv3_pc_v1__cl7f648944__r8898d69cf	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8b2213035	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8c6505067	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	type	yes	EVIDENCE	no		29d0b08cf16c608156e03eac7215058ab7ce9565c4363d2679ce1d83d443b577	38e760a56c2b7323f772a2ca007ed97ab9d4087a90aff59dfdbd5b0376864079	0.0			KV-PC				PENDING													
-KV	kv3_pc_v1__cl7f648944__r8e08b358d	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
-KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
+KV	kv3_pc_v1__cl7f648944__r8e08b358d	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
+KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r8f64f1de3	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v3	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_phy	type	yes	EVIDENCE	yes		c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0.0							PENDING													c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275
