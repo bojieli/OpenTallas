@@ -53,8 +53,11 @@ case "$text" in
       echo "post.sh: placeholder time replaced with the hub clock $PST" >&2
     fi
     if [ -n "$lead" ]; then
-      d=$(( $(date -d "$PST" +%s 2>/dev/null || echo 0) - $(TZ=America/Los_Angeles date -d "$lead" +%s 2>/dev/null || echo 0) )); [ $d -lt 0 ] && d=$((-d))
-      if [ "$d" -gt 600 ]; then
+      d=$(( $(date -d "$PST" +%s 2>/dev/null || echo 0) - $(TZ=America/Los_Angeles date -d "$lead" +%s 2>/dev/null || echo 0) ))
+      # R42 T15 12-10 (COORD): a stamp LATER than the hub clock by more than 60 s is wrong whatever the poster's clock says (the hub clock rules); an older stamp keeps the 10 min slack
+      fut=0; [ $d -lt -60 ] && fut=1
+      [ $d -lt 0 ] && d=$((-d))
+      if [ "$d" -gt 600 ] || [ "$fut" = 1 ]; then
         text="- $PST$(printf '%s\n' "$text" | sed '1s/^- [0-9-]\{10\} [0-9:]\{5\}\( \(PST\|PDT\|UTC\|GMT\|CET\|CEST\)\)\{0,1\}//')"
         echo "post.sh: stamp '$lead' is ${d}s off the Los Angeles clock; restamped $PST" >&2
       fi
