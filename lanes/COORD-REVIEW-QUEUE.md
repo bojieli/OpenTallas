@@ -126981,3 +126981,4 @@ GATE: batches of three are NOT started: the pv91095415 record is still being wri
 - 2026-12-11 12:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 66 GB of 1007, scratch2 free 447 GB, load 161.48 (hw threads 96), job threads 150/192. Redirect the next launches.
 - 2026-12-11 12:44 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 162 GB of 1007, scratch2 free 2266 GB, load 180.65 (hw threads 96), job threads 191/192. Redirect the next launches.
 - 2026-12-11 12:45 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 324 GB of ?, scratch2 free 1432 GB, load 155 (hw threads ?), job threads 175/192. Redirect the next launches.
+- 2026-12-11 12:45 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 233 GB of 1007, scratch2 free 548 GB, load 163.64 (hw threads 96), job threads 161/192. Redirect the next launches.
