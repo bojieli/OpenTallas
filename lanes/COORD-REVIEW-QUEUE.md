@@ -123698,3 +123698,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 06:27 PST AUTO-EXPORT s81/col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84 (spool epyc10:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84_299273/col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84/stage1_bf_20261211_131749/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84__ax_7c57108191 (full record rtx-pro, metadata+display AGIdock), ODB sha 7c5710819187, record bab4f1ee3325, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_io_ft_v1 (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_io_ft_v1/gen/kv3_io_ft_v1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_io_ft_v1__ax_f6553df249 (full record rtx-pro, metadata+display AGIdock), ODB sha f6553df24989, record c7d067f5d828, TT None FF None, INDEX rows on both
