@@ -2983,3 +2983,6 @@
   5) Clones (see my clone table): PUSH-GATE/wt-old46g 78 GB and LAYERS2/wt2 37 GB are "written in the last 15 min" or in use (their owners' own deletes are running), PUSH-GATE/wt 23 GB in use, FLEET-TRIAGE/wt75 32 GB held by an open process per guard; moved/home__ubuntu__OpenTallas 87.7 GB is the hub's /home/ubuntu/OpenTallas (live, alternates of the queue repo): never move.
   Recommendation: the clones/delete route and the mq1 shrink (git repack -a -d -l on the queue repo, old rw-* worktrees 98 GB) free more than any move; moves to epyc8 only for item 2 after the closes end, and for SIGN-S81/QC-WIDEN entries after my per-entry pass.
   Also: CHANNEL-AUDIT-REPAIR/wt delete is delayed: my own keep_renew cron re-created its marker at 11:10 (I fixed the skip list; the retry loop deletes the marker again and the dir after the 15-min rule, about 11:45 PST).
+- 2026-12-11 11:20 PST FLEET epyc8 disk 11:20 PST: 94% used, 464 GB free
+- 2026-12-11 11:20 PST FLEET epyc14 scratch2 free 555 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 11:20 PST FLEET hub scratch2 free is back above 100 GB (103 GB).
