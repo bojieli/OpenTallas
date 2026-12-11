@@ -120,3 +120,16 @@ def test_collect_guard_turns_import_time_sys_exit_into_one_collection_error(tmp_
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "ot_collect_guard", "--continue-on-collection-errors",
                         str(tmp_path)], capture_output=True, text=True, env=env, cwd=tmp_path, timeout=120)
     assert "1 passed" in r.stdout and "1 error" in r.stdout and "INTERNALERROR" not in r.stdout + r.stderr, r.stdout
+
+
+def test_memory_check_and_worker_cap(tmp_path):
+    import importlib.machinery
+    import importlib.util
+    ldr = importlib.machinery.SourceFileLoader("otfs2", str(HERE / "ot-full-suite"))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("otfs2", ldr))
+    ldr.exec_module(m)
+    mi = tmp_path / "meminfo"
+    mi.write_text("MemTotal: 999 kB\nMemAvailable:   20971520 kB\n")
+    assert abs(m.mem_available_gb(str(mi)) - 20.0) < 0.01
+    assert m.mem_available_gb(str(tmp_path / "nope")) is None
+    assert m.MIN_MEM_GB == 40

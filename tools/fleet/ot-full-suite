@@ -17,6 +17,7 @@ import datetime
 import os
 import re
 import shlex
+import shutil
 import socket
 import subprocess as S
 import sys
@@ -28,6 +29,20 @@ import pytest_summary as PS     # noqa: E402
 
 KNOWN_REL = "tools/fleet/known_test_failures.txt"
 HUB_DIR = "~/coord/lanes"
+
+
+MIN_MEM_GB = 40
+
+
+def mem_available_gb(path="/proc/meminfo"):
+    """MemAvailable in GB, None when unreadable"""
+    try:
+        for ln in open(path):
+            if ln.startswith("MemAvailable:"):
+                return int(ln.split()[1]) / 1048576.0
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
 
 
 def render(s, known, meta):
@@ -79,6 +94,8 @@ def run_remote(a):
         open(a.out, "w").write(text)
     m = re.match(r"FULL-SUITE (.*?) host=(\S+) sha=(\S*) verdict=(\S+)", text)
     when, host, sha, verdict = m.groups() if m else ("?", a.remote, "?", "BLOCK")
+    if verdict == "DEFERRED":
+        print("ot-full-suite: remote run deferred (memory); FULL-SUITE.txt left as the last real result"); return 4
     if a.publish:
         g = lambda k: int((re.search(k + r"=(\d+)", text) or [0, 0])[1])
         publish(text, "\t".join([when, sha, host, verdict, str(g("passed")), str(g("failed") + g("errors")), str(g("skipped"))]))
@@ -122,15 +139,24 @@ def main(argv=None):
             c = git("checkout", "-q", "--detach", "refs/remotes/origin/main")
             if c.returncode:
                 print("ot-full-suite: checkout failed: " + c.stderr.strip()[-300:]); return 2
+        avail = mem_available_gb()
+        if avail is not None and avail < MIN_MEM_GB and not os.environ.get("OT_FULL_SUITE_FORCE"):
+            text = (f"FULL-SUITE {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} host={socket.gethostname()} sha=- verdict=DEFERRED\n"
+                    f"deferred, memory: MemAvailable {avail:.0f} GB < {MIN_MEM_GB} GB; the full suite was not run (retry on the next schedule)\n")
+            print(text)
+            if a.out:
+                open(a.out, "w").write(text)
+            return 4
         py = a.python or os.environ.get("OT_PUSH_PY") or next((p for p in ("/srv/opentallas-scratch2/claude/mq-gate/venv/bin/python",
                                                                         os.path.expanduser("~/merge-queue/venv/bin/python")) if os.access(p, os.X_OK)), sys.executable)
-        n = a.workers if a.workers is not None else min(32, max(1, (os.cpu_count() or 2) // 4))
+        n = min(12, a.workers) if a.workers is not None else min(12, max(1, (os.cpu_count() or 2) // 8))      # COORD 12-11: bounded, never all cores
         tmp = tempfile.mkdtemp(prefix="ot-full-suite-", dir=os.environ.get("OT_PUSH_TMPROOT") or "/srv/opentallas-scratch2/claude/.push-tmp"
                                if os.path.isdir("/srv/opentallas-scratch2/claude/.push-tmp") else None)
         xml = a.junit or os.path.join(tmp, "full.xml")
         par = ["-n", str(n), "--dist", "loadfile"] if n > 1 and S.run([py, "-c", "import xdist"], capture_output=True).returncode == 0 else []
         argv_p = [py, "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "-p", "ot_collect_guard", "--continue-on-collection-errors", "--basetemp", os.path.join(tmp, "bt"), f"--junitxml={xml}", *par, *a.paths]
         cmd = " ".join(argv_p[2:])
+        argv_p = ["nice", "-n", "19", *(["ionice", "-c3"] if shutil.which("ionice") else []), *argv_p]
         print("ot-full-suite: " + cmd, flush=True)
         env = dict(os.environ, TMPDIR=tmp, PYTHONPATH=os.pathsep.join([os.path.join(top, "tools", "fleet")] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])))
         try:
