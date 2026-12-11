@@ -282,3 +282,5 @@
 - 02:08 DIE-QC epyc14 scratch2 free 613 GB, falling 33 GB/h, floor ETA 17 h; exported 1482 tiles, region.odb deleted 1164
 
 - 02:22 DIE-QC HARD TRIGGER: epyc14 scratch2 free 595 GB < 600: paused 0 containers (own, mount under DIE-QC/qc8r/tiles; docker pause, not killed). ids: . Auto-resume above 700 GB.
+
+- 02:38 DIE-QC epyc14 scratch2 free 567 GB, falling 91 GB/h, floor ETA 5 h; exported 1592 tiles, region.odb deleted 1164
