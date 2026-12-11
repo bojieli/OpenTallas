@@ -2640,3 +2640,4 @@
 - 2026-12-11 00:51 PST FLEET ALERT hub scratch2 free 313 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:52 PST FLEET ALERT hub scratch2 free 313 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:52 PST FLEET die-memwatch: epyc14 MemAvailable 7% (76 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1551629-1796953877;]; largest resident containers: dpkit-cbn_q00__cl622f65d2-1777344 847.1MiB;otc-392656-9066 45.41GiB;prd-s2eco-dp_slw_sc_v1__cl64543eaf__cl4590432d-2441396 56.34GiB;prd-s2eco-dp_sle_stm_v1__clbe630b9c-2028826 53.55GiB;dpkit-kv3_pc__cl5a95b461__r85c02c25c-2283372 519.8MiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-11 00:53 PST FLEET ALERT hub scratch2 free 313 GB < 400 GB during the 13-database relay: stop the relay by exact pid
