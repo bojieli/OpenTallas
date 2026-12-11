@@ -939,7 +939,7 @@ HARVEST-0330			-	2026-11-20 09:05	dead	COORD	no heartbeat, no recent distinct po
 HARVEST-ECO-2350			-	2026-11-21 16:47	dead	COORD	no heartbeat, no recent distinct post or job
 HBM			-	2026-11-20 05:00	dead	COORD	no heartbeat, no recent distinct post or job
 HCPARAM-ALL			-	2026-11-15 13:04	dead	COORD	no heartbeat, no recent distinct post or job
-HDTILE-REBUILD			-	2026-12-10 23:57	jobs-only	COORD	automatic job lines only: no post by the lane
+HDTILE-REBUILD			-	2026-12-10 23:57	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-100	HEAD		-	2026-12-06 11:36	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-APPLYGUARD-R3	HEAD		-	2026-11-28 21:11	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-BANDS	HEAD		-	2026-12-04 20:11	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1635,7 +1635,6 @@ QC-PARENT-ECO	QC		-	2026-12-06 19:04	dead	QC-PUB	pinned dead since 2026-12-05 19
 QC-PG	QC		-	2026-12-06 01:00	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PHY-GEN	QC		-	2026-11-25 23:51	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PINACCESS-O	QC		-	2026-11-20 06:11	dead	QC-PUB	no heartbeat, no recent distinct post or job
-QC-PLACE	QC		-	2026-12-10 13:40	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PLACELOST	QC		-	2026-11-25 05:56	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PLAN-G	QC		-	2026-11-17 01:32	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PLAN-M	QC		-	2026-11-16 19:28	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1788,6 +1787,7 @@ QC-SUPAIR	QC		-	2026-12-06 13:31	dead	QC-PUB	no heartbeat, no recent distinct po
 QC-SUST-MACRO-1119	QC		-	2026-11-20 10:04	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SUST	QC		-	2026-11-20 10:52	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TILECORE	QC		-	2026-12-08 06:57	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-TILES	QC		-	2026-12-10 23:11	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TIMING-COLL	QC		-	2026-12-03 19:52	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TIMING-SUC	QC		-	2026-12-01 22:40	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TIMING-TTECO	QC		-	2026-12-01 05:05	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2204,8 +2204,8 @@ SERDES-TXPIPE			-	2026-11-14 19:00	dead	COORD	no heartbeat, no recent distinct p
 SHARED-CODE			-	2026-12-03 05:09	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-GATES			-	2026-11-30 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct post or job
-SIGN-HQ-DRC			-	2026-12-11 03:13	jobs-only	COORD	automatic job lines only: no post by the lane
-SIGN-HQ-PG			-	2026-12-11 05:04	jobs-only	COORD	automatic job lines only: no post by the lane
+SIGN-HQ-DRC			-	2026-12-11 05:55	jobs-only	COORD	automatic job lines only: no post by the lane
+SIGN-HQ-PG			-	2026-12-11 06:05	jobs-only	COORD	automatic job lines only: no post by the lane
 SIGN-KV	KV		-	2026-12-09 18:01	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-QC-HEAD	QC		-	2026-12-10 07:38	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2389,7 +2389,7 @@ lanes-wt			-	2026-12-06 12:53	dead	COORD	no heartbeat, no recent distinct post o
 lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent distinct post or job
-mq-gate			-	2026-12-10 03:33	dead	COORD	no heartbeat, no recent distinct post or job
+mq-gate			-	2026-12-10 03:33	jobs-only	COORD	automatic job lines only: no post by the lane
 mq1			-	2026-12-10 03:39	dead	COORD	no heartbeat, no recent distinct post or job
 noprog-grthold			-	2026-11-24 23:28	dead	COORD	no heartbeat, no recent distinct post or job
 ops-support-r1			-	2026-11-23 21:01	dead	COORD	no heartbeat, no recent distinct post or job
