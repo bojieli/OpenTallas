@@ -1,0 +1,1 @@
+- 2026-12-11 10:34 PST DONE [QC-WIRE-COMBINE-chk] ot-run oth-ubuntu-2708991-1797013748 on civil-redfish: rc=0 after 319 s, ended 18:34:23, log /srv/opentallas-scratch2/claude/QC-WIRE-COMBINE-chk-out/otrun.log, cmd: --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/QC-WIRE-COMBINE-chk --hosts epyc10 -- bash /srv/opentallas-scratch2/claude/QC-WIR
