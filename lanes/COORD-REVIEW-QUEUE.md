@@ -120990,3 +120990,4 @@ FAILED [AUTOPILOT f789b9560ad8] 2026-12-10 23:18:06 PST AUTOPILOT -> KIT-WAVE-5:
 - 2026-12-10 23:18 PST FLEET ALERT hub scratch2 free 397 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:19 PST FLEET ALERT hub scratch2 free 391 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:20 PST FLEET ALERT hub scratch2 free 392 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:20 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81: 2 kits; FOLD 2 (svc_lo_dsdv_svc_rs__t2, svc_lo_dsdv_svc_rs__t7); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
