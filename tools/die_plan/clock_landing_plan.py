@@ -1848,6 +1848,48 @@ RELOCATE_MIN_BITS=64        # DIE-QC-97: narrow control bands are not worth a mo
 RELOCATE_OFF_WINDOW=0.5     # relocate when more than this fraction of the bus bits lie outside the band's face span
 
 
+# KV-CLAND-BAND 12-11 (fix-only): kv3_pv_v3e/v3ne 3_3 "OT_CLAND BAND FAIL u_cland_i_pvw__u_ctl_req_t ... no legal
+# nonoverlapping row/site in reserved band".  EXTRACTED from landing_contract.json: the two one-column bands re-seated by
+# the KV-BAND-C resize (i_pvw__u_ctl_cmd, i_pvw__u_ctl_req_t) sit at x0 = -0.08 / -4.54 um, i.e. outside the 17.28-um
+# outline margin (CORE_AREA starts at 4.32), so only 8.4 x 43.2 = 363 um2 of the 746.5 um2 band is placeable
+# (reserve need 576.4).  _storage_band itself never emits such a rect (margin test), so the defect is the stale/edited rect.
+# repair_offmargin_bands re-places, in the named types only, every ring band whose rect leaves the [margin, outline-margin]
+# frame, with the normal _storage_band search (single rect, then the staged multi-rect fill); every other band, type and
+# key stays byte-identical.
+def _outside_margin(rect,outline,margin=17.28):
+    w,h=outline
+    return rect[0]<margin-1e-6 or rect[1]<margin-1e-6 or rect[2]>w-margin+1e-6 or rect[3]>h-margin+1e-6
+
+
+def repair_offmargin_bands(plan,sidecar,types):
+    global BAND_RESERVE,BAND_SPREAD,BAND_RING
+    geoms=sidecar["collector"]["types"];out=copy.deepcopy(plan);report=[]
+    saved=(BAND_RESERVE,BAND_SPREAD,BAND_RING)
+    BAND_RESERVE,BAND_SPREAD,BAND_RING="ring_ff",1.0,"all"
+    P=S.Plan(out) if (out.get("die") or {}).get("pg",{}).get("domains") and out.get("partitions") else None
+    try:
+        for tn in types:
+            t=out["partition_types"][tn];bands=t["clock"]["landing_contract"]["bands"]
+            phy=phy_supply_rects(P,tn) if P is not None else []
+            resets=_reset_sites_for_type(out,tn,geoms[tn].get("tree"),t["clock"]["landing_contract"].get("base_type"))
+            tt=copy.deepcopy(t);tt["_cland_geom"]=copy.deepcopy(geoms[tn]["bus_geometry"])
+            bad=[k for k,b in sorted(bands.items()) if not k.startswith("monitor_") and b.get("rect_um")
+                 and _outside_margin(b["rect_um"],t["outline_um"])]
+            for bus in bad:
+                b=bands[bus]
+                used=[list(o["rect_um"]) for k,o in bands.items() if k not in bad and o.get("rect_um")]
+                used+=[list(bands[k]["rect_um"]) for k in bad if k!=bus and "repaired_from_um" in bands[k]]
+                try:nb=_storage_band(tt,bus,int(b["width"]),used,phy=phy,resets=resets)
+                except ValueError:nb=_storage_rects_staged(tt,bus,int(b["width"]),used,phy=phy,resets=resets)
+                nb.update(instance=b.get("instance","u_cland_"+bus),repaired_from_um=list(b["rect_um"]),
+                          resize="KV-CLAND-BAND band outside the 17.28-um outline margin")
+                report.append(dict(type=tn,bus=bus,old_rect_um=list(b["rect_um"]),new_rect_um=nb["rect_um"]))
+                bands[bus]=nb
+    finally:
+        BAND_RESERVE,BAND_SPREAD,BAND_RING=saved
+    return out,report
+
+
 # DIE-S81-47 11-01 (fix-only): fill the placement FAIL ring bands of the named types of an existing plan with a
 # multi-rect band (_storage_rects), using the sidecar bus geometry / reset tree as resize_undersized_bands does.  The
 # reserve mode is the plan's compose default (padded) unless given; ring_place follows the type's other ring bands
