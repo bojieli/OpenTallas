@@ -15,6 +15,7 @@ Per-push gating is unchanged: ot-push-main still runs the tests of the touched f
 import argparse
 import datetime
 import os
+import re
 import socket
 import subprocess as S
 import sys
@@ -56,6 +57,29 @@ def publish(text, line, hub=None):
     return r.returncode
 
 
+def run_remote(a):
+    """run this tool on a.remote in a.repo (fetch + full suite, --out to a temp file there), pull the summary text back, publish it from here"""
+    out = "/tmp/ot-full-suite.%d.txt" % os.getpid()
+    extra = " ".join(["--timeout", str(a.timeout)] + (["--python", a.python] if a.python else []) + (["--workers", str(a.workers)] if a.workers else []))
+    r = S.run(["ssh", "-o", "ConnectTimeout=60", "-o", "BatchMode=yes", a.remote,
+               f"cd {a.repo} && python3 -I tools/fleet/ot-full-suite {extra} --out {out}; echo rc=$?; test -s {out} && cat {out}"],
+              capture_output=True, text=True, timeout=a.timeout + 600)
+    body = r.stdout
+    i = body.rfind("FULL-SUITE ")
+    if i < 0:
+        print("ot-full-suite: remote run produced no summary: " + (r.stderr or body)[-400:]); return 3
+    text = body[i:]
+    print(text)
+    if a.out:
+        open(a.out, "w").write(text)
+    m = re.match(r"FULL-SUITE (.*?) host=(\S+) sha=(\S*) verdict=(\S+)", text)
+    when, host, sha, verdict = m.groups() if m else ("?", a.remote, "?", "BLOCK")
+    if a.publish:
+        g = lambda k: int((re.search(k + r"=(\d+)", text) or [0, 0])[1])
+        publish(text, "\t".join([when, sha, host, verdict, str(g("passed")), str(g("failed") + g("errors")), str(g("skipped"))]))
+    return 1 if verdict == "BLOCK" else 0
+
+
 def git(*a, **k):
     return S.run(["git", *a], capture_output=True, text=True, **k)
 
@@ -73,7 +97,10 @@ def main(argv=None):
     ap.add_argument("--out", default=None, help="also write the summary here")
     ap.add_argument("--python", default=None)
     ap.add_argument("--workers", type=int, default=None)
+    ap.add_argument("--remote", default=None, help="ssh host that has the clone (--repo there); run there, publish the result from here (a build host cannot ssh to the hub)")
     a = ap.parse_args(argv)
+    if a.remote:
+        return run_remote(a)
     os.chdir(a.repo)
     top = git("rev-parse", "--show-toplevel").stdout.strip()
     os.chdir(top or ".")

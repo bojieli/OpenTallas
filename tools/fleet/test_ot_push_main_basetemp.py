@@ -14,6 +14,12 @@ def _load():
     return ld.load_module()
 
 
+def _write_pass_xml(cmd):
+    """PUSH-GATE R46-19: the gate needs a junit summary; the fake pytest writes a passing one"""
+    x = [c for c in cmd if c.startswith("--junitxml=")][0].split("=", 1)[1]
+    open(x, "w").write('<testsuites><testsuite><testcase classname="tools.x.test_a" name="test_t"/></testsuite></testsuites>')
+
+
 def test_each_gate_run_gets_its_own_pytest_basetemp_and_tmpdir(monkeypatch, tmp_path):
     """P-PUSH-GATE-FLAKE: two overlapping gate runs must not share /tmp/pytest-of-<user>"""
     m = _load()
@@ -27,6 +33,7 @@ def test_each_gate_run_gets_its_own_pytest_basetemp_and_tmpdir(monkeypatch, tmp_
         bt = cmd[cmd.index("--basetemp") + 1]
         seen.append((bt, os.environ.get("TMPDIR")))
         assert os.path.isdir(os.path.dirname(bt))
+        _write_pass_xml(cmd)
         return 0, ""
 
     monkeypatch.setattr(m, "run_tests_once", fake_once)
@@ -54,6 +61,8 @@ def test_retry_rounds_use_different_basetemp(monkeypatch, tmp_path):
 
     def fake_once(cmd, timeout):
         seen.append(cmd[cmd.index("--basetemp") + 1])
+        if len(seen) > 1:
+            _write_pass_xml(cmd)
         return (1, "boom") if len(seen) == 1 else (0, "")
 
     monkeypatch.setattr(m, "run_tests_once", fake_once)

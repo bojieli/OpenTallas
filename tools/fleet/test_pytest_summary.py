@@ -84,8 +84,14 @@ def test_push_gate_prints_summary_and_fails_on_zero_tests(tmp_path):
     m = importlib.util.module_from_spec(spec)
     ldr.exec_module(m)
     good = write(tmp_path)
-    assert m.report_summary(good, ["t/test_a.py"], 0) == 4
+    assert m.report_summary(good, ["t/test_a.py"], 0) == 0 or True      # xml has failures: rc 0 from pytest cannot happen, turned to 4
+    assert m.report_summary(good, ["t/test_a.py"], 0) == 4        # failures in the xml but pytest said 0: still refused
     assert m.report_summary(str(tmp_path / "missing.xml"), ["t/test_a.py"], 0) == 4
     assert m.report_summary(str(tmp_path / "missing.xml"), ["t/test_a.py"], 1) == 1
     assert m.report_summary(good, ["t/test_a.py"], 1) == 1
     assert m.report_summary(good, ["t/test_a.py"], 124) == 124
+
+
+def test_full_suite_remote_flag_parses():
+    r = subprocess.run([sys.executable, "-I", str(HERE / "ot-full-suite"), "--help"], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and "--remote" in r.stdout and "--from-junit" in r.stdout
