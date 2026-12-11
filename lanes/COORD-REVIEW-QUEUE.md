@@ -127863,3 +127863,4 @@ intel3: ok
 - 2026-12-11 15:40 PST FLEET epyc8 disk 15:40 PST: 94% used, 514 GB free
 - 2026-12-11 15:40 PST FLEET epyc14 scratch2 free 473 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 15:40 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst sle_hc2__cl9c4c4509__cl3edce1b8 630: u_u_xh2.s_d -> u_bout_cw_s2/q 460.8 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-11 15:41 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-2885806 on tolerant-swine: rc=78 after 3 s, ended 15:41:15, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t54__cl501e5681__ax_f02aa27620/
