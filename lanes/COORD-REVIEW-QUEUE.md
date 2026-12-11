@@ -126570,3 +126570,4 @@ epyc10: oth-ubuntu-3760804-1797016116.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 11:26 PST STATE tools sync recovered after 27 min (rt/current 9ebc5881d782)
