@@ -48353,12 +48353,10 @@
    "gen_hosts": [
     "epyc8",
     "epyc10",
-    "epyc14",
     "intel3"
    ],
    "gen_hosts_note": "KW-FIX-4 14:5x (COORD 14:2x INFRA class 2): epyc4 dropped from gen_hosts. epyc4 holds an ot-run SPILL marker at this lane root (/srv/opentallas-scratch2/claude/<lane>/.ot-run-spill-copy, written by localhost spills 07:17-08:47), so ot-run probe() treats every --dir under it as a stale copy and reports \"no <dir>\" (NODIR), although mkdir made the attempt dir. The marker is ot-run data-safety and is left in place. | KW-FIX-4 08:5x (COORD 08:45 restage intel2 waiters to epyc4): src/plan/kit_rtl/bind inputs staged to epyc4 at the same paths (git worktree same sha + sparse set + working-file overlay; dirty counts equal); new attempts and unstarted waiters go to the host with the most ot-run admits (kit_wave gen_hosts / restage_waiters, cd3296d2054)",
    "hosts": [
-    "epyc14",
     "intel3",
     "epyc8",
     "intel2",
@@ -48368,7 +48366,6 @@
    ],
    "take_states_note": "KW-FIX-5 23:3x: NEEDS-KIT only silently skipped released relay_bay retries (OWNERS state FIX) and 23 of the 28 core-wait types (DIE-QC-67: launch on KW-PROV-1). hold_items unchanged.",
    "place_prefer": [
-    "epyc14",
     "intel3",
     "epyc13",
     "epyc10",
@@ -59526,7 +59523,32 @@
    "note_qcintr3b_kw43fix": "QC-INT-R3b 11-29 19:05: OT_KW43_FIX is a marker no config.mk/generator/tool reads; ENV-EFFECT refuses any kit carrying it (glue 19:00). Removed from 7 QC item_env entries: cbx_q10__cl89936551, glue, cbn_q00__cldbcda913, cbx_q10__cl94a12200, slw_su_c__cl19bb38ef, sle_su_c, slw_st_a_v1__clb036e152. Old values in item_env_OT_KW43_FIX_removed_qcintr3b.",
    "unblock": [
     "slw_hc0__cl1bc59e1c#qcintr3c-aecdab73dd"
-   ]
+   ],
+   "hosts_prev_e14hold_1211": [
+    "epyc14",
+    "intel3",
+    "epyc8",
+    "intel2",
+    "epyc10",
+    "epyc9",
+    "epyc13"
+   ],
+   "place_prefer_prev_e14hold_1211": [
+    "epyc14",
+    "intel3",
+    "epyc13",
+    "epyc10",
+    "epyc9",
+    "intel2",
+    "epyc8"
+   ],
+   "gen_hosts_prev_e14hold_1211": [
+    "epyc8",
+    "epyc10",
+    "epyc14",
+    "intel3"
+   ],
+   "note_e14hold_1211": "COORD 12-11 02:0x (FLEET-OPS-R5): no new qwen_compute kit-wave route, place or gen on epyc14 (MemAvailable 5.1 percent, disk 644 GB falling 90 GB/h, HEAD T3/T4 critical path): epyc14 removed from hosts, place_prefer and gen_hosts of this die; this covers every QC type incl. the counted-signed ones with replica routes (sle_su_l1, sle_hc0, slw_hc3 variants). Running units stay. Restore when epyc14 MemAvailable >= 10 percent AND disk free >= 600 GB: hosts/place_prefer/gen_hosts = the *_prev_e14hold_1211 keys."
   },
   "hbm": {
    "enabled": true,
