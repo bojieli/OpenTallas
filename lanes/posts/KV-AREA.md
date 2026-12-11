@@ -494,3 +494,6 @@ VERDICT from bind_report.json (not the exit code): errors 0, types 93, unmapped 
 bind dir: /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2/out/bind (bind_report.json, bus_groups.json, bind_core_input_pipe.json, die_bound_native_mission_lc_kst2.v). View: .../varF2/out/view (building now; ~10 min; .ready marker when done).
 What the plan is: varP5 plan 51f87052 + PV audit fixes on 25 types: core_margin_fix, tapfix, landing_remap, band_reseat (landing bands), tapname renumber + tap-offset fill, resetfix on kv3_pv_v4e/v4ne/v6e. History: 36d0144e, 13d26397, 32cc98f8, c841e188, 45f28b54 are superseded and must not be used. 
 Narrow netlist: this bind is the narrow die (pair controller tbf, not tbfw). The wide trial bind is next.
+
+## varF2 VIEW READY 12-11 12:45 UTC (KV-AREA-HUB)
+View: /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2/out/view (.ready; plan in view sha256 8659d062f4c948ef; view/tree has the plan, LIMITS.txt, ROWS.tsv). Plan sha 8659d062f4c948ef. bind_report: c5land/varF2/out/bind/bind_report.json (errors 0, 93 types). rt 219d38a48ee4. Unit oth-ubuntu-617132-1796987834. Narrow die. Examples-only, equivalence pending.
