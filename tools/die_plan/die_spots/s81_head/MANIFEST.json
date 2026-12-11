@@ -100,7 +100,7 @@
   },
   "hd_st_m": {
    "spots": 117,
-   "sha256": "fa61f0c0247aa80cf599a50aae4a8ab6b3f817a3e74aa778d2e1027903063d5a",
+   "sha256": "11f8060dd70905e9b304ac4ba3ea6b03330ade3dd58b2fdb715243373f3b9996",
    "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_m.tsv"
   },
   "hd_st_n3_transit": {
