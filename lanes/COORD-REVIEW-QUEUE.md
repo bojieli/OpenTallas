@@ -122241,3 +122241,27 @@ kv3_pv_v4ne (DEAD-AFTER-PLACE) | row is PLACE-KV's probe dir (pd: density probe)
 kv3_pv_v2ne (KIT-WAVE DEAD-AFTER-NONE) | gen_lint cancelled by operator 12-07, no kit, no stage file; changed type | rebuild from varF2 | KV-PVPC
 RULE: 3916-lineage rows (anything from varD/varV/varH, START 763) are examples only; rebuilds go on varP6 (unchanged 6 types) or varF2 (25 changed + hg/hub kits from varH-fixed view). varF2 not bound yet (HUB: PRE-only run in flight).
 - 2026-12-11 01:36 PST [PLACE-S81-LEAF successor] DEAD-AFTER-GRT units of S81-LEAF-ERR (GAP-UNITS 12-11 01:20 PST): ot_s81sl_leaf__t7 (intel2 LEAF-REFUSED/gD, kit dir): MEASURED FAIL_route, GRT overflow 43,327, hot box (430,645)-(473,688) share 17%, nets u_vp_cf RD_DATA + station src (the b1 | vn / lane-field corner), final OT layer overflow total 0 in the last log; class = channel/placement, not infra; resume would repeat it. WHAT CHANGES: replace by the tier-2 court plan with reach nd3-t7-1210 (strict bind PASS, bq-t7-1210), then comb (scd) + fixseat2 + halo + lane-to-macro gap per arm (leaf_gap_court), kit via chain_h.sh; not launched yet (queued behind the t22 / t46 / t72 examples). ot_s81sl_leaf__t69 (epyc10 S81-LEAF-ERR/t69armA, gen dir): no NEXT_ITERATION record and no readable 5_1_grt log in the dir (last file grt_antennas.log): cause NOT determined (ESTIMATE: stopped/killed, not a read overflow); resume not attempted. WHAT CHANGES: replace by nd3-t69-1210 (tier-2 + reach, strict bind PASS, bq-t69-1210) with the same comb / fixseat2 / halo / gap pipeline; t69 reach applied 1 cycle (depth rule bound PASS). Both are siblings of my family: they follow the first of t22 / t46 / t72 that passes GRT < 1000.
+## 12-11 ~09:00 UTC KIT-WAVE-owned rows (GAP-UNITS 12-11 01:20): unit | stage | class | next action / owner
+| col_h9_r0_p2 pv291547b4 | place | swept dir | COL-CREDIT rebuild list |
+| dsdv c1x t6 t7 t8 | place, terminated | retired plan-RTL arm | none; S81-DSDV NARROW rebuild |
+| dsdv kv512_C t1, lepe_nh_mus_C t1 | cts | retired | same |
+| dsdv iq_C t1 armB (S81-DSDV-REVIVE, intel3) | place done (3_place.odb 12-11 08:38) | normal end of a place-only run, no FAIL, no process: not dead | owner S81-DSDV-REVIVE decides CTS; not resumed by me |
+| svc_hi rs t3 T3_TAP (epyc8) | cts (4_cts.odb) | GRT overflow abort 40,559, box (0,860)-(43,903) | PLACE-S81-SVC lever |
+| svc_lo rs t1 (epyc13 attempt_4) | floorplan, fails in global_place | OT_CLAND no legal site in reserved band u_cland_vid_i0 ring rp[5] (plan defect) | PLACE-S81-SVC plan change |
+DEAD-AFTER-SYNTH 5: c1x t1 t3 t5, c3x t1 = retired dsdv (RECORDS-HYGIENE told); svc_lo rs t4 is S81-SVC (GRT 48,144), stays open.
+- 2026-12-11 [S81-WIDEN-BIND successor -> COORD] 12 HALO PAIRS STATIC CHECKS (b2/pairs/<t>, plan seat check + leaf_resite check vs chanJ; E; no kit seat gate re-run). Example = t13 (smallest area 1.770 mm2 tied with t27/t34/t35, but those fail the bank check; t13 PASS, no known channel problem; EST). Launched on epyc7 (epyc9 28 GB free, epyc7 105 GB avail: neither >120 GB; admission is memory-only): chain st13-bay, bind unit oth-ubuntu-2734599-1796981748 admitted after 1 s; halo setter runs before PDN, I report the halo line and window check.
+t10 | seat PASS | resite FAIL: oft banks off their station (['g_u_lf4_u | [1512.0, 1226.88] 1.855 mm2 halo 4.0 
+t13 | seat PASS | resite PASS | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t17 | seat PASS | resite PASS | [1442.88, 1503.36] 2.169 mm2 halo 4.0 
+t24__cl81374cd8 | seat PASS | resite FAIL: k_stale: 5 soft banks off their station  | [1546.56, 1226.88] 1.897 mm2 halo 4.0 
+t27 | seat PASS | resite FAIL: soft banks off their station (['g_u_lf0_ | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t28 | seat PASS | resite PASS | [1598.4, 1278.72] 2.044 mm2 halo 4.0 
+t31 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1442.88, 1356.48] 1.957 mm2 halo 4.0 
+t34 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t35 | seat PASS | resite FAIL: soft banks off their station (['g_u_vp_g | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t65 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1494.72, 1356.48] 2.028 mm2 halo 4.0 
+t68 | seat PASS | resite PASS | [1494.72, 1226.88] 1.834 mm2 halo 4.0 
+t71 | seat PASS | resite FAIL: oft banks off their station (['g_u_lf0_u | [1494.72, 1226.88] 1.834 mm2 halo 4.0 
+DONE | seat FAIL | resite FAIL:  | 
+ | seat FAIL | resite FAIL:  | 
+[exited with code 0] | seat FAIL | resite FAIL:  | 
