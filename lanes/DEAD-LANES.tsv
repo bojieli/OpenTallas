@@ -81,9 +81,6 @@ MDRC-ABSTRACT			a332cd70922eddbc1	2026-12-05 09:50	dead	COORD	no heartbeat, no r
 NEARMISS			a573a8d6f155b2406	2026-12-06 04:55	dead	COORD	no heartbeat, no recent distinct post or job
 RT-QUAL-R3			a452cd6f293b9fdda		dead	COORD	no heartbeat, no recent distinct post or job
 S81-COL-REP			a699e6e72f6f26965	2026-12-06 09:54	dead	COORD	no heartbeat, no recent distinct post or job
-QC-KEEPOUT	QC	lane id added 12-11 (COORD)	a1f7efe2e7539b607		dead	QC-PUB	no heartbeat, no recent distinct post or job
-S81-PORTCHECK	S81	lane id added 12-11 (COORD)	a5aff26e86e45d902		dead	COORD	no heartbeat, no recent distinct post or job
-KV-AREA-HUB	KV	lane id added 12-11 (COORD)	ae4d82f17a5be4210		dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CHECKS	ALL	lane id added 12-11 (COORD)	a6ae986e9df9efeec		dead	COORD	no heartbeat, no recent distinct post or job
 S81-ALLFIX-INT	S81	R10/R11 integrator, cuts 09/21	af9b10d5178060043	2026-11-26 16:17	dead	COORD	no heartbeat, no recent distinct post or job
 FP-CONVERGE-S81	S81	FP-S81.tsv, PRE rules	a66e75f3dc9c8f564	2026-12-05 16:53	dead	COORD	no heartbeat, no recent distinct post or job
