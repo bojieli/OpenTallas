@@ -1,0 +1,1 @@
+- 2026-12-11 15:18 PST DONE [QC-KITLESS-DRC] ot-run oth-ubuntu-643145-1797006840 on mighty-parakeet: rc=0 after 24280 s, ended 23:18:35, log /srv/opentallas-scratch2/claude/QC-KITLESS-DRC/sle_su_l0__cl7a55c676/eco_launch.log, cmd: --mem 80 --threads 8 --dir /srv/opentallas-scratch2/claude/QC-KITLESS-DRC/sle_su_l0__cl7a55c676 --hosts epyc13 -- python3 -I /srv/opentallas
