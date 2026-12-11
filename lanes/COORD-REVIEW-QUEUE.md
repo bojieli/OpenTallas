@@ -119904,3 +119904,4 @@ intel3: ok
 - 12-10 21:32 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 3_4_place_resized.odb |
 - 12-10 21:32 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 3_4_place_resized.odb |
 - 12-10 21:33 PST ARM | PVG_D | 43.2 | 17.5 (south macro rows (y<197) inter-block min; acro.g_fit.g_lane\[0\].u_mem|0_g_replica_g_writer_1_u_mem; x<260 part min 37.56; whole-die inter-block min 17.28) | MISS | 3_2_place_iop.odb 8 ch |
+- 12-10 21:33 PST ARM | PVG_E | 43.2 | 17.5 (south macro rows (y<197) inter-block min; acro.g_fit.g_lane\[0\].u_mem|0_g_replica_g_writer_1_u_mem; x<260 part min 37.56; whole-die inter-block min 17.28) | MISS | 3_2_place_iop.odb 8 ch |
