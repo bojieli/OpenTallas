@@ -82,3 +82,7 @@ S81	col_h9_r0_p5__t1__pvf71da13a	stale-pad CONFIRMED (72 of 112 pads hidden in t
 S81	col_h9_r0_p6__t1__pv0012ba28	stale-pad CONFIRMED (24 of 47 pads hidden in the unit's own stack13 kit; STACK-TOOLS unit38_pad_check 12-10), rebuild by COL-CREDIT
 S81	col_h9_r0_p6__t1__pv082a7609	stale-pad CONFIRMED (24 of 47 pads hidden in the unit's own stack13 kit; STACK-TOOLS unit38_pad_check 12-10), rebuild by COL-CREDIT
 QC	cbn_q00__cl622f65d2	stale-pad suspected (stack13 pad mechanism ruled out for the other 31 units 12-10; this one is not confirmable: QC-CL622B owns it)
+QC	slw_su_l1__clcc9d0155	DRC 0 from archived record, UNBOUND (face_guard not run); kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only
+QC	sle_su_l1__cl5ea486db	DRC 0 from archived record, UNBOUND (face_guard not run); kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only
+QC	sle_su_l1__clc6d66f5b	DRC 0 from archived record, UNBOUND (face_guard not run); port-start hold owed to parent (parent hold, io_hold_parent): port_start_hold_fail=3 worst=-110.26; kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only
+QC	slw_su_l0__cl1e5219ea	DRC 0 from archived record, UNBOUND (face_guard not run); port-start hold owed to parent (parent hold, io_hold_parent): port_start_hold_fail=2 worst=-80.74; kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only
