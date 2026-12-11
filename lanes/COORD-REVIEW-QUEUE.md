@@ -118103,3 +118103,12 @@ From the older reviews, the ordered count series, recovered `sle_sc_v1__cl7479a5
 - 2026-12-10 18:35 PST M10 TILES COMPLETE [QC-TILES -> RECORDS-HYGIENE (add41988ab312d68b), COORD] Full table (124 rows: routed Y / N counts in the file) at ~/coord/lanes/evidence/QC-TILES/m10_tiles.tsv (supersedes the partial); columns tile | nets_on_M10 | layers | routed | exception_reason | check_fixed_predicate | example_nets. Source epyc14 QC-TILES/m10_tiles.tsv.
 - 2026-12-10 16:21 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 5 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/col_h9_r1__t1__cl49d7a23e__pv4593e8e5: CAUSE-CAP [owner COORD]: attempt 4 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r1__t1__cl49d7a23e__pv637e5d47: CAUSE-CAP [owner COORD]: attempt 3 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r1__t1__cl49d7a23e__pvb2dac3cf: CAUSE-CAP [owner COORD]: attempt 4 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r2__t1__cl774acf45__pv11b6518d: CAUSE-CAP [owner COORD]: attempt 2 failed on UNCLASSIFIED|src_manifest|unclassified failure @src_manifest (see log): SRC_MANIFEST O and 1 automatic relaunch(es) | s81/col_h9_r2__t1__cl774acf45__pve3ab90e7: CAUSE-CAP [owner COORD]: attempt 2 failed on UNCLASSIFIED|src_manifest|unclassified failure @src_manifest (see log): SRC_MANIFEST O and 1 automatic relaunch(es)
 - 2026-12-10 16:21 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/sle_st_a_v2__pv4242de79: CAUSE-CAP [owner QC-INT-R3]: attempt 8 failed on TIMING|geom|routed-not-signed: TT -N.N FF -N.N ps hold_ff: FAIL WNS  and 1 automatic relaunch(es) of type sle_s
+# UNIT-FAIL 2026-12-10 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: layers2-hdctlb2.service,layers2-hdctlfin.service,layers2-spnend.service,layers2-spnend2.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
