@@ -119218,3 +119218,4 @@ Related, not in the 16: lepw_mus_LP__t2 routed M2-M9 DRC 8 (12-08); lepe_mu_LP t
 Classification: rebuild (current plan) = all 16; aliases/superseded = none found (c1x t2 is not a row). Owner said revive: all listed. No duplicate builds: lepe_mu, lepw_mus, c1x_t9 already have live owners.
 Host state EXTRACTED 12-10 19:14: epyc7 134 GB free mem, epyc8 11, epyc10 9, intel3 37 (+332 avail); epyc10 admission note BLOCKED on memory. Memory-limited: arms will wait for admission.
 ARM TABLE (arm | change | unit id | host): not launched yet; planned A = iq NARROW placed db resume CTS->GRT M2-M9 (intel3, db exists); B = same db with wider west corridor/gather-link channel (floorplan change, needs render review) on epyc7. Will refresh hourly.
+- 2026-12-10 19:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
