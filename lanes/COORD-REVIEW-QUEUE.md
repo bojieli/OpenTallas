@@ -122538,3 +122538,13 @@ FAILED [AUTOPILOT feb0f7aa76c9] 2026-12-11 02:19:41 PST AUTOPILOT -> KIT-WAVE-5:
   (2) kit_start_b: I did not delete it with ot-delete (no delete manifest for it on epyc14, hub log has no row); my own rename to epyc14-retired-1210/kit_start_b at 02:10 was the last I saw, it was gone by 02:21. Most likely the hub sweep (deletes unused lane-root entries >= 2 GB once the keep marker is gone; I had removed the inner marker), but I have not confirmed it. The epyc13 copy is sha-identical on all 107 files plus argv.json (checked before) so nothing is lost.
   (3) epyc14 free 607 GB; the two deletes free about 200 GB at ~03:05 PST.
 - 2026-12-11 02:23 PST DIED [fleet-ops-r] ot-run otrun-tolerant-swine-2489064 on tolerant-swine: rc=78 after 5 s, ended 02:23:34, log none, cmd: --mem 40 --threads 3 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-2-work -- nice -n 19 /srv/opentallas-scratch2/claude/explo | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2/tools/fleet_viz/design_export.py; NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2-work/rt/node
+- 2026-12-11 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 462G; epyc14 92% 583G; epyc9 60% 2.8T; epyc10 64% 2.7T; epyc7 68% 2.4T; intel3 68% 1.1T;
+# UNIT-FAIL 2026-12-11 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: layers2-hdctlb4.service,layers2-serdesflip.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
