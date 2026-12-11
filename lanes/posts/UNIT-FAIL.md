@@ -1,5 +1,5 @@
-# UNIT-FAIL 2026-12-11 07:25:01 (hourly; failed systemd user/system units per live host)
-intel2: layers2-spnthaw.service
+# UNIT-FAIL 2026-12-11 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
 epyc7: ok
 epyc8: ok
 epyc9: ok
