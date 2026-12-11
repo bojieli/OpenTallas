@@ -246,7 +246,7 @@ def stack13_config(out):
             "override export KLAYOUT_DRC_FILE = /work/stack13.lydrc\noverride export RCX_RULES = /work/stack13.rcx.rules\n# STACK13 END\n" % S13.VERSION)
 
 
-def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False, spef_manifest=None, no_sdc=False, stack13_cfg=None):
+def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False, spef_manifest=None, no_sdc=False, stack13_cfg=None, postroute_sdc=False):
     """build the private kit at OUT (must not hold a kit already); -> dict(kit, base, design, sources).  Raises KitlessError.
     no_sdc (STACK-TOOLS 12-11, QC keepout units with no capsule): no golden SDC is looked for, none is written and nothing about timing is claimed:
     config.mk, the macro libs / lef, record.json and the base db only (what eco_reroute --kit needs); NO_SDC.json marks the kit and the stage-2 sign-off
@@ -273,6 +273,7 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         if no_sdc and name in ("constraint.sdc", "sdc_lint.json", "core_taps_ff.sdc", "timed_face.json", "boundary_guard_context.json"):
             continue
         f = find_named(name, dd, depth=3) if name != "constraint.sdc" else None
+        postroute = False
         if name == "constraint.sdc":
             for d in dd:
                 if (d / name).is_file():
@@ -280,9 +281,22 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
                     break
             if f is None:       # surviving kits (kit-wave attempt dirs, retime kits): the byte-identical SDC of the kit that was routed
                 f = find_named(name, [Path(d) for d in donors], depth=SEARCH_DEPTH)
+            if f is None and postroute_sdc:
+                # POSTROUTE-SDC (QC-KEEPOUT 12-11): no constraint.sdc donor survives, but a routed db's own post-route SDC sits in the exact-sha
+                # export dir (6_final.sdc) or the kit's run/results tree (5_1_grt.sdc, 6_final.sdc): valid for a routing-only ECO re-check on
+                # THIS db (no cell/port change), never for a from-scratch rebuild (it is NOT the golden pre-route SDC: gated behind the flag).
+                for pat in ("6_final.sdc", "5_1_grt.sdc"):
+                    f = find_named(pat, dd, depth=SEARCH_DEPTH)
+                    if f is not None:
+                        postroute = True
+                        break
         if f is not None:
             shutil.copyfile(f, out / name)
-            src[name] = str(f)
+            src[name] = str(f) + (" (POST-ROUTE SDC: routing-only ECO on this db, not a from-scratch rebuild)" if postroute else "")
+            if postroute:
+                (out / "POSTROUTE_SDC.json").write_text(json.dumps({"constraint.sdc": str(f),
+                    "warning": "post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc: valid for a routing-only "
+                               "ECO re-check of this exact odb, never for a from-scratch rebuild"}, indent=1) + "\n")
     if not no_sdc and not (out / "constraint.sdc").is_file():
         raise KitlessError("no golden constraint.sdc survives for %s (looked in %d donor dirs); nothing is derived and no SDC is stripped"
                            % (unit, len(dd)))
@@ -381,12 +395,13 @@ def main(argv=None):
     ap.add_argument("--allow-missing-overlay", action="store_true", help="no donor / plan overlay: write an empty overlay, FF hold diagnostic only")
     ap.add_argument("--spef-manifest", help="MANIFEST.json of the archive dir the SPEF came from (binds the SPEF sha256 to the odb sha)")
     ap.add_argument("--no-sdc", action="store_true", help="physical-only kit (config.mk, libs, base db) without a golden SDC: timing is NOT MEASURED and the stage-2 sign-off refuses it")
+    ap.add_argument("--allow-postroute-sdc", action="store_true", help="no constraint.sdc donor survives: fall back to the exact-sha export dir own post-route SDC (6_final.sdc / 5_1_grt.sdc), marked in POSTROUTE_SDC.json; valid only for a routing-only ECO re-check of this odb, never a from-scratch rebuild")
     ap.add_argument("--stack13-config", dest="s13", action="store_true", default=None, help="write the 13-layer routing/RC environment into config.mk (default ON with --no-sdc, OFF otherwise: it changes RC)")
     ap.add_argument("--no-stack13-config", dest="s13", action="store_false")
     ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc, stack13_cfg=a.s13), indent=1))
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest, no_sdc=a.no_sdc, stack13_cfg=a.s13, postroute_sdc=a.allow_postroute_sdc), indent=1))
     except KitlessError as e:
         print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
         return 3

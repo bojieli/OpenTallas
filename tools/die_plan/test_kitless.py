@@ -209,3 +209,19 @@ def test_default_kitless_config_is_unchanged_without_the_flag(tmp_path):
     out2 = tmp_path / "kit2"
     KL.build_kit(UNIT, odb, sha, out2, [exp], [don], [mac], stack13_cfg=True)
     assert "export MAX_ROUTING_LAYER = M9" in (out2 / "config.mk").read_text()
+
+
+def test_postroute_sdc_fallback_needs_the_flag_and_is_labelled(tmp_path):
+    """QC-KEEPOUT 12-11: no constraint.sdc donor survives, but the exact-sha export dir has 6_final.sdc (a real post-route SDC) -- only
+    --allow-postroute-sdc (postroute_sdc=True) uses it, labelled, never silently; the default stays fail-closed."""
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    ex = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    (ex / "6_final.sdc").write_text("create_clock -name clk -period 833\n")
+    with pytest.raises(KL.KitlessError, match="golden constraint.sdc"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit_off", [exp / "qwen_compute"], [don.parent], [mac])
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit_on", [exp / "qwen_compute"], [don.parent], [mac], postroute_sdc=True)
+    k = Path(r["kit"])
+    assert (k / "constraint.sdc").read_bytes() == (ex / "6_final.sdc").read_bytes()
+    assert "POST-ROUTE SDC" in r["sources"]["constraint.sdc"]
+    note = json.loads((k / "POSTROUTE_SDC.json").read_text())
+    assert "6_final.sdc" in note["constraint.sdc"] and "routing-only" in note["warning"]
