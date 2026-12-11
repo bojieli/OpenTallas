@@ -1,7 +1,8 @@
-# 2026-12-11 06:44 exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256
+# 2026-12-11 07:06 exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256
 qwen_compute	cbn_q00__cld7bf7197	45d5a4a8c814c43256feabfd4fbf06d5e74d018c5963025fc3312d0fde66646d
 qwen_compute	cbn_q01__cldd6ea846	5ce9052d222b22e642f14265adf097c08b2c7efa0e7cc51cb3bf0379aec549e0
 qwen_compute	coll_ft__cla4a25d77	093324d68119e79607e956e0ac5394f152f30fa5f939611853589bab02464edb
+qwen_compute	coll_ftm	c90d848be91f79dc9bc013bb852454dd147c83cd13da22c852709d983ad8442d
 qwen_compute	coll_s	adb5072c300434fd668818b7eb93f1f786e2b0358079ac6ef83e3ed2d5d7ee57
 qwen_compute	sle_hc0__cl05696ed1	e999aa0ad1a9239f60028a7194bbb8e86b1097ff302092c3c1e90c848dc27d30
 qwen_compute	sle_sc_v3	1d09c5f62d595b0f93c8ac631eeb715ddca69d375e246a5c648c85a52c187860
