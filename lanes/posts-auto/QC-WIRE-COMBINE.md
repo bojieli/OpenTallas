@@ -1,0 +1,1 @@
+- 2026-12-11 09:59 PST DIED [QC-WIRE-COMBINE] ot-push-main otpush-mighty-parakeet-2128614 on mighty-parakeet: rc=1 after 1141 s, ended 17:59:35, log /tmp/qcwire_push2.log, cmd: ot-push-main  | class=PUSH-REFUSED cause=crashed: TimeoutExpired: Command '['git', 'diff', '--name-only', '--diff-filter=U']' timed out after 900 seconds | ot-pu
