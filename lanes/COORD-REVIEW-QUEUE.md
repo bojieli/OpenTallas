@@ -118358,3 +118358,4 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
   col_h10_r2__t1__clac068e56 | /srv/opentallas-scratch2/claude/COLMERGE-PREP/col_h10_r2__t1__clac068e56 | intel3 | t3/t1/t3/t2 | 10607 | mkkind+5 cuts PROOF rc 0, partition MATCH | top/col_pr.v 217 lines, spine pins unmapped 0 | Y
   col_h10_r2__t1__cl99efd374__pv9ae398c2 | epyc7/epyc14 COL-CREDIT/seam (arm 1, arm 2) | - | t3/t1/t3/t2 | 10607 | existing | existing | Y (arm 2)
   Not run: merge route, opens, short scan, PG (S81-COLMERGE launches). Needed per merge: copy tile odb views (not staged here: abstracts only) to the route host; merge.tcl in arm2/ hard-codes the pv9ae398c2 top name, change the read_verilog/link_design names to the column.
+- 2026-12-10 18:14 PST ALERT NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 35 overdue; NO-LAUNCH x307
