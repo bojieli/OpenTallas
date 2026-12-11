@@ -126552,3 +126552,4 @@ NEXT: I read the first stage logs; if 3_3 passes without OT_CLAND band errors th
 - 2026-12-11 11:20 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 STAGE-1 ROUTED (not signed off; timing is stage 2) job 53b0182b74cf
 - 2026-12-11 11:20 PST FLEET epyc8 disk 11:20 PST: 94% used, 464 GB free
 - 2026-12-11 11:20 PST FLEET epyc14 scratch2 free 555 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 11:20 PST FLEET hub scratch2 free is back above 100 GB (103 GB).
