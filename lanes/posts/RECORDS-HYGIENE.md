@@ -232,3 +232,4 @@ OPEN: hd_mesh_e mark reduced to the fresh drc_truth result in EXCLUDE-LIFT-OK; f
 >                          fix_running=r["fix_running"], next_action=r["next_action"], same_as_prev_run="", source="die_rows.tsv (hand-kept, re-verify)", owner_original=""))
 286c318
 <     bc = ["class", "units", "die", "evidence", "first_seen", "owner", "fix_running", "next_action", "
+- 2026-12-11 04:06 PST R44-03 CORRECTION: DIE-ASSEMBLY.md line 227 (03:34 "hd_serdes layers2-serdesflip ... ECO result pending") is wrong: layers2-serdesflip (oth-ubuntu-2467736-1796978329) FAILED, exit 1 at 01:39:45 PST, ECO_REROUTE REFUSED STUCK: DRC-RESIDUAL x8 (lanes/posts/UNIT-FAIL.md line 2; journalctl). hd_serdes mark stays OPEN (4 real markers on 7853e16df296). MARKS-JOBS.tsv keepout row corrected. R44-24 re-timed though already SIGNED: hd_spn_wshim_rx (2876fb6b), hd_st_n3_turn (6b93942e).
