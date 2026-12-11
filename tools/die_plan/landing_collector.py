@@ -120,8 +120,45 @@ def plan_keyed_sources(ptype, row, reach_um=405):
     return out, [p[3] for p in picks]
 
 
+def plan_keyed_root(ptype, row, reach_um=300.0):
+    """S81-EGRESS-BIND 12-11: the collector ROOT node is keyed like the sources (plan_keyed_sources).  collector_egress measures
+    reset_and_status_root -> first station from the root node the bind reads off the SIDECAR row (collector_root_node, keyed on the
+    sidecar's own tap index), on the effective (PLAN) tree.  When the plan tree re-solved and the tap count moved, that index is stale
+    (q3 t36 rst_n_t63 vs plan rst_n_t67, t38 52/56, t39 55/59, t40 40/44: legs 737-1258 um against 243-283 um on the plan root),
+    whatever egress nodes the plan names.  The row takes the PLAN root only when the sidecar root fails the R4 egress check on the
+    effective tree, the plan root passes it, and the plan root sits at the SAME depth as the sidecar root on the sidecar tree.
+    -> (row or a patched copy, [["root", "collector_root_node", sidecar root, plan root, worst leg um on the plan root]])"""
+    import copy
+    lc = (((ptype or {}).get("clock") or {}).get("landing_contract")) or {}
+    if not isinstance(row, dict) or not isinstance(lc, dict) or lc.get("collector_egress_um") is None:
+        return row, []
+    tree = effective_tree(ptype, row.get("tree"))
+    if tree is row.get("tree") or not isinstance(tree, dict):
+        return row, []
+    sroot, proot = row.get("collector_root_node"), lc.get("collector_root_node")
+    if not sroot or not proot or sroot == proot:
+        return row, []
+    dep = {"rst_root_n": 0, **{r["q"]: r.get("depth") for r in tree.get("relays") or []}}
+    sdep = {"rst_root_n": 0, **{r["q"]: r.get("depth") for r in ((row.get("tree") or {}).get("relays") or [])
+                                 if isinstance(r, dict) and "q" in r}}
+    if dep.get(proot) is None or sdep.get(sroot) != dep.get(proot):
+        return row, []
+    try:
+        collector_egress(tree, lc, sroot, reach_um)
+        return row, []                      # the sidecar root already passes
+    except ValueError:
+        pass
+    try:
+        got = collector_egress(tree, lc, proot, reach_um)
+    except ValueError:
+        return row, []
+    out = copy.deepcopy(row)
+    out["collector_root_node"] = proot
+    return out, [["root", "collector_root_node", sroot, proot, round(max(got["legs_um"].values()), 3)]]
+
+
 def plan_keyed_collector(plan, collector, reach_um=405):
-    """plan_keyed_sources on every collector.types row of a sidecar collector table (None passes through).
+    """plan_keyed_sources (and plan_keyed_root) on every collector.types row of a sidecar collector table (None passes through).
     -> (collector or a shallow copy with the patched rows, {type: changes}); one COLLECTOR-PLANKEY line per patched type"""
     if not isinstance(collector, dict) or not isinstance(collector.get("types"), dict):
         return collector, {}
@@ -131,6 +168,8 @@ def plan_keyed_collector(plan, collector, reach_um=405):
         if tn not in pts:
             continue
         new, ch = plan_keyed_sources(pts[tn], row, reach_um)
+        new, rch = plan_keyed_root(pts[tn], new, 300.0)
+        ch = ch + rch
         if ch:
             types = types or dict(collector["types"])
             types[tn] = new
