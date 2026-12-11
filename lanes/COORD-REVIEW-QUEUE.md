@@ -121143,3 +121143,4 @@ FAILED [AUTOPILOT d795f850210c] 2026-12-10 23:55:36 PST AUTOPILOT -> KIT-WAVE-5:
 - 2026-12-10 23:56 PST FLEET ALERT hub scratch2 free 328 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:56 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] s81/bk_sel__t2 BLOCKED-PLAN: STRUCTURAL / PLAN verdict: plan fix, no unchanged retry (first failure); fingerprint route|PLAN|PLAN: preflight: KIT_PREFLIGHT FAIL issues N KIT_MACRO_GEOMETRY PASS (advisory) <id>=PASS <id>=PASS ; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock bk_sel__t2 route` (or `*`) names it
 - 2026-12-10 23:57 PST FLEET ALERT hub scratch2 free 331 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:58 PST FLEET ALERT hub scratch2 free 330 GB < 400 GB during the 13-database relay: stop the relay by exact pid
