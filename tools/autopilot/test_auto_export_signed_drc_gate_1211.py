@@ -91,7 +91,7 @@ def _stage2_receipt_record(h, landing=True, receipt_sha=None):
                             short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h),            # stage-2 summary: no macro_pin_landing here
                             pg_connectivity=dict(verdict="PASS")),
                 pg_connectivity=dict(verdict="PASS", macros=4, macros_without_supply_pin=0, open_macro_supply_iterms=0),
-                short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h, **({"macro_pin_landing": {"rule": 2}} if landing else {})))
+                short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h, **({"macro_pin_landing": {"rule": 2, "open_on_suspect": 0, "first": []}} if landing else {})))
 
 
 def test_routed_ok_reads_the_receipt_layout_and_top_level_landing():
@@ -101,3 +101,17 @@ def test_routed_ok_reads_the_receipt_layout_and_top_level_landing():
     assert AE.routed_tier_pass(r) is False                      # the plain tier predicate still needs a 5_2_route count
     assert AE.routed_tier_pass(_stage2_receipt_record(h, landing=False), receipt_ok=True) is False     # landing result missing everywhere
     assert AE.routed_tier_pass(_stage2_receipt_record(h, receipt_sha="d" * 64), receipt_ok=True) is False   # receipt of another database
+
+
+def test_present_but_failing_landing_result_is_never_routed():
+    h = "c" * 64
+    for bad in (dict(rule=2, open_on_suspect=3, first=[]), dict(rule=2, open_on_suspect=0, first=["x"]), dict(rule=2), "FAIL"):
+        r = _stage2_receipt_record(h)
+        r["short_scan"]["macro_pin_landing"] = bad                       # detailed (top-level) result fails
+        assert AE.routed_tier_pass(r, receipt_ok=True) is False, bad
+        r = _stage2_receipt_record(h)
+        r["checks"]["short_scan"]["macro_pin_landing"] = bad             # stage-1 layout: result inside checks
+        assert AE.routed_tier_pass(r, receipt_ok=True) is False, bad
+    r = _stage2_receipt_record(h)
+    r["short_scan"]["macro_pin_landing"] = dict(rule=2, open_on_suspect=0, first=[])
+    assert AE.routed_tier_pass(r, receipt_ok=True) is True

@@ -256,7 +256,11 @@ def routed_tier_pass(rec, receipt_ok=False):
     # R24 INGEST 12-08: a database with hard macros whose record never looked where its wires land on macro pins (written by a kit's
     # older sign-off copy) is not exported; stage1_backfill re-runs it with the current tool
     # stage 2 keeps only a summary under checks.short_scan; the macro pin landing result sits in the top-level short_scan
-    if pgc.get("macros") and ss.get("macro_pin_landing") is None and d(rec.get("short_scan")).get("macro_pin_landing") is None:
+    land = ss.get("macro_pin_landing") if ss.get("macro_pin_landing") is not None else d(rec.get("short_scan")).get("macro_pin_landing")
+    if pgc.get("macros") and land is None:
+        return False
+    # a PRESENT landing result that is itself failing (open connections on abstract metal, listed suspects, or unreadable) is never routed
+    if land is not None and not (isinstance(land, dict) and land.get("open_on_suspect") == 0 and not land.get("first")):
         return False
     if pgc:
         ob = d(pgc.get("block_rail_obligation"))      # TOOL-DIEPG 12-06 die mode (as explorer record_meta)
