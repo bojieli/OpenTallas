@@ -121326,3 +121326,9 @@ intel3: ok
 - 2026-12-11 00:41 PST FLEET ALERT hub scratch2 free 308 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 12-11 00:41 PST ARM | v1t72-1210 t72 | 23.76 | 23.38 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | MISS | 4_1_cts.odb 7 ch |
 - 2026-12-11 00:41 PST FLEET (1 line): epyc8 disk 96 %, 322 GB free: varF (94.8 GB, copy on intel3 verified) is renamed out to epyc8-retired-1210/varF and its ot-delete was blocked three times by the guard in order: the keep marker inside varF (found and removed: KV-AREA-HUB's OK), then the live chains that use c5land (renamed out), then the 15-minute 'written recently' window that my marker removal restarted: the retry runs at about 01:31 PST (unit ft-retire-varF2nd) and frees 95 GB; varK is at 18.85 of 19.78 GB on its epyc7 copy (a slow straggler part, about 15 more minutes), varG/J/E follow; KV-PVPC is asked to put the six sibP6 generations on epyc7/epyc14; a cron now reports epyc8 free GB every 10 min and tells you to stop launches below 200 GB.
+- 2026-12-11 00:42 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
+- 12-11 00:41 PST ARM | v2t72-1210 t72 | 30.24 | 32.02 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | PASS | 4_1_cts.odb 7 ch |
+- 12-11 00:41 PST ARM | v3t72-1210 t72 | 38.88 | 40.66 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | PASS | 4_1_cts.odb 7 ch |
+- 12-11 00:41 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
+- 12-11 00:41 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
+- 12-11 00:41 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
