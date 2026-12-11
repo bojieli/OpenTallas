@@ -97,6 +97,11 @@ def _load(path):
         return {}
 
 
+def _is_hub():
+    import socket
+    return os.environ.get("OT_HOST_HEALTH_ANY_POST") == "1" or socket.gethostname().split(".")[0] == os.environ.get("OT_HUB_NODE", "tolerant-swine")
+
+
 class _Book:
     """read-modify-write of the state book under a flock (file) or in memory"""
     def __enter__(self):
@@ -152,6 +157,8 @@ def _flush(host):
             e = book.get(host) or {}
             if not e or e.get("posted") == e.get("state"):
                 return False
+            if not _is_hub():                       # R40-1210 (COORD item 49): a build host's own book (its ssh cannot even resolve intel3 / epyc14) kept DOWN entries from 12-08 and posted
+                return False                        # 'HOST-DOWN intel3 since 12-08' at 14:13 while intel3 ran 26 jobs: only the hub's view is authoritative, a build host never posts
             state, since, err, prev = e.get("state"), float(e.get("since") or 0), e.get("last_err", ""), float(e.get("down_since") or 0)
             if state == "DOWN" and CLOCK() - since < down_post_s():
                 return False                        # maybe a flap: not posted (yet)
