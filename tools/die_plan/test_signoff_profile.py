@@ -331,3 +331,18 @@ def test_no_tool_reads_the_old_legacy_keys_without_the_fallback():
         if re.search(r"""(get\(|\[)['"]legacy_(verdict|reasons)['"]""", t):
             bad.append(str(f.relative_to(root)))
     assert not bad, bad
+
+
+def test_postroute_sdc_kit_marks_the_record_and_is_not_signed(tmp_path, monkeypatch):
+    import signoff as SO
+    monkeypatch.delenv("OT_POSTROUTE_SDC_SIGNS", raising=False)
+    kit = tmp_path / "k"; kit.mkdir()
+    rec = dict(verdict="SIGNED", reasons=[], inputs={"kit": str(kit)}, local_verdict="SIGNED", release_qualified=True)
+    assert SO.postroute_sdc_guard(dict(rec))["verdict"] == "SIGNED" and "sdc_provenance" not in SO.postroute_sdc_guard(dict(rec))   # no marker: unchanged
+    (kit / "POSTROUTE_SDC.json").write_text("{}")
+    r = SO.postroute_sdc_guard(dict(rec))
+    assert r["sdc_provenance"] == "post-route SDC, not golden" and r["verdict"] == "NOT SIGNED" and r["release_qualified"] is False
+    assert any("post-route SDC, not golden" in a for a in r["advisories"]) and any(x.startswith("sdc_provenance:") for x in r["reasons"])
+    monkeypatch.setenv("OT_POSTROUTE_SDC_SIGNS", "1")
+    r2 = SO.postroute_sdc_guard(dict(rec))
+    assert r2["verdict"] == "SIGNED" and r2["sdc_provenance"] == "post-route SDC, not golden"

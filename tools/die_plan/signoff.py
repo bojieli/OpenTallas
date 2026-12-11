@@ -3952,6 +3952,28 @@ def evaluate(rec, insertion_target=None):
     pg_connectivity_guard(rec)
     m9_reservation_guard(rec)
     route_layer_guard(rec)
+    postroute_sdc_guard(rec)
+    return rec
+
+
+def postroute_sdc_guard(rec):
+    """POSTROUTE-SDC (COORD 12-11, QC-KEEPOUT r84): a kit built with kitless.py --allow-postroute-sdc (POSTROUTE_SDC.json in the kit) timed this
+    record under the routed database's own post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc.  Such a record is
+    valid for the routing-only ECO and DRC check but is NOT a timing sign-off: marked sdc_provenance, an advisory, and NOT SIGNED under every profile
+    until the owner rules (OT_POSTROUTE_SDC_SIGNS=1 lifts the block).  Kits without the marker are unchanged."""
+    kit = (rec.get("inputs") or {}).get("kit")
+    if not kit or not os.path.exists(os.path.join(str(kit), "POSTROUTE_SDC.json")):
+        return rec
+    rec["sdc_provenance"] = "post-route SDC, not golden"
+    note = "sdc: post-route SDC, not golden (routing-only ECO / DRC valid; timing under this SDC is not a sign-off)"
+    rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("sdc: post-route")] + [note]
+    if os.environ.get("OT_POSTROUTE_SDC_SIGNS") == "1":
+        return rec
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("sdc_provenance:")] + ["sdc_provenance: post-route SDC, not golden"]
+    rec["verdict"] = "NOT SIGNED"
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
     return rec
 
 
