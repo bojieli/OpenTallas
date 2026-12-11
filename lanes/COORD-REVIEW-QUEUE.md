@@ -118112,3 +118112,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 16:26 PST FLEET: rt/current = e89e4d0363f8 (stage2_close --accept-sum-better) verified on hub, epyc7/8/9/10/13/14, intel3: readlink, --accept-sum-better present, stage2_close imports OK on every host, keep_check.py present on every host; AUTO-CLOSE2 already started hd_st_m with it (intel3 oth-ubuntu-922973-1796948744).
