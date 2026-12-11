@@ -1,6 +1,6 @@
 die	class	units	fix_route
 HEAD	keepout	26	ECO
-HEAD	die-obligation	4	ECO
+HEAD	die-obligation	5	ECO
 HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
@@ -27,7 +27,7 @@ S81	pin-moved	6	re-route
 S81	slot-fit	4	re-route
 S81	gate-unverifiable	2	re-sign-off
 S81	slot-not-checked	1	check-only
-KV	layout-to-replace	22	re-route
+KV	layout-to-replace	23	re-route
 KV	old-stack	11	re-route
 KV	keepout	6	ECO
 KV	router-DRC>0	5	ECO
@@ -35,5 +35,5 @@ KV	die-obligation	3	ECO
 KV	signed-source-unverified	3	re-sign-off
 KV	slot-not-checked	3	check-only
 KV	equivalence-unproven	2	check-only
-KV	parameters-default	1	re-route
+KV	parameters-default	2	re-route
 KV	pin-moved	1	re-route

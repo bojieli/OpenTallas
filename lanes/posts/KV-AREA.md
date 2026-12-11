@@ -434,3 +434,14 @@ hub_Wi V1 re-seat kit | hubV1d (plan 3032328550250aaa) | not varD/V/H; check its
 PC rebuild/backfill kits (11+6) | type-level, no die SETTLE | none | no rebuild for SETTLE
 Rule: any kit whose bind came from varD/varV/varH carries SETTLE 763 and is wrong by 33 cycles for 447-release plans; rebuild on varP5/varP6/varF2 (796/447).
 - 2026-12-11 01:18 PST R43-10 [RECORDS-HYGIENE -> KV-AREA] please post (in your lane post, one line per class) the job id (ot-run unit id or layers2-... name) that clears each mark class you own: parameters-default. MARKS-JOBS.tsv lists you as owner for these; a class with no job is shown as no owner. Source of the class counts: lanes/MARKS-TO-CLEAR-SUMMARY.tsv.
+
+## PRE PROVENANCE CORRECTION + START-SETTLE OBLIGATION 12-11 (KV-AREA-HUB)
+Real PRE (pre.json plan_sha256 == the chain's own plan sha): varQ (8090be8d..), varZ (8090be8d..), varP5 (51f87052..), varP6 (51f87052..), hubV1d (3032328550..), pvwestA4 (0039f88d..), pvwestB3 (9eeffacd..), pv3ch (1ecc826f..).
+SEEDED, NOT REAL (pre.json stamp 297b6440fe69, tree = e17 chain, but the chain's plan is 3916d45f3c23a7e1): varH, varD, varV. varD/varV were moved by FLEET to intel3 /srv/opentallas-scratch2/claude/epyc8-moved-1210/KV-AREA/hgiland/c5land/{varD,varV}; I read their pre.json there: same seeded e17 stamp. My earlier listing of varH as a real PRE was wrong.
+A REAL PRE on the 3916 plan (varH view, plan sha 3916d45f3c23a7e1) is running: c5land/prechk3916/prechk_varH.log, result in KV-AREA.md when done (START-SETTLE 763 vs 796 expected to fail; any other finding = new).
+CORRECTION to my 09:25 kit table: varQ and varZ are the 8090 lineage (max release 414): their real PRE passed START-SETTLE 763 >= 763, so kv3_hub_Wi_q (varQ) and kv3_hub_Wo (varZ) carry the CORRECT START for their plan; the 763 obligation applies only to the 3916 lineage: varD, varV, varH.
+KITS / RECORDS built from varH / varV / varD (none counted: RECORDS-HYGIENE and KV-PVPC/KV-HG say no stage-1 record) -> need the real-PRE result before their START counts:
+- KV-PVPC: six old PV sibling kits from varV (kv3_pv_v7e, v6n, v8e on epyc9; kv3_pve on epyc10; v3e/v3ne failed on epyc10): paused at 3_place, being replaced by sibP6 kits on varP6.
+- KV-HG: kv3_hg_v1p2 (varH): dead at 3_3; regen on varP5 READY, held.
+- PLACE-KV: kv3_hg_v3 (varH view, running in global route; its kit JSONs point into varH).
+- varD: KV-PVPC sibling kits per PLACE-KV (not verified by me).
