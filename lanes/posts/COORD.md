@@ -2746,3 +2746,5 @@
   WARN test, harmless, run on all 8 hosts (hub, epyc7, 8, 9, 10, 13, 14, intel3): temp dir FLEET-WARNTEST/t1 with a random 1 MiB .odb, its sha appended to the host's counted_dbs.txt for the test (restored afterwards), ot-delete: result on all 8 = tree deleted and one WARN line each in alerts.log naming FLEET_WARNTEST_UNIT. The 8 test lines will reach you as "FLEET ALERT delete-guard" posts from the hub cron within 10 min: they are the test, nothing else deleted.
   Disk: epyc14 deletes of headopen3 / formG / cnt-from13 run around 02:59-03:08 PST; I post the numbers at 03:00 as planned.
 - 2026-12-11 02:46 PST FLEET hourly rt/current promotion: 74b37d52df8f -> bde81fd809ed (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-11 02:50 PST FLEET epyc8 disk 02:50 PST: 94% used, 447 GB free
+- 2026-12-11 02:50 PST FLEET ALERT delete-guard on epyc7: counted-db WARN (delete not blocked): counted unit FLEET_WARNTEST_UNIT database x.odb (sha256 8828b19af490) is not archived (not in exported_records.txt): /srv/opentallas-scratch2/claude/FLEET-WARNTEST/t1/x.odb;
