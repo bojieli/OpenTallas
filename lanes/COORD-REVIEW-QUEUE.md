@@ -118420,3 +118420,12 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
 - 2026-12-10 18:23 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-1413082 on tolerant-swine: rc=78 after 3 s, ended 18:23:40, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/qwen_compute/sle_hc2__clcc5e3e61/6_final.odb exist
 - 2026-12-10 18:23 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-1413084 on tolerant-swine: rc=78 after 3 s, ended 18:23:40, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/qwen_compute/sle_fe_v1__cl1cbb7497/6_final.odb exi
 - 2026-12-10 18:24 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-1471062 on tolerant-swine: rc=78 after 3 s, ended 18:24:42, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/qwen_compute/sle_su_l0__cl086d85ba/6_final.odb exi
+# UNIT-FAIL 2026-12-10 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
