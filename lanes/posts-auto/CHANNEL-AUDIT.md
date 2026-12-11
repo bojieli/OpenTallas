@@ -1,0 +1,1 @@
+- 2026-12-10 19:00 PST DIED [CHANNEL-AUDIT] ot-run otrun-renewed-glider-2907464 on renewed-glider: rc=78 after 4 s, ended 03:00:47, log none, cmd: --mem 12 --threads 1 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CHANNEL-AUDIT -- ./runone.sh /srv/opentallas-scratch2/claude/PLACE- | class=NOT-RUN cause=NOT-RUN SETUP: interpreter ./runone.sh not found on this host (rc 127)
