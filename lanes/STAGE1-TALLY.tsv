@@ -1,4 +1,4 @@
-# 2026-12-11 07:44 tools/autopilot/stage1_tally.py
+# 2026-12-11 08:44 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record
 S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -751,7 +751,7 @@ KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	type	yes	EVIDENCE	no		31701eab77bbb49b7291a
 KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl4ea58a5c__r884969661	type	yes	EVIDENCE	no		4047194c21c8cf003b63225ed6ab9d4ba7ceea76cb41e5d1e1bedf4ce00fb6f8	791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	0.0			KV-PC				PENDING													
 KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
-KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																	
+KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	type	yes	EVIDENCE	no		fabecab4e53b863a506071767e519f95943dfbb4eeed6b6357bd600c044d4c4c	6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	0.0			KV-PC				PENDING													
 KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	type	yes	EVIDENCE	no		ed3487c46d486eb28b10bd3a10ba32809337f2dc3458a3c0714105248409f86d	f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	0.0			KV-PC				PENDING													
 KV	kv3_pc_v1__cl7f648944__r817e6c402	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
 KV	kv3_pc_v1__cl7f648944__r825eb3cd0	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																	
