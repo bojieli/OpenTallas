@@ -22,3 +22,4 @@
 - 2026-12-10 06:39 PST DONE [fleet-ops-r] ot-run oth-ubuntu-3815636-1796913344 on loved-redfish: rc=0 after 206 s, ended 14:39:04, log /srv/opentallas-scratch2/claude/fleet-ops-r/gate-s81-t2-pmem-mask-tree-1210/gate.log, cmd: --hosts epyc7 --mem 8 --threads 4 --dir /srv/opentallas-scratch2/claude/fleet-ops-r/gate-s81-t2-pmem-mask-tree-1210 -- /home/ubuntu/.local/b
 - 2026-12-10 22:28 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-3015921 on tolerant-swine: rc=0 after 39 s, ended 22:28:06, log none, cmd: ot-push-main 
 - 2026-12-10 22:36 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-34082 on tolerant-swine: rc=0 after 7 s, ended 22:36:44, log none, cmd: ot-push-main 
+- 2026-12-10 23:27 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-941529 on tolerant-swine: rc=0 after 22 s, ended 23:27:56, log none, cmd: ot-push-main 
