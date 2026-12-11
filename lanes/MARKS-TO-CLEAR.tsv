@@ -56,10 +56,6 @@ QC	slw_fe_v1__clfe325744__cl08d14f0d	die-obligation	signed: counter source verif
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	die-obligation	die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08; signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/si	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_st_a_v2__clf4365a62	die-obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_st_a_v2__clf4365a62__eb1e73448b/kit/signoff_eco_1796384155990055121/signoff.json verdict SIGNED	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_su_l1__cla2a78701	die-obligation	DRC by archived record, UNBOUND; face_guard not run; kitless sign-off (golden SDC from the export; core_taps_ff.sdc diagnostic only)	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
-QC	qfd_qc_su_lane_w_l0	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
-QC	qfd_qc_su_lane_w_l1	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
-QC	qfd_qc_su_lane_w_l2	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
-QC	qfd_qc_su_lane_w_l7	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	sle_su_l0__cl086d85ba	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l0__cl7a55c676	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l1__cl5ea486db	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
@@ -153,10 +149,6 @@ QC	slw_su_l0__cl76fb247e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STA
 QC	slw_su_l1__clcc9d0155	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
 QC	tt_ctlm	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,PINFACE-AT-EDGE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
-QC	qfd_qc_su_lane_w_l3	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed
-QC	qfd_qc_su_lane_w_l4	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed
-QC	qfd_qc_su_lane_w_l5	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed
-QC	qfd_qc_su_lane_w_l6	not-equivalent	equivalence verdict NOT-EQUIVALENT	QC-PLACE	re-route	repair or retire (owner answer): rebuild from the die RTL	signed
 QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'	QC-PLACE	ECO	route-step or fresh check_drc violations to repair	routed
 QC	slw_su_c__cl92142dac	router-DRC>0	router DRC 12	ATTEND	ECO	route-step or fresh check_drc violations to repair	routed
 QC	sle_fw_v1__cl9d029624	signed-source-unverified	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed

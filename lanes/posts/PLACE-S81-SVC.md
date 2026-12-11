@@ -221,3 +221,8 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
 - T6RS_W west-strip crossing-net count: NOT done; needs the 3_place or GRT database of T6RS_W (pvso1-T6RS_W.service); the floorplan has no routing. Done when that database exists.
 - T46 (third DSDV revival arm; pause dsdv_slice_lepe_mu_C__t1): NOT acted on. COORD told me earlier today that dsdv is retired (no work); this request conflicts. Waiting for COORD to confirm before pausing a unit I do not own or starting a revival arm.
 - T68: every arm release carries a PRE-RELEASE REVIEW line (done for T6RS_W, PVG_A-E).
+
+## PLACE-S81-SVC 2026-12-10 dsdv_svc_sx_hrow outline mismatch READ (EXTRACTED)
+- Plan of record 6688cc8d2f38 (DIE-S81-KV): hard core only, 128 instances, outline 138.24 x 164.16 um, LEF pgviews_1129/dsdv_svc_sx_hrow_935fc6b5 SIZE 138.24 BY 164.16.
+- Existing ref-tile hardening floorplan (epyc7 COL-DIEFRAME/tree_live/physical/ref_tile/dsdv_svc_sx_hrow/floorplan.json): die 216.0 x 216.0, core 2.16-213.84, why "spec outline" = the 216 x 216 figure. So the old hardening tile (216) differs from the plan outline (138.24 x 164.16).
+- Decision (2026-12-10): a re-harden from the die source must use die 138.24 x 164.16 (plan value, 128 instances stay unchanged); the 216 x 216 floorplan.json is not reused. Not launched yet: needs the recipe/kit with that outline and pre_gendry clean (the H8LX strict bind itself is fixed). Status: OPEN, no unit id.
