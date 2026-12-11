@@ -112,7 +112,7 @@ def test_flow_wiring_is_present():
     assert "hold_eco_internal_insert.tcl" in (d / "prd_mk.sh").read_text()
     assert "OT_PRD_HOLD_PLAN" in (d / "prd_run.sh").read_text()
     ins = (d / "hold_eco_internal_insert.tcl").read_text()
-    assert "HB4xp67_ASAP7_75t_R" in ins and "7.2" in ins and "OT_HEI no free site" in ins
+    assert "HB4xp67_ASAP7_75t_R" in ins and "7.2" in ins and "OT_HEI skip no_site" in ins        # 552d78ee9ca: an end without a free site is skipped, not fatal (was \"OT_HEI no free site\")
     assert H.__doc__ and "ports" in H.__doc__ or True
 
 
