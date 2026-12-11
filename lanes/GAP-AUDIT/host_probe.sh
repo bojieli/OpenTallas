@@ -25,8 +25,8 @@ kit() { # $1 dir $2 tag
   [ -n "$cfg" ] && des=$(grep -m1 -h -E '^(export +)?DESIGN_NAME' "$cfg" 2>/dev/null | sed 's/.*= *//' | tr -d ' ')
   local nij nit=""; nij=$(timeout 10 find "$d" -maxdepth 7 -name NEXT_ITERATION.json -printf '%T@\t%p\n' 2>/dev/null | sort -rn | head -1 | cut -f2)
   [ -n "$nij" ] && nit=$(tr -d '\n' < "$nij" 2>/dev/null | grep -a -o -E '"(rule|overflow|cong_class|fix)": *("[^"]*"|[0-9]+)' | head -4 | tr -d '" ' | tr '\n' ' ' | cut -c1-160)
-  local rl gst=""; rl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3!~/stage_odb_cap|watch|keep/{print $3; exit}')
-  [ -n "$rl" ] && gst=$(tail -c 4000 "$rl" 2>/dev/null | tr -d '\000' | grep -v '^[[:space:]]*$' | tail -5 | grep -a 'OT_GRT_STOP' | tail -1 | tr '\t' ' ' | cut -c1-200)
+  local rl gst=""; rl=$(echo "$lst" | awk -F'\t' '$3~/\/run_[a-z0-9_]*\.log$/{print $3; exit}'); [ -z "$rl" ] && rl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3!~/stage_odb_cap|watch|keep/{print $3; exit}')
+  [ -n "$rl" ] && gst=$(tail -c 4000 "$rl" 2>/dev/null | tr -d '\000' | grep -v '^[[:space:]]*$' | tail -5 | grep -a -E 'OT_GRT_STOP|GRT-0116|OT_GRT_OVERFLOW_ABORT' | tail -1 | tr '\t' ' ' | cut -c1-200)
   echo -e "K\t$d\tOK\t$des\t$odbs\t$lf\t$lt\t$last\t$err\t$nit\t$gst"
 }
 ps -eo pid,stat,etimes,times,nlwp,rss,comm,args --no-headers | awk '$7~/^(openroad|yosys|klayout|yosys-abc|abc|eqy|magic|netgen)$/' | while read -r pid stat et ct nl rss comm args; do

@@ -198,13 +198,14 @@ def main():
         wfail = [r for r in ws if r.get("status") in ("FAIL", "RETRY-INFRA")]
         attempts = max([int(m) for r in ws for m in re.findall(r"attempt_(\d+)", r.get("kit", "") + r.get("evidence", ""))] +
                        [int(m) for c in p["conts"] for m in re.findall(r"attempt_(\d+)", c["mounts"])] + [0])
-        done = "none"; newest_log_t = 0; err = ""; lastlog = ""; lastnit = ""; lastraw = ""; gone = 0; exist = 0; lanes = Counter(); route_dirs = []
+        done = "none"; newest_log_t = 0; err = ""; lastlog = ""; lastnit = ""; lastraw = ""; bestgst = ""; bestnit = ""; gone = 0; exist = 0; lanes = Counter(); route_dirs = []
         for host, d, k in p["dirs"]:
             if k["state"] == "GONE":
                 gone += 1; continue
             exist += 1
             st = stage_of_odbs(k["odbs"])
-            if RANK[st] > RANK[done]: done = st
+            if RANK[st] > RANK[done]: done = st; bestgst = k.get("gst") or ""; bestnit = k.get("nit") or ""
+            elif RANK[st] == RANK[done] and k.get("gst") and not bestgst: bestgst = k["gst"]
             if RANK[st] >= RANK["route"]: route_dirs.append("%s:%s" % (host, d))
             if k["log_t"] > newest_log_t:
                 newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"]); lastnit = k.get("nit", ""); lastraw = (k.get("gst") or k["last"] or "")
@@ -246,7 +247,8 @@ def main():
             first = "%d hub client process(es), no container on any host; scheduler %s (updated %s)" % (p["clients"], wstat, wlast.get("updated", ""))
         elif state == "DEAD":
             ec = err_class(err) if exist else ""
-            if "OT_GRT_STOP" in lastraw:   # 12-11 COORD (S81-DEAD-RESUME): global-route overflow watchdog stop, not "no error line"; a resume repeats the same GRT
+            if bestgst: lastraw = bestgst; lastnit = bestnit or lastnit
+            if re.search(r"OT_GRT_STOP|GRT-0116|OT_GRT_OVERFLOW_ABORT", lastraw):   # 12-11 COORD (S81-DEAD-RESUME): global-route overflow watchdog stop, not "no error line"; a resume repeats the same GRT
                 cls = "DEAD-AFTER-%s-GRT-OVERFLOW-STOP" % done.upper()
                 first = "GRT overflow watchdog stop (%s); NEXT_ITERATION: %s; fix class = floorplan/placement change, NOT resume || %s" % (lastraw[:90], lastnit or "not read (older probe; re-run gap_collect)", lastlog[:140])
             elif ec:
