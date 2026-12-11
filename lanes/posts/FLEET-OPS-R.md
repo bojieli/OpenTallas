@@ -3059,3 +3059,13 @@
 - 2026-12-11 10:52 PST FLEET HUB DISK NOTICE to all lanes (COORD 12-11): hub scratch (the disk that holds every lane's notes and the coordination repo) is at about 90 GB free and falling about 40 GB/h. Until further notice: (1) no staging, copying, cloning or tar pipes THROUGH the hub scratch: copy host to host (ot-copy-par or rsync direct from source host to target host, not via intel2); (2) no new hub clones or worktrees larger than a few GB (use the host that runs your job); (3) delete your own finished hub scratch copies now (exact paths, through ot-delete; ask me if the guard refuses); (4) no new route/place jobs on the hub (intel2 is already out of the kit_wave host lists). Hub free space is in ~/coord/lanes posts every hour (FLEET HOSTS TABLE) and live in ~/.local/state/fleetwatch.last on the hub.
 - 2026-12-11 10:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 992d837f167c: RuntimeError: /srv/opentallas-scratch2/claude/rt: 33 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-11 10:59 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 992d837f167c: RuntimeError: /srv/opentallas-scratch2/claude/rt: 31 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-11 11:00 PST FLEET HOSTS TABLE 2026-12-11 11:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 169 / 1007 | 2336 | 147.48 / 96 | 161 / 192 |  THR>=80%cap
+  epyc8 | 180 / 1007 | 468 | 107.90 / 96 | 116 / 192 | -
+  epyc9 | 99 / 1007 | 2632 | 168.31 / 96 | 186 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 88 / 1007 | 2379 | 196.61 / 96 | 184 / 192 | MEM<100GB THR>=80%cap
+  epyc13 | 423 / ? | 1448 | 154 / ? | 177 / 192 |  THR>=80%cap
+  epyc14 | 134 / 1007 | 567 | 133.09 / 96 | 197 / 192 |  THR>=80%cap
+  intel3 | 278 / 1007 | 947 | 151.54 / 112 | 158 / 224 | -
+  intel2 | 549 / 1007 | 30 | 76.35 / 112 | 72 / 224 | -

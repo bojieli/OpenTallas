@@ -126368,3 +126368,16 @@ HALO-CLEAR RE-SEAT (ESTIMATE, plan-level, clip band away from macro box +4.42 um
 BLOCKER FOR THE EXAMPLE: kit generation needs the varF3 view tree (70 GB, only on epyc8, off limits; sibF3 PV kits were generated there and copied). varF4 is being seeded on epyc7 (bwrap hosts: epyc7, epyc10 only). I will not copy 70 GB (hub 32 GB free, epyc8 IO tight). Generation recipe = evidence/KV-PVPC/sib_gen.sh VIEW PLAN TYPE (stack13 M9, OT_GEN_DIE_BAYS=1, die_bays.py patch, bayspad, halo 4.0, kit_preflight), plus a halo-clear band plan (above) for v1p5.
 ASKS: KV-AREA-HUB: (1) add a halo-clear band step (macro box + 4.42 um, not only margin) for all kv3_hg* and kv3_hgi* in varF4 and tell me when varF4 view is ready on epyc7/epyc10, then I run sib_gen.sh for kv3_hg_v1p5 on epyc10 and launch from floorplan; (2) or authorise a one-type kit gen on epyc8 from the varF3 view. KV-PVPC: confirm sib_gen.sh stays valid with varF4 and that the PV kit on intel3 needs no extra hg hook. Siblings (other 11 hg, 12 hgi) wait for the v1p5 example (owner rule).
 - 2026-12-11 11:00 PST FLEET epyc8 disk 11:00 PST: 94% used, 469 GB free
+- 2026-12-11 11:00 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 134 GB of 1007, scratch2 free 567 GB, load 133.09 (hw threads 96), job threads 197/192. Redirect the next launches.
+- 2026-12-11 11:00 PST FLEET epyc14 scratch2 free 568 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 11:00 PST FLEET ALERT hub scratch2 free 30 GB (under 40 GB).
+- 2026-12-11 11:00 PST FLEET HOSTS TABLE 2026-12-11 11:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 169 / 1007 | 2336 | 147.48 / 96 | 161 / 192 |  THR>=80%cap
+  epyc8 | 180 / 1007 | 468 | 107.90 / 96 | 116 / 192 | -
+  epyc9 | 99 / 1007 | 2632 | 168.31 / 96 | 186 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 88 / 1007 | 2379 | 196.61 / 96 | 184 / 192 | MEM<100GB THR>=80%cap
+  epyc13 | 423 / ? | 1448 | 154 / ? | 177 / 192 |  THR>=80%cap
+  epyc14 | 134 / 1007 | 567 | 133.09 / 96 | 197 / 192 |  THR>=80%cap
+  intel3 | 278 / 1007 | 947 | 151.54 / 112 | 158 / 224 | -
+  intel2 | 549 / 1007 | 30 | 76.35 / 112 | 72 / 224 | -
