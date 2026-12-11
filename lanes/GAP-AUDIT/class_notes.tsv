@@ -17,3 +17,4 @@ ROUTE-CAPACITY-ON-QC-DIE-TILES-THAT-SHORT	DIE-QC	2026-12-07 00:19	CORRECTED 12-0
 DEAD-AFTER-CTS-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
 DEAD-AFTER-GRT-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
 DEAD-AFTER-PLACE-NO-ERROR-LINE	KV-PVPC af248df0ddab492f9	2026-12-10 (COORD)	KV-PVPC owns the KV-DISPATCH rows T24/T58 (KV-DISPATCH 7, KV-PVPC 3, PLACE-KV 1)
+DEAD-AFTER-*-GRT-OVERFLOW-STOP		2026-12-11	global-route overflow watchdog stop (log ends OT_GRT_STOP; overflow count and fix class in NEXT_ITERATION.json): a resume repeats the same GRT; change floorplan/placement per the fix class named in first_blocker, then rebuild
