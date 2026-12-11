@@ -195,9 +195,13 @@ def full_check(kit, db, a):
 
 
 def still_there(markers, originals):
-    """markers of a full check that sit on an original route marker (same layer, boxes intersect)"""
+    """markers of a full check that sit on an original route marker (same layer, same rule, boxes intersect).  T45-30 (LAUNCH-PREFLIGHT 12-11): the
+    rule must match too; a different rule at the same layer and box is a different marker (the original is gone, the new one counts as added).
+    A marker that carries no rule (hand-made rows) is matched on layer and box only, as before."""
     def hit(a, b):
         p, q = a["bbox_um"], b["bbox_um"]
+        if a.get("rule") is not None and b.get("rule") is not None and a["rule"] != b["rule"]:
+            return False
         return a["layer"] == b["layer"] and p[0] <= q[2] and q[0] <= p[2] and p[1] <= q[3] and q[1] <= p[3]
     return [m for m in markers if any(hit(m, o) for o in originals)]
 

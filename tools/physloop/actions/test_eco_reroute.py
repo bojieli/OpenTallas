@@ -170,3 +170,15 @@ def test_verify_pins_option_is_wired_into_the_rung_pass():
 def test_a_thawed_marker_clock_net_is_ripped_not_kept():
     tcl = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
     assert "if {[is_clock $n] && ![dict exists $thaw $nm]} {" in tcl
+
+
+def test_still_there_needs_the_same_rule():
+    """T45-30: same layer and overlapping bbox but a different rule is not the same marker"""
+    orig = [{"rule": "Short", "layer": "M3", "bbox_um": [0.0, 0.0, 1.0, 1.0], "srcs": []}]
+    same = {"rule": "Short", "layer": "M3", "bbox_um": [0.5, 0.5, 1.5, 1.5], "srcs": []}
+    other_rule = {"rule": "Metal Spacing", "layer": "M3", "bbox_um": [0.5, 0.5, 1.5, 1.5], "srcs": []}
+    other_layer = {"rule": "Short", "layer": "M4", "bbox_um": [0.5, 0.5, 1.5, 1.5], "srcs": []}
+    assert E.still_there([same, other_rule, other_layer], orig) == [same]
+    assert E.still_there([other_rule], orig) == []
+    ruleless = {"layer": "M3", "bbox_um": [0.0, 0.0, 1.0, 1.0]}               # no rule on a side: layer + box, as before
+    assert E.still_there([ruleless], orig) == [ruleless] and E.still_there([same], [ruleless]) == [same]
