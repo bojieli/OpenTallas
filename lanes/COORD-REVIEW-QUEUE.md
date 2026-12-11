@@ -121112,3 +121112,4 @@ RULE APPLIED: running varV kits stay paused as examples, no memory added; nothin
 ## CORRECTION 12-11 07:55 UTC (KV-AREA-HUB)
 Earlier statement "varD/varV/varH were bind-only chains, no kits launched" was WRONG for kits: KV-PVPC generated and launched six PV sibling kits from varV (still running, being replaced by varP6/varF2 kits); KV-HG launched kv3_hg_v1p2 from varH (died at 3_3 on cland-band overlap); PLACE-KV runs hub_Wi / hg v3 kits from these binds. None is COUNTED (no stage-1 record), so no records marks, but the REBUILD OBLIGATION IS REAL: every kit whose bind came from varD, varV or varH carries SETTLE(763) and must be rebuilt on the 796/447 lineage (varP5/varP6/varF2). Do not skip it.
 - 2026-12-10 23:49 PST FLEET ALERT hub scratch2 free 329 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:50 PST FLEET ALERT hub scratch2 free 329 GB < 400 GB during the 13-database relay: stop the relay by exact pid
