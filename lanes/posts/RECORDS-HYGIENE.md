@@ -170,3 +170,65 @@ OPEN: hd_mesh_e mark reduced to the fresh drc_truth result in EXCLUDE-LIFT-OK; f
 12-11 02:28 EPYC14 DELETIONS vs COUNTED UNITS (COORD): source = ~/.local/state/delete-manifests/2026-12-10 and 12-11 on epyc14 (148 manifests, 143 tree names parsed, 1 truncated name not parsed), matched against the ledger odb host:path of every counted unit whose database lives on epyc14. Result: 3 counted units had their cited database under a deleted tree: S81 ot_s81sl_leaf__t31 (db 909ce04e3a0d, deleted kw43 private S81-LEAF-SVC dir), QC cbf_q01_s2 (db f3f45e00ecac, kw43 private QC-SIGNFIX dir), QC slw_sc_v1__cl64543eaf__cl5e017c6f (db d756502a5b4a, kw43 private QC-PLACE dir). AGIdock copy: yes for all 3 (an archive dir named <unit>__ax_<sha10> exists for the sha); a pin-aware scan result exists for each sha, but I did not recompute the AGIdock file sha256 for these 3, so sha-matched = by directory name, not by hash. No 'no'. Not covered: databases whose cited path is on another host, deletions on other hosts, and the one unparsed manifest name (a sle_hc0__cl929603c0 variant under cland23_1209). Table: lanes/evidence/RECORDS-HYGIENE/EPYC14-DELETED-VS-COUNTED-1211.tsv.
 
 12-11 02:34 EPYC14 DELETIONS, FOLLOW-UP (COORD): (1) FULL sha256 of the AGIdock 6_final.odb, streamed through the hub and hashed (no copy kept), vs the tally sha: ot_s81sl_leaf__t31 909ce04e3a0dc9de78035f157db10317b18ecced4bd87b983355984fc6d1bace = yes (1,851,314,146 bytes); cbf_q01_s2 f3f45e00ecac9e0866b917a09bad96072fdf84601b0150b2f7dab69b8d582927 = yes (1,929,872,828 bytes); slw_sc_v1__cl64543eaf__cl5e017c6f d756502a5b4a703d90fe098204aa3995ae5614c9413494bb169fefda27c17c70 = yes (1,687,440,982 bytes). All three are real sha256 matches, not directory-name matches. (2) The truncated manifest name is a deleted tree qwen_compute_qc_r002t_cland23_1209/items/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 on epyc14. The counted row of that unit (QC sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631, db e105111a9e51) cites a database on epyc7 under qc_r002l_1201/items/.../attempt_13, not the deleted tree, so it is not affected; I did not check that the epyc7 file still exists. Row added to EPYC14-DELETED-VS-COUNTED-1211.tsv.
+
+12-11 02:52 BLOCKERS OWNER-ALIAS (COORD 12-11): lanes/OWNER-ALIAS.tsv (name, die or *, alias target, live agent id) is read by GAP-AUDIT/gap_audit.py; a mapped name is replaced by its target with the agent id next to it and the original name moves to the new owner_original column. Map: KIT-WAVE -> S81-RESUME aed513059776dc769 (S81) / KV-PVPC af248df0ddab492f9 (KV); S81-LEAF-ERR -> PLACE-S81-LEAF (no agent id in LIVE-LANES.tsv: blank); KV-DISPATCH, KV-PC, FLEET-TRIAGE, KV-PV -> KV-PVPC af248df0ddab492f9; COL-FP -> COL-CREDIT affd94c22186a5ed6; S81-SVC -> PLACE-S81-SVC ad952e66977adc866; S81-DSDV -> retired (dsdv rows); QC-PLAN -> DIE-QC a793d85ef2e3d28bd; I also mapped COL-CREDIT and S81-WIDEN-BIND (successor a59551a93e7971113) so they stop showing as ownerless. After the 02:51 regeneration the only NONE left is in a header line. Generator diff (backup gap_audit.py.bak-1211): see lanes/GAP-AUDIT; first lines of diff below.
+10a11,27
+> 
+> def _load_aliases():
+>     """lanes/OWNER-ALIAS.tsv: name <tab> die (S81/HEAD/QC/KV or *) <tab> alias target <tab> live agent id"""
+>     out, ids = {}, {}
+>     try:
+>         for ln in open(HERE.parent / "OWNER-ALIAS.tsv"):
+>             f = ln.rstrip("\n").split("\t")
+>             if ln.startswith("#") or len(f) < 3:
+>                 continue
+>             out[(f[0], f[1])] = (f[2], f[3] if len(f) > 3 else "")
+>             ids[f[2]] = f[3] if len(f) > 3 else ""
+>     except OSError:
+>         pass
+>     return out, ids
+> 
+> ALIASES, ALIAS_IDS = _load_aliases()
+> ALIAS_TARGETS = {v[0] for v in ALIASES.values()}
+244,246c261,276
+<         LANE_REMAP = {"KV-PV": "KV-PVPC", "KV-PC": "KV-PVPC", "KV-DISPATCH": "PLACE-KV", "S81-DSDV": "S81-SVC", "S81-LEAF-ERR": "PLACE-S81-LEAF", "FLEET-TRIAGE": "FLEET"}
+<         ll = [LANE_REMAP.get(l, l) if l not in live and LANE_REMAP.get(l, l) in live else l for l in ll]
+<         live_owner = next((l for l in ll if l in live), "") or (LANE_REMAP.get(t.get("owner"), t.get("owner")) if LANE_REMAP.get(t.get("owner"), t.get("owner")) in live else "")
+---
+>         # COORD 12-11: ONE owner-alias map, lanes/OWNER-ALIAS.tsv (name, die or *, alias target, live agent id); a name that is not live is replaced by its alias
+>         # target with the agent id next to it, and the original name goes to the owner_original column.  Targets named in the map count as live.
+>         ll_o = list(ll); alias_used = []
+>         def _alias(name, die):
+>             a = ALIASES.get((name, t["die"])) or ALIASES.get((name, "*"))
+>             return a
+>         ll = []
+>         for l in ll_o:
+>             a = _alias(l, t["die"])
+>             if a: ll.append(a[0]); alias_used.append(l)
+>             else: ll.append(l)
+>         live_owner = next((l for l in ll if l in live or l in ALIAS_TARGETS), "")
+>         if not live_owner and t.get("owner"):
+>             a = _alias(t.get("owner"), t["die"])
+>             if a: live_owner = a[0]; alias_used.append(t.get("owner"))
+>         alias_id = ALIAS_IDS.get(live_owner, "")
+252c282
+<                         lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", vs_prev=changed))
+---
+>                         lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", owner_id=alias_id, owner_was=",".join(sorted(set(alias_used))), vs_prev=changed))
+266c296
+<         owners = Counter(r["live_owner"] for r in g)
+---
+>         owners = Counter((r["live_owner"] + (" " + r["owner_id"] if r.get("owner_id") else "")) for r in g)
+267a298
+>         was = Counter(w for r in g for w in r.get("owner_was", "").split(",") if w)
+278c309,310
+<                          next_action=n.get("next_action") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units"))
+---
+>                          next_action=n.get("next_action") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units",
+>                          owner_original="; ".join("%s %d" % kv for kv in was.most_common(4))))
+283c315
+<                          fix_running=r["fix_running"], next_action=r["next_action"], same_as_prev_run="", source="die_rows.tsv (hand-kept, re-verify)"))
+---
+>                          fix_running=r["fix_running"], next_action=r["next_action"], same_as_prev_run="", source="die_rows.tsv (hand-kept, re-verify)", owner_original=""))
+286c318
+<     bc = ["class", "units", "die", "evidence", "first_seen", "owner", "fix_running", "next_action", "
