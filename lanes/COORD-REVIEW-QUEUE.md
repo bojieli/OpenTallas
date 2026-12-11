@@ -127605,3 +127605,5 @@ NEXT: when the intel3 example passes 3_3 (OT_CLAND) I regenerate kv3_hg_v1p5 fro
 - 2026-12-11 14:09 PST 13:05 hourly: signed any plan 639 | current 495 (was 639/495 at 12:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 12-11 14:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads i1_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock i1_pads i2_pads so0 so0.log |slw_sc_v2 RUNNING i0_clock i1_pads so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads i1_pads so0 so0.log |
 - 14:09 DIE-QC epyc14 scratch2 free 487 GB, falling 61 GB/h, floor ETA 7 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-11 14:10 PST FLEET epyc8 disk 14:10 PST: 93% used, 566 GB free
+- 2026-12-11 14:10 PST FLEET epyc14 scratch2 free 487 GB (< 600): T3 + the 851-tile cut live there; floor alarm
