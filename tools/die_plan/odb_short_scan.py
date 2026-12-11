@@ -499,6 +499,7 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
         oid = S.owner(bn.getName() if bn is not None else "<pin>" + bt.getName())
         if bt.getBPins():
             stats["block_pins"] += 1
+            stats.setdefault("block_pin_names", []).append(bt.getName())
         for bp in bt.getBPins():
             for b in bp.getBoxes():
                 if b.getTechLayer() is not None:
@@ -827,6 +828,7 @@ def load_def(lines, tech_lef, special=True, S=None):
                 net, rects = def_pin_rects(pin_entry)
                 oid = S.owner(net)
                 stats["block_pins"] = stats.get("block_pins", 0) + 1
+                stats.setdefault("block_pin_names", []).append(pin_entry[1] if len(pin_entry) > 1 else net)
                 for ly, a, b, c, d in rects:
                     add_pin_shape(S, ly, a, b, c, d, oid)
                     stats["block_pin_shapes"] += 1
@@ -913,28 +915,74 @@ def wired_verdict(stats, source, min_frac=MIN_WIRED_FRAC, allow_unrouted=False):
     return None
 
 
+PIN_CLASSES = (("clock", re.compile(r"(^|_)(clk|clock|ck)([_\[0-9]|$)", re.I)), ("reset", re.compile(r"(rst|reset)", re.I)),
+               ("power", re.compile(r"^(vdd|vss|vpwr|vgnd|gnd|vdda|vssa)", re.I)), ("control", re.compile(r"(^|_)ft_[io]|^(start|ft_|mp_isl|en($|[_\[])|ctl|ctrl|valid|ready|scan|test)", re.I)))
+
+
+def pin_class(name):
+    return next((c for c, rx in PIN_CLASSES if rx.search(name)), "other")
+
+
+def pin_key(p):
+    """plan pin -> BTerm name: bus[bit], or the bare bus name for a scalar port (bit None)  (as pin_audit.pin_key)"""
+    return p["bus"] if p.get("bit") is None else "%s[%s]" % (p["bus"], p["bit"])
+
+
+def named_pin_check(names, rows):
+    """-> dict(missing, extras {class: [names]}).  NAMED comparison: every pins.json pin must be a block pin of the database; a bare scalar
+    and its single-bit vector spelling (x <-> x[0]) are the same pin.  Everything else in the database is an extra, listed by class so an
+    unexpected data pin ('other') is visible."""
+    have = set(names)
+    want = {pin_key(p) for p in rows}
+    missing = []
+    for w in sorted(want):
+        if w in have:
+            continue
+        alt = w[:-3] if w.endswith("[0]") else w + "[0]"
+        if alt in have and alt not in want:
+            continue
+        missing.append(w)
+    used = want | {n for w in want for n in (w[:-3] if w.endswith("[0]") else w + "[0]",)}
+    extras = {}
+    for n in sorted(have - used):
+        extras.setdefault(pin_class(n), []).append(n)
+    return dict(missing=missing, extras=extras)
+
+
 def pin_count_verdict(stats, expect):
-    """-> (line, reason): 'pins expected N / inspected M' and None, or 'COUNT-MISMATCH' / 'VACUOUS'.  The kit pins.json lists the DATA pins only
-    (the face guard skips clock ports, typed controls and arst_n / rst_n), so a good database holds >= expected pins: only FEWER pins read than
-    listed is a mismatch (a wrong child or a truncated read); the surplus is printed as 'extra'.  expect None = no list given: counts only."""
+    """-> (line, reason): 'pins expected N / inspected M' and None, or 'COUNT-MISMATCH' / 'VACUOUS'.  expect = a pins.json row list (NAMED check: any
+    expected name missing from the database fails; extras are printed by class clock / reset / control / power / other), an int (count only: fewer
+    pins read than N fails; the kit pins.json lists DATA pins only, so a good database holds more), or None (counts only)."""
     got = stats.get("block_pins", 0)
-    line = "pins expected %s / inspected %d" % ("-" if expect is None else expect, got)
-    if expect is not None and got > expect:
-        line += " (extra %d: clock / reset / control pins not in the list)" % (got - expect)
+    rows = expect if isinstance(expect, list) else None
+    n = len(rows) if rows is not None else expect
+    line = "pins expected %s / inspected %d" % ("-" if n is None else n, got)
     if not got:
         return line, "VACUOUS"
-    if expect is not None and got < expect:
+    if rows is not None and stats.get("block_pin_names"):
+        r = named_pin_check(stats["block_pin_names"], rows)
+        ex = r["extras"]
+        if ex:
+            line += " (extra %d: %s)" % (sum(map(len, ex.values())), ", ".join("%s %d" % (c, len(v)) for c, v in sorted(ex.items())))
+            if ex.get("other"):
+                line += " UNEXPECTED-NAMES " + " ".join(ex["other"][:20])
+        if r["missing"]:
+            return line + " MISSING %d: %s" % (len(r["missing"]), " ".join(r["missing"][:20])), "COUNT-MISMATCH"
+        return line, None
+    if n is not None and got > n:
+        line += " (extra %d: clock / reset / control pins not in the list)" % (got - n)
+    if n is not None and got < n:
         return line, "COUNT-MISMATCH"
     return line, None
 
 
 def expected_pins(a_expect, pins_json):
-    """--expect-pins N, else the number of rows of a kit pins.json (a list, or a dict holding a 'pins' list); None when neither is given"""
+    """--expect-pins N (count), else the rows of a kit pins.json (a list, or a dict holding a 'pins' list: NAMED check); None when neither is given"""
     if a_expect is not None:
         return a_expect
     if pins_json:
         d = json.load(open(pins_json))
-        return len(d["pins"] if isinstance(d, dict) else d)
+        return d["pins"] if isinstance(d, dict) else d
     return None
 
 
