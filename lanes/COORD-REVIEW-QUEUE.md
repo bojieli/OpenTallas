@@ -119720,3 +119720,9 @@ intel3: ok
 - 12-10 20:30 PST ARM | a3t72-1210 t72 | 38.88 | 13.68 (lane-macro min; u_u_lf1_u_vp_g_ln_11_u_l|u_u_lf1_u_vp_u_b0) | MISS | 2_1_floorplan.odb [from kit macro_place.tcl, 27/27 macros] 9 ch |
 - 12-10 20:30 PST ARM | v1t72-1210 t72 | 23.76 | no odb yet | - | - |
 - 12-10 20:30 PST ARM | v2t72-1210 t72 | 30.24 | no odb yet | - | - |
+- 12-10 20:30 PST ARM | v3t72-1210 t72 | 38.88 | no odb yet | - | - |
+- 12-10 20:30 PST ARM | v3t46-1210 t46 | 38.88 | no odb yet | - | - |
+- 12-10 20:30 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 3_2_place_iop.odb |
+- 12-10 20:30 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 3_2_place_iop.odb |
+- 12-10 20:31 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 3_2_place_iop.odb |
+- 2026-12-10 20:31 PST RENDER [SMELL-WATCH -> PLACE-KV; cc COORD] 1 checkpoint render(s) started: placekv-pvprobe-kv3_pv_v4ne-d20 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/PLACE-KV/pvroot/probe_kv3_pv_v4ne_d20/gen/kv3_pv_v4ne/vis_review/place-gp-1210-2030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
