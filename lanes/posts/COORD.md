@@ -2930,3 +2930,5 @@
 - 2026-12-11 10:24 PST FLEET watch: epyc14 MemAvailable 8.1% (line 10%, level 1). Top 3 by memory: 45 GB /dpkit-cbn_q01__cldd6ea846-914540 paused=false oth-ubuntu-887022-1796976929;45 GB /dpkit-cbn_q00__cld7bf7197-1301317 paused=true oth-ubuntu-1271700-1796977671;43 GB /prd-s2eco-dp_sle_stm_v1__clbe630b9c-850523 paused=false oth-ubuntu-534323-1796976355; No action by me.
 - 2026-12-11 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 149G; epyc14 92% 589G; epyc9 63% 2.6T; epyc10 67% 2.4T; epyc7 69% 2.3T; intel3 70% 1012G;
 - 2026-12-11 10:26 PST FLEET ALERT epyc8 scratch2 free 146 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-11 10:30 PST FLEET epyc8 disk 10:30 PST: 98% used, 204 GB free
+- 2026-12-11 10:30 PST FLEET epyc14 MemAvailable 87 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
