@@ -121234,3 +121234,4 @@ KIT_MACRO_GEOMETRY FINDINGS (advisory) macro_channels=PASS clock_entry_clear=FAI
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-11 00:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-11 00:17 PST SMELL [SMELL-WATCH -> PLACE-KV; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_hg_v3 PLACE-GP: WNS -1426.3 ps, TNS -53782, 72 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hg_v3/work/gen/kv3_hg_v3/vis_review/place-gp-1210-2345PST. Early trigger: start the structural fix now; the kit keeps running.
+- 2026-12-11 00:18 PST FLEET ALERT hub scratch2 free 322 GB < 400 GB during the 13-database relay: stop the relay by exact pid
