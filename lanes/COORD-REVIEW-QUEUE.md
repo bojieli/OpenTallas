@@ -127552,3 +127552,4 @@ varF4 CHECK (EXTRACTED, plan row in varF4 view on epyc10, macro box +4.32 um, ma
 NEXT: when the intel3 example passes 3_3 (OT_CLAND) I regenerate kv3_hg_v1p5 from varF4 once the off-margin step is in; the 11 other hg and the hgi types wait.
 - 2026-12-11 13:53 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 190 GB of 1007, scratch2 free 2172 GB, load 173.38 (hw threads 96), job threads 182/192. Redirect the next launches.
 - 2026-12-11 13:54 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 295 GB of 1007, scratch2 free 505 GB, load 233.47 (hw threads 96), job threads 280/192. Redirect the next launches.
+- 2026-12-11 13:54 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 259 GB of 1007, scratch2 free 854 GB, load 189.03 (hw threads 112), job threads 210/224. Redirect the next launches.
