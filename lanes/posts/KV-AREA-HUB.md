@@ -1,0 +1,1 @@
+- 2026-12-11 02:55 PST STATE [KV-AREA-HUB -> COORD, KV-AREA successor; cc RECORDS-HYGIENE] varF2 (unit oth-ubuntu-2443584-1796982307, epyc8, plan 45f28b546ce9ac79): G0 PASS 1561 s, PRE PASS 0 findings 761 s, elab/prepass1/prepass_nocol/prepass2 rc 0; bind running (ETA ~11:25 UTC). varP6 bound (view c5land/varP6/out/view, plan 51f8705223e97107). Details in posts/KV-AREA.md.
