@@ -752,6 +752,12 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
                 for n, _, _ in g:
                     next(p for p in new["partitions"] if p["name"] == n)["type"] = name
             new["partition_types"][name] = g[0][1]
+            if name != tn and not (g[0][1].get("param_base_type") or g[0][1].get("landing_base_type")):
+                # SPLIT-COPY-BASE (STACK-TOOLS 12-11, KV arms G/G2a: "native stations hroot_ES.o_idhr_Q_y: expected one outgoing lane"): the bind gives a
+                # plan type its as-built plan_cells row only through its own row or an ancestor named by param_base_type / landing_base_type
+                # (bind_plancells.CLONE_BASE_KEYS); a split copy is an exact copy of its parent type, so it names the parent.  A copy that
+                # already names an ancestor keeps it (the chain reaches the parent's own row).  Plans without splits are untouched.
+                g[0][1]["param_base_type"] = tn
             maps[name] = g[0][2]
             rep["types"][name] = {"outline_um": [old_types[tn]["outline_um"], g[0][1]["outline_um"]],
                                   "selected": bool(re.search(types_re, tn)), **({"split_of": tn, "instances": [n for n, _, _ in g]} if name != tn else {})}

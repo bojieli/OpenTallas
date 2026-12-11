@@ -297,3 +297,33 @@ def test_walker_still_reports_unknown_numeric_rows():
     unknown = _dd(int)
     _DF.walk({"clock": {"mystery_xy": [600.5, 1.5]}}, _PT, _RECT, unknown)
     assert dict(unknown) == {".clock.mystery_xy": 1}
+
+
+def test_split_copy_names_its_parent_so_the_bind_gives_it_the_parents_plan_cells():
+    import bind_plancells as BP
+    raw = plan()
+    raw["partition_types"]["sta2"] = {"outline_um": [400.0, 100.0], "buses": []}
+    raw["partitions"] += [{"name": "u1", "type": "sta2", "origin_um": [0.0, 700.0]}, {"name": "u2", "type": "sta2", "origin_um": [800.0, 700.0]}]
+    raw["die"]["outline_um"] = [1200.0, 800.0]
+    raw["reset"]["in_sites"]["sta2"] = [350.0, 50.0]
+    new, rep = D.apply(raw, "^col_", gap=50.0, grid=10.0, split_multi=True)
+    T = new["partition_types"]
+    assert T["sta2__i1"]["param_base_type"] == "sta2" and "param_base_type" not in T["sta2"]
+    rows = BP.plan_cell_types({"sta2": {"cells": ["u_x"]}}, T)
+    assert rows["sta2__i1"] == rows["sta2"] == {"cells": ["u_x"]}
+
+
+def test_split_copy_that_already_names_an_ancestor_keeps_it():
+    raw = plan()
+    raw["partition_types"]["sta2"] = {"outline_um": [400.0, 100.0], "buses": [], "landing_base_type": "sta_base"}
+    raw["partitions"] += [{"name": "u1", "type": "sta2", "origin_um": [0.0, 700.0]}, {"name": "u2", "type": "sta2", "origin_um": [800.0, 700.0]}]
+    raw["die"]["outline_um"] = [1200.0, 800.0]
+    raw["reset"]["in_sites"]["sta2"] = [350.0, 50.0]
+    new, _ = D.apply(raw, "^col_", gap=50.0, grid=10.0, split_multi=True)
+    assert new["partition_types"]["sta2__i1"].get("landing_base_type") == "sta_base" and "param_base_type" not in new["partition_types"]["sta2__i1"]
+
+
+def test_no_split_plan_is_unchanged_by_the_base_key():
+    import json
+    a, _ = D.apply(plan(), "^col_", gap=50.0, grid=10.0)
+    assert not any("param_base_type" in t for t in a["partition_types"].values())
