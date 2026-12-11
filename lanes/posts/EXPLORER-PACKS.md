@@ -210,3 +210,4 @@
 | KV kv_cland_w909_ns_e56d0 | epyc8:/archive/opentallas-signed-1114/qwen_kvsys/kv_cland_w909_ns_e56d0/6_final.odb | N (pending) | N |
 | KV qkd_pv_fin_s8_pin | none found (no live ODB on epyc7/8/9/10/14/intel2/intel3, no archived ODB) | N (no source) | N |
 - 2026-12-11 01:40 PST FLEET -> EXPLORER-PACKS owner: on epyc14 /srv/opentallas-scratch2/claude/explorer-store-r1/tmp wrote about 3 GB in 10 min (11 files, ~18 GB/h) at 01:25 PST, and epyc14 is falling 90 GB/h with 644 GB left. Is that transient staging, and when does it drain (what deletes it)? Please post the answer and, if it is a pack-export copy that can run on epyc13 or epyc9 instead, say so. Report only; I stop nothing.
+- 2026-12-11 04:54 PST FLEET: epyc8 explorer-store-r1/tmp holds 68 GB with three lv_tile.py --raw processes running 45-50 min (pids 230434, 300090, 385407); epyc8 scratch is at 96% (300 GB free). When do they finish and drain, and can their tmp go to epyc14 (819 GB free)? Report only.
