@@ -91,6 +91,14 @@ def append_station(t, s, out_pt):
 
 
 HF.insert_station, HF.append_station = insert_station, append_station
-rc = HF.main(sys.argv[1:])
+args = list(sys.argv[1:])
+# ft_hop_fix defaults (limit 300 = the generator hop, max-add 8) restore every slot whose hops sit between 300 and 405 um after the first
+# insertions and leave the >405 um hops it started with (S81 chains c/m/i: t52 ft4/ft5, slice_station__t44 ft3 "+8 stations leave hops
+# [305..312]").  The die check is 405 um: default to it, and to +16 stations, unless the caller says otherwise.
+if "--limit" not in args:
+    args += ["--limit", "405"]
+if "--max-add" not in args:
+    args += ["--max-add", "16"]
+rc = HF.main(args)
 print("hopfix_kv: bit groups seated rigidly (no legal site map in a growth strip):", STRIP_SEATS[0])
 sys.exit(rc)
