@@ -3093,3 +3093,13 @@
 - 2026-12-11 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 105/224 thr, free 6, load 124, 384 GB;epyc7 25/192 thr, free 0, load 27, 197 GB;epyc8 115/192 thr, free 20, load 113, 137 GB;epyc9 121/192 thr, free 26, load 113, 217 GB;epyc10 193/192 thr, free 19, load 204, 181 GB;epyc13 181/192 thr, free 11, load 172, 421 GB;epyc14 251/192 thr, free 17, load 206, 230 GB;intel3 107/224 thr, free 6, load 100, 405 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-11 13:05 PST HOST-REPORT 2026-12-11 13:05 | tolera L98.46/112 units0 free406G | loved- L24.27/96 units5 free2440G | outgoi L158.26/96 units51 free517G | renewe L150.72/96 units68 free2557G | civil- L178.71/96 units48 free2273G | mighty L145.52/96 units39 free1417G | exact- L183.35/96 units57 free533G | helped L163.92/112 units38 free880G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-11 13:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 92/224 thr, free 4, load 92, 481 GB;epyc7 24/192 thr, free 0, load 21, 204 GB;epyc8 145/192 thr, free 20, load 153, 135 GB;epyc9 150/192 thr, free 25, load 150, 282 GB;epyc10 190/192 thr, free 20, load 179, 143 GB;epyc13 160/192 thr, free 12, load 141, 372 GB;epyc14 266/192 thr, free 18, load 179, 312 GB;intel3 177/224 thr, free 6, load 163, 279 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-11 13:08 PST FLEET HOSTS TABLE 2026-12-11 13:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 204 / 1007 | 2439 | 21.77 / 96 | 24 / 192 | -
+  epyc8 | 108 / 1007 | 523 | 164.74 / 96 | 145 / 192 | -
+  epyc9 | 279 / 1007 | 2557 | 121.70 / 96 | 150 / 192 | -
+  epyc10 | 145 / 1007 | 2271 | 182.92 / 96 | 190 / 192 |  THR>=80%cap
+  epyc13 | 389 / 1007 | 1410 | 140.15 / 96 | 150 / 192 | -
+  epyc14 | 363 / 1007 | 531 | 171.98 / 96 | 199 / 192 |  THR>=80%cap
+  intel3 | 250 / 1007 | 878 | 166.47 / 112 | 177 / 224 | -
+  intel2 | 525 / 1007 | 401 | 85.70 / 112 | 92 / 224 | -
