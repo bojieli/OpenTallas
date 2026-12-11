@@ -120,7 +120,7 @@ class Safety(unittest.TestCase):
         for p in self.p:
             p.start()
         self.calls = []
-        m = mock.patch.object(F, "set_job", lambda j, pause: self.calls.append((j["units"][0], pause)))
+        m = mock.patch.object(F, "set_job", lambda j, pause, reason="": self.calls.append((j["units"][0], pause)))
         m.start(); self.p.append(m)
 
     def tearDown(self):

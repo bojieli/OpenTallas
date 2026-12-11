@@ -614,8 +614,24 @@ def inventory(prev_cpu):
 
 
 # ---------------------------------------------------------------- actions
-def set_job(j, pause):
+FREEZE_LOG = os.path.join(STATE_DIR, "freeze.log")
+
+
+def log_freeze(j, pause, reason):
+    """R42 12-10 (COORD): every freeze / thaw of a scope or container, with the unit ids, the time and the reason (the PAUSE/RESUME rows of `log` carry only the
+    job key, so a nested scope that died after a thaw could not be traced).  Never raises."""
+    try:
+        with open(FREEZE_LOG, "a") as f:
+            f.write("%s %s key=%s units=%s containers=%s thr=%s mem_gb=%.1f avail_gb=%s reason=%s\n" % (
+                time.strftime("%F %T"), "FREEZE" if pause else "THAW", j.get("key"), ",".join(j.get("units", [])), ",".join(j.get("containers", [])),
+                j.get("threads"), (j.get("mem") or 0) / 1e9, round(mem_avail_gb()), reason or "unspecified"))
+    except Exception:
+        pass
+
+
+def set_job(j, pause, reason=""):
     """freeze / resume one job (units + containers).  Errors (job ended meanwhile) are ignored."""
+    log_freeze(j, pause, reason)
     if pause:
         for u in j["units"]:
             sh("systemctl", "--user", "freeze", u + ".scope", timeout=60)
@@ -658,7 +674,7 @@ def _thaw_all(why):
     s = load_state()
     now = time.time()
     with cf.ThreadPoolExecutor(8) as ex:
-        list(ex.map(lambda e: set_job(e, False), list(s["paused"].values())))
+        list(ex.map(lambda e: set_job(e, False, "controller stop: thaw everything"), list(s["paused"].values())))
     for e in s["paused"].values():
         note_resume(s, e, now)
     n = len(s["paused"])
@@ -761,7 +777,7 @@ def _tick(prev_cpu, dry):
     for k, j in jobs.items():
         if hold_step(s, k, j, listed, now):
             if not dry and not (j["frozen"] and j["paused_c"] == len(j["containers"])):
-                set_job(j, True)
+                set_job(j, True, "hold (ot_fairshare hold / listed)")
             others.append(j)
             continue
         ours = k in s["paused"]
@@ -817,8 +833,8 @@ def _tick(prev_cpu, dry):
                 e["units"], e["containers"] = j["units"], j["containers"]
         save_state(s)                                  # intent first: a crash can never lose a paused job
         with cf.ThreadPoolExecutor(8) as ex:
-            list(ex.map(lambda j: (set_job(j, False), beat()), resume))
-            list(ex.map(lambda j: (set_job(j, True), beat()), todo))
+            list(ex.map(lambda j: (set_job(j, False, "resume: kept by the plan (slot or rotation)"), beat()), resume))
+            list(ex.map(lambda j: (set_job(j, True, ("memory guard (avail %d GB)" % mem_avail_gb()) if j["key"] in memset else ("cpu cap %d thr%s" % (cap, ", rotated" if j.get("rotated") else ""))), beat()), todo))
         # a slot holder also gets the default CPU weight (stage-2 containers start at 128 = about a fifth of a stage-1 job)
         raised = set(s.get("eco_shares", []))
         for n in [n for j in items if j.get("slot") for n in j["containers"] if n not in raised]:
