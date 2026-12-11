@@ -1,20 +1,20 @@
 # class	owner lane (most rows of the class; lane name, not a job id: lanes add a job id here when a job runs) RECORDS-HYGIENE 12-10 from MARKS-TO-CLEAR.tsv
-die-obligation	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (nothing launched; DIE-QC says it is overloaded)
-keepout	lane:HEAD-FIX a3450764fece48f84 (HEAD rows; jobs layers2-serdesflip oth-ubuntu-2467736-1796978329, layers2-spnend3, layers2-hdctlb4); QC-CL622B abf8c0026509c244d (QC: no clearing job yet; coordinate census exists for 36 of 39 units; fix wave not launched; cbn_q00__cl622f65d2 via route arms oth-ubuntu-3161428-1796971702, oth-ubuntu-3215648-1796971836 on epyc14 and oth-ubuntu-11695-1796960822 on epyc10); PLACE-S81-SVC ad952e66977adc866 (S81: no job yet; 4 of 22 rows tagged to it, the others S81-SVC/S81-DSDV/S81-WIDEN-BIND/S81-SERDES; route = move each spot 4.32 um off the tap column then ECO); KV: PLACE-KV declined (the 6 rows are tagged KV-DISPATCH hroot and KV-AREA for qkd_ectlk_q0..q3 and qkd_hr_core_tx): KV-AREA a7721fd6e05af3124 owns, no job yet
-layout-to-replace	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
-mdrc-recheck	lane:HEAD-FIX a3450764fece48f84 (job id requested)
-old-stack	lane:KV-AREA a7721fd6e05af3124 (was KV-DISPATCH, not live; job id requested)
-router-DRC>0	lane:S81-WIDEN-BIND successor a59551a93e7971113 (job id requested)
-equivalence-unproven	NO JOB, NO LIVE OWNER KNOWN: DIE-QC handed 13 units to QC-EQUIV (new lane, liveness unknown); COORD to reassign if not live
-not-equivalent	NO JOB, NO LIVE OWNER KNOWN: DIE-QC handed 5 units to QC-EQUIV (new lane, liveness unknown); COORD to reassign if not live
+die-obligation	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (ties/relay/receipts; nothing launched; DIE-QC overloaded)
+keepout	lane:QC rows: QC-KEEPOUT (new lane, COORD 12-11; will message unit ids; QC-CL622B census exists for 36 of 39 units, no fix launched; cbn_q00__cl622f65d2 via route arms oth-ubuntu-3161428-1796971702, oth-ubuntu-3215648-1796971836, oth-ubuntu-11695-1796960822). HEAD rows: HEAD-FIX a3450764fece48f84: no job for the keepout mark itself (layers2-serdesflip oth-ubuntu-2467736-1796978329 targets hd_serdes DRC markers, not keepout; layers2-spnend3 is a proof on a copy; layers2-hdctlb4 is hd_ctl ARM B); spot-clean and signed already: hd_spn_wshim_rx, hd_turn_a, hd_spn_eshim_rx, hd_st_m; COORD asked HEAD-FIX to rank the rest and launch up to two example arms on epyc9. S81 rows: PLACE-S81-SVC ad952e66977adc866: no job yet (4 of 22 rows tagged to it; others S81-SVC/S81-DSDV/S81-WIDEN-BIND/S81-SERDES). KV rows: KV-AREA a7721fd6e05af3124 (PLACE-KV declined; rows tagged KV-DISPATCH hroot, KV-AREA qkd_ectlk_q0..q3 and qkd_hr_core_tx): no job yet
+layout-to-replace	lane:COL-CREDIT affd94c22186a5ed6: about 19 of 81 S81 units have a live arm (driver pids: pv082a7609 1368728 epyc9, pvcc166a6d 1399024 epyc7, clac068e56 1434312 epyc9, pv0012ba28 1468015 epyc7; resumed on epyc7: pv11b73b67, pvd2159f4a, pva2793873); about 60 no job
+mdrc-recheck	lane:HEAD-FIX a3450764fece48f84: NO JOB (hd_lep0N_w b51199abd078 is stage-1 only; needs the macro GDS)
+old-stack	lane:KV-AREA a7721fd6e05af3124: NO RUNNING JOB (rebuilds queue behind hub_Wi/pv2 on plan 51f8705223e97107; unit ids to follow)
+router-DRC>0	lane:S81-WIDEN-BIND successor a59551a93e7971113: t16 -> oth-ubuntu-2342730-1796922464; t5 kv_leaf and t25__cl55642d17 no job
+equivalence-unproven	lane:PENDING (owner 12-10), no job needed
+not-equivalent	lane:PENDING (owner 12-10), no job needed
 signed-source-unverified	lane:RECORDS-HYGIENE
-slot-fit	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (7 of 10 wait for the die tap view; slw_sc_v1__cl64543eaf__cl4590432d needs its stage-1 export record)
-PRL	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
+slot-fit	lane:waits for die tap view (DIE-QC a793d85ef2e3d28bd); no job
+PRL	lane:COL-CREDIT affd94c22186a5ed6: same arms cover only the overlap; the rest no job
 gate-unverifiable	lane:RECORDS-HYGIENE
-merged-deck-not-run	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
-no-die-bay-readback	lane:S81-WIDEN-BIND successor a59551a93e7971113 (job id requested)
-open-pins-cfg7_seq	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
-pin-moved	lane:S81-WIDEN-BIND successor a59551a93e7971113 (job id requested)
-repair-controls-unproven	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
-slot-not-checked	lane:KV-AREA a7721fd6e05af3124 (was KV-DISPATCH, not live; job id requested)
-parameters-default	lane:KV-AREA a7721fd6e05af3124 (job id requested)
+merged-deck-not-run	lane:COL-CREDIT affd94c22186a5ed6: no job (MDRC-CORES' job, no id known)
+no-die-bay-readback	lane:S81-WIDEN-BIND successor a59551a93e7971113: t16 oth-ubuntu-2342730-1796922464; t44 chain st44-bay2 bind oth-ubuntu-2341674-1796922462; t5 chain st5-t2r; t29 chain st29-t2; t60 route done; no job for 12 units (t10 t13 t17 t24__cl81374cd8 t27 t28 t31 t34 t35 t65 t68 t71)
+open-pins-cfg7_seq	lane:COL-CREDIT affd94c22186a5ed6: no job (pilot oth-ubuntu-3181583-1796884194 stopped; waits for MDRC pin list); recut-view re-routes are the only live path
+pin-moved	lane:S81-WIDEN-BIND successor a59551a93e7971113: no job for t1 t11 t25__cl431c660f t26 t53__clb66fa5cb (die lane decides plan vs database first)
+repair-controls-unproven	lane:COL-CREDIT affd94c22186a5ed6: no job
+slot-not-checked	lane:KV-AREA-HUB ae4d82f17a5be4210: check-only DIE-FIT pin dump on varP5 plan, job id to follow
+parameters-default	lane:KV-AREA a7721fd6e05af3124: NO JOB (needs the recompiled pair image; no lane has it)
