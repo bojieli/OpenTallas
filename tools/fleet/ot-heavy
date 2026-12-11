@@ -136,7 +136,14 @@ while :; do
   # v8: the gate decides (class size of the request, charge of every running unit, the 25 % rule, the real floor)
   _thread_cap_factor=$(ot_heavy_thread_cap_factor)  # re-evaluate after this attempt reads host config
   [ "${OT_HEAVY_DIECLASS:-1}" = 0 ] && _dieclass=0
+  # MEMPOLICY_1210 (COORD 12-10, FLEET-OPS-R5): the die-class bypass stays for small die-level work (binds / gates / compose, owner rule 11-24); a die-class
+  # job that asks for more than DIE_BYPASS_MAX_GB (default 16; 0 = no limit) is admitted by memory like every other job (it keeps nice 0, oom_score_adj and its die cap)
+  _dieby=0
   if [ "$_dieclass" = 1 ]; then
+    _dbm="${DIE_BYPASS_MAX_GB:-16}"; _mi="${MEM%%.*}"
+    if [ "${_dbm:-0}" = 0 ] || { [[ "$_mi" =~ ^[0-9]+$ ]] && [ "$_mi" -le "$_dbm" ]; }; then _dieby=1; fi
+  fi
+  if [ "$_dieby" = 1 ]; then
     GATE="OK $MEM die | DIECLASS_1125: die-level job admitted at once (no memory / load / CPU check; no MemoryMax, oom_score_adj -1000, nice 0)"
   else
   GATE=$(THREAD_CAP_FACTOR="$_thread_cap_factor" timeout -k 2 30 /usr/local/bin/ot-heavy-reconcile --gate "$MEM" -- "$@" 2>/dev/null)

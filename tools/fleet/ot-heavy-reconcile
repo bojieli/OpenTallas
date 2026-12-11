@@ -1775,12 +1775,25 @@ def charge_gb(estimate, stated):
     return max(estimate, math.ceil(float(stated))) if conf("CHARGE_STATED") else estimate
 
 
+def host_total_gb():
+    """host MemTotal in GB (0 when unreadable), from the same meminfo() the gate uses: the small lane closes under 10 % of it (MEMPOLICY_1210)"""
+    try:
+        return float(meminfo()[0])
+    except Exception:
+        return 0.0
+
+
 def small_lane(mem, avail, small_running, headroom, small_gb, small_max, floor_gb):
     """SMALL_JOB lane (ADMIT-TUNE-1 11-14 COORD): a job of <= small_gb GB (kit gens, binds) is admitted while MemAvailable - its size stays above
     max(headroom / 2, floor_gb [earlyoom 3% trigger + margin]) and fewer than small_max small jobs run on the host; routes keep the full reserve.
     -> (admit, why)"""
     if small_gb <= 0 or mem > small_gb:
         return False, ""
+    # MEMPOLICY_1210 (COORD 12-10): the small lane queues instead of admitting while MemAvailable is under 10 % of the host (epyc7 12-10 05:15 UTC: 38 small admits
+    # in 77 min, then earlyoom at 3 %)
+    _tot = host_total_gb()
+    if _tot and avail < 0.10 * _tot:
+        return False, f"small lane closed: MemAvailable {avail:.0f} GB < 10% of {_tot:.0f} GB (MEMPOLICY_1210)"
     if small_running >= small_max:
         return False, f"small lane full ({small_running} of {small_max:g} small jobs running)"
     need = max(headroom / 2.0, floor_gb)

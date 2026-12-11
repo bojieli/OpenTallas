@@ -53,6 +53,9 @@ class Peak(unittest.TestCase):
 
 
 class SmallLane(unittest.TestCase):
+    def setUp(self):    # MEMPOLICY_1210: the lane closes under 10 % MemAvailable of the host; these direct calls assume a 300 GB host
+        p = patch.object(R, "host_total_gb", return_value=300.0); p.start(); self.addCleanup(p.stop)
+
     def test_small_job_admitted_above_half_headroom_and_floor(self):
         ok, why = R.small_lane(4, 80.0, 2, 64.0, 8.0, 6.0, 36.0)
         self.assertTrue(ok, why)
@@ -70,7 +73,7 @@ class SmallLane(unittest.TestCase):
         units = [("u%d" % i, 48.0, "route", 5.0) for i in range(10)]               # growth reserve far above free: a route job would be held
         d = tempfile.mkdtemp()
         with patch.dict(os.environ, env), patch.object(R, "D", d), patch.object(R, "classify", return_value="gen"), patch.object(R, "sizes", return_value={}), \
-                patch.object(R, "meminfo", return_value=(1000.0, 60.0)), patch.object(R, "peak_history", return_value=HIST), \
+                patch.object(R, "meminfo", return_value=(1000.0, 120.0)), patch.object(R, "peak_history", return_value=HIST), \
                 patch.object(R, "running_units_light", return_value=units), patch.object(R, "read_units", side_effect=AssertionError("slow")):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
