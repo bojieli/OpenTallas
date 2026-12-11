@@ -123337,3 +123337,4 @@ LAUNCH ORDER (after HUB posts the rendered look of the 25 on the bound view: NOT
   chain c (ch_c plan): before 21 errors {geometry 16, hops 2, latency 2, stations 1, schema 0}; after 21 errors, same counts; sorted error lists byte-identical (cmp). 0 port (schema) errors in both.
   ch_p p3_fstart: before 112 errors {schema 112}; after 112 {schema 112}; lists byte-identical (cmp).
   Lists: /srv/opentallas-scratch2/claude/S81-PORTCHECK/g0/{before,after}_ch_c.errs and {before,after}_ch_p.errs; reports g0/*/g0_report.json. Tests on main+patch: test_schema, test_check, test_port_geometry_precheck 70 passed (STACK-TOOLS reproduced). Patch: /srv/opentallas-scratch2/claude/S81-PORTCHECK/port_geometry_precheck.patch (commit efe4e4ef9).
+- 2026-12-11 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 354 GB free

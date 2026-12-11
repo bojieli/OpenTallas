@@ -2791,3 +2791,4 @@
 - 2026-12-11 04:17 PST FLEET watch: epyc10 MemAvailable now 7.4% (8.7% at 04:00, 9.6% at 04:12), the same three units hold 167 GB: leaf__t17 (oth-ubuntu-530154-1796917467, running), svc_pvso_entry__t1 (oth-ubuntu-1523840-1796954635 and oth-ubuntu-2970228-1796958237, PLACE-S81-SVC). Not yet under your 6% line for epyc9-type action; I report again below 5%.
 - 2026-12-11 04:20 PST FLEET epyc8 disk 04:20 PST: 95% used, 384 GB free
 - 2026-12-11 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 380G; epyc14 89% 824G; epyc9 61% 2.8T; epyc10 64% 2.7T; epyc7 69% 2.3T; intel3 69% 1.1T;
+- 2026-12-11 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 354 GB free
