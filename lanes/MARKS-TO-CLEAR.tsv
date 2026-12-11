@@ -376,6 +376,7 @@ S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	merged-deck-not-run	merged deck not
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -390,6 +391,7 @@ S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	merged-deck-not-run	merged deck not
 S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p5__t1__pv35382794	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p5__t1__pv8995e794	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r0_p5__t1__pvb22875c0	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p5__t1__pvbca8d846	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p5__t1__pvc1b82625	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p5__t1__pvc6e5797f	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -455,6 +457,7 @@ S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	merged-deck-not-run	merged deck not ru
 S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__cl49d7a23e__pve273b259	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
