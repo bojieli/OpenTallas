@@ -2749,3 +2749,4 @@
 - 2026-12-11 02:50 PST FLEET epyc8 disk 02:50 PST: 94% used, 447 GB free
 - 2026-12-11 02:50 PST FLEET ALERT delete-guard on epyc7: counted-db WARN (delete not blocked): counted unit FLEET_WARNTEST_UNIT database x.odb (sha256 8828b19af490) is not archived (not in exported_records.txt): /srv/opentallas-scratch2/claude/FLEET-WARNTEST/t1/x.odb;
 - 2026-12-11 02:50 PST FLEET ALERT delete-guard on epyc8: counted-db WARN (delete not blocked): counted unit FLEET_WARNTEST_UNIT database x.odb (sha256 4263a9a5452d) is not archived (not in exported_records.txt): /srv/opentallas-scratch2/claude/FLEET-WARNTEST/t1/x.odb;
+- 2026-12-11 02:50 PST FLEET ALERT delete-guard on epyc9: counted-db WARN (delete not blocked): counted unit FLEET_WARNTEST_UNIT database x.odb (sha256 c2157cdbe3c6) is not archived (not in exported_records.txt): /srv/opentallas-scratch2/claude/FLEET-WARNTEST/t1/x.odb;
