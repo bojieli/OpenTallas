@@ -2689,3 +2689,5 @@
   Move to epyc13: none live (a frozen or running container cannot migrate; a restart on epyc13 loses 1.1-2.1 h of work each). Paused-but-holding: 446203, 392841, 1195547 = 153 GB, the easiest way to free epyc14 memory is for QC-CL622B/QC-CL622 to stop and rerun arms B80 and D on epyc13 (about 1.5 h lost each); I have stopped nothing.
 - 2026-12-11 01:38 PST FLEET epyc14 measured 10-min df: 659.9 -> 644.5 GB in 600 s = 90.2 GB/h (01:28-01:38 PST). This is the whole-disk rate; my file census (mtime in last 10 min) explained only ~50 GB/h (kw43 qwen_compute kit-wave runs ~20, explorer-store-r1/tmp ~18, SIGN-HQ DRC ~5), so about 40 GB/h is not visible as recently modified files (long-open files or temp that is deleted again). Moves of finished data do not slow this; only fewer concurrent route/DRC writers do.
   formG: streams 0,1,3,6,7 done, 2/4/5 still copying, manifest not yet; no source delete until MATCH + HEAD-FIX OK.
+- 2026-12-11 01:40 PST FLEET epyc8 disk 01:40 PST: 94% used, 484 GB free
+- 2026-12-11 01:40 PST FLEET epyc14 MemAvailable 95 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
