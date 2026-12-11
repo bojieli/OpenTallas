@@ -445,6 +445,10 @@ module ot_dsrom_mtp_seq_fan #(
     // event / push that loads it (ef / ep_ from S_SEL of a result event, tq[i] while tq_n counts it), so flits, faults
     // and timing are identical; bits that only ever load a structural constant hold it from reset instead of X.
     parameter integer DATA_RST = 0,
+    // HEAD-CTL 12-10 (owner): number of kept copies of the control reset (rst_c) that clear the token queue tq.  1 = the single
+    // rst_c, netlist unchanged (default, every other die).  K > 1 (hd_ctl: 16): K kept copies (same D rst_q, same cycle), each
+    // clears FLIT/K bits of every tq entry, so no copy drives more than 4 * FLIT / K sync-reset loads (hd_ctl TT -124.78 ps, 53 ends).
+    parameter integer RST_TQ_COPIES = 1,
     // DIE-HEAD-83 11-07 (hd_ctl vF, 0 cycles): opt-in, default 0 = unchanged.  1: the draft compare dsel == et_ is computed
     // in S_PRE from the same ep_e, r_b, r_d, et_ that x_i / r_d / et_ hold in S_EX (x_i[2:0] = (ep_e - r_b)[2:0]) and
     // registered as x_deq, so S_EX starts e_acc from a flop.  e_acc / e_close / e_push_d are only read in S_EX, where
@@ -512,6 +516,10 @@ module ot_dsrom_mtp_seq_fan #(
     wire [MAXU-1:0] rst_u, rst_d;
     (* keep="true",dont_touch="true" *) reg rst_c;
     always @(posedge clk) rst_c <= rst_q;
+    localparam integer RTQ = RST_TQ_COPIES;
+    localparam integer TQW = FLIT / RTQ;
+    initial if (RTQ < 1 || FLIT % RTQ != 0) $fatal(1, "RST_TQ_COPIES must divide FLIT");
+    genvar gt, gq;
     genvar gr;
     generate for (gr = 0; gr < MAXU; gr = gr + 1) begin : g_rp
         (* keep="true",dont_touch="true" *) reg rst_ur;
@@ -876,8 +884,26 @@ module ot_dsrom_mtp_seq_fan #(
     end
     // the token queue and the hold queues have no reset, as in the base form
     integer q;
+    generate if (RTQ == 1) begin : g_tq1
+        always @(posedge clk) begin
+            for (q = 0; q < 4; q = q + 1) if (DATA_RST != 0 && !rst_c) tq[q] <= {FLIT{1'b0}}; else if (w_tq[q]) tq[q] <= e_flit;
+        end
+    end else begin : g_tqk
+        wire [RTQ-1:0] rst_tqw;
+        for (gt = 0; gt < RTQ; gt = gt + 1) begin : g_rtq
+            (* keep="true",dont_touch="true" *) reg rst_t;
+            always @(posedge clk) rst_t <= rst_q;
+            assign rst_tqw[gt] = rst_t;
+        end
+        for (gq = 0; gq < 4; gq = gq + 1) begin : g_tqr
+            for (gt = 0; gt < RTQ; gt = gt + 1) begin : g_s
+                always @(posedge clk)
+                    if (DATA_RST != 0 && !rst_tqw[gt]) tq[gq][gt*TQW +: TQW] <= {TQW{1'b0}};
+                    else if (w_tq[gq]) tq[gq][gt*TQW +: TQW] <= e_flit[gt*TQW +: TQW];
+            end
+        end
+    end endgenerate
     always @(posedge clk) begin
-        for (q = 0; q < 4; q = q + 1) if (DATA_RST != 0 && !rst_c) tq[q] <= {FLIT{1'b0}}; else if (w_tq[q]) tq[q] <= e_flit;
         for (q = 0; q < MAXU * HD; q = q + 1) if (w_hw[q]) u_hq[q] <= e_h;
     end
     // per-user records: same writes in the same order as the base form, enabled by w_app[u]
