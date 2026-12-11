@@ -1,0 +1,1 @@
+- 2026-12-11 05:37 PST DONE [QC-KEEPOUT] ot-run oth-ubuntu-2291981-1796981895 on mighty-parakeet: rc=0 after 14347 s, ended 13:37:17, log /srv/opentallas-scratch2/claude/QC-KEEPOUT/slw_hc1__cl68f9248e__cle683a076/eco-otrun.log, cmd: --mem 72 --threads 8 --hosts epyc13 -- /srv/opentallas-scratch2/claude/QC-KEEPOUT/slw_hc1__cl68f9248e__cle683a076/eco.sh
