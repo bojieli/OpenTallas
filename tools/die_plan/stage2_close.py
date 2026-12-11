@@ -246,7 +246,12 @@ def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_af
     return None
 
 
-def gain(before, after, eps=0.5):
+def neg_sum(c):
+    """pure: the sum of the internal hold slacks below 0 (ps, <= 0): the total hold violation of a database"""
+    return sum(r["ff"] for r in c["hold_internal"])
+
+
+def gain(before, after, eps=0.5, sum_better=False):
     """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends;
     a gate that passed must still pass."""
     def m(c):
@@ -259,6 +264,12 @@ def gain(before, after, eps=0.5):
     if not before["hold_internal"] and after["hold_internal"]:
         return False, "internal hold passed before and fails now (%.2f)" % after["hold_wns"]
     mb, ma, nb, na = m(before), m(after), n(before), n(after)
+    # COORD 12-10 (hd_st_m: worst -29.38 -> -1.91 with 2 -> 5 ends was restored): with sum_better a round that improves the WORST hold slack and
+    # shrinks the total hold violation is progress even when the END COUNT rises; setup must not newly fail (checked above)
+    if sum_better and before["hold_internal"] and after["hold_wns"] >= before["hold_wns"] + eps and neg_sum(after) > neg_sum(before) + eps \
+            and len(after["setup_fail"]) <= len(before["setup_fail"]):
+        return True, "worst hold %.2f -> %.2f, total hold violation %.2f -> %.2f ps, failing ends %d -> %d (accept-sum-better)" % (
+            before["hold_wns"], after["hold_wns"], neg_sum(before), neg_sum(after), len(before["hold_internal"]), len(after["hold_internal"]))
     if after["passed"] or (na < nb and ma >= mb - 1.0) or (ma > mb + eps and na <= nb):
         return True, "margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
@@ -944,7 +955,7 @@ def run(a):
             tried.add(step); st["result"] = failed[step] = "step failed: %s" % res.get("why"); continue
         new = classify(ff2, tt2)
         st["after"] = summary(new)
-        keep, why = gain(cur, new)
+        keep, why = gain(cur, new, sum_better=a.accept_sum_better)
         if step == "pads" and can_affinity(kit, base, a.name):
             tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
             st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
@@ -988,6 +999,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
+    r.add_argument("--accept-sum-better", action="store_true", help="accept a pad round that improves the worst internal hold slack and lowers the total hold violation even if more ends fail (keep it as the next round's base)")
     r.add_argument("--setup-target-ps", type=float, default=None, help="sign-off slack the setup repair aims at (default -37: the session is optimistic after the route, aim lower, e.g. -7)")
     r.add_argument("--hold-guard-ps", type=float, default=0.0, help="pad every internal end whose FF hold slack is below this (a pad route moves neighbours by 1-2 ps); default 0 = failing ends only")
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,setup,register,affinity")

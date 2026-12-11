@@ -1097,3 +1097,21 @@ def test_die_spots_file_is_found_for_head_units_only(tmp_path, monkeypatch):
 def test_die_spot_route_obstructions_cover_every_signal_layer():
     """COORD 12-10: the spot check counts wires on any layer (hd_mesh_e_r2 hits were M2 / M3), so the ECO route obstructs M1-M9, not only the top layers"""
     assert HR.DIE_SPOT_LAYERS.split() == ["M%d" % i for i in range(1, 10)]
+
+
+def _hold_c(slacks, tt=100.0):
+    rows = [dict(end="u/%d/D" % i, start="s/QN", sk="reg", ek="reg", ff=v) for i, v in enumerate(slacks)]
+    return S2.classify(rows, {r["end"]: tt for r in rows})
+
+
+def test_accept_sum_better_keeps_a_round_that_lowers_the_total_hold_violation():
+    """hd_st_m 12-10: worst -29.38 -> -1.91 with 2 -> 5 failing ends: restored by the old rule, accepted with sum_better; a worse total is still restored"""
+    before = _hold_c([-29.38, -0.5])
+    after = _hold_c([-1.91, -1.5, -1.2, -1.0, -0.6])
+    keep_old, _ = S2.gain(before, after)
+    keep_new, why = S2.gain(before, after, sum_better=True)
+    assert not keep_old and keep_new and "accept-sum-better" in why
+    worse = _hold_c([-10.0, -9.0, -8.0, -7.0, -6.0, -5.0])          # worst better, total worse
+    assert not S2.gain(before, worse, sum_better=True)[0]
+    setup_new = _hold_c([-1.0, -1.0], tt=-50.0)                         # a new setup failure is never accepted
+    assert not S2.gain(before, setup_new, sum_better=True)[0]
