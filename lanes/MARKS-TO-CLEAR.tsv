@@ -53,19 +53,23 @@ QC	sle_fw_v2__cl69f5e854	die-obligation	signed: counter source verified epyc7:/s
 QC	sle_st_a_v1__cl67389ecd	die-obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_st_a_v1__cl67389ecd__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local NOT SIGNED profil	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_st_a_v2__pv30dda31f__pv88773f93	die-obligation	signed, merged DRC PASS (2026-11-30, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT passes the -42 gate, internal hold complete 0 violators); counter source file gone, 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_su_c	die-obligation	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original db f5f2206374bc; edited db 2d3912bedd33 (short scan 0, was 7; PG PASS; die bays P	QC-PLACE	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
+QC	sle_su_l1__cl5ea486db	die-obligation	DRC 0 from archived record, UNBOUND (face_guard not run); kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
+QC	sle_su_l1__clc6d66f5b	die-obligation	DRC 0 from archived record, UNBOUND (face_guard not run); port-start hold owed to parent (parent hold, io_hold_parent): port_start_hold_fail=3 worst=-110.26; kitless first sign-off: golden SDC; core_t	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_fe_v1__clfe325744__cl08d14f0d	die-obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local SIGNED 	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	die-obligation	die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08; signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/si	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_st_a_v2__clf4365a62	die-obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_st_a_v2__clf4365a62__eb1e73448b/kit/signoff_eco_1796384155990055121/signoff.json verdict SIGNED	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
+QC	slw_su_l0__cl1e5219ea	die-obligation	DRC 0 from archived record, UNBOUND (face_guard not run); port-start hold owed to parent (parent hold, io_hold_parent): port_start_hold_fail=2 worst=-80.74; kitless first sign-off: golden SDC; core_ta	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	slw_su_l1__cla2a78701	die-obligation	DRC by archived record, UNBOUND; face_guard not run; kitless sign-off (golden SDC from the export; core_taps_ff.sdc diagnostic only)	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
+QC	slw_su_l1__clcc9d0155	die-obligation	DRC 0 from archived record, UNBOUND (face_guard not run); kitless first sign-off: golden SDC; core_taps_ff.sdc diagnostic only	DIE-QC	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 QC	sle_su_l0__cl086d85ba	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	sle_su_l0__cl7a55c676	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
-QC	sle_su_l1__cl5ea486db	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
-QC	sle_su_l1__clc6d66f5b	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
+QC	sle_su_l1__cl5ea486db	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
+QC	sle_su_l1__clc6d66f5b	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	slw_su_l0__cl1a1c1f8f	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
-QC	slw_su_l0__cl1e5219ea	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
+QC	slw_su_l0__cl1e5219ea	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	slw_su_l0__cl76fb247e	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
 QC	slw_su_l1__cla2a78701	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
-QC	slw_su_l1__clcc9d0155	equivalence-unproven	equivalence unproven, some points undecided	QC-STAGE	check-only	undecided compare points: LEC re-run	routed
+QC	slw_su_l1__clcc9d0155	equivalence-unproven	equivalence unproven, some points undecided	QC-EQUIV	check-only	undecided compare points: LEC re-run	signed
 QC	cbn_q00__cl622f65d2	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
 QC	sle_fe_v1__cl1cbb7497	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_fe_v1__cl8210183c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -87,7 +91,7 @@ QC	sle_st_a_v2__pv30dda31f__pv88773f93	keepout	die keepout violated	QC-PLACE	ECO
 QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_st_a_v2__pv4242de79	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	sle_stm_v3	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	sle_su_l1__clc6d66f5b	keepout	die keepout violated	QC-STAGE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
+QC	sle_su_l1__clc6d66f5b	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_fe_v1__cl95cd1d0c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_fe_v1__clfe325744__cl08d14f0d	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_fe_v1__clfe325744__cldb4efe33	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
@@ -102,7 +106,7 @@ QC	slw_st_a_v1__clb036e152	keepout	die keepout violated	QC-PLACE	ECO	die keepout
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v2__cl9f076a5c	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	slw_st_a_v2__clf4365a62	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-QC	slw_su_l1__clcc9d0155	keepout	die keepout violated	QC-STAGE	ECO	die keepout / clock-reset reservation conflict (die lane)	routed
+QC	slw_su_l1__clcc9d0155	keepout	die keepout violated	QC-PLACE	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 QC	cbf_q00__cl1b5a6458	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	cbf_q00__cl870de686	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	cbf_q01	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -134,7 +138,7 @@ QC	sle_stm_v2__cl55be2264	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE
 QC	sle_stm_v2__cl7b3062fa	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	sle_su_l0__cl086d85ba	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
 QC	sle_su_l0__cl7a55c676	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
-QC	sle_su_l1__clc6d66f5b	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
+QC	sle_su_l1__clc6d66f5b	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v2__cl8537f156	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v2__cl8f84514c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_fw_v3	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
@@ -145,9 +149,9 @@ QC	slw_st_a_v2__cl9f076a5c	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-
 QC	slw_st_a_v2__clf4365a62	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL,PINFACE-AT-EDGE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_stm_v1__cle34a73c3	layout-to-replace	PD-LINT HIGH: LONG-RESET-LEG	QC-PLACE	re-route	replacement layout of the block (owner of the type)	routed
 QC	slw_su_l0__cl1a1c1f8f	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
-QC	slw_su_l0__cl1e5219ea	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
+QC	slw_su_l0__cl1e5219ea	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_su_l0__cl76fb247e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
-QC	slw_su_l1__clcc9d0155	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE	QC-STAGE	re-route	replacement layout of the block (owner of the type)	routed
+QC	slw_su_l1__clcc9d0155	layout-to-replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	tt_ctlm	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,PINFACE-AT-EDGE	QC-PLACE	re-route	replacement layout of the block (owner of the type)	signed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'	QC-PLACE	ECO	route-step or fresh check_drc violations to repair	routed

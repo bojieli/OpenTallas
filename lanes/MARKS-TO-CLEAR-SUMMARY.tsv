@@ -7,7 +7,7 @@ HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
 QC	layout-to-replace	46	re-route
 QC	keepout	37	ECO
-QC	die-obligation	24	ECO
+QC	die-obligation	28	ECO
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	7	re-route
 QC	router-DRC>0	2	ECO

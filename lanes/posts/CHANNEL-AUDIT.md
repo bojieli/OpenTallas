@@ -16,3 +16,9 @@
 - 12-10 23:39 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
 - 12-10 23:40 PST ARM | PVG_D | 43.2 | 17.5 (south macro rows (y<197) inter-block min; acro.g_fit.g_lane\[0\].u_mem|0_g_replica_g_writer_1_u_mem; x<260 part min 37.56; whole-die inter-block min 17.28) | MISS | 3_place.odb 8 ch |
 - 12-10 23:40 PST ARM | PVG_E | 43.2 | 17.5 (south macro rows (y<197) inter-block min; acro.g_fit.g_lane\[0\].u_mem|0_g_replica_g_writer_1_u_mem; x<260 part min 37.56; whole-die inter-block min 17.28) | MISS | 3_place.odb 8 ch |
+- 12-11 00:41 PST ARM | v1t72-1210 t72 | 23.76 | 23.38 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | MISS | 4_1_cts.odb 7 ch |
+- 12-11 00:41 PST ARM | v2t72-1210 t72 | 30.24 | 32.02 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | PASS | 4_1_cts.odb 7 ch |
+- 12-11 00:41 PST ARM | v3t72-1210 t72 | 38.88 | 40.66 (lane-macro min; u_u_lf1_u_rxsb|u_u_lf1_u_vp_g_ln_7_u_l) | PASS | 4_1_cts.odb 7 ch |
+- 12-11 00:41 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
+- 12-11 00:41 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
+- 12-11 00:41 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
