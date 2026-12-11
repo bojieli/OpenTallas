@@ -2896,3 +2896,71 @@
 - 2026-12-10 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 46/224 thr, free 7, load 52, 633 GB;epyc7 192/192 thr, free 10, load 171, 229 GB;epyc8 121/192 thr, free 23, load 116, 409 GB;epyc9 186/192 thr, free 21, load 168, 290 GB;epyc10 177/192 thr, free 22, load 166, 325 GB;epyc13 98/192 thr, free 15, load 85, 636 GB;epyc14 192/192 thr, free 9, load 184, 453 GB;intel3 167/224 thr, free 19, load 146, 406 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-10 19:05 PST HOST-REPORT 2026-12-10 19:05 | tolera L66.13/112 units0 free542G | loved- L96.37/96 units56 free2934G | outgoi L183.59/96 units59 free886G | renewe L166.58/96 units62 free3264G | civil- L159.58/96 units59 free2797G | mighty L24.10/96 units24 free2830G | exact- L139.02/96 units45 free923G | helped L111.06/112 units48 free1512G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-10 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 56/224 thr, free 7, load 59, 483 GB;epyc7 99/192 thr, free 11, load 97, 75 GB;epyc8 186/192 thr, free 24, load 194, 191 GB;epyc9 180/192 thr, free 21, load 153, 359 GB;epyc10 179/192 thr, free 21, load 161, 271 GB;epyc13 29/192 thr, free 14, load 25, 760 GB;epyc14 146/192 thr, free 7, load 134, 626 GB;intel3 132/224 thr, free 20, load 118, 325 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+
+- 2026-12-10 19:14 PST FLEET keep-marker audit + renew R41 (COORD G44-all): scanned lane-entry (depth 2) and lane (depth 1) .ot-keep-until on epyc7/8/9/10/13/14/intel3 + hub; applied: renewed expired/wrong-format/under-6h markers to now+47 h, added a +47 h marker to every entry of the critical lanes (DIE-S1-OTHERS, DIE-QC, QC-TILES, explorer-store-r1, EXPLORER-PACKS, HEAD-CTL, LAYERS2, AUTO-CLOSE, COLMERGE-PREP, CHANNEL-AUDIT, QC-REPIN, QC-CL622, COL-CREDIT, PLACE-KV, PLACE-S81-LEAF, PLACE-S81-SVC, HEAD-FIX, PC-REBUILD, SIGN-QC-HEAD, S81-COLMERGE, QC-TOOLS) that was written in the last 48 h and had no valid marker (a marker on a stale entry is never renewed). Hourly renew: hub cron :50 runs ~/bin/keep_renew_all.sh --apply (markers under 6 h to expiry are renewed while the entry is still being written).
+  - loved-redfish: renewed 1, added 22: {'CRIT-NO-MARKER': 22, 'expiring<6h': 1}
+      expiring<6h QC-STAGE/su_rehard/.ot-keep-until
+  - outgoing-giraffe: renewed 2, added 17: {'CRIT-NO-MARKER': 17, 'expiring<6h': 2, 'ahead>48h(capped': 1}
+      expiring<6h COORD/leaf-t11-native-port-seats-1210/.ot-keep-until
+      expiring<6h COORD/pv858fb2ba-native-pg-source-1210/.ot-keep-until
+      ahead>48h(capped by mtime) KV-AREA/hgiland/.ot-keep-until
+  - renewed-glider: renewed 4, added 115: {'CRIT-NO-MARKER': 115, 'expiring<6h': 3, 'wrong-format': 1}
+      expiring<6h COORD/pv45d0c698-native-pg-source-1210/.ot-keep-until
+      expiring<6h PLACE-S81-LEAF/st14-slot/.ot-keep-until
+      wrong-format PLACE-S81-LEAF/t33-corridor-reset-1210/.ot-keep-until
+      expiring<6h QC-STAGE/su_rehard/.ot-keep-until
+  - civil-redfish: renewed 1, added 14: {'CRIT-NO-MARKER': 14, 'ahead>48h(capped': 8, 'expired': 1}
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8c-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8d-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8e-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8f-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v4r-wrongway0-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v7-sramshift-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v8-respot-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v9-pgcolumn-1210/.ot-keep-until
+      expired ft-keeptest-767985/marked/.ot-keep-until
+  - mighty-parakeet: renewed 5, added 31: {'CRIT-NO-MARKER': 31, 'expiring<6h': 5}
+      expiring<6h COL-CREDIT/fix2/.ot-keep-until
+      expiring<6h COL-CREDIT/fix4/.ot-keep-until
+      expiring<6h COORD/gunit-t1-native-pg-1210/.ot-keep-until
+      expiring<6h COORD/pv11b6518d-native-pg-1210/.ot-keep-until
+      expiring<6h S81-WIDEN-BIND/.ot-keep-until
+  - exact-sole: renewed 2, added 11: {'CRIT-NO-MARKER': 11, 'expiring<6h': 2, 'ahead>48h(capped': 7}
+      expiring<6h COORD/pv91095415-native-short-1210/.ot-keep-until
+      expiring<6h COORD/pve3ab90e7-native-pg-e14-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-CTL/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-FIX/.ot-keep-until
+      ahead>48h(capped by mtime) LAYERS2/.ot-keep-until
+      ahead>48h(capped by mtime) PC-REBUILD/.ot-keep-until
+      ahead>48h(capped by mtime) QC-TILES/.ot-keep-until
+      ahead>48h(capped by mtime) QC-TOOLS/.ot-keep-until
+      ahead>48h(capped by mtime) SIGN-QC-HEAD/.ot-keep-until
+  - helped-puma: renewed 3, added 18: {'CRIT-NO-MARKER': 18, 'wrong-format': 3}
+      wrong-format LAYERS2/cbf-slot-relay-1210/.ot-keep-until
+      wrong-format QC-STAGE/c5f_compute_cobind_1210/.ot-keep-until
+      wrong-format QC-STAGE/crh_parent_cl92_1210/.ot-keep-until
+  - tolerant-swine: renewed 2, added 25: {'CRIT-NO-MARKER': 25, 'expiring<6h': 2}
+      expiring<6h COL-CREDIT/fix2/.ot-keep-until
+      expiring<6h COL-CREDIT/fix4/.ot-keep-until
+  - totals: {'CRIT-NO-MARKER': 253, 'expiring<6h': 15, 'ahead>48h(capped': 16, 'wrong-format': 4, 'expired': 1}
+
+- 2026-12-10 ~19:50 PST FLEET WASTE MEASURE (read-only; EXTRACTED = docker stats + docker logs --since 30/60m per container at one instant; ESTIMATE = threads as requested)
+  class | threads | GB | cores burning | containers
+  1 useful (log in 30 min or cpu >=50%) | 667 | 2840 | 404 | 138
+  2 stalled (no log 60 min) | 104 | 407 | 95 | 39
+  3 duplicate/superseded | 4 | 37 | 3 | 2
+  4 paused holding memory | 76 | 329 | 0 | 31
+  5 low-value out-of-scope (S81 leaf stage-2 s2eco, kv3) | 253 | 721 | 102 | 21
+  total | 1104 | 4334 | 604 | 231
+  Per host (threads/GB): epyc7 useful 87/304 stalled 50/156 paused 50/102 oos 32/91; epyc8 u115/472 oos64/233; epyc9 u86/258 oos96/237 p7/103; epyc10 u103/450 oos60/146; epyc13 u28/222 (cap 192); epyc14 u78/205 s38/116 p10/23; intel3 u124/533 s8/73 dup4/37; hub u46/395 p2/87.
+  Top 15 (exact unit ids): epyc8 oth-ubuntu-2852052-1796923235 (74.5 GB), oth-ubuntu-1784275-1796882699 (63.1), oth-ubuntu-4062119-1796793589 (51.5), oth-ubuntu-1784556-1796882699 (44.0); epyc9 oth-ubuntu-696357-1796942042 (49.0), oth-ubuntu-3509894-1796915813 (47.6), oth-ubuntu-159529-1796905971 (47.5), oth-ubuntu-2225785-1796933343 (46.5); epyc7 oth-ubuntu-264651-1796925697 (46.0), oth-ubuntu-267069-1796925702 (44.6), stalled cpu 0: oth-ubuntu-265558-1796925698 (37.9), kv3_hroot oth-ubuntu-268812-1796925705 (34.7); epyc10 oth-ubuntu-3294550-1796936142 (44.4), oth-ubuntu-676760-1796952026 (42.5), oth-ubuntu-1775421-1796943011 (40.2). All S81 leaf stage-2 (class 5) except where noted.
+  Rebalance plan (pause only, by exact unit, on COORD go): pause the two cpu-0 epyc7 units first; pause class-5 units only on hosts where a HEAD/QC stage-2 unit waits (epyc14, intel3, epyc7); rotation resumes paused HEAD/QC at >=64 GB available; epyc13 (28/192 thr, ~460 GB free, NVMe throttled) takes low-I/O waiting HEAD/QC stage-2; hub (46/224) has no queue: send KV rebuilds and waiting stage-2 (lanes/posts/FLEET-STAGE2-WAITING-1210.tsv). Hidden gate (old stage-2 holders, 2 slots) fixed for HEAD/QC at 19:30.
+
+- 2026-12-10 ~20:20 PST FLEET REBALANCE DONE (COORD GO, guardrails kept; pause by exact unit via ot_fairshare hold, nothing killed)
+  Before (19:50): requested 1104 thr / 4334 GB; useful 667 thr / 2840 GB; S81 leaf stage-2 253 thr / 721 GB.
+  Done: (1) held 12 S81 leaf stage-2 units (16 thr each, ~575 GB): epyc8 oth-ubuntu-1784275-1796882699, -1784556-1796882699, -2852052-1796923235, -4062119-1796793589; epyc9 -2225785-1796933343, -3808832-1796947244, -696357-1796942042, -991011-1796950829; epyc10 -1775421-1796943011, -676760-1796952026; epyc7 -264651-1796925697, -267069-1796925702. Skipped (never_pause entries, unchanged): epyc9 -159529-1796905971, -3509894-1796915813; epyc10 -3294550-1796936142. The paused-by-others S81 leaf units on epyc7 (265558, 267682, 268812) stay paused.
+  (2) Stalled: after reading cpu and logs, the 39 "stalled" containers burn cores (tiles_qc8r / tiles_chainSb 4 thr at 350-400 % cpu are running QC/chain jobs that do not log): NOT paused. Duplicate: hd_ctl arm A closer oth-ubuntu-287820-1796948865 already paused (AUTO-CLOSE2 drives); intel3 oth-ubuntu-719042-1796948236 (prd-s2eco hd_lep0N_w, superseded) left running because it is a HEAD unit with log in 60 min.
+  (3) Released 17 in-scope paused units by exact id (kv3_pc/pv/pve/hub_Wi and colcredit_merge, 1 thr, under 14 GB): epyc10 238278/238286/238289-1796939086, 61383-1796938711; epyc14 1667913, 1667943, 1668001, 2198930, 2198946, 2198962, 2282563, 2282612, 899123 (colcredit_merge); epyc8 4132722; epyc9 3738180, 3806605, 3878039. Still paused by others (owner lanes decide): big ones on hub (otc- 43 GB, serdes 44 GB), epyc9 otc- 12-22 GB.
+  (4) HEAD/QC stage-2 holders waiting (30 h to 86 h, 30 holders listed by host in my scan): the held units freed ~575 GB; epyc9 avail now 361 GB, epyc14 601 GB, epyc10 245 GB: holders poll every 120 s and start by themselves; old-script S81/KV holders not restarted.
+  After (20:15): running thr epyc7 165/192, epyc8 134, epyc9 138, epyc10 137, epyc14 128, intel3 128/224, epyc13 28/192 (avail 789 GB; NVMe stall: allow GRT/place memory-heavy non-IO only, S81-DSDV-REVIVE pinned to intel3 by its own rule).
+- 2026-12-10 20:05 PST HOST-REPORT 2026-12-10 20:05 | tolera L53.65/112 units0 free518G | loved- L110.46/96 units78 free2830G | outgoi L147.68/96 units65 free752G | renewe L134.73/96 units71 free3217G | civil- L126.24/96 units60 free2750G | mighty L61.14/96 units21 free2801G | exact- L147.76/96 units37 free905G | helped L131.50/112 units50 free1462G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
