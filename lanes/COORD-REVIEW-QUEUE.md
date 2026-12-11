@@ -126473,3 +126473,5 @@ Free space on /srv/opentallas-scratch2 (epyc8): before batch 1 144.8 GB (18:28Z)
 - 2026-12-11 11:09 PST 10:05 hourly: signed any plan 639 | current 495 (was 639/495 at 09:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 11:09 DIE-QC epyc14 scratch2 free 559 GB, falling 45 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
 - 12-11 11:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock i1_pads so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |
+- 2026-12-11 11:10 PST FLEET epyc8 disk 11:10 PST: 94% used, 463 GB free
+- 2026-12-11 11:10 PST FLEET epyc14 scratch2 free 559 GB (< 600): T3 + the 851-tile cut live there; floor alarm

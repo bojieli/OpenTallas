@@ -2967,3 +2967,5 @@
   Clean, pushed and idle (no process, last write over 20 min ago): mq1/wt, S81-EGRESS-BIND/wt, LAYERS2/wt2, FLEET-TRIAGE/wt75, PUSH-GATE/wt-old46g (about 328 GB together). The owner lanes should say whether they still need them; each is re-clonable from GitHub because git shows nothing unpushed. Hub free space: 34.5 GB at 11:03 PST (it jumps between 28 and 34 GB: other writers). The move-candidate table (kw43-wave-1109n, AUTO-CLOSE/snap, SIGN-S81 and others with live use and records pointing in) is still being built.
 - 2026-12-11 11:03 PST FLEET hub scratch2 free is back above 60 GB (74 GB).
 - 2026-12-11 11:07 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.06; load 129.79
+- 2026-12-11 11:10 PST FLEET epyc8 disk 11:10 PST: 94% used, 463 GB free
+- 2026-12-11 11:10 PST FLEET epyc14 scratch2 free 559 GB (< 600): T3 + the 851-tile cut live there; floor alarm
