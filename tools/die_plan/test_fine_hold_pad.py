@@ -32,3 +32,11 @@ def test_cli_roundtrip(tmp_path):
     p = tmp_path / "p.tsv"
     assert F.main(["plan", str(e), "--out", str(p), "--calib-hb4-tt-ps", "132.8"]) == 0
     assert p.read_text().splitlines()[1].split("\t")[5] == "PAD"
+
+def test_setup_floor_gate():
+    # AUTO-CLOSE2 hd_ctl arm A: gate TT >= -42, guard 4 -> floor -38: 55.2 ps room pays an HB2 (79.8 ps TT at scale 1.985)
+    out = F.plan([R("a", -41.45, 55.2)], scale=F.calib_scale(132.8), max_stack=1, setup_floor_ps=-38.0)
+    assert out[0]["verdict"] == "PAD" and out[0]["cell"].startswith("HB2")
+    assert F.plan([R("a", -41.45, 55.2)], scale=F.calib_scale(132.8), max_stack=1)[0]["verdict"] == "SKEW"
+    v = F.judge([R("a", -41, 55)], [R("a", 17.9, -24.0)], setup_floor_ps=-38.0)
+    assert v[0]["verdict"] == "ACCEPT"

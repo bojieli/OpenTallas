@@ -43,10 +43,10 @@ def end_scale(r, default):
     return default
 
 
-def plan(rows, scale=1.0, margin_ps=2.0, max_stack=1, hold_margin_ps=0.0):
+def plan(rows, scale=1.0, margin_ps=2.0, max_stack=1, hold_margin_ps=0.0, setup_floor_ps=0.0):
     out = []
     for r in rows:
-        ff, tt = float(r["ff_hold_ps"]), float(r["tt_setup_ps"])
+        ff, tt = float(r["ff_hold_ps"]), float(r["tt_setup_ps"]) - setup_floor_ps   # room down to the floor (sign-off gate minus guard)
         need = hold_margin_ps - ff
         if need <= 0:
             out.append(dict(end=r["end"], cell="", n=0, est_ff_ps=0.0, est_tt_ps=0.0, verdict="OK"))
@@ -59,16 +59,16 @@ def plan(rows, scale=1.0, margin_ps=2.0, max_stack=1, hold_margin_ps=0.0):
     return out
 
 
-def judge(before, after, hold_margin_ps=0.0):
+def judge(before, after, hold_margin_ps=0.0, setup_floor_ps=0.0):
     b = {r["end"]: r for r in before}
     out = []
     for r in after:
         ff, tt = float(r["ff_hold_ps"]), float(r["tt_setup_ps"])
-        if ff >= hold_margin_ps and tt >= 0:
+        if ff >= hold_margin_ps and tt >= setup_floor_ps:
             v = "ACCEPT"
-        elif tt < 0 and (r["end"] not in b or float(b[r["end"]]["tt_setup_ps"]) >= 0):
+        elif tt < setup_floor_ps and (r["end"] not in b or float(b[r["end"]]["tt_setup_ps"]) >= setup_floor_ps):
             v = "REJECT-SETUP"
-        elif ff < hold_margin_ps and tt >= 0:
+        elif ff < hold_margin_ps and tt >= setup_floor_ps:
             v = "RETRY"
         else:
             v = "REJECT-SETUP"
@@ -90,18 +90,20 @@ def main(argv=None):
     p.add_argument("--scale", type=float, default=None); p.add_argument("--calib-hb4-tt-ps", type=float, default=None)
     p.add_argument("--margin-ps", type=float, default=2.0); p.add_argument("--max-stack", type=int, default=2)
     p.add_argument("--hold-margin-ps", type=float, default=0.0)
+    p.add_argument("--setup-floor-ps", type=float, default=0.0, help="lowest TT setup slack an end may be left at (sign-off gate -42 minus guard 4 = -38); default 0")
     j = sub.add_parser("judge"); j.add_argument("before"); j.add_argument("after"); j.add_argument("--out", required=True)
     j.add_argument("--hold-margin-ps", type=float, default=0.0)
+    j.add_argument("--setup-floor-ps", type=float, default=0.0)
     a = ap.parse_args(argv)
     if a.cmd == "plan":
         scale = a.scale if a.scale is not None else (calib_scale(a.calib_hb4_tt_ps) if a.calib_hb4_tt_ps else 1.0)
-        res = plan(read(a.ends), scale, a.margin_ps, a.max_stack, a.hold_margin_ps)
+        res = plan(read(a.ends), scale, a.margin_ps, a.max_stack, a.hold_margin_ps, a.setup_floor_ps)
         write(a.out, res, ["end", "cell", "n", "est_ff_ps", "est_tt_ps", "verdict"])
         cnt = {}
         for r in res: cnt[r["verdict"]] = cnt.get(r["verdict"], 0) + 1
         print("FINE_HOLD_PAD plan scale %.3f ends %d %s" % (scale, len(res), cnt))
         return 0
-    res = judge(read(a.before), read(a.after), a.hold_margin_ps)
+    res = judge(read(a.before), read(a.after), a.hold_margin_ps, a.setup_floor_ps)
     write(a.out, res, ["end", "ff_hold_ps", "tt_setup_ps", "verdict"])
     cnt = {}
     for r in res: cnt[r["verdict"]] = cnt.get(r["verdict"], 0) + 1
