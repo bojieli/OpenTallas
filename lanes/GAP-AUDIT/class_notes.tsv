@@ -1,0 +1,19 @@
+class	owner	first_seen	next_action
+PAUSED-IN-*		2026-12-07 00:10 (fairshare start)	none while fairshare rotates; if same_as_prev_run stays high for 2 runs (6 h) the family is starved: raise its tier or free route slots (see ROUTE-CAPACITY-ON-QC-DIE-TILES)
+RUNNING-IN-*			watch; row is a problem only when same_as_prev_run = units on the next run
+SILENT-3H-*			owner reads the log named in GAP-UNITS; stop or resume from last stage
+KIT-GENERATION-ON-HUB			check hub gen/lint clients are advancing (scheduler 'updated' time in GAP-UNITS); hub load is the limiter for these, not the hosts
+SCHEDULER-SAYS-RUNNING-NO-PROCESS			if still listed on the next run: scheduler row is stale (job gone, row RUNNING): requeue from last stage (stage1_resume.py)
+QUEUED-NOT-ADMITTED			memory admission; no action unless same on next run
+DEAD-KIT-PREFLIGHT-FAIL		2026-12-06 20:33 (R13 item 8: gP1c kits)	one lane fixes the KIT_PREFLIGHT issue (R13: grt_pg_replay.tcl not staged) for the whole class and requeues; KV pv/pc have no live lane
+DEAD-KIT-INPUT-OR-SNAPSHOT-MISSING			restore the missing input named in GAP-UNITS (KV-HGHI-CLO... path / kit snapshot rc 255) and requeue
+DEAD-OOM-KILLED-NOT-RELAUNCHED			requeue with the measured memory; scheduler marked INFRA but no client exists
+DEAD-TOOL-ERROR-*			design fix (macro/bank overlap): owner lane of the family
+DEAD-AFTER-*			read the log named in GAP-UNITS; resume from the last stage file
+ROUTED-DB-NO-STAGE1-RECORD			run short scan + PG + export on the routed database now (stage 1 is exactly this); do not wait for timing
+NEVER-STARTED-S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER			COL-CREDIT: these 13 are credited only by tile composition; no kit will ever start; needs the seam merge (S81-COLUMN-SEAM-MERGE-NEVER-RUN)
+NEVER-STARTED-*			no kit, no queue row: launch or state why not
+ROUTE-CAPACITY-ON-QC-DIE-TILES-THAT-SHORT	DIE-QC	2026-12-07 00:19	CORRECTED 12-09 (DIE-QC via COORD): the short counts of this row are the OLD pass-1 recipe; on the new recipe 378 tiles are done with 583 violations (1.5 per tile, was about 39) and only 24 tiles still show a Short. Owner DIE-QC; no capacity action (do not pause or move the DIE-S1-OTHERS / CODEX3-QCSEAM route containers for this row)
+DEAD-AFTER-CTS-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
+DEAD-AFTER-GRT-*	S81-RESUME aed513059776dc769	2026-12-10 (COORD)	assigned, not yet running (until it posts unit ids)
+DEAD-AFTER-PLACE-NO-ERROR-LINE	KV-PVPC af248df0ddab492f9	2026-12-10 (COORD)	KV-PVPC owns the KV-DISPATCH rows T24/T58 (KV-DISPATCH 7, KV-PVPC 3, PLACE-KV 1)
