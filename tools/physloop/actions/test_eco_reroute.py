@@ -182,3 +182,53 @@ def test_still_there_needs_the_same_rule():
     assert E.still_there([other_rule], orig) == []
     ruleless = {"layer": "M3", "bbox_um": [0.0, 0.0, 1.0, 1.0]}               # no rule on a side: layer + box, as before
     assert E.still_there([ruleless], orig) == [ruleless] and E.still_there([same], [ruleless]) == [same]
+
+
+REPORT = ("violation type: Short\n  srcs: a b\n  bbox = ( 1.0, 1.0 ) - ( 2.0, 2.0 ) on Layer M3\n"
+          "violation type: Metal Spacing\n  srcs: c d\n  bbox = ( 5.0, 5.0 ) - ( 6.0, 6.0 ) on Layer M4\n")
+
+
+def test_route_report_missing_or_empty_is_a_note_not_a_crash(tmp_path):
+    ms, note = E.route_report_markers(str(tmp_path / "nope.rpt"))
+    assert ms == [] and "missing" in note
+    e = tmp_path / "empty.rpt"; e.write_text("")
+    ms, note = E.route_report_markers(str(e))
+    assert ms == [] and "empty" in note
+    f = tmp_path / "r.rpt"; f.write_text(REPORT)
+    ms, note = E.route_report_markers(str(f))
+    assert len(ms) == 2 and note == "" and E.route_report_markers(None)[0] == []
+
+
+def test_originals_are_the_seed_check_drc_markers_not_the_two_shorts():
+    """T45-31: an empty route report (or --rip-only) must not narrow the originals to the geometry shorts while the seed has 90 check_drc markers"""
+    seed = E.parse_markers(REPORT)
+    shorts = [{"rule": "Short", "layer": "M2", "bbox_um": [9.0, 9.0, 9.5, 9.5], "srcs": []}]
+    got, basis = E.accounting_originals([], seed, shorts)
+    assert basis == "seed-check_drc" and got == seed
+    got, basis = E.accounting_originals(seed[:1], seed, shorts)
+    assert basis == "route-report" and got == seed[:1]
+    got, basis = E.accounting_originals([], [], shorts)
+    assert basis == "geometry-shorts" and got == shorts
+    new = E.parse_markers(REPORT)[1:]                       # one of the seed's markers is gone, one stands
+    assert len(E.still_there(new, got_seed := seed)) == 1 and E.still_there(new, shorts) == []   # against the shorts alone 'original left' would read 0
+
+
+def test_router_residuals_list_their_independent_check_drc_agreement():
+    drt = E.parse_markers(REPORT)
+    check = [{"rule": "Metal Spacing", "layer": "M4", "bbox_um": [5.5, 5.5, 6.5, 6.5], "srcs": []},
+             {"rule": "EOL", "layer": "M3", "bbox_um": [1.5, 1.5, 3.0, 3.0], "srcs": []}]
+    r = E.residual_agreement(drt, check)
+    assert [x["check_drc_agrees"] for x in r] == [True, True] and [x["same_rule"] for x in r] == [False, True]
+    assert E.residual_agreement(drt, [])[0]["check_drc_agrees"] is False
+
+
+def test_improved_needs_nothing_added_no_shorts_and_strictly_fewer_markers():
+    mk = lambda **k: dict(dict(rung="r", edited="/e.odb", added_vs_seed=0, geometry_shorts=0, check_drc_markers=57), **k)
+    assert E.pick_improved([mk()], 90)["check_drc_markers"] == 57
+    assert E.pick_improved([mk(added_vs_seed=1)], 90) is None            # something added
+    assert E.pick_improved([mk(geometry_shorts=2)], 90) is None
+    assert E.pick_improved([mk(geometry_shorts=-1)], 90) is None         # not measured is never a pass
+    assert E.pick_improved([mk(check_drc_markers=90)], 90) is None       # not strictly fewer
+    assert E.pick_improved([mk(edited="")], 90) is None
+    best = E.pick_improved([mk(rung="a", check_drc_markers=70), mk(rung="b", check_drc_markers=57), mk(rung="c", check_drc_markers=57)], 90)
+    assert best["rung"] == "b"

@@ -15,6 +15,7 @@ The input is never modified.  Everything is a report: no gate, no publication, n
   eco_reroute.py plant    --db R.odb --work DIR                                                (control (b): planted short)
 pass = router DRVs 0, 0 geometry shorts on all layers (short_scan.py, also required of an "already clean" seed), no marker added against the seed, no original marker left (post_edit_drc on a clean route reports a few
 standalone-only markers, so the full count alone cannot be 0).
+IMPROVED (T45-32, 12-11) = never APPLIED, exit 1: 0 added vs the seed, 0 geometry shorts, strictly fewer check_drc markers than the seed and a fresh whole-database drc_truth real 0; a pointer to a better database, booked only after an independent fresh drc_truth; every router residual is listed with its check_drc agreement.
 exit 0 = pass (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
 M4 deck line-end markers (merged_drc M4.S.3/4/5) are not router markers: that ladder is tools/die_plan/m4_tip_repair.py."""
 import argparse, collections, hashlib, json, os, re, shlex, shutil, subprocess, sys
@@ -210,6 +211,53 @@ def totals(text):
     return dict(collections.Counter(m["rule"] + " " + m["layer"] for m in parse_markers(text)))
 
 
+def route_report_markers(path):
+    """-> (markers, note) of the router's DRC report named by --drc-rpt.  A report that is missing or empty gives ([], note): never a crash, and
+    never a silent narrowing (see accounting_originals)."""
+    if not path:
+        return [], "no route report given"
+    f = Path(path)
+    if not f.is_file():
+        return [], "route report %s is missing" % path
+    ms = parse_markers(f.read_text(errors="replace"))
+    return ms, ("" if ms else "route report %s has no markers (empty)" % path)
+
+
+def accounting_originals(route_ms, seed_ms, short_ms):
+    """-> (originals, basis): the markers 'original left' is counted against.  T45-31 (HEAD-FIX hd_st_n3_turn / transit refusals 12-11): with an empty
+    or missing route report (or --rip-only) the old code fell back to the 2 geometry shorts, so 'original left 0' meant 'those 2 are gone' while
+    90 check_drc markers of the seed stood.  Order: the router report, else the seed's own check_drc markers, else the geometry shorts."""
+    if route_ms:
+        return list(route_ms), "route-report"
+    if seed_ms:
+        return list(seed_ms), "seed-check_drc"
+    return list(short_ms), "geometry-shorts"
+
+
+def residual_agreement(drt_ms, check_ms):
+    """every router (detail route) residual with whether the independent check_drc of the same database also marks it (same layer, boxes intersect;
+    same_rule says the rule names agree too)"""
+    out = []
+    for m in drt_ms:
+        p = m["bbox_um"]
+        hits = [c for c in check_ms if c["layer"] == m["layer"] and p[0] <= c["bbox_um"][2] and c["bbox_um"][0] <= p[2] and p[1] <= c["bbox_um"][3] and c["bbox_um"][1] <= p[3]]
+        out.append({"rule": m["rule"], "layer": m["layer"], "bbox_um": m["bbox_um"], "check_drc_agrees": bool(hits),
+                    "same_rule": any(c["rule"] == m["rule"] for c in hits)})
+    return out
+
+
+def pick_improved(passes, seed_check_n):
+    """the pass that qualifies for IMPROVED (never APPLIED): no marker added against the seed, 0 geometry shorts, strictly fewer check_drc markers than
+    the seed's own check_drc; of several the one with the fewest markers (first on a tie).  None when no pass qualifies."""
+    best = None
+    for p in passes:
+        n = p.get("check_drc_markers")
+        if p.get("added_vs_seed") == 0 and p.get("geometry_shorts") == 0 and isinstance(n, int) and 0 <= n < seed_check_n and p.get("edited"):
+            if best is None or n < best["check_drc_markers"]:
+                best = p
+    return best
+
+
 def classify_facts(rows):
     """marker facts -> class per marker, by the PHYSLOOP table"""
     out = []
@@ -317,7 +365,10 @@ def cmd_run(a):
     cached = work / "seed_check.rpt"          # of work/seed.odb, only ever written here: a re-run in the same --work keeps it
     seed_rpt = cached.read_text() if cached.is_file() else full_check(kit, seed, a)
     cached.write_text(seed_rpt)
-    route_ms = parse_markers(Path(a.drc_rpt).read_text(errors="replace")) if a.drc_rpt else []
+    route_ms, route_note = route_report_markers(a.drc_rpt)
+    seed_ms = parse_markers(seed_rpt)
+    if route_note:
+        print("SEED NOTE: %s; 'original left' is counted against the seed's own check_drc markers (%d)" % (route_note, len(seed_ms)), flush=True)
     # the router's own report is the DRC of record; a standalone check_drc also marks same-net line ends on a clean route
     # (post_edit_drc), so without a report the check's markers are the originals
     originals = [] if getattr(a, "rip_only", False) else (route_ms or parse_markers(seed_rpt))     # --rip-only: the --rip-nets are the whole job, no marker is a target
@@ -327,7 +378,8 @@ def cmd_run(a):
         seed_ss = short_scan(kit, seed, work / "seed_shorts", a)
         originals = short_markers(seed_ss)
         targets = list(originals)
-    res = {"seed": {"geometry_shorts": None if seed_ss is None else seed_ss.get("shorts", seed_ss.get("error")), "db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
+    acct, acct_basis = accounting_originals(route_ms, seed_ms, originals)
+    res = {"seed": {"original_basis": acct_basis, "geometry_shorts": None if seed_ss is None else seed_ss.get("shorts", seed_ss.get("error")), "db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
                     "by_rule": totals(seed_rpt)}, "passes": []}
     print("SEED route report %d, check_drc %d %s" % (len(route_ms), len(parse_markers(seed_rpt)), totals(seed_rpt)), flush=True)
     if seed_ss is not None and "error" in seed_ss:
@@ -358,7 +410,7 @@ def cmd_run(a):
             added = drc_markers(new) - drc_markers(seed_rpt)
             dm = re.search(r"drvs (\d+)", p["session"])
             n, drvs = len(parse_markers(new)), int(dm.group(1)) if dm else -1
-            added_n, orig_left = sum(added.values()), still_there(parse_markers(new), originals)
+            added_n, orig_left = sum(added.values()), still_there(parse_markers(new), acct)
             ss = short_scan(kit, d / "edited.odb", d, a)
             shorts = ss.get("shorts", -1)                  # -1 = not measured: never a pass
             p.update(geometry_shorts=shorts, short_scan_error=ss.get("error", ""))
@@ -370,7 +422,7 @@ def cmd_run(a):
                 pins_ok = bool(vp.get("ok"))
             p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
             (d / "in.odb").unlink()
-            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d, geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), shorts, p["session"]), flush=True)
+            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d (of %s), geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), acct_basis, shorts, p["session"]), flush=True)
             truth_ok = True
             if drvs == 0 and added_n == 0 and not orig_left and shorts == 0:
                 # DRC-TRUTH 12-08: an ABSOLUTE count of the edited database; a pass needs 0 real candidates (class A / B artifacts are not)
@@ -394,6 +446,33 @@ def cmd_run(a):
                 best_db, best_n = d / "edited.odb", score
         res["best"] = {"db": str(best_db), "markers": best_n}
         if status != "APPLIED":
+            # IMPROVED (T45-32, COORD 12-11): fewer markers, nothing added, no shorts, and a fresh whole-database drc_truth with 0 real candidates.  A pointer
+            # to a better database, NEVER a sign-off and never counted as APPLIED (exit 1): it is booked only after an independent fresh drc_truth of
+            # the whole edited database shows real = 0.
+            imp = pick_improved(res["passes"], len(seed_ms))
+            if imp is not None:
+                try:
+                    tr = drc_truth.run(Path(imp["edited"]), kit.image, a.threads, a.mem)
+                    real = tr["real_candidates"]
+                except Exception as exc:  # noqa: BLE001 - not measured is never an improvement
+                    tr, real = {"error": "%s: %s" % (type(exc).__name__, str(exc)[:160])}, -1
+                d = Path(imp["dir"])
+                drt_res = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
+                chk = parse_markers((d / "check.rpt").read_text(errors="replace") if (d / "check.rpt").is_file() else "")
+                res["improved_candidate"] = {"rung": imp["rung"], "db": imp["edited"], "seed_check_drc_markers": len(seed_ms),
+                                             "check_drc_markers": imp["check_drc_markers"], "drc_truth_real": real,
+                                             "drc_truth": {k: v for k, v in tr.items() if k != "real_first"},
+                                             "router_residuals": residual_agreement(drt_res, chk)}
+                if real == 0:
+                    status = "IMPROVED"
+                    reason = ("IMPROVED, not APPLIED: %d -> %d check_drc markers, 0 added, 0 geometry shorts, fresh drc_truth real 0 at rung %s; "
+                              "a pointer only, book it after an independent fresh drc_truth real=0 on the whole database") % (len(seed_ms), imp["check_drc_markers"], imp["rung"])
+                    best_db = Path(imp["edited"])
+                    res["best"] = {"db": str(best_db), "markers": imp["check_drc_markers"]}
+                    res["improved"] = res["improved_candidate"]
+                    print("ECO_IMPROVED rung %s: %d -> %d check_drc markers, drc_truth real 0, %d router residuals listed" %
+                          (imp["rung"], len(seed_ms), imp["check_drc_markers"], len(res["improved"]["router_residuals"])), flush=True)
+        if status not in ("APPLIED", "IMPROVED"):
             rows = facts(kit, best_db, targets, work / "stuck_facts", a)
             res["stuck"] = [{"class": c, **r} for r, c in zip(rows, classify_facts(rows))]
             reason = "STUCK: " + ", ".join("%s x%d" % kv for kv in collections.Counter(x["class"] for x in res["stuck"]).items())
