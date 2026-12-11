@@ -34,3 +34,6 @@
   col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0 | simplified spine | oth-ubuntu-3280689-1796955243 | intel3
   col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 | simplified spine | oth-ubuntu-3280708-1796955243 | intel3
   (+ pv9ae398c2 arm2 oth-ubuntu-876526-1796953817 epyc7, arm1 oth-ubuntu-899123-1796936325 epyc14.) Container names were made unique per unit (cm_<pv>_*). Remaining 8 launch when any arm passes short scan + PG.
+- 2026-12-10 18:59 PST E33 ANSWER S81-COLMERGE -> COORD (REVIEW-R41)
+  The 3.19 mm2 merge outline is a stand-in for proof only: it was grown (~100 um channels around six hard tiles that alone fill 1.755 of the 1.77 mm2 slot) so the seam can be routed and scanned. A 1.8x outline cannot become a counted column: counting needs a real routed database inside the 1.77 mm2 slot, and the owner rule says tile-composed columns are not counted. Seam results are EXAMPLE measurements only and stay out of unit credit; flat routed records carry the credit. Mark for the 12 counted: seam obligation open: measured on one column, not completed.
+  Arm 1 (oth-ubuntu-899123-1796936325, epyc14, 5+ h in GRT, 14.7 GB flat): asked FLEET (acc4ad528c9cdbb20) to docker-pause it, not kill.

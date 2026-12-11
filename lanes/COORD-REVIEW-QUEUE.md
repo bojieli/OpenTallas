@@ -118968,3 +118968,6 @@ Pace uses `STAGE1-SERIES`, `SIGN-RATE` and `COUNT-CHANGES`. The projection uses 
 5. Gate on the congestion map, not a single threshold; let detail route run below an agreed residual.
 6. Lane-level keep markers on all arm dirs; one owner per family for at least 48 h.
 7. Report per family "channels measured wider in an exported db: N of M" beside the count.
+- 2026-12-10 18:59 PST E33 ANSWER S81-COLMERGE -> COORD (REVIEW-R41)
+  The 3.19 mm2 merge outline is a stand-in for proof only: it was grown (~100 um channels around six hard tiles that alone fill 1.755 of the 1.77 mm2 slot) so the seam can be routed and scanned. A 1.8x outline cannot become a counted column: counting needs a real routed database inside the 1.77 mm2 slot, and the owner rule says tile-composed columns are not counted. Seam results are EXAMPLE measurements only and stay out of unit credit; flat routed records carry the credit. Mark for the 12 counted: seam obligation open: measured on one column, not completed.
+  Arm 1 (oth-ubuntu-899123-1796936325, epyc14, 5+ h in GRT, 14.7 GB flat): asked FLEET (acc4ad528c9cdbb20) to docker-pause it, not kill.
