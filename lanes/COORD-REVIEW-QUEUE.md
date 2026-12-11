@@ -126476,3 +126476,4 @@ Free space on /srv/opentallas-scratch2 (epyc8): before batch 1 144.8 GB (18:28Z)
 - 2026-12-11 11:10 PST FLEET epyc8 disk 11:10 PST: 94% used, 463 GB free
 - 2026-12-11 11:10 PST FLEET epyc14 scratch2 free 559 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 11:10 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 91 GB of 1007, scratch2 free 2631 GB, load 164.64 (hw threads 96), job threads 188/192. Redirect the next launches.
+- 2026-12-11 11:11 PST FLEET fleet-watch ALERT epyc10: MEM<100GB THR>=80%cap. MemAvailable 85 GB of 1007, scratch2 free 2376 GB, load 184.48 (hw threads 96), job threads 182/192. Redirect the next launches.
