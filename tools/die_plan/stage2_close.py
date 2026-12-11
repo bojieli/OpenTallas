@@ -809,7 +809,7 @@ def run(a):
             return 3
         kdir = Path(a.out).resolve() / "kit"
         try:
-            made = KL.build_kit(a.kitless, a.odb, a.sha, kdir, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay) if not (kdir / "KITLESS.json").is_file() \
+            made = KL.build_kit(a.kitless, a.odb, a.sha, kdir, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest) if not (kdir / "KITLESS.json").is_file() \
                 else json.loads((kdir / "KITLESS.json").read_text())
         except KL.KitlessError as e:
             Path(a.out).mkdir(parents=True, exist_ok=True)
@@ -1018,7 +1018,7 @@ def main(argv=None):
     r = sp.add_parser("run")
     r.add_argument("--kit"); r.add_argument("--base"); r.add_argument("--name", required=True)
     r.add_argument("--kitless", metavar="UNIT", help="no kit: build a private kit for this unit from --odb (sha256 --sha), the signed export and donor dirs (kitless.py); first sign-off + closure run on it; --out required")
-    r.add_argument("--odb"); r.add_argument("--sha"); r.add_argument("--spef"); r.add_argument("--allow-missing-overlay", action="store_true", help="kitless: no overlay donor / plan row -> empty overlay, FF hold diagnostic only"); r.add_argument("--plan", help="kitless: plan JSON with the unit row (regenerates a missing FF clock-tap overlay)")
+    r.add_argument("--odb"); r.add_argument("--sha"); r.add_argument("--spef"); r.add_argument("--spef-manifest"); r.add_argument("--allow-missing-overlay", action="store_true", help="kitless: no overlay donor / plan row -> empty overlay, FF hold diagnostic only"); r.add_argument("--plan", help="kitless: plan JSON with the unit row (regenerates a missing FF clock-tap overlay)")
     r.add_argument("--export-root", action="append", default=[]); r.add_argument("--donor", action="append", default=[]); r.add_argument("--macro-root", action="append", default=[])
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)

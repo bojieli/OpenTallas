@@ -120,6 +120,59 @@ def find_named(name, roots, depth=SEARCH_DEPTH):
     return None
 
 
+def capsule_donors(unit, sha, export_roots, dirs, dest):
+    """stage2_kit.tar.gz (signoff.stage2_kit_capsule) beside an export record carries the kit's context files: unpack CTX_FILES of every
+    capsule of this unit (exact-sha dir first) into DEST/<dir> and return those dirs as donors (a capsule of another sha is named by its dir)"""
+    import tarfile
+    caps = []
+    for d in list(dirs):
+        if (Path(d) / "stage2_kit.tar.gz").is_file():
+            caps.append(Path(d))
+    for root in map(Path, export_roots):
+        for d in sorted(root.glob("*/%s__ax_*" % unit)) + sorted(root.glob("%s__ax_*" % unit)):
+            if (d / "stage2_kit.tar.gz").is_file() and d not in caps:
+                caps.append(d)
+    caps.sort(key=lambda d: sha[:10] not in d.name)
+    out = []
+    for d in caps:
+        target = Path(dest) / d.name
+        target.mkdir(parents=True, exist_ok=True)
+        try:
+            with tarfile.open(d / "stage2_kit.tar.gz") as t:
+                for m in t.getmembers():
+                    if m.isfile() and os.path.basename(m.name) in CTX_FILES and m.name.count("/") <= 1:
+                        f = t.extractfile(m)
+                        (target / os.path.basename(m.name)).write_bytes(f.read())
+        except (tarfile.TarError, OSError):
+            continue
+        out.append(target)
+    return out
+
+
+def spef_binding(unit, sha, spef, manifest, design, out, block_names=()):
+    """bind the SPEF to the database: the MANIFEST.json of the archive dir (keyed by the odb sha) names the SPEF sha256; the downloaded file must
+    match it, the dir must be keyed by the odb being timed, and the SPEF header design name must be the block's.  Writes out/SPEF.json."""
+    m = json.loads(Path(manifest).read_text())
+    if m.get("odb_sha256") != sha:
+        raise KitlessError("SPEF manifest %s is keyed by odb %s, not the odb timed (%s): SPEF not used" % (manifest, str(m.get("odb_sha256"))[:12], sha[:12]))
+    want = (m.get("files") or {}).get("6_final.spef")
+    got = sha256_file(spef)
+    if want != got:
+        raise KitlessError("SPEF sha256 %s differs from the manifest's %s" % (got[:12], str(want)[:12]))
+    head = ""
+    with open(spef, "r", errors="replace") as f:
+        for _ in range(60):
+            head += f.readline()
+    import re as _re
+    mm = _re.search(r'\*DESIGN\s+"?([^"\s]+)"?', head)
+    name = mm.group(1) if mm else None
+    if name is not None and name not in [n for n in (design, design.replace("dp_", "", 1), unit, *block_names) if n]:
+        raise KitlessError("SPEF header design %s is not %s" % (name, design))
+    (Path(out) / "SPEF.json").write_text(json.dumps({
+        "spef_sha256": got, "manifest": str(manifest), "manifest_keyed_by_odb_sha256": m.get("odb_sha256"), "odb_timed_sha256": sha,
+        "odb_is_the_units_own": True, "spef_header_design": name, "block_design": design, "record_block_names": [n for n in block_names if n], "unit": unit}, indent=1) + "\n")
+
+
 def synth_sdc_lint(rec):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     ib = (rec.get("policy") or {}).get("insertion_bound") or {}
@@ -174,7 +227,7 @@ def config_mk(design, libs):
             % (design, " ".join("/work/macros/" + n for n in libs["tt"]), " ".join("/work/macros/" + n for n in libs["ff"])))
 
 
-def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False):
+def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False, spef_manifest=None):
     """build the private kit at OUT (must not hold a kit already); -> dict(kit, base, design, sources).  Raises KitlessError."""
     odb, out = Path(odb), Path(out)
     if not odb.is_file():
@@ -193,6 +246,7 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     out.mkdir(parents=True, exist_ok=True)
     src = {"record": str(recdir / "signoff.json") if recdir else "given", "odb": str(odb), "odb_sha256": sha}
     dd = donor_dirs(unit, sha, export_roots, donors) + ([recdir] if recdir else [])
+    dd += capsule_donors(unit, sha, export_roots, dd, out / ".capsule")
     for name in CTX_FILES:
         f = find_named(name, dd, depth=3) if name != "constraint.sdc" else None
         if name == "constraint.sdc":
@@ -271,6 +325,9 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         else:
             link_or_copy(sp, base / "6_final.spef")
         src["spef"] = str(sp)
+    if spef_manifest and (base / "6_final.spef").is_file():
+        spef_binding(unit, sha, base / "6_final.spef", spef_manifest, design, out, [(rec["corners"].get(c) or {}).get("design") for c in ("tt", "ff")])
+        src["spef_binding"] = "SPEF.json"
     res = dict(kit=str(out), base=str(base), design=design, sources=src, ff_hold_unverified=unverified)
     (out / "KITLESS.json").write_text(json.dumps(dict(res, unit=unit, schema="opentallas.kitless.v1"), indent=1) + "\n")
     return res
@@ -287,10 +344,11 @@ def main(argv=None):
     ap.add_argument("--macro-root", action="append", default=[], help="directory searched for child .lib / .lef files")
     ap.add_argument("--spef")
     ap.add_argument("--allow-missing-overlay", action="store_true", help="no donor / plan overlay: write an empty overlay, FF hold diagnostic only")
+    ap.add_argument("--spef-manifest", help="MANIFEST.json of the archive dir the SPEF came from (binds the SPEF sha256 to the odb sha)")
     ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay), indent=1))
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest), indent=1))
     except KitlessError as e:
         print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
         return 3

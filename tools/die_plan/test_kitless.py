@@ -115,3 +115,31 @@ def test_notes_for_missing_overlay_and_borrowed_record(tmp_path):
     assert "FF HOLD UNVERIFIED" in (k / "RECORD_NOTE.txt").read_text() and r["ff_hold_unverified"]
     b = json.loads((k / "BORROWED.json").read_text())
     assert b["borrowed_from_sha_dir"].endswith("2222222222") and b["timed_odb_sha256"] == sha
+
+
+def test_capsule_supplies_sdc_and_overlay(tmp_path):
+    import tarfile
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    exact = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    (tmp_path / "c").mkdir()
+    (tmp_path / "c" / "constraint.sdc").write_text("create_clock -name clk -period 833\\n# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc\\n")
+    (tmp_path / "c" / "core_taps_ff.sdc").write_text("# real overlay\\n")
+    with tarfile.open(exact / "stage2_kit.tar.gz", "w:gz") as t:
+        t.add(tmp_path / "c" / "constraint.sdc", arcname="constraint.sdc")
+        t.add(tmp_path / "c" / "core_taps_ff.sdc", arcname="core_taps_ff.sdc")
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [], [mac])
+    assert (Path(r["kit"]) / "core_taps_ff.sdc").read_text() == "# real overlay\\n"
+    assert "ABSENT" not in str(r["sources"].get("core_taps_ff.sdc"))
+
+
+def test_spef_binding(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    sp = tmp_path / "x.spef"
+    sp.write_text('*SPEF "IEEE 1481-1998"\\n*DESIGN "dp_%s"\\n' % UNIT)
+    man = tmp_path / "MANIFEST.json"
+    man.write_text(json.dumps({"odb_sha256": sha, "files": {"6_final.spef": hashlib.sha256(sp.read_bytes()).hexdigest()}}))
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], spef=sp, spef_manifest=man)
+    assert json.loads((Path(r["kit"]) / "SPEF.json").read_text())["odb_is_the_units_own"]
+    man.write_text(json.dumps({"odb_sha256": "0" * 64, "files": {}}))
+    with pytest.raises(KL.KitlessError, match="keyed by odb"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit2", [exp / "qwen_compute"], [don.parent], [mac], spef=sp, spef_manifest=man)
