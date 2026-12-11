@@ -2886,3 +2886,4 @@
 - 2026-12-11 09:05 PST FLEET epyc13 dirty 92 GB (> 20), D-state procs 26, IO pressure full avg10=13.42
 - 2026-12-11 09:10 PST FLEET epyc8 disk 09:10 PST: 97% used, 241 GB free
 - 2026-12-11 09:20 PST FLEET epyc8 disk 09:20 PST: 97% used, 231 GB free
+- 2026-12-11 09:21 PST FLEET die-memwatch: epyc9 MemAvailable 6% (69 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2534137-1796979387;ot-heavy-exit oth-ubuntu-2584000-1796979561;ot-heavy-exit oth-ubuntu-2584021-1796979561;ot-heavy-exit oth-ubuntu-2601096-1796979597;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t10-1490138 47.46GiB;prd-s2eco-dp_ot_s81sl_leaf__t53__cl958451dd-3552385 46.32GiB;prd-s2eco-dp_ot_s81sl_leaf__t14-298065 50.58GiB;prd-s2eco-dp_ot_s81sl_leaf__t10-829236 47.49GiB;dpkit-hd_lep0N-2601628 47.18GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
