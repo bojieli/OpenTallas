@@ -123674,3 +123674,4 @@ FAILED [AUTOPILOT f80b9ad6d57f] 2026-12-11 06:11:54 PST AUTOPILOT -> KIT-WAVE-12
   - epyc7 pid 2273490 151 h lane TOOL-SINKLAT (last post 150 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 151 h lane TOOL-SINKLAT (last post 150 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-11 06:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-11 06:18 PST DONE 06:18 hourly: 639 any / 495 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
