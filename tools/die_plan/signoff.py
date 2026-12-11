@@ -3945,7 +3945,7 @@ def evaluate(rec, insertion_target=None):
         apply_obligation(rec)
     # OWNER 11-13 R-MINIMAL (default; OT_SIGNOFF_PROFILE=legacy keeps everything above as the verdict): the verdict is
     # DRC 0 + TT setup WNS >= -42 ps + FF hold >= 0; every other check above (and io_hold_parent) is an advisory.
-    # The full legacy verdict/reasons stay in the record as legacy_verdict / legacy_reasons.
+    # The full legacy verdict/reasons stay in the record as legacy_strict_verdict / legacy_strict_reasons (informational; was legacy_verdict / legacy_reasons).
     _SP.apply(rec)
     probe_guard(rec)
     merged_gds_guard(rec)
@@ -4064,7 +4064,7 @@ def summary_line(rec):
         ck = (((((C.get("clock") or {}).get("by_corner") or {}).get(c) or {}).get("pair_skew") or {}).get("checks") or {})
         w = [v.get("worst_abs_ps") for v in ck.values() if v.get("worst_abs_ps") is not None]
         ps[c] = max(w) if w else float("nan")
-    prof = (f" [{rec.get('profile')} profile, legacy {rec.get('legacy_verdict')}, achieved period "
+    prof = (f" [{rec.get('profile')} profile, legacy {_SP.legacy_strict_verdict_of(rec)}, achieved period "
             f"{rec.get('achieved_period_ps')} ps]") if rec.get("profile") == "minimal" else ""
     return (f"{rec.get('name')}: {rec.get('verdict')}{prof} | TT setup {g('setup_tt', 'wns_ps')} | FF hold "
             f"{g('hold_ff', 'wns_ps')} (sdc {g('hold_ff', 'sdc_wns_ps')}) | SS setup (info) {g('ss', 'setup_wns_ps')} | "

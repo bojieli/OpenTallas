@@ -207,7 +207,7 @@ def cmd_run(a):
         if k not in best or (x["period"] or 9e9) < (best[k]["period"] or 9e9):
             best[k] = x
     with (out / "signed_types.tsv").open("w") as f:
-        f.write("die\ttype\tperiod_ps\ttt_wns\tff_hold\tlegacy_verdict\tjob\tjob_status\thost\tpath\tadvisories\n")
+        f.write("die\ttype\tperiod_ps\ttt_wns\tff_hold\tlegacy_strict_verdict\tjob\tjob_status\thost\tpath\tadvisories\n")
         for k in sorted(best):
             x = best[k]
             f.write(f"{x['die']}\t{x['type']}\t{x['period']}\t{x['tt']}\t{x['ff']}\t{x['legacy']}\t{x['job']}\t"

@@ -313,10 +313,26 @@ def pg_connectivity_problem(rec):
                  if str(r).startswith("pg_connectivity:") and "unpowered macro supply pin" in str(r)), None)
 
 
+VERDICT_GOVERNS = ("verdict is the only field that governs counting and export (R-MINIMAL); legacy_strict_verdict / legacy_strict_reasons are the pre-profile "
+                   "strict result, informational only, not enforced; local_verdict / release_qualified govern the LOCAL_PASS_NEEDS_PARENT parent hand-off "
+                   "(autopilot, resign, eco_loop, auto_resign) and kit_wave only annotates its sign-off notice with release_qualified False (no gate)")
+
+
+def legacy_strict_verdict_of(rec):
+    """the pre-profile strict verdict of a record; records written before the 12-11 rename carry it as legacy_verdict"""
+    v = rec.get("legacy_strict_verdict")
+    return v if v is not None else rec.get("legacy_verdict")
+
+
+def legacy_strict_reasons_of(rec):
+    v = rec.get("legacy_strict_reasons")
+    return v if v is not None else rec.get("legacy_reasons")
+
+
 def judge(rec, die=None):
     """R-MINIMAL judgement of one record (does not modify it).
     -> dict(verdict SIGNED|NOT SIGNED, gates, reasons (blocking), advisories, tt_wns_ps, ff_hold_wns_ps, drc,
-            achieved_period_ps, setup_within_tolerance, legacy_verdict)"""
+            achieved_period_ps, setup_within_tolerance, legacy_strict_verdict)"""
     drc, tt, ff, src = metrics(rec)
     die = die or record_die(rec)
     sp, pprob = signed_period_ps(rec), period_problem(rec)
@@ -377,7 +393,7 @@ def judge(rec, die=None):
                 setup_tolerance_ps=tol,
                 achieved_period_ps=achieved_period_ps(tt) if sp is None else sp,
                 signed_period_ps=(sp if sp is not None else PERIOD_PS) if not reasons else None,
-                period_problem=pprob, legacy_verdict=rec.get("verdict"))
+                period_problem=pprob, legacy_strict_verdict=rec.get("verdict"))
 
 
 def short_scan_guard(rec):
@@ -404,12 +420,12 @@ def apply(rec, value=None):
         rec["profile"] = "legacy"
         return rec
     j = judge(rec)
-    rec["legacy_verdict"], rec["legacy_reasons"] = rec.get("verdict"), list(rec.get("reasons") or [])
+    rec["legacy_strict_verdict"], rec["legacy_strict_reasons"] = rec.get("verdict"), list(rec.get("reasons") or [])
     rec.update(verdict=j["verdict"], reasons=j["reasons"], advisories=j["advisories"], profile="minimal",
                profile_gates=j["gates"], internal_hold=j["internal_hold"], achieved_period_ps=j["achieved_period_ps"],
                setup_within_tolerance=j["setup_within_tolerance"], die_period_ps=j["die_period_ps"],
                **({"signed_period_ps": signed_period_ps(rec)} if signed_period_ps(rec) is not None else {}),
-               profile_rule="R-MINIMAL + R-PERIOD (OWNER 2026-11-13)")
+               profile_rule="R-MINIMAL + R-PERIOD (OWNER 2026-11-13)", verdict_governs=VERDICT_GOVERNS)
     return short_scan_guard(rec)
 
 

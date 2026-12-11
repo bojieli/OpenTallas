@@ -825,7 +825,7 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
     if minimal():
         j = _profile_module().judge(physical)
         receipt.update(profile="minimal", advisories=j["advisories"], achieved_period_ps=j["achieved_period_ps"],
-                       legacy_verdict=physical.get("verdict"))
+                       legacy_strict_verdict=physical.get("verdict"))
     bad = sorted(k for k, v in gates.items() if v != "PASS")
     if bad:
         # an older frozen kit signoff.py can say SIGNED without running a gate (AUTOPILOT-SIGNOFF-2)

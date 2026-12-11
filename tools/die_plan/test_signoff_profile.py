@@ -101,7 +101,7 @@ def test_autopilot_summary_records():
 def test_apply_keeps_legacy_verdict():
     r = rec(tt=-30.0)
     SP.apply(r)
-    assert r["verdict"] == "SIGNED" and r["legacy_verdict"] == "NOT SIGNED" and r["achieved_period_ps"] == 863.0
+    assert r["verdict"] == "SIGNED" and r["legacy_strict_verdict"] == "NOT SIGNED" and r["achieved_period_ps"] == 863.0
     assert r["profile"] == "minimal" and r["reasons"] == [] and r["advisories"]
 
 
@@ -299,3 +299,35 @@ def test_open_supply_terminals_are_report_only():
     summary = dict(drc=0, tt_wns=1.0, reasons=["pg: FAIL open_terms 2"],
                    internal_hold=dict(schema="opentallas.internal_ff_hold.v1", complete=True, wns_ps=0.0, violators=0))
     assert SP.judge(summary)["verdict"] == "SIGNED"
+
+
+def test_legacy_rename_keeps_judgement_and_old_records_readable():
+    """12-11 rename legacy_verdict/legacy_reasons -> legacy_strict_*: verdict, reasons, gates are identical to the pre-rename judge(); old records fall back"""
+    import copy
+    recs = [dict(verdict="NOT SIGNED", reasons=["x: FAIL"], checks={}),
+            dict(verdict="SIGNED", reasons=[], checks={})]
+    for rec in recs:
+        j = SP.judge(copy.deepcopy(rec))
+        a = SP.apply(copy.deepcopy(rec))
+        assert j["verdict"] == a["verdict"] and j["reasons"] == a["reasons"] and j["gates"] == a["profile_gates"]
+        assert a["legacy_strict_verdict"] == rec["verdict"] and a["legacy_strict_reasons"] == rec["reasons"]
+        assert "legacy_verdict" not in a and "legacy_reasons" not in a and "legacy_strict_verdict" in j
+        assert "local_verdict" not in a and "release_qualified" not in a          # untouched fields are not created
+        g = a["verdict_governs"]
+        assert "only field that governs" in g and "LOCAL_PASS_NEEDS_PARENT" in g and "kit_wave" in g and "release_qualified" in g
+        assert SP.legacy_strict_verdict_of(a) == rec["verdict"] and SP.legacy_strict_reasons_of(a) == rec["reasons"]
+    old = dict(legacy_verdict="NOT SIGNED", legacy_reasons=["r"])          # a record written before the rename
+    assert SP.legacy_strict_verdict_of(old) == "NOT SIGNED" and SP.legacy_strict_reasons_of(old) == ["r"]
+
+
+def test_no_tool_reads_the_old_legacy_keys_without_the_fallback():
+    import re, pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    bad = []
+    for f in root.rglob("*.py"):
+        if f.name.startswith("test_") or f.name == "signoff_profile.py":
+            continue
+        t = f.read_text(errors="replace")
+        if re.search(r"""(get\(|\[)['"]legacy_(verdict|reasons)['"]""", t):
+            bad.append(str(f.relative_to(root)))
+    assert not bad, bad
