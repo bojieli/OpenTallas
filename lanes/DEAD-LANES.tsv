@@ -128,7 +128,6 @@ Fable hw_r13 reviewer	HEAD	review r18 mesh/host_e	ad8e143a56cb1d898		dead	COORD	
 ACADEMIC-WIDE			-	2026-12-03 19:42	dead	COORD	no heartbeat, no recent distinct post or job
 ADOPT-CENSUS-1800			-	2026-11-20 19:05	dead	COORD	no heartbeat, no recent distinct post or job
 ALL-LANES			-	2026-11-25 20:09	dead	COORD	no heartbeat, no recent distinct post or job
-ALL			-	2026-12-10 10:04	dead	COORD	no heartbeat, no recent distinct post or job
 ALLFIX-S81-LEDGER-1124	S81		-	2026-11-24 19:24	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-DIE			-	2026-12-04 20:22	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-PUBLISH			-	2026-12-04 23:01	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1742,6 +1741,7 @@ QC-SC	QC		-	2026-11-26 00:35	dead	QC-PUB	no heartbeat, no recent distinct post o
 QC-SCV2-ROW	QC		-	2026-11-26 02:05	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SEAMS	QC		-	2026-12-06 21:53	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SEAT	QC		-	2026-12-04 18:44	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-SIGNFIX	QC		-	2026-12-10 10:35	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SIGNOFF-HANG	QC		-	2026-11-25 20:07	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SINKBINS	QC		-	2026-11-25 11:12	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SITEMACRO	QC		-	2026-11-25 11:22	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1793,7 +1793,7 @@ QC-TIMING-TTECO	QC		-	2026-12-01 05:05	dead	QC-PUB	no heartbeat, no recent disti
 QC-TIMING	QC		-	2026-12-01 03:31	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TOKEN	QC		-	2026-11-23 09:41	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TOOLS-LAG	QC		-	2026-11-24 22:48	dead	QC-PUB	no heartbeat, no recent distinct post or job
-QC-TOOLS	QC		-	2026-12-10 11:44	jobs-only	QC-PUB	automatic job lines only: no post by the lane
+QC-TOOLS	QC		-	2026-12-10 17:03	jobs-only	QC-PUB	automatic job lines only: no post by the lane
 QC-TREE-CLEAN	QC		-	2026-11-25 19:19	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TREECACHE-RESUME	QC		-	2026-11-25 00:40	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-TTC-DEPTH	QC		-	2026-11-23 18:54	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1989,6 +1989,7 @@ S81-CORES-OPUS	S81		-	2026-11-18 13:44	dead	COORD	no heartbeat, no recent distin
 S81-CORES-R	S81		-	2026-11-17 03:35	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CORES-R3	S81		-	2026-11-17 12:53	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CRS4	S81		-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent distinct post or job
+S81-DEADROWS	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
 S81-DIE-R	S81		-	2026-11-16 18:32	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DIE-R2	S81		-	2026-11-17 05:05	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DIE-R3	S81		-	2026-11-20 10:04	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2199,7 +2200,6 @@ SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct p
 SIGN-KV	KV		-	2026-12-09 18:01	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-QC-HEAD	QC		-	2026-12-10 07:38	dead	QC-PUB	no heartbeat, no recent distinct post or job
-SIGN-S81	S81		-	2026-12-10 08:00	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNED-TERMINAL-1115			-	2026-11-15 15:51	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNOFF-INTEG			-	2026-12-04 04:49	dead	COORD	no heartbeat, no recent distinct post or job
 SINKBIN-S81HEAD			-	2026-11-25 02:40	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2211,6 +2211,7 @@ SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recen
 SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent distinct post or job
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent distinct post or job
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent distinct post or job
+STACK-TOOLS			-	2026-12-10 10:39	dead	COORD	no heartbeat, no recent distinct post or job
 STAGE1-PROFILE			-	2026-12-06 16:30	dead	COORD	no heartbeat, no recent distinct post or job
 STAGE1-SPEED			-	2026-12-07 18:00	dead	COORD	no heartbeat, no recent distinct post or job
 STALE-RUN-2300			-	2026-11-19 23:02	dead	COORD	no heartbeat, no recent distinct post or job
