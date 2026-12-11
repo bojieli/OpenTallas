@@ -3103,3 +3103,4 @@
   epyc14 | 363 / 1007 | 531 | 171.98 / 96 | 199 / 192 |  THR>=80%cap
   intel3 | 250 / 1007 | 878 | 166.47 / 112 | 177 / 224 | -
   intel2 | 525 / 1007 | 401 | 85.70 / 112 | 92 / 224 | -
+- 2026-12-11 13:43 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 366 GB, falling 88 GB/h, floor 50 GB in 3.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): EXPORT-GATE 39 GB/h; AUTO-CLOSE 22 GB/h units oth-ubuntu-1005157-1797020910,oth-ubuntu-151303-1796997058,oth-ubuntu-1769939-1796991893,oth-ubuntu-1846560-1797022557 +5; PGRET 22 GB/h; ot-jobs 7 GB/h units oth-ubuntu-1336193-1796974500,oth-ubuntu-1765678-1796983818,oth-ubuntu-2758999-1796989591,oth-ubuntu-3261644-1797025196; kw43-wave-1109n 3 GB/h units oth-ubuntu-3645283-1796693667 (cron disk_rate.py; read-only)
