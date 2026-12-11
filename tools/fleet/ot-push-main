@@ -16,6 +16,8 @@ a full checkout) to the repo paths the selected tests name, and again for any tr
 repeats (max 4 rounds); (2) after a rebase onto a moved main only the tests whose touched file (or the test file itself) overlaps the
 moved files re-run, none when nothing overlaps; (3) the default --test-timeout is 3000 s scaled by host load (load1/ncpu, 1x..3x).
 Lane line: bash+python3 -I ot-push-main, nothing else (no branch, gate record, READY or APPROVED line).
+PUSH-GATE (R46-19): pytest runs with -ra and --junitxml; the log carries `PYTEST-SUMMARY: passed= failed= skipped= errors= total= files=`, the
+selected test-file list and every failed node id; exit 0 from pytest with no summary / 0 tests run / a counted failure is rc 4 (tools/fleet/pytest_summary.py).
 PUSH-TRAIN-0100: tests run with pytest-xdist (-n min(16, ncpu/2), --dist loadfile; OT_PUSH_XDIST=N overrides, 0 = serial); a rebase
 conflict lists its files; after a moved main only the affected test files re-run, at most 3 times.
 origin is the lane mirror on the hub: it relays the push to GitHub before accepting it, so a GitHub refusal is reported here.
@@ -39,6 +41,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))     # python3 -I drops the script dir from sys.path
+try:
+    import pytest_summary as _PS     # PUSH-GATE R46-19: counted pytest summary (junit xml), a run without one is not a pass
+except ImportError:
+    _PS = None
 try:
     import ot_status as _OTS     # WAITER-STD-1600: exit-status file + DONE/DIED post per push
 except ImportError:
@@ -357,9 +363,12 @@ def run_tests(tests, timeout, rounds=4):
     try:
         for n in range(1, rounds + 1):
             # every round gets a fresh basetemp: pytest's startup rm_rf of a reused one dies on root-owned docker leftovers
-            cmd = [py, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", "--basetemp", os.path.join(bt, f"pt{n}"), *par, *tests]
+            xml = os.path.join(bt, f"pt{n}.xml")
+            cmd = [py, "-m", "pytest", "-q", "-ra", "-x", "-p", "no:cacheprovider", "--basetemp", os.path.join(bt, f"pt{n}"),
+                   f"--junitxml={xml}", *par, *tests]
             print("ot-push-main: " + shlex.join(cmd[2:]))
             rc, o = run_tests_once(cmd, timeout)
+            rc = report_summary(xml, tests, rc)
             if rc == 0 or rc == 124 or n == rounds:
                 return rc
             if not widen_for(o):
@@ -373,6 +382,29 @@ def run_tests(tests, timeout, rounds=4):
         else:
             os.environ["TMPDIR"] = old_tmp
         remove_tree(bt)       # this run's own temp dir
+
+
+def report_summary(xml, tests, rc):
+    """PUSH-GATE R46-19: print `PYTEST-SUMMARY: passed= failed= skipped= errors=` and the test-file list into the log; a run that exits 0 but has
+    no summary, ran 0 tests, or counts a failure/error is turned into rc 4 (never weakens: only ever raises rc).  -> rc"""
+    if _PS is None:
+        print("ot-push-main: WARN pytest_summary.py missing next to ot-push-main; no summary line, rc unchanged")
+        return rc
+    s = _PS.summarize(xml)
+    print("ot-push-main: test files selected (%d): %s" % (len(tests), " ".join(tests)))
+    if s is not None:
+        print("ot-push-main: " + _PS.format_line(s))
+        for nid in s["failures"] + s["errored"]:
+            print("ot-push-main: FAILED " + nid)
+    why = _PS.gate_verdict(s, len(tests))
+    if rc == 124:
+        return rc
+    if why and rc == 0:
+        print("ot-push-main: SUMMARY GATE: " + why)
+        return 4
+    if s is None:
+        print("ot-push-main: SUMMARY GATE: " + (why or "no summary") + " (pytest rc %s)" % rc)
+    return rc
 
 
 def affected_tests(tests, files, moved):

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""ot-full-suite: PUSH-GATE (R46-19) nightly / on-demand run of the whole tools/ test suite with a counted summary.
+
+  python3 -I tools/fleet/ot-full-suite [--repo DIR] [--publish] [--no-fetch] [--paths tools] [--timeout S] [--junit X.xml] [--from-junit X.xml]
+
+Runs in a clone (default: the git toplevel of the cwd; use a dedicated clone on a host with room, epyc10 or intel3): fetch origin main, check out
+origin/main detached, run `pytest <paths> -q -ra --junitxml` with xdist (--dist loadfile) and NO -x (a full census, not a fail-fast gate).
+Compares every failed / errored node id with tools/fleet/known_test_failures.txt (one node id per line, '#' comments, owner + date in the comment):
+  NEW failures      not in the list -> verdict BLOCK, exit 1 (named in the summary; the fix lane owns them, they are never added to the list silently)
+  KNOWN failures    in the list -> named, do not block
+  FIXED known       in the list but passing now -> named: delete the line
+--publish writes the summary to ~/coord/lanes/FULL-SUITE.txt on the hub (locally when this host is the hub, else over ssh to $OT_HUB, default
+intel2) and appends one line to FULL-SUITE-HISTORY.tsv beside it.  --from-junit parses an existing xml without running pytest (dry run).
+Per-push gating is unchanged: ot-push-main still runs the tests of the touched files and now prints the same counted summary."""
+import argparse
+import datetime
+import os
+import socket
+import subprocess as S
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import pytest_summary as PS     # noqa: E402
+
+KNOWN_REL = "tools/fleet/known_test_failures.txt"
+HUB_DIR = "~/coord/lanes"
+
+
+def render(s, known, meta):
+    """-> (text, verdict).  Pure: the summary file body from a parsed junit summary, the known set and a meta dict."""
+    new, old, fixed = PS.classify(s, known)
+    verdict = "BLOCK" if new else "OK"
+    L = [f"FULL-SUITE {meta.get('when', '')} host={meta.get('host', '')} sha={meta.get('sha', '')} verdict={verdict}",
+         PS.format_line(s, "RESULT"),
+         f"new_failures={len(new)} known_failures={len(old)} fixed_known={len(fixed)} known_list={meta.get('known_path', KNOWN_REL)} ({len(known)} entries)",
+         f"command: {meta.get('cmd', '')}", f"rc={meta.get('rc', '')} wall={meta.get('wall', '')}"]
+    for title, items in (("NEW FAILURES (block; not in the known list)", new), ("KNOWN FAILURES (pre-existing, named)", old),
+                         ("FIXED KNOWN (passing now; delete from the list)", fixed)):
+        L.append(f"== {title}: {len(items)}")
+        L += ["  " + i for i in items]
+    L.append(f"== SKIPPED: {s['skipped']}")
+    L.append("== FILES: %d test files ran" % len(s["files"]))
+    return "\n".join(L) + "\n", verdict
+
+
+def publish(text, line, hub=None):
+    hub = hub if hub is not None else os.environ.get("OT_HUB", "intel2")
+    here = socket.gethostname() == hub or hub in ("", "localhost")
+    script = f"mkdir -p {HUB_DIR} && cat > {HUB_DIR}/FULL-SUITE.txt.tmp && mv {HUB_DIR}/FULL-SUITE.txt.tmp {HUB_DIR}/FULL-SUITE.txt && printf '%s\\n' {line!r} >> {HUB_DIR}/FULL-SUITE-HISTORY.tsv"
+    cmd = ["bash", "-c", script] if here else ["ssh", "-o", "ConnectTimeout=60", "-o", "BatchMode=yes", hub, script]
+    r = S.run(cmd, input=text, text=True, capture_output=True, timeout=300)
+    if r.returncode:
+        print("ot-full-suite: publish failed: " + (r.stderr or r.stdout).strip()[-300:])
+    return r.returncode
+
+
+def git(*a, **k):
+    return S.run(["git", *a], capture_output=True, text=True, **k)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="ot-full-suite", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--paths", nargs="+", default=["tools"])
+    ap.add_argument("--timeout", type=int, default=6 * 3600)
+    ap.add_argument("--junit", default=None)
+    ap.add_argument("--from-junit", default=None, help="parse this xml instead of running pytest (dry run)")
+    ap.add_argument("--known", default=None)
+    ap.add_argument("--no-fetch", action="store_true")
+    ap.add_argument("--publish", action="store_true")
+    ap.add_argument("--out", default=None, help="also write the summary here")
+    ap.add_argument("--python", default=None)
+    ap.add_argument("--workers", type=int, default=None)
+    a = ap.parse_args(argv)
+    os.chdir(a.repo)
+    top = git("rev-parse", "--show-toplevel").stdout.strip()
+    os.chdir(top or ".")
+    t0 = time.time()
+    rc = ""
+    cmd = "(parsed existing xml)"
+    if a.from_junit:
+        xml = a.from_junit
+    else:
+        if not a.no_fetch:
+            f = git("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
+            if f.returncode:
+                print("ot-full-suite: fetch failed: " + f.stderr.strip()[-300:]); return 2
+            c = git("checkout", "-q", "--detach", "refs/remotes/origin/main")
+            if c.returncode:
+                print("ot-full-suite: checkout failed: " + c.stderr.strip()[-300:]); return 2
+        py = a.python or os.environ.get("OT_PUSH_PY") or next((p for p in ("/srv/opentallas-scratch2/claude/mq-gate/venv/bin/python",
+                                                                        os.path.expanduser("~/merge-queue/venv/bin/python")) if os.access(p, os.X_OK)), sys.executable)
+        n = a.workers if a.workers is not None else min(32, max(1, (os.cpu_count() or 2) // 4))
+        tmp = tempfile.mkdtemp(prefix="ot-full-suite-", dir=os.environ.get("OT_PUSH_TMPROOT") or "/srv/opentallas-scratch2/claude/.push-tmp"
+                               if os.path.isdir("/srv/opentallas-scratch2/claude/.push-tmp") else None)
+        xml = a.junit or os.path.join(tmp, "full.xml")
+        par = ["-n", str(n), "--dist", "loadfile"] if n > 1 and S.run([py, "-c", "import xdist"], capture_output=True).returncode == 0 else []
+        argv_p = [py, "-m", "pytest", "-q", "-ra", "-p", "no:cacheprovider", "--basetemp", os.path.join(tmp, "bt"), f"--junitxml={xml}", *par, *a.paths]
+        cmd = " ".join(argv_p[2:])
+        print("ot-full-suite: " + cmd, flush=True)
+        env = dict(os.environ, TMPDIR=tmp)
+        try:
+            rc = S.run(argv_p, env=env, timeout=a.timeout).returncode
+        except S.TimeoutExpired:
+            rc = 124
+            print("ot-full-suite: pytest timed out after %d s" % a.timeout)
+    s = PS.summarize(xml)
+    if s is None:
+        print(f"ot-full-suite: no summary: junit xml {xml} missing or unreadable (pytest rc {rc})"); return 3
+    known_path = a.known or os.path.join(top, KNOWN_REL)
+    meta = dict(when=datetime.datetime.now().strftime("%Y-%m-%d %H:%M %Z").strip(), host=socket.gethostname(),
+                sha=git("rev-parse", "HEAD").stdout.strip()[:12], cmd=cmd, rc=rc, wall="%ds" % (time.time() - t0), known_path=known_path)
+    text, verdict = render(s, PS.load_known(known_path), meta)
+    print(text)
+    if a.out:
+        open(a.out, "w").write(text)
+    if a.publish:
+        line = "\t".join([meta["when"], meta["sha"], meta["host"], verdict, str(s["passed"]), str(s["failed"] + s["errors"]), str(s["skipped"])])
+        publish(text, line)
+    return 1 if verdict == "BLOCK" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
