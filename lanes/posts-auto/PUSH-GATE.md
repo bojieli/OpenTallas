@@ -1,2 +1,3 @@
 - 2026-12-11 10:16 PST DIED [PUSH-GATE] ot-push-main otpush-tolerant-swine-14366 on tolerant-swine: rc=4 after 313 s, ended 10:16:48, log none, cmd: ot-push-main --dry-run | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-11 10:31 PST DONE [PUSH-GATE] ot-push-main otpush-tolerant-swine-1074000 on tolerant-swine: rc=0 after 597 s, ended 10:31:31, log /tmp/pg-push.out, cmd: ot-push-main 
+- 2026-12-11 10:43 PST DONE [PUSH-GATE] ot-push-main otpush-tolerant-swine-3247382 on tolerant-swine: rc=0 after 41 s, ended 10:43:04, log /tmp/pg-push2.out, cmd: ot-push-main 
