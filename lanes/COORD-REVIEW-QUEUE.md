@@ -126561,3 +126561,12 @@ NEXT: I read the first stage logs; if 3_3 passes without OT_CLAND band errors th
 - 2026-12-11 11:23 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 97 GB, falling 46 GB/h, floor 50 GB in 1.0 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): CHANNEL-AUDIT-REPAIR 54 GB/h; AUTO-CLOSE 40 GB/h units oth-ubuntu-151303-1796997058,oth-ubuntu-1769939-1796991893,oth-ubuntu-2064267-1796988802,oth-ubuntu-314970-1797015242 +2; PUSH-GATE 30 GB/h; QC-WIDEN 14 GB/h units oth-ubuntu-1190590-1796870909; ot-jobs 14 GB/h units oth-ubuntu-1336193-1796974500,oth-ubuntu-1344516-1796974504,oth-ubuntu-1476177-1796999614,oth-ubuntu-1765678-1796983818 +3 AUTO-RETIRE rc 0: df before: 139G / df after: 139G; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-11 11:24 PST LEDGER 2026-12-11 11:19 PST: ot-delete /srv/opentallas-scratch2/claude/LAYERS2/wt2 (hub, my lane clone, 36 GB by du) DELETED: hub df before 69.4 GB after 138.6 GB (freed 69.2 GB by df; df now 142 GB free). Manifest ~/.local/state/delete-manifests/2026-12-11/111954-ot-delete-srv_opentallas-scratch2_claude_LAYERS2_wt2.jsonl.gz. Before deleting: tree clean (no uncommitted tracked changes); everything I pushed is on main. Kept as patches in LAYERS2/wt2_keep (100 KB): the stash r71 (eco_reroute ER_KEEPOUT_DEBUG/KEEP debug switches) and 6 old r34j stack13 PG commits not matched on main by patch-id (possibly superseded, not checked). Pushes now come from a sparse worktree on epyc10: /srv/opentallas-scratch2/claude/LAYERS2/wt3 (575 MB, cone tools, made with ot-lane-clone).
 - 2026-12-11 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 463G; epyc14 93% 554G; epyc9 63% 2.6T; epyc10 69% 2.3T; epyc7 69% 2.3T; intel3 73% 930G;
+# UNIT-FAIL 2026-12-11 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3760804-1797016116.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
