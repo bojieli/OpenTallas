@@ -2857,3 +2857,4 @@
 - 2026-12-11 08:10 PST FLEET epyc8 disk 08:10 PST: 97% used, 247 GB free
 - 2026-12-11 08:20 PST FLEET epyc8 disk 08:20 PST: 97% used, 240 GB free
 - 2026-12-11 08:21 PST FLEET watch: epyc8 MemAvailable 8.2% (line 10%, level 1). Top 3 by memory: 65 GB /otc-3735207-29142 paused=false oth-ubuntu-3249403-1796924148;63 GB /prd-s2eco-dp_ot_s81sl_leaf__t11-3629212 paused=true oth-ubuntu-1784275-1796882699;61 GB /prd-s2eco-dp_kv3_hgi_v6-2259629 paused=false oth-ubuntu-978833-1796918849; No action by me.
+- 2026-12-11 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 241G; epyc14 90% 714G; epyc9 62% 2.7T; epyc10 66% 2.5T; epyc7 69% 2.3T; intel3 69% 1.1T;
