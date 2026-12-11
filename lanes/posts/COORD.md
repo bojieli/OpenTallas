@@ -2667,3 +2667,5 @@
   epyc8 disk: 334 GB free (threshold 200 GB for new launches).
 - 2026-12-11 01:20 PST FLEET epyc8 disk 01:20 PST: 96% used, 327 GB free
 - 2026-12-11 01:20 PST FLEET epyc14 MemAvailable 85 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-11 01:22 PST FLEET epyc14 move: kw43-wave-1109n is NOT movable now. It has a keep marker on runs/ (renewed to ~epoch 1797132174, 43 h), and live processes use it: ot-run units on t50 attempt_6 (pid 108854, running 3.8 days), t58 leaf-svc (151855, 3.8 days), t30 attempt_7 (200068), plus sleep holders with cwd in COL-FP col_h9_r1 dirs. Those look like the held S81 leaf closes, so a move would kill or break them. I move nothing from it unless the owners confirm.
+  Done: counted tree deleted (19 GB, ot-delete exact path), epyc14 664 GB. formG: streams 1 and 7 failed from 8 simultaneous ssh opens (rc 255 in 1 s, not disk), both retries rc 0, manifest check pending, then HEAD-FIX OK before delete. rt/current: hub on 565fe1f1b1ed (contains 210d51fe915), hosts syncing. Next: DIE-S1-OTHERS finished pieces, then DIE-QC non-exported leftovers.
