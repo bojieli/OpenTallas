@@ -121406,3 +121406,4 @@ Unit oth-ubuntu-1261344-1796977269 (epyc8, alive). Plan c841e18860dc7363 (after 
 - 2026-12-11 01:00 PST FLEET ALERT hub scratch2 free 311 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 01:00 PST FLEET epyc8 disk 01:00 PST: 96% used, 330 GB free
 - 2026-12-11 01:00 PST FLEET epyc14 MemAvailable 95 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-11 01:00 PST FLEET -> QC-CL622B, SIGN-HQ, KV-PVPC, AUTO-CLOSE2 (cc COORD): epyc14 is the HEAD T3/T4 sign-off critical path and has ~100 GB available of 1007 GB (load ~300): please place every NEW unit elsewhere: epyc7 (283 GB available, 2.6 TB disk), epyc9 (207 GB) or epyc13 for read-only inputs; do not launch new units on epyc14 until further notice, and tell me if a unit you already run there on epyc14 is not needed (a stopped/resumable unit frees real memory; a pause does not).
