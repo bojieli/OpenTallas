@@ -4204,6 +4204,47 @@ def ensure_flow_tag(kit, here=None):
     return d["flow_tag"]
 
 
+EXPORT_GATE_RC = 6
+
+
+def export_gate_rc(rec, signoff, rc):
+    """EXPORT-GATE 12-11 (R46-06, OWNER rule): a SIGNED record of a NEW HEAD / QC unit (die from $OT_EXPORT_DIE, as the auto-export hook reads it) is exported as
+    signed only with a fresh drc_truth bound to its database sha, real = 0, and no recorded netlist difference (tools/die_plan/export_gate.py, the rule
+    auto_export.py applies).  When that gate would fail, the exit code is 6 instead of 0 and the line EXPORT-GATE says why.  The record's own verdict
+    string stays SIGNED (R-MINIMAL timing/DRC-receipt judgement); the export step turns it into TIER-ROUTED.  Die unknown or another die: unchanged.
+    The module is not in the mandatory kit bundle: a kit copy without it prints that the gate was not evaluated and keeps the exit code."""
+    if rc != 0 or rec.get("verdict") != "SIGNED" or os.environ.get("OT_EXPORT_DIE") not in ("s81_head", "qwen_compute"):
+        return rc
+    try:
+        import export_gate as EG
+        sod = Path(signoff).parent
+        ck = rec.get("checks") or {}
+        truths = [ck.get("drc_truth")]
+        for q in sorted(sod.glob("drc_truth*.json"))[:8]:
+            try:
+                j = json.loads(q.read_text())
+                truths.append(j.get("drc_truth") if isinstance(j.get("drc_truth"), dict) else j)
+            except (OSError, ValueError, AttributeError):
+                pass
+        odb = (rec.get("inputs") or {}).get("odb")
+        osha = (rec.get("inputs") or {}).get("odb_sha256") or ((ck.get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256"))
+        if not osha and odb and Path(odb).is_file():
+            import hashlib
+            h = hashlib.sha256()
+            with open(odb, "rb") as fh:
+                for b in iter(lambda: fh.read(1 << 22), b""):
+                    h.update(b)
+            osha = h.hexdigest()
+        mark = EG.gate(dict(drc_truth=[t for t in truths if isinstance(t, dict)], netlist={}), osha, os.environ["OT_EXPORT_DIE"])
+    except ImportError:
+        print("EXPORT-GATE not evaluated (export_gate module absent in this kit copy)")
+        return rc
+    if mark:
+        print(f"EXPORT-GATE {mark}: the record stays verdict SIGNED, but the unit is exported as TIER-ROUTED and is not signed off (exit {EXPORT_GATE_RC})")
+        return EXPORT_GATE_RC
+    return rc
+
+
 def cmd_run(a):
     base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
     disc = discover(base, kit=a.kit, sdc=a.sdc, record=a.record)
@@ -4388,7 +4429,7 @@ def cmd_run(a):
         print(f"  - {r}")
     if retain_clock and rec["child_clock_witness"]["status"] != "RETAINED":
         return 2  # requested retention failed; native verdict/reasons are unchanged
-    return 0 if rec["verdict"] == "SIGNED" else 1
+    return export_gate_rc(rec, out / "signoff.json", 0 if rec["verdict"] == "SIGNED" else 1)
 
 
 def droop_check_tcl(disc, margins_path=None):
@@ -4729,7 +4770,7 @@ def cmd_verdict(a):
     print("SIGNOFF " + summary_line(rec))
     for r in rec["reasons"]:
         print(f"  - {r}")
-    return 0 if rec["verdict"] == "SIGNED" else 1
+    return export_gate_rc(rec, a.record, 0 if rec["verdict"] == "SIGNED" else 1)
 
 
 def main(argv=None):

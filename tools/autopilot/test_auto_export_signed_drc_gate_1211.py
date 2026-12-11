@@ -70,6 +70,14 @@ def test_probe_carries_the_gate_evidence(tmp_path):
     units = [json.loads(x) for x in out.stdout.splitlines() if x.startswith("{")]
     assert units, out.stderr[-400:]
     x = units[0]
+    assert x["netlist"] == dict(lec_shas=[], counts=[])
     assert x["short_sha"] == h and x["routed_ok"] is True and x["drc_count"] == 0
     assert {(d["odb_sha256"], d["real_candidates"]) for d in x["drc_truth"]} == {(h, 0), (OTHER, 9)}
     assert AE.signed_drc_gate(x, h, "s81_head") is None      # the real-9 record is of another database sha: not bound, ignored
+
+
+def test_netlist_mismatch_blocks_with_its_mark_and_no_identity_does_not():
+    assert AE.signed_drc_gate(u(t(), netlist=dict(lec_shas=[OTHER])), SHA, "s81_head", SHA).startswith("NETLIST-MISMATCH")
+    assert AE.signed_drc_gate(u(t(), netlist=dict(lec_shas=[SHA])), SHA, "s81_head", SHA) is None
+    assert AE.signed_drc_gate(u(t()), SHA, "s81_head", SHA) is None
+    assert AE.signed_drc_gate(u(t(), netlist=dict(counts=[dict(instances_in_odb=5, recorded_cells=6)])), SHA, "qwen_compute", SHA).startswith("NETLIST-MISMATCH")

@@ -291,21 +291,15 @@ def marker_defect(so):
     return ""
 
 
-SIGNED_GATE_DIES = ('s81_head', 'qwen_compute')      # HEAD and QC
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
+import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
 
 
-def signed_drc_gate(u, osha, die):
+def signed_drc_gate(u, osha, die, final_v_sha=None):
     """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
-    database sha (odb_sha256 == osha), measured (no error) and real_candidates == 0.  The router receipt and the record verdict alone never suffice.
-    -> None (passes or not subject: other die, already-counted release, tier ROUTED already) or the mark 'DRC-FAIL real N' / 'DRC-NOT-RUN'.  No opt-out."""
-    if die not in SIGNED_GATE_DIES or u.get('counted') or u.get('tier') == 'ROUTED':
-        return None
-    bound = [t for t in u.get('drc_truth') or [] if isinstance(t, dict) and isinstance(osha, str) and t.get('odb_sha256') == osha and not t.get('error')
-             and isinstance(t.get('real_candidates'), int) and not isinstance(t.get('real_candidates'), bool) and t['real_candidates'] >= 0]
-    if not bound:
-        return 'DRC-NOT-RUN'
-    worst = max(t['real_candidates'] for t in bound)
-    return 'DRC-FAIL real %d' % worst if worst else None
+    database sha, real = 0, and no recorded netlist identity that differs from the exported database (export_gate.gate).  -> None or the mark
+    ('DRC-FAIL real N', 'DRC-NOT-RUN', 'NETLIST-MISMATCH ...').  Not subject: other dies, counted releases, tier ROUTED.  No opt-out."""
+    return EG.gate(u, osha, die, final_v_sha)
 
 
 def ff_text(u):
@@ -614,6 +608,16 @@ def unit(so, hint=None, counted=False):
             except (OSError, ValueError): continue
             cands.append(j.get("drc_truth") if isinstance(j, dict) and isinstance(j.get("drc_truth"), dict) else j)
     o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error")) for t in cands if isinstance(t, dict)]
+    nl_sha, nl_cnt = [], []
+    for q in sorted(set(glob.glob(os.path.join(sod, "lec.json")) + [x for kk in (inp.get("kit"),) if kk for pat in ("lec_routed*", "lec") for x in glob.glob(os.path.join(kk, pat, "lec.json"))]))[:8]:
+        try: j = json.load(open(q))
+        except (OSError, ValueError): continue
+        if isinstance(j, dict) and j.get("netlist_sha256"): nl_sha.append(j["netlist_sha256"])
+    for q in sorted(glob.glob(os.path.join(inp.get("kit") or "/nonexistent", "kit_min_selfcheck*.json")) + glob.glob(os.path.join(sod, "kit_min_selfcheck*.json")))[:4]:
+        try: j = (json.load(open(q)) or {}).get("netlist") or {}
+        except (OSError, ValueError, AttributeError): continue
+        if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
+    o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
     o["routed_ok"] = bool(routed_tier_pass(rec))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
@@ -2189,7 +2193,7 @@ def drain(a):
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
-        mark = signed_drc_gate(u, osha, die)
+        mark = signed_drc_gate(u, osha, die, shas.get('6_final.v'))
         if mark:      # EXPORT-GATE 12-11: routed, not signed, not counted signed; shown with the mark
             if not (u.get('routed_ok') and u.get('short_sha') == osha):
                 say('export-gate %s/%s: %s and not eligible as routed (short scan not of this database or tier predicate fails); not exported' % (die, el, mark))
