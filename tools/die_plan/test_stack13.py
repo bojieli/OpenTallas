@@ -166,6 +166,17 @@ def test_every_clock_tap_pin_of_the_kit_gets_a_pad_whatever_list_the_patch_was_g
     assert (50.0, 60.0) in taps and (70.0, 80.0) in taps and (10.0, 20.0) in taps and (0.0, 5.0) not in taps
 
 
+def test_a_plan_tap_a_little_off_the_final_pin_does_not_hide_the_pin_pad(tmp_path):
+    # cl622: plan tap (78.084, 1192.725), final pin clk_t165 (78.240, 1192.736): 0.156 um apart, the pin pad must exist
+    k = make_kit(tmp_path)
+    (k / "plan_pins.json").write_text(json.dumps({"pins": [{"name": "clk_t165", "layer": "M7", "x": 78.24, "y": 1192.736}]}))
+    rec = S.patch(k, [(78.084, 1192.725)])
+    assert (78.24, 1192.736) in [tuple(t) for t in rec["taps"]]
+    # a pin exactly on a plan tap is still one pad
+    (k / "plan_pins.json").write_text(json.dumps({"pins": [{"name": "clk_t165", "layer": "M7", "x": 78.084, "y": 1192.725}]}))
+    assert [tuple(t) for t in S.patch(k, [(78.084, 1192.725)])["taps"]].count((78.084, 1192.725)) == 1
+
+
 def test_the_layer_map_extends_the_one_that_maps_m9_not_an_empty_one():
     lyt = (F / "stack13.lyt").read_text()
     assert "layer_map(;" not in lyt

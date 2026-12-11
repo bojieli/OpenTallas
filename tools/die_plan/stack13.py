@@ -349,6 +349,7 @@ def keepout_tcl(straps, taps, max_layer=DEFAULT_MAX):
     return "\n".join(t)
 
 
+PAD_SAME_UM = 0.005     # a plan tap and a pin are the SAME pad only within 5 nm (QC-CL622 12-10: 0.21 hid 40 offset cl622 pads)
 PAD_SPACE = 0.04        # um kept free around a pad in the block abstract (min spacing of M8..M12)
 
 
@@ -504,7 +505,7 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
     pdn = pg_v4_bar(pdn)
     taps = list(taps)
-    taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < 0.21 and abs(p[1] - b) < 0.21 for a, b in taps)]
+    taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < PAD_SAME_UM and abs(p[1] - b) < PAD_SAME_UM for a, b in taps)]
     resets = [p for p in reset_pin_points(kit, pins) if p not in taps]
     taps = list(taps) + resets
     pdn += keepout_tcl(m7_straps(pdn), taps, max_layer)
