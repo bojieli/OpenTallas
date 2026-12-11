@@ -971,7 +971,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 OLD_S=600, OLD_SLOW_GB=5.0, OLD_MULT=3.0, OLD_HORIZON_S=1800, OLD_CAP_GB=32.0,
                 OLD_MIN_SPAN_S=200,                                          # v14 OLD SLOW (SCHED-TUNE2 10-22)
                 MEASURED_RESERVE=1.0, RESERVE_K=1.5, RESERVE_HORIZON_S=1800,  # v16 MEASURED RESERVE (coordinator 10-22)
-                GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0,       # OWNER 10-22 20:10: growth reservation 0 %
+                GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0, DIE_MAX_WAIT_S=600.0,       # OWNER 10-22 20:10: growth reservation 0 %
                 GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
                 SIMPLE_ADMIT=0.0, CHARGE_STATED=1.0, PLAN_BYPASS=0.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
@@ -1837,6 +1837,45 @@ def waiter_pid(start=None):
     return 0
 
 
+def die_overcommit_admit(key, res, avail, now=None, d=None, max_wait=None):
+    """DIE-ADMIT (COORD 12-11, FLEET-OPS-R5): die-level work is never blocked for hours.  A die job whose request does not fit waits at most DIE_MAX_WAIT_S
+    (default 600 s; 0 = off, the old unlimited wait) while the fleet frees memory (pause / resumable stop by the owner rules), then is admitted anyway.
+    key = the waiter's pid; the first refusal is stamped in <D>/diewait.<key>.  -> (admit, note)"""
+    now = time.time() if now is None else now
+    d = D if d is None else d
+    mw = conf("DIE_MAX_WAIT_S") if max_wait is None else max_wait
+    if not mw or mw <= 0:
+        return False, ""
+    f = f"{d}/diewait.{key}"
+    try:
+        t0, a0 = (float(x) for x in open(f).read().split()[:2])
+    except (OSError, ValueError, IndexError):
+        t0, a0 = now, avail
+        try:
+            open(f, "w").write(f"{t0} {a0}\n")
+        except OSError:
+            pass
+    waited = now - t0
+    if waited < mw:
+        return False, f"DIE wait {waited:.0f} s of max {mw:g} s (request {res:g} GB, available {avail:.0f} GB)"
+    note = (f"DIE-ADMIT over-commit: request {res:g} GB, avail {avail:.0f} GB, freed {max(0.0, avail - a0):.0f} GB "
+            f"(waited {waited:.0f} s of max {mw:g} s: die-level work is never blocked for hours)")
+    try:
+        with open(f"{d}/die-admit.log", "a") as lg:
+            lg.write(f"{time.strftime('%FT%T%z')} key {key} {note}\n")
+        os.unlink(f)
+    except OSError:
+        pass
+    return True, note
+
+
+def die_wait_clear(key, d=None):
+    try:
+        os.unlink(f"{D if d is None else d}/diewait.{key}")
+    except OSError:
+        pass
+
+
 def gate_locked(mem, argv):
     # With thread admission disabled, let the scheduled reconciler collect
     # terminal thread receipts. The Docker scan would otherwise hold the
@@ -1993,6 +2032,16 @@ def gate_locked(mem, argv):
     if me_die and can < res <= can_die:
         note = (note + "; " if note else "") + f"DIE: admitted on current memory ({avail:.0f} GB available, {b.get('pending', 0.0):.0f} GB pending charged, settled growth not charged)"
     ok = (can_die if me_die else can) >= res
+    if me_die:
+        _wk = waiter_pid() or os.getpid()
+        if ok:
+            die_wait_clear(_wk)
+        else:
+            _adm, _dn = die_overcommit_admit(_wk, res, avail)
+            if _adm:
+                ok = True
+            if _dn:
+                note = (note + "; " if note else "") + _dn
     held = die_hold(total, can_die, floor, table, need) if ok and not me_die else 0
     if held and can - res < held:
         ok, note = False, (note + "; " if note else "") + f"DIE-FIRST: {held:.0f} GB held for a waiting die trial"
