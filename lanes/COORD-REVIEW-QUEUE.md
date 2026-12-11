@@ -121256,3 +121256,15 @@ varF2 NOT BOUND. Banded plan 32cc98f820b18b7c passed G0 (1181 s) and elab (302 s
 - 2026-12-11 00:24 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:24 PST FLEET varF2 admission (1 line): nothing on epyc8 was paused for it, and I stopped my varF2 tar copy to epyc7 (unit ft-cpf2; a partial varF2 dir sits on epyc7 under KV-AREA/hgiland/c5land, I will clean it); why it queued and then admitted: oth-ubuntu-1261344-1796977269 was admitted at 08:21:10 UTC by admit.log as 'mem 128G ... DIECLASS_1125' = the die-class bypass, i.e. NOT by memory (epyc8 still shows admit 0 GB, free -171 GB, charged 954 GB, MemAvailable 54 GB right now), so no memory was freed for it: the wait you saw was in the hub-side ot-run client (before ot-heavy), and my DIE_BYPASS_MAX_GB=16 change in ot-heavy does not bite because ot-heavy-reconcile --gate applies its own die-class bypass to a die job of any size: so the 'large die jobs queue on memory' policy is NOT in effect yet (varF2 at 128 GB was not delayed, G0 earlier ran under the old bypass too); the risk stays that a die job can add 128 GB on a host with 54 GB available (earlyoom at 3 %); I change the reconcile die path only if you want it, with the same >16 GB threshold.
 - 2026-12-11 00:25 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 385G; epyc14 90% 714G; epyc9 54% 3.2T; epyc10 63% 2.7T; epyc7 66% 2.5T; intel3 64% 1.2T;
+- 2026-12-11 00:25 PST HOST-DOWN epyc8 since 12-11 08:22 UTC: Connection to 185.8.107.160 port 22 timed out
+- 2026-12-11 00:25 PST DIED [QC-CL622B] ot-run oth-ubuntu-1469162-1796977521 on loved-redfish: rc=1 after 6 s, ended 08:25:23, log /srv/opentallas-scratch2/claude/QC-CL622B/ctl/arm2-otrun.log, cmd: --mem 100 --threads 16 --dir /srv/opentallas-scratch2/claude/QC-CL622B/ctl --hosts epyc7 -- ./arm2.sh | class=SETUP cause=OT-RUN-EVIDENCE ./arm2-otrun.log: find: ‘/run/results/asap7’: No such file or directory | evidence=./arm2-otrun.log: ot-run: -> epyc7 ./arm2-otrun.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d0b1f12ac326 (current; TOOLSTALE reference for the whole run) ./arm2-otrun.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1469162-1796977521 after 1 s ./ar
+# UNIT-FAIL 2026-12-11 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1900750-1796975095.scope,oth-ubuntu-1932095-1796975119.scope,oth-ubuntu-1991357-1796975171.scope,oth-ubuntu-2009280-1796975189.scope,oth-ubuntu-2030299-1796975206.scope,oth-ubuntu-2076771-1796975239.scope,oth-ubuntu-2097155-1796975256.scope,flow-canary.service,layers2-spnend3.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
