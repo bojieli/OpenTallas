@@ -127579,3 +127579,13 @@ NEXT: when the intel3 example passes 3_3 (OT_CLAND) I regenerate kv3_hg_v1p5 fro
 - 2026-12-11 14:05 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 180 GB of 1007, scratch2 free 2129 GB, load 164.96 (hw threads 96), job threads 183/192. Redirect the next launches.
 - 2026-12-11 14:05 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 385 GB of 1007, scratch2 free 498 GB, load 203.04 (hw threads 96), job threads 228/192. Redirect the next launches.
 - 2026-12-11 14:05 PST HOST-REPORT 2026-12-11 14:05 | tolera L135.17/112 units0 free372G | loved- L26.39/96 units4 free2439G | outgoi L127.32/96 units49 free570G | renewe L122.22/96 units67 free2544G | civil- L165.76/96 units53 free2130G | mighty L120.76/96 units38 free1396G | exact- L208.10/96 units56 free496G | helped L174.75/112 units36 free854G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-11 14:06 PST FLEET HOSTS TABLE 2026-12-11 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 638 / 1007 | 2438 | 26.39 / 96 | 36 / 192 | -
+  epyc8 | 116 / 1007 | 569 | 127.32 / 96 | 122 / 192 | -
+  epyc9 | 214 / 1007 | 2543 | 122.22 / 96 | 125 / 192 | -
+  epyc10 | 180 / 1007 | 2129 | 164.96 / 96 | 183 / 192 |  THR>=80%cap
+  epyc13 | 356 / 1007 | 1395 | 119.97 / 96 | 121 / 192 | -
+  epyc14 | 385 / 1007 | 498 | 203.04 / 96 | 228 / 192 |  THR>=80%cap
+  intel3 | 263 / 1007 | 852 | 170.16 / 112 | 175 / 224 | -
+  intel2 | 428 / 1007 | 371 | 148.71 / 112 | 128 / 224 | -
