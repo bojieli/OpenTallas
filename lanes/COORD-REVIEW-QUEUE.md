@@ -124440,3 +124440,4 @@ intel3: ok
 - 2026-12-11 07:31 PST HOST-UP intel2 after 99 min
 - 2026-12-11 07:32 PST SMELL [SMELL-WATCH -> S81-INT-R3, AUTO-CLOSE, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t15-route-tolerant-swine-787668-1796973892 PLACE-GP: WNS -3698.5 ps, TNS -2362240, 1798 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t15-route-tolerant-swine-787668-1796973892/vis_review/place-gp-1211-0730PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-11 07:33 PST ot_s81sl_leaf__t15: stale-pad suspected removed (STACK-TOOLS unit38_pad_check NO-STACK13-PADS, kit odb sha = counted 82730a196782); the PG 394 / tap 23 pad-hit label stays with cause open; count unchanged.
