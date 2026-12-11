@@ -3055,3 +3055,4 @@
   intel3 | 328 / 1007 | 956 | 136.44 / 112 | 157 / 224 | -
   intel2 | 607 / 1007 | 92 | 93.57 / 112 | 72 / 224 | -
 - 2026-12-11 10:50 PST STATE tools sync recovered after 6 min (rt/current 992d837f167c)
+- 2026-12-11 10:51 PST FLEET LAUNCH-HOSTS NOTICE addendum: needs-bwrap work (KV chains that use bwrap, the varF4 chain) can run only on epyc7, epyc8, epyc9, epyc10 and the hub intel2; epyc14 and intel3 have NO bwrap (docker-only kits such as KV-PVPC kv3_pv run there fine); docker works on all hosts; epyc13 stays off-limits. Tested 12-11 with a real bwrap run, details in my COORD post.
