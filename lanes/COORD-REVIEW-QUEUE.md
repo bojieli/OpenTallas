@@ -126175,3 +126175,4 @@ count is 5.
 Next: once short scan / drc_truth confirm clean, hand each passing copy to COL-CREDIT / S81-RECORDS for the
 stage-1 record (file paths + sha256 posted then). I have not touched any counted database, only copies; no
 process of another lane stopped or paused.
+- 2026-12-11 10:26 PST FLEET ALERT epyc8 scratch2 free 146 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
