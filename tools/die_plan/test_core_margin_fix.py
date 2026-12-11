@@ -60,3 +60,14 @@ def test_input_plan_not_modified():
     before = copy.deepcopy(p)
     F.fix(p, {"T": dict(move={"cl_a": [0.0, -8.64]}, bands={"b": [0.0, -8.64]})}, lambda pl, tn: [])
     assert p == before
+
+
+def test_taps_leave_the_halo_of_a_moved_core():
+    p = plan()
+    t = p["partition_types"]["T"]
+    t["clock"]["added_taps"] = [dict(name="clk_t1", xy=[552.0, 552.0]), dict(name="clk_t2", xy=[50.0, 50.0])]
+    n, far = F.unstack_taps(t)
+    assert n == 1
+    x, y = t["clock"]["added_taps"][0]["xy"]
+    assert not (491.36 < x < 608.64 and 491.36 < y < 608.64)                       # core 500..600 grown by 8.64
+    assert t["clock"]["added_taps"][1]["xy"] == [50.0, 50.0]

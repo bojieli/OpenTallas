@@ -5,7 +5,7 @@ The plan audit (PLACE-KV audit.py: EDGE-MARGIN, NARROW-CHANNEL, SEAT-UNDER-CORE,
 body; this tool fixes them without touching any outline or partition origin:
   1. apply_moves: SPEC {type: {move: {inst: [dx, dy]}, bands: {band: [dx, dy]}}} moves hard-core origins and the landing band rects that follow them
      (every 4-number list equal to the old band rect in the type's clock section);
-  2. unstack: relay sites and internal-station seats that lie under a core (closed box) go to the nearest point outside every core, on the 0.27 um row grid;
+  2. unstack: clock taps that a moved core now covers (core box + 8.64 halo) move to the nearest legal point; relay sites and internal-station seats that lie under a core (closed box) go to the nearest point outside every core, on the 0.27 um row grid;
   3. loop (max rounds): audit the type through the injected audit function; a NARROW-CHANNEL between a moved landing macro (cl_*) and a neighbour is
      widened by moving the other landing macro away by the deficit (4.32 um grid); repeat until no blocking defect.
 Returns the new plan and a per-type report (relays / seats moved, max displacement, rounds, defects left)."""
@@ -94,6 +94,36 @@ def unstack(t):
     return n, ns, far
 
 
+TAP_CLEAR = 8.64
+
+
+def unstack_taps(t, clear=TAP_CLEAR):
+    """clock added_taps / explicit taps (xy) must stay outside every core box grown by `clear` (taps.py: outline / halo / spacing); a tap a moved core now
+    covers goes to the nearest legal point (outside the grown boxes, inside the outline by `clear`, not within `clear` of another tap on both axes)"""
+    W, H = t["outline_um"]
+    bs = [(b[0], b[1] - clear, b[2] - clear, b[3] + clear, b[4] + clear) for b in boxes(t)]
+    ck = t.get("clock") or {}
+    taps = [x for k in ("added_taps", "taps") for x in (ck.get(k) or []) if isinstance(x, dict) and x.get("xy")]
+    n = 0
+    far = 0.0
+    for tp in taps:
+        x, y = tp["xy"]
+        if not any(b[1] < x < b[3] and b[2] < y < b[4] for b in bs):
+            continue
+        b = next(b for b in bs if b[1] < x < b[3] and b[2] < y < b[4])
+        cand = sorted([(x - b[1], (b[1], y)), (b[3] - x, (b[3], y)), (y - b[2], (x, b[2])), (b[4] - y, (x, b[4]))], key=lambda z: z[0])
+        for _, q in cand:
+            q = (round(q[0], 3), round(q[1], 3))
+            ok = clear <= q[0] <= W - clear and clear <= q[1] <= H - clear and not any(bb[1] < q[0] < bb[3] and bb[2] < q[1] < bb[4] for bb in bs) \
+                and not any(o is not tp and abs(q[0] - o["xy"][0]) < clear and abs(q[1] - o["xy"][1]) < clear for o in taps)
+            if ok:
+                far = max(far, abs(q[0] - x) + abs(q[1] - y))
+                tp["xy"] = [q[0], q[1]]
+                n += 1
+                break
+    return n, far
+
+
 def widen(t, defects):
     """NARROW-CHANNEL 'a|b axis x|y gap g pins n need m' between landing macros: move the one the spec did not move away by the deficit"""
     moved = False
@@ -125,6 +155,9 @@ def fix(plan, spec, audit, rounds=5):
         d = []
         for rnd in range(rounds):
             a, b, f = unstack(t)
+            nt, ft = unstack_taps(t)
+            r["taps"] = r.get("taps", 0) + nt
+            f = max(f, ft)
             r["relays"] += a
             r["seats"] += b
             r["far"] = max(r["far"], f)
