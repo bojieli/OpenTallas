@@ -60,3 +60,49 @@ class OffMargin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HaloClear(unittest.TestCase):
+    def tearDown(self):
+        CP.BAND_RESERVE = "padded"
+
+    def _p(self):
+        p, side = R._plan()
+        for tn in ("a", "b"):
+            p["partition_types"][tn]["hard_cores"] = [
+                dict(inst="m0", origin_um=[100.0, 100.0], outline_um=[50.0, 50.0], orient="R0"),
+                dict(inst="cl_wide_i", origin_um=[300.0, 200.0], outline_um=[10.0, 10.0], orient="R0")]
+        return p, side
+
+    def test_clip_clear_of_halo_and_cl_children_ignored(self):
+        p, side = self._p()
+        bands = p["partition_types"]["a"]["clock"]["landing_contract"]["bands"]
+        r0 = bands["ft1_i"]["rect_um"]
+        # put the band 0.5 um from macro m0 (x 150..150.5 gap) and the own cl_ child inside it
+        bands["wide_i"]["rect_um"] = [150.5, 100.0, 150.5 + 20.0, 100.0 + CP.ring_ff_reserve_um2(63) / 20.0]
+        boxes = CP._core_boxes(p["partition_types"]["a"])
+        self.assertEqual([n for n, _ in boxes], ["m0"])
+        self.assertAlmostEqual(CP.band_macro_gap(bands["wide_i"], boxes)[0], 0.5)
+        new, rep = CP.repair_halo_bands(p, side, ["a"], margin_factor=0.5)
+        nb = new["partition_types"]["a"]["clock"]["landing_contract"]["bands"]
+        self.assertEqual([(r["bus"], r["mode"]) for r in rep], [("wide_i", "clip")])
+        self.assertGreaterEqual(CP.band_macro_gap(nb["wide_i"], boxes)[0], CP.HALO_CLEAR_UM - 1e-6)
+        self.assertEqual(nb["ft1_i"]["rect_um"], r0)
+        self.assertEqual(new["partition_types"]["b"], p["partition_types"]["b"])
+
+    def test_too_small_after_clip_is_reseated_clear(self):
+        p, side = self._p()
+        bands = p["partition_types"]["a"]["clock"]["landing_contract"]["bands"]
+        bands["wide_i"]["rect_um"] = [150.5, 100.0, 150.5 + 20.0, 100.0 + CP.ring_ff_reserve_um2(63) / 20.0]
+        new, rep = CP.repair_halo_bands(p, side, ["a"], margin_factor=5.0)   # clip can never satisfy 5x need
+        boxes = CP._core_boxes(p["partition_types"]["a"])
+        nb = new["partition_types"]["a"]["clock"]["landing_contract"]["bands"]["wide_i"]
+        self.assertEqual(rep[0]["mode"], "reseat")
+        self.assertGreaterEqual(CP.band_macro_gap(nb, boxes)[0], CP.HALO_CLEAR_UM - 1e-6)
+        self.assertFalse(CP._outside_margin(nb["rect_um"], [400.0, 300.0]))
+
+    def test_clean_plan_unchanged(self):
+        p, side = self._p()
+        new, rep = CP.repair_halo_bands(p, side, ["a"])
+        self.assertEqual(rep, [])
+        self.assertEqual(new["partition_types"], p["partition_types"])

@@ -1903,6 +1903,99 @@ def repair_offmargin_bands(plan,sidecar,types,starved_only=False,margin_factor=1
     return out,report
 
 
+# KV-CLAND-BAND 12-11 (fix-only, halo-clear): the 4.32-um macro placement halo (OT_MACRO_HALO, placer error "band ...
+# overlaps the 4.32 um macro placement halo", kv3_hg_v1p2 run_place.log:2173) is not tested by the margin / area tests.
+# EXTRACTED scan of varF3 (plan 99cab437cee1548f): 126 of 2529 bands in 28 types sit closer than 4.42 um to a hard-core
+# box (hg bands 0.32 / 0.54 um from ectl_q3 / u_ex_*); the hard children cl_* are the bands' own landing cells and are
+# not obstacles.  repair_halo_bands clips each violating rect away from the inflated macro boxes (keeping the largest
+# piece inside the 17.28-um margin), accepts it if its area stays >= margin_factor x NEED_RATIO x reserve, else
+# re-seats the band with _storage_band / _storage_rects_staged using the inflated macro boxes as obstacles.
+HALO_CLEAR_UM=4.42
+
+
+def _core_boxes(t):
+    out=[]
+    for c in t.get("hard_cores",[]) or []:
+        if str(c.get("inst","")).startswith("cl_") or not c.get("origin_um") or not c.get("outline_um"):continue
+        o=c["origin_um"];w,h=c["outline_um"]
+        if str(c.get("orient","R0")) in ("R90","R270","MXR90","MYR90"):w,h=h,w
+        out.append((c.get("inst"),[o[0],o[1],o[0]+w,o[1]+h]))
+    return out
+
+
+def _box_gap(a,b):
+    dx=max(b[0]-a[2],a[0]-b[2],0);dy=max(b[1]-a[3],a[1]-b[3],0)
+    if dx==0 and dy==0:return -min(min(a[2],b[2])-max(a[0],b[0]),min(a[3],b[3])-max(a[1],b[1]))
+    return (dx*dx+dy*dy)**.5
+
+
+def band_macro_gap(b,boxes):
+    """(gap um, inst) of the nearest hard-core box over all rects of band b (negative = overlap)"""
+    best=(1e9,None)
+    for r in b.get("rects_um") or [b["rect_um"]]:
+        for n,m in boxes:
+            g=_box_gap(r,m)
+            if g<best[0]:best=(g,n)
+    return best
+
+
+def _clip_clear(r,boxes,halo,outline,margin=17.28):
+    w,h=outline;r=[max(r[0],margin),max(r[1],margin),min(r[2],w-margin),min(r[3],h-margin)]
+    for _n,m in boxes:
+        if _box_gap(r,m)>=halo-1e-9:continue
+        M=[m[0]-halo,m[1]-halo,m[2]+halo,m[3]+halo]
+        pieces=[[r[0],r[1],min(r[2],M[0]),r[3]],[max(r[0],M[2]),r[1],r[2],r[3]],
+                [r[0],r[1],r[2],min(r[3],M[1])],[r[0],max(r[1],M[3]),r[2],r[3]]]
+        pieces=[q for q in pieces if q[2]>q[0] and q[3]>q[1]]
+        if not pieces:return None
+        r=max(pieces,key=lambda q:(q[2]-q[0])*(q[3]-q[1]))
+    return [round(x,6) for x in r]
+
+
+def repair_halo_bands(plan,sidecar,types,halo=HALO_CLEAR_UM,margin_factor=1.2):
+    global BAND_RESERVE,BAND_SPREAD,BAND_RING
+    geoms=sidecar["collector"]["types"];out=copy.deepcopy(plan);report=[]
+    saved=(BAND_RESERVE,BAND_SPREAD,BAND_RING)
+    BAND_RESERVE,BAND_SPREAD,BAND_RING="ring_ff",1.0,"all"
+    P=S.Plan(out) if (out.get("die") or {}).get("pg",{}).get("domains") and out.get("partitions") else None
+    try:
+        for tn in types:
+            t=out["partition_types"][tn];bands=t["clock"]["landing_contract"]["bands"]
+            boxes=_core_boxes(t)
+            bad=[k for k,b in sorted(bands.items()) if not k.startswith("monitor_") and b.get("rect_um")
+                 and band_macro_gap(b,boxes)[0]<halo-1e-6]
+            if not bad:continue
+            phy=phy_supply_rects(P,tn) if P is not None else []
+            resets=_reset_sites_for_type(out,tn,geoms[tn].get("tree"),t["clock"]["landing_contract"].get("base_type"))
+            tt=copy.deepcopy(t);tt["_cland_geom"]=copy.deepcopy(geoms[tn]["bus_geometry"])
+            for bus in bad:
+                b=bands[bus];g0=band_macro_gap(b,boxes)
+                need=margin_factor*NEED_RATIO*b.get("area_reserve_um2",0)
+                if len(b.get("rects_um") or [])<=1:
+                    r=_clip_clear(b["rect_um"],boxes,halo,t["outline_um"])
+                    if r and (r[2]-r[0])*(r[3]-r[1])+1e-6>=need and band_macro_gap(dict(rect_um=r),boxes)[0]>=halo-1e-6:
+                        nb=dict(b,rect_um=r,halo_repaired_from_um=list(b["rect_um"]),halo_repair="clip",
+                                resize="KV-CLAND-BAND clipped clear of the macro placement halo")
+                        report.append(dict(type=tn,bus=bus,gap_before_um=round(g0[0],2),near=g0[1],mode="clip",
+                                           gap_after_um=round(band_macro_gap(nb,boxes)[0],2),new_rect_um=r))
+                        bands[bus]=nb;continue
+                infl=[[m[0]-halo,m[1]-halo,m[2]+halo,m[3]+halo] for _n,m in boxes]
+                used=[list(o["rect_um"]) for k,o in bands.items() if k!=bus and o.get("rect_um")]+infl
+                try:nb=_storage_band(tt,bus,int(b["width"]),used,phy=phy,resets=resets)
+                except ValueError:
+                    try:nb=_storage_rects_staged(tt,bus,int(b["width"]),used,phy=phy,resets=resets)
+                    except ValueError:
+                        report.append(dict(type=tn,bus=bus,gap_before_um=round(g0[0],2),near=g0[1],mode="UNRESOLVED"));continue
+                nb.update(instance=b.get("instance","u_cland_"+bus),halo_repaired_from_um=list(b["rect_um"]),halo_repair="reseat",
+                          resize="KV-CLAND-BAND re-seated clear of the macro placement halo")
+                report.append(dict(type=tn,bus=bus,gap_before_um=round(g0[0],2),near=g0[1],mode="reseat",
+                                   gap_after_um=round(band_macro_gap(nb,boxes)[0],2),new_rect_um=nb["rect_um"]))
+                bands[bus]=nb
+    finally:
+        BAND_RESERVE,BAND_SPREAD,BAND_RING=saved
+    return out,report
+
+
 # DIE-S81-47 11-01 (fix-only): fill the placement FAIL ring bands of the named types of an existing plan with a
 # multi-rect band (_storage_rects), using the sidecar bus geometry / reset tree as resize_undersized_bands does.  The
 # reserve mode is the plan's compose default (padded) unless given; ring_place follows the type's other ring bands
