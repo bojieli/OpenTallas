@@ -1,0 +1,21 @@
+#!/bin/sh
+# reference-transaction: LOGGING ONLY, always exits 0, never blocks (FLEET-OPS-R5 12-10, COORD).  Appends one line per ref update made by a
+# git command that can discard work (reset, checkout, restore, switch, stash, rebase, clean, update-ref): time, ref, old/new sha, cwd, and the
+# command lines of the parent chain.  Read hourly by FLEET-OPS-R; normal commit/merge/fetch/push traffic is not logged.
+# A hook cannot see `git restore`/`git checkout -- file` (they change no ref): post-checkout logs the latter (flag 0).
+if [ "$1" != committed ]; then cat >/dev/null 2>&1; exit 0; fi
+LOG=${COORD_REFLOG:-$HOME/.local/state/coord-ref-updates.log}
+( {
+  P=$PPID; C=$(tr '\0' ' ' </proc/$P/cmdline 2>/dev/null | cut -c1-220)
+  case "$C" in *git*" reset"*|*git*" checkout"*|*git*" restore"*|*git*" switch"*|*git*" stash"*|*git*" rebase"*|*git*" clean"*|*git*" update-ref"*|*git*" branch -f"*|*git*" worktree"*) ;; *) cat >/dev/null; exit 0;; esac
+  CH=""; p=$P; n=0
+  while [ "$p" -gt 1 ] && [ "$n" -lt 7 ]; do
+    CH="$CH <- [$p $(tr '\0' ' ' </proc/$p/cmdline 2>/dev/null | cut -c1-200)]"
+    p=$(awk '{print $4}' /proc/$p/stat 2>/dev/null); [ -n "$p" ] || break; n=$((n+1))
+  done
+  while read -r old new ref; do
+    case "$ref" in refs/heads/coord/state|HEAD|ORIG_HEAD|refs/stash) ;; *) continue;; esac
+    printf '%s ref=%s old=%.12s new=%.12s user=%s cwd=%s chain:%s\n' "$(date '+%F %T')" "$ref" "$old" "$new" "$(id -un)" "$(pwd)" "$CH"
+  done
+} >> "$LOG" ) 2>/dev/null
+exit 0

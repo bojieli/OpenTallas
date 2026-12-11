@@ -6,6 +6,8 @@
 # (A ref-transaction hook that refused the new branch was tried and dropped: git changes the tree BEFORE it updates refs, so the refusal left the
 # damage in place and skipped this hook.)  Local uncommitted edits that a FORCED checkout already overwrote cannot be brought back by a hook.
 # args: <previous HEAD> <new HEAD> <flag: 1 = branch / whole-tree checkout>.  COORD_GUARD_OFF=1 disables (maintenance only).
+# FLEET-OPS-R5 12-10 (COORD): log `git checkout -- <file>` (flag 0) and branch checkouts: logging only, never blocks
+{ P=$PPID; printf '%s post-checkout flag=%s prev=%.12s new=%.12s user=%s cwd=%s cmd:[%s %s] parent:[%s]\n' "$(date '+%F %T')" "$3" "$1" "$2" "$(id -un)" "$(pwd)" "$P" "$(tr '\0' ' ' </proc/$P/cmdline 2>/dev/null | cut -c1-200)" "$(tr '\0' ' ' </proc/$(awk '{print $4}' /proc/$P/stat 2>/dev/null)/cmdline 2>/dev/null | cut -c1-200)"; } >> "${COORD_REFLOG:-$HOME/.local/state/coord-ref-updates.log}" 2>/dev/null
 [ "$3" = 1 ] || exit 0
 [ "${COORD_GUARD_OFF:-0}" = 1 ] && exit 0
 [ -n "${COORD_GUARD_RESTORING:-}" ] && exit 0
