@@ -225,3 +225,38 @@ def test_postroute_sdc_fallback_needs_the_flag_and_is_labelled(tmp_path):
     assert "POST-ROUTE SDC" in r["sources"]["constraint.sdc"]
     note = json.loads((k / "POSTROUTE_SDC.json").read_text())
     assert "6_final.sdc" in note["constraint.sdc"] and "routing-only" in note["warning"]
+
+
+def test_sdc_of_another_sha_is_never_a_donor_fail_closed(tmp_path):
+    """QC-MINKIT 12-11 (slw_fe_v2__cle312294d picked an SDC from another sha's dir): a decoy export dir <unit>__ax_<other> and a capsule of it
+    carry a constraint.sdc; the exact-sha dir has none -> KitlessError, never the decoy.  The same SDC in the exact-sha dir is used."""
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    root = exp / "qwen_compute"
+    decoy = root / ("%s__ax_%s" % (UNIT, "f" * 10))
+    decoy.mkdir()
+    (decoy / "signoff.json").write_text((root / ("%s__ax_%s" % (UNIT, sha[:10])) / "signoff.json").read_text())
+    (decoy / "constraint.sdc").write_text("create_clock -name clk -period 999\n")
+    with pytest.raises(KL.KitlessError, match="golden constraint.sdc"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit_decoy", [root], [don.parent], [mac])
+    with pytest.raises(KL.KitlessError, match="golden constraint.sdc"):          # the decoy sits under an explicit donor root too
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit_decoy2", [root], [root], [mac])
+    (root / ("%s__ax_%s" % (UNIT, sha[:10])) / "constraint.sdc").write_text("create_clock -name clk -period 833\n")
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit_ok", [root], [don.parent], [mac])
+    assert "period 833" in (Path(r["kit"]) / "constraint.sdc").read_text()
+
+
+def test_postroute_fallback_also_ignores_other_sha_dirs(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    root = exp / "qwen_compute"
+    decoy = root / ("%s__ax_%s" % (UNIT, "e" * 10))
+    decoy.mkdir()
+    (decoy / "signoff.json").write_text("{}")
+    (decoy / "6_final.sdc").write_text("create_clock -name clk -period 999\n")
+    with pytest.raises(KL.KitlessError, match="golden constraint.sdc"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit_p", [root], [don.parent], [mac], postroute_sdc=True)
+
+
+def test_sha_dir_ok():
+    assert KL.sha_dir_ok("/x/y/u__ax_abcdef0123/z", "abcdef0123" + "0" * 54)
+    assert not KL.sha_dir_ok("/x/y/u__ax_ffffffffff/z", "abcdef0123" + "0" * 54)
+    assert KL.sha_dir_ok("/x/donor/kit", "abcdef0123" + "0" * 54)

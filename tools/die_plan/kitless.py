@@ -105,13 +105,22 @@ def donor_dirs(unit, sha, export_roots, extra):
     return res
 
 
-def find_named(name, roots, depth=SEARCH_DEPTH):
-    """first file called `name` under any root (bounded depth, deterministic order)"""
+def sha_dir_ok(path, sha):
+    """EXACT-SHA-SDC (QC-MINKIT 12-11): a path that goes through an export dir <unit>__ax_<sha10> is acceptable only when that sha10 is the
+    database's own; paths with no __ax_ component (explicitly given donor / kit dirs) are not sha-named and pass"""
+    return all(("__ax_" not in part) or part.endswith("__ax_" + sha[:10]) for part in Path(path).parts)
+
+
+def find_named(name, roots, depth=SEARCH_DEPTH, ok=None):
+    """first file called `name` under any root (bounded depth, deterministic order); ok(dir) = False skips a directory and its subtree"""
     for root in map(Path, roots):
         if not root.is_dir():
             continue
         top = len(root.parts)
         for dirpath, dirs, files in os.walk(root):
+            if ok is not None and not ok(dirpath):
+                dirs[:] = []
+                continue
             if len(Path(dirpath).parts) - top >= depth:
                 dirs[:] = []
             dirs.sort()
@@ -275,18 +284,21 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         f = find_named(name, dd, depth=3) if name != "constraint.sdc" else None
         postroute = False
         if name == "constraint.sdc":
+            # EXACT-SHA-SDC (QC-MINKIT 12-11): the golden SDC of THIS database only: an export / capsule dir of another sha is never a donor
+            # (fail closed below, as a missing SDC); explicit donor dirs without a __ax_ component are the caller's choice
+            sha_ok = lambda d: sha_dir_ok(d, sha)       # noqa: E731
             for d in dd:
-                if (d / name).is_file():
+                if (d / name).is_file() and sha_ok(d):
                     f = d / name
                     break
             if f is None:       # surviving kits (kit-wave attempt dirs, retime kits): the byte-identical SDC of the kit that was routed
-                f = find_named(name, [Path(d) for d in donors], depth=SEARCH_DEPTH)
+                f = find_named(name, [Path(d) for d in donors], depth=SEARCH_DEPTH, ok=sha_ok)
             if f is None and postroute_sdc:
                 # POSTROUTE-SDC (QC-KEEPOUT 12-11): no constraint.sdc donor survives, but a routed db's own post-route SDC sits in the exact-sha
                 # export dir (6_final.sdc) or the kit's run/results tree (5_1_grt.sdc, 6_final.sdc): valid for a routing-only ECO re-check on
                 # THIS db (no cell/port change), never for a from-scratch rebuild (it is NOT the golden pre-route SDC: gated behind the flag).
                 for pat in ("6_final.sdc", "5_1_grt.sdc"):
-                    f = find_named(pat, dd, depth=SEARCH_DEPTH)
+                    f = find_named(pat, dd, depth=SEARCH_DEPTH, ok=sha_ok)
                     if f is not None:
                         postroute = True
                         break
