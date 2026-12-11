@@ -119877,3 +119877,12 @@ FAILED [AUTOPILOT 8adcc6e39d00] 2026-12-10 20:36:00 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-10 21:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p6__t1__pv082a7609 signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record col_h9_r0_p6__t1__pv082a7609: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-10 21:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_sc_v1__cl63e5a7a2 signed but not counted for 2.5 h: missing gate merged-GDS DRC (retired record slw_sc_v1__cl63e5a7a2: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-10 21:25 PST AUTO-EXPORT s81_head/hd_ctl (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-CTL/hd_ctl_1210184935/gen/hd_ctl/stage1/signoff.json) RTX-FULL-AGI-META s81_head/hd_ctl__ax_392f3f3ad0 (full record rtx-pro, metadata+display AGIdock), ODB sha 392f3f3ad00d, record 0f86da042ecd, TT None FF None, INDEX rows on both
+# UNIT-FAIL 2026-12-10 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: layers2-clkC.service,layers2-clkT.service,layers2-hdtile2.service,layers2-rstc1.service,layers2-rstc2.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
