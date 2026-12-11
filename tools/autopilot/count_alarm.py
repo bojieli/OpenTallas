@@ -19,8 +19,9 @@ CODE = ("tools/release_tree_plan.py",)                      # hand-edited counte
 def stamps(coord):
     """-> {what: datetime of the newest published figure, or None}"""
     lanes = Path(coord) / "lanes"
-    out = {"PUBLISHED-COUNT.txt": None, "SIGN-RATE.tsv": None}
-    for name, pattern in (("PUBLISHED-COUNT.txt", r"written (\d{4}-\d\d-\d\d \d\d:\d\d)"), ("SIGN-RATE.tsv", r"^(\d{4}-\d\d-\d\d \d\d:\d\d) ")):
+    out = {"PUBLISHED-COUNT.txt": None, "SIGN-RATE.tsv": None, "STAGE1-SERIES.tsv": None}
+    for name, pattern in (("PUBLISHED-COUNT.txt", r"written (\d{4}-\d\d-\d\d \d\d:\d\d)"), ("SIGN-RATE.tsv", r"^(\d{4}-\d\d-\d\d \d\d:\d\d) "),
+                          ("STAGE1-SERIES.tsv", r"^(\d{4}-\d\d-\d\d \d\d:\d\d)\t")):   # R42 A1: the series was dead 12:41-21:41 and the alarm said OK
         try:
             found = re.findall(pattern, (lanes / name).read_text(), re.M)
         except OSError:

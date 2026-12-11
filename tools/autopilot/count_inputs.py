@@ -9,7 +9,11 @@ INPUTS = tuple("lanes/" + n for n in (
     "OUTLINE-AGREED.tsv", "COUNT-ALIAS.tsv", "COUNT-OWNER-RETIRED.tsv", "DIE-OBLIGATION.tsv", "DIE-KEEPOUT-EXTRA.tsv", "SLOT-CHECK.tsv",
     "SLOT-CLEARED.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "LEC-UNIT.tsv", "LEC-EVIDENCE.tsv", "LEC-OVERRIDE.tsv",
     "COUNT-LEC-AUDIT.tsv", "SHORT-SCAN.tsv", "PWR-PRECHECK.tsv", "SIGNED-VERIFIED.tsv", "OLD-STACK.tsv", "RECORD-DB.tsv",
-    "STAGE2-TIMING.tsv", "MERGED-DRC.tsv"))
+    "STAGE2-TIMING.tsv", "MERGED-DRC.tsv",
+    # 12-10 21:46 hub loss: tables edited by hand after the last autosave were reverted by a sync; these are committed with the rest
+    "EXCLUDE-LIFT-OK.tsv", "ROUTER-DRC-READ.tsv", "MDRC-WITNESS.tsv", "MARKS-JOBS.tsv", "M10-M11-EXCEPTIONS.tsv", "GATE-UNVERIFIABLE.tsv",
+    "DIE-FIT.tsv", "DIEBAY-GATE.tsv", "DIEBAY-READBACK.tsv", "DRC-FRESH.tsv", "COLUMN-DECK.tsv", "COLUMN-DECK-WITHDRAWN.tsv",
+    "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv"))
 
 
 def dirty(coord):

@@ -12,7 +12,18 @@ def test_stale_missing_and_uncommitted_alarm(tmp_path):
     now = dt.datetime(2026, 12, 8, 17, 0)
     (tmp_path / "lanes" / "SIGN-RATE.tsv").write_text("2026-12-08 13:15 503 s81=1\n")
     (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").write_text("run x written 2026-12-08 16:30; scan\n")
+    (tmp_path / "lanes" / "STAGE1-SERIES.tsv").write_text("2026-12-08 16:41\t1\n")
     bad = A.problems(A.stamps(tmp_path), now, 90, ["lanes/X.tsv"])
     assert len(bad) == 2 and "SIGN-RATE.tsv last published 2026-12-08 13:15" in bad[0] and "lanes/X.tsv" in bad[1]
     assert A.problems(A.stamps(tmp_path), dt.datetime(2026, 12, 8, 14, 0), 90) == []
     assert A.problems({"SIGN-RATE.tsv": None}, now, 90)
+
+
+def test_a_dead_series_alarms_even_when_the_count_is_fresh(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    now = dt.datetime(2026, 12, 10, 22, 0)
+    (tmp_path / "lanes" / "SIGN-RATE.tsv").write_text("2026-12-10 21:50 503 s81=1\n")
+    (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").write_text("run x written 2026-12-10 21:41; scan\n")
+    (tmp_path / "lanes" / "STAGE1-SERIES.tsv").write_text("2026-12-10 12:41\t357\t32\n")
+    bad = A.problems(A.stamps(tmp_path), now, 90)
+    assert len(bad) == 1 and "STAGE1-SERIES.tsv last published 2026-12-10 12:41" in bad[0]
