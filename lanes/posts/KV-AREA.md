@@ -568,3 +568,24 @@ Probe (kvArmGdbg: copy of the arm G chain with a debug print in a private copy o
 - KV-REFLOW's candidate (add kv3_hroot__i1 to internal_stations_types) does not address this, since the native step already runs for hroot_ES and the lane is simply absent.
 G2a (oth-ubuntu-3638978-1797003080) failed the same error at prepass1; G2b (oth-ubuntu-3812199-1797003770) running, expected same.
 Owner question: who connects the two outputs of the split copy in the die netlist (die_frame_stretch --split-multi in the compose, or the as-built RTL for __i1 copies)? Need: the two crossings on hroot_ES (and hroot_WS) = same as hroot_EN's.
+
+## EPYC8 DISK: KV-AREA candidate table 12-11 ~18:10 UTC (KV-AREA-HUB; nothing deleted; sizes = du -sm of that exact path, measured singly, epyc8)
+KV-AREA total 1,646 GB earlier; measured now: hgiland 1,264,459 MB, gateC5 336,963 MB, gateC1 205,506 MB (c1main, gateC4P not measured).
+Path under /srv/opentallas-scratch2/claude/KV-AREA/ | GB | what | re-creatable | live reader | verdict
+hgiland/c5land/varH | 82.7 | varH chain (3916 plan, view 69.8 GB) | view yes (mkview), bind 30 min | PLACE-KV kv3_hg_v3 (global route; kit JSONs point into varH/out/view) | ASK PLACE-KV: SAFE the moment kv3_hg_v3 ends (evidence archived in c5land/archive_held_chains, 42 MB)
+hgiland/c5land/varF3 | 82.9 | CURRENT lineage (plan 99cab437, view 70.1 GB) | - | KV-PVPC 24 kits, PLACE-KV probes | KEEP
+hgiland/c5land/varF2 | 87.6 | bound 8659d062 (view 71.3 GB) | yes | KV-REFLOW (kv_arm_fix/pre_taps run in varF2/out/view/tree), PLACE-KV f2 probes, TOKEN compile used its bind files | HOLD until KV-REFLOW/PLACE-KV say done; then view SAFE (varF3 supersedes)
+hgiland/c5land/varP5 | 84.7 | bound 51f87052 (view 71.3 GB) | yes | KV-HG regen kv3_hg_v1p2; DIE-S81-KV composed the grown arms on the varP5 view tree (kvarm3/4) | HOLD: ask DIE-S81-KV, KV-HG
+hgiland/c5land/varP6 | 83.4 | bound 51f87052 rebind (view 70.2 GB) | yes | KV-PVPC six sibP6 kits (provenance), said do NOT delete | HOLD (KV-PVPC)
+hgiland/c5land/hubV1d | 83.8 | hub_Wi V1 re-seat chain (view 69.8 GB) | yes | PLACE-KV V1 re-seat kit (reads hubV1d view) | ASK PLACE-KV
+hgiland/c5land/pvwestA4 | 84.2 and pvwestB3 | 83.9 | v12e west-edge arms A/B on the old 51f8 lineage | yes | PLACE-KV probes (needs restack on varF3 first) | ASK PLACE-KV: SAFE when restacked views replace them
+hgiland/c5land/pv3ch | 14.6 | v3 channel row chain (folded into varF2 fixes) | yes | none known | SAFE-candidate (ask PLACE-KV / KV-CHANNELS)
+hgiland/c5land/varM | 14.0 | dead chain (wrong plan) | yes | KV-PVPC asked to keep | ASK KV-PVPC
+hgiland/c5land/kvGarm, kvG2a, kvG2b | 13.4 + 13.0 + 13.0 = 39.4 | first grown-arm chains (kB_G etc., old base), superseded by kvArmG/G2a/G2b | yes | none | SAFE (reports are in KV-AREA.md; copy their bind_report/pre.json first)
+hgiland/c5land/pre3916b | 12.0 | varH real PRE | yes (15 min) | KV-AREA successor owns the result (pre.json has the 2 findings) | SAFE after successor says it archived pre.json
+hgiland/c5land/e17 | 8.2 | base-lineage hub_Wi e17 chain | yes | none (north/rows scripts are in c5land/north, 6.2 GB: KEEP, chain templates read north/rows) | SAFE-candidate
+hgiland/c5land/varF2/out/launch.7ae741e2d64f + launch.9b4e | 0.5 + 0.5 | old tool launch trees | yes | none | SAFE
+gateC5 | 337.0 | gate3 + c5-example-inputs = SOURCE of every chain (arms seeded from it) | no | ALL chains (varF3, arm G, G2a, G2b) | KEEP
+gateC1 | 205.5 | old gate C1 | unknown | unknown: successor/KV-AREA owner | ASK successor a7721fd6e05af3124
+Not measured: c1main, gateC4P, other hgiland entries (gateH1, gateH2, ...) = 1,264 GB minus c5land; I can size them next.
+Totals: SAFE now or after one owner word = varH 82.7 + pv3ch 14.6 + kvGarm/G2a/G2b 39.4 + pre3916b 12.0 + e17 8.2 + launch trees 1 = ~158 GB; views of superseded chains (varF2, varP5, varP6, hubV1d, varH, pvwestA4/B3 views) = ~420 GB more, each re-creatable with mkview (needs 65 GB free + the 300 GB guard).
