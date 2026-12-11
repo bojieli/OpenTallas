@@ -107,3 +107,13 @@ RETIRE (no resume, keep dirs and odbs): c1x t1 t3 t4 t5 t6 t7 t8 t10, c3x t1, kv
 - bk_sel__t2: only ONE copy runs now (epyc7 ot-run pid 2754747, PLACE-S81-SVC, bk_sel_t2_drt2, 5.9 h). The epyc13 copy seen earlier (placement) has ended; nothing to pause. "COREGDS-PACK" is not a lane: it is the core-GDS pack directory (OT_CORE_GDS_PACK) that GAP-UNITS maps from kit paths to a lane name.
 - 39 swept dirs vs STAGE1-TALLY (12-10 22:47): 36 have no stage-1 record (never routed, nothing lost); 3 have an EVIDENCE record: col_h9_r0_p3 pvd2159f4a, col_h9_r0_p5 pvf71da13a, col_h9_r0_p6 pv082a7609 (PRIVATE-KIT, odb sha in tally). AGIdock-recovery check for those 3 not run by me (recipe not in my reach).
 - Overflow levers sent: PLACE-S81-SVC (svc rows), COL-CREDIT (column rows, shared hotspot box x650-730 y1247-1290 um), leaf rows already answered by PLACE-S81-LEAF / S81-WIDEN-BIND, dsdv rows retired (rebuild NARROW).
+
+## 12-11 ~06:00 UTC KIT-WAVE / NONE rows (measured: docker ps per host, GAP-UNITS 12-10 night)
+RUNNING-IN-PLACE 12 (label KIT-WAVE = path inference, not a lane): 10 ALIVE by docker ps, started 2-3 h ago, log written within 0.1 h: leaf t32 (epyc9), t8 (epyc9), t62 (intel2), t75 (intel2); svc_hi rs t6 (epyc10, PLACE-S81-SVC kits/CT_T6); svc_lo rs t2 (epyc9), t3 (intel2), t5 (epyc13), t6 (intel2), rs_w t1 (intel2). NOT in docker ps now: svc_lo rs t1 (epyc13), svc_lo rs t7 (epyc9; PLACE-S81-SVC arm T7_RS ran it, DPL passed): ended since the GAP-UNITS read, not dead-no-error evidence. Nothing relaunched; all are placement runs of the owners.
+Dead rows with NONE/KIT-WAVE owner: unit | cause | action
+- dsdv c1x t6 t7 t8, t10, kv512 t1, lepe_nh_mus t1 | plan-RTL arm cancelled/stopped (no earlyoom evidence; FLEET pauser list has no S81 unit) | retired by S81-DSDV, rebuild NARROW after mus example
+- col_h9_r0_p2 pv291547b4 | swept dir, no record | COL-CREDIT rebuild list (wide halo) if wanted
+- col_h9_r0_p3 pvcb7f0079 | stale CFG7 preflight, dir swept | COL-CREDIT replacement kit
+- svc_hi rs t3 | DPL fail | PLACE-S81-SVC arm T3_TAP (epyc8)
+- leaf t44__clf4ea6d4b (floorplan row) | HPWL diverge, sparse 0.05 proposed | PLACE-S81-LEAF kit_sp.sh
+earlyoom kills 12-10 13:51 - 12-11 05:25: I have no unit list (FLEET list not found in posts); none of these units shows an earlyoom/OOM line in its log.

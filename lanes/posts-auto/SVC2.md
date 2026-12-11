@@ -172,3 +172,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-10 03:27 PST DONE [S81-SVC] ot-run oth-ubuntu-1377077-1796901440 on loved-redfish: rc=0 after 635 s, ended 11:27:51, log /srv/opentallas-scratch2/claude/S81-SVC/hrow-gather-g2g-1208/h8lx-native-hook-recheck-1210/canonical-post-t2-1210/otrun.log, cmd: --mem 52 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow-gather-g2g-1208/h8lx-native-hook-recheck-1210/canonica
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-11 00:50 PST DONE [S81-SVC] ot-run oth-ubuntu-3367447-1796892226 on tolerant-swine: rc=0 after 86802 s, ended 00:50:16, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC/s81_svc_hi_dsdv_svc_rs__t2_att_1209221949/chain_a1.live.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_hi_dsdv_svc
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
