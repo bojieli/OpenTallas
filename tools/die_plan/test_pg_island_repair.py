@@ -247,3 +247,38 @@ def test_plan_all_reuses_one_parsed_dump_per_distinct_text():
     r = PGR.plan_all([(SYNTH, "VDD", "u_inst", "VDD")], bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0)
     single = PGR.plan(SYNTH, "VDD", [("u_inst", "VDD")], bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0)
     assert r["results"][0]["chosen"] == single["results"][0]["chosen"]
+
+
+# ---- command line + derived layers (S81-SLIVER-SHORTS: `plan` crashed on a missing bterm_layer) ----------------
+def test_derive_layers_from_the_dump():
+    d = PGR.read_dump(REAL_COL3_VDD)
+    assert PGR.derive_layers(d, "M5") == ("M7", ("M6",))
+
+
+def test_plan_defect_without_layers_matches_explicit_layers():
+    d = PGR.read_dump(REAL_COL3_VDD)
+    inst = "u_bound.u_u_e13w.u_view.u_c"
+    a = PGR.plan_defect(d, inst, "VDD")
+    b = PGR.plan_defect(d, inst, "VDD", bterm_layer="M7", mid_layers=("M6",))
+    assert a["ok"] and a["chosen"] == b["chosen"] and a["gap_um"] == b["gap_um"]
+
+
+def test_plan_mode_runs_from_the_command_line_on_the_real_fixture():
+    import json
+    import subprocess
+    out = subprocess.run(
+        [sys.executable, "-I", str(HERE / "pg_island_repair.py"), "plan", str(DATA / "isl_col_pv858fb2ba_VDD.tsv"), "VDD",
+         "u_bound.u_u_e13e.u_view.u_c:VDD", "u_bound.u_u_e13w.u_view.u_c:VDD"],
+        capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    r = json.loads(out.stdout)
+    assert r["ok"] and r["net"] == "VDD" and len(r["results"]) == 2
+    assert all(x["bridge"]["vias"][0][:2] == ["M5", "M6"] for x in r["results"])
+
+
+def test_plan_mode_command_line_fails_closed_on_an_unknown_pin():
+    import subprocess
+    out = subprocess.run(
+        [sys.executable, "-I", str(HERE / "pg_island_repair.py"), "plan", str(DATA / "isl_col_pv858fb2ba_VDD.tsv"), "VDD",
+         "u_bound.u_u_e13e.u_view.u_c:NOPE"], capture_output=True, text=True)
+    assert out.returncode == 1 and '"ok": false' in out.stdout

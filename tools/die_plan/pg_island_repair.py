@@ -170,7 +170,25 @@ def conflicts(bridge, foreign, spacing_dbu):
     return out
 
 
-def plan_defect(dump, inst, pin, bterm_layer, mid_layers=("M6",), max_reach_um=MAX_REACH_UM_DEFAULT,
+def _layer_num(name):
+    return int("".join(c for c in name if c.isdigit()))
+
+
+def derive_layers(dump, pin_layer):
+    """(bterm_layer, mid_layers) from the dump: the block terminals' own layer (most boxes) and every metal
+    layer strictly between the pin layer and it (M5 pin, M7 terminals -> ('M7', ('M6',)))."""
+    counts = {}
+    for layer, _ in dump["bterms"]:
+        counts[layer] = counts.get(layer, 0) + 1
+    if not counts:
+        raise ValueError("no block-terminal box in the dump: cannot derive bterm_layer")
+    top = max(counts, key=lambda k: (counts[k], _layer_num(k)))
+    prefix = "".join(c for c in top if not c.isdigit())
+    mids = tuple(f"{prefix}{n}" for n in range(_layer_num(pin_layer) + 1, _layer_num(top)))
+    return top, mids
+
+
+def plan_defect(dump, inst, pin, bterm_layer=None, mid_layers=None, max_reach_um=MAX_REACH_UM_DEFAULT,
                  spacing_nm=SPACING_NM_DEFAULT, land_height_nm=LAND_HEIGHT_NM_DEFAULT, committed=()):
     """the repair plan for one pg_connectivity blocking defect (inst, pin): try every access shape of the pin,
     nearest terminal first, keep the first one clear of every foreign (signal) shape in the dump AND of every
@@ -190,6 +208,16 @@ def plan_defect(dump, inst, pin, bterm_layer, mid_layers=("M6",), max_reach_um=M
     if not shapes:
         return dict(inst=inst, pin=pin, ok=False, reason="no pin shapes for this instance/pin in the dump",
                     reachable=0, tried=0, rejected=[])
+    if bterm_layer is None:
+        try:
+            d_top, d_mids = derive_layers(dump, shapes[0][0])
+        except ValueError as exc:
+            return dict(inst=inst, pin=pin, ok=False, reason=str(exc), reachable=0, tried=0, rejected=[])
+        bterm_layer = d_top
+        if mid_layers is None:
+            mid_layers = d_mids
+    elif mid_layers is None:
+        mid_layers = derive_layers(dump, shapes[0][0])[1] if _layer_num(bterm_layer) - _layer_num(shapes[0][0]) > 1 else ()
     foreign = [(l, r, f"signal:{name}") for name, l, r in dump["signals"]] + list(committed)
     hits = []
     for i, shape in enumerate(shapes):
@@ -309,26 +337,43 @@ def run(in_odb, plan_result, out_odb):
         if not r["ok"]:
             skipped.append((r["inst"], r["pin"], r["reason"]))
             continue
-        added += apply_bridges(db, plan_result["net"], [r["bridge"]])
+        added += apply_bridges(db, r.get("net") or plan_result["net"], [r["bridge"]])
     odb.write_db(db, str(out_odb))
     return dict(applied=len(plan_result["results"]) - len(skipped), skipped=skipped, added=added)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-if __name__ == "__main__":
-    mode = sys.argv[1]
-    if mode == "plan":
-        dump_path, net = sys.argv[2], sys.argv[3]
-        defects = [tuple(a.split(":", 1)) for a in sys.argv[4:]]
-        result = plan(Path(dump_path).read_text(), net, defects)
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="pg_island_repair: plan (no odb) or apply (openroad -python)")
+    sub = ap.add_subparsers(dest="mode", required=True)
+    p = sub.add_parser("plan", help="plan bridges from an isl_<net>.tsv dump")
+    p.add_argument("dump")
+    p.add_argument("net")
+    p.add_argument("defects", nargs="+", help="INST:PIN")
+    p.add_argument("--bterm-layer", default=None, help="default: the layer of the dump's block terminals")
+    p.add_argument("--mid-layers", default=None, help="comma list; default: layers between the pin and bterm layer")
+    p.add_argument("--max-reach-um", type=float, default=MAX_REACH_UM_DEFAULT)
+    p.add_argument("--spacing-nm", type=float, default=SPACING_NM_DEFAULT)
+    a = sub.add_parser("apply", help="apply a plan.json to a copy of an odb (openroad -python only)")
+    a.add_argument("plan_json")
+    a.add_argument("in_odb")
+    a.add_argument("out_odb")
+    args = ap.parse_args(argv)
+    if args.mode == "plan":
+        text = Path(args.dump).read_text()
+        defects = [tuple(x.split(":", 1)) for x in args.defects]
+        mids = tuple(args.mid_layers.split(",")) if args.mid_layers else None
+        result = plan_all([(text, args.net, i, p_) for i, p_ in defects], bterm_layer=args.bterm_layer,
+                          mid_layers=mids, max_reach_um=args.max_reach_um, spacing_nm=args.spacing_nm)
+        result["net"] = args.net
         print(json.dumps(result, indent=1, default=str))
-        sys.exit(0 if result["ok"] else 1)
-    elif mode == "apply":
-        plan_json, in_odb, out_odb = sys.argv[2], sys.argv[3], sys.argv[4]
-        result = json.loads(Path(plan_json).read_text())
-        r = run(in_odb, result, out_odb)
-        print(json.dumps(r, indent=1, default=str))
-        sys.exit(1 if r["skipped"] else 0)
-    else:
-        print(f"usage: {sys.argv[0]} plan|apply ...", file=sys.stderr)
-        sys.exit(2)
+        return 0 if result["ok"] else 1
+    result = json.loads(Path(args.plan_json).read_text())
+    r = run(args.in_odb, result, args.out_odb)
+    print(json.dumps(r, indent=1, default=str))
+    return 1 if r["skipped"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
