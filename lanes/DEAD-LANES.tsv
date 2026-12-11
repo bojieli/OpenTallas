@@ -90,6 +90,22 @@ S81-RECORDS	S81	lane id added 12-11 (COORD)	ab64bdced02a0d63c	2026-12-11 04:08	d
 KV-HG	KV	lane id added 12-11 (COORD)	abffa6d19896cd74f	2026-12-11 02:42	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CHECKS	ALL	lane id added 12-11 (COORD)	a6ae986e9df9efeec		dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-LEP0N	HEAD	lane id added 12-11 (COORD)	a40509ac2803f5ca1	2026-12-11 02:35	dead	COORD	no heartbeat, no recent distinct post or job
+SIGNED-DRC-SWEEP		lane id added 12-11 (COORD R47)	af418d76edc8d19fc		dead	COORD	no heartbeat, no recent distinct post or job
+EXPORT-GATE		lane id added 12-11 (COORD R47)	adf08cfb60c410de7	2026-12-11 10:26	jobs-only	COORD	automatic job lines only: no post by the lane
+RECORD-BOOKING		lane id added 12-11 (COORD R47)	a16df803f5d94c0b2	2026-12-11 12:11	jobs-only	COORD	automatic job lines only: no post by the lane
+ROUTED-FAILS		lane id added 12-11 (COORD R47)	a0ead74f0a7db294c		jobs-only	COORD	automatic job lines only: no post by the lane
+S81-GRT-OVERFLOW	S81	lane id added 12-11 (COORD R47)	ae7d1ded131fb6b1c	2026-12-11 12:10	jobs-only	COORD	automatic job lines only: no post by the lane
+S81-EGRESS-BIND	S81	lane id added 12-11 (COORD R47)	abaf262ddfb81c380		dead	COORD	no heartbeat, no recent distinct post or job
+QC-CLOCK-GAPS	QC	lane id added 12-11 (COORD R47)	a7eb5e2903e0c57e2		dead	QC-PUB	no heartbeat, no recent distinct post or job
+CHANNEL-AUDIT-REPAIR		lane id added 12-11 (COORD R47)	a77475fe4c25bd2c5	2026-12-11 10:57	jobs-only	COORD	automatic job lines only: no post by the lane
+HD-LEP0N-REAL10	HEAD	lane id added 12-11 (COORD R47)	a0e3b4d7ce682901d		dead	COORD	no heartbeat, no recent distinct post or job
+S81-SLIVER-SHORTS	S81	lane id added 12-11 (COORD R47)	a14a32f000017c7a1		dead	COORD	no heartbeat, no recent distinct post or job
+S81-SVC-PLANROWS	S81	lane id added 12-11 (COORD R47)	aba85b0cb6bc0d494	2026-12-11 13:06	jobs-only	COORD	automatic job lines only: no post by the lane
+HOLD-ECO-GRT		lane id added 12-11 (COORD R47)	af442e05192b45f88	2026-12-11 10:03	jobs-only	COORD	automatic job lines only: no post by the lane
+EPYC8-DISK		lane id added 12-11 (COORD R47)	aeb07350c2955cd71		dead	COORD	pinned dead since 2026-12-11 13:10 (post/job activity not trusted)
+S81-PG-REPAIR	S81	lane id added 12-11 (COORD R47)	a928003c48ed64fa3		dead	COORD	no heartbeat, no recent distinct post or job
+S81-DEAD-RESUME	S81	lane id added 12-11 (COORD R47)	a0873036ef0bcbe1d		jobs-only	COORD	automatic job lines only: no post by the lane
+QC-MINKIT	QC	lane id added 12-11 (COORD R47)	a65e043e471968c9a	2026-12-11 08:32	jobs-only	QC-PUB	automatic job lines only: no post by the lane
 S81-ALLFIX-INT	S81	R10/R11 integrator, cuts 09/21	af9b10d5178060043	2026-11-26 16:17	dead	COORD	no heartbeat, no recent distinct post or job
 FP-CONVERGE-S81	S81	FP-S81.tsv, PRE rules	a66e75f3dc9c8f564	2026-12-05 16:53	dead	COORD	no heartbeat, no recent distinct post or job
 S81-GUNIT-RRL	S81	gunit reset relay leaves + hold	ad34b720c54a58bf4	2026-11-27 01:13	dead	COORD	no heartbeat, no recent distinct post or job
@@ -188,7 +204,6 @@ CENSUS-HELD			-		dead	COORD	no heartbeat, no recent distinct post or job
 CENSUS-NEVER			-		dead	COORD	no heartbeat, no recent distinct post or job
 CENSUS-STAGEFAIL			-		dead	COORD	no heartbeat, no recent distinct post or job
 CENSUS-STOPPED			-		dead	COORD	no heartbeat, no recent distinct post or job
-CHANNEL-AUDIT-REPAIR			-	2026-12-11 10:57	jobs-only	COORD	automatic job lines only: no post by the lane
 CHANNEL-AUDIT			-	2026-12-10 19:41	dead	COORD	no heartbeat, no recent distinct post or job
 CHECK-REGCAP			-	2026-11-29 23:43	dead	COORD	no heartbeat, no recent distinct post or job
 CHECK-ROUTECUT			-	2026-11-30 00:10	dead	COORD	no heartbeat, no recent distinct post or job
@@ -434,12 +449,10 @@ EPYC11-ONLINE			-	2026-11-23 17:53	dead	COORD	no heartbeat, no recent distinct p
 EPYC11-PYTEST			-	2026-11-23 23:13	dead	COORD	no heartbeat, no recent distinct post or job
 EPYC12-REPLICA			-	2026-11-25 03:43	dead	COORD	no heartbeat, no recent distinct post or job
 EPYC7-DISK			-	2026-11-23 23:56	dead	COORD	no heartbeat, no recent distinct post or job
-EPYC8-DISK			-		dead	COORD	no heartbeat, no recent distinct post or job
 EPYC8-URGENT			-	2026-11-17 01:10	dead	COORD	no heartbeat, no recent distinct post or job
 EQUIV-HEADQC			-	2026-12-08 23:13	dead	COORD	no heartbeat, no recent distinct post or job
 EVENT-ENV-PREFLIGHT			-	2026-11-24 06:41	dead	COORD	no heartbeat, no recent distinct post or job
 EXPLORER-ANY-PLAN-BREAKDOWN			-	2026-11-26 02:44	dead	COORD	no heartbeat, no recent distinct post or job
-EXPORT-GATE			-	2026-12-11 10:26	jobs-only	COORD	automatic job lines only: no post by the lane
 EXPORT-RESCUE			-	2026-12-06 20:58	dead	COORD	no heartbeat, no recent distinct post or job
 EXPORT-SPOOL			-	2026-11-24 23:45	dead	COORD	no heartbeat, no recent distinct post or job
 FABLE-CBC-HEAD-0130	HEAD		-	2026-11-20 00:55	dead	COORD	no heartbeat, no recent distinct post or job
@@ -951,7 +964,6 @@ HARVEST-0330			-	2026-11-20 09:05	dead	COORD	no heartbeat, no recent distinct po
 HARVEST-ECO-2350			-	2026-11-21 16:47	dead	COORD	no heartbeat, no recent distinct post or job
 HBM			-	2026-11-20 05:00	dead	COORD	no heartbeat, no recent distinct post or job
 HCPARAM-ALL			-	2026-11-15 13:04	dead	COORD	no heartbeat, no recent distinct post or job
-HD-LEP0N-REAL10			-		dead	COORD	no heartbeat, no recent distinct post or job
 HDTILE-REBUILD			-	2026-12-10 23:57	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-100	HEAD		-	2026-12-06 11:36	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-APPLYGUARD-R3	HEAD		-	2026-11-28 21:11	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1066,7 +1078,6 @@ HG-ROOM			-	2026-12-06 21:22	dead	COORD	no heartbeat, no recent distinct post or
 HG-WIDEN-PLAN			-	2026-12-06 21:29	dead	COORD	no heartbeat, no recent distinct post or job
 HG-WIDEN			-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
 HGI-WIDEN			-	2026-12-07 09:23	dead	COORD	no heartbeat, no recent distinct post or job
-HOLD-ECO-GRT			-	2026-12-11 10:03	jobs-only	COORD	automatic job lines only: no post by the lane
 HOLD-FLOW-R			-	2026-11-17 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 HOLD-MARGIN-1119			-	2026-11-23 15:50	dead	COORD	no heartbeat, no recent distinct post or job
 HOLD-PAD-FLOW			-	2026-11-24 10:16	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1633,7 +1644,6 @@ QC-INT-R3	QC		-	2026-12-03 19:42	dead	QC-PUB	no heartbeat, no recent distinct po
 QC-KF-PUB	QC		-	2026-11-16 19:54	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-KIT-HOLD	QC		-	2026-11-25 09:58	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-LANDCORE-SWEEP	QC		-	2026-11-23 21:21	dead	QC-PUB	no heartbeat, no recent distinct post or job
-QC-MINKIT	QC		-	2026-12-11 08:32	jobs-only	QC-PUB	automatic job lines only: no post by the lane
 QC-MISC-1116	QC		-	2026-11-16 01:45	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-N-OPUS	QC		-	2026-11-18 07:16	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-NEAR	QC		-	2026-12-04 17:40	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1840,7 +1850,6 @@ QC	QC		-	2026-12-07 05:48	dead	QC-PUB	no heartbeat, no recent distinct post or j
 R42-TRIAGE			-	2026-12-11 01:05	dead	COORD	no heartbeat, no recent distinct post or job
 R43-TRIAGE			-	2026-12-11 01:15	dead	COORD	no heartbeat, no recent distinct post or job
 REACHFIX-DUP			-	2026-11-24 02:21	dead	COORD	no heartbeat, no recent distinct post or job
-RECORD-BOOKING			-	2026-12-11 12:11	jobs-only	COORD	automatic job lines only: no post by the lane
 RECORDS-1130			-	2026-12-01 06:58	dead	COORD	no heartbeat, no recent distinct post or job
 RECORDS-R2-successors			-		dead	COORD	no heartbeat, no recent distinct post or job
 RECORDS-R2			-	2026-12-01 23:57	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1952,7 +1961,6 @@ ROUTE-REACH-0020			-	2026-11-20 23:44	dead	COORD	no heartbeat, no recent distinc
 ROUTE-RELEASE-1300			-	2026-11-20 16:52	dead	COORD	no heartbeat, no recent distinct post or job
 ROUTE-RELEASE			-	2026-12-06 20:16	dead	COORD	no heartbeat, no recent distinct post or job
 ROUTE-ROOT			-	2026-12-06 06:21	dead	COORD	no heartbeat, no recent distinct post or job
-ROUTED-FAILS			-		jobs-only	COORD	automatic job lines only: no post by the lane
 ROUTEFAIL-CAUSE			-	2026-11-24 00:18	dead	COORD	no heartbeat, no recent distinct post or job
 ROW-GATE-COW			-	2026-11-26 02:53	dead	COORD	no heartbeat, no recent distinct post or job
 ROW-LEDGER			-	2026-11-25 00:09	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2026,7 +2034,6 @@ S81-CORES-OPUS	S81		-	2026-11-18 13:44	dead	COORD	no heartbeat, no recent distin
 S81-CORES-R	S81		-	2026-11-17 03:35	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CORES-R3	S81		-	2026-11-17 12:53	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CRS4	S81		-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent distinct post or job
-S81-DEAD-RESUME	S81		-		jobs-only	COORD	automatic job lines only: no post by the lane
 S81-DEADROWS	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
 S81-DIE-R	S81		-	2026-11-16 18:32	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DIE-R2	S81		-	2026-11-17 05:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2039,7 +2046,6 @@ S81-DSDV-REP	S81		-	2026-12-05 03:23	dead	COORD	no heartbeat, no recent distinct
 S81-DSDV-REVIVE	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
 S81-DSDV	S81		-	2026-12-10 05:24	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DSDVDENS	S81		-	2026-12-05 16:49	dead	COORD	no heartbeat, no recent distinct post or job
-S81-EGRESS-BIND	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
 S81-ENG-RR	S81		-	2026-12-08 17:43	dead	COORD	no heartbeat, no recent distinct post or job
 S81-ENGCHAN-R2	S81		-	2026-11-24 00:02	dead	COORD	no heartbeat, no recent distinct post or job
 S81-F2s5c-REVIEW	S81		-	2026-11-16 18:55	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2052,7 +2058,6 @@ S81-G2G-R3	S81		-	2026-12-03 10:30	dead	COORD	no heartbeat, no recent distinct p
 S81-G2G-R4	S81		-	2026-12-06 09:49	dead	COORD	no heartbeat, no recent distinct post or job
 S81-GATE-LINT	S81		-	2026-11-26 13:10	dead	COORD	no heartbeat, no recent distinct post or job
 S81-GEOM-OPUS	S81		-	2026-11-20 01:01	dead	COORD	no heartbeat, no recent distinct post or job
-S81-GRT-OVERFLOW	S81		-	2026-12-11 12:10	jobs-only	COORD	automatic job lines only: no post by the lane
 S81-HEAD	S81		-	2026-12-06 17:30	dead	COORD	no heartbeat, no recent distinct post or job
 S81-HOLD-TRIAGE-R2	S81		-	2026-11-24 14:59	dead	COORD	no heartbeat, no recent distinct post or job
 S81-HOLD-TRIAGE	S81		-	2026-11-24 09:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2141,7 +2146,6 @@ S81-OWN-SEQHOST	S81		-	2026-12-02 05:54	dead	COORD	no heartbeat, no recent disti
 S81-OWN-SLICE	S81		-	2026-11-24 02:32	dead	COORD	no heartbeat, no recent distinct post or job
 S81-OWNERLESS	S81		-	2026-12-01 16:27	dead	COORD	no heartbeat, no recent distinct post or job
 S81-PAD-RESCAN	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
-S81-PG-REPAIR	S81		-		dead	COORD	no heartbeat, no recent distinct post or job
 S81-PGREAD-R1	S81		-	2026-11-27 16:57	dead	COORD	no heartbeat, no recent distinct post or job
 S81-PGVIEWS	S81		-	2026-11-30 02:03	dead	COORD	no heartbeat, no recent distinct post or job
 S81-PHYPG-1	S81		-	2026-11-15 02:59	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2205,7 +2209,6 @@ S81-SVC-J8-SEAM-START	S81		-	2026-11-21 15:35	dead	COORD	no heartbeat, no recent
 S81-SVC-J9	S81		-	2026-11-25 05:09	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SVC-OWN	S81		-	2026-11-25 13:27	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SVC-OWN2	S81		-	2026-11-24 02:00	dead	COORD	no heartbeat, no recent distinct post or job
-S81-SVC-PLANROWS	S81		-	2026-12-11 13:06	jobs-only	COORD	automatic job lines only: no post by the lane
 S81-SVC-R4	S81		-	2026-11-20 19:11	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SVC-SPLIT-1119	S81		-	2026-11-20 08:17	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SVC-SPLIT	S81		-	2026-11-17 16:23	dead	COORD	no heartbeat, no recent distinct post or job
