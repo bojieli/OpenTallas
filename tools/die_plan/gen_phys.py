@@ -2372,12 +2372,22 @@ def clock_entry_lef(P, tn, core, mod, text, x, y, o):
     return derive_access_lef(text, mod, access, top, (float(x), float(y), o), _access_margins(P, top))
 
 
+ENTRY_UNION_TOL_UM = 0.05      # clock-entry windows of one LEF that differ by at most this per edge (a track offset or two) are one access
+
+
+def _windows_differ(a, b):
+    """largest per-edge distance (um) between two {layer: [box]} window sets; inf when the layers / counts differ"""
+    if set(a) != set(b) or any(len(a[k]) != len(b[k]) for k in a):
+        return float("inf")
+    return max([abs(u - v) for k in a for ra, rb in zip(sorted(a[k]), sorted(b[k])) for u, v in zip(ra, rb)] or [0.0])
+
+
 def stage_clock_entry_lefs(P, tn, kd, macros, resolve):
     """after macro staging: rewrite kd/macros/<lef> of every hard core with clock_entry_access to its access abstract
     and write the receipt clock_entry_lef.json.  No access in the type: nothing written (byte-identical kits).  A LEF
     shared by instances whose access windows differ is refused (one staged file per LEF name)."""
     ents = _placed_entries(P.types[tn])
-    rows, by_file = [], {}
+    rows, by_file, win_of = [], {}, {}
     for inst, mod, lef, lib, x, y, o in macros:
         c = ents.get(inst) or {}
         if not lef or not c.get("clock_entry_access"):
@@ -2385,9 +2395,18 @@ def stage_clock_entry_lefs(P, tn, kd, macros, resolve):
         staged = Path(kd) / "macros" / resolve(lef).name
         # the staged copy (after view_lef's advisory prune) is the source; re-staging the same file stays idempotent
         src = staged.read_text()
-        new, cuts = clock_entry_lef(P, tn, c, mod, src, x, y, o)
-        if by_file.setdefault(staged.name, new) != new:
+        # STACK-TOOLS 12-11 (cbf_q00_s2: u_t01 MY is placed 0.012 um left of its plan origin by its track offset, so its window in the macro frame is
+        # 0.012 um from the other MY instance's and the refusal below fired): windows of the instances of one LEF that differ by at most
+        # ENTRY_UNION_TOL_UM per edge are one access, staged as the UNION (cutting OBS by each window in turn is cumulative and idempotent: the staged file
+        # is the original OBS minus the union; every instance's own window is open); larger differences are different entries and are still refused.
+        from lef_clock_entry import access_windows as _aw
+        mine = _aw(src, mod, c["clock_entry_access"], int(P.layer_budget["partition_signal_max"][1:]), (float(x), float(y), o),
+                   _access_margins(P, int(P.layer_budget["partition_signal_max"][1:])))
+        prev = win_of.setdefault(staged.name, mine)
+        if prev is not mine and _windows_differ(prev, mine) > ENTRY_UNION_TOL_UM:
             raise ValueError(f"type {tn}: {staged.name} staged for instances with different clock entry windows")
+        new, cuts = clock_entry_lef(P, tn, c, mod, src, x, y, o)
+        by_file[staged.name] = new
         staged.write_text(new)
         sha = lambda b: _hashlib.sha256(b.encode() if isinstance(b, str) else b).hexdigest()
         top = int(P.layer_budget["partition_signal_max"][1:])
@@ -2403,6 +2422,9 @@ def stage_clock_entry_lefs(P, tn, kd, macros, resolve):
     for inst, mod, lef, *_ in macros:
         if lef and resolve(lef).name in by_file and not (ents.get(inst) or {}).get("clock_entry_access"):
             raise ValueError(f"type {tn}: {inst} shares {resolve(lef).name} with a clock entry core but has no access")
+    for r_ in rows:       # every instance of a union-staged LEF names the final staged text
+        r_["staged_lef_sha256"] = _hashlib.sha256(by_file[Path(r_["staged"]).name].encode()).hexdigest()
+        r_["window_union_of"] = sorted(q["inst"] for q in rows if q["staged"] == r_["staged"])
     if rows:
         (Path(kd) / "clock_entry_lef.json").write_text(json.dumps(dict(
             schema="opentallas.clock_entry_lef.v1", type=tn, rows=rows,
