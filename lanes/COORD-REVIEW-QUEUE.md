@@ -125155,3 +125155,36 @@ gap_audit labels DEAD-AFTER-<stage>-NO-ERROR-LINE from the last line of stage_od
   2026-12-11 09:07:32 ref=ORIG_HEAD old=000000000000 new=0ab62c688f82 user=ubuntu cwd=/home/ubuntu/coord chain: <- [2089664 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [2088332 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
   2026-12-11 09:15:36 post-checkout flag=0 prev=99bd10989a56 new=99bd10989a56 user=ubuntu cwd=/home/ubuntu/coord cmd:[2354367 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-11 09:56 PST RESULT [AUTO-CLOSE stage2_queue, civil-redfish] dp_ot_s81sl_leaf__t17: FAILED: clock: RESTORE: no gain: margin -404.57 -> -157.09, failing ends 6141 -> 6204; register: register loop wrote no certified acl.odb (rc 3, /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st17-court/ot_s81sl_leaf__t17/kit/gen/ot_s81sl_leaf__t17/s2close/i1_register.log); setup: step failed: insert failed (ins/drv.log): rc 1 error; host MemAvailable 204 GB (4 setup ends, 202 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -175.22, "setup_ends_below_gate": 12, "internal_hold_wns_ps": -404.57, "internal_hold_ends": 6129, "port_hold_ends_parent": 1390, "passed": false} | final {"tt_wns_ps": -46.25, "setup_ends_below_gate": 4, "internal_hold_wns_ps": -7.28, "internal_hold_ends": 202, "port_hold_ends_parent": 1389, "passed": false} | steps: setup -> step failed: insert failed (ins/drv.log): rc 1 error; host MemAvailable 204 GB; register -> register loop wrote no certified acl.odb (rc 3, /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st17-court/ot_s81sl_leaf__t17/kit/gen/ot_s81sl_leaf__t17/s2close/i1_register.log); clock -> RESTORE: no gain: margin -404.57 -> -157.09, failing ends 6141 -> 6204; pads -> KEEP: margin -404.57 -> -167.31, failing ends 6141 -> 307; clock -> KEEP: margin -167.31 -> -14.39, failing ends 307 -> 249; clock -> KEEP: margin -14.39 -> -7.28, failing ends 249 -> 206 (/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st17-court/ot_s81sl_leaf__t17/kit/gen/ot_s81sl_leaf__t17/s2close/S2CLOSE.json)
+# EPYC8-DISK post 2026-12-11 ~17:56 (lane EPYC8-DISK, COORD opentallas-6b)
+## Free space on epyc8 scratch2+docker (EXTRACTED, df)
+17:48:55 189G | 17:51:35 189.1G | 17:52:34 186.9G | 17:52:43 186.7G | 17:52:55 186.2G | 17:53:08 185.6G | 17:53:53 184.4G | 17:55:01 180.5G | 17:55:07 179.7G | 17:55:17 178.6G | 17:55:27 180.6G
+Free is NOT monotonic: it fell about 10 GB in 7 min then rose 2 GB in 10 s. Pattern = churn (jobs write large temp, then delete), not a single leak. Stop line 220 is already crossed; /var/lib/docker is the same filesystem (182G free).
+## Per-writer attribution
+EXTRACTED: bind-mounted work dirs of the 35 running containers grew only ~0.65 GB in 45 s (du x2). Top by delta:
+1. 0.47 GB/45s (~38 GB/h) PLACE-KV/pv/c5ex/kv3_pv_v12e_pv2 s2close eco_try2 so_out/tt (container so_* sta, KV chain)
+2. 0.11 GB/45s (~9 GB/h) ot-jobs/glue-route-outgoing-giraffe-3135422 (container dpkit-glue-3326580 / 7cfaf18bf7da, work 13 GB)
+3. 0.06 GB/45s so_out/ff same eco_try2 as #1
+4. 0.02 GB/45s PLACE-KV/pv/c5ex/kv3_pv_v12e_f3 (dpkit-kv3_pv_v12e-2456300, c807fa804367, 4.2 GB)
+5. ~0 : cbn_q01__clab6e67f2 route (dpkit-cbn_q01-2321131, 6438618644a5, 15.1 GB work)
+Visible writers explain only about half of the 1.2 GB/45 s fall: the rest is short-lived sta/eco processes (not caught by /proc io) or writable layers (overlay2 not readable without root, not measured). /proc write_bytes over 60 s showed nothing above 0.01 GB/h, so no long-running process is a sustained writer.
+Cumulative docker BlockIO writes (EXTRACTED, since container start, not rate): dpkit-col_h9_r0_p1__t1 (8ee16bf021d6, COL-FP) 19.5 GB; dpkit-cbn_q01 11.8 GB; dpkit-glue 9.9 GB; dpkit-kv3_pv_v4ne 5.1 GB; kv3_hgi_v6 prd-s2eco 4.5 GB. Containers churn within minutes, so per-container GB/h is not stable.
+Static trees (du, ESTIMATE: hardlinks make du attribution order-dependent, DIE-S81-KV read 195 GB then 318 GB depending on argument order) are the big consumers: AUTO-CLOSE 263-277, DIE-S81-KV 186-318, CODEX3-HICHAIN 165-173, COL-CREDIT 154-162, COL-DIEFRAME 106-111.
+## Paused
+Nothing. No single sustained writer; the biggest visible writers are KV chain (kv3_pv_v12e s2close, glue/cbn route), which are in scope. Reporting to COORD instead.
+## Candidate trees (DELETE NOTHING). ESTIMATE sizes (du -sk, nice/ionice, 17:48-17:51); age = hours since dir mtime (EXTRACTED stat)
+INDEX column: searched maxdepth 4 for INDEX*/SIGNED*/EXPORT*: none found in any tree -> no verified signed/exported INDEX record for any row. COORD must confirm before removal.
+| path under /srv/opentallas-scratch2/claude | GB | lane | age h | writes last 60 min | INDEX verified |
+|---|---|---|---|---|---|
+| DIE-S1-OTHERS | 61 | DIE-S1-OTHERS | 49 | no | none found |
+| CODEX2-COLREP | 30 | CODEX2-COLREP | 134 | no | none found |
+| ATTEND | 21 | ATTEND | 99 | no | none found |
+| CODEX3-QCNODE | 13 | CODEX3-QCNODE | 118 | no | none found |
+| HGI-WIDEN | 11 | HGI-WIDEN | 96 | no | none found |
+| BLK-S81-LPADRST | 9 | BLK-S81-LPADRST | 122 | no | none found |
+| CODEX-S81-CLAND-1203 | 7 | CODEX-S81-CLAND-1203 | 121 | no | none found |
+| CODEX-Q | 5 | CODEX-Q | 121 | no | none found |
+| ECTLK-REHARDEN | 1 | ECTLK-REHARDEN | 87 | no | none found |
+Subtotal old idle candidates: ~158 GB.
+Needs lane-owner decision (large, idle, but recent or KV/HEAD/QC related, not recommended without owner confirm): CODEX3-HICHAIN 165 GB (17 h idle), COL-DIEFRAME 106 GB (19 h idle), AUTO-CLOSE 263 GB (live writes; AUTO-CLOSE2 live), COL-CREDIT 154 GB (live writes), DIE-S81-KV 186 GB (1 h old). Adds ~874 GB if all later proven finished.
+Excluded: COREGDS-PACK (mounted into running containers), CODEX3-COLHOLD (writes in last 60 min).
+Note: du over 178 lane dirs takes ~2.5 min; hardlinks distort per-dir numbers, so use `du -x` per dir singly before deleting.
