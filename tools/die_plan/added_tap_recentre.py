@@ -236,7 +236,7 @@ def resite_covered(P_before, P, raw, tn, step=0.054):
 
 def fix_type(P, raw, tn, step, max_iter, add=False):
     rec = dict(type=tn, moves=[], before=check(P, tn),
-               published_tree=published_tree(raw, tn) is not None, tree_matched_before=tree_matches(P, raw, tn))
+               published_tree=published_tree(raw, tn) is not None, tree_matched_before=_matches_or_false(P, raw, tn))
     for _ in range(max_iter):
         err = check(P, tn)
         if err is None:
