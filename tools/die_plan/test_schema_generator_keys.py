@@ -36,6 +36,7 @@ SKIP_FILE = lambda p: p.name.startswith("test_") or p.name == "schema.py" or p.n
 _MANIFEST = "reads the as-built / bind manifest (opentallas as-built JSON), which the code calls plan/raw; a die plan has no 'asbuilt' key"
 _CORE = "dict named plan/raw here is a core-infra / hook plan (core_tree, cells, clock_ndr ...), not a die plan"
 NOT_PLAN = {
+    ("halo_check.py", "name"): "top-level die name of a plan (plan.get('die') or plan.get('name')) used only to recognise the KV die; not a schema key read for content",
     ("reflow_kv.py", "partitions.*.orientation"): "legacy fallback `p.get('orient') or p.get('orientation')`: the plan key is partitions[].orient; 'orientation' is only an old-fork spelling",
     ("widen_bind.py", "types"): "fallback alias for partition_types in old fork files (types_of); not a die plan key",
     ("adv_core_param.py", "asbuilt"): _MANIFEST,
