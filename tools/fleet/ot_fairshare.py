@@ -613,6 +613,17 @@ def inventory(prev_cpu):
     return jobs, cpu_now
 
 
+# ---------------------------------------------------------------- freeze policy
+FREEZE_MIN_GB = 16
+
+
+def freeze_allowed(j, mem_short, min_gb=FREEZE_MIN_GB):
+    """MEMPOLICY_1210 (COORD 12-10, R42): a freeze keeps all of a job's RAM, so it only helps when memory is the constraint and the job holds enough RAM to matter;
+    freezing for the CPU cap alone frees nothing, makes wall-clock budgets fire and leaves earlyoom to pick victims (epyc7 12-10 21:16 PST).  A job that is
+    already frozen is not asked again here."""
+    return bool(mem_short) and (j.get("mem") or 0) >= min_gb * 1e9
+
+
 # ---------------------------------------------------------------- actions
 FREEZE_LOG = os.path.join(STATE_DIR, "freeze.log")
 
@@ -815,6 +826,12 @@ def _tick(prev_cpu, dry):
         if j.get("rotated") and j["key"] in s["paused"]:
             s["boost"][j["key"]] = now + c["rotate_s"]
     pause = [j for j in items if j["key"] not in keep]
+    # MEMPOLICY_1210: only new freezes are filtered (a job we already froze follows the plan); a job the policy leaves running stays in `keep` so it is resumed if it was frozen
+    _ms = mem_avail_gb() < c["mem_short_gb"]
+    _nofreeze = [j for j in pause if j["key"] not in s["paused"] and not freeze_allowed(j, _ms, c.get("freeze_min_gb", FREEZE_MIN_GB))]
+    if _nofreeze:
+        keep = set(keep) | {j["key"] for j in _nofreeze}
+        pause = [j for j in pause if j not in _nofreeze]
     resume = [j for j in items if j["key"] in keep and j["key"] in s["paused"]]
     for k in [k for k in s["paused"] if k not in jobs]:
         note_resume(s, s["paused"].pop(k), now)       # ended while paused (cancelled by its owner)

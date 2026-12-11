@@ -37,6 +37,29 @@ def sh(*a, timeout=60):
     return subprocess.run(a, capture_output=True, text=True, timeout=timeout)
 
 
+# MEMPOLICY_1210 (COORD 12-10, R42): a FROZEN (docker-paused) container cannot die when earlyoom signals it (the signal waits for the thaw) and keeps its
+# memory, so earlyoom must pick RUNNING victims: frozen containers get oom_score_adj FROZEN_ADJ from the host side (sudo, a paused container cannot docker exec) and
+# get their normal value back as soon as they run again.
+FROZEN_ADJ = -900
+
+
+def host_pids(cid):
+    out = sh("docker", "top", cid, "-eo", "pid").stdout.split()
+    return [p for p in out[1:] if p.isdigit()]
+
+
+def adj_of(pid):
+    try:
+        return int(open("/proc/%s/oom_score_adj" % pid).read())
+    except (OSError, ValueError):
+        return None
+
+
+def host_adj(pids, val):
+    if pids:
+        sh("sudo", "-n", "sh", "-c", "for p in %s; do echo %d > /proc/$p/oom_score_adj 2>/dev/null; done; true" % (" ".join(pids), val), timeout=30)
+
+
 def main(argv):
     dry = "--dry-run" in argv
     try:
@@ -48,6 +71,11 @@ def main(argv):
     for line in sh("docker", "ps", "--format", "{{.ID}}\t{{.Names}}\t{{.Status}}").stdout.splitlines():
         cid, name, status = line.split("\t")
         if "Paused" in status:
+            if not dry:
+                pids = host_pids(cid)
+                if pids and adj_of(pids[0]) != FROZEN_ADJ:
+                    host_adj(pids, FROZEN_ADJ)
+                    n["frozen"] = n.get("frozen", 0) + 1
             n["skipped"] += 1
             continue
         try:
@@ -55,6 +83,11 @@ def main(argv):
             age = time.time() - calendar.timegm(time.strptime(started, "%Y-%m-%dT%H:%M:%S"))
             keep = protected(jobs.get(name), age)
             n["protected" if keep else "young"] += 1
+            if not dry:       # thawed again: give back the normal value (RAISE / LOWER below never touch a negative adj)
+                pids = host_pids(cid)
+                if pids and adj_of(pids[0]) == FROZEN_ADJ:
+                    host_adj(pids, 0 if keep else YOUNG_ADJ)
+                    n["thawed"] = n.get("thawed", 0) + 1
             if not dry and sh("docker", "exec", cid, "sh", "-c", LOWER if keep else RAISE).returncode:
                 n["skipped"] += 1
         except (subprocess.TimeoutExpired, ValueError):
