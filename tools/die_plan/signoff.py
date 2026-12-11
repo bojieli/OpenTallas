@@ -2843,15 +2843,21 @@ def run_die_bays(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         (od / "die_spots.tsv").unlink(missing_ok=True)
         if spots.is_file():
             shutil.copyfile(spots, od / "die_spots.tsv")
+        ref = os.environ.get("OT_BAYS_REF_LIST") or ""
+        ref = Path(ref) if ref else Path(kit) / "die_spots_ref.tsv"          # R43-18: the reference list for the row-parity check; absent = no check
+        (od / "die_spots_ref.tsv").unlink(missing_ok=True)
+        use_ref = spots.is_file() and ref.is_file()
+        if use_ref:
+            shutil.copyfile(ref, od / "die_spots_ref.tsv")
         cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               + ("-e BAYS_SPOTS_LIST=/out/die_spots.tsv " if spots.is_file() else "") +
+               + ("-e BAYS_SPOTS_LIST=/out/die_spots.tsv " if spots.is_file() else "") + ("-e BAYS_REF_LIST=/out/die_spots_ref.tsv " if use_ref else "") +
                f"-e BAYS_ODB=/input.odb -e BAYS_TSV=/out/die_bays.tsv -e BAYS_OUT=/out/check.json -e BAYS_TOOLS=/out "
                f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/die_bays.py")
         with open(od / "check.log", "w") as lf:
             subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
         rep = json.loads((od / "check.json").read_text())
         return dict(info, verdict=rep["verdict"], bays=rep["bays"], bays_with_metal=rep["bays_with_metal"], examples=rep["examples"][:3],
-                    spots_expected=rep.get("spots_expected"), spots_inspected=rep.get("spots_inspected"), spots_list_sha=rep.get("spots_list_sha"))
+                    row_parity_odd=rep.get("row_parity_odd"), spots_expected=rep.get("spots_expected"), spots_inspected=rep.get("spots_inspected"), spots_list_sha=rep.get("spots_list_sha"))
     except Exception as exc:  # noqa: BLE001 - no report is not a pass
         return dict(info, verdict="NOT RUN", reason=f"{type(exc).__name__}: {str(exc)[:200]}")
 

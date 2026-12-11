@@ -69,3 +69,48 @@ def test_report_mode_does_not_fail_the_scan():
 
 def test_no_bays_declared_is_none(tmp_path):
     assert S.run_die_bays(dict(kit=str(kit(tmp_path))), tmp_path) is None
+
+
+def _bays_kit(tmp_path, with_ref):
+    k = tmp_path / "kit"
+    b = k / "run/results/asap7/dp_x/base"
+    b.mkdir(parents=True)
+    (b / "die_bays.tsv").write_text("x0\ty0\tx1\ty1\n1\t2\t3\t4\n")
+    (k / "die_spots.tsv").write_text("x0\ty0\tx1\ty1\n1.000\t8.100\t2.620\t8.370\n")
+    if with_ref:
+        (k / "die_spots_ref.tsv").write_text("x0\ty0\tx1\ty1\n1.000\t8.100\t2.620\t8.370\n")
+    odb = tmp_path / "in.odb"
+    odb.write_text("x")
+    return k, odb
+
+
+def _run_bays_capture(tmp_path, monkeypatch, with_ref, env_ref=None):
+    import json
+    k, odb = _bays_kit(tmp_path, with_ref)
+    seen = {}
+
+    def fake_call(cmd, shell=False, stdout=None, stderr=None):
+        seen["cmd"] = cmd
+        out = Path(tmp_path / "out" / "die_bays")
+        (out / "check.json").write_text(json.dumps(dict(verdict="PASS", bays=1, bays_with_metal=0, examples=[])))
+        return 0
+
+    monkeypatch.setattr(S.subprocess, "call", fake_call)
+    if env_ref:
+        monkeypatch.setenv("OT_BAYS_REF_LIST", str(env_ref))
+    else:
+        monkeypatch.delenv("OT_BAYS_REF_LIST", raising=False)
+    (tmp_path / "out").mkdir()
+    r = S.run_die_bays(dict(kit=str(k), odb=str(odb)), tmp_path / "out")
+    return r, seen.get("cmd", "")
+
+
+def test_signoff_die_bays_passes_the_row_parity_reference_only_when_supplied(tmp_path, monkeypatch):
+    r, cmd = _run_bays_capture(tmp_path / "a", monkeypatch, with_ref=False)
+    assert r["verdict"] == "PASS" and "BAYS_REF_LIST" not in cmd and "BAYS_SPOTS_LIST=/out/die_spots.tsv" in cmd      # no ref: unchanged sign-off
+    r, cmd = _run_bays_capture(tmp_path / "b", monkeypatch, with_ref=True)
+    assert "-e BAYS_REF_LIST=/out/die_spots_ref.tsv" in cmd                                                              # the kit's die_spots_ref.tsv
+    ext = tmp_path / "ext.tsv"
+    ext.write_text("x0\ty0\tx1\ty1\n")
+    r, cmd = _run_bays_capture(tmp_path / "c", monkeypatch, with_ref=False, env_ref=ext)
+    assert "-e BAYS_REF_LIST=/out/die_spots_ref.tsv" in cmd                                                              # OT_BAYS_REF_LIST
