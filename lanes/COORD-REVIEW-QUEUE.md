@@ -125268,3 +125268,4 @@ STILL BLOCKED: C (band geometry; PLACE-KV/KV-PVPC), A/F (HUB varF3 verdict + wav
 | kv3_pv_v8e | PAUSED | live | PAUSED-IN-ROUTE (container exists, not dead) | KV-PVPC | none (live job, skipped) | - |
 | kv3_pve | PAUSED | live | PAUSED-IN-CTS (container exists, not dead) | KV-PVPC | none (live job, skipped) | - |
 - 2026-12-11 10:40 PST [KV-DEAD-RESUME] HALO CHECK kv3_hg_v3 on epyc10 (dpkit-kv3_hg_v3-1954831, Up): config.mk DIE_BAYS_MACRO_HALO_UM = 4.0, MAX_ROUTING_LAYER M9, stack13 files present; bays built in the place stage by the PLACE-KV chain (BAY-CHECK 12-10 22:21 margin 4.0 PASS windows_failing 0). BUT die_bays_halo.json / die_bays_halo.tsv are NOT in the kit dir, and the kit is the varH 3916 lineage (not varF2/F3 plan). So it does not carry the full halo kit set: EXAMPLE ONLY, NOT COUNTABLE.
+- 2026-12-11 10:00 PST FLEET epyc8 disk 10:00 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
