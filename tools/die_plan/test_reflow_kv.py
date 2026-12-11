@@ -67,6 +67,30 @@ class Relays(unittest.TestCase):
         self.assertEqual(R._sub([(0, 0), (100, 0)], 400), [(0, 0), (100, 0)])
 
 
+class Egress(unittest.TestCase):
+    def raw(self, node, xy):
+        relays = [{"q": "rst_rl_207", "xy": [760.0, 8.6]}, {"q": "rst_rl_510", "xy": [1585.0, 818.0]}]
+        return {"partition_types": {"T": {"clock": {"landing_contract": {
+            "collector_tree": {"relays": relays},
+            "collector_egress_um": [{"node": "rst_n_t16", "xy_um": [510.5, 8.6]}, {"node": node, "xy_um": xy}, [993.0, 13.0]]}}}}}
+
+    def test_far_remapped_node_goes_back_to_nearest_own_relay(self):         # t40 case: rst_rl_510 sits 1,640 um from the egress site
+        raw = self.raw("rst_rl_510", [753.9, 8.6]); st = collections.Counter(); notes = []
+        R.egress_nodes(raw, st, notes)
+        self.assertEqual(raw["partition_types"]["T"]["clock"]["landing_contract"]["collector_egress_um"][1]["node"], "rst_rl_207")
+        self.assertEqual(st["egress_node_remapped"], 1); self.assertEqual(st["egress_leg_over"], 0)
+
+    def test_name_missing_from_tree_and_long_leg_reported(self):             # t36 case
+        raw = self.raw("rst_rl_785", [753.9, 8.6]); st = collections.Counter(); notes = []
+        R.egress_nodes(raw, st, notes)
+        self.assertEqual(st["egress_node_remapped"], 1)
+        raw = self.raw("rst_rl_207", [760.0, 8.6])
+        raw["partition_types"]["T"]["clock"]["landing_contract"]["collector_egress_um"][2] = [1400.0, 8.6]
+        st = collections.Counter(); notes = []
+        R.egress_nodes(raw, st, notes)
+        self.assertEqual(st["egress_leg_over"], 1); self.assertTrue(any("EGRESS-LEG" in n for n in notes))
+
+
 ARM_G = os.environ.get("KVR_ARM_G_RE")       # reflowed + hop-fixed arm G plan, with its G0 report beside it as ARM_G_G0
 ARM_G_G0 = os.environ.get("KVR_ARM_G_G0")
 

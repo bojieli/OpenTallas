@@ -413,6 +413,40 @@ def relay_groups(raw, stats, limit=LIMIT):
             stats["export_relay_extended"] += 1
 
 
+EGRESS_LEG_UM = 300.0     # R4 collector egress reach
+EGRESS_TOL_UM = 10.0
+
+
+def egress_nodes(raw, stats, notes):
+    """collector_egress_um entries name a reset relay of the type's own collector tree (rst_rl_<k>) and carry its site.  After a stretch the
+    reset-tree names are remapped (landing_remap identity pass); a name can land on a node 1,640 um away (t40: rst_rl_207 -> rst_rl_510) or on
+    a name the tree does not have (t36 row138: rst_rl_785).  Re-resolve every such entry to the NEAREST relay of ITS OWN tree (collector_tree.relays,
+    L1 to the entry site), then check the egress legs (entry -> entry -> pin) against the R4 reach and record every leg over it in `notes`."""
+    for tn, t in raw["partition_types"].items():
+        lc = t.get("clock", {}).get("landing_contract", {})
+        eg = lc.get("collector_egress_um")
+        ct = lc.get("collector_tree") or {}
+        if not eg or not ct.get("relays"):
+            continue
+        rel = {x["q"]: x["xy"] for x in ct["relays"]}
+        for e in eg:
+            if not (isinstance(e, dict) and str(e.get("node", "")).startswith("rst_rl_")):
+                continue
+            x = rel.get(e["node"])
+            if x is not None and abs(x[0] - e["xy_um"][0]) + abs(x[1] - e["xy_um"][1]) <= EGRESS_TOL_UM:
+                continue
+            best = min(ct["relays"], key=lambda r: abs(r["xy"][0] - e["xy_um"][0]) + abs(r["xy"][1] - e["xy_um"][1]))
+            notes.append("EGRESS-REMAP %s %s -> %s (%.1f um)" % (tn, e["node"], best["q"], abs(best["xy"][0] - e["xy_um"][0]) + abs(best["xy"][1] - e["xy_um"][1])))
+            e["node"] = best["q"]
+            stats["egress_node_remapped"] += 1
+        pts = [tuple(e["xy_um"]) if isinstance(e, dict) else tuple(e) for e in eg]
+        for a, b in zip(pts, pts[1:]):
+            d = abs(a[0] - b[0]) + abs(a[1] - b[1])
+            if d > EGRESS_LEG_UM + 1e-6:
+                notes.append("EGRESS-LEG %s %.1f um > %g (R4)" % (tn, d, EGRESS_LEG_UM))
+                stats["egress_leg_over"] += 1
+
+
 def main():
     a = [x for x in sys.argv[1:]]
     if len(a) < 4:
@@ -433,9 +467,16 @@ def main():
         edge_pins(base, G, stats)
     if "relays" not in skip:
         relay_groups(G, stats)
+    notes = []
+    if "egress" not in skip:
+        egress_nodes(G, stats, notes)
+        for n in notes:
+            print(n)
     json.dump(G, open(out, "w"), separators=(",", ":"))
     sha = hashlib.sha256(open(out, "rb").read()).hexdigest()
     json.dump(dict(base=base, grown=grown, out=out, sha256=sha, stats=dict(stats)), open(rep, "w"), indent=1)
+    if stats.get("egress_leg_over") and "--strict-egress" in a:
+        print("reflow_kv: egress legs over the R4 reach: exit 3"); sys.exit(3)
     print("reflow_kv face-ride:", sum(v for k, v in stats.items() if not k.startswith("shape_")), "records;", len(stats), "kinds ->", out, sha[:12])
     for k, v in stats.most_common(12):
         print("  ", v, k)
