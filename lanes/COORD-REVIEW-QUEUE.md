@@ -127841,3 +127841,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 15:25 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-2434464 on tolerant-swine: rc=78 after 2 s, ended 15:25:36, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t40__cl86ea32b3__ax_b82fabb6a3/
