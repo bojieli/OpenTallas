@@ -124366,3 +124366,4 @@ VERDICT: no finding that requires replacing a kit; the two items above are noted
 - 07:08 DIE-QC epyc14 scratch2 free 740 GB, falling 3 GB/h, floor ETA 236 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 07:09 PST 06:05 hourly: signed any plan 639 | current 495 (was 639/495 at 05:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 12-11 07:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |
+- 2026-12-11 07:10 PST FLEET epyc8 disk 07:10 PST: 97% used, 275 GB free
