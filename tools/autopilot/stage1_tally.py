@@ -502,6 +502,30 @@ def attach_signed_records(rows, cache, lanes):
         r["signed_record"] = by.get(r.get("odb_sha256") or "", "") if r.get("signed") == "yes" else ""
 
 
+def daily_signed(lanes):
+    """R43-09: per day, how many units became signed by a NEW run / database (a record signed after the last count) and how many by a LIFT or swap
+    (an exclusion or hold lifted on a database that was already counted).  From COUNT-CHANGES.tsv (rows: time run die unit before after reason)."""
+    import collections
+    new, lift, other = collections.Counter(), collections.Counter(), collections.Counter()
+    try:
+        lines = (Path(lanes) / "COUNT-CHANGES.tsv").read_text().splitlines()
+    except OSError:
+        return ""
+    for ln in lines:
+        f = ln.split("\t")
+        if len(f) >= 6 and f[0][:4] == "2026" and "signed no" in f[3] and "signed yes" in f[4]:
+            day = f[0][:10]
+            if f[5].startswith("hold or exclusion lifted"):
+                lift[day] += 1
+            elif f[5].startswith("new record"):
+                new[day] += 1
+            else:
+                other[day] += 1
+    days = sorted(set(new) | set(lift) | set(other))
+    return ("# date\tsigned_by_new_run_or_database\tsigned_by_lift_or_swap\tsigned_other (from COUNT-CHANGES.tsv; EXTRACTED; rows lost before 12-11 00:00 are not included)\n"
+            + "".join("%s\t%d\t%d\t%d\n" % (d, new[d], lift[d], other[d]) for d in days))
+
+
 def explorer_split(rows, lanes):
     """R43-06: counted / resolved / viewable / awaiting pack / not in the snapshot, all over the SAME selected set (rows with stage1 == yes, HBM out);
     snapshot = evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv (die unit counted export state pack).  None without the snapshot."""
@@ -576,6 +600,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
             "ALTERNATIVE SIGNED TOTALS (marks only, no count change): %d signed as counted (QC %d); %d if units with no alternative witness are withheld (QC %d); %d if every unit whose counter source failed is withheld (QC %d)\n"
             "NO READBACK (die bays): %d counted records (units launched without a die-bay pre-check; counted with the mark until a read-back passes)\n"
+            "LABELS (R43-75): signed / routed / clean routed = EXTRACTED (counter scan + export records + marks tables, this run); viewable / awaiting pack = EXTRACTED from the explorer snapshot, ESTIMATE for units not in the snapshot; block-pin short scan = EXTRACTED (sweep result files); per-unit hidden-pad and stale-pad marks = ESTIMATE unless the mark says unit-level check\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
@@ -671,6 +696,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     pp = lanes / "MARKS-TO-CLEAR-PROGRESS.tsv"
     _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp, tally_marks.marks_jobs(lanes)))
     _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
+    _put(lanes / "SIGNED-DAILY.tsv", daily_signed(lanes))
     wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
                      if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp

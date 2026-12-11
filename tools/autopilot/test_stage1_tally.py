@@ -343,3 +343,10 @@ def test_summary_counts_one_selected_set():
             dict(die="S81", unit="c", stage1="no", basis="", signed="no", outline="")]
     t = S.summary(rows)["S81"]
     assert (t["stage1"], t[S.EVIDENCE], t["remaining"]) == (1, 1, 2) and t["units"] == 3
+
+
+def test_daily_signed_splits_new_runs_from_lifts(tmp_path):
+    (tmp_path / "COUNT-CHANGES.tsv").write_text(
+        "# h\n2026-12-10 19:10 run x\tHEAD\ta\tstage1 yes signed no\tstage1 yes signed yes\tnew record / database 1\n"
+        "2026-12-10 19:41 run y\tQC\tb\tstage1 yes signed no\tstage1 yes signed yes\thold or exclusion lifted on database 2\n")
+    assert "2026-12-10\t1\t1\t0" in S.daily_signed(tmp_path)
