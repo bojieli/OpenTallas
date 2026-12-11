@@ -2885,3 +2885,4 @@
 - 2026-12-11 09:03 PST FLEET watch: epyc7 MemAvailable 7.9% (line 10%, level 1). Top 3 by memory: 57 GB /so_1520584_pg_84083 paused=false oth-ubuntu-1325679-1796980631;57 GB /dpkit-bk_sel__t2-2757974 paused=false oth-ubuntu-2757663-1796950654;52 GB /prd-s2eco-dp_ot_s81sl_leaf__t23-2974282 paused=false oth-ubuntu-716295-1796976573; No action by me.
 - 2026-12-11 09:05 PST FLEET epyc13 dirty 92 GB (> 20), D-state procs 26, IO pressure full avg10=13.42
 - 2026-12-11 09:10 PST FLEET epyc8 disk 09:10 PST: 97% used, 241 GB free
+- 2026-12-11 09:20 PST FLEET epyc8 disk 09:20 PST: 97% used, 231 GB free
