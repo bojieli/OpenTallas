@@ -129,3 +129,14 @@ svc_lo rs t2 oth-ubuntu-3992345-1796970156 epyc9 dpkit-...t2-3993615; rs t3 oth-
 | svc_hi rs t3 T3_TAP (epyc8) | cts (4_cts.odb) | GRT overflow abort 40,559, box (0,860)-(43,903) | PLACE-S81-SVC lever |
 | svc_lo rs t1 (epyc13 attempt_4) | floorplan, fails in global_place | OT_CLAND no legal site in reserved band u_cland_vid_i0 ring rp[5] (plan defect) | PLACE-S81-SVC plan change |
 DEAD-AFTER-SYNTH 5: c1x t1 t3 t5, c3x t1 = retired dsdv (RECORDS-HYGIENE told); svc_lo rs t4 is S81-SVC (GRT 48,144), stays open.
+
+## 12-11 BLOCKER-PUSH 04:20 PST: one example per class, real cause (logs read now)
+| class | example | cause (log evidence) | resumed unit |
+| DEAD-AFTER-CTS 18 | dsdv c1x t4 (epyc13 S81-DSDV/t4.m9) | 4_cts.odb exists, no FAIL flag, run_route.log last write 12-08 04:52 (EST-0026 warnings): ended by queue CANCEL (GAP-UNITS: geom/CANCELLED/QUEUE-CANCELLED), then S81-DSDV retired the plan-RTL arm. Not earlyoom, not paused-lost | none (retired; see below) |
+| DEAD-AFTER-CTS other | dsdv c1x t10 (epyc7 seed) | log ends after SDC_LINT, results dir has no stage odb left; queue-cancelled, retired | none |
+| DEAD-AFTER-PLACE-TERMINATED 3 | dsdv c1x t6 (epyc7) | log: "got 3 SIGTERM/SIGINTs, forcefully exiting", only 3_place.odb: killed by ot-run cancel (S81-DSDV R32), not infra | none |
+| DEAD-AFTER-GRT 7 / col_h9_r0_p3 family | pv110cabb8 / pv4cfde03b | GRT overflow NOT_FALLING (1190 -> 1477 after waiver); dirs swept; COL-CREDIT wide-halo rebuilds running | rebuild by COL-CREDIT |
+| DEAD-AFTER-PLACE 3 | col_h9_r0_p2 pv291547b4 | dir swept (not an infra stop) | COL-CREDIT rebuild list |
+| DEAD-AFTER-SYNTH 4 | dsdv c1x t1 t3 t5 c3x t1 | STAGE-CAP watcher ended ("parent gone") after placement; retired plan-RTL arms | none |
+| DEAD-AFTER-FLOORPLAN 3 | leaf t44 clf4ea6d4b | HPWL divergence 1.38x (placement), sparse 0.05 proposed | PLACE-S81-LEAF kit_sp.sh |
+Why no resume: every dsdv_slice plan-RTL row was retired by S81-DSDV (a5e943007d09d9101): "retire the plan-RTL kit (no resume)"; S81-DSDV says plan-RTL arms cannot count. I did not override that. If COORD wants a resumed example anyway, c1x t4 is the best candidate (4_cts.odb present, epyc13 has memory): say "resume c1x t4" and I launch it with ot-run on epyc13 from 4_cts.odb.

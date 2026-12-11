@@ -1,4 +1,4 @@
-# 2026-12-11 04:05 exports not taken in until the die area of the database is in DB-OUTLINE.tsv: die element db_sha256
+# 2026-12-11 04:45 exports not taken in until the die area of the database is in DB-OUTLINE.tsv: die element db_sha256
 qwen_compute	cbf_q00__cl1b5a6458	fab029f7264460573315886212bc670579b7e33784f240d47bcbf48a139c8bff
 qwen_compute	cbx_q10__cl89936551	8a349096ef9d65e78c481207df75b4512d412fa4a83b1ca1aa5c42fd5399b9be
 qwen_compute	sle_fe_v2	732bc1b12f191247f173cf3718e761ad797a975bd3ce04d62823249ba595f16d
@@ -8,4 +8,5 @@ s81_head	hd_ctl	b8863c29c8d776b2a9c9af9a85f3d897d9c862e569bb0c1a625dca729434a576
 s81_head	hd_host_e	3adbb0d286435e28cd0acf98a4d8d74c75a16bcadd34fdb49d7ea79d71d8edf4
 s81_head	hd_host_e	44e361e2be001c7995bdf085626d75c5971910a3f9fabfe8cbe3d0ed366ba940
 s81_head	hd_host_e	825d6f367f14599c6775a78cf2687b7967c68e52bdad9149b5877e516aab51a0
+s81_head	hd_host_e	c9cdcc7e01f9830d048625dd167655e33ff5d0f47a1f9508700c5ff594b7eb6d
 s81_head	hd_lep0N	c3ea2228203b79d65ddf39065fa2a08d97597f8d55af26629c8d30b682b4f811
