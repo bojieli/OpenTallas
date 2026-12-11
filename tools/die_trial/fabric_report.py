@@ -22,6 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "die_plan"))
+sys.path.insert(0, str(HERE.parent))
+import grt_usage  # noqa: E402  (the GRT table guard: recomputed Total, VACUOUS / COUNT-MISMATCH)
 import g2  # noqa: E402
 import schema as S  # noqa: E402
 
@@ -49,18 +51,35 @@ def read_guides(path):
                     boxes.append((int(p[0]) / 1000, int(p[1]) / 1000, int(p[2]) / 1000, int(p[3]) / 1000, p[4]))
 
 
+def grt_guard(log, min_layers=1):
+    """T71 (R42): the die flow's GRT table through grt_usage: the Total row is recomputed from the layer rows (a printed int32-wrapped Total
+    is flagged, never trusted), a log without per-layer rows is FAIL VACUOUS.  The fabric routes M4-M9: --grt-min-layers sets the least layers.
+    -> dict carried into the report json (verdict, reason, layers, total_wrapped, recomputed usage, note)"""
+    g = grt_usage.inspect_report(log, min_layers=min_layers)
+    r = g["report"] or {}
+    return dict(verdict=g["verdict"], reason=g["reason"], layers_expected=g["layers_expected"], layers_parsed=g["layers_parsed"],
+                total_wrapped=g["total_wrapped"], recomputed_usage_pct=r.get("usage_pct"), recomputed_resource=r.get("resource"),
+                recomputed_demand=r.get("demand"), note=g["note"])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("plan")
     ap.add_argument("--bin", type=float, default=1000.0)
     ap.add_argument("--out")
+    ap.add_argument("--grt-min-layers", type=int, default=1, help="least per-layer rows the GRT table must hold (default 1)")
     a = ap.parse_args(argv)
     run = Path(a.run)
     P = S.Plan(S.load(a.plan))
     rep = dict(run=str(run), plan=a.plan)
     log = "".join((run / x).read_text(errors="replace") for x in ("fabric.log", "repair.log") if (run / x).exists())
     rep["grt"] = g2.parse_grt(log)
+    rep["grt_check"] = grt_guard(log, a.grt_min_layers)
+    print("GRT_CHECK", rep["grt_check"]["verdict"] + (" " + rep["grt_check"]["reason"] if rep["grt_check"]["reason"] else ""),
+          "layers expected %d / inspected %d" % (rep["grt_check"]["layers_expected"], rep["grt_check"]["layers_parsed"]), flush=True)
+    if rep["grt_check"]["note"]:
+        print(rep["grt_check"]["note"], flush=True)
     rep["timing_s"] = {k: int(v) for k, v in re.findall(r"OT_T (\S+) (\d+) s", log)}
     m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", log)
     rep["peak_rss_gb"] = round(int(m.group(1)) / 1e6, 1) if m else None
@@ -197,7 +216,7 @@ def main(argv=None):
     out.write_text(json.dumps(rep, indent=1) + "\n")
     print(json.dumps({k: rep[k] for k in ("grt", "timing_s", "peak_rss_gb", "overflow_gcells", "sta", "viol_counts")}, indent=1)[:6000])
     print("worst cut", json.dumps(cl[:3]))
-    return 0
+    return 1 if rep["grt_check"]["verdict"] != "PASS" else 0
 
 
 if __name__ == "__main__":
