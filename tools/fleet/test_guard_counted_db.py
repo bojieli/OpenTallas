@@ -87,3 +87,20 @@ def test_builder_refuses_an_empty_tally(tmp_path):
         assert "no counted rows" in str(e)
     else:
         raise AssertionError("empty tally must not write a list")
+
+
+def test_warn_mode_alerts_and_does_not_refuse(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
+    tal = _tally(tmp_path, sha)
+    lst = tmp_path / "counted_dbs.txt"
+    cd.build(str(tal), str(lst), 2)
+    monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
+    al = tmp_path / "a.log"
+    kw = dict(exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
+    assert g.counted_db_refusal(str(t), **kw) is None                  # WARN: the delete proceeds
+    line = al.read_text()
+    assert "WARN" in line and "unit_a" in line and sha[:12] in line and "5_2_route.odb" in line
+    assert g.counted_db_refusal(str(t), exported={sha}, cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "b.log")) is None
+    assert not os.path.exists(tmp_path / "b.log")                      # archived: no alert
+    cd.build(str(tal), str(lst), 1)
+    assert "unit_a" in g.counted_db_refusal(str(t), **kw)              # REFUSE stays available behind its own switch

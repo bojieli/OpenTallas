@@ -18,13 +18,14 @@ def counted_rows(tally):
 
 
 def build(tally, out, enabled, now=None):
+    """enabled: 0/False off, 1/True refuse, 2 warn"""
     rows = counted_rows(tally)
     if not rows:
         raise SystemExit("counted_dbs: no counted rows in %s: refusing to write an empty list" % tally)
     now = int(time.time() if now is None else now)
     tmp = out + ".tmp%d" % os.getpid()
     with open(tmp, "w") as f:
-        f.write("# built %d enabled %d\n" % (now, 1 if enabled else 0))
+        f.write("# built %d enabled %d\n" % (now, int(enabled)))
         for sha, (u, d) in sorted(rows.items()):
             f.write("%s\t%s\t%s\n" % (sha, u, d))
     os.replace(tmp, out)
@@ -35,6 +36,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tally", default=os.path.expanduser("~/coord/lanes/STAGE1-TALLY.tsv"))
     ap.add_argument("--out", default=os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt"))
-    ap.add_argument("--enable", action="store_true")
+    ap.add_argument("--enable", action="store_true", help="REFUSE mode (enabled 1)")
+    ap.add_argument("--warn", action="store_true", help="WARN mode (enabled 2): alert line, the delete proceeds")
     a = ap.parse_args()
-    print("counted_dbs: %d counted databases, enabled=%d -> %s" % (build(a.tally, a.out, a.enable), 1 if a.enable else 0, a.out))
+    mode = 1 if a.enable else (2 if a.warn else 0)
+    print("counted_dbs: %d counted databases, enabled=%d -> %s" % (build(a.tally, a.out, mode), mode, a.out))

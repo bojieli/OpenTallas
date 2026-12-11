@@ -1183,7 +1183,7 @@ def load_counted(path=None, now=None):
     try:
         with open(path or COUNTED_LIST) as f:
             head = f.readline()
-            m = re.match(r"# built (\d+)(?: enabled (\d))?", head)
+            m = re.match(r"# built (\d+)(?: enabled (\d))?", head)      # enabled: 0 off, 1 REFUSE, 2 WARN (alert line, delete proceeds)
             if not m:
                 return None, "counted_dbs.txt has no '# built <epoch>' header"
             if now - int(m.group(1)) > COUNTED_MAX_AGE_H * 3600:
@@ -1193,7 +1193,7 @@ def load_counted(path=None, now=None):
                 a = ln.rstrip("\n").split("\t")
                 if re.fullmatch(r"[0-9a-f]{64}", a[0]):
                     out[a[0]] = a[1] if len(a) > 1 else ""
-            return (m.group(2) == "1"), out
+            return int(m.group(2) or 0), out
     except OSError as e:
         return None, "counted_dbs.txt unreadable: %s" % e.strerror
 
@@ -1216,6 +1216,7 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
     off, nothing counted is pending, or a list cannot be read: then an alert line is written, never a silent pass)."""
     if os.environ.get("OT_GUARD_COUNTED_DB") == "0" or not os.path.isdir(t) or os.path.islink(t):
         return None
+    mode = 1                      # explicit counted= argument (tests, callers): refuse unless the list header says WARN
     if counted is None:
         on, c = load_counted()
         if on is None:
@@ -1223,7 +1224,7 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
             return None
         if not on:
             return None
-        counted = c
+        mode, counted = on, c
     if exported is None:
         exported = load_exported()
         if exported is None:
@@ -1264,6 +1265,9 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
             os.replace(tmp, cp)
         except OSError:
             pass
+    if hit and mode == 2:           # WARN (COORD 12-11, OWNER 12-06 radical cleanup): the delete proceeds, the alert names the path, unit and sha
+        guard_alert("counted-db WARN (delete not blocked): " + hit, alert_path)
+        return None
     return hit
 
 
