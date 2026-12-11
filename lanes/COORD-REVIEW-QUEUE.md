@@ -121333,3 +121333,4 @@ intel3: ok
 - 12-11 00:41 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
 - 12-11 00:41 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
 - 2026-12-11 00:42 PST FLEET ALERT hub scratch2 free 308 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:42 PST DIED [EXPLORER-PACKS] ot-run otrun-tolerant-swine-892645 on tolerant-swine: rc=78 after 4 s, ended 00:42:32, log none, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl | class=NOT-RUN cause=NOT-RUN SETUP: --stage path /archive/opentallas-signed-1114/qwen_compute/sle_fw_v1__clf58b4dfb__ax_9ae38bcfd6/
