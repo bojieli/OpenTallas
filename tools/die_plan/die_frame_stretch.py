@@ -858,6 +858,14 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
         import die_frame_reset as DR
         rep["reset_post"] = DR.post(old_view, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
         rep["reset_post_errors"] = reset_post_errors(rep["reset_post"])
+    # collector egress nodes follow the relay renumbering of the stretch / reset_post (egress_remap.py; chain q t36: rst_rl_228 -> 378):
+    # only stale or out-of-reach entries move, a plan with valid nodes is byte-identical.  OT_EGRESS_REMAP=0 turns it off.
+    import os as _eg_os
+    if _eg_os.environ.get("OT_EGRESS_REMAP", "1") != "0":
+        import egress_remap as ER
+        _n, _rep = ER.remap(new, set(maps))
+        if _rep:
+            rep["egress_remap"] = _rep
     rep["repo_root"] = [root, root_how]
     rep["tap_collapsed"] = {tn: v["taps"]["collapsed"] for tn, v in rep["types"].items() if (v.get("taps") or {}).get("collapsed")}
     rep["unknown_rows"] = dict(sorted(unknown.items()))
