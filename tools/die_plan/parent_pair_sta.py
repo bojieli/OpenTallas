@@ -47,6 +47,51 @@ close $out
 """
 
 
+MEASURE = """
+# ---- parent_pair_sta: per listed input port, worst hold (min) and setup (max) slack in ps under the session above ----
+# report_checks -format end (the stable text API; the PathEnd object API crashed OpenSTA in Path::minMax on this build)
+set pp_one [string trim [sta::format_time 1e-12 6]]
+set pp_to_ps [expr {{1.0 / $pp_one}}]
+proc pp_worst {{port kind}} {{
+  set txt ""
+  if {{[catch {{with_output_to_variable txt {{ report_checks -from [get_ports $port] -path_delay $kind -format end -digits 3 -group_path_count 1 }} }} msg]}} {{ return null }}
+  set worst ""
+  foreach ln [split $txt "\\n"] {{
+    if {{[regexp {{\s(-?[0-9]+\.?[0-9]*)\s+\((?:MET|VIOLATED)\)}} $ln -> sl]}} {{
+      if {{$worst eq "" || $sl < $worst}} {{ set worst $sl }}
+    }}
+  }}
+  if {{$worst eq ""}} {{ return null }}
+  return [format %.3f [expr {{$worst * $::pp_to_ps}}]]
+}}
+set ppf [open {out} w]
+puts $ppf "{{\\"ports\\": {{"
+set ppfirst 1
+foreach p {{{ports}}} {{
+  set hv [pp_worst $p min]
+  set sv [pp_worst $p max]
+  if {{!$ppfirst}} {{ puts $ppf "," }}
+  set ppfirst 0
+  puts $ppf "\\"$p\\": {{\\"hold_ff_ps\\": $hv, \\"setup_ps\\": $sv}}"
+}}
+puts $ppf "}}}}"
+close $ppf
+"""
+
+
+def session_head(text):
+    """the sign-off session script (so0/ff/session.tcl) up to and including the first set_propagated_clock after the SDC reads: the exact
+    libraries / db / spef / golden SDC / uncertainty policy of the corner, with nothing measured yet.  ValueError when it is not found."""
+    lines = text.splitlines()
+    seen_sdc = False
+    for i, ln in enumerate(lines):
+        if ln.startswith("read_sdc"):
+            seen_sdc = True
+        if seen_sdc and ln.strip() == "set_propagated_clock [all_clocks]":
+            return "\n".join(lines[:i + 1]) + "\n"
+    raise ValueError("no read_sdc ... set_propagated_clock [all_clocks] in the session script")
+
+
 def sha(path):
     if not path or not Path(path).is_file():
         return None
@@ -104,11 +149,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("tcl")
-    t.add_argument("--odb", required=True)
+    t.add_argument("--odb")
     t.add_argument("--spef")
-    t.add_argument("--sdc", required=True)
+    t.add_argument("--sdc")
+    t.add_argument("--session", help="the corner's sign-off session.tcl (so0/ff/session.tcl): its head (libraries, db, SPEF, golden SDC, uncertainty) is reused exactly; "
+                                     "--slacks-out is the in-container result path (default /out/port_slacks.json)")
+    t.add_argument("--slacks-out", default="/out/port_slacks.json")
     t.add_argument("--ports-json", required=True, help="a signoff.json (io_hold.input_ports) or {input_ports: [...]}")
-    t.add_argument("--lib-ff", action="append", required=True)
+    t.add_argument("--lib-ff", action="append", default=[])
     t.add_argument("--out", required=True)
     j = sub.add_parser("judge")
     j.add_argument("--slacks", required=True)
@@ -124,6 +172,12 @@ def main(argv=None):
     if a.cmd == "tcl":
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
+        if a.session:
+            (out / "port_slacks.tcl").write_text(session_head(Path(a.session).read_text()) + MEASURE.format(out=a.slacks_out, ports=" ".join(ports)))
+            print(f"parent_pair_sta: wrote {out / 'port_slacks.tcl'} from {a.session} ({len(ports)} ports)")
+            return 0
+        if not (a.odb and a.sdc and a.lib_ff):
+            ap.error("tcl needs --session, or --odb --sdc --lib-ff")
         (out / "port_slacks.tcl").write_text(TCL.format(lib_ff=" ".join(a.lib_ff), spef_cmd=("read_spef %s\n" % a.spef if a.spef else ""), odb=a.odb, sdc=a.sdc, out=str(out / "port_slacks.json"), ports=" ".join(ports)))
         print(f"parent_pair_sta: wrote {out / 'port_slacks.tcl'} ({len(ports)} ports)")
         return 0

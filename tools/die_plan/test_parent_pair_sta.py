@@ -49,3 +49,19 @@ def test_cli_judge_and_tcl(tmp_path, capsys):
     assert P.main(["tcl", "--odb", "x.odb", "--sdc", "c.sdc", "--ports-json", str(rec), "--lib-ff", "ff.lib", "--out", str(tmp_path / "o")]) == 0
     t = (tmp_path / "o" / "port_slacks.tcl").read_text()
     assert "arst_n cland_tstart_in start_i" in t and "read_sdc c.sdc" in t
+
+
+def test_session_head_and_measure(tmp_path):
+    sess = tmp_path / "session.tcl"
+    sess.write_text("ot_lib_load FF /out/libraries.json\nread_db /base/6_final.odb\nread_spef /base/6_final.spef\nread_sdc /sdc/golden.sdc\n"
+                    "set_clock_uncertainty 0 -setup [all_clocks]\nset_propagated_clock [all_clocks]\nso CORNER FF\nreport_checks\n")
+    h = P.session_head(sess.read_text())
+    assert h.endswith("set_propagated_clock [all_clocks]\n") and "report_checks" not in h and "read_sdc /sdc/golden.sdc" in h
+    rec = tmp_path / "signoff.json"
+    rec.write_text(json.dumps({"io_hold": {"input_ports": PORTS}}))
+    assert P.main(["tcl", "--session", str(sess), "--ports-json", str(rec), "--out", str(tmp_path / "o")]) == 0
+    t = (tmp_path / "o" / "port_slacks.tcl").read_text()
+    assert t.index("read_sdc") < t.index("report_checks") and "arst_n cland_tstart_in start_i" in t and "/out/port_slacks.json" in t
+    import pytest
+    with pytest.raises(ValueError):
+        P.session_head("read_db x\n")
