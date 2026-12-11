@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-11 14:12 PST
+# AUTOLOOP dry list 2026-12-11 14:22 PST
 # SETUP rows 77 measured (+64 left out: setup not measured 64) | HELD-REDESIGN 70, NOADAPTER 1, NOT-AUTO 4, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 0, KV 0, QC 1, S81 4; held for redesign: KV 19, S81 51
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -67,7 +67,7 @@ HELD-REDESIGN	S81	serdes__t15__cla3d02796	grt	-832.9	epyc10	s81_misc	S81-SERDES	
 HELD-REDESIGN	KV	kv3_pv_v4	cts	-193.3	epyc13	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/AUTOCLOSE/r3k/kv_base
 HELD-REDESIGN	KV	kv3_pv	cts	-217.3	epyc8	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: intel3 4_1_cts (KV-PVPC)	/srv/opentallas-scratch2/claude/KV-PVPC/sib/kv3_pv/work/gen/kv3_pv
 HELD-REDESIGN	S81	dsdv_slice_lepe_nh_mus_C__t1	cts	-263.8	epyc14	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepe_nh_mus_C__t1/attempt_5/gen/dsdv_slice_lepe_nh_mus_C__t1
-HELD-REDESIGN	KV	kv3_hg_v1p5	cts	-298.1	intel2	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running intel3 2_1_floorplan /srv/opentallas-scratch2/claude/KV-HG-REBUILD/sib/kv3_hg_v1p5/work/gen/kv3_hg_v1p5	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hg_v1p5/kv3_hg_v1p5
+HELD-REDESIGN	KV	kv3_hg_v1p5	cts	-298.1	intel2	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running intel3 2_4_floorplan_pdn /srv/opentallas-scratch2/claude/KV-HG-REBUILD/sib/kv3_hg_v1p5/work/gen/kv3_hg_v1p5	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hg_v1p5/kv3_hg_v1p5
 HELD-REDESIGN	KV	kv3_pv_v2	cts	-368.2	epyc8	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc7 3_5_place_dp (KV-PVPC)	/srv/opentallas-scratch2/claude/KV-PVPC/sib/kv3_pv_v2/work/gen/kv3_pv_v2
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t10	cts	-675.1	intel2	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t10/attempt_4/gen/dsdv_slice_c1x_C__t10
 HELD-REDESIGN	KV	kv3_pc_v1__cl23f6a148	cts	-689.0	epyc10	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/FLEET-TRIAGE/shm-moved-1207/CODEX-G3/route
