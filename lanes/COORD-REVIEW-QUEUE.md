@@ -118113,3 +118113,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-10 16:26 PST FLEET: rt/current = e89e4d0363f8 (stage2_close --accept-sum-better) verified on hub, epyc7/8/9/10/13/14, intel3: readlink, --accept-sum-better present, stage2_close imports OK on every host, keep_check.py present on every host; AUTO-CLOSE2 already started hd_st_m with it (intel3 oth-ubuntu-922973-1796948744).
+- 2026-12-10 16:27 PST DIED [DIE-S1-OTHERS] ot-run otrun-loved-redfish-2203787 on loved-redfish: rc=78 after 3 s, ended 00:27:21, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/swap_prep_spn.otrun.log, cmd: --mem 90 --threads 6 --priority die --no-spill --hosts epyc14 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cnt/swap -- bash /srv/open | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cnt/swap/t4spn
