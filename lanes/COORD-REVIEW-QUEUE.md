@@ -126603,3 +126603,5 @@ FAILED [AUTOPILOT a1f8c08a4aa7] 2026-12-11 11:33:38 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-11 11:39 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): slw_st_a_v1__clb036e152 STAGE-1 ROUTED (not signed off; timing is stage 2) job afe228a42a45
 - 2026-12-11 11:39 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_io_ft signoff FAIL TIMING (routed: TT 104.65 FF -31.6 ps hold_ff: FAIL WNS -31.60 ps < 0) job 3a9b5117425c
 - 11:39 DIE-QC epyc14 scratch2 free 530 GB, falling 57 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-11 11:40 PST FLEET epyc8 disk 11:40 PST: 94% used, 462 GB free
+- 2026-12-11 11:40 PST FLEET epyc14 scratch2 free 530 GB (< 600): T3 + the 851-tile cut live there; floor alarm
