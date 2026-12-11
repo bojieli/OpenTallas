@@ -171,9 +171,14 @@ def conflicts(bridge, foreign, spacing_dbu):
 
 
 def plan_defect(dump, inst, pin, bterm_layer, mid_layers=("M6",), max_reach_um=MAX_REACH_UM_DEFAULT,
-                 spacing_nm=SPACING_NM_DEFAULT, land_height_nm=LAND_HEIGHT_NM_DEFAULT):
+                 spacing_nm=SPACING_NM_DEFAULT, land_height_nm=LAND_HEIGHT_NM_DEFAULT, committed=()):
     """the repair plan for one pg_connectivity blocking defect (inst, pin): try every access shape of the pin,
-    nearest terminal first, keep the first one clear of every foreign (signal) shape in the dump.
+    nearest terminal first, keep the first one clear of every foreign (signal) shape in the dump AND of every
+    already-`committed` bridge (a sibling net's own ACCEPTED bridge on the SAME instance, fed in by plan_all():
+    the per-net isl_<net>.tsv dump never carries the other PG net's shapes, so without this a VDD bridge and a
+    VSS bridge landing at the same macro pin row -- which measurably happens, same `ym` from the same pin's own
+    y-span, same macro -- can draw right on top of each other.  Measured 2026-12-11: col_h9_r2's two M6 jogs did
+    exactly that, VDD-VSS SHORT on the real repaired ODB, caught by odb_short_scan; plan_all() is the fix.
     -> dict(inst, pin, ok, reason, chosen=shape index or None, bridge=.., gap_um=.., reachable=N candidates with
     a terminal in reach, tried=number of those actually attempted (stops at the first clear one), rejected=[...])
     """
@@ -185,7 +190,7 @@ def plan_defect(dump, inst, pin, bterm_layer, mid_layers=("M6",), max_reach_um=M
     if not shapes:
         return dict(inst=inst, pin=pin, ok=False, reason="no pin shapes for this instance/pin in the dump",
                     reachable=0, tried=0, rejected=[])
-    foreign = [(l, r, f"signal:{name}") for name, l, r in dump["signals"]]
+    foreign = [(l, r, f"signal:{name}") for name, l, r in dump["signals"]] + list(committed)
     hits = []
     for i, shape in enumerate(shapes):
         hit = nearest_terminal(shape[1], dump["bterms"], bterm_layer, max_reach)
@@ -211,10 +216,31 @@ def plan_defect(dump, inst, pin, bterm_layer, mid_layers=("M6",), max_reach_um=M
 
 def plan(dump_text, net, defects, **kw):
     """dump_text (isl_<net>.tsv) + net name + [(inst, pin), ...] -> dict(net, results=[plan_defect(...), ...],
-    ok = every defect resolved).  Pure; never touches an ODB."""
+    ok = every defect resolved).  Pure; never touches an ODB.  Plans ONE net; two nets of the same instance
+    (the usual VDD + VSS pair) must go through plan_all() instead, or their bridges can collide (see plan_defect's
+    docstring) -- this function cannot see that by itself, since the dump is per-net."""
     dump = read_dump(dump_text)
     results = [plan_defect(dump, inst, pin, **kw) for inst, pin in defects]
     return dict(net=net, ok=all(r["ok"] for r in results), results=results)
+
+
+def plan_all(cases, **kw):
+    """plan several defects, ACROSS nets, with each one's accepted bridge fed as a `committed` foreign shape to
+    every later one -- the fix for the same-instance VDD/VSS collision plan_defect() documents.  cases:
+    [(dump_text, net, inst, pin), ...], one dump_text per distinct (dump_text, net) pair (re-parsed once each,
+    not once per case).  -> dict(ok, results=[plan_defect(...) + net=.., in case order]).  Pure; no odb."""
+    dumps = {}
+    committed = []
+    results = []
+    for dump_text, net, inst, pin in cases:
+        key = id(dump_text)
+        if key not in dumps:
+            dumps[key] = read_dump(dump_text)
+        r = plan_defect(dumps[key], inst, pin, committed=committed, **kw)
+        results.append(dict(r, net=net))
+        if r["ok"]:
+            committed += [(l, rect, f"committed:{net}:{inst}:{pin}") for l, rect in _rects_of(r["bridge"])]
+    return dict(ok=all(r["ok"] for r in results), results=results)
 
 
 # ---------------------------------------------------------------------------------------------------------------
