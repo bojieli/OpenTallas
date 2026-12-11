@@ -2808,3 +2808,4 @@
 - 2026-12-11 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 287G; epyc14 89% 819G; epyc9 61% 2.8T; epyc10 65% 2.6T; epyc7 69% 2.3T; intel3 69% 1.1T;
 - 2026-12-11 05:30 PST FLEET epyc8 disk 05:30 PST: 97% used, 286 GB free
 - 2026-12-11 05:40 PST FLEET epyc8 disk 05:40 PST: 97% used, 274 GB free
+- 2026-12-11 05:42 PST FLEET rt/current is 46611803b917 on the hub, epyc7, 8, 9, 10, 13, 14 and intel3 (synced 05:39:49 PST; fresh fetch at 05:42: 9377a84b08b5 and 46611803b917 are both in origin/main, 46611803b917 is the head). It is a new rt snapshot; running units keep their rt. STACK-TOOLS: KVHALO PRE class and the KV reflow egress fix are live.
