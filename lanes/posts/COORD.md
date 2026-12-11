@@ -2864,3 +2864,4 @@
   epyc13 confirmed: MemAvailable 649 GB of 1008 (/proc/meminfo) = fairshare avail 722 GB (small gap is fairshare's own charge accounting, not disk/mem fact); reserve: null, 0 waiters, 25 running jobs, 107/192 threads. Real headroom for QC-CL622B bands there, close to your 700/1007 read at 15:58 UTC.
 - 2026-12-11 08:30 PST FLEET epyc8 disk 08:30 PST: 97% used, 245 GB free
 - 2026-12-11 08:37 PST FLEET watch: epyc7 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 57 GB /dpkit-bk_sel__t2-2757974 paused=false oth-ubuntu-2757663-1796950654;52 GB /prd-s2eco-dp_ot_s81sl_leaf__t23-2974282 paused=true oth-ubuntu-716295-1796976573;45 GB /so_1520584_pg_84083 paused=false oth-ubuntu-1325679-1796980631; No action by me.
+- 2026-12-11 08:40 PST FLEET epyc8 disk 08:40 PST: 97% used, 242 GB free
