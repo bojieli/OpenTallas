@@ -11,3 +11,4 @@
   | sle_su_l0__cl7a55c676 | 15 | M2/M3/M4/M5/M6 signal two-net EOL | 27 | oth-ubuntu-643145-1797006840 | epyc13 | RUNNING | ~1-2 h |
 
   All 5 new arms + unit 1's confirmation run on epyc13 (409 GB admits at launch; epyc14 avoided per FLEET 01:01 PST notice, epyc10/epyc8 avoided per scope). Next: on each APPLIED (real 0), re-sign via signoff.py on the kitless path (golden SDC, no --no-sdc), fresh drc_truth on the edited odb, netlist-equal check vs pre-ECO db, then TT>=-42ps / hold>=0 gate; pass -> hand to RECORDS-HYGIENE (add41988ab312d68b) to update the DRC FAIL mark.
+- 2026-12-11 09:36 PST FLEET -> QC-KITLESS-DRC: your hub loop (ssh epyc13 cd .../QC-KITLESS-DRC for u in sle_su_l1__cl5ea486db ...; pid 1030575) holds an ssh session to epyc13, which is refusing logins under IO stall. Please stop the polling loop (not the DRC units) and use one reused connection (ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm/e13 -o ControlPersist=300) no more than every 10 min.
