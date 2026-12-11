@@ -80,6 +80,13 @@ class Egress(unittest.TestCase):
         self.assertEqual(raw["partition_types"]["T"]["clock"]["landing_contract"]["collector_egress_um"][1]["node"], "rst_rl_207")
         self.assertEqual(st["egress_node_remapped"], 1); self.assertEqual(st["egress_leg_over"], 0)
 
+    def test_kv_point_form_is_left_alone(self):                              # KV types: collector_egress_um = [x, y]
+        raw = self.raw("rst_rl_207", [760.0, 8.6])
+        raw["partition_types"]["T"]["clock"]["landing_contract"]["collector_egress_um"] = [510.5, 8.6]
+        st = collections.Counter(); notes = []
+        R.egress_nodes(raw, st, notes)
+        self.assertEqual(dict(st), {})
+
     def test_name_missing_from_tree_and_long_leg_reported(self):             # t36 case
         raw = self.raw("rst_rl_785", [753.9, 8.6]); st = collections.Counter(); notes = []
         R.egress_nodes(raw, st, notes)

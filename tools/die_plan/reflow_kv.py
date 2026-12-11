@@ -426,8 +426,9 @@ def egress_nodes(raw, stats, notes):
         lc = t.get("clock", {}).get("landing_contract", {})
         eg = lc.get("collector_egress_um")
         ct = lc.get("collector_tree") or {}
-        if not eg or not ct.get("relays"):
-            continue
+        if not eg or not ct.get("relays") or not isinstance(eg, list) or not all(
+                isinstance(e, dict) or (isinstance(e, list) and len(e) == 2) for e in eg):
+            continue           # KV types carry collector_egress_um as one [x, y] point, not the S81 node list
         rel = {x["q"]: x["xy"] for x in ct["relays"]}
         for e in eg:
             if not (isinstance(e, dict) and str(e.get("node", "")).startswith("rst_rl_")):
