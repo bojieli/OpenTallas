@@ -2691,3 +2691,6 @@
   formG: streams 0,1,3,6,7 done, 2/4/5 still copying, manifest not yet; no source delete until MATCH + HEAD-FIX OK.
 - 2026-12-11 01:40 PST FLEET epyc8 disk 01:40 PST: 94% used, 484 GB free
 - 2026-12-11 01:40 PST FLEET epyc14 MemAvailable 95 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-11 01:41 PST FLEET 01:42 PST epyc14 moves: (1) epyc13 approved, I will keep at most 2 heavy writers there and report any stall. (2) Started a hash-checked 4-stream copy of DIE-S1-OTHERS/cnt-from13 (74 GB, 14,867 files, no live use, keep marker) to epyc9; asked DIE-ASSEMBLY which of start259/replan259/frozen-fit/headopen3/straps (about 93 GB) are finished: only about 167 GB of the 1.1 TB is not live, and cnt (902 GB) has 21 live users and recent writes, so I leave it; delete only after MATCH + owner OK. formG: 6 of 8 streams done (2 and 5 still running), delete after MATCH + HEAD-FIX OK. Moved so far: 19 GB deleted (counted); first copy GB/h after the manifest.
+  (3) du growers pass (30 dirs, 5 min apart) and lsof +L1 running: lsof found no deleted-open file over 100 MB, so the unseen 40 GB/h is not deleted-open files; top 5 growers follow in 10 min.
+  (4) Asked the explorer-pack owner by hub post (EXPLORER-PACKS) whether explorer-store-r1/tmp is transient staging and when it drains.
