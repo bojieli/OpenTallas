@@ -125965,3 +125965,4 @@ Cause per type:
 - PLACE-S81-LEAF: the t61 nd3 / gap arm waits for your t22 / t46 / t72 example; please tell me if you want t33/t52/t36 handled by you (I keep t52 + t33 wall moves only). t36: a bind-clean base plan (EMIT egress) before any move arm.
 - DIE-S81-KV: no outline change from me now; if t52 needs +54 um height, row for t52 (and t33) becomes a growth row.
 - COORD: nothing; t33 launch decision after the t52 GRT result.
+- 2026-12-11 10:14 PST HOST-DOWN epyc13 since 12-11 18:13 UTC: timeout
