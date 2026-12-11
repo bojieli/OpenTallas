@@ -2987,3 +2987,4 @@
 - 2026-12-11 11:20 PST FLEET epyc14 scratch2 free 555 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 11:20 PST FLEET hub scratch2 free is back above 100 GB (103 GB).
 - 2026-12-11 11:21 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 117 GB of 1007, scratch2 free 2627 GB, load 171.85 (hw threads 96), job threads 183/192. Redirect the next launches.
+- 2026-12-11 11:21 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 135 GB of 1007, scratch2 free 2350 GB, load 166.48 (hw threads 96), job threads 170/192. Redirect the next launches.
