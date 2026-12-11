@@ -33,6 +33,7 @@ HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinc
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
+HOST-WATCH			-	2026-12-10 14:13	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE			-	2026-12-09 07:41	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2201,6 +2202,7 @@ SERDES-TXPIPE			-	2026-11-14 19:00	dead	COORD	no heartbeat, no recent distinct p
 SHARED-CODE			-	2026-12-03 05:09	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-GATES			-	2026-11-30 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct post or job
+SIGN-HQ-PG			-	2026-12-10 21:03	jobs-only	COORD	automatic job lines only: no post by the lane
 SIGN-KV	KV		-	2026-12-09 18:01	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-QC-HEAD	QC		-	2026-12-10 07:38	dead	QC-PUB	no heartbeat, no recent distinct post or job
