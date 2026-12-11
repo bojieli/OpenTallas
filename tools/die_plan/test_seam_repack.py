@@ -48,8 +48,9 @@ class T(unittest.TestCase):
     def test_multipart_and_segmented_excluded(self):
         raw = mk([("p0", 100.0, 110.0, 100), ("p1_0c", 120.0, 122.0, 1)])
         new, rep = R.repack(raw, "T", runs=[(50.0, 300.0)], target=6.0)
-        self.assertEqual(new["ports"], raw["ports"])                                    # the run holds an immovable port: nothing moves
-        self.assertIn("immovable", str(rep))
+        m = {p["id"]: p for p in new["ports"]}
+        self.assertEqual(m["p1_0c"]["window_um"], [120.0, 122.0])                       # the multi-part port never moves
+        self.assertGreaterEqual(m["p1_0c"]["window_um"][0] - m["p0"]["window_um"][1], 2.16 - 1e-6) if m["p0"]["window_um"][1] <= 120.0 else self.assertGreaterEqual(m["p0"]["window_um"][0] - 122.0, 2.16 - 1e-6)
         raw2 = mk([("p0", 100.0, 110.0, 100)]); raw2["ports"][0]["segments"] = [dict(window_um=[100.0, 110.0])]
         new2, _ = R.repack(raw2, "T", runs=[(50.0, 300.0)], target=6.0)
         self.assertEqual(new2["ports"], raw2["ports"])

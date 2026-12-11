@@ -3,7 +3,7 @@
 
 PV west-edge pile (class: a station / receiver bank packed on a short seam window).  A cut-route port window is a pin-track span on the
 shared E/W edge of two abutting partitions (pieces S | S+'e' of a split type); its bits sit at bits/(window length) pins per um.  This tool
-lengthens every window denser than --target to bits/target and re-flows the windows of the run in order with minimum displacement:
+lengthens every movable window denser than --target to bits/target and re-flows the windows of the run in order with minimum displacement:
 
   1. desired window = old centre, length max(old length, bits/target)  (windows are never shortened);
   2. forward pass: start >= previous end + gap, start on the pin-track grid of the port's layers (ceil);
@@ -48,34 +48,64 @@ def _movable(p):
 
 
 def auto_runs(ps, lo, hi, target, ext):
-    """die-y ranges around the clusters of windows denser than target, extended by ext, stopped by immovable ports"""
+    """die-y ranges around the clusters of movable windows denser than target, extended by ext (immovable ports are obstacles inside them)"""
     ps = sorted(ps, key=lambda p: p["window_um"][0])
-    dens = [p["width"] / (p["window_um"][1] - p["window_um"][0]) > target and p["width"] >= 100 and _movable(p) for p in ps]
-    runs, i = [], 0
-    while i < len(ps):
-        if not dens[i]:
-            i += 1
-            continue
-        j = i
-        while j + 1 < len(ps) and (dens[j + 1] or ps[j + 1]["window_um"][0] - ps[j]["window_um"][1] < ext):
-            j += 1
-        a, b = max(lo, ps[i]["window_um"][0] - ext), min(hi, ps[j]["window_um"][1] + ext)
-        for q in ps:                              # stop before immovable ports
-            if not _movable(q):
-                qa, qb = q["window_um"]
-                if qb <= ps[i]["window_um"][0]:
-                    a = max(a, qb)
-                elif qa >= ps[j]["window_um"][1]:
-                    b = min(b, qa)
-        runs.append((a, b))
-        i = j + 1
+    dn = [p for p in ps if _movable(p) and p["width"] >= 100 and p["width"] / (p["window_um"][1] - p["window_um"][0]) > target]
     out = []
-    for r in runs:                                 # merge overlapping ranges
-        if out and r[0] <= out[-1][1]:
-            out[-1] = (out[-1][0], max(out[-1][1], r[1]))
+    for p in dn:
+        a, b = max(lo, p["window_um"][0] - ext), min(hi, p["window_um"][1] + ext)
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
         else:
-            out.append(r)
+            out.append((a, b))
     return out
+
+
+def _busy(ps, run):
+    ids = {p["id"] for p in run}
+    out = []
+    for p in ps:
+        if p["id"] in ids:
+            continue
+        out += [tuple(g["window_um"]) for g in p["segments"]] if p.get("segments") else [tuple(p["window_um"])]
+    return sorted(out)
+
+
+def _pass(run, L, busy, left, right, gap, snap, backward=False):
+    """order-keeping pass with obstacles: forward (starts pushed up) or backward (ends pushed down); None when it leaves [left, right]"""
+    n = len(run)
+    st = [None] * n
+    if not backward:
+        prev = left - gap
+        for i in range(n):
+            c = 0.5 * (run[i]["window_um"][0] + run[i]["window_um"][1])
+            s0 = max(c - L[i] / 2, prev + gap, left)
+            while True:
+                s0 = math.ceil((s0 - 1e-9) / snap) * snap
+                hit = [b for a, b in busy if a - gap < s0 + L[i] - 1e-6 and b + gap > s0 + 1e-6]
+                if not hit:
+                    break
+                s0 = max(hit) + gap + 1e-3
+            if s0 + L[i] > right + 1e-6:
+                return None
+            st[i] = s0
+            prev = s0 + L[i]
+    else:
+        nxt = right + gap
+        for i in range(n - 1, -1, -1):
+            c = 0.5 * (run[i]["window_um"][0] + run[i]["window_um"][1])
+            e0 = min(c + L[i] / 2, nxt - gap, right)
+            while True:
+                s0 = math.floor((e0 - L[i] + 1e-9) / snap) * snap
+                hit = [a for a, b in busy if a - gap < s0 + L[i] - 1e-6 and b + gap > s0 + 1e-6]
+                if not hit:
+                    break
+                e0 = min(hit) - gap - 1e-3
+            if s0 < left - 1e-6:
+                return None
+            st[i] = s0
+            nxt = s0
+    return st
 
 
 def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reach=405.0):
@@ -92,32 +122,20 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
         lo, hi = max(pa["origin_um"][1], pb["origin_um"][1]) + margin, min(pa["origin_um"][1] + Ha, pb["origin_um"][1] + Hb) - margin
         rr = [tuple(r) for r in runs] if runs else auto_runs(ps, lo, hi, target, ext)
         for left, right in rr:
-            run = [p for p in ps if p["window_um"][0] >= left - 1e-6 and p["window_um"][1] <= right + 1e-6]
-            if not run or not any(p["width"] / (p["window_um"][1] - p["window_um"][0]) > target + 1e-9 for p in run):
+            run = [p for p in ps if p["window_um"][0] >= left - 1e-6 and p["window_um"][1] <= right + 1e-6 and (_movable(p) or True)]
+            if not any(_movable(p) and p["width"] / (p["window_um"][1] - p["window_um"][0]) > target + 1e-9 for p in run):
                 continue
-            if not all(_movable(p) for p in run):
-                rep["runs"].append(dict(run=[left, right], skipped="immovable port in range", ports=[p["id"] for p in run if not _movable(p)][:6]))
+            run = [p for p in run if _movable(p)]
+            if not run:
                 continue
             clear, snap = C.track_rule(run[0].get("layers"), new.get("layers"))
             L = [max(p["window_um"][1] - p["window_um"][0], p["width"] / target) for p in run]
-            st = []
-            prev = left - gap
-            for p, l in zip(run, L):
-                c = 0.5 * (p["window_um"][0] + p["window_um"][1])
-                want = max(c - l / 2, prev + gap, left)
-                s0 = math.ceil((want - 1e-9) / snap) * snap
-                st.append(s0)
-                prev = s0 + l
-            end = right
-            for i in range(len(run) - 1, -1, -1):             # backward pass: pull inside the range
-                s_max = math.floor((end - L[i] + 1e-9) / snap) * snap
-                if st[i] > s_max + 1e-9:
-                    st[i] = s_max
-                end = st[i] - gap
-            ok = st[0] >= left - 1e-6 and all(st[i] + L[i] + gap <= st[i + 1] + 1e-6 for i in range(len(run) - 1))
-            if not ok:
+            busy = _busy(ps, run)
+            cand = [st for st in (_pass(run, L, busy, left, right, gap, snap), _pass(run, L, busy, left, right, gap, snap, True)) if st]
+            if not cand:
                 rep["runs"].append(dict(run=[left, right], skipped="does not fit", bits=sum(p["width"] for p in run), need_um=round(sum(L) + gap * len(run), 1)))
                 continue
+            st = min(cand, key=lambda s_: sum(abs(s_[i] + L[i] / 2 - 0.5 * sum(run[i]["window_um"])) for i in range(len(run))))
             old_max = max(p["width"] / (p["window_um"][1] - p["window_um"][0]) for p in run)
             for p, s0, l in zip(run, st, L):
                 w = [round(s0, 3), round(s0 + l, 3)]
@@ -159,8 +177,8 @@ def repack(raw, S, runs=None, target=6.0, gap=2.16, ext=150.0, margin=8.64, reac
             if b_["window_um"][0] < a_["window_um"][1] - 1e-6 and not (a_.get("segments") or b_.get("segments")):
                 raise SystemExit("SEAM_REPACK self-check: %s and %s overlap" % (a_["id"], b_["id"]))
     for pid in moved:
-        if new["ports"] and not MULTI.search(pid) is None:
-            raise SystemExit("SEAM_REPACK self-check: multi-part port %s moved" % pid)
+        if MULTI.search(pid) or ports[pid].get("segments"):
+            raise SystemExit("SEAM_REPACK self-check: immovable port %s moved" % pid)
     return new, rep
 
 
