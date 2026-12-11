@@ -265,3 +265,5 @@
 - Planner (EXTRACTED): main 143a78818a8 tiles.py data nets cross seams on M9 or below + test; 125 tiles with M10 data crossings (114 routed), evidence/DIE-QC/m10_tiles.tsv. The 114-tile guide-clip wave was cancelled by COORD (listed exceptions).
 - Workers (EXTRACTED): epyc13 workers drained via OPEN_ALL (no kill); 32 orphaned claims cleared; 8 worker8 units on epyc14 with a 28 GB cap (deaths at 15.7-18.4 GB under the 16 GB cap); routed 1,980 of 2,194. Signal-9 deaths: FLEET found no killer (dmesg needs root; owner asked by COORD).
 - Handed off (COORD): glue sliver fix to QC-GLUE; cl622 pad change and keepout 39 to QC-CL622. Estimates: none outstanding that I stated as numbers except route ETA (~24 h at ~55 tiles/h, estimate, superseded by 1,980 routed).
+
+- 23:08 DIE-QC epyc14 scratch2 free 760 GB, falling 75 GB/h, floor ETA 9 h; exported 1237 tiles, region.odb deleted 1164
