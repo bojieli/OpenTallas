@@ -29,3 +29,9 @@ Scope S81 stage 1 (exported detailed route). Labels: EXTRACTED = read from a log
 - v2 row (epyc8 rowt7/plan_t7band_v2.json, hbmrd_i0 2,476 -> 11,642.8 um2, 4 added rects, hop 401.9) strict bind --all-gaps --types svc_lo_dsdv_svc_rs__t7, unit oth-ubuntu-690231-1797023857 (epyc8, exit 0): bind_report.json errors 0 / n_errors 0, advisories 0, warnings 500; summary 403 types, 947 crossings, unbound 0, tied 0, undriven 0, multiply_bound 0, unmapped 0. bind_errors_all.json present beside it (bind_v2/bound/). Die-wide svc arrival FAIL ROOT_GO_UNPROVEN as with v1 (existing item).
 - v2 = the row to adopt. v1 (plan_t7band.json) is the row the RUNNING t7 kit uses (also 0 errors).
 - t7 kit still in 1_1_yosys_canonicalize (re-synthesis, hours); sx_hrow kit in 5_1_grt repair_timing. Results follow when they end.
+
+## S81-SVC-PLANROWS 2026-12-11 (late) dsdv_svc_sx_hrow kit RESULT (EXTRACTED from kit logs)
+- Unit oth-ubuntu-1923870-1797021792 (epyc8) ended exit 0. GRT converged (extra iterations 1/30, 2/30 only, no overflow abort); detailed route done (5_2_route.odb), antenna 0 pin / 0 net violations, pin audit PASS 3851/3851, outline 138.24 x 164.16.
+- Signoff line: "SIGNED [minimal profile, legacy NOT SIGNED, achieved period 843.26 ps] | TT setup -10.26 | FF hold -93.68 (sdc -46.18) | pair skew TT/FF 35.3/33.4". Stage 1 (exported detailed route) is met; timing is stage 2: TT setup and FF hold are negative on this kit (hold = port-start paths, same class as INT-R3-SETTLE io_hold_parent / sender_min).
+- Kit: epyc8:/srv/opentallas-scratch2/claude/S81-SVC-PLANROWS/kits/dsdv_svc_sx_hrow_c. Not exported/credited by me (no counted DB touched).
+- t7 kit: finished synth + floorplan, in placement; band line / GRT markers still to come.
