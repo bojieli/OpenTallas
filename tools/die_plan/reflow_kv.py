@@ -15,7 +15,7 @@ Steps (each opt-out with --skip):
 Usage: reflow_kv.py BASE_PLAN GROWN_PLAN OUT_PLAN REPORT [--report-stretch REP] [--skip hops] [--limit 400]
 """
 import json, sys, re, copy, math, subprocess, os, collections, hashlib
-DIE_PLAN = os.path.dirname(os.path.abspath(__file__))     # schema / ft_hop_fix / ft_seam_fix live next to this file (tools/die_plan); OT_REPO_ROOT comes from the caller
+DIE_PLAN = os.environ.get("KVR_DIE_PLAN") or os.path.dirname(os.path.abspath(__file__))     # schema / ft_hop_fix / ft_seam_fix live next to this file (tools/die_plan); OT_REPO_ROOT comes from the caller
 TOL_PT = 6.0
 TOL_ST = 450.0
 BAND_MAX = 450.0          # only used by the edge step (edge_pins); the generic face ride keeps TOL_PT

@@ -8,7 +8,7 @@ Here, when group_at finds no legal sites, the group is moved rigidly by the same
 stations re-seated from the kit; the plan records the geometry the die checks need).  The slot note says so.  Everything else is unchanged.
 """
 import os, sys
-DP = os.path.dirname(os.path.abspath(__file__))
+DP = os.environ.get("KVR_DIE_PLAN") or os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DP); sys.path.insert(0, os.path.dirname(DP))
 import numpy as np
 import ft_seam_fix as SF
@@ -22,11 +22,31 @@ def group_at(t, s, stage, delta, base=None):
     if g is not None:
         return g
     rows = s["bit_sites_um"][stage] if base is None else base
+    new = [[round(float(bx + delta[0]), 6), round(float(by + delta[1]), 6)] for bx, by in rows]
+    boxes = SF.macro_boxes(t)
+    cw, ch = s.get("bit_site_cell_um", [1.404, 0.27])
+    if any(b[0] < x + cw and x < b[2] and b[1] < y + ch and y < b[3] for x, y in new for b in boxes):
+        return None            # a rigid seat on a macro is not a seat (G0 geometry: station cells intersect physical macros): try the next fraction
     STRIP_SEATS[0] += 1
-    return [[round(float(bx + delta[0]), 6), round(float(by + delta[1]), 6)] for bx, by in rows]
+    return new
 
 
 SF.group_at = group_at
+_off = SF.off_macro
+
+
+def off_macro(boxes, xy, gap=2.0):
+    """a station that has to be pushed more than MAX_PUSH_UM out of a macro box is not at the even spacing asked for (hops 480 / 648 um stayed
+    after +16 stations at kv3_pv_v3e ft5): refuse it so ft_hop_fix tries the next fraction of the hop."""
+    r = _off(boxes, xy, gap)
+    if r is None or abs(r[0] - xy[0]) + abs(r[1] - xy[1]) > MAX_PUSH_UM:
+        return None
+    return r
+
+
+MAX_PUSH_UM = 40.0
+SF.off_macro = off_macro
+HF.FRACTIONS = tuple(sorted({round(x / 20.0, 2) for x in range(1, 20)}, key=lambda f: abs(f - 0.5)))
 _ins, _app = HF.insert_station, HF.append_station
 
 
