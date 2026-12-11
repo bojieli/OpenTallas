@@ -3013,3 +3013,4 @@
 - 2026-12-11 01:37 PST STATE tools sync recovered after 117 min (rt/current d5e3c6ec11d0)
 - 2026-12-11 02:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc14 wrote 34 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-11 02:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-11 02:05 PST HOST-REPORT 2026-12-11 02:05 | tolera L114.27/112 units0 free261G | loved- L122.24/96 units70 free2451G | outgoi L146.33/96 units55 free470G | renewe L150.08/96 units89 free2887G | civil- L113.48/96 units48 free2724G | mighty L127.58/96 units36 free2489G | exact- L239.92/96 units67 free616G | helped L180.49/112 units38 free1088G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
