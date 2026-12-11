@@ -261,6 +261,23 @@ def alt_signed(rows):
     return len(sg), q(sg), len(sg) - len(nw), q(sg) - q(nw), len(sg) - len(un), q(sg) - q(un)
 
 
+def drc_fail_signed(rows):
+    """signed rows whose mark says DRC FAIL (a fresh drc_truth found real markers): COORD 12-11"""
+    return [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE and "DRC FAIL:" in (r.get("die_obligation") or "")]
+
+
+def drc_fail_alt(rows):
+    """-> (signed total if those units are withheld, how many are withheld)"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    bad = drc_fail_signed(rows)
+    return len(sg) - len(bad), len(bad)
+
+
+def drc_fail_line(rows):
+    bad = drc_fail_signed(rows)
+    return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
+
+
 def gate_unverifiable(rows):
     sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
     bad = [r for r in sg if r.get("gate_check")]

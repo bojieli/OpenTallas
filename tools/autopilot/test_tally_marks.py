@@ -297,3 +297,10 @@ def test_marks_add_and_the_diebay_gate_refuses_a_new_unread_record(tmp_path):   
         res = dict(die="s81", element="leaf", odb_sha256=sha, routed=True, signed_off=False)
         T.drop_diebay_unread(res, g, p)
         assert res["routed"] is routed, sha[:1]
+
+
+def test_drc_fail_signed_units_are_counted_apart():
+    rows = [dict(die="QC", stage1="yes", signed="yes", die_obligation="DRC FAIL: 8 real markers (fresh drc_truth)"),
+            dict(die="QC", stage1="yes", signed="yes", die_obligation=""),
+            dict(die="KV", stage1="yes", signed="no", die_obligation="DRC FAIL: 1")]
+    assert M.drc_fail_alt(rows) == (1, 1) and M.drc_fail_line(rows) == (1, "QC 1")
