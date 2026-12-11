@@ -2969,3 +2969,26 @@
 - 2026-12-10 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 37/224 thr, free 7, load 40, 476 GB;epyc7 173/192 thr, free 11, load 171, 151 GB;epyc8 112/192 thr, free 21, load 98, 78 GB;epyc9 114/192 thr, free 27, load 105, 441 GB;epyc10 182/192 thr, free 21, load 164, 183 GB;epyc13 64/192 thr, free 13, load 57, 701 GB;epyc14 105/192 thr, free 4, load 76, 695 GB;intel3 140/224 thr, free 10, load 124, 303 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-10 22:05 PST HOST-REPORT 2026-12-10 22:05 | tolera L49.26/112 units0 free487G | loved- L163.20/96 units50 free2689G | outgoi L113.49/96 units62 free523G | renewe L109.16/96 units78 free3176G | civil- L195.10/96 units57 free2661G | mighty L62.29/96 units36 free2772G | exact- L73.52/96 units51 free854G | helped L194.56/112 units49 free1377G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-10 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 46/224 thr, free 7, load 62, 319 GB;epyc7 168/192 thr, free 10, load 164, 319 GB;epyc8 117/192 thr, free 20, load 121, 96 GB;epyc9 118/192 thr, free 26, load 105, 340 GB;epyc10 187/192 thr, free 20, load 177, 156 GB;epyc13 79/192 thr, free 13, load 64, 693 GB;epyc14 85/192 thr, free 10, load 74, 723 GB;intel3 224/224 thr, free 7, load 205, 309 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+
+- 2026-12-10 22:22 PST FLEET HUB-SCRIPT FIXES (COORD authorised; RECORDS-HYGIENE reviews): backups bin/coord-commit.sh.bak-1210, .gitattributes.bak-1210 (committed ee05f6ec4a40); tested on a scratch clone before install (size guard T1-T4 pass; loss control: git reset --keep keeps uncommitted appends with or without the fix, git reset --hard LOSES them without the fix and keeps them with the hourly autosave, which also pushes them).
+  Diff of bin/coord-commit.sh (size guard, after git add):
+    73a74,90
+    > # SIZE-GUARD 12-10 (COORD, RECORDS-HYGIENE): the 12-10 DIED-post step committed 0-byte EXPLORER-PACKS.md (18:23) and QC-CL622.md (18:02).
+    > # A post or journal whose staged size is under 50 % of its HEAD size (HEAD >= 2000 bytes) is NOT committed: it is unstaged, logged and
+    > # reported (never silently skipped).  COORD_SIZE_GUARD=off for a deliberate truncation.  Log: ~/.local/state/coord-size-guard.log
+    > if [ "${COORD_SIZE_GUARD:-on}" != off ]; then
+    >   _sg=""
+    >   for _p in "$@"; do
+    >     case "$_p" in lanes/*.md|lanes/*.tsv|lanes/posts/*.md|lanes/posts-auto/*.md|HANDOFF.md|CODEX-LOG.md|autopilot/*.tsv) ;; *) continue;; esac
+    >     _old=$(git cat-file -s "HEAD:$_p" 2>/dev/null) || continue
+    >     _new=$(git cat-file -s ":$_p" 2>/dev/null) || _new=0
+    >     if [ "$_old" -ge 2000 ] && [ $((_new * 2)) -lt "$_old" ]; then _sg="$_sg $_p($_old->$_new bytes)"; fi
+    >   done
+    >   if [ -n "$_sg" ]; then
+    >     git reset -q -- "$@" 2>/dev/null || true
+    >     printf '%s size-guard REFUSED msg=%s paths:%s\n' "$(date '+%F %T')" "${msg:0:60}" "$_sg" >> "${COORD_SIZE_GUARD_LOG:-$HOME/.local/state/coord-size-guard.log}" 2>/de
+    >     report_error "FAILED SIZE-GUARD: new size under 50% of HEAD, nothing committed (is the file truncated or overwritten? COORD_SIZE_GUARD=off to force):$_sg"; flock -u
+    >   fi
+    > fi
+  + bin/autosave_posts.sh (new, cron :40 hourly: pure-append post/journal files go through coord-commit.sh); + .gitattributes: 17 more append-only tsv journals merge=union (zero deleted lines in 30 days).
+  Not found: no script, skill or lane doc in ~/coord, rt/current tools or the lane dirs runs reset --keep or reset --hard against coord (grep, nothing); reset --keep cannot lose uncommitted appends (shown), so the 21:46 loss was a reset --hard / checkout -- / restore typed by an agent: not provable from the reflog.
