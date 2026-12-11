@@ -121129,3 +121129,12 @@ Earlier statement "varD/varV/varH were bind-only chains, no kits launched" was W
 - 2026-12-10 23:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy)
 - 2026-12-10 23:53 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-10 23:54 PST FLEET ALERT hub scratch2 free 320 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:55 PST FLEET ALERT hub scratch2 free 328 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-10 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 15 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-10 23:02:00 post-checkout flag=0 prev=6d3b7f5b1a8c new=6d3b7f5b1a8c user=ubuntu cwd=/home/ubuntu/coord cmd:[3519517 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-10 23:10:17 ref=refs/heads/coord/state old=af9573d046a3 new=931a43693525 user=ubuntu cwd=/home/ubuntu/coord chain: <- [4136649 /usr/bin/git commit -q -m RECORDS-HYGIENE: clean-routed and signed trace posts; COUNT-CHANGES row re-added -- lanes/posts/RECORDS-HYGIENE.md lanes/COUNT-CHANGES.tsv ] <- [4134602 bash bin/coord-commit.sh RECORDS-HYGIENE: clean-routed and signed trace posts; COUNT-CHANGES row re-added 
+  import os,fcntl,time
+  H=os.path.expanduser("~"); lock=open(H+"/coord/.coord.lock","a"); fcntl.flock(lock,fcntl.LOCK_EX)
+  open(H+"/coord/lanes/posts/RECORDS-HYGIENE.md","a").write("\n"+time.strftime("%m-%d %H:%M")+" "+open("/tmp/rh_post6.txt").read())
+  open(H+"/coord/lanes/COUNT-CHANGES.tsv","a").write("2026-12-10 time unknown (between 20:11 and 22:05, row lost 21:46, re-added 23:xx)\tQC\tslw_su_l1__cla2a78701\tstage1 yes signed no\tstage1 yes signe
+  E
+  cd ~/coord; timeout 300 bash bin/coord-commit.sh "RECORDS-HYGIENE: clean-routed and signed trace posts; COUNT-CHANGES row re-added" lanes/posts/RECORDS-HYGIENE.md lanes/COUNT-CHANGES.tsv 2>&1 | tail -] <- [4134434 sshd-session: ubuntu@notty               ] <- [4133033 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
