@@ -128,6 +128,7 @@ Fable hw_r13 reviewer	HEAD	review r18 mesh/host_e	ad8e143a56cb1d898		dead	COORD	
 ACADEMIC-WIDE			-	2026-12-03 19:42	dead	COORD	no heartbeat, no recent distinct post or job
 ADOPT-CENSUS-1800			-	2026-11-20 19:05	dead	COORD	no heartbeat, no recent distinct post or job
 ALL-LANES			-	2026-11-25 20:09	dead	COORD	no heartbeat, no recent distinct post or job
+ALL			-	2026-12-10 10:04	dead	COORD	no heartbeat, no recent distinct post or job
 ALLFIX-S81-LEDGER-1124	S81		-	2026-11-24 19:24	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-DIE			-	2026-12-04 20:22	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-PUBLISH			-	2026-12-04 23:01	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1153,6 +1154,7 @@ KV-DIEPLAN-H	KV		-	2026-12-05 21:28	dead	COORD	no heartbeat, no recent distinct 
 KV-DIEPLAN-I	KV		-	2026-12-06 06:27	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-K	KV		-	2026-12-06 03:42	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-N	KV		-	2026-12-06 18:52	dead	COORD	no heartbeat, no recent distinct post or job
+KV-DISPATCH	KV		-	2026-12-10 09:13	dead	COORD	no heartbeat, no recent distinct post or job
 KV-EA	KV		-	2026-12-05 22:10	dead	COORD	no heartbeat, no recent distinct post or job
 KV-ECTLK-EX	KV		-	2026-12-08 18:27	dead	COORD	no heartbeat, no recent distinct post or job
 KV-EFAULT-EQ	KV		-	2026-11-17 21:36	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1450,7 +1452,9 @@ PLACE-CAUSES-1201			-	2026-12-02 01:51	dead	COORD	no heartbeat, no recent distin
 PLACE-CAUSES			-		dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-F			-	2026-12-02 12:20	dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-PRECHECK-2330			-	2026-11-21 01:04	dead	COORD	no heartbeat, no recent distinct post or job
+PLACE-QC	QC		-	2026-12-10 10:01	dead	QC-PUB	no heartbeat, no recent distinct post or job
 PLACE-S81-DSDV	S81		-	2026-12-09 17:54	dead	COORD	no heartbeat, no recent distinct post or job
+PLACE-S81-SVC	S81		-	2026-12-10 09:58	dead	COORD	no heartbeat, no recent distinct post or job
 PLACED-SCAN-1115			-	2026-11-15 10:39	dead	COORD	no heartbeat, no recent distinct post or job
 PLACEMENT-REVIEW			-	2026-11-26 02:41	dead	COORD	no heartbeat, no recent distinct post or job
 PLAN-GATE-PRE-1115			-	2026-12-01 20:24	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1891,6 +1895,8 @@ REVIEW-R38-codex-1210			-		dead	COORD	no heartbeat, no recent distinct post or j
 REVIEW-R39-1210			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R39-codex-1210			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R40-1210			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R40-codex-1210			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -2050,6 +2056,7 @@ S81-LANEROWS	S81		-	2026-12-09 18:26	dead	COORD	no heartbeat, no recent distinct
 S81-LAUNCHALL	S81		-	2026-11-30 00:02	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-CLASS-1730	S81		-	2026-11-20 21:23	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-D8E-1118	S81		-	2026-11-19 01:06	dead	COORD	no heartbeat, no recent distinct post or job
+S81-LEAF-ERR	S81		-	2026-12-10 10:01	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-FP	S81		-	2026-12-04 00:22	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-GEN	S81		-	2026-12-05 16:45	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-J9	S81		-	2026-11-23 17:23	dead	COORD	no heartbeat, no recent distinct post or job
