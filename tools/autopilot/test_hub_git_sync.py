@@ -214,6 +214,28 @@ exec "$REAL_GIT" "$@"
         self.assertFalse((self.hub / "autopilot/HUB-SYNC-FAILED").exists())
         self.assertIn("row1", self.remote_file("lanes/SMELL.tsv"))
 
+    def test_append_logs_commit_before_a_non_log_edit_fails_loud(self):
+        # RECORDS-HYGIENE 12-10: a dirty non-log file used to stop the sync BEFORE the append logs were committed (9 h without an autosave)
+        self.append(self.hub, "lanes/X.md", "hub post survives")
+        self.append(self.hub, "BRIEFING.md", "lane edit")
+        r = self.sync()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("hub post survives", self.git(self.hub, "show", "HEAD:lanes/X.md"))
+        self.assertIn("hub post survives", self.remote_file("lanes/X.md"))
+        self.assertIn("BRIEFING.md", (self.hub / "autopilot/HUB-SYNC-FAILED").read_text())
+        self.assertIn("lane edit", (self.hub / "BRIEFING.md").read_text())
+
+    def test_size_guard_holds_a_shrunken_log(self):
+        big = "".join("line %d\n" % i for i in range(400))
+        (self.hub / "lanes/BIG.md").write_text(big)
+        self.git(self.hub, "add", "lanes/BIG.md")
+        self.git(self.hub, "commit", "-qm", "big")
+        (self.hub / "lanes/BIG.md").write_text("tiny\n")
+        r = self.sync(HOME=str(self.r))
+        self.assertEqual(self.git(self.hub, "show", "HEAD:lanes/BIG.md"), big)
+        self.assertEqual((self.hub / "lanes/BIG.md").read_text(), "tiny\n")
+        self.assertIn("SIZE-GUARD", r.stdout + r.stderr)
+
     def test_refused_edit_names_its_mtime(self):
         self.append(self.hub, "BRIEFING.md", "x")
         self.assertNotEqual(self.sync().returncode, 0)

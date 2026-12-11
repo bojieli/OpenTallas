@@ -84,6 +84,7 @@ alert() {   # KW-FIX-35 11-08: one ALERT line in the autopilot log (fail_watch /
 }
 ok() {
   live_restore
+  [ -z "${OTHER_FAIL:-}" ] || fail "$OTHER_FAIL"   # RECORDS-HYGIENE 12-10: the sync itself is done; a dirty non-log file is still reported LOUD (HUB-SYNC-FAILED) but no longer stops the autosave
   rm -f "$AP/HUB-SYNC-FAILED" "$AP/.HUB-SYNC-FLEET-POSTED"
   printf '%s %s\n' "$(now)" "$(git rev-parse --short=10 HEAD)" > "$AP/.HUB-SYNC-OK.$$" && mv -f "$AP/.HUB-SYNC-OK.$$" "$AP/HUB-SYNC-OK"
   say coord "$1"; exit 0
@@ -193,7 +194,9 @@ git remote get-url origin >/dev/null 2>&1 || git remote add origin "$URL"
 [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || fail "an unfinished merge sits in the checkout"
 [ -z "$(git diff --name-only --diff-filter=U)" ] || fail "unmerged paths in the checkout"
 
-# (1) commit dirty append-only logs; refuse anything else
+# (1) commit dirty append-only logs FIRST, then report (not fail on) any other dirty file.  RECORDS-HYGIENE 12-10: failing on a dirty
+# non-log file (lanes/GAP-AUDIT/*) BEFORE this commit stopped every autosave for 9 h (12:51 -> 21:48).  A merge that a dirty file
+# really blocks is still refused further down (merge aborted, loud HUB-SYNC-FAILED); nothing is discarded.
 DIRTY=$(git status --porcelain --untracked-files=no | sed 's/^...//; s/.* -> //')
 OTHER=""; APP=""; LIVE_DIRTY=""
 for f in $DIRTY; do
@@ -201,13 +204,16 @@ for f in $DIRTY; do
   elif is_live "$f"; then LIVE_DIRTY="$LIVE_DIRTY $f"
   elif is_append "$f"; then APP="$APP $f"; else OTHER="$OTHER $f"; fi
 done
-if [ -n "$OTHER" ]; then
-  WHO=""
-  for f in $OTHER; do
-    w=$(fuser "$f" 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+' | head -3 | while read -r p; do p=${p%%[!0-9]*}; printf '%s:%s ' "$p" "$(ps -o comm= -p "$p" 2>/dev/null)"; done)
-    WHO="$WHO $f[mtime $(date -r "$f" '+%H:%M:%S' 2>/dev/null)${w:+ open by ${w% }}]"
+if [ -n "$APP" ]; then
+  # SIZE-GUARD 12-10 (COORD): a log that shrank to under 50 % of its HEAD size (HEAD >= 2000 bytes) is left dirty, never committed
+  SAFE=""; HELD=""
+  for f in $APP; do
+    old=$(git cat-file -s "HEAD:$f" 2>/dev/null) || { SAFE="$SAFE $f"; continue; }
+    new=$(stat -c %s "$f" 2>/dev/null || echo 0)
+    if [ "$old" -ge 2000 ] && [ $((new * 2)) -lt "$old" ]; then HELD="$HELD $f($old->$new)"; else SAFE="$SAFE $f"; fi
   done
-  fail "non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched:$OTHER (writers:$WHO)"
+  [ -z "$HELD" ] || { say coord "SIZE-GUARD: not committed (shrank under 50% of HEAD):$HELD"; printf '%s hub_git_sync size-guard held:%s\n' "$(date '+%F %T')" "$HELD" >> "${HOME:-/tmp}/.local/state/coord-size-guard.log" 2>/dev/null || true; }
+  APP="$SAFE"
 fi
 if [ -n "$APP" ]; then
   case " $APP " in *" HANDOFF.md "*) dedupe_latest;; esac
@@ -215,6 +221,14 @@ if [ -n "$APP" ]; then
   git commit -q -m "hub $(hostname): commit uncommitted append-only log lines ($(echo $APP))
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- $APP || fail "commit of dirty logs failed:$APP"
+fi
+if [ -n "$OTHER" ]; then
+  WHO=""
+  for f in $OTHER; do
+    w=$(fuser "$f" 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+' | head -3 | while read -r p; do p=${p%%[!0-9]*}; printf '%s:%s ' "$p" "$(ps -o comm= -p "$p" 2>/dev/null)"; done)
+    WHO="$WHO $f[mtime $(date -r "$f" '+%H:%M:%S' 2>/dev/null)${w:+ open by ${w% }}]"
+  done
+  OTHER_FAIL="non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first:$OTHER (writers:$WHO)"
 fi
 
 # (2)+(3) merge origin, push local commits
