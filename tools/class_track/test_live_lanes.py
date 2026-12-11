@@ -53,7 +53,7 @@ def test_stood_down_lane_that_posts_or_runs_a_job_is_live_again_fleet_ops_r5(tmp
     dead = [{"lane": n, "die": "", "owns": ""} for n in ("A-LANE", "B-LANE", "C-LANE", "GHOST")]
     rows = ll.build([], dead, str(posts), "2026-11-28 23:00", running={"c-lane", "ghost"})
     st = {r["lane"]: r["status"] for r in rows}
-    assert st == {"A-LANE": "live", "B-LANE": "dead", "C-LANE": "live", "GHOST": "live", "D-LANE": "dead"}
+    assert st == {"A-LANE": "live", "B-LANE": "dead", "C-LANE": "live-with-jobs", "GHOST": "live-with-jobs", "D-LANE": "dead"}
 
 
 def test_running_job_lanes_reads_ot_run_dir(tmp_path):
