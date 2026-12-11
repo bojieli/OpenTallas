@@ -554,3 +554,4 @@
 2026-12-10 20:11 run 1210201107-b56e71a0	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 no signed no	stage1 yes signed no	new record / database 13c0b8691bc7
 2026-12-10 22:12 run 1210221252-7b639081	S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	stage1 no signed no	stage1 yes signed no	new record / database e2709e3f3cbd
 2026-12-10 time unknown (between 20:11 and 22:05, row lost 21:46, re-added 23:xx)	QC	slw_su_l1__cla2a78701	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 1ba48cf83597
+2026-12-11 00:11 run 1211001116-30a139eb	KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	stage1 no signed no	stage1 yes signed no	new record / database 015137fe79e1
