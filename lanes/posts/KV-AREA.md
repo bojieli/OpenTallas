@@ -488,3 +488,9 @@ TWO different binds, both real:
 Rule from now: a bind counts only when bind_report.json errors == [] (not the unit exit code, not "EX END").
 R44-19: 3_place numbers-only review: a rendered look (floorplan render of the 25 changed PV types on the bound varF2 view, incl. the moved cores and re-seated bands) will be done before KV-PVPC generates the kits; I have not done it yet.
 R44-14: wide trial bind stays the next step after varF2 binds.
+
+## varF2 BOUND 12-11 12:25 UTC (KV-AREA-HUB)
+VERDICT from bind_report.json (not the exit code): errors 0, types 93, unmapped 0. Plan sha 8659d062f4c948ef (stamp = plan; parent 51f8705223e97107 via --expect-parent-sha256). Unit oth-ubuntu-617132-1796987834 (epyc8), rt 219d38a48ee4 (tool pins refreshed), bind 1927 s. G0 PASS 0 errors (1647 s), PRE PASS 0 findings (861 s), die landing root SETTLE(796) in kv3_hub_C_part.sv.
+bind dir: /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF2/out/bind (bind_report.json, bus_groups.json, bind_core_input_pipe.json, die_bound_native_mission_lc_kst2.v). View: .../varF2/out/view (building now; ~10 min; .ready marker when done).
+What the plan is: varP5 plan 51f87052 + PV audit fixes on 25 types: core_margin_fix, tapfix, landing_remap, band_reseat (landing bands), tapname renumber + tap-offset fill, resetfix on kv3_pv_v4e/v4ne/v6e. History: 36d0144e, 13d26397, 32cc98f8, c841e188, 45f28b54 are superseded and must not be used. 
+Narrow netlist: this bind is the narrow die (pair controller tbf, not tbfw). The wide trial bind is next.
