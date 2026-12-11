@@ -2665,3 +2665,5 @@
 - 2026-12-11 01:14 PST FLEET epyc14 disk: 647 GB free, falling about 90 GB/h on average. Top writers: AUTO-CLOSE2 stage2_close qc1d reruns (138 MB/s, 6-7 GB per 20 min per kit dir), QC-CL622B band merges (4.1 GB merged.odb per band, def files of bands 1-5 already deleted, 23 GB), kit-wave runs (5.9 GB each), HEAD T3 chain, formG staging.
   Under 500 GB I will tell you; ranked move list to epyc9 then: 1) formG source 188 GB (copy to epyc9 still retrying, 2 of 8 tar streams failing rc 255, then HEAD-FIX OK + manifest MATCH), 2) counted source (rename done, delete retry pending), 3) QC-CL622B band outputs after merge, 4) the two stray KV-PVPC kit copies once I confirm the kits run elsewhere. region.odb of exported tiles untouched.
   epyc8 disk: 334 GB free (threshold 200 GB for new launches).
+- 2026-12-11 01:20 PST FLEET epyc8 disk 01:20 PST: 96% used, 327 GB free
+- 2026-12-11 01:20 PST FLEET epyc14 MemAvailable 85 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
