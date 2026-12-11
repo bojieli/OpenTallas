@@ -292,11 +292,29 @@ def sv_id(s):
 _GATE_PLAN = {}
 
 
+def parent_stamp_check(parent, expect):
+    """T11 (R42, KV-AREA-HUB varF: a chain started from plan 9c35050331811b16, not 3916d45f3c23a7e1, and bound with 0 errors): the bind may
+    be told the sha256 of the PARENT plan its view was bound from (--parent-plan-sha256, the first row's plan_before) and the parent it must
+    have (--expect-parent-sha256).  -> error text, or None.  Prefix compare (>= 12 hex).  Expecting a parent without naming one is an error."""
+    if not expect:
+        return None
+    e = expect.strip().lower()
+    p = (parent or "").strip().lower()
+    if not p:
+        return f"PARENT_PLAN --expect-parent-sha256 {e[:12]} given but no --parent-plan-sha256: the parent of this view is unknown"
+    n = min(len(p), len(e))
+    if n < 12 or p[:n] != e[:n]:
+        return f"PARENT_PLAN this view was bound from parent plan {p[:16]}, expected {e[:16]}: wrong lineage (a chain that started from another plan)"
+    return None
+
+
 def _stamp_plan(obj):
     """P-FALSE-GREEN-1126 (FABLE-INDEP 08:45 W10 packet: only tie_audit.json carried the plan sha): every bind JSON names the plan file it judged."""
     sha = _GATE_PLAN.get("sha256")
     if sha and isinstance(obj, dict) and "plan_sha256" not in obj:
-        return dict(obj, plan_sha256=sha)
+        obj = dict(obj, plan_sha256=sha)
+    if _GATE_PLAN.get("parent") and isinstance(obj, dict) and "parent_plan_sha256" not in obj:
+        obj = dict(obj, parent_plan_sha256=_GATE_PLAN["parent"])
     return obj
 
 
@@ -9813,6 +9831,8 @@ def _main(argv=None):
                        help="report every EMIT plan/source gap (core reset leaf, parent ID, glue) in one run instead of "
                             "stopping at the first; no new checks; the bound top is not emitted while gaps remain")
         s.add_argument("--asbuilt", help="as-built binding section in its own file (overrides the plan's `asbuilt`)")
+        s.add_argument("--parent-plan-sha256", help="T11: sha256 of the base plan this view was bound from; stamped into bind_report.json as parent_plan_sha256")
+        s.add_argument("--expect-parent-sha256", help="T11: the parent the view must have (>= 12 hex); a different or unknown parent stops the bind (rc 2) with a bind_report.json error")
         s.add_argument("--types", help="PROBE-ONLY-1123: emit only these bound types (comma list, fnmatch; = env OT_BIND_ONLY_TYPES); "
                                        "no bound top, OUT/BIND_PROBE_ONLY.json marks the OUT a probe")
         s.add_argument("--allow-src-root", action="append", default=[], metavar="PATH",
@@ -9859,6 +9879,15 @@ def _main(argv=None):
         _GATE_PLAN.update(sha256=hashlib.sha256(_pp.read_bytes()).hexdigest(), plan=str(_pp))
     except (AttributeError, OSError, TypeError):
         pass
+    if getattr(a, "parent_plan_sha256", None):
+        _GATE_PLAN["parent"] = a.parent_plan_sha256.strip().lower()
+    _pe = parent_stamp_check(getattr(a, "parent_plan_sha256", None), getattr(a, "expect_parent_sha256", None))
+    if _pe:
+        print(f"bind: ERROR {_pe}", flush=True)
+        if getattr(a, "out", None):
+            Path(a.out).mkdir(parents=True, exist_ok=True)
+            _fresh_write_text(Path(a.out) / "bind_report.json", json.dumps(_stamp_plan(dict(errors=[_pe], n_errors=1, crossings=None, crossing_bits=None)), indent=1) + "\n")
+        return 2
     _AB_OVERRIDE["allow_external_paths"] = bool(getattr(a, "allow_external_paths", False))
     if a.cmd in ("bind", "all") and getattr(a, "out", None):
         # BIND-REPORT-STALE-1123 (COORD, KV K3e): the previous run's report goes aside (OUT/bind_report.json.prev) at run start,
