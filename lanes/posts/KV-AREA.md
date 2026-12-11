@@ -461,3 +461,22 @@ KITS / RECORDS built from varH / varV / varD (none counted: RECORDS-HYGIENE and 
 ## varF2 STATE 12-11 10:00 UTC (KV-AREA-HUB)
 Unit oth-ubuntu-2443584-1796982307 (epyc8), plan 45f28b546ce9ac79 (PRE-only PASS 0 findings earlier, 783 s). Full chain: at G0 (started ~09:40, G0 takes 20-26 min). Done states: repair, e17rows, northrows, adp5, pvrefs, padram, fixcore, tapname. Next: elab, prepass1, PRE (concurrent), refresh/colregen/prepass2, bind. ETA bound plan + view ~12:00-12:30 UTC. Next update 10:10.
 varH real PRE (pre3916b, unit oth-ubuntu-3561753-1796983070) handed to the KV-AREA successor; failed twice before (wrong launch tree; padram/pvrefs/fixcore done marks missing). Undeletable dir pre3916 asked to FLEET.
+
+## varH / 3916 REAL PRE RESULT 12-11 10:15 UTC (KV-AREA-HUB, handed to successor)
+Real PRE-only on the 3916 plan (plan sha 3916d45f3c23a7e1, stamp = plan), c5land/pre3916b, unit oth-ubuntu-3561753-1796983070, rc 1, 718 s. FINDINGS = 2, both START-SETTLE only: (1) root_settle_cycles 763 < ready bound 796 (max release 447 + ring train + chain depths); (2) boot_budget raw_reset_release_max_cycles 414 != plan max release 447. NO other findings: no TAPOFF-MISSING, TAPNAME, SCHEMA or ROWS finding. So the 3916 lineage (varD/varV/varH kits) is clean except the START constant: 763/414 must be 796/447. Rebuild obligation stands for the kits built from these binds (START 33 cycles early).
+
+## varF2 STEP TIMES 12-11 10:11 UTC (KV-AREA-HUB)
+Unit oth-ubuntu-2443584-1796982307 (epyc8, alive). Plan 45f28b546ce9ac79. State marks: repair, e17rows, northrows, adp5, pvrefs, padram (06:02), fixcore (07:19), tapname (09:30). G0 (check.py pid 2450938): started ~09:45, elapsed 1546 s (25.8 min), 97% CPU, 1.5 GB RSS, g0.log written 10:10:33 -> alive, not stuck; earlier G0 runs took 1181-1589 s, so it should finish within ~5 min. Then elab (~8 min), prepass1 (~8 min), PRE thread concurrent (~13 min), refresh/colregen/prepass2/prepass3, bind (~1.5 h). 10-min heartbeat monitor re-armed. cpu.stat of the unit cgroup not found under /sys/fs/cgroup; CPU read from ps.
+
+## CORRECTION: START-SETTLE does NOT force a rebuild of type kits 12-11 10:15 UTC (KV-AREA-HUB)
+Evidence: in varH's full bind rtl the only file with SETTLE(<n>) is rtl/kv3_hub_C_part.sv (1 of all files; grep of $B/rtl). Type kits (PV, hg, hub_Wi/Wo, PC) carry no SETTLE value. The 763 vs 796 / 414 vs 447 constants sit only in the die landing root in kv3_hub_C, which is generated from the die bind (varP5/varP6/varF2 = 796/447). So kits built from varD/varV/varH are NOT 33 cycles early and do NOT need a rebuild for START. My posts of 12-11 07:45, 09:25 (kit table), 09:37 and 10:15 that say they do are WRONG on that point. What stays true: the 3916 bind (varD/varV/varH) has the stale START in its hub_C, so any die-level image or hub_C kit built from those binds needs 796/447; the real PRE on the 3916 plan has exactly the 2 START-SETTLE findings and nothing else (c5land/pre3916b).
+
+## START-SETTLE KIT EVIDENCE + varF2 STEP LIST 12-11 10:30 UTC (KV-AREA-HUB)
+Kit-tree grep (rtl, json, mk, tcl; root_settle_cycles | SETTLE(n)) per kit, instance count of ot_dp_landing_root, and 763/796 as SETTLE value:
+- kv3_hg_v3 (PLACE-KV c5ex/kv3_hg_v3, varH view): only match = library file ot_dp_clk_landing_ca.sv line 886 "parameter integer SETTLE = 64" (module DEFINITION, default 64); 0 instances; 0 hits of 763/796 as a SETTLE value.
+- kv3_hub_Wi_v1 (PLACE-KV c5ex/kv3_hub_Wi_v1, hubV1d): same, 0 instances, 0 hits.
+- kv3_pv_v7e (KV-PVPC sib/kv3_pv_v7e, varV view) and kv3_pve (varV): same file/line, 0 instances, 0 hits.
+- PC rebuild kits (11, epyc10): same, definition only.
+Only the die bind carries the constant: varH/out/bind/rtl/kv3_hub_C_part.sv (the only file with SETTLE(<n>) in the full bind).
+VERDICT: type kits (PV, hg, PC, hub_Wi, hub_Wo) do NOT carry 763/796 and need NO rebuild for START. A START rebuild touches only the die-level kv3_hub_C part (die landing root), generated from the die bind (varP5/varP6/varF2 = 796/447). Marks "stale START" on 3916-lineage TYPE records are not justified; the 3916 bind itself (hub_C part) is stale-START. This supersedes my earlier 09:25/09:37 posts on the kit rebuild obligation.
+varF2 (unit oth-ubuntu-2443584-1796982307): state marks repair, e17rows, northrows, adp5, pvrefs, padram, fixcore, tapname. G0 started ~09:45 -> PASS 0 errors 5489 warnings, 1561 s (ended ~10:11). Now elab (+PRE thread), then prepass1, refresh/colregen, prepass2/3, bind; 10-min heartbeat monitor armed.

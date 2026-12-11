@@ -1,4 +1,4 @@
-# 2026-12-11 01:43 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-11 02:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p4__t1__pvcc166a6d	6ccf2bb2e1d6d48c7a55e5f6a87e9790ef2e395aaddea7760a3cd015d82af695	0	228746	230766	4512	-	-	95	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	a0d8c765d698a6b7b6d30cde083882d0cf2f906d640b4ade94ea7a31c0fbcecf	0	181990	185288	3557	-	-	89	EVIDENCE	-	pins-expected-unchecked
@@ -121,6 +121,7 @@ S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	9b90bf36c14fcc290252b9430e5319c8d5e55a
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	d7fb8d0bd954df6800e1a68df2a80c1101d446f62e3b04c57b7de465b42010f4	0	124816	126912	1919	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	88f5dfdd343b123a781b278c0bd82a2a79c749765481df31523e02d7033ce225	0	124371	126467	1913	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	f28f5b652513da80b4beb86693e6a57d37fa42ade5cc1dd82a2bd93ec8abec34	0	124816	126912	1919	-	-	75	EVIDENCE	-	pins-expected-unchecked
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	e09ed8e08bef571201eda11bcbe251f35baeb11fcb8194637c7635089c8c54a3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	bfd780f15298fe3f0d4447329bede56e269b7bd8f367ae09039148d55cd401dd	0	124486	126605	1913	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	3bd1c5f0cc89c4b56bf896402f50cff8fe8c2e66483982c0dae847961b1ad596	0	124543	126619	1907	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	9aa57e497dcb2edfd0d18a98089cc62eeee8d9584cfa2ea02d179894f51758e9	0	124390	126468	1907	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -612,7 +613,9 @@ KV	kv3_io_cor_v1	9f446be56cffce451bdbdd942f0cdebd23394ac419573953a35e3c5c82e3906
 KV	kv3_io_ft	e53bf6b2a66aa12ddf79921fae4e3a3bc68f6cee729db15441ba5f35ce101247	0	59273	59318	2467	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_io_ft_v1	f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4	0	70095	70137	2479	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_pc__cl254f2e73__r872e39b5a	13c0b8691bc7f7b28327e0d0150f9562e92a7165b9495b34d0f9c39d68c32952	0	287489	287953	7664	-	-	12	EVIDENCE	-	pins-expected-unchecked
+KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	015137fe79e12065c15a18c873b02c06e73c109d3c17ba71bcd70a2af0f29c09	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+KV	kv3_pc_v1__cl4ea58a5c__r884969661	791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	38e760a56c2b7323f772a2ca007ed97ab9d4087a90aff59dfdbd5b0376864079	0	384805	385331	9964	-	-	12	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_phy	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0	42482	42519	2702	-	-	0	EVIDENCE	-	pins-expected-unchecked

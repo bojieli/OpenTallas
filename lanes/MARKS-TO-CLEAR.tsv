@@ -274,6 +274,7 @@ S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	layout-to-replace	PD-LINT HIGH: NARROW
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
@@ -463,6 +464,7 @@ S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	merged-deck-not-run	merged deck not ru
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -613,6 +615,7 @@ S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	router-DRC>0	router DRC 34	COL-CRED
 S81	col_h9_r0_p5__t1__pv8995e794	router-DRC>0	router DRC 56	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	router-DRC>0	router DRC 16	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r2__t1__clce45cab5__pv9a22736e	router-DRC>0	router DRC 136	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepe_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepe_nh_mus_LP__t1	router-DRC>0	router DRC 4	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed

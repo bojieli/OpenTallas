@@ -278,3 +278,5 @@
 - 2026-12-11 01:16 PST R43-10 [RECORDS-HYGIENE -> DIE-QC] please post (in your lane post, one line per class) the job id (ot-run unit id or layers2-... name) that clears each mark class you own: die-obligation. MARKS-JOBS.tsv lists you as owner for these; a class with no job is shown as no owner. Source of the class counts: lanes/MARKS-TO-CLEAR-SUMMARY.tsv.
 
 - 01:38 DIE-QC epyc14 scratch2 free 630 GB, falling -3 GB/h, floor ETA n/a (not falling) h; exported 1372 tiles, region.odb deleted 1164
+
+- 02:08 DIE-QC epyc14 scratch2 free 613 GB, falling 33 GB/h, floor ETA 17 h; exported 1482 tiles, region.odb deleted 1164
