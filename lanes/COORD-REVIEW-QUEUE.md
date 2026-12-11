@@ -123729,3 +123729,4 @@ FAILED [AUTOPILOT c488f5200f67] 2026-12-11 06:42:11 PST AUTOPILOT -> KIT-WAVE-3:
 - 12-11 06:42 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
 - 12-11 06:42 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
 - 12-11 06:42 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
+- 2026-12-11 06:45 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r0_p1__t1__pv697f40c9 LAUNCHED (kw-s81-colh9r0p1t1pv697f40c9-7-269)
