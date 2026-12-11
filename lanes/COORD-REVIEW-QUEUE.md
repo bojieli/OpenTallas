@@ -126920,3 +126920,5 @@ Judge: pad markers gone, none added anywhere else, no VDD/VSS marker, drc_truth 
   - epyc7 pid 2287768 157 h lane TOOL-SINKLAT (last post 156 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-11 12:17 PST DONE 12:17 hourly: 639 any / 495 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-11 12:20 PST FLEET epyc8 disk 12:20 PST: 94% used, 449 GB free
+- 2026-12-11 12:20 PST FLEET epyc14 scratch2 free 554 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 12:20 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 180 GB of 1007, scratch2 free 2276 GB, load 193.32 (hw threads 96), job threads 182/192. Redirect the next launches.
