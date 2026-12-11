@@ -267,3 +267,5 @@
 - Handed off (COORD): glue sliver fix to QC-GLUE; cl622 pad change and keepout 39 to QC-CL622. Estimates: none outstanding that I stated as numbers except route ETA (~24 h at ~55 tiles/h, estimate, superseded by 1,980 routed).
 
 - 23:08 DIE-QC epyc14 scratch2 free 760 GB, falling 75 GB/h, floor ETA 9 h; exported 1237 tiles, region.odb deleted 1164
+
+- 23:38 DIE-QC epyc14 scratch2 free 747 GB, falling 25 GB/h, floor ETA 28 h; exported 1237 tiles, region.odb deleted 1164
