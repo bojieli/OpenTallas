@@ -118359,3 +118359,9 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
   col_h10_r2__t1__cl99efd374__pv9ae398c2 | epyc7/epyc14 COL-CREDIT/seam (arm 1, arm 2) | - | t3/t1/t3/t2 | 10607 | existing | existing | Y (arm 2)
   Not run: merge route, opens, short scan, PG (S81-COLMERGE launches). Needed per merge: copy tile odb views (not staged here: abstracts only) to the route host; merge.tcl in arm2/ hard-codes the pv9ae398c2 top name, change the read_verilog/link_design names to the column.
 - 2026-12-10 18:14 PST ALERT NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 35 overdue; NO-LAUNCH x307
+- 2026-12-10 18:14 PST WAVE 1 S81-COLMERGE (intel3, ot-run --mem 100 each, simplified spine 10,607 RECT, dirs COLMERGE-PREP/<col>/arm2; all 11 prepared columns have the same 6 tiles, so fewest-tiles tie; picked 3 counted roster columns)
+  column | arm | unit id | host
+  col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 | simplified spine | oth-ubuntu-3280698-1796955243 | intel3
+  col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0 | simplified spine | oth-ubuntu-3280689-1796955243 | intel3
+  col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 | simplified spine | oth-ubuntu-3280708-1796955243 | intel3
+  (+ pv9ae398c2 arm2 oth-ubuntu-876526-1796953817 epyc7, arm1 oth-ubuntu-899123-1796936325 epyc14.) Container names were made unique per unit (cm_<pv>_*). Remaining 8 launch when any arm passes short scan + PG.

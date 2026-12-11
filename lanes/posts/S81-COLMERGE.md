@@ -28,3 +28,9 @@
   col_h10_r2__t1__cl99efd374__pv9ae398c2 | 1 exact spine (7.98M RECT, 5 h in GRT, never killed) | oth-ubuntu-899123-1796936325 | epyc14
   col_h10_r2__t1__cl99efd374__pv9ae398c2 | 2 simplified spine (bloat abstract, 10,607 RECT vs 7.98M; GRT started 01:51 UTC) | oth-ubuntu-876526-1796953817 | epyc7
   other 11 counted columns | not launched: no per-type seam work dir yet (only pv9ae398c2 has k/<type>/work: bound netlist, ports.json, recomposed spine); per-column compose_top.py + tile copies are the prep, started when arm 2 passes short scan + PG. Two bloat margins per column when memory allows.
+- 2026-12-10 18:14 PST WAVE 1 S81-COLMERGE (intel3, ot-run --mem 100 each, simplified spine 10,607 RECT, dirs COLMERGE-PREP/<col>/arm2; all 11 prepared columns have the same 6 tiles, so fewest-tiles tie; picked 3 counted roster columns)
+  column | arm | unit id | host
+  col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 | simplified spine | oth-ubuntu-3280698-1796955243 | intel3
+  col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0 | simplified spine | oth-ubuntu-3280689-1796955243 | intel3
+  col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 | simplified spine | oth-ubuntu-3280708-1796955243 | intel3
+  (+ pv9ae398c2 arm2 oth-ubuntu-876526-1796953817 epyc7, arm1 oth-ubuntu-899123-1796936325 epyc14.) Container names were made unique per unit (cm_<pv>_*). Remaining 8 launch when any arm passes short scan + PG.
