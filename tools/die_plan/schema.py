@@ -4283,6 +4283,32 @@ def spare_end_errors(P, use):
     return errs
 
 
+def port_geom_decls(P, pr):
+    """[(name, (face, window, layers, order))] of every pin geometry declared for port `pr` (raw port dict): the port
+    itself and/or the src / dst type bus, all in the die frame (dst face flipped to the src side of the abutment)."""
+    decl = []
+    if all(k in pr for k in ("face", "layers", "window_um")):
+        decl.append(("port", (pr["face"], [float(v) for v in pr["window_um"]], list(pr["layers"]),
+                              pr.get("order", "lsb_low"))))
+    for side in ("src", "dst"):
+        try:
+            g = P.port_geom_from(pr, side)
+        except (KeyError, TypeError):
+            g = None
+        if g:
+            decl.append((f"{side} type", (g[0], [float(v) for v in g[1]], list(g[2]), g[3])))
+    return decl
+
+
+def port_geom_conflicts(P, pr):
+    """consecutive declared geometries of port `pr` that disagree in the die frame: [(na, ga, nb, gb)].  validate()
+    turns each into the 'geometry != geometry in the die frame' schema error; port_geometry_precheck.py reuses it."""
+    decl = port_geom_decls(P, pr)
+    return [(na, ga, nb, gb) for (na, ga), (nb, gb) in zip(decl, decl[1:])
+            if ga[0] != gb[0] or ga[2] != gb[2] or ga[3] != gb[3]
+            or any(abs(x - y) > 1e-6 for x, y in zip(ga[1], gb[1]))]
+
+
 def validate(raw):
     """Structure + references + local consistency.  Returns a list of error strings (empty = valid).
     Geometric / budget checks (abutment, cuts, faces, hops) are the G0 checker's job (check.py)."""
@@ -4416,21 +4442,8 @@ def validate(raw):
                         "layers on the src or dst type's bus / slot)")
             continue
         # a geometry declared on both sides (port and/or both types) must agree in the die frame
-        decl = []
-        if all(k in pr for k in ("face", "layers", "window_um")):
-            decl.append(("port", (pr["face"], [float(v) for v in pr["window_um"]], list(pr["layers"]),
-                                  pr.get("order", "lsb_low"))))
-        for side in ("src", "dst"):
-            try:
-                g = P.port_geom_from(pr, side)
-            except (KeyError, TypeError):
-                g = None
-            if g:
-                decl.append((f"{side} type", (g[0], [float(v) for v in g[1]], list(g[2]), g[3])))
-        for (na, ga), (nb, gb) in zip(decl, decl[1:]):
-            if ga[0] != gb[0] or ga[2] != gb[2] or ga[3] != gb[3] or \
-                    any(abs(x - y) > 1e-6 for x, y in zip(ga[1], gb[1])):
-                errs.append(f"port {pid}: {na} geometry {ga} != {nb} geometry {gb} in the die frame")
+        for na, ga, nb, gb in port_geom_conflicts(P, pr):
+            errs.append(f"port {pid}: {na} geometry {ga} != {nb} geometry {gb} in the die frame")
         pr = rp
         if pr["window_um"][0] >= pr["window_um"][1]:
             errs.append(f"port {pid}: window lo >= hi")
