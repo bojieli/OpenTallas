@@ -122273,3 +122273,4 @@ DONE | seat FAIL | resite FAIL:  |
    varF2/go.sh now: EX_EXPECT_PARENT=51f8..., EX_PRE_ONLY=1 (intended for the PRE-only run; MUST be removed before the full chain), KV_RT=rt/219d38a48ee4. No EX_STOP_AFTER.
    exchain_x.py switches: EX_STOP_AFTER (tapname stop), EX_STOP_G0 (stop after G0), EX_PRE_ONLY (PRE only). pre3916/go.sh: EX_PRE_ONLY=1 (intended), KV_RT.
 - 2026-12-11 01:37 PST STATE tools sync recovered after 117 min (rt/current d5e3c6ec11d0)
+- 2026-12-11 01:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current e735836c8804 != hub 565fe1f1b1ed ; intel2 /usr/local/bin/ot-heavy differs from main tools/fleet/ot-heavy (live-only copy) ; intel2 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy)
