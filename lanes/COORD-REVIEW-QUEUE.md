@@ -122710,3 +122710,15 @@ ot_s81sl_leaf__t6                  ot_s81sl_leaf__t5                  S    windo
 - Decision: neither arm goes to global route yet (issues > 0): next lever for both = west-edge strip (same as T6RS_W/T3W: widen the 17-40 um west strip) and the xf row-bottom density; I will build arm C (A + west-edge strip widened) after the PVG numbers fix the method. Not launched.
 - 03:08 DIE-QC epyc14 scratch2 free 870 GB, falling -605 GB/h, floor ETA n/a (not falling) h; exported 1697 tiles, region.odb deleted 1164
 - 2026-12-11 03:08 PST FLEET epyc14 deletes done (ot-delete by exact path, df before/after): headopen3 617.3 -> 630.1 GB (+12.8), formG-S81-INT-R3 629.6 -> 797.9 GB (+168.3; tree 188 GB, T3 wrote meanwhile), cnt-from13 795.7 -> 869.7 GB (+74.0; 118 GB apparent size, the rest is sparse, T3 wrote meanwhile): total freed 255 GB net; epyc14 now 870 GB free at 03:12 PST. Copies are on epyc9 under epyc14-moved-1210 (headopen3, formG, cnt-from13; hash-checked, keep markers 47 h on those dirs: extend them or move them to AGIdock if you want them longer). T3 grows epyc14 by about 100-150 GB/h until 04:30, so the 04:30 value should be about 700 GB, above your 150 GB goal.
+## PLACE-S81-SVC 2026-12-11 11:08 UTC PVG GRT progress (raw, epyc10 host clock)
+| arm | latest line (5_1_grt.tmp.log) | file mtime | cpu.stat delta 60 s |
+|---|---|---|---|
+| A | [INFO GRT-0102] Start extra iteration 5/10 | 10:24:02 | +64 s (running) |
+| B | [INFO GRT-0102] Start extra iteration 5/10 | 10:17:58 | +62 s |
+| C | [INFO GRT-0102] Start extra iteration 5/10 | 10:16:14 | +62 s |
+| D | [INFO GRT-0102] Start extra iteration 4/10 | 10:33:25 | +60 s |
+| E | [INFO GRT-0102] Start extra iteration 4/10 | 10:39:18 | +60 s |
+- No 'overflow' or '2D' line exists in any of the five logs yet: the log prints only the iteration starts and EST-0026 warnings; the overflow totals are written by the GRT stage at the iteration-10 stop / final report, so there is no 2D overflow line to quote.
+- Moved since the earlier read: A, B 4/10 -> 5/10 (A, B read at 09:30 in the earlier table: about 55 min per iteration), C 5 -> 5, D, E still 4/10 (their iteration 4 began 10:33 / 10:39). None stuck: all five use about 1 core.
+- ESTIMATE (about 55 min per remaining iteration, from A's 09:30 -> 10:24 step): A, B, C reach iteration 10 near 15:00-15:30 UTC (5 more iterations); D, E near 16:00-16:30 UTC (6 more). The first overflow numbers land then.
+- 2026-12-11 03:09 PST 02:05 hourly: signed any plan 639 | current 495 (was 639/495 at 01:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
