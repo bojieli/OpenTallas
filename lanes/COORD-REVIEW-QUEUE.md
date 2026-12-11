@@ -122178,3 +122178,15 @@ FAILED [AUTOPILOT 1c25d0b4b835] 2026-12-11 01:12:28 PST AUTOPILOT -> KIT-WAVE-12
   Recommendation (ESTIMATE): (a) for the 3 PG spots, (c) as fallback.
   - 8 signal-wire hits: the 8 clock nets kept frozen by the reroute; thaw arm waits for layers2-clkT2 result (one net) and COORD extension.
 - 2026-12-11 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 429G; epyc14 91% 655G; epyc9 57% 3.1T; epyc10 64% 2.7T; epyc7 67% 2.5T; intel3 68% 1.1T;
+- 2026-12-11 01:25 PST FLEET epyc14 writers, files written in the last 10 min (09:15-09:25 UTC): kw43-wave-1109n/runs 3.3 GB (live held S81 closes, ~20 GB/h), explorer-store-r1/tmp 3.0 GB (~18 GB/h, 11 files: export staging, looks transient), SIGN-HQ-DRC 0.9 GB (~5 GB/h), MERGED-DRC 0.3, autopilot/admission_tools 0.2 (4738 small files); QC band outputs, T3 chain and DIE-QC exports wrote under 0.05 GB in this window. Total about 8 GB per 10 min = ~50 GB/h written. df went 674.9 -> 665.8 GB during the 3 min census run.
+  So the writers are held S81 closes and export staging, not DIE-QC/QC bands: moving DIE-S1-OTHERS or DIE-QC data frees space but does not slow the fall. I will take the explorer tmp question to the explorer/export owner; no deletes or stops from me.
+  formG: 6 of 8 streams done, manifest pending.
+# UNIT-FAIL 2026-12-11 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-169731-1796977752.scope,oth-ubuntu-1900750-1796975095.scope,oth-ubuntu-1932095-1796975119.scope,oth-ubuntu-1991357-1796975171.scope,oth-ubuntu-2009280-1796975189.scope,oth-ubuntu-2030299-1796975206.scope,oth-ubuntu-2076771-1796975239.scope,oth-ubuntu-2097155-1796975256.scope,oth-ubuntu-251442-1796977830.scope,layers2-hdctlb4.service,place-head-hdtile-armA.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok

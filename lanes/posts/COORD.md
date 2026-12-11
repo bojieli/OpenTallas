@@ -2673,3 +2673,6 @@
   Fix done 01:27 PST: atomic_install of the rt copies on the hub (sha 59853913cc0b / 8015db932e4e, same as all 7 other hosts, syntax ok, backups ot-heavy*.bak-1211hub). The hub now admits die jobs above 16 GB by memory like the others.
   No stops or kills; I rerun the installed-vs-rt check at the :40 sync to confirm the alert is gone. GB/h by writer still owed (census running).
 - 2026-12-11 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 429G; epyc14 91% 655G; epyc9 57% 3.1T; epyc10 64% 2.7T; epyc7 67% 2.5T; intel3 68% 1.1T;
+- 2026-12-11 01:25 PST FLEET epyc14 writers, files written in the last 10 min (09:15-09:25 UTC): kw43-wave-1109n/runs 3.3 GB (live held S81 closes, ~20 GB/h), explorer-store-r1/tmp 3.0 GB (~18 GB/h, 11 files: export staging, looks transient), SIGN-HQ-DRC 0.9 GB (~5 GB/h), MERGED-DRC 0.3, autopilot/admission_tools 0.2 (4738 small files); QC band outputs, T3 chain and DIE-QC exports wrote under 0.05 GB in this window. Total about 8 GB per 10 min = ~50 GB/h written. df went 674.9 -> 665.8 GB during the 3 min census run.
+  So the writers are held S81 closes and export staging, not DIE-QC/QC bands: moving DIE-S1-OTHERS or DIE-QC data frees space but does not slow the fall. I will take the explorer tmp question to the explorer/export owner; no deletes or stops from me.
+  formG: 6 of 8 streams done, manifest pending.
