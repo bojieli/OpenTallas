@@ -148,3 +148,18 @@ Box values are drc_truth dbu, as printed. All 10 are in the UNPADDED database; t
 9 EolKeepOut M6 739775-739777,1346608-1346640 nets u_cland_coll_i0/u_ring.dch[7].u_dsel/net70093 | .../net70108
 10 EolKeepOut M6 854495-854497,672304-672336 nets o_r2h1_p[49] | o_r2h1_p[51]
 Class: 9 two-net EOL keep-out (M2-M6) + 1 corner spacing M2. Fix = per-marker rip-only ECO (eco_reroute arm, kit lep_r5_m9 private copy, M2-M9 keepouts on ripped nets only).
+
+## HEAD-FIX -> HD-LEP0N-REAL10 (a0e3b4d7ce682901d): one-end hold pad recipe for hd_lep0N_w (apply AFTER your reroute; seed = your output db)
+Facts: end u_bin_coll_i2/q[260]$_DFF_P_/D, plan HB1xp67 x1, est +16.6 ps FF / cost 22.3 ps TT. The hold gain is a 0.8-scale ESTIMATE (STACK-TOOLS), not measured; re-measure TT and hold (FF) on the final db with HEAD-SIGN.
+Files (epyc14, /srv/opentallas-scratch2/claude/HEAD-FIX/lepfhp): in/plan_esc.tsv, in/apply2.tcl (copies of /tmp/fhp_plan_esc.tsv, /tmp/fhp_apply2.tcl), nets_rip.txt, verify.txt. Kit = kits_local/lep_r5_m9 (epyc14 only; = lep_r5 with MAX_ROUTING_LAYER=M9, because the database has M9 guides; the stock M8 kit gives DRT-0155).
+plan_esc.tsv (tab separated): end cell n est_ff_ps est_tt_ps verdict ; u_bin_coll_i2/q\[260\]$_DFF_P_  HB1xp67_ASAP7_75t_R  1  16.6  22.3  PAD
+Step 1 insert + legalize + refill (docker openroad/orfs:asap7lock-ot6, /in has 6_final.odb = YOUR db renamed, plan_esc.tsv, apply2.tcl; /rt = tools/die_plan of current rt):
+  docker run --rm --cpus=4 --memory=60g -v $H/in:/in:ro -v $H/out2:/out -v $RT:/rt:ro openroad/orfs:asap7lock-ot6 /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -no_splash -exit /in/apply2.tcl
+  apply2.tcl: read_db /in/6_final.odb; OT_FHP_PLAN=/in/plan_esc.tsv; source /rt/fine_hold_pad.tcl (inserts ot_fhp_1 and net ot_fhp_n1); detailed_placement -max_displacement {10 3}; destroys every FILLER/DECAP instance overlapping the pad and re-fills the freed sites not under the pad with FILLERxp5_ASAP7_75t_R (same orient, names ot_fhp_fill_N); check_placement; write_db /out/prep.odb.
+  Measured on e9e0bb1d8cf1: pad box 54918 291600 55134 291870 R0; removed 1 DECAPx10 (FILLER_1064_934, x 54756-55944), added 18 FILLERxp5. The first try without refill left open VDD/VSS rails and routing was refused. Your db may have a different filler/decap under the pad: the script handles any FILLER*/DECAP* overlap, the log lines FHP_REMOVE / FHP_FILL_ADDED / FHP_PAD tell you.
+  If the die-spot list or legalizer forbids the pad site, say so; I checked no cell moved in the first db (diff: only ot_fhp_1 added, 1 decap removed, 18 fillers added).
+Step 2 local route of the two touched nets only (rip-only, M9 kit, no keepouts, pin verify on pad + end):
+  nets_rip.txt = cland_ring_coll_i2\[260\] and ot_fhp_n1 (one per line); verify.txt = ot_fhp_1 and u_bin_coll_i2/q\[260\]$_DFF_P_
+  python3 -I $RT/tools/physloop/actions/eco_reroute.py run --db $H/out2/prep.odb --drc-rpt $H/empty.rpt --work $H/eco3 --kit $H/kits_local/lep_r5_m9 --rungs nets --rip-nets nets_rip.txt --rip-only --verify-pins verify.txt --threads 6 --mem 52   (wrap in ot-run --die --mem 60 --hosts <host>; empty.rpt = empty file)
+  Note: with the new tool b0feb06ea728 an empty report counts the seed's own check_drc markers as originals, so APPLIED needs all of them gone; on your db 10 real markers + class A/C/D/E markers may stay, judge by markers added vs your db, then fresh drc_truth.
+Judge: pad markers gone, none added anywhere else, no VDD/VSS marker, drc_truth real <= your db's real, total <= baseline 528 (baseline e9e0bb1d8cf1: real 10). Test of the pad itself is my arm eco3 (unit oth-ubuntu-1240837-1797017726, epyc14); result will be posted here.

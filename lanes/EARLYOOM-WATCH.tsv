@@ -1572,3 +1572,11 @@ ts_pst	host	new_kills	victims(comm:count[RSS GiB]) -- NEW kills since the previo
 2026-12-11_11:30	epyc13	0	
 2026-12-11_11:30	epyc14	0	
 2026-12-11_11:30	intel3	0	
+2026-12-11_12:00	intel2	0	
+2026-12-11_12:00	epyc7	114	tail:1[0] rsyslogd:1[0] ssh:5[0] (systemd-login):1[0] tee:3[0] udisksd:1[0] systemd-network:1[0] (sd-pam):3[0] run.sh:1[0] systemctl:1[0] (ot-wave-retir):1[0] ot-store-gc-run:3[0] sshd-session:33[0] journalctl:1[0] fwupd:1[0] polkitd:2[0] ot-death-record:11[0] (polkitd):1[0] systemd-logind:6[0] sshd-auth:1[0] arm2.sh:1[0] sh:11[0] openroad:14[277] (ot-death-reco):4[0] make:1[0] 
+2026-12-11_12:00	epyc8	0	
+2026-12-11_12:00	epyc9	0	
+2026-12-11_12:00	epyc10	3	openroad:3[107] 
+2026-12-11_12:00	epyc13	0	
+2026-12-11_12:00	epyc14	0	
+2026-12-11_12:00	intel3	0	
