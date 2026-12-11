@@ -2560,3 +2560,4 @@
   open(H+"/coord/lanes/COUNT-CHANGES.tsv","a").write("2026-12-10 time unknown (between 20:11 and 22:05, row lost 21:46, re-added 23:xx)\tQC\tslw_su_l1__cla2a78701\tstage1 yes signed no\tstage1 yes signe
   E
   cd ~/coord; timeout 300 bash bin/coord-commit.sh "RECORDS-HYGIENE: clean-routed and signed trace posts; COUNT-CHANGES row re-added" lanes/posts/RECORDS-HYGIENE.md lanes/COUNT-CHANGES.tsv 2>&1 | tail -] <- [4134434 sshd-session: ubuntu@notty               ] <- [4133033 sshd-session: ubuntu [priv]              ] <- [64535 sshd: /usr/sbin/sshd -D [listener] 1 of 200-500 startups ]
+- 2026-12-10 23:56 PST FLEET ALERT hub scratch2 free 328 GB < 400 GB during the 13-database relay: stop the relay by exact pid
