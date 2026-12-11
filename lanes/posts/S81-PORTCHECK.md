@@ -32,3 +32,7 @@ ot_s81sl_leaf__t36                 ot_s81sl_leaf__t37                 N    windo
 ot_s81sl_leaf__t37                 ot_s81sl_leaf__t36                 S    window          172.800     1     1  dn_s_4S_L4__2
 ot_s81sl_leaf__t6                  ot_s81sl_leaf__t5                  S    window         -216.000     1     1  ctrl__s_0N_C__seqhost__2
 ```
+- 2026-12-11 PROOF [S81-PORTCHECK -> COORD, STACK-TOOLS] schema.py change is behaviour-preserving. EXTRACTED: G0 (check.py, --repo-root S81-INT-R3 formG2g tree) run on main 936d6ace8 (before) and main+patch efe4e4ef9 (after), epyc7, trees /srv/opentallas-scratch2/claude/S81-PORTCHECK/before and /srv/opentallas-scratch2/claude/S81-PORTCHECK/after.
+  chain c (ch_c plan): before 21 errors {geometry 16, hops 2, latency 2, stations 1, schema 0}; after 21 errors, same counts; sorted error lists byte-identical (cmp). 0 port (schema) errors in both.
+  ch_p p3_fstart: before 112 errors {schema 112}; after 112 {schema 112}; lists byte-identical (cmp).
+  Lists: /srv/opentallas-scratch2/claude/S81-PORTCHECK/g0/{before,after}_ch_c.errs and {before,after}_ch_p.errs; reports g0/*/g0_report.json. Tests on main+patch: test_schema, test_check, test_port_geometry_precheck 70 passed (STACK-TOOLS reproduced). Patch: /srv/opentallas-scratch2/claude/S81-PORTCHECK/port_geometry_precheck.patch (commit efe4e4ef9).
