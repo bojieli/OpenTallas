@@ -266,7 +266,7 @@ def main():
             return a
         ll = []
         for l in ll_o:
-            a = _alias(l, t["die"]) if l not in live else None
+            a = _alias(l, t["die"])
             if a: ll.append(a[0]); alias_used.append(l)
             else: ll.append(l)
         live_owner = next((l for l in ll if l in live or l in ALIAS_TARGETS), "")
