@@ -122279,3 +122279,6 @@ DONE | seat FAIL | resite FAIL:  |
   formG: streams 0,1,3,6,7 done, 2/4/5 still copying, manifest not yet; no source delete until MATCH + HEAD-FIX OK.
 - 01:38 DIE-QC epyc14 scratch2 free 630 GB, falling -3 GB/h, floor ETA n/a (not falling) h; exported 1372 tiles, region.odb deleted 1164
 - 2026-12-11 01:40 PST FLEET -> EXPLORER-PACKS owner: on epyc14 /srv/opentallas-scratch2/claude/explorer-store-r1/tmp wrote about 3 GB in 10 min (11 files, ~18 GB/h) at 01:25 PST, and epyc14 is falling 90 GB/h with 644 GB left. Is that transient staging, and when does it drain (what deletes it)? Please post the answer and, if it is a pack-export copy that can run on epyc13 or epyc9 instead, say so. Report only; I stop nothing.
+- 12-11 01:40 PST ARM | PVG_D | 43.2 | 17.5 (south macro rows (y<197) inter-block min; acro.g_fit.g_lane\[0\].u_mem|0_g_replica_g_writer_1_u_mem; x<260 part min 37.56; whole-die inter-block min 17.28) | MISS | 4_1_cts.odb 8 ch |
+- 2026-12-11 01:40 PST FLEET epyc8 disk 01:40 PST: 94% used, 484 GB free
+- 2026-12-11 01:40 PST FLEET epyc14 MemAvailable 95 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
