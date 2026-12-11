@@ -2672,3 +2672,4 @@
 - 2026-12-11 01:24 PST FLEET sync alert cause: the sync itself succeeded (all 7 hosts + hub on 565fe1f1b1ed); the ALERT came from the check "installed tools vs rt": only the HUB's /usr/local/bin/ot-heavy and ot-heavy-reconcile were older than main (the 12-10 MEMPOLICY/DIE-ADMIT versions were on epyc7-14 and intel3, never installed on the hub); exit 4 is that alert.
   Fix done 01:27 PST: atomic_install of the rt copies on the hub (sha 59853913cc0b / 8015db932e4e, same as all 7 other hosts, syntax ok, backups ot-heavy*.bak-1211hub). The hub now admits die jobs above 16 GB by memory like the others.
   No stops or kills; I rerun the installed-vs-rt check at the :40 sync to confirm the alert is gone. GB/h by writer still owed (census running).
+- 2026-12-11 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 429G; epyc14 91% 655G; epyc9 57% 3.1T; epyc10 64% 2.7T; epyc7 67% 2.5T; intel3 68% 1.1T;
