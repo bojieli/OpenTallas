@@ -59,7 +59,9 @@ def inspect_report(text, min_layers=MIN_LAYERS, expected_layers=None):
         verdict, reason = "FAIL", "COUNT-MISMATCH"
     else:
         verdict, reason = "PASS", ""
-    return dict(verdict=verdict, reason=reason, layers_parsed=n, layers_expected=need, nets=nets, report=r)
+    wrapped = bool(r and r["total_wrapped"])
+    note = ("GRT-TOTAL-WRAPPED: printed total overflowed int32 (%d), recomputed %.2f%% usage" % (r["reported"]["resource"] if r["reported"] else 0, r["usage_pct"])) if wrapped else ""
+    return dict(verdict=verdict, reason=reason, layers_parsed=n, layers_expected=need, nets=nets, report=r, total_wrapped=wrapped, note=note)
 
 
 if __name__ == "__main__":
@@ -68,7 +70,9 @@ if __name__ == "__main__":
         text = open(f, errors="replace").read()
         g = inspect_report(text)
         print(f, "GRT_USAGE", g["verdict"] + (" " + g["reason"] if g["reason"] else ""), "layers expected %d / inspected %d" % (g["layers_expected"], g["layers_parsed"]),
-              "nets", g["nets"])
+              "nets", g["nets"], ("| " + g["note"]) if g["note"] else "")
+        if g["note"]:
+            print(f, g["note"])
         rc |= g["verdict"] != "PASS"
         r = g["report"]
         print(f, "NONE" if r is None else "resource %d demand %d usage %.2f%% maxH %d maxV %d total_overflow %d wrapped %s" % (

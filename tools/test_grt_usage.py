@@ -51,3 +51,23 @@ def test_inspect_fails_short_stack_and_header_expectation():
     assert G.inspect_report(log(_rows(5), "1 1 0.00% 0 / 0 / 0"))["reason"] == "COUNT-MISMATCH"
     assert G.inspect_report(log(_rows(8), "1 1 0.00% 0 / 0 / 0"), expected_layers=12)["reason"] == "COUNT-MISMATCH"
     assert G.inspect_report("7000 nets\n" + log(_rows(8), "1 1 0.00% 0 / 0 / 0"))["nets"] == 7000
+
+
+def test_wrapped_total_is_visible_in_the_verdict_output(capsys, tmp_path):
+    rows = [("M%d" % (i + 2), 1500000000, 200000, 0.01, 0, 0, 0) for i in range(8)]       # qc_real_14 shape: Total printed -483468327
+    text = log(rows, "-483468327 1600000 0.02% 0 / 0 / 0")
+    g = G.inspect_report(text)
+    assert g["verdict"] == "PASS" and g["total_wrapped"]
+    assert g["note"].startswith("GRT-TOTAL-WRAPPED: printed total overflowed int32 (-483468327), recomputed 0.01% usage") or "GRT-TOTAL-WRAPPED" in g["note"]
+    f = tmp_path / "grt.log"
+    f.write_text(text)
+    import runpy
+    import sys
+    sys.argv = ["grt_usage.py", str(f)]
+    try:
+        runpy.run_path(G.__file__, run_name="__main__")
+    except SystemExit as e:
+        assert e.code == 0
+    out = capsys.readouterr().out
+    assert "GRT_USAGE PASS" in out and "GRT-TOTAL-WRAPPED" in out
+    assert not G.inspect_report(log(rows, "12000000000 1600000 0.01% 0 / 0 / 0"))["note"]    # a consistent total: no note
