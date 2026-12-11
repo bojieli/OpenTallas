@@ -121076,3 +121076,4 @@ FAILED [AUTOPILOT 9b077feab0a7] 2026-12-10 23:28:02 PST AUTOPILOT -> KIT-WAVE-3:
 - 12-10 23:39 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
 - 12-10 23:39 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
 - 12-10 23:39 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
+- 2026-12-10 23:40 PST FLEET ALERT hub scratch2 free 342 GB < 400 GB during the 13-database relay: stop the relay by exact pid
