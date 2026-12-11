@@ -1,6 +1,6 @@
 # class	owner lane (most rows of the class; lane name, not a job id: lanes add a job id here when a job runs) RECORDS-HYGIENE 12-10 from MARKS-TO-CLEAR.tsv
 die-obligation	lane:DIE-QC a793d85ef2e3d28bd (job id requested)
-keepout	lane:HEAD-FIX a3450764fece48f84 (HEAD rows; jobs layers2-serdesflip oth-ubuntu-2467736-1796978329, layers2-spnend3, layers2-hdctlb4); QC-CL622B abf8c0026509c244d (QC); PLACE-S81-SVC ad952e66977adc866 (S81); PLACE-KV acdb27707c54ff57f (KV)
+keepout	lane:HEAD-FIX a3450764fece48f84 (HEAD rows; jobs layers2-serdesflip oth-ubuntu-2467736-1796978329, layers2-spnend3, layers2-hdctlb4); QC-CL622B abf8c0026509c244d (QC: no clearing job yet; coordinate census exists for 36 of 39 units; fix wave not launched; cbn_q00__cl622f65d2 via route arms oth-ubuntu-3161428-1796971702, oth-ubuntu-3215648-1796971836 on epyc14 and oth-ubuntu-11695-1796960822 on epyc10); PLACE-S81-SVC ad952e66977adc866 (S81); PLACE-KV acdb27707c54ff57f (KV)
 layout-to-replace	lane:COL-CREDIT affd94c22186a5ed6 (job id requested)
 mdrc-recheck	lane:HEAD-FIX a3450764fece48f84 (job id requested)
 old-stack	lane:KV-AREA a7721fd6e05af3124 (was KV-DISPATCH, not live; job id requested)
