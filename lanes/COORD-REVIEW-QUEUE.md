@@ -124918,3 +124918,4 @@ Independent live re-run tally (odb_short_scan.py --die-pads, docker, against the
 - 2026-12-11 09:09 PST HOST-UP epyc13 after 5 min
 - 12-11 09:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads so0 so0.log |
 - 2026-12-11 09:09 PST Attribution check for 40dfe2a7d021: author field on every hub commit reads the shared default git identity (not a per-agent identity, not COORD); the commit is S81-PAD-RESCAN applying COORD's decision (its own post 09:20 PST says so). Not mine, not COORD's. No RECORDS-HYGIENE note claims otherwise.
+- 2026-12-11 09:10 PST FLEET epyc8 disk 09:10 PST: 97% used, 241 GB free
