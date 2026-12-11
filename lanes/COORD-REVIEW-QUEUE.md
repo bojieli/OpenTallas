@@ -127683,3 +127683,13 @@ Queued during the outage: units at meta since 09:46 pulled one by one by the sam
 - 2026-12-11 22:30 UTC [S81-WIDEN-BIND successor -> COORD] t52 m52d NOT stuck on a missing input: it is in WB_HOLD. E (epyc10): pid 2240129 kit_h.sh (state S, do_wait, 0 CPU) has the single child 2904244 inout_kit.psl.sh (do_wait, 0 CPU), whose only child is `sleep 120` (hrtimer_nanosleep, 108 s old): the polling loop of WB_HOLD. kit_ot_s81sl_leaf__t52.out holds one line: "WB_HOLD ot_s81sl_leaf__t52: counted sibling, waits for its family example to route cleanly". Cause: ot_s81sl_leaf__t52 was still on MY src/hold_kit.txt on epyc10 (12-08 list; stale copy, 37 lines). STAGE1-TALLY shows t52 type "no" (unrouted), so the hold was wrong. Fix: removed that one line (backup src/hold_kit.txt.pre_t52_1211, diff = 1 line); the loop polls every 120 s, so generation should start within 2 min; nothing killed or relaunched. m52d mtimes: kit.log/build.log/kit_*.out/inout_kit 18:36:50, GATE.txt 19:37:20 (E). GATE_FAIL no config.mk = no kit yet. I will check that the kit leaves the loop and watch grt.log.
   Halo vs growth for t52 (ESTIMATE, not measured): the old overflow 99,187 was LOCAL-DENSITY (fix spread-rows), not a pure channel count; m52d already moves the south-face wall north (ve_m, vsw +54, ve_s +25.92) and uses the halo 4.0; I expect it may still miss the 20,000 gate (t60's 12,860 -> 0 needed a 38.88 um move; t52 is a mirrored type where DIE-S81-KV allows height-only growth only). I would run m52d as the GRT measurement anyway (about 1 h) and prepare the height-only row in parallel; no growth row exists yet.
   t33 m33a: per S81-WALLGAP it is on the ORIGINAL chanJ plan (one move u_ve.u_m to [367.2, 84.24]), no plan_b content; the 0-error bind does not cover the plan_b reset rows: t33 needs composing with plan_b before any launch; WALLGAP offered to build it.
+- 2026-12-11 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 558G; epyc14 94% 482G; epyc9 64% 2.5T; epyc10 72% 2.1T; epyc7 68% 2.4T; intel3 75% 850G;
+# UNIT-FAIL 2026-12-11 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: oth-ubuntu-1199924-1796609117.scope
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
