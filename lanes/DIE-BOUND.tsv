@@ -1,6 +1,6 @@
 # die unit db_sha256 evidence: the database the die view / LEF is bound to; the stage-1 row cites it
 HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	COORD 12-08: die and bound LEF match __ax_44c8f27e42 (rst_n south face); 488b201207 has rst_n at the core centre
-S81	dsdv_svc_sx_hrow	79bc1cd3a0ed65e6fdffd8b823b7e5bf2f164acb23ce5db6effe976c1a89ff86	S81-SVC 12-08: replacement H8 record 617a33150938 (the die view / citation to use once exported)
+S81	dsdv_svc_sx_hrow	1d90495c546d326d5bdd16b73d9f79b7819c3281b3a3107952942f90fc89e709	COORD 12-11 (RECORDS-HYGIENE): repointed from 79bc1cd3a0 (old H8 kit, OUTLINE MISMATCH 216x216 vs plan 138.24 x 164.16, record 617a33150938) to the rebuilt database on the plan outline: stage-1 record e74b36e142026b71 (RECORD-BOOKING, ROUTED, router DRC 0, short scan PASS, PG PASS), exported as dsdv_svc_sx_hrow__ax_1d90495c54__re74b36e142; record b78f8e87a3c2 on the same db is held
 HEAD	hd_ctl	f0936b698c2ca3044f9cfd33f46e5f51e0ed48e4931d132aa104cb0775dce198	COORD / DIE-ASSEMBLY 12-08: die-used record hd_ctl__ax_f0936b698c (SIGNED 12-01), matches the plan pins
 HEAD	hd_ctl_n	98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	COORD / DIE-ASSEMBLY 12-08: die-used record hd_ctl_n__ax_98ab6a16c0 (SIGNED 12-01), matches the plan pins
 HEAD	hd_host_w	46480bbe84150fc6b4f867c8b4d8816314ba0208098dea431153ecfbeac2baa5	COORD / DIE-ASSEMBLY 12-08: die-used record hd_host_w__ax_46480bbe84 (SIGNED 12-04), matches the plan pins
