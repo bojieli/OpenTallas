@@ -136266,3 +136266,4 @@ intel3: ok
 - 2026-12-12 09:12 PST HOST-DOWN epyc14 since 12-12 17:07 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-12 09:12 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Historical Wo pin-access evidence.
   EXTRACTED private KV Wo historical final 4b9c1b4fc3 → edf4290de338. Three same-size M7 pin shifts by 256 nm retained routed contact and eliminated all three shorts in the full 254,196,633-shape scan. Zero macro overlaps, unchanged 329,793/330,564 wired nets. PG PASS on both supplies for 6,916,215 instances, no opens. Old 1278.72 µm outline, parent clock sites and abstracts would need matching edits. Earlier 6 west OBS + 1 M6 spacing markers remain separate. No production change, adoption, export, DRC or timing closure. Scripts and logs at /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/kvhub/results/export/.
+- 2026-12-12 09:13 PST HOST-DOWN epyc14 since 12-12 17:07 UTC: Timeout, server 88.216.197.85 not responding.
