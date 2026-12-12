@@ -3422,3 +3422,5 @@
 - 2026-12-11 21:13 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 127 GB of 1007, scratch2 free 2145 GB, load 268.00 (hw threads 96), job threads 206/192. Redirect the next launches.
 - 2026-12-11 21:13 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 130 GB of 1007, scratch2 free 666 GB, load 186.04 (hw threads 112), job threads 217/224. Redirect the next launches.
 - 2026-12-11 21:18 PST FLEET bigproc intel2 21:18 PST: POOL parent pid 1160711 has 24 'ssh' workers outside ot-run; parent cmd: python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-copy-par -n 12 epyc13:/srv/opentallas-scratch2/claude/AUTO-CLOSE2/he_replay/hd_host_e epyc7:/srv/open (outside ot-run; reported only, nothing stopped)
+- 2026-12-11 21:20 PST FLEET epyc8 disk 21:20 PST: 94% used, 505 GB free
+- 2026-12-11 21:20 PST FLEET epyc14 scratch2 free 158 GB (< 600): T3 + the 851-tile cut live there; floor alarm
