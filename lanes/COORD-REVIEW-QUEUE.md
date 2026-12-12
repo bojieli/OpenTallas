@@ -135641,3 +135641,5 @@ intel3: ok
 - 2026-12-12 08:39 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 175 GB of 1007, scratch2 free 1245 GB, load 168.73 (hw threads 96), job threads 177/192. Redirect the next launches.
 - 2026-12-12 08:40 PST FLEET epyc8 disk 08:40 PST: 98% used, 217 GB free
 - 2026-12-12 08:40 PST FLEET epyc14 MemAvailable 33 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 08:40 DIE-QC epyc14 scratch2 free 184 GB, falling 11 GB/h, floor ETA 14 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 08:40 PST FLEET epyc7 mem trace: MemAvailable 385 GB at 16:40:13Z
