@@ -136041,3 +136041,13 @@ intel3: ok
 - 2026-12-12 09:05 PST DIED [CODEX-VISUAL-REVIEW] ot-run otrun-ubuntu-941547 on ubuntu: rc=78 after 364 s, ended 09:05:46, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/svc/west/verify.log, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/svc/west --threads 1 --mem 10 --disk 2 --max-wait 360 -- bash  | class=NOT-RUN cause=NOT-RUN disk-ETA hold: epyc8: disk-ETA: 183 GB free falling 136 GB/h, minus 2 GB this job's peak writes, leave
 - 2026-12-12 09:05 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 176 GB of 1007, scratch2 free 416 GB, load 184.92 (hw threads 112), job threads 200/224. Redirect the next launches.
 - 2026-12-12 09:05 PST FLEET epyc8 scratch2 free 183 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 09:06 PST FLEET HOSTS TABLE 2026-12-12 09:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 223 / 1007 | 471 | 185.59 / 96 | 170 / 192 |  THR>=80%cap
+  epyc8 | 226 / 1007 | 183 | 118.19 / 96 | 102 / 192 | -
+  epyc9 | 97 / 1007 | 1045 | 149.17 / 96 | 134 / 192 | MEM<100GB
+  epyc10 | 134 / 1007 | 1241 | 187.81 / 96 | 191 / 192 |  THR>=80%cap
+  epyc13 | 485 / 1007 | 936 | 121.65 / 96 | 108 / 192 | -
+  epyc14 | 53 / 1007 | 187 | 92.15 / 96 | 97 / 192 | MEM<100GB
+  intel3 | 176 / 1007 | 416 | 184.92 / 112 | 200 / 224 |  THR>=80%cap
+  intel2 | 289 / 1007 | 505 | 97.83 / 112 | 100 / 224 | -

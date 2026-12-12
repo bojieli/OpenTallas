@@ -3376,3 +3376,13 @@
 - 2026-12-12 08:47 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on epyc9 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 09:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on intel3 wrote 56 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 09:05 PST HOST-REPORT 2026-12-12 09:05 | tolera L101.59/112 units0 free504G | loved- L183.73/96 units60 free469G | outgoi L117.28/96 units66 free183G | renewe L156.82/96 units88 free1042G | civil- L186.89/96 units53 free1242G | mighty L120.93/96 units42 free937G | exact- L97.20/96 units30 free188G | helped L184.62/112 units38 free418G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-12 09:06 PST FLEET HOSTS TABLE 2026-12-12 09:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 223 / 1007 | 471 | 185.59 / 96 | 170 / 192 |  THR>=80%cap
+  epyc8 | 226 / 1007 | 183 | 118.19 / 96 | 102 / 192 | -
+  epyc9 | 97 / 1007 | 1045 | 149.17 / 96 | 134 / 192 | MEM<100GB
+  epyc10 | 134 / 1007 | 1241 | 187.81 / 96 | 191 / 192 |  THR>=80%cap
+  epyc13 | 485 / 1007 | 936 | 121.65 / 96 | 108 / 192 | -
+  epyc14 | 53 / 1007 | 187 | 92.15 / 96 | 97 / 192 | MEM<100GB
+  intel3 | 176 / 1007 | 416 | 184.92 / 112 | 200 / 224 |  THR>=80%cap
+  intel2 | 289 / 1007 | 505 | 97.83 / 112 | 100 / 224 | -
