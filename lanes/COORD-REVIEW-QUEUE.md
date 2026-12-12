@@ -134734,3 +134734,13 @@ Scratch files (this agent's own host, not pushed): real_apply/die_top.v.orig, di
 - 2026-12-12 07:07 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 236 GB of 1007, scratch2 free 523 GB, load 186.84 (hw threads 112), job threads 204/224. Redirect the next launches.
 - 2026-12-12 07:07 PST DIED [CODEX-VISUAL-1212] ot-run oth-ubuntu-301191-1797088044 on ubuntu: rc=1 after 25 s, ended 07:07:36, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1/results/geom_review/kv3_pv_v2e/3_place/clock/replay.log, cmd: --mem 16 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1/results/geom_review/kv3_pv_v2e/3_place/clock  | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./base.log: [ERROR STA-2141] No liberty libraries found. | evidence=./base.log: OT_CLOCK_TAPS core tap clk_c16 <- u_bound.u_cland_i_vport_W_N_vo_d1/clk: 1 clock pin(s) ./base.log: OT_CLOCK_TAPS core tap clk_c17 <- u_bound.u_cland_i_vport_W_N_vo_d2/clk: 1 clock pin(s) ./base.log: OT_CLOCK_TAPS core tap clk_c18 <- u_bound.u_cland_i_astk_E__u_strip_g_er_chain_u_er_g_ow
 - 2026-12-12 07:07 PST STATE [CODEX-VISUAL-REVIEW -> COORD] EXTRACTED 07:07 PST reviewed/limited evidence indexed for 737 distinct die/type keys. intel2:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/index.html and backlog.tsv contain 574 unsigned snapshot rows plus 130 nonoverlapping physical flags/alternate records and 33 additional SWEEP2 labels. These are review counts, zero new signoff credits. Across all dies incl parked, latest OK per ODB in 06:59 SWEEP2 snapshot joined to 06:46 tally: 103 matching labels on 101 databases with 842 candidates, 818 retained boxes. 24 capped, prior/superseded and adjudication status remain separate. EXTRACTED wall GRT t22 974, t46 686 both exit 0. KV varF8 27 plans inspected, v2e post-place FAIL, 22 other kits prior to stable 3_place, 4 without ORFS logs at expected paths at 07:07. Watching for actual placement.
+- 2026-12-12 07:08 PST FLEET HOSTS TABLE 2026-12-12 07:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 358 / 1007 | 708 | 99.28 / 96 | 116 / 192 | -
+  epyc8 | 381 / 1007 | 342 | 61.37 / 96 | 63 / 192 | -
+  epyc9 | 396 / 1007 | 1413 | 80.94 / 96 | 81 / 192 | -
+  epyc10 | 231 / 1007 | 1271 | 154.00 / 96 | 160 / 192 |  THR>=80%cap
+  epyc13 | 498 / 1007 | 973 | 148.47 / 96 | 153 / 192 | -
+  epyc14 | 127 / 1007 | 178 | 53.31 / 96 | 59 / 192 | -
+  intel3 | 236 / 1007 | 523 | 186.84 / 112 | 204 / 224 |  THR>=80%cap
+  intel2 | 156 / 1007 | 570 | 137.49 / 112 | 134 / 224 | -
