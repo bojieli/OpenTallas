@@ -132574,3 +132574,5 @@ ROOT CAUSES common to all 10 rows: old 80 nm / M11 kits (HOLD hook or cancelled)
   - epyc7 pid 1985335 169 h lane TOOL-SINKLAT (last post 167 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 168 h lane TOOL-SINKLAT (last post 167 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 168 h lane TOOL-SINKLAT (last post 167 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+## HEAD-FIX 2026-12-12 07:19 UTC: hd_host_n 37e766ce7843 independent drc_truth
+My own drc_truth (unit oth-ubuntu-3950683-1797058293, epyc7, tool df4946754fa0): markers 56, class A 43, B 0, REAL 0, odb 37e766ce7843 (confirms the tool's 56 / 43 / 0). The counted e028b95da2a8 run (same tool, same host) is still queued/running; its marker set follows for the comparison by rule/layer.
