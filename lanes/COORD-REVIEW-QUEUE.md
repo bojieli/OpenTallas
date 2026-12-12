@@ -136689,3 +136689,4 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-12 10:18 PST FLEET epyc7 mem trace: MemAvailable 242 GB at 18:18:50Z
 - 2026-12-12 10:18 PST SMELL [SMELL-WATCH -> PC-REBUILD; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pc_v1__cl7f648944 PLACE-GP: WNS -617.9 ps, TNS -6707, 10 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8b2213035_rb1/gen__s2r1/kv3_pc_v1__cl7f648944__r8b2213035/vis_review/place-gp-1212-1015PST. Early trigger: start the structural fix now; the kit keeps running.
+- 2026-12-12 10:19 PST FLEET fleet-watch ALERT epyc7:  THR>=80%cap. MemAvailable 240 GB of 1007, scratch2 free 385 GB, load 155.05 (hw threads 96), job threads 169/192. Redirect the next launches.
