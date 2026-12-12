@@ -142,3 +142,73 @@ def test_stamp_compares_the_runtime_by_sha_not_by_path(tmp_path):
     assert launch(link, rt_b, target).returncode == 0     # same die tree through a symlink: reused
     result = launch(source, rt_c, target)                 # another sha: still refused
     assert result.returncode == 97 and "incompatible launch stamp" in result.stderr
+
+
+# FLEET-OPS-R5 12-12 (COORD, varG4P): empty-glob stamp and stale reuse
+import os
+
+
+def launch_env(source, runtime, target, **env):
+    script = Path(__file__).with_name("rt_launch_tree.sh")
+    return subprocess.run(["bash", str(script), str(source), str(runtime), str(target)],
+                          capture_output=True, text=True, env=dict(os.environ, **env))
+
+
+def _tree(tmp_path, nphys):
+    source = tmp_path / "source"
+    runtime = tmp_path / "runtime"
+    (source / "tools").mkdir(parents=True)
+    (runtime / "tools").mkdir(parents=True)
+    (runtime / "tools/clock.py").write_text("# rt\n")
+    (source / "physical").mkdir()
+    for i in range(nphys):
+        (source / "physical" / ("p%d" % i)).mkdir()
+    return source, runtime, tmp_path / "launch"
+
+
+def test_thin_view_fails_closed_and_writes_no_stamp(tmp_path):
+    source, runtime, target = _tree(tmp_path, 1)          # the view lists ONE entry (the varG4P empty glob case)
+    r = launch_env(source, runtime, target)
+    assert r.returncode == 97, r.stderr
+    assert "unreadable or partial view" in r.stderr
+    assert not target.exists() and not (tmp_path / "launch.tmp").exists()
+    assert not list(tmp_path.glob("launch*/.rt_launch_ok"))
+
+
+def test_thin_view_allowed_only_by_explicit_override(tmp_path):
+    source, runtime, target = _tree(tmp_path, 1)
+    r = launch_env(source, runtime, target, RT_LAUNCH_ALLOW_THIN="1")
+    assert r.returncode == 0, r.stderr
+    assert (target / ".rt_launch_ok").is_file()
+
+
+def test_complete_tree_is_reused_untouched(tmp_path):
+    source, runtime, target = _tree(tmp_path, 5)
+    assert launch_env(source, runtime, target).returncode == 0
+    stamp = target / ".rt_launch_ok"
+    before = (stamp.stat().st_mtime_ns, stamp.stat().st_ino)
+    r = launch_env(source, runtime, target)
+    assert r.returncode == 0 and (stamp.stat().st_mtime_ns, stamp.stat().st_ino) == before
+    assert "stale" not in r.stderr
+
+
+def test_stamped_but_partial_tree_is_rebuilt_not_reused(tmp_path):
+    source, runtime, target = _tree(tmp_path, 5)
+    assert launch_env(source, runtime, target).returncode == 0
+    for name in ("p1", "p2", "p3"):                        # a half-built tree that still carries the stamp
+        (target / "physical" / name).unlink()
+    assert len(list((target / "physical").iterdir())) == 2
+    r = launch_env(source, runtime, target)
+    assert r.returncode == 0, r.stderr
+    assert "stale launch tree" in r.stderr
+    assert len(list((target / "physical").iterdir())) >= 5
+    assert (target / ".rt_launch_ok").is_file()
+
+
+def test_existing_stamped_tree_is_not_reused_when_the_view_turns_empty(tmp_path):
+    source, runtime, target = _tree(tmp_path, 5)
+    assert launch_env(source, runtime, target).returncode == 0
+    for i in range(1, 5):
+        (source / "physical" / ("p%d" % i)).rmdir()        # the view now shows a single entry
+    r = launch_env(source, runtime, target)
+    assert r.returncode == 97 and "unreadable or partial view" in r.stderr

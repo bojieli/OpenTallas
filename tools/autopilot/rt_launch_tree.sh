@@ -44,17 +44,32 @@ except (OSError, ValueError, AttributeError, TypeError):
 sys.exit(actual != (real(src), rtid(rt), rtid(pin_rt), pins))
 PY
 }
-stamp_matches "$L" && exit 0
+# FLEET-OPS-R5 12-12 (COORD, KV-AREA varG4P launch tree): the first launch of a fresh overlay saw an EMPTY \"$S/physical\" (glob matched nothing), stamped a launch tree with only
+# common_flow as complete, and every later launch reused it (the stamp compares src/rt/pins, never the content).  Fail closed on a thin view, and never reuse a tree that has fewer
+# physical entries than the source shows now.  RT_LAUNCH_ALLOW_THIN=1 keeps the old behaviour for a source whose physical dir is legitimately that small.
+physical_count() { ls -A "$1/physical" 2>/dev/null | wc -l; }
+view_thin() { [ -d "$S/physical" ] && [ "${RT_LAUNCH_ALLOW_THIN:-0}" != 1 ] && [ "$(physical_count "$S")" -le 1 ]; }
+reusable() {
+  stamp_matches "$L" || return 1
+  [ -d "$S/physical" ] || return 0
+  [ "$(physical_count "$L")" -ge "$(physical_count "$S")" ]
+}
 H=$(hostname -s)
 [ -d "$S" ] || { echo "KW_RT_TOOLS FAIL: die tree $S missing on $H" >&2; exit 97; }
 [ -d "$RT/tools" ] || { echo "KW_RT_TOOLS FAIL: rt snapshot $RT/tools missing on $H" >&2; exit 97; }
+if view_thin; then echo "KW_RT_TOOLS FAIL: $S/physical lists $(physical_count "$S") entry on $H (unreadable or partial view): no launch tree composed, no stamp written" >&2; exit 97; fi
+reusable && exit 0
 mkdir -p "${L%/*}" || exit 97
 exec 8>"$L.lock"
 flock 8
-stamp_matches "$L" && exit 0
+reusable && exit 0
 if [ -e "$L/.rt_launch_ok" ] || [ -L "$L/.rt_launch_ok" ]; then
-  echo "KW_RT_TOOLS FAIL: incompatible launch stamp in $L on $H" >&2
-  exit 97
+  if stamp_matches "$L"; then
+    echo "KW_RT_TOOLS: stale launch tree $L on $H (physical $(physical_count "$L") entries, source shows $(physical_count "$S")): rebuilding" >&2
+  else
+    echo "KW_RT_TOOLS FAIL: incompatible launch stamp in $L on $H" >&2
+    exit 97
+  fi
 fi
 T="$L.tmp.$$"
 # SEALED-INODE-SHARED (COORD 11-26): files of an incomplete L may be HARD LINKS of rt files; chmod on a link changes the rt inode, so only DIRECTORIES are made writable (removing
