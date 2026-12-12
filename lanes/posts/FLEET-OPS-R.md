@@ -3344,3 +3344,4 @@
   epyc14 | 187 / 1007 | 187 | 33.06 / 96 | 43 / 192 | -
   intel3 | 138 / 1007 | 560 | 189.93 / 112 | 227 / 224 |  THR>=80%cap
   intel2 | 69 / 1007 | 576 | 110.35 / 112 | 127 / 224 | MEM<100GB
+- 2026-12-12 06:05 PST HOST-REPORT 2026-12-12 06:05 | tolera L110.75/112 units0 free577G | loved- L121.17/96 units33 free767G | outgoi L73.14/96 units55 free386G | renewe L109.34/96 units66 free1429G | civil- L178.13/96 units53 free1303G | mighty L127.11/96 units37 free1026G | exact- L40.89/96 units30 free185G | helped L189.84/112 units32 free565G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
