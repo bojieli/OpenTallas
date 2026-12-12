@@ -4172,3 +4172,6 @@
 - 2026-12-12 11:07 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 164 GB, load 83.19 (hw threads 96), job threads 89/192. Redirect the next launches.
 - 2026-12-12 11:07 PST FLEET epyc8 scratch2 free 152 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-12 11:07 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 174 GB of 1007, scratch2 free 398 GB, load 173.78 (hw threads 112), job threads 192/224. Redirect the next launches.
+- 2026-12-12 11:10 PST FLEET epyc7 mem trace: MemAvailable 277 GB at 19:10:00Z
+- 2026-12-12 11:10 PST FLEET epyc8 disk 11:10 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 11:10 PST FLEET epyc14 MemAvailable 99 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
