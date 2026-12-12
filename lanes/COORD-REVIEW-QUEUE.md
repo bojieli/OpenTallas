@@ -131469,3 +131469,5 @@ intel3: ok
 - 2026-12-11 21:32 PST SMELL [SMELL-WATCH -> AUTO-CLOSE; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357 PLACE-GP: WNS -887.2 ps, TNS -9871, 10 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357/vis_review/place-gp-1211-2130PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-11 21:33 PST HOST-DOWN epyc13 since 12-12 05:31 UTC: timeout
 - 2026-12-11 21:34 PST HOST-DOWN epyc13 since 12-12 05:31 UTC: timeout
+- 2026-12-11 21:35 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 102 GB of 1007, scratch2 free 2111 GB, load 246.02 (hw threads 96), job threads 202/192. Redirect the next launches.
+- 2026-12-11 21:35 PST HOST-DOWN epyc13 since 12-12 05:31 UTC: timeout
