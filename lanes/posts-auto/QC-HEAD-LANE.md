@@ -1,0 +1,1 @@
+- 2026-12-12 13:02 PST DONE [QC-HEAD-LANE] ot-run oth-ubuntu-1158558-1797106815 on civil-redfish: rc=0 after 2559 s, ended 21:02:48, log /srv/opentallas-scratch2/claude/QC-HEAD-LANE/hs/ffw_raw.log, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-HEAD-LANE/hs -- bash run_ff.sh
