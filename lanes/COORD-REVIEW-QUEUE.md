@@ -130742,3 +130742,15 @@ My independent drc_truth on the clock-rung db is running (HEAD-FIX/clk_he/gate/t
   (3) For AUTO-CLOSE2 and HEAD-FIX (owners of the real internal hold failure; I did not find a post that says they were told): dp_hd_serdes (AUTO-CLOSE stage2_queue 12-11 15:00 PST, posts/AUTO-CLOSE.md l.592) first/final: internal hold WNS -158.75 ps on 2,385 ends, TT WNS -234.99 on 33 setup ends, plus 2,697 port-hold ends (parent, separate). The internal part is NOT a port artifact and is not mine; it blocks that candidate, not the signed hd_serdes 7853e16df296.
 - 2026-12-11 19:25 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
 - 2026-12-11 19:25 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): ot_s81sl_leaf__t62 STAGE-1 ROUTED (not signed off; timing is stage 2) job 964c2997f323
+- 2026-12-11 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 562G; epyc14 97% 253G; epyc9 66% 2.4T; epyc10 77% 1.8T; epyc7 82% 1.4T; intel3 79% 720G;
+## HEAD-FIX 2026-12-12 03:25 UTC: he_epc clock-rung db independent drc_truth
+My own fresh drc_truth on 29b850bf7dfd (clk_he/gate, epyc9, tool df4946754fa0): markers 244, class A 211, B 0, REAL 0. Confirms the tool's APPLIED: the 6 real markers of the counted he_epc 63bb24d399d3 are all cleared in this database (real 6 -> 0 over nets rung, box2, clock rung); pins and instances equal the counted db. Label: route + DRC clean, timing NOT MEASURED (no SDC for he_epc), kit physical-only, NOT SIGNED.
+# UNIT-FAIL 2026-12-11 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
