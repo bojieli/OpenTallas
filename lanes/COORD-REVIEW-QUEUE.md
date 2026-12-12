@@ -137824,3 +137824,4 @@ intel3: ok
 - 2026-12-12 15:39 PST FLEET epyc7 mem trace: MemAvailable 588 GB at 23:39:43Z
 - 2026-12-12 15:40 PST FLEET epyc8 disk 15:40 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 15:40 PST FLEET epyc14 scratch2 free 154 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 15:40 DIE-QC epyc14 scratch2 free 154 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
