@@ -131492,3 +131492,4 @@ Nets rung (4 nets rip-only, unit oth-ubuntu-3171115-1797045235): drt 0, check_dr
 - 2026-12-11 21:40 PST FLEET epyc14 scratch2 free 147 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 21:40 PST FLEET memguard: epyc9 MemAvailable 58 GB < 70: paused (never killed) PAUSED ac2026f7450e otc-3267832-8992 HEAD-FIX 13.3 GB; unpaused above 100 GB
 - 2026-12-11 21:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1731 run/ctree=10 1 ] follower[2 0 ] T3cut[done cut fixed workers: 138 390 373 18]
+- 2026-12-11 21:40 PST FLEET watch: epyc9 MemAvailable 5.0% (line 6%, level 1). Top 3 by memory: 83 GB /tiles_chainSb_tiles_plan paused=false oth-ubuntu-3159950-1797045199;47 GB /otc-3055999-25116 paused=true oth-ubuntu-2223364-1797042296;46 GB /prd-s2eco-dp_hd_lep0N-2384300 paused=false oth-ubuntu-1596025-1797040164; No action by me.
