@@ -1,52 +1,53 @@
 lane	die	classes	agent	last_post	status	integrator	evidence
 QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-09 04:40	live	QC-PUB	post 2026-12-09 04:40
-AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-12 08:45	live	COORD	post 2026-12-12 08:45
-FLEET-OPS-R	FLEET		-	2026-12-12 11:05	live	COORD	post 2026-12-12 11:05
+AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-12 12:00	live	COORD	post 2026-12-12 12:00
+FLEET-OPS-R	FLEET		-	2026-12-12 12:05	live	COORD	post 2026-12-12 12:05
 HOST-WATCH			-	2026-12-12 10:04	live	COORD	post 2026-12-12 10:04
 MERGED-DRC			-	2026-12-07 09:21	live-with-jobs	COORD	running unit or container, last post 2026-12-07 09:21
-NOPROG-FIX-1115			-	2026-12-12 10:52	live	COORD	post 2026-12-12 10:52
-OPS-WRITEUP			-	2026-12-12 10:19	live	COORD	post 2026-12-12 10:19
+NOPROG-FIX-1115			-	2026-12-12 11:53	live	COORD	post 2026-12-12 11:53
+NOPROG-WATCHDOG			-	2026-12-12 11:31	live	COORD	post 2026-12-12 11:31
+OPS-WRITEUP			-	2026-12-12 11:18	live	COORD	post 2026-12-12 11:18
 PRECHECK-1119			-	2026-12-12 09:29	live	COORD	post 2026-12-12 09:29
-SMELL-WATCH			-	2026-12-12 11:02	live	COORD	post 2026-12-12 11:02
+SMELL-WATCH			-	2026-12-12 12:01	live	COORD	post 2026-12-12 12:01
+explorer-store-r1			-	2026-12-10 03:21	live-with-jobs	COORD	running unit or container, last post 2026-12-10 03:21
 kw43-wave-1109n			-	2026-12-09 22:57	live-with-jobs	COORD	running unit or container, last post 2026-12-09 22:57
 PLACE-S81-LEAF	S81	lane id added 12-11 (COORD)	aa015053fa15943ba	2026-12-12 10:51	live	COORD	post 2026-12-12 10:51
 QC-KEEPOUT	QC	lane id added 12-11 (COORD)	a1f7efe2e7539b607	2026-12-12 09:58	live	QC-PUB	post 2026-12-12 09:58
-QC-CL622B	QC	lane id added 12-11 (COORD)	abf8c0026509c244d	2026-12-12 01:16	live-with-jobs	QC-PUB	running unit or container, last post 2026-12-12 01:16
+QC-CL622B	QC	lane id added 12-11 (COORD)	abf8c0026509c244d	2026-12-12 11:58	live	QC-PUB	post 2026-12-12 11:58
 KV-AREA-HUB	KV	lane id added 12-11 (COORD)	ae4d82f17a5be4210	2026-12-12 09:19	live	COORD	post 2026-12-12 09:19
-KV-AREA	KV	lane id added 12-11 (COORD)	a7721fd6e05af3124	2026-12-12 05:17	live	COORD	post 2026-12-12 05:17
 PLACE-HEAD	HEAD	lane id added 12-11 (COORD)	acf211f229ab4fc71	2026-12-12 01:12	live-with-jobs	COORD	running unit or container, last post 2026-12-12 01:12
-DIE-ASSEMBLY	ALL	lane id added 12-11 (COORD)	a377f0b88273b7e5b	2026-12-12 11:04	live	COORD	post 2026-12-12 11:04
+DIE-ASSEMBLY	ALL	lane id added 12-11 (COORD)	a377f0b88273b7e5b	2026-12-12 12:05	live	COORD	post 2026-12-12 12:05
 HEAD-LEP0N	HEAD	lane id added 12-11 (COORD)	a40509ac2803f5ca1	2026-12-12 08:26	live	COORD	post 2026-12-12 08:26
 ROUTED-FAILS		lane id added 12-11 (COORD R47)	a0ead74f0a7db294c		live-with-jobs	COORD	running unit or container, last post none
-S81-GRT-OVERFLOW	S81	lane id added 12-11 (COORD R47)	ae7d1ded131fb6b1c	2026-12-12 05:20	live	COORD	post 2026-12-12 05:20
 KV-HG-REBUILD	KV	lane id added 12-11 (COORD R47)	a1a5c82194d1b7ff6	2026-12-12 08:46	live	COORD	post 2026-12-12 08:46
 S81-SVC-PLANROWS	S81	lane id added 12-11 (COORD R47)	aba85b0cb6bc0d494	2026-12-11 18:42	live-with-jobs	COORD	running unit or container, last post 2026-12-11 18:42
 S81-DEAD-RESUME	S81	lane id added 12-11 (COORD R47)	a0873036ef0bcbe1d	2026-12-11 19:02	live-with-jobs	COORD	running unit or container, last post 2026-12-11 19:02
 QC-SWEEP-FIX	QC	lane id added 12-11 (COORD)	a44302067a41d9389	2026-12-12 09:25	live	QC-PUB	post 2026-12-12 09:25
 ATTEND			-	2026-12-10 21:17	live-with-jobs	COORD	running unit or container, last post 2026-12-10 21:17
-AUTO-CLOSE			-	2026-12-12 10:51	live	COORD	post 2026-12-12 10:51
+AUTO-CLOSE			-	2026-12-12 11:15	live	COORD	post 2026-12-12 11:15
 CODEX-DSDV-XOUT-1212			-	2026-12-12 06:24	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 CODEX-R52-FOLLOWUP			-	2026-12-12 09:07	live	COORD	post 2026-12-12 09:07
 CODEX-S81-WALL-1212	S81		-	2026-12-12 07:06	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 CODEX-SEAM-1212			-	2026-12-12 10:31	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-CODEX-VISUAL-1212			-	2026-12-12 10:50	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
-CODEX-VISUAL-REVIEW			-	2026-12-12 11:06	live	COORD	post 2026-12-12 11:06
+CODEX-VISUAL-1212			-	2026-12-12 11:54	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
+CODEX-VISUAL-REVIEW			-	2026-12-12 12:02	live	COORD	post 2026-12-12 12:02
 COL-CREDIT			-	2026-12-12 09:24	live	COORD	post 2026-12-12 09:24
 COL-FP			-	2026-12-12 04:47	live-with-jobs	COORD	running unit or container, last post 2026-12-12 04:47
-COORD			-	2026-12-12 11:06	live	COORD	post 2026-12-12 11:06
+COORD			-	2026-12-12 12:06	live	COORD	post 2026-12-12 12:06
 DIE-QC	QC		-	2026-12-12 09:22	live	QC-PUB	post 2026-12-12 09:22
 DIE-S1-OTHERS			-	2026-12-12 07:44	live	COORD	post 2026-12-12 07:44
 HEAD-STA	HEAD		-	2026-12-12 08:12	live	COORD	post 2026-12-12 08:12
 KV-DISPATCH	KV		-	2026-12-12 09:12	live	COORD	post 2026-12-12 09:12
+KV-LANE	KV		-	2026-12-12 12:05	live	COORD	post 2026-12-12 12:05
 KV-PC	KV		-	2026-12-11 05:52	live-with-jobs	COORD	running unit or container, last post 2026-12-11 05:52
 KV-PVPC	KV		-	2026-12-12 09:04	live	COORD	post 2026-12-12 09:04
 LEAF-REFUSED			-	2026-12-09 01:06	live-with-jobs	COORD	running unit or container, last post 2026-12-09 01:06
+OPS-LANE			-	2026-12-12 12:10	live	COORD	post 2026-12-12 12:10
 ORPHAN-WATCH			-	2026-12-12 09:17	live	COORD	post 2026-12-12 09:17
 PLACE-KV	KV		-	2026-12-12 08:00	live	COORD	post 2026-12-12 08:00
 PLACE-S81-SVC	S81		-	2026-12-12 08:37	live	COORD	post 2026-12-12 08:37
 PLATEAU-ACT			-	2026-12-12 11:02	live	COORD	post 2026-12-12 11:02
 PROGRESS-WATCH			-	2026-12-12 09:42	live	COORD	post 2026-12-12 09:42
-QC-CLOCK-CD	QC		-	2026-12-12 05:43	live	QC-PUB	post 2026-12-12 05:43
 QC-FLOORPLAN	QC		-	2026-12-12 06:08	live	QC-PUB	post 2026-12-12 06:08
 QC-PLACE	QC		-	2026-12-12 09:13	live	QC-PUB	post 2026-12-12 09:13
 RECORDS-HYGIENE			-	2026-12-12 07:28	live	COORD	post 2026-12-12 07:28
@@ -54,8 +55,10 @@ REVIEW-R52-codex-1212			-	2026-12-12 07:09	live	COORD	post 2026-12-12 07:09
 S81-COLMERGE	S81		-	2026-12-12 10:31	live	COORD	post 2026-12-12 10:31
 S81-DISPATCH	S81		-	2026-12-11 00:27	live-with-jobs	COORD	running unit or container, last post 2026-12-11 00:27
 S81-DSDV-REBUILD	S81		-	2026-12-12 09:13	live	COORD	post 2026-12-12 09:13
+S81-LANE	S81		-	2026-12-12 12:00	live	COORD	post 2026-12-12 12:00
 S81-SERDES-1207	S81		-	2026-12-12 02:55	live-with-jobs	COORD	running unit or container, last post 2026-12-12 02:55
 S81-SVC	S81		-	2026-12-12 09:03	live	COORD	post 2026-12-12 09:03
 S81-WIDEN-BIND	S81		-	2026-12-12 03:21	live-with-jobs	COORD	running unit or container, last post 2026-12-12 03:21
+SIGN-S81	S81		-	2026-12-11 00:27	live-with-jobs	COORD	running unit or container, last post 2026-12-11 00:27
 SIGNED-DRC-SWEEP2			-	2026-12-12 08:42	live	COORD	post 2026-12-12 08:42
 rt-data			-	2026-12-11 11:41	live-with-jobs	COORD	running unit or container, last post 2026-12-11 11:41
