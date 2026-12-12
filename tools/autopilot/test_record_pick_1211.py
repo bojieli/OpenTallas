@@ -40,9 +40,35 @@ def test_a_held_record_is_never_cited_while_an_unheld_one_exists():
     assert rows[0]["record"][:1] == "a"
 
 
-def test_documented_gap_equal_evidence_records_without_die_bound_are_ordered_by_lowest_record_id():
-    # KNOWN GAP (EXPORT-GATE 12-11, recorded, not changed): with no DIE-BOUND row and equal evidence flags, tally() cites the record with the LOWEST
-    # record id, not the newest and not the one with stronger evidence beyond the timing / DRC flags.  Change this test with the rule if it is ever fixed.
-    newer_low_id, older_high_id = it("a", "1", "True", generated="2026-12-11"), it("b", "2", "True", generated="2026-12-01")
-    assert S.tally([older_high_id, newer_low_id], CACHE)[0]["record"][:1] == "a"
-    assert S.tally([newer_low_id, older_high_id], CACHE)[0]["record"][:1] == "a"      # input order does not matter
+def test_r49_21_equal_evidence_picks_the_newest_record_then_the_lowest_id():
+    # replaces the documented gap above: evidence first (timing, DRC), then the newest `generated`, then the record id
+    new_high_id = it("b", "2", "True", generated="2026-12-11T10:00:00")
+    old_low_id = it("a", "1", "True", generated="2026-12-01T10:00:00")
+    assert S.tally([old_low_id, new_high_id], CACHE)[0]["record"][:1] == "b"
+    assert S.tally([new_high_id, old_low_id], CACHE)[0]["record"][:1] == "b"
+    same_time = [it("b", "2", "True", generated="2026-12-11T10:00:00"), it("a", "1", "True", generated="2026-12-11T10:00:00")]
+    assert S.tally(same_time, CACHE)[0]["record"][:1] == "a"                    # equal time: the lowest id
+    no_time = [it("b", "2", "True"), it("a", "1", "True")]
+    assert S.tally(no_time, CACHE)[0]["record"][:1] == "a"                      # older tiers files without the column keep the old order
+
+
+def test_r49_21_evidence_still_outranks_age():
+    strong_old = it("a", "1", "True", generated="2026-12-01T10:00:00", routed_timing_evidence="True", routed_drc_evidence="True")
+    weak_new = it("b", "2", "True", generated="2026-12-11T10:00:00", routed_timing_evidence="False", routed_drc_evidence="True")
+    assert S.tally([weak_new, strong_old], CACHE)[0]["record"][:1] == "a"
+
+
+def test_r49_21_legacy_listed_unit_keeps_the_old_order_until_bound(tmp_path):
+    new_high_id = it("b", "2", "True", generated="2026-12-11T10:00:00")
+    old_low_id = it("a", "1", "True", generated="2026-12-01T10:00:00")
+    assert S.tally([old_low_id, new_high_id], CACHE, legacy_pick={("KV", "a")})[0]["record"][:1] == "a"      # listed: lowest id as before
+    assert S.tally([old_low_id, new_high_id], CACHE, legacy_pick={("KV", "zzz")})[0]["record"][:1] == "b"    # not listed: newest
+    # DIE-BOUND still overrides a listed unit
+    assert S.tally([old_low_id, new_high_id], CACHE, bound={("KV", "a"): "2" * 64}, legacy_pick={("KV", "a")})[0]["record"][:1] == "b"
+
+
+def test_r49_21_legacy_file_reader(tmp_path):
+    p = tmp_path / "RECORD-PICK-LEGACY.tsv"
+    p.write_text("# why\ndie\tunit\twhy\nS81\tot_x\tR49-21\nKV\tkv3_y\tR49-21\n\n")
+    assert S.legacy_picks(p) == {("S81", "ot_x"), ("KV", "kv3_y")}
+    assert S.legacy_picks(tmp_path / "missing.tsv") == set()

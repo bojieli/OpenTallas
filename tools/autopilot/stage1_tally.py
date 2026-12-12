@@ -205,7 +205,27 @@ def export_only(c, held):
     return not any(k in why for k in EXPORT_ONLY_NOT) and not is_held(c, held)
 
 
-def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None):
+def pick_record(cite, legacy=False):
+    """R49-21 (COORD): the record a unit cites among its candidates.  Evidence first (routed timing, then routed DRC), then the NEWEST record
+    (its `generated` time), then the record id as the last tie-break.  legacy=True (a unit listed in lanes/RECORD-PICK-LEGACY.tsv: the 113 units
+    whose published row would change with the newest pick, 12-12) keeps the OLD order, evidence then the lowest record id, until RECORDS-HYGIENE
+    binds the unit explicitly with DIE-BOUND.  A DIE-BOUND database narrows `cite` before this is called and still overrides."""
+    cands = sorted(cite, key=lambda c: c.get("record") or "")                               # last tie-break: record id
+    if not legacy:
+        cands.sort(key=lambda c: c.get("generated") or "", reverse=True)                     # newest first (stable: ties keep the id order)
+    cands.sort(key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES))
+    return cands[0] if cands else {}
+
+
+def legacy_picks(path):
+    """lanes/RECORD-PICK-LEGACY.tsv  die <tab> unit <tab> why  -> {(die, unit)}"""
+    try:
+        return {(f[0], f[1]) for f in (ln.rstrip("\n").split("\t") for ln in open(path) if ln.strip() and not ln.startswith(("#", "die\t"))) if len(f) >= 2}
+    except OSError:
+        return set()
+
+
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset()):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
@@ -246,8 +266,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 if alt:                                      # the bound database is signed but carries no routed evidence of its own
                     cite, basis = alt, SIGNOFF
             cite = [c for c in cite if want and (c.get("odb_sha256") or "") == want] or cite
-            best = sorted(cite, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
-            best = best[0] if best else {}
+            best = pick_record(cite, legacy=(short, key) in legacy_pick)
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
@@ -429,7 +448,7 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
-PUBLISH_INPUTS = ("COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
                   "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv")
 
 
@@ -657,7 +676,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases)
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases, legacy_pick=legacy_picks(lanes / "RECORD-PICK-LEGACY.tsv"))
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
