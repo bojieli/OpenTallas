@@ -137094,3 +137094,4 @@ intel3: ok
 - 2026-12-12 12:19 PST DONE 12:18 hourly: 639 any / 495 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 12:20 PST FLEET epyc8 disk 12:20 PST: 98% used, 157 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 12:20 PST FLEET epyc14 MemAvailable 113 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 12:20 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
