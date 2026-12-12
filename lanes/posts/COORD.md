@@ -4259,3 +4259,4 @@
 - 2026-12-12 12:46 PST FLEET epyc7 mem trace: MemAvailable 256 GB at 20:46:03Z
 - 2026-12-12 12:50 PST FLEET epyc8 disk 12:50 PST: 98% used, 156 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 12:50 PST FLEET epyc14 scratch2 free 135 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 12:51 PST FLEET die-memwatch: epyc9 MemAvailable 6% (62 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1277833-1797090180;ot-heavy-exit oth-ubuntu-1289096-1797090194;ot-heavy-exit oth-ubuntu-1299555-1797090211;ot-heavy-exit oth-ubuntu-1309265-1797090227;]; largest resident containers: otc-2636341-28296 45.69GiB;prd-s2eco-dp_eng__t1-945000 45GiB;prd-s2eco-dp_dsdv_slice_lepw_mus_LP__t2-2367953 45.88GiB;otc-2871445-12458 41.36GiB;prd-s2eco-dp_ot_s81sl_leaf__t12-2508338 42.48GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
