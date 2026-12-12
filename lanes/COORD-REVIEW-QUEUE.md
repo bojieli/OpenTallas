@@ -134497,3 +134497,5 @@ intel3: ok
 - 2026-12-12 06:30 PST FLEET epyc8 disk 06:30 PST: 96% used, 357 GB free
 - 2026-12-12 06:30 PST FLEET epyc14 scratch2 free 180 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 06:30 PST FLEET epyc7 mem trace: MemAvailable 381 GB at 14:30:25Z
+- 2026-12-12 06:30 PST SMELL [SMELL-WATCH -> KV-INT-R3, NOPROG-FLOW-RESUME, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hg_v1 5_1_grt [GRT] intel2: overflow 2181 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5d/kv3_hg_v1__r88f4bfb40/work/gen/kv3_hg_v1__r88f4bfb40/smell_review/5_1_grt-1212-0630PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
