@@ -3155,3 +3155,4 @@
   intel2 | 567 / 1007 | 483 | 62.05 / 112 | 54 / 224 | -
 - 2026-12-11 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc7 wrote 105 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-11 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CLOCK-GAPS2 on epyc7 wrote 144 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-11 17:26 PST NEEDS-ACTION [OT-TOOLS-SYNC -> RT_LAUNCH_TREE.SH] rt/current replay FAILED on main be02e695770f, current stays ce2e03525e02 (attempt 1/3): tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b, tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design
