@@ -4048,3 +4048,4 @@
 - 2026-12-12 09:08 PST FLEET epyc7 mem trace: MemAvailable 206 GB at 17:08:25Z
 - 2026-12-12 09:09 PST FLEET epyc7 MemAvailable 149 GB < 150: PAUSED e874240c71d9 otc-234175-15615 2.9 GB started 2026-12-12T17:09:41.595192826Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:10 PST FLEET epyc8 disk 09:10 PST: 98% used, 185 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 09:10 PST FLEET epyc14 MemAvailable 32 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
