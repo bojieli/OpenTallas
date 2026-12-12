@@ -312,3 +312,5 @@
 - 2026-12-12 09:39 PST DONE [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3565675-1797096883 on ubuntu: rc=0 after 274 s, ended 09:39:08, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/align.log, cmd: --mem 32 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c set -eu
   check_landings() {
 - 2026-12-12 09:40 PST DONE [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-435601-1797096634 on ubuntu: rc=0 after 580 s, ended 09:40:04, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/leaf/branch/t66/replay.ot, cmd: --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/leaf/branch/t66 --hosts epyc13 --max-wait 180 -- bash r
+- 2026-12-12 09:40 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3666848-1797097168 on ubuntu: rc=1 after 82 s, ended 09:40:44, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/qualified.log, cmd: --mem 26 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c set -eu
+  bash run.sh qualif | class=TOOL-TRACEBACK cause=Error: qcheck.tcl, 14 DRT-0405

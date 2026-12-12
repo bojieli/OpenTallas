@@ -136527,3 +136527,7 @@ intel3: ok
 - 2026-12-12 09:39 PST FLEET epyc7 MemAvailable 109 GB < 150: PAUSED cec9461d3f7c otc-1029693-11288 2.0 GB started 2026-12-12T17:39:05.743687537Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:40 PST FLEET epyc8 disk 09:40 PST: 98% used, 198 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 09:40 PST FLEET epyc14 MemAvailable 83 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 09:40 DIE-QC epyc14 scratch2 free 188 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 09:40 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3666848-1797097168 on ubuntu: rc=1 after 82 s, ended 09:40:44, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/qualified.log, cmd: --mem 26 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c set -eu
+  bash run.sh qualif | class=TOOL-TRACEBACK cause=Error: qcheck.tcl, 14 DRT-0405
+- 2026-12-12 09:40 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
