@@ -110,3 +110,4 @@
 - 2026-12-10 06:43 PST DONE [DIE-QC] ot-run oth-ubuntu-1939303-1796913448 on tolerant-swine: rc=0 after 396 s, ended 06:43:52, log none, cmd: --hosts epyc13 --threads 1 --mem 8 --disk 4 --max-wait 300 --dir /srv/opentallas-scratch2/claude/DIE-QC/qc8r_archive_recovery_1210 --stage e
 - 2026-12-10 09:01 PST DONE [DIE-QC] ot-push-main otpush-civil-redfish-2177332 on civil-redfish: rc=0 after 0 s, ended 17:01:05, log none, cmd: ot-push-main --help
 - 2026-12-10 09:01 PST DONE [DIE-QC] ot-push-main otpush-civil-redfish-2179808 on civil-redfish: rc=0 after 23 s, ended 17:01:32, log none, cmd: ot-push-main 
+- 2026-12-11 18:41 PST DONE [DIE-QC] ot-push-main otpush-civil-redfish-1809124 on civil-redfish: rc=0 after 32 s, ended 02:41:38, log none, cmd: ot-push-main 
