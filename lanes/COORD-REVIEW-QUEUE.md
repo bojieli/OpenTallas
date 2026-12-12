@@ -133903,3 +133903,4 @@ intel3: ok
 - 2026-12-12 03:48 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 2 event(s): kv3_io_cor_v1 STAGE-1 ROUTED (not signed off; timing is stage 2) job 06165290ad25; kv3_io_cor_v1 STAGE-2 LAUNCHED (timing pass of the ROUTED kit)
 - 2026-12-12 03:48 PST FLEET epyc7 mem trace: MemAvailable 273 GB at 11:48:57Z
 - 2026-12-12 03:49 PST FLEET load table: 2026-12-12T11:49:43Z | intel2 144.37/112 256GB free disk 84% used | epyc7 125.20/96 307GB free disk 89% used | epyc8 69.20/96 408GB free disk 95% used | epyc9 110.16/96 358GB free disk 80% used | epyc10 191.83/96 340GB free disk 81% used | epyc13 99.02/96 554GB free disk 85% used | epyc14 64.30/96 131GB free disk 98% used | intel3 200.95/112 111GB free disk 83% used
+- 2026-12-12 03:50 PST FLEET epyc8 disk 03:50 PST: 95% used, 433 GB free
