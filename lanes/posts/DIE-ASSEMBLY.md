@@ -284,3 +284,4 @@
   ctl 468,616,010B -> 230,369 -> 271,328 (21.1 MB) d4fd3aa2fb83 covered_pin 4,643
   hd_lep0N_w_part 467,509,860B -> 468,119 -> 842,622 (55.7 MB) cdeb552a290b covered_pin 5,890
   All files 19.6x-51x smaller than raw; all 18 .lef files pass read_lef (not yet re-verified this round, will confirm before handoff completes). Files: epyc13 DIE-S1-OTHERS/abs_compact/<module>_C.lef. Combined with the first 4 (st_turn, spn_end_strip, mesh_ep, host_nstrip), all 22 modules behind the 40 DRT-0073 pins now have compacted+via-landing-clipped abstracts ready for PLACE-HEAD's swapMaster+gate test.
+- 2026-12-12 01:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=4712 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 487 851 851 8]
