@@ -108,7 +108,7 @@ class DiskReservation(unittest.TestCase):
         tool.chmod(0o755)
         (root / 'pgrep').write_text('#!/bin/sh\nexit 1\n')
         (root / 'pgrep').chmod(0o755)
-        (root / 'docker').write_text('#!/bin/sh\ncase "$*" in *cont-paused*) echo true;; *) echo false;; esac\n')
+        (root / 'docker').write_text('#!/bin/sh\ncase "$*" in *cont-paused*) echo "true running";; *) echo "false running";; esac\n')
         (root / 'docker').chmod(0o755)
         for i, (key, name) in enumerate([('a', 'cont-paused'), ('b', 'cont-running'), ('c', '')], 1):
             cg = root / 'cgroup' / key
@@ -126,6 +126,36 @@ class DiskReservation(unittest.TestCase):
         self.assertIn('DIEDISK oth-b.scope 60', r.stdout)      # running container: charged
         self.assertIn('DIEDISK oth-c.scope 60', r.stdout)      # no container name: charged as before
         self.assertEqual(self.reserved(r.stdout), 120)
+
+    def test_removing_container_and_old_containerless_scopes_are_not_charged(self):
+        root = self.jobs
+        tool = root / 'systemctl'
+        tool.write_text('#!/bin/sh\ncase "$*" in\n*list-units*) printf "oth-a.scope active\\noth-b.scope active\\noth-c.scope active\\noth-d.scope active\\n";;\n'
+                        '*ControlGroup*) case "$*" in *oth-a*) echo /a;; *oth-b*) echo /b;; *oth-c*) echo /c;; *oth-d*) echo /d;; esac;;\n'
+                        '*ActiveEnter*) case "$*" in *oth-d*) echo 4990000000;; *) echo 1000000;; esac;;\nesac\n')
+        tool.chmod(0o755)
+        (root / 'pgrep').write_text('#!/bin/sh\nexit 1\n')
+        (root / 'pgrep').chmod(0o755)
+        (root / 'docker').write_text('#!/bin/sh\ncase "$*" in *cont-rm*) echo "false removing";; *) echo "false running";; esac\n')
+        (root / 'docker').chmod(0o755)
+        (root / 'proc').mkdir(exist_ok=True)
+        (root / 'proc' / 'uptime').write_text('5000.00 100.00\n')
+        # a: removing container; b: running container; c: no container, 83 min old; d: no container, 10 s old
+        for i, (key, name) in enumerate([('a', 'cont-rm'), ('b', 'cont-run'), ('c', ''), ('d', '')], 1):
+            cg = root / 'cgroup' / key
+            cg.mkdir(parents=True)
+            (cg / 'cgroup.procs').write_text(str(i))
+            proc = root / 'proc' / str(i)
+            proc.mkdir(parents=True)
+            (proc / 'environ').write_bytes(b'OT_HEAVY_PRIO=die\0OT_HEAVY_DISK_GB=60\0')
+            (proc / 'cwd').symlink_to('/run/' + key)
+            (proc / 'cmdline').write_bytes(b'docker\0run\0--name\0' + name.encode() + b'\0img\0' if name else b'bash\0x\0')
+        script = m.DIE_DISK_UNITS_SH.replace('/sys/fs/cgroup', str(root / 'cgroup')).replace('/proc/', str(root / 'proc') + '/')
+        r = subprocess.run(['bash', '-c', script], env=dict(os.environ, PATH=str(root) + ':' + os.environ['PATH']), text=True, capture_output=True, check=True)
+        self.assertNotIn('DIEDISK oth-a.scope', r.stdout)
+        self.assertIn('DIEDISK oth-b.scope 60', r.stdout)
+        self.assertNotIn('DIEDISK oth-c.scope', r.stdout)
+        self.assertIn('DIEDISK oth-d.scope 60', r.stdout)
 
     def test_queued_launchers_are_reserved_and_active_pid_is_not_charged_twice(self):
         root = self.jobs
@@ -370,6 +400,8 @@ class RunningCharge(unittest.TestCase):
         for pid in (10, 11, 20):
             (root / 'proc' / str(pid)).mkdir(parents=True)
             (root / 'proc' / str(pid) / 'environ').write_bytes(b'OT_HEAVY_PRIO=die\0OT_HEAVY_DISK_GB=20\0')
+            if pid in (10, 11):    # a scope with a live container (an old scope with NO container is not charged: see the removing/containerless test)
+                (root / 'proc' / str(pid) / 'cmdline').write_bytes(b'docker\0run\0--name\0c%d\0img\0' % pid)
         (root / 'proc' / 'uptime').write_text('8600.25 1.0\n')
         script = m.DIE_DISK_UNITS_SH.replace('/sys/fs/cgroup', str(root / 'cgroup')).replace('/proc/', str(root / 'proc') + '/')
         r = subprocess.run(['bash', '-c', script], env=dict(os.environ, PATH=str(root) + ':' + os.environ['PATH']),
