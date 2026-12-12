@@ -3523,6 +3523,33 @@ HELD_FILE = os.path.expanduser("~/.config/ot-run/held_hosts")
 # MEMORY hold on a host that has its stated size plus the earlyoom margin free.  Other holds (drain, reserve, head route) still bind.
 TOP_CLASS_RE = re.compile(r"hd_lep0N|sle_ctl__|sle_su_c|slw_su_c|ATTEND/cl19|ATTEND/slectl|HEAD-LEP0N")
 TOP_MARGIN_GB = 30
+# FLEET-OPS-R 12-12 (COORD R52, "Set B/Set C" never_pause gap): the memory-availability and paused-memory admission
+# holds (ot_fairshare.py hold_lines(), ~/.config/ot-fairshare/conf.json's mem_hold_gb/hub_hold_gb/paused_hold_gb) have
+# no per-job visibility of their own -- they can only hold or not hold an entire HOST.  A lane on fairshare's
+# never_pause list (protected from being PAUSED once running) got no matching benefit at ADMISSION time: it could
+# only bypass a host-level hold here via the separate, hardcoded TOP_CLASS_RE above.  Fold the SAME never_pause list
+# fairshare itself reads into this same bypass, instead of adding a second, unsynced list.
+FAIRSHARE_CONF = os.path.join(os.environ.get("OT_FAIRSHARE_CONF", os.path.expanduser("~/.config/ot-fairshare")), "conf.json")
+
+
+def never_pause_patterns(now=None):
+    """-> [str, ...] active (non-expired) substrings from fairshare's own never_pause list; same shape/expiry rule as
+    ot_fairshare.py's active_never_pause() (a plain string, or {"m": substring, "until": epoch s}).  Never raises:
+    a missing/unreadable/malformed conf.json yields no patterns (fail closed: this only WIDENS admission, so an
+    empty list here simply falls back to TOP_CLASS_RE-only behavior, same as before this change)."""
+    now = time.time() if now is None else now
+    try:
+        entries = json.loads(open(FAIRSHARE_CONF).read() or "{}").get("never_pause") or []
+    except (OSError, ValueError):
+        return []
+    out = []
+    for e in entries:
+        if isinstance(e, dict):
+            if e.get("m") and float(e.get("until", 0) or 0) > now:
+                out.append(str(e["m"]))
+        elif e:
+            out.append(str(e))
+    return out
 
 
 def host_free_gb(host):
@@ -3537,12 +3564,18 @@ def host_free_gb(host):
 
 def top_class_exempt(held, hosts, cmd, d, mem, free=host_free_gb):
     """held-hosts dict without the memory holds this job may pass"""
-    if not held or not TOP_CLASS_RE.search(" ".join(map(str, cmd or [])) + " " + str(d or "")):
+    if not held:
+        return held
+    hay = " ".join(map(str, cmd or [])) + " " + str(d or "")
+    top = bool(TOP_CLASS_RE.search(hay))
+    never = next((p for p in never_pause_patterns() if p in hay), None)
+    if not top and not never:
         return held
     out = dict(held)
     for h in hosts:
         if "FAIRSHARE-MEM" in out.get(h, "") and free(h) >= float(mem or 0) + TOP_MARGIN_GB:
-            print(f"ot-run: TOP-CLASS: {h} is on a memory hold but has >= {mem} + {TOP_MARGIN_GB} GB free: admitted past the hold", file=sys.stderr)
+            why = "TOP-CLASS" if top else f"NEVER-PAUSE ({never!r})"
+            print(f"ot-run: {why}: {h} is on a memory hold but has >= {mem} + {TOP_MARGIN_GB} GB free: admitted past the hold", file=sys.stderr)
             del out[h]
     return out
 
