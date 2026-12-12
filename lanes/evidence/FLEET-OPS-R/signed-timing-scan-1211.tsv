@@ -1,0 +1,294 @@
+# RECORDS-HYGIENE 12-11 read-only scan of signoff.json timing fields of the 401 signed units (checks.setup_tt, checks.hold_ff; no re-run). Bar: TT wns >= -42 ps, internal hold >= 0. hold_ff.wns_ps < 0 with verdict PASS and port_only_needs_parent=True is a port-only advisory (260 units), not internal.
+die	unit	record12	file_verdict	tt_wns_ps	tt_verdict	hold_wns_ps	hold_verdict	port_only_needs_parent	flag
+HEAD	hd_ctl	787a60c16d8b	SIGNED	-32.51	FAIL	-113.7	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+HEAD	hd_ctl_e	3d80ec4b7ac4	SIGNED	71.46	PASS	-131.62	PASS	True	port-only-negative
+HEAD	hd_ctl_n	18ebd698685e	SIGNED	68.35	PASS	-67.63	PASS	True	port-only-negative
+HEAD	hd_host_e	949fb7abdd96	SIGNED	-9.76	FAIL	-74.77	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+HEAD	hd_host_n	528411a54845	SIGNED	112.85	PASS	-121.23	PASS	True	port-only-negative
+HEAD	hd_host_w	3e26fb0f8889	SIGNED	34.55	PASS	-107.99	PASS	True	port-only-negative
+HEAD	hd_mesh_e	2a90da9d759b	SIGNED	148.49	PASS	-128.08	PASS	True	port-only-negative
+HEAD	hd_serdes	21e7976d0978	SIGNED	51.75	PASS	-51.94	PASS	True	port-only-negative
+HEAD	hd_spn	7b926563b7df	SIGNED	119.72	PASS	-113.57	PASS	True	port-only-negative
+HEAD	hd_spn_end	3ff79459a9b2	SIGNED	142.68	PASS	-120.63	PASS	True	port-only-negative
+HEAD	hd_spn_eshim_rx	9076458a6715	SIGNED	166.31	PASS	-86.36	PASS	True	port-only-negative
+HEAD	hd_spn_eshim_tx	30e8ca3b116b	SIGNED	149.52	PASS	-70.84	PASS	True	port-only-negative
+HEAD	hd_spn_wshim_rx	de6f406e96db	SIGNED	182.4	PASS	-73.37	PASS	True	port-only-negative
+HEAD	hd_spn_wshim_tx	eb868f24a7b7	SIGNED	138.66	PASS	-79.76	PASS	True	port-only-negative
+HEAD	hd_st_k5	453211a09479	SIGNED	111.02	PASS	-86.95	PASS	True	port-only-negative
+HEAD	hd_st_m	46bd8815b9a7	SIGNED	139.23	PASS	-113.11	PASS	True	port-only-negative
+HEAD	hd_st_n3_transit	52aba0e8cf78	SIGNED	166.54	PASS	-94.27	PASS	True	port-only-negative
+HEAD	hd_st_n3_turn	58110f8e7940	SIGNED	161.02	PASS	-114.22	PASS	True	port-only-negative
+HEAD	hd_st_n4	d7513fa999da	SIGNED	136.97	PASS	-82.8	PASS	True	port-only-negative
+HEAD	hd_st_str	7f9e7b37d7dc	SIGNED	161.2	PASS	-87.24	PASS	True	port-only-negative
+HEAD	hd_st_turn	35246440dc92	SIGNED	101.3	PASS	-84.65	PASS	True	port-only-negative
+HEAD	hd_turn_a	b0b23db099a5	SIGNED	111.73	PASS	-101.29	PASS	True	port-only-negative
+HEAD	hd_turn_b	95c085d86ae3	SIGNED	29.89	PASS	-73.98	PASS	True	port-only-negative
+HEAD	ot_s81hd_he_epc	2d275b9fa9bf	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+HEAD	ot_s81hd_lep_pair	68e0bd3c34b6	SIGNED	13.98	PASS	-182.94	PASS	True	port-only-negative
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	067b8d620059	SIGNED	126.61	PASS	-18.53	PASS	True	port-only-negative
+KV	kv3_head_eighth_e5	0847ca16327a	LOCAL_PASS_NEEDS_PARENT	27.25	PASS	-2.73	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv3_head_eighth_e6	9884d136b1f7	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv3_io_ft_v1	4c335aadcbaa	SIGNED	86.28	PASS	-0.73	PASS	True	port-only-negative
+KV	kv3_phy	c493220dbad7	SIGNED	14.57	PASS	-34.33	PASS	True	port-only-negative
+KV	kv3_phy_v1	3fbc6ae7893c	SIGNED	-21.33	FAIL	-201.49	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+KV	kv3_sys_SD	427a33134c0a	SIGNED	70.94	PASS	-15.17	PASS	True	port-only-negative
+KV	kv3_sys_SD_v1	6c7515ab2573	SIGNED	-23.31	FAIL	-1.26	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+KV	kv_cland_w1045_ns_ddbeb	850997925da1	SIGNED	162.25	PASS	-24.23	PASS	True	port-only-negative
+KV	kv_cland_w1057_ew_94a44	b21f134c5725	SIGNED	163.94	PASS	-30.52	PASS	True	port-only-negative
+KV	kv_cland_w1057_ns_94a44	07f54176b7dd	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w1063_ew_dbe00	79f5db0fcb36	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w1119_ew_86ca8	c53829042da6	SIGNED	153.39	PASS	-31.79	PASS	True	port-only-negative
+KV	kv_cland_w129_ew_7738e	2623a51acb0e	SIGNED	144.61	PASS	-29.84	PASS	True	port-only-negative
+KV	kv_cland_w144_ew_5f45d	b72bf07bc25c	SIGNED	144.2	PASS	-27.53	PASS	True	port-only-negative
+KV	kv_cland_w145_ew_8341d	57b69e041681	SIGNED	145.73	PASS	-30.45	PASS	True	port-only-negative
+KV	kv_cland_w1560_ew_0433f	371d66fe2695	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w175_ew_50ae4	b991448c6073	SIGNED	146.1	PASS	-28.76	PASS	True	port-only-negative
+KV	kv_cland_w257_ew_69586	e2c2e27d7fa7	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w257_ew_aee53	d3dd0b0ad994	SIGNED	145.21	PASS	-20.81	PASS	True	port-only-negative
+KV	kv_cland_w257_ns_69586	81b9446fdfcc	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w259_ns_a43af	a62a703d0f23	SIGNED	144.25	PASS	-29.98	PASS	True	port-only-negative
+KV	kv_cland_w259_ns_fce84	acc1c2624408	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w268_ns_6081a	fe7cd53a9fae	SIGNED	142.46	PASS	-26.88	PASS	True	port-only-negative
+KV	kv_cland_w268_ns_87877	7b579e03e254	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w269_ns_0fea0	e02f346a17d4	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w288_ns_ad575	dba66faeb668	SIGNED	15.62	PASS	-1.73	PASS	True	port-only-negative
+KV	kv_cland_w292_ew_81b3f	077416511f92	SIGNED	77.26	PASS	-25.35	PASS	True	port-only-negative
+KV	kv_cland_w292_ns_abd47	2f06e2c14edc	SIGNED	80.71	PASS	-34.88	PASS	True	port-only-negative
+KV	kv_cland_w294_ew_a7ae4	2ffedbfd2a48	SIGNED	66.43	PASS	-27.64	PASS	True	port-only-negative
+KV	kv_cland_w300_ew_ba263	e14172cd7d16	SIGNED	82.15	PASS	-29.32	PASS	True	port-only-negative
+KV	kv_cland_w300_ew_ebc75	da12cb1c4da0	SIGNED	81.84	PASS	-25.92	PASS	True	port-only-negative
+KV	kv_cland_w32_ns_58467	f1a9ad28f6b7	SIGNED	77.34	PASS	-18.04	PASS	True	port-only-negative
+KV	kv_cland_w33_ew_95a44	ef686a0afc61	SIGNED	74.34	PASS	-5.23	PASS	True	port-only-negative
+KV	kv_cland_w397_ns_ba458	e380717b6969	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w416_ns_b8e9d	8e0bb2631ddf	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w44_ew_aca8a	315168e59401	SIGNED	20.99	PASS	-8.69	PASS	True	port-only-negative
+KV	kv_cland_w523_ew_05742	dc1b5a977510	SIGNED	133.26	PASS	-31.54	PASS	True	port-only-negative
+KV	kv_cland_w523_ew_23deb	35962de1a8d6	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w523_ns_23deb	db4f94197251	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w524_ns_52911	7389421a8244	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w525_ns_4e51a	c60080e98350	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w544_ns_695d2	c0eddb7db517	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w549_ew_bf94f	167e76b5ca43	SIGNED	148.73	PASS	-28.1	PASS	True	port-only-negative
+KV	kv_cland_w549_ns_ebde9	8ad4f1a54043	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w550_ns_45e4b	8d2fde76eb57	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w553_ns_b2e63	fc1104c1860c	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w573_ns_a0a9f	3b7d5a177548	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w652_ns_2a350	cdd93cedfc02	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w653_ns_304c2	1f8c5ba7382c	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w65_ew_43b80	847f007e9b65	SIGNED	141.75	PASS	-31.82	PASS	True	port-only-negative
+KV	kv_cland_w672_ns_3ae78	105f23b6ea69	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w781_ns_9f2d9	3a5b50ded367	SIGNED	160.53	PASS	-27.74	PASS	True	port-only-negative
+KV	kv_cland_w800_ns_d4b51	d0aae0a9a43c	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	kv_cland_w83_ew_4b021	2b8d113b96fb	SIGNED	146.34	PASS	-32.12	PASS	True	port-only-negative
+KV	kv_cland_w909_ns_e56d0	ca5144896373	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	qkd_ectlk_q0	1aa977afa21d	SIGNED	135.86	PASS	-198.27	FAIL		HOLD-VERDICT-FAIL
+KV	qkd_ectlk_q3	52db648a299e	SIGNED	181.12	PASS	-72.89	PASS	True	port-only-negative
+KV	qkd_hr_core_prompt	946f696e11d2	LOCAL_PASS_NEEDS_PARENT	9.77	PASS	-79.64	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+KV	qkd_pv_fin_s8_pin	7b555c827fdc	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	cbf_q00__cl1b5a6458	38d05ccfc27a	NOT SIGNED	11.74	PASS	-108.15	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbf_q00__cl870de686	7c71191f6e94	NOT SIGNED	20.29	PASS	-93.31	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbf_q01	03c3dce09aab	SIGNED	36.52	PASS	-89.82	PASS	True	port-only-negative
+QC	cbf_q11	15c193dcb786	NOT SIGNED	3.31	PASS	-102.43	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q00__cld7bf7197	0571ad788f81	NOT SIGNED	18.91	PASS	-97.91	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q01__clab6e67f2	875626ff00fa	NOT SIGNED	-24.3	FAIL	-1.13	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q01__cld9ff4c40	7c9fe7a2c7d7	NOT SIGNED	32.61	PASS	-86.32	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q01__cldd6ea846	273349b0ca60	NOT SIGNED	36.65	PASS	-91.89	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q11__cl49ae4555	22a6e088994a	NOT SIGNED	-14.44	FAIL	-109.86	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbn_q11__cl5cc92dfe	021d73e9fb7c	NOT SIGNED	-40.47	FAIL	-91.02	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	cbx_q10__cl89936551	518b98c62631	NOT SIGNED						FILE-VERDICT-NOT SIGNED
+QC	cbx_q10__cl89936551_h	8cb18b0b8891	NOT SIGNED						FILE-VERDICT-NOT SIGNED
+QC	coll_ft__cl78c7b300	904039b0103e	SIGNED	125.97	PASS	-34.03	PASS	True	port-only-negative
+QC	coll_ft__cla4a25d77	0a7fe828ed95	LOCAL_PASS_NEEDS_PARENT	21.63	PASS	4.76	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+QC	coll_ftc	857dde4f8f78	SIGNED	-26.84	FAIL	-95.19	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	coll_ftm	0f1d5b026323	SIGNED	19.61	PASS	-108.38	PASS	True	port-only-negative
+QC	coll_ftn	1fd2c9326b65	SIGNED	33.17	PASS	-87.37	PASS	True	port-only-negative
+QC	coll_n	312ae84ad1cb	SIGNED	-13.14	FAIL	-124.65	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	coll_s	25c5a5e933aa	SIGNED	-9.73	FAIL	-171.72	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	glue	e8b5b633aae0	NOT SIGNED						FILE-VERDICT-NOT SIGNED
+QC	native59	8b6785622812	SIGNED	-20.43	FAIL	-112.14	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qc_cland_w515_n_d8_local32_codex	420af10bfb3b	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	31b1c0f304fb	SIGNED	29.1	PASS	-67.95	PASS	True	port-only-negative
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	5393f3cc97b2	SIGNED	28.36	PASS	-70.0	PASS	True	port-only-negative
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	e2ee495ebe50	SIGNED	27.01	PASS	-69.82	PASS	True	port-only-negative
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	1c5198fe4751	SIGNED	19.9	PASS	-61.76	PASS	True	port-only-negative
+QC	qfd_dv_s8_tap_bounded	cf4fd54c324d	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	qfd_qc_su_lane_w_l0	4dc9cb3e2bca	SIGNED	-14.96	FAIL	-33.15	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qfd_qc_su_lane_w_l1	9ebdfb0cb497	SIGNED	2.34	PASS	-33.34	PASS	True	port-only-negative
+QC	qfd_qc_su_lane_w_l2	37aae89dc162	SIGNED	-4.67	FAIL	-25.12	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qfd_qc_su_lane_w_l3	54c607cfa39a	SIGNED	7.12	PASS	-26.18	PASS	True	port-only-negative
+QC	qfd_qc_su_lane_w_l4	17914ea37794	SIGNED	-2.09	FAIL	-24.65	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qfd_qc_su_lane_w_l5	fb7286d5c2ce	SIGNED	-2.09	FAIL	-24.65	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qfd_qc_su_lane_w_l6	aff65014b60a	SIGNED	7.78	PASS	-26.37	PASS	True	port-only-negative
+QC	qfd_qc_su_lane_w_l7	a3eb8bd08900	SIGNED	-18.44	FAIL	-25.62	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	qfd_tile_nk_a0c	7741a831bcee	SIGNED	12.52	PASS	-81.07	PASS	True	port-only-negative
+QC	sle_cland_w120_s_s3	2678a57dbf36	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w2104_s_s34	16b41c3e51c6	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w257_e_s6	0ed09cc70ba7	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w269_w_s6	1d4c7bac2f73	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w457_e_s9	fadc54144b3f	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w457_s_s9	de5194336d91	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w517_n_s10_1	77ba33adcf1c	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w517_n_s10_2	268502bdae29	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w537_e_s10	5c44da5ff64a	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w537_s_s10	9e755ee4fad7	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w537_w_s10	be2dac2c93a0	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w653_w_s12	b16c486d98f3	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_cland_w94_s_s3	d6852fd77f5e	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sle_fe_v1__cl1cbb7497	376388636e98	SIGNED	34.56	PASS	-117.87	PASS	True	port-only-negative
+QC	sle_fe_v1__cl8210183c	5764ff4ba7fe	SIGNED	87.7	PASS	-112.41	PASS	True	port-only-negative
+QC	sle_fe_v3	ca8c2af01ce1	SIGNED	74.93	PASS	-144.95	PASS	True	port-only-negative
+QC	sle_fw_v1__cl9d029624	39afcd2837a3	NOT SIGNED	-4.17	FAIL	-116.85	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	sle_fw_v2__cl6740750e	da5b91f77fde	SIGNED	-37.62	FAIL	-47.05	FAIL		HOLD-VERDICT-FAIL,TT-VERDICT-FAIL(wns>=-42 bar met)
+QC	sle_fw_v2__cl69f5e854	e46ac11c7e70	NOT SIGNED						FILE-VERDICT-NOT SIGNED
+QC	sle_hc0__cl05696ed1	03c5d604402b	SIGNED	-16.95	FAIL	-127.45	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc0__cl929603c0__cl38badc56	825e4105f9d2	SIGNED	-17.87	FAIL	-151.09	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	6482948e9250	SIGNED	13.95	PASS	-219.87	PASS	True	port-only-negative
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	2f9273bc5c71	SIGNED	6.58	PASS	-132.31	PASS	True	port-only-negative
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	32da6c3b9dec	SIGNED	28.11	PASS	-157.07	PASS	True	port-only-negative
+QC	sle_hc1__cl22c1ff36__pve230954c	369a9d37a733	SIGNED	-1.52	FAIL	-113.73	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc1__cl22c1ff36__pve289215f	20ad6bea47ef	SIGNED	-18.83	FAIL	-110.34	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc1__cl7d360508__pv77c16c8a	5cc121ea8175	SIGNED	-35.97	FAIL	-86.7	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc1__cl7d360508__pv97423966	08b742ca653f	SIGNED	36.86	PASS	-99.92	PASS	True	port-only-negative
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	075969e2b8e1	SIGNED	-7.85	FAIL	-99.26	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	b1ae8764a1f8	SIGNED	45.14	PASS	-111.37	PASS	True	port-only-negative
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	5110ab0102f7	SIGNED	47.44	PASS	-85.18	PASS	True	port-only-negative
+QC	sle_hc2__clcc5e3e61	c33decc6573e	SIGNED	3.96	PASS	-105.16	PASS	True	port-only-negative
+QC	sle_sc_v1__cl115da35f	b2aa7858e3a7	NOT SIGNED	46.19	PASS	-124.96	PASS	True	FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	sle_st_a_v1__cl67389ecd	132c0bce4c4d	NOT SIGNED	-8.72	FAIL	-114.89	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	sle_st_a_v1__cl989804f6__cl18eece69	0be5e8840ff4	SIGNED	-6.5	FAIL	-120.35	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	2135e92441b5	SIGNED	-4.23	FAIL	10.3	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	a66455eebb88	NOT SIGNED	-10.15	FAIL	-124.62	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	7fdcc1484115	SIGNED	-4.67	FAIL	10.08	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+QC	sle_st_a_v2__pv4242de79	524fa9117e13	SIGNED	-4.67	FAIL	-119.88	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_st_b_v1__pv0e7b1dcc	24752ff0c6a1	SIGNED	42.74	PASS	-117.29	PASS	True	port-only-negative
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	24dbb76d6726	SIGNED	41.8	PASS	-121.69	PASS	True	port-only-negative
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	7c18e9c4cd1c	SIGNED	17.44	PASS	-114.42	PASS	True	port-only-negative
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	27844adbbfca	SIGNED	21.94	PASS	-114.29	PASS	True	port-only-negative
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	39272b000b52	SIGNED	34.81	PASS	-109.17	PASS	True	port-only-negative
+QC	sle_st_b_v2__clfde1249e	763660a78f3e	SIGNED	20.22	PASS	-109.35	PASS	True	port-only-negative
+QC	sle_stm_v1__cl27746664	4dc38857badf	SIGNED	76.84	PASS	-131.72	PASS	True	port-only-negative
+QC	sle_stm_v2__cl7b3062fa	8987c6743584	SIGNED	-36.0	FAIL	-125.47	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_stm_v3	829b145d5c1e	SIGNED	-35.58	FAIL	-152.4	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sle_su_l1__cl5ea486db	1282b0fce027	SIGNED	29.43	PASS	-131.79	PASS	True	port-only-negative
+QC	sle_su_l1__clc6d66f5b	0ee7f2c48f3a	SIGNED	11.3	PASS	-110.26	PASS	True	port-only-negative
+QC	slw_fe_v1__cl95cd1d0c	4cb40aa199a6	SIGNED	78.44	PASS	-116.05	PASS	True	port-only-negative
+QC	slw_fe_v1__clfe325744__cl08d14f0d	9bbf99d35aa8	SIGNED	20.55	PASS	-175.93	PASS	True	port-only-negative
+QC	slw_fe_v1__clfe325744__cldb4efe33	3c09f445af8f	SIGNED	97.62	PASS	-118.84	PASS	True	port-only-negative
+QC	slw_fe_v2__cle312294d	751b52f7e171	SIGNED	-20.28	FAIL	-171.14	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_fe_v2__clf110fab2	9d124069e94c	SIGNED	123.81	PASS	-113.15	PASS	True	port-only-negative
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	0c7ed5d829ae	NOT SIGNED						FILE-VERDICT-NOT SIGNED
+QC	slw_fw_v2__cl8537f156	f25e61e230c1	SIGNED	35.05	PASS	-120.51	PASS	True	port-only-negative
+QC	slw_fw_v2__cl8f84514c	52969cb59bbf	SIGNED	-12.58	FAIL	-112.73	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_hc0__cl1bc59e1c	3e86e0ff353c	SIGNED	21.44	PASS	-127.52	PASS	True	port-only-negative
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	428df61a733b	SIGNED	6.62	PASS	-147.27	PASS	True	port-only-negative
+QC	slw_hc0__cl4f54b7a3__pvde134a90	0f523c65246c	SIGNED	9.32	PASS	-145.66	PASS	True	port-only-negative
+QC	slw_hc1__cl3449ea95	5853354cc56c	SIGNED	-21.83	FAIL	-103.56	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_hc1__cl68f9248e__cl144ee7b3	617104373995	SIGNED	-41.37	FAIL	-77.86	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_hc1__cl68f9248e__cle683a076	7890afdf02fa	SIGNED	33.5	PASS	-84.91	PASS	True	port-only-negative
+QC	slw_hc2__cl6bcaba89	dadef85c50ed	SIGNED	-4.46	FAIL	-105.33	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_hc2__cla3497502__cl16607c7a	293925f0f97a	SIGNED	-24.01	FAIL	-109.06	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_hc2__cla3497502__cldc737267	1dda564c854b	SIGNED	41.17	PASS	-113.77	PASS	True	port-only-negative
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	02ab82c4a056	SIGNED	25.83	PASS	-138.69	PASS	True	port-only-negative
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	00ccb7d8ffde	SIGNED	6.82	PASS	-127.92	PASS	True	port-only-negative
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	43e62433f45f	SIGNED	26.74	PASS	-115.79	PASS	True	port-only-negative
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	4d86636e37fa	SIGNED	31.38	PASS	-118.11	PASS	True	port-only-negative
+QC	slw_st_a_v1__clb036e152	4e2be7ffe2d6	SIGNED	-7.31	FAIL	6.33	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	01210c28e39f	SIGNED	-10.08	FAIL	-125.69	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0ec104dafe29	SIGNED	-6.65	FAIL	-110.76	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_st_a_v2__cl9f076a5c	49d5b1b782c6	SIGNED	-5.59	FAIL	-114.61	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_st_a_v2__clf4365a62	53818b7719ac	NOT SIGNED	-30.42	FAIL	-108.02	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),FILE-VERDICT-NOT SIGNED,port-only-negative
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	46036fc73364	SIGNED	5.06	PASS	-101.35	PASS	True	port-only-negative
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	1b3200859cc9	SIGNED	16.35	PASS	-150.42	PASS	True	port-only-negative
+QC	slw_st_b_v1__cle6023ec2	125656921876	SIGNED	14.99	PASS	-105.15	PASS	True	port-only-negative
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	15bc51d41d0c	SIGNED	34.35	PASS	-98.92	PASS	True	port-only-negative
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	09fe297654d7	SIGNED	23.56	PASS	-104.76	PASS	True	port-only-negative
+QC	slw_st_b_v2__pvc2ec5bfb	507f23fd34ef	SIGNED	28.73	PASS	-97.83	PASS	True	port-only-negative
+QC	slw_stm_v2__cl1ca9c415	044d1e2f62db	SIGNED	22.78	PASS	-123.85	PASS	True	port-only-negative
+QC	slw_stm_v2__cl9beb65e6	ff7f4e89fa24	SIGNED	-4.41	FAIL	-124.72	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_stm_v3	71dc52b2e528	SIGNED	19.43	PASS	-126.1	PASS	True	port-only-negative
+QC	slw_su_l0__cl1e5219ea	3caa1530f11c	SIGNED	82.58	PASS	-99.43	PASS	True	port-only-negative
+QC	slw_su_l1__cla2a78701	51b55014e193	SIGNED	-37.08	FAIL	-116.75	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	slw_su_l1__clcc9d0155	221e2c49d93d	SIGNED	-26.22	FAIL	-109.37	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+QC	sta_cland_w1081_e_s18	ad1726fc9c00	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w1574_e_s26	ce143ee434f2	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w259_s_s6	9f18203618fb	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w515_s_s10_1	cfef9773823a	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w515_s_s10_2	7c0e26808201	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w515_s_s10_3	437da9b956d7	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w537_s_s10	1c5a4bd8ceb6	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w537_s_s10_1	d5ca5f053048	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_cland_w632_e_s11	0b457aab5c50	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+QC	sta_region_nb0_h15_n9_s11_bt3	c951527f4fa5	SIGNED	30.58	PASS	-58.44	PASS	True	port-only-negative
+QC	sta_region_nb0_h17_n7_s8_bt3	c68c2169b9b9	SIGNED	28.0	PASS	-67.72	PASS	True	port-only-negative
+QC	sta_region_nb0_h18_n7_s8_bt3	08132a0ea98b	SIGNED	17.74	PASS	-65.13	PASS	True	port-only-negative
+QC	tt_ctlm	aafa80eb16a3	SIGNED	-34.7	FAIL	-99.05	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	dsdv_bksel_c	126263e9ff93	LOCAL_PASS_NEEDS_PARENT	3.4	PASS	0.13	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_bksel_q	3a374028043f	SIGNED	-41.23	FAIL	10.04	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+S81	dsdv_eng_rr_e	63e15c4d79da	LOCAL_PASS_NEEDS_PARENT	81.6	PASS	-148.58	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+S81	dsdv_eng_rr_h1	38141e01462b	NO-FILE						FILE-VERDICT-NO-FILE
+S81	dsdv_gunit_l0r	cad4a7c019ab	LOCAL_PASS_NEEDS_PARENT	138.95	PASS	2.41	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_gunit_l1c	2660b71164e8	LOCAL_PASS_NEEDS_PARENT	1.71	PASS	0.05	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_gunit_l1f_ba0	2bc534d88736	SIGNED	-18.37	FAIL	0.75	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+S81	dsdv_gunit_l1f_bf	6944512c5ef6	LOCAL_PASS_NEEDS_PARENT	9.81	PASS	-99.95	PASS	True	FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT,port-only-negative
+S81	dsdv_gunit_l4	b8b3b6c62600	LOCAL_PASS_NEEDS_PARENT	30.48	PASS	0.03	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsdv_gunit_l4r	f562370517a2	SIGNED	17.1	PASS	-75.01	PASS	True	port-only-negative
+S81	dsfd_coll_lane_e_safe8_ntf	14f60b298816	LOCAL_PASS_NEEDS_PARENT	30.31	PASS	0.02	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsfd_coll_lane_w_safe8_ntf	3ef06367aa2f	LOCAL_PASS_NEEDS_PARENT	30.31	PASS	0.02	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	dsfd_node_LLd	4b00224bb4ca	SIGNED	47.69	PASS	-53.46	PASS	True	port-only-negative
+S81	dsfd_node_NNfd	42ebb17a6847	SIGNED	30.58	PASS	-49.33	PASS	True	port-only-negative
+S81	dsfd_su_t_rxsb	852aa0ff81a4	SIGNED	21.32	PASS	-78.57	PASS	True	port-only-negative
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	04a7bf9236a6	SIGNED	227.73	PASS	20.52	FAIL		HOLD-VERDICT-FAIL
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	20413e5ccc65	SIGNED	238.34	PASS	15.36	FAIL		HOLD-VERDICT-FAIL
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	86e6eda253d0	SIGNED	233.99	PASS	19.76	FAIL		HOLD-VERDICT-FAIL
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	3b17c9c8bf47	SIGNED	218.16	PASS	17.79	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_cfg7_seq	6ccf72c64cb6	SIGNED	303.0	PASS	-50.45	PASS	True	port-only-negative
+S81	ot_s81_cfg7_seq_bfp	b7548ca47e86	LOCAL_PASS_NEEDS_PARENT	106.67	PASS	4.43	PASS		FILE-VERDICT-LOCAL_PASS_NEEDS_PARENT
+S81	ot_s81_su_smc	7b86684cbc5f	SIGNED	158.74	PASS	8.8	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_su_smd_fold2	9678894c1169	SIGNED	165.53	PASS	16.84	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_su_sml_fold2	cfed8898c54b	SIGNED	155.25	PASS	15.75	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_su_smr	a3414b572223	SIGNED	150.24	PASS	6.9	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_svc_idx_hslice_fp	c6dfbba26168	SIGNED	172.34	PASS	-7.87	FAIL		HOLD-VERDICT-FAIL
+S81	ot_s81_svc_merge_h4	44f9efeabf1d	SIGNED	169.87	PASS	17.3	FAIL		HOLD-VERDICT-FAIL
+S81	seqhost__t1	1d2af2348cf8	SIGNED	18.71	PASS	-45.37	PASS	True	port-only-negative
+S81	serdes__t1__clb45db5be	7e07b901ab74	SIGNED	-32.14	FAIL	7.88	PASS		TT-VERDICT-FAIL(wns>=-42 bar met)
+S81	slice_station__t12	07b007144dd0	SIGNED	72.01	PASS	-11.57	PASS	True	port-only-negative
+S81	slice_station__t14	25134e9a31d1	SIGNED	15.48	PASS	-73.35	PASS	True	port-only-negative
+S81	slice_station__t18	0f481634e585	SIGNED	-20.51	FAIL	-51.76	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	slice_station__t20	a7c8266cbf63	SIGNED	153.46	PASS	-44.44	PASS	True	port-only-negative
+S81	slice_station__t21	12a4bc4ae1cb	SIGNED	43.68	PASS	-61.85	PASS	True	port-only-negative
+S81	slice_station__t22	6eeed12b89b2	SIGNED	34.08	PASS	-56.02	PASS	True	port-only-negative
+S81	slice_station__t23	23a135211c93	SIGNED	203.22	PASS	-45.83	PASS	True	port-only-negative
+S81	slice_station__t24__cl64811a5d	11c41fa25f7f	SIGNED	132.64	PASS	-61.3	PASS	True	port-only-negative
+S81	slice_station__t24__cl66b71008	0b21c97704e5	SIGNED	143.03	PASS	-82.22	PASS	True	port-only-negative
+S81	slice_station__t24__cleece78ec	6cac580794ab	SIGNED	79.36	PASS	-37.23	PASS	True	port-only-negative
+S81	slice_station__t25	2f7272a4ea01	SIGNED	-2.23	FAIL	-39.5	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	slice_station__t26	03ee7cc4dba9	SIGNED	143.75	PASS	-69.98	PASS	True	port-only-negative
+S81	slice_station__t28	73be418121b3	SIGNED	156.68	PASS	-40.92	PASS	True	port-only-negative
+S81	slice_station__t29__cl2e5c855a	402821cb2803	SIGNED	13.05	PASS	-44.98	PASS	True	port-only-negative
+S81	slice_station__t29__clc7772371	75fb9dad6899	SIGNED	146.52	PASS	-69.64	PASS	True	port-only-negative
+S81	slice_station__t30__cl1653104c	39b7607ad5bf	SIGNED	141.13	PASS	-47.78	PASS	True	port-only-negative
+S81	slice_station__t30__cl6a190133	587be7df9e8e	SIGNED	48.64	PASS	-56.6	PASS	True	port-only-negative
+S81	slice_station__t30__clcedefe91	53ec782ba22a	SIGNED	146.89	PASS	-40.25	PASS	True	port-only-negative
+S81	slice_station__t31	5b209b3d4e50	SIGNED	48.67	PASS	-36.4	PASS	True	port-only-negative
+S81	slice_station__t37	0e74328dea73	SIGNED	27.79	PASS	-28.17	PASS	True	port-only-negative
+S81	slice_station__t38	aedc2586cfac	SIGNED	101.64	PASS	-68.7	PASS	True	port-only-negative
+S81	slice_station__t40__cl1ea9de02	4258782e2ff4	SIGNED	58.39	PASS	-53.83	PASS	True	port-only-negative
+S81	slice_station__t40__clc8fb2c8c	11fb32d5d15d	SIGNED	-16.32	FAIL	-58.57	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	slice_station__t41	2088632b6ef9	SIGNED	130.88	PASS	-47.71	PASS	True	port-only-negative
+S81	slice_station__t42__cl4bd1432c	08c21d9fb5a6	SIGNED	133.55	PASS	-49.74	PASS	True	port-only-negative
+S81	slice_station__t42__clcf44e680	0dfff271b939	SIGNED	117.37	PASS	-52.07	PASS	True	port-only-negative
+S81	slice_station__t44	4bdd04bd1778	SIGNED	132.27	PASS	-53.22	PASS	True	port-only-negative
+S81	slice_station__t45	a54c538a44f7	SIGNED	122.29	PASS	-68.72	PASS	True	port-only-negative
+S81	slice_station__t46	7ae3740af723	SIGNED	116.62	PASS	-68.67	PASS	True	port-only-negative
+S81	slice_station__t48	2a3ee84beba4	SIGNED	82.81	PASS	-52.01	PASS	True	port-only-negative
+S81	slice_station__t49	4b9fb2008edf	SIGNED	57.31	PASS	-35.0	PASS	True	port-only-negative
+S81	slice_station__t50__cl39451317	2f0d27adf3d5	SIGNED	69.2	PASS	-29.88	PASS	True	port-only-negative
+S81	slice_station__t50__cld84c9e24	14f4d890ec78	SIGNED	118.52	PASS	-32.78	PASS	True	port-only-negative
+S81	slice_station__t51	9df50695c3ea	SIGNED	4.36	PASS	-72.53	PASS	True	port-only-negative
+S81	slice_station__t52	3def77a41714	SIGNED	-4.49	FAIL	-60.97	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	slice_station__t6__cl0755c26e	23941253ec2f	SIGNED	-0.67	FAIL	-55.67	PASS	True	TT-VERDICT-FAIL(wns>=-42 bar met),port-only-negative
+S81	slice_station__t6__cl54a9ceeb	bf6e40c0b06b	SIGNED	20.84	PASS	-52.97	PASS	True	port-only-negative
+S81	slice_station__t7__cl362204c4	0c529b2b21df	SIGNED	20.63	PASS	-51.63	PASS	True	port-only-negative
+S81	slice_station__t7__cl503f4913	30124a7ffa33	SIGNED	45.93	PASS	-55.09	PASS	True	port-only-negative
+S81	slice_station__t7__cl945bc067	2cd5d3027057	SIGNED	87.91	PASS	-48.85	PASS	True	port-only-negative
+S81	slice_station__t8	796a43488aa7	SIGNED	112.07	PASS	-57.56	PASS	True	port-only-negative
