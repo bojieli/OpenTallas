@@ -3154,3 +3154,4 @@
   intel3 | 199 / 1007 | 791 | 198.19 / 112 | 206 / 224 |  THR>=80%cap
   intel2 | 567 / 1007 | 483 | 62.05 / 112 | 54 / 224 | -
 - 2026-12-11 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc7 wrote 105 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-11 17:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CLOCK-GAPS2 on epyc7 wrote 144 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
