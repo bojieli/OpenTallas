@@ -132328,3 +132328,17 @@ intel3: ok
 - 2026-12-11 22:33 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1224603-1797055889 on civil-redfish: rc=1 after 1356 s, ended 06:33:50, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631/run.log, cmd: --die --mem 24 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9ba | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: ot-heavy: die class: container memory cap 192G (--mem 64GDRC_TRUTH markers 1317 cla | evidence=./run.log: ot-run: epyc10 admits 174 GB (avail 343, reserve 0, fresh 0, peak 606.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 151/96 running 46 disk 1697 GB ./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/7c0f571bc
 - 2026-12-11 22:34 PST FLEET epyc9 mem trace 06:34:51 epyc9 MemAvailable/chainSb-running/paused: 136.6 7 7
 - 2026-12-11 22:35 PST FLEET epyc7 mem trace: MemAvailable 635 GB at 06:35:16Z
+- 2026-12-11 22:35 PST DIE-QC CLASSES of the tile_check fails (COORD request; no fix launched). MEASURED on the run so far: 418 failing tiles of the 842+ checked at the time of this cut (run continues; final table when 1,508 done). Table per tile: epyc14 DIE-QC/qc8r/tc_all/fail_classes.tsv (tile router standalone shorts primary class markers by class, swapped, counted unit, units). Classification is RULE-BASED by marker type/layer/net name (not eyeballed): a tile can carry several classes (263 tiles 1 class, 109 two, 28 three, 14 four, 4 more).
+  TILES CONTAINING each class (tiles with ONLY that class) | owner:
+  C clock Metal Spacing / pin stacks M3-M8 (ck_ nets vs cover obstruction/pins): 321 tiles (177 only C), 3,253 markers | QC-CLOCK-CD (obs_clip + real-metal row; the cover bloat source fix)
+  D clock EOL (Lef58EolKeepOut/SpacingEndOfLine): 112 (4 only D), 459 markers | QC-CLOCK-GAPS2 (2 nm via move) / QC-CLOCK-CD
+  A PG-vs-clock shorts on M8-M12 (VDD/VSS slivers at the PG stripes): 75 (34 only A), about 2,450 short sites (M8 702, M9 703, M10 708, M11 348) | QC-TILE-PG (PG reroute + neck)
+  E signal-net M8 (Shorts/Min Step): 39 (17 only E), 142 markers | QC-GLUE (obs_hole_widen; the ten re-cuts are running; I swap)
+  I clock/other markers on M10-M12 (Min Width M12, Metal Spacing M10/M12, Min Step M10): 25 (11 only), about 40 markers | NO OWNER (new)
+  H Rect Only M7 (landing_cland_* nets): 24 (10 only H), 249 markers | QC-GLUE (the known landing Rect Only class)
+  G M1/M2 shorts (ck_ vs cell pins and other): 20 (5 only G), about 870 markers (M1 437+285, M2 145) | NO OWNER (new)
+  B clock Min Step M11: 11 (5 only B), 24 markers | QC-CLOCK-GAPS2 (tile_minstep_neck, already proven)
+  rest (V1 cut shorts, M6/M1/M2 spacing, M9): under 10 tiles each | NO OWNER
+  F M9 short between tap pads (cl622): 0 tiles in this cut (the cl622 shorts are in the block database, not tile markers) | QC-CL622B
+  COUNTED UNIT: 351 of the 418 fail tiles sit over at least one S1+signed unit (the tile file is not the counted record: 0 counted-record rows point into qc8r, see R50-32); 67 sit over unsigned units only. SWAP CANDIDATES: none of the 418 is a tile I already swapped (0 swapped tiles fail); known ready-to-swap: none right now (t49_0 held, class E ten pending, t9_17/t2_14 pending clipped files, t30_17/t21_17 with QC-CLOCK-GAPS2).
+  LARGEST: C (321 tiles) then D (112) then A (75). Two NEW classes need an owner: G (M1-M2 shorts) and I (M10-M12 clock/other).
