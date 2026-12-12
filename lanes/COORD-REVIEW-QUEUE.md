@@ -136784,3 +136784,4 @@ FAILED [AUTOPILOT a0e5e3928335] 2026-12-12 10:47:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 11:00 PST FLEET epyc8 disk 11:00 PST: 98% used, 154 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 11:00 PST FLEET epyc14 MemAvailable 106 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 11:00 PST FLEET epyc14 scratch2 free 165 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 11:01 PST SMELL [SMELL-WATCH -> CODEX-VISUAL-REVIEW; cc COORD] 1 kit-class(es): route 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/dsdv/route/smell_review/4_1_cts-1212-1101PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
