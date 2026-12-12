@@ -3971,6 +3971,62 @@ def evaluate(rec, insertion_target=None):
     return rec
 
 
+_WAIVER_REASON = "SDC provenance: post-route SDC accepted by owner 12-12 03:45 UTC under rules (a)-(d)"
+_WAIVER_COLS = ("unit", "odb_sha256", "sdc_sha256", "owner_quote", "date")      # required non-empty; the others (sdc_path, overlay values, control_delta_ps, drc_truth_sha256) are recorded
+_WAIVER_DEFAULTS = ("~/coord/lanes/SDC-PROVENANCE-WAIVER.tsv",)
+
+
+def sdc_waiver_rows(path):
+    """hub lanes/SDC-PROVENANCE-WAIVER.tsv (rows written by COORD only) -> [dict]: TSV with a header line, '#' lines ignored"""
+    rows, hdr = [], None
+    for ln in Path(path).read_text().splitlines():
+        if not ln.strip() or ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        if hdr is None:
+            hdr = [c.strip() for c in f]
+            continue
+        rows.append(dict(zip(hdr, [c.strip() for c in f])))
+    return rows
+
+
+def sdc_provenance_waiver(rec, kit):
+    """-> (row, None) when a waiver row accepts the post-route SDC of THIS record, else (None, why-or-None).  A row accepts it only when ALL hold:
+    its unit is the kit's unit (KITLESS.json), its odb_sha256 equals the record's database sha256 (inputs.odb_sha256), its sdc_sha256 equals the sha256
+    of the kit's constraint.sdc (the SDC the sign-off timed), and unit / sha / sdc sha / owner quote / date are all non-empty.  The file is
+    $OT_SDC_PROVENANCE_WAIVER or ~/coord/lanes/SDC-PROVENANCE-WAIVER.tsv; absent or unreadable = no waiver (blocked, as before)."""
+    path = os.environ.get("OT_SDC_PROVENANCE_WAIVER")
+    if not path:
+        path = next((os.path.expanduser(c) for c in _WAIVER_DEFAULTS if os.path.isfile(os.path.expanduser(c))), None)
+    if not path or not os.path.isfile(path):
+        return None, None
+    try:
+        rows = sdc_waiver_rows(path)
+        unit = json.loads(Path(kit, "KITLESS.json").read_text()).get("unit")
+        sha = (rec.get("inputs") or {}).get("odb_sha256")
+    except (OSError, ValueError) as e:
+        return None, "waiver file / KITLESS.json unreadable: %s" % type(e).__name__
+    mine = [r for r in rows if r.get("unit") == unit and unit]
+    if not mine:
+        return None, None
+    if not sha:
+        return None, "record carries no database sha256 (inputs.odb_sha256): no waiver row can match"
+    hit = [r for r in mine if r.get("odb_sha256") == sha]
+    if not hit:
+        return None, "waiver rows of %s name database %s, the record's is %s" % (unit, sorted({r.get("odb_sha256", "")[:12] for r in mine}), str(sha)[:12])
+    row = hit[-1]
+    miss = [c for c in _WAIVER_COLS if not row.get(c)]
+    if miss:
+        return None, "waiver row of %s lacks %s" % (unit, ",".join(miss))
+    try:
+        got = _sha_file(Path(kit, "constraint.sdc"))
+    except OSError:
+        return None, "kit constraint.sdc missing: its sha256 cannot be checked against the waiver row"
+    if got != row["sdc_sha256"]:
+        return None, "kit constraint.sdc sha256 %s differs from the waiver row's %s" % (got[:12], row["sdc_sha256"][:12])
+    return row, None
+
+
 def postroute_sdc_guard(rec):
     """POSTROUTE-SDC (COORD 12-11, QC-KEEPOUT r84): a kit built with kitless.py --allow-postroute-sdc (POSTROUTE_SDC.json in the kit) timed this
     record under the routed database's own post-route SDC (6_final.sdc / 5_1_grt.sdc), not the golden pre-route constraint.sdc.  Such a record is
@@ -3984,6 +4040,15 @@ def postroute_sdc_guard(rec):
     rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("sdc: post-route")] + [note]
     if os.environ.get("OT_POSTROUTE_SDC_SIGNS") == "1":
         return rec
+    row, why = sdc_provenance_waiver(rec, str(kit))
+    if row is not None:
+        # OWNER 12-12 03:45 UTC ('3. yes'): a repaired unit may be re-signed under the archived / post-route SDC when only wires changed and the control run
+        # on the original is within about 5 ps; the record says so and carries the waiver row.  Every other unit stays blocked.
+        rec["sdc_provenance_waiver"] = dict(row, label="RE-MEASURED", source=_WAIVER_REASON)
+        rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("SDC provenance:")] + [_WAIVER_REASON + " (RE-MEASURED)"]
+        return rec
+    if why:
+        rec["sdc_provenance_waiver_refused"] = why
     rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("sdc_provenance:")] + ["sdc_provenance: post-route SDC, not golden"]
     rec["verdict"] = "NOT SIGNED"
     for k in ("local_verdict", "release_qualified"):
