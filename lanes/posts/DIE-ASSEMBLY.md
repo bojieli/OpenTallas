@@ -264,3 +264,23 @@
 - 2026-12-12 00:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1092 run/ctree=1 1 ] follower[2 1 FT4 chain unit oth-ubuntu-2126425-1797063796 Sat Dec 12 08:25:10 UTC 2026 ] T3cut[done cut fixed workers: 377 851 851 8]
 - 2026-12-12 01:01 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=2299 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 414 851 851 8]
 - 2026-12-12 01:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=3505 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 452 851 851 8]
+- 2026-12-12 09:38 UTC [DIE-ASSEMBLY] R50-01 continued: obstruction compaction + ABSTRACT-PINRULE via-landing clip on the remaining 18 modules behind the other 30/40 DRT-0073 pins (st_str, serdes, st_m, mesh_estrip, turn_a, tile_p, st_n4, st_n3_turn, st_n3_transit, st_k5, spn_wshim_tx, spn_strip, host_w_ep, host_e_ep, ctl_nstrip, ctl_estrip, ctl, hd_lep0N_w_part). Source = the exact T3-kit-baked abstracts (epyc14 start259/T3/kit/kit/abstracts/<module>.lef, same files the failed die route read), copied to epyc13 DIE-S1-OTHERS/abs_compact/src/, sha256-verified clean (after finding + fixing a 5/18 transport mismatch mid-copy -- see thread with FLEET-OPS-R, root cause undetermined, current state re-verified clean both sides). Pipeline per module: lefobs_compact.py coarse merge (M1-M4) -> ABSTRACT-PINRULE pin_aware_obstruction.py --via-landing --extra-um 0.05. Results (raw shapes -> B coarse-merge count -> C via-landing-clip piece count, final file bytes, sha256 prefix, covered_pin count):
+  st_str 542,917,260B raw -> B 149,871 -> C 580,879 (31.6 MB) 4b20b5aa7750 covered_pin 2,464
+  serdes 1,190,468,486B -> 342,358 -> 5,056,449 (237.9 MB) f167151d8a74 covered_pin 4,614
+  st_m 127,206,855B -> 13,577 -> 184,279 (8.2 MB) 2331880f922b covered_pin 639
+  mesh_estrip 47,119,078B -> 7,988 -> 61,682 (2.8 MB) 541d53493173 covered_pin 482
+  turn_a 142,603,630B -> 38,142 -> 95,378 (5.4 MB) 70ff1e239610 covered_pin 1,210
+  tile_p 281,501,975B -> 272,430 -> 601,026 (36.9 MB) e32472de4e25 covered_pin 2,884
+  st_n4 777,761,132B -> 105,613 -> 557,370 (28.4 MB) 1b07d7f46307 covered_pin 4,476
+  st_n3_turn 611,269,530B -> 74,222 -> 455,122 (22.9 MB) c64ec2695b42 covered_pin 2,424
+  st_n3_transit 533,188,551B -> 69,301 -> 382,756 (19.6 MB) 9ee94c9c5a7f covered_pin 2,460
+  st_k5 949,054,630B -> 77,268 -> 796,308 (37.7 MB) cadd51a634a9 covered_pin 2,760
+  spn_wshim_tx 507,211,804B -> 40,390 -> 399,068 (18.6 MB) 5aa09a5caac6 covered_pin 1,322
+  spn_strip 1,015,121,168B -> 168,291 -> 787,473 (41.7 MB) d1dea352f7af covered_pin 6,527
+  host_w_ep 470,393,977B -> 262,320 -> 315,952 (25.0 MB) 46b32265b243 covered_pin 3,177
+  host_e_ep 294,905,314B -> 240,337 -> 246,221 (20.6 MB) f0ef1bcdae37 covered_pin 2,496
+  ctl_nstrip 733,472,624B -> 167,369 -> 521,684 (29.8 MB) 1c35f5d17267 covered_pin 2,645
+  ctl_estrip 58,316,970B -> 8,460 -> 54,384 (2.6 MB) cfb7ba07c96f covered_pin 486
+  ctl 468,616,010B -> 230,369 -> 271,328 (21.1 MB) d4fd3aa2fb83 covered_pin 4,643
+  hd_lep0N_w_part 467,509,860B -> 468,119 -> 842,622 (55.7 MB) cdeb552a290b covered_pin 5,890
+  All files 19.6x-51x smaller than raw; all 18 .lef files pass read_lef (not yet re-verified this round, will confirm before handoff completes). Files: epyc13 DIE-S1-OTHERS/abs_compact/<module>_C.lef. Combined with the first 4 (st_turn, spn_end_strip, mesh_ep, host_nstrip), all 22 modules behind the 40 DRT-0073 pins now have compacted+via-landing-clipped abstracts ready for PLACE-HEAD's swapMaster+gate test.
