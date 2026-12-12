@@ -136909,3 +136909,5 @@ intel3: ok
 - 2026-12-12 11:29 PST DIED [CODEX-VISUAL-1212] ot-run oth-ubuntu-3879458-1797103611 on ubuntu: rc=137 after 152 s, ended 11:29:10, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1/results/geom_review/kv3_pv_v1n/3_place/local3.log, cmd: --mem 16 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1 --max-wait 300 -- bash more.sh kv3_pv_v1n | class=OOM cause=SIGKILL (rc 137), memory limit
 - 2026-12-12 11:29 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r0_p5__t1__pvc1b82625 STAGE-1 ROUTED (not signed off; timing is stage 2) job 85aa1be00e89
 - 2026-12-12 11:30 PST FLEET epyc8 disk 11:30 PST: 99% used, 146 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 11:30 PST FLEET epyc14 MemAvailable 90 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 11:30 PST FLEET epyc14 scratch2 free 164 GB (< 600): T3 + the 851-tile cut live there; floor alarm
