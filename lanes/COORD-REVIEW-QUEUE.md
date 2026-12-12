@@ -130822,3 +130822,4 @@ intel3: ok
 - 19:39 DIE-QC epyc14 scratch2 free 201 GB, falling 303 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 19:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=2870 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 4 57 37 12] STALL-T4(log>30min, no ctree.v)
 - 2026-12-11 19:39 PST DIED [SIGNED-DRC-SWEEP2] ot-run otrun-loved-redfish-3289385 on loved-redfish: rc=78 after 4 s, ended 03:39:49, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qfd_qc_su_lane_w_l2/run.log, cmd: --die --mem 110 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qfd_qc_su_lane_w_l2 -- python3 -I /srv/ope | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qfd_qc_su_lane_w_l2/6_final.odb
+- 2026-12-11 19:40 PST FLEET epyc8 disk 19:40 PST: 93% used, 548 GB free

@@ -381,3 +381,5 @@
 
 - 19:09 DIE-QC epyc14 scratch2 free 353 GB, falling 81 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 19:20 PST STATUS [DIE-QC -> COORD] 2026-12-12 03:21Z swap table (ledger qc8r/swap_ledger.tsv, each: in-place tile_check PASS before, counted-record grep 0 rows, *_pre_old kept, tile_check PASS after on the swapped qc8r file): clock-gap repairs t13_1 t19_19 t16_19 t14_19 t18_19 t22_19 PASS; t24_19 swapped twice (clock gaps, then tile_patch_fold M12 Min Width) now PASS; t20_19 accept-with-mark (10 M7 markers, reroute reproduced them, via-move experiment pending); class B M11 neck fix t26_17 (6d68fc05 -> eed625dd) and t44_8 (e46535cd -> 6516b9d2) PASS; class A PG sliver t20_18 (3ea11bd7 -> 472aaecc, QC-TILE-PG reroute) PASS. 12 ledger rows, 11 tiles. Open: 8 class A+B tiles wait for neck fix on top of QC-TILE-PG reroutes; class C 67 tiles + D 22 tiles need an owner lane; class E ten tiles re-cut running (region.odb missing, my delete loop); F059: 94 PASS / 97 FAIL of 191 new tiles.
+
+- 19:39 DIE-QC epyc14 scratch2 free 201 GB, falling 303 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
