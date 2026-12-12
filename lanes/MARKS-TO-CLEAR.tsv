@@ -2,6 +2,7 @@ die	unit	class	current_state	owner_lane	fix_route	blocking_item	counted_as
 HEAD	hd_ctl	die-obligation	DRC bound by ECO router report receipt; real DRC claim rests on fresh drc_truth (real 0 twice); pins, PG pins and macros identical to f0936b698c (HEAD-FIX digests); equivalence PENDING	DIE-ASSEMBLY	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 HEAD	hd_host_e	die-obligation	DRC FAIL: 10 real markers (fresh drc_truth 12-12 03:12 UTC, HEAD-FIX g2_hecen on epyc7, tool df4946754fa0, odb 3bc2808210f1 = the counted database; 213 markers, class A 150, C 35, D 10, E 8, real 10; 	DIE-ASSEMBLY	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 HEAD	hd_host_w	die-obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/hd_host_w/result.json: 307 markers, class A 230, real 1, odb 46480bbe8415 = the counted database,	DIE-ASSEMBLY	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
+HEAD	hd_lep0N	die-obligation	RE-CITE REVERTED 12-12 (COORD): the 12-12 re-cite to record 70acd949e0d3 (db c3ea2228203b, PLACE-HEAD arm v4r-wrongway0-1210, router DRC 48) is withdrawn until its provenance is known; the unit cites 	HEAD-FIX	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 HEAD	hd_lep0N_w	die-obligation	ARM DATABASE e9e0bb1d8cf1efd9 (unpadded, HEAD-FIX epyc14 HEAD-FIX/lepbase) is NOT the counted database: real 10 (fresh drc_truth, sha e9e0bb1d8cf1efd9; 528 markers, class A 418). Counted record of thi	HEAD-FIX	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 HEAD	hd_mesh_e	die-obligation	in T3 roster, legalizer 1 re-site PASS, kit/chain pending, candidate on stand-in roster (pending-swap mark clears when the T3 chain builds it); DRC: fresh drc_truth 12-11, 5 class-A markers, 0 real ca	DIE-ASSEMBLY	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
 HEAD	hd_serdes	die-obligation	C-PG-DIE-TIE-HDSERDES-VSS: split VSS grid, die must tie it (re-proved on every counted die cut, die fails if it fails); 26 dead VDD pieces (0 pins, 0 signals, 0 open terminals, 0.82 um2). COORD ruling	DIE-ASSEMBLY	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	signed
@@ -305,6 +306,7 @@ S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	layout-to-replace	PD-LINT HIGH: NARROW
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
@@ -508,6 +510,7 @@ S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	merged-deck-not-run	merged deck not ru
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -645,6 +648,7 @@ S81	ot_s81sl_leaf__t53__clb66fa5cb	pin-moved	PIN-MOVED: signal pins off the plan
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r2__t1__clce45cab5__pv2833ee2b	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r2__t1__clce45cab5__pv4754d912	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
@@ -726,11 +730,6 @@ KV	qkd_ectlk_q3	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	r
 KV	kv3_hg_v1p2	old-stack	built on the old metal stack	KV-AREA	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl141fc26e	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v2__cl2862d491	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v2__cle0015330	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v3	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v4	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hgi_v5	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v6	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
@@ -738,7 +737,7 @@ KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-ARE
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	pin-moved	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms	KV-DISPATCH	re-route	signal / clock pins of the cited database off the plan ports (die lane decides plan vs database; fit table lanes/DIE-FIT.tsv, detail slot/pinmoved6.tsv)	routed
 KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
-KV	kv3_hgi_v5	router-DRC>0	router DRC 18	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl254f2e73__r872e39b5a	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
