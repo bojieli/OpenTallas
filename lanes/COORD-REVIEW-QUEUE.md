@@ -134468,3 +134468,4 @@ intel3: ok
 - 2026-12-12 06:18 PST DIED [CODEX-VISUAL-1212] ot-run oth-ubuntu-933015-1797085097 on outgoing-giraffe: rc=1 after 18 s, ended 14:18:31, log none, cmd: --hosts localhost --mem 5 --threads 1 --disk 2 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv2 -- bash cland.sh | class=NO-LOG cause=rc 1 after 18 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-12 06:19 PST FLEET epyc7 mem trace: MemAvailable 392 GB at 14:19:33Z
 - 2026-12-12 06:20 PST FLEET epyc8 disk 06:20 PST: 96% used, 367 GB free
+- 2026-12-12 06:20 PST FLEET epyc14 scratch2 free 182 GB (< 600): T3 + the 851-tile cut live there; floor alarm
