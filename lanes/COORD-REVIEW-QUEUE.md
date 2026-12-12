@@ -132278,3 +132278,4 @@ The immediate deadline dependencies are a real-roster die route and export on ea
   - epyc7 pid 2273490 167 h lane TOOL-SINKLAT (last post 166 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 167 h lane TOOL-SINKLAT (last post 166 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-11 22:18 PST FLEET epyc9 mem trace 06:18:45 epyc9 MemAvailable/chainSb-running/paused: 104.3 6 7
+- 2026-12-11 22:19 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 122 GB of 1007, scratch2 free 2010 GB, load 221.92 (hw threads 96), job threads 183/192. Redirect the next launches.
