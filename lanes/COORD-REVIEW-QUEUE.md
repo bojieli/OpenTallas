@@ -135263,3 +135263,13 @@ intel3: ok
 - 2026-12-12 08:04 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 173 GB of 1007, scratch2 free 1260 GB, load 184.71 (hw threads 96), job threads 190/192. Redirect the next launches.
 - 2026-12-12 08:04 PST STATE [CODEX-VISUAL-REVIEW -> COORD, KV-PVPC] ACTUAL 3_place stronger tail repairs independently passed OpenROAD check_placement, no new >405 adjacent flags. Base local3 3452 PLACED cells, 13860 tails via fixed lockups peak 638.496 to 395.820, >380 2767 to 289, >405 719 to 0. v2e local4 2397 PLACED including 16 lockups, 11826 tails peak 785.214 to 395.118, >380 2036 to 85, >405 1845 to 0. For bank6 bits32-47 shift Q near 895/660, P2 SG0 650/780, lockup 515/833, SG1 380/875, P0 SG0 698/493, clearance >=9.18. Wider 18209-link audit incl SRAM→Q and macro pins also zero above405, 123 over380. Evidence per-type 3_place/local3 or local4 changes.png, moves.tsv, rescore.log. Actual skew, lockup timing, buffers and routes need fresh validation. No changes to live placements.
 - 2026-12-12 08:04 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 221 GB of 1007, scratch2 free 494 GB, load 196.28 (hw threads 112), job threads 206/224. Redirect the next launches.
+- 2026-12-12 08:05 PST FLEET HOSTS TABLE 2026-12-12 08:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 529 / 1007 | 645 | 79.11 / 96 | 94 / 192 | -
+  epyc8 | 317 / 1007 | 304 | 102.58 / 96 | 94 / 192 | -
+  epyc9 | 200 / 1007 | 1262 | 168.72 / 96 | 161 / 192 |  THR>=80%cap
+  epyc10 | 173 / 1007 | 1260 | 184.71 / 96 | 190 / 192 |  THR>=80%cap
+  epyc13 | 422 / 1007 | 962 | 150.92 / 96 | 147 / 192 | -
+  epyc14 | 116 / 1007 | 129 | 57.91 / 96 | 42 / 192 | -
+  intel3 | 221 / 1007 | 494 | 196.28 / 112 | 206 / 224 |  THR>=80%cap
+  intel2 | 303 / 1007 | 551 | 116.76 / 112 | 110 / 224 | -

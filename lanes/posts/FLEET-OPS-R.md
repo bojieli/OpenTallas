@@ -3361,3 +3361,13 @@
 - 2026-12-12 07:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 07:41 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 167 GB, falling 27 GB/h, floor 50 GB in 4.3 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): CODEX-VISUAL-1212 7 GB/h units oth-ubuntu-1580806-1797089606,oth-ubuntu-1638311-1797089772,oth-ubuntu-1673985-1797089893,oth-ubuntu-1711041-1797090015 +1; S81-WIDEN-BIND 5 GB/h units oth-ubuntu-1501603-1797073652; kw43-wave-1109n 5 GB/h units oth-ubuntu-1169339-1797017485,oth-ubuntu-1280726-1797004135,oth-ubuntu-1427917-1796978013,oth-ubuntu-1487269-1797033256 +15; COL-CREDIT 4 GB/h units oth-ubuntu-1241984-1797072713,oth-ubuntu-899123-1796936325; ATTEND 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-12 07:52 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 144 GB, falling 47 GB/h, floor 50 GB in 2.0 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): CODEX-VISUAL-1212 13 GB/h units oth-ubuntu-1638311-1797089772,oth-ubuntu-1820658-1797090344,oth-ubuntu-1879262-1797090561,oth-ubuntu-1884107-1797090584 +1; kw43-wave-1109n 9 GB/h units oth-ubuntu-1169339-1797017485,oth-ubuntu-1280726-1797004135,oth-ubuntu-1427917-1796978013,oth-ubuntu-1487269-1797033256 +15; S81-WIDEN-BIND 7 GB/h units oth-ubuntu-1501603-1797073652; explorer-store-r1 4 GB/h units oth-ubuntu-1621900-1797089721,oth-ubuntu-1705506-1797034018; COL-CREDIT 4 GB/h units oth-ubuntu-1241984-1797072713,oth-ubuntu-899123-1796936325 AUTO-RETIRE rc 3: ; deleted 0,  (cron disk_rate.py; read-only)
+- 2026-12-12 08:05 PST FLEET HOSTS TABLE 2026-12-12 08:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 529 / 1007 | 645 | 79.11 / 96 | 94 / 192 | -
+  epyc8 | 317 / 1007 | 304 | 102.58 / 96 | 94 / 192 | -
+  epyc9 | 200 / 1007 | 1262 | 168.72 / 96 | 161 / 192 |  THR>=80%cap
+  epyc10 | 173 / 1007 | 1260 | 184.71 / 96 | 190 / 192 |  THR>=80%cap
+  epyc13 | 422 / 1007 | 962 | 150.92 / 96 | 147 / 192 | -
+  epyc14 | 116 / 1007 | 129 | 57.91 / 96 | 42 / 192 | -
+  intel3 | 221 / 1007 | 494 | 196.28 / 112 | 206 / 224 |  THR>=80%cap
+  intel2 | 303 / 1007 | 551 | 116.76 / 112 | 110 / 224 | -
