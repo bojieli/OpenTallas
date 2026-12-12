@@ -4122,3 +4122,4 @@
 - 2026-12-12 10:10 PST FLEET epyc14 MemAvailable 114 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 10:10 PST FLEET epyc14 scratch2 free 182 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 10:11 PST FLEET die-memwatch: epyc9 MemAvailable 7% (74 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1277833-1797090180;ot-heavy-exit oth-ubuntu-1289096-1797090194;ot-heavy-exit oth-ubuntu-1299555-1797090211;ot-heavy-exit oth-ubuntu-1309265-1797090227;]; largest resident containers: prd-s2eco-dp_ot_s81sl_leaf__t73-2539221 42.3GiB;prd-s2eco-dp_ot_s81sl_leaf__t41-906701 41.24GiB;tiles_chainSb_tiles_plan 72.54GiB;prd-s2eco-dp_slw_su_c__cl19bb38ef-23051 58.53GiB;otc-3055999-25116 47.22GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-12 10:13 PST FLEET epyc7 mem trace: MemAvailable 248 GB at 18:13:09Z
