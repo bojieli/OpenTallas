@@ -56,7 +56,7 @@ LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent post, no 
 MILESTONES			-	2026-12-11 13:09	idle	COORD	no unit or container running, last post 2026-12-11 13:09 (under 24 h): wake or replace if work is expected
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
-PARK-STALE			-	2026-12-11 06:17	idle	COORD	no unit or container running, last post 2026-12-11 06:17 (under 24 h): wake or replace if work is expected
+PARK-STALE			-	2026-12-11 06:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 PRECHECK-1119			-	2026-12-11 15:40	idle	COORD	no unit or container running, last post 2026-12-11 15:40 (under 24 h): wake or replace if work is expected
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 PV-ELASTIC			-	2026-12-06 21:05	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1005,6 +1005,7 @@ HEAD-EAST-REPLAN	HEAD		-	2026-11-25 01:53	dead	COORD	no heartbeat, no recent pos
 HEAD-EAST-STATUS-GUARD	HEAD		-	2026-11-26 02:54	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-EAST	HEAD		-	2026-12-04 18:25	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-FENCE-R1	HEAD		-	2026-11-29 18:58	dead	COORD	no heartbeat, no recent post, no running unit or container
+HEAD-FIX	HEAD		-	2026-12-12 00:32	idle	COORD	no unit or container running, last post 2026-12-12 00:32 (under 24 h): wake or replace if work is expected
 HEAD-FORM-R3	HEAD		-	2026-11-29 19:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-FORM-R4	HEAD		-	2026-11-30 04:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-FORM	HEAD		-	2026-11-29 06:04	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1679,6 +1680,7 @@ QC-PARENT-ECO	QC		-	2026-12-06 19:04	dead	QC-PUB	pinned dead since 2026-12-05 19
 QC-PG	QC		-	2026-12-06 01:00	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-PHY-GEN	QC		-	2026-11-25 23:51	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-PINACCESS-O	QC		-	2026-11-20 06:11	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+QC-PLACE	QC		-	2026-12-12 01:03	idle	QC-PUB	no unit or container running, last post 2026-12-12 01:03 (under 24 h): wake or replace if work is expected
 QC-PLACELOST	QC		-	2026-11-25 05:56	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-PLAN-G	QC		-	2026-11-17 01:32	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-PLAN-M	QC		-	2026-11-16 19:28	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -2325,7 +2327,7 @@ TIMING-FUNDAMENTAL			-	2026-12-04 14:20	dead	COORD	no heartbeat, no recent post,
 TOK-VERIFY-3			-	2026-11-23 07:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOKEN-1121-R2			-	2026-11-21 06:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOKEN-1121			-	2026-11-21 05:28	dead	COORD	no heartbeat, no recent post, no running unit or container
-TOKEN-PAIR			-	2026-12-11 07:06	idle	COORD	no unit or container running, last post 2026-12-11 07:06 (under 24 h): wake or replace if work is expected
+TOKEN-PAIR			-	2026-12-11 07:06	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOKEN-R			-	2026-11-21 17:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOKEN-R2			-	2026-11-27 13:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOKEN-TT15			-	2026-11-20 04:04	dead	COORD	no heartbeat, no recent post, no running unit or container
