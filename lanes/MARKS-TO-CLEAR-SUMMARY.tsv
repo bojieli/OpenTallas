@@ -21,7 +21,7 @@ S81	die-obligation	35	ECO
 S81	keepout	22	ECO
 S81	router-DRC>0	20	ECO
 S81	no-die-bay-readback	15	check-only
-S81	repair-controls-unproven	15	check-only
+S81	repair-controls-unproven	14	check-only
 S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	6	re-route
 S81	slot-fit	4	re-route
