@@ -57,6 +57,7 @@ MILESTONES			-	2026-12-11 13:09	idle	COORD	no unit or container running, last po
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARK-STALE			-	2026-12-11 06:17	idle	COORD	no unit or container running, last post 2026-12-11 06:17 (under 24 h): wake or replace if work is expected
+PRECHECK-1119			-	2026-12-11 15:40	idle	COORD	no unit or container running, last post 2026-12-11 15:40 (under 24 h): wake or replace if work is expected
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 PV-ELASTIC			-	2026-12-06 21:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 QC-INTEGRATOR	QC		-	2026-12-06 18:29	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -974,7 +975,6 @@ HEAD-CROSSING-1119	HEAD		-	2026-11-21 03:56	dead	COORD	no heartbeat, no recent p
 HEAD-CTL-R1	HEAD		-	2026-11-23 05:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-CTL-SHIFT-wt	HEAD		-	2026-12-05 03:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-CTL-SHIFT	HEAD		-	2026-12-05 08:49	dead	COORD	no heartbeat, no recent post, no running unit or container
-HEAD-CTL	HEAD		-	2026-12-10 18:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DIE-R	HEAD		-	2026-11-17 05:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DIE-findings-for-DIECOMP	HEAD		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DIECLOCK	HEAD		-	2026-11-25 17:56	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1152,7 +1152,7 @@ KV-CAL	KV		-	2026-12-03 17:19	dead	COORD	no heartbeat, no recent post, no runnin
 KV-CAL2-I	KV		-	2026-12-03 16:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-CAL2	KV		-	2026-12-03 17:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-CHANNEL	KV		-		dead	COORD	no heartbeat, no recent post, no running unit or container
-KV-CHANNELS	KV		-	2026-12-10 21:28	idle	COORD	no unit or container running, last post 2026-12-10 21:28 (under 24 h): wake or replace if work is expected
+KV-CHANNELS	KV		-	2026-12-10 21:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-CLK-R2	KV		-	2026-11-17 04:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-COLLSRC	KV		-	2026-11-29 07:41	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-CORECLK-MEASURE	KV		-	2026-11-23 23:18	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1942,6 +1942,7 @@ REVIEW-R48-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running u
 REVIEW-R49-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R49-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R50-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
