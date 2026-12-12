@@ -3191,3 +3191,4 @@
   epyc14 | 257 / 1007 | 352 | 134.83 / 96 | 152 / 192 | -
   intel3 | 128 / 1007 | 736 | 199.29 / 112 | 220 / 224 |  THR>=80%cap
   intel2 | 582 / 1007 | 420 | 84.53 / 112 | 74 / 224 | -
+- 2026-12-11 19:33 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 253 GB, falling 100 GB/h, floor 50 GB in 2.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): QC-TILE-PG 114 GB/h; DIE-QC 22 GB/h units oth-ubuntu-919455-1797044817; kw43-wave-1109n 6 GB/h units oth-ubuntu-1169339-1797017485,oth-ubuntu-1280726-1797004135,oth-ubuntu-1302386-1797046051,oth-ubuntu-1427917-1796978013 +22; QC-GLUE 5 GB/h; LAYERS2 5 GB/h units oth-ubuntu-1362799-1797046233 (cron disk_rate.py; read-only)
