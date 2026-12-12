@@ -3930,3 +3930,5 @@
 - 2026-12-12 07:19 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 252 GB of 1007, scratch2 free 516 GB, load 194.66 (hw threads 112), job threads 213/224. Redirect the next launches.
 - 2026-12-12 07:19 PST FLEET-OPS-R 15:20Z: all 8 hosts confirmed with the 3 exemptions live in the ACTUALLY-EXECUTING ot-autoclean.py copy, via the hourly natural rollout you approved, zero further manual forcing from me after your last message. Timestamps: 14:59Z only intel2+epyc7 had it; by 15:19Z all 8 (intel2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3) show the fix. Task closed: KV-AREA (4 paths), DIE-ASSEMBLY (2 paths), DIE-QC (whole qc8r tree, all 6 hosts) are now protected from the general no-lease-checking cleanup policy, same mechanism as the die-hbm-92/ab precedent, confirmed with each lane owner directly, tested (211 tests), on main, and live fleet-wide.
 - 2026-12-12 07:20 PST FLEET epyc8 disk 07:20 PST: 96% used, 335 GB free
+- 2026-12-12 07:20 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 07:20 PST FLEET epyc7 mem trace: MemAvailable 399 GB at 15:20:32Z
