@@ -22,9 +22,13 @@ mki i2 {u_bound.u_pd2_ram_pdram_3_107_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
 mki i3 {u_bound.u_fl_pd2_ram_pdram_3_9_sg1/q$_DLATCH_N_} DFFLQx4_ASAP7_75t_R
 mki i4 {u_bound.u_pd2_ram_pdram_4_1_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
 mki i5 {u_bound.u_pd5_ram_pdram_4_1_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki i6 {u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_} DLLx1_ASAP7_75t_R
+mki i7 {u_bound.u_pd2_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki i8 {u_bound.u_pd2_chn_q_7_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki i9 {u_bound.u_pd4_chn_q_7_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
 proc blk {op args} {
-  if {$op eq "getInsts"} {return {i1 i2 i3 i4 i5}}
-  foreach i {i1 i2 i3 i4 i5} { if {$::nm($i) eq [lindex $args 0]} {return $i} }
+  if {$op eq "getInsts"} {return {i1 i2 i3 i4 i5 i6 i7 i8 i9}}
+  foreach i {i1 i2 i3 i4 i5 i6 i7 i8 i9} { if {$::nm($i) eq [lindex $args 0]} {return $i} }
   return NULL
 }
 namespace eval ord { proc get_db {} {return ::thedb} }
@@ -40,6 +44,10 @@ puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_ram_pdram_3_107_sg1/q$_DLATCH_N
 puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_3_107_sg0.q$_DFF_P_}]
 puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_4_1_sg0.q$_DFF_P_}]
 puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_8_1_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_chn_q_7_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_i_astk_W_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_}]
 puts [ot_dly_site::restore_master i1 DLLx1_ASAP7_75t_R]
 puts $::ms(i1)
 puts [ot_dly_site::restore_master i3 DLLx1_ASAP7_75t_R]
@@ -50,5 +58,10 @@ puts $::ms(i3)
     assert out[1] == "u_bound.u_pd2_ram_pdram_3_107_sg0.q$_DFF_P_"
     assert out[2] == "u_bound.u_pd3_ram_pdram_4_1_sg0.q$_DFF_P_"      # two candidates: unresolved
     assert out[3] == "u_bound.u_pd3_ram_pdram_8_1_sg0.q$_DFF_P_"      # none: unresolved
-    assert out[4:6] == ["1", "DLLx1_ASAP7_75t_R"]
-    assert out[6:8] == ["0", "DFFLQx4_ASAP7_75t_R"]                   # a flop swap is not a drive change
+    # astk station-chain names (no _ram_): resolved on L only; two candidates / other chain: unresolved
+    assert out[4] == "u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_"
+    assert out[5] == "u_bound.u_pd2_i_astk_E_u_strip_data_p_2_624_pvg2_p3_50_sg0.q$_DFF_P_"
+    assert out[6] == "u_bound.u_pd3_chn_q_7_sg0.q$_DFF_P_"
+    assert out[7] == "u_bound.u_pd3_i_astk_W_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_"
+    assert out[8:10] == ["1", "DLLx1_ASAP7_75t_R"]
+    assert out[10:12] == ["0", "DFFLQx4_ASAP7_75t_R"]                   # a flop swap is not a drive change

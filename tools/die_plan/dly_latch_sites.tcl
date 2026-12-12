@@ -8,7 +8,9 @@ namespace eval ot_dly_site {
     # 75 rows named pd3_ram_pdram_3_*, the netlist pd2_ram_pdram_3_*).  A table name that is not in the block resolves to
     # the one instance that differs from it in L only; none or several: the name stays and the check fails as before.
     proc lead_key {name} {
-        if {![regexp {^(.*u_(?:fl_)?pd)[0-9]+(_ramw?_.*)$} $name -> pre post]} { return "" }
+        # DLY-SITE-LEAD-ASTK (12-12, kv3_pv_v6): the same lead drift hits the station-chain latches
+        # u_[fl_]pd<L>_<chain>_sg<n> (astk chains, no _ram_ in the name)
+        if {![regexp {^(.*u_(?:fl_)?pd)[0-9]+(_ramw?_.*|_.*_sg[0-9]+(?:[./].*)?)$} $name -> pre post]} { return "" }
         return "$pre#$post"
     }
 
