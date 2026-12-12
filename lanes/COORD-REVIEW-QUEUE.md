@@ -136804,3 +136804,13 @@ FAILED [AUTOPILOT a0e5e3928335] 2026-12-12 10:47:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 11:07 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 164 GB, load 83.19 (hw threads 96), job threads 89/192. Redirect the next launches.
 - 2026-12-12 11:07 PST FLEET epyc8 scratch2 free 152 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-12 11:07 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 174 GB of 1007, scratch2 free 398 GB, load 173.78 (hw threads 112), job threads 192/224. Redirect the next launches.
+- 2026-12-12 11:08 PST FLEET HOSTS TABLE 2026-12-12 11:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 275 / 1007 | 355 | 105.50 / 96 | 113 / 192 | -
+  epyc8 | 218 / 1007 | 152 | 99.09 / 96 | 100 / 192 | -
+  epyc9 | 96 / 1007 | 795 | 173.78 / 96 | 192 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 180 / 1007 | 1271 | 176.45 / 96 | 191 / 192 |  THR>=80%cap
+  epyc13 | 725 / 1007 | 879 | 65.34 / 96 | 53 / 192 | -
+  epyc14 | 96 / 1007 | 164 | 83.19 / 96 | 89 / 192 | MEM<100GB
+  intel3 | 174 / 1007 | 398 | 173.78 / 112 | 192 / 224 |  THR>=80%cap
+  intel2 | 210 / 1007 | 493 | 155.25 / 112 | 148 / 224 | -
