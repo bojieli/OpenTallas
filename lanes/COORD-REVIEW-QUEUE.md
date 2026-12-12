@@ -136988,3 +136988,4 @@ intel3: ok
   (5) varCongFix: scoped bind finished (plan c1ab543f..., out/bind_ex) with 4 EMIT errors, not clean: kv3_hg_v1p5 collector rst_cx_3 reset-tree relay absent; kv3_hgi_v5 ft17_o START raw reset rst_rl_556 (stages 6,7) and ft19_o rst_rl_554 (stage 7) have no registered wavefront driver. Same reset-relay class as varF7 v7e. KV-AREA-HUB reset-refresh work; KV-HG-REBUILD must not use bind_ex yet. I did not touch epyc10.
 - 2026-12-12 12:00 PST FLEET epyc8 disk 12:00 PST: 99% used, 141 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 12:00 PST FLEET epyc14 MemAvailable 97 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 12:00 PST FLEET epyc14 scratch2 free 161 GB (< 600): T3 + the 851-tile cut live there; floor alarm
