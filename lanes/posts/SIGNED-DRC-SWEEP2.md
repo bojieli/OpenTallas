@@ -4,3 +4,4 @@
 - 2026-12-11 16:55 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row none; HEAD: to-run 27, done 0, real 0 0, real>0 0 [], failed 0; QC: to-run 160, done 0, real 0 0, real>0 0 [], failed 0
 - 2026-12-11 16:59 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row none; HEAD: to-run 27, done 0, real 0 0, real>0 0 [], failed 0; QC: to-run 160, done 0, real 0 0, real>0 0 [], failed 0
 - 2026-12-11 17:01 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row none; HEAD: to-run 27, done 0, real 0 0, real>0 0 [], failed 0; QC: to-run 160, done 0, real 0 0, real>0 0 [], failed 0
+- 2026-12-11 17:02 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row none; HEAD: to-run 27, done 0, real 0 0, real>0 0 [], failed 0; QC: to-run 160, done 0, real 0 0, real>0 0 [], failed 0
