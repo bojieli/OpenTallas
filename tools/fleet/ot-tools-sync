@@ -1593,9 +1593,60 @@ def rollout_lock(blocking=True, name=None, root=None):
     return lock
 
 
+FETCH_LOCK = Path(os.environ.get("OT_RT_FETCH_LOCK", str(HOME / ".local/state/ot-tools-fetch.lock")))
+FETCH_STEADY_S = 300
+FETCH_CATCHUP_S = 7200
+FETCH_BUSY = 99
+
+
+def fetch_cmd():
+    return ["flock", "-n", "-E", str(FETCH_BUSY), str(FETCH_LOCK), "git", "-C", str(REPO), "fetch", "-q", REMOTE,
+            "+refs/heads/main:refs/remotes/origin/main"]
+
+
 def fetch_runtime_main():
-    git("fetch", "-q", REMOTE, "+refs/heads/main:refs/remotes/origin/main", timeout=300)
+    """FLEET 12-12 (HUB-GIT-STORE: the 1-minute follow killed a multi-GB fetch every 300 s and left a 3.6-5.1 GB tmp_pack each time, 75 GB in 7 h).
+    Cause: the first fetch after a gap has to bring every tree of the gap (the repo has ~326k tree entries, blob:none still sends all trees) and takes
+    longer than 300 s; killing it throws the transfer away, so every retry started from zero.  Now: one fetch at a time under a lock (a tick that finds
+    the lock taken uses the local origin/main and does NOT start another); a fetch that outlives 300 s is handed to a DETACHED catch-up run
+    (FETCH_CATCHUP_S) that is allowed to finish, after which the next fetches are small again.  The steady-state timeout stays 300 s."""
+    FETCH_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    p = run(fetch_cmd(), cwd=REPO, timeout=FETCH_STEADY_S)
+    if p.returncode == FETCH_BUSY:
+        log("fetch of origin/main already running (catch-up in flight): using the local origin/main")
+    elif p.returncode == 124:
+        S.Popen(["timeout", str(FETCH_CATCHUP_S)] + fetch_cmd(), cwd=str(REPO), stdin=S.DEVNULL, stdout=S.DEVNULL, stderr=S.DEVNULL,
+                start_new_session=True)
+        log(f"fetch of origin/main needs more than {FETCH_STEADY_S} s: continuing it detached under the fetch lock (up to {FETCH_CATCHUP_S} s); using the local origin/main now")
+    elif p.returncode:
+        raise RuntimeError(f"git fetch {REMOTE} main: {(p.stderr or p.stdout).strip()[:300]}")
     return git("rev-parse", "origin/main^{commit}").strip()
+
+
+HUB_GIT_STORE_CHECK = Path(os.environ.get("HUB_GIT_STORE_CHECK", str(HOME / "coord/bin/hub-git-store-check")))
+
+
+def hub_git_store_check():
+    """FLEET 12-12 (COORD): HUB-GIT-STORE's read-only guard, run on each follow tick; FAIL lines go to the follow log and ~/.local/state/hub-git-store.fail
+    (never blocks the follow, never writes to the repos).  -> True when it passed or is absent."""
+    if not HUB_GIT_STORE_CHECK.is_file():
+        return True
+    p = run([sys.executable, "-I", str(HUB_GIT_STORE_CHECK)], timeout=120)
+    fail = HOME / ".local/state/hub-git-store.fail"
+    if p.returncode == 0:
+        try:
+            fail.unlink()
+        except OSError:
+            pass
+        return True
+    text = (p.stdout or p.stderr or "no output").strip()
+    for line in text.splitlines()[:6]:
+        log("hub-git-store-check FAIL: " + line[:200])
+    try:
+        fail.write_text(time.strftime("%F %T ") + text[:2000] + "\n")
+    except OSError:
+        pass
+    return False
 
 
 def runtime_ancestor(before, after):
@@ -2538,6 +2589,7 @@ def follow(hosts=True):
             tok = REPLAY_ACTIVE.set(True)
             rtok = RELEASE_ACTIVE.set(True)
             try:
+                hub_git_store_check()
                 return follow_locked(hosts)
             finally:
                 RELEASE_ACTIVE.reset(rtok)
