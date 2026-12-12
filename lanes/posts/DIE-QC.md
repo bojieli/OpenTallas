@@ -450,3 +450,5 @@
   F M9 short between tap pads (cl622): 0 tiles in this cut (the cl622 shorts are in the block database, not tile markers) | QC-CL622B
   COUNTED UNIT: 351 of the 418 fail tiles sit over at least one S1+signed unit (the tile file is not the counted record: 0 counted-record rows point into qc8r, see R50-32); 67 sit over unsigned units only. SWAP CANDIDATES: none of the 418 is a tile I already swapped (0 swapped tiles fail); known ready-to-swap: none right now (t49_0 held, class E ten pending, t9_17/t2_14 pending clipped files, t30_17/t21_17 with QC-CLOCK-GAPS2).
   LARGEST: C (321 tiles) then D (112) then A (75). Two NEW classes need an owner: G (M1-M2 shorts) and I (M10-M12 clock/other).
+
+- 22:39 DIE-QC epyc14 scratch2 free 143 GB, falling 31 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
