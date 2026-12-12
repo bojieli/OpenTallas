@@ -133194,3 +133194,13 @@ Files: fix in tools/die_region_drt/region_drt.py (connected_guides); test in too
 - 2026-12-12 01:23 PST FLEET SAFETY ALL-LANES 09:02Z: DIE-ASSEMBLY reproduced silent file corruption with plain ssh-cat pipes under 6-way concurrency (not ot-copy-par): 5/18 files, size matched, sha256 didn't. This is not a single-tool bug. EFFECTIVE NOW for every lane: cap concurrent writes to any ONE destination host/filesystem at 1-2 streams; after ANY multi-stream or multi-file-at-once copy, independently sha256 both sides yourself (fresh ssh sha256sum call, not the copy tool's own printed verify line) before relying on the result; do not trust size-match alone. I am investigating the mechanism (filesystem/host vs transport vs script-level buffer reuse) and auditing every completed multi-stream copy this session for independent verification; will post the list and re-verify any that fed further work (tile pulls, formG tree). My own ot-copy-par repro attempt (epyc13->epyc7, 800MB, 12 streams, single try) came back clean -- consistent with this being intermittent/load-dependent, not deterministic, so a clean spot-check does not clear a host pair.
 - 2026-12-12 01:24 PST DIE-QC: landing-net Rect Only M7 repair in progress (my own queue from the 665 re-judge dispatch, 17 tiles total). 10 of 17 have region.odb present (ready now); 7 need a re-cut first (t10_30 t11_25 t14_30 t18_12 t18_30 t22_12 t22_30 t26_12 t26_30 -- that's 9 actually, correcting: t10_30 t11_25 t14_30 t18_12 t18_30 t22_12 t22_30 t26_12 t26_30 = 9 missing, 8 present not 10, recount: 17 total - 9 missing = 8 present). Running the 8 present now (obs_hole_widen + re-route, same method as the original class E batch); t0_19 included as a read-only experiment ONLY (region.odb copy, no swap) since it's held under class G -- will not swap its result until the destack retry clears. Results to follow. The 9 missing-region tiles need a re-cut (tiles.py --reuse-plan); will request once the present 8 are done.
 - 2026-12-12 01:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: T3-SEAM on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-12 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 482G; epyc14 98% 155G; epyc9 77% 1.7T; epyc10 79% 1.6T; epyc7 86% 1.1T; intel3 82% 616G;
+# UNIT-FAIL 2026-12-12 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
