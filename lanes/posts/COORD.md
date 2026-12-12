@@ -3289,3 +3289,5 @@
 - 2026-12-11 18:45 PST FLEET hourly rt/current promotion: a11ddeda99fc -> dd6a0d1f9e3c (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-11 18:46 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 1803 GB, load 118.49 (hw threads 96), job threads 134/192. Redirect the next launches.
 - 2026-12-11 18:49 PST FLEET watch: intel3 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 63 GB /prd-s2eco-dp_cbf_q00__cl1b5a6458-226566 paused=false oth-ubuntu-741727-1796959739;56 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3042802 paused=false oth-ubuntu-3435897-1796932809;54 GB /prd-s2eco-dp_slw_sc_v2-3133293 paused=false oth-ubuntu-169902-1796958261; No action by me.
+- 2026-12-11 18:50 PST FLEET epyc8 disk 18:50 PST: 93% used, 551 GB free
+- 2026-12-11 18:50 PST FLEET epyc14 scratch2 free 386 GB (< 600): T3 + the 851-tile cut live there; floor alarm
