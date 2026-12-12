@@ -6,8 +6,8 @@ HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
 QC	layout-to-replace	47	re-route
+QC	die-obligation	38	ECO
 QC	keepout	37	ECO
-QC	die-obligation	36	ECO
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	7	re-route
 QC	router-DRC>0	2	ECO
@@ -32,7 +32,7 @@ KV	layout-to-replace	23	re-route
 KV	old-stack	11	re-route
 KV	keepout	6	ECO
 KV	router-DRC>0	5	ECO
-KV	die-obligation	3	ECO
+KV	die-obligation	4	ECO
 KV	signed-source-unverified	3	re-sign-off
 KV	slot-not-checked	3	check-only
 KV	equivalence-unproven	2	check-only
