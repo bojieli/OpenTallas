@@ -137582,3 +137582,4 @@ intel3: ok
   - epyc7 pid 2273490 183 h lane TOOL-SINKLAT (last post 182 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-12 14:17 PST DONE 14:17 hourly: 639 any / 495 current (+0 / +0 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 14:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=4.51 avg60=5.59; load 84.28
+- 2026-12-12 14:19 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 77 GB of 1007, scratch2 free 722 GB, load 174.56 (hw threads 96), job threads 191/192. Redirect the next launches.
