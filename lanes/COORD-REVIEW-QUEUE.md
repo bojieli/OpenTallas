@@ -133504,3 +133504,5 @@ intel3: ok
 - 2026-12-12 02:30 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 173 GB of 1007, scratch2 free 601 GB, load 203.65 (hw threads 112), job threads 210/224. Redirect the next launches.
 - 2026-12-12 02:30 PST FLEET epyc8 disk 02:30 PST: 94% used, 488 GB free
 - 2026-12-12 02:30 PST FLEET epyc14 scratch2 free 252 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 02:30 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v6n epyc13 oth-ubuntu-3999250-1797004469: DRT plateau at 75 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)

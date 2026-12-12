@@ -6245,3 +6245,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-12 02:17 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-HG-REBUILD, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_hg_v1p6 PLACE-GP: WNS -560.6 ps, TNS -20743, 33 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5d/kv3_hg_v1p6/work/gen/kv3_hg_v1p6/vis_review/place-gp-1212-0145PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-12 02:30 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v6n epyc13 oth-ubuntu-3999250-1797004469: DRT plateau at 75 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
