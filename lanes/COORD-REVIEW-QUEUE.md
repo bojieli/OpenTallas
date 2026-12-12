@@ -137426,3 +137426,4 @@ Lane names used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, DIE-A
 - 2026-12-12 13:18 PST DONE 13:17 hourly: 639 any / 495 current (+0 / +0 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 13:19 PST FLEET epyc7 mem trace: MemAvailable 346 GB at 21:19:44Z
 - 2026-12-12 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 151 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 13:20 PST FLEET epyc14 scratch2 free 161 GB (< 600): T3 + the 851-tile cut live there; floor alarm
