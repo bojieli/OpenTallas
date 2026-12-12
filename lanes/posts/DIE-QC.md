@@ -354,3 +354,5 @@
 - STILL OPEN, not closed by this: of 2,005 routed tiles only 294 have ever had a tile_check; ~1,711 are "routed" only (never individually checked). Next: scope read of die clock ports per tile (COORD R: clock-gap repair scope).
 
 - 16:39 DIE-QC epyc14 scratch2 free 405 GB, falling 63 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
+
+- 17:09 DIE-QC epyc14 scratch2 free 382 GB, falling 45 GB/h, floor ETA 7 h; exported 2004 tiles, region.odb deleted 1164
