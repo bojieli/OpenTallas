@@ -3425,3 +3425,4 @@
   epyc14 | 138 / 1007 | 157 | 53.58 / 96 | 66 / 192 | -
   intel3 | 187 / 1007 | 384 | 170.17 / 112 | 186 / 224 |  THR>=80%cap
   intel2 | 261 / 1007 | 490 | 150.53 / 112 | 146 / 224 | -
+- 2026-12-12 12:13 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 335 GB, falling 52 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): CODEX-VISUAL-1212 33 GB/h units oth-ubuntu-1166678-1797105389,oth-ubuntu-3153701-1797093056,oth-ubuntu-3301810-1797093326,oth-ubuntu-3424755-1797093542 +4; COL-CREDIT 9 GB/h units oth-ubuntu-3227670-1797085645,oth-ubuntu-3747687-1797072714,oth-ubuntu-55366-1797082314; KV-PVPC 2 GB/h units oth-ubuntu-1066080-1797083283,oth-ubuntu-1094843-1797105300,oth-ubuntu-1142067-1797083356,oth-ubuntu-1234844-1797083430 +14; KV-LANE 2 GB/h; SIGNED-DRC-SWEEP2 2 GB/h (cron disk_rate.py; read-only)
