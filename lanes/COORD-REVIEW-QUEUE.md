@@ -136568,3 +136568,4 @@ intel3: ok
 - 2026-12-12 09:50 PST FLEET epyc8 disk 09:50 PST: 98% used, 185 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 09:50 PST FLEET epyc14 MemAvailable 65 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 09:50 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 09:50 PST DIED [CODEX-VISUAL-1212] ot-run oth-ubuntu-3949473-1797097845 on ubuntu: rc=1 after 20 s, ended 09:50:58, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1/e8copy/results/geom_review/kv3_pv_v12e/3_place/local3.log, cmd: --mem 16 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/pv1 --max-wait 300 -- bash more.sh kv3_pv_v12e | class=TOOL-TRACEBACK cause=ValueError: max() iterable argument is empty
