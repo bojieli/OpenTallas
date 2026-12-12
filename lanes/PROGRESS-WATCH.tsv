@@ -1250,3 +1250,4 @@ time	die	class	state	posted	text
 2026-12-10 21:55:29	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
 2026-12-11 19:57:59	s81_head	NO-PROGRESS	alert	yes	NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for 935 min (last 04:22) and 0 private-spec launches for 60 min (last 19:30 ot-run HEAD-CTL hd_ctl); NO-LAUNCH x1
 2026-12-11 21:38:42	s81_head	NO-PROGRESS	alert	yes	NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for 1035 min (last 04:22) and 0 private-spec launches for 60 min (last none in window); NO-LAUNCH x4
+2026-12-11 21:59:08	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
