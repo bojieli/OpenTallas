@@ -1,0 +1,86 @@
+# RECORDS-HYGIENE 12-12 join of DIE-QC swap_ledger_units_1212.tsv to STAGE1-TALLY.tsv (live run now): tile	old12	new12	unit	die-qc state	tally stage1	tally signed	cited db12	note12
+t13_1	70f210910162	bfcec1ef13d2	cbf_q11	S1+signed	yes	yes	de788517823e	QC-CLOCK-GAPS2 clock guide repair (5 zero-guide nets patched
+t19_19	f8dfb3b425d0	55473ea5d47f	slw_fe_v1__clfe325744__cl08d14f0d	S1+signed	yes	yes	bbef4a64f1d0	QC-CLOCK-GAPS2 clock guide repair (5 zero-guide nets patched
+t19_19	f8dfb3b425d0	55473ea5d47f	slw_fw_v2__cl8f84514c	S1+signed	yes	yes	0897f930cd94	QC-CLOCK-GAPS2 clock guide repair (5 zero-guide nets patched
+t19_19	f8dfb3b425d0	55473ea5d47f	slw_su_l0__cl1e5219ea	S1+signed	yes	yes	5e6503963035	QC-CLOCK-GAPS2 clock guide repair (5 zero-guide nets patched
+t19_19	f8dfb3b425d0	55473ea5d47f	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	QC-CLOCK-GAPS2 clock guide repair (5 zero-guide nets patched
+t16_19	b1c9aad41412	f5bb9194fda0	slw_stm_v1__cle34a73c3	S1	yes	no	d0609d4f5214	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t16_19	b1c9aad41412	f5bb9194fda0	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t24_19	a51905ca9fbc	d3e97bd65a12	slw_fw_v1__clf51c11d8__cl592e3d37	S1+signed	yes	yes	eedf68201d98	ACCEPT-WITH-MARK: pre-existing M12 Min Width on ck_rn20696_0
+t24_19	a51905ca9fbc	d3e97bd65a12	slw_stm_v1__cle34a73c3	S1	yes	no	d0609d4f5214	ACCEPT-WITH-MARK: pre-existing M12 Min Width on ck_rn20696_0
+t24_19	a51905ca9fbc	d3e97bd65a12	slw_su_c__cl19bb38ef	no	yes	no	c77173b150ab	ACCEPT-WITH-MARK: pre-existing M12 Min Width on ck_rn20696_0
+t24_19	a51905ca9fbc	d3e97bd65a12	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	ACCEPT-WITH-MARK: pre-existing M12 Min Width on ck_rn20696_0
+t14_19	a618b0629f07	e56163eb3ea9	slw_fe_v2__cle312294d	S1+signed	yes	yes	ad1a053eb525	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t14_19	a618b0629f07	e56163eb3ea9	slw_fw_v1__clf51c11d8__cl592e3d37	S1+signed	yes	yes	eedf68201d98	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t14_19	a618b0629f07	e56163eb3ea9	slw_su_l0__cl76fb247e	S1	yes	no	c2521d89e6ea	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t14_19	a618b0629f07	e56163eb3ea9	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t18_19	06f88977225a	0c2901c3151c	slw_fe_v1__clfe325744__cl08d14f0d	S1+signed	yes	yes	bbef4a64f1d0	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t18_19	06f88977225a	0c2901c3151c	slw_sc_v1__cl64543eaf__cl4590432d	S1	yes	no	b09acf4f7604	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t18_19	06f88977225a	0c2901c3151c	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t18_19	06f88977225a	0c2901c3151c	slw_su_l0__cl1e5219ea	S1+signed	yes	yes	5e6503963035	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t22_19	44c9f80cedd8	5c7125008f5b	slw_fe_v2__cle312294d	S1+signed	yes	yes	ad1a053eb525	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t22_19	44c9f80cedd8	5c7125008f5b	slw_sc_v2	S1	yes	no	f4320c4b6c63	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t22_19	44c9f80cedd8	5c7125008f5b	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t22_19	44c9f80cedd8	5c7125008f5b	slw_su_l0__cl76fb247e	S1	yes	no	c2521d89e6ea	QC-CLOCK-GAPS2 clock guide repair; old kept as *_pre_old har
+t20_19	01787c7e4a7f	ad7151fbad98	slw_fw_v2__cl8f84514c	S1+signed	yes	yes	0897f930cd94	ACCEPT-WITH-MARK: pre-existing 10 standalone M7 markers unch
+t20_19	01787c7e4a7f	ad7151fbad98	slw_stm_v2__cl9beb65e6	S1+signed	yes	yes	61b86d4dadc0	ACCEPT-WITH-MARK: pre-existing 10 standalone M7 markers unch
+t20_19	01787c7e4a7f	ad7151fbad98	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	ACCEPT-WITH-MARK: pre-existing 10 standalone M7 markers unch
+t20_19	01787c7e4a7f	ad7151fbad98	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	ACCEPT-WITH-MARK: pre-existing 10 standalone M7 markers unch
+t24_19	d3e97bd65a12	1e6f4a27e316	slw_fw_v1__clf51c11d8__cl592e3d37	S1+signed	yes	yes	eedf68201d98	SECOND SWAP: QC-CLOCK-GAPS2 tile_patch_fold (14 M12 patches 
+t24_19	d3e97bd65a12	1e6f4a27e316	slw_stm_v1__cle34a73c3	S1	yes	no	d0609d4f5214	SECOND SWAP: QC-CLOCK-GAPS2 tile_patch_fold (14 M12 patches 
+t24_19	d3e97bd65a12	1e6f4a27e316	slw_su_c__cl19bb38ef	no	yes	no	c77173b150ab	SECOND SWAP: QC-CLOCK-GAPS2 tile_patch_fold (14 M12 patches 
+t24_19	d3e97bd65a12	1e6f4a27e316	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	SECOND SWAP: QC-CLOCK-GAPS2 tile_patch_fold (14 M12 patches 
+t26_17	6d68fc0599ce	eed625ddb4e7	slw_su_c__cl19bb38ef	no	yes	no	c77173b150ab	QC-CLOCK-GAPS2 tile_minstep_neck: M11 wire-end extensions so
+t26_17	6d68fc0599ce	eed625ddb4e7	slw_su_l0__cl1a1c1f8f	S1	yes	no	18f47304c3b1	QC-CLOCK-GAPS2 tile_minstep_neck: M11 wire-end extensions so
+t20_18	3ea11bd76330	472aaecc5d46	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-TILE-PG PG sliver repair (native PG opening + reroute M2-
+t20_18	3ea11bd76330	472aaecc5d46	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	QC-TILE-PG PG sliver repair (native PG opening + reroute M2-
+t44_8	e46535cd632c	6516b9d261fe	cbf_q00__cl870de686	S1+signed	yes	yes	a0a3c821089e	QC-CLOCK-GAPS2 tile_minstep_neck: M11 wire-end extensions so
+t44_8	e46535cd632c	6516b9d261fe	cbn_q01__cld9ff4c40	S1+signed	yes	yes	207cb0332d28	QC-CLOCK-GAPS2 tile_minstep_neck: M11 wire-end extensions so
+t8_17	f109e34db248	2b130f231ba6	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-CLOCK-GAPS2 QC-TILE-PG PG sliver repair (reroute) + QC-CL
+t20_17	c67cb1eaf74c	9964d2f43e24	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-CLOCK-GAPS2 QC-TILE-PG PG sliver repair (reroute) + QC-CL
+t20_17	c67cb1eaf74c	9964d2f43e24	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	QC-CLOCK-GAPS2 QC-TILE-PG PG sliver repair (reroute) + QC-CL
+t20_19	ad7151fbad98	896c454bb150	slw_fw_v2__cl8f84514c	S1+signed	yes	yes	0897f930cd94	clock nets ck_n19674/ck_rn19689_0 via stacks moved 2 nm (QC-
+t20_19	ad7151fbad98	896c454bb150	slw_stm_v2__cl9beb65e6	S1+signed	yes	yes	61b86d4dadc0	clock nets ck_n19674/ck_rn19689_0 via stacks moved 2 nm (QC-
+t20_19	ad7151fbad98	896c454bb150	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	clock nets ck_n19674/ck_rn19689_0 via stacks moved 2 nm (QC-
+t20_19	ad7151fbad98	896c454bb150	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	clock nets ck_n19674/ck_rn19689_0 via stacks moved 2 nm (QC-
+t32_17	a6eb6264f4a8	061b0a5e775c	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t32_17	a6eb6264f4a8	061b0a5e775c	sle_su_l1__clc6d66f5b	S1+signed	yes	yes	99885276b813	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t32_18	af703d6eb985	8b305ad4435d	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t32_18	af703d6eb985	8b305ad4435d	sle_su_l1__clc6d66f5b	S1+signed	yes	yes	99885276b813	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t42_17	ee27198c3075	69b3008a1fef	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t42_17	ee27198c3075	69b3008a1fef	sle_su_l0__cl7a55c676	S1	yes	no	5c7d45bd75e9	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t28_18	345053267db3	e4965e8eeddb	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t28_18	345053267db3	e4965e8eeddb	sle_su_l1__cl5ea486db	S1+signed	yes	yes	05f36f4a78d0	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t1_15	5c6a3b7c1d3b	c2f972f4750d	coll_core	S1	yes	no	272454ab8731	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t1_15	5c6a3b7c1d3b	c2f972f4750d	phy_ucie_kv	?	NOT-IN-TALLY	-	-	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t2_15	1534460caa3b	f4b40a44ab0c	cbn_q00__cld7bf7197	S1+signed	yes	yes	fba3ac39e115	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t2_15	1534460caa3b	f4b40a44ab0c	coll_core	S1	yes	no	272454ab8731	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t44_17	3c38aa3b8ae1	8a4940b456a3	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t44_17	3c38aa3b8ae1	8a4940b456a3	sle_su_l1__clc6d66f5b	S1+signed	yes	yes	99885276b813	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t45_17	2da1b5d4be0a	99b4ce84b838	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t33_10	c82ddb46a580	2af62e3b98d6	cbn_q01__cld9ff4c40	S1+signed	yes	yes	207cb0332d28	QC-CLOCK-GAPS2 clock net ck_rn41765_18 upper via moved 2 nm 
+t33_10	c82ddb46a580	2af62e3b98d6	cbn_q11__cl49ae4555	S1+signed	yes	yes	9d13c03eed0d	QC-CLOCK-GAPS2 clock net ck_rn41765_18 upper via moved 2 nm 
+t46_12	0eab82929d42	128550166d6d	cbn_q11__cl49ae4555	S1+signed	yes	yes	9d13c03eed0d	QC-GLUE obs_hole_widen/edit of t46_12 (8 M8 Shorts + 2 Min S
+t46_12	0eab82929d42	128550166d6d	cbx_q10__cl89936551_h	S1+signed	yes	yes	12036017f348	QC-GLUE obs_hole_widen/edit of t46_12 (8 M8 Shorts + 2 Min S
+t22_17	62ac736e3613	3863ca36925a	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t22_17	62ac736e3613	3863ca36925a	slw_su_l0__cl76fb247e	S1	yes	no	c2521d89e6ea	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t24_17	b2fefc7014b2	572e1d0d4d71	slw_su_c__cl19bb38ef	no	yes	no	c77173b150ab	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t24_17	b2fefc7014b2	572e1d0d4d71	slw_su_l1__cla2a78701	S1+signed	yes	yes	1ba48cf83597	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t29_19	dbffb714f1ca	a4fd1ffdecec	sle_sc_v1__cl115da35f	S1+signed	yes	yes	1c4c88463481	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t29_19	dbffb714f1ca	a4fd1ffdecec	sle_stm_v1__cl27746664	S1+signed	yes	yes	4410aacb81ad	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t29_19	dbffb714f1ca	a4fd1ffdecec	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t30_18	10556576fd4e	f8ca80b302a5	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t30_18	10556576fd4e	f8ca80b302a5	sle_su_l0__cl7a55c676	S1	yes	no	5c7d45bd75e9	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t34_17	e9a40f215a14	12e96e128a21	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t34_17	e9a40f215a14	12e96e128a21	sle_su_l0__cl7a55c676	S1	yes	no	5c7d45bd75e9	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t3_17	a2f1c695705f	8ee59389038a	slw_su_c__cl92142dac	S1	yes	no	fc0d851e16ab	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t3_17	a2f1c695705f	8ee59389038a	slw_su_l1__clcc9d0155	S1+signed	yes	yes	9ceee1712e8e	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t46_17	15012bfe8246	54cbd3c79a0f	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t46_17	15012bfe8246	54cbd3c79a0f	sle_su_l0__cl7a55c676	S1	yes	no	5c7d45bd75e9	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t49_17	9e67a95ae009	dc760c516a1a	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t50_17	87b94cf9fc20	9d389c277197	sle_su_c	S1	yes	no	2d3912bedd33	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t50_17	87b94cf9fc20	9d389c277197	sle_su_l0__cl086d85ba	S1	yes	no	be220b0affca	QC-TILE-PG PG sliver repair (reroute) + QC-CLOCK-GAPS2 tile_
+t13_5	c1aadc51f5a4	f15d19bed545	cbx_q10__cl89936551	S1+signed	yes	yes	19bd41672305	QC-CLOCK-CD cover-obstruction clip M5/M7 (no wire change); o
+t28_17	4be1b1773f76	e5846068d3e0	sle_su_c	S1	yes	no	2d3912bedd33	seam fix QC-CLOCK-GAPS2 (ck_rn48048_0 M10 seam terminal move
+t28_17	4be1b1773f76	e5846068d3e0	sle_su_l1__cl5ea486db	S1+signed	yes	yes	05f36f4a78d0	seam fix QC-CLOCK-GAPS2 (ck_rn48048_0 M10 seam terminal move
+t29_17	9dd23f335bd6	7d4dfa116471	sle_su_c	S1	yes	no	2d3912bedd33	seam fix QC-CLOCK-GAPS2 (ck_rn48048_0 M10 seam terminal move
