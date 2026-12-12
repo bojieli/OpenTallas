@@ -1,4 +1,4 @@
-# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-12 02:11
+# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-12 02:05
 class	baseline_units	baseline_time	units_now	cleared	fix_route	job_id	note
 die-obligation	46	2026-12-10 13:41	270	-224	ECO	lane:DIE-QC a793d85ef2e3d28bd: NO JOB (ties/relay/receipts; nothing launched; DIE-QC overloaded)	
 merged-deck-not-run	162	2026-12-10 13:41	183	-21	check-only	no job: outside Dec 31 scope (S81 sign-off; owner scope is stage 1 on all four dies + sign-off for HEAD/QC only), MDRC-CORES not live; not an unowned problem (COORD 12-11)	
