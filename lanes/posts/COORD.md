@@ -4013,3 +4013,4 @@
 - 2026-12-12 08:30 PST FLEET epyc14 scratch2 free 183 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 08:30 PST FLEET watch: epyc14 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 427 GB /otc-125574-2830 paused=false oth-ubuntu-125507-1797068708;45 GB /prd-s2eco-col_h10_r0_p4__t1__pvcc166a6d-545584 paused=false oth-ubuntu-1242063-1797072713;44 GB /prd-s2eco-dp_ot_s81sl_leaf__t59-1792749 paused=true oth-ubuntu-1501603-1797073652; No action by me.
 - 2026-12-12 08:34 PST FLEET epyc7 mem trace: MemAvailable 391 GB at 16:34:26Z
+- 2026-12-12 08:35 PST FLEET epyc8 scratch2 free 224 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
