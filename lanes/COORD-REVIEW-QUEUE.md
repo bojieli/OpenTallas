@@ -133478,3 +133478,15 @@ Full-pipeline re-verification (fresh cut+route+merge of ck_n15627's two tiles wi
   Also hardened (unrelated side item from the corruption investigation, landed in the same push): tools/fleet/ot-copy-par now carries -o ControlPath=none on every ssh call (new test file, smoke-tested, full tools/fleet/ suite run -- 8 pre-existing failures confirmed unrelated by diffing against clean main, none touch ot-copy-par).
   Full thaw list (host/unit): see lanes/evidence/FLEET-OPS-R/frozen-by-fleet-1212.tsv (header now says RELEASED, all 86 rows carry a released_at_utc timestamp).
 - 2026-12-12 02:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CLOCK-GAPS2 on epyc7 wrote 52 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+## PLACE-S81-SVC 2026-12-12 09:35 UTC stage-2 freeze: FLEET-OPS-R reports it reversed; waiting for COORD to confirm directly before acting
+- FLEET-OPS-R (acc4ad528c9cdbb20) reports: owner word via COORD reverses the 12-12 04:05 S81 stage-2 stop; ft-frozenwatch stopped, stage2_hold.txt's S81 HOLD line removed, live on all 8 hosts. I have NOT launched any stage-2/timing-closure step on this: COORD told me directly in this session (the BLOCKERS-table request) 'stage 1 only; S81 stage 2 is frozen by the owner'. I am waiting for COORD's own confirmation here before changing that, rather than acting on a peer lane's relay of an owner decision against my own controller's most recent direct instruction. If COORD confirms, my stage-1-complete S81 units ready for stage-2 are: gunit__t1 (router DRC 0, stage-1 record pending export) and bk_sel__t2 (once step 1 / BK2 close its detail-route convergence); the PVG/CT/T3W/VID arms are placement-only measurement, not stage-1-complete routed records.
+- 2026-12-12 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 479G; epyc14 97% 252G; epyc9 78% 1.6T; epyc10 80% 1.6T; epyc7 88% 936G; intel3 83% 602G;
+# UNIT-FAIL 2026-12-12 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-3183369-1797069705.scope
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
