@@ -3725,6 +3725,32 @@ def self_ssh_local(node=None, env=None):
     return alias
 
 
+
+# FLEET-OPS-R5 12-12 (COORD, COL-CREDIT false disk hold): a job launched with --dir /tmp put its records in RAM (epyc7 /tmp is a 504 GB tmpfs) and its disk read
+# the tmpfs size (503 GB "falling 582 GB/h") instead of scratch2.  Refuse a --dir under a RAM filesystem; OT_RUN_ALLOW_TMPFS_DIR=1 keeps the old behaviour.
+RAMFS_PREFIXES = ("/tmp", "/dev/shm", "/run")
+
+
+def tmpfs_dir_problem(path):
+    """-> a reason string when PATH is under a RAM filesystem (tmpfs/ramfs), else ''.  Path prefixes first (every fleet host has /tmp, /dev/shm and /run/user as tmpfs),
+    then the filesystem type of the nearest existing ancestor for any other absolute path outside /srv."""
+    if not path or not str(path).startswith("/"):
+        return ""
+    p = os.path.normpath(str(path))
+    for pre in RAMFS_PREFIXES:
+        if p == pre or p.startswith(pre + "/"):
+            return "is under %s, a RAM filesystem (its records spend memory and its disk hold reads the tmpfs size, not scratch)" % pre
+    if p.startswith("/srv/"):
+        return ""
+    q = p
+    while q not in ("", "/") and not os.path.exists(q):
+        q = os.path.dirname(q)
+    try:
+        t = subprocess.run(["stat", "-f", "-c", "%T", q or "/"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return "is on a %s filesystem (RAM)" % t if t in ("tmpfs", "ramfs") else ""
+
 def main():
     self_ssh_local()
     a = sys.argv[1:]
@@ -3865,6 +3891,9 @@ def main():
         sys.exit("ot-run: " + _fw)
     if _fv in ("EXEMPT", "UNKNOWN") and _fw:
         print(f"ot-run: RT-FLOOR {_fv}: {_fw}", file=sys.stderr)
+    _td = tmpfs_dir_problem(d) if d else ""
+    if _td and not os.environ.get("OT_RUN_ALLOW_TMPFS_DIR"):
+        not_run(f"--dir {d} {_td}; use /srv/opentallas-scratch2/claude/<lane>/... (override: OT_RUN_ALLOW_TMPFS_DIR=1)")
     cmd = ro_source_binds(a[1:])
     if job:
         cmd = job_wrap(cmd, job)
