@@ -82,7 +82,7 @@ foreach inst $macros {
         set id $npin; incr npin
         set X0 [expr {$ox+$a}]; set Y0 [expr {$oy+$c}]; set X1 [expr {$ox+$d}]; set Y1 [expr {$oy+$e}]
         set lname [$ly getName]
-        set pinbox($id) [list [$inst getName] [$mt getName] $nname $lname $X0 $Y0 $X1 $Y1 0]
+        set pinbox($id) [list [$inst getName] [$mt getName] $nname $lname $X0 $Y0 $X1 $Y1 0 0]
         set pinlayer($lname) 1
         for {set ix [expr {$X0/$BIN}]} {$ix <= $X1/$BIN} {incr ix} {
           for {set iy [expr {$Y0/$BIN}]} {$iy <= $Y1/$BIN} {incr iy} {
@@ -119,12 +119,52 @@ proc touch {lname nname x0 y0 x1 y1} {
   }
 }
 
+
+# ---- connectivity helpers (per PG net): upper stripe graph via vias, M2 rails vs M2-M3 vias
+proc lnum {n} { if {[regexp {^M([0-9]+)$} $n -> k]} { return $k }; return -1 }
+proc uf_find {x} { global uf; while {$uf($x) != $x} { set uf($x) $uf($uf($x)); set x $uf($x) }; return $x }
+proc uf_union {a b} { global uf; set a [uf_find $a]; set b [uf_find $b]; if {$a != $b} { set uf($b) $a } }
+proc sq {ln x0 y0 x1 y1} {
+  global sbin stripes SB
+  set r {}
+  for {set ix [expr {$x0/$SB}]} {$ix <= $x1/$SB} {incr ix} {
+    for {set iy [expr {$y0/$SB}]} {$iy <= $y1/$SB} {incr iy} {
+      if {![info exists sbin($ln,$ix,$iy)]} continue
+      foreach id $sbin($ln,$ix,$iy) {
+        lassign $stripes($id) l a b c d
+        if {$x0 <= $c && $x1 >= $a && $y0 <= $d && $y1 >= $b} { lappend r $id }
+      }
+    }
+  }
+  return [lsort -unique -integer $r]
+}
+proc pconn {lname nname x0 y0 x1 y1} {
+  global pinbin pinbox BIN pminx pminy pmaxx pmaxy pinlayer
+  if {![info exists pinlayer($lname)]} return
+  if {$x0 < $pminx} {set x0 $pminx}; if {$y0 < $pminy} {set y0 $pminy}
+  if {$x1 > $pmaxx} {set x1 $pmaxx}; if {$y1 > $pmaxy} {set y1 $pmaxy}
+  if {$x1 < $x0 || $y1 < $y0} return
+  for {set ix [expr {$x0/$BIN}]} {$ix <= $x1/$BIN} {incr ix} {
+    for {set iy [expr {$y0/$BIN}]} {$iy <= $y1/$BIN} {incr iy} {
+      if {![info exists pinbin($lname,$ix,$iy)]} continue
+      foreach id $pinbin($lname,$ix,$iy) {
+        set p $pinbox($id)
+        if {[lindex $p 9]} continue
+        if {[lindex $p 2] ne $nname} continue
+        if {$x0 <= [lindex $p 6] && $x1 >= [lindex $p 4] && $y0 <= [lindex $p 7] && $y1 >= [lindex $p 5]} { lset pinbox($id) 9 1 }
+      }
+    }
+  }
+}
+set SB [expr {int(10.0 * $dbu)}]
 array set wcnt {}; array set wlen {}; array set wwmin {}; array set wwmax {}
 array set vcnt {}
 set nsw 0
 foreach net [$block getNets] {
   set nname [$net getName]
   set st [$net getSigType]
+  array unset stripes; array unset sbin; array unset m23k
+  set nstr 0; set vrec {}; set rails2 {}
   foreach sw [$net getSWires] {
     foreach sb [$sw getWires] {
       incr nsw
@@ -140,6 +180,9 @@ foreach net [$block getNets] {
         incr vcnt($k)
         touch $bl $nname $x0 $y0 $x1 $y1
         touch $tl $nname $x0 $y0 $x1 $y1
+        set nb [lnum $bl]
+        if {$nb >= 4 && $nb <= 6 && [lnum $tl] == $nb + 1} { lappend vrec [list $bl $tl $x0 $y0 $x1 $y1] }
+        if {$nb == 2 && [lnum $tl] == 3} { lappend m23k([expr {($y0+$y1)/20}]) [list $x0 $x1] }
       } else {
         set ly [$sb getTechLayer]
         if {[isnull $ly]} continue
@@ -151,8 +194,60 @@ foreach net [$block getNets] {
         incr wcnt($k); incr wlen($k) $l
         if {$w < $wwmin($k)} {set wwmin($k) $w}; if {$w > $wwmax($k)} {set wwmax($k) $w}
         touch $ln $nname $x0 $y0 $x1 $y1
+        if {$shp eq "STRIPE"} {
+          set id $nstr; incr nstr
+          set stripes($id) [list $ln $x0 $y0 $x1 $y1]
+          for {set ix [expr {$x0/$SB}]} {$ix <= $x1/$SB} {incr ix} { for {set iy [expr {$y0/$SB}]} {$iy <= $y1/$SB} {incr iy} { lappend sbin($ln,$ix,$iy) $id } }
+        } elseif {$shp eq "FOLLOWPIN" && $ln eq "M2"} { lappend rails2 [list $x0 $y0 $x1 $y1] }
       }
     }
+  }
+  if {($st eq "POWER" || $st eq "GROUND") && $nstr > 0} {
+    array unset uf; array unset down; array unset csz
+    for {set i 0} {$i < $nstr} {incr i} { set uf($i) $i }
+    set vgood {}
+    foreach v $vrec {
+      lassign $v bl tl x0 y0 x1 y1
+      set ib [sq $bl $x0 $y0 $x1 $y1]; set it [sq $tl $x0 $y0 $x1 $y1]
+      if {[llength $ib] && [llength $it]} {
+        set a [lindex $ib 0]; foreach j [concat $ib $it] { uf_union $a $j }
+      } elseif {[llength $it]} { foreach j $it { set down($j) 1 } }
+      lappend vgood [list $bl $tl $x0 $y0 $x1 $y1 [concat $ib $it]]
+    }
+    set root {}
+    for {set i 0} {$i < $nstr} {incr i} { set r [uf_find $i]; if {![info exists csz($r)]} { set csz($r) 0 }; incr csz($r) }
+    array unset cdown
+    foreach j [array names down] { set cdown([uf_find $j]) 1 }
+    set main -1; set msz 0
+    foreach r [array names csz] { if {$csz($r) > $msz} { set msz $csz($r); set main $r } }
+    set fl 0; set fls 0
+    foreach r [array names csz] { if {![info exists cdown($r)] && $r != $main} { incr fl; incr fls $csz($r) } }
+    set maindown [info exists cdown($main)]
+    out CONN $nname stripes $nstr components [array size csz] main_size $msz main_has_cell_via_down $maindown floating_components $fl floating_stripes $fls
+    # a stripe component is "good" if it is the main one or reaches a lower mesh via M4-M5
+    for {set i 0} {$i < $nstr} {incr i} {
+      set r [uf_find $i]
+      if {$r == $main || [info exists cdown($r)]} { lassign $stripes($i) l a b c d; pconn $l $nname $a $b $c $d }
+    }
+    foreach v $vgood {
+      lassign $v bl tl x0 y0 x1 y1 ids
+      set ok 0
+      foreach j $ids { set r [uf_find $j]; if {$r == $main || [info exists cdown($r)]} { set ok 1; break } }
+      if {$ok} { pconn $bl $nname $x0 $y0 $x1 $y1; pconn $tl $nname $x0 $y0 $x1 $y1 }
+    }
+    # M2 rails with no M2-M3 via on them
+    set norail 0
+    foreach rl $rails2 {
+      lassign $rl a b c d
+      set k [expr {($b+$d)/20}]; set hit 0
+      foreach kk [list [expr {$k-1}] $k [expr {$k+1}]] {
+        if {![info exists m23k($kk)]} continue
+        foreach xr $m23k($kk) { if {[lindex $xr 0] <= $c && [lindex $xr 1] >= $a} { set hit 1; break } }
+        if {$hit} break
+      }
+      if {!$hit} { incr norail }
+    }
+    out RAIL $nname m2_segments [llength $rails2] without_m23_via $norail
   }
 }
 out PG special_boxes_total $nsw
@@ -189,6 +284,15 @@ foreach id [lsort -integer [array names pinbox]] {
 set tu 0; set tt 0
 foreach mi [lsort [array names mtot]] { out PGPIN_MACRO $mi boxes $mtot($mi) untouched $muntouched($mi); incr tu $muntouched($mi); incr tt $mtot($mi) }
 out PGPIN macro_pg_boxes_total $tt untouched_total $tu
+set pc 0; set pnc 0; set listed2 0
+foreach id [lsort -integer [array names pinbox]] {
+  set p $pinbox($id)
+  if {[lindex $p 9]} { incr pc } else {
+    incr pnc
+    if {$listed2 < 200} { incr listed2; out PGPIN_NOTCONN [lindex $p 0] [lindex $p 1] net [lindex $p 2] layer [lindex $p 3] box_um [um [lindex $p 4]] [um [lindex $p 5]] [um [lindex $p 6]] [um [lindex $p 7]] }
+  }
+}
+out PGCONN macro_pg_boxes_total $tt connected_to_main_or_lower_mesh $pc not_connected $pnc
 
 # ---------------------------------------------------------------- blockages
 proc ovl {a0 b0 a1 b1 c0 d0 c1 d1} {

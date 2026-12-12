@@ -28,6 +28,9 @@ FIX = "\n".join([
     "IO\tbpins\t12\tboxes\t12",
     "IO\tbterms\t12\twithout_bpin\t0\tunplaced_bpins\t0\tnot_at_edge\t5\toff_track\t0\taxis_mismatch\t0\tlayer_without_trackgrid\t0",
     "IO\toverlapping_pin_boxes_of_different_terms\t0",
+    "CONN\tVDD\tstripes\t10\tcomponents\t2\tmain_size\t8\tmain_has_cell_via_down\t1\tfloating_components\t1\tfloating_stripes\t2",
+    "RAIL\tVDD\tm2_segments\t100\twithout_m23_via\t3",
+    "PGCONN\tmacro_pg_boxes_total\t10\tconnected_to_main_or_lower_mesh\t9\tnot_connected\t1",
     "OBS_SIZE\tM8,0.288x0.200,block\t174300",
     "BAY\tbays\t2\tmacros_within_halo_of_a_bay\t1\thalo_um\t4.0",
 ]) + "\n"
@@ -48,6 +51,9 @@ class T(unittest.TestCase):
         self.assertEqual(s["io_far_from_edge_gt5um"], 3)
         self.assertEqual(s["bays"]["macros_within_halo_of_a_bay"], 1)
         self.assertEqual(s["pg_wire"]["POWER,VDD,M5,STRIPE"], 12)
+        self.assertEqual(s["conn"]["VDD.floating_components"], 1)
+        self.assertEqual(s["conn"]["VDD.rail_without_m23_via"], 3)
+        self.assertEqual(s["macro_pg_not_connected"], 1)
         self.assertEqual(s["obs_size_top"]["M8,0.288x0.200,block"], 174300)
 
     def test_flat_two_files(self):
@@ -65,7 +71,7 @@ class T(unittest.TestCase):
 
     def test_tcl_sections_match_parser(self):
         src = open(os.path.join(HERE, "pg_blk_io_dump.tcl")).read()
-        for tag in ("PGPIN", "PG_WIRE", "PG_VIA", "BLOCKAGE_TYPE", "BLOCKAGE_OVER_SUMMARY", "IO_EDGE_DIST", "BAY"):
+        for tag in ("PGPIN", "PG_WIRE", "PG_VIA", "BLOCKAGE_TYPE", "BLOCKAGE_OVER_SUMMARY", "IO_EDGE_DIST", "BAY", "CONN", "RAIL", "PGCONN", "OBS_SIZE"):
             self.assertIn("out " + tag + " ", src)
         for key in ("macro_pg_boxes_total", "untouched_total", "macro_pg_iterms_without_net", "bterms",
                     "overlapping_pin_boxes_of_different_terms", "macros_within_halo_of_a_bay"):

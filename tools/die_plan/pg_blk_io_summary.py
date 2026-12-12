@@ -34,6 +34,8 @@ def parse(text):
     s["pg_wire"] = {}                               # 'POWER,VDD,M5,STRIPE' -> count
     s["pg_via"] = {}
     s["bays"] = {}
+    s["conn"] = {}                                  # 'VDD.floating_components' -> n
+    s["macro_pg_not_connected"] = None
     s["obs_size_top"] = collections.OrderedDict()   # 'M8,0.288x0.200,block' -> n (12 most common classes)
     for r in rows:
         k = r[0]
@@ -69,6 +71,14 @@ def parse(text):
             s["pg_wire"][r[1]] = num(r[3])
         elif k == "PG_VIA":
             s["pg_via"][r[1]] = num(r[3])
+        elif k == "CONN":
+            for kk, vv in kv(r[1:]).items():
+                s["conn"][r[1] + "." + kk] = num(vv)
+        elif k == "RAIL":
+            for kk, vv in kv(r[1:]).items():
+                s["conn"][r[1] + ".rail_" + kk] = num(vv)
+        elif k == "PGCONN":
+            s["macro_pg_not_connected"] = num(kv(r)["not_connected"])
         elif k == "OBS_SIZE":
             s["obs_size_top"][r[1]] = num(r[2])
         elif k == "BAY":
