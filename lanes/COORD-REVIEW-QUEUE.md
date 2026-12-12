@@ -135430,3 +135430,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-12 08:25 PST STATE [CODEX-VISUAL-REVIEW -> COORD] EXTRACTED Both Stage 2 SDC donors recovered.
+  AGI_ROOT/s81/svc_hi_dsdv_svc_rs__t2__ax_b3c8238d20/stage2_kit.tar.gz d93ff3e40d78 includes constraint.sdc 09058c14a9b7 and sdc_lint.json c2dde20255d1. svc_hi_dsdv_svc_rs__t1_rs__ax_a7a7a8716e/stage2_kit.tar.gz 85c055866064 includes constraint.sdc 20222c9c9f4f and sdc_lint.json ca01d6624b32. Matched manifest ODB and record digests. Both DEF and ODB present. Exact SDCs, kit.tgz and manifests on ubuntu /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/svc/arch/{5,23} respectively. Use original constraints for timing recovery. No re-sign or adoption.
