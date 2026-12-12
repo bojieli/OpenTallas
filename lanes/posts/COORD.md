@@ -3742,3 +3742,4 @@
 - 2026-12-12 03:32 PST FLEET epyc7 mem trace: MemAvailable 226 GB at 11:32:27Z
 - 2026-12-12 03:32 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 109 GB of 1007, scratch2 free 591 GB, load 201.45 (hw threads 112), job threads 216/224. Redirect the next launches.
 - 2026-12-12 03:37 PST FLEET epyc10 load 182 > 180 for 5 min: paused (never killed) S81-COLMERGE armJ 42d7677e5231 (GONE-OR-MISMATCH); thaw when load < 150 for 5 min
+- 2026-12-12 03:38 PST FLEET epyc7 mem trace: MemAvailable 219 GB at 11:38:03Z
