@@ -3571,3 +3571,4 @@
 - 2026-12-12 00:20 PST FLEET epyc7 mem trace: MemAvailable 547 GB at 08:20:03Z
 - 2026-12-12 00:20 PST FLEET epyc14 scratch2 free 167 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 00:20 PST FLEET epyc10 chainSb thaw: load 70.47 < 120 for 10 min: SIGCONT worker pid 84271 (CONT ok); 3/4
+- 2026-12-12 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 476G; epyc14 98% 163G; epyc9 76% 1.7T; epyc10 79% 1.6T; epyc7 85% 1.2T; intel3 82% 621G;

@@ -132813,3 +132813,13 @@ No action needed from this; confirms the F040 units' recorded shas.
 - 2026-12-12 00:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=948 run/ctree=2 1 ] follower[2 0 ] T3cut[done cut fixed workers: 339 851 851 8]
 - 2026-12-12 00:22 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3440592-1797061580 on civil-redfish: rc=1 after 2172 s, ended 08:22:17, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v1__cl27746664/run.log, cmd: --die --mem 24 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v1__cl27746664 -- python3 -I /srv/ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 889 class_a 737 class_b 0 real 7 odb 4410aacb81ad | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/8493bb0cb776 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-3440592-1797061580 after 0 s ./run.log: ot-heavy
 - 2026-12-12 00:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CL622B on epyc7 wrote 159 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-12 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 476G; epyc14 98% 163G; epyc9 76% 1.7T; epyc10 79% 1.6T; epyc7 85% 1.2T; intel3 82% 621G;
+# UNIT-FAIL 2026-12-12 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ft-e9trace.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
