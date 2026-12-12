@@ -134985,3 +134985,5 @@ intel3: ok
 - 2026-12-12 07:29 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 220 GB of 1007, scratch2 free 1273 GB, load 178.86 (hw threads 96), job threads 172/192. Redirect the next launches.
 - 2026-12-12 07:30 PST FLEET epyc8 disk 07:30 PST: 96% used, 350 GB free
 - 2026-12-12 07:30 PST FLEET epyc14 scratch2 free 166 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 07:30 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1525376-1797089427 on ubuntu: rc=1 after 26 s, ended 07:30:41, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/h9r2/probe.log, cmd: --mem 16 --threads 2 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/h9r2 -- bash run.sh probe first.tcl | class=TOOL-TRACEBACK cause=Error: first.tcl, 4 wrong
+- 2026-12-12 07:30 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 224 GB of 1007, scratch2 free 515 GB, load 217.08 (hw threads 112), job threads 258/224. Redirect the next launches.
