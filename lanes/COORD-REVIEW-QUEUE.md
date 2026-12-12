@@ -136531,3 +136531,4 @@ intel3: ok
 - 2026-12-12 09:40 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3666848-1797097168 on ubuntu: rc=1 after 82 s, ended 09:40:44, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/qualified.log, cmd: --mem 26 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c set -eu
   bash run.sh qualif | class=TOOL-TRACEBACK cause=Error: qcheck.tcl, 14 DRT-0405
 - 2026-12-12 09:40 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 09:41 PST FLEET epyc7 MemAvailable 106 GB < 150: PAUSED 60d249a31a7a otc-1012814-29063 2.6 GB started 2026-12-12T17:38:19.028802711Z (never killed; thaw above 200 GB)
