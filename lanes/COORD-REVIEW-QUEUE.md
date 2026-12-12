@@ -134364,3 +134364,14 @@ intel3: ok
 - 2026-12-12 06:00 PST FLEET epyc8 disk 06:00 PST: 95% used, 380 GB free
 - 2026-12-12 06:00 PST AUTO-EXPORT qwen_compute/slw_su_c__cl92142dac (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_su_c__cl92142dac/attempt_2/gen__s2r1/slw_su_c__cl92142dac/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_su_c__cl92142dac__ax_ab7b162bc7 (full record rtx-pro, metadata+display AGIdock), ODB sha ab7b162bc753, record 596c6c57c55f, TT None FF None, INDEX rows on both
 - 2026-12-12 06:00 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 06:00 PST FLEET HOSTS TABLE 2026-12-12 06:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 399 / 1007 | 770 | 115.31 / 96 | 125 / 192 | -
+  epyc8 | 313 / 1007 | 381 | 67.61 / 96 | 73 / 192 | -
+  epyc9 | 360 / 1007 | 1428 | 111.94 / 96 | 115 / 192 | -
+  epyc10 | 147 / 1007 | 1303 | 175.71 / 96 | 195 / 192 |  THR>=80%cap
+  epyc13 | 440 / ? | 1066 | 177 / ? | 183 / 192 |  THR>=80%cap
+  epyc14 | 187 / 1007 | 187 | 33.06 / 96 | 43 / 192 | -
+  intel3 | 138 / 1007 | 560 | 189.93 / 112 | 227 / 224 |  THR>=80%cap
+  intel2 | 69 / 1007 | 576 | 110.35 / 112 | 127 / 224 | MEM<100GB
+- 2026-12-12 06:00 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
