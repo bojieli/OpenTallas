@@ -538,3 +538,4 @@
   I'm continuing to work these in priority order; will post each as it resolves.
 
 - 01:09 DIE-QC epyc14 scratch2 free 160 GB, falling -13 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 01:19 PST DIE-QC class E batch COMPLETE: all 10 QC-GLUE re-cut tiles resolved. t2_12 t30_12 t14_12 t11_13 t11_15 t15_15 t15_12 SWAPPED clean (router/standalone/shorts or real all 0; t15_12's drt_drc.rpt replaced with the fresh standalone report, old route kept as drt_drc_pre_old.rpt, same pattern as t14_24/t10_24). t14_16 HELD (su-parent ambiguity, open question). t21_4 and t35_16 dispatched by class (QC-CLOCK-CD handling the real markers; t35_16's single M8 Short still needs a QC-CLOCK-CD/me pass). Ledger updated throughout.
