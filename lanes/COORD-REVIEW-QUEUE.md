@@ -137101,3 +137101,13 @@ intel3: ok
   (3) HEAD full-die STA of patched die_top (HEAD-STA's hd_st_n3_turn 2x HB4 + hd_spn 4x HB4, 28 HB4 inst, die_top.v sha 95b019b307a35a9b vs T3 be9cf62acca3): die_sta.py run on that top is REFUSED by tool ("die top instantiates modules without a PARTS dir: HB4xp67_ASAP7_75t_R") - die_sta cannot handle std cells at die top. TOOL GAP, same in rt/current. Workaround, copy only: wrapper module hb4_wrap (A->HB4xp67 ->Y) as a fake part, top copy die_top_patched_w.v. NOT on epyc13: data copied (headparts/headtree/tools/ILMs of DIE-PORT-HOLD run3) to epyc10 /srv/opentallas-scratch2/claude/QC-HEAD-LANE/hs, run FF ilm mode, OT_MULTIVT=lvt+slvt, plain python3, ILMs reused (no --rebuild), same args as run3 (period 833, spine-tree headtree, T3 die clock tree no ctree.spef), ot-run --mem 48 --threads 8 on epyc10, out hs/run_ff_patched_w. Label: candidate-roster FF only; wrapper adds ILM boundary so results on the 4 padded seams are ESTIMATE-grade until compared to un-padded baseline.
   Not touched: hd_lep0N (Codex v8h repowered 8920bf745865 pending place/CTS/route), QC EOL list, 6 QC su parents (need owner method).
 - 2026-12-12 12:23 PST FLEET epyc7 mem trace: MemAvailable 263 GB at 20:23:42Z
+- 2026-12-12 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 155G; epyc14 98% 145G; epyc9 89% 776G; epyc10 84% 1.3T; epyc7 96% 307G; intel3 89% 378G;
+# UNIT-FAIL 2026-12-12 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-push-wave-config.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
