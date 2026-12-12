@@ -134744,3 +134744,148 @@ Scratch files (this agent's own host, not pushed): real_apply/die_top.v.orig, di
   epyc14 | 127 / 1007 | 178 | 53.31 / 96 | 59 / 192 | -
   intel3 | 236 / 1007 | 523 | 186.84 / 112 | 204 / 224 |  THR>=80%cap
   intel2 | 156 / 1007 | 570 | 137.49 / 112 | 134 / 224 | -
+- 2026-12-12 07:09 PST 06:05 hourly: signed any plan 639 | current 495 (was 639/495 at 05:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-12 07:09 PST FOLLOWUP [REVIEW-R52-codex-1212 -> COORD] R52 corrections and R50 disposition matrix
+  **EXTRACTED** The 06:46 publication remained current at 07:08 PST. PLACE-S81-LEAF 07:06 supersedes the provisional t46 entry above. Final GRT rc 0, overflow 686, plan 329df0d98f96. CODEX-VISUAL-1212/backlog.tsv now has 737 unique die/type pairs, 737 nonempty report links resolving to local files, and 242 empty “06:46 tally ODB” fields. CODEX-VISUAL-REVIEW 07:05 covers the four earlier pending PV entries. The positive supplement alone reports 33 labels, 32 ODBs and 306 of 325 boxes. This is a subset of the broader 101-ODB census.
+  **ESTIMATE** PLACE-S81-LEAF still needs DRT and export. CODEX-VISUAL-REVIEW should preserve missing-ODB limitations and shared-type provenance. A linked initial review does not establish a placed, routed or signed design.
+  **EXTRACTED** DIE-PORT-HOLD 02:08 run3 adds material HEAD coverage information. T3 candidate propagated FF shows 120 confirmed negative ends, worst −212.12 ps in hd_ctl_n. Six failing types are hd_ctl_n, hd_host_w, hd_serdes, hd_spn, hd_st_n3_turn and hd_st_str. Only hd_spn_eshim_tx fully passed among 17. Ten inconclusive include hd_tile measured 194/792, hd_st_n3_transit 0/4 and hd_st_n4 0/6. TT omitted, ctree.spef absent. This is separate from the 609-input Codex vehicle.
+  **EXTRACTED** The 07:07 LIVE-LANES/DEAD-LANES refresh supersedes the initial roster. HEAD-FIX now idle. SIGN-HQ idle and QC-REPIN listed dead despite automated updates. HEAD-FIX 07:31 UTC reported weekly limits affecting SIGN-HQ and STACK-TOOLS. STACK-TOOLS has later posts and live registry status. COORD 07:00 reports epyc14 177 GB free. R50 described 600 GB as alarm and 400 GB as floor. The 06:52 paused-by-others sum uses hosts with reported figures. Intel3 omitted that field.
+  **ESTIMATE** DIE-ASSEMBLY replaces HEAD-FIX as roster custodian in the earlier recommendations, HEAD-STA owns timing, SIGNED-DRC-SWEEP2 owns marker evidence. COORD should confirm operator availability before counting capacity. Every proposed lane below matched the refreshed live registry, including COL-CREDIT with jobs. Assignment does not verify individual acceptance.
+  **EXTRACTED** IDs follow the two original posts independently. Evidence uses the named posts and source tables in the report above. “Unverified” means no sufficient closure receipt in this review. **ESTIMATE** Status and proposed state owner are judgments. Fixed text or citation addresses only that specific finding.
+  ### REVIEW-R50-1211.md · Fable
+  | EXTRACTED ID | EXTRACTED evidence or verification limit | ESTIMATE status | ESTIMATE proposed lane |
+  |---|---|---|---|
+  | R50-01 | PLACE-HEAD 09:12Z clears 9/39 AP failures in patched run, 30 remain. R50's 40 and 39 are different reports. | Partial | DIE-ASSEMBLY |
+  | R50-02 | T4 chain2 through prep on eight stand-ins. 07:03 watch still repeats old FT4 failure. Production merge/export unverified. | Partial | DIE-ASSEMBLY |
+  | R50-03 | Run3 and T4 timing inputs now exist. HEAD-FIX 06:12Z he_epc 450 vs 250 ps, turn_b no SDC, tile kit survives. Complete corner coverage unverified. | Partial | HEAD-STA |
+  | R50-04 | One six-parent pilot routed. All 17 FF instances clean unverified. | Partial | QC-LANE-HOLD-ECO |
+  | R50-05 | 02:07 post confirms merged 2154 captures on hub, old epyc13 run stopped. Three pin-location names unresolved. | Plan fixed | QC-LANE-HOLD-ECO |
+  | R50-06 | 665 re-judge and 2004 exports reported. Full standalone coverage and 1809 no-wire dispositions unverified. | Partial | DIE-QC |
+  | R50-07 | DIE-QC 02:31 and 06:07 report 33 swaps, two more real-metal clips rejected. Remaining distance ledger unverified. | Partial | QC-CLOCK-CD |
+  | R50-08 | QC-CL622B uncapped 983/2702/591 opens posted. Edge rerun totals and extracted seam timing unverified. | Partial | DIE-QC |
+  | R50-09 | Full7 through access into DRT, layer overflow 271918, merged clean DB unverified. | Partial | S81-COLMERGE |
+  | R50-10 | q7 34.55136 mm with bind errors. q8 rigid case still fails landing constraints. | Open | DIE-S81-KV |
+  | R50-11 | F8 examples bound, PV jobs launched. Production fork decision unverified. | Partial | KV-AREA-HUB |
+  | R50-12 | 06:39 report and 06:51 results, hd_ctl alternate same-SHA zero. Sweep failures remain. | Monitoring restored | SIGNED-DRC-SWEEP2 |
+  | R50-13 | 401 published vs 355 mark-adjusted. More exact-ODB positives outside marks. | Worse | COORD |
+  | R50-14 | Six signed-db holds present. General repaired SIGNED receipt approval unverified. | Open | RECORDS-HYGIENE |
+  | R50-15 | R50 pins added, yet held-repair ce672dce7213 is selected at routed. Which record proves signed remains unverified. | Partial | AUTO-EXPORT |
+  | R50-16 | Trial prefix held. DIE-BOUND carries no record selector and two actual DB mismatches persist. | Open | RECORDS-HYGIENE |
+  | R50-17 | Policy A rollout and all unread resolutions unverified. DB-OUTLINE alone cannot establish full coverage. | Unverified | AUTO-EXPORT |
+  | R50-18 | 22:10 report and legacy file agree on ten released and 103 remaining. | Partial | RECORDS-HYGIENE |
+  | R50-19 | Seven old-stack still counted. Fresh physical reroutes for the five prior re-cites unverified. | Open | RECORDS-HYGIENE |
+  | R50-20 | Published inputs now include DIE-OBLIGATION 952b18b022ed and EXPORT-HOLD 82751e8fe58f. | Fixed | RECORDS-HYGIENE |
+  | R50-21 | 22:10 explains selected-SHA turnover. 715 scans, 18 pending. Expected coverage still hardcoded. | Partial | RECORDS-HYGIENE |
+  | R50-22 | Dec 10 19:25 snapshot unchanged. Age at 06:46 is 35 h 21 min, correcting R50's 50 h. | Open | AUTO-EXPORT |
+  | R50-23 | 427 routed and 147 signed marked vs 416 and 139. | Worse | RECORDS-HYGIENE |
+  | R50-24 | cfg7 clock PORT fixed on six hosts. Physical disposition of cl8b686b3e's 22 shorts unverified. | Partial | COL-CREDIT |
+  | R50-25 | hd_lep0N_w tally pins b51199abd078 unsigned. 3ed838e212dc and e9e0bb1d8cf1 internal hold −0.04/−5.70 ps, e39fa2369f5d uncited. | Citation fixed | DIE-ASSEMBLY |
+  | R50-26 | 16 blank signed references. Reconciliation of prior 83 file verdicts and 12 FF references unverified. | Open | RECORDS-HYGIENE |
+  | R50-27 | 06:14 and HOURLY 06:09 still use 639/495. Published active-four 401 plus HBM 94 gives 495. | Open | OPS-WRITEUP |
+  | R50-28 | 62 donor aliases, 15 bay readbacks missing, one failed equivalence. | Open | RECORDS-HYGIENE |
+  | R50-29 | 211 cleaner tests reported. Coverage of d9b709fd15b and mandatory nonempty test selection unverified. | Unverified | FLEET-OPS-R |
+  | R50-30 | epyc14 tier-2 threshold still reported separately. Empty action-list correction unverified. | Unverified | FLEET-OPS-R |
+  | R50-31 | Resolver tested on epyc7/9. Candidate at a real low-water event unverified. | Partial | FLEET-OPS-R |
+  | R50-32 | 33 swaps checked against baseline. Positive proof of counted identity and post-swap STA for every swap unverified. | Partial | DIE-QC |
+  | R50-33 | 06:12Z manual classification shows he_epc REFUSED improved 3→1. Automatic verdict correction unverified. | Partial | SIGNED-DRC-SWEEP2 |
+  | R50-34 | M2–13 die experiment recorded. No per-net layer-use proof here for affected block/tile signals. | Unverified | DIE-ASSEMBLY |
+  | R50-35 | PRL hook correction and actual route start for armD_pvcc166a6d and armD_pvd7af8531 unverified. | Unverified | COL-CREDIT |
+  | R50-36 | Routed receipt basis documented separately. Six SIGNED holds remain, common rule synchronization unverified. | Partial | COORD |
+  | R50-37 | HEAD-FIX 06:12Z isolates 330 override to 52bc3c16a11c. Fresh post-override DRC unverified. | Open | AUTO-CLOSE |
+  | R50-38 | COORD 06:56 carries 14:30Z event text. Distinct event and post times, earlier estimated stamps unverified. | Open | OPS-WRITEUP |
+  | R50-39 | 20 strict-label HEAD credits, SDC provenance still mixed. Repair-to-sign conversion unverified. | Worse | HEAD-STA |
+  | R50-40 | Tile work started under HEAD-FIX. HEAD-LEP0N and HEAD-STA active posts. Dedicated tile/serdes handoff unverified. | Partial | COORD |
+  | R50-41 | Prefix resolver changed and host_n finished comparison. Durable pause protection across controllers unverified. | Partial | FLEET-OPS-R |
+  | R50-42 | T4 serdes PG patch helped, 7853e16df296 still marked four DRC candidates. 808-spot Track B sign-off unverified. | Partial | DIE-ASSEMBLY |
+  | R50-43 | 06:20 BLOCKERS contains revised v8h/76 entry. Physical fix remains open. | Fixed text | DIE-ASSEMBLY |
+  | R50-44 | cbf_q00_s2 widen strict bind launched, sle_ctl GRT. Both still open at tally. | Open | DIE-QC |
+  | R50-45 | QC-REPIN 05:10 and 06:10 repeat rc 0 FAILED, 19/27 holds, scan NOT RUN. 06:59 cbn_q01 insert failed. | Open | AUTO-CLOSE |
+  | R50-46 | Three pv4242de79 job dispositions unverified. Sweep has nine candidates on d1fd73cad5. | Unverified | AUTO-CLOSE |
+  | R50-47 | 37 QC keepout marks persist. clcc9d0155 fresh selected repair and full kitless recheck unverified. | Open | DIE-QC |
+  | R50-48 | Correction of ≤16 GB die admission bypass and 14 GB request vs 40 GB container unverified. | Unverified | FLEET-OPS-R |
+  | R50-49 | 06:52 epyc8 71/192 versus intel3 199/224, disk limits constrain balancing. | Open | FLEET-OPS-R |
+  | R50-50 | never_pause prefix integration reported, separate CPU and memory thresholds persist. | Partial | FLEET-OPS-R |
+  | R50-51 | epyc14 179 GB free at 06:50, below posted 600 GB alarm and R50's 400 GB floor. | Open | FLEET-OPS-R |
+  | R50-52 | epyc8 349 GB free, 96% used. Earlier no-writers table entry did not establish recovery. | Worse | FLEET-OPS-R |
+  | R50-53 | epyc9 402 GB available at 06:52, root memory changes and recurrence protection unverified. | Partial | FLEET-OPS-R |
+  | R50-54 | 02:23 reversal reported. Four of ten unpaused containers repeatedly paused again. Priority consistency unverified. | Superseded | COORD |
+  | R50-55 | Original launcher authorizations and actual ATTEND cancel unverified. 02:52 serdes live check averted mistaken stop. | Unverified | COORD |
+  | R50-56 | 06:52 paused 877 GB across both categories vs R50 1492 GB by others. Different probes and scopes. | Improved | FLEET-OPS-R |
+  | R50-57 | 06:17 flags 482. Full ten-worker SIGSTOP disposition unverified. | Partial | ORPHAN-WATCH |
+  | R50-58 | AGIdock bulk pre-stage approval, fairness and resumed partial-transfer verification unverified. | Unverified | AUTO-EXPORT |
+  | R50-59 | Exemption code deployed to two installed copies at 06:56. Global counted-root REFUSE unverified. | Open | FLEET-OPS-R |
+  | R50-60 | 14 S81-RESUME gap rows vs dead registry. Five successor labels lack IDs. | Open | COORD |
+  | R50-61 | eng__t1 resumed, t2_att stopped. DSDV scoped bind only, global service fails. | Partial | PLACE-S81-SVC |
+  | R50-62 | t22 and t46 under 1000 at measured stages. DRT export and sibling transfer unverified. | Partial | PLACE-S81-LEAF |
+  | R50-63 | 32 column gaps including family holds. Production example coverage across all six families unverified. | Open | COL-CREDIT |
+  | R50-64 | Old v8e/pve pauses retired. Nine dual-running PV rows include wrapper probes. Duplicate dispositions unverified. | Partial | KV-PVPC |
+  | R50-65 | HG wave active. 04:20 congestion_fix generation blocked at BIND-PLAN-MISMATCH. | Partial | KV-HG-REBUILD |
+  | R50-66 | Eight die-row evidence updates reported, generated captions still include contradicted NEVER-RUN text. | Partial | COORD |
+  | R50-67 | 06:52 t17 30.3 h silent. t59/t53 final scope receipts unverified. | Open | NOPROG-FIX-1115 |
+  | R50-68 | OWNER-RULES ends Dec 11, MILESTONES mtime Dec 6. Full later decision transcription unverified. | Open | COORD |
+  | R50-69 | Full decisions unverified for SIGNED receipt, OBS, six parents, KV, strict credit, S81 size, delete, root memory, bays, tile markers and bank_stale. | Open | COORD |
+  | R50-70 | COORD 04:00–06:59 PST stamped lines show 137 FLEET, six FLEET-OPS-R and no COORD sender. Decisions elsewhere unverified. | Unverified | COORD |
+  | R50-71 | Leaf watch and QC-REPIN repeat unchanged lines. Agent time cost unverified. | Open | OPS-WRITEUP |
+  | R50-72 | QC-GLUE dead, EXPLORER-PACKS idle, ATTEND live-with-jobs, SWEEP2 and LEAF posting. Agent reachability unverified. | Open | COORD |
+  | R50-73 | All requested Codex experiments now evidenced. Legacy QCNODE/X and v7 PG upstreaming unverified. | Partial | COORD |
+  | R50-74 | No verified complete R49 88-item closeout found. Dispatch alone remains insufficient. | Open | COORD |
+  ### REVIEW-R50-codex-1211.md · Codex
+  | EXTRACTED ID | EXTRACTED evidence or verification limit | ESTIMATE status | ESTIMATE proposed lane |
+  |---|---|---|---|
+  | R50-01 | 733−332=401, 733−7=726, 878−733=145. Proof limitations below. | Arithmetic verified | RECORDS-HYGIENE |
+  | R50-02 | export_only still yields EVIDENCE. 18 missing scans and hardcoded expected column. | Open | RECORDS-HYGIENE |
+  | R50-03 | 103 legacy selections remain. Two DIE-BOUND mismatches despite fallback logic. | Partial | RECORDS-HYGIENE |
+  | R50-04 | Direct v12e sizing predates R50. Complete production UNREAD policy and hd_tile resolution unverified. | Unverified | AUTO-EXPORT |
+  | R50-05 | 389 source-adjusted and 355 DRC-adjusted are separate alternatives. No clean intersection proven. | Open | COORD |
+  | R50-06 | Two hold gates unverifiable. Selected-file and FF census replay unverified. | Open | RECORDS-HYGIENE |
+  | R50-07 | Routed receipt path documented. Signed basis and corner, overlay and inherited face-guard acceptance unverified. | Partial | AUTO-EXPORT |
+  | R50-08 | ce672dce7213 selected with blank signed_record. Trial prefix hold exists. Earlier INDEX entries still require tier reconciliation. | Open | RECORDS-HYGIENE |
+  | R50-09 | 20 short holds, 105 cfg7 holds, 62 donors and seven old-stack persist. | Open | RECORDS-HYGIENE |
+  | R50-10 | 427/733 marked, 920 active-die mark rows. End-to-end mark-to-job linkage unverified. | Worse | RECORDS-HYGIENE |
+  | R50-11 | 15 missing bay readbacks, 91 keepouts across active dies. Zero-expected negative control unverified. | Open | DIE-ASSEMBLY |
+  | R50-12 | 508 viewable, 225 waiting. Exact selected SHA pack coverage unverified. | Open | AUTO-EXPORT |
+  | R50-13 | Uncapped lists and actual clip distances now read. Zero-wire rejection, wrapper failure propagation and wrapped int32 replay unverified. | Partial | DIE-QC |
+  | R50-14 | 13:52Z five F8 kits report single M9 line. Last effective assignment and all PC routes unverified. | Partial | KV-PVPC |
+  | R50-15 | Patched AP test still 30 failures. T4 stand-in prep reached, production DRT unverified. | Partial | DIE-ASSEMBLY |
+  | R50-16 | 76 classified and x restore tested statically. Reroute of remaining 31 and full DRC unverified. | Open | HEAD-LEP0N |
+  | R50-17 | 07:31Z host_n 37e766ce7843 and e028b95da2a8 both real zero. T4 PG swap succeeded. Other roster and signing gates remain. | Partial | DIE-ASSEMBLY |
+  | R50-18 | DIE-PORT-HOLD run3 reports six failing types. Real-roster TT, reset/relay, complete path and clock parasitic checks unverified. | Partial | HEAD-STA |
+  | R50-19 | Three uncapped bands posted. Tile-list deduplication and full post-swap connectivity unverified. | Partial | DIE-QC |
+  | R50-20 | Real-metal clip checks now reject two cases. Missing-port/re-pin coverage, cbf in-slot and sle_ctl completion unverified. | Partial | DIE-QC |
+  | R50-21 | Hub routed one merged pilot with 4781 cells. Full six-parent FF and TT readback unverified. | Partial | QC-LANE-HOLD-ECO |
+  | R50-22 | New 1–5 stage mix 446/943/615/146/4 sums to 2154. Earlier 40 vs 41 unresolved. No transferable per-pad guarantee. | Partial | QC-LANE-HOLD-ECO |
+  | R50-23 | Six held DBs still listed. Repaired booking and final face/SDC decision unverified. | Open | RECORDS-HYGIENE |
+  | R50-24 | Full3 and Full7 exercise different geometries. Neither has a verified clean production merge here. | Partial | S81-COLMERGE |
+  | R50-25 | q6c bind passed, q7 wider and failed t40. q8 initial 66 landing errors. | Open | DIE-S81-KV |
+  | R50-26 | 184 invalid decks with 65 provisional open pins. Six-host PORT patch needs consuming-DB checks. | Worse | COL-CREDIT |
+  | R50-27 | cl8b686b3e remains GAP record-bound-not-routed. Original vs backfilled metric provenance and residual shorts unresolved. | Open | COL-CREDIT |
+  | R50-28 | t52 still route in tally, stage1 no. t22 and t46 final GRT passes, neither DRT proof. | Partial | PLACE-S81-LEAF |
+  | R50-29 | Four superseded labels conflict with unhold. t2_att stopped, six archived records lack timing corners. bk_sel power remains. | Partial | PLACE-S81-SVC |
+  | R50-30 | 14 retired rows remain. Revised XOUT fixes stale table, 4/403 emitted. Original and probe share service failures. | Partial | S81-DSDV-REBUILD |
+  | R50-31 | F8 strict 93-type bind improved. Stale pair HOST_REC_RT 158 vs 170 and production outline unresolved. | Partial | KV-AREA-HUB |
+  | R50-32 | Two visual G0 revisions pass. v3e 7706-load tap, v6 unsupported astk names and post-place clock distribution unverified on selected bind. | Partial | KV-PVPC |
+  | R50-33 | 03:05 correction reports two congestion failures, 04:20 new plan refused. No reconstructed 21:55 kit timestamp. | Partial | KV-HG-REBUILD |
+  | R50-34 | Eight PC gaps, hub_C dead. VarG4P errno 13, bind portability and as-bound QC↔KV 4089.4 tok/s unverified. | Open | KV-PVPC |
+  | R50-35 | epyc9 recovered at snapshot. Admission path preventing repeated low-memory wave unverified. | Partial | FLEET-OPS-R |
+  | R50-36 | 1001/1600 running threads, capacity uneven. Scheduler free threads and cap headroom differ. | Open | FLEET-OPS-R |
+  | R50-37 | Resolver consumes never_pause. Guards still have different thresholds and pause mechanisms. | Partial | FLEET-OPS-R |
+  | R50-38 | epyc8 96%, epyc14 98%. Installed cleanup protections unconfirmed on both at 06:56. | Open | FLEET-OPS-R |
+  | R50-39 | 02:23 reversal, conflicting instructions reported 02:29. Direct unfreeze confirmed in S81-WIDEN-BIND 09:10Z post. | Superseded | COORD |
+  | R50-40 | Full source-vs-copy digest, archive immutability and adopted-root refusal replay unverified. | Unverified | AUTO-EXPORT |
+  | R50-41 | epyc7 memory recovered at 06:52. Collapse attribution, all-host sampler and actual-mount admission unverified. | Unverified | FLEET-OPS-R |
+  | R50-42 | Bulk staging, transfer restart and lock starvation controls unverified despite continuing sweep results. | Unverified | AUTO-EXPORT |
+  | R50-43 | Hub no-prune rule documented. Borrowed-store integrity, negative fixture and full test-suite receipts unverified. | Unverified | FLEET-OPS-R |
+  | R50-44 | 145 exact gap keys agree. QC-CL622B vs QC-PLACE/ATTEND conflict persists. 14 dead-owner rows, five missing IDs. | Partial | COORD |
+  | R50-45 | 07:03 watch reports T3 workers 2 and stale T4 failure. Chain2 succeeded separately, sustained throughput unverified. | Partial | DIE-ASSEMBLY |
+  | R50-46 | host_n real zero. serdes 808-spot Track B and host_e setup vs physical selection unresolved. | Partial | DIE-ASSEMBLY |
+  | R50-47 | No final disposition verified for HEAD-CTL 724840, ATTEND 156736 or intel3 pv4242de79 duplicate set. | Unverified | AUTO-CLOSE |
+  | R50-48 | HG correction posted and F8 replaced some PV arms. PC r8b2213035, r817e6c402, r825eb3cd0 and r8d9b5d53e survivor ledger unverified. | Partial | KV-PVPC |
+  | R50-49 | Full7 advanced. armJ 03:37 pause logged GONE-OR-MISMATCH. A/1/G/H and intel3 superseded-arm retirements unverified. | Partial | S81-COLMERGE |
+  | R50-50 | t17 remains silent. t33 and t61 lack final export confirmation. bkstep1b, VID2, PVG_F2 final dispositions unverified. | Partial | PLACE-S81-LEAF |
+  | R50-51 | Alias clients 108854/109364 and PG-AUDIT group ownership and mount-access correction unverified. | Unverified | FLEET-OPS-R |
+  | R50-52 | 482 age/parent/silence flags. Per-cgroup necessity, ownership and full machine-readable dispositions unverified. | Partial | ORPHAN-WATCH |
+  | R50-53 | New experiments documented. DECKFIX2, CODEX3-QCNODE/HEADCLK, CODEX-X, SVC2, COLREP, PID 4053287, intel3 floor and 80f3985178af receipts unverified. | Partial | COORD |
+  | R50-54 | No full answer ledger verified for Fable 69 subjects or pending legacy adoptions. | Open | COORD |
+  | R50-55 | Both hourly streams and repeated watch lines remain. Empty posts can come from automated launch records. | Open | OPS-WRITEUP |
+  | R50-56 | STAGE1-SERIES permits timed deltas. Earlier third credit identity, e13 writers, precise freeze/event times and full claim ledger unverified. | Partial | RECORDS-HYGIENE |
+  | R50-57 | R49 mapping exists in prior review. Proof of every R48–49 production closure unverified. | Open | COORD |
