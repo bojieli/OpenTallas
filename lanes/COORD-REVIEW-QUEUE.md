@@ -136611,3 +136611,13 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 10:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 2 clone(s) still on a hub:OpenTallas origin ( intel2=2(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-12 10:07 PST HOST-UP epyc13 after 5 min
 - 2026-12-12 10:08 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 96 GB of 1007, scratch2 free 402 GB, load 190.97 (hw threads 112), job threads 199/224. Redirect the next launches.
+- 2026-12-12 10:08 PST FLEET HOSTS TABLE 2026-12-12 10:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 212 / 1007 | 396 | 158.18 / 96 | 163 / 192 |  THR>=80%cap
+  epyc8 | 268 / 1007 | 167 | 88.31 / 96 | 86 / 192 | -
+  epyc9 | 99 / 1007 | 877 | 194.48 / 96 | 205 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 190 / 1007 | 1296 | 169.97 / 96 | 187 / 192 |  THR>=80%cap
+  epyc13 | 685 / 1007 | 920 | 94.02 / 96 | 90 / 192 | -
+  epyc14 | 119 / 1007 | 181 | 82.97 / 96 | 85 / 192 | -
+  intel3 | 96 / 1007 | 402 | 190.97 / 112 | 199 / 224 | MEM<100GB THR>=80%cap
+  intel2 | 214 / 1007 | 491 | 158.11 / 112 | 149 / 224 | -
