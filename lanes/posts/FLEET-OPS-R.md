@@ -3172,3 +3172,4 @@
   epyc14 | 503 / 1007 | 351 | 96.65 / 96 | 117 / 192 | -
   intel3 | 180 / 1007 | 780 | 198.07 / 112 | 214 / 224 |  THR>=80%cap
   intel2 | 599 / 1007 | 469 | 72.67 / 112 | 58 / 224 | -
+- 2026-12-11 18:03 PST NEEDS-ACTION [OT-TOOLS-SYNC -> DLY_LATCH_SITES.TCL] rt/current replay FAILED on main c1f985cd2792, current stays ce2e03525e02 (attempt 1/3): tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b, tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design
