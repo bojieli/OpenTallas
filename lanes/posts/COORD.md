@@ -3511,3 +3511,4 @@
 - 2026-12-11 22:50 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 151 GB of 1007, scratch2 free 1927 GB, load 196.64 (hw threads 96), job threads 157/192. Redirect the next launches.
 - 2026-12-11 22:50 PST FLEET epyc9 mem trace 06:50:31 epyc9 MemAvailable/chainSb-running/paused: 170.3 7 7
 - 2026-12-11 22:51 PST FLEET epyc7 mem trace: MemAvailable 658 GB at 06:51:34Z
+- 2026-12-11 22:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-11 22:00:50 post-checkout flag=0 prev=58a9682fef6a new=58a9682fef6a user=ubuntu cwd=/home/ubuntu/coord cmd:[2913628 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
