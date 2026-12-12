@@ -137424,3 +137424,4 @@ Lane names used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, DIE-A
   - epyc7 pid 2273490 182 h lane TOOL-SINKLAT (last post 181 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-12 13:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=4.28 avg60=3.54; load 52.07
 - 2026-12-12 13:18 PST DONE 13:17 hourly: 639 any / 495 current (+0 / +0 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-12 13:19 PST FLEET epyc7 mem trace: MemAvailable 346 GB at 21:19:44Z
