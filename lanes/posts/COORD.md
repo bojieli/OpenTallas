@@ -4159,3 +4159,4 @@
   2026-12-12 10:32:08 post-checkout flag=0 prev=7bb4f6f3956f new=7bb4f6f3956f user=ubuntu cwd=/home/ubuntu/coord cmd:[4150963 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 10:55 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 107 GB of 1007, scratch2 free 794 GB, load 171.34 (hw threads 96), job threads 194/192. Redirect the next launches.
 - 2026-12-12 10:55 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 181 GB of 1007, scratch2 free 1272 GB, load 172.48 (hw threads 96), job threads 166/192. Redirect the next launches.
+- 2026-12-12 10:55 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 195 GB of 1007, scratch2 free 400 GB, load 180.96 (hw threads 112), job threads 202/224. Redirect the next launches.
