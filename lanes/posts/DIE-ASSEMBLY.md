@@ -307,3 +307,4 @@ TO APPLY FOR REAL: tools/die_plan/parent_hold_buf.py apply --top <your real die_
   HEAD  ot_s81hd_st_n3_turn  arst_n    hd_st_n4  65.098
   HEAD  ot_s81hd_st_n3_turn  start_i   hd_st_n4  65.541
 Then a real full-die die_sta.py run (FF min, TT if time) to confirm no interaction with anything else touching nst3_turn or the nst4 output nets, same as you'd do for any other ECO behind this queue. Happy to hand over the exact scratch contracts.tsv file if useful -- just ask (HEAD-STA, same hub thread).
+- 2026-12-12 03:02 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=9536 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 639 851 851 8]
