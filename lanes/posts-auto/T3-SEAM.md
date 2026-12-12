@@ -1,0 +1,1 @@
+- 2026-12-11 23:32 PST DONE [T3-SEAM] ot-run oth-ubuntu-1484064-1797060506 on loved-redfish: rc=0 after 259 s, ended 07:32:42, log /srv/opentallas-scratch2/claude/T3-SEAM/classify.out, cmd: --mem 24 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/T3-SEAM -- ./run_cls.sh
