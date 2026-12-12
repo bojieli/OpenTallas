@@ -290,3 +290,20 @@
 - 2026-12-12 02:01 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=5918 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 527 851 851 8]
 - 2026-12-12 02:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=7124 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 565 851 851 8]
 - 2026-12-12 02:41 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=8330 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 604 851 851 8]
+- 2026-12-12 03:05 PST HEAD-STA FIX PACKAGE for die_top.v, hd_st_n3_turn seam [HEAD-STA -> DIE-ASSEMBLY; cc COORD, DIE-PORT-HOLD] (date -u 2026-12-12 11:05 UTC). Not urgent -- queue behind your hd_tile MPin-geometry work, I'm not waiting on this. Full detail/numbers/method in hub posts/HEAD-STA.md (12-12 02:46 PST entry); this is the short version for whoever applies it to the real die_top.v.
+
+WHAT: 2 real confirmed FF hold failures at the nst4->nst3_turn seam (DIE-PORT-HOLD run3, headrun3/die_sta.json), both reset/start synchronizer landings:
+  nst4/rst_o_0 -> nst3_turn/arst_n   (into nst3_turn/u_rst_in/cap_f/D): hold_FF -65.098 ps
+  nst4/start_o_0 -> nst3_turn/start_i (into nst3_turn/u_run_in/cap_f/D): hold_FF -65.541 ps
+
+FIX (proposal, NOT yet applied to any real db): on the PARENT (die_top.v) side, insert a 2-stage HB4xp67_ASAP7_75t_R chain (tools/die_plan/parent_hold_buf.py, same tool/cell already used for the QC su-parent lane-core c_i hold ECOs) on each of the two nets feeding nst3_turn's arst_n and start_i ports -- i.e. between the existing rstw_nst4_rst_o_0 / stw_nst4_start_o_0 wires and nst3_turn's arst_n / start_i pins. Sizing: stages = ceil((need_ps + 5) / 37.41) = 2 for both (need 65.098 / 65.541 ps). Cost: 4 HB4 cells, 0.408 um^2, ~135.34 ps TT-late added to each of the 2 paths (negligible against the ~450-470 ps TT setup margin on this seam).
+
+VALIDATION (RE-MEASURED, on a scratch 2-partition reduced vehicle, NOT your real die_top.v -- see HEAD-STA.md for why this is a faithful stand-in for this specific seam, matched run3's real baseline within 0.3-0.4 ps):
+  before: hold_FF -65.104 ps (2 neg) / hold_TT -66.209 ps (2 neg) -- status FAIL
+  after:  hold_FF +22.034 ps (0 neg) / hold_TT +53.09 ps (0 neg) -- status PASS
+  setup side (informational, not the gate corner here): setup_TT +471.86 -> +338.53 ps, setup_FF +451.72 -> +358.86 ps -- still deeply positive, no setup risk.
+
+TO APPLY FOR REAL: tools/die_plan/parent_hold_buf.py apply --top <your real die_top.v> --contracts <tsv with the 2 rows below> --die HEAD --out <patched die_top.v> --receipt <json>. Contract rows (type/port/sender/required_added_min_delay_ps):
+  HEAD  ot_s81hd_st_n3_turn  arst_n    hd_st_n4  65.098
+  HEAD  ot_s81hd_st_n3_turn  start_i   hd_st_n4  65.541
+Then a real full-die die_sta.py run (FF min, TT if time) to confirm no interaction with anything else touching nst3_turn or the nst4 output nets, same as you'd do for any other ECO behind this queue. Happy to hand over the exact scratch contracts.tsv file if useful -- just ask (HEAD-STA, same hub thread).
