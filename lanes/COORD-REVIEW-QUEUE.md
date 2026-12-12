@@ -137024,3 +137024,4 @@ intel3: ok
   intel3 | 187 / 1007 | 384 | 170.17 / 112 | 186 / 224 |  THR>=80%cap
   intel2 | 261 / 1007 | 490 | 150.53 / 112 | 146 / 224 | -
 - 2026-12-12 12:08 PST FLEET epyc8 scratch2 free 156 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 12:09 PST 11:05 hourly: signed any plan 639 | current 495 (was 639/495 at 10:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
