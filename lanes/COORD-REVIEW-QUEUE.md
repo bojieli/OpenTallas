@@ -135230,3 +135230,4 @@ intel3: ok
   NO-PROGRESS epyc8 ot_s81sl_leaf__t17 s2close.queue stage 31.3 h job 31.3 h: no new meaningful log line for 31.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/d4538c4bb38b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc7 tiles merge stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: DRD_MERGE_DONE {"cells_moved": 0, "seam_wires": 3918, "nets_written": 11849, "min_edge_nets": 0, "mi
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
+- 2026-12-12 07:53 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 438 GB of ?, scratch2 free 973 GB, load 159 (hw threads ?), job threads 160/192. Redirect the next launches.
