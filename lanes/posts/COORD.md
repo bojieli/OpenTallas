@@ -3565,3 +3565,4 @@
 - 2026-12-12 00:10 PST FLEET epyc10 chainSb thaw: load 80.43 < 120 for 10 min: SIGCONT worker pid 47437 (CONT ok); 2/4
 - 2026-12-12 00:12 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.03; load 70.29
 - 2026-12-12 00:14 PST FLEET epyc7 mem trace: MemAvailable 561 GB at 08:14:30Z
+- 2026-12-12 00:14 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 140 GB of 1007, scratch2 free 620 GB, load 169.78 (hw threads 112), job threads 197/224. Redirect the next launches.

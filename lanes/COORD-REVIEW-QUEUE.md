@@ -132726,3 +132726,4 @@ FAILED [AUTOPILOT 1d78a2bcf252] 2026-12-11 23:55:34 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 00:13 PST DONE 00:13 hourly: 639 any / 495 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 00:14 PST FLEET epyc7 mem trace: MemAvailable 561 GB at 08:14:30Z
 - 2026-12-12 00:14 PST Correction: wantedscan26 finished cleanly (REST26.tsv 35 of 26-unit queue plus already-scanned entries, log ends 'REST complete'); no relaunch needed.
+- 2026-12-12 00:14 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 140 GB of 1007, scratch2 free 620 GB, load 169.78 (hw threads 112), job threads 197/224. Redirect the next launches.
