@@ -318,3 +318,8 @@ tools/die_plan/clock_leaf_report.py + test_clock_leaf_report.py (4 passed, PYTES
  u_ft_t_s1/net8366 len 12.414 -> 14.136 um (+1.722), vias 18 -> 22 (+4), M2:0.252 M3:0.432 M4:0.594 M5:3.344 M6:1.776 M7:6.016 -> M2:2.556 M3:5.076 M4:1.320 M5:5.184, R 191.6 -> 357, delay est 0.1236 -> 0.3163
  (net5236 via count rises by 20: the re-route moved M4 wire to M2, so more layer changes.)
 Serdes Track B RSS (unit oth-ubuntu-2354882-1797042763, epyc9, container cap 120 GiB): 02:35:46 UTC 17.4 GiB; next samples every 15 min below.
+
+## HEAD-FIX 2026-12-12 02:47 UTC (state changes only)
+hd_host_n: my independent drc_truth on 3d095e23ef06 = markers 56, class A 43, real 0 (confirms the tool's APPLIED); strict spot still 5 clock-tree spots (list posted 02:33). Clock-leaf arm (11 clock-shape markers, rung clock) submitted but ot-run holds it: epyc14 scratch 389 GB free minus 573 GB die reservations (needs 1.5x rule); re-places every 120 s, starts when epyc14 frees disk.
+he_epc after s3 box2: drc_truth real 1 (only the M3 clock marker clknet_leaf_234_clk_regs, box [70038,432882,70056,432891]); clock rung s4 submitted 02:39 UTC (same epyc14 admission), no verdict yet.
+hd_serdes Track B oth-ubuntu-2354882-1797042763: RSS 18.34 GiB / 120 GiB at 02:46:40 UTC (02:35:46 17.85, 02:40:39 17.73).
