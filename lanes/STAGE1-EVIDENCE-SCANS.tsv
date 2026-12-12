@@ -1,4 +1,4 @@
-# 2026-12-11 16:04 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-11 16:12 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -376,7 +376,7 @@ S81	slice_station__t8	cd7a444931e7c5b360cb1ef28a42ac30a6befc8fd92e2d18036c901f64
 S81	svc_hi_dsdv_svc_rs__t1_rs	a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9	0	390640	403124	22570	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	svc_hi_dsdv_svc_rs__t2	b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b	0	410053	420375	24122	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	svc_hi_dsdv_svc_rs__t4	2660cd9b54cdd579d7a85c96d522d2b255f363f2d171401f683a5e8dede004d8	0	395276	406448	15287	-	-	27	EVIDENCE	-	pins-expected-unchecked
-HEAD	hd_ctl	f0936b698c2ca3044f9cfd33f46e5f51e0ed48e4931d132aa104cb0775dce198	0	246391	247027	4666	-	-	0	EVIDENCE	-	pins-expected-unchecked
+HEAD	hd_ctl	2504eecda99a59007d8598b7305e11f6d6fde3e8547f06684b4ef876b97eed12	0	188030	188664	4666	-	-	4	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_ctl_e	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	0	4466	4468	485	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_ctl_n	98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	0	88582	88595	2649	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_host_e	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	0	98752	98898	2414	-	-	0	EVIDENCE	-	pins-expected-unchecked
