@@ -135771,3 +135771,4 @@ intel3: ok
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 7.7 h job 7.7 h: no new meaningful log line for 7.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc13 col_h9_r1__t1__cl49d7a23e__pvc382fb14 - stage 0.0 h job 3.5 h: no stage log, cpu idle 0.0 cores, job 3.5 h (hung)
   NO-PROGRESS epyc13 col_h9_r0_p1__t1__pvb49c16c8 - stage 0.0 h job 4.6 h: no stage log, cpu idle 0.0 cores, job 4.6 h (hung)
+- 2026-12-12 08:52 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 187 GB, load 96.95 (hw threads 96), job threads 106/192. Redirect the next launches.
