@@ -137158,3 +137158,5 @@ intel3: ok
   NO-PROGRESS epyc13 kv3_pv_v6n s2close.queue stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.2 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc13 kv3_pv_v6n s2close.queue stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.2 h ago (3 lines), cpu idle (hung)
   NO-PROGRESS epyc13 ot_s81sl_leaf__t38 - stage 0.0 h job 1.6 h: no stage log, cpu idle 0.01 cores, job 1.6 h (hung)
+- 2026-12-12 12:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 12:02:00 post-checkout flag=0 prev=5c326ff531d1 new=5c326ff531d1 user=ubuntu cwd=/home/ubuntu/coord cmd:[213929 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-12 12:32:14 post-checkout flag=0 prev=c76db5cc1f27 new=c76db5cc1f27 user=ubuntu cwd=/home/ubuntu/coord cmd:[872634 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
