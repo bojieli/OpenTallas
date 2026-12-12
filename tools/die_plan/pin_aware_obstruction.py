@@ -21,8 +21,13 @@ Rule (pure LEF in / LEF out, no OpenROAD, no ODB):
 Spacing s = max(layer SPACING, first column of SPACINGTABLE PARALLELRUNLENGTH) + --extra-um.
 Edges are snapped outward to the LEF database grid so spacing is never reduced by rounding.
 
+Via-landing mode (--via-landing): a pin on Mk is reached by a via from Mk-1 or Mk+1, so obstruction on
+Mk-1, Mk+1 and the cut layers V<k-1>, V<k> inside the pin bbox bloated by (spacing + --via-enc) is also
+clipped (R49-04: armF2 u_spine/o_cc_out[11], M4 stub under full-height M3/M5 obstruction).  The hole is
+only the landing footprint; this removes tile-internal protection there, so short-scan the result.
+
 Usage:
-  pin_aware_obstruction.py --in X.lef --out Y.lef [--tech stack13.lef] [--extra-um 0.0] [--report r.json]
+  pin_aware_obstruction.py --in X.lef --out Y.lef [--tech stack13.lef] [--extra-um 0.0] [--via-landing [--via-enc 0.044]] [--report r.json]
 """
 import argparse
 import json
@@ -122,7 +127,16 @@ class Index:
                             yield b
 
 
-def transform(lines, spacing, extra_um=0.0):
+def adjacent_layers(L):
+    """Layers whose obstruction can block a via landing on metal L (M<k>): M<k-1>, M<k+1>, V<k-1>, V<k>."""
+    m = re.fullmatch(r'M(\d+)', L)
+    if not m:
+        return []
+    k = int(m.group(1))
+    return [x for x in ('M%d' % (k - 1), 'M%d' % (k + 1), 'V%d' % (k - 1), 'V%d' % k) if not x.endswith('0')]
+
+
+def transform(lines, spacing, extra_um=0.0, via_enc=None):
     """Return (new_lines, stats). stats[layer] = dict(obs, untouched, clipped, dropped, pieces, covered_pin)."""
     # pass 1: pin rects per layer
     pins = defaultdict(list)
@@ -143,17 +157,24 @@ def transform(lines, spacing, extra_um=0.0):
             m = RECT_RE.match(ln)
             if m:
                 pins[lay].append(tuple(_nm(v) for v in m.groups()[1:]))
-    idx = {}
-    halo = {}
+    # halo entries per target layer: (box already bloated, own-layer pin rect or None)
+    ents = defaultdict(list)
     for L, rs in pins.items():
         if L not in spacing:
             continue
         h = _nm(spacing[L] + extra_um)
-        halo[L] = h
-        ix = Index(max(h * 8, 2000))
         for (x1, y1, x2, y2) in rs:
-            ix.add((x1 - h, y1 - h, x2 + h, y2 + h))   # integer nm: already grid-aligned (outward)
-        idx[L] = (ix, rs)
+            ents[L].append(((x1 - h, y1 - h, x2 + h, y2 + h), (x1, y1, x2, y2)))
+            if via_enc is not None:
+                ha = _nm(spacing[L] + extra_um + via_enc)   # via-landing footprint: pin bbox + enclosure + spacing
+                for A in adjacent_layers(L):
+                    ents[A].append(((x1 - ha, y1 - ha, x2 + ha, y2 + ha), None))
+    idx = {}
+    for L, es in ents.items():
+        ix = Index(max(_nm(0.5), 2000))
+        for box, _ in es:
+            ix.add(box)
+        idx[L] = (ix, [p for _, p in es if p is not None])
     stats = defaultdict(lambda: dict(obs=0, untouched=0, clipped=0, dropped=0, pieces=0, covered_pin=0, area_removed_um2=0.0))
     out = []
     sec = lay = None
@@ -213,19 +234,24 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--tech', default=DEFAULT_TECH)
     ap.add_argument('--extra-um', type=float, default=0.0)
+    ap.add_argument('--via-landing', action='store_true',
+                    help='also clip obstruction on M<k-1>, M<k+1>, V<k-1>, V<k> inside each M<k> pin\'s via-landing footprint')
+    ap.add_argument('--via-enc', type=float, default=0.044,
+                    help='via enclosure um added to the spacing for the landing footprint (default 0.044, V4 ENCLOSURE)')
     ap.add_argument('--report')
     a = ap.parse_args(argv)
     spacing = read_spacing(a.tech)
+    via_enc = a.via_enc if a.via_landing else None
     lines = open(a.src).read().split('\n')
-    new, stats = transform(lines, spacing, a.extra_um)
+    new, stats = transform(lines, spacing, a.extra_um, via_enc)
     # idempotence self-check: a second pass must change nothing
-    again, _ = transform(new, spacing, a.extra_um)
+    again, _ = transform(new, spacing, a.extra_um, via_enc)
     if again != new:
         raise SystemExit('pin_aware_obstruction: not idempotent (internal error)')
     open(a.out, 'w').write('\n'.join(new))
     tot = {k: sum(v[k] for v in stats.values()) for k in ('obs', 'untouched', 'clipped', 'dropped', 'pieces', 'covered_pin')}
     tot['area_removed_um2'] = round(sum(v['area_removed_um2'] for v in stats.values()), 6)
-    rep = {'in': a.src, 'out': a.out, 'spacing_um': {k: spacing[k] for k in stats}, 'extra_um': a.extra_um,
+    rep = {'in': a.src, 'out': a.out, 'spacing_um': {k: spacing[k] for k in stats if k in spacing}, 'extra_um': a.extra_um, 'via_landing': a.via_landing, 'via_enc_um': via_enc,
            'per_layer': stats, 'total': tot}
     if a.report:
         json.dump(rep, open(a.report, 'w'), indent=1, sort_keys=True)
