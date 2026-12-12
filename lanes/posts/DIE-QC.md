@@ -624,3 +624,5 @@
   QC EXTRACTED private SIGNED (minimal profile) sle_sc_v1__cl7479a5ec 120559d9505b, new E9 record e0cfcd079b83 after Intel3 rc137. Second hold ECO vs f0d6085c8d3e, 22 HB4 at 19 ends, 41 nets. TT +134.79 to +133.48 ps, internal FF 19 at −26.84 to zero complete, router DRC0, shorts0 on 136108895 shapes, PG PASS, face_guard 19391/19391. NO RELEASE or count. Legacy/local NOT SIGNED, 2811 port negatives worst −214.50, spread 225.52/189.33, one added slew at su_l1_ctl_o_5 q[73] HB4/A, 341.60/323.08 ps vs 320, child ODB and flow tag unresolved, merged GDS pending. Distinct from counted 94cf8890512d. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/stage2qc/results/fresh/signoff.json
 
 - 09:40 DIE-QC epyc14 scratch2 free 188 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+
+- 10:10 DIE-QC epyc14 scratch2 free 182 GB, falling 11 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
