@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-12 12:02 PST
+# AUTOLOOP dry list 2026-12-12 12:12 PST
 # SETUP rows 70 measured (+24 left out: setup not measured 24) | HELD-REDESIGN 65, NOADAPTER 1, NOT-AUTO 3, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 4; held for redesign: KV 16, S81 49
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -19,7 +19,7 @@ HELD-REDESIGN	KV	kv3_pc_v1__cl4ea58a5c__r884969661	signoff	-2543.7	epyc7	kv	KV-P
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r817e6c402	signoff	-2642.7	epyc7	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc7 ? (PC-REBUILD)	/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r817e6c402_rb1/gen/kv3_pc_v1__cl7f648944__r817e6c402
 HELD-REDESIGN	KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	signoff	-2731.8	epyc7	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PVPC/rb/kv3_pc_v1__cl4ea58a5c__r828e1c2a5/gen/kv3_pc_v1__cl4ea58a5c__r828e1c2a5
 HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	signoff	-2738.9	epyc7	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc7 ? (PC-REBUILD)	/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r825eb3cd0_rb1/gen/kv3_pc_v1__cl7f648944__r825eb3cd0
-HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8422a4b86	signoff	-2882.3	epyc7	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8422a4b86_rb1/gen/kv3_pc_v1__cl7f648944__r8422a4b86
+HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8422a4b86	signoff	-2882.3	epyc7	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc7 - /srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8422a4b86_rb1/gen/kv3_pc_v1__cl7f648944__r8422a4b86	/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r8422a4b86_rb1/gen/kv3_pc_v1__cl7f648944__r8422a4b86
 HELD-REDESIGN	KV	kv3_hgi_v2__cl2862d491	route	-46.8	epyc9	kv	PLACE-KV	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi_v2__cl2862d491/kv3_hgi_v2__cl2862d491
 HELD-REDESIGN	S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	route	-83.7	epyc13	s81_col	COL-CREDIT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p2__t1__cl0045af7b__pva2793873_1210011132/gen/col_h9_r0_p2__t1__cl0045af7b__pva2793873
 HELD-REDESIGN	KV	kv3_hgi_v2__cle0015330	route	-92.5	epyc14	kv	PLACE-KV	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi_v2__cle0015330/kv3_hgi_v2__cle0015330
