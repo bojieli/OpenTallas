@@ -3279,3 +3279,4 @@
   epyc14 | 373 / 1007 | 160 | 20.57 / 96 | 19 / 192 | -
   intel3 | 126 / 1007 | 617 | 191.67 / 112 | 216 / 224 |  THR>=80%cap
   intel2 | 625 / 1007 | 638 | 63.82 / 112 | 69 / 224 | -
+- 2026-12-12 01:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: T3-SEAM on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
