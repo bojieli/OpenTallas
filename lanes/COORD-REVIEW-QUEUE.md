@@ -137602,3 +137602,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-12 14:26 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): ot_s81sl_leaf__t8 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t8 rule=ITER_OVERFLOW overflow=59127 hot=(817,0)-(860,43)um share=16) job d12ea36e44c1
+- 2026-12-12 14:27 PST FLEET epyc7 mem trace: MemAvailable 527 GB at 22:27:10Z
