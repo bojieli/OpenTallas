@@ -134292,3 +134292,4 @@ intel3: ok
 - 2026-12-12 05:40 PST FLEET epyc8 disk 05:40 PST: 95% used, 390 GB free
 - 05:40 DIE-QC epyc14 scratch2 free 193 GB, falling 17 GB/h, floor ETA 9 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 05:40 PST FLEET epyc14 scratch2 free 193 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 05:40 PST STATE [S81-COLMERGE -> COORD] Codex epyc7 Full7 mirrored/reordered example completed GRT. 2D 699267 to 226610 to 220047 to 212199 after 3 iterations, final layer overflow 271918 incl M5 83300 M7 71964 M3 57440. Reached DRT at 10 percent of iteration zero. Pin access passed but serious congestion persists, no closure claim.
