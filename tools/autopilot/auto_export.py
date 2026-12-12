@@ -235,8 +235,9 @@ def routed_tier_pass(rec, receipt_ok=False):
     drc = d(ch.get("drc"))
     n = drc.get("count")
     ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
-    # EXPORT-GATE 12-11: receipt_ok (the HEAD/QC signed gate only) also takes a router receipt bound to the same database bytes (route_binding BOUND-RECEIPT:
-    # an ECO router report whose drt.rpt is empty; the count is the receipt's), instead of a 5_2_route.json count
+    # OWNER 12-12 (receipt rule): receipt_ok takes a router receipt bound to the same database bytes (route_binding BOUND-RECEIPT: an ECO router report whose
+    # drt.rpt is empty; the count is the receipt's) instead of a 5_2_route.json count.  The export calls it with receipt_ok=True: TIER-ROUTED only, never signed;
+    # the short scan on that sha, PG and the macro landing result must still pass (below).  A DRC mark is not cleared by it.
     bound_receipt = receipt_ok and drc.get("binding") == "BOUND-RECEIPT" and drc.get("odb_sha256") == ss.get("odb_sha256") and isinstance(drc.get("odb_sha256"), str)
     if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or not ("5_2_route" in str(drc.get("source") or "") or bound_receipt):
         return False
@@ -311,6 +312,30 @@ def signed_drc_gate(u, osha, die, final_v_sha=None):
     return EG.gate(u, osha, die, final_v_sha)
 
 
+RECEIPT_HANDOVER = os.environ.get('OT_RECEIPT_HANDOVER', os.path.join(os.path.expanduser('~'), 'coord/lanes/RECEIPT-HANDOVER.tsv'))
+
+
+def receipt_handover(path=None):
+    """lanes/RECEIPT-HANDOVER.tsv  record sha256 (or a 12+ hex prefix) <tab> lane / why: records an owner lane named for the ROUTED tier although they sit on a
+    timing-ECO iteration path.  -> list of prefixes"""
+    try:
+        return [ln.split('\t')[0].strip() for ln in open(path or RECEIPT_HANDOVER) if ln.strip() and not ln.startswith('#') and len(ln.split('\t')[0].strip()) >= 12]
+    except OSError:
+        return []
+
+
+def receipt_scope_err(u, named=None):
+    """OWNER 12-12 / COORD: the receipt rule applies to records NOT on a timing-ECO iteration path (s2close/i<N>_clock|pads|setup|hold, eco, so_out) and to records an
+    owner lane named in lanes/RECEIPT-HANDOVER.tsv.  A tier record that is only a tier record through its receipt and sits on such a path is not exported (167 of
+    176 records the fleet scan found, 12-12).  -> '' or the reason"""
+    if not (u.get('tier_receipt') and u.get('eco_path')):
+        return ''
+    named = receipt_handover() if named is None else named
+    if any(isinstance(u.get('record'), str) and u['record'].startswith(x) for x in named):
+        return ''
+    return 'receipt-only ROUTED record on a timing-ECO iteration path, not exported (name it in lanes/RECEIPT-HANDOVER.tsv to export it)'
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -330,8 +355,10 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
         return None
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
-    if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec)):
+    if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec, receipt_ok=True)):
         return None
+    if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec)) and re.search(r"/(i[0-9]+_(clock|pads|setup|hold)|so_out|eco)/", signoff):
+        return None      # receipt-only tier record on a timing-ECO iteration path: not spooled (named handovers are exported by the drain's host scan)
     sha = hashlib.sha256(raw).hexdigest()
     spool = spool or os.environ.get('OT_AUTO_EXPORT_SPOOL') or os.path.join(HOME, SPOOL_REL)
     os.makedirs(spool, exist_ok=True)
@@ -456,7 +483,7 @@ def unit(so, hint=None, counted=False):
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
     by_rule = metadata_only_pass(rec)     # OWNER 11-29: passes the counting rule, verdict string is metadata
-    tier = (not by_rule) and routed_tier_pass(rec)     # TIER-ROUTED 12-06: DRC-open but routed: exported as tier ROUTED, never as signed off
+    tier = (not by_rule) and routed_tier_pass(rec, receipt_ok=True)     # OWNER 12-12: a BOUND-RECEIPT DRC count counts for the tier too; TIER-ROUTED 12-06: DRC-open but routed: exported as tier ROUTED, never as signed off
     if not counted and not by_rule and not tier and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
     _why = "" if (by_rule or tier) else r_minimal_measured(rec)
@@ -497,6 +524,8 @@ def unit(so, hint=None, counted=False):
         if sha(odb, {})[0] != ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256"):
             o["err"] = "tier ROUTED: the short scan is of another database than the exported 6_final.odb"; return o
         o["tier"] = "ROUTED"; o["drc_router"] = (rec.get("checks") or {}).get("drc", {}).get("count")
+        o["tier_receipt"] = not routed_tier_pass(rec)      # OWNER 12-12 receipt rule: the DRC count of this tier record comes from a bound receipt
+        o["eco_path"] = bool(re.search(r"/(i[0-9]+_(clock|pads|setup|hold)|so_out|eco)/", so))     # a timing-ECO iteration directory
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     if os.path.basename(os.path.realpath(odb)) == "6_final.odb":
         files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
@@ -2161,7 +2190,12 @@ def drain(a):
 
     def pick(cands):
         todo = []
+        named = receipt_handover()
         for u in cands:
+            if 'err' not in u:
+                _why = receipt_scope_err(u, named)
+                if _why:
+                    u['err'] = _why
             if 'err' in u:
                 if u.get('via') == 'spool':
                     say('spool %s:%s skipped: %s' % (u['host'], u.get('signoff'), u['err']))
