@@ -4219,3 +4219,4 @@
 - 2026-12-12 11:55 PST FLEET epyc7 mem trace: MemAvailable 341 GB at 19:55:25Z
 - 2026-12-12 11:55 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 160 GB, load 66.60 (hw threads 96), job threads 75/192. Redirect the next launches.
 - 2026-12-12 11:55 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 197 GB of 1007, scratch2 free 388 GB, load 173.97 (hw threads 112), job threads 184/224. Redirect the next launches.
+- 2026-12-12 11:57 PST FLEET watch: epyc14 MemAvailable 9.6% (line 10%, level 1). Top 3 by memory: 423 GB /otc-125574-2830 paused=false oth-ubuntu-125507-1797068708;46 GB /prd-s2eco-col_h10_r0_p4__t1__pvcc166a6d-83747 paused=false oth-ubuntu-1242063-1797072713;44 GB /prd-s2eco-dp_ot_s81sl_leaf__t59-32037 paused=false oth-ubuntu-1501603-1797073652; No action by me.
