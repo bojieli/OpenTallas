@@ -2870,7 +2870,8 @@ def run_die_bays(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
             subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
         rep = json.loads((od / "check.json").read_text())
         return dict(info, verdict=rep["verdict"], bays=rep["bays"], bays_with_metal=rep["bays_with_metal"], examples=rep["examples"][:3],
-                    row_parity_odd=rep.get("row_parity_odd"), spots_expected=rep.get("spots_expected"), spots_inspected=rep.get("spots_inspected"), spots_list_sha=rep.get("spots_list_sha"))
+                    row_parity_odd=rep.get("row_parity_odd"), spots_expected=rep.get("spots_expected"), spots_inspected=rep.get("spots_inspected"), spots_list_sha=rep.get("spots_list_sha"),
+                    spots_status=rep.get("spots_status"), bays_inspected=rep.get("bays_inspected", rep.get("bays")))
     except Exception as exc:  # noqa: BLE001 - no report is not a pass
         return dict(info, verdict="NOT RUN", reason=f"{type(exc).__name__}: {str(exc)[:200]}")
 
@@ -4497,7 +4498,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
         why.append(f"m9_reservation: FAIL {m9['reason']}")
     bays = run_die_bays(disc, out, image, docker)
     if bays and bays["verdict"] != "PASS":
-        why.append("die_bays: %s %s" % (bays["verdict"], bays.get("reason") or "%s of %s declared bays hold block metal or cells" % (bays.get("bays_with_metal"), bays.get("bays"))))
+        why.append("die_bays: %s %s" % (bays["verdict"], bays.get("reason") or "%s of %s declared bays hold block metal or cells; spots %s" % (bays.get("bays_with_metal"), bays.get("bays"), bays.get("spots_status") or "n/a")))
     rl = route_layer_check(disc.get("kit"), ss)
     if rl["verdict"] == "FAIL":
         why.append(f"route_layer: FAIL {rl['reason']}")

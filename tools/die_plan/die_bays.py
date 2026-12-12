@@ -211,10 +211,16 @@ def spot_count_gate(kinds, spots_file=None, expected=None):
         n = sum(1 for ln in raw.decode().splitlines() if is_row(ln))
         expected = n if expected is None else expected
     if expected is None:
-        # no list and no --expect: nothing to compare with.  Print "unknown" and do not fail (a good db must not fail for a missing
-        # argument); an empty check list is still FAIL VACUOUS via decide(); sign-off always passes the kit list
-        return None, inspected, sha, inspected > 0
+        # no list and no --expect: there is nothing to count against (EXPORT-GATE 12-11, pv0c1de895: an S81 column type has no die-spot list, 0 die_clock
+        # spots were "inspected" and the old rule answered COUNT-MISMATCH although 299 bays held no metal).  The spot count is NOT-APPLICABLE, not a
+        # failure; the bay result stands on its own (decide(): VACUOUS when no bay / shape / cell, METAL when a bay holds metal).
+        return None, inspected, sha, True
     return expected, inspected, sha, inspected == expected
+
+
+def spots_status(gate):
+    """the spot-count part of the verdict as a label: NOT-APPLICABLE (no list) | MATCH | MISMATCH"""
+    return "NOT-APPLICABLE (no list)" if gate[0] is None else "MATCH" if gate[3] else "MISMATCH"
 
 
 def decide(nbays, nshapes, ninsts, gate, nbad):
@@ -288,12 +294,12 @@ def check(env=os.environ):
             verdict, reason = "FAIL", "ROW-PARITY %d of %d matched boxes moved an odd number of %.2f um rows from the reference list (first %s)" % (len(rp_bad), rp_m, ROW_PITCH_UM, rp_bad[0][0])
     out = dict(schema="opentallas.die_bays_check.v1", reason=reason, odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
-               spots_expected=gate[0], spots_inspected=gate[1], spots_list_sha=gate[2], shapes_inspected=len(shapes),
+               spots_expected=gate[0], spots_inspected=gate[1], spots_list_sha=gate[2], spots_status=spots_status(gate), bays_inspected=len(bays), shapes_inspected=len(shapes),
                verdict=verdict, rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
                row_parity_odd=len(rp_bad), examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
-    print("DIE_BAYS_CHECK", out["verdict"] + (" " + reason if reason else ""), "rule", "strict" if env.get("BAYS_STRICT") == "1" else "relaxed", "bays", len(bays), "spots expected", out["spots_expected"], "inspected", out["spots_inspected"], "list_sha", out["spots_list_sha"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
+    print("DIE_BAYS_CHECK", out["verdict"] + (" " + reason if reason else ""), "rule", "strict" if env.get("BAYS_STRICT") == "1" else "relaxed", "bays", len(bays), "spots", out["spots_status"], "expected", out["spots_expected"], "inspected", out["spots_inspected"], "list_sha", out["spots_list_sha"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
     if out["verdict"] != "PASS":
         sys.stdout.flush()
         os._exit(1)

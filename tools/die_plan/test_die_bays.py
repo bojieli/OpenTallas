@@ -441,7 +441,7 @@ def test_no_expected_count_does_not_fail_a_good_db(tmp_path):
     exp, got, sha, ok = B.spot_count_gate(kinds, str(lst))                    # list given: expected = its rows
     assert (exp, got, ok) == (24, 24, True)
     assert B.decide(24, 10, 5, (None, 24, None, True), 0) == ("PASS", "")
-    assert B.decide(24, 10, 5, B.spot_count_gate([]), 0)[1] == "COUNT-MISMATCH"   # nothing inspected is never a pass
+    assert B.decide(24, 10, 5, B.spot_count_gate([], str(lst)), 0)[1] == "COUNT-MISMATCH"   # a list exists and nothing was inspected: never a pass
     assert B.sha_gate(sha, sha) and B.sha_gate(sha, None) and not B.sha_gate(sha, "0" * 12)
 
 
@@ -464,3 +464,21 @@ def test_row_parity_fails_an_odd_row_move_and_passes_an_even_one(tmp_path):
     bad, m, u = B.row_parity(odd, ref)
     assert len(bad) == 2 and [b[2] for b in bad] == [1, 1] and m == 3
     assert B.row_parity(ref, ref)[0] == []
+
+
+def test_no_spot_list_is_not_applicable_and_the_bay_result_stands_alone():       # EXPORT-GATE 12-11 (pv0c1de895: 299 bays, 0 with metal, no die-spot list)
+    gate = B.spot_count_gate(["clock"] * 299)                                    # no list, no --expect, 0 die_clock spots
+    assert gate == (None, 0, None, True) and B.spots_status(gate) == "NOT-APPLICABLE (no list)"
+    assert B.decide(299, 10, 5, gate, 0) == ("PASS", "")                         # no metal in any bay: PASS, not COUNT-MISMATCH
+    assert B.decide(299, 10, 5, gate, 2) == ("FAIL", "METAL")                    # real metal in a bay still fails without a list
+    assert B.decide(0, 10, 5, gate, 0) == ("FAIL", "VACUOUS")                    # nothing inspected at all is still not a result
+
+
+def test_an_existing_list_still_fails_a_count_mismatch(tmp_path):
+    lst = tmp_path / "spots.tsv"
+    lst.write_text("".join("%d 0 %d 1\n" % (i, i + 1) for i in range(199)))
+    bad = B.spot_count_gate(["die_clock"] * 163, str(lst))
+    assert bad[3] is False and B.spots_status(bad) == "MISMATCH" and B.decide(5, 10, 5, bad, 0) == ("FAIL", "COUNT-MISMATCH")
+    good = B.spot_count_gate(["die_clock"] * 199, str(lst))
+    assert B.spots_status(good) == "MATCH" and B.decide(5, 10, 5, good, 0) == ("PASS", "")
+    assert B.spots_status(B.spot_count_gate(["die_clock"] * 3, expected=4)) == "MISMATCH"       # --expect counts as a list
