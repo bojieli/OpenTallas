@@ -21,6 +21,7 @@ The kit is private: the exported kit and every donor are only read.  stage2_clos
 import argparse
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -186,17 +187,52 @@ def spef_binding(unit, sha, spef, manifest, design, out, block_names=()):
         "odb_is_the_units_own": True, "spef_header_design": name, "block_design": design, "record_block_names": [n for n in block_names if n], "unit": unit}, indent=1) + "\n")
 
 
+_HOLD_OVERLAY_RE = re.compile(r"in_min\s+(-?[0-9.]+)\s+out_min\s+(-?[0-9.]+)")
+
+
+def record_hold_overlay(rec):
+    """-> (hold_in_min_ps, hold_out_min_ps) the archived record's STA session applied ('applied vclk in_min X out_min Y' in
+    corners.<tt|ff>.overlay), or None when the record logs none (older records: legacy overlay).  The two corners must agree."""
+    seen = {}
+    for c in ("tt", "ff"):
+        o = (rec.get("corners", {}).get(c) or {}).get("overlay")
+        m = _HOLD_OVERLAY_RE.search(o) if isinstance(o, str) else None
+        if m:
+            seen[c] = (float(m.group(1)), float(m.group(2)))
+    if not seen:
+        return None
+    if len(set(seen.values())) > 1:
+        raise KitlessError("archived record applied different hold overlays per corner %s: no single sdc_lint hold contract" % seen)
+    return next(iter(seen.values()))
+
+
+def check_lint_keeps_hold(rec, lint):
+    """STACK-TOOLS 12-12 (SIGN-HQ: sle_cland_w517_n_200 re-signed at -20.48 ps against the record's +18.68): a record that lists its hold
+    overlay must give the re-sign the same min input / output delays; fails loudly when the lint lacks them or differs."""
+    want = record_hold_overlay(rec)
+    if want is None:
+        return
+    got = (lint.get("hold_in_min_ps"), lint.get("hold_out_min_ps"))
+    if got != want:
+        raise KitlessError("record applied hold overlay in_min %g out_min %g but the synthesised sdc_lint carries %s: the re-sign would use the legacy overlay" % (want + (got,)))
+
+
 def synth_sdc_lint(rec):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     ib = (rec.get("policy") or {}).get("insertion_bound") or {}
     tt = (rec["corners"].get("tt") or {})
     if not ib or not tt.get("clock_ports"):
         raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
-    return {"period_ps": float((rec.get("policy") or {}).get("period_ps") or 833.0),
-            "insertion_ps": float(ib["tt"]), "insertion_ff_ps": float(ib["ff"]), "insertion_tol_ps": float(ib.get("tol", 40.0)),
-            "clock_ports": tt["clock_ports"], "inputs": tt.get("inputs") or [], "outputs": tt.get("outputs") or [],
-            "unc_setup_ps": float((rec.get("policy") or {}).get("uncertainty_setup_ps", 0.0)),
-            "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
+    out = {"period_ps": float((rec.get("policy") or {}).get("period_ps") or 833.0),
+           "insertion_ps": float(ib["tt"]), "insertion_ff_ps": float(ib["ff"]), "insertion_tol_ps": float(ib.get("tol", 40.0)),
+           "clock_ports": tt["clock_ports"], "inputs": tt.get("inputs") or [], "outputs": tt.get("outputs") or [],
+           "unc_setup_ps": float((rec.get("policy") or {}).get("uncertainty_setup_ps", 0.0)),
+           "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
+    h = record_hold_overlay(rec)
+    if h is not None:                  # the record's own min input / output delays (signoff.session_tcl hold_in_min / hold_out_min)
+        out["hold_in_min_ps"], out["hold_out_min_ps"] = h
+    check_lint_keeps_hold(rec, out)
+    return out
 
 
 def regen_core_taps_ff(unit, plan, tools=None):
