@@ -3464,3 +3464,5 @@
 - 2026-12-11 21:57 PST FLEET epyc9 mem trace 05:57:15 epyc9 MemAvailable/chainSb-running/paused: 189.4 6 7
 - 2026-12-11 21:57 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 97 GB of 1007, scratch2 free 659 GB, load 194.81 (hw threads 112), job threads 213/224. Redirect the next launches.
 - 2026-12-11 21:59 PST FLEET chainSb thaw: epyc9 148 GB: SIGCONT 4 more workers (3557571 CONT ok 3559845 CONT ok ); 6/16 thawed
+- 2026-12-11 22:00 PST FLEET epyc8 disk 22:00 PST: 94% used, 495 GB free
+- 2026-12-11 22:00 PST FLEET epyc14 scratch2 free 134 GB (< 600): T3 + the 851-tile cut live there; floor alarm
