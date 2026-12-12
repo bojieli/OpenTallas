@@ -1,0 +1,2 @@
+- 2026-12-12 13:44 PST DONE [S81-WIDEN-BIND] ot-run oth-ubuntu-566785-1796917525 on civil-redfish: rc=0 after 194325 s, ended 21:44:04 env=wave+3, log /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st71-court/ot_s81sl_leaf__t71/kit/gen__s2r1/ot_s81sl_leaf__t71.stage1_resume.log, cmd: --mem 64 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st71-court/ot_s81sl_leaf__t71/kit/gen__s2r1/ot_
+  [filed under] S81-LANE: S81-WIDEN-BIND stood down (chain S81-WIDEN-BIND > S81-LANE)
