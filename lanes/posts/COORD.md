@@ -3488,3 +3488,4 @@
 - 2026-12-11 22:24 PST FLEET epyc9 mem trace 06:24:04 epyc9 MemAvailable/chainSb-running/paused: 163.5 7 7
 - 2026-12-11 22:24 PST FLEET epyc9 chainSb count: workers 16 (stopped 10, running 6) tiles_chainSb_containers 7 MemAvailable 174 GB
 - 2026-12-11 22:24 PST FLEET epyc7 mem trace: MemAvailable 616 GB at 06:24:37Z
+- 2026-12-11 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 501G; epyc14 98% 154G; epyc9 72% 2.0T; epyc10 78% 1.7T; epyc7 83% 1.3T; intel3 81% 656G;
