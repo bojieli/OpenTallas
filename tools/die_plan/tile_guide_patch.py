@@ -108,5 +108,37 @@ def cmd_check(a):
     print('CHECK_DONE open_nets', opens, 'listed', len(out))
 
 
+def screen_net(guides, wire_len, n_terms):
+    """a net the patch would repair: 2+ terminals, no guide, and no routed wire"""
+    return n_terms >= 2 and guides == 0 and wire_len == 0
+
+
+def cmd_screen(a):
+    """screen A_DIR OUT.json TILE...  read-only: per tile the nets that need a guide (input = region.odb else routed.odb)"""
+    import odb
+    import band_wire_combine as C
+    out = {}
+    for t in a[2:]:
+        p = os.path.join(a[0], t, 'region.odb')
+        if not os.path.exists(p):
+            p = os.path.join(a[0], t, 'routed.odb')
+        db = odb.dbDatabase.create()
+        odb.read_db(db, p)
+        blk = db.getChip().getBlock()
+        need = []
+        for net in blk.getNets():
+            if net.getSigType() in ('POWER', 'GROUND') or net.isSpecial() or net.isConnectedByAbutment():
+                continue
+            tp, _ = _terms(net, C)
+            w = net.getWire()
+            if screen_net(len(list(net.getGuides())), w.length() if w is not None else 0, len(tp)):
+                need.append(net.getName())
+        out[t] = need
+        odb.dbDatabase.destroy(db)
+        json.dump(out, open(a[1], 'w'))
+        print('SCREEN', t, len(need), flush=True)
+    print('SCREEN_DONE', len(out))
+
+
 if __name__ == '__main__':
-    {'patch': cmd_patch, 'check': cmd_check}[sys.argv[1]](sys.argv[2:])
+    {'patch': cmd_patch, 'check': cmd_check, 'screen': cmd_screen}[sys.argv[1]](sys.argv[2:])

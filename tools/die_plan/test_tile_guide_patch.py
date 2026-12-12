@@ -19,5 +19,13 @@ class T1(unittest.TestCase):
         self.assertEqual([x[0] for x in g], ['M8', 'M9', 'M10', 'M12'])
 
 
+class T2(unittest.TestCase):
+    def test_screen_net(self):
+        self.assertTrue(T.screen_net(0, 0, 2))
+        self.assertFalse(T.screen_net(3, 0, 2))      # guided
+        self.assertFalse(T.screen_net(0, 40, 2))     # already has wire
+        self.assertFalse(T.screen_net(0, 0, 1))      # single terminal
+
+
 if __name__ == '__main__':
     unittest.main()
