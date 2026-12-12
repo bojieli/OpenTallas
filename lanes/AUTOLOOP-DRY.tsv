@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-11 20:02 PST
+# AUTOLOOP dry list 2026-12-11 20:12 PST
 # SETUP rows 70 measured (+42 left out: setup not measured 42) | HELD-REDESIGN 63, NOADAPTER 1, NOT-AUTO 4, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 0, KV 0, QC 1, S81 4; held for redesign: KV 19, S81 44
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -36,7 +36,7 @@ HELD-REDESIGN	S81	col_h9_r0_p5__t1__pvb22875c0	route	-237.0	intel2	s81_col	S81-C
 HELD-REDESIGN	S81	ot_s81sl_leaf__t17	route	-240.4	epyc10	s81_leaf	S81-DISPATCH	family s81-leaf under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 s2close.queue (S81-WIDEN-BIND)	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st17-court/ot_s81sl_leaf__t17/kit/gen/ot_s81sl_leaf__t17
 HELD-REDESIGN	S81	ot_s81sl_leaf__t26	route	-273.5	epyc10	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t26/kit/gen/ot_s81sl_leaf__t26
 HELD-REDESIGN	S81	ot_s81sl_leaf__t11	route	-304.3	epyc9	s81_leaf	S81-DISPATCH	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t11/kit/gen/ot_s81sl_leaf__t11
-HELD-REDESIGN	S81	serdes__t1__clfe1f0815	route	-311.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild; hub client serdes__t1__clfe1f0815	/srv/opentallas-scratch2/claude/S81-SERDES-1207/t1clfe_br
+HELD-REDESIGN	S81	serdes__t1__clfe1f0815	route	-311.8	epyc8	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-SERDES-1207/t1clfe_br
 HELD-REDESIGN	S81	ot_s81sl_leaf__t10	route	-318.0	epyc9	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t10/attempt_5/gen/ot_s81sl_leaf__t10
 HELD-REDESIGN	S81	serdes__t3	route	-386.0	intel2	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: intel2 5_1_grt (S81-SERDES-1207)	/srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_wstage/gen__s2r1/serdes__t3
 HELD-REDESIGN	S81	ot_s81sl_leaf__t57	route	-397.1	epyc9	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/b57-growN2/ot_s81sl_leaf__t57/kit/gen__s2r0/ot_s81sl_leaf__t57
