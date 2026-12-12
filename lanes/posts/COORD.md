@@ -3883,3 +3883,5 @@
 - 2026-12-12 06:13 PST FLEET epyc7 mem trace: MemAvailable 407 GB at 14:13:57Z
 - 2026-12-12 06:14 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.04; load 153.68
 - 2026-12-12 06:19 PST FLEET epyc7 mem trace: MemAvailable 392 GB at 14:19:33Z
+- 2026-12-12 06:20 PST FLEET epyc8 disk 06:20 PST: 96% used, 367 GB free
+- 2026-12-12 06:20 PST FLEET epyc14 scratch2 free 182 GB (< 600): T3 + the 851-tile cut live there; floor alarm
