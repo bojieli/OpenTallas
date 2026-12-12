@@ -132686,3 +132686,4 @@ FAILED [AUTOPILOT 1d78a2bcf252] 2026-12-11 23:55:34 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-11 23:58 PST FLEET epyc7 mem trace: MemAvailable 539 GB at 07:58:05Z
 - 2026-12-12 00:00 PST FLEET epyc8 disk 00:00 PST: 94% used, 480 GB free
 - 2026-12-12 00:00 PST FLEET epyc14 scratch2 free 177 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 00:00 PST FLEET epyc10 chainSb thaw: load 100.40 < 120 for 10 min: SIGCONT worker pid 16376 (CONT ok); 1/4
