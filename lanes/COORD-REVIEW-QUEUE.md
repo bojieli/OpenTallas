@@ -136705,3 +136705,13 @@ FAILED [AUTOPILOT a490368cbb37] 2026-12-12 10:20:32 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-12 10:24 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=36080 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 3]
 - 2026-12-12 10:24 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1739997-1797096390 on ubuntu: rc=1 after 3494 s, ended 10:24:38, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/leaf/balanced/trial.ot, cmd: --hosts epyc9 --threads 2 --mem 35 --disk 6 --max-wait 1800 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/leaf/balanced -- | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./trial.log: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion re | evidence=./trial.log: Total 268451394 33116054 12.34% 29 / 4 / 11212 ./trial.log: ./trial.log: [INFO GRT-0018] Total wirelength: 19534291 um ./trial.log: [INFO GRT-0014] Routed nets: 366705 ./trial.log: [ERROR GRT-0116] Global routing finished with congestion. Check the congestion regions in the DRC Viewer. 
 - 2026-12-12 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_sc_v1__cl7479a5ec signed but not counted for 2.8 h: missing gate merged-GDS DRC (retired record sle_sc_v1__cl7479a5ec: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-12 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 163G; epyc14 98% 177G; epyc9 89% 832G; epyc10 83% 1.3T; epyc7 95% 383G; intel3 88% 407G;
+# UNIT-FAIL 2026-12-12 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
