@@ -133173,3 +133173,4 @@ Files: fix in tools/die_region_drt/region_drt.py (connected_guides); test in too
   - epyc7 pid 1985335 171 h lane TOOL-SINKLAT (last post 169 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 170 h lane TOOL-SINKLAT (last post 169 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 170 h lane TOOL-SINKLAT (last post 169 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-12 01:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 195 containers {'GRT-LABEL': 1, 'YOUNG': 79, 'NO-DATA': 19, 'KEEP': 35, 'PROGRESS': 5, 'PAUSED': 56}; full table lanes/NOPROG-TABLE.md; flagged: epyc7 cbf_q00_s2 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 11519 at round 10 > 1000] 
