@@ -3319,3 +3319,4 @@
 - 2026-12-11 19:10 PST FLEET epyc8 disk 19:10 PST: 93% used, 565 GB free
 - 2026-12-11 19:10 PST FLEET epyc14 scratch2 free 351 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 19:10 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.02; load 147.59
+- 2026-12-11 19:10 PST FLEET watch: epyc9 MemAvailable 5.2% (line 6%, level 1). Top 3 by memory: 49 GB /prd-s2eco-dp_ot_s81sl_leaf__t56-147955 paused=true oth-ubuntu-696357-1796942042;48 GB /prd-s2eco-dp_ot_s81sl_leaf__t37-2556637 paused=true oth-ubuntu-3427422-1796896775;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t43-137387 paused=true oth-ubuntu-2225785-1796933343; No action by me.
