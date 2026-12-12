@@ -937,6 +937,7 @@ KV	kv3_hgi_v7	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NAR
 KV	kv3_hgi_v8	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Ei	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Eo	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hub_Wo	layout-to-replace	KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_io_ft	layout-to-replace	KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_io_ft_v1	layout-to-replace	KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_pc__cl254f2e73__r872e39b5a	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
@@ -959,6 +960,7 @@ KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hub_Wo	router-DRC>0	router DRC 7	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl254f2e73__r872e39b5a	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	signed-source-unverified	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record e46215c16f95 db 55128e5efb7b verdict SIGNED tier SIGNED-OFF); witness differs from cited record: e46215	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 KV	kv3_head_eighth_e5	signed-source-unverified	signed: counter source unverified (79 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 3dfde3235f05 db 4df37ad00029 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); w	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
