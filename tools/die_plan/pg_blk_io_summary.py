@@ -36,6 +36,8 @@ def parse(text):
     s["bays"] = {}
     s["conn"] = {}                                  # 'VDD.floating_components' -> n
     s["macro_pg_not_connected"] = None
+    s["macro_pg_mterms"] = s["macro_pg_mterms_none_connected"] = s["macro_pg_mterms_partly_connected"] = None
+    s["floating_stripes_listed"] = s["floating_stripes_over_macro_pin"] = 0
     s["obs_size_top"] = collections.OrderedDict()   # 'M8,0.288x0.200,block' -> n (12 most common classes)
     for r in rows:
         k = r[0]
@@ -77,6 +79,14 @@ def parse(text):
         elif k == "RAIL":
             for kk, vv in kv(r[1:]).items():
                 s["conn"][r[1] + ".rail_" + kk] = num(vv)
+        elif k == "PGPIN_MTERM":
+            d = kv(r)
+            s["macro_pg_mterms"] = num(d["mterms"])
+            s["macro_pg_mterms_none_connected"] = num(d["none_connected"])
+            s["macro_pg_mterms_partly_connected"] = num(d["some_boxes_unconnected"])
+        elif k == "FLOAT_STRIPE":
+            s["floating_stripes_listed"] += 1
+            s["floating_stripes_over_macro_pin"] += 1 if num(r[r.index("overlaps_macro_pin_boxes") + 1]) else 0
         elif k == "PGCONN":
             s["macro_pg_not_connected"] = num(kv(r)["not_connected"])
         elif k == "OBS_SIZE":

@@ -156,6 +156,22 @@ proc pconn {lname nname x0 y0 x1 y1} {
     }
   }
 }
+proc pin_overlap {lname nname x0 y0 x1 y1} {
+  global pinbin pinbox BIN pinlayer
+  if {![info exists pinlayer($lname)]} { return 0 }
+  set n 0
+  for {set ix [expr {$x0/$BIN}]} {$ix <= $x1/$BIN} {incr ix} {
+    for {set iy [expr {$y0/$BIN}]} {$iy <= $y1/$BIN} {incr iy} {
+      if {![info exists pinbin($lname,$ix,$iy)]} continue
+      foreach id $pinbin($lname,$ix,$iy) {
+        set p $pinbox($id)
+        if {[lindex $p 2] ne $nname} continue
+        if {$x0 <= [lindex $p 6] && $x1 >= [lindex $p 4] && $y0 <= [lindex $p 7] && $y1 >= [lindex $p 5]} { incr n }
+      }
+    }
+  }
+  return $n
+}
 set SB [expr {int(10.0 * $dbu)}]
 array set wcnt {}; array set wlen {}; array set wwmin {}; array set wwmax {}
 array set vcnt {}
@@ -222,6 +238,14 @@ foreach net [$block getNets] {
     foreach r [array names csz] { if {$csz($r) > $msz} { set msz $csz($r); set main $r } }
     set fl 0; set fls 0
     foreach r [array names csz] { if {![info exists cdown($r)] && $r != $main} { incr fl; incr fls $csz($r) } }
+    set nfl 0
+    for {set i 0} {$i < $nstr} {incr i} {
+      set r [uf_find $i]
+      if {$r != $main && ![info exists cdown($r)] && $nfl < 100} {
+        incr nfl; lassign $stripes($i) l a b c d
+        out FLOAT_STRIPE $nname layer $l box_um [um $a] [um $b] [um $c] [um $d] comp_size $csz($r) overlaps_macro_pin_boxes [pin_overlap $l $nname $a $b $c $d]
+      }
+    }
     set maindown [info exists cdown($main)]
     out CONN $nname stripes $nstr components [array size csz] main_size $msz main_has_cell_via_down $maindown floating_components $fl floating_stripes $fls
     # a stripe component is "good" if it is the main one or reaches a lower mesh via M4-M5
@@ -292,6 +316,19 @@ foreach id [lsort -integer [array names pinbox]] {
     if {$listed2 < 200} { incr listed2; out PGPIN_NOTCONN [lindex $p 0] [lindex $p 1] net [lindex $p 2] layer [lindex $p 3] box_um [um [lindex $p 4]] [um [lindex $p 5]] [um [lindex $p 6]] [um [lindex $p 7]] }
   }
 }
+# a LEF pin (MTerm) is one electrical node: it is open only when NONE of its boxes reaches the main grid (pg_fast.py
+# judges "every instance supply pin has a box on the main component"); some-but-not-all boxes connected is not an open.
+array set mt_tot {}; array set mt_con {}
+foreach id [array names pinbox] {
+  set p $pinbox($id); set k "[lindex $p 0],[lindex $p 1],[lindex $p 2]"
+  if {![info exists mt_tot($k)]} { set mt_tot($k) 0; set mt_con($k) 0 }
+  incr mt_tot($k); incr mt_con($k) [lindex $p 9]
+}
+set mt_none 0; set mt_part 0
+foreach k [lsort [array names mt_tot]] {
+  if {$mt_con($k) == 0} { incr mt_none; if {$mt_none <= 200} { out PGPIN_MTERM_OPEN $k boxes $mt_tot($k) connected 0 } } elseif {$mt_con($k) < $mt_tot($k)} { incr mt_part }
+}
+out PGPIN_MTERM mterms [array size mt_tot] none_connected $mt_none some_boxes_unconnected $mt_part
 out PGCONN macro_pg_boxes_total $tt connected_to_main_or_lower_mesh $pc not_connected $pnc
 
 # ---------------------------------------------------------------- blockages

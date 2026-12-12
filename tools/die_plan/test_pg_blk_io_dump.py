@@ -31,6 +31,8 @@ FIX = "\n".join([
     "CONN\tVDD\tstripes\t10\tcomponents\t2\tmain_size\t8\tmain_has_cell_via_down\t1\tfloating_components\t1\tfloating_stripes\t2",
     "RAIL\tVDD\tm2_segments\t100\twithout_m23_via\t3",
     "PGCONN\tmacro_pg_boxes_total\t10\tconnected_to_main_or_lower_mesh\t9\tnot_connected\t1",
+    "PGPIN_MTERM\tmterms\t4\tnone_connected\t0\tsome_boxes_unconnected\t1",
+    "FLOAT_STRIPE\tVDD\tlayer\tM6\tbox_um\t1\t2\t3\t4\tcomp_size\t2\toverlaps_macro_pin_boxes\t0",
     "OBS_SIZE\tM8,0.288x0.200,block\t174300",
     "BAY\tbays\t2\tmacros_within_halo_of_a_bay\t1\thalo_um\t4.0",
 ]) + "\n"
@@ -54,6 +56,10 @@ class T(unittest.TestCase):
         self.assertEqual(s["conn"]["VDD.floating_components"], 1)
         self.assertEqual(s["conn"]["VDD.rail_without_m23_via"], 3)
         self.assertEqual(s["macro_pg_not_connected"], 1)
+        self.assertEqual(s["macro_pg_mterms_none_connected"], 0)
+        self.assertEqual(s["macro_pg_mterms_partly_connected"], 1)
+        self.assertEqual(s["floating_stripes_listed"], 1)
+        self.assertEqual(s["floating_stripes_over_macro_pin"], 0)
         self.assertEqual(s["obs_size_top"]["M8,0.288x0.200,block"], 174300)
 
     def test_flat_two_files(self):
@@ -71,7 +77,7 @@ class T(unittest.TestCase):
 
     def test_tcl_sections_match_parser(self):
         src = open(os.path.join(HERE, "pg_blk_io_dump.tcl")).read()
-        for tag in ("PGPIN", "PG_WIRE", "PG_VIA", "BLOCKAGE_TYPE", "BLOCKAGE_OVER_SUMMARY", "IO_EDGE_DIST", "BAY", "CONN", "RAIL", "PGCONN", "OBS_SIZE"):
+        for tag in ("PGPIN", "PG_WIRE", "PG_VIA", "BLOCKAGE_TYPE", "BLOCKAGE_OVER_SUMMARY", "IO_EDGE_DIST", "BAY", "CONN", "RAIL", "PGCONN", "OBS_SIZE", "PGPIN_MTERM", "FLOAT_STRIPE"):
             self.assertIn("out " + tag + " ", src)
         for key in ("macro_pg_boxes_total", "untouched_total", "macro_pg_iterms_without_net", "bterms",
                     "overlapping_pin_boxes_of_different_terms", "macros_within_halo_of_a_bay"):
