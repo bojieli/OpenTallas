@@ -137758,3 +137758,5 @@ intel3: ok
   intel2 | 366 / 1007 | 477 | 155.85 / 112 | 133 / 224 | -
 - 2026-12-12 15:03 PST FLEET load table: 2026-12-12T23:02:57Z | intel2 138.48/112 359GB free disk 87% used | epyc7 95.29/96 485GB free disk 97% used | epyc8 81.11/96 340GB free disk 98% used | epyc9 172.04/96 80GB free disk 90% used | epyc10 150.66/96 295GB free disk 85% used | epyc13 104.47/96 527GB free disk 88% used | epyc14 74.59/96 167GB free disk 98% used | intel3 140.15/112 287GB free disk 90% used
 - 2026-12-12 15:05 PST HOST-REPORT 2026-12-12 15:05 | tolera L133.47/112 units0 free478G | loved- L91.99/96 units35 free283G | outgoi L79.42/96 units59 free156G | renewe L175.06/96 units71 free702G | civil- L153.27/96 units47 free1117G | mighty L104.49/96 units33 free949G | exact- L69.46/96 units26 free154G | helped L140.71/112 units32 free351G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-12 15:05 PST FLEET epyc7 mem trace: MemAvailable 482 GB at 23:05:56Z
+- 2026-12-12 15:05 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=52966 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 8]
