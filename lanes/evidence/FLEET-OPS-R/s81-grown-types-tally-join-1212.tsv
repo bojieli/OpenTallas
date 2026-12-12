@@ -1,0 +1,116 @@
+# RECORDS-HYGIENE 12-12 for S81-DIEKIT: the grown types (plan of record 6688cc8d2f38 -> q6c 3f554b071d84) joined to the live tally. type	in_tally	counted(stage1)	signed	cited_record12	cited_db12	archive_path_of_cited_db	blocker
+bk_sel__t2	yes	no	no			agidock: ; rtx-pro:	S81-PG-UNPOWERED
+dsdv_slice_c1x_C__t3	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t4	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t5	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t6	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t7	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t8	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c1x_C__t9	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_c3x_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_iq_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_kv512_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_lepe_mu_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_lepe_nh_mus_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_lepw_mu_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+dsdv_slice_lepw_mus_C__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-DSDV-BUILDING
+eng__t1	yes	yes	no	eb03ae57738e	07b2d4f71974	agidock:/archive/opentallas-signed-1114/s81/eng__t1__ax_07b2d4f719/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/eng__t1__ax_07b2d4f719/6_final.odb	
+gunit__t1	yes	no	no			agidock: ; rtx-pro:	S81-PG-UNPOWERED
+ot_s81sl_kv_leaf__t1	yes	yes	no	5709039cb3f0	d9827f3f7ac5	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_kv_leaf__t1__ax_d9827f3f7a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_kv_leaf__t1__ax_d9827f3f7a/6_final.odb	
+ot_s81sl_kv_leaf__t2	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_kv_leaf__t3	yes	yes	no	b39a5beb5657	caac73d4b90a	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_kv_leaf__t3__ax_caac73d4b9/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_kv_leaf__t3__ax_caac73d4b9/6_final.odb	
+ot_s81sl_kv_leaf__t4	yes	yes	no	a9c058820150	cf8ad09d3b39	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_kv_leaf__t4__ax_cf8ad09d3b/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_kv_leaf__t4__ax_cf8ad09d3b/6_final.odb	
+ot_s81sl_kv_leaf__t5	yes	yes	no	ed814c8e5532	9caefad63bc5	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_kv_leaf__t5__ax_9caefad63b/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_kv_leaf__t5__ax_9caefad63b/6_final.odb	
+ot_s81sl_leaf__t1	yes	yes	no	7e5d0e00ef78	3869239eef50	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t1__ax_3869239eef/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t1__ax_3869239eef/6_final.odb	
+ot_s81sl_leaf__t10	yes	yes	no	353b3bdd377a	ae64fd1f672c	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t10__ax_ae64fd1f67/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t10__ax_ae64fd1f67/6_final.odb	
+ot_s81sl_leaf__t2	yes	yes	no	03ec070fdab2	14ab45cae1e2	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t2__ax_14ab45cae1/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t2__ax_14ab45cae1/6_final.odb	
+ot_s81sl_leaf__t21	yes	yes	no	d8b0ad38841d	5fa4a3d71f4e	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t21__ax_5fa4a3d71f/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t21__ax_5fa4a3d71f/6_final.odb	
+ot_s81sl_leaf__t22	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t23	yes	yes	no	db5fdedc0899	54781a9dff48	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t23__ax_54781a9dff/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t23__ax_54781a9dff/6_final.odb	
+ot_s81sl_leaf__t24__cl2456157b	yes	yes	no	918ab8a11896	c15a18a1bc36	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t24__cl2456157b__ax_c15a18a1bc/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t24__cl2456157b__ax_c15a18a1bc/6_final.odb	
+ot_s81sl_leaf__t24__cl81374cd8	yes	yes	no	24cdbf908dae	aa38994b87d5	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t24__cl81374cd8__ax_aa38994b87/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t24__cl81374cd8__ax_aa38994b87/6_final.odb	
+ot_s81sl_leaf__t25__cl431c660f	yes	yes	no	22ec92944aaf	0771819160b8	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t25__cl431c660f__ax_0771819160/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t25__cl431c660f__ax_0771819160/6_final.odb	
+ot_s81sl_leaf__t25__cl55642d17	yes	yes	no	8a5e6454dc65	1ed7b1db553d	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t25__cl55642d17__ax_1ed7b1db55/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t25__cl55642d17__ax_1ed7b1db55/6_final.odb	
+ot_s81sl_leaf__t26	yes	yes	no	16f4f81b1213	4ff96d652a0e	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t26__ax_4ff96d652a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t26__ax_4ff96d652a/6_final.odb	
+ot_s81sl_leaf__t28	yes	yes	no	0c504fb8c33c	101debc7fb67	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t28__ax_101debc7fb/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t28__ax_101debc7fb/6_final.odb	
+ot_s81sl_leaf__t29	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t3	yes	no	no	1c2c1dc24492	c72fd9380e18	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t3__ax_c72fd9380e/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t3__ax_c72fd9380e/6_final.odb	OUTLINE MISMATCH 1918.08x2039.04, plan 1512x1278.72
+ot_s81sl_leaf__t30	yes	yes	no	3163d3363d1e	4550973dd2d7	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t30__ax_4550973dd2/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t30__ax_4550973dd2/6_final.odb	
+ot_s81sl_leaf__t31	yes	yes	no	8d136ea7887d	909ce04e3a0d	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t31__ax_909ce04e3a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t31__ax_909ce04e3a/6_final.odb	
+ot_s81sl_leaf__t32	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t33	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t34	yes	yes	no	6c81fe0fbca5	3de436490ecc	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t34__ax_3de436490e/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t34__ax_3de436490e/6_final.odb	
+ot_s81sl_leaf__t35	yes	yes	no	ed9e1bad517c	db244bd7f5fb	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t35__ax_db244bd7f5/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t35__ax_db244bd7f5/6_final.odb	
+ot_s81sl_leaf__t36	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t37	yes	yes	no	d8f599c0628f	2181cf1b5bc1	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t37__ax_2181cf1b5b/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t37__ax_2181cf1b5b/6_final.odb	
+ot_s81sl_leaf__t38	yes	yes	no	4e4c513d9fa7	f282857fff44	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t38__ax_f282857fff/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t38__ax_f282857fff/6_final.odb	
+ot_s81sl_leaf__t39	yes	yes	no	5765d093391f	b51e97e8ba44	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t39__ax_b51e97e8ba/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t39__ax_b51e97e8ba/6_final.odb	
+ot_s81sl_leaf__t4	yes	yes	no	c318abc8fb89	552db020076f	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t4__ax_552db02007/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t4__ax_552db02007/6_final.odb	
+ot_s81sl_leaf__t40__cl86ea32b3	yes	yes	no	960363cfc95d	b82fabb6a335	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t40__cl86ea32b3__ax_b82fabb6a3/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t40__cl86ea32b3__ax_b82fabb6a3/6_final.odb	
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	yes	yes	no	8cc5e881741a	01df04bc7dc5	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t40__cl86ea32b3__sid5S__ax_01df04bc7d/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t40__cl86ea32b3__sid5S__ax_01df04bc7d/6_final.odb	
+ot_s81sl_leaf__t40__clf8bbdae1	yes	yes	no	eb52f95f1bd7	e6e483c24663	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t40__clf8bbdae1__ax_e6e483c246/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t40__clf8bbdae1__ax_e6e483c246/6_final.odb	
+ot_s81sl_leaf__t41	yes	yes	no	aff77b5fa5df	61cad74cb0a7	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t41__ax_61cad74cb0/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t41__ax_61cad74cb0/6_final.odb	
+ot_s81sl_leaf__t42	yes	yes	no	b8a20e2ce677	8a54ca49a9ce	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t42__ax_8a54ca49a9/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t42__ax_8a54ca49a9/6_final.odb	
+ot_s81sl_leaf__t43	yes	yes	no	42d9d714c6f4	e993ad3343c6	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t43__ax_e993ad3343/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t43__ax_e993ad3343/6_final.odb	
+ot_s81sl_leaf__t44__clf4ea6d4b	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t44__clf6cf8492	yes	yes	no	bb20fba0ef0d	c698b80cd870	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t44__clf6cf8492__ax_c698b80cd8/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t44__clf6cf8492__ax_c698b80cd8/6_final.odb	
+ot_s81sl_leaf__t45	yes	yes	no	8bcbb16365a9	883264caf1d6	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t45__ax_883264caf1/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t45__ax_883264caf1/6_final.odb	
+ot_s81sl_leaf__t46	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t47	yes	yes	no	228609b28f4c	326e7a0b8a85	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t47__ax_326e7a0b8a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t47__ax_326e7a0b8a/6_final.odb	
+ot_s81sl_leaf__t5	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t50	yes	yes	no	3b6d1d4903f4	28c0e445c4c3	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t50__ax_28c0e445c4/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t50__ax_28c0e445c4/6_final.odb	
+ot_s81sl_leaf__t51	yes	yes	no	61ae461c9c1c	f1deca607355	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t51__ax_f1deca6073/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t51__ax_f1deca6073/6_final.odb	
+ot_s81sl_leaf__t52	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t53__cl958451dd	yes	yes	no	51d85c55bb56	87f450a0c32f	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t53__cl958451dd__ax_87f450a0c3/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t53__cl958451dd__ax_87f450a0c3/6_final.odb	
+ot_s81sl_leaf__t54__cl501e5681	yes	yes	no	015250938816	00b8204798ee	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t54__cl501e5681__ax_00b8204798/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t54__cl501e5681__ax_00b8204798/6_final.odb	
+ot_s81sl_leaf__t55	yes	yes	no	025576990562	4d1c9d6fb93f	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t55__ax_4d1c9d6fb9/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t55__ax_4d1c9d6fb9/6_final.odb	
+ot_s81sl_leaf__t56	yes	yes	no	5cca02592e9f	a1afab101cd6	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t56__ax_a1afab101c/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t56__ax_a1afab101c/6_final.odb	
+ot_s81sl_leaf__t57	yes	no	no	2908543944f3	8ac5a3cc729f	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t57__ax_8ac5a3cc72/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t57__ax_8ac5a3cc72/6_final.odb	OUTLINE MISMATCH 1546.56x1369.44, plan 1546.56x1226.88
+ot_s81sl_leaf__t58	yes	yes	no	83cc2b5e87df	4c7eb3da324b	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t58__ax_4c7eb3da32/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t58__ax_4c7eb3da32/6_final.odb	
+ot_s81sl_leaf__t59	yes	yes	no	e81452778897	ac960ddeb9c2	agidock:/archive/opentallas-signed-1114/s81/s81p_ot_s81sl_leaf__t59__ax_ac960ddeb9/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/s81p_ot_s81sl_leaf__t59__ax_ac960ddeb9/6_final.odb	
+ot_s81sl_leaf__t6	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t60	yes	yes	no	e18340921b6f	8eec5d259a61	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t60__ax_8eec5d259a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t60__ax_8eec5d259a/6_final.odb	
+ot_s81sl_leaf__t61	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t62	yes	yes	no	b89980e597d9	d67a8288e282	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t62__ax_d67a8288e2/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t62__ax_d67a8288e2/6_final.odb	
+ot_s81sl_leaf__t65	yes	yes	no	0962bae739a4	df49ec99e54c	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t65__ax_df49ec99e5/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t65__ax_df49ec99e5/6_final.odb	
+ot_s81sl_leaf__t66	yes	yes	no	a6b46e08d263	c625ce53c3a8	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t66__ax_c625ce53c3/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t66__ax_c625ce53c3/6_final.odb	
+ot_s81sl_leaf__t67	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t68	yes	yes	no	0872df1e9fa2	a203536e1eda	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t68__ax_a203536e1e/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t68__ax_a203536e1e/6_final.odb	
+ot_s81sl_leaf__t69	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t7	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t70	yes	yes	no	d1e254e8fb72	b5e9e244b33a	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t70__ax_b5e9e244b3/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t70__ax_b5e9e244b3/6_final.odb	
+ot_s81sl_leaf__t71	yes	yes	no	465852cbf53b	4fe7675d95f6	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t71__ax_4fe7675d95/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t71__ax_4fe7675d95/6_final.odb	
+ot_s81sl_leaf__t72	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t73	yes	yes	no	9dbc85d9ba58	5ea954cdeb75	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t73__ax_5ea954cdeb/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t73__ax_5ea954cdeb/6_final.odb	
+ot_s81sl_leaf__t74	yes	yes	no	d4706ce884d0	4380ede852c1	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t74__ax_4380ede852/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t74__ax_4380ede852/6_final.odb	
+ot_s81sl_leaf__t8	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+ot_s81sl_leaf__t9	yes	yes	no	b861b339971a	acb58a66f706	agidock:/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t9__ax_acb58a66f7/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/ot_s81sl_leaf__t9__ax_acb58a66f7/6_final.odb	
+phy__t1	no	-	-	-	-	-	
+seqhost__t1	yes	yes	yes	1d2af2348cf8	95234b7118d9	agidock:/archive/opentallas-signed-1114/s81/seqhost__t1__ax_95234b7118/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/seqhost__t1__ax_95234b7118/6_final.odb	
+serdes__t12	yes	yes	no	e787bf9e74e1	1bb207089abd	agidock:/archive/opentallas-signed-1114/s81/serdes__t12__ax_1bb207089a/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/serdes__t12__ax_1bb207089a/6_final.odb	
+serdes__t13	yes	yes	no	5a0302750582	d043fb8c0095	agidock:/archive/opentallas-signed-1114/s81/serdes__t13__ax_d043fb8c00/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/serdes__t13__ax_d043fb8c00/6_final.odb	
+serdes__t4	yes	yes	no	a9a830d09235	2a88e45d3258	agidock:/archive/opentallas-signed-1114/s81/serdes__t4__ax_2a88e45d32/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/serdes__t4__ax_2a88e45d32/6_final.odb	
+slice_station__t14	yes	yes	yes	25134e9a31d1	7ce56cbb8f8f	agidock:/archive/opentallas-signed-1114/s81/slice_station__t14__ax_7ce56cbb8f/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t14__ax_7ce56cbb8f/6_final.odb	
+slice_station__t17	yes	yes	yes	1733e079329d	64c453af2476	agidock:/archive/opentallas-signed-1114/s81/slice_station__t17__ax_64c453af24/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t17__ax_64c453af24/6_final.odb	
+slice_station__t18	yes	yes	yes	0f481634e585	b8f65c2094d7	agidock:/archive/opentallas-signed-1114/s81/slice_station__t18__ax_b8f65c2094/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t18__ax_b8f65c2094/6_final.odb	
+slice_station__t20	yes	yes	yes	a7c8266cbf63	95882c9cd9c5	agidock:/archive/opentallas-signed-1114/s81/slice_station__t20__ax_95882c9cd9/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t20__ax_95882c9cd9/6_final.odb	
+slice_station__t21	yes	yes	yes	12a4bc4ae1cb	53357fa67e99	agidock:/archive/opentallas-signed-1114/s81/slice_station__t21__ax_53357fa67e/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t21__ax_53357fa67e/6_final.odb	
+slice_station__t22	yes	yes	yes	6eeed12b89b2	ecff154087a4	agidock:/archive/opentallas-signed-1114/s81/slice_station__t22__ax_ecff154087/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t22__ax_ecff154087/6_final.odb	
+slice_station__t31	yes	yes	yes	5b209b3d4e50	e03de4d5ad1a	agidock:/archive/opentallas-signed-1114/s81/slice_station__t31__ax_e03de4d5ad/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t31__ax_e03de4d5ad/6_final.odb	
+slice_station__t44	yes	yes	yes	4bdd04bd1778	ce1dfe82fe46	agidock:/archive/opentallas-signed-1114/s81/slice_station__t44__ax_ce1dfe82fe/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t44__ax_ce1dfe82fe/6_final.odb	
+slice_station__t46	yes	yes	yes	7ae3740af723	482eb348126f	agidock:/archive/opentallas-signed-1114/s81/slice_station__t46__ax_482eb34812/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t46__ax_482eb34812/6_final.odb	
+slice_station__t47	yes	yes	yes	cf5d10862a75	c2dc95fc54f9	agidock:/archive/opentallas-signed-1114/s81/slice_station__t47__ax_c2dc95fc54/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t47__ax_c2dc95fc54/6_final.odb	
+slice_station__t48	yes	yes	yes	2a3ee84beba4	a7e31d21e348	agidock:/archive/opentallas-signed-1114/s81/slice_station__t48__ax_a7e31d21e3/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t48__ax_a7e31d21e3/6_final.odb	
+slice_station__t8	yes	yes	yes	796a43488aa7	cd7a444931e7	agidock:/archive/opentallas-signed-1114/s81/slice_station__t8__ax_cd7a444931/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/slice_station__t8__ax_cd7a444931/6_final.odb	
+svc_hi_dsdv_svc_pvso_entry__t1_rs	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_hi_dsdv_svc_pvso_entry__t2	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_hi_dsdv_svc_rs__t1_rs	yes	yes	no	de37dbd77b58	a7a7a8716e1e	agidock:/archive/opentallas-signed-1114/s81/svc_hi_dsdv_svc_rs__t1_rs__ax_a7a7a8716e/6_final.odb ; rtx-pro:/home/ubuntu/signed-export-1114/s81/svc_hi_dsdv_svc_rs__t1_rs__ax_a7a7a8716e/6_final.odb	
+svc_hi_dsdv_svc_rs__t4_att	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_hi_dsdv_svc_rs__t5_att	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_hi_dsdv_svc_rs__t6	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t2	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t4	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t5	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t6	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t7	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs_w__t1	yes	no	no			agidock: ; rtx-pro:	S81DISP-B-BUILDING
