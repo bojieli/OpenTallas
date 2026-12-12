@@ -3455,3 +3455,4 @@
 - 2026-12-11 21:50 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 21:52 PST FLEET 05:57Z: DIE-ASSEMBLY a377f0b88273b7e5b reports worker slot now --mem 40 (launch_e7.sh), no more workers on epyc9 (its 16 are all the live ones; the epyc8/epyc10 batch had failed, chainSb dir missing there), adding epyc8 x6 + epyc10 x4 at --mem 40, 20 s apart. My staged thaw of the 16 stopped epyc9 workers continues unchanged (4 thawed at 05:49:02Z, 130 GB; next 4 at >= 100 GB after 10 min; re-STOP newest 4 under 70 GB). Note epyc9 still ends up with 16 workers on 14 GB slots, above the <= 6 you asked: the thaw rule is the only limit there.
 - 2026-12-11 21:52 PST FLEET epyc9 mem trace 05:52:13 epyc9 MemAvailable/chainSb-running/paused: 154.0 12 8
+- 2026-12-11 21:53 PST FLEET epyc9 chainSb count: workers 16 (stopped 12, running 4) tiles_chainSb_containers 11 MemAvailable 112 GB
