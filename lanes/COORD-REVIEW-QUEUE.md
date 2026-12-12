@@ -134154,3 +134154,13 @@ intel3: ok
 - 2026-12-12 05:03 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 256 GB of 1007, scratch2 free 1427 GB, load 138.58 (hw threads 96), job threads 155/192. Redirect the next launches.
 - 2026-12-12 05:03 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 175 GB of 1007, scratch2 free 1322 GB, load 175.27 (hw threads 96), job threads 187/192. Redirect the next launches.
 - 2026-12-12 05:03 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 131 GB of 1007, scratch2 free 581 GB, load 199.87 (hw threads 112), job threads 225/224. Redirect the next launches.
+- 2026-12-12 05:04 PST FLEET HOSTS TABLE 2026-12-12 05:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 421 / 1007 | 790 | 92.95 / 96 | 99 / 192 | -
+  epyc8 | 140 / 1007 | 402 | 102.73 / 96 | 106 / 192 | -
+  epyc9 | 256 / 1007 | 1427 | 138.58 / 96 | 155 / 192 |  THR>=80%cap
+  epyc10 | 175 / 1007 | 1322 | 175.27 / 96 | 187 / 192 |  THR>=80%cap
+  epyc13 | 568 / 1007 | 1066 | 108.41 / 96 | 112 / 192 | -
+  epyc14 | 168 / 1007 | 205 | 44.00 / 96 | 49 / 192 | -
+  intel3 | 131 / 1007 | 581 | 199.87 / 112 | 225 / 224 |  THR>=80%cap
+  intel2 | 148 / 1007 | 573 | 109.04 / 112 | 103 / 224 | -
