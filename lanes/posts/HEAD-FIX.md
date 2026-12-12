@@ -282,3 +282,28 @@ hd_host_n (arm APPLIED, edited.odb sha256 3d095e23ef06f6f3..., input prep e028b9
 hd_turn_b independent drc_truth (unit oth-ubuntu-25283-1797042130, epyc7): markers 62, class A 40, B 0, real 0, odb 0cd9e99915fc. So the tool's IMPROVED pointer is confirmed by my own run: real 0 (still timing NOT MEASURED, kit physical-only). My strict spot + pin gate (g2_tbed) running.
 he_epc s3: box0.5 only (check_drc 245, 1 of 2 corner markers left, 18 nets ripped, 0 added); box2 rung still running.
 hd_serdes Track B: relaunch prep in progress on epyc9 (db 7853e16df296 + kit + 808 nets copied to HEAD-FIX/serdes808b, kit M9 matches the db): peak seen in the dead run = DRT 46.4 GB at 90% (session.log), then killed in a later stage; plan --mem 120 --threads 12 as one batch, split into 2 batches of ~404 nets only if it dies again. Track A (layers2-serdesflip): no directory anywhere; I do not need it: Track B covers the 808 wire spots and the 3 real DRC markers will be re-checked on the result.
+
+## HEAD-FIX 2026-12-12 02:38 UTC: hd_st_k5 strict-spot hits by object (db 427b596528a9, list hd_st_k5 151 spots) + arms prepared
+All 10 failing spots are CLOCK nets (none is a data signal or a cell), same class as hd_host_n and he_epc M3: spot / layer / net / shape um:
+ 6 M3 clk_t31_tb0_n1 18.864,16.920-18.882,17.874
+ 12 M3 clknet_leaf_31_clk_t2_regs 528.660,25.146-528.678,57.330
+ 35 M5/M6/M7 clk_t33 (7 shapes around 197.77-197.95,238.57-238.92)
+ 61 M5 clknet_0_clk_t10 535.020,339.324-535.044,364.404
+ 65 M4/M5 clk_t12_tb0_n0 (4 shapes at 741.38-742.13,394.42-395.36)
+ 95 M5 clknet_0_clk 742.044,499.308-742.068,503.412
+ 114 M4/M5 clk_t34_tb0_n0 (4 shapes at 691.05-691.49,660.01-661.25)
+ 123 M3 clknet_3_6_0_clk_t20 1268.496,699.246-1268.514,728.280
+ 139 M7 clknet_1_1_0_clk_t23 351.952,773.072-351.984,798.896
+ 148 M5 cland_fwd_net_fclk_out_rx_o 1427.196,791.956-1427.220,833.988 (forward clock net)
+So k5's remaining 10 strict hits (35 before) are the block's own clock tree; the data-net ECO cleared the 25 data hits.
+hd_host_n clock-leaf arm PREPARED (not run yet; waits for my g2_hnged drc_truth): epyc14 HEAD-FIX/arms/hd_host_n/runhn_clk.sh (copy of APPLIED edited.odb, marks.rpt from the clock shapes of the 5 failing spots, --rungs clock, spot keepouts M2-M9, kit kits_local/hd_host_n, ot-run --die --mem 90 on epyc14 where the db is). Before/after wire length and via count of each re-routed clock net will be read with a per-net odb script (dbWirePathItr) on prep.odb vs edited.odb and posted with the result. Label: clock leaf rerouted, timing NOT MEASURED (no SDC in these kits).
+hd_serdes Track B: launched 02:32:46 UTC, unit oth-ubuntu-2354882-1797042763, epyc9, --mem 130 (eco_reroute --mem 120, 12 threads), db 7853e16df296ee31 (sha verified), 808 nets rip-only, spot keepouts M2-M9, kit = AUTO-CLOSE2/serdesfix/hd_serdes copy (M9 matches tracks). My first launch at 02:32:24 failed (db move did not run: FileNotFoundError) and was relaunched 22 s later; no result from it. AUTO-CLOSE2's flipped candidate edited.odb 147b52ab0636... (3 cells flipped, rip14, check_drc 792, real markers unmeasured) is a separate track.
+
+## HEAD-FIX hd_turn_b gate (2026-12-12 02:36 UTC) + he_epc s3 verdict
+hd_turn_b edited.odb sha256 0cd9e99915fc8671a8210ad86a92e01a3da5538701cd4b98cd9612ca5e13d4c1 (input = counted 4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6):
+ drc_truth (tool's own: real 0; my independent unit oth-ubuntu-25283-1797042130): markers 62, class A 40, B 0, real 0. Marker count 64 -> 62; the 1 real M6 EOL marker is gone.
+ pin audit (sigdiff): pin_sha 3535d6701205... EQUAL to input (1,158 pin boxes); inst_sha 3a5cb3f64b3e... EQUAL (419,144 instances, no cell touched); signal_nets 36,257 equal; only signal wire digest differs (a630fda8... vs 71581a17..., 783,003 vs 782,736 shapes = the rerouted nets). Structural netlist equal; no logic equivalence run (HEAD-SIGN's).
+ strict die-spot check (77 spots, hd_turn_b list): FAIL: 6 signal_or_cell spots (input db: 9) + 53 strap_only_via_clear (input 52), via_blocked 0. The 6 failing spots 9,10 (net clk), 40 (clk_t2), 64 (clknet_0_clk_t3), 74,75 (clk_t4) are all the block's own CLOCK nets (shape lists in spotobj output, M3-M7), none a data net or cell; the rip-only reroute touched 2 data nets and neither is on a spot. So the spot defect is pre-existing and unrelated to the DRC repair: improved from 9 to 6.
+ Kit: kitless --no-sdc, physical-only: NOT SIGNED, timing NOT MEASURED; no 6_final.sdc exists for this record.
+ Ready? As a DRC repair yes: real 0 by two independent runs, pins/instances unchanged, 0 added. It is NOT ready as a SIGNED replacement: there is no SDC so HEAD-SIGN cannot re-sign it; labelled "DRC clean (real 0), timing NOT MEASURED". For the export path EXPORT-GATE can take it as a routed-tier record with drc_truth beside it (truth.json at HEAD-FIX/arms/hd_turn_b/truth2/truth.json on epyc7); the 6 clock-net spot hits and the 53 strap-only stay as the strict-spot status. Database stays at epyc7 HEAD-FIX/arms/hd_turn_b/eco/rung_nets/edited.odb.
+he_epc s3 (verdict 02:34:51 UTC, unit on epyc14, work s3/eco_b): box0.5: check_drc 245, 1 corner marker left. box2: drvs 0, check_drc 245, added vs seed 1, ORIGINAL LEFT 0 (both corner-spacing markers gone), geometry shorts 0, 49 nets ripped. ECO_REROUTE REFUSED STUCK DRC-RESIDUAL x1 (the 1 added marker vs the s2 db). edited.odb: s3/eco_b/rung_box2/edited.odb; fresh drc_truth launched 02:36 UTC on it (truth3, epyc14). The M3 clock marker (clknet_leaf_234_clk_regs) is still there if the classifier still reports it: arm 3 (clock rung) runs on this db next.
