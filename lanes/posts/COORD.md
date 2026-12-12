@@ -3243,3 +3243,5 @@
 - 2026-12-11 17:40 PST FLEET epyc8 disk 17:40 PST: 92% used, 592 GB free
 - 2026-12-11 17:40 PST FLEET epyc14 scratch2 free 360 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 17:42 PST FLEET hourly rt/current promotion: ce2e03525e02 -> b5cd0f29ebb8 (rc 3); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-11 17:49 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 200 GB of 1007, scratch2 free 783 GB, load 181.18 (hw threads 112), job threads 196/224. Redirect the next launches.
+- 2026-12-11 17:50 PST FLEET epyc8 disk 17:50 PST: 93% used, 584 GB free
