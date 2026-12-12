@@ -344,3 +344,5 @@
   for trial in seed 
 - 2026-12-12 10:09 PST DONE [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-813950-1797098428 on ubuntu: rc=0 after 560 s, ended 10:09:38, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/stage2qc/results/ot_verify13b.log, cmd: --mem 56 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/stage2qc/replay -- bash results/verify1
 - 2026-12-12 10:10 PST DONE [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1138450-1797097410 on loved-redfish: rc=0 after 1622 s, ended 18:10:26, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/c1x/seat4/scheduler.log, cmd: --mem 72 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/c1x/seat4 -- bash supplement.sh
+- 2026-12-12 10:11 PST DONE [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-230880-1797098943 on ubuntu: rc=0 after 121 s, ended 10:10:59, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/tap4.log, cmd: --mem 24 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c set -eu
+  bash run.sh tap4.t
