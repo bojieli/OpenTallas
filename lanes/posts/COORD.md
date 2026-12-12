@@ -4155,3 +4155,6 @@
 - 2026-12-12 10:50 PST FLEET epyc14 MemAvailable 117 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 10:50 PST FLEET epyc14 scratch2 free 165 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 10:52 PST FLEET epyc7 mem trace: MemAvailable 353 GB at 18:52:33Z
+- 2026-12-12 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 10:02:07 post-checkout flag=0 prev=c53709792d78 new=c53709792d78 user=ubuntu cwd=/home/ubuntu/coord cmd:[2123243 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-12 10:32:08 post-checkout flag=0 prev=7bb4f6f3956f new=7bb4f6f3956f user=ubuntu cwd=/home/ubuntu/coord cmd:[4150963 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-12 10:55 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 107 GB of 1007, scratch2 free 794 GB, load 171.34 (hw threads 96), job threads 194/192. Redirect the next launches.
