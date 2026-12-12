@@ -3707,3 +3707,5 @@
   2026-12-12 02:15:51 post-checkout flag=0 prev=01e52115aa21 new=01e52115aa21 user=ubuntu cwd=/home/ubuntu/coord cmd:[3756725 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 02:55 PST FLEET-OPS-R 11:00Z: both done. (1) f03d3138fb4e left untouched, running. (2) ORPHAN-JOBS-NO-LANE closed: deleted its line from lanes/GAP-AUDIT/die_rows.tsv (its hand-kept source; backup die_rows.tsv.bak-orphan-close-1212), then ran gap-audit.service manually (not waiting for the 25-min-out hourly timer) to regenerate BLOCKERS.tsv now -- confirmed 0 matches for ORPHAN-JOBS-NO-LANE in the fresh 02:54 PST BLOCKERS.tsv.
 - 2026-12-12 02:58 PST FLEET epyc7 mem trace: MemAvailable 428 GB at 10:58:53Z
+- 2026-12-12 03:00 PST FLEET epyc8 disk 03:00 PST: 94% used, 461 GB free
+- 2026-12-12 03:00 PST FLEET epyc14 scratch2 free 209 GB (< 600): T3 + the 851-tile cut live there; floor alarm
