@@ -9,3 +9,4 @@
 - 2026-12-11 18:24 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-3628546 on tolerant-swine: rc=0 after 50 s, ended 18:24:08, log /tmp/eg_push9.log, cmd: ot-push-main 
 - 2026-12-11 18:28 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-3644511 on tolerant-swine: rc=0 after 282 s, ended 18:28:22, log /srv/opentallas-scratch2/claude/EXPORT-GATE/push9.log, cmd: ot-push-main 
 - 2026-12-11 19:26 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-1829677 on tolerant-swine: rc=0 after 21 s, ended 19:26:01, log /srv/opentallas-scratch2/claude/EXPORT-GATE/push10.log, cmd: ot-push-main 
+- 2026-12-11 19:41 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-2389449 on tolerant-swine: rc=0 after 16 s, ended 19:41:15, log /srv/opentallas-scratch2/claude/EXPORT-GATE/push11.log, cmd: ot-push-main 
