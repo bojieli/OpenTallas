@@ -246,7 +246,7 @@ def test_sources(tests):
     return "\n".join(txt)
 
 
-PUSH_CONE = ("rtl/lib",)
+PUSH_CONE = ("rtl/lib", "tools/mem_compiler")      # computed-path reads: gen_phys -> tools/mem_compiler/rom_declared_logic.json (12-11)
 
 
 def run_tests_once(cmd, timeout):
