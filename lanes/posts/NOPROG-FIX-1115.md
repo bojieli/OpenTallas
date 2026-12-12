@@ -3023,3 +3023,8 @@
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 7.7 h job 7.7 h: no new meaningful log line for 7.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc13 col_h9_r1__t1__cl49d7a23e__pvc382fb14 - stage 0.0 h job 3.5 h: no stage log, cpu idle 0.0 cores, job 3.5 h (hung)
   NO-PROGRESS epyc13 col_h9_r0_p1__t1__pvb49c16c8 - stage 0.0 h job 4.6 h: no stage log, cpu idle 0.0 cores, job 4.6 h (hung)
+- 2026-12-12 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-12 09:52 PST: 249 running jobs, PROGRESSING 154, PLATEAU 1, SLOW 12, NO-PROGRESS 4, PAUSED 78 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 die_plan scan stage 10.5 h job 10.5 h: no new meaningful log line for 10.5 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 8.7 h job 8.7 h: no new meaningful log line for 8.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 6.4 h job 6.4 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
+  NO-PROGRESS epyc13 kv3_pc_v1__cl7f648944__r8e08b358d - stage 0.0 h job 4.2 h: no stage log, cpu idle 0.0 cores, job 4.2 h (hung)
