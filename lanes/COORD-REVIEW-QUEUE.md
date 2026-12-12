@@ -136931,3 +136931,4 @@ intel3: ok
 - 2026-12-12 11:39 PST AUTO-EXPORT s81/col_h10_r0_p4__t1__pvd11cc58b (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pvd11cc58b_1212003639/gen/col_h10_r0_p4__t1__pvd11cc58b/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p4__t1__pvd11cc58b__ax_d272492bb9 (full record rtx-pro, metadata+display AGIdock), ODB sha d272492bb9e2, record 3eb33ddfb151, TT None FF None, INDEX rows on both
 - 2026-12-12 11:40 PST FLEET epyc8 disk 11:40 PST: 99% used, 145 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 11:40 PST FLEET epyc14 MemAvailable 112 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 11:40 PST FLEET epyc14 scratch2 free 163 GB (< 600): T3 + the 851-tile cut live there; floor alarm
