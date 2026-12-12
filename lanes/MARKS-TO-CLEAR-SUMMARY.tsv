@@ -1,6 +1,6 @@
 die	class	units	fix_route
 HEAD	keepout	26	ECO
-HEAD	die-obligation	9	ECO
+HEAD	die-obligation	10	ECO
 HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
@@ -17,7 +17,7 @@ S81	merged-deck-not-run	180	check-only
 S81	layout-to-replace	83	re-route
 S81	open-pins-cfg7_seq	65	ECO
 S81	PRL	37	re-route
-S81	die-obligation	36	ECO
+S81	die-obligation	37	ECO
 S81	keepout	22	ECO
 S81	router-DRC>0	20	ECO
 S81	no-die-bay-readback	15	check-only
