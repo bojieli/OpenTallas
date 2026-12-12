@@ -1,0 +1,1 @@
+- 2026-12-12 03:10 PST DONE [CODEX-LEP0N-1212] ot-run oth-ubuntu-2667996-1797073661 on ubuntu: rc=0 after 154 s, ended 03:10:09, log none, cmd: --hosts epyc9 --mem 56 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-LEP0N-1212 -- bash /srv/opentallas-scratch2/claude/CODEX-LEP0
