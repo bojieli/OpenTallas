@@ -136027,3 +136027,4 @@ intel3: ok
   kv3_pv_v8e | PLACE | Central RAM cross and vertical congestion. | Reject 198.72 µm pair shift with 66 new long legs. Separate Q trial, incident legs over 405 µm 1267→0. | 3176→670 TS crossings alone misses collateral legs.
   kv3_pve | PLACE | Strong vertical centre and northwest concentration. | Rebalance RAM outputs in vacant sites. Separate Q trial, incident legs over 405 µm 792→0. | Write data peaks at 1101 µm and ts1 at 761.
 - 2026-12-12 09:04 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=31251 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 5]
+- 2026-12-12 09:04 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 1045 GB, load 149.17 (hw threads 96), job threads 134/192. Redirect the next launches.
