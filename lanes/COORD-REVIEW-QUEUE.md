@@ -133528,3 +133528,5 @@ Notes: stage-1 'tier ROUTED' is a lighter per-unit record (short_scan/pg/drc-cou
 - 2026-12-12 02:35 PST DIED [SIGNED-DRC-SWEEP2] ot-run otrun-loved-redfish-3367839 on loved-redfish: rc=78 after 3 s, ended 10:35:46, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc1__cl3449ea95/run.log, cmd: --die --mem 140 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc1__cl3449ea95 -- python3 -I /srv/ope | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc1__cl3449ea95/6_final.odb
 - 2026-12-12 02:36 PST FLEET epyc7 mem trace: MemAvailable 470 GB at 10:36:55Z
 - 02:39 DIE-QC epyc14 scratch2 free 237 GB, falling 41 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 02:40 PST FLEET epyc8 disk 02:40 PST: 94% used, 477 GB free
+- 2026-12-12 02:40 PST FLEET epyc14 scratch2 free 237 GB (< 600): T3 + the 851-tile cut live there; floor alarm
