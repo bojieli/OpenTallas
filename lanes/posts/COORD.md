@@ -4364,3 +4364,4 @@
 - 2026-12-12 15:05 PST FLEET epyc7 mem trace: MemAvailable 482 GB at 23:05:56Z
 - 2026-12-12 15:10 PST FLEET epyc8 disk 15:10 PST: 98% used, 154 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 15:10 PST FLEET epyc14 scratch2 free 154 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 15:11 PST FLEET epyc7 mem trace: MemAvailable 473 GB at 23:11:32Z
