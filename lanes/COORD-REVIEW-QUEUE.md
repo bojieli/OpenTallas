@@ -137442,3 +137442,4 @@ intel3: ok
 - 2026-12-12 13:25 PST FLEET epyc7 mem trace: MemAvailable 323 GB at 21:25:20Z
 - 2026-12-12 13:25 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 183 GB of 1007, scratch2 free 1208 GB, load 159.58 (hw threads 96), job threads 182/192. Redirect the next launches.
 - 2026-12-12 13:25 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=46936 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 8]
+- 2026-12-12 13:27 PST AUTO-EXPORT qwen_kvsys/kv3_hub_Wo (spool epyc7:/srv/opentallas-scratch2/claude/KV-LANE/Wo_cand/stage1_out/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hub_Wo__ax_edf4290de3 (full record rtx-pro, metadata+display AGIdock), ODB sha edf4290de338, record 98b8495a44df, TT None FF None, INDEX rows on both
