@@ -137112,3 +137112,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-12 12:25 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3971977-1797107098 on ubuntu: rc=2 after 37 s, ended 12:25:29, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi/results/clear-dp.log, cmd: --mem 14 --threads 2 --hosts intel3 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi --max-wait 200 -- bash clear_dp.sh / | class=ROUTE-FAIL cause=make: *** [Makefile:511: do-3_5_place_dp] Error 1
+- 2026-12-12 12:25 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1745117-1797102793 on ubuntu: rc=1 after 4356 s, ended 12:25:41, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/637e5d47.pg, cmd: --mem 90 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/637e5d47/pg -- bash pg-after col_h9_r | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./reroute.log: [ERROR DRT-0255] Maze Route cannot find path of net u_bound.u_u_e8w.ci\[525\] i
