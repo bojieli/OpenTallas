@@ -132955,3 +132955,30 @@ col_h10_r0_p1: example pvd7af8531 fixed-tool arm died PRL-FAIL AGAIN at 21:12 PS
 - CORRECTION: the source kit t3rs-stagger-1210 DOES have config.mk (confirmed on epyc9, 14,615 bytes, intact, m9stack.tcl/m8_grant.json/m9stack.tcl.prepads all present); diffed its file list against the base kit t3rs_w777 (which also has config.mk + MAX_ROUTING_LAYER M9 + m9stack.tcl): only expected differences (FAIL_route, NEXT_ITERATION.json excluded by rsync; one extra preflight json; log name). My first FAIL_PREFLOOR 'no config.mk' was read on epyc7 the instant my polling loop saw the destination directory appear, before the background tar-pipe extraction (2.8 GB) had finished writing config.mk: a race in my own check, not a broken kit.
 - Relaunched (same copy, FAIL_PREFLOOR marker removed): unit pvso1-T3RS_M9.service on epyc7 (ot-run --priority die --mem 48 --threads 12, rt/current, goal grt, PROBE_ONLY marker), started 08:43:05Z, in floorplan/placement now (resumes from the kept 3_5_place_dp, so should reach GRT in under an hour). This is the kit with the m9-grant hook (m9stack.tcl) already in place; no new fix authored, the existing hook is what runs.
 - (2) and (3) acknowledged: the 4 never-started hard-core rows go to STACK-TOOLS, ot_s81sl_kv_leaf__t2's split call goes to S81-WIDEN-BIND; not mine.
+## 2026-12-12 ~02:50 PST RECORD-BOOKING re-sweep of ROUTED-DB-NO-EXPORT-RECORD (GAP-UNITS 00:20 cut, 22 rows: 4 KV + 18 S81) EXTRACTED from host reads just now
+| unit | result | sha12 |
+|---|---|---|
+| KV kv3_hub_Wo | unchanged: NOT-ROUTED, short scan FAIL shorts 3, old kit (mark: db on its old/original kit, not re-routed since 12-08) | 4b9c1b4fc3d5 |
+| KV kv3_pc_v1__cl4ea58a5c__r877307f5d | unchanged: NOT-ROUTED, short scan FAIL shorts 24 + 4 open macro-pin connections | 6c9e1f615a57 |
+| KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 | prior check INFRA-FAILED (short scan + PG both openroad rc 137, no verdict) -- RETRYING now with more memory (90 GB, epyc10, oth-ubuntu-493752-1797064897), not yet a confirmed design result | 662a9945fa08 |
+| KV kv3_pc_v3 | unchanged: NOT-ROUTED, short scan FAIL shorts 24 + 4 open macro-pin, also routed above kit MAX_ROUTING_LAYER M8 (M9 on 5733 nets) | 1576d6adc840 |
+| S81 col_h10_r0_p1__t1__...pv67036687 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (26 clock/reset pads) | 2e14828af11f |
+| S81 col_h10_r0_p1__t1__...pvd7af8531 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (22 pads) | 1cfaaeaefc59 |
+| S81 col_h10_r0_p1__t1__...pvf60ac9dc | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (35 pads) | 156f113ff0d6 |
+| S81 col_h10_r1__t1__...pv1a6ec9c2 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (28 pads) | 7e6edf9eebb3 |
+| S81 col_h10_r1__t1__cld01bb4ae | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (18 pads) | 199d17ced65f |
+| S81 col_h9_r0_p1__t1__pv697f40c9 | unchanged: NOT-ROUTED, short scan FAIL (8 different-net overlaps) + setup/hold FAIL | 6c58cee7c37f |
+| S81 col_h9_r0_p2__t1__...pva2793873 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (4 pads) | e33140a99518 |
+| S81 col_h9_r0_p2__t1__...pv11b73b67 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) + setup/hold FAIL | 699ba3a989d2 |
+| S81 col_h9_r0_p3__t1__...pv110cabb8 | NO RECORD existed (route finished, drc 0) -- booking run IN PROGRESS (epyc7, oth-ubuntu-3948223-1797064584) | 927e4d30a559 |
+| S81 col_h9_r0_p3__t1__...pv5b02e93b | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (43 pads) | a31e6a007679 |
+| S81 col_h9_r0_p3__t1__...pv8d734760 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (46 pads) | 9c356b89137f |
+| S81 col_h9_r0_p3__t1__...pv625eef47 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (31 pads) | b162a9693e91 |
+| S81 col_h9_r0_p3__t1__...pvc11684b5 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (33 pads) | a8eaee9fbe3c |
+| S81 col_h9_r0_p3__t1__...pvcd8810ba | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (25 pads) | b4d977d17763 |
+| S81 col_h9_r0_p5__t1__pv5c8f2166 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) -- already booked/reported by this lane 12-11 | 9b380a23c667 |
+| S81 col_h9_r1__t1__...pv4593e8e5 | existing record PREDATES the current db (record 12-08 14:43, db 12-08 21:35): short scan never run on this database -- RETRYING now (copy on epyc7, kit never run before) | 02a485897360 |
+| S81 col_h9_r1__t1__...pv637e5d47 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) | 7acba3f6ddef |
+| S81 gunit__t1 | unchanged: NOT-ROUTED, pg_connectivity FAIL 8 unpowered macro supply pins; owned by S81-PG-REPAIR, not touched | 983e5feef3da |
+PROGRESS: 19 of 22 confirmed unchanged (same real design defect as before: 14 die_pads/m9 hidden-pad, 4 short-scan-overlap, 1 KV family shorts+open-pin/M9-layer); 3 in flight (pv110cabb8 new booking, r8afe1e027 and pv4593e8e5 retried after infra/stale-record issues). None written to the tally by me; export only through the normal enqueue path. Next post when the 3 in-flight finish.
+- 2026-12-12 00:45 PST DIED [PLACE-S81-LEAF] ot-run oth-ubuntu-950754-1797065106 on renewed-glider: rc=1 after 7 s, ended 08:45:07, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/kvt2-flat-1212/bind.log, cmd: --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/kvt2-flat-1212 -- bash /srv/opentallas-scratch2/clau | class=NOT-RUN cause=ot-run: NOT RUN: SETUP: --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/kvt2-flat-1212 exists on none of  | evidence=./build.log: PSL_BIND_RC nonzero ./build.log: PSL_FAIL bind
