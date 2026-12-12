@@ -135291,3 +135291,4 @@ intel3: ok
 - 2026-12-12 08:10 PST FLEET epyc14 MemAvailable 86 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 08:10 DIE-QC epyc14 scratch2 free 190 GB, falling -67 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 08:10 PST FLEET epyc14 scratch2 free 190 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 08:11 PST FLEET epyc7 mem trace: MemAvailable 510 GB at 16:11:18Z
