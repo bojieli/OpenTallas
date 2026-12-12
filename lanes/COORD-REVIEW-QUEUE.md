@@ -134362,3 +134362,5 @@ intel3: ok
 - 2026-12-12 05:59 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 138 GB of 1007, scratch2 free 560 GB, load 189.93 (hw threads 112), job threads 227/224. Redirect the next launches.
 - 2026-12-12 05:59 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 576 GB, load 110.35 (hw threads 112), job threads 127/224. Redirect the next launches.
 - 2026-12-12 06:00 PST FLEET epyc8 disk 06:00 PST: 95% used, 380 GB free
+- 2026-12-12 06:00 PST AUTO-EXPORT qwen_compute/slw_su_c__cl92142dac (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_su_c__cl92142dac/attempt_2/gen__s2r1/slw_su_c__cl92142dac/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_su_c__cl92142dac__ax_ab7b162bc7 (full record rtx-pro, metadata+display AGIdock), ODB sha ab7b162bc753, record 596c6c57c55f, TT None FF None, INDEX rows on both
+- 2026-12-12 06:00 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
