@@ -1,0 +1,9 @@
+# RECORDS-HYGIENE 12-11 for COORD: alias table of the seven DRC-FAIL units from SIGNED-DRC-SWEEP2 (STAGE1-TALLY, rtx-pro INDEX, evidence/RECORDS-HYGIENE/ALIAS-62-1210.tsv)
+counted unit	die	counted odb sha12	INDEX element name of that sha	row in ALIAS-62 (tally same-database alias list)	other counted units on the same database
+sta_cland_w259_s_s6	QC	3f3c7b6b5a00	sta_cland_w259_s_s6	yes, donor = own name (explorer record), no cross-name alias	none
+sle_cland_w457_e_s9	QC	83ec8d8b6862	sle_cland_w457_e_s9	yes, donor = own name, no cross-name alias	none
+sle_cland_w515_s_201	QC	17363fd0d649	sle_cland_w515_s_201	no	none
+sle_cland_w517_n_s10_2	QC	97b8d14d347f	sle_cland_w517_n_s10_2	yes, donor = own name, no cross-name alias	none
+sle_cland_w517_n_200	QC	cec1348818e9	sle_cland_w517_n_200	no	none
+sta_cland_w515_s_s10	QC	b12800051d24	sle_st_a_v1__cl67389ecd (donor)	YES, cross-name alias of donor sle_st_a_v1__cl67389ecd (record 36a5cc1fb467)	none: the donor counts on a different database (58d53b019fbd); only this unit is on b12800051d24
+hd_turn_b	HEAD	4acee67e5567	hd_turn_b	no	none
