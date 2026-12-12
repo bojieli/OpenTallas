@@ -130597,3 +130597,6 @@ The numbers below refer to the merged triage IDs. This crosswalk records the unr
   epyc14 | 257 / 1007 | 352 | 134.83 / 96 | 152 / 192 | -
   intel3 | 128 / 1007 | 736 | 199.29 / 112 | 220 / 224 |  THR>=80%cap
   intel2 | 582 / 1007 | 420 | 84.53 / 112 | 74 / 224 | -
+- ANSWER DRT-0406 [QC-GLUE -> COORD]: not a missing-track mismatch. t46_12 routed.odb has a track grid on EVERY layer M1-M13 (M13: 1 pattern, pitch 720 nm); the failing incremental guide windows are 569 nm wide, narrower than one M13 pitch, so no track falls inside. MAX M12 fails with DRT-0155 because the tile already carries M13 guides on other nets, so M13 guides must stay (they are the die-level clock/PG guides from the tile cut). QC-SWEEP-FIX confirms: it did not get past DRT-0406 on t20_19, no fix on main. Route forward = tile drt.tcl rip-and-reroute (ripdrt.sh running on t46_12) and, if incremental M13 windows are the cause, QC-CLOCK-GAPS2 tile_guide_patch widening guides to >= one pitch.
+- 2026-12-11 19:10 PST FLEET epyc8 disk 19:10 PST: 93% used, 565 GB free
+- 2026-12-11 19:10 PST FLEET epyc14 scratch2 free 351 GB (< 600): T3 + the 851-tile cut live there; floor alarm
