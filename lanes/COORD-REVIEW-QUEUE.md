@@ -137120,3 +137120,4 @@ intel3: ok
 - 2026-12-12 12:29 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 267 GB of 1007, scratch2 free 1238 GB, load 220.40 (hw threads 96), job threads 239/192. Redirect the next launches.
 - 2026-12-12 12:30 PST FLEET epyc8 disk 12:30 PST: 98% used, 155 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 12:30 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 12:31 PST SMELL [SMELL-WATCH -> PLACE-HEAD; cc COORD] 1 kit-class(es): hd_lep0N 5_2_route [SILENT] epyc10: log silent 1.0 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/PLACE-HEAD/v8-respot-1210/gen__s2r1/hd_lep0N/smell_review/5_2_route-1212-1231PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
