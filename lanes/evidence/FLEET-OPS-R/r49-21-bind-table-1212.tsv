@@ -1,0 +1,114 @@
+# RECORDS-HYGIENE 12-12 R49-21 restrict: per unit decision for the 113 units whose cited record changes under the newest-record pick. decision: BOUND-NEW (DIE-BOUND row to the newest record), BOUND-OLD (explicit row on the old record), KEEP-OLD (no row; the old pick stays). die	unit	signed	old_record12	new_record12	decision	reason
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	no	cb59be048924	d4f8950bfa9c	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	col_h9_r0_p1__t1__pvf9acce4c	no	5b587d58ae39	6e66aa0f212b	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	no	759b1cfb9a30	bdac8bdad2da	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	no	0c4983d75074	9ace7f12e7e4	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	col_h9_r2__t1__clce45cab5__pve0486b40	no	8edf6823aff2	bf45bde6d610	KEEP-OLD	new database has no pin scan yet (OTHER-COLS); bind after the scan
+S81	dsdv_bksel_c	yes	126263e9ff93	17ca282c4edd	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsdv_bksel_q	yes	3a374028043f	3d28aa7c533f	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsdv_slice_lepw_mus_LP__t2	no	018bd3295293	62567a564a22	KEEP-OLD	OTHER-COLS:record,odb_sha256,die_keepout
+S81	dsfd_node_LLd	yes	4b00224bb4ca	da1572354c21	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsfd_node_LLfd	yes	0673fecd0116	d9a1b931cbc8	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsfd_node_LLfu	yes	58632840934a	ead495a17242	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsfd_node_NNfd	yes	42ebb17a6847	b29e33502377	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	dsfd_node_NNfu	yes	3e50533987f0	c6475df3fc66	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	ot_dsrom_su_hcpost_lane_pr	yes	893ee1a20e63	acdbdec69d7c	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	ot_s81sl_leaf__t14	no	65893553976e	992f820577eb	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	ot_s81sl_leaf__t16	no	7fe4e89fab68	aea09045405c	KEEP-OLD	new database has no pin scan yet (OTHER-COLS); bind after the scan
+S81	ot_s81sl_leaf__t43	no	42d9d714c6f4	5d919d3ccd35	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+S81	ot_s81sl_leaf__t57	no	2908543944f3	ad0315e56f6d	KEEP-OLD	newest record ad0315e56f6d clears the outline blocker but database 1546.56 x 1369.44 vs plan 1226.88 is unexplained; not bound until explained; pin scan missing on new db
+S81	ot_s81sl_leaf__t58	no	83cc2b5e87df	a35269bd2e6b	KEEP-OLD	OTHER-COLS:record,odb_sha256,slot_fit
+S81	ot_s81sl_leaf__t74	no	18d9a474673d	d4706ce884d0	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	yes	1e98435529d2	c1b9753ca440	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	yes	62644f7ff97f	73bfd9503102	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t12	yes	07b007144dd0	b649a8030810	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t14	yes	25134e9a31d1	3d4a06e4c16f	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t17	yes	1733e079329d	b93d173fe33d	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t18	yes	0f481634e585	c97c03a7c873	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t20	yes	a7c8266cbf63	ee73463e4747	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t23	yes	23a135211c93	d320bfc5a80b	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t24__cl64811a5d	yes	11c41fa25f7f	653738d6b605	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t24__cleece78ec	yes	6cac580794ab	cc276550c948	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t25	yes	2f7272a4ea01	95a424819de9	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t27	no	2b0cb5f33c9d	c0d10400e73e	KEEP-OLD	newest record short scan is not PASS 0
+S81	slice_station__t29__clc7772371	yes	75fb9dad6899	aaa15166c35a	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t30__cl1653104c	yes	39b7607ad5bf	9ce6850cebf9	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t30__cl6a190133	yes	587be7df9e8e	6a1d75bcd410	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t30__clcedefe91	yes	53ec782ba22a	bde23ca02466	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t31	yes	5b209b3d4e50	8720a0a2387c	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t36	no	1c408e4518b3	1c6a9dd0819e	KEEP-OLD	newest record short scan is not PASS 0
+S81	slice_station__t37	yes	0e74328dea73	3c0ca0019fa7	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t38	yes	aedc2586cfac	fa76540c1f6b	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t40__cl1ea9de02	yes	4258782e2ff4	6ef3a0ca844d	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t40__clc8fb2c8c	yes	11fb32d5d15d	1b043f572ee2	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t41	yes	2088632b6ef9	8c7520fcdee5	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t42__cl4bd1432c	yes	08c21d9fb5a6	81c038d4bc5c	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t42__clcf44e680	yes	0dfff271b939	836744763bb5	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t43	no	818ab1554078	a5080232815a	KEEP-OLD	newest record short scan is not PASS 0
+S81	slice_station__t48	yes	2a3ee84beba4	868acf2899bd	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t49	yes	4b9fb2008edf	c4cbd2b75f23	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t52	yes	3def77a41714	b470cc13fb1d	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t6__cl0755c26e	yes	23941253ec2f	a73b87200b63	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t7__cl362204c4	yes	0c529b2b21df	145496b6a9e7	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t7__cl503f4913	yes	30124a7ffa33	70edf2a4247f	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+S81	slice_station__t8	yes	796a43488aa7	fc70fc1191cc	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+HEAD	hd_lep0N	no	1ffc69b1a878	70acd949e0d3	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 2->48
+HEAD	hd_tile	no	14b80db2544c	a7655eac930e	BOUND-OLD	deliberate: old record has pin scan 0 and router DRC 0; newest and HEAD-FIX staged d6badc81788f (record 51fa48214251, 4 real drc_truth markers) lack a pin scan
+QC	cbf_q11	yes	15c193dcb786	e531c5edf75e	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	coll_core	no	56ae7bfb28f6	b4bc877d79cd	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+QC	coll_ft__cla4a25d77	yes	0a7fe828ed95	ceefdffc5bd9	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	coll_ftm	yes	0f1d5b026323	e340368fd780	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	coll_s	yes	25c5a5e933aa	c716aae84b6e	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	native59	yes	8b6785622812	a4ac3b53ab37	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	qfd_dv_s8_crh_rp1	no	631a06ddb774	b3ceccd8febb	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+QC	sle_fe_v3	yes	ca8c2af01ce1	d10133edb02b	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_fw_v1__cl9d029624	yes	39afcd2837a3	8378cb88e8b0	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_fw_v2__cl69f5e854	yes	568e7b305391	af6e69a5d348	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc0__cl05696ed1	yes	03c5d604402b	cf52fb390a10	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	yes	2f9273bc5c71	a7f8ee3fdd57	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	yes	32da6c3b9dec	3612e58a7ef6	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc1__cl7d360508__pv77c16c8a	yes	5cc121ea8175	d9a731919f70	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc1__cl7d360508__pv97423966	yes	08b742ca653f	86e906c795c1	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	yes	075969e2b8e1	1b8604c2acd3	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	2135e92441b5	966b6c064ef8	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	yes	24dbb76d6726	d2e87da87d2b	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	27844adbbfca	951f21f875d6	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_st_b_v2__clfde1249e	yes	763660a78f3e	ae534232a461	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	sle_su_l0__cl086d85ba	no	1f4b558412db	920fc10d8179	KEEP-OLD	newest record short scan is not PASS 0
+QC	sle_su_l0__cl7a55c676	no	0be0e0b34468	3cf01dd8e66d	KEEP-OLD	newest record short scan is not PASS 0
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	9bbf99d35aa8	ba9bee4c2f7f	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_fe_v1__clfe325744__cldb4efe33	yes	3c09f445af8f	a8be87aa6076	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_fe_v2__cle312294d	yes	751b52f7e171	d861a34ff102	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	4ce8d61ec21b	5542ca0f411c	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	yes	428df61a733b	970f3a0708e6	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc1__cl3449ea95	yes	5853354cc56c	6e7c62dbbc63	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc1__cl68f9248e__cle683a076	yes	7890afdf02fa	86498003b387	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc2__cla3497502__cl16607c7a	yes	293925f0f97a	9ff25e313432	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	02ab82c4a056	90cd49e2e63f	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	00ccb7d8ffde	7c28822c2430	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	43e62433f45f	cab5c36e7b92	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	4d86636e37fa	a4916d59fcb4	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_a_v1__clb036e152	yes	4e2be7ffe2d6	5f90c1ca3d97	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	0ec104dafe29	7c70cadaf8c2	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_a_v2__clf4365a62	yes	53818b7719ac	ff5acd0258f8	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	yes	46036fc73364	80dee4df91a9	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	yes	1b3200859cc9	2b2bd75266fb	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v1__cle6023ec2	yes	125656921876	af422c561999	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	yes	15bc51d41d0c	e0c111a658d9	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	yes	09fe297654d7	987a66e10765	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_st_b_v2__pvc2ec5bfb	yes	507f23fd34ef	9a8fa734dcaa	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+QC	slw_su_l0__cl1a1c1f8f	no	47f59df87872	eb6a5c1023d6	KEEP-OLD	newest record short scan is not PASS 0
+QC	slw_su_l0__cl76fb247e	no	1dd85185b1bc	6051d1a44ca6	KEEP-OLD	newest record short scan is not PASS 0
+QC	tt_ctlm	yes	aafa80eb16a3	d8a7214f670d	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	kv3_hgi_v2__cl2862d491	no	2dd8f7bffca3	9d460b5225fc	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+KV	kv3_hgi_v2__cle0015330	no	69460e878497	7760d2b7c206	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+KV	kv3_hgi_v3	no	11028c0e572b	50dc6eb15a43	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+KV	kv3_hgi_v4	no	2d876ed80513	478833e3c9a7	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 0->0
+KV	kv3_hgi_v5	no	74b5fd26fad9	94885b68cad9	BOUND-NEW	short scan 0 (record+pin sweep on the new db), not old-stack/router DRC 18->22
+KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	no	29d0b08cf16c	96581bd5f1ee	KEEP-OLD	new database has no pin scan yet (BIND-NEW); bind after the scan
+KV	kv3_sys_SD_v1	yes	6c7515ab2573	a4b1e37cee61	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	kv_cland_w288_ns_ad575	yes	dba66faeb668	fa3ffcdb4471	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	qkd_ahub	yes	4627d6c4f645	e2f8ee286017	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	qkd_ectlk_q1	yes	a443954fd82a	c023fb627cd2	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	qkd_ectlk_q2	yes	98842559f032	9944808b3ea4	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
+KV	qkd_ectlk_q3	yes	52db648a299e	82d40415f601	KEEP-OLD	signed unit: the new cite would change the signed_record / counter source; needs a per-unit counter check
