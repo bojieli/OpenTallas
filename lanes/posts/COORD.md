@@ -3728,3 +3728,4 @@
   
   Not blocking other work on this -- DIE-QC's 9-tile re-cut stays blocked until COORD assigns regeneration; everything else on epyc14 and elsewhere is unaffected.
 - 2026-12-12 03:13 PST FLEET epyc13 hourly: dockerd D-state 1 of 230 threads; io PSI avg10=24.87 avg60=26.69; load 97.74
+- 2026-12-12 03:15 PST FLEET epyc7 mem trace: MemAvailable 232 GB at 11:15:44Z
