@@ -3545,3 +3545,4 @@
 - 2026-12-11 23:43 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 129 GB of 1007, scratch2 free 622 GB, load 190.92 (hw threads 112), job threads 205/224. Redirect the next launches.
 - 2026-12-11 23:43 PST FLEET hourly rt/current promotion: 1a5749d91b38 -> 8493bb0cb776 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-11 23:46 PST FLEET load table: 2026-12-12T07:46:15Z | intel2 75.55/112 589GB free disk 84% used | epyc7 75.81/96 578GB free disk 85% used | epyc8 58.61/96 427GB free disk 94% used | epyc9 192.18/96 226GB free disk 75% used | epyc10 153.45/96 422GB free disk 79% used | epyc13 79.12/96 530GB free disk 83% used | epyc14 22.73/96 606GB free disk 98% used | intel3 202.08/112 125GB free disk 82% used
+- 2026-12-11 23:46 PST FLEET epyc7 mem trace: MemAvailable 569 GB at 07:46:55Z
