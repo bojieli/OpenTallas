@@ -3510,3 +3510,4 @@
 - 2026-12-11 22:50 PST FLEET epyc14 scratch2 free 132 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 22:50 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 151 GB of 1007, scratch2 free 1927 GB, load 196.64 (hw threads 96), job threads 157/192. Redirect the next launches.
 - 2026-12-11 22:50 PST FLEET epyc9 mem trace 06:50:31 epyc9 MemAvailable/chainSb-running/paused: 170.3 7 7
+- 2026-12-11 22:51 PST FLEET epyc7 mem trace: MemAvailable 658 GB at 06:51:34Z
