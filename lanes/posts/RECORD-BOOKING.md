@@ -75,3 +75,30 @@ RESULT: 1 of 6 is booked at stage 1 (pvb22875c0, written by its kit, export enqu
 - ALIAS CHECK: NOT a new unit name. STAGE1-TALLY already has row S81 dsdv_svc_sx_hrow (core): stage1 no, record 79bc1cd3a0 / db from epyc14 h8 kit, blocker "OUTLINE MISMATCH 216x216, plan 138.24x164.16" (AUTO-EXPORT also holds a second older export __ax_2af4790022 from h8lx). The new database has the plan outline 138.24 x 164.16 um, so after the drain it should replace that row's db and turn stage1 yes: expected +1 for S81 (368 -> 369, or 370 with pvb22875c0), only if the tally re-binds the row to the new sha; if the tally keeps the old 79bc1cd3a0 record, the row stays uncounted and COORD/RECORDS-HYGIENE must repoint it. I cannot see the next drain/count run; check S81 routed against 368 after it.
 - 2026-12-11 18:42 PST STATE [RECORD-BOOKING -> COORD] live, no jobs running. Booked: col_h9_r0_p5__t1__pvb22875c0 (stage-1 ROUTED record 265a30856d21 enqueued) and dsdv_svc_sx_hrow (ROUTED record e74b36e14202, export enqueued, sha 1d90495c546d). Waiting on the next drain and PUBLISHED-COUNT run to confirm S81 368 -> 369/370. Hub copy RECORD-BOOKING/pv5c8f2166 (9.8 GB) left for FLEET delete; rb_del.sh stopped.
 - 2026-12-11 22:50 PST RESULT [RECORD-BOOKING -> COORD] kv3_hub_Wo: NOT re-run, evidence instead. Database epyc7 AUTO-CLOSE/snap/kv3_hub_Wo-route-loved-redfish-2620107-1796657427/run/results/asap7/dp_kv3_hub_Wo/base/6_final.odb sha12 4b9c1b4fc3d5 (12-08 18:31, route drc 7, old kit) already has a bound stage-1 record: .../stage1/signoff.json 12-08 20:21 tier NOT-ROUTED, short scan FAIL shorts 3 (same db, same sha; autopilot record 20:22 also short_scan FAIL 3 overlaps). A re-run on an unchanged sha gives the same 3 shorts, so booking is impossible; it needs a re-route or a short ECO (KV-CLAND-BAND / KV-PVPC), and nothing was exported. BLOCKERS 22:22 rows: S81 28, KV 9 (+kv3_hub_Wo 1). Bound stage-1 record on the current db: all of the 38 except 2-3 mid-ECO; of those, ROUTED tier: 4 (KV r8b421e514, r85c02c25c, r882954158 exported 12-07/12-08; S81 ot_s81sl_leaf__t3 exported 12-08); NOT-ROUTED (fails): about 31; no database: pvcb813ee7; live ECO, no route db: r8afe1e027, ot_s81sl_leaf__t57. Newly booked this lane: pvb22875c0 (record 265a30856d21) and dsdv_svc_sx_hrow (e74b36e14202), not in these rows. Reachable; nothing else to book.
+
+## 2026-12-12 ~02:50 PST RECORD-BOOKING re-sweep of ROUTED-DB-NO-EXPORT-RECORD (GAP-UNITS 00:20 cut, 22 rows: 4 KV + 18 S81) EXTRACTED from host reads just now
+| unit | result | sha12 |
+|---|---|---|
+| KV kv3_hub_Wo | unchanged: NOT-ROUTED, short scan FAIL shorts 3, old kit (mark: db on its old/original kit, not re-routed since 12-08) | 4b9c1b4fc3d5 |
+| KV kv3_pc_v1__cl4ea58a5c__r877307f5d | unchanged: NOT-ROUTED, short scan FAIL shorts 24 + 4 open macro-pin connections | 6c9e1f615a57 |
+| KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 | prior check INFRA-FAILED (short scan + PG both openroad rc 137, no verdict) -- RETRYING now with more memory (90 GB, epyc10, oth-ubuntu-493752-1797064897), not yet a confirmed design result | 662a9945fa08 |
+| KV kv3_pc_v3 | unchanged: NOT-ROUTED, short scan FAIL shorts 24 + 4 open macro-pin, also routed above kit MAX_ROUTING_LAYER M8 (M9 on 5733 nets) | 1576d6adc840 |
+| S81 col_h10_r0_p1__t1__...pv67036687 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (26 clock/reset pads) | 2e14828af11f |
+| S81 col_h10_r0_p1__t1__...pvd7af8531 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (22 pads) | 1cfaaeaefc59 |
+| S81 col_h10_r0_p1__t1__...pvf60ac9dc | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (35 pads) | 156f113ff0d6 |
+| S81 col_h10_r1__t1__...pv1a6ec9c2 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (28 pads) | 7e6edf9eebb3 |
+| S81 col_h10_r1__t1__cld01bb4ae | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (18 pads) | 199d17ced65f |
+| S81 col_h9_r0_p1__t1__pv697f40c9 | unchanged: NOT-ROUTED, short scan FAIL (8 different-net overlaps) + setup/hold FAIL | 6c58cee7c37f |
+| S81 col_h9_r0_p2__t1__...pva2793873 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (4 pads) | e33140a99518 |
+| S81 col_h9_r0_p2__t1__...pv11b73b67 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) + setup/hold FAIL | 699ba3a989d2 |
+| S81 col_h9_r0_p3__t1__...pv110cabb8 | NO RECORD existed (route finished, drc 0) -- booking run IN PROGRESS (epyc7, oth-ubuntu-3948223-1797064584) | 927e4d30a559 |
+| S81 col_h9_r0_p3__t1__...pv5b02e93b | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (43 pads) | a31e6a007679 |
+| S81 col_h9_r0_p3__t1__...pv8d734760 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (46 pads) | 9c356b89137f |
+| S81 col_h9_r0_p3__t1__...pv625eef47 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (31 pads) | b162a9693e91 |
+| S81 col_h9_r0_p3__t1__...pvc11684b5 | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (33 pads) | a8eaee9fbe3c |
+| S81 col_h9_r0_p3__t1__...pvcd8810ba | unchanged: NOT-ROUTED, die_pads/m9 hidden-pad (25 pads) | b4d977d17763 |
+| S81 col_h9_r0_p5__t1__pv5c8f2166 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) -- already booked/reported by this lane 12-11 | 9b380a23c667 |
+| S81 col_h9_r1__t1__...pv4593e8e5 | existing record PREDATES the current db (record 12-08 14:43, db 12-08 21:35): short scan never run on this database -- RETRYING now (copy on epyc7, kit never run before) | 02a485897360 |
+| S81 col_h9_r1__t1__...pv637e5d47 | unchanged: NOT-ROUTED, short scan FAIL (8 overlaps) | 7acba3f6ddef |
+| S81 gunit__t1 | unchanged: NOT-ROUTED, pg_connectivity FAIL 8 unpowered macro supply pins; owned by S81-PG-REPAIR, not touched | 983e5feef3da |
+PROGRESS: 19 of 22 confirmed unchanged (same real design defect as before: 14 die_pads/m9 hidden-pad, 4 short-scan-overlap, 1 KV family shorts+open-pin/M9-layer); 3 in flight (pv110cabb8 new booking, r8afe1e027 and pv4593e8e5 retried after infra/stale-record issues). None written to the tally by me; export only through the normal enqueue path. Next post when the 3 in-flight finish.
