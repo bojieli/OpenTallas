@@ -1,0 +1,433 @@
+# RECORDS-HYGIENE 12-12 R49-26: marks table from the same tally run as PUBLISHED-COUNT (STAGE1-TALLY.tsv), one row per (class, unit); die	unit	signed	class	value(first 120 chars)
+S81	col_h10_r0_p4__t1__pvcc166a6d	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+S81	col_h10_r2__t1__clac068e56	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	no	router_drc	router DRC 60
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	no	router_drc	router DRC 2
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	no	router_drc	router DRC 34
+S81	col_h9_r0_p5__t1__pv8995e794	no	router_drc	router DRC 56
+S81	col_h9_r0_p5__t1__pvf71da13a	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h9_r0_p6__t1__pv0012ba28	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h9_r0_p6__t1__pv082a7609	no	die_obligation	no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, 
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	no	die_obligation	die_bays: 299 bays, 0 metal/cells; spot-count gate not applicable (no die-spot list for S81 column types); NOT a read-ba
+S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	no	router_drc	router DRC 1
+S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	no	router_drc	router DRC 1
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__cl87f3ff59	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	no	die_obligation	PIN-MOVED die-side, plan event pending (DIE-S81-KV: plan taps changed after the DB)
+S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,NARROW-CHANNEL
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	no	router_drc	router DRC 16
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv06a1adf6	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv09b9967e	no	layout_replace	PD-LINT HIGH: SAME-FAMILY-FLOORPLAN
+S81	col_h9_r2__t1__clce45cab5__pv14626557	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv2833ee2b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv2f87774f	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv37074264	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv40e9fb5a	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv467913cc	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv4754d912	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv4937edd4	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv6827937d	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv7a260fc0	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv7b8853b5	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv7c30fd4e	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv843b0fff	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv8b5a5980	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	no	router_drc	router DRC 136
+S81	col_h9_r2__t1__clce45cab5__pv9cc104a8	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pv9e92407b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pva119e808	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pva8c07948	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvaa9a1324	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvb11188eb	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvb3258867	no	layout_replace	PD-LINT HIGH: SAME-FAMILY-FLOORPLAN
+S81	col_h9_r2__t1__clce45cab5__pvb3f647ea	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvb6ec679e	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvb7e88dd2	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvc6132d1e	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	no	layout_replace	PD-LINT HIGH: SAME-FAMILY-FLOORPLAN
+S81	col_h9_r2__t1__clce45cab5__pvd60e699f	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pve0486b40	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pve0bffaf8	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pve171243a	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvf9c773d5	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvfb42a1ad	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	dsdv_bksel_c	yes	die_obligation	signed: counter source verified origin/main:physical/die_plan/s81/cores/views/bksel_c3_1104/dsdv_bksel_c/signoff.json ve
+S81	dsdv_eng_rr_e	yes	die_obligation	signed: counter source unverified (3 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 6
+S81	dsdv_gunit_l0r	yes	die_obligation	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record d0e2a6623b2a db 244d2bd
+S81	dsdv_gunit_l1c	yes	die_obligation	signed: counter source unverified (3 on terminated hosts; alternative witness: yes: store record 2660b71164e8 db c295dfd
+S81	dsdv_gunit_l4	yes	die_obligation	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record fcc322c112a4 db bd39039
+S81	dsdv_slice_lepe_mu_LP__t2	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL
+S81	dsdv_slice_lepe_mu_LP__t2	no	router_drc	router DRC 16
+S81	dsdv_slice_lepe_nh_mus_LP__t1	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL
+S81	dsdv_slice_lepe_nh_mus_LP__t1	no	router_drc	router DRC 4
+S81	dsdv_slice_lepw_mu_LP__t2	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL
+S81	dsdv_slice_lepw_mu_LP__t2	no	router_drc	router DRC 16
+S81	dsdv_slice_lepw_mus_LP__t2	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL
+S81	dsdv_slice_lepw_mus_LP__t2	no	die_keepout	die keepout violated
+S81	dsdv_slice_lepw_mus_LP__t2	no	router_drc	router DRC 8
+S81	dsdv_svc_sx_hrow	no	equivalence	NOT-EQUIVALENT
+S81	dsfd_coll_lane_e_safe8_ntf	yes	die_obligation	signed: counter source verified origin/main:physical/die_plan/s81/cores/views/dsfd_coll_lane_e_safe8_ntf_signed_1107/sig
+S81	dsfd_coll_lane_w_safe8_ntf	yes	die_obligation	signed: counter source verified origin/main:physical/die_plan/s81/cores/views/dsfd_coll_lane_w_safe8_ntf_signed_1107/sig
+S81	iqf__t1	yes	die_keepout	die relay spot near a macro edge / tapcell column (1 relay spot 3.42 um from a tap column; DIE-S81-KV 12-09); block-cont
+S81	ot_s81_cfg7_seq_bfp	yes	die_obligation	signed: counter source unverified (6 on terminated hosts; alternative witness: yes: store record d8e7d12fc05e db ba6f142
+S81	ot_s81sl_kv_leaf__t1	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_kv_leaf__t4	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_kv_leaf__t5	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_kv_leaf__t5	no	router_drc	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacin
+S81	ot_s81sl_leaf__t1	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t1	no	die_obligation	PIN-MOVED, class pending (1 clock pin moved, max 13.0 um; DIE-S81-KV kit-plan test running)
+S81	ot_s81sl_leaf__t10	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_leaf__t10	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t10	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t10	no	die_obligation	die-bay read-back FAIL (plan-regenerated): 310 bays, 32 windows with no free bay; mark only, not a hold, until DIE-S81-K
+S81	ot_s81sl_leaf__t11	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t11	no	die_obligation	PIN-MOVED, class pending (likely die-side; DIE-S81-KV kit-plan test running)
+S81	ot_s81sl_leaf__t13	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t13	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t13	no	die_obligation	die-bay read-back FAIL (windows 20, pinface 152.31); 38 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t15	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t15	no	die_obligation	DIE-PAD-HITS pg 394, tap 23 in report mode on the counted database 82730a196782 (EXTRACTED stage1/signoff.json short_sca
+S81	ot_s81sl_leaf__t16	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+S81	ot_s81sl_leaf__t16	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t16	no	router_drc	router DRC 3
+S81	ot_s81sl_leaf__t16	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t16	no	die_obligation	die-bay read-back FAIL (windows 18, pinface 75.05); 13 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t17	no	die_keepout	die relay spot near a macro edge / tapcell column (5 relay spots, nearest macro edge 1.07 um / tap column 0.68 um; DIE-S
+S81	ot_s81sl_leaf__t17	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t17	no	die_obligation	die-bay read-back FAIL (windows 38, pinface 151.93); 41 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t23	no	die_keepout	die keepout violated
+S81	ot_s81sl_leaf__t23	no	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t24__cl2456157b	no	die_keepout	die keepout violated
+S81	ot_s81sl_leaf__t24__cl81374cd8	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t24__cl81374cd8	no	die_obligation	die-bay read-back FAIL (windows 34, pinface 160.29); 30 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t25__cl431c660f	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t25__cl55642d17	no	router_drc	fresh bare check_drc 594 markers on database 1ed7b1db553d (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacin
+S81	ot_s81sl_leaf__t26	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t26	no	die_obligation	PIN-MOVED, class pending (likely die-side; DIE-S81-KV kit-plan test running)
+S81	ot_s81sl_leaf__t27	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t27	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t27	no	die_obligation	die-bay read-back FAIL (windows 19, pinface 166.08); 31 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t28	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t28	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t28	no	die_obligation	die-bay read-back FAIL (windows 14, pinface 142.75); 25 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t30	no	layout_replace	PD-LINT HIGH: HOTSPOT-BESIDE-EMPTY,NARROW-CHANNEL
+S81	ot_s81sl_leaf__t31	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t31	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t31	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t31	no	die_obligation	die-bay read-back FAIL (windows 40, pinface 166.08); 32 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t34	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t34	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay r
+S81	ot_s81sl_leaf__t34	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t34	no	die_obligation	die-bay read-back FAIL (windows 20, pinface 143.63); 36 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t35	no	layout_replace	PD-LINT HIGH: LONG-RESET-LEG,NARROW-CHANNEL
+S81	ot_s81sl_leaf__t35	no	die_keepout	no die-bay pre-check (S81-WIDEN-BIND launched it without one, built from DIE-S81-KV's patched re-site tool; COORD 12-09)
+S81	ot_s81sl_leaf__t35	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t35	no	die_obligation	die-bay read-back FAIL (windows 13, pinface 75.15); 48 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t37	no	die_obligation	PIN-MOVED die-side, plan event pending (DIE-S81-KV: plan taps changed after the DB)
+S81	ot_s81sl_leaf__t4	no	die_keepout	die keepout violated
+S81	ot_s81sl_leaf__t40__cl86ea32b3	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t44__clf6cf8492	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t44__clf6cf8492	no	die_obligation	die-bay read-back FAIL (windows 13, pinface 112.84); 24 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t50	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_leaf__t50	no	die_keepout	die keepout violated
+S81	ot_s81sl_leaf__t51	no	router_drc	fresh bare check_drc 821 markers on database f1deca607355 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacin
+S81	ot_s81sl_leaf__t53__cl958451dd	no	router_drc	fresh bare check_drc 1041 markers on database 87f450a0c32f (12-09, RECORDS-HYGIENE; Lef58EolKeepOut / Metal Spacing); th
+S81	ot_s81sl_leaf__t53__clb66fa5cb	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t54__cl706d9749	no	die_obligation	DRC MARK (routed, not signed): the record 8746f1ee1bc3 (S81-DEAD-RESUME epyc10 e54/stage1/signoff.json, db d9c0e21cae1c)
+S81	ot_s81sl_leaf__t56	no	die_obligation	PIN-MOVED die-side, plan event pending (DIE-S81-KV: probable)
+S81	ot_s81sl_leaf__t58	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG
+S81	ot_s81sl_leaf__t58	no	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t60	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	ot_s81sl_leaf__t60	no	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t60	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t60	no	die_obligation	die-bay read-back FAIL (windows 28, pinface 86.34); 29 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t65	no	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+S81	ot_s81sl_leaf__t65	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t65	no	die_obligation	die-bay read-back FAIL (windows 27, pinface 82.70); 27 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t68	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t68	no	die_obligation	die-bay read-back FAIL (windows 22, pinface 98.97); 20 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t70	no	router_drc	fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spaci
+S81	ot_s81sl_leaf__t71	no	router_drc	fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacin
+S81	ot_s81sl_leaf__t71	no	no_readback	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)
+S81	ot_s81sl_leaf__t71	no	die_obligation	die-bay read-back FAIL (windows 19, pinface 152.31); 19 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t74	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	serdes__t12	no	die_keepout	die keepout violated
+S81	serdes__t13	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	serdes__t1__clb45db5be	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	serdes__t1__clb45db5be	yes	die_keepout	die relay spot near a macro edge / tapcell column (2 relay spots 3.30 um from a tap column; DIE-S81-KV 12-09); block-con
+S81	serdes__t1__clfe1f0815	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+S81	serdes__t2	no	die_keepout	die keepout violated
+S81	serdes__t4	no	die_keepout	die relay spot near a macro edge / tapcell column (2 relay spots, nearest 0.07 um from a tap column; DIE-S81-KV 12-09); 
+S81	serdes__t4	no	router_drc	router DRC 4
+S81	slice_station__t12	yes	die_obligation	signed: counter source verified intel2:/srv/opentallas-scratch2/claude/ss32/resign/t12_r/signoff/signoff.json verdict LO
+S81	slice_station__t17	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t17__3c913dbd
+S81	slice_station__t23	yes	die_keepout	die relay spot near a macro edge / tapcell column (2 relay spots, 0.85 um from tap column / macro edge; DIE-S81-KV 12-09
+S81	slice_station__t24__cl64811a5d	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t24__cl64811a
+S81	slice_station__t25	yes	die_keepout	die relay spot near a macro edge / tapcell column (2 relay spots 3.18 um from a tap column (weak, threshold 4.32); DIE-S
+S81	slice_station__t36	no	die_keepout	die relay spot near a macro edge / tapcell column (4 relay spots, nearest 0.80 um from a tap column; DIE-S81-KV 12-09); 
+S81	slice_station__t43	no	slot_fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending
+S81	slice_station__t50__cld84c9e24	yes	die_obligation	signed: counter source unverified (6 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record c
+S81	slice_station__t6__cl0755c26e	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t6__cl0755c26
+S81	slice_station__t7__cl362204c4	yes	die_obligation	signed: counter source unverified (10 on terminated hosts; 7 gone on live hosts; alternative witness: yes: store record 
+S81	svc_hi_dsdv_svc_rs__t1_rs	no	die_keepout	die relay spot near a macro edge / tapcell column (2 relay spots on a macro edge (0 um); DIE-S81-KV 12-09); block-contai
+HEAD	hd_ctl	yes	die_keepout	die clock spots not reserved in the kit: 123 of 856 occupied (HEAD-FIX old arm, measured); being rebuilt with the reserv
+HEAD	hd_ctl	yes	die_obligation	DRC bound by ECO router report receipt; real DRC claim rests on fresh drc_truth (real 0 twice); pins, PG pins and macros
+HEAD	hd_ctl_e	yes	die_keepout	die clock spots not reserved in the kit: 6 spots with signal wire over them of 12 checked (HEAD-FIX census 12-08 21:24, 
+HEAD	hd_ctl_n	yes	die_keepout	die clock spots not reserved in the kit: 42 spots with signal wire over them of 231 checked (HEAD-FIX census 12-08 21:24
+HEAD	hd_host_e	yes	die_keepout	die keepout violated
+HEAD	hd_host_e	yes	die_obligation	DRC FAIL: 10 real markers (fresh drc_truth 12-12 03:12 UTC, HEAD-FIX g2_hecen on epyc7, tool df4946754fa0, odb 3bc280821
+HEAD	hd_host_n	yes	die_keepout	die clock spots not reserved in the kit: 17 spots with signal wire over them of 68 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_host_w	yes	die_keepout	die clock spots not reserved in the kit: 180 spots with signal wire over them of 1308 checked (HEAD-FIX census 12-08 21:
+HEAD	hd_host_w	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/hd_host_w/result.
+HEAD	hd_lep0N	no	die_keepout	die spot check pending (frame): the v4-spots record's check is not yet valid; not 'spot clean'; keep the old-stack / rep
+HEAD	hd_lep0N	no	router_drc	fresh bare check_drc 1,486 markers (same-net 1,276, between nets 210); route-step count was 49; the 210 different-net ma
+HEAD	hd_lep0N	no	old_stack	yes
+HEAD	hd_lep0N_w	no	layout_replace	PD-LINT HIGH: LONG-RESET-LEG
+HEAD	hd_lep0N_w	no	die_keepout	die clock spots not reserved in the kit: 232 spots with signal wire over them of 1676 checked (HEAD-FIX census 12-08 21:
+HEAD	hd_lep0N_w	no	die_obligation	ARM DATABASE e9e0bb1d8cf1efd9 (unpadded, HEAD-FIX epyc14 HEAD-FIX/lepbase) is NOT the counted database: real 10 (fresh d
+HEAD	hd_mesh	yes	die_keepout	die clock spots not reserved in the kit: 641 of 2032 occupied (HEAD-FIX old arm, measured); being rebuilt with the reser
+HEAD	hd_mesh_e	yes	die_keepout	die clock spots not reserved in the kit: 10 spots with signal wire over them of 10 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_mesh_e	yes	die_obligation	in T3 roster, legalizer 1 re-site PASS, kit/chain pending, candidate on stand-in roster (pending-swap mark clears when t
+HEAD	hd_serdes	yes	die_keepout	die clock spots not reserved in the kit: 808 spots with signal wire over them of 3524 checked (HEAD-FIX census 12-08 21:
+HEAD	hd_serdes	yes	die_obligation	C-PG-DIE-TIE-HDSERDES-VSS: split VSS grid, die must tie it (re-proved on every counted die cut, die fails if it fails); 
+HEAD	hd_spn	yes	die_keepout	die clock spots not reserved in the kit: 414 spots with signal wire over them of 2290 checked (HEAD-FIX census 12-08 21:
+HEAD	hd_spn	yes	die_obligation	ECO reroute of the 430 occupied die clock spots (HEAD-FIX reroute list), then SIGN-QC-HEAD stage-2 re-time (COORD ruling
+HEAD	hd_spn_end	yes	die_keepout	die clock spots not reserved in the kit: 158 spots with signal wire over them of 890 checked (HEAD-FIX census 12-08 21:2
+HEAD	hd_spn_eshim_rx	yes	die_keepout	die clock spots not reserved in the kit: 6 spots with signal wire over them of 9 checked (HEAD-FIX census 12-08 21:24, d
+HEAD	hd_spn_eshim_tx	yes	die_keepout	die clock spots not reserved in the kit: 10 spots with signal wire over them of 11 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_spn_wshim_rx	yes	die_keepout	die clock spots not reserved in the kit: 10 of 10 occupied (HEAD-FIX old arm, measured); being rebuilt with the reservat
+HEAD	hd_spn_wshim_tx	yes	die_keepout	die clock spots not reserved in the kit: 7 spots with signal wire over them of 13 checked (HEAD-FIX census 12-08 21:24, 
+HEAD	hd_st_k5	yes	die_keepout	die clock spots not reserved in the kit: 35 spots with signal wire over them of 90 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_st_m	yes	die_keepout	die clock spots not reserved in the kit: 16 spots with signal wire over them of 18 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_st_m	yes	die_obligation	spot-clean on re-sited list 11f8060dd709 (HEAD-FIX census 12-10 ~20:40): 0 wire, 0 cell, 93 strap-only; classifier real 
+HEAD	hd_st_n3_transit	yes	die_keepout	die clock spots not reserved in the kit: 14 spots with signal wire over them of 25 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_st_n3_turn	yes	die_keepout	die clock spots not reserved in the kit: 42 of 160 occupied (HEAD-FIX old arm, measured); being rebuilt with the reserva
+HEAD	hd_st_n4	yes	die_keepout	die clock spots not reserved in the kit: 49 spots with signal wire over them of 93 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_st_str	yes	die_keepout	die clock spots not reserved in the kit: 47 spots with signal wire over them of 37 checked (HEAD-FIX census 12-08 21:24,
+HEAD	hd_st_turn	yes	die_keepout	die clock spots not reserved in the kit: 240 spots with signal wire over them of 624 checked (HEAD-FIX census 12-08 21:2
+HEAD	hd_turn_a	yes	die_keepout	die clock spots not reserved in the kit: 74 spots with signal wire over them of 416 checked (HEAD-FIX census 12-08 21:24
+HEAD	hd_turn_b	yes	die_keepout	die clock spots not reserved in the kit: 9 spots with signal wire over them of 20 checked (HEAD-FIX census 12-08 21:24, 
+HEAD	hd_turn_b	yes	die_obligation	DRC FAIL: 1 real marker (fresh drc_truth 12-11 17:33:21 PST, SIGNED-DRC-SWEEP2, 64 markers, odb 4acee67e5567 = the count
+HEAD	ot_s81hd_elemA_cv	yes	die_obligation	DRC FAIL: 2 real markers (fresh drc_truth 12-11 17:15 PST, SIGNED-DRC-SWEEP2, epyc9 SIGNED-DRC-SWEEP2/ot_s81hd_elemA_cv/
+HEAD	ot_s81hd_he_epc	yes	die_obligation	DRC FAIL: 6 real markers (fresh drc_truth 12-11 17:05 PST, SIGNED-DRC-SWEEP2, epyc9 SIGNED-DRC-SWEEP2/ot_s81hd_he_epc/re
+HEAD	ot_s81hd_lep_pair	yes	die_obligation	DRC FAIL: 7 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/ot_s81hd_lep_pair
+QC	cbf_q00__cl1b5a6458	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbf_q00__cl1b5a6458	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbf_q00__cl870de686	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbf_q00__cl870de686	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbf_q00_s2	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	cbf_q01	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbf_q11	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbn_q00__cl622f65d2	no	layout_replace	PD-LINT HIGH: ABUT-PINS,LONG-DATA-LEG
+QC	cbn_q00__cl622f65d2	no	die_keepout	die keepout violated
+QC	cbn_q00__cl622f65d2	no	die_obligation	stale-pad suspected (stack13 pad mechanism ruled out for the other 31 units 12-10; this one is not confirmable: QC-CL622
+QC	cbn_q00__cld7bf7197	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbn_q00__cld7bf7197	yes	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+QC	cbn_q00__cld7bf7197	yes	die_obligation	signed: counter source verified epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q00__cld7bf7197/gen/c
+QC	cbn_q00__cldbcda913	no	layout_replace	PD-LINT HIGH: ABUT-PINS
+QC	cbn_q01__clab6e67f2	yes	layout_replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE
+QC	cbn_q01__clab6e67f2	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbn_q01__cld9ff4c40	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbn_q01__cld9ff4c40	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbn_q01__cldd6ea846	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbn_q01__cldd6ea846	yes	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+QC	cbn_q01__cldd6ea846	yes	die_obligation	signed: counter source verified epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q01__cldd6ea846/gen/c
+QC	cbn_q11__cl49ae4555	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbn_q11__cl5cc92dfe	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbn_q11__cl5cc92dfe	yes	die_obligation	signed, merged DRC PASS (2026-12-09, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	cbx_q10__cl89936551	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	cbx_q10__cl89936551	yes	die_obligation	signed: counter source verified epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx89/gen/cbx_q10__cl89936551/s2clos
+QC	cbx_q10__cl89936551_h	yes	die_obligation	signed: counter source verified epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_co
+QC	cbx_q10__cl94a12200_h	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	coll_core	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG
+QC	coll_ft__cl78c7b300	yes	die_obligation	real-parent receipt missing (release_qualified false); FF hold -34.03 ps is port-only start ports (arst_n, cland_tstart_
+QC	coll_ft__cla4a25d77	yes	slot_fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending
+QC	coll_ft__cla4a25d77	yes	die_obligation	signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ft__cla4a25d77_
+QC	coll_ftc	yes	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+QC	coll_n	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	coll_s	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+QC	glue	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG
+QC	glue	yes	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+QC	qc_cland_w515_n_d8_local32_codex	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qc_cland_w515_n_d
+QC	qfd_dv_s5_ctl_repair4_leaf	no	die_obligation	LEC on pre-route netlist (no routed-netlist LEC); QC-STAGE 12-09
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_dv_s8_station
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_dv_s8_station
+QC	qfd_dv_s8x_btab	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED
+QC	qfd_dv_s8x_btab	yes	die_obligation	DRC FAIL: 3 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_dv_s8x_btab/r
+QC	qfd_qc_su_lane_w_l0	yes	die_obligation	DRC FAIL: 7 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_qc_su_lane_w_
+QC	qfd_qc_su_lane_w_l6	yes	die_obligation	DRC FAIL: 5 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/qfd_qc_su_lane_w_
+QC	qfd_tile_nk_a0c	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	qfd_tile_nl_a0c	yes	layout_replace	PD-LINT HIGH: LONG-RESET-LEG
+QC	sle_cland_w2104_s_s34	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_cland_w2104_s
+QC	sle_cland_w457_e_s9	yes	die_obligation	DRC FAIL: 1 real marker (fresh drc_truth 12-11 17:27:26 PST, SIGNED-DRC-SWEEP2, 31 markers, odb 83ec8d8b6862 = the count
+QC	sle_cland_w515_s_201	yes	die_obligation	DRC FAIL: 1 real marker (fresh drc_truth 12-11 17:31:16 PST, SIGNED-DRC-SWEEP2, 40 markers, odb 17363fd0d649 = the count
+QC	sle_cland_w517_n_200	yes	die_obligation	DRC FAIL: 2 real markers (fresh drc_truth 12-11 17:37:14 PST, SIGNED-DRC-SWEEP2, 16 markers, odb cec1348818e = the count
+QC	sle_cland_w517_n_s10_2	yes	die_obligation	DRC FAIL: 2 real markers (fresh drc_truth 12-11 17:32:12 PST, SIGNED-DRC-SWEEP2, 23 markers, odb 97b8d14d347f = the coun
+QC	sle_cland_w537_s_s10	yes	die_obligation	DRC FAIL: 2 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_cland_w537_s_
+QC	sle_cland_w537_w_s10	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sle_cland_w537_w_
+QC	sle_fe_v1__cl1cbb7497	yes	die_keepout	die keepout violated
+QC	sle_fe_v1__cl8210183c	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_fe_v1__cl8210183c	yes	die_keepout	die keepout violated
+QC	sle_fe_v2	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_fe_v2	no	die_keepout	die keepout violated
+QC	sle_fw_v1__cl9d029624	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_fw_v1__cl9d029624	yes	die_keepout	die keepout violated
+QC	sle_fw_v1__cl9d029624	yes	die_obligation	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a982
+QC	sle_fw_v2__cl6740750e	yes	die_keepout	die keepout violated
+QC	sle_fw_v2__cl6740750e	yes	die_obligation	signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl6740750e/signoff_own
+QC	sle_fw_v2__cl69f5e854	yes	die_keepout	die keepout violated
+QC	sle_fw_v2__cl69f5e854	yes	die_obligation	signed: counter source verified epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own
+QC	sle_hc0__cl05696ed1	yes	die_keepout	die keepout violated
+QC	sle_hc0__cl929603c0__cl38badc56	yes	die_keepout	die keepout violated
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	yes	die_keepout	die keepout violated
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	yes	die_keepout	die keepout violated
+QC	sle_hc1__cl22c1ff36__pve230954c	yes	die_keepout	die keepout violated
+QC	sle_hc1__cl22c1ff36__pve289215f	yes	die_keepout	die keepout violated
+QC	sle_hc1__cl7d360508__pv97423966	yes	die_keepout	die keepout violated
+QC	sle_hc2__clcc5e3e61	yes	slot_fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending
+QC	sle_sc_v1__cl115da35f	yes	die_obligation	signed: counter source unverified (1 gone on live hosts; alternative witness: yes: current archive record b2aa7858e3a7 d
+QC	sle_st_a_v1__cl67389ecd	yes	die_keepout	die keepout violated
+QC	sle_st_a_v1__cl67389ecd	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_st_a_v1__cl6738
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	die_keepout	die keepout violated
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	die_keepout	die keepout violated
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	die_keepout	die keepout violated
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	die_obligation	signed, merged DRC PASS (2026-11-30, MERGED-DRC.tsv row of the counted database; SIGN-HQ witness 12-10; archived TT pass
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	die_keepout	die keepout violated
+QC	sle_st_a_v2__pv4242de79	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	sle_st_a_v2__pv4242de79	yes	die_keepout	die keepout violated
+QC	sle_stm_v1__clbe630b9c	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_stm_v2__cl55be2264	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_stm_v2__cl7b3062fa	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_stm_v3	yes	die_keepout	die keepout violated
+QC	sle_su_c	no	router_drc	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DR
+QC	sle_su_c	no	die_obligation	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original d
+QC	sle_su_l0__cl086d85ba	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	sle_su_l0__cl7a55c676	no	layout_replace	PD-LINT HIGH: BANK-HUGS-MACRO
+QC	sle_su_l1__cl5ea486db	yes	die_obligation	DRC FAIL: 9 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-2977484-1796980422); the archived record's DRC 
+QC	sle_su_l1__clc6d66f5b	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	sle_su_l1__clc6d66f5b	yes	die_keepout	die keepout violated
+QC	sle_su_l1__clc6d66f5b	yes	die_obligation	DRC FAIL: 32 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-3988505-1796983995); the archived record's DRC
+QC	slw_fe_v1__cl95cd1d0c	yes	die_keepout	die keepout violated
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	die_keepout	die keepout violated
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	slot_fit	CLOCK-TAP-ONLY: clock tap pins differ: die tap view pending
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_fe_v1__clfe3257
+QC	slw_fe_v1__clfe325744__cldb4efe33	yes	die_keepout	die keepout violated
+QC	slw_fe_v2__cle312294d	yes	die_keepout	die keepout violated
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	die_keepout	die keepout violated
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	die_obligation	die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08; signed: counter source verified epyc7:/srv/
+QC	slw_fw_v2__cl8537f156	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	slw_fw_v2__cl8537f156	yes	die_keepout	die keepout violated
+QC	slw_fw_v2__cl8f84514c	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	slw_fw_v2__cl8f84514c	yes	die_obligation	ACCEPT-WITH-MARK (DIE-QC 12-11, tile t20_19): pre-existing 10 standalone M7 markers unchanged (6 Lef58EolKeepOut, 2 Lef5
+QC	slw_fw_v3	yes	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+QC	slw_hc0__cl1bc59e1c	yes	die_keepout	die keepout violated
+QC	slw_hc1__cl3449ea95	yes	die_keepout	die keepout violated
+QC	slw_hc1__cl68f9248e__cl144ee7b3	yes	die_keepout	die keepout violated
+QC	slw_hc1__cl68f9248e__cle683a076	yes	die_keepout	die keepout violated
+QC	slw_hc1__cl68f9248e__cle683a076	yes	die_obligation	DRC FAIL: 9 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-1500650-1797010175, epyc7 SIGN-HQ-DRC/keepout_c
+QC	slw_st_a_v1__clb036e152	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	slw_st_a_v1__clb036e152	yes	die_keepout	die keepout violated
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	layout_replace	PD-LINT HIGH: NARROW-CHANNEL
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	die_keepout	die keepout violated
+QC	slw_st_a_v2__cl9f076a5c	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL,PINFACE-AT-EDGE
+QC	slw_st_a_v2__cl9f076a5c	yes	die_keepout	die keepout violated
+QC	slw_st_a_v2__clf4365a62	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL,PINFACE-AT-EDGE
+QC	slw_st_a_v2__clf4365a62	yes	die_keepout	die keepout violated
+QC	slw_st_a_v2__clf4365a62	yes	die_obligation	signed: counter source verified epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_st_a_v2__clf436
+QC	slw_stm_v1__cle34a73c3	no	layout_replace	PD-LINT HIGH: LONG-RESET-LEG
+QC	slw_stm_v2__cl9beb65e6	yes	die_obligation	ACCEPT-WITH-MARK (DIE-QC 12-11, tile t20_19): pre-existing 10 standalone M7 markers unchanged (6 Lef58EolKeepOut, 2 Lef5
+QC	slw_su_c__cl92142dac	no	router_drc	router DRC 12
+QC	slw_su_c__cl92142dac	no	die_obligation	ACCEPT-WITH-MARK (DIE-QC 12-11, tile t20_19): pre-existing 10 standalone M7 markers unchanged (6 Lef58EolKeepOut, 2 Lef5
+QC	slw_su_l0__cl1a1c1f8f	no	layout_replace	PD-LINT HIGH: BANK-HUGS-MACRO
+QC	slw_su_l0__cl1e5219ea	yes	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	slw_su_l0__cl1e5219ea	yes	die_obligation	DRC FAIL: 8 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-371903-1796986142); the archived record's DRC 0
+QC	slw_su_l0__cl76fb247e	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE
+QC	slw_su_l1__cla2a78701	yes	die_obligation	DRC FAIL: 11 real markers (fresh drc_truth 12-11, epyc9 SIGN-HQ-DRC/slw_su_l1__cla2a78701/result.json real_candidates 11
+QC	slw_su_l1__clcc9d0155	yes	layout_replace	PD-LINT HIGH: BANK-HUGS-MACRO,CLUMP-AT-PINFACE
+QC	slw_su_l1__clcc9d0155	yes	die_keepout	die keepout violated
+QC	slw_su_l1__clcc9d0155	yes	die_obligation	DRC FAIL: 8 real markers (fresh drc_truth 12-11, SIGN-HQ unit oth-ubuntu-1462120-1796978101); the archived record's DRC 
+QC	sta_cland_w259_s_s6	yes	die_obligation	DRC FAIL: 1 real marker (fresh drc_truth 12-11 17:25:48 PST, SIGNED-DRC-SWEEP2, 8 markers, odb 3f3c7b6b5a00 = the counte
+QC	sta_cland_w515_s_s10	yes	die_obligation	DRC FAIL: 3 real markers (fresh drc_truth 12-11 17:43:25 PST, SIGNED-DRC-SWEEP2, 20 markers, odb b12800051d24 = the coun
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	die_obligation	DRC FAIL: 1 real markers (fresh drc_truth, SIGNED-DRC-SWEEP2, lanes/evidence/SIGNED-DRC-SWEEP2/markers/sta_region_nb0_h1
+QC	tt_ctlm	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,PINFACE-AT-EDGE
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	die_obligation	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record e46215c16f95 db 55128e5
+KV	kv3_head_eighth_e5	yes	die_obligation	signed: counter source unverified (79 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 
+KV	kv3_hg_v1p2	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG; KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate 
+KV	kv3_hg_v1p2	no	router_drc	router DRC 19
+KV	kv3_hg_v1p2	no	old_stack	yes
+KV	kv3_hgi	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3
+KV	kv3_hgi_v1__cl141fc26e	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v1__cl141fc26e	no	old_stack	yes
+KV	kv3_hgi_v1__cl42bc8b12	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v1__cl42bc8b12	no	old_stack	yes
+KV	kv3_hgi_v2__cl2862d491	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v2__cl2862d491	no	old_stack	yes
+KV	kv3_hgi_v2__cle0015330	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v2__cle0015330	no	old_stack	yes
+KV	kv3_hgi_v3	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG
+KV	kv3_hgi_v3	no	old_stack	yes
+KV	kv3_hgi_v4	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v4	no	old_stack	yes
+KV	kv3_hgi_v5	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v5	no	router_drc	router DRC 18
+KV	kv3_hgi_v5	no	old_stack	yes
+KV	kv3_hgi_v6	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v6	no	old_stack	yes
+KV	kv3_hgi_v7	no	layout_replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hgi_v7	no	old_stack	yes
+KV	kv3_hgi_v8	no	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE
+KV	kv3_hgi_v8	no	router_drc	router DRC 21
+KV	kv3_hgi_v8	no	old_stack	yes
+KV	kv3_hroot	no	die_keepout	built with die bays (die_bays.tsv PASS in the record, kit hroot-pad-review/stack13-bay-kit); bay halo not recorded: bays
+KV	kv3_hub_Ei	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL
+KV	kv3_hub_Eo	no	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.
+KV	kv3_hub_Eo	no	router_drc	router DRC 11
+KV	kv3_io_ft	yes	layout_replace	KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)
+KV	kv3_io_ft_v1	yes	layout_replace	KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)
+KV	kv3_pc__cl254f2e73__r872e39b5a	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG
+KV	kv3_pc__cl254f2e73__r872e39b5a	no	router_drc	router DRC 1
+KV	kv3_pc_v1__cl7f648944__r8422a4b86	no	die_obligation	ARCHIVE COPY WAS TRUNCATED (12-11 sweep), RE-ARCHIVED 12-12 by EXPORT-GATE: AGIdock 6_final.odb now 2,083,155,191 bytes 
+KV	kv3_pv_v12e	no	layout_replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)
+KV	kv3_sys_c	no	layout_replace	PD-LINT HIGH: LONG-DATA-LEG; KV outline change 2160x1036.8 -> 4320x1036.8 (gate C3 plan d4d0f9ec2aab)
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	no	slot_fit	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms
+KV	qkd_ectlk_q0	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED
+KV	qkd_ectlk_q0	yes	die_keepout	bays at 2.0 um: built on the epyc7 q0 h15 direct-cfg arm (6 bays, no DIE_BAYS_MACRO_HALO_UM, KV-AREA-HUB 12-09); die obl
+KV	qkd_ectlk_q1	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL
+KV	qkd_ectlk_q1	yes	die_keepout	no bays (built before the bay generator existed): counted record 526342d08f generated 2026-10-31, generator on main 2026
+KV	qkd_ectlk_q1	yes	die_obligation	pending replacement: KV-PV rebuild bb77ad42f448 (built with bays at 2.0 um); the counted signed record stays until the r
+KV	qkd_ectlk_q2	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED
+KV	qkd_ectlk_q2	yes	die_keepout	no bays (built before the bay generator existed): counted record fbdad447fa generated 2026-11-02, generator on main 2026
+KV	qkd_ectlk_q3	yes	layout_replace	PD-LINT HIGH: IO-PINS-BOXED
+KV	qkd_ectlk_q3	yes	die_keepout	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 
+KV	qkd_hr_cdc_ch	yes	die_obligation	signed: counter source verified epyc8:/srv/opentallas-scratch2/claude/SIGN-KV/cdc319/stage2/signoff.json verdict SIGNED 
+KV	qkd_hr_core_prompt	yes	die_obligation	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record 946f696e11d2 db 1fb4ba2
+KV	qkd_hr_core_tx	yes	die_keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built 
+KV	qkd_hr_core_tx	yes	die_obligation	new record 0a5c8270606c (die bays 4, DRC 0, shorts 0, pin audit 3628/3628, 164.16 x 164.16, export 8c919bfd47fff657) is 

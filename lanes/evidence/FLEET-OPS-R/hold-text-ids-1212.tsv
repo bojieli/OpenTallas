@@ -1,0 +1,106 @@
+# RECORDS-HYGIENE 12-12 R48-06/R49-30: ids held by text (merged_drc_gate.hold_ids on the hold text) that are NOT the row's own key. line	key	ids_from_text_recs	ids_from_text_dbs
+316	epyc10:/srv/opentallas-scratch2/claude/LEC-R2/archived_n6_11	0e654ef057c9	
+317	epyc10:/srv/opentallas-scratch2/claude/LEC-R2/archived_n6_11	2237431c07ab	
+318	epyc10:/srv/opentallas-scratch2/claude/LEC-R2/archived_n6_11	62ff9b48a574	
+331	rtx-pro:/home/ubuntu/signed-export-1114/s81/dsfd_node_LLd	6fa0cdaea5f68894	
+332	rtx-pro:/home/ubuntu/signed-export-1114/s81/dsfd_node_LLfd	edb9c0633a0fdc45	
+333	rtx-pro:/home/ubuntu/signed-export-1114/s81/dsfd_node_LLfu	50226227e29fa226	
+466	intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	e161ac9cd3fa	
+467	intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	eb835fea35cd	
+468	epyc2:/srv/opentallas-scratch3/claude/HEAD-TILE-RESIGN/eco_1	63c5115a005f	
+469	epyc2:/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/q	871b33821849	
+470	epyc2:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_	5f0a6e959a94	
+471	epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_	d7634e345491	
+472	epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/q	bc0bf8d41139	
+473	epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/q	963f0492a10e	
+474	epyc9:/srv/opentallas-scratch3/claude/head-ctl-r1/kit4/gen/h	160e7f2877d1	
+496	epyc13:/srv/opentallas-scratch2/claude/QC-R3-LOCKUP/probe_cb	6fb05897d765	
+497	epyc7:/srv/opentallas-scratch2/claude/NEARMISS-1130/kv3_sys_	9a23f9a40630	
+498	epyc7:/srv/opentallas-scratch2/claude/NEARMISS-1130/kv3_sys_	9a23f9a40630	
+519	rtx-pro:/home/ubuntu/signed-export-1114/s81/dsfd_node_NNfd__	620829186c7b	
+520	epyc13:/srv/opentallas-scratch2/claude/S81-NNCORE/x2/kit/sig	620829186c7b	
+524	intel2:/srv/opentallas-scratch2/claude/die-head-89/tile_vh12	74c9d6070f63	
+525	intel1:/srv/opentallas-scratch2/claude/die-head-91/tile_vh12	74c9d6070f63	
+526	epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_B/hd_	d52bb1fde14f	
+527	intel1:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/armA_	81df4d31e58b	
+543	epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/q	6de579230cd2	
+570	epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/s81/c	f13fab10ae67	
+571	epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s	f13fab10ae67	
+572	epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	3905c364dcb5	
+573	epyc13:/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/	d429df74dc4a	
+577	epyc2:/srv/opentallas-scratch2/claude/ss24/q7b2_w_hbm/signof	20937486ecb3	c00d6a8e025e
+595	epyc2:/srv/opentallas-scratch3/claude/codex-hbm-cores-1101/q	02bae422b40f,20937486ecb3	c00d6a8e025e
+596	epyc8:/srv/opentallas-scratch2/scratch3/claude/auto-resign/e	c72dabec9742	f67fb64f45a9
+597	epyc8:/srv/opentallas-scratch3/claude/auto-resign/eco/qwen_c	c72dabec9742	f67fb64f45a9
+598	epyc8:/srv/opentallas-scratch2/claude/WING-NM/s1/ot_s81_bfwi	2c87809913ebd936	
+599	epyc8:/srv/opentallas-scratch2/claude/WING-NM/s2/ot_s81_bfwi	97dbd2fe229e4ef8	
+600	epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	6735901c006f	55bee3298a3e
+601	epyc5:/srv/opentallas-scratch2/claude/codex-kv-wi/routed/qkd	fdeaf2c192ba	649604ee90e8
+602	intel2:/srv/opentallas-scratch2/claude/kvhead-kits-3/cdc319/	fdeaf2c192ba	649604ee90e8
+603	epyc2:/srv/opentallas-scratch3/claude/codex-qc-ecow3-1107/re	5799265f54a1	68815b07d435
+604	epyc2:/srv/opentallas-scratch3/claude/dq90_nl/resign_idleuck	5799265f54a1	68815b07d435
+605	epyc7:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/coll_s	a6c92b49457f	6237e0188a43
+606	epyc2:/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/q	fe703b846518	57933f22d569
+607	epyc2:/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/q	fe703b846518	57933f22d569
+608	epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_c	a5b1f9bde228	aeb22b93217c
+609	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen	a5b1f9bde228	aeb22b93217c
+610	epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	a5b1f9bde228	aeb22b93217c
+611	epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_	728e7f445732	feb104ab8c40
+612	intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	728e7f445732	feb104ab8c40
+613	epyc10:/srv/opentallas-scratch2/claude/nomcap-1118/resign/qw	a95b6eada097	0d46ab35a66d
+614	epyc2:/srv/opentallas-scratch2/claude/FLOW-LECGATE-R1/relec/	5da073942b5a	8bfb0d918733
+615	epyc2:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_	5da073942b5a	8bfb0d918733
+616	epyc2:/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/q	5da073942b5a	8bfb0d918733
+617	epyc5:/srv/opentallas-scratch3/claude/auto-resign/s81/slice_	0d0648910353	a71701b31d3a
+618	epyc6:/srv/opentallas-scratch3/claude/die-s81-70/t42cl4bd_re	ecd62e8fa4e5	3c1d5d7450e3
+619	epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/q	5799265f54a1,ee220f9cf6eb	68815b07d435,b7fa00fc2c8e
+620	epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/q	5799265f54a1,d6f5adaf7a66	5b326fa32668,68815b07d435
+621	epyc13:/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/	5799265f54a1,d429df74dc4a	2ee4fec4c6f1,68815b07d435
+622	epyc13:/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/	189862f2c084,5799265f54a1	121d0cda34fd,68815b07d435
+623	epyc13:/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/	5799265f54a1,7bc1ab657463	5b154c7783e1,68815b07d435
+624	epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/ki	5799265f54a1,672c781243ab	68815b07d435,703c54e918ae
+625	epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	5799265f54a1,eeabfd2efd24	68815b07d435,ee62d6dff15c
+626	epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/	5799265f54a1,7c856ce9b1a0	68815b07d435,ddce3a190e7c
+627	epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen	5799265f54a1,9c80533da34d	6309770e162f,68815b07d435
+629	epyc10:/srv/opentallas-scratch2/claude/ot-jobs/cbx_q10__cl89	9c80533da34d	6309770e162f,68815b07d435
+630	RECORD:38d05ccfc27a/		61d58a295f71
+631	RECORD:7c71191f6e94/		a0a3c821089e
+632	RECORD:25a6cc28fdf5/		94e09c2c2d77
+633	RECORD:56d105a0e32e/		baafcca6cc2b
+634	RECORD:f9d0ad3ed073/		ec7b6d5a6587
+635	RECORD:15c193dcb786/		de788517823e
+636	RECORD:0571ad788f81/		fba3ac39e115
+637	RECORD:fe5cf0efc8b0/		1a4ecfd11cca
+638	RECORD:273349b0ca60/		e8692919ed39
+639	RECORD:f68070040f22/		8cd1735063c3
+640	RECORD:7c9fe7a2c7d7/		207cb0332d28
+641	RECORD:5349d03b4f7c/		bfa23d1f3970
+642	RECORD:f73e270e6f50/		bfa23d1f3970
+654	epyc13:/srv/opentallas-scratch2/claude/QC-NLCORE/eco5c/kit/s	1d3d0ce525dc	
+655	RECORD:2b8090627b37/	1b7a7fc59278	
+666	localhost:/home/ubuntu/signed-export-1114/Qwen_ROM/qfd_tile_	5799265f54a1f7bb	68815b07d435
+667	localhost:/home/ubuntu/signed-export-1114/qwen_compute/sle_s	a5b1f9bde22893b6	aeb22b93217c
+673	intel2:/srv/opentallas-scratch2/claude/kvhead-kits-3/cdc319/	b32acf4886aa,fdeaf2c192ba	
+683	epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_	a04c96fd4176	09b931e5b9bd,68815b07d435
+686	epyc9:/srv/opentallas-scratch/claude/AUTO-CLOSE/ectlk_slew/p	34e7a93c8e9d	
+687	epyc9:/srv/opentallas-scratch/claude/AUTO-CLOSE/ectlk_slew/p	34e7a93c8e9d	
+688	epyc9:/srv/opentallas-scratch/claude/AUTO-CLOSE/ectlk_slew/s	376936d6db4f	
+689	epyc9:/srv/opentallas-scratch2/claude/AUTO-CLOSE/ectlk_slew/	34e7a93c8e9d	
+690	epyc9:/srv/opentallas-scratch2/claude/AUTO-CLOSE/ectlk_slew/	34e7a93c8e9d	
+691	epyc9:/srv/opentallas-scratch2/claude/AUTO-CLOSE/ectlk_slew/	376936d6db4f	
+693	db:01a9f9a7f5c3/	3905c364dcb55099	
+694	db:f6391a15ef35/	2bc1985aa49e8261	
+695	db:334b0adcd025/	8a55001fbab1efae	
+696	db:49e124765134/	04008bd9ed2b4570	
+697	db:a9ecda5b766d/	b1dc34c77b4aaf24	
+698	db:e0f3147ce6b3/	bb15c2c237db7530	
+699	db:ba38d72b2093/	6c1ce92217ce94e1	
+701	db:66611c2915a7/	92b0bbea391d6bfa	
+702	db:939a64383652/	05982b18db4fb8b6	
+705	db:a72ab2fe3641/	c3137ebd747be480	
+706	db:54097dcb1832/	9211217c700f3945	
+707	db:14bda10eadf3/	20fc92c7469b65c7	
+712	db:b4d9b8141ee9/	d242d0ded3796b52	
+862	db:470743d7ac3b/	86f7b47c9f24	
+922	db:94142708f76f/	d31f69ad7728	
+941	db:00d8a27f7482101a50de8e3c63eda7ae259ce8ca54b608f4af0a4a4b2	47c1d39eb3864faf	
