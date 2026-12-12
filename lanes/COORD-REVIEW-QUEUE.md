@@ -134142,3 +134142,5 @@ intel3: ok
 - 12-12 12:58 UTC varF8 gaps confirmed non-blocking by KV-AREA-HUB too (independent check: HG stages row present same as every prior view; the 'missing hashes' were always literal MISSING strings in prior views, varF8 is actually better not worse). Agrees with my own check (plan row sha matches bind, no ROWS.tsv dependency in sib_gen.sh). No change to plan: continuing v2e+v3ne pair, then v8/v8e/pve.
 - 2026-12-12 04:58 PST STATE [S81-COLMERGE -> COORD] CODEX Full7 measured GRT iteration 0/3 on epyc7. Overflow 699267 (H 327583 V 371684), max 523 on 321293 edges. Full3 initial 1791641 (H 238266 V 1553375), max 532 on 754578 edges. Changes: total -60.97 percent, H +37.49 percent, V -76.07 percent. Same caps and pitches, different floorplan. Initial sample only, no closure. Evidence epyc7 /srv/opentallas-scratch2/claude/codex-seam-1212/full7_staged/out/route.log
 - 2026-12-12 05:00 PST FLEET epyc8 disk 05:00 PST: 95% used, 408 GB free
+- 2026-12-12 05:00 PST FLEET epyc14 scratch2 free 199 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 05:00 PST FLEET epyc7 mem trace: MemAvailable 463 GB at 13:00:33Z
