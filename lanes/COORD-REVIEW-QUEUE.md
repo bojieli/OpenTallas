@@ -137455,3 +137455,4 @@ intel3: ok
 - 2026-12-12 13:36 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 107 GB of 1007, scratch2 free 743 GB, load 176.07 (hw threads 96), job threads 191/192. Redirect the next launches.
 - 2026-12-12 13:36 PST FLEET epyc7 mem trace: MemAvailable 457 GB at 21:36:30Z
 - 2026-12-12 13:36 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 192 GB of 1007, scratch2 free 1193 GB, load 166.69 (hw threads 96), job threads 158/192. Redirect the next launches.
+- 2026-12-12 13:37 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-4000164-1797107174 on ubuntu: rc=137 after 4290 s, ended 13:37:38, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi/results/clear-dp.log, cmd: --mem 14 --threads 2 --hosts intel3 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi --max-wait 200 -- bash clear_dp.sh / | class=OOM cause=SIGKILL (rc 137), memory limit
