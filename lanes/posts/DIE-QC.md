@@ -427,3 +427,5 @@
   Ledger note: arrival shifts -8 ps (22 sinks) / +4 ps (5 sinks) are a MODEL (capacitance only, no via/jog R), not an extraction. Open condition: when the die clock tree is next extracted, re-measure the 27 sl_E0_su_c sinks; >15 ps or hold/setup sign change into the lane cores -> tell COORD, revisit seam y. Class A now: 22 of 28 tiles swapped (20 earlier + these two); open t9_17 t2_14 (QC-CLOCK-CD obs_clip), t30_17 t21_17 (QC-CLOCK-GAPS2).
 
 - 21:39 DIE-QC epyc14 scratch2 free 148 GB, falling 17 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
+
+- 22:09 DIE-QC epyc14 scratch2 free 159 GB, falling -21 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
