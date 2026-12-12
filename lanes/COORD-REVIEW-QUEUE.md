@@ -135690,3 +135690,4 @@ intel3: ok
 - 2026-12-12 08:42 PST HOST-DOWN epyc14 since 12-12 16:38 UTC: Connection to 88.216.197.85 port 22 timed out
 - 2026-12-12 08:43 PST HOST-DOWN epyc14 since 12-12 16:38 UTC: Connection to 88.216.197.85 port 22 timed out
 - 2026-12-12 08:44 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1739613-1797093862 on ubuntu: rc=1 after 11 s, ended 08:44:26, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/dsdv/results/east/child/admit.log, cmd: --hosts epyc8 --mem 21 --threads 8 --disk 3 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/dsdv/results/east/child -- bash | class=SETUP cause=sha256sum: original.gds: No such file or directory
+- 2026-12-12 08:44 PST HOST-DOWN epyc14 since 12-12 16:38 UTC: Connection to 88.216.197.85 port 22 timed out
