@@ -54,3 +54,4 @@
 - 2026-12-11 20:23 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-3886334 on tolerant-swine: rc=0 after 32 s, ended 20:23:52, log none, cmd: ot-push-main 
 - 2026-12-12 02:11 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-3592906 on tolerant-swine: rc=0 after 21 s, ended 02:11:23, log none, cmd: ot-push-main 
 - 2026-12-12 06:31 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-3445961 on tolerant-swine: rc=0 after 1044 s, ended 06:31:09, log none, cmd: ot-push-main 
+- 2026-12-12 07:49 PST DONE [fleet-ops-r] ot-push-main otpush-tolerant-swine-2591408 on tolerant-swine: rc=0 after 110 s, ended 07:49:02, log none, cmd: ot-push-main 
