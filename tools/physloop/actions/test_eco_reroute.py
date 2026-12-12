@@ -232,3 +232,19 @@ def test_improved_needs_nothing_added_no_shorts_and_strictly_fewer_markers():
     assert E.pick_improved([mk(edited="")], 90) is None
     best = E.pick_improved([mk(rung="a", check_drc_markers=70), mk(rung="b", check_drc_markers=57), mk(rung="c", check_drc_markers=57)], 90)
     assert best["rung"] == "b"
+
+
+def test_wide_rungs_opt_in_and_order():
+    default = [x[0] for x in E.rung_list(",".join(x[0] for x in E.LADDER))]
+    assert default == ["nets", "box0.5", "box2", "move", "clock"]                      # box4 / box8 are not in the default ladder
+    assert [x[0] for x in E.rung_list("box8,box4,box2,nets")] == ["nets", "box2", "box4", "box8"]   # ladder order, not spec order
+    assert dict((n, m) for n, _, m in E.rung_list("box4,box8")) == {"box4": 4.0, "box8": 8.0}
+    assert [x[1] for x in E.rung_list("box4,box8")] == ["box", "box"]
+    assert E.rung_list("nope") == []
+
+
+def test_refused_truth_note_wide_rung():
+    n = E.refused_truth_note("box8", 6, 0)
+    assert "box8" in n and "6 standalone markers added" in n and "real 0" in n and "stays REFUSED" in n and "rung_box8/edited.odb" in n and "DRC clean" in n
+    assert "not clean" in E.refused_truth_note("box8", 6, 2)
+    assert "NOT MEASURED" in E.refused_truth_note("box4", 1, -1)

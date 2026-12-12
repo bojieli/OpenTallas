@@ -33,6 +33,27 @@ MAX_MARKERS = 50
 CLASSES = ("DRC-RESIDUAL", "DRC-PG", "DRC-VIEW-PIN")
 ROUTED = ("6_final.odb", "5_2_route.odb", "5_route.odb")
 LADDER = [("nets", "nets", 0.0), ("box0.5", "box", 0.5), ("box2", "box", 2.0), ("move", "move", 0.5), ("clock", "nets", 0.0)]
+# WIDE BOX RUNGS (QC-SWEEP-FIX 12-12, COORD): box4 / box8 rip every signal net within 4 / 8 um of a marker.  OPT-IN: they are NOT in the default --rungs
+# (LADDER is the default ladder); name them in --rungs to use them, e.g. --rungs nets,box0.5,box2,box4,box8.  They run after box2 and before move/clock.
+# The 8 um rung can ADD standalone check_drc markers (router status stays REFUSED, 'added vs seed' > 0) while a fresh whole-database drc_truth says real 0
+# (sta_cland_w515_s_s10: box4 left 1 real marker, box8 removed it and added 6 artifact-class standalone markers).  The judge is a fresh drc_truth of
+# rung_box8/edited.odb, never the REFUSED status alone; the tool prints that drc_truth number for the wide rungs (refused_truth_note).
+WIDE_RUNGS = [("box4", "box", 4.0), ("box8", "box", 8.0)]
+ALL_RUNGS = LADDER[:3] + WIDE_RUNGS + LADDER[3:]
+
+
+def rung_list(spec):
+    """--rungs spec (comma list) -> [(name, mode, margin_um)] in ladder order, wide rungs only when named"""
+    names = [x for x in spec.split(",") if x]
+    return [x for x in ALL_RUNGS if x[0] in names]
+
+
+def refused_truth_note(name, added, real):
+    """the line for a wide rung that cleared every original marker with no router DRV and no short but ADDED standalone markers"""
+    if real < 0:
+        return "ECO_WIDE rung %s: %d standalone markers added vs seed, fresh drc_truth NOT MEASURED: status stays REFUSED" % (name, added)
+    return ("ECO_WIDE rung %s: %d standalone markers added vs seed, fresh drc_truth real %d: tool status stays REFUSED; the judge is a fresh "
+            "drc_truth of rung_%s/edited.odb (real %s)" % (name, added, real, name, "0 = DRC clean" if real == 0 else ">0 = not clean"))
 
 
 def sha(p):
@@ -391,7 +412,7 @@ def cmd_run(a):
     else:
         status, reason = "REFUSED", "STUCK"
         best_db, best_n = seed, len(originals)
-        for name, mode, margin in [x for x in LADDER if x[0] in a.rungs.split(",")]:
+        for name, mode, margin in rung_list(a.rungs):
             d = work / ("rung_" + name)
             d.mkdir(exist_ok=True)
             write_marks(d / "marks.tsv", targets)
@@ -424,6 +445,15 @@ def cmd_run(a):
             (d / "in.odb").unlink()
             print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d (of %s), geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), acct_basis, shorts, p["session"]), flush=True)
             truth_ok = True
+            if name in dict((w[0], w) for w in WIDE_RUNGS) and drvs == 0 and not orig_left and shorts == 0 and added_n > 0:
+                try:
+                    wtr = drc_truth.run(d / "edited.odb", kit.image, a.threads, a.mem)
+                    p.update(drc_truth={k: v for k, v in wtr.items() if k != "real_first"}, real_candidates=wtr["real_candidates"])
+                    wreal = wtr["real_candidates"]
+                except Exception as exc:  # noqa: BLE001 - not measured is never a pass
+                    p.update(drc_truth_error="%s: %s" % (type(exc).__name__, str(exc)[:160]), real_candidates=-1)
+                    wreal = -1
+                print(refused_truth_note(name, added_n, wreal), flush=True)
             if drvs == 0 and added_n == 0 and not orig_left and shorts == 0:
                 # DRC-TRUTH 12-08: an ABSOLUTE count of the edited database; a pass needs 0 real candidates (class A / B artifacts are not)
                 try:
