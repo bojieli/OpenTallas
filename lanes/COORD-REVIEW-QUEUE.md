@@ -137448,3 +137448,6 @@ intel3: ok
 - 2026-12-12 13:30 PST FLEET epyc8 disk 13:30 PST: 98% used, 151 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 13:30 PST FLEET epyc14 scratch2 free 160 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 13:30 PST FLEET load table: 2026-12-12T21:30:13Z | intel2 150.06/112 347GB free disk 86% used | epyc7 89.81/96 477GB free disk 97% used | epyc8 110.93/96 259GB free disk 98% used | epyc9 184.69/96 122GB free disk 90% used | epyc10 158.75/96 203GB free disk 84% used | epyc13 50.96/96 666GB free disk 88% used | epyc14 58.91/96 151GB free disk 98% used | intel3 148.62/112 214GB free disk 90% used
+- 2026-12-12 13:30 PST FLEET epyc7 mem trace: MemAvailable 481 GB at 21:30:37Z
+- 2026-12-12 13:30 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t39 5_2_route [DRT] epyc8: iteration-3 violations 5025 (> 1500); render host-unfit: /srv/opentallas-scratch2 has 150 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
