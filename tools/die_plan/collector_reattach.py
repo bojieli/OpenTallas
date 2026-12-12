@@ -300,6 +300,8 @@ def main(argv=None):
     ap.add_argument("--repick-over-reach", action="store_true",
                     help="also re-pick, at the same depth, the over-reach sources of types whose tree is unchanged "
                          "(BASE may be the CAND plan itself)")
+    ap.add_argument("--allow-unchanged", action="store_true",
+                    help="with --types: do not fail (rc 3) when a named type is unchanged / not in the plan")
     ap.add_argument("--sidecar", nargs=2, metavar=("SIDECAR_IN", "SIDECAR_OUT"))
     a = ap.parse_args(argv)
     rb = Path(a.cand).read_bytes()
@@ -318,6 +320,18 @@ def main(argv=None):
     except ValueError as e:
         print(f"COLLECTOR_REATTACH FAIL {e}")
         return 1
+    # R48-F032 (STACK-TOOLS 12-12): a named type that was not changed (tree equal to BASE, nothing over reach to re-pick, or not in
+    # the plan at all) must not read as PASS: rc 3 "no change", nothing written but the report (DIE-S81-KV t40: PASS with
+    # reattached {} and sidecar_changed {} changed nothing).
+    if a.types and not a.allow_unchanged:
+        named = {t for t in a.types.split(",") if t}
+        unchanged = sorted(named - set(rep["reattached"]))
+        if unchanged:
+            notin = sorted(t for t in unchanged if t not in (cand.get("partition_types") or {}))
+            Path(a.report).write_text(json.dumps(dict(rep, verdict="NO-CHANGE", unchanged=unchanged, not_in_plan=notin), indent=1) + "\n")
+            print(f"COLLECTOR_REATTACH NO-CHANGE named type(s) not changed: {unchanged}" + (f" (not in the plan: {notin})" if notin else "")
+                  + "; nothing written (use --allow-unchanged to accept)")
+            return 3
     if rep["over"]:
         Path(a.report).write_text(json.dumps(dict(rep, verdict="FAIL"), indent=1) + "\n")
         print(f"COLLECTOR_REATTACH FAIL sources over {a.reach_um:g} um: {rep['over']}")
