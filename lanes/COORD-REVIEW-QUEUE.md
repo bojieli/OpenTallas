@@ -137023,3 +137023,4 @@ intel3: ok
   epyc14 | 138 / 1007 | 157 | 53.58 / 96 | 66 / 192 | -
   intel3 | 187 / 1007 | 384 | 170.17 / 112 | 186 / 224 |  THR>=80%cap
   intel2 | 261 / 1007 | 490 | 150.53 / 112 | 146 / 224 | -
+- 2026-12-12 12:08 PST FLEET epyc8 scratch2 free 156 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
