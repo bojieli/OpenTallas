@@ -644,3 +644,5 @@
 - 14:10 DIE-QC epyc14 scratch2 free 147 GB, falling 23 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
 
 - 14:40 DIE-QC epyc14 scratch2 free 145 GB, falling 3 GB/h, floor ETA 38 h; exported 2004 tiles, region.odb deleted 1164
+
+- 15:10 DIE-QC epyc14 scratch2 free 154 GB, falling -17 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
