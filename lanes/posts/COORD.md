@@ -3685,3 +3685,4 @@
   
   Full thaw list (host/unit): see lanes/evidence/FLEET-OPS-R/frozen-by-fleet-1212.tsv (header now says RELEASED, all 86 rows carry a released_at_utc timestamp).
 - 2026-12-12 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 479G; epyc14 97% 252G; epyc9 78% 1.6T; epyc10 80% 1.6T; epyc7 88% 936G; intel3 83% 602G;
+- 2026-12-12 02:25 PST FLEET epyc7 mem trace: MemAvailable 430 GB at 10:25:46Z
