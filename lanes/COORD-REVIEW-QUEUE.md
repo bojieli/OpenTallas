@@ -133949,3 +133949,13 @@ intel3: ok
 - 2026-12-12 04:04 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 275 GB of 1007, scratch2 free 1428 GB, load 180.31 (hw threads 96), job threads 170/192. Redirect the next launches.
 - 2026-12-12 04:04 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-577603-1797075015 on loved-redfish: rc=1 after 2083 s, ended 12:04:50, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/coll_ftm/run.log, cmd: --die --mem 24 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/coll_ftm -- python3 -I /srv/opentallas-scra | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: ot-heavy: die class: container memory cap 192G (--mem 64GDRC_TRUTH markers 234 clas | evidence=./run.log: ot-run: epyc7 admits 142 GB (avail 293, reserve 0, fresh 0, peak 286.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 116/96 running 25 disk 855 GB ./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/8fe828339da6 (cur
 - 2026-12-12 04:05 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 98 GB of 1007, scratch2 free 581 GB, load 198.95 (hw threads 112), job threads 226/224. Redirect the next launches.
+- 2026-12-12 04:05 PST FLEET HOSTS TABLE 2026-12-12 04:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 324 / 1007 | 852 | 114.89 / 96 | 117 / 192 | -
+  epyc8 | 334 / 1007 | 432 | 96.97 / 96 | 100 / 192 | -
+  epyc9 | 294 / 1007 | 1446 | 137.98 / 96 | 139 / 192 | -
+  epyc10 | 275 / 1007 | 1428 | 180.31 / 96 | 170 / 192 |  THR>=80%cap
+  epyc13 | 519 / 1007 | 1112 | 92.11 / 96 | 80 / 192 | -
+  epyc14 | 120 / 1007 | 153 | 63.95 / 96 | 67 / 192 | -
+  intel3 | 98 / 1007 | 581 | 198.95 / 112 | 226 / 224 | MEM<100GB THR>=80%cap
+  intel2 | 250 / 1007 | 578 | 109.32 / 112 | 119 / 224 | -
