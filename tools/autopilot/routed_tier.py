@@ -177,6 +177,16 @@ def kit_hooks_gate(rec):
     return False, "kit hooks: " + why
 
 
+def _scan_size_text(rec):
+    rec = rec if isinstance(rec, dict) else {}
+    scan = (rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}
+    wh = scan.get("die_um") if isinstance(scan, dict) else None
+    try:
+        return "%gx%g" % (float(wh[0]), float(wh[1])) if wh else ""
+    except (TypeError, ValueError, IndexError):
+        return ""
+
+
 def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
@@ -189,7 +199,8 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
                power=ev["power"], power_label="EXTRACTED", tt_ps=ev["tt_ps"], ff_ps=ev["ff_ps"],
                merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
                signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False,
-               generated=str((rec or {}).get("generated") or ""))     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
+               generated=str((rec or {}).get("generated") or ""),
+               scan_die_um=_scan_size_text(rec))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
 
     def done(reason):
         if out["signed_off"]:
@@ -780,7 +791,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um")
 
 
 def to_tsv(items):

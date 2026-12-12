@@ -458,6 +458,19 @@ def column_deck(lanes):
 WITHDRAWN_TEXT = "landing/deck result withdrawn: wrong core build, rerun pending (MDRC-CORES)"
 
 
+def outline_said(routed_tier, outlines, r):
+    """EXPORT-GATE 12-12 (proposal, R49-21 follow-up): the outline verdict of a tally row.  A database whose size is on record (pin sweep, DB-OUTLINE)
+    is judged by it; otherwise by the cited record's OWN short-scan die size (row scan_die_um "WxH"), so an unread database no longer passes a
+    mismatch unseen.  No size anywhere stays "UNREAD" (not a mismatch: nothing to compare)."""
+    wh = None
+    try:
+        wh = tuple(float(x) for x in str(r.get("scan_die_um") or "").split("x")) or None
+        wh = wh if wh and len(wh) == 2 else None
+    except ValueError:
+        wh = None
+    return routed_tier.outline_verdict(outlines, r["die"], r["unit"], r.get("odb_sha256") or "", wh)
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
@@ -468,7 +481,7 @@ def apply(rows, lanes):
     import routed_tier                                      # an alias-credited unit is judged against its own slot
     outlines = routed_tier.load_outlines(lanes)
     for r in rows:
-        said = routed_tier.outline_verdict(outlines, r["die"], r["unit"], r.get("odb_sha256") or "")
+        said = outline_said(routed_tier, outlines, r)
         if said.startswith("MISMATCH") and r.get("stage1") == "yes":
             r.update(stage1="no", blocker="OUTLINE " + said)
     owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
