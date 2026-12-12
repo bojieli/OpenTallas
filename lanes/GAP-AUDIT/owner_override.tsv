@@ -1,10 +1,10 @@
 # COORD 12-11: per-unit owner / class overrides read by gap_audit.py from hub posts (source column). die	unit_glob	class_override	lane	agent_id	fix_running	next_action	source
-S81	ot_s81sl_leaf__t52		S81-GRT-OVERFLOW		yes	arm m52d (south-wall move) running on epyc10, bind unit oth-ubuntu-2242753-1797012549; read its GRT overflow, then t33 follows	posts/S81-GRT-OVERFLOW.md 12-11
-S81	ot_s81sl_leaf__t33		S81-GRT-OVERFLOW		no	no arm launched: plan-only arm ve_m +54 um (south wall) follows the t52 m52d result	posts/S81-GRT-OVERFLOW.md 12-11
-S81	ot_s81sl_leaf__t36		S81-GRT-OVERFLOW + S81-EGRESS-BIND		no	strict bind of the t36 plan fails on collector egress (stale sidecar root); S81-EGRESS-BIND fix plan_keyed_root under test on a q5 copy; then S81-GRT-OVERFLOW builds the GRT arm	posts/S81-GRT-OVERFLOW.md 12-11; posts/S81-EGRESS-BIND.md
-S81	ot_s81sl_leaf__t61		S81-GRT-OVERFLOW		no	no arm launched; S81-GRT-OVERFLOW lists t61 as an owned type (overflow 59233, NEXT_ITERATION fix none): owner to post its arm	posts/S81-GRT-OVERFLOW.md 12-11
-S81	ot_s81sl_leaf__t22		S81-GRT-OVERFLOW + PLACE-S81-LEAF	aa015053fa15943ba	yes	arms m22a and m22d running on epyc10 (bind units oth-ubuntu-2598181-1797013454, oth-ubuntu-2598145-1797013454); read their GRT overflow	posts/S81-GRT-OVERFLOW.md 12-11
-S81	ot_s81sl_leaf__t46		S81-GRT-OVERFLOW + PLACE-S81-LEAF	aa015053fa15943ba	no	not touched; waits for the t22 pair result (same wall-move class)	posts/S81-GRT-OVERFLOW.md 12-11
+S81	ot_s81sl_leaf__t52		S81-WIDEN-BIND	a59551a93e7971113		S81-WIDEN-BIND checks m52d route, scan, PG and export status.	R52 12-12 posts/S81-WIDEN-BIND 06:52 UTC (m52d detail route 337501)
+S81	ot_s81sl_leaf__t33		PLACE-S81-LEAF	aa015053fa15943ba		PLACE-S81-LEAF checks st33-m33b short scan, PG and export status.	R52 12-12 posts/PLACE-S81-LEAF:449 (st33-m33b)
+S81	ot_s81sl_leaf__t36		PLACE-S81-LEAF	aa015053fa15943ba		PLACE-S81-LEAF reviews bn36e GRT overflow 13362 with WIDEN after the egress bind passed.	R52 12-12 posts/PLACE-S81-LEAF:449 (bn36e, WIDEN also tested)
+S81	ot_s81sl_leaf__t61		PLACE-S81-LEAF	aa015053fa15943ba		PLACE-S81-LEAF checks w61b stale banks and scan before any export decision.	R52 12-12 posts/PLACE-S81-LEAF:449 (w61b probe)
+S81	ot_s81sl_leaf__t22		PLACE-S81-LEAF	aa015053fa15943ba		PLACE-S81-LEAF checks the 974 overflow private wall result against the production plan before any route decision.	R52 12-12 posts/PLACE-S81-LEAF:442,466 (claim, wall probe 974)
+S81	ot_s81sl_leaf__t46		PLACE-S81-LEAF	aa015053fa15943ba		PLACE-S81-LEAF checks the 686 overflow private wall result against the production plan before any route decision.	R52 12-12 posts/PLACE-S81-LEAF:442,471 (claim, wall probe 686)
 KV	kv3_hg		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example kv3_hg_v1p5 (owner rule); then rebuild with the KV-CLAND-BAND halo-clear rects	posts/KV-HG-REBUILD.md 12-11 11:25
 KV	kv3_hg_v1__*		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example kv3_hg_v1p5 (owner rule); then rebuild with the KV-CLAND-BAND halo-clear rects	posts/KV-HG-REBUILD.md 12-11 11:25
 KV	kv3_hg_v1p3__*		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example kv3_hg_v1p5 (owner rule); then rebuild with the KV-CLAND-BAND halo-clear rects	posts/KV-HG-REBUILD.md 12-11 11:25
@@ -12,21 +12,21 @@ KV	kv3_hg_v1p4		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example
 KV	kv3_hg_v1p6		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example kv3_hg_v1p5 (owner rule); then rebuild with the KV-CLAND-BAND halo-clear rects	posts/KV-HG-REBUILD.md 12-11 11:25
 KV	kv3_hg_v3		KV-HG-REBUILD	a1a5c82194d1b7ff6	no	siblings wait for the example kv3_hg_v1p5 (owner rule); then rebuild with the KV-CLAND-BAND halo-clear rects	posts/KV-HG-REBUILD.md 12-11 11:25
 KV	kv3_hg_v1p5		KV-HG-REBUILD	a1a5c82194d1b7ff6	yes	example running on intel3 (oth-ubuntu-1251070-1797016372, from floorplan); read 3_3 for OT_CLAND band errors	posts/KV-HG-REBUILD.md 12-11 11:25
-KV	kv3_hub_Wi		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_hub_Wo		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v12e		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v2		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v2n		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v3		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v3e		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v4e		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v4ne		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v5e		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v5n		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v5ne		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v6		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v7		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
-KV	kv3_pv_v7e		KV-AREA-HUB + KV-CLAND-BAND	ae4d82f17a5be4210 / a577a69f59f4cc045		varF4 view (repair_offmargin_bands then repair_halo_bands, main 9ebc5881d782; 126 bands in 28 types resolved at plan level) not ready: KV-AREA-HUB builds varF4, then KV-PVPC kit	posts/KV-CLAND-BAND.md 12-11 14:30 UTC halo scan
+KV	kv3_hub_Wi		PLACE-KV	acdb27707c54ff57f		PLACE-KV checks paused kit identity and disposition against the current hub plan.	R52 12-12 posts/KV-PVPC:112,121 / PLACE-KV:289 (4168762 paused placement kit)
+KV	kv3_hub_Wo		KV-AREA-HUB	ae4d82f17a5be4210		KV-AREA-HUB reconciles the new hub plan with PLACE-KV. Check the old routed snapshot separately for shorts and export eligibility.	R52 12-12 posts/KV-PVPC:162 / KV-AREA-HUB 04:23 PST (hub plan rebuild, PLACE-KV kit)
+KV	kv3_pv_v12e		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:289 (varF8 epyc7 launch)
+KV	kv3_pv_v2		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:289 (varF8 epyc7 launch)
+KV	kv3_pv_v2n		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:289 (varF8 epyc7 launch)
+KV	kv3_pv_v3		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:289 (varF8 epyc7 launch)
+KV	kv3_pv_v3e		KV-PVPC	af248df0ddab492f9		KV-PVPC checks the exact paused kit and placed hop evidence before release.	R52 12-12 posts/KV-PVPC:289 (886719 CTS pause)
+KV	kv3_pv_v4e		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:289 (varF8 epyc7 launch)
+KV	kv3_pv_v4ne		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:285 (varF8 epyc8 launch)
+KV	kv3_pv_v5e		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:285 (varF8 epyc8 launch)
+KV	kv3_pv_v5n		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:285 (varF8 epyc8 launch)
+KV	kv3_pv_v5ne		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:285 (varF8 epyc8 launch)
+KV	kv3_pv_v6		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:285 (varF8 epyc8 launch)
+KV	kv3_pv_v7		KV-PVPC	af248df0ddab492f9		KV-PVPC tracks the existing sibP6 job separately. Keep varF8 replacement held pending margin 25 / hop 275 resolution.	R52 12-12 posts/KV-PVPC:193,277 (sibP6 route)
+KV	kv3_pv_v7e		KV-PVPC	af248df0ddab492f9		KV-PVPC tracks the paused sibP6 kit. Keep varF8 replacement held pending margin 25 / hop 275 resolution.	R52 12-12 posts/KV-PVPC:287,277 (4132552 hop hold)
 S81	ot_s81sl_leaf__t47	S81-GOAL-DONE-NOT-DEAD				detail route resumed by S81-DEAD-RESUME (oth-ubuntu-2426038-1797012995); GRT overflow 850 is above the residual rule	posts/S81-DEAD-RESUME.md 12-11
 S81	ot_s81sl_leaf__t69	S81-GOAL-DONE-NOT-DEAD			no	5_1_grt.odb 12-08, logs deleted; replaced by PLACE-S81-LEAF nd3-t69-1210	posts/S81-DEAD-RESUME.md 12-11
 S81	ot_s81sl_leaf__t54__cl706d9749	S81-GOAL-DONE-NOT-DEAD				replaced by e54-court (GRT overflow 0); detail route running oth-ubuntu-2512885-1797013217	posts/S81-DEAD-RESUME.md 12-11
@@ -65,3 +65,26 @@ KV	kv3_hg_v1p3__r838481cd7	SUPERSEDED	KV-HG-DEAD	a4bb93f666a86644f	no	superseded
 KV	kv3_hg_v1p3__r8c662a835	SUPERSEDED	KV-HG-DEAD	a4bb93f666a86644f	no	superseded by the kv3_hg_v1p5 sibF5c rebuild (14-layer PDN, pre-halo-clear); previous owner KV-HG-REBUILD a1a5c82194d1b7ff6 is dead; details in posts/KV-HG-DEAD.md 03:55 UTC	KV-HG-DEAD 12-12
 KV	kv3_hg_v1p4	SUPERSEDED	KV-HG-DEAD	a4bb93f666a86644f	no	superseded by the kv3_hg_v1p5 sibF5c rebuild (14-layer PDN, pre-halo-clear); previous owner KV-HG-REBUILD a1a5c82194d1b7ff6 is dead; details in posts/KV-HG-DEAD.md 03:55 UTC	KV-HG-DEAD 12-12
 KV	kv3_hg_v1p6	SUPERSEDED	KV-HG-DEAD	a4bb93f666a86644f	no	superseded by the kv3_hg_v1p5 sibF5c rebuild (14-layer PDN, pre-halo-clear); previous owner KV-HG-REBUILD a1a5c82194d1b7ff6 is dead; details in posts/KV-HG-DEAD.md 03:55 UTC	KV-HG-DEAD 12-12
+# COORD R52 12-12: exact owner only. Retain probe class, live-job detection and class action. Post references use hub line numbers or times.
+S81	bk_sel__t2		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:511 (BK2 convergence)
+S81	col_h9_r0_p1__t1__pv697f40c9		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:369 (p1 route 6b79c205c15e)
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:419 (fixed-tool record rebuild)
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:385 (record link)
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:385 (record link)
+S81	col_h9_r0_p5__t1__pv5c8f2166		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:390 (fixed-tool backlog)
+S81	col_h9_r1__t1__cl49d7a23e__pv4593e8e5		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:390 (family example gate)
+S81	col_h9_r1__t1__cl49d7a23e__pv637e5d47		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:390 (fixed-tool backlog)
+S81	col_h9_r1__t1__clf32cde8d__pv387d6579		COL-CREDIT	affd94c22186a5ed6			R52 12-12 posts/COL-CREDIT:390 (MDRC hold)
+S81	dsdv_slice_lepe_mu_C__t1		S81-DSDV-REBUILD	a86d64e6c814b1383			R52 12-12 posts/S81-DSDV-REBUILD:44 (le.rvnh stop, stack13 rebuild)
+S81	gunit__t1		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:511 (pending export)
+KV	kv3_hub_C		PLACE-KV	acdb27707c54ff57f		PLACE-KV checks the Wi/Wo example before hub_C rebuild.	R52 12-12 posts/PLACE-KV:289 / KV-PVPC:243 (explicit hub_C owner)
+KV	kv3_pc__cl254f2e73__r8b421e514		KV-PVPC	af248df0ddab492f9			R52 12-12 posts/KV-PVPC:184 / OWNER-ALIAS.tsv (PC record, AUTO-CLOSE snapshot)
+S81	ot_s81sl_kv_leaf__t2		S81-WIDEN-BIND	a59551a93e7971113			R52 12-12 posts/S81-WIDEN-BIND 09:10 UTC (2434103 bind, epyc9 kit)
+S81	ot_s81sl_leaf__t29		S81-WIDEN-BIND	a59551a93e7971113			R52 12-12 posts/PLACE-S81-LEAF:305 (chanJ, st29-t2)
+S81	ot_s81sl_leaf__t3		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/PLACE-S81-LEAF:439 (wt3-1210 rebuild)
+S81	ot_s81sl_leaf__t5		S81-WIDEN-BIND	a59551a93e7971113			R52 12-12 posts/PLACE-S81-LEAF:305 (st5-t2r)
+S81	ot_s81sl_leaf__t7		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/PLACE-S81-LEAF:325 (nd3-t7-1210 plan)
+S81	ot_s81sl_leaf__t75		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/S81-WIDEN-BIND:351 (own arms, wave 3319165)
+S81	ot_s81sl_leaf__t8		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/PLACE-S81-LEAF:380 (fd-t8 reach handoff)
+S81	svc_hi_dsdv_svc_rs__t3		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:485 (T3W overflow 34239)
+S81	svc_lo_dsdv_svc_rs__t2		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:477 + OWNER-ALIAS.tsv / COORD:3300 (S81-SVC alias, held wave 3993615)
