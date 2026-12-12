@@ -4178,3 +4178,4 @@
 - 2026-12-12 11:10 PST FLEET epyc14 scratch2 free 165 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 11:15 PST FLEET epyc7 mem trace: MemAvailable 284 GB at 19:15:59Z
 - 2026-12-12 11:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.43 avg60=18.78; load 62.21
+- 2026-12-12 11:17 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.

@@ -136873,3 +136873,4 @@ FAILED [AUTOPILOT a0e5e3928335] 2026-12-12 10:47:31 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc10 pid 564035 185 h lane PV-JSRC (last post 185 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 181 h lane TOOL-SINKLAT (last post 179 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 180 h lane TOOL-SINKLAT (last post 179 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-12 11:17 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
