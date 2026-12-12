@@ -3617,3 +3617,4 @@
 - 2026-12-12 01:30 PST FLEET epyc8 disk 01:30 PST: 94% used, 480 GB free
 - 2026-12-12 01:30 PST FLEET epyc14 scratch2 free 153 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 01:31 PST FLEET epyc7 mem trace: MemAvailable 514 GB at 09:31:02Z
+- 2026-12-12 01:31 PST FLEET die-memwatch: intel3 MemAvailable 7% (77 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-163916-1797013677;ot-heavy-exit oth-ubuntu-163936-1797013677;ot-heavy-exit oth-ubuntu-4132979-1797034278;ot-heavy-exit oth-ubuntu-510620-1797035718;]; largest resident containers: prd-s2eco-dp_sle_sc_v2-1519671 53.56GiB;prd-s2eco-dp_slw_sc_v2-943218 53.6GiB;prd-s2eco-dp_sle_stm_v2__cl55be2264-4058063 47.7GiB;prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3461811 47.26GiB;prd-s2eco-dp_sle_sc_v2-2249787 54.97GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
