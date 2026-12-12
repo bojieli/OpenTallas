@@ -137797,3 +137797,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-12 15:28 PST FLEET epyc7 mem trace: MemAvailable 513 GB at 23:28:20Z
