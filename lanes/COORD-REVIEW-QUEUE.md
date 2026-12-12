@@ -132139,3 +132139,4 @@ Fresh drc_truth (unit oth-ubuntu-2783511-1797055495, epyc7, tool df4946754fa0): 
 - 2026-12-11 22:15 PST HOST-DOWN epyc13 since 12-12 06:10 UTC: timeout
 - 2026-12-11 22:15 PST SMELL [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 kit-class(es): tt_ctlm s2close.queue [SILENT] epyc14: log silent 1.0 h (> 1 h); render epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/tt_ctlm/attempt_2/gen/tt_ctlm/smell_review/s2close.queue-1211-2215PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-11 22:16 PST HOST-UP epyc13 after 5 min
