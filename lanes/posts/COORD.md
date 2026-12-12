@@ -4188,3 +4188,4 @@
 - 2026-12-12 11:20 PST FLEET epyc14 scratch2 free 164 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 11:21 PST FLEET epyc7 mem trace: MemAvailable 326 GB at 19:21:36Z
 - 2026-12-12 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 147G; epyc14 98% 164G; epyc9 89% 795G; epyc10 83% 1.3T; epyc7 96% 340G; intel3 89% 396G;
+- 2026-12-12 11:27 PST FLEET epyc7 mem trace: MemAvailable 345 GB at 19:27:13Z
