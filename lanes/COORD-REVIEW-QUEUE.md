@@ -136494,3 +136494,4 @@ intel3: ok
   Both groups are in intel2:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/qc-private-edits.zip including source/trial hashes, Tcl fragments and timing tables.
 - 2026-12-12 09:26 PST FLEET epyc7 MemAvailable 125 GB < 150: PAUSED 2399288b6d57 otc-703968-11440 1.6 GB started 2026-12-12T17:25:38.854832916Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:26 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on epyc7 wrote 248 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-12 09:26 PST HOST-UP epyc14 after 18 min
