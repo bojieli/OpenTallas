@@ -137581,3 +137581,4 @@ intel3: ok
   - epyc7 pid 1985335 184 h lane TOOL-SINKLAT (last post 182 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 183 h lane TOOL-SINKLAT (last post 182 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-12 14:17 PST DONE 14:17 hourly: 639 any / 495 current (+0 / +0 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-12 14:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=4.51 avg60=5.59; load 84.28

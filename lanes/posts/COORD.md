@@ -4326,3 +4326,4 @@
 - 2026-12-12 14:10 PST FLEET epyc7 mem trace: MemAvailable 457 GB at 22:10:16Z
 - 2026-12-12 14:10 PST FLEET epyc8 scratch2 free 152 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-12 14:15 PST FLEET epyc7 mem trace: MemAvailable 493 GB at 22:15:56Z
+- 2026-12-12 14:18 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=4.51 avg60=5.59; load 84.28
