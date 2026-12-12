@@ -3485,3 +3485,4 @@
 - 2026-12-11 22:19 PST FLEET epyc7 mem trace: MemAvailable 631 GB at 06:19:06Z
 - 2026-12-11 22:20 PST FLEET epyc8 disk 22:20 PST: 94% used, 502 GB free
 - 2026-12-11 22:20 PST FLEET epyc14 scratch2 free 157 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 22:24 PST FLEET epyc9 mem trace 06:24:04 epyc9 MemAvailable/chainSb-running/paused: 163.5 7 7
