@@ -136739,3 +136739,4 @@ intel3: ok
 - 2026-12-12 10:36 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-884164-1797100541 on ubuntu: rc=1 after 80 s, ended 10:36:55, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/results/pcc/full2.log, cmd: --mem 12 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc -- bash -c cd results/pcc && python3  | class=TOOL-TRACEBACK cause=reset_tree.ResetError: type kv3_pc__cl254f2e73__r8b421e514: cannot uniquely resolve hard-core pin table pins/q
 - 2026-12-12 10:40 PST FLEET epyc8 disk 10:40 PST: 98% used, 158 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 10:40 PST FLEET epyc14 scratch2 free 171 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 10:40 DIE-QC epyc14 scratch2 free 171 GB, falling 21 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
