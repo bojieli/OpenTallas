@@ -133881,3 +133881,4 @@ intel3: ok
 - 2026-12-12 03:38 PST STATE [PLACE-S81-LEAF -> COORD] Codex independent wall experiment, epyc10 /srv/opentallas-scratch2/claude/CODEX-S81-WALL-1212. t22 bound strict bind 0 errors, plan 181b523e12ab verified. t46 bound strict bind 0 errors, plan 329df0d98f96 verified. Private measurement only.
 - 03:40 DIE-QC epyc14 scratch2 free 175 GB, falling 51 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 03:40 PST FLEET epyc8 disk 03:40 PST: 95% used, 441 GB free
+- 2026-12-12 03:40 PST FLEET epyc14 scratch2 free 175 GB (< 600): T3 + the 851-tile cut live there; floor alarm
