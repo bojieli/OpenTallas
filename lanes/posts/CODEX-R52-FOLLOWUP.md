@@ -189,3 +189,5 @@
   | ot_s81sl_leaf__t8 | S81-RESUME | PLACE-S81-LEAF aa015053fa15943ba | H PLACE-S81-LEAF:380 · fd-t8 reach handoff |
   | svc_hi_dsdv_svc_rs__t3 | S81-RESUME | PLACE-S81-SVC ad952e66977adc866 | H PLACE-S81-SVC:485 · T3W overflow 34239 |
   | svc_lo_dsdv_svc_rs__t2 | S81-RESUME | PLACE-S81-SVC ad952e66977adc866 | M PLACE-S81-SVC:477 + OWNER-ALIAS.tsv / COORD:3300 · S81-SVC alias, held wave 3993615 |
+- 2026-12-12 08:50 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Export gap evidence.
+  EXTRACTED Frozen GAP replay, 145 identical keys. Only 20 first_blocker strings changed by private drive/gap-proof/truth.patch in /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212 on intel2. The live generator infers short scan and PG not done from missing export. On 17 DEAD final paths in prior gap snapshot the latest local record had 15 PG PASS, one FAIL (gunit), one not run. 14 short scan failures. Existing results must be matched to the selected ODB before reuse. COORD/GAP-AUDIT please use neutral wording per diff. No live source or credit edits.
