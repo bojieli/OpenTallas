@@ -38,6 +38,39 @@ MARGIN_PS = 5.0
 HB_PREFIX = "phb"                # instance / wire prefix of every cell this tool adds
 
 
+UNMEASURED_SENTINELS = ("", "na", "n/a", "unmeasured")
+
+
+def is_unmeasured(v):
+    """DIE-PORT-HOLD 12-12 (COORD): an empty / NA / UNMEASURED required_added_min_delay_ps means nobody measured the port.
+    It is NOT a pass and NOT 0 ps: plan / check / apply report it loudly and exit 3 unless --allow-unmeasured."""
+    return (v or "").strip().lower() in UNMEASURED_SENTINELS
+
+
+def load_unmeasured(path, die=None):
+    """{type: {port: [sender, ...]}} of the rows with an UNMEASURED sentinel for one die (None = all dies)"""
+    out = defaultdict(lambda: defaultdict(list))
+    with open(path) as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if die and r["die"] != die:
+                continue
+            if is_unmeasured(r["required_added_min_delay_ps"]):
+                out[r["type"]][r["port_or_lane_input"]].append(r.get("sender", ""))
+    return {t: dict(ports) for t, ports in out.items()}
+
+
+def unmeasured_report(um, types=None):
+    """-> (lines, n_ports) of the UNMEASURED ports inside the selected types"""
+    lines, n = [], 0
+    for t, ports in sorted(um.items()):
+        if types and t not in types:
+            continue
+        for p, snd in sorted(ports.items()):
+            n += 1
+            lines.append(f"UNMEASURED\t{t}\t{p}\tsender {','.join(x for x in snd if x) or '?'}\tno stages computed")
+    return lines, n
+
+
 def load_contracts(path, die=None):
     """{type: {port: required_added_ps}} (max over senders) for one die (None = all dies)."""
     out = defaultdict(dict)
@@ -45,6 +78,8 @@ def load_contracts(path, die=None):
         for r in csv.DictReader(f, delimiter="\t"):
             if die and r["die"] != die:
                 continue
+            if is_unmeasured(r["required_added_min_delay_ps"]):
+                continue                # UNMEASURED sentinel: no contract value (see load_unmeasured); never read as 0 / pass
             need = float(r["required_added_min_delay_ps"])
             if need <= 0:
                 continue
@@ -233,14 +268,27 @@ def main(argv=None):
     ap.add_argument("--die-sta", help="refine: die_sta.json of the buffered run")
     ap.add_argument("--min-slack-ps", type=float, default=10.0)
     ap.add_argument("--types", help="comma list; default all contracted types of the die")
+    ap.add_argument("--allow-unmeasured", action="store_true", help="plan/check/apply: exit 0 although UNMEASURED ports exist (still printed)")
     a = ap.parse_args(argv)
     c = load_contracts(a.contracts, a.die) if a.contracts else {}
     types = set(a.types.split(",")) if a.types else None
+    um_lines, um_n = unmeasured_report(load_unmeasured(a.contracts, a.die), types) if a.contracts else ([], 0)
+    um_rc = 3 if um_n and not a.allow_unmeasured else 0
+
+    def um_loud(err=True):
+        if um_n:
+            f = sys.stderr if err else sys.stdout
+            print("\n".join(um_lines), file=f)
+            print(f"PARENT_HOLD_BUF UNMEASURED ports {um_n}: unmeasured, no stages computed; this is NOT a pass", file=f)
+
     if a.cmd == "plan":
         for t, ports in sorted(c.items()):
+            if types and t not in types:
+                continue
             for p, need in sorted(ports.items()):
                 print(f"{t}\t{p}\t{need}\t{stages(need, a.cell_ps, a.margin_ps)}")
-        return 0
+        um_loud(err=False)
+        return um_rc
     if a.cmd == "refine":
         adj = refine(json.load(open(a.receipt_in)), json.load(open(a.die_sta)), a.min_slack_ps)
         Path(a.out).write_text(json.dumps(adj, indent=1) + "\n")
@@ -254,8 +302,9 @@ def main(argv=None):
     text = Path(a.top).read_text()
     if a.cmd == "check":
         bad = check(text, c, types)
-        print("\n".join(bad) or "PASS")
-        return 1 if bad else 0
+        print("\n".join(bad) or ("PASS" if not um_n else "PASS (measured ports only)"))
+        um_loud()
+        return 1 if bad else um_rc
     out, rec = apply(text, c, a.cell_ps, a.margin_ps, types, a.form)
     Path(a.out).write_text(out)
     if a.chains_v:
@@ -270,7 +319,8 @@ def main(argv=None):
     if a.receipt:
         Path(a.receipt).write_text(json.dumps({k: v for k, v in rec.items() if k != "modules"} | {"module_names": sorted(rec["modules"])}, indent=1) + "\n")
     print(f"PARENT_HOLD_BUF chains {len(rec['chains'])} ports {rec['ports']} cells {rec['cells']} area_um2 {rec['area_um2']}")
-    return 0
+    um_loud()
+    return um_rc
 
 
 if __name__ == "__main__":

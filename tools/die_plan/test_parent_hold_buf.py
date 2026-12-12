@@ -106,3 +106,30 @@ def test_refine_adds_extra_for_thin_hold_margin():
     adj = B.refine(rc, ds, 10.0)
     assert adj == {"hd_spn": {"cland_dn_fault_x_i": 34.1}}
     assert B.stages(65.7 + 34.1) > B.stages(65.7)
+
+
+def test_unmeasured_sentinel_is_loud_and_never_a_pass(tmp_path, capsys):
+    p = tmp_path / "u.tsv"
+    p.write_text(HDR + row("HEAD", "rx_t", "x_i", 100.0) + row("HEAD", "rx_t", "u1_i", "") + row("HEAD", "rx_t", "u2_i", "NA")
+                 + row("HEAD", "rx_t", "u3_i", "UNMEASURED") + row("HEAD", "rx_t", "z_i", 0) + row("QC", "other_t", "q_i", ""))
+    assert B.is_unmeasured("") and B.is_unmeasured(" na ") and B.is_unmeasured("Unmeasured")
+    assert not B.is_unmeasured("0.0") and not B.is_unmeasured("12")
+    assert B.load_contracts(p, "HEAD") == {"rx_t": {"x_i": 100.0}}      # sentinel rows are not read as 0 and do not crash
+    assert sorted(B.load_unmeasured(p, "HEAD")["rx_t"]) == ["u1_i", "u2_i", "u3_i"]
+    rc = B.main(["plan", "--contracts", str(p), "--die", "HEAD"])
+    cap = capsys.readouterr()
+    assert rc == 3
+    assert "rx_t\tx_i\t100.0" in cap.out
+    assert cap.out.count("UNMEASURED\trx_t") == 3 and "other_t" not in cap.out          # die filter holds
+    assert "unmeasured, no stages computed; this is NOT a pass" in cap.out
+    assert B.main(["plan", "--contracts", str(p), "--die", "HEAD", "--allow-unmeasured"]) == 0
+    assert B.main(["plan", "--contracts", str(p), "--die", "QC", "--types", "nothing_t"]) == 0   # type filter: none in scope
+
+
+def test_check_with_unmeasured_ports_fails_closed(tmp_path, capsys):
+    p = tmp_path / "u.tsv"
+    p.write_text(HDR + row("HEAD", "rx_t", "u1_i", ""))
+    top = tmp_path / "t.v"
+    top.write_text(TOP)
+    assert B.main(["check", "--top", str(top), "--contracts", str(p), "--die", "HEAD"]) == 3
+    assert "NOT a pass" in capsys.readouterr().err
