@@ -80,6 +80,62 @@ proc wire_walk {w script} {
     }
   }
 }
+# ER-TRACKS BEGIN (STACK-TOOLS 12-12, QC tile databases: DRT-0406 "No vertical tracks found in (x0, x1) for layer M13"): a guide whose
+# extent across the layer's preferred direction is narrower than the track pitch and holds no track makes DRT stop in track assignment
+# (QC-GLUE t46_12: 569 nm windows on M13, pitch 720 nm).  Every such guide is widened to take in the nearest track of its layer.
+# tracks of one layer in its preferred direction: list of {org count step} (dbu)
+proc er_track_patterns {blk layer} {
+  set g [$blk findTrackGrid $layer]
+  if {$g eq "NULL" || $g eq ""} { return {} }
+  set vert [expr {[$layer getDirection] eq "VERTICAL"}]
+  set np [expr {$vert ? [$g getNumGridPatternsX] : [$g getNumGridPatternsY]}]
+  set out {}
+  for {set i 0} {$i < $np} {incr i} {
+    lassign [expr {$vert ? [$g getGridPatternX $i] : [$g getGridPatternY $i]}] org cnt step
+    if {$step > 0 && $cnt > 0} { lappend out [list $org $cnt $step] }
+  }
+  return $out
+}
+# window [lo, hi] -> {1 {}} when a track lies inside, else {0 nearest_track} ({0 {}} when the layer has no tracks)
+proc er_track_in_window {pats lo hi} {
+  set best {}; set bd 1e30
+  foreach p $pats {
+    lassign $p org cnt step
+    set k [expr {int(ceil(double($lo - $org) / $step))}]
+    foreach kk [list [expr {$k - 1}] $k] {
+      if {$kk < 0} { set kk 0 }
+      if {$kk >= $cnt} { set kk [expr {$cnt - 1}] }
+      set t [expr {$org + $kk * $step}]
+      if {$t >= $lo && $t <= $hi} { return [list 1 {}] }
+      set d [expr {$t < $lo ? $lo - $t : $t - $hi}]
+      if {$d < $bd} { set bd $d; set best $t }
+    }
+  }
+  return [list 0 $best]
+}
+# widens the track-less guides of every net -> count
+proc er_widen_trackless_guides {blk} {
+  set n 0; array set pats {}
+  foreach net [$blk getNets] {
+    foreach g [$net getGuides] {
+      set layer [$g getLayer]; set ln [$layer getName]
+      if {![info exists pats($ln)]} { set pats($ln) [er_track_patterns $blk $layer] }
+      if {![llength $pats($ln)]} continue
+      set b [$g getBox]
+      if {[$layer getDirection] eq "VERTICAL"} { set lo [$b xMin]; set hi [$b xMax] } else { set lo [$b yMin]; set hi [$b yMax] }
+      lassign [er_track_in_window $pats($ln) $lo $hi] has t
+      if {$has || $t eq ""} continue
+      set lo [expr {min($lo, $t - 1)}]; set hi [expr {max($hi, $t + 1)}]
+      if {[$layer getDirection] eq "VERTICAL"} { set r [odb::new_Rect $lo [$b yMin] $hi [$b yMax]] } else { set r [odb::new_Rect [$b xMin] $lo [$b xMax] $hi] }
+      if {[catch {odb::dbGuide_create $net $layer [$g getViaLayer] $r [$g isCongested]; odb::dbGuide_destroy $g} err]} {
+        puts "ER-TRACKS: cannot widen a guide on $ln: $err"; continue
+      }
+      incr n
+    }
+  }
+  return $n
+}
+# ER-TRACKS END
 proc in_boxes {boxes layer x0 y0 x1 y1} {
   foreach b $boxes {
     if {$x1 >= [lindex $b 0] && $x0 <= [lindex $b 2] && $y1 >= [lindex $b 1] && $y0 <= [lindex $b 3]} { return 1 }
@@ -316,6 +372,9 @@ if {$noguide} { say "$noguide ripped nets had no guide: gcell-box guides added" 
 # ECO-SHORT 12-05: FIXED clock wires -> stop before DRT's first NEARDRC iteration (clk_freeze.tcl ot_drt_fixed_end_iter)
 set er_end [env_or ER_END_ITER 64]
 if {[llength [info procs ot_drt_fixed_end_iter]]} { set er_end [ot_drt_fixed_end_iter $er_end] }
+# ER-TRACKS: no guide may be narrower than a track pitch (DRT-0406)
+set er_widened [er_widen_trackless_guides $blk]
+if {$er_widened} { say "ER-TRACKS: $er_widened guides held no track of their layer and were widened to the nearest track" }
 detailed_route -droute_end_iter $er_end -verbose 1 -output_drc $out/drt.rpt {*}[env_or ER_DRT_ARGS ""]
 ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
