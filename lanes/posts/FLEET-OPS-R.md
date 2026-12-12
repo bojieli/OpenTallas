@@ -3235,3 +3235,13 @@
   intel3 | 166 / 1007 | 666 | 165.26 / 112 | 179 / 224 | -
   intel2 | 809 / 1007 | 764 | 30.50 / 112 | 6 / 224 | -
 - 2026-12-11 22:14 PST STATE tools sync recovered after 17 min (rt/current ba835aad7503)
+- 2026-12-11 23:01 PST FLEET HOSTS TABLE 2026-12-11 23:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 531 / 1007 | 1200 | 112.72 / 96 | 120 / 192 | -
+  epyc8 | 352 / 1007 | 494 | 71.53 / 96 | 80 / 192 | -
+  epyc9 | 155 / 1007 | 1903 | 206.72 / 96 | 165 / 192 |  THR>=80%cap
+  epyc10 | 251 / 1007 | 1607 | 184.68 / 96 | 106 / 192 | -
+  epyc13 | 515 / 1007 | 1253 | 160.41 / 96 | 109 / 192 | -
+  epyc14 | 379 / 1007 | 126 | 86.37 / 96 | 100 / 192 | -
+  intel3 | 136 / 1007 | 633 | 137.48 / 112 | 155 / 224 | -
+  intel2 | 773 / 1007 | 753 | 70.66 / 112 | 74 / 224 | -

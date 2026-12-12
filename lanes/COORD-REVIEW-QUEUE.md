@@ -132488,3 +132488,13 @@ ROOT CAUSES common to all 10 rows: old 80 nm / M11 kits (HOLD hook or cancelled)
 - 2026-12-11 23:00 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 155 GB of 1007, scratch2 free 1903 GB, load 206.72 (hw threads 96), job threads 165/192. Redirect the next launches.
 - 2026-12-11 23:00 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=636 run/ctree=4 1 ] follower[2 0 ] T3cut[done cut fixed workers: 234 643 624 8]
 - 2026-12-11 23:00 PST RENDER [SMELL-WATCH -> COORD; cc COORD] 1 checkpoint render(s) started: kv3_pc_v1 GRT on epyc10: epyc10:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r87bd89c1f_rb1/gen/kv3_pc_v1__cl7f648944__r87bd89c1f/vis_review/grt-1211-2300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-11 23:01 PST FLEET HOSTS TABLE 2026-12-11 23:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 531 / 1007 | 1200 | 112.72 / 96 | 120 / 192 | -
+  epyc8 | 352 / 1007 | 494 | 71.53 / 96 | 80 / 192 | -
+  epyc9 | 155 / 1007 | 1903 | 206.72 / 96 | 165 / 192 |  THR>=80%cap
+  epyc10 | 251 / 1007 | 1607 | 184.68 / 96 | 106 / 192 | -
+  epyc13 | 515 / 1007 | 1253 | 160.41 / 96 | 109 / 192 | -
+  epyc14 | 379 / 1007 | 126 | 86.37 / 96 | 100 / 192 | -
+  intel3 | 136 / 1007 | 633 | 137.48 / 112 | 155 / 224 | -
+  intel2 | 773 / 1007 | 753 | 70.66 / 112 | 74 / 224 | -
