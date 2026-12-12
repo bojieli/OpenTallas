@@ -133997,3 +133997,4 @@ No kit generated from the congestion_fix plan; no launch; the 9 hg + kv3_hgi_v5 
 - 2026-12-12 04:16 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 246 GB of 1007, scratch2 free 1399 GB, load 206.10 (hw threads 96), job threads 202/192. Redirect the next launches.
 - 2026-12-12 04:16 PST FLEET epyc7 mem trace: MemAvailable 448 GB at 12:16:41Z
 - 2026-12-12 04:16 PST SMELL [SMELL-WATCH -> PLACE-HEAD; cc COORD] 1 kit-class(es): abs_compact drt [SILENT] epyc14: log silent 2.3 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-12 04:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
