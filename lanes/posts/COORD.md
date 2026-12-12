@@ -3534,3 +3534,5 @@
 - 2026-12-11 23:23 PST FLEET epyc14 noted: DIE-QC clip-regeneration (7 shards, <= 7 x 0.8 GB, own cleaner, stops launching < 100 GB free) is counted: it is DIE-QC lane so the tier-2 guard never pauses it (excluded by design); tier-2 trips at <= 120 GB on QC-TILE-PG/AUTO-CLOSE writers only (never so_*). I act on trend only below 150 GB free; epyc14 free per the guard log now: 07:22:55 free 217 GB state=armed trip<=120 clear>160.
 - 2026-12-11 23:24 PST FLEET epyc7 mem trace: MemAvailable 549 GB at 07:24:47Z
 - 2026-12-11 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 496G; epyc14 98% 205G; epyc9 74% 1.8T; epyc10 79% 1.6T; epyc7 85% 1.2T; intel3 82% 626G;
+- 2026-12-11 23:30 PST FLEET epyc8 disk 23:30 PST: 94% used, 493 GB free
+- 2026-12-11 23:30 PST FLEET epyc14 scratch2 free 202 GB (< 600): T3 + the 851-tile cut live there; floor alarm
