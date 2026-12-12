@@ -3882,3 +3882,4 @@
 - 2026-12-12 06:11 PST FLEET watch: epyc10 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 51 GB /prd-s2eco-dp_kv3_pc__cl254f2e73__r872e39b5a-441464 paused=false oth-ubuntu-3153962-1796958667;50 GB /prd-s2eco-dp_ot_s81sl_leaf__t62-858993 paused=false oth-ubuntu-1282492-1797041962;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t71-3589010 paused=false oth-ubuntu-2029335-1796943702; No action by me.
 - 2026-12-12 06:13 PST FLEET epyc7 mem trace: MemAvailable 407 GB at 14:13:57Z
 - 2026-12-12 06:14 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.04; load 153.68
+- 2026-12-12 06:19 PST FLEET epyc7 mem trace: MemAvailable 392 GB at 14:19:33Z
