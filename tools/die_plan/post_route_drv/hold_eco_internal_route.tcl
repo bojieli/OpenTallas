@@ -64,14 +64,18 @@ set fh [open $::env(OT_HEI_CELLS) r]; set names {}
 foreach ln [lrange [split [read $fh] \n] 1 end] { if {$ln ne ""} { lappend names [lindex [split $ln \t] 2] } }
 close $fh
 set selected [dict create]
+set hei_unconn 0
 foreach name $names {
   set inst [$blk findInst $name]
   if {$inst eq "NULL"} { error "OT_HEI_ROUTE missing inserted cell $name" }
   foreach it [$inst getITerms] {
     if {[[$it getMTerm] getSigType] ne "SIGNAL"} continue
-    dict set selected [[$it getNet] getName] [$it getNet]
+    set hei_inet [$it getNet]
+    if {$hei_inet eq "NULL"} { incr hei_unconn; continue } ;# a floating signal pin has no wire to route (hd_host_e setup replay 12-11)
+    dict set selected [$hei_inet getName] $hei_inet
   }
 }
+if {$hei_unconn > 0} { puts "OT_HEI_ROUTE skipped $hei_unconn unconnected signal iterm(s)" }
 # DRT-0206 (AUTO-CLOSE 12-07, KV ec8 / ec9 clock step, li2): nets the router cannot walk from their stored wire (port clock nets of a
 # hard core: "clk 1 pin not visited") are ripped and routed again too; the caller names them from the failed run's log.
 if {[info exists ::env(OT_HEI_EXTRA_NETS)]} {

@@ -375,3 +375,31 @@ def test_allow_congestion_counts_report_blocks_and_fails_closed(tmp_path):
     assert r.returncode == 0 and "used: 0 overflow(s) tolerated" in r.stdout
     r = go(1, None, net="net_bad")   # no report and a net without guides: unusable, not 0
     assert r.returncode != 0 and "(missing)" in r.stdout
+
+
+def test_unconnected_signal_iterm_is_skipped_not_fatal(tmp_path):
+    """hd_host_e setup replay 12-11: an iterm of a moved/sized cell with no net (getNet = NULL) must be skipped and counted, a normal one selected"""
+    import shutil
+    import subprocess
+    if not shutil.which("tclsh"):
+        return
+    tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
+    a = tcl.index("set selected [dict create]\nset hei_unconn 0")
+    b = tcl.index("# DRT-0206", a)
+    stub = """
+proc mt_sig {m} {return SIGNAL}
+proc mt_pg {m} {return POWER}
+proc it_ok {m} {switch $m getMTerm {return mt_sig} getNet {return net_a}}
+proc it_nc {m} {switch $m getMTerm {return mt_sig} getNet {return NULL}}
+proc it_pg {m} {switch $m getMTerm {return mt_pg} getNet {return NULL}}
+proc net_a {m} {return n_a}
+proc inst_x {m} {return {it_ok it_nc it_nc it_pg}}
+proc blk {m name} {if {$name eq "x"} {return inst_x} else {return NULL}}
+set blk blk
+set names {x}
+"""
+    frag = stub + tcl[a:b] + 'puts "SEL [dict keys $selected]"\n'
+    (tmp_path / "frag.tcl").write_text(frag)
+    r = subprocess.run(["tclsh", str(tmp_path / "frag.tcl")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "OT_HEI_ROUTE skipped 2 unconnected signal iterm(s)" in r.stdout and "SEL n_a" in r.stdout
