@@ -133668,3 +133668,4 @@ Files (scratch only, not pushed): spn_mini_top.v / spn_mini_top_fixed.v (first s
 (3) hd_st_str: left as inconclusive per COORD, not chasing the mesh_ep stub further without a lead.
 (4) Queued, not started: hd_ctl_n, hd_host_w (characterized in my 12-12 02:46 PST post), and the hd_spn bw_i residual above.
 Next from me: hd_host_w (single 559-bit bus, 42/559 bits failing, worst -6.45 ps) looks like the next-cheapest real item if COORD wants another before ctl_n; will wait for direction rather than assume.
+- 2026-12-12 02:58 PST FLEET epyc7 mem trace: MemAvailable 428 GB at 10:58:53Z
