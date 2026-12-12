@@ -137787,3 +137787,13 @@ intel3: ok
 - 2026-12-12 15:20 PST FLEET epyc14 scratch2 free 154 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 15:22 PST FLEET epyc7 mem trace: MemAvailable 520 GB at 23:22:47Z
 - 2026-12-12 15:22 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 133 GB of 1007, scratch2 free 683 GB, load 169.61 (hw threads 96), job threads 187/192. Redirect the next launches.
+- 2026-12-12 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 151G; epyc14 98% 154G; epyc9 91% 683G; epyc10 85% 1.2T; epyc7 97% 281G; intel3 90% 347G;
+# UNIT-FAIL 2026-12-12 15:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
