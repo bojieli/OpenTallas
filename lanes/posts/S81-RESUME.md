@@ -140,3 +140,13 @@ DEAD-AFTER-SYNTH 5: c1x t1 t3 t5, c3x t1 = retired dsdv (RECORDS-HYGIENE told); 
 | DEAD-AFTER-SYNTH 4 | dsdv c1x t1 t3 t5 c3x t1 | STAGE-CAP watcher ended ("parent gone") after placement; retired plan-RTL arms | none |
 | DEAD-AFTER-FLOORPLAN 3 | leaf t44 clf4ea6d4b | HPWL divergence 1.38x (placement), sparse 0.05 proposed | PLACE-S81-LEAF kit_sp.sh |
 Why no resume: every dsdv_slice plan-RTL row was retired by S81-DSDV (a5e943007d09d9101): "retire the plan-RTL kit (no resume)"; S81-DSDV says plan-RTL arms cannot count. I did not override that. If COORD wants a resumed example anyway, c1x t4 is the best candidate (4_cts.odb present, epyc13 has memory): say "resume c1x t4" and I launch it with ot-run on epyc13 from 4_cts.odb.
+
+## 12-12 04:50 UTC rows listed under S81-RESUME (BLOCKERS; logs read now): cause | action
+| bk_sel__t2 (DEAD-AFTER-GRT, epyc7 PLACE-S81-SVC/bk_sel_t2_drt2) | detail route died in iteration 23 at 843 violations (last write 12-11 19:17, no FAIL flag, no process), 5_1_grt.odb kept; GAP-UNITS log tail is just a DRT progress line | WAITS: PLACE-S81-SVC runs bk_sel t2 step 1 (capped detail route, bkstep1b.service, epyc9, container 6779a9f91424) and a BK2 step; a second resume would duplicate it |
+| ot_s81sl_leaf__t61 (DEAD-AFTER-GRT, epyc7 PLACE-S81-LEAF/w61b-1210) | GRT FINISHED (5_1_grt.odb written 04:06 UTC, no FAIL); the STAGE-CAP "parent gone" line is a watcher ending, not a death; S81-GRT-OVERFLOW lists t61 overflow 59,233 | WAITS: overflow, not infra; PLACE-S81-LEAF owns the arm; held sibling (hold_kit) |
+| svc_lo rs t5 (SUPERSEDED, epyc9 S81-DEAD-RESUME/t5) | rebuilt kit failed in global placement (do-3_3_place_gp error 241, FAIL_route, only 3_1/3_2 odb) | WAITS: superseded old-plan row, held in kit_wave.json until 12-20; S81-DEAD-RESUME ran it; no resume (placement divergence, not infra) |
+| svc_lo rs t3, t6, rs_w t1 (SUPERSEDED) | kit dirs gone, scheduler infra budget spent | WAITS: held by COORD/FLEET (eta 12-20); budget reset is FLEET/COORD, not mine |
+| col_h9_r0_p2 pv291547b4 (PLACEMENT-DIVERGE, epyc9 attempt_13) | FAIL_PREFLOOR flag (stale CFG7 wrapper class) though 3_place.odb exists (12-11 07:11) | WAITS: COL-CREDIT replacement (fixed-pad arms); not resumable |
+| leaf t44__clf4ea6d4b, t67 (PLACEMENT-DIVERGE) | HPWL diverged; t67 LEAF-REFUSED kit (intel2) | WAITS: PLACE-S81-LEAF sparse 0.05 (kit_sp.sh); counted siblings held |
+| leaf t7 (GRT-OVERFLOW-STOP) | overflow 43,327 ITER_OVERFLOW, fix class floorplan | WAITS: PLACE-S81-LEAF tier-2 court plan |
+Resumed: none (no row is an infra death with an unowned stage database).
