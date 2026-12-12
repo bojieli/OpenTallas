@@ -1,0 +1,111 @@
+# RECORDS-HYGIENE 12-12 for DIE-S81-KV: t57 height-step changed types joined to the live tally. mode	type	in_tally	stage1	signed	cited_record12	cited_db12	blocker
+elastic	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p1__t1__cl574cc59d__pv67036687	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p1__t1__cl911743eb	yes	yes	no	19a109b4e026	4657eba6b5a7	
+elastic	col_h10_r0_p4__t1__pv5b623e07	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p4__t1__pvc9270d09	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r0_p4__t1__pvcc166a6d	yes	yes	no	0482e5b14d94	6ccf2bb2e1d6	
+elastic	col_h10_r0_p4__t1__pvd11cc58b	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h10_r1__t1__cl95b37463__pv74ebbc00	yes	yes	no	dbcfcb44445f	14355a868a3a	
+elastic	col_h10_r1__t1__cl95b37463__pv86f5e3b9	yes	yes	no	24190d047b99	7421ab7f3544	
+elastic	col_h10_r1__t1__cl95b37463__pvce76611c	yes	yes	no	7a68b2f12a0d	807207d7bc35	
+elastic	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	yes	no	9503822f19bd	3885ec8341d8	
+elastic	col_h10_r2__t1__cl1f5d6c2a__pvec003743	yes	no	no			WAITS-FAMILY-ROUTE
+elastic	col_h10_r2__t1__cl99efd374__pv1619ecc6	yes	no	no			WAITS-FAMILY-ROUTE
+elastic	col_h10_r2__t1__cl99efd374__pv7a8a5452	yes	yes	no	59e68c023858	bff460761ff0	
+elastic	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	yes	yes	no	528e12b7a1ef	6a2480d0776f	
+elastic	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	yes	no	no			COLUMN-FLAT-BUILD (waits its own flat route record
+elastic	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	yes	no	no			COLUMN-FLAT-BUILD (waits its own flat route record
+elastic	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	yes	yes	no	b650bbe952c4	7aa56f55803c	
+elastic	col_h9_r0_p3__t1__cl31d0dc4b	yes	yes	no	6fe25b4f1ef4	410ee0a9ec5c	
+elastic	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	yes	yes	no	6818f890e579	fb770e839440	
+elastic	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	yes	no	no			COLUMN-FLAT-BUILD (waits its own flat route record
+elastic	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+elastic	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	yes	yes	no	08859629e75a	fad8703337f9	
+elastic	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	yes	yes	no	6e0a8f8d8ced	ca6722e68ab8	
+elastic	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	yes	yes	no	f67d9c34f22d	c8999ad6dc2b	
+elastic	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	yes	yes	no	d78bf4140d8a	2b278abdc6ea	
+elastic	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	yes	yes	no	e28e54c88f4a	d1dadd477f21	
+elastic	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	yes	yes	no	c87e9ee2dc10	465e57d4e49f	
+elastic	col_h9_r0_p5__t1__pv35382794	yes	yes	no	7b3dc9d0bed4	3ac4e60d61f7	
+elastic	col_h9_r0_p5__t1__pv5c8f2166	yes	no	no			COLUMN-FLAT-BUILD (waits its own flat route record
+elastic	col_h9_r0_p5__t1__pv8995e794	yes	yes	no	08cb3d11744f	175d93fc3a2c	
+elastic	col_h9_r0_p5__t1__pvb22875c0	yes	yes	no	265a30856d21	91398b3a0b23	
+elastic	col_h9_r0_p5__t1__pvbca8d846	yes	yes	no	9c264ae36b65	8b57bd0e8972	
+elastic	col_h9_r0_p5__t1__pvc1b82625	yes	yes	no	b17ca3f86615	32683fdfb57a	
+elastic	col_h9_r0_p5__t1__pvc6e5797f	yes	yes	no	66ad59b71128	1ae3ac64656b	
+elastic	col_h9_r0_p5__t1__pvc93af856	yes	yes	no	4cb23fc9ff54	980df6e7f636	
+elastic	col_h9_r0_p5__t1__pveda1ecc9	yes	yes	no	d0f20a5fcfd8	f4e6ccb6c802	
+elastic	col_h9_r0_p5__t1__pvee6f8140	yes	yes	no	ec4c685ed807	b630bf4472fb	
+elastic	col_h9_r0_p5__t1__pvf71da13a	yes	yes	no	ad91fd3cca90	2378a1d667a5	
+elastic	col_h9_r0_p5__t1__pvf731e6ec	yes	yes	no	c86f6e8576d7	565df11e90d5	
+elastic	col_h9_r0_p6__t1__pv0012ba28	yes	yes	no	198b6db05e72	d017e9caee93	
+elastic	col_h9_r0_p6__t1__pv082a7609	yes	yes	no	8f552be44d75	ea38af232356	
+elastic	col_h9_r0_p6__t1__pv6398a5b7	yes	yes	no	29323ed41f02	25ccf311eaed	
+elastic	col_h9_r0_p6__t1__pv7808008f	yes	yes	no	74ee8af1bb8e	1d1dffa020fc	
+elastic	col_h9_r0_p6__t1__pv8241ebb8	yes	yes	no	65ec502d722a	d98d25b7d3b1	
+elastic	col_h9_r0_p6__t1__pv87853a7e	yes	yes	no	994e233e54b9	00efc9910aaa	
+elastic	col_h9_r0_p6__t1__pv8d617470	yes	yes	no	999e7ab9971a	2ea3299e4b25	
+elastic	col_h9_r0_p6__t1__pv9da72aa7	yes	yes	no	d144f6dfa77e	9a6d47c0181e	
+elastic	col_h9_r0_p6__t1__pvb38a9d6c	yes	yes	no	64d9b17d54fa	eb2bcbada60e	
+elastic	col_h9_r0_p6__t1__pvbdbd69f2	yes	yes	no	2dedfa74b9b0	776604a8dccc	
+elastic	col_h9_r0_p6__t1__pvde240d6d	yes	yes	no	e1ab2149dfe3	6015e83c92b2	
+elastic	col_h9_r0_p6__t1__pvea45abf3	yes	yes	no	dc518b36ac80	07b8d5669bab	
+elastic	dsdv_slice_c1x_C__t3	yes	no	no			S81DISP-DSDV-BUILDING
+elastic	dsdv_slice_c1x_C__t4	yes	no	no			S81DISP-DSDV-BUILDING
+elastic	eng__t1	yes	yes	no	eb03ae57738e	07b2d4f71974	
+elastic	gunit__t1	yes	no	no			S81-PG-UNPOWERED
+elastic	ot_s81sl_leaf__t13	yes	yes	no	401699a396c1	88fece03e6ae	
+elastic	ot_s81sl_leaf__t2	yes	yes	no	03ec070fdab2	14ab45cae1e2	
+elastic	ot_s81sl_leaf__t21	yes	yes	no	d8b0ad38841d	5fa4a3d71f4e	
+elastic	ot_s81sl_leaf__t22	yes	no	no			S81DISP-B-BUILDING
+elastic	ot_s81sl_leaf__t23	yes	yes	no	db5fdedc0899	54781a9dff48	
+elastic	ot_s81sl_leaf__t24__cl2456157b	yes	yes	no	918ab8a11896	c15a18a1bc36	
+elastic	ot_s81sl_leaf__t25__cl55642d17	yes	yes	no	8a5e6454dc65	1ed7b1db553d	
+elastic	ot_s81sl_leaf__t26	yes	yes	no	16f4f81b1213	4ff96d652a0e	
+elastic	ot_s81sl_leaf__t29	yes	no	no			S81DISP-B-BUILDING
+elastic	ot_s81sl_leaf__t30	yes	yes	no	3163d3363d1e	4550973dd2d7	
+elastic	ot_s81sl_leaf__t32	yes	no	no			S81DISP-B-BUILDING
+elastic	ot_s81sl_leaf__t38	yes	yes	no	4e4c513d9fa7	f282857fff44	
+elastic	ot_s81sl_leaf__t46	yes	no	no			S81DISP-B-BUILDING
+elastic	ot_s81sl_leaf__t52	yes	no	no			S81DISP-B-BUILDING
+elastic	ot_s81sl_leaf__t57	yes	no	no	2908543944f3	8ac5a3cc729f	OUTLINE MISMATCH 1546.56x1369.44, plan 1546.56x122
+elastic	ot_s81sl_leaf__t66	yes	yes	no	a6b46e08d263	c625ce53c3a8	
+elastic	phy__t1	no	-	-	-	-	
+elastic	serdes__t13	yes	yes	no	5a0302750582	d043fb8c0095	
+elastic	slice_station__t14	yes	yes	yes	25134e9a31d1	7ce56cbb8f8f	
+elastic	slice_station__t28	yes	yes	yes	73be418121b3	0c6ee24bef95	
+elastic	slice_station__t38	yes	yes	yes	aedc2586cfac	cc1075f5bd7a	
+elastic	slice_station__t46	yes	yes	yes	7ae3740af723	482eb348126f	
+elastic	slice_station__t47	yes	yes	yes	cf5d10862a75	c2dc95fc54f9	
+elastic	slice_station__t48	yes	yes	yes	2a3ee84beba4	a7e31d21e348	
+elastic	svc_hi_dsdv_svc_rs__t2	yes	yes	no	37909b724775	b3c8238d2000	
+elastic	svc_hi_dsdv_svc_rs__t2_att	yes	no	no	58927422853d	225750b3054b	OUTLINE MISMATCH 1512x1857.6, plan 1512x1736.64
+elastic	svc_hi_dsdv_svc_rs__t6_rs	yes	no	no			S81DISP-B-BUILDING
+elastic	svc_lo_dsdv_svc_rs__t1	yes	no	no			S81DISP-B-BUILDING
+elastic	svc_lo_dsdv_svc_rs__t7	yes	no	no			S81DISP-B-BUILDING
+keep	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	yes	no	no			COLUMN-FAMILY-HOLD (waits the family's flat exampl
+keep	col_h10_r1__t1__cl95b37463__pv6a7ae122	yes	yes	no	c55f7d64efcd	a5e2ee3afb61	
+keep	col_h10_r1__t1__cl95b37463__pvce76611c	yes	yes	no	7a68b2f12a0d	807207d7bc35	
+keep	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	yes	no	9503822f19bd	3885ec8341d8	
+keep	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	yes	yes	no	f322426bf86b	6c7c9ef94eb4	
+keep	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	yes	yes	no	a5d060925ca2	6ba0c1ce357b	
+keep	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	yes	yes	no	e8b96fd628d2	d637d4c0ffcd	
+keep	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	yes	no	no			COLUMN-FLAT-BUILD (waits its own flat route record
+keep	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	yes	yes	no	ca271436e046	0924f31c891a	
+keep	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	yes	yes	no	2ec923625f1c	726b1a0dd863	
+keep	col_h9_r1__t1__cl49d7a23e__pv70f04488	yes	yes	no	f061f00c27e9	100f1462a785	
+keep	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	yes	yes	no	9edb7fccb479	f17e61046115	
+keep	ot_s81sl_leaf__t13	yes	yes	no	401699a396c1	88fece03e6ae	
+keep	ot_s81sl_leaf__t2	yes	yes	no	03ec070fdab2	14ab45cae1e2	
+keep	ot_s81sl_leaf__t22	yes	no	no			S81DISP-B-BUILDING
+keep	ot_s81sl_leaf__t32	yes	no	no			S81DISP-B-BUILDING
+keep	ot_s81sl_leaf__t38	yes	yes	no	4e4c513d9fa7	f282857fff44	
+keep	ot_s81sl_leaf__t46	yes	no	no			S81DISP-B-BUILDING
+keep	ot_s81sl_leaf__t57	yes	no	no	2908543944f3	8ac5a3cc729f	OUTLINE MISMATCH 1546.56x1369.44, plan 1546.56x122
+keep	ot_s81sl_leaf__t66	yes	yes	no	a6b46e08d263	c625ce53c3a8	
+keep	slice_station__t28	yes	yes	yes	73be418121b3	0c6ee24bef95	
+keep	slice_station__t38	yes	yes	yes	aedc2586cfac	cc1075f5bd7a	
