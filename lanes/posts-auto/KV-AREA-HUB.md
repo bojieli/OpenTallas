@@ -1,1 +1,2 @@
 - 2026-12-12 04:13 PST DONE [KV-AREA-HUB] ot-run oth-ubuntu-362695-1797073697 on ubuntu: rc=0 after 3927 s, ended 04:13:38, log none, cmd: --hosts epyc10 --threads 16 --mem 128 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8 -- bash /srv/opentallas-scratch2/cl
+- 2026-12-12 04:23 PST DONE [KV-AREA-HUB] ot-run oth-ubuntu-1215978-1797077661 on ubuntu: rc=0 after 550 s, ended 04:23:25, log none, cmd: --hosts epyc10 --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8 -- bash /srv/opentallas-scratch2/clau
