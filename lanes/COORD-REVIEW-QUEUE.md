@@ -137756,3 +137756,4 @@ intel3: ok
   epyc14 | 167 / 1007 | 145 | 69.42 / 96 | 73 / 192 | -
   intel3 | 297 / 1007 | 351 | 136.60 / 112 | 143 / 224 | -
   intel2 | 366 / 1007 | 477 | 155.85 / 112 | 133 / 224 | -
+- 2026-12-12 15:03 PST FLEET load table: 2026-12-12T23:02:57Z | intel2 138.48/112 359GB free disk 87% used | epyc7 95.29/96 485GB free disk 97% used | epyc8 81.11/96 340GB free disk 98% used | epyc9 172.04/96 80GB free disk 90% used | epyc10 150.66/96 295GB free disk 85% used | epyc13 104.47/96 527GB free disk 88% used | epyc14 74.59/96 167GB free disk 98% used | intel3 140.15/112 287GB free disk 90% used
