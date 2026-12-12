@@ -2,3 +2,5 @@
   [filed under] KV-LANE: KV-HG-REBUILD stood down (chain KV-HG-REBUILD > KV-LANE)
 - 2026-12-12 14:37 PST DONE [KV-HG-REBUILD] ot-run oth-ubuntu-3877465-1797114737 on civil-redfish: rc=0 after 318 s, ended 22:37:19, log /srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix/kv3_hgi_v5/spec/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix/kv3_hgi_v5/work --hosts civil-redfish --stage /srv/opentalla
   [filed under] KV-LANE: KV-HG-REBUILD stood down (chain KV-HG-REBUILD > KV-LANE)
+- 2026-12-12 14:40 PST DONE [KV-HG-REBUILD] ot-run oth-ubuntu-4005681-1797115130 on civil-redfish: rc=0 after 140 s, ended 22:40:54, log /srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix/kv3_hgi_v5/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix/kv3_hgi_v5/work --hosts civil-redfish --stage /srv/opentall
+  [filed under] KV-LANE: KV-HG-REBUILD stood down (chain KV-HG-REBUILD > KV-LANE)
