@@ -88,3 +88,4 @@ S81	ot_s81sl_leaf__t75		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/S81-W
 S81	ot_s81sl_leaf__t8		PLACE-S81-LEAF	aa015053fa15943ba			R52 12-12 posts/PLACE-S81-LEAF:380 (fd-t8 reach handoff)
 S81	svc_hi_dsdv_svc_rs__t3		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:485 (T3W overflow 34239)
 S81	svc_lo_dsdv_svc_rs__t2		PLACE-S81-SVC	ad952e66977adc866			R52 12-12 posts/PLACE-S81-SVC:477 + OWNER-ALIAS.tsv / COORD:3300 (S81-SVC alias, held wave 3993615)
+QC	cbf_q00_s2		DIE-QC	a793d85ef2e3d28bd		DIE-QC check u_t00 strict bind and RESET_IDENTITY with QC-FLOORPLAN. Codex GRT copies are independent.	R52 follow-up posts/DIE-QC 12-12 06:09, OWNER-ALIAS QC-PLAN
