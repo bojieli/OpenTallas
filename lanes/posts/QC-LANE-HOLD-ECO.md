@@ -1,0 +1,1 @@
+- 2026-12-11 20:11 PST STARTED 2026-12-12T04:11:40Z: parent sle_su_l0__cl7a55c676 (db 5e4d3826ac1c, 492 c_i hold ends). Waiting on odb stage from EXPORT-GATE and fine-hold-pad command+sha from STACK-TOOLS; work dir epyc13 /srv/opentallas-scratch2/claude/QC-LANE-HOLD-ECO (MemAvail 362 GB)
