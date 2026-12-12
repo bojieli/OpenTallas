@@ -229,3 +229,27 @@ hd_st_k5 my own drc_truth (unit oth-ubuntu-993335-1797037867, exit 0, truth.json
 
 ## HEAD-FIX he_epc rip-only result (nets rung) + next step, 2026-12-12 ~02:05 UTC
 Fresh drc_truth on eco2/rung_nets/edited.odb (sha256 5a795b3cf771eb32886994cd2b1c92e129c37df1d3e1782717a58d10f071be26, unit oth-ubuntu-3623434-1797040255, tool df4946754fa0): markers 246 (seed 253), class A 210, C 25, D 4, E 4, REAL 3 (seed real 6). CLEARED: the 3 two-net EOL markers (M5 raw[0][344]/[345], M5 address_r[0]/[1], M6 raw[0][153]/[156]). REMAINING real: M3 EolKeepOut [70038,432882,70056,432891] clknet_leaf_234_clk_regs (clock net, not rippable by the tool); M2 Corner Spacing [16511,233406,16519,233424] net12854 (inst u_ep.pace[9] DFF pin vs net12854); M2 Corner Spacing [131747,17946,131755,17964] net12864 (inst u_ep.g_fifo_safe.g_address[2].rp_r[7] DFF pin). The nets rung re-routed net12854/net12864 unchanged (kept_rerouted 0), so the corner markers need a wider rip: second step launched 02:05 UTC on epyc14, seed = this edited.odb, markers = the 2 corner-spacing boxes only, rungs box0.5,box2 (rip every signal net within 0.5 / 2.0 um of the marker), rip-only, unit under HEAD-FIX/arms/he_epc/s3. Not counted, not signed: DRC not clean (3 real), timing NOT MEASURED.
+
+## HEAD-FIX answers to R48-TRIAGE F049 / F052 / F047, 2026-12-12 02:25 UTC (stamp; all rows read from logs at this time)
+F049 types with strict-spot hits (HEAD-ROSTER-TABLE.tsv) x my jobs. host = where the result sits. "no job" = none running; sha = db the job read.
+| type | hits (roster table) | sha in | host | unit / result | ETA |
+| hd_ctl | 123/856 old measure | arm A input prep2 e59c36229fca -> edited 2504eecda99a5900 | epyc9 | done: spot 0/163, classifier real 0, pins = f0936 (pin/PG/macro/outline equal); re-sign + fresh drc_truth by SIGN-HQ; DIE-BOUND repoint with COORD/RECORDS-HYGIENE | done |
+| hd_ctl_e | 6/12 | a350408a6122 | epyc14 | arm refused STUCK DRC-RESIDUAL x3 (12-11 19:28), no job | no job |
+| hd_ctl_n | 42/231 | 98ab6a16c03c | epyc9 | arm refused STUCK DRC-RESIDUAL x8, 8 added; no job | no job |
+| hd_host_n | 17/68 | e028b95da2a8 | epyc14 | arm eco APPLIED (21:03 PST, 0 route markers, 0 added, real 0 by the tool); my gate (spot + pin + own drc_truth) launched 02:23 UTC, g2_hnged | ~25 min |
+| hd_host_w | 180/1308 | 46480bbe8415 | - | no job | no job |
+| hd_lep0N_w | 232/1676 | e9e0bb1d8cf1 | epyc14 | pad route eco3 refused STUCK DRC-PG x2 (22:21 PST); baseline drc_truth real 10; the 10 real markers have lane HD-LEP0N-REAL10 (unit oth-ubuntu-593665-1797019171, epyc8) | no ETA |
+| hd_mesh | 641/2032 old measure | fc0e0d70a653 | epyc8 | arm meshex refused STUCK DRC-RESIDUAL x1 (21:22 PST); no job | no job |
+| hd_mesh_e | 1/55 on roster db | 19b42862ae4e | - | roster db clean (0 real, fresh drc_truth); 1 re-sited spot left; no job | no job |
+| hd_serdes | 808 signal-wire FAIL of 1,321 | 7853e16df296 | epyc7 | Track B (808) unit oth-ubuntu-406347-1797008118 last log 12-11 19:45 PST, epyc7 ssh resets; Track A (3 real) not read; both unconfirmed | unknown |
+| hd_spn | 414/436 | 1bd3fd857837 | - | no job | no job |
+| hd_spn_end | 158/890 | 97f5279c0184 (candidate 6771b4afd026) | epyc9 | arm hd_spn_end3 refused STUCK x2, own drc_truth real 1; no job | no job |
+| hd_st_k5 | 10 of 151 after ECO | db22e890b443 -> 427b596528a9 | epyc9 | eco APPLIED, my drc_truth real 0, spot 10 hits left (input 35), held | no job |
+| hd_st_n3_turn | 57-marker db | e7b96c04c919 | epyc9 | refused; IMPROVED re-run queued behind memory | queued |
+| hd_st_n3_transit | 34 -> 34 | 1835e54c14a4 | epyc9 | no change, no job | no job |
+| hd_st_str / hd_st_n4 | - | - | epyc9 | refused (str x1; n4 x8, 5 added) | no job |
+| hd_turn_b (sweep real 1) | - | 4acee67e5567 | epyc7 | rip-only unit oth-ubuntu-3826994-1797040527: nets rung drt 0, check_drc 64->62, added 0; own drc_truth launched 02:21 UTC (truth2) | ~25 min |
+| he_epc (sweep real 6) | - | 63bb24d399d3 | epyc14 | nets rung: real 6->3 (db 5a795b3cf771); s3 box0.5 running (check_drc 245, 1 corner marker left); clock leaf arm prepared | ~30 min |
+NOT in my table: hd_host_e (census never recorded, no job), hd_tile (see F047), hd_lep0N stand-in, hd_ctl_e second type rows. These are the types I know of; the table is compiled from HEAD-ROSTER-TABLE.tsv + my own logs, no new census was run.
+F052: my newest section had no stamp: this block and the 01:50 UTC lines are stamped. Unit oth-ubuntu-724840-1796965955 is NOT mine: it is a stage2_close.py run (--name dp_hd_ctl --threads 16, kit kw43-wave-1109n/.../private/HEAD-CTL/hd_ctl_1210184935/gen/hd_ctl) on epyc14, wall 21 h 09 min, docker container otc-3431259-26584 19 h 21 min, 48 GB. It is the old HEAD-CTL lane's close for a pre-ECO hd_ctl db. My ECO'd hd_ctl 2504eecda99a is signed through SIGN-HQ's separate run, so I see no reason to KEEP it; only the owner may cancel (O1): I recommend COORD asks the owner to cancel it.
+F047 hd_tile d6badc81788f 4 real markers: I have no arm on it and did not touch it (PLACE-HEAD owns hd_tile arms per COORD). I can take the 4-marker rip-only reroute (kitless, same method as he_epc/hd_turn_b) once SIGN-HQ stages d6badc81788f and COORD says HD-TILE-DRC4 is not being created.
