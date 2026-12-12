@@ -230,6 +230,11 @@ def synth_sdc_lint(rec):
            "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
     h = record_hold_overlay(rec)
     if h is not None:                  # the record's own min input / output delays (signoff.session_tcl hold_in_min / hold_out_min)
+        if h[1] > 0:
+            # SIGN-HQ 12-12: a positive logged out_min is hold_out_min_ps (plan contract, <= 0) PLUS the plan's tap window, which also shifts the
+            # input max delays (gen_phys.tap_window_io_shift); the record logs only the sum, so the split cannot be recovered without the plan row
+            raise KitlessError("archived record applied out_min %g > 0 = plan hold_out_min_ps + tap window: no sdc_lint can be synthesised from the record "
+                               "alone; give the plan row (--plan, sdc_lint.kit_context) of the unit" % h[1])
         out["hold_in_min_ps"], out["hold_out_min_ps"] = h
     check_lint_keeps_hold(rec, out)
     return out

@@ -107,3 +107,26 @@ def test_only_the_matching_unit_of_two_rows_is_accepted(tmp_path, monkeypatch):
     waiver(tmp_path, monkeypatch, [row(unit="sle_cland_w457_e_s9")])
     assert SO.postroute_sdc_guard(rec(a))["verdict"] == "SIGNED"
     assert SO.postroute_sdc_guard(rec(b))["verdict"] == "NOT SIGNED"
+
+
+def test_waiver_leaves_sdc_lint_face_guard_and_other_advisories_alone(tmp_path, monkeypatch):
+    k = kit(tmp_path)
+    waiver(tmp_path, monkeypatch, [row()])
+    r = rec(k)
+    r["advisories"] = ["sdc_lint: FAIL 1900 forbidden / unknown SDC command (fail-closed)", "face_guard: NOT RUN"]
+    r["checks"] = {"sdc_lint": {"verdict": "FAIL"}, "face_guard": {"verdict": "NOT RUN"}}
+    out = SO.postroute_sdc_guard(r)
+    assert out["verdict"] == "SIGNED"
+    assert "sdc_lint: FAIL 1900 forbidden / unknown SDC command (fail-closed)" in out["advisories"] and "face_guard: NOT RUN" in out["advisories"]
+    assert out["checks"] == {"sdc_lint": {"verdict": "FAIL"}, "face_guard": {"verdict": "NOT RUN"}}
+    assert out["reasons"] == []
+
+
+def test_blocked_unit_keeps_other_advisories_and_only_adds_the_provenance_reason(tmp_path, monkeypatch):
+    k = kit(tmp_path)
+    waiver(tmp_path, monkeypatch, [])
+    r = rec(k)
+    r["advisories"] = ["face_guard: NOT RUN"]
+    out = SO.postroute_sdc_guard(r)
+    assert out["verdict"] == "NOT SIGNED" and out["reasons"] == ["sdc_provenance: post-route SDC, not golden"]
+    assert "face_guard: NOT RUN" in out["advisories"]

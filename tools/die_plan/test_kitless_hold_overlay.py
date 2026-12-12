@@ -47,3 +47,17 @@ def test_guard_fails_when_the_lint_lacks_the_records_hold():
 
 def test_numbers_with_decimals_and_negatives():
     assert K.record_hold_overlay(rec("applied vclk in_min -90 out_min 30.5")) == (-90.0, 30.5)
+
+
+@pytest.mark.parametrize("logged", ["25", "196.6", "102.1", "86.8"])
+def test_positive_logged_out_min_is_refused_without_the_plan(logged):
+    # sle_fw_v1__cl9d029624 / slw_su_l1__clcc9d0155 / sle_st_a_v1__cl67389ecd / sle_sc_v1__cl115da35f (SIGN-HQ f060): out = hold_out_min -25 + tap window
+    with pytest.raises(K.KitlessError) as e:
+        K.synth_sdc_lint(rec("applied vclk in_min -85 out_min " + logged))
+    assert "tap window" in str(e.value) and "--plan" in str(e.value)
+
+
+def test_negative_and_zero_logged_out_min_still_synthesise():
+    for o in ("-25", "0"):
+        lint = K.synth_sdc_lint(rec("applied vclk in_min 0 out_min " + o))
+        assert lint["hold_out_min_ps"] == float(o) and "tap_window_ps" not in lint
