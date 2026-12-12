@@ -136506,3 +136506,4 @@ intel3: ok
 - 2026-12-12 09:30 PST FLEET epyc7 MemAvailable 119 GB < 150: PAUSED 23813c72d140 otc-435546-30417 1.8 GB started 2026-12-12T17:16:45.955141139Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:30 PST FLEET epyc14 scratch2 free 187 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 09:30 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 169 GB of 1007, scratch2 free 979 GB, load 182.52 (hw threads 96), job threads 206/192. Redirect the next launches.
+- 2026-12-12 09:30 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 181 GB of 1007, scratch2 free 1299 GB, load 175.01 (hw threads 96), job threads 190/192. Redirect the next launches.
