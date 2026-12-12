@@ -137137,3 +137137,4 @@ intel3: ok
 - 2026-12-12 12:40 PST FLEET epyc7 mem trace: MemAvailable 285 GB at 20:40:17Z
 - 12:40 DIE-QC epyc14 scratch2 free 139 GB, falling 33 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 12:40 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 85 GB of 1007, scratch2 free 768 GB, load 183.90 (hw threads 96), job threads 193/192. Redirect the next launches.
+- 2026-12-12 12:40 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-115679-1797107980 on ubuntu: rc=1 after 68 s, ended 12:40:43, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi/results/seedtest.log, cmd: --mem 8 --threads 1 --hosts intel3 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/svchi --max-wait 200 -- bash seedtest.sh /s | class=TOOL-TRACEBACK cause=Error: seedtest.tcl, 4 DPL-0033
