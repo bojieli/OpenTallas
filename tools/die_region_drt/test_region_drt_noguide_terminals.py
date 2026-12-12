@@ -96,6 +96,35 @@ class NoGuideTerminalsStillGetARouteGuide(unittest.TestCase):
         net = block.findNet('leaf_net')
         self.assertIsNone(net, 'a single remaining terminal is unroutable and must be dropped')
 
+    def test_a_stray_guide_touching_neither_terminal_still_gets_a_real_guide(self):
+        # DRD-SEAM-NOGUIDE, the actual production mechanism (ck_n15627/t7_1): the net is NOT guide-less here --
+        # one guide fragment clips into the window (e.g. a trunk segment whose bounding box straddles the seam
+        # from the neighbour tile), but it sits far from both real terminals, so the live-component pruning
+        # discards it (`if len(live) <= 1: return boxes` used to return this empty/useless prune directly,
+        # before the term_fallback existed for this branch).
+        db = odb.dbDatabase.create()
+        odb.read_db(db, str(self.source))
+        block = db.getChip().getBlock()
+        net = block.findNet('leaf_net')
+        layer = db.getTech().findLayer('M8')
+        stray_box = odb.Rect(28000, 15000, 28800, 15200)      # inside the window, far from the sink pin and the
+        # W-edge seam pin -- clipped/kept, not dropped, so `boxes` is non-empty entering connected_guides
+        odb.dbGuide_create(net, layer, layer, stray_box, False)
+        reg = dict(win=[10.8, 0.0, 32.4, 21.6], like_full=True, terms={'leaf_net': [['W', 'M8', self.seam_track]]})
+        with patch.dict(os.environ, {'DRD_OUT': str(self.directory / 'region_stray.odb')}):
+            region.cut(db, reg)
+        net = block.findNet('leaf_net')
+        self.assertIsNotNone(net, 'the net must stay routable: it has two real terminals, not one')
+        guides = [(g.getLayer().getName(), g.getBox()) for g in net.getGuides()]
+        self.assertTrue(guides, 'a stray guide fragment touching neither real terminal must not leave the net '
+                                 'guide-less: fall back to the terminal-spanning bbox guide')
+        seam_box = next(iter(block.findBTerm('leaf_net__drd1').getBPins())).getBoxes()[0]
+        seam_box = (seam_box.xMin(), seam_box.yMin(), seam_box.xMax(), seam_box.yMax())
+        for box in (self.sink_pin_box, seam_box):
+            self.assertTrue(any(g.xMin() <= box[0] and g.xMax() >= box[2]
+                                 and g.yMin() <= box[1] and g.yMax() >= box[3] for _, g in guides),
+                             f'no guide covers pin box {box}')
+
 
 if __name__ == '__main__':
     unittest.main(argv=['test_region_drt_noguide_terminals.py'])
