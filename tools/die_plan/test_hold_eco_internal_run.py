@@ -340,25 +340,38 @@ def test_allow_congestion_is_opt_in_and_forwarded_to_the_container():
     assert "exceed OT_HEI_ALLOW_CONGESTION" in tcl                          # more than N overflows still fail
 
 
-def test_allow_congestion_counts_report_blocks_and_fails_above_n(tmp_path):
-    """run the congestion-count fragment of the route Tcl on a one-block report: N=1 passes with the visible line, N=0 path is off"""
+def test_allow_congestion_counts_report_blocks_and_fails_closed(tmp_path):
+    """run the congestion-count fragment of the route Tcl on stub reports: missing / empty / garbage reports are errors (never counted as 0),
+    one block passes N=1 with the visible line, two blocks exceed N=1; a missing report is 'no congestion' only when every net has guides"""
     import shutil
     import subprocess
     if not shutil.which("tclsh"):
         return
     tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
     a = tcl.index("set hei_allow 0")
-    b = tcl.index("  global_route", a)                       # stub global_route so only the counting runs
-    c = tcl.index("} else {", b)
-    frag = tcl[a:b] + "  set hei_gr stub\n" + tcl[tcl.index("  set hei_over 0", b):c] + "}\n"
-    rpt = "violation type: Horizontal congestion\n\tsrcs: net:n1\n\tcomment: capacity:0 usage:1 congestion:1\n"
+    b = tcl.index("} else {\n  global_route", a)
+    stub = "proc global_route args {}\nproc net_ok {m} {return {g}}\nproc net_bad {m} {return {}}\n"
+    block = "violation type: Horizontal congestion\n\tsrcs: net:n1\n\tcomment: capacity:0 usage:1 congestion:1\n"
 
-    def go(n, text):
-        (tmp_path / "grt_congestion.rpt").write_text(text)
-        script = "set out %s\nset ::env(OT_HEI_ALLOW_CONGESTION) %s\n%s" % (tmp_path, n, frag)
-        (tmp_path / "frag.tcl").write_text(script)
+    def go(n, text, net="net_ok"):
+        rpt = tmp_path / "grt_congestion.rpt"
+        pre = "set out %s\nset ::env(OT_HEI_ALLOW_CONGESTION) %s\nset selected [dict create n1 %s]\n" % (tmp_path, n, net)
+        if text is not None:        # the script deletes a stale report, so the stub global_route writes it
+            stub_w = "proc global_route args {set f [open %s w]; puts -nonewline $f {%s}; close $f}\n" % (rpt, text)
+        else:
+            stub_w = ""
+        (tmp_path / "frag.tcl").write_text(pre + stub + stub_w + tcl[a:b] + "}\n")
         return subprocess.run(["tclsh", str(tmp_path / "frag.tcl")], capture_output=True, text=True)
-    r = go(1, rpt)
+    r = go(1, block)
     assert r.returncode == 0 and "OT_HEI_ALLOW_CONGESTION used: 1 overflow(s) tolerated, detail route decides" in r.stdout
-    r = go(1, rpt * 2)
+    r = go(1, block * 2)
     assert r.returncode != 0 and "exceed OT_HEI_ALLOW_CONGESTION=1" in r.stderr
+    r = go(3, block * 3)
+    assert r.returncode == 0 and "used: 3 overflow(s)" in r.stdout
+    for text, why in (("", "empty"), ("garbage\nnothing here\n", "unparsable"), ("\n \n", "empty")):
+        r = go(1, text)
+        assert r.returncode != 0 and "congestion report unusable: %s/grt_congestion.rpt (%s)" % (tmp_path, why) in r.stdout, (why, r.stdout, r.stderr)
+    r = go(1, None)                 # no report, every net has guides: OpenROAD writes no file when there is no congestion
+    assert r.returncode == 0 and "used: 0 overflow(s) tolerated" in r.stdout
+    r = go(1, None, net="net_bad")   # no report and a net without guides: unusable, not 0
+    assert r.returncode != 0 and "(missing)" in r.stdout

@@ -119,13 +119,29 @@ pin_access
 set hei_allow 0
 if {[info exists ::env(OT_HEI_ALLOW_CONGESTION)] && [string is integer -strict $::env(OT_HEI_ALLOW_CONGESTION)] && $::env(OT_HEI_ALLOW_CONGESTION) > 0} { set hei_allow $::env(OT_HEI_ALLOW_CONGESTION) }
 if {$hei_allow > 0} {
-  global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -allow_congestion -verbose
+  # FAIL CLOSED: never count 0 on an unusable report.  OpenROAD writes NO report file when global routing has no congestion (measured,
+  # AUTO-CLOSE2 12-11: "Final congestion report" total 0 / 0 / 0 and no file), so a missing file counts as "no congestion" only when every
+  # selected net came out of global_route with guides; an empty file, or a file without a "violation type:" block, is unparsable.
+  set hei_rpt $out/grt_congestion.rpt
+  file delete -force $hei_rpt
+  global_route -guide_file $out/route.guide -congestion_report_file $hei_rpt -congestion_iterations 30 -allow_congestion -verbose
   set hei_over 0
-  if {[file exists $out/grt_congestion.rpt]} {
-    set fh [open $out/grt_congestion.rpt r]
-    # one overflow = one "violation type: Horizontal|Vertical congestion" block of the report
-    set rpt [read $fh]; close $fh
-    set hei_over [llength [regexp -all -inline -line {^violation type:} $rpt]]
+  set hei_bad ""
+  if {![file exists $hei_rpt]} {
+    dict for {hei_n hei_net} $selected { if {![llength [$hei_net getGuides]]} { set hei_bad missing; break } }
+  } else {
+    set fh [open $hei_rpt r]; set rpt [read $fh]; close $fh
+    if {[string trim $rpt] eq ""} {
+      set hei_bad empty
+    } else {
+      # one overflow = one "violation type: Horizontal|Vertical congestion" block of the report
+      set hei_over [llength [regexp -all -inline -line {^violation type:} $rpt]]
+      if {$hei_over == 0} { set hei_bad unparsable }
+    }
+  }
+  if {$hei_bad ne ""} {
+    puts "OT_HEI_ROUTE congestion report unusable: $hei_rpt ($hei_bad)"
+    error "OT_HEI_ROUTE congestion report unusable: $hei_rpt ($hei_bad)"
   }
   if {$hei_over > $hei_allow} { error "OT_HEI_ROUTE congestion: $hei_over overflow(s) exceed OT_HEI_ALLOW_CONGESTION=$hei_allow" }
   puts "OT_HEI_ALLOW_CONGESTION used: $hei_over overflow(s) tolerated, detail route decides"
