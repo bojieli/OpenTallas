@@ -135170,3 +135170,5 @@ intel3: ok
   | ot_s81sl_leaf__t8 | S81-RESUME | PLACE-S81-LEAF aa015053fa15943ba | H PLACE-S81-LEAF:380 · fd-t8 reach handoff |
   | svc_hi_dsdv_svc_rs__t3 | S81-RESUME | PLACE-S81-SVC ad952e66977adc866 | H PLACE-S81-SVC:485 · T3W overflow 34239 |
   | svc_lo_dsdv_svc_rs__t2 | S81-RESUME | PLACE-S81-SVC ad952e66977adc866 | M PLACE-S81-SVC:477 + OWNER-ALIAS.tsv / COORD:3300 · S81-SVC alias, held wave 3993615 |
+- 2026-12-12 07:37 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3747410-1797089795 on ubuntu: rc=137 after 52 s, ended 07:37:21, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/kvhub/results/kv3_hub_Wo/occ.log, cmd: --mem 19 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/kvhub/results/kv3_hub_Wo --max-wait 180  | class=OOM cause=SIGKILL (rc 137), memory limit
+- 2026-12-12 07:37 PST FLEET epyc7 mem trace: MemAvailable 352 GB at 15:37:23Z
