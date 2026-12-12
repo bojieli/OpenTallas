@@ -137528,3 +137528,5 @@ intel3: ok
 - 2026-12-12 14:10 PST FLEET epyc8 disk 14:10 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 14:10 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 14:10 PST FLEET epyc7 mem trace: MemAvailable 457 GB at 22:10:16Z
+- 14:10 DIE-QC epyc14 scratch2 free 147 GB, falling 23 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 14:10 PST FLEET epyc8 scratch2 free 152 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
