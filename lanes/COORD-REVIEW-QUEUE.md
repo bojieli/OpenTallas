@@ -128206,3 +128206,13 @@ Signal pins: pin_sha 4df4d7ca3227417f40dfe8f0cf05ffea97b3e2075b2e7d8ae964aef70a1
 Differences found: none in pins or macros. Differences outside this scope (judged harmless for abutment): instances 1,053,180 vs 1,114,453 and signal nets 188,662 vs 247,025 (different build lineage); die-clock-spot strict check passes on 2504 (0 of 163) while f0936 had 126 of 163 with metal (the reason for the ECO). The macro and pin digests do not include the die outline; the die area of 2504 read 0,0-587.52x518.4 um, f0936's die outline was not read in this run.
 Netlist equality: HEAD-SIGN's, not measured by me.
 - 2026-12-11 16:04 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 505 GB of 1007, scratch2 free 441 GB, load 193.73 (hw threads 96), job threads 220/192. Redirect the next launches.
+- 2026-12-11 16:04 PST FLEET HOSTS TABLE 2026-12-11 16:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 686 / 1007 | 2412 | 27.43 / 96 | 27 / 192 | -
+  epyc8 | 295 / 1007 | 497 | 62.11 / 96 | 82 / 192 | -
+  epyc9 | 305 / 1007 | 2575 | 98.27 / 96 | 111 / 192 | -
+  epyc10 | 246 / 1007 | 1902 | 145.95 / 96 | 133 / 192 | -
+  epyc13 | 472 / 1007 | 1370 | 131.27 / 96 | 145 / 192 | -
+  epyc14 | 505 / 1007 | 441 | 193.73 / 96 | 220 / 192 |  THR>=80%cap
+  intel3 | 258 / 1007 | 809 | 164.38 / 112 | 176 / 224 | -
+  intel2 | 586 / 1007 | 533 | 68.74 / 112 | 77 / 224 | -
