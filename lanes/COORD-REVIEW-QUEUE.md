@@ -132634,3 +132634,4 @@ intel3: ok
 - 2026-12-11 23:30 PST FLEET epyc8 disk 23:30 PST: 94% used, 493 GB free
 - 2026-12-11 23:30 PST FLEET epyc14 scratch2 free 202 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 23:30 PST FLEET epyc7 mem trace: MemAvailable 564 GB at 07:30:17Z
+- 2026-12-11 23:31 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 1489 min (since 2026-12-10 22:42 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: autopilot/OWNERS.tsv autopilot/kit_wave.json autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv (writers: autopilot/OWNERS.tsv[mtime 23:29:06] autopilot/kit_wave.json[mtime 18:56:08] autopilot/kit_wave_stages.tsv[mtime 23:28:14] autopilot/tick_hosts.tsv[mtime 23:26:18]). The autopilot reads a stale coord checkout until it clears.
