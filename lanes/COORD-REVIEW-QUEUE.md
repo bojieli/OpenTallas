@@ -131557,3 +131557,6 @@ COUNTS: A 6, B 2, C 1, D 2, E 1, F 1 = 13 dead rows; 14 never-started; only C an
 - 2026-12-11 21:59 PST FLEET chainSb thaw: epyc9 148 GB: SIGCONT 4 more workers (3557571 CONT ok 3559845 CONT ok ); 6/16 thawed
 - 2026-12-11 21:59 PST HOST-DOWN epyc13 since 12-12 05:55 UTC: timeout
 - 2026-12-11 22:00 PST FLEET epyc8 disk 22:00 PST: 94% used, 495 GB free
+- 2026-12-11 22:00 PST FLEET epyc14 scratch2 free 134 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 22:00 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=2938 run/ctree=10 1 ] follower[2 0 ] T3cut[done cut fixed workers: 160 443 417 9]
+- 2026-12-11 22:00 PST SMELL [SMELL-WATCH -> COL-CREDIT; cc COORD] 2 kit-class(es): armH08 route [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet | armH12 route [SILENT] epyc8: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
