@@ -132932,3 +132932,5 @@ col_h10_r0_p1: example pvd7af8531 fixed-tool arm died PRL-FAIL AGAIN at 21:12 PS
 - 2026-12-12 00:38 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc9 wrote 670 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 00:39 PST FLEET watch: intel3 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 75 GB /dpkit-kv3_hg_v1p5-4133204 paused=false oth-ubuntu-4132979-1797034278;64 GB /prd-s2eco-dp_cbf_q00__cl1b5a6458-226566 paused=false oth-ubuntu-741727-1796959739;57 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3042802 paused=true oth-ubuntu-3435897-1796932809; No action by me.
 - 00:39 DIE-QC epyc14 scratch2 free 153 GB, falling 37 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 00:40 PST FLEET epyc8 disk 00:40 PST: 94% used, 498 GB free
+- 2026-12-12 00:40 PST FLEET epyc14 scratch2 free 153 GB (< 600): T3 + the 851-tile cut live there; floor alarm

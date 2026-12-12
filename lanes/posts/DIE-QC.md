@@ -511,3 +511,5 @@
   Rect Only M7 on landing_cland_* nets (9 tiles, 75 markers): QC-GLUE/me (known landing-net class, confirmed pattern on sample t10_12: landing_cland_mon_fault/mon_clk).
   Short M1/M3/M4/M5/M6/M7/M8 scattered (40 tiles, 162 markers, all on single ck_ nets): sent to QC-CLOCK-CD bundled with the spacing tiles (same tiles, so one pass can report whether its clip also clears the shorts; it said earlier its clip tool does not handle shorts yet -- please say if you want to extend it or if I should triage these the way I did t36_20).
   Not yet dispatched / mine: nothing else in this cut needs a QC-GLUE routing re-cut (the 9 Rect Only tiles are a geometry obstruction-vs-net-metal class D variant, not the M8 obs_hole_widen class E case).
+
+- 00:39 DIE-QC epyc14 scratch2 free 153 GB, falling 37 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
