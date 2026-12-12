@@ -136622,3 +136622,4 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
   intel3 | 96 / 1007 | 402 | 190.97 / 112 | 199 / 224 | MEM<100GB THR>=80%cap
   intel2 | 214 / 1007 | 491 | 158.11 / 112 | 149 / 224 | -
 - 2026-12-12 10:09 PST 09:05 hourly: signed any plan 639 | current 495 (was 639/495 at 08:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-12 10:09 PST HOST-UP epyc13 after 6 min
