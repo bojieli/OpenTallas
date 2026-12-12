@@ -133935,3 +133935,5 @@ intel3: ok
 - 2026-12-12 03:59 PST FLEET epyc7 mem trace: MemAvailable 278 GB at 11:59:58Z
 - 2026-12-12 04:00 PST FLEET epyc8 disk 04:00 PST: 95% used, 433 GB free
 - 2026-12-12 04:00 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 04:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SERDES-1207, COORD; cc S81-INT-R3] 1 kit-class(es): serdes__t3 5_1_grt [GRT] intel2: overflow 3250 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_spread/gen__s2r0/serdes__t3/smell_review/5_1_grt-1212-0400PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
