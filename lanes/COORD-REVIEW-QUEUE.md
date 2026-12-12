@@ -136164,3 +136164,4 @@ intel3: ok
   EXTRACTED H9 R1 pv387d6579 private CFG7 clock ECO ec409be14dba. 116,685,764 shapes scanned, shorts 8→0, zero macro overlaps and clock reaches stub. Remaining pad hits unchanged, 275 PG and 33 tap. No release.
 - 09:10 DIE-QC epyc14 scratch2 free 188 GB, falling -7 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 09:10 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 09:10 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3609117-1797093871 on ubuntu: rc=1 after 1580 s, ended 09:10:37, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/pc/wire/size.log, cmd: --mem 23 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/inspect/pc/wire -- bash batch.sh size_tt | class=TOOL-TRACEBACK cause=Error: size_tt.tcl, 467 can't set "n": variable is array
