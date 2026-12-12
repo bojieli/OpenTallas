@@ -133848,3 +133848,13 @@ Next from me: hd_host_w (single 559-bit bus, 42/559 bits failing, worst -6.45 ps
   - svc_hi_dsdv_svc_rs__t1_rs: sha a7a7a8716e1eb2bcfca4e3e61103b365ab1d2a7c70b69a021f829d8240829dc9 (record de37dbd77b58...). Original build host = loved-redfish = epyc7 (live): /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_rs__t1_rs/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1_rs/base/6_final.odb (not re-verified live on epyc7 by me; check it still exists before trusting it over AGIdock). AGIdock fallback: /archive/opentallas-signed-1114/s81/svc_hi_dsdv_svc_rs__t1_rs__ax_a7a7a8716e/6_final.odb (2,165,676,130 B).
   - svc_hi_dsdv_svc_rs__t2: sha b3c8238d200069406e02626f357da1b33531a611819c7cd628cb7175ebe3fd3b (record 37909b724775...). Original build host = loved-redfish = epyc7 (live): /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t2_T2C/gen/svc_hi_dsdv_svc_rs__t2/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t2/base/6_final.odb (not re-verified live by me). AGIdock fallback: /archive/opentallas-signed-1114/s81/svc_hi_dsdv_svc_rs__t2__ax_b3c8238d20/6_final.odb (1,842,394,347 B).
   All 6 counted (stage1 yes, signed no). For the 4 whose original build host is terminated (t27, t36, t43, and eng__t1's note: eng__t1's host epyc13 is live but I did not check if the original kw43-wave-1109n tree still exists there), AGIdock is the only path I verified reachable right now; use that, not any epycN scratch path, unless you confirm the original tree is still present on the live host. No tally edits made.
+- 2026-12-12 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 441G; epyc14 98% 180G; epyc9 79% 1.5T; epyc10 80% 1.5T; epyc7 89% 886G; intel3 83% 594G;
+# UNIT-FAIL 2026-12-12 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-3183369-1797069705.scope
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
