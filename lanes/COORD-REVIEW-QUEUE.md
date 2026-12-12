@@ -133369,3 +133369,14 @@ Status note: paused my hd_tile/hd_host_e DRC-reroute work per COORD's priority c
   NOT DONE / CAVEATS: TT setup not run this pass (gate requires it); die top/tree is the T3 CANDIDATE roster, not the counted HEAD assembly; hd_tile/host_n/spn/etc NO_PATH root cause beyond the 2 alias-failed types not diagnosed; stage counts are a naive ceil estimate from the group worst, not a true per-bit plan (unlike the QC su work where I had per-end reports). This closes my immediate HEAD die-level task; further work (full coverage, TT run, root-causing the remaining NO_PATH, a real pad plan) needs another pass and I am stopping here to consolidate given the length of this session.
 - 2026-12-12 02:09 PST 01:05 hourly: signed any plan 639 | current 495 (was 639/495 at 00:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-12 02:09 PST FLEET epyc7 mem trace: MemAvailable 465 GB at 10:09:15Z
+- 2026-12-12 02:09 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 198 GB of 1007, scratch2 free 602 GB, load 181.16 (hw threads 112), job threads 199/224. Redirect the next launches.
+- 2026-12-12 02:09 PST FLEET HOSTS TABLE 2026-12-12 02:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 465 / 1007 | 931 | 90.11 / 96 | 104 / 192 | -
+  epyc8 | 470 / 1007 | 477 | 55.91 / 96 | 59 / 192 | -
+  epyc9 | 385 / 1007 | 1614 | 119.78 / 96 | 96 / 192 | -
+  epyc10 | 629 / 1007 | 1561 | 56.30 / 96 | 63 / 192 | -
+  epyc13 | 691 / 1007 | 1185 | 39.90 / 96 | 44 / 192 | -
+  epyc14 | 312 / 1007 | 257 | 27.85 / 96 | 29 / 192 | -
+  intel3 | 198 / 1007 | 602 | 181.16 / 112 | 199 / 224 |  THR>=80%cap
+  intel2 | 707 / 1007 | 586 | 38.69 / 112 | 42 / 224 | -
