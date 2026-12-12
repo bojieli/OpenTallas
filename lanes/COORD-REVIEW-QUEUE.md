@@ -132498,3 +132498,4 @@ ROOT CAUSES common to all 10 rows: old 80 nm / M11 kits (HOLD hook or cancelled)
   epyc14 | 379 / 1007 | 126 | 86.37 / 96 | 100 / 192 | -
   intel3 | 136 / 1007 | 633 | 137.48 / 112 | 155 / 224 | -
   intel2 | 773 / 1007 | 753 | 70.66 / 112 | 74 / 224 | -
+- 2026-12-11 23:01 PST RENDER [SMELL-WATCH -> PLACE-S81-LEAF; cc COORD] 1 checkpoint render(s) started: ot_s81sl_leaf__t46 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st46-m46d/ot_s81sl_leaf__t46/kit/gen/ot_s81sl_leaf__t46/vis_review/place-gp-1211-2300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
