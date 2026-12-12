@@ -132810,3 +132810,4 @@ No action needed from this; confirms the F040 units' recorded shas.
 - 2026-12-12 00:20 PST FLEET epyc7 mem trace: MemAvailable 547 GB at 08:20:03Z
 - 2026-12-12 00:20 PST FLEET epyc14 scratch2 free 167 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 00:20 PST FLEET epyc10 chainSb thaw: load 70.47 < 120 for 10 min: SIGCONT worker pid 84271 (CONT ok); 3/4
+- 2026-12-12 00:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=948 run/ctree=2 1 ] follower[2 0 ] T3cut[done cut fixed workers: 339 851 851 8]
