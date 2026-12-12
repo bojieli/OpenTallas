@@ -3207,3 +3207,4 @@
   epyc14 | 389 / 1007 | 146 | 96.04 / 96 | 105 / 192 | -
   intel3 | 46 / 1007 | 703 | 125.72 / 112 | 137 / 224 | MEM<100GB
   intel2 | 560 / 1007 | 784 | 83.66 / 112 | 78 / 224 | -
+- 2026-12-11 20:38 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc9 wrote 165 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
