@@ -3731,3 +3731,5 @@
 - 2026-12-12 03:15 PST FLEET epyc7 mem trace: MemAvailable 232 GB at 11:15:44Z
 - 2026-12-12 03:19 PST FLEET bigproc intel2 03:19 PST: POOL parent pid 1000438 has 23 'python3' workers outside ot-run; parent cmd: python3 -I /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/s2dispatch.py (outside ot-run; reported only, nothing stopped)
 - 2026-12-12 03:19 PST FLEET load table: 2026-12-12T11:19:28Z | intel2 89.67/112 369GB free disk 84% used | epyc7 98.86/96 286GB free disk 89% used | epyc8 40.78/96 434GB free disk 94% used | epyc9 96.47/96 392GB free disk 79% used | epyc10 139.34/96 335GB free disk 80% used | epyc13 104.92/96 470GB free disk 85% used | epyc14 33.24/96 179GB free disk 98% used | intel3 186.76/112 164GB free disk 83% used
+- 2026-12-12 03:20 PST FLEET epyc8 disk 03:20 PST: 94% used, 447 GB free
+- 2026-12-12 03:20 PST FLEET epyc14 scratch2 free 186 GB (< 600): T3 + the 851-tile cut live there; floor alarm
