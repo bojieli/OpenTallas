@@ -130586,3 +130586,14 @@ The numbers below refer to the merged triage IDs. This crosswalk records the unr
 - 2026-12-11 19:09 PST FLEET fleet-watch ALERT epyc10: MEM<100GB THR>=80%cap. MemAvailable 69 GB of 1007, scratch2 free 1791 GB, load 141.35 (hw threads 96), job threads 154/192. Redirect the next launches.
 - 19:09 DIE-QC epyc14 scratch2 free 353 GB, falling 81 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 19:09 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 128 GB of 1007, scratch2 free 736 GB, load 199.29 (hw threads 112), job threads 220/224. Redirect the next launches.
+- 12-11 19:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads i1_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock i1_pads i2_pads i3_clock so0 so0.log |slw_sc_v2 RUNNING i0_clock i1_pads so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads i1_pads so0 so0.log |
+- 2026-12-11 19:09 PST FLEET HOSTS TABLE 2026-12-11 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 463 / 1007 | 1426 | 81.94 / 96 | 105 / 192 | -
+  epyc8 | 244 / 1007 | 564 | 91.14 / 96 | 87 / 192 | -
+  epyc9 | 97 / 1007 | 2437 | 162.36 / 96 | 158 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 69 / 1007 | 1791 | 141.35 / 96 | 154 / 192 | MEM<100GB THR>=80%cap
+  epyc13 | 422 / 1007 | 1325 | 139.69 / 96 | 145 / 192 | -
+  epyc14 | 257 / 1007 | 352 | 134.83 / 96 | 152 / 192 | -
+  intel3 | 128 / 1007 | 736 | 199.29 / 112 | 220 / 224 |  THR>=80%cap
+  intel2 | 582 / 1007 | 420 | 84.53 / 112 | 74 / 224 | -

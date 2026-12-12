@@ -3181,3 +3181,13 @@
 - 2026-12-11 18:24 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 1696 GB, falling 628 GB/h, floor 50 GB in 2.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): QC-CL622B 326 GB/h units oth-ubuntu-3637676-1797034726; QC-CLOCK-GAPS2 254 GB/h units oth-ubuntu-1097230-1797042080,oth-ubuntu-407937-1797041228,oth-ubuntu-410274-1797041231,oth-ubuntu-416938-1797041237 +16; kw43-wave-1109n 6 GB/h units oth-ubuntu-2627227-1797018847,oth-ubuntu-928740-1797041918; DIE-QC 5 GB/h; COL-CREDIT 4 GB/h units oth-ubuntu-424723-1797041249,oth-ubuntu-444158-1797041277,oth-ubuntu-64476-1797040892 (cron disk_rate.py; read-only)
 - 2026-12-11 19:05 PST HOST-REPORT 2026-12-11 19:05 | tolera L89.25/112 units0 free421G | loved- L96.58/96 units20 free1428G | outgoi L114.17/96 units48 free565G | renewe L153.12/96 units82 free2445G | civil- L160.39/96 units46 free1794G | mighty L141.57/96 units37 free1330G | exact- L133.37/96 units40 free379G | helped L195.50/112 units42 free737G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-11 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 80/224 thr, free 4, load 85, 620 GB;epyc7 106/192 thr, free 3, load 96, 431 GB;epyc8 107/192 thr, free 21, load 99, 256 GB;epyc9 152/192 thr, free 24, load 151, 96 GB;epyc10 105/192 thr, free 17, load 140, 60 GB;epyc13 144/192 thr, free 15, load 139, 411 GB;epyc14 140/192 thr, free 9, load 132, 295 GB;intel3 208/224 thr, free 5, load 201, 134 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-11 19:09 PST FLEET HOSTS TABLE 2026-12-11 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 463 / 1007 | 1426 | 81.94 / 96 | 105 / 192 | -
+  epyc8 | 244 / 1007 | 564 | 91.14 / 96 | 87 / 192 | -
+  epyc9 | 97 / 1007 | 2437 | 162.36 / 96 | 158 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 69 / 1007 | 1791 | 141.35 / 96 | 154 / 192 | MEM<100GB THR>=80%cap
+  epyc13 | 422 / 1007 | 1325 | 139.69 / 96 | 145 / 192 | -
+  epyc14 | 257 / 1007 | 352 | 134.83 / 96 | 152 / 192 | -
+  intel3 | 128 / 1007 | 736 | 199.29 / 112 | 220 / 224 |  THR>=80%cap
+  intel2 | 582 / 1007 | 420 | 84.53 / 112 | 74 / 224 | -
