@@ -1416,7 +1416,29 @@ def cut(db=None, reg=None):
 
     def connected_guides(net, boxes, pins):
         if not boxes:
-            return boxes
+            # DRD-SEAM-NOGUIDE (2026-12, T3-SEAM): a net can hold >=2 real terminals in this tile (its own
+            # in-window BTerm/ITerm plus a seam BTerm the die-level seam plan made) with ZERO die-level GRT
+            # guide reaching the tile -- short clock-leaf hops are routinely CTS-routed with no guide box at
+            # all.  With boxes empty the pruning loop below never runs, so without this fallback no
+            # route.guide line is ever written for the net in this tile and the tile's detailed router
+            # silently leaves it unrouted (an open net at merge, with no DRC/DRT error to flag it; T3 die-tile
+            # merge exercise: 28 open ck_* nets of 9,949 checked, e.g. ck_n15627 in tile t7_1).  Build the same
+            # whole-tile bbox guide the floating-guide path below makes, straight from every live terminal box.
+            term_boxes = list(pins)
+            term_boxes += [('', r.xMin(), r.yMin(), r.xMax(), r.yMax())
+                           for it in net.getITerms() if it.getInst().getName() in keep for r in [it.getBBox()]]
+            term_boxes += [('', bx.xMin(), bx.yMin(), bx.xMax(), bx.yMax())
+                           for bt in net.getBTerms() for bp in bt.getBPins() for bx in bp.getBoxes()]
+            if len(term_boxes) < 2:
+                return boxes
+            stats['nets_bbox_guide'] += 1
+            allr = [p[1:] for p in term_boxes]
+            bx0 = max(x0, min(r[0] for r in allr) - TOUCH)
+            by0 = max(y0, min(r[1] for r in allr) - TOUCH)
+            bx1 = min(x1, max(r[2] for r in allr) + TOUCH)
+            by1 = min(y1, max(r[3] for r in allr) + TOUCH)
+            return [(ln, bx0, by0, bx1, by1) for ln in sorted(layers, key=lambda v: lvl[v])
+                    if MIN_LVL <= lvl[ln] <= MAX_LVL]
         n = len(boxes)
         par = list(range(n))
 
