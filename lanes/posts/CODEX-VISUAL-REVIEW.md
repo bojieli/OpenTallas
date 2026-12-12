@@ -273,3 +273,26 @@
   col_h9_r2__t1__cl774acf45__pve3ab90e7 | ROUTE | Paired e13 centers lacked VDD and VSS. Southwest frame feeds central channel. | Verified 4/4 intended M5 via centers and 12 ECO shapes, guard.tsv | Private ECO checks only. Validate record and retain open DRC marks.
   col_h9_r2__t1__clb8d86cd5__pv982ec12c | ROUTE | Bright horizontal routes at bank faces and central spine, abutted e13, sparse northeast | 75 macro boxes matched the unshifted layout. Hold category supplies no same-SHA timing evidence. | HOLD. Keep clearances and obtain current per-corner paths.
   col_h9_r2__t1__clce45cab5__pvb3f647ea | ROUTE | Bright horizontal routes at bank faces and central spine, abutted e13, sparse northeast | 75 macro boxes matched the unshifted layout. Hold category supplies no same-SHA timing evidence. | HOLD. Keep clearances and obtain current per-corner paths.
+- 2026-12-12 08:38 PST STATE [CODEX-VISUAL-REVIEW -> COORD] EXTRACTED s81_io 1212 individual physical inspections, provenance in inspect/progress.tsv. ESTIMATE all unverified moves and length projections. Private only.
+  dsdv_svc_sx_hrow | ROUTE | Dense edge register ring, selected tally NOT-EQUIVALENT | Retain four edges and avoid transferring station move | Resolve stale function, inserted-cell PG, LEC and evidence
+  eng__t1 | ROUTE | East macro cluster, 17.28 µm minimum gap, north concentration | 4980 FT centers in windows, preserve west channel | Confirm same-ODB signoff and timing
+  ot_s81sl_kv_leaf__t1 | ROUTE | West and north walls framing SRAM, 8.64 µm minimum gap | 4834 FT centers fit. Opposite VP orientation to t4 | Held, verify bank hops and current timing
+  ot_s81sl_kv_leaf__t5 | ROUTE | 9→5 path skirts west macro wall, finish −104.96 ps | Mapped 9 components, copied t4 move inapplicable | Held, capture pin access and STA
+  serdes__t12 | ROUTE | West and south exits, dense central encoder | 6168 FT centers fit, launch and capture both north of decoder | Held, reserve tap spacing and qualify timing
+  serdes__t13 | ROUTE | Selected router 0, earlier 8371 not transferable | t1 split site inside decoder by 42.978 µm, reject | Check actual STA and stage-two donor
+  serdes__t14 | ROUTE | Selected router 0, earlier two DRC belong to another kit | East exits, different encoder placement despite same decoder | Check current timing, taps and relay reservations
+  serdes__t15__cla2127225 | ROUTE | Two transverse bands, PMA wall, lower logic cluster | Different launch/capture index pair distance vs t15 sibling | Held, compare timing at current route
+  serdes__t2 | ROUTE | East exits, logic packed under decoder | t1 index-pair L1 58.968 µm here, distinct route | Held, trace encoder and tap loads
+  serdes__t3 | ROUTE | East and west banks feed two tiers, launch/capture L1 160.974 µm | All FT windows clear, do not conflate other active GRT | Preserve live sibling and verify selected STA
+  serdes__t4 | ROUTE | Four router markers in selected record, west and south exits | 6168 FT centers fit. No marker boxes in archive | Held, require marker report, two relay spots and PG check
+  slice_station__t36 | ROUTE | TT +1.47 ps, pin insertion spread 237.31 ps | 15042 FT centers in windows, preserve internal crossings | Hold for missing die port, four relay sites and skew
+  slice_station__t43 | ROUTE | TT +4.64 ps, pin spread 150.64 ps. 3041/3467 facing pins displaced on 33aebeb712 | Private t43 IO target alignment 3467/3467 with t44 and buffer repack | Confirm die override, port mapping, reroute and skew
+  bk_sel__t2 | PLACE | DRT30 has 2140 markers directly above G, 551 movable ID flops inside | OpenROAD bank and coupled trial, see review.md | PG, re-CTS and DRT, do not adopt flop-only move
+  gunit__t1 | ROUTE | Router 0 but PG flag, finish −659.09 ps to L1F, 469.21 ps net70608 leg | wire70609 same-row L1 peak 437.238→372.384 µm, gun.png | PG repair qualification, postfill and STA
+  ot_s81sl_kv_leaf__t2 | PLAN | Flat 23 FT groups, no placement after HARD failure | drive/widen fixed soft elaboration 0 problems vs stock failure | Fresh sealed bind and build under hold
+  ot_s81sl_kv_leaf__t3 | ROUTE | 27 macros, east wall, FT crossings and lower throat | Do not transfer t4 VP move, different banks | Map current timing, −679.7 ps is another kit
+  ot_s81sl_kv_leaf__t4 | ROUTE | VP control doubles back above VN_A, finish −105.17 ps | Mapped 24 path cells, exclude earlier unrelated leafup trial | Refactor fanout branches and check capture clock difference
+  serdes__t15__cla3d02796 | ROUTE | North PMAs, two FT bands, encoder in narrow upper street | t1 capture index differs, fixed-coordinate reuse rejected | Selected STA, older −832.9 CTS not transferable
+  serdes__t16 | ROUTE | Decoder left of central axis, single broad FT band | Same decoder site as t15 but different launch pair | Selected STA, older −422.3 placement not transferable
+  serdes__t1__clfe1f0815 | ROUTE | Finish −311.79 ps, KP4 detour at encoder | DEF fragment wire61320 relocation, corridor peak 331.614→176.418 µm | Check legalization, decap, fanout, re-extract and time
+  slice_station__t27 | ROUTE | TT +1.32 ps, pin insertion spread 45.43 ps, old place −74.4 stale | 11040 FT pins in windows, preserve occupied bands | Parent hold, SDC provenance, release qualification
