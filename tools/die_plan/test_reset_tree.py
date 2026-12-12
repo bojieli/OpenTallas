@@ -456,6 +456,25 @@ def test_relay_site_in_thin_macro_channel_is_not_legal():
     wide = [(a - c, b - c, e + c, d + c) for a, b, e, d in (ha, (86, 1097.3 + 0.9, 328, 1200.0))]   # 9.6 um: one row fits
     assert RT._free((219.58, 1092.95), wide, box_out)
 
+def test_plan_margin_50_plans_at_250_and_default_stays_at_275():
+    # KV-AREA-HUB 12-12 (PV kits: planned max hop 275 placed 311 > 300): with the die relay_um 300 the default plans at
+    # 300 - MARGIN_UM = 275 (unchanged, identical solve), partition_types[T].reset.plan_margin_um = 50 plans that type
+    # at 250 and still checks at 300; the same plan without the key gives the default solve again
+    raw0 = piped(PAIR, relay_um=300.0)
+    P0 = schema.Plan(raw0)
+    tn = max(P0.types, key=lambda t: RT.for_type(P0, t)["max_hop_um"])
+    base = RT.for_type(P0, tn)
+    assert RT.relay_um(P0, tn) == 300.0 and RT.plan_margin_um(P0, tn) == RT.MARGIN_UM == 25.0
+    assert base["plan_reach_um"] == 275.0 and base["reach_um"] == 300.0 and base["max_hop_um"] <= 275.0 + 1e-6
+    raw = copy.deepcopy(raw0)
+    raw["partition_types"][tn].setdefault("reset", {})["plan_margin_um"] = 50.0
+    assert schema.validate(raw) == []
+    T = RT.for_type(schema.Plan(raw), tn)
+    assert RT.verify(T) == [] and T["plan_reach_um"] == 250.0 and T["reach_um"] == 300.0 and T["max_hop_um"] <= 250.0 + 1e-6
+    again = RT.for_type(schema.Plan(copy.deepcopy(raw0)), tn)
+    assert again["relays"] == base["relays"] and again["max_hop_um"] == base["max_hop_um"] and again["depth"] == base["depth"]
+
+
 def test_core_pin_relay_site_farther_than_margin_but_within_reach(monkeypatch):
     """S81 leaf t28 (11-21 19:23): the legal-site rule moved the u_lf.u_ve.u_s.rst_n relay 176.76 um from the pin; the per-type
     relay_um is 180, so the single pin hop is legal (the 25 um margin applies to tree hops), while > relay_um is still refused."""
