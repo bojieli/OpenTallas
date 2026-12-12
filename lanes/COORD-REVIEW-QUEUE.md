@@ -135274,3 +135274,4 @@ intel3: ok
   intel3 | 221 / 1007 | 494 | 196.28 / 112 | 206 / 224 |  THR>=80%cap
   intel2 | 303 / 1007 | 551 | 116.76 / 112 | 110 / 224 | -
 - 2026-12-12 08:05 PST HOST-REPORT 2026-12-12 08:05 | tolera L112.05/112 units0 free554G | loved- L91.98/96 units41 free645G | outgoi L97.60/96 units62 free304G | renewe L169.81/96 units77 free1260G | civil- L180.69/96 units52 free1261G | mighty L152.77/96 units35 free962G | exact- L66.69/96 units32 free133G | helped L198.40/112 units30 free495G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-12 08:05 PST FLEET epyc7 mem trace: MemAvailable 526 GB at 16:05:42Z
