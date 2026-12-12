@@ -101,6 +101,32 @@ class DiskReservation(unittest.TestCase):
         self.assertNotIn('DIEDISK oth-d.scope', r.stdout)
         self.assertEqual(self.reserved(r.stdout), 84)
 
+    def test_paused_container_scope_is_not_charged(self):
+        root = self.jobs
+        tool = root / 'systemctl'
+        tool.write_text('#!/bin/sh\ncase "$*" in\n*list-units*) printf "oth-a.scope active\\noth-b.scope active\\noth-c.scope active\\n";;\n*show*) case "$*" in *oth-a*) echo /a;; *oth-b*) echo /b;; *oth-c*) echo /c;; esac;;\nesac\n')
+        tool.chmod(0o755)
+        (root / 'pgrep').write_text('#!/bin/sh\nexit 1\n')
+        (root / 'pgrep').chmod(0o755)
+        (root / 'docker').write_text('#!/bin/sh\ncase "$*" in *cont-paused*) echo true;; *) echo false;; esac\n')
+        (root / 'docker').chmod(0o755)
+        for i, (key, name) in enumerate([('a', 'cont-paused'), ('b', 'cont-running'), ('c', '')], 1):
+            cg = root / 'cgroup' / key
+            cg.mkdir(parents=True)
+            (cg / 'cgroup.procs').write_text(str(i))
+            proc = root / 'proc' / str(i)
+            proc.mkdir(parents=True)
+            (proc / 'environ').write_bytes(b'OT_HEAVY_PRIO=die\0OT_HEAVY_DISK_GB=60\0')
+            (proc / 'cwd').symlink_to('/run/' + key)
+            cmd = b'docker\0run\0--name\0' + name.encode() + b'\0img\0' if name else b'bash\0x\0'
+            (proc / 'cmdline').write_bytes(cmd)
+        script = m.DIE_DISK_UNITS_SH.replace('/sys/fs/cgroup', str(root / 'cgroup')).replace('/proc/', str(root / 'proc') + '/')
+        r = subprocess.run(['bash', '-c', script], env=dict(os.environ, PATH=str(root) + ':' + os.environ['PATH']), text=True, capture_output=True, check=True)
+        self.assertNotIn('DIEDISK oth-a.scope', r.stdout)      # paused: not charged
+        self.assertIn('DIEDISK oth-b.scope 60', r.stdout)      # running container: charged
+        self.assertIn('DIEDISK oth-c.scope 60', r.stdout)      # no container name: charged as before
+        self.assertEqual(self.reserved(r.stdout), 120)
+
     def test_queued_launchers_are_reserved_and_active_pid_is_not_charged_twice(self):
         root = self.jobs
         tool = root / 'systemctl'
