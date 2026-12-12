@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-12 03:22 PST
+# AUTOLOOP dry list 2026-12-12 03:32 PST
 # SETUP rows 81 measured (+33 left out: setup not measured 33) | HELD-REDESIGN 73, NOADAPTER 1, NOT-AUTO 5, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 2, S81 4; held for redesign: KV 15, S81 58
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -67,7 +67,7 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t53__cl958451dd	route	-3006.3	epyc9	s81_leaf	S8
 HELD-REDESIGN	S81	ot_s81sl_leaf__t28	route	-4303.2	epyc10	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 - ratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t28/attempt_4/gen/ot_s81sl_leaf__t28	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t28/attempt_4/gen/ot_s81sl_leaf__t28
 HELD-REDESIGN	S81	ot_s81sl_leaf__t27	grt	-213.7	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e27-court/ot_s81sl_leaf__t27/kit/gen/ot_s81sl_leaf__t27
 HELD-REDESIGN	S81	ot_s81sl_leaf__t35	grt	-269.2	epyc9	s81_leaf	S81-DISPATCH	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st35-court-tap2/ot_s81sl_leaf__t35/kit/gen/ot_s81sl_leaf__t35
-HELD-REDESIGN	S81	dsdv_slice_lepw_mus_C__t1	grt	-274.2	epyc13	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild; hub client K=/srv/opentallas-scratch2/claude/S81-DSDV-REBUILD/mus.nrw13/gen/dsdv_slice_lepw_mus_C__t1	/srv/opentallas-scratch2/claude/S81-DSDV/mus.m12fp/gen/dsdv_slice_lepw_mus_C__t1
+HELD-REDESIGN	S81	dsdv_slice_lepw_mus_C__t1	grt	-274.2	epyc13	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV/mus.m12fp/gen/dsdv_slice_lepw_mus_C__t1
 HELD-REDESIGN	S81	ot_s81sl_leaf__t31	grt	-482.0	epyc9	s81_leaf	S81-DISPATCH	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st31-court/ot_s81sl_leaf__t31/kit/gen/ot_s81sl_leaf__t31
 HELD-REDESIGN	S81	ot_s81sl_leaf__t13	grt	-550.4	epyc7	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st13-bay/ot_s81sl_leaf__t13/kit/gen/ot_s81sl_leaf__t13
 HELD-REDESIGN	S81	serdes__t15__cla3d02796	grt	-832.9	epyc10	s81_misc	S81-SERDES (lane silent)	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-SERDES/t15_lpl_pair_1201/gen/serdes__t15__cla3d02796
