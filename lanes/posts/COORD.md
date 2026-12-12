@@ -3613,3 +3613,4 @@
 - 2026-12-12 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 94% 482G; epyc14 98% 155G; epyc9 77% 1.7T; epyc10 79% 1.6T; epyc7 86% 1.1T; intel3 82% 616G;
 - 2026-12-12 01:25 PST FLEET epyc7 mem trace: MemAvailable 505 GB at 09:25:36Z
 - 2026-12-12 01:25 PST FLEET watch: intel3 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 75 GB /dpkit-kv3_hg_v1p5-4133204 paused=false oth-ubuntu-4132979-1797034278;62 GB /prd-s2eco-dp_cbf_q00__cl1b5a6458-226566 paused=false oth-ubuntu-741727-1796959739;57 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3042802 paused=true oth-ubuntu-3435897-1796932809; No action by me.
+- 2026-12-12 01:27 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 92 GB of 1007, scratch2 free 615 GB, load 200.50 (hw threads 112), job threads 225/224. Redirect the next launches.
