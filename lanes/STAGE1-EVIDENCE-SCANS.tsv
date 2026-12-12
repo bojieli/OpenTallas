@@ -1,4 +1,4 @@
-# 2026-12-11 21:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-11 21:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -42,14 +42,14 @@ S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	94f78dad5538725ce467ed3eff179ec8561
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fad8703337f9107208bf45ba8296d3122fea80d9207cb4155b9836c510759dad	0	212771	214818	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ca6722e68ab8970a22dbbd21c2054244b7fd37f7af3060295d5df2d23798737d	0	213143	215194	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	c8999ad6dc2bce71d5e36883718924b60ca94c4b01272ef59d55db0b77ad7d54	0	212930	214970	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	2b278abdc6ea72d0cfff63e928977a6fdd579eb96f191b00d983c4afaf9992a8	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	2b278abdc6ea72d0cfff63e928977a6fdd579eb96f191b00d983c4afaf9992a8	0	212848	214901	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	d1dadd477f21ffaf2d9a1940361043bf1f80f48a36a8298204135aaee92c93e6	0	213133	215189	4448	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	465e57d4e49f5f877f15616fb32f6324a25759a8038d85a26ef27e06332a79d0	0	212858	214907	4448	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pv35382794	3ac4e60d61f76dfd077259230c44415b0b16b2463770bccadfd9fbadd3598923	0	269951	272056	4334	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pv8995e794	175d93fc3a2c47acebf37db50c9d83c381ca1531353579b74ae79a745cdb2398	0	269935	272034	4315	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvb22875c0	91398b3a0b2304aedab3a089b11504c9a32f667c74b53903d2d9b404ef1047bd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r0_p5__t1__pvbca8d846	8b57bd0e8972d44a6c6bb024e5775779c749fd83aa604e9e741e26846a5d7c82	0	269894	272000	4319	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p5__t1__pvc1b82625	32683fdfb57a872b63ccf487c559888a9d16dd95d88641bf484558672d614e9e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p5__t1__pvc1b82625	32683fdfb57a872b63ccf487c559888a9d16dd95d88641bf484558672d614e9e	0	238707	240783	4318	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvc6e5797f	1ae3ac64656baf6cc788465b0b17f84973a93c6becf62e634884c6765f8ae2d9	0	238808	240902	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvc93af856	980df6e7f636fa00b71ea6c1c7d2fe36d7b64b0e14893b50e4de70b494cb91d3	0	237884	239977	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pveda1ecc9	f4e6ccb6c802b98fc3188dc6b20331f182eddf5950ca47914a72540be9dd36c1	0	237794	239857	4303	-	-	84	EVIDENCE	-	pins-expected-unchecked
@@ -256,7 +256,7 @@ S81	ot_s81sl_leaf__t11	475c690a5338bdabcdf4fe746c4099c09694f95c37f8b03b641cab70f
 S81	ot_s81sl_leaf__t12	e8f56012eb841709ce732d067edd756619501b6a1c5311ed5372f7f75ed952ab	0	257733	257875	10192	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t13	88fece03e6ae69541f13e2a594811832e76ee1bf40747958d98146976a965d31	0	245418	245565	7108	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t14	85075eb0b8242bdeccdb46d8e54f77626fd6f5d508eb531805626a80ec85041e	0	259764	259905	11023	-	-	27	EVIDENCE	-	pins-expected-unchecked
-S81	ot_s81sl_leaf__t15	82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	ot_s81sl_leaf__t15	82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f	0	132131	132219	3105	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t16	13f74247aa00ea947a06d2b2d253f4a2e20063cd099105b3c8c1615d2e677388	0	213611	213761	8452	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t17	64ca9989ecebfe8fff1f120e618fc0bbd11f777ee30d3de80605d8a8b1a8cf1a	0	254388	254476	8289	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t2	14ab45cae1e25fb25503798748fb721e29f128b7ab6e4806314971a6850ac50c	0	289455	289612	10803	-	-	0	EVIDENCE	-	pins-expected-unchecked
