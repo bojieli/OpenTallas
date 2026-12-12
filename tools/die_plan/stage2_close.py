@@ -42,6 +42,7 @@ import hold_eco_internal as HEI  # noqa: E402
 import hold_eco_internal_run as HR  # noqa: E402
 
 GS, GH = -42.0, 0.0
+HEI_ALLOW_CONGESTION = 0        # --hei-allow-congestion N (AUTO-CLOSE2 12-11): tolerate up to N global-route overflows in the ECO route (0 = off)
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
 
 
@@ -516,6 +517,8 @@ def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resu
     ds = die_spots_file(name)
     if ds is not None:
         cmd += ["--die-spots", ds]
+    if HEI_ALLOW_CONGESTION > 0:
+        cmd += ["--allow-congestion", HEI_ALLOW_CONGESTION]
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:
@@ -1029,12 +1032,15 @@ def main(argv=None):
     r.add_argument("--sign-image", default="openroad/orfs:latest")
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
+    r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     p = sp.add_parser("plan")
     p.add_argument("--signoff", required=True); p.add_argument("--pairs"); p.add_argument("--amax", type=float, default=300.0)
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
+        global HEI_ALLOW_CONGESTION
+        HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
         return run(a)

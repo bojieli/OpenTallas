@@ -565,6 +565,7 @@ def main(argv=None):
     ap.add_argument("--plan-file", help="supplied per-pin pad table (capture_pin TAB n_hb4) instead of the planner (default off)")
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
+    ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
     ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
@@ -751,6 +752,9 @@ def main(argv=None):
     top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    allow_cong = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
+    if allow_cong > 0:
+        env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
     extra = []

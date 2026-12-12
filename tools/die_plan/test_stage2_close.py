@@ -1115,3 +1115,16 @@ def test_accept_sum_better_keeps_a_round_that_lowers_the_total_hold_violation():
     assert not S2.gain(before, worse, sum_better=True)[0]
     setup_new = _hold_c([-1.0, -1.0], tt=-50.0)                         # a new setup failure is never accepted
     assert not S2.gain(before, setup_new, sum_better=True)[0]
+
+
+def test_hei_allow_congestion_option_reaches_the_eco_command(tmp_path, monkeypatch):
+    """AUTO-CLOSE2 12-11: --hei-allow-congestion N (default 0 = off) is passed on as hold_eco_internal_run.py --allow-congestion N"""
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append([str(c) for c in cmd]) or 1)
+    monkeypatch.setattr(S2, "HEI_ALLOW_CONGESTION", 0)
+    S2.eco_once("k", "b", "dp_x", "so", tmp_path / "o", 4, "plan")
+    assert "--allow-congestion" not in seen[-1]
+    monkeypatch.setattr(S2, "HEI_ALLOW_CONGESTION", 3)
+    S2.eco_once("k", "b", "dp_x", "so", tmp_path / "o", 4, "plan")
+    assert seen[-1][seen[-1].index("--allow-congestion") + 1] == "3"
+    assert "--hei-allow-congestion" in (Path(S2.__file__)).read_text()

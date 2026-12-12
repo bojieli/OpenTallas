@@ -114,7 +114,24 @@ if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TS
 }
 dict for {name net} $selected { grt::add_net_to_route $net }
 pin_access
-global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -verbose
+# OT_HEI_ALLOW_CONGESTION=N (AUTO-CLOSE2 12-11, opt-in, unset = unchanged): global_route -allow_congestion, then fail when the congestion report
+# counts more than N overflows (one capacity-0 gcell under a kept wire must not stop the step; detail route and the DRC check decide).
+set hei_allow 0
+if {[info exists ::env(OT_HEI_ALLOW_CONGESTION)] && [string is integer -strict $::env(OT_HEI_ALLOW_CONGESTION)] && $::env(OT_HEI_ALLOW_CONGESTION) > 0} { set hei_allow $::env(OT_HEI_ALLOW_CONGESTION) }
+if {$hei_allow > 0} {
+  global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -allow_congestion -verbose
+  set hei_over 0
+  if {[file exists $out/grt_congestion.rpt]} {
+    set fh [open $out/grt_congestion.rpt r]
+    # one overflow = one "violation type: Horizontal|Vertical congestion" block of the report
+    set rpt [read $fh]; close $fh
+    set hei_over [llength [regexp -all -inline -line {^violation type:} $rpt]]
+  }
+  if {$hei_over > $hei_allow} { error "OT_HEI_ROUTE congestion: $hei_over overflow(s) exceed OT_HEI_ALLOW_CONGESTION=$hei_allow" }
+  puts "OT_HEI_ALLOW_CONGESTION used: $hei_over overflow(s) tolerated, detail route decides"
+} else {
+  global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -verbose
+}
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 write_db $out/hei_grt.odb
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1

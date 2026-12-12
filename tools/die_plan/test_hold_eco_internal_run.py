@@ -328,3 +328,37 @@ def test_setup_repair_reruns_global_route_before_repair_timing():
     assert tcl.index("global_route -allow_congestion") < call < tcl.index("eval repair_timing -setup")
     assert "S2S_GRT_REFRESH 1" in tcl and "set_routing_layers -signal M2-$top" in tcl
     assert call > tcl.index("set maxp")
+
+
+def test_allow_congestion_is_opt_in_and_forwarded_to_the_container():
+    """AUTO-CLOSE2 12-11: OT_HEI_ALLOW_CONGESTION=N reaches the route Tcl like OT_HEI_MAX_LAYER; unset keeps the plain global_route"""
+    assert '"--allow-congestion"' in SRC and '"OT_HEI_ALLOW_CONGESTION=%d" % allow_cong' in SRC
+    tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
+    assert "-allow_congestion" in tcl and "OT_HEI_ALLOW_CONGESTION used:" in tcl and "overflow(s) tolerated, detail route decides" in tcl
+    plain = [ln for ln in tcl.splitlines() if ln.startswith("  global_route") and "-allow_congestion" not in ln]
+    assert plain and "-congestion_iterations 30 -verbose" in plain[0]      # default path unchanged
+    assert "exceed OT_HEI_ALLOW_CONGESTION" in tcl                          # more than N overflows still fail
+
+
+def test_allow_congestion_counts_report_blocks_and_fails_above_n(tmp_path):
+    """run the congestion-count fragment of the route Tcl on a one-block report: N=1 passes with the visible line, N=0 path is off"""
+    import shutil
+    import subprocess
+    if not shutil.which("tclsh"):
+        return
+    tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
+    a = tcl.index("set hei_allow 0")
+    b = tcl.index("  global_route", a)                       # stub global_route so only the counting runs
+    c = tcl.index("} else {", b)
+    frag = tcl[a:b] + "  set hei_gr stub\n" + tcl[tcl.index("  set hei_over 0", b):c] + "}\n"
+    rpt = "violation type: Horizontal congestion\n\tsrcs: net:n1\n\tcomment: capacity:0 usage:1 congestion:1\n"
+
+    def go(n, text):
+        (tmp_path / "grt_congestion.rpt").write_text(text)
+        script = "set out %s\nset ::env(OT_HEI_ALLOW_CONGESTION) %s\n%s" % (tmp_path, n, frag)
+        (tmp_path / "frag.tcl").write_text(script)
+        return subprocess.run(["tclsh", str(tmp_path / "frag.tcl")], capture_output=True, text=True)
+    r = go(1, rpt)
+    assert r.returncode == 0 and "OT_HEI_ALLOW_CONGESTION used: 1 overflow(s) tolerated, detail route decides" in r.stdout
+    r = go(1, rpt * 2)
+    assert r.returncode != 0 and "exceed OT_HEI_ALLOW_CONGESTION=1" in r.stderr
