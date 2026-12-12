@@ -134256,3 +134256,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-12 05:25 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 156 GB of 1007, scratch2 free 1309 GB, load 176.85 (hw threads 96), job threads 192/192. Redirect the next launches.
+- 2026-12-12 05:25 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 169 GB of 1007, scratch2 free 574 GB, load 185.74 (hw threads 112), job threads 224/224. Redirect the next launches.
