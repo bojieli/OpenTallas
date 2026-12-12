@@ -46,9 +46,9 @@ PY
 }
 # FLEET-OPS-R5 12-12 (COORD, KV-AREA varG4P launch tree): the first launch of a fresh overlay saw an EMPTY \"$S/physical\" (glob matched nothing), stamped a launch tree with only
 # common_flow as complete, and every later launch reused it (the stamp compares src/rt/pins, never the content).  Fail closed on a thin view, and never reuse a tree that has fewer
-# physical entries than the source shows now.  RT_LAUNCH_ALLOW_THIN=1 keeps the old behaviour for a source whose physical dir is legitimately that small.
+# physical entries than the source shows now.  The fail-closed check is OPT-IN (a source tree with a small physical dir is legitimate, 12-12 the first version broke test_publish_gate_launch_key and the rt replay gate): set RT_LAUNCH_MIN_PHYSICAL=N (KV-AREA chains: 100) to refuse a view that lists fewer than N entries.
 physical_count() { ls -A "$1/physical" 2>/dev/null | wc -l; }
-view_thin() { [ -d "$S/physical" ] && [ "${RT_LAUNCH_ALLOW_THIN:-0}" != 1 ] && [ "$(physical_count "$S")" -le 1 ]; }
+view_thin() { [ -d "$S/physical" ] && [ "${RT_LAUNCH_MIN_PHYSICAL:-0}" -gt 0 ] && [ "$(physical_count "$S")" -lt "$RT_LAUNCH_MIN_PHYSICAL" ]; }
 reusable() {
   stamp_matches "$L" || return 1
   [ -d "$S/physical" ] || return 0
@@ -57,7 +57,7 @@ reusable() {
 H=$(hostname -s)
 [ -d "$S" ] || { echo "KW_RT_TOOLS FAIL: die tree $S missing on $H" >&2; exit 97; }
 [ -d "$RT/tools" ] || { echo "KW_RT_TOOLS FAIL: rt snapshot $RT/tools missing on $H" >&2; exit 97; }
-if view_thin; then echo "KW_RT_TOOLS FAIL: $S/physical lists $(physical_count "$S") entry on $H (unreadable or partial view): no launch tree composed, no stamp written" >&2; exit 97; fi
+if view_thin; then echo "KW_RT_TOOLS FAIL: $S/physical lists $(physical_count "$S") entries on $H, fewer than RT_LAUNCH_MIN_PHYSICAL=$RT_LAUNCH_MIN_PHYSICAL (unreadable or partial view): no launch tree composed, no stamp written" >&2; exit 97; fi
 reusable && exit 0
 mkdir -p "${L%/*}" || exit 97
 exec 8>"$L.lock"

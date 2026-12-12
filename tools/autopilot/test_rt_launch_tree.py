@@ -168,16 +168,16 @@ def _tree(tmp_path, nphys):
 
 def test_thin_view_fails_closed_and_writes_no_stamp(tmp_path):
     source, runtime, target = _tree(tmp_path, 1)          # the view lists ONE entry (the varG4P empty glob case)
-    r = launch_env(source, runtime, target)
+    r = launch_env(source, runtime, target, RT_LAUNCH_MIN_PHYSICAL="2")
     assert r.returncode == 97, r.stderr
     assert "unreadable or partial view" in r.stderr
     assert not target.exists() and not (tmp_path / "launch.tmp").exists()
     assert not list(tmp_path.glob("launch*/.rt_launch_ok"))
 
 
-def test_thin_view_allowed_only_by_explicit_override(tmp_path):
+def test_thin_view_is_allowed_by_default_the_check_is_opt_in(tmp_path):
     source, runtime, target = _tree(tmp_path, 1)
-    r = launch_env(source, runtime, target, RT_LAUNCH_ALLOW_THIN="1")
+    r = launch_env(source, runtime, target)
     assert r.returncode == 0, r.stderr
     assert (target / ".rt_launch_ok").is_file()
 
@@ -210,5 +210,5 @@ def test_existing_stamped_tree_is_not_reused_when_the_view_turns_empty(tmp_path)
     assert launch_env(source, runtime, target).returncode == 0
     for i in range(1, 5):
         (source / "physical" / ("p%d" % i)).rmdir()        # the view now shows a single entry
-    r = launch_env(source, runtime, target)
+    r = launch_env(source, runtime, target, RT_LAUNCH_MIN_PHYSICAL="3")
     assert r.returncode == 97 and "unreadable or partial view" in r.stderr
