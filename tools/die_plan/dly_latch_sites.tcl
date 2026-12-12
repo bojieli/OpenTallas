@@ -10,6 +10,11 @@ namespace eval ot_dly_site {
     proc lead_key {name} {
         # DLY-SITE-LEAD-ASTK (12-12, kv3_pv_v6): the same lead drift hits the station-chain latches
         # u_[fl_]pd<L>_<chain>_sg<n> (astk chains, no _ram_ in the name)
+        # DLY-SITE-DEPTH (12-12, kv3_pv_v6): a pvg<g>_p<k>_<depth>_sg<n> chain also drifts in <depth> (the ASTK chain stage count of
+        # the bound plan: table _50, netlist _67/_79/_86/_92).  The depth is wildcarded too; it stays unique per (bit, pvg, p).
+        if {[regexp {^(.*u_(?:fl_)?pd)[0-9]+(_.*_pvg[0-9]+_p[0-9]+_)[0-9]+(_sg[0-9]+(?:[./].*)?)$} $name -> pre mid post]} {
+            return "$pre#$mid#$post"
+        }
         if {![regexp {^(.*u_(?:fl_)?pd)[0-9]+(_ramw?_.*|_.*_sg[0-9]+(?:[./].*)?)$} $name -> pre post]} { return "" }
         return "$pre#$post"
     }

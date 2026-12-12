@@ -65,3 +65,22 @@ puts $::ms(i3)
     assert out[7] == "u_bound.u_pd3_i_astk_W_u_strip_data_p_2_624_pvg2_p3_50_sg1/q$_DLATCH_N_"
     assert out[8:10] == ["1", "DLLx1_ASAP7_75t_R"]
     assert out[10:12] == ["0", "DFFLQx4_ASAP7_75t_R"]                   # a flop swap is not a drive change
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_resolve_astk_depth_drift(tmp_path):
+    """DLY-SITE-DEPTH: pd count AND the chain depth (_50 in the table, _67 in the netlist) drift; resolved only when unique."""
+    mock = MOCK.replace("proc blk", """mki i10 {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_700_pvg2_p3_67_sg1/q$_DLATCH_N_} DLLx1_ASAP7_75t_R
+mki i11 {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_701_pvg2_p3_67_sg1/q$_DLATCH_N_} DLLx1_ASAP7_75t_R
+mki i12 {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_701_pvg2_p3_79_sg1/q$_DLATCH_N_} DLLx1_ASAP7_75t_R
+proc blk""").replace("{i1 i2 i3 i4 i5 i6 i7 i8 i9}", "{i1 i2 i3 i4 i5 i6 i7 i8 i9 i10 i11 i12}")
+    t = tmp_path / "t.tcl"
+    t.write_text(mock + f"source {{{TCL}}}\n" + r"""
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_700_pvg2_p3_50_sg1/q$_DLATCH_N_}]
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_701_pvg2_p3_50_sg1/q$_DLATCH_N_}]
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_702_pvg2_p3_50_sg1/q$_DLATCH_N_}]
+""")
+    out = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out[0] == "u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_700_pvg2_p3_67_sg1/q$_DLATCH_N_"
+    assert out[1] == "u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_701_pvg2_p3_50_sg1/q$_DLATCH_N_"   # two depths: unresolved
+    assert out[2] == "u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_702_pvg2_p3_50_sg1/q$_DLATCH_N_"   # none: unresolved
