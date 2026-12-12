@@ -3280,3 +3280,4 @@
   intel3 | 126 / 1007 | 617 | 191.67 / 112 | 216 / 224 |  THR>=80%cap
   intel2 | 625 / 1007 | 638 | 63.82 / 112 | 69 / 224 | -
 - 2026-12-12 01:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: T3-SEAM on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-12 02:05 PST HOST-REPORT 2026-12-12 02:05 | tolera L45.52/112 units0 free587G | loved- L92.94/96 units18 free931G | outgoi L58.87/96 units44 free477G | renewe L118.17/96 units78 free1619G | civil- L61.45/96 units42 free1569G | mighty L37.46/96 units32 free1197G | exact- L28.29/96 units32 free260G | helped L179.70/112 units29 free605G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
