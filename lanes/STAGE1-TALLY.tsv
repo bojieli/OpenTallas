@@ -1,4 +1,4 @@
-# 2026-12-12 01:41 tools/autopilot/stage1_tally.py
+# 2026-12-12 02:11 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record
 S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -8,10 +8,10 @@ S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	type	no		no					route	COLUMN-FAMIL
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
 S81	col_h10_r0_p1__t1__cl911743eb	type	yes	EVIDENCE	no		19a109b4e02696dbf84ea74dc8d5f51d3c341cf8b5034831c2a48545485da90c	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	0.0			COL-CREDIT				PENDING	merged deck not run												
 S81	col_h10_r0_p4__t1__pv07945c1e	type	yes	EVIDENCE	no	PRIVATE-KIT	fa705be42a9e95506a3821d529e17226dc10b207e8cba0974a3cb6534c4503ef	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0.0			COL-CREDIT				PENDING	merged deck not run												
-S81	col_h10_r0_p4__t1__pv5b623e07	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
-S81	col_h10_r0_p4__t1__pvc9270d09	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
+S81	col_h10_r0_p4__t1__pv5b623e07	type	no		no					floorplan	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
+S81	col_h10_r0_p4__t1__pvc9270d09	type	no		no					floorplan	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
 S81	col_h10_r0_p4__t1__pvcc166a6d	type	yes	EVIDENCE	no		0482e5b14d9413bc0ac7fa69333ae35370e4aea5d68f6344939467eb93417ad4	6ccf2bb2e1d6d48c7a55e5f6a87e9790ef2e395aaddea7760a3cd015d82af695	0.0			COL-CREDIT				PENDING	merged deck not run				no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, tap_hits 0; EXTRACTED from the counted signoff.json; independently re-run by S81-PAD-RESCAN 12-11 against the sha-verified odb, confirms exactly on pv0c1de895 + pvcc166a6d so far, remaining re-runs in flight -- see lanes/posts/S81-PAD-RESCAN.md). Prior 'stale-pad CONFIRMED' label (STACK-TOOLS unit38_pad_check 12-10: 23 of 54 pads hidden) was a pre-route planning-file offset (stack13_kit.json taps vs plan_pins.json pins, max 0.024 um), not the routed geometry: tally odb sha12 6ccf2bb2e1d6 == this counted database (EXTRACTED sha256, S81-PAD-RESCAN 12-11, confirmed by COL-CREDIT). Mechanism is real elsewhere (5 h9_r1 siblings + pvc1b82625 genuinely FAIL the same live scan): not a tool bug, just not present on this unit's counted database. COL-CREDIT rebuild-arm status for this unit is stale in earlier rows of this file; current status in COL-CREDIT.md, not here.								
-S81	col_h10_r0_p4__t1__pvd11cc58b	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
+S81	col_h10_r0_p4__t1__pvd11cc58b	type	no		no					floorplan	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
 S81	col_h10_r0_p4__t1__pvd8c0565f	type	no		no					none	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER	COL-CREDIT																	
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	type	yes	EVIDENCE	no		d38182e9315cd45088ce872d0c8dd9483f191d0be0ea77c5ee9aa4c7febf54be	a0d8c765d698a6b7b6d30cde083882d0cf2f906d640b4ade94ea7a31c0fbcecf	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 319 pg / 21 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb a0d8c765d698); label only, count unchanged					open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)			
 S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -370,7 +370,7 @@ S81	ot_s81sl_leaf__t66	type	yes	EVIDENCE	no	PRIVATE-OUTLINE	a6b46e08d2637eb5fbca
 S81	ot_s81sl_leaf__t67	type	no		no					floorplan	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t68	type	yes	EVIDENCE	no		0872df1e9fa2cde4c180b26f563a0a1d7de973780ae3f4fbd31f96b8cd14c317	a203536e1edae20abb69c78028bdd1b6b091b4ed0753d733d16455b464c92c0d	0.0			S81-WIDEN-BIND				PENDING					die-bay read-back FAIL (windows 22, pinface 98.97); 20 (DIE-S81-KV 12-10); mark only			no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
 S81	ot_s81sl_leaf__t69	type	no		no					grt	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
-S81	ot_s81sl_leaf__t7	type	no		no					grt	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
+S81	ot_s81sl_leaf__t7	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
 S81	ot_s81sl_leaf__t70	type	yes	EVIDENCE	no		d1e254e8fb72287beebfd912c0de64f6e86ba00faed0c10f0c368c11b22841f9	b5e9e244b33a18a8e5fa612273fa402d1a1e295ec4b17f6b15c761f8fea8e12e	3.0			S81-WIDEN-BIND				PENDING							fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"						
 S81	ot_s81sl_leaf__t71	type	yes	EVIDENCE	no		465852cbf53bd6e007eb79d54506bd4786c300c08e6e6d7f835ae6a839e2b710	4fe7675d95f6ce2e7e1fa10d967fc279f3dba537290672f5d67db9c5e8eb4f21	0.0			S81-WIDEN-BIND				PENDING					die-bay read-back FAIL (windows 19, pinface 152.31); 19 (DIE-S81-KV 12-10); mark only		fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)					
 S81	ot_s81sl_leaf__t72	type	no		no					cts	S81DISP-B-BUILDING	S81-WIDEN-BIND																	
@@ -708,14 +708,14 @@ KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	core	yes	EVIDENCE	yes		e46215c16f
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	core	yes	EVIDENCE	yes		71c1c786efe96515cf9578ef9b94ed94586f2ed571fcaaa297e2cc551666f06e	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	0.0							PENDING					signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record e46215c16f95 db 55128e5efb7b verdict SIGNED tier SIGNED-OFF); witness differs from cited record: e46215c16f95 (cited 71c1c786efe9)								067b8d62005904a2c1d5cea6b125fe765f7cdbcb7e62858cfd719001c9bab7d4
 KV	kv3_head_eighth_e5	core	yes	EVIDENCE	yes		3dfde3235f0558ecbdec9d28170c7a08cd3ecf14e68eab371bc6300c0c0a2e06	4df37ad00029dbaef36537280055b4668a523e11ab30eebe93d7a071cbb4936b	0.0							PENDING					signed: counter source unverified (79 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 3dfde3235f05 db 4df37ad00029 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); witness not independent: it is the tally's own cited record 3dfde3235f05								0847ca16327a7068cc790fe15cdbbb55817c3353ce46644a66a3c9955ae75077
 KV	kv3_head_eighth_e6	core	yes	EVIDENCE	yes			37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd							PASS	PENDING													9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9
-KV	kv3_hg	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
-KV	kv3_hg_v1__r889141819	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
-KV	kv3_hg_v1__r88f4bfb40	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
-KV	kv3_hg_v1__r8dffc461a	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1__r889141819	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1__r88f4bfb40	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1__r8dffc461a	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
 KV	kv3_hg_v1p2	type	yes	EVIDENCE	no		524f1b4cf59adb503a65c5c55bebba8c926788cc8e7dcd9ab8a429a09ab3bbf9	4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4	19.0			KV-AREA		PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG; KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING				yes		PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at its default)	router DRC 19						
-KV	kv3_hg_v1p3__r81da466fe	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
-KV	kv3_hg_v1p3__r838481cd7	type	no		no					place	WAITS-FAMILY-ROUTE	KV-AREA																	
-KV	kv3_hg_v1p3__r8c662a835	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1p3__r81da466fe	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1p3__r838481cd7	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
+KV	kv3_hg_v1p3__r8c662a835	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
 KV	kv3_hg_v1p4	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-AREA																	
 KV	kv3_hg_v1p5	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-AREA																	
 KV	kv3_hg_v1p6	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-AREA																	
@@ -781,7 +781,7 @@ KV	kv3_pv_v2ne	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV
 KV	kv3_pv_v3	type	no		no					none	UNCENSUSED/HELD	KV-PV																	
 KV	kv3_pv_v3e	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v3n	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
-KV	kv3_pv_v3ne	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																	
+KV	kv3_pv_v3ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v4	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v4e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-PV																	
 KV	kv3_pv_v4n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-PV																	

@@ -553,3 +553,5 @@
   ACTION: holding the 18 regenerated-but-unswapped candidates (not swapping, per your stop order, even though they did not go through CD's pull path) until you say otherwise; holding everything else from CD per your order.
 
 - 01:39 DIE-QC epyc14 scratch2 free 150 GB, falling 19 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
+
+- 02:09 DIE-QC epyc14 scratch2 free 258 GB, falling -215 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
