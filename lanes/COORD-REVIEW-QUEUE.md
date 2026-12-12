@@ -137771,3 +137771,4 @@ intel3: ok
 - 15:10 DIE-QC epyc14 scratch2 free 154 GB, falling -17 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 15:10 PST FLEET epyc14 scratch2 free 154 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 15:11 PST FLEET epyc7 mem trace: MemAvailable 473 GB at 23:11:32Z
+- 2026-12-12 15:12 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 136 GB of 1007, scratch2 free 695 GB, load 178.61 (hw threads 96), job threads 192/192. Redirect the next launches.
