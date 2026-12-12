@@ -7,6 +7,24 @@ die_rows.tsv (die-level and validity-gap rows that no probe can derive).  State:
 import fnmatch, re, sys, time, os
 from collections import Counter, defaultdict
 from pathlib import Path
+
+
+_TIERS = None
+def tier_records(unit):
+    """R5x 12-12 (COORD): records of this unit name in the count tiers file (tiers.tsv of the tally): [(tier, routed, reason)] ; used to split ROUTED-DB-NO-STAGE1-RECORD by actual state"""
+    global _TIERS
+    if _TIERS is None:
+        _TIERS = {}
+        try:
+            import csv
+            rows = list(csv.reader(open(os.path.expanduser("~/.local/state/count-tally/tiers.tsv")), delimiter="\t"))
+            h = rows[0]
+            for r in rows[1:]:
+                d = dict(zip(h, r))
+                _TIERS.setdefault(d["element"].split("__ax_")[0], []).append((d["tier"], d["routed"], d["reason"]))
+        except OSError:
+            _TIERS = {}
+    return _TIERS.get(unit, [])
 HERE = Path(__file__).resolve().parent
 
 def _load_aliases():
@@ -234,8 +252,19 @@ def main():
         wreason = (wlast.get("reason") or "")[:240]
         wstat = "%s/%s/%s" % (wlast.get("stage", ""), wlast.get("status", ""), wlast.get("class", "")) if wlast else "no-wave-row"
         if route_dirs:
-            cls = "ROUTED-DB-NO-STAGE1-RECORD"
-            first = "routed database exists (%s) but no stage-1 record: short scan / PG / export / count link not done" % route_dirs[0]
+            recs = tier_records(u)
+            if any(r[1] == "True" for r in recs):
+                cls = "ROUTED-EXPORTED-NOT-COUNTED"
+                first = "a record of this unit is ROUTED in the tiers file but the tally does not count it (see tally_blocker); routed database %s" % route_dirs[0]
+            elif recs:
+                cls = "RECORD-BOUND-NOT-ROUTED"
+                first = "record exists and fails stage 1: %s (%d record(s)); routed database %s" % (recs[-1][2][:110], len(recs), route_dirs[0])
+            elif state == "RUNNING":
+                cls = "ROUTED-DB-NO-RECORD-ECO-RUNNING"
+                first = "routed database exists (%s), no exported record of this unit name, a job is running on it" % route_dirs[0]
+            else:
+                cls = "ROUTED-DB-NO-EXPORT-RECORD"
+                first = "routed database exists (%s) but no exported record of this unit name: export + short scan + PG not done" % route_dirs[0]
         elif state in ("RUNNING", "PAUSED"):
             st = furthest_active or done
             cls = "%s-IN-%s" % ("SILENT-3H" if silent else state, (st or "unknown").upper())
