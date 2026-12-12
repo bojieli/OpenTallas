@@ -4035,3 +4035,5 @@
   2026-12-12 08:32:04 post-checkout flag=0 prev=ea5453e849d3 new=ea5453e849d3 user=ubuntu cwd=/home/ubuntu/coord cmd:[4061538 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 08:55 PST FLEET load table: 2026-12-12T16:54:57Z | intel2 112.73/112 304GB free disk 86% used | epyc7 167.42/96 302GB free disk 94% used | epyc8 123.21/96 218GB free disk 98% used | epyc9 176.54/96 130GB free disk 85% used | epyc10 174.56/96 149GB free disk 84% used | epyc13 145.31/96 413GB free disk 88% used | epyc14 101.53/96 58GB free disk 98% used | intel3 172.22/112 210GB free disk 87% used
 - 2026-12-12 08:56 PST FLEET epyc7 mem trace: MemAvailable 307 GB at 16:56:52Z
+- 2026-12-12 09:00 PST FLEET epyc8 disk 09:00 PST: 98% used, 185 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 09:00 PST FLEET epyc14 MemAvailable 52 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
