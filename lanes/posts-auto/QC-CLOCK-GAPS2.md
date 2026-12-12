@@ -3,3 +3,4 @@
 - 2026-12-11 18:08 PST DIED [QC-CLOCK-GAPS2] ot-push-main otpush-civil-redfish-1056888 on civil-redfish: rc=3 after 6 s, ended 02:08:36, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-11 18:08 PST DIED [QC-CLOCK-GAPS2] ot-push-main otpush-civil-redfish-1062998 on civil-redfish: rc=2 after 0 s, ended 02:08:54, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-11 18:09 PST DONE [QC-CLOCK-GAPS2] ot-push-main otpush-civil-redfish-1064886 on civil-redfish: rc=0 after 35 s, ended 02:09:37, log none, cmd: ot-push-main 
+- 2026-12-11 18:25 PST DONE [QC-CLOCK-GAPS2] ot-push-main otpush-civil-redfish-1415377 on civil-redfish: rc=0 after 81 s, ended 02:25:28, log none, cmd: ot-push-main 
