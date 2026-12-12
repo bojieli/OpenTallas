@@ -136912,3 +136912,4 @@ intel3: ok
 - 2026-12-12 11:30 PST FLEET epyc14 MemAvailable 90 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 11:30 PST FLEET epyc14 scratch2 free 164 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 11:30 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 84 GB of 1007, scratch2 free 789 GB, load 178.49 (hw threads 96), job threads 199/192. Redirect the next launches.
+- 2026-12-12 11:31 PST NOTICE [NOPROG-WATCHDOG -> DIE-S1-OTHERS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/t3sb/mergetest/tiles (epyc7 oth-ubuntu-1155954-1797060121 merge, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (9/9 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1155954-1797060121 <why>.
