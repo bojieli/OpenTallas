@@ -136504,3 +136504,4 @@ intel3: ok
 - 2026-12-12 09:30 PST FLEET epyc8 disk 09:30 PST: 98% used, 201 GB free
 - 2026-12-12 09:30 PST FLEET epyc14 MemAvailable 61 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 09:30 PST FLEET epyc7 MemAvailable 119 GB < 150: PAUSED 23813c72d140 otc-435546-30417 1.8 GB started 2026-12-12T17:16:45.955141139Z (never killed; thaw above 200 GB)
+- 2026-12-12 09:30 PST FLEET epyc14 scratch2 free 187 GB (< 600): T3 + the 851-tile cut live there; floor alarm
