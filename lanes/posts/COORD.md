@@ -4267,3 +4267,5 @@
   2026-12-12 12:32:14 post-checkout flag=0 prev=c76db5cc1f27 new=c76db5cc1f27 user=ubuntu cwd=/home/ubuntu/coord cmd:[872634 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 12:57 PST FLEET epyc7 mem trace: MemAvailable 238 GB at 20:57:25Z
 - 2026-12-12 12:59 PST FLEET load table: 2026-12-12T20:59:26Z | intel2 141.36/112 301GB free disk 86% used | epyc7 107.91/96 218GB free disk 96% used | epyc8 110.17/96 250GB free disk 98% used | epyc9 147.10/96 81GB free disk 90% used | epyc10 164.91/96 189GB free disk 84% used | epyc13 51.29/96 630GB free disk 88% used | epyc14 73.90/96 150GB free disk 99% used | intel3 133.59/112 233GB free disk 90% used
+- 2026-12-12 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 156 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 13:00 PST FLEET epyc14 scratch2 free 134 GB (< 600): T3 + the 851-tile cut live there; floor alarm
