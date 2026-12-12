@@ -581,3 +581,5 @@
 - 04:10 DIE-QC epyc14 scratch2 free 148 GB, falling 53 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 04:29 PST DIE-QC: t15_14 SWAPPED (QC-CLOCK-GAPS2's unguided-net screen, 4 nets patched 0 open; drc_truth real unchanged 19->19, confirmed vs original file, pre-existing not caused by the fix). This closes QC-CLOCK-GAPS2's two batches on my side: 34-tile EOL/MinWidth dispatch (33 swapped, t37_29 held -- patch doesn't fix edge-type checks) + 12-tile unguided-net screen (10 swapped: t15_13 t14_18 t21_0 t21_3 t45_14 t47_4 t19_17 t16_17 t9_12-equiv wait no t9_12/t9_30 were mine, t15_14; t19_18 held -- 1 net still open; t17_19 FAILED on GAPS2's side, DRT crash, not an EOL/MinStep issue, needs separate investigation if pursued).
   Still watching: gen10/cbf_q00_s2 (re-running the full flow toward 'route' after netpipe found nothing to do; place alone took ~70 min, so this will take a while); sle_ctl converging on its own; m8open/real_cut1 parked per your last word.
+
+- 04:40 DIE-QC epyc14 scratch2 free 144 GB, falling 7 GB/h, floor ETA 16 h; exported 2004 tiles, region.odb deleted 1164
