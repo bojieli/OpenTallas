@@ -136602,3 +136602,4 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 10:04 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=34874 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 4]
 - 2026-12-12 10:04 PST HOST-DOWN epyc13 since 12-12 18:02 UTC: timeout
 - 2026-12-12 10:05 PST HOST-REPORT 2026-12-12 10:05 | tolera L150.88/112 units0 free492G | loved- L150.74/96 units51 free399G | outgoi L89.95/96 units68 free168G | renewe L198.59/96 units85 free883G | civil- L176.87/96 units51 free1297G | mighty L104.54/96 units36 free921G | exact- L83.18/96 units28 free184G | helped L185.19/112 units37 free404G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-12 10:06 PST FLEET fleet-watch ALERT epyc7:  THR>=80%cap. MemAvailable 212 GB of 1007, scratch2 free 396 GB, load 158.18 (hw threads 96), job threads 163/192. Redirect the next launches.
