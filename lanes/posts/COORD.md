@@ -4051,3 +4051,4 @@
 - 2026-12-12 09:10 PST FLEET epyc14 MemAvailable 32 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 09:10 PST FLEET epyc14 scratch2 free 188 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 09:14 PST FLEET epyc7 mem trace: MemAvailable 193 GB at 17:14:48Z
+- 2026-12-12 09:16 PST FLEET epyc13 hourly: dockerd D-state 2 of 230 threads; io PSI avg10=26.38 avg60=24.50; load 120.40
