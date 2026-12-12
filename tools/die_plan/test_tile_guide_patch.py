@@ -19,6 +19,29 @@ class T1(unittest.TestCase):
         self.assertEqual([x[0] for x in g], ['M8', 'M9', 'M10', 'M12'])
 
 
+class T3(unittest.TestCase):
+    def test_widen_vertical_layer_to_two_pitches(self):
+        # t20_19: 569 nm window on M13 (vertical, pitch 720): grown to 1440 around its centre
+        b = T.widen_box((1000, 0, 1569, 5000), True, 720)
+        self.assertEqual((b[2] - b[0], b[1], b[3]), (1440, 0, 5000))
+        self.assertEqual((b[0] + b[2]) // 2, 1284)
+
+    def test_widen_horizontal_layer_and_unchanged_wide_box(self):
+        b = T.widen_box((0, 100, 5000, 600), False, 720)
+        self.assertEqual((b[3] - b[1], b[0], b[2]), (1440, 0, 5000))
+        self.assertEqual(T.widen_box((0, 0, 5000, 5000), True, 720), (0, 0, 5000, 5000))
+
+    def test_widen_clipped_to_die(self):
+        self.assertEqual(T.widen_box((0, 0, 100, 5000), True, 720, 2, (0, 0, 10000, 5000))[0], 0)
+
+    def test_patch_guides_are_always_wider_than_every_pitch(self):
+        # pad 2 gcells (4320) each side: even a point terminal gets >= 8640 nm >= 2 x 720 on every layer
+        for b in ((0, 0, 0, 0), (5, 5, 320, 80)):
+            g = T.guide_rects([('M8', b)], 2160, 2)
+            for _, bx in g:
+                self.assertGreaterEqual(min(bx[2] - bx[0], bx[3] - bx[1]), 2 * 720)
+
+
 class T2(unittest.TestCase):
     def test_screen_net(self):
         self.assertTrue(T.screen_net(0, 0, 2))
