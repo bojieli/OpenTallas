@@ -237,7 +237,8 @@ def main():
             st = st or stage_of_text(c["args"]) or "wrapper"
             logt = max([kits.get((c["host"], d), {}).get("log_t", 0) for d in c["dirs"]] + [0])
             act.append(dict(host=c["host"], name=c["name"], paused=c["paused"], stage=st, log_age_h=round((NOW - logt) / 3600, 1) if logt else -1,
-                            cpu_h=round(sum(pr["ct"] for pr in c["procs"]) / 3600, 1), lane=lane_of(" ".join(c["dirs"]))))
+                            cpu_h=round(sum(pr["ct"] for pr in c["procs"]) / 3600, 1), lane=lane_of(" ".join(c["dirs"])),
+                            codex=("CODEX" in (str(c.get("name","")) + " " + str(c.get("args","")) + " " + " ".join(c["dirs"]) + " " + " ".join(pr.get("args","") for pr in c["procs"])).upper())))
             lanes[act[-1]["lane"]] += 2
         running = [a for a in act if not a["paused"]]
         paused = [a for a in act if a["paused"]]
@@ -319,7 +320,7 @@ def main():
         pv = prev.get(u, {})
         changed = "" if not pv else ("same" if (pv.get("class"), pv.get("done_stage"), pv.get("state")) == (cls, done, state) else "changed")
         out.append(dict(die=t["die"], unit=u, state=state, done_stage=done, active_stage=furthest_active, **{"class": cls}, first_blocker=first.replace("\t", " "),
-                        jobs_running=len(running), jobs_paused=len(paused), hub_clients=p["clients"], kit_dirs_exist=exist, kit_dirs_gone=gone, attempts=attempts,
+                        jobs_running=len(running), jobs_running_codex=sum(1 for a in running if a["codex"]), jobs_running_production=sum(1 for a in running if not a["codex"]), jobs_paused=len(paused), hub_clients=p["clients"], kit_dirs_exist=exist, kit_dirs_gone=gone, attempts=attempts,
                         wave=wstat, wave_fail_rows=len(wfail), tally_stage=t.get("stage"), tally_blocker=t.get("blocker"), tally_owner=t.get("owner"),
                         lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", owner_id=alias_id, owner_was=",".join(sorted(set(alias_used))), vs_prev=changed))
     ovr = [l.split("\t") for l in (HERE / "owner_override.tsv").read_text().split("\n") if l and not l.startswith("#")] if (HERE / "owner_override.tsv").exists() else []
@@ -404,6 +405,7 @@ def main():
         (HERE / "prev_units.tsv").write_text("\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
     st = Counter((r["die"], r["state"]) for r in out)
     print(stamp, "units", len(out), dict(Counter(r["state"] for r in out)))
+    print("RUNNING units with only Codex-tagged jobs (CODEX in name/args/dir; not production):", sum(1 for r in out if r["state"]=="RUNNING" and r["jobs_running_production"]==0), "; units with a production job running:", sum(1 for r in out if r["jobs_running_production"]>0))
     for (cls, die, _ol), g in sorted(groups.items(), key=lambda kv: -len(kv[1])):
         print("%4d %-5s %s" % (len(g), die, cls))
     print("FLEET containers %d paused %d | %s" % (nc, np_, mixs))
