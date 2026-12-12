@@ -1,0 +1,9 @@
+# 2026-12-12 03:54 UTC S81-NOSTACK-CENSUS pad scan results (RE-MEASURED/fresh live scan of the counted odb, odb_short_scan.py --die-pads, EXTRACTED); no count changed
+unit	state	pg_hits	tap_hits	pg_pads	tap_pads	shapes	shorts	peak_gib
+dsdv_svc_sx_hrow	scanned	0	0	0	0	5190753	0	0.460059
+ot_s81sl_leaf__t39	scanned	0	68	97314	129	155864913	0	13.79
+ot_s81sl_leaf__t9	scanned	0	164	97854	171	161715352	0	14.29
+ot_s81sl_leaf__t38	scanned	0	0	93342	120	148347346	0	13.15
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	scanned	271	36	93342	95	116389405	0	9.979
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	scanned	284	21	93342	103	116363800	0	9.977
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	scanned	280	23	93342	99	116362586	0	9.978

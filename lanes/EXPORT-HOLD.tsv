@@ -1,0 +1,14 @@
+# record sha256 (or a 12+ hex prefix)<TAB>who / why. Records that must not be exported by any path until the owner rules (read by the hub drain; tools/autopilot/auto_export.py export_hold).
+4a07d37b1c942f58	COORD 12-12: sle_cland_w515_s_201 SIGNED record wv/so0, DRC on a route-binding receipt: ROUTED only until the owner rules
+b817c2b5d6425279	COORD 12-12: sle_cland_w517_n_200 SIGNED record wv/so0, DRC on a route-binding receipt: ROUTED only until the owner rules
+f4c69f6abaafc0fabf5a88ff01efbd188f4344822fa0c18fb3f1d9fc0d826ed2	COORD 12-12: sle_cland_w457_e_s9 SIGNED record (rerun with the strap fix), DRC on a route-binding receipt: ROUTED only until the owner rules
+e2a6ad29c607142770259c0e4f14585a049fe6f30d0c6c1ca661d51985f5b38e	COORD 12-12: sle_cland_w517_n_s10_2 SIGNED record (rerun with the strap fix), DRC on a route-binding receipt: ROUTED only until the owner rules
+7ca067ff539f57e7b08ed65591f2245c56d775e9eb778512faccc89290c04a1e	COORD 12-12: sta_cland_w259_s_s6 SIGNED record (rerun with the strap fix), DRC on a route-binding receipt: ROUTED only until the owner rules
+f42e2d9584da38852811bc2ea9881aa0ce785f68002dbeb3389f5f94b0626333	COORD 12-12: sta_cland_w515_s_s10 SIGNED record (rerun with the strap fix), DRC on a route-binding receipt: ROUTED only until the owner rules
+f00770b9869b11fd9ed558456acb4c66d8899aae26ec477fe22d9376b630932d	COORD 12-12: sta_cland_w515_s_s10 g3 SIGNED record (supersedes g2), DRC on a route-binding receipt: ROUTED only until the owner rules
+signed-db:98a58c711347	COORD 12-12 sle_cland_w515_s_201: any SIGNED record of this database (DRC on a receipt) held until the owner rules
+signed-db:65ca1d70517b	COORD 12-12 sle_cland_w517_n_200: same
+signed-db:8f56ce7d8309	COORD 12-12 sta_cland_w259_s_s6: same
+signed-db:7b446a97c856	COORD 12-12 sle_cland_w457_e_s9: same
+signed-db:8695c2107536	COORD 12-12 sle_cland_w517_n_s10_2: same
+signed-db:ce672dce7213	COORD 12-12 sta_cland_w515_s_s10: same

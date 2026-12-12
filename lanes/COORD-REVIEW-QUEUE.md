@@ -131163,3 +131163,4 @@ intel3: ok
 - 2026-12-11 20:40 PST FLEET epyc8 disk 20:40 PST: 93% used, 543 GB free
 - 2026-12-11 20:40 PST FLEET epyc14 scratch2 free 134 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 20:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=6490 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 67 255 237 18] STALL-T4(log>30min, no ctree.v)
+- 2026-12-11 20:40 PST NEEDS-ACTION [REPEAT-STOP -> QC-INT-R3, COORD] qwen_compute/sle_st_a_v2__pv4242de79 BLOCKED-REPEAT: 3 identical fingerprints in a row; fingerprint signoff|TIMING|TIMING: routed-not-signed: TT -N.N FF -N.N ps <id>: FAIL WNS -N.N ps < N; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock sle_st_a_v2__pv4242de79 signoff` (or `*`) names it
