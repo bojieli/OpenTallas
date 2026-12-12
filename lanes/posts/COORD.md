@@ -3579,3 +3579,4 @@
 - 2026-12-12 00:30 PST FLEET epyc7 mem trace: MemAvailable 610 GB at 08:30:27Z
 - 2026-12-12 00:31 PST FLEET epyc10 chainSb thaw: load 44.21 < 120 for 10 min: SIGCONT worker pid 113041 (CONT ok); 4/4
 - 2026-12-12 00:35 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 104 GB of 1007, scratch2 free 620 GB, load 191.34 (hw threads 112), job threads 201/224. Redirect the next launches.
+- 2026-12-12 00:35 PST FLEET epyc7 mem trace: MemAvailable 622 GB at 08:35:54Z
