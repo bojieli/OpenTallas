@@ -978,3 +978,4 @@ epyc7:/srv/opentallas-scratch2/claude/QC-SWEEP-FIX/sle_cland_w517_n_200/sta3	HOL
 epyc7:/srv/opentallas-scratch2/claude/QC-SWEEP-FIX/sle_cland_w517_n_200/sta4	HOLD		2026-12-12
 epyc7:/srv/opentallas-scratch2/claude/QC-SWEEP-FIX/sle_cland_w517_n_200/sta4/so0	HOLD		2026-12-12
 RECORD:4eb6275de7d8d867/	HOLD	KNOWN-DEFECT[C-HELD-TRIAL-RECORD]: sle_su_l0__cl7a55c676_trial (QC-LANE-HOLD-ECO, spool 4eb6275de7d8d867 on epyc13, SIGNED trial record of the counted database 5e4d3826ac1c, not in the INDEX); the DIE-BOUND pin is by database and cannot separate it from the counted ROUTED record 0be0e0b34468; holds this record id only (R50-16, COORD 12-12)	2026-12-12
+epyc8:/srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t11hc/kit/s2close/so0/	HOLD	KNOWN-DEFECT[C-MERGED-DRC]: ot_s81sl_leaf__t11: full merged-layout DRC of its own DEF FAILS (1 new markers at hard cores {'V4.S.1-2-3': 1}; route DRC only saw the macro abstracts); MERGED-DRC 2026-12-12	2026-12-12
