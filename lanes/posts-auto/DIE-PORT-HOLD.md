@@ -2,3 +2,4 @@
 - 2026-12-11 19:26 PST DONE [DIE-PORT-HOLD] ot-push-main otpush-civil-redfish-2936626 on civil-redfish: rc=0 after 31 s, ended 03:26:49, log none, cmd: ot-push-main 
 - 2026-12-11 19:34 PST DONE [DIE-PORT-HOLD] ot-run oth-ubuntu-2952581-1797046029 on civil-redfish: rc=0 after 460 s, ended 03:34:43, log /srv/opentallas-scratch2/claude/DIE-PORT-HOLD/tests2.log, cmd: --mem 8 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DIE-PORT-HOLD/repo -- /srv/opentallas-scratch2/claude/DIE-PORT-HOLD
 - 2026-12-11 19:44 PST DONE [DIE-PORT-HOLD] ot-push-main otpush-civil-redfish-3307803 on civil-redfish: rc=0 after 32 s, ended 03:44:09, log none, cmd: ot-push-main 
+- 2026-12-11 21:07 PST DONE [DIE-PORT-HOLD] ot-push-main otpush-civil-redfish-1275549 on civil-redfish: rc=0 after 29 s, ended 05:07:28, log none, cmd: ot-push-main 
