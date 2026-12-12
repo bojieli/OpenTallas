@@ -136715,3 +136715,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-12 10:26 PST FLEET load table: 2026-12-12T18:26:29Z | intel2 146.29/112 239GB free disk 86% used | epyc7 157.47/96 209GB free disk 95% used | epyc8 100.09/96 287GB free disk 98% used | epyc9 192.10/96 152GB free disk 89% used | epyc10 187.46/96 224GB free disk 83% used | epyc13 105.67/96 657GB free disk 88% used | epyc14 65.80/96 157GB free disk 98% used | intel3 194.72/112 93GB free disk 88% used
