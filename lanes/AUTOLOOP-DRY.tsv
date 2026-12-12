@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-12 06:12 PST
+# AUTOLOOP dry list 2026-12-12 06:22 PST
 # SETUP rows 73 measured (+31 left out: setup not measured 31) | HELD-REDESIGN 65, NOADAPTER 1, NOT-AUTO 5, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 2, S81 4; held for redesign: KV 17, S81 48
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -72,6 +72,6 @@ HELD-REDESIGN	S81	svc_lo_dsdv_svc_rs__t4	cts	-2537.8	epyc7	s81_svc	S81-SVC (lane
 NOT-AUTO	S81	dsdv_slice_c1x_C__t4	cts	-2788.3	epyc13	s81_dsdv	S81-DSDV (lane silent)	family s81_dsdv is not in the auto list: not launched	/srv/opentallas-scratch2/claude/S81-DSDV/t4.m9/gen/dsdv_slice_c1x_C__t4
 NOADAPTER	S81	slice_station__t27	place	-74.4	epyc8		COORD	no family adapter matches	/srv/opentallas-scratch2/claude/DIE-S81-KV/v5-eligible-pull-1208/station-source-rebind/gen/slice_station__t27
 HELD-REDESIGN	S81	serdes__t16	place	-422.3	intel3	s81_misc	S81-SERDES	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/COORD/serdes-t16-localvld-1210/place/gen/serdes__t16
-HELD-REDESIGN	KV	kv3_pv_v12	place	-730.1	epyc10	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc7 2_2_floorplan_macro /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v12/work/gen/kv3_pv_v12	/srv/opentallas-scratch2/claude/KV-PVPC/sib/kv3_pv_v12/work/gen/kv3_pv_v12
+HELD-REDESIGN	KV	kv3_pv_v12	place	-730.1	epyc10	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc7 2_4_floorplan_pdn /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v12/work/gen/kv3_pv_v12	/srv/opentallas-scratch2/claude/KV-PVPC/sib/kv3_pv_v12/work/gen/kv3_pv_v12
 HELD-REDESIGN	KV	kv3_pv_v4ne	place	-844.1	epyc8	kv	KV-AREA	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 2_1_floorplan (KV-PVPC)	/srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_pv_v4ne_f3/work/gen/kv3_pv_v4ne
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t5_att	place	-2547.0	epyc13	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/t5att-east-channel-1210/gen/svc_hi_dsdv_svc_rs__t5_att
