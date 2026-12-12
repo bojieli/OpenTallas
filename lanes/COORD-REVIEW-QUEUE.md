@@ -134255,3 +134255,4 @@ epyc10: oth-ubuntu-1192028-1797077589.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-12 05:25 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 156 GB of 1007, scratch2 free 1309 GB, load 176.85 (hw threads 96), job threads 192/192. Redirect the next launches.
