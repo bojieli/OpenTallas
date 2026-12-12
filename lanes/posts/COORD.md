@@ -3963,3 +3963,4 @@
   Fix size: this is a QUICK fix, not a big one. hold_lines() already has `now` and could call the same active_never_pause()/c["never_pause"] substring check tools/fleet/ot_fairshare.py already uses elsewhere (line ~811), OR top_class_exempt() in ot-run could simply read c["never_pause"] from conf.json instead of (or in addition to) its own separate TOP_CLASS_RE. Either is a small, testable change; I have not made it, since you asked for findings first, not action.
 - 2026-12-12 07:40 PST FLEET epyc8 disk 07:40 PST: 96% used, 337 GB free
 - 2026-12-12 07:40 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 07:41 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 207 GB of 1007, scratch2 free 1266 GB, load 182.78 (hw threads 96), job threads 197/192. Redirect the next launches.
