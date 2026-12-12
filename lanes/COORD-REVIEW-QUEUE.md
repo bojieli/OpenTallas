@@ -136821,3 +136821,4 @@ FAILED [AUTOPILOT a0e5e3928335] 2026-12-12 10:47:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 11:10 PST FLEET epyc8 disk 11:10 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 11:10 PST FLEET epyc14 MemAvailable 99 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 11:10 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
+- 2026-12-12 11:10 PST FLEET epyc14 scratch2 free 165 GB (< 600): T3 + the 851-tile cut live there; floor alarm
