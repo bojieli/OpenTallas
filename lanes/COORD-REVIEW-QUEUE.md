@@ -128897,3 +128897,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 17:25 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1826117-1797038721 on loved-redfish: rc=1 after 23 s, ended 01:25:41, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sta_cland_w259_s_s6/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sta_cland_w259_s_s6 -- python3 -I /srv/open | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 8 class_a 4 class_b 0 real 1 odb 3f3c7b6b5a00 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/ce2e03525e02 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1826117-1797038721 after 0 s ./run.log: ot-heavy: die 
