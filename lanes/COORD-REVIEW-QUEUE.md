@@ -133596,3 +133596,4 @@ TO APPLY FOR REAL: tools/die_plan/parent_hold_buf.py apply --top <your real die_
 Then a real full-die die_sta.py run (FF min, TT if time) to confirm no interaction with anything else touching nst3_turn or the nst4 output nets, same as you'd do for any other ECO behind this queue. Happy to hand over the exact scratch contracts.tsv file if useful -- just ask (HEAD-STA, same hub thread).
 - 2026-12-12 02:50 PST FLEET epyc8 disk 02:50 PST: 94% used, 469 GB free
 - 2026-12-12 02:50 PST FLEET epyc14 scratch2 free 230 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 02:50 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 115 GB of 1007, scratch2 free 601 GB, load 191.50 (hw threads 112), job threads 227/224. Redirect the next launches.
