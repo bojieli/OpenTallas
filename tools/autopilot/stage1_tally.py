@@ -370,7 +370,7 @@ def replication_text(rows, stamp, capacity=""):
     return "\n".join(out) + "\n"
 
 
-COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of") + tally_marks.COLS + ("signed_record",)
+COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of") + tally_marks.COLS + ("signed_record", "signed_record_note")
 
 
 def _put(path, text):
@@ -526,7 +526,19 @@ def attach_signed_records(rows, cache, lanes):
         if len(rid) == 64:
             by.setdefault(db, rid)
     for r in rows:
-        r["signed_record"] = by.get(r.get("odb_sha256") or "", "") if r.get("signed") == "yes" else ""
+        if r.get("signed") != "yes":
+            r["signed_record"], r["signed_record_note"] = "", ""
+            continue
+        sha, rid = r.get("odb_sha256") or "", r.get("record") or ""
+        sid = by.get(sha, "")
+        r["signed_record"] = sid
+        # R52 12-12: loud, not silent -- a signed row the independent counter list does not confirm says why, instead of a bare blank
+        if not sid:
+            r["signed_record_note"] = "no independent signed-record entry names this database"
+        elif sid != rid:
+            r["signed_record_note"] = "independent signed-record %s is a different record of the same database than the cited %s" % (sid[:12], rid[:12])
+        else:
+            r["signed_record_note"] = ""
 
 
 def daily_signed(lanes):

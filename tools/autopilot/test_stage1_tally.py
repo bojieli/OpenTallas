@@ -364,3 +364,20 @@ def test_published_text_unscanned_by_die_r50_21():
 def test_publish_inputs_carry_marks_and_holds_r50_20():
     import stage1_tally as t
     assert "DIE-OBLIGATION.tsv" in t.PUBLISH_INPUTS and "EXPORT-HOLD.tsv" in t.PUBLISH_INPUTS
+
+
+def test_attach_signed_records_note_r52():
+    """R52 12-12: signed_record_note says WHY, instead of a silent blank, when the independent counter list disagrees or has no entry"""
+    import stage1_tally as t
+    rows = [
+        dict(signed="yes", odb_sha256="a" * 64, record="r1"),               # no independent entry at all
+        dict(signed="yes", odb_sha256="b" * 64, record="r2"),               # independent entry names a DIFFERENT record
+        dict(signed="yes", odb_sha256="c" * 64, record="same"),             # independent entry agrees
+        dict(signed="no", odb_sha256="d" * 64, record="r4"),                # not signed: both columns stay blank
+    ]
+    cache = {"signed_records": [{"store_id": "other", "odb_sha": "b" * 64}, {"store_id": "same", "odb_sha": "c" * 64}]}
+    t.attach_signed_records(rows, cache, "/nonexistent")
+    assert rows[0]["signed_record"] == "" and "no independent" in rows[0]["signed_record_note"]
+    assert rows[1]["signed_record"] == "other" and "different record" in rows[1]["signed_record_note"]
+    assert rows[2]["signed_record"] == "same" and rows[2]["signed_record_note"] == ""
+    assert rows[3]["signed_record"] == "" and rows[3]["signed_record_note"] == ""
