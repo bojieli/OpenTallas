@@ -137371,3 +137371,5 @@ Lane names used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, DIE-A
 - 2026-12-12 13:14 PST FLEET epyc7 mem trace: MemAvailable 320 GB at 21:14:00Z
 - 2026-12-12 13:14 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 116 GB of 1007, scratch2 free 754 GB, load 173.91 (hw threads 96), job threads 191/192. Redirect the next launches.
 - 2026-12-12 13:14 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 218 GB of 1007, scratch2 free 1215 GB, load 171.22 (hw threads 96), job threads 232/192. Redirect the next launches.
+- 2026-12-12 13:15 PST DIED [QC-CL622B] ot-run otrun-loved-redfish-3608511 on loved-redfish: rc=78 after 5 s, ended 21:15:03, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/bf8_raw.log, cmd: --mem 64 --threads 8 --disk 15 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7 -- bash bf8.sh | class=NOT-RUN cause=NOT-RUN SETUP: script /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/bf8.sh exists on none of the candidate ho
+  [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
