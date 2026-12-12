@@ -133959,3 +133959,5 @@ intel3: ok
   epyc14 | 120 / 1007 | 153 | 63.95 / 96 | 67 / 192 | -
   intel3 | 98 / 1007 | 581 | 198.95 / 112 | 226 / 224 | MEM<100GB THR>=80%cap
   intel2 | 250 / 1007 | 578 | 109.32 / 112 | 119 / 224 | -
+- 2026-12-12 04:05 PST FLEET epyc7 mem trace: MemAvailable 357 GB at 12:05:42Z
+- 2026-12-12 04:05 PST HOST-REPORT 2026-12-12 04:05 | tolera L116.02/112 units0 free579G | loved- L112.14/96 units25 free854G | outgoi L97.81/96 units47 free433G | renewe L138.82/96 units71 free1447G | civil- L179.63/96 units51 free1429G | mighty L94.33/96 units37 free1113G | exact- L62.63/96 units30 free154G | helped L202.66/112 units33 free582G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
