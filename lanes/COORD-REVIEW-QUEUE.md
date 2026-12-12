@@ -133465,3 +133465,4 @@ Full-pipeline re-verification (fresh cut+route+merge of ck_n15627's two tiles wi
 - 2026-12-12 02:20 PST FLEET epyc8 disk 02:20 PST: 94% used, 479 GB free
 - 2026-12-12 02:20 PST FLEET epyc14 scratch2 free 255 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 02:20 PST FLEET epyc7 mem trace: MemAvailable 372 GB at 10:20:12Z
+- 2026-12-12 02:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=7124 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 565 851 851 8]
