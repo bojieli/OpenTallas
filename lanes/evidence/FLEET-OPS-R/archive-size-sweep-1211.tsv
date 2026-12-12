@@ -1,0 +1,8 @@
+# RECORDS-HYGIENE 12-11 for COORD: counted databases vs AGIdock archive file size (stat only, no hashing). class	die	unit	db sha12	INDEX size	archive size	archive mtime UTC	archive path
+SIZE-MISMATCH	KV	kv3_pc_v1__cl7f648944__r8422a4b86	12296e1cec6e	2083155191	1347542528	12-11 22:29	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc_v1__cl7f648944__r8422a4b86__ax_12296e1cec/6_final.odb
+NO-ARCHIVE-FILE	S81	col_h9_r0_p1__t1__pvf9acce4c	036482d9b330	1774481090	-	-	/archive/opentallas-signed-1114/s81/col_h9_r0_p1__t1__pvf9acce4c__ax_036482d9b3/6_final.odb
+NO-ARCHIVE-FILE	S81	dsdv_eng_rr_h1	fb5089a9f370	45487368	-	-	/archive/opentallas-signed-1114/s81/dsdv_eng_rr_h1/6_final.odb
+NO-ARCHIVE-FILE	KV	kv3_pc_v1__cl7f648944__r8898d69cf	6f3db6bf8db6	2077808154	-	-	/archive/opentallas-signed-1114/qwen_kvsys/kv3_pc_v1__cl7f648944__r8898d69cf__ax_6f3db6bf8d/6_final.odb
+NO-INDEX-ROW	HBM	q_spb1	3521778990d0	-	-	-	-
+NO-INDEX-ROW	HBM	q_spt2	ed10b971f16b	-	-	-	-
+NO-INDEX-ROW	HBM	vsN1	d94a67ee1c71	-	-	-	-
