@@ -133530,3 +133530,4 @@ Notes: stage-1 'tier ROUTED' is a lighter per-unit record (short_scan/pg/drc-cou
 - 02:39 DIE-QC epyc14 scratch2 free 237 GB, falling 41 GB/h, floor ETA 5 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-12 02:40 PST FLEET epyc8 disk 02:40 PST: 94% used, 477 GB free
 - 2026-12-12 02:40 PST FLEET epyc14 scratch2 free 237 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 02:40 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 161 GB of 1007, scratch2 free 600 GB, load 186.48 (hw threads 112), job threads 228/224. Redirect the next launches.
