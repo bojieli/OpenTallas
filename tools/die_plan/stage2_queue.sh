@@ -26,6 +26,20 @@ if [ -z "${OT_S2Q_SG:-}" ] && ! docker ps -q >/dev/null 2>&1 && command -v sg >/
   exec sg docker -c "$(printf '%q ' bash "$0" "$@")"
 fi
 if [ -e "$K/.no_stage2" ]; then echo "STAGE2-QUEUE $K/.no_stage2: dropped from stage 2"; exit 0; fi
+# FLEET 12-12 (OWNER stage-2 decision 03:45 UTC via COORD: S81 and KV stage 2 is outside the Dec 31 scope): kits whose path matches a HOLD line of
+# stage2_hold.txt (next to this script, so it follows rt/current to every host) are not queued; a KEEP line (HEAD / QC) always wins.  To release:
+# delete the HOLD lines (COORD word only).  The rule only ever stops NEW queueing; running stage-2 drivers are not touched here.
+HOLDF="$HERE/stage2_hold.txt"
+if [ -f "$HOLDF" ]; then
+  held=; keep=
+  while read -r kind rx; do
+    case "$kind" in
+      HOLD) if printf '%s\n' "$K" | grep -Eq -- "$rx"; then held=1; fi;;
+      KEEP) if printf '%s\n' "$K" | grep -Eq -- "$rx"; then keep=1; fi;;
+    esac
+  done < "$HOLDF"
+  if [ -n "$held" ] && [ -z "$keep" ]; then echo "STAGE2-QUEUE $K: HELD by $HOLDF (owner stage-2 decision 12-12: S81/KV stage 2 is outside the Dec 31 scope; not queued)"; exit 0; fi
+fi
 # R17: stage 2 starts on the stage-1 record, never beside it.  While the route / stage-1 record of this kit is still running and no
 # record of its database exists, wait (the record's short scan and PG results are then reused, signoff.prior_geometry_results).
 # a sealed job folder (<...>/ot-jobs/<job>/work) is deleted when its job ends, which can be while this waits: mirror it on every poll

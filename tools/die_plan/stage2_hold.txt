@@ -1,0 +1,5 @@
+# stage2_queue.sh hold list (FLEET 12-12, owner stage-2 decision via COORD): 'HOLD <ERE>' = a kit whose path matches is NOT queued for stage 2; 'KEEP <ERE>' = never held (wins).
+# Release = delete the HOLD lines (COORD word only).  Only new queueing is held; drivers already running are frozen separately (hub lanes/evidence/FLEET-OPS-R/frozen-by-fleet-1212.tsv).
+HOLD ot_s81sl_|/s81/|/col_h[0-9]|S81-|dsdv|serdes__|LEAF-REFUSED|CODEX3-HICHAIN|ATTEND/svc
+HOLD kv3_|qwen_kvsys|/KV-|PLACE-KV|PC-REBUILD|KV-PVPC|KV-AREA|KV-DISPATCH
+KEEP qwen_compute|s81_head|/hd_|HEAD|QC-|/qc[0-9a-z]*/|sle_s|slw_s|cb[fnx]_|cl19|SIGN-QC
