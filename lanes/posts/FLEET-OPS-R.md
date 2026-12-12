@@ -3415,3 +3415,13 @@
 - 2026-12-12 11:42 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 340 GB, falling 60 GB/h, floor 50 GB in 4.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): CODEX-VISUAL-1212 36 GB/h units oth-ubuntu-2800602-1797101676,oth-ubuntu-3153701-1797093056,oth-ubuntu-3301810-1797093326,oth-ubuntu-3412319-1797093522 +7; kw43-wave-1109n 14 GB/h units oth-ubuntu-394502-1797065833,oth-ubuntu-397611-1797065837; COL-CREDIT 6 GB/h units oth-ubuntu-3227670-1797085645,oth-ubuntu-3747687-1797072714,oth-ubuntu-55366-1797082314; KV-PVPC 2 GB/h units oth-ubuntu-1066080-1797083283,oth-ubuntu-1142067-1797083356,oth-ubuntu-1234844-1797083430,oth-ubuntu-2165897-1797084330 +13; SIGNED-DRC-SWEEP2 2 GB/h (cron disk_rate.py; read-only)
 - 2026-12-12 12:05 PST HOST-REPORT 2026-12-12 12:05 | tolera L155.50/112 units0 free491G | loved- L123.89/96 units42 free312G | outgoi L103.60/96 units61 free147G | renewe L174.38/96 units79 free782G | civil- L187.78/96 units53 free1244G | mighty L80.20/96 units30 free848G | exact- L60.06/96 units28 free160G | helped L177.54/112 units33 free385G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-12 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 146/224 thr, free 4, load 149, 275 GB;epyc7 123/192 thr, free 4, load 123, 290 GB;epyc8 99/192 thr, free 28, load 102, 330 GB;epyc9 192/192 thr, free 29, load 177, 103 GB;epyc10 189/192 thr, free 22, load 183, 186 GB;epyc13 74/192 thr, free 15, load 81, 559 GB;epyc14 66/192 thr, free 5, load 59, 136 GB;intel3 186/224 thr, free 5, load 179, 187 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-12 12:07 PST FLEET HOSTS TABLE 2026-12-12 12:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 286 / 1007 | 311 | 128.61 / 96 | 123 / 192 | -
+  epyc8 | 317 / 1007 | 157 | 97.54 / 96 | 99 / 192 | -
+  epyc9 | 106 / 1007 | 780 | 177.89 / 96 | 192 / 192 |  THR>=80%cap
+  epyc10 | 204 / 1007 | 1246 | 175.87 / 96 | 189 / 192 |  THR>=80%cap
+  epyc13 | 543 / 1007 | 846 | 79.07 / 96 | 74 / 192 | -
+  epyc14 | 138 / 1007 | 157 | 53.58 / 96 | 66 / 192 | -
+  intel3 | 187 / 1007 | 384 | 170.17 / 112 | 186 / 224 |  THR>=80%cap
+  intel2 | 261 / 1007 | 490 | 150.53 / 112 | 146 / 224 | -
