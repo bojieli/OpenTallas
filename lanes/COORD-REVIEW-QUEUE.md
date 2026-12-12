@@ -131550,3 +131550,4 @@ COUNTS: A 6, B 2, C 1, D 2, E 1, F 1 = 13 dead rows; 14 never-started; only C an
 - 2026-12-11 21:56 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 191 GB of 1007, scratch2 free 2068 GB, load 211.70 (hw threads 96), job threads 192/192. Redirect the next launches.
 - 2026-12-11 21:57 PST HOST-DOWN epyc13 since 12-12 05:55 UTC: timeout
 - 2026-12-11 21:57 PST FLEET epyc9 mem trace 05:57:15 epyc9 MemAvailable/chainSb-running/paused: 189.4 6 7
+- 2026-12-11 21:57 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 97 GB of 1007, scratch2 free 659 GB, load 194.81 (hw threads 112), job threads 213/224. Redirect the next launches.
