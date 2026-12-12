@@ -1,6 +1,6 @@
-# AUTOLOOP dry list 2026-12-12 12:52 PST
-# SETUP rows 72 measured (+25 left out: setup not measured 25) | HELD-REDESIGN 67, NOADAPTER 1, NOT-AUTO 3, WATCH 1
-# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 4; held for redesign: KV 16, S81 51
+# AUTOLOOP dry list 2026-12-12 13:02 PST
+# SETUP rows 72 measured (+25 left out: setup not measured 25) | HELD-REDESIGN 67, NOADAPTER 1, NOT-AUTO 2, WATCH 2
+# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 3; held for redesign: KV 16, S81 51
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	signoff	-51.0	epyc14	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r1__t1__cl49d7a23e__pv5bdf9f51/attempt_3/gen/col_h9_r1__t1__cl49d7a23e__pv5bdf9f51
 HELD-REDESIGN	S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	signoff	-73.0	epyc10	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc10 ? (KIT-WAVE)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10_r1__t1__cl95b37463__pv86f5e3b9/attempt_15/gen/col_h10_r1__t1__cl95b37463__pv86f5e3b9/eco2_20261209_092402_2318329/x1
@@ -42,7 +42,7 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t24__cl81374cd8	route	-523.9	epyc9	s81_leaf	S81
 NOT-AUTO	S81	svc_hi_dsdv_svc_rs__t4	route	-543.6	epyc8	s81_svc	SVC2 (lane silent)	family s81_svc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/ATTEND/svc_t4_m9/kit
 HELD-REDESIGN	S81	ot_s81sl_leaf__t53__clb66fa5cb	route	-597.2	epyc10	s81_leaf	S81-DISPATCH	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t53__clb66fa5cb/kit/gen/ot_s81sl_leaf__t53__clb66fa5cb
 HELD-REDESIGN	S81	ot_s81sl_leaf__t74	route	-621.9	epyc9	s81_leaf	S81-WIDEN-BIND	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanL/ot_s81sl_leaf__t74/kit/gen/ot_s81sl_leaf__t74
-NOT-AUTO	S81	gunit__t1	route	-659.1	epyc13	s81_misc	KIT-WAVE-1 (lane silent)	family s81_misc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/gunit__t1/gen__s2r0/gunit__t1
+WATCH	S81	gunit__t1	route	-659.1	epyc13		KIT-WAVE-1 (lane silent)	hub client gunit__t1	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/gunit__t1/gen__s2r0/gunit__t1
 HELD-REDESIGN	S81	ot_s81sl_kv_leaf__t3	route	-679.7	epyc8	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF3/ot_s81sl_kv_leaf__t3/kit/gen/ot_s81sl_kv_leaf__t3
 HELD-REDESIGN	S81	ot_s81sl_leaf__t37	route	-777.4	epyc9	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court14/ot_s81sl_leaf__t37/kit/gen__s2r0/ot_s81sl_leaf__t37
 HELD-REDESIGN	S81	ot_s81sl_leaf__t68	route	-786.7	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t68/kit/gen/ot_s81sl_leaf__t68
