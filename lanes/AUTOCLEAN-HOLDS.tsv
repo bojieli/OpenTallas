@@ -132,3 +132,10 @@ type-safe-5/	TYPE-SAFE-5	2026-11-09 06:43	S81 final branch clone + src copy (epy
 s81-plan-1/pcc/fsa_final	TYPE-SAFE-5	2026-11-09 06:43	OT_XS_ASB_SCHEDULE_DIR source for S81 switch
 kw43/	KW-FIX-43	2026-11-09 16:07	live lane prep + wave dirs (COORD 16:0x), all scratch roots
 kw43-wave-1109/	KW-FIX-43	2026-11-09 16:07	current wave
+KV-AREA/hgiland/c5land/varF7	KV-AREA-HUB	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: PV bind chain, in-flight, possibly still referenced by KV-PVPC kits
+KV-AREA/hgiland/c5land/varF8	KV-AREA-HUB	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: PV bind chain, active 93-type 0-error lineage for KV-PVPC
+KV-AREA/hgiland/c5land/congestion_fix	KV-AREA-HUB	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: channel-repack patched plan files (kv3_hg_v1p5/kv3_hgi_v5)
+KV-AREA/hgiland/c5land/varCongFix	KV-AREA-HUB	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: channel-repack scoped-bind chain, actively writing, KV-HG-REBUILD waiting on it
+DIE-S1-OTHERS/t3sb/chainSb/tiles	DIE-ASSEMBLY	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: T3 851-tile cut, 778/851 done, real cut data on epyc9
+DIE-S1-OTHERS/t3sb/chainSb/ck	DIE-ASSEMBLY	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: 12.4 GB source checkpoint ckpt_drt.odb the T3 cut came from, epyc9
+DIE-QC/qc8r	DIE-QC	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: whole qc8r tree (tiles, swap_ledger.tsv, kit/, tilecheck/, tc_all/, landrepair/, tcrepo/), all 6 hosts
