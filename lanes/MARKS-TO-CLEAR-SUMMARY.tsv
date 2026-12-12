@@ -7,7 +7,7 @@ HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	37	ECO
-QC	die-obligation	35	ECO
+QC	die-obligation	36	ECO
 QC	equivalence-unproven	9	check-only
 QC	slot-fit	7	re-route
 QC	router-DRC>0	2	ECO
@@ -17,7 +17,7 @@ S81	merged-deck-not-run	180	check-only
 S81	layout-to-replace	83	re-route
 S81	open-pins-cfg7_seq	65	ECO
 S81	PRL	37	re-route
-S81	die-obligation	35	ECO
+S81	die-obligation	36	ECO
 S81	keepout	22	ECO
 S81	router-DRC>0	20	ECO
 S81	no-die-bay-readback	15	check-only
