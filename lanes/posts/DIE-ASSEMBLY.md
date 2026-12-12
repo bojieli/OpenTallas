@@ -236,3 +236,4 @@
 - 2026-12-11 18:55 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=223 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 0 0 0 2]
 - 2026-12-11 19:19 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1663 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 0 0 0 2]
 - 2026-12-11 19:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=2870 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 4 57 37 12] STALL-T4(log>30min, no ctree.v)
+- 2026-12-11 19:59 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=4077 run/ctree=2 0 ] follower[2 0 ] T3cut[done cut fixed workers: 21 139 121 12] STALL-T4(log>30min, no ctree.v)
