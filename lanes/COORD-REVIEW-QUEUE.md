@@ -131363,3 +131363,4 @@ FAILED [AUTOPILOT 44fe888fc4c2] 2026-12-11 21:09:33 PST AUTOPILOT -> KIT-WAVE-12
   t29_17 old 9dd23f335bd6 -> new 7d4dfa116471 (full 7d4dfa116471aa93d066418c33db3b566403066be353fe8bfe5e590fbfa50498) 2026-12-12T05:09:52Z
   Own in-place tile_check after swap: both router=0 standalone=0 shorts=0 TILECHECK_PASS.
   Ledger note: arrival shifts -8 ps (22 sinks) / +4 ps (5 sinks) are a MODEL (capacitance only, no via/jog R), not an extraction. Open condition: when the die clock tree is next extracted, re-measure the 27 sl_E0_su_c sinks; >15 ps or hold/setup sign change into the lane cores -> tell COORD, revisit seam y. Class A now: 22 of 28 tiles swapped (20 earlier + these two); open t9_17 t2_14 (QC-CLOCK-CD obs_clip), t30_17 t21_17 (QC-CLOCK-GAPS2).
+- 2026-12-11 21:11 PST FLEET epyc13 hourly: dockerd D-state 9 of 230 threads; io PSI avg10=12.47 avg60=12.40; load 195.02
