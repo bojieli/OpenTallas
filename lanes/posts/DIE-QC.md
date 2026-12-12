@@ -602,3 +602,5 @@
 - 2026-12-12 06:09 PST DIE-QC: strict-bind event for cbf_q00_s2's u_t00 widen fix LAUNCHED. Method: pulled rt/current/tools into the QC-CL622B/cbf7/src bind tree (it had none before), new output dir bind_ut00_strict (never reused), reused the existing asbuilt_c1p_1125.json as-is (confirmed asbuilt is an RTL-level manifest independent of plan geometry, so safe to reuse across plan variants -- the widen_ut00 plan has no asbuilt-affecting change, only hard_cores[u_t00].origin_um). Running `bind.py bind <copy-only plan> --out bind_ut00_strict --strict` then `bind.py verify`, on epyc7 via ot-run (--mem 64 --disk 15 --threads 8). Plan-of-record and gen9/10/11's own plan files untouched. Will report pass/fail and the reset-identity result (whether this clears the RESET_IDENTITY refusal QC-FLOORPLAN hit) once it finishes; ~45-80 min estimate per bind_fast.py's own docstring.
 
 - 06:10 DIE-QC epyc14 scratch2 free 183 GB, falling 19 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
+
+- 06:40 DIE-QC epyc14 scratch2 free 181 GB, falling 3 GB/h, floor ETA 50 h; exported 2004 tiles, region.odb deleted 1164
