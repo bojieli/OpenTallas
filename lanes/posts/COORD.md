@@ -3477,3 +3477,4 @@
 - 2026-12-11 22:12 PST FLEET epyc13 hourly: dockerd D-state 46 of 230 threads; io PSI avg10=25.21 avg60=26.03; load 198.86
 - 2026-12-11 22:13 PST FLEET epyc7 mem trace: MemAvailable 636 GB at 06:13:35Z
 - 2026-12-11 22:13 PST FLEET epyc9 mem trace 06:13:36 epyc9 MemAvailable/chainSb-running/paused: 162.4 7 7
+- 2026-12-11 22:13 PST FLEET epyc9 chainSb count: workers 16 (stopped 10, running 6) tiles_chainSb_containers 7 MemAvailable 150 GB
