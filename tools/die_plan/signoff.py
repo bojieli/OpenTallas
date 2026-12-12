@@ -4719,6 +4719,19 @@ def auto_export_enqueue(signoff, rec):
         if any((d / "DO_NOT_COUNT").is_file() for d in (report, report.parent)):
             return None
         sha = hashlib.sha256(Path(signoff).read_bytes()).hexdigest()
+        # EXPORT-GATE 12-12 (COORD): lanes/EXPORT-HOLD.tsv (hub; a host copy in ~/.local/state/ot-auto-export/EXPORT-HOLD.tsv or $OT_EXPORT_HOLD) names records
+        # (sha256 prefix) and "signed-db:<db sha prefix>" databases that must not be spooled until the owner rules.  Same reader as auto_export.export_hold.
+        _dbsha = (rec.get("inputs") or {}).get("odb_sha256") or (((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256"))
+        for _hp in (os.environ.get("OT_EXPORT_HOLD"), os.path.expanduser("~/coord/lanes/EXPORT-HOLD.tsv"), os.path.expanduser("~/.local/state/ot-auto-export/EXPORT-HOLD.tsv")):
+            try:
+                _held = [ln.split("\t")[0].strip() for ln in open(_hp) if ln.strip() and not ln.startswith("#")] if _hp else []
+            except OSError:
+                continue
+            for _x in _held:
+                if (_x.startswith("signed-db:") and rec.get("verdict") == "SIGNED" and isinstance(_dbsha, str) and len(_x) > 14 and _dbsha.startswith(_x[10:])) \
+                        or (not _x.startswith("signed-db:") and len(_x) >= 12 and sha.startswith(_x)):
+                    print(f"AUTO_EXPORT held by {_hp} ({_x[:24]}): not queued")
+                    return None
         stage2_kit_capsule((rec.get("inputs") or {}).get("kit"), report / STAGE2_CAPSULE)
         spool = os.environ.get("OT_AUTO_EXPORT_SPOOL") or os.path.expanduser("~/.local/state/ot-auto-export/spool")
         os.makedirs(spool, exist_ok=True)

@@ -337,10 +337,17 @@ def export_hold(path=None):
 
 
 def export_hold_err(u, held=None):
+    """-> '' or the reason.  An entry is a record sha256 prefix (that record) or "signed-db:<db sha prefix>" (any SIGNED record of that database,
+    present or future: a rerun writes new bytes, so a record prefix alone cannot hold it)."""
     held = export_hold() if held is None else held
     rec = u.get('record')
-    if isinstance(rec, str) and any(rec.startswith(x) for x in held):
-        return 'held by lanes/EXPORT-HOLD.tsv until the owner rules; not exported'
+    db = u.get('odb_sha') or u.get('short_sha')
+    for x in held:
+        if x.startswith('signed-db:'):
+            if u.get('verdict') == 'SIGNED' and isinstance(db, str) and len(x) > 14 and db.startswith(x[len('signed-db:'):]):
+                return 'SIGNED record of a database held by lanes/EXPORT-HOLD.tsv until the owner rules; not exported'
+        elif isinstance(rec, str) and rec.startswith(x):
+            return 'held by lanes/EXPORT-HOLD.tsv until the owner rules; not exported'
     return ''
 
 
@@ -1433,12 +1440,17 @@ def spool_triage(L, cands, now=None, rows=None):
     now = time.time() if now is None else now
     sr = L.setdefault('spool_retry', {})
     keep, aside, drop = [], {}, {}
+    held_list = export_hold()
     for u in cands:
         if u.get('via') != 'spool' or not u.get('spool'):
             keep.append(u)
             continue
         h, f, so = u['host'], u['spool'], u.get('signoff') or ''
         k = '%s:%s' % (h, f)
+        _hold = export_hold_err(u, held_list)
+        if _hold:                                   # EXPORT-HOLD: set aside with its reason, never retried while the hold stands
+            aside.setdefault(h, []).append((f, _hold))
+            continue
         if NOT_RECORD.search(so):
             aside.setdefault(h, []).append((f, 'canary / test run, not a sign-off of record: %s' % so))
             continue

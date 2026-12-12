@@ -144,3 +144,26 @@ def test_export_hold_blocks_a_record_on_every_path(tmp_path):
     assert AE.export_hold_err(dict(record="b" * 64), held) == ""
     assert AE.export_hold_err(dict(record=None), held) == ""
     assert AE.export_hold(str(tmp_path / "none.tsv")) == []
+
+
+def test_export_hold_signed_db_entry_holds_future_signed_records_of_that_database(tmp_path):
+    p = tmp_path / "H.tsv"
+    p.write_text("signed-db:98a58c711347\tw515\n4a07d37b1c94\trec\n")
+    held = AE.export_hold(str(p))
+    assert "signed-db:98a58c711347" in held
+    sdb = dict(record="1" * 64, odb_sha="98a58c711347" + "0" * 52, verdict="SIGNED")
+    assert AE.export_hold_err(sdb, held) != ""                                     # a NEW signed record of the held database
+    assert AE.export_hold_err(dict(sdb, verdict="NOT SIGNED"), held) == ""         # the routed tier of that database is not held
+    assert AE.export_hold_err(dict(sdb, odb_sha="aa" * 32), held) == ""            # another database
+    assert AE.export_hold_err(dict(record="4a07d37b1c94" + "f" * 52, verdict="SIGNED"), held) != ""
+
+
+def test_spool_triage_sets_a_held_spool_entry_aside(tmp_path, monkeypatch):
+    p = tmp_path / "H.tsv"
+    p.write_text("4a07d37b1c942f58\twhy\n")
+    monkeypatch.setattr(AE, "EXPORT_HOLD", str(p))
+    held = dict(host="h1", spool="a.json", signoff="/k/s/signoff.json", record="4a07d37b1c942f58" + "0" * 48, odb="/k/b/6_final.odb", via="spool", spool_age_s=1)
+    ok = dict(held, spool="b.json", record="9" * 64)
+    keep, aside, drop = AE.spool_triage(dict(units={}, last_scan=0), [held, ok], rows=[])
+    assert any(f == "a.json" and "EXPORT-HOLD" in why for f, why in aside.get("h1", []))
+    assert not any(c.get("spool") == "a.json" for c in keep)
