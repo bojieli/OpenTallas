@@ -4151,3 +4151,5 @@
 - 2026-12-12 10:43 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 202 GB of 1007, scratch2 free 1277 GB, load 166.58 (hw threads 96), job threads 171/192. Redirect the next launches.
 - 2026-12-12 10:44 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 104 GB of 1007, scratch2 free 407 GB, load 188.19 (hw threads 112), job threads 201/224. Redirect the next launches.
 - 2026-12-12 10:46 PST FLEET epyc7 mem trace: MemAvailable 357 GB at 18:46:38Z
+- 2026-12-12 10:50 PST FLEET epyc8 disk 10:50 PST: 98% used, 155 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 10:50 PST FLEET epyc14 MemAvailable 117 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
