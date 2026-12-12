@@ -14,7 +14,7 @@ QC	mdrc-recheck	2	check-only
 QC	router-DRC>0	2	ECO
 QC	signed-source-unverified	2	re-sign-off
 S81	die-obligation	190	ECO
-S81	merged-deck-not-run	184	check-only
+S81	merged-deck-not-run	186	check-only
 S81	layout-to-replace	84	re-route
 S81	open-pins-cfg7_seq	65	ECO
 S81	PRL	37	re-route
