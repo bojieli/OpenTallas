@@ -133100,3 +133100,4 @@ Files: fix in tools/die_region_drt/region_drt.py (connected_guides); test in too
   epyc14 | 373 / 1007 | 160 | 20.57 / 96 | 19 / 192 | -
   intel3 | 126 / 1007 | 617 | 191.67 / 112 | 216 / 224 |  THR>=80%cap
   intel2 | 625 / 1007 | 638 | 63.82 / 112 | 69 / 224 | -
+- 2026-12-12 01:07 PST AUTO-EXPORT qwen_compute/sle_stm_v1__clbe630b9c (spool epyc14:/srv/opentallas-scratch2/claude/AUTO-CLOSE/qc1d/sle_stm_v1__clbe630b9c/kit/s2close/c1/i3_pads/eco/so_out/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_stm_v1__clbe630b9c__ax_2e8d46819a (full record rtx-pro, metadata+display AGIdock), ODB sha 2e8d46819a0a, record 2190f022aeb6, TT 62.53 FF -179.41 (hold, input-port starts only; internal >= 0), INDEX rows on both
