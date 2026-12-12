@@ -134082,3 +134082,4 @@ intel3: ok
 - 2026-12-12 04:30 PST FLEET epyc8 disk 04:30 PST: 95% used, 423 GB free
 - 2026-12-12 04:30 PST FLEET epyc14 MemAvailable 90 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 04:30 PST DIED [SIGNED-DRC-SWEEP2] ot-run otrun-loved-redfish-2066897 on loved-redfish: rc=78 after 5 s, ended 12:30:02, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/coll_ftm/run.log, cmd: --die --mem 110 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/coll_ftm -- python3 -I /srv/opentallas-scr | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/coll_ftm/6_final.odb
+- 2026-12-12 04:30 PST FLEET fleet-watch ALERT intel2: MEM<100GB. MemAvailable 76 GB of 1007, scratch2 free 570 GB, load 122.56 (hw threads 112), job threads 137/224. Redirect the next launches.
