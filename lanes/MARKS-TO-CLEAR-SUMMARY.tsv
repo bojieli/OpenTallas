@@ -26,6 +26,7 @@ S81	signed-source-unverified	7	re-sign-off
 S81	pin-moved	6	re-route
 S81	slot-fit	4	re-route
 S81	gate-unverifiable	2	re-sign-off
+S81	not-equivalent	1	re-route
 S81	slot-not-checked	1	check-only
 KV	layout-to-replace	23	re-route
 KV	old-stack	11	re-route

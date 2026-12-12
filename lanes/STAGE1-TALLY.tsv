@@ -1,4 +1,4 @@
-# 2026-12-11 15:46 tools/autopilot/stage1_tally.py
+# 2026-12-11 15:54 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record
 S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																	
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																	
@@ -257,7 +257,7 @@ S81	dsdv_slice_lepw_mu_C__t1	type	no		no					synth	S81DISP-DSDV-BUILDING	S81-DSD
 S81	dsdv_slice_lepw_mu_LP__t2	type	yes	EVIDENCE	no		b9f3617c4af5774e0fb662e76f69817cd1fe178fadba201d2f04fc11bc28e62d	f6e03dc3ea4a451f57aaf262511cf57522a77fe3f1413859d480a1b093716da3	16.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING							router DRC 16						
 S81	dsdv_slice_lepw_mus_C__t1	type	no		no					grt	S81DISP-DSDV-BUILDING	S81-DSDV																	
 S81	dsdv_slice_lepw_mus_LP__t2	type	yes	EVIDENCE	no		018bd3295293d255cbe1745cd1cbd258eb1eb53265b6f1c497b81e9733c4d7b4	bd005888ff30127583653d2de2ca0661d0016a8315e6ba60a653d94e04a6cfc4	8.0			S81-DSDV		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL		PENDING			die keepout violated				router DRC 8						
-S81	dsdv_svc_sx_hrow	core	no	EVIDENCE	no		617a331509384c0efdc5138dd88d95ba6345b94524ccc5683a01191a91e2c8a6	79bc1cd3a0ed65e6fdffd8b823b7e5bf2f164acb23ce5db6effe976c1a89ff86	0.0		OUTLINE MISMATCH 216x216, plan 138.24x164.16	S81-DSDV																	
+S81	dsdv_svc_sx_hrow	core	yes	EVIDENCE	no		e74b36e142026b71e50c6376585836425b2f6ad8000f4fecb1bb664a68a2e764	1d90495c546d326d5bdd16b73d9f79b7819c3281b3a3107952942f90fc89e709	0.0			S81-DSDV				NOT-EQUIVALENT													
 S81	dsfd_bf_front_roots	core	yes	EVIDENCE	yes		3ad323860e441525f214b37599e9f04ea53c3ec880c990bf9828ec9a645f0416	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	0.0							EQUIVALENT													3ad323860e441525f214b37599e9f04ea53c3ec880c990bf9828ec9a645f0416
 S81	dsfd_cfifo_crs4	core	yes	EVIDENCE	yes		a6e0639ea2a34cb1ff02e8503d6898d17af435ebec12e48dfbb3dfe21df8b068	be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09	0.0							EQUIVALENT													a6e0639ea2a34cb1ff02e8503d6898d17af435ebec12e48dfbb3dfe21df8b068
 S81	dsfd_coll_lane_e_safe8_ntf	core	yes	EVIDENCE	yes		14f60b29881636dbac835800993de4299dcfe5d6ca6a19fca6f2bd8f80ead5fa	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	0.0							EQUIVALENT					signed: counter source verified origin/main:physical/die_plan/s81/cores/views/dsfd_coll_lane_e_safe8_ntf_signed_1107/signoff.json verdict LOCAL_PASS_NEEDS_PARENT local SIGNED profile None								14f60b29881636dbac835800993de4299dcfe5d6ca6a19fca6f2bd8f80ead5fa
