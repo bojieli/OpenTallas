@@ -4320,3 +4320,4 @@
 - 2026-12-12 14:00 PST FLEET epyc14 scratch2 free 157 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 14:01 PST FLEET load table: 2026-12-12T22:00:52Z | intel2 152.62/112 317GB free disk 86% used | epyc7 98.24/96 477GB free disk 97% used | epyc8 103.05/96 249GB free disk 98% used | epyc9 160.69/96 104GB free disk 90% used | epyc10 143.44/96 336GB free disk 84% used | epyc13 75.02/96 641GB free disk 87% used | epyc14 no ssh answer | intel3 143.06/112 242GB free disk 90% used
 - 2026-12-12 14:04 PST FLEET epyc7 mem trace: MemAvailable 478 GB at 22:04:41Z
+- 2026-12-12 14:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 99 GB of 1007, scratch2 free 725 GB, load 172.47 (hw threads 96), job threads 191/192. Redirect the next launches.
