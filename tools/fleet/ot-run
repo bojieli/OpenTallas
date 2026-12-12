@@ -310,9 +310,23 @@ def self_alias(cands=None, ip_of=None, addrs=None):
     return got
 
 
-def canon_hosts(hosts, me=None):
+def _self_named(hosts, me, local_names=None):
+    """FLEET 12-12 (epyc14 `--hosts exact-sole`, epyc7 `--hosts loved-redfish`: BLOCKED for days on `ssh <own hostname>`: Host key verification failed):
+    a --hosts value that is no fleet alias but names THIS machine (its hostname, FQDN, short name or one of its addresses) is this machine: "localhost"
+    here, so the mapping below turns it into this machine's alias (or the hub's "localhost")"""
+    known = set(HOSTS) | {HUB_ALIAS, "localhost", me}
+    if all(h in known for h in hosts):
+        return list(hosts)
+    names = set(local_addrs() if local_names is None else local_names)
+    names |= {n.split(".")[0] for n in names if n and not n[0].isdigit() and ":" not in n}
+    return ["localhost" if (h not in known and h in names) else h for h in hosts]
+
+
+def canon_hosts(hosts, me=None, local_names=None):
     """-> hosts with this machine named once, the way ssh resolves it (see HUB_ALIAS above); order kept, duplicates dropped"""
     me = self_alias() if me is None else me
+    if me:
+        hosts = _self_named(hosts, me, local_names)
     if not me:
         # COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."; intel2 stays a build host): a client on a machine that is no
         # fleet alias (the coordination machine) had no way to name the hub build host: "localhost" in the pool is that machine itself and is
