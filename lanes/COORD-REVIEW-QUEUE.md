@@ -132317,3 +132317,4 @@ intel3: ok
 - 2026-12-11 22:29 PST DIED [SIGNED-DRC-SWEEP2] ot-run otrun-civil-redfish-1604386 on civil-redfish: rc=78 after 4 s, ended 06:29:08, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc2__cla3497502__cl16607c7a/run.log, cmd: --die --mem 140 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc2__cla3497502__cl16607c7a -- python | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_hc2__cla3497502__cl16607c7a/6_final.odb
 - 2026-12-11 22:29 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 169 GB of 1007, scratch2 free 1975 GB, load 211.13 (hw threads 96), job threads 167/192. Redirect the next launches.
 - 2026-12-11 22:29 PST FLEET epyc9 mem trace 06:29:25 epyc9 MemAvailable/chainSb-running/paused: 160.4 7 7
+- 2026-12-11 22:29 PST HOST-DOWN epyc13 since 12-12 06:25 UTC: timeout
