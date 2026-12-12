@@ -2092,11 +2092,10 @@ def declared_static_straps(kit, sdc):
         return []
     import face_guard
     declared = set(face_guard.kit_strap_list(kit))
-    constrained = set()
-    for line in sdc.splitlines():
-        m = re.fullmatch(r"\s*set_false_path\s+-from\s+\[get_ports\s+\{([^{}]+)\}\]\s*", line)
-        if m:
-            constrained.update(m.group(1).split())
+    # the one-line form and the generator's continued `-from [list [get_ports {strap_k[0]}] ...]` form (QC-SWEEP-FIX 12-12: archived SDCs of the
+    # re-signed QC units); a declared strap bus counts through its bit ports strap_k[n]
+    ports = face_guard.sdc_false_path_ports(sdc)
+    constrained = set(ports) | {re.sub(r"\[[0-9]+\]$", "", n) for n in ports}
     return sorted(declared & constrained)
 
 

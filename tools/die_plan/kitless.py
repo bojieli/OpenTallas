@@ -217,6 +217,19 @@ def check_lint_keeps_hold(rec, lint):
         raise KitlessError("record applied hold overlay in_min %g out_min %g but the synthesised sdc_lint carries %s: the re-sign would use the legacy overlay" % (want + (got,)))
 
 
+def declared_straps(rec, sdc_text):
+    """STACK-TOOLS 12-12 (QC-SWEEP-FIX: unconstrained N == static_strap_endpoints N): the strap buses of a re-signed unit.  The archived record
+    carries only the endpoints it observed (corners.tt.static_strap_endpoints), not the declaration, so a bus is declared when (a) the record
+    observed static strap endpoints and (b) the SDC false-paths its strap_<id> port bits.  -> sorted bus names, [] when either is missing."""
+    if not ((rec.get("corners", {}).get("tt") or {}).get("static_strap_endpoints")):
+        return []
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import face_guard
+    ports = face_guard.sdc_false_path_ports(sdc_text)
+    roots = {re.sub(r"\[[0-9]+\]$", "", n) for n in ports}
+    return sorted(r for r in roots if face_guard.STRAP_RE.match(r))
+
+
 def synth_sdc_lint(rec):
     """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
     ib = (rec.get("policy") or {}).get("insertion_bound") or {}
@@ -386,8 +399,12 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
             (out / "core_taps_ff.sdc").write_text("# kitless: overlay ABSENT (%s); FF hold diagnostic only\n" % e)
             src["core_taps_ff.sdc"] = "ABSENT: %s" % e
     if not no_sdc and not (out / "sdc_lint.json").is_file():
-        (out / "sdc_lint.json").write_text(json.dumps(synth_sdc_lint(rec), indent=1) + "\n")
-        src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports)"
+        lint = synth_sdc_lint(rec)
+        st = declared_straps(rec, (out / "constraint.sdc").read_text(errors="replace"))
+        if st:
+            lint["straps"] = st
+        (out / "sdc_lint.json").write_text(json.dumps(lint, indent=1) + "\n")
+        src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports" + (", straps %s" % st if st else "") + ")"
     libs = lib_names(rec)
     (out / "macros").mkdir(exist_ok=True)
     missing = []

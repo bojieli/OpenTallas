@@ -420,6 +420,29 @@ def strap_list(names):
     return sl
 
 
+def sdc_false_path_ports(sdc):
+    """ports named by plain `set_false_path -from <ports>` statements of an SDC: one line `-from [get_ports {a b}]` or the generator's continued form
+    `set_false_path\\<nl> -from [list [get_ports {a[0]}] [get_ports {a[1]}] ...]`.  Only a statement made of nothing but get_ports lists is read
+    (no -to / -through / other options, no wildcard names, nothing else in the argument) -> set of port names (bit names kept as written)."""
+    text = re.sub(r"\\\s*\n\s*", " ", sdc)
+    ports = set()
+    for line in text.splitlines():
+        m = re.fullmatch(r"\s*set_false_path\s+-from\s+(.+?)\s*", line)
+        if not m:
+            continue
+        arg = m.group(1)
+        names = re.findall(r"\[get_ports\s+\{([^{}]+)\}\]", arg)
+        rest = re.sub(r"\[get_ports\s+\{[^{}]+\}\]", " ", arg)
+        rest = rest.replace("[list", " ").replace("]", " ")
+        if not names or rest.strip():
+            continue
+        got = [n for grp in names for n in grp.split()]
+        if any(("*" in n or "?" in n) for n in got):
+            continue
+        ports.update(got)
+    return ports
+
+
 def kit_strap_list(kitdir):
     """the kit's declared straps: straps.json, else sdc_lint.json "straps", else core.json report.straps
     kind == id_strap (same order as straps.kit_straps).  [] when none."""
