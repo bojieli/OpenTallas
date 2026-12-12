@@ -134967,3 +134967,13 @@ Scratch files (this agent's own host, not pushed): real_apply/die_top.v.orig, di
 - 2026-12-12 07:24 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-3980942-1797087102 on loved-redfish: rc=1 after 1949 s, ended 15:23:58, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v3/run.log, cmd: --die --mem 110 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v3 -- python3 -I /srv/opentallas-s | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./run.log: subprocess.CalledProcessError: Command '['docker', 'run', '--rm', '--network', 'non | evidence=./run.log: image, OR, "-python", "-no_init", "-exit", "/w/drc_truth_geo.py"], stdout=subprocess.DEVNULL, timeout=timeout) ./run.log: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ./run.log: File "/usr/lib/python3.14/subprocess.py", lin
 - 2026-12-12 07:24 PST DIED [SIGNED-DRC-SWEEP2] ot-run otrun-loved-redfish-883787 on loved-redfish: rc=78 after 4 s, ended 15:24:19, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v3/run.log, cmd: --die --mem 140 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v3 -- python3 -I /srv/opentallas-s | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/sle_stm_v3/6_final.odb
 - 2026-12-12 07:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 39 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-12 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 333G; epyc14 98% 171G; epyc9 81% 1.4T; epyc10 83% 1.3T; epyc7 91% 687G; intel3 85% 516G;
+# UNIT-FAIL 2026-12-12 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
