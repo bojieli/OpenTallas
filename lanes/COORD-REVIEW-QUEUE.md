@@ -136525,3 +136525,5 @@ intel3: ok
 - 2026-12-12 09:37 PST FLEET watch: epyc7 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 115 GB /otc-1158383-20436 paused=false oth-ubuntu-1155954-1797060121;46 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-2579489 paused=false oth-ubuntu-1970267-1797061080;46 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-2940210 paused=false oth-ubuntu-2484304-1797061704; No action by me.
 - 2026-12-12 09:38 PST FLEET epyc7 MemAvailable 99 GB < 150: PAUSED 4213d4e4e7e2 otc-389850-16529 4.8 GB started 2026-12-12T17:14:50.720275742Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:39 PST FLEET epyc7 MemAvailable 109 GB < 150: PAUSED cec9461d3f7c otc-1029693-11288 2.0 GB started 2026-12-12T17:39:05.743687537Z (never killed; thaw above 200 GB)
+- 2026-12-12 09:40 PST FLEET epyc8 disk 09:40 PST: 98% used, 198 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 09:40 PST FLEET epyc14 MemAvailable 83 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
