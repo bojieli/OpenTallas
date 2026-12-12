@@ -132669,3 +132669,4 @@ intel3: ok
 - 2026-12-11 23:52 PST FLEET epyc7 mem trace: MemAvailable 611 GB at 07:52:26Z
 - 2026-12-11 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-11 23:52 PST: 174 running jobs, PROGRESSING 117, PLATEAU 1, SLOW 11, NO-PROGRESS 1, PAUSED 44 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS intel3 sle_st_a_v2__pv4242de79 5_2_route stage 34.8 h job 38.6 h: drt_violations best 2220 last 2827 rows 24 window-gain 0.1%; stagnant 18.2 h; last event 0.2 h ago, log write 0.1 h ago (1712 lines)
+- 2026-12-11 23:53 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 113 GB of 1007, scratch2 free 622 GB, load 193.32 (hw threads 112), job threads 204/224. Redirect the next launches.
