@@ -132129,3 +132129,4 @@ Fresh drc_truth (unit oth-ubuntu-2783511-1797055495, epyc7, tool df4946754fa0): 
 - 2026-12-11 22:13 PST FLEET epyc7 mem trace: MemAvailable 636 GB at 06:13:35Z
 - 2026-12-11 22:13 PST FLEET epyc9 mem trace 06:13:36 epyc9 MemAvailable/chainSb-running/paused: 162.4 7 7
 - 2026-12-11 22:13 PST FLEET epyc9 chainSb count: workers 16 (stopped 10, running 6) tiles_chainSb_containers 7 MemAvailable 150 GB
+- 2026-12-11 22:14 PST STATE tools sync recovered after 17 min (rt/current ba835aad7503)
