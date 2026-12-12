@@ -132085,3 +132085,13 @@ Reading: unit stage 1 is ahead of its plain rate only on easy records. The sign-
 - 2026-12-11 22:08 PST HOST-DOWN epyc13 since 12-12 06:03 UTC: timeout
 - 2026-12-11 22:08 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-2416060-1797054664 on loved-redfish: rc=1 after 1028 s, ended 06:08:06, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_st_a_v1__clfc5867a6__pvdf8e5ca4/run.log, cmd: --die --mem 24 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_st_a_v1__clfc5867a6__pvdf8e5ca4 -- pyth | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: ot-heavy: die class: container memory cap 192G (--mem 64G)DRC_TRUTH markers 371 cla | evidence=./run.log: ot-run: epyc7 admits 471 GB (avail 596, reserve 0, fresh 0, peak 70.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 74/96 running 10 disk 1320 GB ./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5fabc637f6d9 (curr
 - 2026-12-11 22:08 PST 2026-12-12T06:08:27Z RESTARTED with MERGED plan (DIE-PORT-HOLD plan_hb4_merged_7a55c676.tsv sha 0e19eb0e, 2,152 ends + my 2 lane2 pins c_i[440],[395] at 1 stage = 2,154 ends, 4,781 HB4xp67; mix 1:446 2:943 3:615 4:146 5:4; my plan_merged_full.tsv sha 4050093c). Old run (05:15Z, still in the insert step after 51 min, nothing in drv.log, host load ~200/96) stopped by exact pids 740202+740972 at 06:07Z; elapsed time only. New run out_full2 on epyc13 /srv/opentallas-scratch2/claude/QC-LANE-HOLD-ECO, --first-signoff reuse (47 min sign-off RE-MEASURED not repeated), --mem 80, DO_NOT_COUNT marker will be put on the final sign-off dir when it appears. Superset check: all 2,043 earlier pins are in the merged plan except the 2 lane2 pins, added.
+- 2026-12-11 22:08 PST FLEET HOSTS TABLE 2026-12-11 22:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 646 / 1007 | 1317 | 78.43 / 96 | 91 / 192 | -
+  epyc8 | 330 / 1007 | 502 | 116.10 / 96 | 119 / 192 | -
+  epyc9 | 127 / 1007 | 2040 | 206.72 / 96 | 177 / 192 |  THR>=80%cap
+  epyc10 | 263 / 1007 | 1667 | 158.26 / 96 | 98 / 192 | -
+  epyc13 | 388 / 1007 | 1261 | 203.45 / 96 | 83 / 192 | -
+  epyc14 | 404 / 1007 | 158 | 79.02 / 96 | 86 / 192 | -
+  intel3 | 166 / 1007 | 666 | 165.26 / 112 | 179 / 224 | -
+  intel2 | 809 / 1007 | 764 | 30.50 / 112 | 6 / 224 | -

@@ -3224,3 +3224,13 @@
 - 2026-12-11 21:56 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 0b2ab790ce45: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-11 22:05 PST HOST-REPORT 2026-12-11 22:05 | tolera L19.08/112 units0 free769G | loved- L73.40/96 units14 free1323G | outgoi L113.53/96 units49 free504G | renewe L207.54/96 units86 free2048G | civil- L191.01/96 units48 free1670G | mighty L202.77/96 units55 free1263G | exact- L60.05/96 units50 free161G | helped L168.73/112 units37 free668G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-11 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 6/224 thr, free 4, load 19, 829 GB;epyc7 91/192 thr, free 3, load 75, 635 GB;epyc8 119/192 thr, free 22, load 114, 318 GB;epyc9 177/192 thr, free 32, load 208, 168 GB;epyc10 125/192 thr, free 21, load 185, 244 GB;epyc13 85/192 thr, free 27, load 204, 349 GB;epyc14 79/192 thr, free 10, load 61, 432 GB;intel3 157/224 thr, free 4, load 164, 110 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-11 22:08 PST FLEET HOSTS TABLE 2026-12-11 22:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 646 / 1007 | 1317 | 78.43 / 96 | 91 / 192 | -
+  epyc8 | 330 / 1007 | 502 | 116.10 / 96 | 119 / 192 | -
+  epyc9 | 127 / 1007 | 2040 | 206.72 / 96 | 177 / 192 |  THR>=80%cap
+  epyc10 | 263 / 1007 | 1667 | 158.26 / 96 | 98 / 192 | -
+  epyc13 | 388 / 1007 | 1261 | 203.45 / 96 | 83 / 192 | -
+  epyc14 | 404 / 1007 | 158 | 79.02 / 96 | 86 / 192 | -
+  intel3 | 166 / 1007 | 666 | 165.26 / 112 | 179 / 224 | -
+  intel2 | 809 / 1007 | 764 | 30.50 / 112 | 6 / 224 | -
