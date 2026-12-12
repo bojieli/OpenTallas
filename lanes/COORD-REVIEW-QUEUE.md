@@ -132872,3 +132872,4 @@ DIE-S81-KV: the die kit step is unblocked for a hub-side GRT attempt once real v
 - 2026-12-12 00:30 PST FLEET epyc8 disk 00:30 PST: 94% used, 496 GB free
 - 2026-12-12 00:30 PST FLEET epyc14 scratch2 free 161 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 00:30 PST FLEET epyc7 mem trace: MemAvailable 610 GB at 08:30:27Z
+- 2026-12-12 00:30 PST SMELL [SMELL-WATCH -> DIE-S1-OTHERS; cc COORD] 1 kit-class(es): die_plan scan [SILENT] epyc7: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
