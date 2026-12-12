@@ -583,3 +583,5 @@
   Still watching: gen10/cbf_q00_s2 (re-running the full flow toward 'route' after netpipe found nothing to do; place alone took ~70 min, so this will take a while); sle_ctl converging on its own; m8open/real_cut1 parked per your last word.
 
 - 04:40 DIE-QC epyc14 scratch2 free 144 GB, falling 7 GB/h, floor ETA 16 h; exported 2004 tiles, region.odb deleted 1164
+
+- 05:10 DIE-QC epyc14 scratch2 free 202 GB, falling -115 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
