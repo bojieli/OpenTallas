@@ -87,7 +87,11 @@ def cmd_fold(a):
     blk, tech = db.getChip().getBlock(), db.getTech()
     layers = tuple('M%d' % i for i in range(1, 14))
     rep = []
-    for nm in a[2:]:
+    names = a[2:]
+    if names == ['@clock']:               # every clock net (ck_*) whose wire carries at least one patch rectangle
+        names = [n.getName() for n in blk.getNets() if n.getName().startswith('ck_') and n.getWire() is not None
+                 and any(o[0] == 'rect' for o in C.wire_ops(odb, n))]
+    for nm in names:
         net = blk.findNet(nm)
         ops = C.wire_ops(odb, net)
         ndr = net.getNonDefaultRule()
@@ -105,7 +109,9 @@ def cmd_fold(a):
         rep.append(dict(net=nm, folded=n, patches_before=len(pb), patches_after=len(pa), removed_patches_covered_by_wire=covered,
                         shapes_before=len(before), shapes_after=len(after)))
     odb.write_db(db, a[1])
-    print('FOLD_DONE', json.dumps(rep))
+    print('FOLD_DONE nets', len(rep), 'folded', sum(r['folded'] for r in rep), 'patches_before', sum(r['patches_before'] for r in rep),
+          'patches_after', sum(r['patches_after'] for r in rep), 'uncovered', sum(1 for r in rep if not r['removed_patches_covered_by_wire']))
+    print('FOLD_ROWS', json.dumps(rep))
 
 
 if __name__ == '__main__':
