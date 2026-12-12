@@ -1,4 +1,4 @@
-# 2026-12-11 16:12 tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one
+# 2026-12-11 16:13 tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one
 die	unit	basis	signed	record	odb_sha256	change	lane
 S81	col_h10_r0_p1__t1__cl911743eb	EVIDENCE	no	19a109b4e02696dbf84ea74dc8d5f51d3c341cf8b5034831c2a48545485da90c	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0		
 S81	col_h10_r0_p4__t1__pv07945c1e	EVIDENCE	no	fa705be42a9e95506a3821d529e17226dc10b207e8cba0974a3cb6534c4503ef	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a		
