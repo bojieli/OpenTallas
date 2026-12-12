@@ -1,4 +1,4 @@
-# 2026-12-11 16:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-11 17:08 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -289,6 +289,7 @@ S81	ot_s81sl_leaf__t51	f1deca607355da0c224b4e20ba620b0d0bd831cbba41948117aca8014
 S81	ot_s81sl_leaf__t53__cl958451dd	87f450a0c32f904dc572721acc46b2017f465cd9b77cdd37199bdf6a82c3fff6	0	204671	204750	6792	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t53__clb66fa5cb	7033f322dce6015a512a2d565cccf80a88c3ab5b2692d3bb91100b935f5371d3	0	203470	203596	6837	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t54__cl501e5681	00b8204798eeb367b8d9677088eb4fca5de461d033e4e41b24e5a040f3ea3896	0	124157	124265	4232	-	-	27	EVIDENCE	-	pins-expected-unchecked
+S81	ot_s81sl_leaf__t54__cl706d9749	d9c0e21cae1ca3ed535a11300f85236b5e1bf1eb6e9011541972df0ac6410c73	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	ot_s81sl_leaf__t55	4d1c9d6fb93f16b7cd7e85edd6c8f4450f82b6a3d83afbc57c468c5e295d38a9	0	220410	220520	6899	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t56	a1afab101cd6a8089e313eb580e7f28969f658443db36a2cc44b7d80747717ed	0	330002	330142	13026	-	-	27	EVIDENCE	-	pins-expected-unchecked
 S81	ot_s81sl_leaf__t58	4c7eb3da324b36f51cbfdbef1f8ab656270fde7865d08ae63da6bfa8fa6958d3	0	261239	261414	11875	-	-	0	EVIDENCE	-	pins-expected-unchecked
