@@ -33,6 +33,8 @@ import clock_free_bays as FB
 
 BODY = (1.62, 0.27)
 SITE_X, ROW_Y = 0.054, 0.27
+FIXED_SEP_UM = 31 * SITE_X   # 1.674 um: one body (1.62) plus one empty site; a coincident FIXED cell is stepped along its row by this
+FIXED_SEP_STEPS = 12
 MAX_MOVE_UM = float(os.environ.get("OT_CLOCK_BAY_MAX_MOVE_UM", "150"))   # DIE-S1-OTHERS 12-07: larger search by env, default unchanged
 CHILD_MARGIN_UM = 5.0
 OVER_SLACK_UM = 2.0          # an edge already longer than the reach may grow by no more than a legalisation jitter
@@ -278,6 +280,15 @@ def retcl(text, sites):
     return re.sub(r"(place_inst -name (\S+) -location \{)[^}]*\}", sub, text)
 
 
+def coincident_origins(sites, nd=3):
+    """{origin: [cells]} for every origin (rounded to 10^-nd um) that more than one cell of sites {cell: (x, y)} occupies: two cells at
+    one origin are one stacked body (QC-TILE-G 12-11: 14 stacked origins of the QC kit tree = 11 tiles with 10-13 M1 shorts each)"""
+    at = collections.defaultdict(list)
+    for c, (x, y) in sites.items():
+        at[round(x, nd), round(y, nd)].append(c)
+    return {k: sorted(v) for k, v in at.items() if len(v) > 1}
+
+
 def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, reach_um=405.0, legal=None,
              max_move_um=MAX_MOVE_UM, types=None, bay_ok=None, reuse_um=0.0, bay_check=None, blocked=()):
     """place [(cell, x, y)] -> (place', report).  blocked [(x0, y0, x1, y1)] die rectangles of other die cells.  tap_pins {cell: [(x, y)]}; legal(point) optional extra die geometry rule
@@ -293,6 +304,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
             kids[p].append(c)
     occ = Occupied(blocked=blocked)
     home, rule = {}, {}
+    fixed_sep = 0
     for c, x, y in place:
         n = parts.at(x, y)
         tn = P.parts[n]["type"] if n is not None else None
@@ -302,7 +314,21 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
             home[c], rule[c] = n, "row"
         else:
             rule[c] = "fixed"
-            occ.add((x, y))
+            q0 = (x, y)
+            if not occ.clear(q0):         # QC-TILE-G 12-11: a fixed cell is never moved by the legaliser, so a coincident triple of the
+                for k in range(1, FIXED_SEP_STEPS + 1):       # tree (b/r/b of adjacent leaves) stayed ONE origin: step it along its row
+                    for sgn in (1, -1):
+                        q = (round(x + sgn * k * FIXED_SEP_UM, 3), y)
+                        if occ.clear(q) and (legal is None or getattr(legal, "span", None) is not None or legal(q)) \
+                                and (bay_ok is None or bay_ok(q)):
+                            q0 = q
+                            break
+                    if q0 != (x, y):
+                        break
+                if q0 != (x, y):
+                    xy[c] = q0
+                    fixed_sep += 1
+            occ.add(q0)
     order, seen = [], set()
     queue = collections.deque(c for c, _, _ in place if parent_of.get(c) not in xy)
     while queue:
@@ -382,6 +408,10 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     if failed:
         raise LegalError(f"OT_CLOCK_BAY_LEGAL: {len(failed)} clock cells without a legal site within {max_move_um:g} um and the "
                          f"{reach_um:g} um reach; first: {failed[:6]}")
+    dup = coincident_origins({c: xy[c] for c, _, _ in place})
+    if dup:
+        raise LegalError(f"OT_CLOCK_BAY_LEGAL: {sum(len(v) - 1 for v in dup.values())} clock cells share an origin with another cell "
+                         f"(stacked bodies, M1 shorts) in {len(dup)} places; first: {list(dup.items())[:3]}")
     longest, over = 0.0, 0
     for c, p in parent_of.items():
         if c in xy and p in xy:
@@ -402,7 +432,7 @@ def legalize(P, place, parent_of, tap_pins=None, maps=None, row_sites=False, rea
     rep = dict(schema="ot_clock_bay_legal/1", cells=len(place), fixed=sum(1 for r in rule.values() if r == "fixed"),
                bay=q(moves["bay"]), row=q(moves["row"]), reach_um=reach_um, worst_edge_um=round(longest, 3), edges_over=over,
                edge_ends_over_before=over_before, over_edge_cells_relaxed=relaxed, row_sites=bool(row_sites),
-               reuse_um=reuse_um, bays_reused=reused, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
+               reuse_um=reuse_um, bays_reused=reused, fixed_separated=fixed_sep, blocked_die_cells=len(blocked), union_bays={t: len(u.all) for t, u in sorted(used.items())},
                maps={t: dict(path=str(m.path), sha256=(m.d.get("source") or {}).get("sha256")) for t, m in maps.items()})
     return [(c, *xy[c]) for c, _, _ in place], rep
 

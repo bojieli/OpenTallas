@@ -213,3 +213,29 @@ def test_blocked_die_cells_are_never_overlapped():
     _, a, b = out[0]
     assert not (a < blk[0][2] and a + 1.62 > blk[0][0] and b < blk[0][3] and b + 0.27 > blk[0][1])
     assert rep["blocked_die_cells"] == 1
+
+
+def test_coincident_fixed_cells_outside_any_partition_are_separated_and_a_check_fails_on_a_shared_origin():
+    """QC-TILE-G 12-11: the QC kit tree had 14 origins holding 3-5 cells (b/r/b of adjacent leaves, outside every partition = rule
+    "fixed"): stacked bodies = 10-13 M1 shorts per tile.  A fixed cell is now stepped along its row; two at one origin is an error."""
+    P = Plan()
+    place = [("b1", 500.0, 500.0), ("r1", 500.0, 500.0), ("b2", 500.0, 500.0), ("far", 700.0, 500.0)]
+    out, rep = L.legalize(P, place, {}, row_sites=True)
+    xy = {n: (x, y) for n, x, y in out}
+    assert xy["b1"] == (500.0, 500.0) and xy["far"] == (700.0, 500.0)             # the first cell and unrelated cells stay
+    assert xy["r1"] == (round(500.0 + L.FIXED_SEP_UM, 3), 500.0) and xy["b2"] == (round(500.0 - L.FIXED_SEP_UM, 3), 500.0)
+    assert rep["fixed_separated"] == 2 and not L.coincident_origins(xy)
+    for a in xy:
+        for b in xy:
+            assert a == b or abs(xy[a][0] - xy[b][0]) >= L.BODY[0] - 1e-6 or xy[a][1] != xy[b][1]
+    # no room within the search (a die cell blocks every step): the build fails instead of stacking the bodies
+    blk = [(400.0, 499.0, 600.0, 502.0)]
+    with pytest.raises(L.LegalError, match="share an origin"):
+        L.legalize(P, [("x", 500.0, 500.0), ("y", 500.0, 500.0)], {}, row_sites=True, blocked=blk)
+
+
+def test_coincident_origins_helper():
+    assert L.coincident_origins({"a": (1.0, 2.0), "b": (1.0004, 2.0), "c": (1.0, 2.27)}) == {(1.0, 2.0): ["a", "b"]} or \
+        L.coincident_origins({"a": (1.0, 2.0), "b": (1.0, 2.0), "c": (1.0, 2.27)}) == {(1.0, 2.0): ["a", "b"]}
+    assert not L.coincident_origins({"a": (1.0, 2.0), "b": (2.674, 2.0)})
+
