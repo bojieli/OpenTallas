@@ -87,6 +87,26 @@ LASTRES=""
 # admission classifier for both priority and hard protection.
 if /usr/local/bin/ot-heavy-reconcile --is-die -- "$@" || /usr/local/bin/ot-protect-die --is-die -- "$@"; then export OT_HEAVY_PRIO=die;
 elif [ "${OT_HEAVY_PRIO:-}" != plan ] && /usr/local/bin/ot-heavy-reconcile --is-plan -- "$@"; then export OT_HEAVY_PRIO=plan; fi   # PLANBYPASS_1114
+# DIE_BURST_FN BEGIN (STACK-TOOLS 12-12, COORD: epyc9 16 die-class workers admitted at once, 4 s to 17 s apart, MemAvailable 109 -> 25 GB): die-class jobs up to
+# DIE_BYPASS_MAX_GB skip every memory check by owner rule (11-24), so nothing is delayed here; this only LOGS.  Under the admit lock: record the admission and, when more than
+# DIE_BURST_N (4) were admitted on this host within DIE_BURST_WINDOW_S (60), write one DIE-BURST WARNING line to $D/die-admit.log and stderr (the status readers of that log see it).
+die_burst_note() {
+  local _now _n _g _av _m
+  _now=$(date +%s)
+  echo "$_now $1 $2" >> "$D/die-bypass.log" 2>/dev/null || return 0
+  if [ "$(wc -l < "$D/die-bypass.log" 2>/dev/null || echo 0)" -gt 400 ]; then
+    tail -n 200 "$D/die-bypass.log" > "$D/die-bypass.log.tmp" 2>/dev/null && mv -f "$D/die-bypass.log.tmp" "$D/die-bypass.log" 2>/dev/null
+  fi
+  read -r _n _g < <(awk -v t="$_now" -v w="${DIE_BURST_WINDOW_S:-60}" '$1>t-w{c++; s+=$3} END{printf "%d %d\n", c, s}' "$D/die-bypass.log" 2>/dev/null)
+  if [ "${_n:-0}" -gt "${DIE_BURST_N:-4}" ]; then
+    _av=$(awk '/MemAvailable/{printf "%d", $2/1048576}' "${OT_HEAVY_MEMINFO:-/proc/meminfo}" 2>/dev/null)
+    _m="$(date -Is) DIE-BURST WARNING: ${_n} die-class admissions on $(hostname) within ${DIE_BURST_WINDOW_S:-60} s, ${_g} GB declared in total, MemAvailable ${_av:-?} GB (die-class jobs skip the memory gate); latest $1"
+    echo "$_m" >> "$D/die-admit.log" 2>/dev/null
+    echo "ot-heavy: $_m" >&2
+  fi
+  return 0
+}
+# DIE_BURST_FN END
 # DIECLASS_1125 (OWNER 11-24 00:05 + 11-25 00:0x, lane FLEET-ADMIT): die-level work (plan compose, PRE / gate, strict and scoped binds, bind-check,
 # R8 refresh, plan census: OT_HEAVY_PRIO=die from ot-run --die / --priority die / DIE_RE, or =plan from --priority plan / --plan-job) comes before
 # type-level work and never waits: admitted at once on any host (no memory, load, CPU, slot or io check), its scope has no MemoryMax and its
@@ -383,6 +403,7 @@ while :; do
     [ "$RES" != "$MEM" ] && echo "$(date -Is) $UNIT DOWNSIZE request ${MEM}G -> reserved ${RES}G (${WHY##*; })" >> "$D/admit.log"
     A=${WHY#*available }; G=${WHY#*growth charged }
     echo "$(date -Is) $UNIT mem ${MEM}G avail ${A%% *}G grow ${G%% *}G: $*" >> "$D/admit.log"
+    [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM"
     flock -u 8; exec 8>&-
     # v7: say that the command starts NOW (after a wait, or for ot-run, which refuses to report an exit status of a
     # command it never saw start)
