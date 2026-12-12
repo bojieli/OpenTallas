@@ -132695,3 +132695,13 @@ FAILED [AUTOPILOT 1d78a2bcf252] 2026-12-11 23:55:34 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 00:03 PST DIED [HEAD-FIX] ot-run oth-ubuntu-2512932-1797054886 on loved-redfish: rc=1 after 7704 s, ended 08:03:04, log /srv/opentallas-scratch2/claude/HEAD-FIX/arms/hd_host_e_4bdf/s2/rung.log, cmd: --die --mem 110 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-FIX/arms/hd_host_e_4bdf/s2 --hosts epyc7 --no-spill -- python3 -I /sr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./rung.log: ECO_REROUTE REFUSED STUCK: DRC-RESIDUAL x1, DRC-VIEW-PIN x1 -> /srv/opentallas-scr | evidence=./rung.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2512932-1797054886 after 0 s ./rung.log: ot-heavy: die class: container memory cap 192G (--mem 110G) ./rung.log: SEED route report 3, check_drc 143 {'Corner Spacing M2': 15, 'Corner Spacing M3': 8, 'Corner Spacing M4': 5, 'Corner Spacing 
 - 2026-12-12 00:03 PST FLEET epyc7 mem trace: MemAvailable 541 GB at 08:03:34Z
 - 2026-12-12 00:04 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 149 GB of 1007, scratch2 free 621 GB, load 172.20 (hw threads 112), job threads 192/224. Redirect the next launches.
+- 2026-12-12 00:04 PST FLEET HOSTS TABLE 2026-12-12 00:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 563 / 1007 | 1140 | 76.88 / 96 | 79 / 192 | -
+  epyc8 | 442 / 1007 | 478 | 50.15 / 96 | 53 / 192 | -
+  epyc9 | 290 / 1007 | 1747 | 191.70 / 96 | 147 / 192 | -
+  epyc10 | 546 / 1007 | 1581 | 81.44 / 96 | 54 / 192 | -
+  epyc13 | 692 / 1007 | 1259 | 64.59 / 96 | 74 / 192 | -
+  epyc14 | 567 / 1007 | 177 | 42.31 / 96 | 44 / 192 | -
+  intel3 | 149 / 1007 | 621 | 172.20 / 112 | 192 / 224 |  THR>=80%cap
+  intel2 | 687 / 1007 | 573 | 62.94 / 112 | 62 / 224 | -
