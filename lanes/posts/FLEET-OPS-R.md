@@ -3386,3 +3386,4 @@
   epyc14 | 53 / 1007 | 187 | 92.15 / 96 | 97 / 192 | MEM<100GB
   intel3 | 176 / 1007 | 416 | 184.92 / 112 | 200 / 224 |  THR>=80%cap
   intel2 | 289 / 1007 | 505 | 97.83 / 112 | 100 / 224 | -
+- 2026-12-12 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 100/224 thr, free 4, load 96, 295 GB;epyc7 181/192 thr, free 6, load 184, 230 GB;epyc8 107/192 thr, free 31, load 114, 251 GB;epyc9 191/192 thr, free 33, load 179, 146 GB;epyc10 193/192 thr, free 22, load 187, 109 GB;epyc13 103/192 thr, free 19, load 124, 486 GB;epyc14 106/192 thr, free 6, load 94, 34 GB;intel3 201/224 thr, free 6, load 185, 175 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
