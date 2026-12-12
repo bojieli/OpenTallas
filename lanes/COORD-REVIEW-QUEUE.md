@@ -136627,3 +136627,4 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 10:10 PST FLEET epyc8 disk 10:10 PST: 98% used, 167 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 10:10 PST FLEET epyc14 MemAvailable 114 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 10:10 PST FLEET epyc14 scratch2 free 182 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 10:10 DIE-QC epyc14 scratch2 free 182 GB, falling 11 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
