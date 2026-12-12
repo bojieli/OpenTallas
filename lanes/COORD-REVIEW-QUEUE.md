@@ -131304,3 +131304,13 @@ Resumed: none (no row is an infra death with an unowned stage database).
 - 2026-12-11 21:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 2 flagged of 222 containers {'NO-PROGRESS': 2, 'YOUNG': 76, 'NO-DATA': 36, 'KEEP': 41, 'PROGRESS': 2, 'PAUSED': 65}; full table lanes/NOPROG-TABLE.md; flagged: epyc8 s2eco-dp_ot_s81sl_leaf__t17 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.3 h] REPORT-ONLY: lane-own kit (S; epyc9 3642946 s2close.queue [NO-PROGRESS: no new non-iteration log line for 19.0 h] REPORT-ONLY: lane-own kit (S
 - 2026-12-11 21:02 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 144 GB of 1007, scratch2 free 2170 GB, load 245.81 (hw threads 96), job threads 204/192. Redirect the next launches.
 - 2026-12-11 21:02 PST FLEET fleet-watch ALERT intel3: MEM<100GB THR>=80%cap. MemAvailable 86 GB of 1007, scratch2 free 670 GB, load 186.39 (hw threads 112), job threads 223/224. Redirect the next launches.
+- 2026-12-11 21:03 PST FLEET HOSTS TABLE 2026-12-11 21:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 578 / 1007 | 1357 | 77.05 / 96 | 91 / 192 | -
+  epyc8 | 502 / 1007 | 510 | 61.83 / 96 | 60 / 192 | -
+  epyc9 | 144 / 1007 | 2170 | 245.81 / 96 | 204 / 192 |  THR>=80%cap
+  epyc10 | 337 / 1007 | 1696 | 177.64 / 96 | 111 / 192 | -
+  epyc13 | 316 / 1007 | 1300 | 190.52 / 96 | 109 / 192 | -
+  epyc14 | 586 / 1007 | 106 | 73.79 / 96 | 81 / 192 | -
+  intel3 | 86 / 1007 | 670 | 186.39 / 112 | 223 / 224 | MEM<100GB THR>=80%cap
+  intel2 | 627 / 1007 | 786 | 95.48 / 112 | 36 / 224 | -
