@@ -129725,3 +129725,13 @@ Flag lessons: --rip-only means the --rip-nets are the whole job and markers are 
 Memory: rc 137 = out of memory in a later stage, not necessarily the router: my hd_serdes 808-net run reached DRT 90% at 46 GB peak and was killed after (full_check/check stage). Use --mem = router peak + 30% at least, and for the 2.2 GB serdes db I relaunch with 120.
 Results so far with these methods: nets rung cleared 3 of 6 real markers on he_epc (M5 x2, M6 x1: two-net EOL) and the one real M6 EOL on hd_turn_b: two-net EOL markers are rip-reroutable. Corner Spacing markers (pin vs wire corner on M2) were NOT cleared by the nets rung (re-routed unchanged); box0.5 on he_epc s3: check_drc 246 -> 245, 1 of 2 corner markers still there (box2 pending). Clock-net markers: only the clock rung, untested. So for REAL10: use the nets rung for the 9 two-net EOL markers, box0.5/box2 for the corner marker, and expect the 10th (if on a clock net) to need the clock rung.
 - 2026-12-11 18:24 PST CORRECTION to my t20_19 mark post: slw_su_c__cl92142dac IS a counted unit (stage1 yes, signed no, routed); my script's own check output showed it, my post text said the opposite. The t20_19 mark is now on it too; the t20_19 units marked: slw_fw_v2__cl8f84514c, slw_stm_v2__cl9beb65e6, slw_su_l1__cla2a78701, slw_su_c__cl92142dac. Pin scans: 2 of the first 5 done with 0 shorts (pv0c1de895 e4417da4b584, pv2ec9c8a9 d637d4c0ffcd); the two new KV units (r8898d69cf 6f3db6bf8db6, r8e08b358d 0b884f725e0c) FAILED in the driver: AGIdock holds only metadata and display for them (INDEX status RTX-FULL-AGI-META, no 6_final.odb or .def archived yet); rtx-pro has 6_final.odb for r8898d69cf (2,077,808,154 bytes) but not for r8e08b358d. They need the exporter to archive the database first; I retry them then. clac068e56 4cbe8dd5e47b still running. The 26-unit queue starts when the five end.
+- 2026-12-11 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 93% 571G; epyc14 96% 328G; epyc9 65% 2.5T; epyc10 77% 1.7T; epyc7 80% 1.6T; intel3 78% 763G;
+# UNIT-FAIL 2026-12-11 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
