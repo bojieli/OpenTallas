@@ -3543,3 +3543,4 @@
 - 2026-12-11 23:40 PST FLEET epyc14 scratch2 free 187 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 23:41 PST FLEET epyc7 mem trace: MemAvailable 488 GB at 07:41:31Z
 - 2026-12-11 23:43 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 129 GB of 1007, scratch2 free 622 GB, load 190.92 (hw threads 112), job threads 205/224. Redirect the next launches.
+- 2026-12-11 23:43 PST FLEET hourly rt/current promotion: 1a5749d91b38 -> 8493bb0cb776 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
