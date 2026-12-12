@@ -3162,3 +3162,13 @@
 - 2026-12-11 17:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ce2e03525e02: exit 3 (see /home/ubuntu/merge-queue/log)
 - 2026-12-11 17:45 PST ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main b5cd0f29ebb8 after 3 failures: tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design, tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b
 - 2026-12-11 17:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ce2e03525e02: exit 6 (see /home/ubuntu/merge-queue/log)
+- 2026-12-11 18:01 PST FLEET HOSTS TABLE 2026-12-11 18:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 492 / 1007 | 1732 | 107.12 / 96 | 130 / 192 | -
+  epyc8 | 195 / 1007 | 571 | 61.67 / 96 | 75 / 192 | -
+  epyc9 | 213 / 1007 | 2537 | 104.22 / 96 | 114 / 192 | -
+  epyc10 | 115 / 1007 | 1727 | 166.46 / 96 | 158 / 192 |  THR>=80%cap
+  epyc13 | 419 / 1007 | 1344 | 138.56 / 96 | 136 / 192 | -
+  epyc14 | 503 / 1007 | 351 | 96.65 / 96 | 117 / 192 | -
+  intel3 | 180 / 1007 | 780 | 198.07 / 112 | 214 / 224 |  THR>=80%cap
+  intel2 | 599 / 1007 | 469 | 72.67 / 112 | 58 / 224 | -
