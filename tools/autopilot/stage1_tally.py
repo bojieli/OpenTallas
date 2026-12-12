@@ -449,7 +449,7 @@ def _append(path, header, lines):
 
 
 PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
-                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv")
+                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv")   # R50-20: the strict-DRC total reads the marks and the export holds
 
 
 def input_hashes(items, cache_path, lanes):
@@ -487,6 +487,14 @@ def proven_counts(rows, lanes):
     done = pin_sweep(lanes)
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
     return sum(done.get(r["odb_sha256"]) == 0 for r in one if r["odb_sha256"]), len(one)
+
+
+def unscanned_by_die(rows, lanes):
+    """R50-21: counted units (stage 1, four dies) without a pin-aware scan with shorts 0 on their database, per die; 'name' text for the headline"""
+    from routed_tier import pin_sweep
+    done = pin_sweep(lanes)
+    c = Counter(r["die"] for r in rows if r["stage1"] == "yes" and r["die"] != "HBM" and (not r["odb_sha256"] or done.get(r["odb_sha256"]) != 0))
+    return "%d (%s)" % (sum(c.values()), ", ".join("%s %d" % (s, c.get(s, 0)) for _, s in DIES[:4]))
 
 
 def _scan_flag(j, st):
@@ -608,7 +616,7 @@ def evidence_scan_text(rows, lanes, stamp):
     return "\n".join(out) + "\n"
 
 
-def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None):
+def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
@@ -627,7 +635,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
                 run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
-                tally_marks.clean_counts(act)[0], "%d of %d" % proven if proven else "not computed",
+                tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
                 " ".join("%s=%s" % kv for kv in hashes.items()))
@@ -730,7 +738,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes)))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes)))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 

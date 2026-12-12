@@ -350,3 +350,17 @@ def test_daily_signed_splits_new_runs_from_lifts(tmp_path):
         "# h\n2026-12-10 19:10 run x\tHEAD\ta\tstage1 yes signed no\tstage1 yes signed yes\tnew record / database 1\n"
         "2026-12-10 19:41 run y\tQC\tb\tstage1 yes signed no\tstage1 yes signed yes\thold or exclusion lifted on database 2\n")
     assert "2026-12-10\t1\t1\t0" in S.daily_signed(tmp_path)
+
+
+def test_published_text_unscanned_by_die_r50_21():
+    """R50-21: the headline names the unscanned counted units per die next to the scan-done number"""
+    import stage1_tally as t
+    rows = [dict(die="S81", unit="u", stage1="yes", signed="no", basis=t.EVIDENCE, odb_sha256="a" * 64, record="r", outline="", archive_pending="",
+                 die_obligation="", layout_replace="", slot_fit="", die_keepout="", old_stack="", param_default="", router_drc="", no_readback="", equivalence="")]
+    txt = t.published_text(rows, "s", "r1", {}, "x", (0, 1), None, "1 (S81 1, HEAD 0, QC 0, KV 0)")
+    assert "block-pin short scan done: 0 of 1, unscanned 1 (S81 1, HEAD 0, QC 0, KV 0)" in txt
+
+
+def test_publish_inputs_carry_marks_and_holds_r50_20():
+    import stage1_tally as t
+    assert "DIE-OBLIGATION.tsv" in t.PUBLISH_INPUTS and "EXPORT-HOLD.tsv" in t.PUBLISH_INPUTS
