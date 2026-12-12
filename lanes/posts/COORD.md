@@ -4180,3 +4180,4 @@
 - 2026-12-12 11:17 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.43 avg60=18.78; load 62.21
 - 2026-12-12 11:17 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-12 11:18 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 797 GB, load 111.66 (hw threads 96), job threads 108/192. Redirect the next launches.
+- 2026-12-12 11:19 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 192 GB of 1007, scratch2 free 1263 GB, load 186.47 (hw threads 96), job threads 192/192. Redirect the next launches.
