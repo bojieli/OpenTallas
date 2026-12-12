@@ -132626,3 +132626,4 @@ epyc10: oth-ubuntu-4175208-1797054737.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 23:26 PST DIED [COL-FP] ot-run oth-ubuntu-928740-1797041918 on tolerant-swine: rc=21 after 18510 s, ended 23:26:56, log /srv/opentallas-scratch2/claude/COL-FP/route_col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b_loved-redfish.log, cmd: --mem 40 --threads 8 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/CO | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp_col_h9_r0_p3__t1__cl0cd90 | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b rule=FINAL_OVERFLOW overflow=1269 hot=(688,1247)-(731,1290)um share=90% cong_class=H-STARVED fix=grow-height; final global route overflow 1269 >= 1000: no repair or detailed route (-all
