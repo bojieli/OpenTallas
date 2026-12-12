@@ -86,10 +86,13 @@ S81-COL-REP			a699e6e72f6f26965	2026-12-06 09:54	dead	COORD	no heartbeat, no rec
 S81-RECORDS	S81	lane id added 12-11 (COORD)	ab64bdced02a0d63c	2026-12-11 04:08	idle	COORD	no unit or container running, last post 2026-12-11 04:08 (under 24 h): wake or replace if work is expected
 KV-HG	KV	lane id added 12-11 (COORD)	abffa6d19896cd74f	2026-12-11 02:42	idle	COORD	no unit or container running, last post 2026-12-11 02:42 (under 24 h): wake or replace if work is expected
 TOOL-CHECKS	ALL	lane id added 12-11 (COORD)	a6ae986e9df9efeec		dead	COORD	no heartbeat, no recent post, no running unit or container
+DIE-ASSEMBLY	ALL	lane id added 12-11 (COORD)	a377f0b88273b7e5b	2026-12-11 09:09	idle	COORD	no unit or container running, last post 2026-12-11 09:09 (under 24 h): wake or replace if work is expected
 SIGNED-DRC-SWEEP		lane id added 12-11 (COORD R47)	af418d76edc8d19fc		dead	COORD	no heartbeat, no recent post, no running unit or container
 ROUTED-FAILS		lane id added 12-11 (COORD R47)	a0ead74f0a7db294c		dead	COORD	no heartbeat, no recent post, no running unit or container
 QC-CLOCK-GAPS	QC	lane id added 12-11 (COORD R47)	a7eb5e2903e0c57e2		dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+HOLD-ECO-GRT		lane id added 12-11 (COORD R47)	af442e05192b45f88	2026-12-11 10:03	idle	COORD	no unit or container running, last post 2026-12-11 10:03 (under 24 h): wake or replace if work is expected
 EPYC8-DISK		lane id added 12-11 (COORD R47)	aeb07350c2955cd71		dead	COORD	pinned dead since 2026-12-11 13:10 (post/job activity not trusted)
+TILE-ABSTRACT		lane id added 12-11 (COORD R47)	a03eb39cd78bf8471	2026-12-11 10:05	idle	COORD	no unit or container running, last post 2026-12-11 10:05 (under 24 h): wake or replace if work is expected
 QC-MINKIT	QC	lane id added 12-11 (COORD R47)	a65e043e471968c9a	2026-12-11 08:32	idle	QC-PUB	no unit or container running, last post 2026-12-11 08:32 (under 24 h): wake or replace if work is expected
 S81-ALLFIX-INT	S81	R10/R11 integrator, cuts 09/21	af9b10d5178060043	2026-11-26 16:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 FP-CONVERGE-S81	S81	FP-S81.tsv, PRE rules	a66e75f3dc9c8f564	2026-12-05 16:53	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1827,6 +1830,7 @@ QC-V4-COLL	QC		-	2026-11-23 07:49	dead	QC-PUB	no heartbeat, no recent post, no r
 QC-V4	QC		-	2026-11-24 06:21	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-VIEWS-RESTORE	QC		-	2026-12-03 04:48	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-WAVE	QC		-	2026-12-05 12:53	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+QC-WIDEN	QC		-	2026-12-09 14:11	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC	QC		-	2026-12-07 05:48	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 R42-TRIAGE			-	2026-12-11 01:05	idle	COORD	no unit or container running, last post 2026-12-11 01:05 (under 24 h): wake or replace if work is expected
 R43-TRIAGE			-	2026-12-11 01:15	idle	COORD	no unit or container running, last post 2026-12-11 01:15 (under 24 h): wake or replace if work is expected
@@ -1924,6 +1928,8 @@ REVIEW-R45-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or
 REVIEW-R46-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R46-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R47-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R47-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R48-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
