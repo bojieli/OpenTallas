@@ -134960,3 +134960,4 @@ Scratch files (this agent's own host, not pushed): real_apply/die_top.v.orig, di
 - 2026-12-12 07:20 PST FLEET epyc8 disk 07:20 PST: 96% used, 335 GB free
 - 2026-12-12 07:20 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 07:20 PST FLEET epyc7 mem trace: MemAvailable 399 GB at 15:20:32Z
+- 2026-12-12 07:21 PST ALERT NO-PROGRESS s81: 19 eligible rows, 0 KIT-WAVE LAUNCH for 443 min (last 23:57) and 0 private-spec launches for 60 min (last 02:51 ot-run COL-FP col_h10_r2__t1__cl1f5d6c2a__pvec003743); 198 hold(s): 0 without eta, 141 overdue, next eta 12-12 12:00; NO-LAUNCH x1
