@@ -3296,3 +3296,13 @@
 - 2026-12-12 02:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: QC-CLOCK-GAPS2 on epyc7 wrote 52 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 02:54 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-QC on epyc14 wrote 59 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-12 03:01 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 223 GB, falling 61 GB/h, floor 50 GB in 2.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): DIE-QC 76 GB/h units oth-ubuntu-1859493-1797060204; kw43-wave-1109 2 GB/h units oth-ubuntu-1677524-1797005591,oth-ubuntu-3929623-1796973859; COL-CREDIT 1 GB/h units oth-ubuntu-1241984-1797072713,oth-ubuntu-899123-1796936325; COL-FP 1 GB/h units oth-ubuntu-1242063-1797072713; ATTEND 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-12 03:01 PST FLEET HOSTS TABLE 2026-12-12 03:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 412 / 1007 | 898 | 115.47 / 96 | 139 / 192 | -
+  epyc8 | 413 / 1007 | 459 | 47.24 / 96 | 43 / 192 | -
+  epyc9 | 386 / 1007 | 1536 | 118.75 / 96 | 126 / 192 | -
+  epyc10 | 527 / 1007 | 1512 | 74.03 / 96 | 67 / 192 | -
+  epyc13 | 478 / 1007 | 1141 | 119.74 / 96 | 121 / 192 | -
+  epyc14 | 237 / 1007 | 207 | 40.53 / 96 | 43 / 192 | -
+  intel3 | 115 / 1007 | 601 | 200.68 / 112 | 210 / 224 |  THR>=80%cap
+  intel2 | 474 / 1007 | 575 | 91.79 / 112 | 88 / 224 | -

@@ -133676,3 +133676,14 @@ Next from me: hd_host_w (single 559-bit bus, 42/559 bits failing, worst -6.45 ps
 - 2026-12-12 03:01 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 115 GB of 1007, scratch2 free 601 GB, load 200.68 (hw threads 112), job threads 210/224. Redirect the next launches.
 - 2026-12-12 03:01 PST SMELL [SMELL-WATCH -> PLACE-S81-LEAF; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t33 5_2_route [DRT] epyc7: fell < 70 % from iteration 3 to 6: 180 -> 78; render epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st33-m33b/ot_s81sl_leaf__t33/kit/gen/ot_s81sl_leaf__t33/smell_review/5_2_route-1212-0300PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-12 03:01 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 223 GB, falling 61 GB/h, floor 50 GB in 2.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): DIE-QC 76 GB/h units oth-ubuntu-1859493-1797060204; kw43-wave-1109 2 GB/h units oth-ubuntu-1677524-1797005591,oth-ubuntu-3929623-1796973859; COL-CREDIT 1 GB/h units oth-ubuntu-1241984-1797072713,oth-ubuntu-899123-1796936325; COL-FP 1 GB/h units oth-ubuntu-1242063-1797072713; ATTEND 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-12 03:01 PST FLEET HOSTS TABLE 2026-12-12 03:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 412 / 1007 | 898 | 115.47 / 96 | 139 / 192 | -
+  epyc8 | 413 / 1007 | 459 | 47.24 / 96 | 43 / 192 | -
+  epyc9 | 386 / 1007 | 1536 | 118.75 / 96 | 126 / 192 | -
+  epyc10 | 527 / 1007 | 1512 | 74.03 / 96 | 67 / 192 | -
+  epyc13 | 478 / 1007 | 1141 | 119.74 / 96 | 121 / 192 | -
+  epyc14 | 237 / 1007 | 207 | 40.53 / 96 | 43 / 192 | -
+  intel3 | 115 / 1007 | 601 | 200.68 / 112 | 210 / 224 |  THR>=80%cap
+  intel2 | 474 / 1007 | 575 | 91.79 / 112 | 88 / 224 | -
+- 2026-12-12 03:01 PST SMELL [SMELL-WATCH -> S81-DSDV-REBUILD; cc COORD] 1 kit-class(es): mus.nrw13 5_1_grt [GRT] epyc13: overflow 40849 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-REBUILD/mus.nrw13/gen/dsdv_slice_lepw_mus_C__t1/smell_review/5_1_grt-1212-0300PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
