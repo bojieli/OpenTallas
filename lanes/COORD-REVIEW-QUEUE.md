@@ -137428,3 +137428,13 @@ Lane names used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, DIE-A
 - 2026-12-12 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 151 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 13:20 PST FLEET epyc14 scratch2 free 161 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 13:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r0_p5__t1__pvc1b82625 signed but not counted for 2.7 h: missing gate merged-GDS DRC (retired record col_h9_r0_p5__t1__pvc1b82625: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-12 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 151G; epyc14 98% 160G; epyc9 90% 749G; epyc10 84% 1.2T; epyc7 96% 297G; intel3 90% 346G;
+# UNIT-FAIL 2026-12-12 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
