@@ -128648,3 +128648,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-11 16:25 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 290 GB of 1007, scratch2 free 797 GB, load 166.28 (hw threads 112), job threads 184/224. Redirect the next launches.
+- 2026-12-11 16:25 PST ALERT [FLOW-HEALTH-1 -> COORD] kit_wave.json DRIFT: the working autopilot/kit_wave.json (sha1 69402039583f) differs from origin/coord/state for 2 ticks (5 min): the edit is unpushed (failed coord-commit?) and invisible to everything that reads origin. Fix: bash ~/coord/bin/coord-commit.sh "kit_wave.json" autopilot/kit_wave.json
