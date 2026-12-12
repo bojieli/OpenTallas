@@ -54,7 +54,7 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent post, no runnin
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent post, no running unit or container
-MILESTONES			-	2026-12-11 13:09	idle	COORD	no unit or container running, last post 2026-12-11 13:09 (under 24 h): wake or replace if work is expected
+MILESTONES			-	2026-12-11 13:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARK-STALE			-	2026-12-11 06:17	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -107,7 +107,7 @@ HOLD-ECO-GRT		lane id added 12-11 (COORD R47)	af442e05192b45f88	2026-12-11 10:03
 EPYC8-DISK		lane id added 12-11 (COORD R47)	aeb07350c2955cd71		dead	COORD	pinned dead since 2026-12-11 13:10 (post/job activity not trusted)
 QC-WIRE-COMBINE	QC	lane id added 12-11 (COORD R47)	a1c32203928e17fa5	2026-12-11 20:50	idle	QC-PUB	no unit or container running, last post 2026-12-11 20:50 (under 24 h): wake or replace if work is expected
 TILE-ABSTRACT		lane id added 12-11 (COORD R47)	a03eb39cd78bf8471	2026-12-11 10:05	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-PG-REPAIR	S81	lane id added 12-11 (COORD R47)	a928003c48ed64fa3	2026-12-11 13:38	idle	COORD	no unit or container running, last post 2026-12-11 13:38 (under 24 h): wake or replace if work is expected
+S81-PG-REPAIR	S81	lane id added 12-11 (COORD R47)	a928003c48ed64fa3	2026-12-11 13:38	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DEAD-RESUME	KV	lane id added 12-11 (COORD R47)	a34aded231a1ab230	2026-12-11 10:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGN-HQ		lane id added 12-11 (COORD R47)	a37b964dba904de42	2026-12-11 21:19	idle	COORD	no unit or container running, last post 2026-12-11 21:19 (under 24 h): wake or replace if work is expected
 QC-KITLESS-DRC	QC	lane id added 12-11 (COORD R47)	a662a34a259b3f274	2026-12-11 23:27	idle	QC-PUB	no unit or container running, last post 2026-12-11 23:27 (under 24 h): wake or replace if work is expected
@@ -1885,6 +1885,7 @@ R43-TRIAGE			-	2026-12-11 01:15	dead	COORD	no heartbeat, no recent post, no runn
 R48-TRIAGE-1211			-	2026-12-11 18:41	idle	COORD	no unit or container running, last post 2026-12-11 18:41 (under 24 h): wake or replace if work is expected
 REACHFIX-DUP			-	2026-11-24 02:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 RECORDS-1130			-	2026-12-01 06:58	dead	COORD	no heartbeat, no recent post, no running unit or container
+RECORDS-HYGIENE			-	2026-12-12 07:28	idle	COORD	no unit or container running, last post 2026-12-12 07:28 (under 24 h): wake or replace if work is expected
 RECORDS-R2-successors			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 RECORDS-R2			-	2026-12-01 23:57	dead	COORD	no heartbeat, no recent post, no running unit or container
 RECORDS			-	2026-12-01 20:20	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1985,6 +1986,7 @@ REVIEW-R49-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running u
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R50-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R50-codex-1211			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R52-codex-1212			-	2026-12-12 07:09	idle	COORD	no unit or container running, last post 2026-12-12 07:09 (under 24 h): wake or replace if work is expected
 REVIEW-R53-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
