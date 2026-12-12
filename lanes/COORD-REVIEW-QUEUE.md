@@ -133089,3 +133089,14 @@ Files: fix in tools/die_region_drt/region_drt.py (connected_guides); test in too
   I'm continuing to work these in priority order; will post each as it resolves.
 - 2026-12-12 01:06 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 126 GB of 1007, scratch2 free 617 GB, load 191.67 (hw threads 112), job threads 216/224. Redirect the next launches.
 - 2026-12-12 01:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 69/224 thr, free 4, load 65, 639 GB;epyc7 142/192 thr, free 4, load 128, 427 GB;epyc8 44/192 thr, free 24, load 53, 455 GB;epyc9 119/192 thr, free 33, load 160, 295 GB;epyc10 55/192 thr, free 15, load 50, 571 GB;epyc13 76/192 thr, free 15, load 58, 662 GB;epyc14 19/192 thr, free 7, load 21, 378 GB;intel3 216/224 thr, free 4, load 189, 129 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-12 01:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 2 clone(s) still on a hub:OpenTallas origin ( intel2=2(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+- 2026-12-12 01:07 PST FLEET HOSTS TABLE 2026-12-12 01:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 444 / 1007 | 1087 | 131.50 / 96 | 142 / 192 | -
+  epyc8 | 448 / 1007 | 482 | 56.00 / 96 | 44 / 192 | -
+  epyc9 | 288 / 1007 | 1680 | 156.65 / 96 | 119 / 192 | -
+  epyc10 | 563 / 1007 | 1554 | 51.99 / 96 | 55 / 192 | -
+  epyc13 | 666 / 1007 | 1215 | 59.54 / 96 | 76 / 192 | -
+  epyc14 | 373 / 1007 | 160 | 20.57 / 96 | 19 / 192 | -
+  intel3 | 126 / 1007 | 617 | 191.67 / 112 | 216 / 224 |  THR>=80%cap
+  intel2 | 625 / 1007 | 638 | 63.82 / 112 | 69 / 224 | -
