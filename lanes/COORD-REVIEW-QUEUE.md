@@ -137513,3 +137513,13 @@ intel3: ok
 - 2026-12-12 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 150/224 thr, free 4, load 172, 307 GB;epyc7 109/192 thr, free 5, load 101, 471 GB;epyc8 102/192 thr, free 28, load 108, 245 GB;epyc9 191/192 thr, free 26, load 179, 105 GB;epyc10 144/192 thr, free 20, load 152, 319 GB;epyc13 67/192 thr, free 17, load 60, 654 GB;epyc14 67/192 thr, free 5, load 66, 189 GB;intel3 167/224 thr, free 7, load 156, 208 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-12 14:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 2 clone(s) still on a hub:OpenTallas origin ( intel2=2(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-12 14:08 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 99 GB of 1007, scratch2 free 725 GB, load 172.47 (hw threads 96), job threads 191/192. Redirect the next launches.
+- 2026-12-12 14:08 PST FLEET HOSTS TABLE 2026-12-12 14:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 472 / 1007 | 288 | 91.71 / 96 | 109 / 192 | -
+  epyc8 | 241 / 1007 | 152 | 98.53 / 96 | 102 / 192 | -
+  epyc9 | 99 / 1007 | 725 | 172.47 / 96 | 191 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 303 / 1007 | 1187 | 146.68 / 96 | 144 / 192 | -
+  epyc13 | 638 / 1007 | 966 | 61.40 / 96 | 67 / 192 | -
+  epyc14 | 196 / 1007 | 149 | 67.22 / 96 | 67 / 192 | -
+  intel3 | 205 / 1007 | 340 | 143.54 / 112 | 167 / 224 | -
+  intel2 | 318 / 1007 | 490 | 150.09 / 112 | 150 / 224 | -
