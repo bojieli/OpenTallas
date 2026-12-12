@@ -133,3 +133,14 @@ def test_handover_file_reader(tmp_path):
     p.write_text("# why\nbd8134ad1db2aaaa\tQC-SWEEP-FIX\nshort\tx\n\nbad8b8b7e08d\tQC-SWEEP-FIX\n")
     assert AE.receipt_handover(str(p)) == ["bd8134ad1db2aaaa", "bad8b8b7e08d"]
     assert AE.receipt_handover(str(tmp_path / "none.tsv")) == []
+
+
+def test_export_hold_blocks_a_record_on_every_path(tmp_path):
+    p = tmp_path / "EXPORT-HOLD.tsv"
+    p.write_text("# why\n4a07d37b1c942f58aa\tCOORD 12-12 receipt DRC not signed\nshort\tx\n")
+    held = AE.export_hold(str(p))
+    assert held == ["4a07d37b1c942f58aa"]
+    assert AE.export_hold_err(dict(record="4a07d37b1c942f58aa" + "0" * 46), held) != ""          # held by prefix, any via (spool, scan, counted)
+    assert AE.export_hold_err(dict(record="b" * 64), held) == ""
+    assert AE.export_hold_err(dict(record=None), held) == ""
+    assert AE.export_hold(str(tmp_path / "none.tsv")) == []

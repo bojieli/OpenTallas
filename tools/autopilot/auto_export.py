@@ -324,6 +324,26 @@ def receipt_handover(path=None):
         return []
 
 
+EXPORT_HOLD = os.environ.get('OT_EXPORT_HOLD', os.path.join(os.path.expanduser('~'), 'coord/lanes/EXPORT-HOLD.tsv'))
+
+
+def export_hold(path=None):
+    """lanes/EXPORT-HOLD.tsv  record sha256 (or a 12+ hex prefix) <tab> who / why: records that must not be exported by ANY path (spool, host scan, counted list)
+    until the owner rules (COORD 12-12: SIGNED records whose DRC rests on a route-binding receipt).  -> list of prefixes"""
+    try:
+        return [ln.split('\t')[0].strip() for ln in open(path or EXPORT_HOLD) if ln.strip() and not ln.startswith('#') and len(ln.split('\t')[0].strip()) >= 12]
+    except OSError:
+        return []
+
+
+def export_hold_err(u, held=None):
+    held = export_hold() if held is None else held
+    rec = u.get('record')
+    if isinstance(rec, str) and any(rec.startswith(x) for x in held):
+        return 'held by lanes/EXPORT-HOLD.tsv until the owner rules; not exported'
+    return ''
+
+
 def receipt_scope_err(u, named=None):
     """OWNER 12-12 / COORD: the receipt rule applies to records NOT on a timing-ECO iteration path (s2close/i<N>_clock|pads|setup|hold, eco, so_out) and to records an
     owner lane named in lanes/RECEIPT-HANDOVER.tsv.  A tier record that is only a tier record through its receipt and sits on such a path is not exported (167 of
@@ -2190,10 +2210,10 @@ def drain(a):
 
     def pick(cands):
         todo = []
-        named = receipt_handover()
+        named, held_ = receipt_handover(), export_hold()
         for u in cands:
             if 'err' not in u:
-                _why = receipt_scope_err(u, named)
+                _why = export_hold_err(u, held_) or receipt_scope_err(u, named)
                 if _why:
                     u['err'] = _why
             if 'err' in u:
