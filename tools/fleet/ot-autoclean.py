@@ -114,8 +114,16 @@ def unseal_dirs(top):
 
 
 EMERGENCY_HOLD_RE = re.compile(r"/claude/die-hbm-[^/]+/ab(?:/|$)")      # src_* trees are held by reference (kit-wave keep + bind refs + live lane), not by name (COORD 11-12 epyc2)
+# FLEET-OPS-R 12-12 (COORD, same mechanism as the die-hbm-92/ab case above, 3 named narrow exemptions for genuinely critical in-flight
+# work the general no-lease-checking cleanup policy would otherwise be free to sweep; paths confirmed live by each lane's own owner):
+EMERGENCY_HOLD_RE = re.compile(EMERGENCY_HOLD_RE.pattern
+    + r"|/claude/KV-AREA/hgiland/c5land/(?:varF7|varF8|congestion_fix|varCongFix)(?:/|$)"   # KV-AREA-HUB: varF7/varF8 PV bind chain + channel-repack (congestion_fix, varCongFix actively writing)
+    + r"|/claude/DIE-S1-OTHERS/t3sb/chainSb/(?:tiles|ck)(?:/|$)"   # DIE-ASSEMBLY: T3 851-tile cut + its 12.4 GB source checkpoint, epyc9
+    + r"|/claude/DIE-QC/qc8r(?:/|$)")   # DIE-QC: the whole qc8r tree (tiles, swap_ledger.tsv, kit/, tilecheck/, tc_all/, landrepair/, tcrepo/), all 6 hosts
 CTIME_GRACE = True          # a src_* copy keeps the source's old mtimes: its inode change time says when it landed
-EMERGENCY_ANC_RE = re.compile(r"/claude/die-hbm-[^/]+/ab/|/claude/[^/]+/src_[^/]+/")
+EMERGENCY_ANC_RE = re.compile(r"/claude/die-hbm-[^/]+/ab/|/claude/[^/]+/src_[^/]+/"
+    r"|/claude/KV-AREA/hgiland/c5land/(?:varF7|varF8|congestion_fix|varCongFix)/"
+    r"|/claude/DIE-S1-OTHERS/t3sb/chainSb/(?:tiles|ck)/")   # FLEET-OPS-R 12-12: same 3 exemptions, ancestor side
 GRACE_S = 2 * 3600          # --aggressive (OWNER 11-12): the only age wait, after a job ends
 D_SKIP_LANES = {"autopilot", "ot-jobs", "ot-job-failed-logs", "explorer-2-work", "explorer-2", "restore-head", "signed-keep", "_ot_autoclean_ctl", "hub-coord"}
 # LOCALHOST_1111: localhost holds lane and Codex trees outside the scratch roots (~/wt, ~/codex-*, ~/wt-codex-*,
@@ -2499,8 +2507,21 @@ class Job:
         return None
 
     def holds_emergency_below(self, p):
-        """a bind / src tree (die-hbm-*/ab, src_*) lies within 6 levels below p: p is never deleted whole"""
-        r = subprocess.run(["find", "-P", p, "-maxdepth", "6", "-path", "*/claude/die-hbm-*/ab", "-print", "-quit"],
+        """a bind / src tree (die-hbm-*/ab, src_*), OR one of the FLEET-OPS-R 12-12 named exemptions (KV-AREA varF7/varF8/
+        congestion_fix/varCongFix, DIE-S1-OTHERS t3sb/chainSb tiles/ck, the whole DIE-QC/qc8r tree), lies within 6 levels
+        below p: p is never deleted whole (d_why still checks EMERGENCY_HOLD_RE on the exempt node itself once recursion
+        reaches it)."""
+        r = subprocess.run(["find", "-P", p, "-maxdepth", "6",
+                            "(",
+                            "-path", "*/claude/die-hbm-*/ab",
+                            "-o", "-path", "*/claude/KV-AREA/hgiland/c5land/varF7",
+                            "-o", "-path", "*/claude/KV-AREA/hgiland/c5land/varF8",
+                            "-o", "-path", "*/claude/KV-AREA/hgiland/c5land/congestion_fix",
+                            "-o", "-path", "*/claude/KV-AREA/hgiland/c5land/varCongFix",
+                            "-o", "-path", "*/claude/DIE-S1-OTHERS/t3sb/chainSb/tiles",
+                            "-o", "-path", "*/claude/DIE-S1-OTHERS/t3sb/chainSb/ck",
+                            "-o", "-path", "*/claude/DIE-QC/qc8r",
+                            ")", "-print", "-quit"],
                            capture_output=True, text=True, timeout=600)
         return bool(r.stdout.strip())
 

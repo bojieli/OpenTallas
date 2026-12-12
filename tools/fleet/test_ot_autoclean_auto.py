@@ -1304,3 +1304,59 @@ class TestBindRefs(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestFleetOpsREmergencyExemptions1212(Base):
+    """FLEET-OPS-R 12-12 (COORD): same mechanism as TestBindRefs' die-hbm-92/ab case, for 2 more named lanes' live, confirmed-with-owner
+    paths that the general no-lease-checking cleanup policy would otherwise be free to sweep."""
+    def test_kv_area_varF_and_congfix_survive_an_aggressive_sweep(self):
+        for sub in ("varF7/x.json", "varF8/y.json", "congestion_fix/z.json", "varCongFix/a.json"):
+            touch(os.path.join(self.root, "KV-AREA/hgiland/c5land", sub))
+        junk = os.path.join(self.root, "KV-AREA/hgiland/c5land/varF99/old.bin")   # a similarly-named but NOT exempt dir still goes
+        touch(junk)
+        age_tree(os.path.join(self.root, "KV-AREA"))
+        self.kw = {"attempts": {}, "latest": {}, "keep": []}
+        saved = ac.CTIME_GRACE
+        ac.CTIME_GRACE = False
+        try:
+            self.run_job("--classes", "d", "--aggressive", "--d-any-root")
+        finally:
+            ac.CTIME_GRACE = saved
+        for sub in ("varF7/x.json", "varF8/y.json", "congestion_fix/z.json", "varCongFix/a.json"):
+            self.assertTrue(os.path.exists(os.path.join(self.root, "KV-AREA/hgiland/c5land", sub)), sub + " emergency hold")
+        self.assertFalse(os.path.exists(junk), "a non-exempt sibling still goes")
+
+    def test_die_s1_others_chainSb_tiles_and_ck_survive_an_aggressive_sweep(self):
+        touch(os.path.join(self.root, "DIE-S1-OTHERS/t3sb/chainSb/tiles/t1_1/routed.odb"))
+        touch(os.path.join(self.root, "DIE-S1-OTHERS/t3sb/chainSb/ck/ckpt_drt.odb"))
+        junk = os.path.join(self.root, "DIE-S1-OTHERS/t3sb/chainSb/other/old.bin")   # a sibling outside tiles/ck still goes
+        touch(junk)
+        age_tree(os.path.join(self.root, "DIE-S1-OTHERS"))
+        self.kw = {"attempts": {}, "latest": {}, "keep": []}
+        saved = ac.CTIME_GRACE
+        ac.CTIME_GRACE = False
+        try:
+            self.run_job("--classes", "d", "--aggressive", "--d-any-root")
+        finally:
+            ac.CTIME_GRACE = saved
+        self.assertTrue(os.path.exists(os.path.join(self.root, "DIE-S1-OTHERS/t3sb/chainSb/tiles/t1_1/routed.odb")), "chainSb/tiles emergency hold")
+        self.assertTrue(os.path.exists(os.path.join(self.root, "DIE-S1-OTHERS/t3sb/chainSb/ck/ckpt_drt.odb")), "chainSb/ck emergency hold")
+        self.assertFalse(os.path.exists(junk), "a non-exempt sibling still goes")
+
+    def test_die_qc_qc8r_whole_tree_survives_an_aggressive_sweep(self):
+        touch(os.path.join(self.root, "DIE-QC/qc8r/tiles/t1_1/routed.odb"))
+        touch(os.path.join(self.root, "DIE-QC/qc8r/swap_ledger.tsv"))
+        touch(os.path.join(self.root, "DIE-QC/qc8r/kit/tree.json"))
+        junk = os.path.join(self.root, "DIE-QC/other_lane_dir/old.bin")   # a sibling outside qc8r still goes
+        touch(junk)
+        age_tree(os.path.join(self.root, "DIE-QC"))
+        self.kw = {"attempts": {}, "latest": {}, "keep": []}
+        saved = ac.CTIME_GRACE
+        ac.CTIME_GRACE = False
+        try:
+            self.run_job("--classes", "d", "--aggressive", "--d-any-root")
+        finally:
+            ac.CTIME_GRACE = saved
+        self.assertTrue(os.path.exists(os.path.join(self.root, "DIE-QC/qc8r/tiles/t1_1/routed.odb")), "qc8r/tiles emergency hold")
+        self.assertTrue(os.path.exists(os.path.join(self.root, "DIE-QC/qc8r/swap_ledger.tsv")), "qc8r/swap_ledger.tsv emergency hold")
+        self.assertTrue(os.path.exists(os.path.join(self.root, "DIE-QC/qc8r/kit/tree.json")), "qc8r/kit emergency hold")
+        self.assertFalse(os.path.exists(junk), "a non-exempt sibling lane dir still goes")
