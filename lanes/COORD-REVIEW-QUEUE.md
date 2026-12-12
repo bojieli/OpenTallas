@@ -137487,3 +137487,4 @@ intel3: ok
   NO-PROGRESS epyc14 t3drt_patched22 drt stage 12.1 h job 12.1 h: no new meaningful log line for 7.5 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 10.4 h job 10.4 h: no new meaningful log line for 10.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
   NO-PROGRESS epyc9 parent_deck s2close.queue stage 6.8 h job 6.8 h: no new meaningful log line for 6.8 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/d0b1f12ac326/tools/die_plan/hold_eco_intern
+- 2026-12-12 13:53 PST FLEET epyc7 mem trace: MemAvailable 488 GB at 21:53:36Z
