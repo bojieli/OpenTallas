@@ -3595,3 +3595,5 @@
   2026-12-12 00:47:56 post-checkout flag=0 prev=35b4c45dfb56 new=35b4c45dfb56 user=ubuntu cwd=/home/ubuntu/coord cmd:[344169 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 00:56 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 135 GB of 1007, scratch2 free 617 GB, load 197.62 (hw threads 112), job threads 214/224. Redirect the next launches.
 - 2026-12-12 00:58 PST FLEET epyc7 mem trace: MemAvailable 414 GB at 08:58:03Z
+- 2026-12-12 01:00 PST FLEET epyc8 disk 01:00 PST: 94% used, 488 GB free
+- 2026-12-12 01:00 PST FLEET epyc14 scratch2 free 131 GB (< 600): T3 + the 851-tile cut live there; floor alarm
