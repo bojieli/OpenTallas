@@ -3004,3 +3004,5 @@
   NO-PROGRESS intel2 serdes__t3 5_1_grt stage 70.7 h job 70.8 h: no new meaningful log line for 65.0 h; last: [INFO GRT-0102] Start extra iteration 19/100
   NO-PROGRESS epyc8 ot_s81sl_leaf__t17 s2close.queue stage 26.3 h job 26.3 h: no new meaningful log line for 26.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/d4538c4bb38b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 kit s2close.queue stage 6.6 h job 6.6 h: no new meaningful log line for 6.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/219d38a48ee4/tools/die_plan/hold_eco_intern
+- 2026-12-12 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-12 03:52 PST: 228 running jobs, PROGRESSING 161, PLATEAU 3, SLOW 11, NO-PROGRESS 1, PAUSED 52 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t17 s2close.queue stage 27.3 h job 27.3 h: no new meaningful log line for 27.3 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/d4538c4bb38b/tools/die_plan/hold_eco_intern
