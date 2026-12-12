@@ -26,6 +26,7 @@ epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r2/hd_turn_a	VERIFIED	2
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r/hd_turn_b	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-11
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx/hd_spn_wshim_rx	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-11
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn/hd_st_n3_turn	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-11
+intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v2__cl9f076a5c-route-tolerant-swine-1329201-1796974496	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-11
 intel3:/srv/opentallas-scratch2/claude/AUTO-CLOSE/st_m_stage/kit	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-11
 intel3:/srv/opentallas-scratch2/claude/SIGN-HQ-DRC/hdctl_arma/kitpar/hd_ctl	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-11
 intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v3_1208195014/gen/sle_sc_v3	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-11
