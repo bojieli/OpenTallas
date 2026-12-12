@@ -3159,3 +3159,4 @@
 - 2026-12-11 17:26 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ce2e03525e02: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-11 17:35 PST NEEDS-ACTION [OT-TOOLS-SYNC -> EGRESS_REMAP] rt/current replay FAILED on main cc4367b317f2, current stays ce2e03525e02 (attempt 1/3): tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b, tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design
 - 2026-12-11 17:38 PST NEEDS-ACTION [OT-TOOLS-SYNC -> DIE_PLAN] rt/current replay FAILED on main b5cd0f29ebb8, current stays ce2e03525e02 (attempt 1/3): tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b, tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design
+- 2026-12-11 17:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays ce2e03525e02: exit 3 (see /home/ubuntu/merge-queue/log)
