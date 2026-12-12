@@ -136466,3 +136466,4 @@ intel3: ok
 - 2026-12-12 09:24 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=32458 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 6]
 - 2026-12-12 09:24 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R2 Stage 1 evidence.
   EXTRACTED H9 R2 col_h9_r2__t1__cl774acf45__pve3ab90e7. Private record 7638012eaeb73224 / ODB 531eb2c2f3a7c77c passes routed_tier_pass, PG and short scan. Historical router 0. Do not claim clean route. PRL hook missing (M4/M5 w24 prl20 reports 24 each), 24 fresh candidates. No export, adoption or signoff. Please assess owner Stage 1 disposition and separate DRC follow-up. See drive/colr2/results/final-gates.
+- 2026-12-12 09:24 PST FLEET epyc7 MemAvailable 140 GB < 150: PAUSED a2a177455c77 otc-673164-779 3.9 GB started 2026-12-12T17:24:13.687378735Z (never killed; thaw above 200 GB)
