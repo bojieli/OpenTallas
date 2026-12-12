@@ -3653,3 +3653,5 @@
   2026-12-12 01:44:29 post-checkout flag=0 prev=675849e89b66 new=675849e89b66 user=ubuntu cwd=/tmp/pytest-of-ubuntu/pytest-1683/test_normal_coord_commit_opera0/hub-coord cmd:[2573820 /usr/bin/git checkout -- lanes/c0.md ] parent:[python3 -m pytest -q tools/fleet/ ]
 - 2026-12-12 01:58 PST FLEET epyc7 mem trace: MemAvailable 419 GB at 09:58:21Z
 - 2026-12-12 01:58 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 153 GB of 1007, scratch2 free 606 GB, load 177.84 (hw threads 112), job threads 199/224. Redirect the next launches.
+- 2026-12-12 02:00 PST FLEET epyc8 disk 02:00 PST: 94% used, 478 GB free
+- 2026-12-12 02:00 PST FLEET epyc14 scratch2 free 153 GB (< 600): T3 + the 851-tile cut live there; floor alarm
