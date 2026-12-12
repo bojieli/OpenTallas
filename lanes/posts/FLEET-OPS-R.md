@@ -3173,3 +3173,4 @@
   intel3 | 180 / 1007 | 780 | 198.07 / 112 | 214 / 224 |  THR>=80%cap
   intel2 | 599 / 1007 | 469 | 72.67 / 112 | 58 / 224 | -
 - 2026-12-11 18:03 PST NEEDS-ACTION [OT-TOOLS-SYNC -> DLY_LATCH_SITES.TCL] rt/current replay FAILED on main c1f985cd2792, current stays ce2e03525e02 (attempt 1/3): tools/autopilot/test_publish_gate_launch_key.py::test_stamp_for_a_not_accepted_for_b, tools/autopilot/test_publish_apply.py::test_postbind_runs_named_tools_against_the_copied_design
+- 2026-12-11 18:05 PST HOST-REPORT 2026-12-11 18:05 | tolera L111.81/112 units0 free469G | loved- L92.80/96 units28 free1687G | outgoi L81.62/96 units47 free579G | renewe L105.99/96 units69 free2533G | civil- L150.16/96 units50 free1716G | mighty L136.28/96 units39 free1348G | exact- L84.84/96 units50 free346G | helped L199.43/112 units38 free778G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
