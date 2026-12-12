@@ -3439,3 +3439,4 @@
 - 2026-12-11 21:38 PST FLEET memguard: epyc7 MemAvailable 615 GB < 2000: paused (never killed) PAUSED 64107ca81da4 ftmgtest-new QC-CLOCK-TEST 0.0 GB; unpaused above 1 GB
 - 2026-12-11 21:40 PST FLEET epyc8 disk 21:40 PST: 94% used, 501 GB free
 - 2026-12-11 21:40 PST FLEET epyc14 scratch2 free 147 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 21:40 PST FLEET memguard: epyc9 MemAvailable 58 GB < 70: paused (never killed) PAUSED ac2026f7450e otc-3267832-8992 HEAD-FIX 13.3 GB; unpaused above 100 GB
