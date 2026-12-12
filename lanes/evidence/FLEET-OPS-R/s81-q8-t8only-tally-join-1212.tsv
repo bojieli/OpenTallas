@@ -1,0 +1,12 @@
+# RECORDS-HYGIENE 12-12 for DIE-S81-KV: q8 (t8-only) changed types joined to the live tally. type	plan_of_record_outline	in_tally	counted	signed	cited_record12	cited_db12	db_outline	tally_blocker
+col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	?	yes	no	no			unread	COLUMN-FAMILY-HOLD (waits the family's flat example to route
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	?	yes	no	no			unread	COLUMN-FAMILY-HOLD (waits the family's flat example to route
+col_h10_r0_p4__t1__pv5b623e07	?	yes	no	no			unread	COLUMN-FAMILY-HOLD (waits the family's flat example to route
+col_h10_r0_p4__t1__pvd11cc58b	?	yes	no	no			unread	COLUMN-FAMILY-HOLD (waits the family's flat example to route
+gunit__t1	[2885.76, 1226.88]	yes	no	no			unread	S81-PG-UNPOWERED
+ot_s81sl_kv_leaf__t2	[4682.88, 2125.44]	yes	no	no			unread	S81DISP-B-BUILDING
+ot_s81sl_leaf__t52	[1442.88, 1226.88]	yes	no	no			unread	S81DISP-B-BUILDING
+ot_s81sl_leaf__t8	[1598.4, 1278.72]	yes	no	no			unread	S81DISP-B-BUILDING
+phy__t1	[8717.76, 1226.88]	no	-	-	-	-	-	
+svc_hi_dsdv_svc_rs__t6_rs	[656.64, 2911.68]	yes	no	no			unread	S81DISP-B-BUILDING
+svc_lo_dsdv_svc_rs__t7	[1512.0, 2946.24]	yes	no	no			unread	S81DISP-B-BUILDING
