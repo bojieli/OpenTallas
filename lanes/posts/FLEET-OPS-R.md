@@ -3427,3 +3427,13 @@
   intel2 | 261 / 1007 | 490 | 150.53 / 112 | 146 / 224 | -
 - 2026-12-12 12:13 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 335 GB, falling 52 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): CODEX-VISUAL-1212 33 GB/h units oth-ubuntu-1166678-1797105389,oth-ubuntu-3153701-1797093056,oth-ubuntu-3301810-1797093326,oth-ubuntu-3424755-1797093542 +4; COL-CREDIT 9 GB/h units oth-ubuntu-3227670-1797085645,oth-ubuntu-3747687-1797072714,oth-ubuntu-55366-1797082314; KV-PVPC 2 GB/h units oth-ubuntu-1066080-1797083283,oth-ubuntu-1094843-1797105300,oth-ubuntu-1142067-1797083356,oth-ubuntu-1234844-1797083430 +14; KV-LANE 2 GB/h; SIGNED-DRC-SWEEP2 2 GB/h (cron disk_rate.py; read-only)
 - 2026-12-12 12:41 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 149 GB, falling 21 GB/h, floor 50 GB in 4.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): kw43-wave-1109n 10 GB/h units oth-ubuntu-1169339-1797017485,oth-ubuntu-1280726-1797004135,oth-ubuntu-1427917-1796978013,oth-ubuntu-1487269-1797033256 +15; CODEX-VISUAL-1212 8 GB/h units oth-ubuntu-1525624-1797106009,oth-ubuntu-1820658-1797090344; S81-WIDEN-BIND 7 GB/h units oth-ubuntu-1501603-1797073652; COL-CREDIT 3 GB/h units oth-ubuntu-1241984-1797072713; MERGED-DRC 1 GB/h units oth-ubuntu-1910389-1797107571 (cron disk_rate.py; read-only)
+- 2026-12-12 13:03 PST FLEET HOSTS TABLE 2026-12-12 13:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 260 / 1007 | 310 | 102.20 / 96 | 117 / 192 | -
+  epyc8 | 268 / 1007 | 154 | 111.35 / 96 | 116 / 192 | -
+  epyc9 | 63 / 1007 | 758 | 173.75 / 96 | 192 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 212 / 1007 | 1223 | 174.17 / 96 | 167 / 192 |  THR>=80%cap
+  epyc13 | 636 / 1007 | 931 | 49.16 / 96 | 48 / 192 | -
+  epyc14 | 146 / 1007 | 133 | 74.97 / 96 | 78 / 192 | -
+  intel3 | 219 / 1007 | 353 | 138.91 / 112 | 151 / 224 | -
+  intel2 | 304 / 1007 | 490 | 148.64 / 112 | 145 / 224 | -

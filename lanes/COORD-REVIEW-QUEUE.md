@@ -137335,3 +137335,13 @@ Lane names used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, DIE-A
 - 2026-12-12 13:02 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 63 GB of 1007, scratch2 free 758 GB, load 173.75 (hw threads 96), job threads 192/192. Redirect the next launches.
 - 2026-12-12 13:02 PST FLEET epyc7 mem trace: MemAvailable 259 GB at 21:02:59Z
 - 2026-12-12 13:03 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 212 GB of 1007, scratch2 free 1223 GB, load 174.17 (hw threads 96), job threads 167/192. Redirect the next launches.
+- 2026-12-12 13:03 PST FLEET HOSTS TABLE 2026-12-12 13:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 260 / 1007 | 310 | 102.20 / 96 | 117 / 192 | -
+  epyc8 | 268 / 1007 | 154 | 111.35 / 96 | 116 / 192 | -
+  epyc9 | 63 / 1007 | 758 | 173.75 / 96 | 192 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 212 / 1007 | 1223 | 174.17 / 96 | 167 / 192 |  THR>=80%cap
+  epyc13 | 636 / 1007 | 931 | 49.16 / 96 | 48 / 192 | -
+  epyc14 | 146 / 1007 | 133 | 74.97 / 96 | 78 / 192 | -
+  intel3 | 219 / 1007 | 353 | 138.91 / 112 | 151 / 224 | -
+  intel2 | 304 / 1007 | 490 | 148.64 / 112 | 145 / 224 | -
