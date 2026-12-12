@@ -3037,3 +3037,11 @@
   NO-PROGRESS epyc7 die_plan scan stage 12.5 h job 12.5 h: no new meaningful log line for 12.5 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 8.4 h job 8.4 h: no new meaningful log line for 8.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
+- 2026-12-12 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-12 12:52 PST: 228 running jobs, PROGRESSING 129, PLATEAU 1, SLOW 14, NO-PROGRESS 7, PAUSED 77 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 tiles merge stage 13.5 h job 13.5 h: no new meaningful log line for 13.5 h; last: DRD_MERGE_DONE {"cells_moved": 0, "seam_wires": 3918, "nets_written": 11849, "min_edge_nets": 0, "mi
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 11.7 h job 11.7 h: no new meaningful log line for 11.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t3drt_patched22 drt stage 11.1 h job 11.1 h: no new meaningful log line for 6.5 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 9.4 h job 9.4 h: no new meaningful log line for 9.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
+  NO-PROGRESS epyc13 kv3_pv_v6n s2close.queue stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.2 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kv3_pv_v6n s2close.queue stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.2 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 ot_s81sl_leaf__t38 - stage 0.0 h job 1.6 h: no stage log, cpu idle 0.01 cores, job 1.6 h (hung)
