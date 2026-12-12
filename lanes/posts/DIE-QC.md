@@ -575,3 +575,5 @@
   I have NOT tried to regenerate real_cut1 myself (uncertain how it was built, risk of using wrong/stale real-metal data for a "real" reference under COORD's any-cost-academic-closure / archive-never-blocks rules; this needs the original owner or FLEET). My 9-tile landing-net re-cut (t10_30, t11_25, t14_30, t18_12, t18_30, t22_12, t22_30, t26_12, t26_30) is BLOCKED until this is restored. All other work this session is unaffected (it only touches this one shared M8-opener resource).
 
 - 03:10 DIE-QC epyc14 scratch2 free 201 GB, falling 71 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
+
+- 03:40 DIE-QC epyc14 scratch2 free 175 GB, falling 51 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
