@@ -1,4 +1,4 @@
-# 2026-12-12 00:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-12 00:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	0	269272	271358	7215	-	-	95	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0	221161	223187	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -639,6 +639,7 @@ KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	2501cb7e77e5cf5bca4667de5a7d2756ae7a7e1edde
 KV	kv3_pc_v1__cl4ea58a5c__r884969661	791e2d8e4e8651cb6d4cf1f62ee2e86b101d9e5d6329c12a34998a3fb6c3585d	0	384608	385101	9943	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	6ac4ca3432d706192d2025a23f9317aee12f3f56af7c18bef22df2c0fdb4151d	0	384683	385161	9943	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	f65a96e5658153c953452a6df729917ea1e8034338dba24df46ac7eb1896a800	0	381852	382347	9958	-	-	0	EVIDENCE	-	pins-expected-unchecked
+KV	kv3_pc_v1__cl7f648944__r817e6c402	88ea75f4d13c1de7d19bd160f11048593dd9c3877dd95e19ebc4a2770b1baff6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl7f648944__r825eb3cd0	730ff3b4d1f0badcd0e49697a4a4eef21d1f5442ba134b9933a62cf4f9c737ed	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pc_v1__cl7f648944__r8422a4b86	12296e1cec6ec3b50a1577d34719a244001b42cf8f3a22cfef64ffa788b2d018	0	385431	385965	9976	-	-	12	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_pc_v1__cl7f648944__r8898d69cf	6f3db6bf8db6e5260157ebd0d5d61ef3f62e679940a7c3b80119ba811cfc68e3	0	381587	382114	9964	-	-	0	EVIDENCE	-	pins-expected-unchecked
