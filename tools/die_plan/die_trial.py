@@ -5211,6 +5211,12 @@ def netlist_gate(P, type_bits, out, rv, bound_top=None, **infra):
     pairs = AN.touching_pairs(AN.die_shapes(inst, macros))
     bound = AN.Top(Path(bound_top).read_text()) if bound_top else None
     rep = AN.check(inst, macros, route, bound, pairs=pairs)
+    import abstract_port_window_check as APW      # S81-DIEKIT 12-12: view pins must sit in the plan port windows
+    wbad = APW.port_violations(AN, inst, macros, [dict(pr, id=pid) for pid, pr in sorted(P.ports.items())])
+    if wbad:
+        rep['verdict'] = 'FAIL'
+        rep['mismatches']['port_end_outside_plan_window'] = len(wbad)
+        rep['mismatch_examples']['port_end_outside_plan_window'] = [[str(x) for x in e[:4]] + [f'window {e[4]} pins {e[5]:.3f}..{e[6]:.3f}'] for e in wbad[:50]]
     abut = AN.Union()
     for a, b in pairs:
         abut.union(a, b)
