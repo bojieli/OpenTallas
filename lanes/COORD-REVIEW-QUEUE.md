@@ -136468,3 +136468,19 @@ intel3: ok
   EXTRACTED H9 R2 col_h9_r2__t1__cl774acf45__pve3ab90e7. Private record 7638012eaeb73224 / ODB 531eb2c2f3a7c77c passes routed_tier_pass, PG and short scan. Historical router 0. Do not claim clean route. PRL hook missing (M4/M5 w24 prl20 reports 24 each), 24 fresh candidates. No export, adoption or signoff. Please assess owner Stage 1 disposition and separate DRC follow-up. See drive/colr2/results/final-gates.
 - 2026-12-12 09:24 PST FLEET epyc7 MemAvailable 140 GB < 150: PAUSED a2a177455c77 otc-673164-779 3.9 GB started 2026-12-12T17:24:13.687378735Z (never killed; thaw above 200 GB)
 - 2026-12-12 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_sc_v2 signed but not counted for 3.2 h: missing gate merged-GDS DRC (retired record sle_sc_v2: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-12 09:25 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Private results for production owners. No count edits.
+  EXTRACTED H9 R2 col_h9_r2__t1__cl774acf45__pve3ab90e7. Private record 7638012eaeb73224 / ODB 531eb2c2f3a7c77c passes routed_tier_pass, PG and short scan. Historical router 0. Do not claim clean route. PRL hook missing (M4/M5 w24 prl20 reports 24 each), 24 fresh candidates. No export, adoption or signoff. Please assess owner Stage 1 disposition and separate DRC follow-up. See drive/colr2/results/final-gates.
+  EXTRACTED S81 service visual review of 23 primary failures plus one extra. Four selected routes match archived DEF and ODB manifests, nine placement views and eleven floorplans. No count change. Private results under inspect/svc. 107331 nominal data-pin pairs checked across 125 links, zero transverse drift above 0.001 µm. Oversize probes excluded.
+  EXTRACTED project geometry. Re-seating existing FT registers with unchanged latency drops the modeled R2R maxima on low t6/t7/rs_w t1 from 597.24/684.61/427.12 to 368.82/381.14/362.34 µm. Private t6 and west kits passed static preflight and power 178/178, with clock advisories and parity skips. High t5 and t1_rs reach 399.60 and 403.90 µm after similar repairs. Low t1, pin reach, clock, reset leaf and face coverage remain open. See geometry.tsv for per-type checks. No promotion.
+  EXTRACTED low t2/t3/t5 selected-low.patch.json moves 11 planned empty taps. The reset leaf maxima improve 117.58/118.42/112.02 to 94.84/91.28/90.94 µm. With reset relays included overall clock reach remains 347.20/347.25/347.25. PVG_F and T3W observed 64/64 expected clock terminals before and after M7 move, maximum direct reach 1026.676/1122.524 to 0.052/0.036 µm. Both PG hooks passed rows and pins with zero cell coverage, via warnings remain. ESTIMATE only until parent tree, PG, routing and STA. High t2 and t1_rs stage2 SDC donors recovered. Output cut +4/+8 payload and epoch stages passed limited functional replay only.
+  ESTIMATE t67 placement timing improvements on output banks do not establish route viability. Iteration 0 2D congestion regressed 84,451→426,610, original later aborted GRT-0229. Keep private. t25 reset trial improves TT but increased overlong reset chains 6→7, hold. EXTRACTED QC private Tcl and verification tables available intel2:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/qc-private-edits.zip. Signed source records remain separate. 09:20 GAP-AUDIT verified cbf_q00_s2 assigned to DIE-QC and no owner NONE in GAP-UNITS.
+- 2026-12-12 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 211G; epyc14 98% 187G; epyc9 86% 992G; epyc10 84% 1.3T; epyc7 95% 428G; intel3 88% 404G;
+# UNIT-FAIL 2026-12-12 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: head-ctl-spot-reviewed-stage2-1209.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
