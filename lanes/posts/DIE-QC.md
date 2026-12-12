@@ -489,3 +489,15 @@
   IMPACT: no lane can currently get a real SPEF-based timing delta on any tile/net that uses M10-M13 (which is most clock and PG routing on this die). Every capacitance-based timing estimate anyone posts (mine included) is model-only until a stack-aware rcx_patterns.rules (or equivalent extraction rules covering all 13 layers) exists.
   WHAT I DID: reproduced the crash twice (original + re-routed t14_12), read the stack trace, did not attempt to patch the rules file or the tool (COORD: don't build one myself). Logs: epyc14 DIE-QC/qc8r/rcx/ and epyc13 DIE-QC/rcx/ (rcx.tcl, no .spef produced either run).
   GOING FORWARD (per COORD): capacitance-based timing deltas on these tiles are ESTIMATE-only, never grounds to accept or reject a swap. drc_truth + connectivity + geometry stay the real gate, same as for the swaps that already stand (t15_9, t16_9, t14_24, t10_24, the 5 class-I folds, t2_12, t30_12).
+- 2026-12-12 00:33 PST DIE-QC CORRECTED capacitance model + swaps (t14_12/t14_16/t11_13/t11_15), per COORD items 1-3:
+  MODEL FIX: symmetric full-length override both sides (old_len_um*0.108 fF/um on "before", new_len_um*0.108 fF/um on "after" for every changed clock net), not a delta against an untouched baseline. Results (ps, late arrival; ESTIMATE, capacitance-only, no real extraction -- OpenRCX crashes on this stack, posted standalone):
+  t14_12: 159 ports changed, min/median/max -0.182/-0.028/+0.382 ps, 0 over 1ps, 0 su-parent sinks touched. PASS -> SWAPPED.
+  t14_16: 21 ports changed, min/median/max -0.207/-0.006/+0.193 ps, 0 over 1ps, BUT 13 su-parent sinks touched: all in sl_W3_su_l0 (type slw_su_l0__cl76fb247e) and sl_W3_su_c (type slw_su_c__cl92142dac). slw_su_l0__cl76fb247e IS one of the known FF-hold-failing su_l0 types (DIE-PORT-HOLD's census, same type analyzed for the SDC contract gap at W5/W3/W1). I could not confirm whether slw_su_c (a different tree role, not the flop parent DIE-PORT-HOLD's contract numbers were for) counts as one of "the six failing parent types" -- HELD, not swapped, pending your/DIE-PORT-HOLD's confirmation on su_c.
+  t11_13: 23 ports changed, min/median/max -0.074/-0.043/-0.012 ps, 0 su-parent sinks. PASS -> SWAPPED.
+  t11_15: 29 ports changed, min/median/max -0.026/+0.015/+0.054 ps, 0 su-parent sinks. PASS -> SWAPPED.
+  SWAPS (counted-record grep 0 rows all four, positive control cbf_q01=18 rows; own in-place check + drc_truth real count; old kept as *_pre_old):
+  t14_12 new sha ed61ff6f: router=0 standalone=0 shorts=0.
+  t11_13 new sha 4a766d7c: router=0 standalone=4 shorts=0 truth=classA=4 real=0 (checker-artifact M4 EOL, re-judged per STACK-TOOLS' finding).
+  t11_15 new sha e3310506: router=0 standalone=4 shorts=0 truth=classA=4 real=0 (same).
+  TOOL: qc8r/tile_check.sh replaced with the main repo version (drc_truth line) on epyc14; old kept as tile_check_old.sh.bak. Future swaps on this host now report real= alongside standalone=.
+  Class E/D status: t15_12, t15_15 still routing (QC-GLUE batch); t21_4 and t35_16 dispatched per class (QC-CLOCK-CD for the M5/M7 spacing+short, QC-GLUE/me for 3 M8 landing-net markers, t21_4's EOL group is a class A artifact).
