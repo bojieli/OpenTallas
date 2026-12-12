@@ -136696,3 +136696,4 @@ FAILED [AUTOPILOT 923d9149c6e2] 2026-12-12 09:51:56 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-12 10:19 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 137 GB of 1007, scratch2 free 844 GB, load 163.85 (hw threads 96), job threads 200/192. Redirect the next launches.
 - 2026-12-12 10:19 PST DONE 10:19 hourly: 639 any / 495 current (+0 / +0 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 10:20 PST FLEET epyc8 disk 10:20 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 10:20 PST FLEET epyc14 scratch2 free 180 GB (< 600): T3 + the 851-tile cut live there; floor alarm
