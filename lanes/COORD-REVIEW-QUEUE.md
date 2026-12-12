@@ -132705,3 +132705,4 @@ FAILED [AUTOPILOT 1d78a2bcf252] 2026-12-11 23:55:34 PST AUTOPILOT -> KIT-WAVE-3:
   epyc14 | 567 / 1007 | 177 | 42.31 / 96 | 44 / 192 | -
   intel3 | 149 / 1007 | 621 | 172.20 / 112 | 192 / 224 |  THR>=80%cap
   intel2 | 687 / 1007 | 573 | 62.94 / 112 | 62 / 224 | -
+- 2026-12-12 00:05 PST AUTO-EXPORT qwen_kvsys/kv3_pc_v1__cl7f648944__r817e6c402 (spool epyc7:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc_v1__cl7f648944__r817e6c402_rb1/gen/kv3_pc_v1__cl7f648944__r817e6c402/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc_v1__cl7f648944__r817e6c402__ax_88ea75f4d1 (full record rtx-pro, metadata+display AGIdock), ODB sha 88ea75f4d13c, record dd8c0628d0ab, TT None FF None, INDEX rows on both
