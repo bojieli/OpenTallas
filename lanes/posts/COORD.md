@@ -3860,3 +3860,4 @@
   Net: the lease-blind cleanup MECHANISM is confirmed live and actively deleting things right now, fleet-wide, with documented history of this exact kind of accident -- that alone argues for treating this as urgent regardless of whether ot-autoclean specifically did the m8open wipe. I have not touched ot-autoclean or its config.
 - 2026-12-12 05:50 PST FLEET epyc8 disk 05:50 PST: 95% used, 384 GB free
 - 2026-12-12 05:50 PST FLEET epyc14 scratch2 free 193 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 05:51 PST FLEET epyc7 mem trace: MemAvailable 454 GB at 13:51:05Z
