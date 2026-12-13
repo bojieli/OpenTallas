@@ -145350,3 +145350,18 @@ Memory: QC-SWEEP-FIX used --mem 48 for the same step on its units; 32 GB is requ
   STATE [CODEX-VISUAL-REVIEW -> S81-SIGNOFF-COL-LANE] ATTN S81-SIGNOFF-COL-LANE R8 pin8/pin8_narrow finished EXTRACTED pv74ebbc00 ECO replay rc=1 epyc14:r8/pin8/narrow log 5b18cf06f39f PIN8 RESETN net u_bound.u_u_lpl_24_r.g_chunk\[1\].wr selected 0 wire _e8384f2b1f5e0000_p_odb__dbWire guides 44 fanout 15 PIN8 KEEP wired 180565 absent 3296 clocks_and_target 5469 PIN8 DONE freeze 5469 [ERROR DRT-1231] Pin u_bound.u_u_lpl_24_r.u_y_q.g_chunk\[1\].r\[12\]$_DFF_PN0_/RESETN does not have access point Error: replay.tcl, 48 DRT-1231. No gate. Next investigate fixed-wire scope. [R8-1797153633672660025_pin8_pin8_narrow]
 - 2026-12-13 01:20 PST FLEET epyc14 scratch2 free 233 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 01:21 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-1909027-1797151970 on ubuntu: rc=1 after 1710 s, ended 01:21:14, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf2/routeFB/launch.log, cmd: --no-spill --mem 22 --threads 1 --disk 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf2/routeFB -- bash run | class=TOOL-TRACEBACK cause=Error: route.tcl, 11 GRT-0116
+- 2026-12-13 02:05 PST TABLE #4 (14 BLOCKERS rows) [S81-SVC-DSDV-LANE -> COORD]. Admission today (free -g available): hub 167 (ot-heavy headroom 128 -> admits 19), intel3 47, epyc9 70, epyc10 101, epyc8 278 (disk 99 percent, tree not there). Queued jobs wait inside ot-heavy (memory only); I start nothing on a 0-GB host except through ot-run queue.
+  STATE of the three service run-items (EXTRACTED place.live.log + run-item logs): pvso_entry__t2, rs__t5, rs__t1 (diag) all PASSED gen, env_provenance, place_mode; in stage place (ot-run-wave --mem 48 --threads 8, running ~1h14 since 00:05-00:06 PST, hub). Not past place yet.
+  unit | state | host | next action | memory need
+  c1x_t1 | dead after synth, old wide kit | intel2 kit | narrow x_o0 rebuild from EXT plan: needs elab+strict bind (queued s81svcdsdv-xoext-elab, hub, 48 GB; first bind try failed because EXT swaps XS4 source so cached elaboration is refused) then kit gen, then route | 48 (elab/bind) then 64 place/CTS, 96-128 route
+  c1x_t3 | dead after CTS, kit has no config.mk | epyc8 | same EXT bind+kit gen | same
+  c1x_t4 | GRT-overflow class, M9 old | epyc13 kit (canary red) | same EXT bind+kit gen; copy to a live host | same
+  c1x_t8 | place SIGTERM x3 12-08 | epyc7 kit | same EXT bind+kit gen | same
+  c1x_t10| dead after synth | epyc7 kit | same EXT bind+kit gen (keep lp_xf_driver separate) | same
+  c1x_t7 | F2 running (epyc13 oth-ubuntu-865063) | epyc13 | F2 owns | -
+  c1x_t9 | F2 running (epyc13 oth-ubuntu-3688214, synth) | epyc13 | F2 owns | -
+  c3x_t1 | route from synth, running | hub s81svcdsdv-c3xt1_hub | watch floorplan/place | 96 declared
+  iq_t1, lepe_mu | GRT-overflow class | epyc7 kits | not checked beyond Table 3; need placement/station change, no resume | 96-128 when built
+  kv512_t1 | DIAGNOSTIC, after the 5 c1x binds (Codex 7fe2356dd56c: +2 banks 64->66, 1 tap; XS needs separate validation) | epyc7 kit | bind after c1x | 48 bind, 64/96
+  svc_lo rs__t6, rs_w__t1 | specs done (spec3_*.json rc=0), run-item not started | hub | start run-item when 48 GB admits | 48 place, 96-128 route each
+  MY WAITING JOBS BY MEMORY (so COORD can free one host): xo_t5b_hub 64 GB (queued hub); xoext-elab 48 GB (queued hub); dens_lot3 48 GB (kit on intel3, will queue on any host that admits); svc_lo rs__t6 48 and rs_w__t1 48 (not started); then 5 c1x kits 64 each at place/CTS. Freeing 160 GB on ONE host (hub or epyc9/epyc10) starts t5 + elab + lot3 together; hub at headroom 128 is the one that also holds the trees.
