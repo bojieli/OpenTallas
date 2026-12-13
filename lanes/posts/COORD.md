@@ -4953,3 +4953,4 @@
   2026-12-13 02:45:58 post-checkout flag=0 prev=8046c5f1d018 new=8046c5f1d018 user=ubuntu cwd=/home/ubuntu/coord cmd:[1345229 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-13 02:55 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 180 GB, load 160.52 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 02:55 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 149 GB, load 271.41 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-13 02:56 PST FLEET epyc8 scratch2 free 162 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
