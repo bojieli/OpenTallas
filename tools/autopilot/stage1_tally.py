@@ -633,7 +633,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
             "run %s written %s; sign-off counter scan %s\n"
-            "HEADLINE (use this one): signed %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; HBM parked, separate, not in the headline: signed %d\n"
+            "HEADLINE (use this one): signed %d / routed %d (%s; clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; of the signed: DRC proven %d / unknown %d / fail %d; routed under the current gate (no die-pad-hit label) %d of %d; signed units with no database %d; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
@@ -648,6 +648,8 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
+                *tally_marks.drc_counts(act), len(tally_marks.current_gate_routed(act)), sum(r["stage1"] == "yes" for r in act),
+                sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
                 " ".join("%s=%s" % kv for kv in hashes.items()))
@@ -727,6 +729,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     tally_marks.set_sweep(lanes)
+    tally_marks.set_dbgone(lanes)
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)

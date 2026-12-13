@@ -14,7 +14,7 @@ def cache():
 def test_composed_is_outside_the_total_and_on_its_own_line():
     row = CH.rate_row(cache(), "2026-12-07 08:00")
     assert row.startswith("2026-12-07 08:00 1 s81=0+1t ") and " any=1 " in row and " provisional=s81:1" in row
-    assert CH.headline(row) == ("signed any plan 1 | current plan 1 | deferred re-sign 0 | retired-plan 0 "
+    assert CH.headline(row) == ("signed 1 (current plan; no any-plan total is published, R55 F6) | deferred re-sign 0 | retired-plan 0 "
                                 "| provisional tile-composed 1 (s81 1), not counted")
 
 

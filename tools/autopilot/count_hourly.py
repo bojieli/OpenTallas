@@ -603,7 +603,7 @@ def headline(row):
     nr, rt = part("retired")
     nc, ct = part("provisional")
     prov = "" if not nc else " | provisional tile-composed %d%s, not counted" % (nc, ct)
-    return "signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s%s" % (anyn, cur, kd, dt, nr, rt, prov)
+    return "signed %d (current plan; no any-plan total is published, R55 F6) | deferred re-sign %d%s | retired-plan %d%s%s" % (cur, kd, dt, nr, rt, prov)
 
 
 TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"

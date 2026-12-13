@@ -262,8 +262,9 @@ def alt_signed(rows):
 
 
 def drc_fail_signed(rows):
-    """signed rows whose mark says DRC FAIL (a fresh drc_truth found real markers): COORD 12-11"""
-    return [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE and "DRC FAIL:" in (r.get("die_obligation") or "")]
+    """signed rows with a real DRC marker from a fresh drc_truth: the DRC FAIL mark (COORD 12-11) OR a sweep real > 0 on the counted database
+    (drc_state 'fail'); one set for the strict-DRC total and the three-number table (R57 A1: 283 vs 269)"""
+    return [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE and drc_state(r) == "fail"]
 
 
 def drc_fail_alt(rows):
@@ -304,6 +305,38 @@ def drc_state(r):
     return "proven" if real == 0 else "unknown"
 
 
+_GONE = set()        # S81 signed units whose counted database no longer exists anywhere (lanes/evidence/S81-SIGNED-DB-GONE-62.tsv, R56 C3)
+
+
+def set_dbgone(lanes):
+    _GONE.clear()
+    try:
+        for l in (Path(lanes) / "evidence" / "S81-SIGNED-DB-GONE-62.tsv").read_text().split("\n")[1:]:
+            c = l.split("\t")
+            if c and c[0]:
+                _GONE.add(c[0])
+    except OSError:
+        pass
+    return len(_GONE)
+
+
+def db_gone(r):
+    """R57 A3: a signed S81 unit whose counted database is gone from every store (the credit cannot be re-checked)"""
+    return r.get("die") == "S81" and r.get("unit") in _GONE
+
+
+def current_gate_routed(rows):
+    """R57 A5: routed units that pass today's stage-1 rule, i.e. carry no die-pad-hit label (the ROUTED tier refuses a short scan with die-pad hits)"""
+    return [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE and "DIE-PAD-HITS" not in (r.get("die_obligation") or "")]
+
+
+def drc_counts(rows):
+    """-> (proven, unknown, fail) over the signed stage-1 units, for the headline"""
+    tm = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    c = Counter(drc_state(r) for r in tm)
+    return c["proven"], c["unknown"], c["fail"]
+
+
 def three_number_table(rows):
     """OWNER 12-12 (via COORD), R56 C1: strict numbers per die.  ROUTING = stage 1 (exported detailed route).  TIMING = routed units whose counted
     record passes the count rule (router DRC 0, TT setup >= -42 ps, internal FF hold >= 0; the "signed" column).  DRC is three-way over the
@@ -317,7 +350,9 @@ def three_number_table(rows):
            "DRC unknown = no sweep result for it (S81 and KV never swept), DRC fail = a real marker (mark or sweep real > 0))",
            "number\t" + "\t".join(ACTIVE) + "\ttotal"]
     drc = st["proven"] + st["unknown"]                 # COORD 12-12: the owner's third number keeps its row: timing pass with no fresh real marker (= proven + unknown)
-    for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"])):
+    for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"]),
+                     ("routed under the current gate (no die-pad-hit label)", current_gate_routed(rows)),
+                     ("signed with no database (db_gone)", [r for r in tm if db_gone(r)])):
         out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
     return "\n".join(out) + "\n"
 

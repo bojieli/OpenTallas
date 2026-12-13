@@ -321,4 +321,18 @@ def test_three_number_table_per_die_and_drc_three_way():
     assert lines[5].split("\t") == ["DRC proven", "0", "0", "1", "0", "1"]
     assert lines[6].split("\t") == ["DRC unknown", "1", "0", "1", "0", "2"]
     assert lines[7].split("\t") == ["DRC fail", "0", "0", "2", "0", "2"]
+    assert lines[8].split("\t") == ["routed under the current gate (no die-pad-hit label)", "1", "0", "4", "1", "6"]
+    assert lines[9].split("\t") == ["signed with no database (db_gone)", "0", "0", "0", "0", "0"]
     M._SWEEP.clear()
+
+
+def test_one_drc_fail_set_and_db_gone_and_headline_counts():
+    sha = lambda c: c * 64
+    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3}); M._GONE.clear(); M._GONE.add("u_gone")
+    base = dict(stage1="yes", signed="yes", die_obligation="", odb_sha256="")
+    rows = [dict(base, die="QC", unit="q1", odb_sha256=sha("a")), dict(base, die="QC", unit="q2", odb_sha256=sha("b")),
+            dict(base, die="S81", unit="u_gone", odb_sha256=sha("c")), dict(base, die="S81", unit="s2", die_obligation="DIE-PAD-HITS 5 pg")]
+    assert M.drc_counts(rows) == (1, 2, 1)
+    assert M.drc_fail_alt(rows) == (3, 1) and M.drc_fail_line(rows) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
+    assert [r["unit"] for r in rows if M.db_gone(r)] == ["u_gone"] and len(M.current_gate_routed(rows)) == 3
+    M._SWEEP.clear(); M._GONE.clear()

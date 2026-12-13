@@ -122,8 +122,8 @@ def test_any_plan_extra_counts_old_plan_names_not_variants():
 def test_headline_splits_deferred_resign_from_retired_plan():
     row = CH.rate_row(cache(0), "2026-11-04 05:36", {"defer": {"s81": 1}, "retired": {"qc": 2, "s81": 2}})
     assert row.endswith("any=95 defer=s81:1 retired=qc:2,s81:2 auto")
-    assert CH.headline(row) == "signed any plan 95 | current plan 90 | deferred re-sign 1 (s81 1) | retired-plan 4 (qc 2, s81 2)"
-    assert CH.headline(CH.rate_row(cache(0), "2026-11-04 05:36")) == "signed any plan 90 | current plan 90 | deferred re-sign 0 | retired-plan 0"
+    assert CH.headline(row) == "signed 90 (current plan; no any-plan total is published, R55 F6) | deferred re-sign 1 (s81 1) | retired-plan 4 (qc 2, s81 2)"
+    assert CH.headline(CH.rate_row(cache(0), "2026-11-04 05:36")) == "signed 90 (current plan; no any-plan total is published, R55 F6) | deferred re-sign 0 | retired-plan 0"
     assert CH.last_total(row) == 90
 
 
@@ -141,7 +141,7 @@ def test_repeat_run_in_the_hour_still_prints_the_summary(env, capsys):
     (env / CH.RATE).write_text("2026-11-04 07:01 90 s81=37 head=4+5t qc=12 kv=20 hbm=12 any=90\n")
     assert CH.run(NOW, None, lambda: pytest.fail("committed")) == 0
     out = capsys.readouterr().out
-    assert "already holds these counts" in out and "count_hourly: signed any plan" in out
+    assert "already holds these counts" in out and "count_hourly: signed " in out
 
 
 
