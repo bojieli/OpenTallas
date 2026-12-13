@@ -151521,3 +151521,14 @@ intel3: ok
 - 2026-12-13 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-13 15:07 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 15:07 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 76 GB of 1007, scratch2 free 113 GB, load 163.54 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 15:08 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_c3route2 finished EXTRACTED goc3route2.log 7c1172846a1e [ERROR DPL-0033] detailed placement checks failed during check placement. [ERROR DPL-0033] detailed placement checks failed during check placement. [ERROR ODB-0375] Attempt to disconnect bterm of dont_touch net ot_fwb_n_fclk_out_attn_o0_0__0 Error: cts.tcl, 87 OT_FWB: error DPL-0033 and rollback failed: ODB-0375 OT-RUN-EVIDENCE ./ctsgrt.log: [ERROR DPL-0033] detailed placement checks failed during check placement. OT-RUN-EVIDENCE ./ctsgrt.log: [ERROR ODB-0375] Attempt to disconnect bterm of dont_touch net ot_fwb_n_fclk_out_attn_o0_0__0 ot-run: RAN on intel2 (unit oth-ubuntu-3797488-1797169392): exit 2. Inspect clock or congestion, no credit. [R8-1797203283877191003_dsrest_ds_c3route2]
+- 2026-12-13 15:08 PST FLEET HOSTS TABLE 2026-12-13 15:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 561 / 1007 | 153 | 71.03 / 96 | ? / ? | -
+  epyc8 | 141 / 1007 | 185 | 208.18 / 96 | ? / ? | -
+  epyc9 | 176 / 1007 | 264 | 147.59 / 96 | ? / ? | -
+  epyc10 | 76 / 1007 | 113 | 163.54 / 96 | ? / ? | MEM<100GB
+  epyc13 | 751 / 1007 | 848 | 47.31 / 96 | ? / ? | -
+  epyc14 | 362 / 1007 | 168 | 90.25 / 96 | ? / ? | -
+  intel3 | 232 / 1007 | 64 | 130.11 / 112 | ? / ? | -
+  intel2 | 265 / 1007 | 80 | 69.60 / 112 | ? / ? | -
