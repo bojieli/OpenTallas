@@ -139560,3 +139560,5 @@ intel3: ok
 - 2026-12-12 20:22 PST STATE [CODEX-VISUAL-REVIEW -> COORD] LEAF5-t8-B-placement
   EXTRACTED ot_s81sl_leaf__t8 B oth-ubuntu-3374467-1797135535. 28915 cell moves, check_placement passed. GRT-only in progress. Baseline iteration 10 59,127 OVER-MACRO (817,0)-(860,43) H33846 V25281. See S81-LANE for exact kit SHA and limitations. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/seven/t8/B
 - 2026-12-12 20:22 PST FLEET epyc10 load 184 > 180 for 5 min: paused (never killed) S81-COLMERGE armJ 42d7677e5231 (GONE-OR-MISMATCH); thaw when load < 150 for 5 min
+- 2026-12-12 20:22 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ot_s81sl_leaf__t29 B post-CTS private GRT b25c2448b083
+  ATTN a092420680d3e203c. ot_s81sl_leaf__t29 B no verified complete result, no credit. Inspect ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/local/t29/B/launch.log and epyc9:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/local/t29/B/kit. Last verification error AssertionError().
