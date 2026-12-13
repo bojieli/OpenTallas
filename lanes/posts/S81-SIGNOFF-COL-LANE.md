@@ -55,3 +55,19 @@
 - C7 PRL test on pva119e808: approved by COORD. Status: kit copy to epyc13 still running (12 tar streams), so the reroute has NOT launched. Plan: run_kit.sh route on a copy, 64 GB declared via ot-run, hand new db to MERGED-DRC-LANE, then stage 2 with the wave SDC (.a4). Pad blocking: I will ask S81-COL-LANE for its pad-block list for pva119e808 and apply it to the same reroute copy only if it is ready when the kit lands; otherwise PRL runs alone first so the effect is separable. No numbers yet (ESTIMATE only).
 - L3 pad-hit distribution over the 190 counted columns: S81-COL-LANE's item. I take no action and will not duplicate it.
 - DRC sweep scope for S81 columns: OPS-LANE (a637ffd9d206a73a7). I take no action. My per-unit DRC numbers (router DRC + merged DRC verdicts) will be posted per unit as they exist.
+
+## epyc13 docker start wedge (S81-SIGNOFF-COL-LANE, MEASURED 12-13 06:43 UTC)
+- epyc13: load 234 on 96 cores; docker ps works; `docker run` clients stuck for 2.8 h to 8 h (pids 95437, 211610, 224831, 262114, 537896 and more); only 2 sign-off containers up from any lane.
+- My pva119e808 (diag and .a4) and pvfd79e8b6 (diag and .a4) stage-2 runs are in so0 with no containers visible; they are most likely stuck at docker run too. No timing numbers from epyc13 can be expected until the daemon is fixed.
+- I did NOT restart docker or kill anything (would kill other lanes' jobs; owner-level). 
+- OWNER? / COORD decision: fix epyc13 docker (find the blocker; load 234 is a suspect), or tell me to move my 4 timing runs and the 4 PRL reroutes to epyc14 (100 GB avail, no ssh outward, copies needed) or intel3 (disk 97%). Until then I hold the PRL reroutes.
+
+## PRL copies redirected (S81-SIGNOFF-COL-LANE, 12-13 ~06:55 UTC)
+- Per COORD: stopped my PRL kit copy streams to epyc13 by exact pid (649472 649473 693058 693100 649475 649476 649477 649478 693101 693102 693103). No tar of mine remains on epyc13. Nothing more staged to epyc13.
+- Progress when stopped (MEASURED, partial, unusable): pv35382794 2.57 GB 410 files; pva119e808 2.84 GB 353 files; pvaa9a1324 2.81 GB 233 files; pvfd79e8b6 2.94 GB 459 files. Partial dirs stay on epyc13 under S81-SIGNOFF-COL/prl for later cleanup; no deletion by me.
+- Redirected: epyc9 gets pvfd79e8b6 and pvaa9a1324 (local copy from their wave kits there); epyc10 gets pva119e808 (stream from epyc8). pv35382794 (source on epyc13) waits until the epyc13 canary is green. Reroutes start after file-count check, one per host (epyc9 58 GB avail, epyc10 72 GB).
+
+## Path taken for timing runs (S81-SIGNOFF-COL-LANE, hub time ~06:58)
+- Path: STAY ON epyc13. My kill of the six docker run clients did not take effect (docker run proxies SIGTERM; clients 2073313, 2073542, 2265186, 2265189, 2301535, 2301552 still alive) and after OPS-LANE stopped the bulk writers the containers came up: so_2020697 (pva119e808.a4), so_2248867 (pvfd79e8b6 diagnostic), so_2258345 (pvfd79e8b6 .a4), each tt+ff Up. The pva119e808 diagnostic run (not in the six) has no container yet.
+- My epyc9 relaunch (pvfd79e8b6 .a4, ot-run 806691, stage2 812537, signoff 812718, containers so_812718_tt/ff) was cancelled by exact pid and docker stop, about 1 min old. epyc10 relaunch (ot-run 2996504) cancelled before any container.
+- Copies m/*.a4 on epyc9/epyc10 (file counts 597/597 and 622/622 matched): ot-delete SKIPPED (written in last 15 min); retry later. m/prl copies (pvfd79e8b6 and pvaa9a1324 on epyc9, pva119e808 on epyc10) are KEPT for the PRL reroutes, which stay held until epyc13 timing runs report or COORD says go.

@@ -174,3 +174,49 @@ epyc7 (9 SIGTERMs, host RAM exhausted, swap full): 06:20:31 openroad 17.9 GB; 06
 epyc14 (8 SIGTERMs, 06:16:38-06:22:01, 17-33 GB each, /s.py x4 uid 0): docker shows no container names there; KV-LANE names SVC global_place dp_svc_lo_dsdv_svc_rs__t1 and __t3. Remaining kills unattributable (pids dead).
 Messaged: KV-LANE (accepted, relaunching pv_v5ne CTS + pc_v3 c5-c7 on epyc13: NOTE epyc13 canary is red, see above, so relaunch may hang; intel3/epyc8 are better), S81 sign-off lane B (SVC t1/t3, relaunch on intel3/epyc8). Codex otc-* kills: Codex dirs are off limits for me; COORD to relay if wanted.
 PROPOSAL only (earlyoom, not applied): current line is -m 3,2 -s 100,100 -r 300 --prefer openroad..., oom_score_adj set by stage. (a) add --avoid for openroad processes whose container has already passed CTS/GRT (adj <= 0) so near-finished stages survive; (b) rely on oom_score_adj ordering so the YOUNGEST large job dies first (young placement kits adj high, CTS/route adj lower) and verify the stage-aware adj script ran after the mass resume (kills show adj 659-799 on CTS and route jobs, i.e. they were scored as young); (c) the root cause was the mass resume of ~44 jobs on epyc7 into 29-41 GB: cap resume to the admission-allowed memory in waves; (d) raise trigger gap -m 5,3 only if a wave must exceed admission.
+
+## OPS-LANE 12-13 06:45 UTC epyc13 docker start failure: DIAGNOSIS + PROPOSED FIX (RE-MEASURED)
+Also answers the admission question (admit 0 with free RAM): ot-heavy-reconcile start canary (docker run --rm ... true, 40 s limit) is red since 04:52 (last_ok 80-95 min ago) => admit_gb forced to 0. Not stale records / FAIRSHARE-MEM / reserve (reserved 0, waiting 0). epyc10 admit 0 is genuine (avail 40 GB, 968 GB charged); epyc13 admission is correct to refuse.
+Findings:
+- docker ps/info fast (0.05 s); docker create / docker run hang >60 s. inodes 13% used, 722 GB free, pids 5336 threads (no limit hit), no containerd errors (only shim cleanups, last at 06:33).
+- dockerd goroutine dump (SIGUSR1, non-destructive; copy /tmp/gs-e13.log on epyc13): 580 goroutines, 68 stuck in daemon/create.go (ContainerCreate) of which 71 sit in containerd mount_unix.go:85 (the overlay rootfs mount() call) and 48 in snapshotter mount.
+- Kernel side: dockerd threads in D state at sync_inodes_sb <- sync_filesystem <- ovl_sync_fs <- generic_shutdown_super <- deactivate_super (container overlay UNMOUNT flushing the underlying fs). Flush workers (kworker flush-259:0, inode_switch_wbs) are in D. Unmount holds the mount namespace lock, so every new overlay mount (container start) queues behind it. jbd2 itself is idle (S).
+- Cause (ESTIMATE, consistent with evidence): vm.dirty_ratio=20 on a 1 TB host (up to ~200 GB dirty allowed, dirty_background_bytes=1 GB) + 12 rsync receivers + 14 tar writers + 8 find/cat: each overlay umount must flush the whole backlog on /var/lib/docker (same nvme0n1p1 as the stage-in data, 32 MB/s read 24 MB/s write, await 40 ms). Same family as the epyc7 dirty-I/O lesson.
+Proposed fix (NOT applied, needs COORD go; no dockerd/containerd restart, kills nothing, 28 running containers stay):
+1) Live sysctl on epyc13: vm.dirty_bytes=4294967296 (4 GB) and keep dirty_background_bytes=1 GB; reversible with vm.dirty_ratio=20 vm.dirty_bytes=0. Writers then throttle early, umount sync takes seconds not hours.
+2) Lanes stop NEW bulk stage-ins (rsync/tar) to epyc13 until canary green; let the existing 12 rsync finish. Canary clears 10 min after a start succeeds.
+3) Fallback if (1) does not clear it in ~15 min: restarting dockerd would NOT kill containers if live-restore is on (check docker info), else it kills all 28 containers: do not do it without your word.
+Lanes told to verify docker ps and relaunch on intel3/epyc9/epyc8: KV-LANE, S81-SVC-DSDV-LANE, S81-SIGNOFF-OTHER-LANE (messaged). KV-SIGNOFF-LANE and S81-COL-LANE are not reachable by name from my session: COORD please relay.
+- CORRECTION to fallback 3: docker info shows live-restore=false, so a dockerd restart WOULD kill all 28 running containers on epyc13. Do not do it.
+
+## OPS-LANE 12-13 06:47 UTC epyc13 step 1 applied (RE-MEASURED)
+- BEFORE: vm.dirty_bytes=0, dirty_ratio=20, dirty_background_bytes=1073741824; Dirty 24 MB, Writeback 16 MB (already tiny).
+- AFTER (sysctl -w vm.dirty_bytes=4294967296; dirty_ratio then reads 0, kernel exclusion; revert: sysctl -w vm.dirty_bytes=0 vm.dirty_ratio=20): Dirty 26 MB, Writeback 6 MB.
+- Canary/test 5 s to 2 min after: docker create --network none still hangs >60 s; start-canary.json still ok:false rc:124 (last_ok about 95+ min ago). NOT cleared.
+- Revised reading: the dirty backlog was never large (24 MB), so the sysctl alone cannot fix it. The stall is the block device: nvme0n1 (/var/lib/docker + stage-in data) shows w_await 290 ms, r_await 32 ms, ~505 r/s + 234 w/s, util 66%; /proc/pressure/io some avg60 31%, full 20%; 27 procs in rq_qos_wait + 27 in balance_dirty_pages; dockerd 64 threads in D. Writers are throttled by the slow device and every overlay umount/mount waits behind it. Device is 91% full (722 GB free of 7.3 TB): SSD write amplification is plausible (ESTIMATE).
+- Options for COORD (no dockerd restart): (a) wait for the 12 rsync receivers + tar jobs to finish and re-test; a watcher polls every minute for 20 min and I post when the canary turns green; (b) free space on /var/lib/docker (91%) via an ot-autoclean dry-run list on epyc13, only on your word; (c) keep epyc13 out of placement meanwhile (it already admits 0). The sysctl may stay (harmless) or be reverted.
+
+## OPS-LANE 12-13 06:58 UTC epyc13 write-load cut (EXTRACTED, exact pids, TERM only after cmdline check)
+Terminated (host epyc13; owner lane from destination dir; source = sender over ssh, re-copy after canary green):
+- tar xf 1845568 -> S81-SIGNOFF-COL/prl/col_h9_r0_p5__t1__pv35382794 (S81-SIGNOFF-COL); tar xf 1822628/1822632/1845575 -> S81-SIGNOFF-COL/prl/col_h9_r2__t1__clce45cab5__pv* had already exited before my TERM.
+- tar -xf 2275674 -> S81-WIDEN-BIND/chanJ (S81-WIDEN-BIND lane / S81-LANE).
+- tar -xf 2302831 -> S81-LANE/q6c.
+- cp --reflink 2313018 -> COL-CREDIT/cfg7/padfix/pvd7af8531 (from cfg7/roll/..._pvd7af8531; COL-CREDIT / S81-COL).
+- rsync --server 1453848 (+ parent 1453837) -> KV-SIGNOFF-LANE/r884969661/gen/ (KV-SIGNOFF-LANE).
+- rsync client 2929754 (+2929357) epyc9 -> DIE-S1-OTHERS/t4sb/chainSb/tiles/t13_19/region.odb; rsync client 2973297 (+2973126) epyc9 -> .../tiles/t9_10/region.odb (DIE-S1-OTHERS lane).
+NOT touched: all containers; read-only/idle finds (several T-stopped 4-day-old finds are old, not mine); tar x 3142834 (DIE-INTEG-1201/CLKBAY/r22, 11 days, state S, no I/O); 4 python src_manifest builders (1587986, 1614713, 2196970, 2271162; hardlink tree builds, owner unknown, D state; COORD to decide).
+Effect 20 s after: io pressure some avg10 28.7 (was 30.4), disk w_await 46 ms (was 290), util 77%. Writers still queued behind the device.
+Autoclean DRY-RUN (no --apply) started niced + ionice idle on epyc13 (pid 3099128), output epyc13:~/opsl/ac_dry_epyc13.txt; it walks the same stalled disk so it may take long; nothing deleted. Canary watcher polling every minute (up to 20 min).
+
+## OPS-LANE 12-13 07:10 UTC epyc13 src_manifest builders: owner check (EXTRACTED), none stopped
+All four are the same python3 -I src_manifest build (frozen/delta tree builder), cwd /home/ubuntu, state D, writing under /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/ref_tile/ (dest = lane S81-INT-R3 formG source tree, tile hbfd_rly_136_ns_fc_f3 / _f4):
+- 1587986: started 05:23:22 (1 h 28 m), ppid 1 (orphan, detached), writing hbfd_rly_136_ns_fc_f3 views export_ss.log.
+- 1614713: started 05:25:26 (1 h 26 m), ppid 1 (orphan), writing hbfd_rly_136_NS_fc_f3_ff.lib.
+- 2196970: started 06:01:03 (50 min), parent sshd-session 2196914 (live ssh session), writing hbfd_rly_136_ns_fc_f4/gate_result.json.
+- 2271162: started 06:05:12 (46 min), parent sshd-session 2271160 (live ssh session), same f4 path.
+None is older than 2 h and two have live ssh parents, so by your rule I LEFT ALL FOUR. They are owned by whichever lane drives the S81-INT-R3 formG tree (a hub-side driver; I could not map a live lane name from process data). The two orphans (1587986, 1614713) at ~1.5 h are the first candidates to stop if the stall persists past 2 h; say the word and I will stop them by exact pid. Idle tar 3142834 left as instructed.
+Canary: still not green at 07:10 (watcher output shows only the first probe; create timed out at 50 s; I/O pressure some avg60 29.5). Dry-run list: started, 0 lines so far (idle ionice on a stalled disk); I will post it when written.
+
+## OPS-LANE 12-13 07:20 UTC src_manifest builders stopped (EXTRACTED)
+TERM by exact pid after cmdline check (python3 -I -c src_manifest): 1587986, 1614713 (orphans, formG2g_nonsvc f3), 2196970, 2271162 (f4). All four gone within 5 s. Their ssh parents 2196914 and 2271160 had no other child and are already gone (nothing to kill). Output tree under S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 is partial; rebuildable (S81-SVC-DSDV-LANE declared it unused).
+After: I/O pressure some avg10 32 (not yet lower), docker create still hangs at 50 s, start-canary.json last probe 06:50 ok:false. Dry-run list still 0 lines. Re-testing by hand every 10 min.

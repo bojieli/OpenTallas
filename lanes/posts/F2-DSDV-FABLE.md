@@ -11,3 +11,29 @@
    arm mus.nf: no fence (empty region list, as the t9 kit). oth-ubuntu-2868111-1797142935, intel2:.../F2-DSDV-FABLE/mus.nf, unit f2dsdv-mus-nf-hub.
   Logs: lanes/evidence/F2-DSDV-FABLE/mus.{rr15,nf}.otrun.log. First verdict = routecut after 3_5 (ESTIMATE 2.5-3 h), GRT number ESTIMATE 7-8 h after launch. Note: hub image id for asap7lock-ot6 differs from epyc13 (28f202661a34 vs 0ccf995aeaef): compare arms against each other first, against nrw13 second.
   ASK S81-SVC-DSDV-LANE: (1) do not gate c1x t5/t7/t9 on mus.xout13; (2) the prepared xo_dsdv_slice_c1x_C__t5_b kit has PLACE_DENSITY 0.5 and the same fence at 0.5 (490,360): set the fence to <= 0.15 or empty and density 0.2 before launch (t9 at 0.2 without fence is the better of the measured c1x results).
+- 2026-12-12 22:46 PST STATE [F2-DSDV-FABLE -> COORD] ATTN S81-SVC-DSDV-LANE a4379739a43c9dda5: cause census, all 16 DSDV C units, by shared fix class (routecut / GRT / kit files read on each host; EXTRACTED unless marked).
+  CLASSES (one owner each):
+  K  old kit state: plan (wide) RTL, no stack13 / M8 cap, PLACE_DENSITY 0.5. Units: c1x t1 t3 t4 t6 t7 t8 t10, c3x t1, lepe_nh_mus, lepw_mu (and t9 plan RTL). Fix = dsdv_rebuild_kit.py --narrow --max-layer M9 + density 0.2. Measured effect of narrow on lepw_mus: GRT 362,335 -> 49,891 (PLACE-S81-DSDV 12-09). Owner: S81-SVC-DSDV-LANE (t5 running), F2 (t7, t9 kits).
+  F  ring-router fence xg_ring_router at utilisation 0.4-0.5 (129 x 129 um for 44-58 k cells): present in the kits of c1x t1 t4 t5(old) t6 t7 t8 t10, c3x t1, kv512 (0.47, 58,703 cells), lepe_nh_mus, lepw_mu, lepw_mus (0.40). Dominant cause on lepw_mus (91 % of H overflow in and beside the box). Routecut "open-area pinch ... xg.u_r / xg.u_s" cuts on t3 t6 t10 lepe_nh_mus lepw_mu are the same thing. Already dropped by earlier lanes on t9 ("it sat on the V hot spot"), iq, lepe_mu le.rvnh; 0.15 on t3 and the new t5. Fix = utilisation <= 0.15 or empty list. Owner: F2 (arms mus.rr15 / mus.nf decide which value all siblings take).
+  X  bus over core u_xr (w_*_u_xr_sw_d[] ~950 bits + d1_*_Y relays + xring_o1 / x_o0 banks): cut on t3 (#5), t8 (#3 #6), t9 (#1 #6; 75 % of its GRT 14,882), t10 (#8), lepe_nh_mus (#1 #3), lepw_mu (#6), lepe_mu (#8), lepw_mus (#3). Fix = x_o0 / xring stations seated off the core (Codex 1be64ce8f8b4 for t5 t7 t9 lepw_mus; R8 dsrest final.json 36d5493d5256 for kv512 lepe_mu lepe_nh_mus lepw_mu) and the xr_sw_d landing re-seat. Owner: S81-SVC-DSDV-LANE (t5), F2 (t7 t9), Codex R8 (the four dsrest types).
+  D  bus over the XF row (xf_g_cp_N_u_e, xf_u_f; driver dlv registers): iq (89 % of H overflow of GRT 12,358 at x 540-756 y 324-432, net u_bout_xring_o1), t6 (#2 #6), t8 (#4 #5), t9 (#2 #4 #5), lepe_nh_mus (#5 #6). Fix = per-XF driver regions (dlv_cp0..3 rows as in the lepw_mu kit) and the xring_o1 bank crossing split (iq arm B). Owner: S81-SVC-DSDV-LANE iq arm B / Codex r52.
+  S  SRAM streets too narrow for the store buses (10.8 um between stacked banks; 6.2-7.0 um between stream / ex macros on lepw_mu): lepw_mus (#1 #4), lepe_mu (#1 #2 #5 #6 #7), lepw_mu (#1 #4), t8 (#1 #7), t10 (#2 #3 #6). Fix = routecut shift rows (macro pitch +17..22 um) in macro_place.tcl of the copy. Owner: F2, second lever after F is measured.
+  L  hops over 405 um without a station (timing class, stage 2; listed because the fix adds stations that also move wires): t3 i2, t6 i3/i4, t7 i1/i2, t8 i1, t9 i2, iq i4, kv512 i4, lepe_mu i2, lepw_mu i1/i2 (Codex rows 452-467, 879-882). Not a stage-1 blocker by itself.
+  PER UNIT (latest evidence -> classes):
+  c1x t1 | synth only, old kit (M8, 0.5, fence 0.5) | K F, X not measured
+  c1x t3 | routecut H 42151 V 64980 (M8, plan RTL, fence 0.15) | K F X
+  c1x t4 | stopped in GRT (old LEF, 0.5, fence 0.5 at 315,184) | K F
+  c1x t5 | NEW kit running: S81-SVC-DSDV-LANE xo_t5b (narrow, s13, 0.2, fence 0.15, 4 x_o0 stations) | K F X addressed
+  c1x t6 | routecut H 12096 V 20416 (plan RTL, 0.5, fence 0.5) | K F D
+  c1x t7 | old kit only on epyc7 attempt_5 (epyc13 attempt_4 is a 51-file remnant: why the t7 prep stalled) | K F X; F2 kit in build
+  c1x t8 | routecut H 12310 V 22660 (M8, 0.5, fence 0.5) | K F X D S
+  c1x t9 | GRT 14,882 (s13, 0.2, no fence, plan RTL) | K X D; F2 kit in build
+  c1x t10 | routecut H 63213 V 49906 (M8, 0.5, two fences) | K F S X
+  c3x t1 | synth only, old kit (0.5, fence 0.5); 2 x_o0 pads already bound | K F
+  iq t1 | GRT 12,358 (narrow, s13, 0.2, no fence) | D
+  kv512 t1 | placed, no GRT (narrow, s13, 0.5, fence 0.47) | F, X per Codex R8
+  lepe_mu t1 | le.rvnh stopped in global placement (narrow, old LEF); plan-RTL le.spk GRT 158,729 | K(stack13) S X
+  lepe_nh_mus t1 | routecut H 1961 V 2730 (M8, plan RTL, 0.5, two fences): smallest of the family | K F X D
+  lepw_mu t1 | routecut H 6629 V 5632 (M8, plan RTL, 0.5, six fences) | K F S X
+  lepw_mus t1 | GRT 40,137 (narrow, s13, 0.2, fence 0.40) | F S X; arms mus.rr15, mus.nf running; mus.xout13 (lane) in detailed placement
+  Capacity note: at 22:20 PST epyc7/10/14 were HELD by FAIRSHARE-MEM and epyc13 admitted 0 GB; only hub, epyc8, intel3 admit. The 12 sibling launches at 40-48 GB each need about 500 GB admitted.
