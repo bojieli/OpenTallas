@@ -4597,3 +4597,4 @@
 - 2026-12-12 20:47 PST FLEET epyc8 scratch2 free 162 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-12 20:48 PST FLEET epyc7 MemAvailable 50 GB < 150: PAUSED 137bf00e41d4 dpkit-cbf_q00_s2-2301298 4.3 GB started 2026-12-13T04:16:43.87170057Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:49 PST FLEET watch: epyc7 MemAvailable 4.1% (line 10%, level 2). Top 3 by memory: 72 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;55 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006;53 GB /so_182591_pg_40357 paused=false oth-ubuntu-1970267-1797061080; No action by me.
+- 2026-12-12 20:50 PST FLEET epyc8 disk 20:50 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
