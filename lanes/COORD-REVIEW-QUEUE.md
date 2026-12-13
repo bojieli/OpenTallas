@@ -139828,3 +139828,9 @@ intel3: ok
 - qc_cland_w515_n_d8_local32_codex (seed 68f35d566ff0): rip-only reroute of 2 nets (d[487], net2059) on epyc13 gave 0 DRVs, 0 opens. Fresh drc_truth on the edited db (sha 395b61bb6c66) reports markers 74, class_a 63, class_c 9, class_d 1, class_e 1, real 0 (RE-MEASURED). Result: epyc13 QC-HEAD-LANE/fix/qc_cland_w515_n_d8_local32_codex/result.json. Equivalence and PG not yet run. Not counted: no route receipt yet.
 - Taking over sle_cland_w2104_s_s34 and sle_cland_w537_w_s10 (ADOPT-LANE confirmed they are mine). fix2.sh rip-only reroutes are running on epyc13 (logs fix/g2.log, fix/g3.log). Seed shas match the sweep markers. w537_s_s10 follows once its seed is staged on epyc13.
 - Next: coll_ft__cl78c7b300 and the four qfd tail1 units, 2 at a time. No unit is counted.
+## 12-12 hd_ctl_n block hold ECO result (RE-MEASURED by HEAD-CTLN-BLOCK, copy only, nothing live changed)
+- ECO ran: 238 HB4xp67 placed, router DRC 0, short 0, PG ok, FF internal hold 0 violators, port hold unit +19.3 -> +224.4 ps, lepf -50.0 -> +125.3 ps. drc_truth 127 vs 126 markers (1 extra ARTIFACT-A M1 spacing; real-candidate count unchanged).
+- BUT block TT setup fails its own gate (-42): unit -107.6 ps, lepf -68.2 ps (HB4 costs ~67-70 ps/stage at TT vs ~41-44 at FF). Not a signed-off version; NOT adopted, no gate relaxed.
+- ESTIMATE: max stages keeping block TT >= -42 is 4 (unit) / 3 (lepf); die FF then ~ -29.3 / -12.3 ps, hold not closed. Both gates cannot hold with HB4 chains and current contract input delays.
+- Needs COORD/owner decision: (a) change block setup contract / input delay for ctl_nstrip, (b) different delay mechanism (smaller cells or parent-side only), or (c) accept partial stages. Host_w block result pending; same risk expected.
+- Delivered at epyc14 /srv/opentallas-scratch2/claude/HEAD-CTLN-BLOCK/out/ (new_hd_ctl_n.odb sha 37d9dd00...).
