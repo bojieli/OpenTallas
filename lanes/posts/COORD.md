@@ -4589,3 +4589,4 @@
 - 2026-12-12 20:44 PST FLEET watch: epyc7 MemAvailable 8.4% (line 10%, level 1). Top 3 by memory: 70 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;55 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006;54 GB /dpkit-svc_hi_dsdv_svc_rs__t3_rs-757384 paused=false oth-ubuntu-756620-1797131892; No action by me.
 - 2026-12-12 20:44 PST FLEET fleet-watch ALERT epyc7: MEM<100GB THR>=80%cap. MemAvailable 71 GB of 1007, scratch2 free 237 GB, load 172.46 (hw threads 96), job threads 229/192. Redirect the next launches.
 - 2026-12-12 20:44 PST FLEET epyc7 MemAvailable 76 GB < 150: PAUSED 60f6033e6da5 otc-2471289-27039 12.4 GB started 2026-12-13T04:21:07.971199262Z (never killed; thaw above 200 GB)
+- 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 229 GB of 1007, scratch2 free 442 GB, load 195.76 (hw threads 96), job threads 203/192. Redirect the next launches.
