@@ -1256,3 +1256,4 @@ time	die	class	state	posted	text
 2026-12-12 09:42:20	autopilot	TICK-DEAD	alert	yes	[PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 08:13:27 (89 min; no launch or classify meanwhile) running tick started 09:41:13, last mark 'after geom'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 2026-12-12 22:05:14	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
 2026-12-12 23:01:41	s81_head	NO-PROGRESS	alert	yes	NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); DIE-OFF x1; NO-LAUNCH x9
+2026-12-13 09:43:30	qwen_compute	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_compute: 14 eligible rows, 0 KIT-WAVE LAUNCH for 1390 min (last 10:33) and 0 private-spec launches for 60 min (last none in window); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; DIE-OFF x1; NO-LAUNCH x1
