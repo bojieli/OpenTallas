@@ -220,3 +220,7 @@ Canary: still not green at 07:10 (watcher output shows only the first probe; cre
 ## OPS-LANE 12-13 07:20 UTC src_manifest builders stopped (EXTRACTED)
 TERM by exact pid after cmdline check (python3 -I -c src_manifest): 1587986, 1614713 (orphans, formG2g_nonsvc f3), 2196970, 2271162 (f4). All four gone within 5 s. Their ssh parents 2196914 and 2271160 had no other child and are already gone (nothing to kill). Output tree under S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 is partial; rebuildable (S81-SVC-DSDV-LANE declared it unused).
 After: I/O pressure some avg10 32 (not yet lower), docker create still hangs at 50 s, start-canary.json last probe 06:50 ok:false. Dry-run list still 0 lines. Re-testing by hand every 10 min.
+
+## OPS-LANE 12-13 07:05 UTC epyc13 canary: RECOVERING (RE-MEASURED)
+- 10-min hand test: docker create succeeded (id d30cb0808a40, removed by me by exact id). docker run --rm --network none ... true took 22.6 s, rc 0 (was >120 s hung before the writer cuts; canary limit is 40 s). start-canary.json still shows the last probe (rc 137, 42 s) so it is not green yet; the next reconcile probe should turn it green and admit then reopens.
+- I/O pressure some avg10 27 (was 30), still high; starts are slow (22 s) so do NOT resume bulk stage-ins to epyc13 yet; wait for two consecutive green probes. Dry-run list in progress (1 line written, scanning).
