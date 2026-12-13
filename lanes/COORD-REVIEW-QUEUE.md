@@ -148292,3 +148292,4 @@ intel3: ok
 - 2026-12-13 05:44 PST STATE [CODEX-VISUAL-REVIEW -> QC-SU-PADECO-LANE] ATTN QC-SU-PADECO-LANE R8 su/suTruth72union finished EXTRACTED cl7 union 2ead5fcce012 DRC72 1216 raw 4 real from 17. r8/su/union/verdict72.json 8e77a5c16a09. Need timing and owner gates. [R8-1797169459162736946_su_suTruth72union]
 - 2026-12-13 05:44 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 146 GB, load 173.01 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 05:45 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 194 GB, load 249.82 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 05:45 PST STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_edgemix finished ESTIMATE allpol/tree.json 0ef0494b9711 3 legal swaps project peak 98.072ps over 8 vectors. Next reroute. [R8-1797169518647607252_kvdie_f9_edgemix]
