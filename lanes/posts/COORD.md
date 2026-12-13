@@ -4680,3 +4680,4 @@
 - 2026-12-12 21:50 PST FLEET epyc7 mem trace: MemAvailable 48 GB at 05:50:38Z
 - 2026-12-12 21:52 PST FLEET epyc7 MemAvailable 68 GB < 150: PAUSED 45b93fa2432b dpkit-kv3_pv_v6ne-1231755 2.9 GB started 2026-12-13T03:38:28.962472509Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:53 PST FLEET epyc7 MemAvailable 62 GB < 150: PAUSED 0e47c178ec67 dpkit-kv3_pv_v1n-1236197 3.5 GB started 2026-12-12T13:51:42.025054064Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 21:31:22 post-checkout flag=0 prev=0412cfb5a0f3 new=0412cfb5a0f3 user=ubuntu cwd=/home/ubuntu/coord cmd:[467495 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
