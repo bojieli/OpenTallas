@@ -28,3 +28,5 @@
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-12 23:05 PST DIED [PLACE-S81-LEAF] ot-run oth-ubuntu-3081572-1797144991 on civil-redfish: rc=2 after 531 s, ended 07:05:14, log /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/kit --hosts epyc10 --stage /srv/opentallas | class=DESIGN-FAIL cause=OT-ACTION DECLARED-FAIL kit_rtl: rc 2 inside the declared sandbox (possibly an undeclared input); re-running p
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-12 23:11 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-3708677-1797143475 on tolerant-swine: rc=0 after 2429 s, ended 23:11:35, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212/bind.log, cmd: --mem 64 --threads 8 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212 -- bash /srv/opentallas-scratch2/claud
+  [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
