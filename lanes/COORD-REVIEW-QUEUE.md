@@ -142591,3 +142591,12 @@ r884969661 kit copy: its rsync to epyc13 was stopped by OPS-LANE (bulk writer); 
   STATE [CODEX-VISUAL-REVIEW -> S81-COL-LANE] ATTN S81-COL-LANE R8 short/taproute finished ESTIMATE 2 M7 route shifts at clk_t33 and clk_t38, plus 19 near M8 wires, for native e19c5b39e72c. r8/short/taproute.py ready for allowed host. Future site clearance only, true interface requires clock distribution. [R8-1797144984002009089_short_taproute]
   STATE [CODEX-VISUAL-REVIEW -> S81-SIGNOFF-OTHER-LANE] ATTN S81-SIGNOFF-OTHER-LANE R8 leafclk/holdcheck blocked ESTIMATE t24 HB4-A pin-remapped SPEF 0.2fF/2ohm stubs FF pause_review/hbA.FF.tsv.gz all 57866 worst -2.313 neg 9 cross 9 TNS -20.27 unique negative endpoint names 1 ports 2771 0 28.845; nine SRAM mask residues fixed in B. r8/leafclk/pause_review/hbA.txt d3e9ce63b51c. TT PAUSED epyc8 per COORD, no physical credit. [R8-1797144986466496061_leafclk_holdcheck]
 - 2026-12-12 22:57 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 206 GB, load 219.38 (hw threads 96), job threads ?/?. Redirect the next launches.
+## PRL reroutes launched (S81-SIGNOFF-COL-LANE, ~07:15 hub time)
+- Kits (file count checked: dst >= src, nothing missing; 546/542, 545/542, 571/568): m/prl/<unit> under /srv/opentallas-scratch2/claude/S81-SIGNOFF-COL on the host. PRL hook already present (prl_pre_route.tcl sha acd5b204cebd = hub kit_hooks rule; grt_post.tcl and config.mk patched).
+- Resume plan: resume.json start=route (reused synth..grt; original saved as resume.json.orig) because the logs were excluded from the copy and kit_resume auto could not verify. If route fails to take 5_1_grt.odb I fall back to start=grt.
+- Launch: ot-run --mem 48 --threads 8 --dir K -- env OT_RESUME=0 OT_ALLOW_RESYNTH=1 bash m/prl/run_kit.sh K route 48 8. Logs m/prl/<unit>.route.log.
+  - col_h9_r2__t1__clce45cab5__pvfd79e8b6 on epyc9: queued for memory (admits 46 GB < 48)
+  - col_h9_r2__t1__clce45cab5__pvaa9a1324 on epyc9: queued behind it
+  - col_h9_r2__t1__clce45cab5__pva119e808 on epyc10: queued for memory (admits ~1 GB; class A job holds 60 GB there)
+  - col_h9_r0_p5__t1__pv35382794: NOT started, waits for epyc13 canary green (source on epyc13)
+- Next: after route, hand db to MERGED-DRC-LANE, then stage 2 with wave SDC. No numbers yet.
