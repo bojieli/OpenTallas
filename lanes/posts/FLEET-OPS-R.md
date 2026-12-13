@@ -3522,3 +3522,13 @@
 - 2026-12-12 23:05 PST HOST-REPORT 2026-12-12 23:05 | tolera L186.05/112 units0 free182G | loved- L202.51/96 units42 free204G | outgoi L82.28/96 units63 free90G | renewe L229.04/96 units62 free216G | civil- L250.26/96 units57 free554G | mighty L192.65/96 units67 free744G | exact- L189.57/96 units50 free364G | helped L233.67/112 units56 free185G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-12 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 85/224 thr, free 4, load 101, 398 GB;epyc7: OFF;epyc8: OFF;epyc9: OFF;epyc10: OFF;epyc13: OFF;epyc14: OFF;intel3: OFF; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-12 23:09 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-HG-REBUILD on intel3 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-13 00:01 PST FLEET HOSTS TABLE 2026-12-13 00:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 42 / 1007 | 227 | 184.90 / 96 | ? / ? | MEM<100GB
+  epyc8 | 418 / 1007 | 125 | 136.57 / 96 | ? / ? | -
+  epyc9 | 97 / 1007 | 141 | 254.18 / 96 | ? / ? | MEM<100GB
+  epyc10 | 105 / 1007 | 404 | 288.76 / 96 | ? / ? | -
+  epyc13 | 144 / 1007 | 721 | 155.25 / 96 | ? / ? | -
+  epyc14 | 152 / 1007 | 295 | 187.51 / 96 | ? / ? | -
+  intel3 | 70 / 1007 | 90 | 230.66 / 112 | ? / ? | MEM<100GB
+  intel2 | 230 / 1007 | 174 | 165.17 / 112 | 85 / 224 | -
