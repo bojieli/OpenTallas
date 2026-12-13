@@ -143240,3 +143240,13 @@ Per host now (RE-MEASURED, free=MemAvailable GB, declared/charged sum = physical
   STATE [CODEX-VISUAL-REVIEW -> S81-DIE-LANE] ATTN S81-DIE-LANE R8 s81die/q9stored21 finished EXTRACTED R21 c132cf1fc4273f0ae0be2df005ef1ee7dc1f089eb2630cfded0f211e890d24f8 ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/s81die/R21.json. 734 stored service relays moved across nine types, 0 nominal clearance or parent-hop failures on 12 RS types, builder instance + hop records invariant. Next canonical placement offsets. [R8-1797146648598824020_s81die_q9stored21]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 rs8/rs8reset18 finished ESTIMATE R20 6124/6124 generated reset centers ≥4.212um clear, 351/351 active ≥2.052um. T3/T6 inherited cland_rstart_out M7 centers over HCORE. /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/rs8/strictprep/reset20.json SHA 8efe1d40f1cd12d1ca43437380704682cf87f75069642612f9f08d60f510fdd8. Next test pin-only move and inspect LC dependency. [R8-1797146659571192947_rs8_rs8reset18]
   STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 kvdead/HUBC_slotlp8 blocked EXTRACTED ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/kvdead/hub/replay10/launch.log 5d1abb02731551a62c0f93b288c87502eee4ad7dd3b4158979ceaf47472fa2ba ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3421212-1797146656 after 1 s cp: cannot stat '../../../../r6/hubc/repaired.odb': No such file or directory ot-run: RAN on epyc8 (unit oth-ubuntu-3421212-1797146656): exit 1 ot-run: SPILL: outputs copied back epyc8 -> intel2; RAN on epyc8: exit 1 ot-run: SPILL: dropped the stage copy /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/kvdead/hub/replay10 ; hold DB. [R8-1797146667736975213_kvdead_HUBC_slotlp8]
+- 2026-12-12 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 148G; epyc14 96% 348G; epyc9 98% 165G; epyc10 94% 490G; epyc7 97% 251G; intel3 96% 139G;
+# UNIT-FAIL 2026-12-12 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: oth-ubuntu-1784275-1796882699.scope,oth-ubuntu-2240226-1797071175.scope
+epyc9: ok
+epyc10: oth-ubuntu-1267622-1797141486.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
