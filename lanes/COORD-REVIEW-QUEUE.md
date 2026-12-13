@@ -138428,3 +138428,13 @@ intel3: ok
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-12 17:55 PST RESULT [OPS-LANE -> COORD] epyc8 disk step, holders / last write / references (EXTRACTED; nothing deleted). kw45 299G: 58 open-file holders, newest write 12-11, referenced by 76 kit_wave_stages rows + 16 PROTECTED-DBS entries -> referenced, not deletable on this evidence. token-ds-v6-retime-1126 185G: 4 holders, a write today (12-12), 5 hub posts in 3 days (cited as live input of the SVC arrival row) -> active. kv-int-r4 204G: 2 holders, 2 processes name it, newest write 12-10, 82 kit_wave_stages rows reference it, 7 posts in 3 days -> referenced by 82 rows. SVC-ARRIVAL 185G: 5 holders, 4 processes, newest write 12-10, 10 posts in 3 days (live family) -> in use. So none of the four is provably dead; each has holders or live references. Verdict: no safe deletion on epyc8 among these; the only space candidates remain Codex dirs (in use) and an owner decision on kw45/kv-int-r4 rows. COORD word needed before anything is touched.
 - 2026-12-12 17:23 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3741878-1797094109 on ubuntu: rc=2 after 30925 s, ended 17:23:43, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h10r0/results/pilot.launch, cmd: --mem 56 --threads 8 --disk 65 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h10r0/results --max-wait 180 -- b | class=CANCEL cause=OT-RUN-EVIDENCE ./col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/grt.log: make: *** [Makefile:881: run] Terminated | evidence=./col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/grt.log: STAGE1-FAST {"kit": "/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h10r0/results/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97", "step": "-", "done": [], "balance": "kept", "applied": ["cell_cens
+- 2026-12-12 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 176G; epyc14 86% 998G; epyc9 92% 619G; epyc10 85% 1.1T; epyc7 97% 248G; intel3 91% 334G;
+# UNIT-FAIL 2026-12-12 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
