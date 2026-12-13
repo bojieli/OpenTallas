@@ -149295,3 +149295,4 @@ G. S81-COL-LANE asked about epyc9 for read-only COL3 reads: replied (epyc9 disk_
  exact-sole status_age_s 18 pid 2810974 want 3 held 3 absent 0 not_held []
  helped-puma status_age_s 14 pid 3513536 want 10 held 10 absent 0 not_held []
 - 2026-12-13 07:18 PST FLEET watch: epyc9 MemAvailable 5.8% (line 6%, level 1). Top 3 by memory: 55 GB /prd-s2eco-dp_slw_su_c__cl19bb38ef-3149016 paused=false oth-ubuntu-2555075-1797097843;48 GB /prd-s2eco-dp_ot_s81sl_leaf__t41-206825 paused=false oth-ubuntu-2662375-1797073650;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t43-4070870 paused=false oth-ubuntu-991011-1796950829; No action by me.
+- 2026-12-13 07:18 PST HOST-UP epyc14 after 7 min
