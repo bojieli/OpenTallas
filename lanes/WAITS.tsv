@@ -1,13 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-06 04:33:22	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:route	124	1820	yes	-
-2026-12-06 04:35:59	tolerant-swine	DSDV	kit	/srv/opentallas-scratch2/claude/DSDV/d1/kit/gen/dsdv_slice_c1x_C__t9:cts	124	1850	yes	-
-2026-12-06 04:39:53	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_su_c_1205093553/gen/sle_su_c:route	124	1817	yes	-
-2026-12-06 04:40:52	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_ctl__cla4f6f12f_1205095521/gen/sle_ctl__cla4f6f12f:grt	124	1818	yes	-
-2026-12-06 04:45:37	tolerant-swine	HEAD-CTL-SHIFT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-CTL-SHIFT/hd_lep0N_h_v4a0/gen/hd_lep0N_h:grt	124	1822	yes	-
-2026-12-06 04:51:31	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:cts	124	1821	yes	-
-2026-12-06 04:52:50	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl92142dac_1205091940/gen/slw_su_c__cl92142dac:route	124	1818	yes	-
-2026-12-06 04:56:02	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:grt	124	1817	yes	-
-2026-12-06 04:57:24	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl19bb38ef_1205091859/gen/slw_su_c__cl19bb38ef:route	124	1817	yes	-
 2026-12-06 05:03:40	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:route	124	1818	yes	-
 2026-12-06 05:06:50	tolerant-swine	DSDV	kit	/srv/opentallas-scratch2/claude/DSDV/d1/kit/gen/dsdv_slice_c1x_C__t9:cts	124	1850	yes	-
 2026-12-06 05:10:11	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_su_c_1205093553/gen/sle_su_c:route	124	1817	yes	-
