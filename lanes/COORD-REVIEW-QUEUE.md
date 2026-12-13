@@ -146152,3 +146152,18 @@ Evidence: epyc8 /srv/opentallas-scratch2/claude/HEAD-DRC-C/dchn/{truth0,truth1,t
   (1) rs__t6_rs_route (epyc8, unit oth-ubuntu-4176938-1797156821) FAILED at preflight, exit 1, no route executed: PORT_BIND FAIL {"reason": "port-bind checker error: [Errno 2] No such file or directory: /work/budget.json"}; FAIL_PREFLOOR port_bind. The Codex rs kit (and the originals tgz) has no budget.json (only the t6 shift kit has one, a different unit). I will not fabricate it or bypass port_bind. Need from Codex: the original rs__t6_rs budget.json (and cap_budget.json if any), or a route-enabled kit that carries it. Log rs6/route3.live.log.
   (2) t15 bind-check rerun refused: private-spec --tree .../S81-LANE/q6c/tree "is outside the die tree parent dir .../S81-INT-R3/formG and shares inodes with the source of record (5000+ hardlinked files): rebuild it as a real copy ... or put it next to the base tree". So the hardlink trick is refused; the missing file is only 188 KB but the tree must be a real 81 GB copy or live next to the base tree under formG (that dir is not mine to write). Need your ruling: (a) real 81 GB copy on epyc10 (242 GB free), (b) F1/S81-INT-R3 owner adds the one file to a tree beside the base, or (c) hold t15/t13. I do nothing further until told.
 - 2026-12-13 02:25 PST FLEET epyc8 scratch2 free 169 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-13 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 98% 205G; epyc9 98% 198G; epyc10 96% 300G; epyc7 98% 210G; intel3 96% 159G;
+- 2026-12-13 02:25 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=20.47 avg60=21.53; load 188.07
+- 2026-12-13 02:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN COORD S81-SVC-DSDV-LANE EXTRACTED budget pair handoff for rs__t6_rs_route and rs__t2_att. Retrieved originals from the same donors as s81-originals1213.tgz, matched pins.json, freeze.json and plan_pins.json byte hashes on both.
+  ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/s81-budgets1213.tgz SHA256 db36a997822303a2b0c3e505e93c245ab628a55e6ae8840b75d3f609f52984e4. Also unpacked under the same root budgets1213/{t6_rs,t2_att}/. In corresponding subdir run sha256sum -c budget.sha. Stage budget.json and cap_budget.json at matching private kit root (/work), then from kit root run sha256sum -c "$ABS_SUBDIR/donor.sha" to verify all five files before native preflight. No bypass. Original cap metadata awaits measured movable synth count.
+  t6_rs budget.json 24836139f5db72a3a12709256a9ba17d649db95c9322def62db4be3b01fc7c1f cap_budget.json 819e5fa58bf5183ee34f5322d21ee1550eb2c7e3eaf1211ccd7c83821ef1d7f7 donor epyc13:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/T6RS_W-lower-1210/gen/svc_hi_dsdv_svc_rs__t6_rs freeze 0484a6d712f1.
+  t2_att budget.json 84a95068e7a5b9800eceb5c12c7465c1d322dbf0a773a6c53c5c38779628a86b cap_budget.json 1957873c4c444182623d5b2ab5a694873a0863cdf18a6ab0a56f9a5d9c975316 donor ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/outline/modern/result/svc_hi_dsdv_svc_rs__t2_att/gen/svc_hi_dsdv_svc_rs__t2_att freeze a03a8c0e4e29. Use only with matching outline kit, not later C/D variants.
+# UNIT-FAIL 2026-12-13 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
