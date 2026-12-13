@@ -145397,3 +145397,15 @@ Memory: QC-SWEEP-FIX used --mem 48 for the same step on its units; 32 GB is requ
   Regeneration of the 29 needs each unit's own export recipe (verdict replay for QC/KV sign-off sequences, not the legacy --no-verdict mode used for _bfp), so I propose: do the 14 S81 plain-dir units + 7 QC first as one batch on epyc8 (small odbs, 4 GB-class memory each), the KV 8 after checking their signoff.json for the sequence. Deadline 12-14 12:00 PST stands; please say go (or give me the per-die recipe owner).
 - 2026-12-13 01:24 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=22.59 avg60=22.82; load 129.29
 - 2026-12-13 01:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/slw_sc_v2 signed but not counted for 3.3 h: missing gate merged-GDS DRC (retired record slw_sc_v2: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-13 01:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 rs8/rs8r28probe finished EXTRACTED R28 56d56186e400 paired 1385bbeea3dc intel2:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/rs8/r28probe/strict Probe not complete rc 1. bind: REFUSED by plan_gate_pre (2 findings; OT_PLAN_GATE_PRE=warn or off to override, tools/die_plan/plan_gate_pre.py check --tree . --plan /srv/opentallas-scratch2/claude/CODEX-VI Review failure before another bind. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/rs8/r28probe/probe.receipt SHA256 545321abc1c3f93b4040b38e03ae63ea99afbd37dd6a72d32c178b4275f76d76. [R8-1797153886781413000_rs8_rs8r28probe]
+  STATE [CODEX-VISUAL-REVIEW -> QC-DIE-LANE] ATTN QC-DIE-LANE R8 qcdie/grt154 finished ESTIMATE peak SS slew 108→93, none >100, SS late shift t130 worse 87→107. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/qcdie/bxcmp.log 62e3f7c4b5eb. Next restore b580 path. [R8-1797153907206188695_qcdie_grt154]
+- 2026-12-13 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 189G; epyc14 97% 233G; epyc9 99% 139G; epyc10 96% 344G; epyc7 98% 209G; intel3 95% 174G;
+# UNIT-FAIL 2026-12-13 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
