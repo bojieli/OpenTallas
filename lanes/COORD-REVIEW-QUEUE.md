@@ -140322,3 +140322,5 @@ intel3: ok
 - 2026-12-12 21:26 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED 6ee2b1397d81 dpkit-kv3_pv_v3n-3880647 59.4 GB started 2026-12-13T02:30:32.067358338Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:26 PST HOST-UP epyc13 after 5 min
 - 2026-12-12 21:27 PST FLEET epyc7 mem trace: MemAvailable 84 GB at 05:27:06Z
+- 2026-12-12 21:28 PST HANDOVER [FAIL-ROUTE-1115 -> QC-DIE-LANE] FAIL-CLASS f6f8584378 owner QC-DIE-LANE qwen_compute/waiter RESULT FAIL: open 9490 min, owner chain QC-INTEGRATOR > QC-STAGE > QC-HEAD-LANE > QC-DIE-LANE: QC-DIE-LANE@22:45. You inherit this class from QC-HEAD-LANE: post RESULT or ACK naming f6f8584378 within 30 min. NEEDS-LANE already went to COORD; no second one.
+- 2026-12-12 21:28 PST HOST-UP epyc13 after 6 min
