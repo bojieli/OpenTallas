@@ -150804,3 +150804,5 @@ intel3: ok
 - Copy to epyc7: rsync crawled at 85-217 KB/s (not CPU, not disk: unclear; ssh path gives ~10-13 MB/s), so I killed my own rsync pids 2629952/2629960 and 3660010 plus its ssh child, and switched to `tar --exclude=s2close | ssh epyc7 tar -x` (13 MB/s, ~40 min for ~31 GB) into epyc7:/srv/opentallas-scratch2/claude/KV-LANE/hg3_r838. Verification (file count + sha256 of 6_final.odb on both sides) follows when it ends. Neither side will be deleted (COORD).
 - v7 strap-trim (epyc9, unit oth-ubuntu-3738084-1797185130): TRIM step done, 4 boxes re-created (TRIMMED 4: y 66.684 -> 66.770 on the four VSS M5 straps); short rescan of trim.odb running.
 - Seen on epyc10: a container dpkit-kv3_hg_v1p5-910185 (20 h old) exists; COORD said hg_v1p5 is not built, so another lane owns a hg_v1p5; my hg_v1p5 unit (oth-ubuntu-3112135-1797184698) is a private probe, name clash to resolve.
+- 2026-12-13 11:40 PST FLEET epyc8 disk 11:40 PST: 98% used, 212 GB free
+- 2026-12-13 11:40 PST FLEET epyc14 scratch2 free 140 GB (< 600): T3 + the 851-tile cut live there; floor alarm
