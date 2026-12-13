@@ -5027,3 +5027,4 @@
 - 2026-12-13 04:48 PST FLEET epyc8 scratch2 free 173 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 04:48 PST FLEET hourly rt/current promotion: c752816158ad -> 1a70f26f9c15 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-13 04:48 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 95 GB of 1007, scratch2 free 175 GB, load 215.50 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 04:49 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 140 GB, load 224.95 (hw threads 112), job threads ?/?. Redirect the next launches.
