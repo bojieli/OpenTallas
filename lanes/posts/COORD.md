@@ -4634,3 +4634,4 @@
 - 2026-12-12 21:16 PST FLEET epyc7 MemAvailable 52 GB < 150: PAUSED 4aaa0b247db0 dpkit-kv3_pv_v8-391333 38.2 GB started 2026-12-13T03:05:13.761988431Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:17 PST FLEET epyc7 MemAvailable 71 GB < 150: PAUSED bb4d7a0e47d8 ap-render-dpkit-kv3_pv_v1n-1236197-3861182 11.3 GB started 2026-12-13T05:16:39.743203659Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:18 PST FLEET epyc8 scratch2 free 153 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 21:19 PST FLEET epyc7 MemAvailable 54 GB < 150: PAUSED f5be208605ec dpkit-kv3_pv_v4n-1182338 38.2 GB started 2026-12-13T03:36:51.922454432Z (never killed; thaw above 200 GB)
