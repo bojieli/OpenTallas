@@ -147409,3 +147409,4 @@ Replication outlook per die (ESTIMATE, on the EXTRACTED facts above):
   epyc14 | 175 / 1007 | 179 | 211.27 / 96 | ? / ? | -
   intel3 | 42 / 1007 | 140 | 213.80 / 112 | ? / ? | MEM<100GB
   intel2 | 263 / 1007 | 135 | 68.61 / 112 | ? / ? | -
+- 2026-12-13 04:03 PST FLEET die-memwatch: intel3 MemAvailable 4% (45 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1249199-1797159423;ot-heavy-exit oth-ubuntu-1543007-1797150576;ot-heavy-exit oth-ubuntu-1798564-1797160551;ot-heavy-exit oth-ubuntu-1960869-1797081379;]; largest resident containers: prd-s2eco-dp_slw_fw_v2__cl8f84514c-546789 42.86GiB;dpkit-cbf_q00_s2-1728887 48.29GiB;prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3584097 57.69GiB;dpkit-kv3_pv-2013867 50.82GiB;dpkit-kv3_pv_v3ne-1962055 49.79GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
