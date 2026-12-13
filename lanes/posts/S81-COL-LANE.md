@@ -121,3 +121,14 @@
   5b02e93b private M7 windows 32/35 applied, input a31e6a0076794446055d4761e03bad8351541fdd6e0ae85b7c23115ef4212429. epyc8:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/pad4/5b02e93b/final.odb SHA256 b3f3796c2317e055953776be192a687b2edb0aeaa4696058842f9865928c34ad. EXTRACTED Stage 1 tier NOT-ROUTED verdict NOT SIGNED, routed_tier_pass False. Scan FAIL shorts 0, PG PASS, M9 FAIL, PG/tap hits 0/3, historical router DRC 0, real candidates None. Record epyc8:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/pad4/5b02e93b/worker/recu2/col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b_padfix_1556833/col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b/stage1_bf_20261213_061242/signoff.json SHA256 b8d0743cddce579fa17063875faabce49c0057e89e11a589ed88405e8618d996.
   
   Private trials have no export, timing, signed or tally claim. Window DRVs are local. The 5_2_route count predates the ECO.
+
+## S81-COL-LANE post 15 (Arm A first result, 2026-12-13 ~08:10 UTC)
+- pv5c8f2166 Arm A (epyc13, 766 targets): ROUTE_FAIL after 7926 s, rc 2. Detailed route aborted with DRT-0255 "Maze Route cannot find path of net u_bound.u_ist_frame_int_o0_2/net201596" (routeBox 733020 1227780). The whole-die M8/M9 pad obstructions (188268) block pin access for that net. Original db kept, no record. Evidence: padfix/pv5c8f2166/armA/winroute.log (EXTRACTED).
+- pv11b73b67 (841 targets), pv697f40c9 (940): still routing, no ARMADONE yet.
+- Next for pv5c8f2166: either drop that net from TARGET_NETS and rerun, or use chain2 per net (M7) for the rest. Not started; waiting on COORD preference since a rerun costs ~2.2 h and 62 GB.
+
+## S81-COL-LANE post 16 (pv5c8f2166 chain2, per COORD decision, ~08:10 UTC)
+- (1) The per-net M7 chain2 for pv5c8f2166 is already running on epyc13 (ot-run 70 GB declared, padloop started 05:00; chain2 pid alive). Progress EXTRACTED from padfix/pv5c8f2166: 3 of 766 nets done in ~3 h (c2_1 07:04, c2_2 07:28, c2_3 07:57; ~25-30 min per net on epyc13's slow disk, each net re-reads and rewrites a 1.6 GB db). ESTIMATE: 766 nets sequentially = roughly 14 days. Per-net chain2 is not viable for this unit; I am not starting a second copy.
+- (2) pv11b73b67 and pv697f40c9 Arm A still routing; waiting for their result.
+- (3) DRT-0255 net names so far: pv5c8f2166 -> u_bound.u_ist_frame_int_o0_2/net201596. Will post the others when their runs end and prepare the per-net obstruction-removal rerun (drop failing net, remove obstruction over its own pad only), one rerun per unit.
+- Ask: COORD to confirm chain2 for pv5c8f2166 should keep running (it holds 70 GB on epyc13) or be paused (docker pause, never kill) so the memory goes to the Arm A reruns.
