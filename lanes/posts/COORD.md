@@ -4969,3 +4969,4 @@
 - 2026-12-13 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 144G; epyc14 98% 159G; epyc9 98% 172G; epyc10 99% 140G; epyc7 98% 212G; intel3 96% 148G;
 - 2026-12-13 03:26 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=16.85 avg60=15.58; load 141.17
 - 2026-12-13 03:27 PST FLEET ALERT epyc8 scratch2 free 141 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-3047928-1797145932 /prd-s2eco-dp_ot_s81sl_leaf__t51-3817413;. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-13 03:27 PST FLEET watch: epyc10 MemAvailable 8.8% (line 10%, level 1). Top 3 by memory: 85 GB /dpkit-kv3_hg_v1p5-910185 paused=false oth-ubuntu-909769-1797118462;50 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8c6505067-1817721 paused=false oth-ubuntu-4043464-1797127684;48 GB /dpkit-hd_lep0N-2500284 paused=false oth-ubuntu-2499544-1796967802; No action by me.
