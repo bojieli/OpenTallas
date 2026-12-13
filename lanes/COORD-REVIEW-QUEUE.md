@@ -150875,3 +150875,4 @@ Conclusion: SIGNED-EXCLUDE line 8 is not cleared by a406e9d4; keep it (this data
   epyc14 | 155 / 1007 | 158 | 152.34 / 96 | ? / ? | -
   intel3 | 204 / 1007 | 76 | 154.73 / 112 | ? / ? | -
   intel2 | 354 / 1007 | 117 | 98.70 / 112 | ? / ? | -
+- 2026-12-13 12:07 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/mask13 finished EXTRACTED D13 28391 maximum net GRT no congestion allowed rc 0 GRT_PASS 28391 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 retained.txt 649d0a8adffbfe969f4b5c90098718a59356a450c574df7ce05ec08c37c259a6 nominated.txt 2c565a4fe32a8ad19e8d57b3725576c7703e00b810ff43e22056ff9fc4f2915d hei_grt.odb ot-run: RAN on epyc10 (unit oth-ubuntu-1734768-1797173535): exit 0 r8/pctap/mask13.log 1a600e1b5aaa7ae2d589c6758c833f42bc594e16ee92a0bfe64f69915cdee792. DRT only after guard. [R8-1797192437514944928_pctap_mask13]
