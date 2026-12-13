@@ -4930,3 +4930,5 @@
 - 2026-12-13 02:25 PST FLEET epyc8 scratch2 free 169 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 98% 205G; epyc9 98% 198G; epyc10 96% 300G; epyc7 98% 210G; intel3 96% 159G;
 - 2026-12-13 02:25 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=20.47 avg60=21.53; load 188.07
+- 2026-12-13 02:30 PST FLEET epyc8 disk 02:30 PST: 98% used, 165 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 02:30 PST FLEET epyc14 MemAvailable 64 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
