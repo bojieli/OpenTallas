@@ -150100,3 +150100,4 @@ intel3: ok
 - 2026-12-13 09:29 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.01 avg60=0.11; load 59.96
 - 2026-12-13 09:30 PST FLEET epyc8 disk 09:30 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 09:30 PST FLEET epyc14 MemAvailable 24 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 09:30 PST FLEET epyc14 scratch2 free 157 GB (< 600): T3 + the 851-tile cut live there; floor alarm
