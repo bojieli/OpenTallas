@@ -635,6 +635,7 @@ S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	merged-deck-not-run	merged deck not r
 S81	col_h10_r1__t1__cl95b37463__pvce76611c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r1__t1__cl95b37463__pve28d14fa	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r1__t1__cl95b37463__pvf724da2a	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h10_r1__t1__cld01bb4ae	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -906,6 +907,7 @@ S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	repair-controls-unproven	clock-rep
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	col_h10_r1__t1__cld01bb4ae	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
@@ -931,7 +933,9 @@ S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	repair-controls-unproven	clock-repair 
 S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	ot_s81sl_leaf__t22	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	ot_s81sl_leaf__t33	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	ot_s81sl_leaf__t46	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	ot_s81sl_leaf__t52	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	router-DRC>0	router DRC 60	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	router-DRC>0	router DRC 2	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
@@ -948,7 +952,9 @@ S81	dsdv_slice_lepw_mus_LP__t2	router-DRC>0	router DRC 8	S81-DSDV	ECO	route-step
 S81	ot_s81sl_kv_leaf__t5	router-DRC>0	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t16	router-DRC>0	router DRC 3	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t25__cl55642d17	router-DRC>0	fresh bare check_drc 594 markers on database 1ed7b1db553d (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
+S81	ot_s81sl_leaf__t33	router-DRC>0	router DRC 74	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t51	router-DRC>0	fresh bare check_drc 821 markers on database f1deca607355 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
+S81	ot_s81sl_leaf__t52	router-DRC>0	router DRC 66	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t53__cl958451dd	router-DRC>0	fresh bare check_drc 1041 markers on database 87f450a0c32f (12-09, RECORDS-HYGIENE; Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t70	router-DRC>0	fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t71	router-DRC>0	fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
@@ -979,6 +985,7 @@ KV	qkd_ectlk_q3	keepout	no bays (built before the bay generator existed): counte
 KV	qkd_hr_core_tx	keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	kv3_hg	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r81da466fe	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1p3__r838481cd7	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r8c662a835	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3b03c7f910768cbe92 and ODB 434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl141fc26e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1023,6 +1030,7 @@ KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built 
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r81da466fe	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1p3__r838481cd7	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r8c662a835	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
