@@ -5256,3 +5256,4 @@
 - 2026-12-13 09:40 PST FLEET epyc14 MemAvailable 60 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 09:40 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 09:42 PST FLEET epyc8 scratch2 free 159 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-13 09:47 PST FLEET ALERT hub scratch2 free 38 GB (under 40 GB).
