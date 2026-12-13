@@ -1,0 +1,1 @@
+- 2026-12-12 23:12 PST DONE [F4-KV-FABLE] ot-run oth-ubuntu-2398579-1797145407 on tolerant-swine: rc=0 after 526 s, ended 23:11:59, log /srv/opentallas-scratch2/claude/F4-KV-FABLE/hgv3/kit/kv3_hg_v3/spec/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/F4-KV-FABLE/hgv3/kit/kv3_hg_v3/work --hosts tolerant-swine --stage /srv/opentallas
