@@ -56,3 +56,5 @@
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-13 00:29 PST DONE [COL-CREDIT] ot-run oth-ubuntu-661702-1797135018 on renewed-glider: rc=0 after 15544 s, ended 08:29:16 env=wave+0, log /tmp/s81col_loop_pvc11684b5.log, cmd: --mem 70 --threads 8 --max-wait 21600 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scr
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-13 00:48 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-156514-1797148606 on civil-redfish: rc=0 after 3086 s, ended 08:48:04, log /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/spec/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/kit --hosts epyc10 --stage /srv/opentallas
+  [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
