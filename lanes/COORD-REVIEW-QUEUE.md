@@ -149425,3 +149425,6 @@ intel3: ok
 - 2026-12-13 07:30 PST FLEET epyc8 disk 07:30 PST: 98% used, 171 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 07:30 PST FLEET epyc14 MemAvailable 88 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 07:30 PST FLEET epyc14 scratch2 free 196 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 07:30 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridfast22 finished EXTRACTED placement IDfast22 1 14177 14177 sets requested swapped max_db_shift. epyc10 pcsetup/whole/fast22/49f0ebfb359fe1606d00fb9c0f848e0df6a934124dbceb6b7a8624df5a4371d1 trial.odb. Next TT FF. [R8-1797175805932340083_pcsetup_pcgridfast22]
+- 2026-12-13 07:30 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 193 GB, load 130.80 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 07:30 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 50 GB of 1007, scratch2 free 150 GB, load 245.78 (hw threads 112), job threads ?/?. Redirect the next launches.
