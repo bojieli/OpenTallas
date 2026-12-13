@@ -138208,3 +138208,6 @@ intel3: ok
 - 2026-12-12 16:51 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 132 GB of 1007, scratch2 free 634 GB, load 173.34 (hw threads 96), job threads 190/192. Redirect the next launches.
 - 2026-12-12 16:51 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 211 GB of 1007, scratch2 free 1135 GB, load 170.11 (hw threads 96), job threads 168/192. Redirect the next launches.
 - 2026-12-12 16:51 PST FLEET epyc7 mem trace: MemAvailable 398 GB at 00:51:57Z
+- 2026-12-12 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-12 16:52 PST: 208 running jobs, PROGRESSING 131, PLATEAU 7, SLOW 15, NO-PROGRESS 2, PAUSED 53 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 15.7 h job 15.7 h: no new meaningful log line for 15.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 13.4 h job 13.4 h: no new meaningful log line for 13.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
