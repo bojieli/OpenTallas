@@ -5360,3 +5360,6 @@
 - 2026-12-13 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 188 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 13:00 PST FLEET epyc14 scratch2 free 131 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 13:00 PST FLEET load table: 2026-12-13T21:00:49Z | intel2 106.68/112 299GB free disk 97% used | epyc7 39.99/96 661GB free disk 99% used | epyc8 214.54/96 116GB free disk 98% used | epyc9 175.93/96 77GB free disk 99% used | epyc10 181.40/96 167GB free disk 99% used | epyc13 43.56/96 667GB free disk 89% used | epyc14 131.01/96 303GB free disk 99% used | intel3 123.85/112 224GB free disk 99% used
+- 2026-12-13 13:10 PST FLEET watch: epyc9 MemAvailable 2.6% (line 6%, level 2). Top 3 by memory: 79 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;77 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;62 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
+- 2026-12-13 13:10 PST FLEET epyc8 disk 13:10 PST: 98% used, 177 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 13:10 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
