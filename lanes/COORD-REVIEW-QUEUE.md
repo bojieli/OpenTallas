@@ -138230,3 +138230,4 @@ intel3: ok
 - 2026-12-12 17:01 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 148 GB of 1007, scratch2 free 629 GB, load 174.37 (hw threads 96), job threads 178/192. Redirect the next launches.
 - 2026-12-12 17:02 PST SMELL [SMELL-WATCH -> HEAD-LEP0N; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: hd_lep0N PLACE-GP: WNS -376.6 ps, TNS -181462, 667 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/HEAD-LEP0N/v9-repower-1212/gen/hd_lep0N/vis_review/place-gp-1212-1700PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-12 17:02 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 238 GB of 1007, scratch2 free 1132 GB, load 167.37 (hw threads 96), job threads 165/192. Redirect the next launches.
+- 2026-12-12 17:03 PST FLEET epyc7 mem trace: MemAvailable 396 GB at 01:03:15Z
