@@ -150081,3 +150081,13 @@ PADLOOP HOLD (COORD): col_h10_r1__t1__cld01bb4ae padfix recu2 record on epyc9 (C
 - 2026-12-13 09:20 PST FLEET epyc14 scratch2 free 158 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 09:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-13 09:23 PST AUTO-EXPORT s81/col_h10_r1__t1__cld01bb4ae (spool epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h10_r1__t1__cld01bb4ae_padfix_2861880/col_h10_r1__t1__cld01bb4ae/stage1_bf_20261213_155240/signoff.json) RTX-FULL-AGI-META s81/col_h10_r1__t1__cld01bb4ae__ax_154534a97e (full record rtx-pro, metadata+display AGIdock), ODB sha 154534a97e67, record bda6bc54bd0d, TT None FF None, INDEX rows on both
+- 2026-12-13 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 163G; epyc14 98% 158G; epyc9 98% 163G; epyc10 99% 145G; epyc7 98% 173G; intel3 98% 85G;
+# UNIT-FAIL 2026-12-13 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
