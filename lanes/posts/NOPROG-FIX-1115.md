@@ -3186,3 +3186,9 @@
   NO-PROGRESS epyc10 ot_s81sl_leaf__t62-route-civil-redfish-1856051-1796999357 s2close.queue stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/54c4656d2201/tools/die_plan/hold_eco_i
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 8.0 h job 9.7 h: no new meaningful log line for 7.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 6.5 h job 9.7 h: no new meaningful log line for 6.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-13 10:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-13 10:52 PST: 182 running jobs, PROGRESSING 152, PLATEAU 2, SLOW 22, NO-PROGRESS 5, PAUSED 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 82.6 h job 82.6 h: no new meaningful log line for 82.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 slw_su_c__cl92142dac STAGE1_ADVISORY stage 21.5 h job 21.5 h: no new meaningful log line for 13.2 h; last: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 9.0 h job 10.7 h: no new meaningful log line for 8.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 7.5 h job 10.7 h: no new meaningful log line for 7.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2 3_5_place_dp stage 7.1 h job 10.7 h: no new meaningful log line for 6.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
