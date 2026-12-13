@@ -3464,3 +3464,13 @@
 - 2026-12-12 15:05 PST HOST-REPORT 2026-12-12 15:05 | tolera L133.47/112 units0 free478G | loved- L91.99/96 units35 free283G | outgoi L79.42/96 units59 free156G | renewe L175.06/96 units71 free702G | civil- L153.27/96 units47 free1117G | mighty L104.49/96 units33 free949G | exact- L69.46/96 units26 free154G | helped L140.71/112 units32 free351G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-12 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 131/224 thr, free 4, load 132, 353 GB;epyc7 107/192 thr, free 3, load 90, 482 GB;epyc8 76/192 thr, free 28, load 76, 349 GB;epyc9 172/192 thr, free 26, load 171, 122 GB;epyc10 149/192 thr, free 20, load 152, 309 GB;epyc13 113/192 thr, free 15, load 101, 525 GB;epyc14 73/192 thr, free 5, load 70, 167 GB;intel3 142/224 thr, free 7, load 136, 309 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-12 16:05 PST HOST-REPORT 2026-12-12 16:05 | tolera L153.28/112 units0 free474G | loved- L78.51/96 units34 free265G | outgoi L59.01/96 units61 free162G | renewe L177.08/96 units62 free667G | civil- L182.05/96 units49 free1137G | mighty L61.04/96 units28 free923G | exact- L44.34/96 units26 free153G | helped L105.15/112 units34 free332G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-12 16:06 PST FLEET HOSTS TABLE 2026-12-12 16:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 577 / 1007 | 263 | 82.84 / 96 | 69 / 192 | -
+  epyc8 | 381 / 1007 | 161 | 58.17 / 96 | 57 / 192 | -
+  epyc9 | 108 / 1007 | 666 | 173.53 / 96 | 179 / 192 |  THR>=80%cap
+  epyc10 | 216 / 1007 | 1136 | 178.41 / 96 | 188 / 192 |  THR>=80%cap
+  epyc13 | 674 / 1007 | 927 | 56.75 / 96 | 65 / 192 | -
+  epyc14 | 194 / 1007 | 152 | 30.24 / 96 | 27 / 192 | -
+  intel3 | 333 / 1007 | 330 | 103.79 / 112 | 113 / 224 | -
+  intel2 | 321 / 1007 | 473 | 153.31 / 112 | 146 / 224 | -

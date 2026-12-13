@@ -138041,3 +138041,13 @@ Lanes used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, Codex trac
 - 2026-12-12 16:05 PST RESULT [AUTO-CLOSE stage2_queue, renewed-glider] dp_eng__t1: PASS: extracted TT setup -40.83 >= -42, internal FF hold >= 0 | timed from fresh (no record of this database) | first {"tt_wns_ps": -40.97, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -3.77, "internal_hold_ends": 1, "port_hold_ends_parent": 1625, "passed": false} | final {"tt_wns_ps": -40.83, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 1625, "passed": true} | steps: pads -> KEEP: margin -3.77 -> 0.00, failing ends 1 -> 0 (/srv/opentallas-scratch2/claude/SIGN-S81/eng_mcp/kit/s2close/S2CLOSE.json)
 - 2026-12-12 16:06 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 216 GB of 1007, scratch2 free 1136 GB, load 178.41 (hw threads 96), job threads 188/192. Redirect the next launches.
 - 2026-12-12 16:06 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=56584 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 8]
+- 2026-12-12 16:06 PST FLEET HOSTS TABLE 2026-12-12 16:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 577 / 1007 | 263 | 82.84 / 96 | 69 / 192 | -
+  epyc8 | 381 / 1007 | 161 | 58.17 / 96 | 57 / 192 | -
+  epyc9 | 108 / 1007 | 666 | 173.53 / 96 | 179 / 192 |  THR>=80%cap
+  epyc10 | 216 / 1007 | 1136 | 178.41 / 96 | 188 / 192 |  THR>=80%cap
+  epyc13 | 674 / 1007 | 927 | 56.75 / 96 | 65 / 192 | -
+  epyc14 | 194 / 1007 | 152 | 30.24 / 96 | 27 / 192 | -
+  intel3 | 333 / 1007 | 330 | 103.79 / 112 | 113 / 224 | -
+  intel2 | 321 / 1007 | 473 | 153.31 / 112 | 146 / 224 | -
