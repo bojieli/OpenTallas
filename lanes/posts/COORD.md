@@ -4398,3 +4398,5 @@
 - 2026-12-12 15:56 PST FLEET epyc7 mem trace: MemAvailable 639 GB at 23:56:17Z
 - 2026-12-12 16:00 PST FLEET epyc8 disk 16:00 PST: 99% used, 143 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 16:00 PST FLEET epyc14 scratch2 free 155 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 16:01 PST FLEET epyc8 tier-2 guard: scratch2 free 140 GB (<= 200): PAUSED by exact id (never killed): PAUSED 617d89635683 ppr-dpkit-kv3_pv_v4n-3472468-1682668 KV-PVPC;PAUSED 570cfc771d15 dpkit-kv3_pv_v5ne-3681532 KV-PVPC;PAUSED 30038ecb3cad dpkit-kv3_pv_v5n-3626616 KV-PVPC;PAUSED 335be5356848 dpkit-kv3_pv_v5e-3575454 KV-PVPC;PAUSED 06fb2685b261 dpkit-kv3_pv_v5-3526159 KV-PVPC;PAUSED 778ceedbe7ab dpkit-kv3_pv_v4ne-3402325 KV-PVPC;. Unpause automatic above 260 GB.
+- 2026-12-12 16:01 PST FLEET epyc7 mem trace: MemAvailable 598 GB at 00:01:52Z
