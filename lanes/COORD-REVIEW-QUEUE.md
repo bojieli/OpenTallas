@@ -145201,3 +145201,5 @@ Memory: QC-SWEEP-FIX used --mem 48 for the same step on its units; 32 GB is requ
   STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_frsim finished EXTRACTED root+AHUB control fixture 11 contexts PV lead38 FR_LEAD0/2/40 late40/38/0 cycles frsim/run.log 87d919bd64df next guarded hub correction [R8-1797152964186537259_kvdie_f9_frsim]
   STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_vpbench finished EXTRACTED real VPORT 16 groups 8192 words zero errors shortened VQ1 detects 16/16 vpbench/run.log f5ee8f290ed7 next pair binding [R8-1797152964202167068_kvdie_f9_vpbench]
 - 2026-12-13 01:09 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=89197 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 8]
+- 2026-12-13 01:10 PST FLEET epyc8 disk 01:10 PST: 98% used, 199 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 01:10 PST FLEET epyc14 MemAvailable 45 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
