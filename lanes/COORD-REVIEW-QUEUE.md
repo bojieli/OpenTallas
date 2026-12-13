@@ -138467,3 +138467,4 @@ intel3: ok
 - 2026-12-12 17:46 PST RENDER [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_pv_v4 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/vis_review/place-gp-1212-1745PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
 - 2026-12-12 17:48 PST FLEET epyc7 mem trace: MemAvailable 507 GB at 01:48:24Z
+- 2026-12-12 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
