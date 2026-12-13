@@ -148552,3 +148552,5 @@ Arm 1 (with spot keepouts) REFUSED STUCK: router drvs 25 (shorts vs keepout obst
 - 2026-12-13 06:19 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/rrDecode finished EXTRACTED e9 6a5933436425 check_placement passes 28 logic moves. ESTIMATE preCTS TC/BC 4420 endpoint WNS +8.65/+67.3ps, whole setup −516.62/−270.61 vs −785.5/−412.15. Hold unchanged −46.49/−49.96. Reports e79f17697beb. Next rrSpread. [R8-1797171587748519211_dsc_rrDecode]
 - 2026-12-13 06:20 PST FLEET epyc8 disk 06:20 PST: 98% used, 174 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 06:20 PST FLEET epyc14 MemAvailable 53 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 06:20 PST FLEET epyc14 scratch2 free 228 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 06:20 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 60 GB of 1007, scratch2 free 157 GB, load 205.72 (hw threads 96), job threads ?/?. Redirect the next launches.
