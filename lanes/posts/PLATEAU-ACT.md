@@ -364,3 +364,5 @@
   [redirect] KV-HG-REBUILD -> KV-LANE (stood down; chain KV-HG-REBUILD > KV-LANE)
 - 2026-12-13 08:01 PST PLATEAU-ACT [PLATEAU-ACT -> KV-OWN-PV-R2, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_pv_v8 epyc7 oth-ubuntu-390268-1797131090: DRT flat but low (39 violations, best fell 0.0 % (< 5 %) over the last 17 iterations (3.1 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] KV-OWN-PV-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 08:31 PST PLATEAU-ACT [PLATEAU-ACT -> KV-OWN-PV-R2, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_pv_v6e epyc7 oth-ubuntu-390017-1797131090: DRT flat but low (36 violations, best fell 0.0 % (< 5 %) over the last 16 iterations (3.2 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] KV-OWN-PV-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
