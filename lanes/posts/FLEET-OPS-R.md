@@ -3576,3 +3576,13 @@
   intel2 | 317 / 1007 | 156 | 116.34 / 112 | ? / ? | -
 - 2026-12-13 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-13 03:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 160 min, rt/current ca3c6f3e5405: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-13 04:03 PST FLEET HOSTS TABLE 2026-12-13 04:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 130 / 1007 | 209 | 174.69 / 96 | ? / ? | -
+  epyc8 | 229 / 1007 | 112 | 194.34 / 96 | ? / ? | -
+  epyc9 | 61 / 1007 | 127 | 227.98 / 96 | ? / ? | MEM<100GB
+  epyc10 | 52 / 1007 | 110 | 247.01 / 96 | ? / ? | MEM<100GB
+  epyc13 | 212 / 1007 | 641 | 148.41 / 96 | ? / ? | -
+  epyc14 | 175 / 1007 | 179 | 211.27 / 96 | ? / ? | -
+  intel3 | 42 / 1007 | 140 | 213.80 / 112 | ? / ? | MEM<100GB
+  intel2 | 263 / 1007 | 135 | 68.61 / 112 | ? / ? | -

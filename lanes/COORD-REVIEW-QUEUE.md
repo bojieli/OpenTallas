@@ -147399,3 +147399,13 @@ Replication outlook per die (ESTIMATE, on the EXTRACTED facts above):
   10. RISKS: (r1) the flat run on epyc10 may already be fine (item 0) and halves would then throw away a live 2-day-old run. (r2) the 463k figure vs the 10.67M mapped measurement: if the real flat count is 10M+ mapped the halves are 5M each, and a 232k-cell half is not a 5.3M-cell half; the whole premise (flat place at about 400k) needs the actual yosys stat of the kvt2f kit. (r3) round-trip latency through the reduce is a calendar change for the whole die compiler. (r4) kvt duplication correctness. (r5) b has no band interface, so it is a bank-only type placed at x + 2583.36 in the middle of a die row: its neighbours and the ft slots of the right cluster (ft15-22) belong to b by x. (r6) S81-T2-REFLOOR measured the B part alone routing-limited (10.8 % overflowed tiles at 3214 x 2134 with 56-60 % block fill); two halves of 2583 x 2125 hold half of B each at a similar fill, so expect the same stall unless the relay lanes are widened: the split does not fix congestion by itself. (r7) q6c-only facts (outline 5166.72, origin, ft windows) not re-read.
   11. NOT DETERMINED: actual flat cell count of the bound kit (no yosys stat read; epyc10 not accessed); q6c row contents/ft x windows; whether ot_s81_su_kvt is duplicable; seam track capacity and layer choice; the leaf band's soft-cell count (band and hard cores sit entirely in a); whether the 463,195 basis counts cores. Nothing was applied; no process touched.
 - 2026-12-13 04:03 PST STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_guard79 finished ESTIMATE local79/patch.json 012290edf59e 122 edits and tests on bce24ec0cba2 produce e616705d7f3d byte exact per guard79.py. Next native pin proof. [R8-1797163383913599863_kvdie_f9_guard79]
+- 2026-12-13 04:03 PST FLEET HOSTS TABLE 2026-12-13 04:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 130 / 1007 | 209 | 174.69 / 96 | ? / ? | -
+  epyc8 | 229 / 1007 | 112 | 194.34 / 96 | ? / ? | -
+  epyc9 | 61 / 1007 | 127 | 227.98 / 96 | ? / ? | MEM<100GB
+  epyc10 | 52 / 1007 | 110 | 247.01 / 96 | ? / ? | MEM<100GB
+  epyc13 | 212 / 1007 | 641 | 148.41 / 96 | ? / ? | -
+  epyc14 | 175 / 1007 | 179 | 211.27 / 96 | ? / ? | -
+  intel3 | 42 / 1007 | 140 | 213.80 / 112 | ? / ? | MEM<100GB
+  intel2 | 263 / 1007 | 135 | 68.61 / 112 | ? / ? | -
