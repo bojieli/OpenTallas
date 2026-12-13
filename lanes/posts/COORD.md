@@ -4704,3 +4704,6 @@
 - 2026-12-12 22:08 PST FLEET epyc7 MemAvailable 90 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 22:08 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 330 GB of 1007, scratch2 free 754 GB, load 220.48 (hw threads 96), job threads 154/192. Redirect the next launches.
 - 2026-12-12 22:09 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 94 GB of 1007, scratch2 free 649 GB, load 137.60 (hw threads 96), job threads 129/192. Redirect the next launches.
+- 2026-12-12 22:09 PST FLEET epyc8 scratch2 free 161 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 22:09 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 301 GB of 1007, scratch2 free 200 GB, load 165.62 (hw threads 112), job threads 183/224. Redirect the next launches.
+- 2026-12-12 22:09 PST FLEET epyc7 MemAvailable 89 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
