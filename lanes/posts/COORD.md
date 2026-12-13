@@ -4605,3 +4605,4 @@
 - 2026-12-12 20:54 PST FLEET epyc7 MemAvailable 95 GB < 150: PAUSED 5c75b6d3ddbc otc-1774120-31183 19.1 GB started 2026-12-13T03:58:31.445171504Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 20:32:06 post-checkout flag=0 prev=50fb7a846439 new=50fb7a846439 user=ubuntu cwd=/home/ubuntu/coord cmd:[3063180 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-12 20:47:50 post-checkout flag=0 prev=a0622ded0f71 new=a0622ded0f71 user=ubuntu cwd=/home/ubuntu/coord cmd:[3500683 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-12 20:55 PST FLEET epyc7 mem trace: MemAvailable 95 GB at 04:55:25Z
