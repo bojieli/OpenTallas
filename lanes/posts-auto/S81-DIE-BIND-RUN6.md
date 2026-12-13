@@ -1,0 +1,1 @@
+- 2026-12-13 04:18 PST DONE [S81-DIE-BIND-RUN6] ot-run oth-ubuntu-2782189-1797163758 on outgoing-giraffe: rc=0 after 911 s, ended 12:18:12, log /srv/opentallas-scratch2/claude/S81-DIE-BIND-RUN6/chain6.out, cmd: --mem 104 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-DIE-BIND-RUN6 --max-wait 43200 -- bash /srv/opentallas-scratch
