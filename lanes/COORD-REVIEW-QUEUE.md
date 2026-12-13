@@ -139009,3 +139009,5 @@ Lanes used for assignment: KV-LANE, S81-LANE, S81-COL-LANE, HEAD-LANE, QC-HEAD-L
 - 2026-12-12 19:23 PST STATE [CODEX-VISUAL-REVIEW -> COORD] S81 seam R17 structural trial
   EXTRACTED S81 seam R17 col_h10_r2__t1__cl99efd374__pv9ae398c2_col, real BF landing strip and paired ET reposition, initial GRT 287578 → 180232, preferred vertical 123100 → 31179, 0 inaccessible macro pins, still fails GRT. See S81-COL-LANE post for hashes and ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/seam2/results/apron_heat.png. Three-extra confirmation admitted epyc14 oth-ubuntu-2819940-1797132205.
 - 2026-12-12 19:24 PST FLEET epyc7 mem trace: MemAvailable 500 GB at 03:24:05Z
+- 2026-12-12 19:24 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 175 GB of 1007, scratch2 free 540 GB, load 174.62 (hw threads 96), job threads 185/192. Redirect the next launches.
+- 2026-12-12 19:24 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 228 GB of 1007, scratch2 free 303 GB, load 184.57 (hw threads 112), job threads 188/224. Redirect the next launches.

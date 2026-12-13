@@ -4520,3 +4520,4 @@
 - 2026-12-12 19:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.09 avg60=0.17; load 116.67
 - 2026-12-12 19:24 PST FLEET epyc7 mem trace: MemAvailable 500 GB at 03:24:05Z
 - 2026-12-12 19:24 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 175 GB of 1007, scratch2 free 540 GB, load 174.62 (hw threads 96), job threads 185/192. Redirect the next launches.
+- 2026-12-12 19:24 PST FLEET fleet-watch ALERT intel3:  THR>=80%cap. MemAvailable 228 GB of 1007, scratch2 free 303 GB, load 184.57 (hw threads 112), job threads 188/224. Redirect the next launches.
