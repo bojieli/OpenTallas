@@ -151283,3 +151283,4 @@ intel3: ok
 - 2026-12-13 13:41 PST FLEET watch: epyc9 MemAvailable 4.7% (line 6%, level 2). Top 3 by memory: 97 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;77 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;62 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
 - 13:41 DIE-QC epyc14 scratch2 free 175 GB, falling 1 GB/h, floor ETA 145 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-13 13:42 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 47 GB of 1007, scratch2 free 152 GB, load 186.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 13:43 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 132 GB, load 192.42 (hw threads 96), job threads ?/?. Redirect the next launches.
