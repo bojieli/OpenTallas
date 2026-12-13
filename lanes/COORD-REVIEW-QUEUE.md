@@ -139050,3 +139050,5 @@ intel3: ok
   Next table in 2 h.
 - 2026-12-12 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 178 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 19:40 PST AUTO-EXPORT s81/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba (spool epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba_padfix_76603/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba/stage1_bf_20261213_024955/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba__ax_cc8c970063 (full record rtx-pro, metadata+display AGIdock), ODB sha cc8c970063fe, record 2324e9c3c051, TT None FF None, INDEX rows on both
+- 19:40 DIE-QC epyc14 scratch2 free 933 GB, falling 53 GB/h, floor ETA 17 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 19:41 PST FLEET epyc7 mem trace: MemAvailable 447 GB at 03:41:01Z
