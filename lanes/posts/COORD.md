@@ -4756,3 +4756,4 @@
 - 2026-12-12 23:10 PST FLEET epyc8 disk 23:10 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 23:10 PST FLEET epyc14 scratch2 free 355 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 23:11 PST FLEET epyc8 scratch2 free 150 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 23:14 PST FLEET load table: 2026-12-13T07:13:54Z | intel2 161.49/112 254GB free disk 96% used | epyc7 179.64/96 63GB free disk 97% used | epyc8 130.68/96 360GB free disk 98% used | epyc9 236.18/96 58GB free disk 98% used | epyc10 270.89/96 46GB free disk 93% used | epyc13 161.18/96 241GB free disk 90% used | epyc14 167.42/96 70GB free disk 95% used | intel3 230.76/112 254GB free disk 95% used
