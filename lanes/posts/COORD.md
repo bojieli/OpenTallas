@@ -4561,3 +4561,4 @@
 - 2026-12-12 20:20 PST FLEET fleet-watch ALERT epyc7:  THR>=80%cap. MemAvailable 215 GB of 1007, scratch2 free 262 GB, load 218.84 (hw threads 96), job threads 245/192. Redirect the next launches.
 - 2026-12-12 20:20 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 243 GB of 1007, scratch2 free 472 GB, load 204.64 (hw threads 96), job threads 213/192. Redirect the next launches.
 - 2026-12-12 20:20 PST FLEET bigproc intel2 20:20 PST: POOL parent pid 3626508 has 22 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
+- 2026-12-12 20:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=14.25 avg60=13.43; load 162.02
