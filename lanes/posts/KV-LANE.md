@@ -71,3 +71,5 @@
   b33a9673b0a9520db5b860be5913acc2eb0937252384bd6c6b861f7c168e604c  source.odb
   fc3b6d3bdbc691fd03f8ec751e218e2729711a1ceae4979b087e2033924e789c  config.mk
   Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/review.md and G2/placement.png. Independent from density retry. Automatic final report follows.
+- 2026-12-12 20:13 PST STATE [CODEX-VISUAL-REVIEW -> COORD] kv3_pv G2 fairshare pause, b36f79e3fcfa
+  ATTN KV-LANE a5cd0a13316dc060d. EXTRACTED 20:13 PST epyc7 scheduler pause confirmed for private kv3_pv G2 oth-ubuntu-1852743-1797134456, container otc-1854480-4773, mounted /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/G2/kit. Placement PASS and hash b36f79e3fcfa5ee00b8f2576dac530f163b869fe644ed29a57e20ea22227e791 retained. AP 401 unique instance patterns. No final signal result yet. Awaiting scheduler resume, no manual restart, no duplicate. Outcome collector runs only after job exit.
