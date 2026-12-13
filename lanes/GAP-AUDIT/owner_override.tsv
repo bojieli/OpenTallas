@@ -2,9 +2,9 @@
 S81	col_h*		S81-COL-LANE	aeec90cb2c240882e		[OPS-LANE 12-12 R55: columns]	R55 12-12 lane split
 S81	col_*		S81-COL-LANE	aeec90cb2c240882e		[OPS-LANE 12-12 R55: columns]	R55 12-12 lane split
 S81	gunit__*		S81-COL-LANE	aeec90cb2c240882e		[OPS-LANE 12-12 R55: pad repair (S81-COL-LANE how-to)]	R55 12-12 lane split
-S81	svc_*		S81-SVC-DSDV-LANE			[OPS-LANE 12-12 R55: service rows]	R55 12-12 lane split
-S81	dsdv_*		S81-SVC-DSDV-LANE			[OPS-LANE 12-12 R55: dsdv rows]	R55 12-12 lane split
-S81	iqf__*		S81-SVC-DSDV-LANE			[OPS-LANE 12-12 R55: iqf rows]	R55 12-12 lane split
+S81	svc_*		S81-SVC-DSDV-LANE	a4379739a43c9dda5		[OPS-LANE 12-12 R55: service rows]	R55 12-12 lane split
+S81	dsdv_*		S81-SVC-DSDV-LANE	a4379739a43c9dda5		[OPS-LANE 12-12 R55: dsdv rows]	R55 12-12 lane split
+S81	iqf__*		S81-SVC-DSDV-LANE	a4379739a43c9dda5		[OPS-LANE 12-12 R55: iqf rows]	R55 12-12 lane split
 HEAD	*		HEAD-LANE	ab5556e83cda78569		[OPS-LANE 12-12 R55: HEAD die rows]	R55 12-12 lane split
 S81	ot_s81sl_leaf__t52		S81-LANE	a092420680d3e203c		[was S81-WIDEN-BIND; reassigned OPS-LANE 12-12] S81-WIDEN-BIND checks m52d route, scan, PG and export status.	R52 12-12 posts/S81-WIDEN-BIND 06:52 UTC (m52d detail route 337501)
 S81	ot_s81sl_leaf__t33		S81-LANE	a092420680d3e203c		[was PLACE-S81-LEAF; reassigned OPS-LANE 12-12] PLACE-S81-LEAF checks st33-m33b short scan, PG and export status.	R52 12-12 posts/PLACE-S81-LEAF:449 (st33-m33b)
