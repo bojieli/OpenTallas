@@ -3676,3 +3676,13 @@
 - 2026-12-13 11:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-13 12:05 PST HOST-REPORT 2026-12-13 12:05 | tolera L93.49/112 units0 free118G | loved- L57.55/96 units18 free163G | outgoi L224.47/96 units47 free203G | renewe L200.49/96 units61 free153G | civil- L205.86/96 units49 free142G | mighty L54.14/96 units29 free878G | exact- L156.68/96 units30 free146G | helped L164.30/112 units27 free58G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-13 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 12:07 PST FLEET HOSTS TABLE 2026-12-13 12:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 643 / 1007 | 159 | 66.31 / 96 | ? / ? | -
+  epyc8 | 163 / 1007 | 202 | 249.19 / 96 | ? / ? | -
+  epyc9 | 88 / 1007 | 151 | 197.38 / 96 | ? / ? | MEM<100GB
+  epyc10 | 130 / 1007 | 138 | 200.85 / 96 | ? / ? | -
+  epyc13 | 554 / 1007 | 877 | 53.68 / 96 | ? / ? | -
+  epyc14 | 155 / 1007 | 158 | 152.34 / 96 | ? / ? | -
+  intel3 | 204 / 1007 | 76 | 154.73 / 112 | ? / ? | -
+  intel2 | 354 / 1007 | 117 | 98.70 / 112 | ? / ? | -
