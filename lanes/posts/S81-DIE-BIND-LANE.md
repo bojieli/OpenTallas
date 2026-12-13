@@ -19,3 +19,8 @@ Kits from formG plan (33aebeb712b43bdd) postbind out dir, via emit (gen.py phys 
  port_bind_pins.json: pve3ab90e7 1583, pv858fb2ba 1589 entries.
  Verdict: formG plan has 73 clk_t, delivered kits had 72 -> delivered kits were built from a different bound state than formG postbind.
  Gen dir has config.mk constraint.sdc pdn.tcl io.tcl freeze.json kit_assembly.json kit_topology.json; NO kit_plan.json (not written by emit path).
+
+## M9 GRANT GUIDE QUERY (S81-DIE-BIND-LANE, read-only, EXTRACTED)
+Refusal source: tools/die_plan/m8_grant.py m9_clock_refusal / precondition (formG nonsvc tree): layer_budget.type_m9_grant.guide must name an OpenROAD write_guides file of the DIE CLOCK route holding >=1 M9 clock-net guide box, covering a placed instance of each M9-tap type, with tracks left.
+Findings: q6c base plan (sha 3f554b071d84) has NO layer_budget.type_m9_grant / type_m8_grant block at all (also none in plan_c10b_r11_int_r2_cut2100v6_1126). No route*.guide >1k found within depth 7 of S81-INT-R3, S81-LANE, S81-DIE-BIND-LANE on epyc8 (search not exhaustive; hub and other hosts not searched). So no existing artifact to point at; I did not invent one.
+Generator: die-top GRT write_guides (tools/die_plan/grt_final_full.tcl -> $RESULTS_DIR/route.guide, or tap_balance_grt.tcl) run on the full q6c die with the clock tree routed. Cost: a die-level GRT of the S81 die (33 x 26 mm), a big job; I have NOT started it and need COORD's memory approval first (estimate unknown, likely >100 GB; tell me the host and --mem). Needs a placed+clock-routed die DB, which also does not exist for q6c as far as I found.
