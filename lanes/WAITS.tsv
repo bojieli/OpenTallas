@@ -1,7 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-06 11:36:40	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:route	124	1815	yes	-
-2026-12-06 11:45:34	outgoing-giraffe	SVC-ARCH	kit	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4:cts	124	1819	yes	-
-2026-12-06 11:53:11	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:route	124	1844	yes	-
 2026-12-06 12:06:58	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:route	124	1818	yes	-
 2026-12-06 12:15:54	outgoing-giraffe	SVC-ARCH	kit	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4:cts	124	1819	yes	-
 2026-12-06 12:23:35	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:route	124	1823	yes	-
@@ -799,3 +796,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-13 19:12:07	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t6/gen/ot_s81sl_leaf__t6:grt	1	787	no	-
 2026-12-13 19:13:01	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t13/gen/ot_s81sl_leaf__t13:grt	124	1817	yes	-
 2026-12-13 19:19:54	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t72d/gen/ot_s81sl_leaf__t72:grt	124	1816	yes	-
+2026-12-13 19:32:12	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t13/gen/ot_s81sl_leaf__t13:grt	1	1151	no	-
+2026-12-13 19:50:11	civil-redfish	S81-LANE	kit	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15/kit_t72d/gen/ot_s81sl_leaf__t72:grt	124	1817	yes	-
