@@ -151037,3 +151037,5 @@ KV numbers from KV-LANE's post (not mine): kv3_pv_v8e and kv3_pve DRC 0 / shorts
 - 2026-12-13 12:40 PST FLEET epyc8 disk 12:40 PST: 98% used, 199 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 12:40 PST FLEET epyc14 scratch2 free 133 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 12:41 DIE-QC epyc14 scratch2 free 133 GB, falling 43 GB/h, floor ETA 2 h; exported 2004 tiles, region.odb deleted 1164
+## OPS-LANE 12-13 12:43 tally (run 1213124333-7a235354, EXTRACTED)
+Signed 401 (S81 117, HEAD 29, QC 166, KV 89); routed 762 (S81 407, HEAD 32, QC 193, KV 130); block-pin short scan 732 of 762, unscanned 30 (S81 18). DRC 264 (S81 112, HEAD 15, QC 61, KV 76), proven 86 unchanged. kv3_pv_v8e and kv3_pve are both stage1 yes, signed no, EVIDENCE rows. Routed 760 (11:05) -> 762: +svc_hi_dsdv_svc_rs__t3_rs (12:13), +kv3_pve already counted at 11:42; COUNT-CHANGES shows no new row in the 12:43 run itself.
