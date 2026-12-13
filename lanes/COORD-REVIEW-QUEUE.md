@@ -151606,3 +151606,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-13 15:26 PST FLEET bigproc epyc10 15:26 PST: BIG pid 3883065 ppid 3880030 PSS 31.5 GB cgroup /user.slice/user-1000.slice/session-3887312.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t3/p3_fstart.json --out /srv/opent | parent: bash ../tools/bind_unit10.sh t3 ot_s81sl_leaf__t3 /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t3/p3_fstart.json (outside ot-run; reported only, nothing stopped)
