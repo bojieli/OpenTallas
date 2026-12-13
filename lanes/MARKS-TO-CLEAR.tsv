@@ -978,6 +978,8 @@ KV	qkd_ectlk_q2	keepout	no bays (built before the bay generator existed): counte
 KV	qkd_ectlk_q3	keepout	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	qkd_hr_core_tx	keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	kv3_hg	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1p3__r81da466fe	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1p3__r8c662a835	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3b03c7f910768cbe92 and ODB 434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl141fc26e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl42bc8b12	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1020,6 +1022,8 @@ KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built 
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1p3__r81da466fe	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1p3__r8c662a835	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl254f2e73__r872e39b5a	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
