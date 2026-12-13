@@ -4663,3 +4663,5 @@
 - 2026-12-12 21:39 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-2116748;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-12 21:39 PST FLEET epyc7 MemAvailable 68 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 21:41 PST FLEET load table: 2026-12-13T05:40:59Z | intel2 95.34/112 394GB free disk 88% used | epyc7 5.45/96 66GB free disk 97% used | epyc8 61.29/96 323GB free disk 99% used | epyc9 166.58/96 177GB free disk 95% used | epyc10 162.53/96 218GB free disk 87% used | epyc13 174.05/96 347GB free disk 90% used | epyc14 49.15/96 325GB free disk 89% used | intel3 132.12/112 301GB free disk 93% used
+- 2026-12-12 21:41 PST FLEET epyc7 MemAvailable 66 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
