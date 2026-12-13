@@ -330,3 +330,12 @@
 - so_1121557_tt_51333 / _ff_51333 (unit oth-ubuntu-3361866-1797072356, kv3_pc_v1__cl7f648944__r87bd89c1f_rb1 sign-off, i2_clock eco): running 48 min, 15 GB used of 192 declared (EXTRACTED). KEEP, do not stop. The pc_v3 pcSwap fix is not relevant: this is a pc_v1 cl7f648944 type, and OPS-LANE.md lists it with shorts=0. Restarting a progressing sign-off to lower its declaration costs its 48 min; the 192 GB frees when it ends. If COORD wants the headroom sooner, I will restart it with --mem 60 only after it finishes a stage boundary, not mid-step.
 - prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8c6505067 (pid 1817721, PC-REBUILD r8c6505067_rb1 hold ECO): running 8 h 36 m, 50 GB used of 192 declared (EXTRACTED), last progress line 27 min ago (OPS-LANE.md). KEEP, do not stop: stopping loses 8.6 h of ECO work and the unit has shorts=0 (the pcSwap route does not apply to it). It cannot be relaunched with a smaller declaration without a restart from its ECO checkpoint; I do not know that this step resumes safely, so I will not try it. Ask me to stop only if COORD prefers the headroom to the 8.6 h.
 - Not the pcSwap pair: the pcSwap route applies to kv3_pc__cl5a95b461__r85c02c25c and kv3_pc__cl254f2e73__r8b421e514 and pc_v3, which stay queued for a free epyc9/epyc10 host.
+
+## KV-LANE: so_1121557 stop NOT done (premise differs), awaiting COORD
+Process tree on epyc10 (EXTRACTED, ps): the unit oth-ubuntu-3361866-1797072356 is the whole stage-2 close of kv3_pc_v1__cl7f648944__r87bd89c1f_rb1, not just the sign-off. Chain: run_kit.sh (1 d 01 h 44) -> stage2_queue.sh -> ot-heavy-exit unit 3361866 -> stage2_close.py run (1 d 01 h 44) -> hold_eco_internal_run.py (10 h 24) -> signoff.py run (54 min, the tt and ff containers). The 48 min is only the current inner sign-off step. Stopping the unit by its id would kill 25 h of stage-2 close and a 10 h hold-ECO loop, not 48 min.
+Measured use: tt 15.67 GiB + ff 15.49 GiB = about 31 GiB total now (EXTRACTED, docker stats); declared 192 GB.
+I did not stop anything. Options for COORD:
+ (a) leave it; the 192 GB declaration frees when the stage-2 close ends (ETA unknown to me);
+ (b) stop the unit and restart stage2_close from its checkpoint with a lower --mem. I do not know that the hold ECO resumes from a checkpoint, so (b) risks losing 10 h of ECO;
+ (c) lower only the inner sign-off's footprint, which changes nothing because the declaration belongs to the unit.
+Say which; I will not act on 48 min as the basis. The 8.6 h r8c6505067 ECO job stays running as COORD said.
