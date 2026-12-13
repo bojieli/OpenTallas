@@ -151273,3 +151273,4 @@ intel3: ok
 - 2026-12-13 13:31 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.84 avg60=3.70; load 20.93
 - 2026-12-13 13:31 PST FLEET watch: epyc9 MemAvailable 5.6% (line 6%, level 1). Top 3 by memory: 86 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;77 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;63 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
 - 2026-12-13 13:31 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 59 GB of 1007, scratch2 free 153 GB, load 184.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 13:32 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 139 GB, load 204.97 (hw threads 96), job threads ?/?. Redirect the next launches.
