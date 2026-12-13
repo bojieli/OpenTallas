@@ -151080,3 +151080,60 @@ Recipe on a private copy of kv3_pv_v7 6_final.odb: (1) first trim (unit oth-ubun
   intel3 | 226 / 1007 | 50 | 125.33 / 112 | ? / ? | -
   intel2 | 298 / 1007 | 111 | 102.12 / 112 | ? / ? | -
 - 2026-12-13 13:00 PST DIED [KV-LANE] ot-run oth-ubuntu-776020-1797193565 on loved-redfish: rc=3 after 2048 s, ended 21:00:06, log /srv/opentallas-scratch2/claude/KV-LANE/bf/kv3_pv_v5.out, cmd: --priority die --mem 97 --threads 4 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5 | class=DESIGN-FAIL cause=- stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3) | evidence=./stage1_bf_20261213_202558/die_bays/check.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./stage1_bf_20261213_202558/die_bays/check.log: Features included (+) or not (-): +GPU +GUI +Python ./stage1_bf_20261213_202558/die_bays/check.log: This program is licensed under the BSD-3 license. See the LICENSE file fo
+# REVIEW R61 (Fable) - 2026-12-13 ~12:55 PST - independent, read-only
+Sources, all inside /tmp/codex_race_r61. Read in full: BRIEF.md, STAGE1-SUMMARY.txt, PUBLISHED-COUNT.txt, FAIRSHARE-STATUS.txt, MILESTONES_and_OWNER_tail.txt, posts/latest-posts-tails.txt (441 lines), the R60 Fable review (prev-reviews.txt lines 1-246). BLOCKERS.tsv read with long cells cut. By script: STAGE1-TALLY.tsv, GAP-AUDIT/GAP-UNITS.tsv (all 116 rows printed), COUNT-CHANGES.tsv (rows since 09:41).
+Not done: no host contacted, no job run, no file outside the packet read. AGENTS.md only grepped. R58 and R59 not re-read; their items are taken through the R60 tables. posts/*.md and REVIEW-R59-codex named in the brief are not in the packet. STAGE1-EVIDENCE-SCANS.tsv, CODEX-DNC-INDEXED.tsv, SIGNED-EXCLUDE.tsv and the OPS cull list are not in the packet.
+Labels: EXTRACTED = read from the named file and line, or counted by script. ESTIMATE = my inference. BRIEF = stated only in BRIEF.md, no post in the packet confirms it.
+Severity: CRIT (loses work or makes the count wrong now), HIGH (blocks Dec 31), MED, LOW.
+Short names: PC = PUBLISHED-COUNT.txt, SS = STAGE1-SUMMARY.txt, T = STAGE1-TALLY.tsv, G = GAP-UNITS.tsv, B = BLOCKERS.tsv, CC = COUNT-CHANGES.tsv, PT:n = posts/latest-posts-tails.txt line n, O = MILESTONES_and_OWNER_tail.txt, R60-n = item n of the R60 Fable review, R60-Dn = R60 decision n.
+### E. Disk, memory, safety
+| # | Problem | Evidence | Label | Sev | Lane |
+|---|---|---|---|---|---|
+| 75 | intel3 scratch2: 78 GB free, falling 18 GB/h, floor 50 GB in 1.6 h (state 2) at 12:14. intel3 holds the kv3_hg_v1p5 example, kv3_pv and pv_v3ne databases and KV sweep staging. No action posted. | PT:240; G rows | EXTRACTED | CRIT | OPS-LANE |
+| 76 | Hub scratch2: 30 GB at 10:40 (brief), 113-126 GB after culls, falling 29 GB/h, floor in 2.6 h at 12:13. The culls bought about three hours. The writer is not stopped (item 67). | BRIEF; PT:239 | EXTRACTED | CRIT | OPS-LANE, KV-LANE |
+| 77 | Deletions this session, safety as far as the packet shows. Reversible: KV-AREA epyc14 clone (nothing ran from it; re-creatable); S81 sign-off per-unit 6_final.odb after its drc row (fetched copies, sha-verified source on AGIdock); S81-LANE and t9 stale results (renamed, not deleted); ot-sweep of KV-PVPC/sib (pre-delete tarball). Not shown reversible: the 53 GB sle_st_a_v2 copy and the 19 hub archives (item 38). | PT:33, 265, 275, 398; B row 50; BRIEF | EXTRACTED; BRIEF | HIGH | OPS-LANE |
+| 78 | S81 sign-off deletes each database once its drc.json row is written, including the four with real markers (eng_rr_h0 7, gunit_l5f 4, node_LLd 1, su_t_rxsb 1). Their repair needs a new 100 MB/s fetch through the hub relay. | PT:33-34 | EXTRACTED | MED | S81-LANE |
+| 79 | r838481cd7 close "not moved (2 h old), fallback copy verified on epyc7". The unit is counted. A 2 h rule protects it today and not tomorrow under the lease-blind autoclean the owner kept. | BRIEF; O 12-12 | BRIEF | MED | OPS-LANE |
+| 80 | epyc9: MemAvailable 79-88 GB (7 %), scratch2 134 GB, 99 % used, load 183-208 on 96 threads; earlyoom fires at 3 %. In this window lanes moved more onto it: the 80 GB service source copy (scratch3), kit_t6a, two service gen units, the S81 DRC sweep. Its largest residents are five S81 stage-2 ECO containers of 41-77 GB. | PT:43, 46, 49, 264, 272; BRIEF | EXTRACTED | HIGH | COORD, S81-LANE |
+| 81 | epyc10: scratch2 110 GB (99 %), swap free 0, memory 130 GB, load 149-200; scratch3 there "is a root fs with 10 GB usable". KV-AREA-R59 built a view and a kit on epyc10 scratch3. Whether epyc9 scratch3 is also the root disk is not stated; an 80 GB copy went there. | PT:63, 274, 393; B line 2 | EXTRACTED; ESTIMATE on epyc9 | HIGH | OPS-LANE |
+| 82 | epyc8: load 225-249 on 96 threads, MemAvailable 94 GB, disk 190 GB "BELOW 200 GB: stop new launches". S81-SVC-DSDV-LANE launched the t9 row kit and five c1x gens there at 11:35-11:40 "because epyc8 now has 218 GB". FLEET advice and lane choice contradict within the hour. | PT:44-50, 273-275 | EXTRACTED | HIGH | COORD |
+| 83 | epyc7 (643 GB memory free, load 66) and epyc13 (554 GB, 877 GB disk, load 54) are still avoided: "NOT epyc13" in the t9 kit command; S81-LANE skips epyc7 because scratch2 is 1 GB under a 150 GB floor. R60-72, R60-D4 "state that epyc13 is open" not done. | PT:231, 235, 266, 316 | EXTRACTED | HIGH | COORD |
+| 84 | Floors still disagree: 150 GB (sweep, SMELL-WATCH "draining"), 200 (epyc8 launches), 600 (epyc14 alarm), 50 (disk-rate), 170 (lane's own figure for t9). R60-D13 not done. | PT:47-48, 57, 239, 274 | EXTRACTED | HIGH | OPS-LANE |
+| 85 | earlyoom killed real work: kv_leaf__t2 yosys at 43 GB on epyc8; a 32 GB openroad on epyc10 that may have been t6. kv_leaf__t2 was relaunched at 96 GB and is back in synthesis. No kill census (R59-24, 25). | B row 57; PT:266-267 | EXTRACTED | HIGH | OPS-LANE |
+| 86 | Swap free is 0 GB on epyc10, epyc13, intel2 and intel3 and 3-6 GB elsewhere. No post reads this. | B line 2 | EXTRACTED | MED | OPS-LANE |
+| 87 | FLEET host table still prints "job threads / fairshare cap ? / ?" and names the cap "ot-fairshare enforces"; ot-fairshare was retired today. Thread cap install: no receipt (R60-D15). | PT:229-238; FAIRSHARE-STATUS.txt | EXTRACTED | LOW | OPS-LANE |
+| 88 | Input-holder registration is still by hand in every launch post. Sweeps on young directories have no stop (R60-D14). KV-AREA still asks OPS-LANE to add KV-AREA-HUB dirs to the holder. | PT:264, 273, 275, 396 | EXTRACTED | HIGH | OPS-LANE |
+| 89 | No receipt again for: single copy of the formG source, 41 unpushed hub branches, nine runtime snapshots in stage-2 jobs, five image contents under one tag (R60-79). | absence in PT | EXTRACTED absence | MED | OPS-LANE |
+## 2. R60 decisions: done, not done, worse
+| R60-D | Asked | State now | Evidence | Label |
+|---|---|---|---|---|
+| 1 | Withdraw cld01bb4ae; live drain check; hash epyc13 and hub; name 3 shas | PART: withdrawn 10:12. Drain check still private; epyc13 not hashed; unexplained shas now behind a 21-row exemption | CC 10:12; BRIEF; PT:67-68 | EXTRACTED / BRIEF |
+| 2 | Byte-compare 3 padloop sources; scan INDEX for die-name case | NOT DONE | absence; PT:154 | EXTRACTED absence |
+| 3 | Owner line on lifts; assign Codex containers and units | NOT DONE; 8 Codex-only units, 26 Codex jobs | G | EXTRACTED |
+| 4 | Free hub disk; move kit_rtl; say epyc13 is open | PART: hub 30 -> 113 GB, falling again; run-items re-pinned to epyc9 (the tightest host); epyc13 still avoided | BRIEF; PT:239, 272, 316 | EXTRACTED / BRIEF |
+| 5 | Export pc_v3, pv_v2, pv_v2n, pv_v6n, pv_v7; check bk_sel, pv637e5d47 | NOT DONE for the five (same rows). pv_v8e and pve exported instead. Scans found 47 shorts on five other PV units | G; CC; PT:6 | EXTRACTED |
+| 6 | Tell lanes what "defer" means | NOT DONE; HEAD and QC repairs still deferred | PT:333, 439 | EXTRACTED |
+| 7 | Adopt seven clean repairs | NOT DONE; hd_tile merged DRC PASS added, also not adopted | PT:310, 322-323 | EXTRACTED |
+| 8 | Resolve hold-census disagreement | NOT DONE | PT:437 | EXTRACTED |
+| 9 | hd_ctl_n MCP row and re-sign | NO RECEIPT | absence | EXTRACTED absence |
+| 10 | Automatic outline check; KV plan of record; KV die size | NOT DONE; worse (item 1: a unit added at the old outline) | T | EXTRACTED |
+| 11 | S81 plan of record; 72-port column count; record 34.24 mm | NOT DONE; a third die size appeared | PT:358, 380 | EXTRACTED |
+| 12 | Decide the M9 guide; stop the t8 density arm | NOT DONE; t8 has no job at all | G row t8 | EXTRACTED |
+| 13 | Remove epyc8 auto-hold and the paused container; one floor table | NO RECEIPT; "PAUSED 1" still printed | PT:18 | EXTRACTED |
+| 14 | Automatic holder registration; no sweep under 24 h | NOT DONE | PT:264, 396 | EXTRACTED |
+| 15 | Admission ageing; re-declare memory; place 3 waiters; thread cap | PART: pv_v12 and pv_v1e now run on epyc8. hub_Wo has no rebuild. Rest no receipt | G rows 21-22, 11 | EXTRACTED |
+| 16 | Stop parent_deck, slw_su_c, t62, rs__t5, rs__t1 | NOT DONE; parent_deck 84.6 h, rs__t1 9.5 h | PT:18-22 | EXTRACTED |
+| 17 | Plateau v2 live; cancel pv_v5, pv_v1; rule on halo patch | NOT DONE; pv_v1 died by itself; pv_v3n and pv_v12e now cancel-eligible | PT:206-210 | EXTRACTED |
+| 18 | Stop KV PC and serdes stage 2 | NOT DONE; two more failed results | PT:136-137 | EXTRACTED |
+| 19 | Seven count rulings | NOT DONE, none | T; PC | EXTRACTED |
+| 20 | Marks so the tally gives 137 / 86 / 30 / 215; one timestamp; new next-action text | NOT DONE | T (script); G | EXTRACTED |
+| 21 | Relaunch or close 54 dead units | NOT DONE; 55 dead, 47 unchanged | G | EXTRACTED |
+| 22 | Rule on silent lanes; stop repeat watchers; clear 68 holds | NOT DONE | PT | EXTRACTED |
+| 23 | Owner date for S81 + KV sign-off | NO RECEIPT | O | EXTRACTED absence |
+| 24 | Do not wait for Codex review; fix launcher | N/A; Codex review absent again | BRIEF | BRIEF |
+Other R60 items that moved (EXTRACTED): R60-52 hub kit_rtl stage re-pinned; R60-65 hub disk relieved for some hours; R60-70 two waiters admitted; R60-1 withdrawn; R60-10 mechanism unchanged.
+Worse since R60 (EXTRACTED): unscanned 27 -> 30; router-DRC class 33 -> 35; awaiting pack 250 -> 253; no-job open units 55 -> 58; jobs on open units 108 -> 84; parent_deck 81.6 -> 84.6 h; intel3 disk now at state 2; exempted Codex shas 9 -> 21; KV counted at an old outline +3.
+New in R61: items 1-3, 5-6, 10-14, 17, 19-20, 33, 36, 38, 41-43, 46-48, 53-54, 57, 60-61, 75, 77-78, 82, 90, 93-95, 100-103, 110.
+R61 Codex review: not produced (Codex usage limit until Dec 18 21:59 per codex.err; see REVIEW-R60-codex-1213.md). Fable review is REVIEW-R61-1213.md.
+- 2026-12-13 13:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-DSDV-LANE, COORD; cc S81-INT-R3] 5 kit-class(es): dsdv_slice_c1x_C__t3 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet | dsdv_slice_c1x_C__t1 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet | dsdv_slice_c1x_C__t8 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet | dsdv_slice_c1x_C__t10 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet | dsdv_slice_c1x_C__t4 gen_lint_yosys [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
