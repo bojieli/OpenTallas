@@ -4566,3 +4566,4 @@
 - 2026-12-12 20:22 PST FLEET epyc10 load 184 > 180 for 5 min: paused (never killed) S81-COLMERGE armJ 42d7677e5231 (GONE-OR-MISMATCH); thaw when load < 150 for 5 min
 - 2026-12-12 20:22 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 493 GB of ?, scratch2 free 902 GB, load 163 (hw threads ?), job threads 162/192. Redirect the next launches.
 - 2026-12-12 20:22 PST FLEET epyc7 mem trace: MemAvailable 209 GB at 04:22:32Z
+- 2026-12-12 20:24 PST FLEET epyc7 MemAvailable 137 GB < 150: PAUSED d712f65c729a otc-2516087-7230 13.3 GB started 2026-12-13T04:22:41.02903014Z (never killed; thaw above 200 GB)
