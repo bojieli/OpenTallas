@@ -151068,3 +151068,15 @@ Recipe on a private copy of kv3_pv_v7 6_final.odb: (1) first trim (unit oth-ubun
   2026-12-13 12:32:00 post-checkout flag=0 prev=bb705f86f7be new=bb705f86f7be user=ubuntu cwd=/home/ubuntu/coord cmd:[1213210 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-13 12:59 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 130 GB, load 183.25 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 13:00 PST FLEET epyc8 disk 13:00 PST: 98% used, 188 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 13:00 PST FLEET epyc14 scratch2 free 131 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 13:00 PST FLEET HOSTS TABLE 2026-12-13 13:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 646 / 1007 | 121 | 39.14 / 96 | ? / ? | -
+  epyc8 | 117 / 1007 | 187 | 194.83 / 96 | ? / ? | -
+  epyc9 | 93 / 1007 | 130 | 183.25 / 96 | ? / ? | MEM<100GB
+  epyc10 | 174 / 1007 | 94 | 180.98 / 96 | ? / ? | -
+  epyc13 | 664 / 1007 | 877 | 45.00 / 96 | ? / ? | -
+  epyc14 | 296 / 1007 | 130 | 131.99 / 96 | ? / ? | -
+  intel3 | 226 / 1007 | 50 | 125.33 / 112 | ? / ? | -
+  intel2 | 298 / 1007 | 111 | 102.12 / 112 | ? / ? | -
+- 2026-12-13 13:00 PST DIED [KV-LANE] ot-run oth-ubuntu-776020-1797193565 on loved-redfish: rc=3 after 2048 s, ended 21:00:06, log /srv/opentallas-scratch2/claude/KV-LANE/bf/kv3_pv_v5.out, cmd: --priority die --mem 97 --threads 4 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5 | class=DESIGN-FAIL cause=- stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3) | evidence=./stage1_bf_20261213_202558/die_bays/check.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./stage1_bf_20261213_202558/die_bays/check.log: Features included (+) or not (-): +GPU +GUI +Python ./stage1_bf_20261213_202558/die_bays/check.log: This program is licensed under the BSD-3 license. See the LICENSE file fo
