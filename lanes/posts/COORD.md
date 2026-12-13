@@ -5018,3 +5018,4 @@
 - 2026-12-13 04:35 PST FLEET watch: epyc14 MemAvailable 7.9% (line 10%, level 1). Top 3 by memory: 61 GB /dpkit-kv3_pv_v5ne-1528465 paused=false oth-ubuntu-1469420-1797145443;59 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t1-3378078 paused=false oth-ubuntu-3377941-1797135560;58 GB /otc-3499164-12349 paused=false oth-ubuntu-3498325-1797136068; No action by me.
 - 2026-12-13 04:35 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 133 GB, load 209.03 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 04:36 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 81 GB of 1007, scratch2 free 170 GB, load 214.17 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 04:36 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 50 GB of 1007, scratch2 free 143 GB, load 226.59 (hw threads 112), job threads ?/?. Redirect the next launches.
