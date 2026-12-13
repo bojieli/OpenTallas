@@ -4662,3 +4662,4 @@
 - 2026-12-12 21:38 PST FLEET epyc7 MemAvailable 71 GB < 150: PAUSED f0b60c09d14b dpkit-sle_ctl__cla4f6f12f-3938335 43.7 GB started 2026-12-12T06:52:06.372763021Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:39 PST FLEET ALERT epyc8 scratch2 free 148 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-2116748;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-12 21:39 PST FLEET epyc7 MemAvailable 68 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
+- 2026-12-12 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
