@@ -4929,3 +4929,4 @@
 - 2026-12-13 02:20 PST FLEET epyc14 scratch2 free 207 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 02:25 PST FLEET epyc8 scratch2 free 169 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 170G; epyc14 98% 205G; epyc9 98% 198G; epyc10 96% 300G; epyc7 98% 210G; intel3 96% 159G;
+- 2026-12-13 02:25 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=20.47 avg60=21.53; load 188.07
