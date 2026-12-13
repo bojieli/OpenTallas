@@ -4512,3 +4512,4 @@
 - 2026-12-12 19:08 PST FLEET load table: 2026-12-13T03:07:53Z | intel2 149.98/112 240GB free disk 86% used | epyc7 42.63/96 687GB free disk 97% used | epyc8 61.66/96 409GB free disk 98% used | epyc9 162.10/96 199GB free disk 93% used | epyc10 146.65/96 345GB free disk 86% used | epyc13 105.66/96 540GB free disk 88% used | epyc14 21.45/96 694GB free disk 87% used | intel3 157.17/112 242GB free disk 91% used
 - 2026-12-12 19:10 PST FLEET epyc8 disk 19:10 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 19:12 PST FLEET epyc7 mem trace: MemAvailable 655 GB at 03:12:49Z
+- 2026-12-12 19:13 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 227 GB of 1007, scratch2 free 549 GB, load 181.68 (hw threads 96), job threads 208/192. Redirect the next launches.
