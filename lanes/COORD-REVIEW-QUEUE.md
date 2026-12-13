@@ -150507,3 +150507,4 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-13 10:27 PST STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 hg/Fgrtr8dffc461a finished EXTRACTED kv3_hg_v1__r8dffc461a combined grt completed Total 804657935 588159 0.07% 1 / 0 / 2 Total 804240727 80899559 10.06% 10 / 19 / 720. epyc14:r8/hg/F/kv3_hg_v1__r8dffc461a/run/results/asap7/dp_kv3_hg_v1__r8dffc461a/base/5_1_grt.odb, ubuntu:r8/hg/F/kv3_hg_v1__r8dffc461a/grt.evidence sha e3ee18c0ce45f6b9. Next drt. Private only. [R8-1797186436343146597_hg_Fgrtr8dffc461a]
+- 2026-12-13 10:28 PST FLEET load table: 2026-12-13T18:28:19Z | intel2 65.28/112 390GB free disk 100% used | epyc7 82.67/96 395GB free disk 98% used | epyc8 171.54/96 148GB free disk 97% used | epyc9 207.50/96 79GB free disk 98% used | epyc10 190.73/96 57GB free disk 99% used | epyc13 62.17/96 606GB free disk 88% used | epyc14 123.78/96 192GB free disk 98% used | intel3 211.23/112 105GB free disk 99% used
