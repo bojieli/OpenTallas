@@ -149870,3 +149870,5 @@ intel3: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-13 08:31 PST PLATEAU-ACT [PLATEAU-ACT -> KV-OWN-PV-R2, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_pv_v6e epyc7 oth-ubuntu-390017-1797131090: DRT flat but low (36 violations, best fell 0.0 % (< 5 %) over the last 16 iterations (3.2 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] KV-OWN-PV-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 08:32 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v6e PLACE-GP: WNS -483.0 ps, TNS -22873, 62 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6e/work/gen/kv3_pv_v6e/vis_review/place-gp-1213-0800PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
