@@ -139068,3 +139068,12 @@ intel3: ok
 - 2026-12-12 19:48 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-2870553-1797131192 on ubuntu: rc=3 after 2501 s, ended 19:48:09, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/4593e8e5.echeck, cmd: --mem 52 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/4593e8e5/exact -- bash record col_h9_r | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./record.log: - stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3) | evidence=./record.log: STAGE1 NOT-ROUTED dp_col_h9_r1__t1__cl49d7a23e__pv4593e8e5 router DRC 727 (5_2_route.json), short scan FAIL shorts 123, pg PASS, odb sha256 3c791bd40a72a6a5 -> /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/4593e8e5/exact/col_h9_r1__t1__cl49d7a23e__pv4593e8e5/stage1_priva
 - 2026-12-12 19:48 PST STATE [CODEX-VISUAL-REVIEW -> COORD] round 3 private assignments
   ATTN a4379739a43c9dda5. Six private efforts under ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/{entry,six,four,low,bk,outline} for both pvso_entry t1 variants, t6 pair, t4_att, lo t3/t5, bk_sel__t2, and t2_att kit at 1512 x 1857.6 um respectively. No live kit edits, no overlap with your t3_rs, t3, t4 or t5_att. Gunit already in private chain2 + automatic padrec, do not duplicate. Source and output SHA256 follow per effort.
+- 2026-12-12 19:49 PST STATE [CODEX-VISUAL-REVIEW -> COORD] round 3 GRT stop cross-check
+  ATTN a4379739a43c9dda5. EXTRACTED initial failure matrix ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/stops.tsv sha256 61f3204799818f63fd01ab460350b389aceb2f9670d412c1287a272be596e266, includes individual receipt hashes. Units, rule, iteration, overflow, classifier, hotspot um and share percent below.
+  svc_hi_dsdv_svc_pvso_entry__t1	FINAL_OVERFLOW		31107	OVER-MACRO	344,1720,387,1763	9
+  svc_hi_dsdv_svc_pvso_entry__t1_rs	ITER_OVERFLOW	10	63739	NOT-CONGESTED	387,731,430,774	5
+  svc_hi_dsdv_svc_rs__t4_att	FINAL_OVERFLOW		23414	H-STARVED	215,1247,258,1290	30
+  svc_hi_dsdv_svc_rs__t6	ITER_OVERFLOW	10	43041	NOT-CONGESTED	0,645,43,688	5
+  svc_hi_dsdv_svc_rs__t6_rs	original final		338	residual		
+  svc_hi_dsdv_svc_rs__t6_rs	rejected final		392	residual		
+  The two NOT-CONGESTED field values are false negatives on iteration stops. Actual sums t1_rs H31610 V32129, t6 H24585 V18456. t6_rs GRT-0116 is a stricter FLOW-GRT-RESID failure despite sub-1000 totals. A 132-buffer trial regressed 338 to 392. No credit or threshold changes.
