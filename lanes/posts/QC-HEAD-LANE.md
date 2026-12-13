@@ -211,3 +211,18 @@ cd $D && mkdir -p sta2 && OT_AUTO_EXPORT=0 OT_HEAVY_STAGE=2 ot-run --die --hosts
 
 Memory: QC-SWEEP-FIX used --mem 48 for the same step on its units; 32 GB is requested by COORD, raise to 48 if it dies on memory. After it: the post-route SDC needs the SDC-PROVENANCE-WAIVER row (COORD-written, as for the sweep units). I have not started it; OPS-LANE builds the record.
 - 2026-12-13 03:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
+
+## 12-13 QC-HEAD-LANE OPEN-ITEM LIST (for QC-LANE-R59 so the lanes do not overlap)
+| item | host / path | state |
+| cbf_q00_s2 Codex variant E short/PG + drc_truth | epyc14 QC-HEAD-LANE-dt/cbfE (6_final.odb sha 75813ea9564b...cb4d2, private copy); PG running (oth-ubuntu-3297428-1797174372), drc_truth waiting for memory (64 GB asked, 44 GB free) | RUNNING, not counted. QC-LANE-R59 stopped its own copy, so no overlap |
+| cbf_q00_s2 gen13 ftspread2 GRT | epyc7 container 137bf00e41d4 | RUNNING (COORD: keep) |
+| qc_cland_w515_n_d8_local32_codex db 395b61bb6c66 | epyc13 fix/qc_cland_w515_n_d8_local32_codex | rip-only reroute done, drc_truth real 0, equiv EQUIVALENT, PG PASS, route receipt built (new_base/route_binding.json). Waiting for the OPS-LANE timing/signoff record |
+| sle_cland_w2104_s_s34 db 346edbc718db | epyc13 fix/sle_cland_w2104_s_s34 | rip-only reroute 104 -> 103 markers, whole-db drc_truth real 0 (103 markers, class A 89), equiv EQUIVALENT (37,064 cells, 0 mismatch), PG PASS, route receipt built (new_base/route_binding.json). Needs OPS-LANE timing/signoff, same command as w515_n_d8 with this directory |
+| sle_cland_w537_w_s10 | epyc13 fix/sle_cland_w537_w_s10 | reroute REFUSED (adds 1 marker). Needs a different rip set; not started |
+| sle_cland_w537_s_s10 | seed on epyc14 ADOPT-LANE/sle_cland_w537_s_s10/seed | not started (not staged on epyc13) |
+| coll_ft__cl78c7b300, qfd_dv_s8_station_tail1 h15_n9_s11 / h16_n9_s11 / h17_n7_s8 / h17_n9_s10 (_bt3), sta_region_nb0_h17_n7_s8_bt3 | epyc13 stage/<unit>, 1 real marker each | not started |
+| QC tiles t37_29, t19_18, t17_19 | epyc13 stage/tiles | not started |
+| C5 re-exports, fresh drc_truth: cbf_q01 (record cc12f37ec389, db ba8a826d1a4d) real 9 vs counted db real 6 (worse); cbn_q01__cldd6ea846 (record 32384c818cc6, db 666e79b70ea7) real 14 vs counted real 19 (better, not 0); sle_st_a_v1__cl67389ecd (db 19e249e2b0a9) real 11 vs counted 8 (worse) | epyc14 QC-HEAD-LANE-dt/c5 | DONE. None reaches 0; do not select any of the three as a DRC repair |
+| sle_sc_v2 FF port hold | contracts missing for the QC die | waiting for the COORD / QC-DIE-LANE go (see earlier post) |
+| QC die/tile verify items (strict16 verify relax, 62 pairs) | QC-DIE-LANE owns the bind | I verify on request |
+QC-LANE-R59 keeps the 104 DRC-FAIL repair census and the sle_ctl follow-up; I stay out of both. sle_ctl: my epyc7 job is ended; F6-QC-FABLE Arm A on intel3 and the Codex arms hold the route. I do the short/PG + drc_truth gate on any arm that reaches DRT 0 when asked.
