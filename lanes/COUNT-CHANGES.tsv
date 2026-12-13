@@ -640,3 +640,4 @@
 2026-12-13 10:12 run 1213101221-f6d7b82e	KV	kv3_hg_v1p6	stage1 no signed no	stage1 yes signed no	new record / database a880334283f4
 2026-12-13 11:12 run 1213111236-4d726eff	KV	kv3_pv_v8e	stage1 no signed no	stage1 yes signed no	new record / database 24ba68ee114a
 2026-12-13 11:42 run 1213114210-da883afa	KV	kv3_pve	stage1 no signed no	stage1 yes signed no	new record / database 66feaea5eff4
+2026-12-13 12:13 run 1213121345-a1e8c6e8	S81	svc_hi_dsdv_svc_rs__t3_rs	stage1 no signed no	stage1 yes signed no	new record / database 0c1a5dd5adc3
