@@ -4547,3 +4547,4 @@
 - 2026-12-12 19:58 PST FLEET epyc7 mem trace: MemAvailable 311 GB at 03:58:01Z
 - 2026-12-12 20:00 PST FLEET epyc8 disk 20:00 PST: 98% used, 174 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 20:04 PST FLEET epyc7 mem trace: MemAvailable 196 GB at 04:04:06Z
+- 2026-12-12 20:07 PST FLEET epyc7 MemAvailable 146 GB < 150: PAUSED 83f5491c4303 otc-1937132-7490 14.2 GB started 2026-12-13T04:04:11.631620584Z (never killed; thaw above 200 GB)
