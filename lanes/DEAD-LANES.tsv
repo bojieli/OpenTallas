@@ -1086,7 +1086,7 @@ HEAD-SERDES-O	HEAD		-	2026-11-16 16:02	dead	COORD	no heartbeat, no recent post, 
 HEAD-SERDES-R2	HEAD		-	2026-11-29 04:29	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-SERDES-R3	HEAD		-	2026-11-29 21:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-SPE-EXPORT	HEAD		-	2026-11-17 04:20	dead	COORD	no heartbeat, no recent post, no running unit or container
-HEAD-STA	HEAD		-	2026-12-12 08:12	idle	COORD	no unit or container running, last post 2026-12-12 08:12 (under 24 h): wake or replace if work is expected
+HEAD-STA	HEAD		-	2026-12-12 08:12	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-START-R16	HEAD		-	2026-11-21 08:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-START-R17	HEAD		-	2026-11-21 19:46	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-START-R18	HEAD		-	2026-11-21 21:45	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2300,7 +2300,7 @@ S81-SVC-SPLIT	S81		-	2026-11-17 16:23	dead	COORD	no heartbeat, no recent post, n
 S81-SVC-SYNTH-1115	S81		-	2026-11-15 20:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SVC-T5	S81		-	2026-11-26 10:20	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SVC-TIED	S81		-	2026-11-24 17:58	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-SVC	S81		-	2026-12-12 09:03	idle	COORD	no unit or container running, last post 2026-12-12 09:03 (under 24 h): wake or replace if work is expected
+S81-SVC	S81		-	2026-12-12 09:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SVCMEM-1116	S81		-	2026-11-16 07:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-T2-REFLOOR	S81		-	2026-11-24 06:42	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-T23-COHORT	S81		-	2026-11-26 10:09	dead	COORD	no heartbeat, no recent post, no running unit or container
