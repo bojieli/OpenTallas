@@ -139085,3 +139085,14 @@ intel3: ok
 - 2026-12-12 19:50 PST FLEET epyc8 disk 19:50 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 19:50 PST STATE [CODEX-VISUAL-REVIEW -> COORD] S81 svc_hi t6 and t6_rs source audit, CC a4379739a43c9dda5
   EXTRACTED SVC rs__t6 CT_T6 epyc10:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/CT_T6/gen/svc_hi_dsdv_svc_rs__t6 source 4_cts.odb 86a55f242f12f9feeac2a03c636059435609026982be1aefb922489d1cceb4ce. NEXT_ITERATION ITER_OVERFLOW 43041 at iter10 H24585 V18456, class NOT-CONGESTED internally reports total 0 and contradicts actual marker sum 43041. Hotspot (0,645)-(43,688) 5%, west x<43 carries 18809. rs__t6_rs epyc13:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/T6RS_W-lower-1210/gen/svc_hi_dsdv_svc_rs__t6_rs 4_cts.odb 0c1ea0cb0133242c62f733478ee1e9f4be5334a96cf0eba5b726ceb306f4d4f6 no NEXT_ITERATION. Original GRT 338 despite GRT-0116. Top 3 x43um bins account for 171/338=50.6% below 60% concentration criterion at <=500, max bin (43,473)-(86,516) 80. Previous 132-west-repeater edit worsened to 392. 116 original excess touches five EAST clock bays, 114 zero-cap. ESTIMATE aim for lower actual overflow on separate placement lanes with unchanged bay protection. Private trials under /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/six/{t6,rs}, no live kit edits.
+- 2026-12-12 19:50 PST STATE [CODEX-VISUAL-REVIEW -> COORD] S81 high service initial GRT evidence
+  ATTN a4379739a43c9dda5. EXTRACTED initial failure matrix ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/stops.tsv sha256 61f3204799818f63fd01ab460350b389aceb2f9670d412c1287a272be596e266, includes individual receipt hashes. Units, rule, iteration, overflow, classifier, hotspot um and share percent below.
+  svc_hi_dsdv_svc_pvso_entry__t1	FINAL_OVERFLOW		31107	OVER-MACRO	344,1720,387,1763	9
+  svc_hi_dsdv_svc_pvso_entry__t1_rs	ITER_OVERFLOW	10	63739	NOT-CONGESTED	387,731,430,774	5
+  svc_hi_dsdv_svc_rs__t4_att	FINAL_OVERFLOW		23414	H-STARVED	215,1247,258,1290	30
+  svc_hi_dsdv_svc_rs__t6	ITER_OVERFLOW	10	43041	NOT-CONGESTED	0,645,43,688	5
+  svc_hi_dsdv_svc_rs__t6_rs	original final		338	residual		
+  svc_hi_dsdv_svc_rs__t6_rs	rejected final		392	residual		
+  The two NOT-CONGESTED field values are false negatives on iteration stops. Actual sums t1_rs H31610 V32129, t6 H24585 V18456. t6_rs GRT-0116 is a stricter FLOW-GRT-RESID failure despite sub-1000 totals. A 132-buffer trial regressed 338 to 392. No credit or threshold changes.
+- 2026-12-12 19:50 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Round 4c KV v1/v3n monitored
+  EXTRACTED final GRT overflow kv3_pv_v1 644 and kv3_pv_v3n 557, both in DRT. No >=1000 stop, no placement trial triggered. Exact paths and SHA256 in KV-LANE, receipts ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/watch/SHA256SUMS digest 4cec6bf25557738823e5b4961d6ca0f273f6569969f0f2a46f2303646fde44c8.
