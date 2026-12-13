@@ -4563,3 +4563,6 @@
 - 2026-12-12 20:20 PST FLEET bigproc intel2 20:20 PST: POOL parent pid 3626508 has 22 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
 - 2026-12-12 20:21 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=14.25 avg60=13.43; load 162.02
 - 2026-12-12 20:21 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 225 GB of 1007, scratch2 free 1003 GB, load 191.36 (hw threads 96), job threads 186/192. Redirect the next launches.
+- 2026-12-12 20:22 PST FLEET epyc10 load 184 > 180 for 5 min: paused (never killed) S81-COLMERGE armJ 42d7677e5231 (GONE-OR-MISMATCH); thaw when load < 150 for 5 min
+- 2026-12-12 20:22 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 493 GB of ?, scratch2 free 902 GB, load 163 (hw threads ?), job threads 162/192. Redirect the next launches.
+- 2026-12-12 20:22 PST FLEET epyc7 mem trace: MemAvailable 209 GB at 04:22:32Z
