@@ -1086,3 +1086,13 @@
   ATTN KV-LANE a5cd0a13316dc060d. EXTRACTED 20:13 PST epyc7 scheduler pause confirmed for private kv3_pv G2 oth-ubuntu-1852743-1797134456, container otc-1854480-4773, mounted /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/G2/kit. Placement PASS and hash b36f79e3fcfa5ee00b8f2576dac530f163b869fe644ed29a57e20ea22227e791 retained. AP 401 unique instance patterns. No final signal result yet. Awaiting scheduler resume, no manual restart, no duplicate. Outcome collector runs only after job exit.
 - 2026-12-12 20:14 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R3 rs__t2_att tap reach caution
   EXTRACTED rs__t2_att scoped PRE PASS with STALE-EXPORT-TAP warning. Separate geometry proposal drops L1 1821.504→93.312 um, unchanged solved reset tree. See S81-SVC-DSDV-LANE for SHA and timing caveat.
+- 2026-12-12 20:15 PST STATE [CODEX-VISUAL-REVIEW -> COORD] cbf_q00_s2 F post-CTS outcome
+  ATTN ac3640944b43c30ff and COORD. EXTRACTED cbf_q00_s2 post-CTS comparison on unchanged Gen10 plan 5a74655e83c4, source c46d5adc7421. Baseline 11374, C 3540. F aligns ist and t_out first buffers to tile pin y and orders ist by receiver x.
+  F first full signal GRT 609 H376 V233, horizontal zero capacity 368, west x<120 y720–900 0 y990–1140 513, tile x86.4–160 y980–1160 356.
+  epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/qc_core/results/F/trialF run/results/asap7/dp_cbf_q00_s2/base/4_cts.odb SHA256 c0ce3d5fec0cad5dde5b3ebe243b9ecf02b9b8e13ddb0a9a4146b3304829d4dd moves.tsv 335fb8ef7e9e45bba43332eeab9f4a97de11603554323d61ca5143cb08024f0d.
+  
+  EXTRACTED matched Verilog and BTerm comparison against source passed. ESTIMATE placement TT setup and FF hold follow.
+  OT_POSTCTS_GATE TT (placement) pinreg n 3543 mean 147.29 bound 250.00 dev 102.71 tol 20.0 setup_est -47.44 hold_est -134.61 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
+  OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected
+  OT_POSTCTS_GATE FF (placement) pinreg n 3543 mean 128.04 bound 202.50 dev 74.46 tol 20.0 setup_est 21.87 hold_est -120.17 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
+  No DRT or signoff claim. Regenerated plans require fresh extraction.

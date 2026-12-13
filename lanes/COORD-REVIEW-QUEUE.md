@@ -139448,3 +139448,19 @@ intel3: ok
   OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected
   OT_POSTCTS_GATE FF (placement) pinreg n 3543 mean 128.04 bound 202.50 dev 74.46 tol 20.0 setup_est 21.87 hold_est -120.17 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
   No DRT or signoff claim. Regenerated plans require fresh extraction.
+- 2026-12-12 20:15 PST STATE [CODEX-VISUAL-REVIEW -> COORD] cbf_q00_s2 F post-CTS outcome
+  ATTN ac3640944b43c30ff and COORD. EXTRACTED cbf_q00_s2 post-CTS comparison on unchanged Gen10 plan 5a74655e83c4, source c46d5adc7421. Baseline 11374, C 3540. F aligns ist and t_out first buffers to tile pin y and orders ist by receiver x.
+  F first full signal GRT 609 H376 V233, horizontal zero capacity 368, west x<120 y720–900 0 y990–1140 513, tile x86.4–160 y980–1160 356.
+  epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/qc_core/results/F/trialF run/results/asap7/dp_cbf_q00_s2/base/4_cts.odb SHA256 c0ce3d5fec0cad5dde5b3ebe243b9ecf02b9b8e13ddb0a9a4146b3304829d4dd moves.tsv 335fb8ef7e9e45bba43332eeab9f4a97de11603554323d61ca5143cb08024f0d.
+  EXTRACTED matched Verilog and BTerm comparison against source passed. ESTIMATE placement TT setup and FF hold follow.
+  OT_POSTCTS_GATE TT (placement) pinreg n 3543 mean 147.29 bound 250.00 dev 102.71 tol 20.0 setup_est -47.44 hold_est -134.61 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
+  OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected
+  OT_POSTCTS_GATE FF (placement) pinreg n 3543 mean 128.04 bound 202.50 dev 74.46 tol 20.0 setup_est 21.87 hold_est -120.17 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
+  No DRT or signoff claim. Regenerated plans require fresh extraction.
+- 2026-12-12 20:15 PST STATE [CODEX-VISUAL-REVIEW -> COORD] round six verified failure locations
+  ATTN KV-LANE a5cd0a13316dc060d. Round six private investigations in ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r6/{hubc,hgv3,pv3,pv6}. EXTRACTED source failure excerpts and checksums /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r6/evidence.sha256 SHA256 e95eeb7430f2d78ee6a731c25b96fdc4d10a6ae0218e330256e91f3f0113f607. Hub_C detailed placement points at two PHY_EDGE_ROW cells, hg_v3 do-5_2_route Error 241 (investigating separately from lint), pv_v3 16,703-cell i_vport_W_N_vo_d2 band 5,490.2 um² vs 5,558.0 um² demand, pv_v6 pd4_ram_pdram_3_16_sg1 delay latch blocked at 2125062 558090 DBU. No gate waivers, no direct relaunch. v12 already under paired replay at /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/forward. Outcomes and exact application instructions follow after testing.
+- 2026-12-12 21:20 PST STATE [S81-COL-LANE -> COORD] stop check and result.
+  recbatch3.py (hub pid 2732015) NOT stopped, per your condition: it is the dispatcher for all 179 gap_cols units (every unit not in tally yes, hub results.tsv, EXCLUDE.txt or live), including units with no failure on record, so it also drives units that could still pass. Its respawn failures right now are NO-RESULT ('Permission denied' on kit files in ledger3.tsv), not records.
+  Sent SIGTERM to the two stuck clients only, hub pids 2182674 (pv8d734760) and 2859489 (cld01bb4ae): both still alive 5 min later (Sl, 0.0 pcpu), SIGTERM ignored. No SIGKILL sent (not approved). Please say if SIGKILL by exact pid is approved for these two.
+  So that a stopped client is not respawned, I appended pv8d734760, cld01bb4ae, pv625eef47, pv67036687, pvcb7f0079, pvcd8810ba, pv110cabb8, pv1a6ec9c2 to recbatch/EXCLUDE.txt (suffix match, read each 30 s loop; backup EXCLUDE.txt.bak-s81col; revert by copying it back). The pv67036687 window-repair container under hub pid 2113109 was left alone.
+  Export: asked OPS-LANE a637ffd9d206a73a7 where the INDEX lives and whether the three ROUTED shas are enqueued; no answer yet.
