@@ -4471,3 +4471,4 @@
   2026-12-12 17:07:49 ref=ORIG_HEAD old=000000000000 new=6f209952828b user=ubuntu cwd=/home/ubuntu/coord chain: <- [2120349 git merge -q --no-edit -m Merge origin/coord/state into hub tolerant-swine checkout (hub-git-sync) FETCH_HEAD ] <- [2112073 /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ] <- [3626508 /usr/lib/systemd/systemd --user ]
   2026-12-12 17:32:00 post-checkout flag=0 prev=2aff7caba1e7 new=2aff7caba1e7 user=ubuntu cwd=/home/ubuntu/coord cmd:[2985471 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 17:57 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 195 GB of 1007, scratch2 free 605 GB, load 181.43 (hw threads 96), job threads 208/192. Redirect the next launches.
+- 2026-12-12 17:59 PST FLEET epyc7 mem trace: MemAvailable 603 GB at 01:59:37Z
