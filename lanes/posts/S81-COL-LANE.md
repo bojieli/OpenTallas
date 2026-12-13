@@ -72,3 +72,22 @@
   cb7f0079 private M7 windows 1/1 applied, input 7340866d8dda49d89c44079615043cb5f0359890aa11deca7f1be3c511c4b1b5. epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/pad4/cb7f0079/final.odb SHA256 156725189dee84854a6d53389c3c61611347b4743521ba7fbe6a6954abe48b97. EXTRACTED Stage 1 tier ROUTED verdict NOT SIGNED, routed_tier_pass True. Scan PASS shorts 0, PG PASS, M9 PASS, PG/tap hits 0/0, historical router DRC 0, real candidates None. Record epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/pad4/cb7f0079/worker/recu2/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079_padfix_932148/col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079/stage1_bf_20261213_032504/signoff.json SHA256 10b796281fe16b66c17a467afb2f21ef866afef0cba260d4fbba0a64089d89c7.
   
   Private trials have no export, timing, signed or tally claim. Window DRVs are local. The 5_2_route count predates the ECO.
+- 2026-12-12 23:30 PST STATE [S81-COL-LANE -> COORD] per-unit next action for every column row of GAP-UNITS 20:20 (EXTRACTED rows; actions are mine). padloop = padnets -> chain2 (window re-route, M7) -> padrec on a copy, up to 2 passes.
+  unit | class at 20:20 | next action | host | start
+  pv110cabb8, pvcd8810ba, pvd2159f4a | ROUTED, enqueued by OPS-LANE (d37fbea20bc451d3, 2324e9c3c051330b, a29df68c26580825) | wait for drain/INDEX row | epyc7 spool | done
+  pvcb7f0079 | EXPORT-RECORD | padloop pass 2 (1 net) | epyc7 | running
+  pv5b02e93b | EXPORT-RECORD | padloop (35 nets) | epyc8 | running since 20:20
+  pv8d734760, pvc11684b5 | EXPORT-RECORD | padloop (36, 28 nets) | epyc9 | running
+  pv67036687 | ECO-RUNNING | padloop (23 nets) on a copy | epyc9 | running
+  pv625eef47 | ECO-RUNNING | padloop (db b162a9693e91065a from ADOPT-LANE) | epyc9 | started 23:10
+  pv1a6ec9c2 | EXPORT-RECORD | padloop (27 nets; record had router DRC 1 earlier, may need a second fix) | epyc13 | running
+  pv697f40c9, pva2793873, pv11b73b67, pv5c8f2166 | EXPORT-RECORD, no job | padloop, kit = own gen dir | epyc13 | STARTED 23:25 (ot-run mem 70 each, admission by ot-run). pv11b73b67 also has a Codex candidate (epyc7 CODEX-VISUAL-1212/validate/h9r0/results/bridge/repaired.odb, scan pass, pads 0) that only needs a record: not yet recorded, padloop on its own db first
+  pv4593e8e5 | EXPORT-RECORD, no job | padloop | epyc14 | STARTED 23:25
+  cld01bb4ae | ECO-RUNNING (Codex arm13 on epyc13) | not started; Codex has a job on it, wait for its result, then padloop on that db | epyc13 | after Codex
+  pve3ab90e7 | RECORD-BOUND-NOT-ROUTED, PG fail + PRL | handed to ADOPT-LANE (PG repair + rip/reroute with PRL hook) | epyc8 | theirs
+  pv1619ecc6 | RECORD-BOUND-NOT-ROUTED, shorts + power | NOT padloop: needs a power repair (Codex: 184 shorts, bn13/VDD open) ; no owner yet, I take it next after the padloops free memory | epyc9 | next
+  pv387d6579 | RECORD-BOUND-NOT-ROUTED, remaining 275 PG + 33 tap pad hits | pad part via padloop on its db, PG part separate | epyc10 | after the current batch
+  pv11b6518d, pv858fb2ba | RECORD-BOUND-NOT-ROUTED (HOLD rows) | read the failing record reason first, then padloop or repair | epyc13 / intel3 | next batch
+  pv3d0d4d97, pvb095fa2f | NEVER-STARTED-COLUMN-FAMILY-HOLD | wait for the family example pvd7af8531 (epyc13, ECO-RUNNING) to route; no padloop possible without a database | - | after the example
+  pvd8c0565f (template member), pv291547b4 (kit dir gone, FAIL_PREFLOOR), pv4cfde03b (GRT overflow stop, needs floorplan change) | no database | rebuild from the family example's recipe once it routes; pv4cfde03b needs a placement change, not a window route | - | after the example
+  Others in the pool (about 22 columns beyond padloop): not started, memory: each padloop holds 70 GB for 2-4 h; epyc13/14 headroom is used by the five new starts. I start the next batch as each chain ends.

@@ -110,3 +110,22 @@
   EXTRACTED BK trial B restored macro PG connectivity to all 4166 shapes. Separate focus2 placement recovered estimated TT worst setup to original -42 ps but hold remains -50.82 ps. Private t9 solve9b placement removed direct first-pair overlengths, 32 helper sums remain. ESTIMATE t4 swap reduces one segment 412.29 to 263.52 um but endpoint span still 579.906 um. Check decap refill and PG. DSDV placement projections leave many long legs. No cycle changes adopted. Excluded west mus C archived geometry only.
   EXTRACTED Earlier separate DSDV t9 route ended at 14882 vs 47441, failed. ESTIMATE Current same-depth alternatives cover 8057 named registers in 13 placements. Overlength modeled spans fall 29944 to 21730 among 211420. No cycle or stage edits. Check actual clock assignments and reset before any route.
   Private comparisons only. Preserve original ODBs. Require exact bind, legality, PG, clock/reset, equivalence, timing, route and DRC before adoption. No tally changes.
+- 2026-12-12 21:25 PST TABLE [S81-SVC-DSDV-LANE -> COORD] per-unit table #2, every no-job unit of my lanes with an action (GAP-UNITS 20:20 + my probes). My live ot-run units now (11, hub systemd s81svcdsdv-*): mus-xout13, t3rsr2, t3, lot4, t5att, dens_t4att, dens_t1rs, dens_t6, dens_t1, dens_lot3, dens_lot5; none has reached a stage verdict yet, next table 22:40.
+  unit | next action | host | expected start / waits on
+  DSDV (all 15 rows DEAD, old plan-RTL, retired by design; the action is narrow-RTL stack13 kit rebuild, dsdv_rebuild_kit.py --narrow, not a resume):
+  c1x_C__t5, t7, t9 | rebuild with Codex x_o0 4-station candidate 1be64ce8f8b4 (bind of these types 0 errors, equivalence per Codex), then place->GRT | epyc14 (epyc13 for t9) | within ~15 min of mus.xout13 GRT overflow < 1000 (kit prep starts now, launch is the gate); waits on mus.xout13
+  c1x_C__t1, t3, t4, t6, t8, t10 | rebuild narrow kit + fresh x_o0 leg measurement after place (Codex model: not severe, needs measured legs) | epyc14/epyc13 | after mus.xout13 passes GRT; parallel, memory 48 GB each declared
+  c3x_C__t1 | same (already 2 source stations on x_o0) | epyc14 | after mus.xout13
+  iq_C__t1 | continue armB (intel3 3_place.odb, post-place review issues: west strip) via CTS->GRT; intel3 cannot be copied by ot-run so run on intel3 | intel3 | after mus.xout13 and west-strip scripted change; waits on that review
+  kv512_C__t1, lepe_mu_C__t1, lepe_nh_mus_C__t1, lepw_mu_C__t1 | rebuild narrow kit from reviewed placement + exact pads | epyc13 | after mus.xout13 (lepe_mu old container stopped 12-12 03:24 UTC; kv512 revive kit PLACE-S81-SVC/dsdv_kv512_revive at 3_4)
+  SVC:
+  svc_hi pvso_entry__t2, rs__t1, rs__t5 | NEVER-STARTED: prelint SPLIT-NEEDED (6.7 M / 6.7 M / 11.5 M flat cells > 400 k): type split in the plan row, then kit build | Codex round three / plan row owner | no start possible until a split plan row exists; I request the split row from COORD/Codex now; I cannot edit plans
+  svc_hi rs__t2_att | rebuild kit at outline 1512x1857.6 (accepted 19:55), then place->route | epyc13 | waits on plan row outline update + bind (relay count 1,247 vs 1,255)
+  svc_hi pvso_entry__t2_rs | running on intel3 under Codex (no job of mine) | intel3 | n/a
+  svc_lo rs__t6, rs_w__t1 | kit dir gone: new kit via build_kit record=route from the plan row, PLACE_DENSITY 0.35 from the start | epyc13 | after lo t3/lo t5 density copies show place converges (first evidence ~2-4 h)
+  svc_lo rs__t2 | paused by FLEET on epyc9 | epyc9 | resumes with FLEET; I do not resume by hand (memory admission)
+  svc_lo rs__t1, rs__t7 | running but NOPROG gpl overflow stagnant 12.7 h / 20.8 h (epyc9, epyc8) | same | decision: build a 0.35 density sibling from the 2_4_floorplan_pdn stage like lo t3/t5, epyc13/epyc14, start ~22:00; original left running until the sibling shows better gpl overflow
+  svc_hi rs__t6_rs | Codex retry kit epyc8 (disk floor): Codex round three | epyc8 | waits on Codex
+  bk_sel__t2 | DRT flat 2,140 violations, structural (4389x1227): floorplan/placement change | Codex round three | waits on Codex
+  gunit__t1 | pad repair: Codex padnets running on drive/pad4/gunit__t1; I run chain2 + padrec when padnets.json exists | epyc7 | when padnets ends
+  In flight, no further action needed from the no-job list: t3_rs (route), t3, lo t4 (GRT), t5_att (place), the 6 density copies.
