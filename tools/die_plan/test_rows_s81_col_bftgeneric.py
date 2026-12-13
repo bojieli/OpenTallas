@@ -49,3 +49,25 @@ def test_plan_schema_accepts_the_three_keys_and_rejects_bad_values():
         jsonschema.validate(v, props[k])
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate("everything", props["core_cut_keepout"])
+
+
+def test_clock_pin_only_sets_the_reconcile_row_and_nothing_else():
+    p = plan()
+    before = json.dumps(plan(), sort_keys=True)
+    rep = R.apply(p, clock_pin_only=True)
+    t = p["partition_types"]
+    assert rep == dict(types_matched=1, core_cut_keepout=0, core_m6_clear=0, clock_pin_reconcile=1, select="pin")
+    assert t["col_a"]["clock_pin_reconcile"] == R.PINS
+    assert "core_cut_keepout" not in t["col_a"] and "core_m6_clear" not in t["col_a"]      # plan hash only changes by the one key
+    for n in ("col_b", "col_c", "other"):                                                   # negative control: untouched
+        assert json.dumps(t[n], sort_keys=True) == json.dumps(json.loads(before)["partition_types"][n], sort_keys=True)
+
+
+def test_clock_pin_only_cli(tmp_path):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text(json.dumps(plan()))
+    assert R.main([str(a), str(b), "--clock-pin-only"]) == 0
+    out = json.loads(b.read_text())["partition_types"]
+    assert "clock_pin_reconcile" in out["col_a"] and "core_cut_keepout" not in out["col_a"]
+    with pytest.raises(SystemExit):                                    # no type binds the master: refused
+        R.main([str(a), str(tmp_path / "c.json"), "--clock-pin-only", "--types", "^col_c$"])
