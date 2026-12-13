@@ -22,3 +22,5 @@
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-12 20:16 PST DIED [COL-CREDIT] ot-run otrun-renewed-glider-772492 on renewed-glider: rc=78 after 3 s, ended 04:16:23, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pv625eef47/adopt_padnets.log, cmd: --mem 60 --threads 4 --hosts epyc9 --dir padfix -- bash padfix/padnets.sh /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pv625eef47 | class=NOT-RUN cause=NOT-RUN SETUP: --dir padfix exists on none of the candidate hosts (epyc9); create it or fix the path
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-12 20:26 PST DONE [COL-CREDIT] ot-run oth-ubuntu-781491-1797135409 on renewed-glider: rc=0 after 564 s, ended 04:26:08, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pv625eef47/adopt_padnets.log, cmd: --mem 60 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scratch2/claude/COL-
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
