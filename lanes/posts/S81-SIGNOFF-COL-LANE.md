@@ -71,3 +71,13 @@
 - Path: STAY ON epyc13. My kill of the six docker run clients did not take effect (docker run proxies SIGTERM; clients 2073313, 2073542, 2265186, 2265189, 2301535, 2301552 still alive) and after OPS-LANE stopped the bulk writers the containers came up: so_2020697 (pva119e808.a4), so_2248867 (pvfd79e8b6 diagnostic), so_2258345 (pvfd79e8b6 .a4), each tt+ff Up. The pva119e808 diagnostic run (not in the six) has no container yet.
 - My epyc9 relaunch (pvfd79e8b6 .a4, ot-run 806691, stage2 812537, signoff 812718, containers so_812718_tt/ff) was cancelled by exact pid and docker stop, about 1 min old. epyc10 relaunch (ot-run 2996504) cancelled before any container.
 - Copies m/*.a4 on epyc9/epyc10 (file counts 597/597 and 622/622 matched): ot-delete SKIPPED (written in last 15 min); retry later. m/prl copies (pvfd79e8b6 and pvaa9a1324 on epyc9, pva119e808 on epyc10) are KEPT for the PRL reroutes, which stay held until epyc13 timing runs report or COORD says go.
+
+## PRL reroutes launched (S81-SIGNOFF-COL-LANE, ~07:15 hub time)
+- Kits (file count checked: dst >= src, nothing missing; 546/542, 545/542, 571/568): m/prl/<unit> under /srv/opentallas-scratch2/claude/S81-SIGNOFF-COL on the host. PRL hook already present (prl_pre_route.tcl sha acd5b204cebd = hub kit_hooks rule; grt_post.tcl and config.mk patched).
+- Resume plan: resume.json start=route (reused synth..grt; original saved as resume.json.orig) because the logs were excluded from the copy and kit_resume auto could not verify. If route fails to take 5_1_grt.odb I fall back to start=grt.
+- Launch: ot-run --mem 48 --threads 8 --dir K -- env OT_RESUME=0 OT_ALLOW_RESYNTH=1 bash m/prl/run_kit.sh K route 48 8. Logs m/prl/<unit>.route.log.
+  - col_h9_r2__t1__clce45cab5__pvfd79e8b6 on epyc9: queued for memory (admits 46 GB < 48)
+  - col_h9_r2__t1__clce45cab5__pvaa9a1324 on epyc9: queued behind it
+  - col_h9_r2__t1__clce45cab5__pva119e808 on epyc10: queued for memory (admits ~1 GB; class A job holds 60 GB there)
+  - col_h9_r0_p5__t1__pv35382794: NOT started, waits for epyc13 canary green (source on epyc13)
+- Next: after route, hand db to MERGED-DRC-LANE, then stage 2 with wave SDC. No numbers yet.
