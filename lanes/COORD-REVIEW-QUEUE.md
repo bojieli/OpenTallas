@@ -142172,3 +142172,4 @@ Lanes told to verify docker ps and relaunch on intel3/epyc9/epyc8: KV-LANE, S81-
 - 2026-12-12 22:43 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-2955905-1797144205 on ubuntu: rc=1 after 19 s, ended 22:43:38, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/hp.log, cmd: --mem 8 --threads 2 --disk 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/hp -- env OT_AUTO_EXPORT=0 OT_STA | class=TEST-FAIL cause=OT-RUN-EVIDENCE ./t9.log: Build failed: 1 error, 0 warnings | evidence=./t9.log: AssertionError ./t9.log: Top level design units: ./t9.log: s81p_dsdv_slice_c1x_C__t9 ./t9.log: ./t9.log: ./t9.log: Build failed: 1 error, 0 warnings
 - 2026-12-12 22:43 PST HOST-DOWN epyc8 since 12-13 06:40 UTC: Connection to 185.8.107.160 port 22 timed out
 - 2026-12-12 22:44 PST HOST-DOWN epyc8 since 12-13 06:40 UTC: Connection to 185.8.107.160 port 22 timed out
+- 2026-12-12 22:44 PST HOST-DOWN epyc13 since 12-13 06:38 UTC: timeout
