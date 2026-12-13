@@ -4763,3 +4763,5 @@
 - 2026-12-12 23:20 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 52 GB of 1007, scratch2 free 253 GB, load 227.23 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-12 23:22 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 171 GB, load 259.58 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-12 23:23 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 92 GB of 1007, scratch2 free 347 GB, load 181.45 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-12 23:23 PST FLEET bigproc epyc8 23:23 PST: BIG pid 1692419 ppid 1692181 PSS 45.3 GB cgroup /user.slice/user-1000.slice/session-8340819.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/f25a1116dc9b/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/DIE-S81-KV/courtrows/ch_q9c/q9c.json --out /srv/ope | parent: bash /srv/opentallas-scratch2/claude/DIE-S81-KV/courtrows/ch_q9c/run.sh (outside ot-run; reported only, nothing stopped)
+- 2026-12-12 23:23 PST FLEET epyc13 hourly: dockerd D-state 1 of 230 threads; io PSI avg10=26.91 avg60=25.06; load 179.74
