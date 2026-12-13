@@ -149272,3 +149272,4 @@ G. S81-COL-LANE asked about epyc9 for read-only COL3 reads: replied (epyc9 disk_
   - epyc10 pid 564035 205 h lane PV-JSRC (last post 205 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 201 h lane TOOL-SINKLAT (last post 199 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 200 h lane TOOL-SINKLAT (last post 199 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-13 07:17 PST [DIE-ASSEMBLY] T4 HEAD cut (8 swapped types) CANDIDATE ON STAND-IN ROSTER (hd_lep0N stand-in, pst START nets routed by tiles incl. START stages): tiles planned 851 cut 851 fixed 851 routed(done) 803 DRC-clean 788 with-violations 15
