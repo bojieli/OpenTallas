@@ -5162,3 +5162,5 @@
 - 2026-12-13 07:20 PST FLEET epyc14 MemAvailable 107 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 07:20 PST FLEET epyc14 scratch2 free 198 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 07:24 PST FLEET watch: epyc14 MemAvailable 4.2% (line 10%, level 2). Top 3 by memory: 73 GB /otc-2990869-28425 paused=false oth-ubuntu-1146735-1797144118;73 GB /otc-2989129-11467 paused=false oth-ubuntu-1146563-1797144118;71 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118; No action by me.
+- 2026-12-13 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 171G; epyc14 98% 195G; epyc9 98% 148G; epyc10 99% 147G; epyc7 98% 186G; intel3 96% 156G;
+- 2026-12-13 07:25 PST FLEET watch: intel3 MemAvailable 9.1% (line 10%, level 1). Top 3 by memory: 57 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3584097 paused=false oth-ubuntu-2957610-1796986856;57 GB /dpkit-kv3_pv_v3ne-1962055 paused=false oth-ubuntu-1960869-1797081379;50 GB /dpkit-kv3_pv-2013867 paused=false oth-ubuntu-2013313-1797122948; No action by me.

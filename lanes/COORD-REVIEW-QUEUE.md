@@ -149372,3 +149372,18 @@ earlyoom on epyc10 since 13:08: SIGTERMs at 13:21:25-55 and 14:03-14:04 hit open
 - 2026-12-13 07:24 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstasplit7b finished ESTIMATE split7b tt whole -521.00 tt RRL 37 (383.911, 449) tt ALL 286 -421.836 191 ff whole -181.42 ff RRL 37 (8.12, 413) ff ALL 286 -27.376 1, pcsetup/whole/split7b/summary shac837a99837e6. Assess route and next residuals. [R8-1797175439593339854_pcsetup_pcgridstasplit7b]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_westslots finished EXTRACTED westslots/sites.tsv 7ea920d81137 IQ14 00f663d62055 western window read-only post-DPL occupancy and PG crossings, legal seed. Next actual vacancy filtering. [R8-1797175449692239710_dsrest_ds_westslots]
   STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcfastguard22 finished EXTRACTED detailed paths 7048 eligible endpoints 5876 covered 5876 protected gates 3059 eligible instances 14177, pcsetup/whole/fast22/targets.json 652742e68325 next guarded placement [R8-1797175451219976895_pcsetup_pcfastguard22]
+- 2026-12-13 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 171G; epyc14 98% 195G; epyc9 98% 148G; epyc10 99% 147G; epyc7 98% 186G; intel3 96% 156G;
+# UNIT-FAIL 2026-12-13 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
+2026-12-13 15:40 UTC HEAD-LANE answer to COORD (deleted HEAD-LANE/mcp, lean)
+(1) The two deleted DBs (restored blk/dbsha.txt, RE-MEASURED shas on epyc14): base_orig = ctl_nstrip original db sha 98ab6a16c03c78fa..., base_new = ctl_nstrip ECO db sha 37d9dd0026186429... Both are the block-hold ECO evidence behind the hd_ctl_n block numbers I reported (block hold +224/+125 ps, TT setup -107.6/-68.2, 2-cycle +725/+765) and the die rerun with the ECO view.
+(3) Both still exist by sha, nothing needs regeneration: epyc14 /srv/opentallas-scratch2/claude/HEAD-CTLN-BLOCK/base/6_final.odb = 98ab6a16c03c78fa (1,099,888,604 B); epyc14 .../HEAD-CTLN-BLOCK/out/new_hd_ctl_n.odb and cd_new/6_final.odb = 37d9dd0026186429. AGIdock not checked.
+(2) Small files restored by copy from the tarballs: epyc8 /srv/opentallas-scratch2/claude/HEAD-LANE-RESTORE/epyc8_mcp (waiver SDC, die_new_ff/tt, SUMMARY_die*.txt, blk/SUMMARY_block.txt, dbsha.txt); epyc10 HEAD-LANE-RESTORE/epyc10_mcp and epyc10_lean (die_top_sub_w.v, parts).
+(4) Input holder, ~/.local/state/ot-input-holder/paths.d/head.txt, status output lists them held: epyc8 HEAD-DRC-C/dchn, HEAD-RETIME/dchn, HEAD-LEP0N-V9/{dt,in,ss}, HEAD-LANE/lean/{parts,die_top_sub_w.v}, HEAD-LANE-RESTORE/epyc8_mcp; epyc10 HEAD-DRC-B/deliver, HEAD-DRC-B/hd_spn_end_2/eco_out, HEAD-LANE-RESTORE/{epyc10_mcp,epyc10_lean}; epyc14 HEAD-CTLN-BLOCK/base/6_final.odb, out/new_hd_ctl_n.odb, HEAD-HOSTW-BLOCK/deliver, HEAD-RETIME/he_epc; epyc13 HEAD-LEP0N/v9-repower-1212; epyc7 HEAD-DRC-C/host_e, mesh, HEAD-DRC-B/hd_spn_end_2. Not registered (not found or rewritten by running jobs): HEAD-RETIME2 evidence dirs, to be added when its units exist.
