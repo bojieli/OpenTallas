@@ -4637,3 +4637,4 @@
 - 2026-12-12 21:19 PST FLEET epyc7 MemAvailable 54 GB < 150: PAUSED f5be208605ec dpkit-kv3_pv_v4n-1182338 38.2 GB started 2026-12-13T03:36:51.922454432Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:20 PST FLEET epyc8 disk 21:20 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 21:20 PST FLEET epyc7 mem trace: MemAvailable 54 GB at 05:20:03Z
+- 2026-12-12 21:20 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 238 GB, load 43.16 (hw threads 96), job threads 50/192. Redirect the next launches.
