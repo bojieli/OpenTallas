@@ -631,3 +631,4 @@
 2026-12-13 08:11 run 1213081154-8d7ad718	KV	kv3_sys_c	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 2160x1036.8, plan 4320x1036.8
 2026-12-13 08:41 run 1213084139-cff84f93	KV	kv3_hg_v1p3__r81da466fe	stage1 no signed no	stage1 yes signed no	new record / database 274f22209e2d
 2026-12-13 08:41 run 1213084139-cff84f93	KV	kv3_hg_v1p3__r8c662a835	stage1 no signed no	stage1 yes signed no	new record / database bd1554528d09
+2026-12-13 09:11 run 1213091140-31a6c308	S81	ot_s81sl_leaf__t75	stage1 no signed no	stage1 yes signed no	new record / database fbe91d62f86d
