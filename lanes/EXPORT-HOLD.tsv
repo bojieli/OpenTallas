@@ -9,3 +9,4 @@ signed-db:7b446a97c856	COORD 12-12 sle_cland_w457_e_s9: same
 signed-db:8695c2107536	COORD 12-12 sle_cland_w517_n_s10_2: same
 signed-db:ce672dce7213	COORD 12-12 sta_cland_w515_s_s10: same
 4eb6275de7d8	COORD 12-12 sle_su_l0__cl7a55c676_trial: SIGNED record of counted db 5e4d3826ac1c under trial name (spool 4eb6275de7d8d867 on epyc13, not drained, no ledger row)
+18caae28b5a3	COORD 12-13 (HEAD-LANE decision packet, posts/HEAD-LANE.md): ctl_nstrip block-hold record (db 37d9dd0026186429, base_new): TT setup -107.57 ps vs the -42 gate at one cycle; replacing the counted ctl_nstrip record would turn a passing counted unit into a failing one. LIFT when the block reaches TT >= -42, internal FF hold >= 0 and DRC 0.
