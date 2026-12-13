@@ -1,0 +1,1 @@
+- 2026-12-12 22:55 PST DONE [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-685347-1797144261 on renewed-glider: rc=0 after 666 s, ended 06:55:18, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/dsdv_gunit_l4r/drc.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/dsdv_gunit_l4r -- env O
