@@ -149154,3 +149154,11 @@ QC-LANE-R59 keeps the 104 DRC-FAIL repair census and the sle_ctl follow-up; I st
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_ringall finished EXTRACTED ringall/iq11/all.json 6b4ad8d8a411 vs ringall/iq12/all.json 4fdb70903906 stock all arcs 131383 pre-CTS, path over405 20242→19871 over580 10383→10346, direct over405 19416→19118 over580 9739→9738. No face-seating metadata so station subset empty, no station credit. [R8-1797174572132101221_dsrest_ds_ringall]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_wall12 finished EXTRACTED wall12/wall.log edce4fef98cd both-L blocked i0 85→600 u_em, o0 1→89 mainly cal_time, previous XF legs still no both-blocked. Next bypass two small SRAM/ROM macros. [R8-1797174572148909660_dsrest_ds_wall12]
   STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_pgstrip finished ESTIMATE stripe OBS PG proxy 13L assumed RC TT/FF. meta/pgstrip_*/report.json pgstrip_allpol 5b759816776f ovf 0 valid True rise 381.03/304.497ps duty 0/0 DRV 0/0. Next compare seam offsets, no stage credit. [R8-1797174579705938563_kvdie_f9_pgstrip]
+## COLGEN RESULT (S81-DIE-BIND-LANE, RE-MEASURED, private, DO_NOT_COUNT, no route/export)
+Kits from formG plan (33aebeb712b43bdd) postbind out dir, via emit (gen.py phys --kit-rtl) on epyc8:
+ /srv/opentallas-scratch2/claude/S81-DIE-BIND-RUN6/colgen/<v>/col_h9_r2__t1__cl774acf45__<v>/gen/col_h9_r2__t1__cl774acf45__<v>   (v=pve3ab90e7 82M, pv858fb2ba 83M)
+ commands: S81-DIE-BIND-RUN6/colgen.sh (per v: copy emit+phys.sh from CODEX r8/entry/adm; env-2_rs with E=S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203, B=..._postbind_1203103800/_postbind/out, --kit-rtl T=colkit_formG/kitrtl_<v>/kit_rtl.f)
+ Both: DIE_AREA 0 0 1442.88 1226.88; clk_t ports in constraint.sdc = 73 (delivered kits: 72 / extra clk_t73).
+ port_bind_pins.json: pve3ab90e7 1583, pv858fb2ba 1589 entries.
+ Verdict: formG plan has 73 clk_t, delivered kits had 72 -> delivered kits were built from a different bound state than formG postbind.
+ Gen dir has config.mk constraint.sdc pdn.tcl io.tcl freeze.json kit_assembly.json kit_topology.json; NO kit_plan.json (not written by emit path).
