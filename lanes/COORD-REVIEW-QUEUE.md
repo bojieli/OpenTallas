@@ -140407,3 +140407,4 @@ intel3: ok
 - Proposal: host_w proceeds (lean); ctl_n waits for COORD decision. Next on my side: full-die FF STA with the new host_w ILM + lean top on epyc10.
 - 2026-12-12 21:41 PST FLEET epyc7 MemAvailable 66 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:41 PST HOST-DOWN epyc13 since 12-13 05:40 UTC: timeout
+- 2026-12-12 21:42 PST HOST-DOWN epyc13 since 12-13 05:40 UTC: timeout
