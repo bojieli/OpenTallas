@@ -4629,3 +4629,4 @@
 - 2026-12-12 21:10 PST FLEET load table: 2026-12-13T05:10:19Z | intel2 102.42/112 400GB free disk 88% used | epyc7 84.46/96 34GB free disk 97% used | epyc8 88.34/96 250GB free disk 98% used | epyc9 178.17/96 127GB free disk 94% used | epyc10 161.03/96 239GB free disk 87% used | epyc13 179.06/96 371GB free disk 89% used | epyc14 41.63/96 310GB free disk 89% used | intel3 166.69/112 330GB free disk 92% used
 - 2026-12-12 21:10 PST FLEET epyc7 MemAvailable 34 GB < 150: PAUSED 18d1a4a1bb6b dpkit-kv3_pv_v5ne-1191431 14.3 GB started 2026-12-13T03:37:02.145691554Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:11 PST FLEET epyc7 mem trace: MemAvailable 34 GB at 05:11:20Z
+- 2026-12-12 21:12 PST FLEET epyc7 MemAvailable 42 GB < 150: PAUSED dcd63721d954 dpkit-svc_hi_dsdv_svc_rs__t3_rs-757384 54.3 GB started 2026-12-13T03:18:43.206684271Z (never killed; thaw above 200 GB)
