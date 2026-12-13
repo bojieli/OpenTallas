@@ -140321,3 +140321,4 @@ epyc14: ok
 intel3: ok
 - 2026-12-12 21:26 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED 6ee2b1397d81 dpkit-kv3_pv_v3n-3880647 59.4 GB started 2026-12-13T02:30:32.067358338Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:26 PST HOST-UP epyc13 after 5 min
+- 2026-12-12 21:27 PST FLEET epyc7 mem trace: MemAvailable 84 GB at 05:27:06Z
