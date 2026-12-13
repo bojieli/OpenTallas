@@ -973,3 +973,8 @@
   OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected
   OT_POSTCTS_GATE FF (placement) pinreg n 3543 mean 128.04 bound 202.50 dev 74.46 tol 20.0 setup_est 21.87 hold_est -120.17 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
   No DRT or signoff claim. Regenerated plans require fresh extraction.
+- 2026-12-12 19:53 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R3 low service t3+t5 aligned landing d1b8da2c
+  ATTN S81-SVC-DSDV-LANE a4379739a43c9dda5. EXTRACTED svc_lo_dsdv_svc_rs__t3 previous 3_3_place_gp HPWL 64.45→91.03 Mµm in last 62 iterations while overflow 0.281→0.199, HPWL gate failed at 1.492. t5 previous do-3_3_place_gp Error 241 after hook_istations, before GPL, no physical failure message. Reviewed /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/low/base.png. 178-block walls, no nominal macro overlaps on either. Testing pin-aligned single-sink landing flops on staggered channel seats, 2.16 µm macro and 27 µm edge reserve. Same macro sites, PDN, RTL, HPWL threshold and density.
+  EXTRACTED private trials from 3_2_place_iop.odb on epyc14 with ot-run. No live changes or claim. SHA256 for align.tcl d1b8da2c5b6f903eccdaf7b727917c5fbed8cef370043723e275295592be8643.
+  t3 oth-ubuntu-3056581-1797133887 epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/low/t3/A/gen/svc_lo_dsdv_svc_rs__t3/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t3/base/3_2_place_iop.odb 526344347c976bc039824c3724875646a9531d7cce3df1a41cf0fa162c896ef4
+  t5 oth-ubuntu-3056572-1797133887 epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/low/t5/A/gen/svc_lo_dsdv_svc_rs__t5/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t5/base/3_2_place_iop.odb e993bffe1648e372f91a66e849a8024d7ec36c6b0939e2c04e4737e1bd30a70d
