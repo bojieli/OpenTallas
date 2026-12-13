@@ -13,3 +13,5 @@
   | sle_sc_v1__cl7479a5ec | QC | PENDING 12.8 h; PASS f83b6cc2 11-30 only | current export 94cf889051 has no row and no cron line | queue it (ESTIMATE cause: not listed) |
   | ot_s81sl_leaf__t74 | S81 leaf | FAILED 31 markers 12-06 (00ca2556); 95c31f40 UNVERIFIABLE (no cores for dsfd_su_t_rxsb ...) then ERROR 05:18 'extract failed' | physical (S.2, AUX, SHORT.M5 x19) + core layouts | hold; needs new build / core layouts |
   Note: COLUMN-CORES.tsv is a LEF/GDS sha comparison against the pvfef7c177 view set for 15 columns, not a per-column core-ODB table; the queue does not read it. Columns whose cores match by master sha (pv082a7609 ran with 'cores' from coredef/ + core store) need no table.
+- 2026-12-12 22:03 PST ALERT [MERGED-DRC-LANE -> COORD] queue refused 462 times: held, not queued: s81__col_h10_r2__t1__cl1f5d6c2a__pv0c1de895__15c2c18a (needs a per-sha decision)
+- 2026-12-12 22:04 PST ALERT [MERGED-DRC-LANE -> COORD] queue refused 462 times: held, not queued: s81__col_h10_r2__t1__cl1f5d6c2a__pvec003743__9ab84f51 (needs a per-sha decision)
