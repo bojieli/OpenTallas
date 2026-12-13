@@ -275,8 +275,10 @@ def host_image_ids(host, run=None, now=None, path=None, ttl=TTL_S, fresh=False):
     return ids
 
 
-def id_misses(host, images, have, table):
-    """-> [reason] why HOST (image tag -> id map HAVE) may not run IMAGES: a named id the host does not hold, or a governed tag resolving to another id"""
+def id_misses(host, images, have, table, pinned=()):
+    """-> [reason] why HOST (image tag -> id map HAVE) may not run IMAGES: a named id the host does not hold, or a governed tag resolving to another id.
+    PINNED = images the job pinned (OT_KIT_ORFS_IMAGE): exact table rows only; rows marked "accepted": "unpinned" (fleet-accepted ids whose content differs
+    from the pinned families) count for unpinned jobs only (COORD 12-13: memory is the bottleneck, work that never pinned an id keeps launching)."""
     out = []
     for img in images:
         pin = pinned_id(img)
@@ -284,8 +286,11 @@ def id_misses(host, images, have, table):
             if not any(id_match(pin, v) for v in have.values()):
                 out.append("%s (no image with that id)" % img)
             continue
-        rows = [r for r in table if any(img in tags for tags in r["holds"].values())]
+        strict = img in pinned
+        rows = [r for r in table if any(img in tags for tags in r["holds"].values()) and not (strict and r.get("accepted") == "unpinned")]
         if not rows:
+            if strict and any(img in tags for r in table for tags in r["holds"].values()):
+                out.append("%s (pinned job: only unpinned fleet-accepted ids exist for this tag; pin an exact image id)" % img)
             continue                                       # tag not governed: presence only
         ok = [r for r in rows if img in r["holds"].get(host, [])]
         got = have.get(img)
@@ -294,6 +299,21 @@ def id_misses(host, images, have, table):
         elif got is None or not any(id_match(got, r["id"]) for r in ok):
             out.append("%s (resolves to id %s here, table expects %s)" % (img, (got or "none")[:12], "/".join(sorted({r["id"][:12] for r in ok}))))
     return out
+
+
+def pinned_images():
+    """images the client env pins (OT_KIT_ORFS_IMAGE)"""
+    v = os.environ.get("OT_KIT_ORFS_IMAGE", "").strip()
+    return {norm(v)} if v else set()
+
+
+def resolved_ids(host, images, id_lister=None):
+    """-> 'tag=id12,...' for the images this job names, as the host resolves them now (logged into the unit env as OT_ORFS_IMAGE_IDS); '' when unknown"""
+    try:
+        have = (id_lister or host_image_ids)(host) or {}
+    except Exception:
+        return ""
+    return ",".join("%s=%s" % (i, have[i][:12]) for i in sorted(images or []) if not pinned_id(i) and i in have)
 
 
 def filter_hosts(hosts, images, lister=None, id_lister=None, table=None):
@@ -310,7 +330,7 @@ def filter_hosts(hosts, images, lister=None, id_lister=None, table=None):
         have = id_lister(h)
         if have is None:
             continue
-        m = id_misses(h, images, have, table)
+        m = id_misses(h, images, have, table, pinned_images())
         if m:
             miss.setdefault(h, []).extend(m)
     kept = [h for h in hosts if h not in miss]

@@ -4501,6 +4501,7 @@ def cmd_run(a):
             print(f"CHILD_CLOCK_WITNESS FAILED: {exc}")
     collect_related_pairs(out)
     stamp_flow_tag(rec)
+    rec["orfs_image"] = image_record(a.image, a.docker)
     (out / "signoff.json").write_text(json.dumps(rec, indent=1) + "\n")
     auto_export_enqueue(out / "signoff.json", rec)
     print("SIGNOFF " + summary_line(rec))
@@ -4526,6 +4527,20 @@ def droop_check_tcl(disc, margins_path=None):
 
 
 STAGE1_PROFILE = "stage1"
+
+
+def image_record(image, docker=None):
+    """R58 item 5 (COORD 12-13): the ORFS image the record was made with: tag, resolved image id (first 12 hex of `docker image inspect`), and the OT_KIT_ORFS_IMAGE pin if the
+    job carried one.  The id is None when docker cannot answer; never raises."""
+    iid = None
+    try:
+        r = subprocess.run((docker or DOCKER_DEFAULT).split() + ["image", "inspect", "--format", "{{.Id}}", image], capture_output=True, text=True, timeout=60)
+        out = (r.stdout or "").strip().splitlines()
+        if r.returncode == 0 and out:
+            iid = out[-1].replace("sha256:", "")[:12] or None
+    except Exception:  # noqa: BLE001
+        pass
+    return dict(tag=image, id=iid, env_pin=os.environ.get("OT_KIT_ORFS_IMAGE") or None)
 
 
 def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prior=None, scan=None, pg=None):
@@ -4589,7 +4604,7 @@ def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prio
                            **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {}),
                            **({"kit_hooks": hooks} if hooks else {}),
                            **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
-               pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
+               pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"), orfs_image=image_record(image, docker))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
 

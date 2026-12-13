@@ -3354,6 +3354,13 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     _oimg = os.environ.get("OT_KIT_ORFS_IMAGE", "")      # R58 item 5 (COORD 12-13): the pinned ORFS image tag / id reaches the remote unit (the gate checked it before placement)
     if re.fullmatch(r"[A-Za-z0-9_./:@-]{1,160}", _oimg):
         env = f"OT_KIT_ORFS_IMAGE={_oimg} " + env
+    try:     # R58 item 5: log the image ids the unit runs with (tag=id12) into its env; signoff.json records the id too
+        import ot_image_gate as _OIG
+        _rid = _OIG.resolved_ids(host, _OIG.find_images(cmd, d)) if not os.environ.get("OT_RUN_NO_IMAGE_CHECK") else ""
+        if _rid and re.fullmatch(r"[A-Za-z0-9_./:=,@-]{1,400}", _rid):
+            env = f"OT_ORFS_IMAGE_IDS={_rid} " + env
+    except Exception:
+        pass
     # FLEET 12-09: the root-installed docker shim cannot be updated without root; every bash of the job puts rt's own shim first (BASH_ENV)
     if "BASH_ENV=" not in env and not os.environ.get("BASH_ENV") and os.environ.get("OT_RUN_SHIM_BASH_ENV", "1") != "0":
         env = "BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh " + env     # first: the disk / ot-heavy tail stays as it was

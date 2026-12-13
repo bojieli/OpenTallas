@@ -149,3 +149,20 @@ def test_tags_the_table_does_not_govern_stay_presence_only_and_no_table_changes_
 def test_find_images_reads_the_client_env_pin(monkeypatch):
     monkeypatch.setenv("OT_KIT_ORFS_IMAGE", "sha256:" + "0ccf995aeaef" + "0" * 52)
     assert any(G.pinned_id(i) for i in G.find_images(["true"]))
+
+
+def test_unpinned_ot6_keeps_launching_on_fleet_accepted_hosts_but_a_pinned_job_does_not(monkeypatch):      # COORD 12-13
+    table = TABLE + [{"family": "unpinned", "id": "bb6f6068fa3b", "accepted": "unpinned", "holds": {"epyc8": [OT6]}}]
+    have = {"epyc7": {OT6: "ba2281ec34eb78cb"}, "epyc8": {OT6: "bb6f6068fa3b5716"}, "epyc9": {OT6: "564af5a390ba03c1"}}
+    monkeypatch.delenv("OT_KIT_ORFS_IMAGE", raising=False)
+    kept, _m = G.filter_hosts(["epyc7", "epyc8", "epyc9"], [OT6], lister=lambda h: {OT6}, id_lister=have.get, table=table)
+    assert kept == ["epyc7", "epyc8"]                              # epyc9 is in no row at all: still refused
+    monkeypatch.setenv("OT_KIT_ORFS_IMAGE", OT6)                  # the same tag, pinned: exact (pinned-family) rows only
+    kept, miss = G.filter_hosts(["epyc7", "epyc8"], [OT6], lister=lambda h: {OT6}, id_lister=have.get, table=table)
+    assert kept == ["epyc7"] and "lists it only on" in miss["epyc8"][0]      # pinned: the unpinned fleet-accepted row does not count
+
+
+def test_resolved_ids_text_for_the_unit_env():
+    have = {"epyc8": {OT6: "bb6f6068fa3b5716", "openroad/orfs:asap7lock": "16470cea1d346bfa"}}
+    assert G.resolved_ids("epyc8", [OT6, "sha256:" + "a" * 12], id_lister=have.get) == OT6 + "=bb6f6068fa3b"
+    assert G.resolved_ids("epyc8", ["x/y:z"], id_lister=lambda h: None) == ""
