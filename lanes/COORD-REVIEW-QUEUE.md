@@ -150375,3 +150375,4 @@ R60 Codex review: not produced (Codex usage limit until Dec 18 21:59 per codex.e
   epyc14 | 129 / 1007 | 169 | 108.54 / 96 | ? / ? | -
   intel3 | 119 / 1007 | 67 | 215.81 / 112 | ? / ? | -
   intel2 | 421 / 1007 | 30 | 49.71 / 112 | ? / ? | -
+- 2026-12-13 10:01 PST RENDER [SMELL-WATCH -> NOPROG-FLOW-RESUME; cc COORD] 1 checkpoint render(s) started: kv3_pv_v3n GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v3n/work/gen/kv3_pv_v3n/vis_review/grt-1213-0945PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
