@@ -4738,3 +4738,4 @@
 - 2026-12-12 22:50 PST FLEET epyc8 disk 22:50 PST: 99% used, 129 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 22:50 PST FLEET epyc14 MemAvailable 73 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-12 22:50 PST FLEET epyc14 scratch2 free 487 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-12 22:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 22:32:40 post-checkout flag=0 prev=dfad30b91208 new=dfad30b91208 user=ubuntu cwd=/home/ubuntu/coord cmd:[3829226 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
