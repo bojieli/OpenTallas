@@ -63,12 +63,12 @@ KV	kv3_hgi_v7	1494.72	1520.64	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5
 KV	kv3_hgi_v8	1494.72	1520.64	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 KV	kv3_hroot	2013.12	838.08	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 KV	kv3_hub_C	4320	1676.16	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
-KV	kv3_hub_Ei	1278.72	1676.16	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
+KV	kv3_hub_Ei	1494.72	1676.16	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 KV	kv3_hub_Eo	3818.88	1676.16	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 KV	kv3_hub_Wi	1494.72	1676.16	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 KV	kv3_hub_Wo	3818.88	1676.16	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
-KV	kv3_io_cor	1278.72	1036.8	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
-KV	kv3_io_cor_v1	1278.72	1036.8	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
+KV	kv3_io_cor	1494.72	1036.8	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
+KV	kv3_io_cor_v1	1494.72	1036.8	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
 # KV kv3_io_ft plan row unknown (COORD 12-13): was REFLOOR-KV 1200.96 then 8357b39a 3741.12; no slot compared
 # KV kv3_io_ft_v1 plan row unknown (COORD 12-13): was REFLOOR-KV 1278.72 then 8357b39a 3818.88; no slot compared
 KV	kv3_pc__cl254f2e73__r872e39b5a	1149.12	1520.64	/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/.cow-upper/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json (plan sha 8357b39a47656d5b, regenerated OPS-LANE 12-13 per COORD)
