@@ -149302,3 +149302,17 @@ G. S81-COL-LANE asked about epyc9 for read-only COL3 reads: replied (epyc9 disk_
   STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/refineroot9 finished ESTIMATE 500MHz D9 CONNECT 1 2 3 638 SO STUDY_WNS_MAX 98.52 SO STUDY_WNS_MIN 9.81 SO STUDY_NVIOL_MAX 0 SO STUDY_NVIOL_MIN 0 SO STUDY_WNS_MAX 194.77 SO STUDY_WNS_MIN -7.61 SO STUDY_NVIOL_MAX 0 SO STUDY_NVIOL_MIN 5 SO STD_WNS_MAX 194.77 SO STD_WNS_MIN 0.01 SO STD_NVIOL_MAX 0 SO STD_NVIOL_MIN 0 r8/pctap/refineroot9.log be4e5b99bfde6ad7eab29deaa04a31f28d09fb9735022642d867975f10384bc8. Next tune residual pins. [R8-1797175147735256340_pctap_refineroot9]
 - 2026-12-13 07:19 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 199 GB, load 145.00 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 07:19 PST FLEET watch: epyc14 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 73 GB /otc-2990869-28425 paused=false oth-ubuntu-1146735-1797144118;73 GB /otc-2989129-11467 paused=false oth-ubuntu-1146563-1797144118;68 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118; No action by me.
+- 2026-12-13 15:40 PST CLASSES [QC-LANE-R59 -> COORD] EXTRACTED from SIGNED-DRC-SWEEP2 by_rule REAL-CANDIDATE, QC rows with a sweep result (92 of 104 rows; 12 rows from SIGN-HQ or other sources not in SWEEP2): 840 markers.
+  | class | markers | rows | example unit |
+  | Lef58EolKeepOut M2 | 328 | 76 | cbf_q01 |
+  | Lef58EolKeepOut M4 | 164 | 57 | cbf_q01 |
+  | Lef58EolKeepOut M6 | 121 | 40 | cbf_q01 |
+  | Lef58EolKeepOut M5 | 84 | 35 | cbn_q00__cld7bf7197 |
+  | Lef58EolKeepOut M3 | 48 | 39 | native59 |
+  | Corner Spacing M2 | 47 | 25 | coll_n |
+  | Metal Spacing M1 | 30 | 24 | qfd_dv_s8_station_tail1_h15_n9_s11_bt3 |
+  | Metal Spacing M4 | 11 | 10 | cbf_q01 |
+  | Rect Only M4 3, EolKeepOut M7 2, Short M5 2 | 7 | 5 | qfd_dv_s8x_btab |
+  Top 5 (all Lef58EolKeepOut M2..M6, 745 of 840 = 89%): one repair applies to all: rip and re-route only the marker nets on a private copy with hold_eco_internal_route.tcl (OT_HEI_EXTRA_NETS) with the clock-pattern nets re-encoded FIXED first (HEAD-DRC-A fixfz3.sh + verify.sh: used for hd_ctl_n real 1 -> 0, hd_st_n3_turn 5 -> 0 by HEAD-DRC-B). m4_tip_repair.py (deck M4 line-end patch stubs) is a different class and does not apply. Limits seen: hd_host_e (spot keepouts collide with pins, 10 -> 5), hd_spn_end 3 -> 1; units whose markers touch clock nets need the clock-thaw variant.
+  Row 105 (R59 item 4): the missing row is NOT qc_cland_w515_n_d8_local32_codex (it is among the 104 tally rows). Published withheld QC list has 105 units; tally rows with DRC FAIL text 104; difference: cbf_q11 and slw_fw_v2__cl8f84514c are in the published list but their tally die_obligation has no DRC FAIL text (cbf_q11 reads merged DRC PASS, slw_fw_v2 reads tile repaired 12-12), and sle_sc_v1__cl115da35f has the text but is not in the published list. EXTRACTED.
+  REPAIR RUN (coll_ft__cl78c7b300, 1 real marker, M2 EOL keep-out pair _024_/_254_): private copy epyc7 QC-LANE-R59/coll_ft_cl78c7b300 (sha b5a5a736ad2d verified, fetched from AGIdock archive via the hub, epyc7 190 GB free, 346 GB MemAvailable), registered in the input holder. Before: real 1 (SWEEP2, EXTRACTED). After: pending (route, then drc_truth, short scan, PG).
