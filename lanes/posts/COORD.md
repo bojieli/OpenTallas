@@ -4675,3 +4675,5 @@
 - 2026-12-12 21:45 PST FLEET epyc7 MemAvailable 51 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:47 PST FLEET epyc7 MemAvailable 51 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:48 PST FLEET epyc7 MemAvailable 52 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
+- 2026-12-12 21:50 PST FLEET epyc8 disk 21:50 PST: 99% used, 145 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 21:50 PST FLEET epyc7 MemAvailable 48 GB < 150: PAUSED 1fca92196862 ap-render-dpkit-kv3_pv_v4-1422608-3068079 7.4 GB started 2026-12-13T04:45:20.408645939Z (never killed; thaw above 200 GB)
