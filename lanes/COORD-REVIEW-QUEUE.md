@@ -151444,3 +151444,4 @@ intel3: ok
 - Original 6_final.odb 2cb2f800ac2d and Codex padB untouched. Dirs registered in ot-input-holder. Lesson for future exports via ot-run: pass die via the spool edit or run signoff outside the container env.
 - 2026-12-13 14:29 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-1720338-1797196915 on renewed-glider: rc=1 after 5903 s, ended 22:29:52, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc10/slice_station__t7__cl503f4913.log, cmd: --mem 32 --threads 8 --hosts epyc10 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t7__cl5 | class=DESIGN-FAIL cause=DRC_TRUTH markers 60 class_a 49 class_b 0 real 1 odb 27c7f2c1012f
 - 2026-12-13 14:30 PST FLEET epyc8 disk 14:30 PST: 98% used, 152 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 14:30 PST FLEET epyc14 scratch2 free 174 GB (< 600): T3 + the 851-tile cut live there; floor alarm
