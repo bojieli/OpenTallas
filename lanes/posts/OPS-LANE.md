@@ -73,3 +73,39 @@ STALE-KEY CHECK: I compared every DIE-OBLIGATION.tsv "DRC FAIL" row that names a
 
 ## 12-12 21:30 PST OPS-LANE: two stale DRC FAIL rows removed from DIE-OBLIGATION.tsv (COORD approved)
 Removed exactly: QC sle_cland_w515_s_201 (cited 17363fd0d649) and QC sta_cland_w259_s_s6 (cited 3f3c7b6b5a00). Backup DIE-OBLIGATION.tsv.bak-opslane-1212b; diff shows only those two lines deleted. Trace: sweep rows sle_cland_w515_s_201__a98a58c7 and sta_cland_w259_s_s6__a8f56ce7 in ~/sweep2/results.tsv on localhost (real 0 each; db 98a58c711347 / 8f56ce7d8309), run logs on epyc10 at /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/<unit>/run.log; older marks' evidence still under lanes/evidence/SIGNED-DRC-SWEEP2/markers/<unit>/. Next: report QC strict DRC after the next hourly run (expect 68, total 288).
+
+## 12-12 PST OPS-LANE: block-pin short scan of the 33 unscanned counted units (EXTRACTED, pins-only scanner, results/<odb sha>.json; list = pinsweep/REST33.tsv)
+All 33 scanned from their archived AGIdock exports (sha = the counted odb sha), shorts=0 for every unit; scan pending now 0 for the four dies once the hourly tally reads results/ (next run). No unit marked clean without a scan record. Scanner run: wantedscan33.py on epyc10/epyc9 (same flow as wantedscan5.py). Per unit (die, unit, odb sha12, shorts):
+S81 col_h10_r0_p4__t1__pvc9270d09 f9a844c6fa31 shorts=0
+S81 col_h10_r0_p4__t1__pv5b623e07 fe0ee74f2ce3 shorts=0
+S81 col_h10_r2__t1__cl1f5d6c2a__pvec003743 0fcaa31d2d43 shorts=0
+S81 col_h10_r0_p4__t1__pvd11cc58b d272492bb9e2 shorts=0
+S81 col_h10_r2__t1__cl8b686b3e 4264c707faf2 shorts=0
+S81 col_h9_r0_p1__t1__pva2e3974f a645e533c46c shorts=0
+S81 col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8 90ca0374b8bc shorts=0
+S81 col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a 9e79837063af shorts=0
+S81 col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba cc8c970063fe shorts=0
+S81 col_h9_r0_p5__t1__pvf71da13a 2378a1d667a5 shorts=0
+S81 col_h9_r0_p5__t1__pvc1b82625 78163b93767c shorts=0
+S81 col_h9_r1__t1__cl49d7a23e__pvcb813ee7 14700c219382 shorts=0
+S81 dsdv_slice_lepe_nh_mus_LP__t1 03399c61820c shorts=0
+S81 ot_s81sl_leaf__t26 d71b5deb3b96 shorts=0
+S81 ot_s81sl_leaf__t47 326e7a0b8a85 shorts=0
+S81 col_h9_r2__t1__clc9ad8f7e__pv45d0c698 d437428910fe shorts=0
+S81 ot_s81sl_leaf__t61 5d085c234677 shorts=0
+S81 ot_s81sl_leaf__t62 d67a8288e282 shorts=0
+QC sle_cland_w515_s_201 98a58c711347 shorts=0
+S81 ot_s81sl_leaf__t65 531813074fef shorts=0
+QC slw_su_c__cl92142dac ab7b162bc753 shorts=0
+QC sta_cland_w259_s_s6 8f56ce7d8309 shorts=0
+QC slw_su_c__cl19bb38ef c77173b150ab shorts=0
+KV kv3_pc_v1__cl4ea58a5c__r84d0332e1 92236583bd0d shorts=0
+KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 662a9945fa08 shorts=0
+KV kv3_hub_Wo edf4290de338 shorts=0
+KV kv3_pc_v1__cl7f648944__r817e6c402 88ea75f4d13c shorts=0
+KV kv3_pc_v1__cl7f648944__r825eb3cd0 730ff3b4d1f0 shorts=0
+KV kv3_pc_v1__cl7f648944__r87bd89c1f 06d5aa11b0ab shorts=0
+KV kv3_pc_v1__cl7f648944__r8898d69cf e96a250b3d7a shorts=0
+KV kv3_pc_v1__cl7f648944__r8b2213035 c771a7aa05fe shorts=0
+KV kv3_pc_v1__cl7f648944__r8c6505067 68f21ed431db shorts=0
+KV kv3_pc_v1__cl7f648944__r8e7d31598 f9a8394cffae shorts=0
