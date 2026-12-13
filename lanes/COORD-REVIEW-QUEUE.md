@@ -138625,3 +138625,4 @@ intel3: ok
    4. ot-run --mem 48 --threads 8 --hosts <host> --dir padfix -- bash padfix/padrec.sh <unit> <kit dir (any unit kit copy with macros, signoff files)> <abs unit dir>/final.odb  -> stage-1 record on the fixed copy, appends ROUTED/FAIL to cfg7/roll/results.tsv; compare the odb sha in the STAGE1 line to sha256sum final.odb.
    5. If pads remain after the pass: rerun padnets on the new final.odb and chain2 on the remainder. Gunit PG failure (8 defects) is a separate PG repair, chain2 does not touch power.
   Always keep an ot-run client with --dir padfix queued/running or the dir is swept (rule 16).
+- 2026-12-12 18:50 PST FLEET epyc7 mem trace: MemAvailable 767 GB at 02:50:15Z
