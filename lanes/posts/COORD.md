@@ -5067,3 +5067,4 @@
 - 2026-12-13 05:33 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 143 GB, load 178.72 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 05:34 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 99 GB of 1007, scratch2 free 150 GB, load 273.78 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 05:34 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 45 GB of 1007, scratch2 free 184 GB, load 226.79 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-13 05:35 PST FLEET watch: intel3 MemAvailable 4.2% (line 10%, level 2). Top 3 by memory: 57 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8d9b5d53e-3584097 paused=false oth-ubuntu-2957610-1796986856;57 GB /dpkit-kv3_pv_v3ne-1962055 paused=false oth-ubuntu-1960869-1797081379;49 GB /dpkit-kv3_pv-2013867 paused=false oth-ubuntu-2013313-1797122948; No action by me.
