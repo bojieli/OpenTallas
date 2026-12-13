@@ -139874,3 +139874,4 @@ intel3: ok
   Private comparisons only. Preserve original ODBs. Require exact bind, legality, PG, clock/reset, equivalence, timing, route and DRC before adoption. No tally changes.
 - 2026-12-12 20:49 PST FLEET watch: epyc7 MemAvailable 4.1% (line 10%, level 2). Top 3 by memory: 72 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;55 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006;53 GB /so_182591_pg_40357 paused=false oth-ubuntu-1970267-1797061080; No action by me.
 - 2026-12-12 20:50 PST FLEET epyc8 disk 20:50 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 20:50 PST FLEET epyc7 MemAvailable 25 GB < 150: PAUSED 0a2f3feaa3dc otc-1854480-4773 18.6 GB started 2026-12-13T04:01:02.51464906Z (never killed; thaw above 200 GB)
