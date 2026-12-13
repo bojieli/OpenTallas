@@ -4591,3 +4591,5 @@
 - 2026-12-12 20:44 PST FLEET epyc7 MemAvailable 76 GB < 150: PAUSED 60f6033e6da5 otc-2471289-27039 12.4 GB started 2026-12-13T04:21:07.971199262Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 229 GB of 1007, scratch2 free 442 GB, load 195.76 (hw threads 96), job threads 203/192. Redirect the next launches.
 - 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 237 GB of 1007, scratch2 free 996 GB, load 169.26 (hw threads 96), job threads 174/192. Redirect the next launches.
+- 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 426 GB of ?, scratch2 free 902 GB, load 180 (hw threads ?), job threads 178/192. Redirect the next launches.
+- 2026-12-12 20:46 PST FLEET epyc7 MemAvailable 46 GB < 150: PAUSED 1fca92196862 ap-render-dpkit-kv3_pv_v4-1422608-3068079 4.6 GB started 2026-12-13T04:45:20.408645939Z (never killed; thaw above 200 GB)
