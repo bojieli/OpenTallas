@@ -138490,3 +138490,13 @@ intel3: ok
 - 2026-12-12 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 160/224 thr, free 4, load 153, 261 GB;epyc7 80/192 thr, free 4, load 65, 580 GB;epyc8 102/192 thr, free 15, load 101, 297 GB;epyc9 181/192 thr, free 14, load 167, 194 GB;epyc10 106/192 thr, free 16, load 119, 401 GB;epyc13 85/192 thr, free 15, load 74, 506 GB;epyc14 72/192 thr, free 5, load 54, 613 GB;intel3 160/224 thr, free 7, load 138, 287 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-12 18:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 2 clone(s) still on a hub:OpenTallas origin ( intel2=2(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=0(fixed 0 busy 0 ownerwt 0) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 0 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
 - 2026-12-12 18:07 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 178 GB of 1007, scratch2 free 597 GB, load 168.64 (hw threads 96), job threads 183/192. Redirect the next launches.
+- 2026-12-12 18:08 PST FLEET HOSTS TABLE 2026-12-12 18:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 597 / 1007 | 239 | 61.35 / 96 | 71 / 192 | -
+  epyc8 | 271 / 1007 | 174 | 99.53 / 96 | 99 / 192 | -
+  epyc9 | 178 / 1007 | 597 | 168.64 / 96 | 183 / 192 |  THR>=80%cap
+  epyc10 | 427 / 1007 | 1101 | 110.01 / 96 | 102 / 192 | -
+  epyc13 | 512 / 1007 | 911 | 68.98 / 96 | 83 / 192 | -
+  epyc14 | 613 / 1007 | 987 | 51.00 / 96 | 63 / 192 | -
+  intel3 | 274 / 1007 | 325 | 105.63 / 112 | 139 / 224 | -
+  intel2 | 237 / 1007 | 484 | 171.06 / 112 | 160 / 224 | -
