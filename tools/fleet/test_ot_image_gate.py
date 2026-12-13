@@ -110,3 +110,42 @@ def test_sync_dry_prints_pipeline_and_never_runs(monkeypatch, capsys):
     assert S.main(["epyc9", OT3]) == 0
     out = capsys.readouterr().out
     assert "DRY" in out and "docker save" in out and "docker load" in out and "epyc10" in out
+
+
+# ---- R58 item 5: id table ---------------------------------------------------------------------------------------------------------------------
+TABLE = [
+    {"family": "KV", "id": "ba2281ec34eb", "holds": {"epyc7": ["openroad/orfs:asap7lock-ot6"], "epyc8": ["openroad/orfs:kvlane-ba2281ec"]}},
+    {"family": "S81 Codex", "id": "0ccf995aeaef", "holds": {"epyc10": ["openroad/orfs:asap7lock-ot6"]}},
+]
+OT6 = "openroad/orfs:asap7lock-ot6"
+
+
+def test_same_tag_different_id_is_refused_negative_control():
+    have = {"epyc7": {OT6: "ba2281ec34eb78cb"}, "epyc10": {OT6: "0ccf995aeaef0424"}, "epyc9": {OT6: "564af5a390ba03c1"}, "epyc8": {OT6: "bb6f6068fa3b5716"}}
+    kept, miss = G.filter_hosts(list(have), [OT6], lister=lambda h: {OT6}, id_lister=have.get, table=TABLE)
+    assert set(kept) == {"epyc7", "epyc10"}                     # epyc9 / epyc8 hold the same TAG with another id: refused
+    assert "lists it only on" in miss["epyc9"][0]                 # not a table host of this tag: refused
+    assert "lists it only on" in miss["epyc8"][0]                 # epyc8 is not a host of this tag in the table
+    # the same tag on epyc7 carrying the OTHER family's id is refused too
+    kept2, miss2 = G.filter_hosts(["epyc7"], [OT6], lister=lambda h: {OT6}, id_lister=lambda h: {OT6: "0ccf995aeaef0424"}, table=TABLE)
+    assert kept2 == [] and "table expects ba2281ec34eb" in miss2["epyc7"][0]
+
+
+def test_a_pinned_id_runs_only_on_a_host_that_holds_exactly_that_id():
+    have = {"epyc7": {OT6: "ba2281ec34eb78cb"}, "epyc10": {OT6: "0ccf995aeaef0424"}}
+    kept, miss = G.filter_hosts(["epyc7", "epyc10"], ["sha256:0ccf995aeaef0424"], lister=lambda h: set(), id_lister=have.get, table=[])
+    assert kept == ["epyc10"] and "no image with that id" in miss["epyc7"][0]
+    assert G.pinned_id("openroad/orfs:asap7lock-ot6") is None and G.pinned_id("ba2281ec34eb") == "ba2281ec34eb"
+
+
+def test_tags_the_table_does_not_govern_stay_presence_only_and_no_table_changes_nothing():
+    have = {"epyc7": {"openroad/orfs:asap7lock-ot3": "aaaaaaaaaaaa1"}, "epyc9": {"openroad/orfs:asap7lock-ot3": "bbbbbbbbbbbb2"}}
+    kept, miss = G.filter_hosts(["epyc7", "epyc9"], ["openroad/orfs:asap7lock-ot3"], lister=lambda h: {"openroad/orfs:asap7lock-ot3"}, id_lister=have.get, table=TABLE)
+    assert kept == ["epyc7", "epyc9"] and miss == {}
+    kept, miss = G.filter_hosts(["epyc9"], [OT6], lister=lambda h: {OT6}, id_lister=lambda h: 1 / 0, table=[])      # empty table + no pin: id lister never called
+    assert kept == ["epyc9"]
+
+
+def test_find_images_reads_the_client_env_pin(monkeypatch):
+    monkeypatch.setenv("OT_KIT_ORFS_IMAGE", "sha256:" + "0ccf995aeaef" + "0" * 52)
+    assert any(G.pinned_id(i) for i in G.find_images(["true"]))

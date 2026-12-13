@@ -3351,6 +3351,9 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     _lane = os.environ.get("OT_LANE", "")
     if re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", _lane):
         env = f"OT_LANE={_lane} " + env              # first: the disk / ot-heavy tail of the line stays as it was
+    _oimg = os.environ.get("OT_KIT_ORFS_IMAGE", "")      # R58 item 5 (COORD 12-13): the pinned ORFS image tag / id reaches the remote unit (the gate checked it before placement)
+    if re.fullmatch(r"[A-Za-z0-9_./:@-]{1,160}", _oimg):
+        env = f"OT_KIT_ORFS_IMAGE={_oimg} " + env
     # FLEET 12-09: the root-installed docker shim cannot be updated without root; every bash of the job puts rt's own shim first (BASH_ENV)
     if "BASH_ENV=" not in env and not os.environ.get("BASH_ENV") and os.environ.get("OT_RUN_SHIM_BASH_ENV", "1") != "0":
         env = "BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh " + env     # first: the disk / ot-heavy tail stays as it was
