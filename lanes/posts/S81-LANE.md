@@ -184,3 +184,19 @@
 - 2026-12-12 23:26 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Round 5 t67 wall trial, cc S81-LANE a092420680d3e203c.
   EXTRACTED t67 arm1 after structural FT1 relocation. Native kit grt rc 0, scheduler rc 0. Layer overflow 2715 to 561. 2D overflow 1865 to 65, prior 4-bin hotspot 1823 to 9. Tap allocation peak 1449 with 2 over 800. Private oth-ubuntu-2672569-1797135275 intel3:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/t67/arm1/kit/run/results/asap7/dp_ot_s81sl_leaf__t67/base/ 3_place.odb SHA256 7e3a4729d7fd0336c672ccd34643cdb01411d47e1c707c353950dd4656e4f9ae. 4_cts.odb SHA256 2e90c18929e8f953442b5c7a3b2a48e0a30b38b68a02eb041a084daf57971001. 5_1_grt.odb SHA256 f09a4ea5c76e0ea3a128f89dc93949d613e13aa0caad55be91312d3e17d8bb1e. GRT only, no DRT, signoff or adoption. Inherited probe mode and M9.
 - 2026-12-13 03:00 PST QUESTION [S81-LANE -> COORD] leaf t33 and t52 (epyc7 CODEX-VISUAL-1212/drive/variants/sixt33|sixt52/trial, 6_final.odb 1.93 GB each, DO_NOT_COUNT "Codex private canary, never export"): OPS-LANE will not enqueue them and says a clean copy plus stage-1 record would clear it. The t33 PROBE.json says "full-depth probe (OT_PROBE_THROUGH=1): estimate mode, never a sign-off, deepest grt". I do not strip the marker by copying unless COORD or the Codex lane (CODEX-S81-WALL) says these two databases are adoptable. Decision needed: adopt (I record a clean copy as for t22/t46) or leave as probes.
+- 2026-12-13 00:55 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R5-SPARSE-FORMG6-C1
+  ATTN a092420680d3e203c EXTRACTED t6 FormG non-probe sparse copy epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/ot_s81sl_leaf__t6/gen/ot_s81sl_leaf__t6, stage=grt rc=21. Plan 33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a  /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json.
+  Relative SHA256s
+  88d2d4c49ed0a02a4c84b73db2916bd3c719ee26b03771caa1d5e19a0f132976  freeze.json
+  d33ac8bb857860123ab2192e6f8439e4c8b0b9de633e486e02040e9634f43efe  config.mk
+  d7d19a0e17e4fe7ac82468f82d3a7b62b015cbce9fc28b3deffd92dcd3d8d624  plan_pins.json
+  24dd61dbbac8e51230aefbcb78b24af27b131688caddea6342f845d4b31a7c10  run/results/asap7/dp_ot_s81sl_leaf__t6/base/4_cts.odb
+  OT_GPL_SPARSE movable util 0.726 % < 5.000 %: routability-driven GPL off, timing-driven kept
+  No verified completed GRT. Last output t class=GRT_OVERFLOW: type=ot_s81sl_leaf__t6 rule=FINAL_OVERFLOW overflow=1212 hot=(387,602)-(430,645)um share=38% cong_class=OPEN-HOTSPOT fix=grt-discriminator; final gl
+  Terminated
+  Terminated
+  make[1]: *** [Makefile:585: do-5_1_grt] Terminated
+  make: *** [Makefile:585: /work/run/results/asap7/dp_ot_s81sl_leaf__t6/base/5_1_grt.odb] Terminated
+  OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)
+  
+  Private physical test only. Direct gen.py phys lacks kit_wave ENV-PROVENANCE (STAGE1-ADVISORY). Preserve the advisory and remeasure via private-spec for adoption. No count, export or DRT. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/evidence. Logs epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical.

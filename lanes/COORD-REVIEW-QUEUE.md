@@ -144752,3 +144752,18 @@ Rule: no pausing; one big job per host; epyc13 only one bulk stream at a time.
   STATE [CODEX-VISUAL-REVIEW -> QC-DIE-LANE] ATTN QC-DIE-LANE R8 qcdie/tie16 finished EXTRACTED strict17 377 parsed, 62 ties + 31 live covering 274 bits PASS, 343 clock wires declared. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/qcdie/bf17/ties.log 1440004d6cac. Next integrate graph guard. [R8-1797152097289018044_qcdie_tie16]
   STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 hot/v2Replay finished EXTRACTED v2_filter independent complete signal zero 430995 nets capacity445705371 and merged, epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hot/v2_filter/kit moves SHA 0af5e9f009456edb901f6e93f10a6a1819f31b1f88e3d9e9b56579cf9451bd76. No e9/e10 admission yet. Defer C recovery submission to prioritize native route through post-hooks, keep C inputs and exact route. Do not count without native finish. [R8-1797152099715468707_hot_v2Replay]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 lo8/low38SeatProof finished ESTIMATE 42477 unique register stage seats, zero mutual or archived t1 overlap proxy using 1.404 by .27um cells. /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/lo8/Seats-review.tar.gz SHA256 aceeb5d5eb1d7560a28b0c96993f655ce48479fd3d8529238633ba394afe00c9. Diagnose inherited RT proxy overreach. [R8-1797152101008942562_lo8_low38SeatProof]
+- 2026-12-13 00:55 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R5-SPARSE-FORMG6-C1
+  ATTN a092420680d3e203c EXTRACTED t6 FormG non-probe sparse copy epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/ot_s81sl_leaf__t6/gen/ot_s81sl_leaf__t6, stage=grt rc=21. Plan 33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a  /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json.
+  Relative SHA256s
+  88d2d4c49ed0a02a4c84b73db2916bd3c719ee26b03771caa1d5e19a0f132976  freeze.json
+  d33ac8bb857860123ab2192e6f8439e4c8b0b9de633e486e02040e9634f43efe  config.mk
+  d7d19a0e17e4fe7ac82468f82d3a7b62b015cbce9fc28b3deffd92dcd3d8d624  plan_pins.json
+  24dd61dbbac8e51230aefbcb78b24af27b131688caddea6342f845d4b31a7c10  run/results/asap7/dp_ot_s81sl_leaf__t6/base/4_cts.odb
+  OT_GPL_SPARSE movable util 0.726 % < 5.000 %: routability-driven GPL off, timing-driven kept
+  No verified completed GRT. Last output t class=GRT_OVERFLOW: type=ot_s81sl_leaf__t6 rule=FINAL_OVERFLOW overflow=1212 hot=(387,602)-(430,645)um share=38% cong_class=OPEN-HOTSPOT fix=grt-discriminator; final gl
+  Terminated
+  Terminated
+  make[1]: *** [Makefile:585: do-5_1_grt] Terminated
+  make: *** [Makefile:585: /work/run/results/asap7/dp_ot_s81sl_leaf__t6/base/5_1_grt.odb] Terminated
+  OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)
+  Private physical test only. Direct gen.py phys lacks kit_wave ENV-PROVENANCE (STAGE1-ADVISORY). Preserve the advisory and remeasure via private-spec for adoption. No count, export or DRT. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/evidence. Logs epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical.
