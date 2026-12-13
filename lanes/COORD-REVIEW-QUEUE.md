@@ -146115,3 +146115,6 @@ Evidence: epyc8 /srv/opentallas-scratch2/claude/HEAD-DRC-C/dchn/{truth0,truth1,t
 - 2026-12-13 02:20 PST FLEET epyc8 disk 02:20 PST: 98% used, 174 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 02:20 PST FLEET epyc14 MemAvailable 85 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 02:20 PST DONE 02:19 hourly: 639 any / 495 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-13 02:20 PST FLEET epyc14 scratch2 free 207 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 02:20 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v6ne PLACE-GP: WNS -1222.7 ps, TNS -198275, 283 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen/kv3_pv_v6ne/vis_review/place-gp-1213-0215PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
