@@ -146081,3 +146081,4 @@ Evidence: epyc8 /srv/opentallas-scratch2/claude/HEAD-DRC-C/dchn/{truth0,truth1,t
   - epyc10 pid 564035 200 h lane PV-JSRC (last post 200 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 196 h lane TOOL-SINKLAT (last post 194 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 195 h lane TOOL-SINKLAT (last post 194 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-13 02:17 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 53 GB of 1007, scratch2 free 199 GB, load 241.59 (hw threads 96), job threads ?/?. Redirect the next launches.
