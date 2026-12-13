@@ -4679,3 +4679,4 @@
 - 2026-12-12 21:50 PST FLEET epyc7 MemAvailable 48 GB < 150: PAUSED 1fca92196862 ap-render-dpkit-kv3_pv_v4-1422608-3068079 7.4 GB started 2026-12-13T04:45:20.408645939Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:50 PST FLEET epyc7 mem trace: MemAvailable 48 GB at 05:50:38Z
 - 2026-12-12 21:52 PST FLEET epyc7 MemAvailable 68 GB < 150: PAUSED 45b93fa2432b dpkit-kv3_pv_v6ne-1231755 2.9 GB started 2026-12-13T03:38:28.962472509Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:53 PST FLEET epyc7 MemAvailable 62 GB < 150: PAUSED 0e47c178ec67 dpkit-kv3_pv_v1n-1236197 3.5 GB started 2026-12-12T13:51:42.025054064Z (never killed; thaw above 200 GB)
