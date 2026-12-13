@@ -4644,3 +4644,5 @@
 - 2026-12-12 21:22 PST FLEET epyc13 hourly: dockerd D-state 2 of 230 threads; io PSI avg10=24.51 avg60=25.45; load 156.03
 - 2026-12-12 21:22 PST FLEET epyc7 MemAvailable 108 GB < 150: PAUSED 5c3804af4d35 dpkit-svc_lo_dsdv_svc_rs__t4-615383 75.5 GB started 2026-12-13T03:13:45.520011118Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:23 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED f6b7ac122a5c dpkit-svc_hi_dsdv_svc_rs__t3-614223 38.2 GB started 2026-12-13T03:13:31.713901082Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:25 PST FLEET epyc7 MemAvailable 87 GB < 150: PAUSED 8f16e0e41742 dpkit-kv3_pv_v1-3880017 56.6 GB started 2026-12-13T02:30:39.80280019Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 153G; epyc14 89% 811G; epyc9 94% 424G; epyc10 87% 988G; epyc7 97% 239G; intel3 92% 268G;
