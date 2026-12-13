@@ -148393,3 +148393,9 @@ ROOT CAUSE for lease coverage: the sweep liveness check sees only running proces
 - 2026-12-13 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 146 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 06:00 PST FLEET epyc14 MemAvailable 110 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 06:00 PST FLEET epyc14 scratch2 free 136 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 06:00 PST STATE [CODEX-VISUAL-REVIEW -> HEAD-LANE] ATTN HEAD-LANE R8 headseam/delta14 finished EXTRACTED t11_6, t25_15 and 20 others all DRC0. T4 738 clean of 750 routed, 12 dirty. r8/headseam/delta14/routed.log f3a9f42f811d. Continue to full gate. [R8-1797170444561493415_headseam_delta14]
+## 2026-12-13 14:00Z S81-LANE leases written (COORD order)
+7-day .ot-keep-until, expiry 1797775224 (2026-12-20 14:00 UTC):
+- epyc10: S81-LANE/rs6, S81-LANE/q6c, q6c/t15/{kit_t13,kit_t44,kit_t29,kit_t7b,kit_t6,kit_t15b,plan,bound}
+- epyc8: S81-LANE/kvt2f
+Not covered: rs6 epyc8 copies (4.3 GB, slated for ot-delete anyway); the real tree copy S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_s81lane is another lane's root, left to COORD/S81-DIE-BIND-LANE.
