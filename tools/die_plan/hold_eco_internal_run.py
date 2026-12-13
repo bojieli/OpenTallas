@@ -45,6 +45,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -458,8 +459,40 @@ def run(cmd, log=None, dry=False, **kw):
         return 0
     if log:
         with open(log, "w") as fh:
-            return subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, **kw).returncode
+            return _run_heartbeat(cmd, fh, str(log), **kw)
     return subprocess.run(cmd, **kw).returncode
+
+
+HEARTBEAT_S = int(os.environ.get("OT_HOLD_ECO_HEARTBEAT_S", "600"))
+
+
+def _last_line(path, n=4096):
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, 2)
+            fh.seek(max(0, fh.tell() - n))
+            lines = [l for l in fh.read().decode("utf-8", "replace").splitlines() if l.strip()]
+        return lines[-1][:160] if lines else ""
+    except OSError:
+        return ""
+
+
+def _run_heartbeat(cmd, fh, log, **kw):
+    """subprocess.run(cmd, stdout=fh) plus a HEARTBEAT line on our own stdout every HEARTBEAT_S seconds with the
+    size and last line of the step log.  The long route/sign-off steps write only to their own log, so this wrapper log
+    (what NOPROG and the queue read) showed nothing for hours and read as a hang (R54 L8).  A frozen (docker pause)
+    child keeps the log size constant: the heartbeat then simply repeats, it is not an error."""
+    p = subprocess.Popen(cmd, stdout=fh, stderr=subprocess.STDOUT, **kw)
+    t0 = time.time()
+    while True:
+        try:
+            return p.wait(timeout=HEARTBEAT_S)
+        except subprocess.TimeoutExpired:
+            try:
+                size = os.path.getsize(log)
+            except OSError:
+                size = -1
+            print("HEARTBEAT %ds log=%s size=%d last=%s" % (time.time() - t0, log, size, _last_line(log)), flush=True)
 
 
 def max_routing_layer(config_mk):
