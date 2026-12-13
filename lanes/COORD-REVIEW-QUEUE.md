@@ -140308,3 +140308,14 @@ Removed exactly: QC sle_cland_w515_s_201 (cited 17363fd0d649) and QC sta_cland_w
 - 2026-12-12 21:24 PST DIED [QC-CL622B] ot-run oth-ubuntu-4010197-1797139314 on loved-redfish: rc=1 after 169 s, ended 05:24:35, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/clv_raw4.log, cmd: --mem 48 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7 --hosts epyc7 --priority die -- bash clv.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./clv_full4.log: lane_asbuilt_latency: count frame files not found: feed plan_of_record/feed_s; job log tail: ./clv_full4.log: COLLECTOR-PLANKEY slw_sc_v3: 11 source(s) take the plan node (sidecar node out of reach on the plan tree): cws2_i rst_n_t63->rst_n_t106 65.6um; x_ctl_i rst_n_t66->rst_n_t111 71.3um; x_ctl_su_c_i rst_n_t66->rst_n_t111 79.9um
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
 - 2026-12-12 21:25 PST FLEET epyc7 MemAvailable 87 GB < 150: PAUSED 8f16e0e41742 dpkit-kv3_pv_v1-3880017 56.6 GB started 2026-12-13T02:30:39.80280019Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 153G; epyc14 89% 811G; epyc9 94% 424G; epyc10 87% 988G; epyc7 97% 239G; intel3 92% 268G;
+- 2026-12-12 21:25 PST HOST-DOWN epyc13 since 12-13 05:21 UTC: timeout
+# UNIT-FAIL 2026-12-12 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
