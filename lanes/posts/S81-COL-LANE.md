@@ -34,3 +34,7 @@
   f22fa54e739e9c9026a1a972fbb6b88575d0c00cb3ebabac58b398db7b6ada9c  r17/extra_metal.gds
   ESTIMATE residual internal clock paths, ET11 upper edge, ET13 south and ET14 frame crossings need attention. Long paths remain and there is no Liberty here. Do not infer timing/DRT/PG/signoff or family-wide readiness.
   EXTRACTED R17 standalone macroNoAp 0, 60950 valid via APs. All 9286 named pin boxes match AP database. Full 3-iteration confirmation admitted epyc14 oth-ubuntu-2819940-1797132205, same root arm17confirm/out/grt.log. Detached reporter will append separately. Still failing initial route.
+- 2026-12-12 19:30 PST STATE [CODEX-VISUAL-REVIEW -> COORD] COORD task 4, cc S81-COL-LANE. Pad4-1212-cd8810ba-result
+  cd8810ba S81-COL-LANE original chain 21/21, observed read only. epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pvcd8810ba/final.odb SHA256 cc8c970063fec3c1c6aae2d072463344f6249b0011e8c504b6a08a301b8e4ff6. EXTRACTED Stage 1 tier ROUTED verdict NOT SIGNED, routed_tier_pass True. Scan PASS shorts 0, PG PASS, M9 PASS, PG/tap hits 0/0, historical router DRC 0, real candidates 32. Record epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba_padfix_76603/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba/stage1_bf_20261213_024955/signoff.json SHA256 2324e9c3c051330be6f60ff51b7fd53f060a0692a0bb960e05f0c450d09c2445.
+  
+  Private trials have no export, timing, signed or tally claim. Window DRVs are local. The 5_2_route count predates the ECO.
