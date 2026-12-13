@@ -150890,3 +150890,4 @@ Conclusion: SIGNED-EXCLUDE line 8 is not cleared by a406e9d4; keep it (this data
 - 2026-12-13 12:15 PST DONE 12:15 hourly: 639 any / 495 current (+0 / +0 vs 11:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-13 12:15 PST PLATEAU-REPAIR [SMELL-WATCH -> NOPROG-FLOW-RESUME, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v12e epyc7 oth-ubuntu-2262487-1797145208: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 12:16 PST DRT-END-EARLY epyc8 slw_su_c oth-ubuntu-2420407-1797144540: 15 violations, route ends after the running iteration; waiter already armed for this kit

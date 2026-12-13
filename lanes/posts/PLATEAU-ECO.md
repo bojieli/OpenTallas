@@ -49,3 +49,4 @@
 - 2026-12-09 17:32 PST DRT-END-EARLY intel2 kv3_pc_v1 oth-ubuntu-4018886-1796840988: 7 violations, route ends after the running iteration; not armed: intel2 is not a kit host
 - 2026-12-11 17:01 PST DRT-END-EARLY epyc8 slw_su_c oth-ubuntu-541578-1796983822: 15 violations, route ends after the running iteration; ECO-HANDOFF armed: waiter slw_su_c__cl19bb38ef on epyc8
 - 2026-12-12 21:48 PST DRT-END-EARLY intel2 kv3_hg oth-ubuntu-3729856-1797070505: 3 violations, route ends after the running iteration; not armed: intel2 is not a kit host
+- 2026-12-13 12:16 PST DRT-END-EARLY epyc8 slw_su_c oth-ubuntu-2420407-1797144540: 15 violations, route ends after the running iteration; waiter already armed for this kit
