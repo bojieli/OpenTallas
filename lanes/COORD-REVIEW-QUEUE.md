@@ -149162,3 +149162,7 @@ Kits from formG plan (33aebeb712b43bdd) postbind out dir, via emit (gen.py phys 
  port_bind_pins.json: pve3ab90e7 1583, pv858fb2ba 1589 entries.
  Verdict: formG plan has 73 clk_t, delivered kits had 72 -> delivered kits were built from a different bound state than formG postbind.
  Gen dir has config.mk constraint.sdc pdn.tcl io.tcl freeze.json kit_assembly.json kit_topology.json; NO kit_plan.json (not written by emit path).
+- 2026-12-13 07:10 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridmid22 finished EXTRACTED placement IDmid22 16 76 18 3378 trees receivers cells max_db_shift. epyc10 pcsetup/whole/mid22/255ee04f3844fe5659c341db46167b1bb411b63a72acc83755456d972ad8def0 trial.odb. Next TT FF. [R8-1797174598481950077_pcsetup_pcgridmid22]
+  STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/classKeep finished EXTRACTED reduced Yosys without project ot_keep_regs hook, 73 planned guides collapse to 9 unique FFs per type despite keep source attributes. classKeep2/shape.tgz d8586ab84830. Do not infer unmodified ORFS outcome. Test exact keep hook next. [R8-1797174600234488186_dsc_classKeep]
+- 2026-12-13 07:10 PST FLEET epyc14 MemAvailable 87 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 07:10 PST FLEET epyc8 disk 07:10 PST: 98% used, 174 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
