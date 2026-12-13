@@ -354,3 +354,84 @@ Enqueued yes/no: 0/12. Reasons above.
   (3) w515 rerun on epyc8: so0 and so1 give the same numbers as epyc13 (TT +41.38 ps, FF hold +11.55 ps, DRC 0) and NOT SIGNED sdc_provenance: the waiver file did not reach signoff.py (ot-run drops the env prefix; epyc8 has no ~/coord/lanes copy). so2 with 'env OT_SDC_PROVENANCE_WAIVER=...' inside the command is running; verdict follows. Not counted either way (COORD).
   (2) tally commit pushed to main ca3c6f3e540 (69 tests passed): separate line 'SIGNED UNDER COORD-PROVISIONAL WAIVER (owner decision pending; NOT in the headline)' in PUBLISHED-COUNT.txt and STAGE1-SUMMARY.txt, read from SDC-PROVENANCE-WAIVER.tsv rows labelled COORD provisional.
   (1) BLOCKERS source: owner_override.tsv (backup .bak6-opslane-1213): 68 rows that said 'reassigned OPS-LANE 12-12' now read '[live owner <lane> <agent_id>; was <old lane>, reassigned 12-12 ...]'; the owner column already named the live agent. The next_action sentences are still the old ones (they name the dead lane) because I do not have the exact per-unit actions you sent KV-LANE, S81-LANE, S81-COL-LANE: please paste them or post them in COORD.md and I replace them row by row. fix_running stays blank for the same reason (I cannot tell a running job per row from here); the generator rewrites BLOCKERS.tsv on its next run.
+- 2026-12-13 OPS-LANE, epyc8 autoclean dry-run list for COORD review (NOT applied; snapshot 12-12 21:00 PST; 54 rows 94.0 GB; path | GB | last use UTC | class | owner | lease hit). Safe-subset check still to run by me: skip running-container paths, CODEX-VISUAL-1212, leased dirs.
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_19 | 20.41 | 2026-12-09 08:43 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t1/attempt_6 | 5.92 | 2026-12-07 13:05 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t3/attempt_4 | 4.97 | 2026-12-07 12:53 | a | kw43-wave-1109n | 
+  ~/PLACE-S81-SVC/kits/T3_TAP/gen/svc_hi_dsdv_svc_rs__t3/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t3/base | 4.64 | 2026-12-10 06:39 | c | PLACE-S81-SVC | 
+  ~/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6/attempt_5 | 4.56 | 2026-12-07 11:29 | a | kw43-wave-1109n | 
+  ~/PLACE-KV/pv/c5ex/kv3_hub_Wi_adp5/work/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 4.53 | 2026-12-10 21:47 | c | PLACE-KV | 
+  ~/CODEX-Q/btstream/gen/dsdv_slice_c1x_C__t3/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base | 3.92 | 2026-12-06 04:21 | c | CODEX-Q | 
+  ~/PLACE-KV/spread/rep/kit/run/results/asap7/dp_kv3_hub_Wi/base | 3.17 | 2026-12-10 11:20 | c | PLACE-KV | 
+  ~/PLACE-KV/spread/armB/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 3.17 | 2026-12-10 11:17 | c | PLACE-KV | 
+  ~/PLACE-S81-SVC/kits/t2_T2A/gen/svc_hi_dsdv_svc_rs__t2/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t2/base | 3.01 | 2026-12-09 04:54 | c | PLACE-S81-SVC | 
+  ~/KV-AREA/pcstg/c1-grp/resite-physical/stack13-kit/kv3_pc_v1__cl7f648944__r8d9b5d53e/run/results/asap7/dp_kv3_pc_v1__cl7f648944__r8d9b5d53e/base | 2.84 | 2026-12-09 08:07 | c | KV-AREA | 
+  ~/S81-WIDEN-BIND/t66-ft2-reseat-1208/gen/ot_s81sl_leaf__t66/run/results/asap7/dp_ot_s81sl_leaf__t66/base | 2.82 | 2026-12-09 04:13 | c | S81-WIDEN-BIND | 
+  ~/AUTO-CLOSE/snap/glue-route-outgoing-giraffe-3135422-1796987037/run/results/asap7/dp_glue/base | 2.53 | 2026-12-11 09:48 | c | AUTO-CLOSE | 
+  ~/AUTO-CLOSE/snap/cbn_q01__clab6e67f2-route-outgoing-giraffe-2019243-1796988510/run/results/asap7/dp_cbn_q01__clab6e67f2/base | 2.52 | 2026-12-11 11:11 | c | AUTO-CLOSE | 
+  ~/DIE-S81-KV/v5-eligible-pull-1208/station-source-rebind/gen/slice_station__t27/run/results/asap7/dp_slice_station__t27/base | 2.51 | 2026-12-09 01:31 | c | DIE-S81-KV | 
+  ~/AUTO-CLOSE/snap/cbn_q11__cl49ae4555-route-outgoing-giraffe-855992-1796806764/run/results/asap7/dp_cbn_q11__cl49ae4555/base | 2.49 | 2026-12-09 08:39 | c | AUTO-CLOSE | 
+  ~/HGI-WIDEN/gP1c/kv3_hgi_v3/gen/kv3_hgi_v3/run/results/asap7/dp_kv3_hgi_v3/base | 2.29 | 2026-12-07 08:05 | c | HGI-WIDEN | 
+  ~/AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-route-outgoing-giraffe-3377406-1797031869/run/results/asap7/dp_sle_hc2__cl9c4c4509__cl3edce1b8/base | 2.29 | 2026-12-11 11:38 | c | AUTO-CLOSE | 
+  ~/COL-CREDIT/cfg7/clip-recovery-1210/col_h9_r0_p5__t1__pv5c8f2166_1210005937/gen/col_h9_r0_p5__t1__pv5c8f2166/run/results/asap7/dp_col_h9_r0_p5__t1__pv5c8f2166/base | 2.28 | 2026-12-10 12:33 | c | COL-CREDIT | 
+  ~/AUTO-CLOSE/snap/cbx_q10__cl89936551-route-outgoing-giraffe-1085714-1796984118/run/results/asap7/dp_cbx_q10__cl89936551/base | 2.08 | 2026-12-11 10:00 | c | AUTO-CLOSE | 
+  ~/COL-CREDIT/cfg7/clip-recovery-1210/col_h10_r1__t1__cld01bb4ae_1210005930/gen/col_h10_r1__t1__cld01bb4ae/run/results/asap7/dp_col_h10_r1__t1__cld01bb4ae/base | 1.87 | 2026-12-10 12:02 | c | COL-CREDIT | 
+  ~/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r1__t1__cl49d7a23e__pv58f6356d/attempt_9/gen/col_h9_r1__t1__cl49d7a23e__pv58f6356d/run/results/asap7/dp_col_h9_r1__t1__cl49d7a23e__pv58f6356d/base | 1.68 | 2026-12-08 18:38 | c | kw43-wave-1109n | 
+  ~/DIE-S81-KV/v5-eligible-pull-1208/station-source-rebind/gen/slice_station__t43/run/results/asap7/dp_slice_station__t43/base | 0.79 | 2026-12-09 01:43 | c | DIE-S81-KV | 
+  ~/AUTO-CLOSE/snap/kv3_pc__cl254f2e73__r8b421e514-route-outgoing-giraffe-688740-1796642799/run/results/asap7/dp_kv3_pc__cl254f2e73__r8b421e514/base | 0.74 | 2026-12-07 10:57 | c | AUTO-CLOSE | 
+  ~/S81-WIDEN-BIND/chanF3/ot_s81sl_leaf__t52/kit/gen/ot_s81sl_leaf__t52/run/results/asap7/dp_ot_s81sl_leaf__t52/base | 0.70 | 2026-12-08 22:00 | c | S81-WIDEN-BIND | 
+  ~/PLACE-KV/pv/c5ex/kv3_hub_Wi_v1/work/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 0.64 | 2026-12-11 12:47 | c | PLACE-KV | 
+  ~/PLACE-KV/pv/c5ex/kv3_hub_Wi_q/work/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 0.64 | 2026-12-11 00:29 | c | PLACE-KV | 
+  ~/PLACE-KV/pv/c5ex/kv3_hub_Wi/work/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 0.64 | 2026-12-10 00:08 | c | PLACE-KV | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/sle_st_a_v2__pv30dda31f__pv88773f93/attempt_6 | 0.37 | 2026-12-07 04:52 | a | kw43-wave-1109n | 
+  ~/KV-AREA/gateC5/c6-compose/hgi-reservations-1210/place_v5_origin/gen/kv3_hgi_v5/run/results/asap7/dp_kv3_hgi_v5/base | 0.37 | 2026-12-10 14:11 | c | KV-AREA | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_4 | 0.30 | 2026-12-08 06:53 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_13 | 0.30 | 2026-12-09 00:36 | a | kw43-wave-1109n | 
+  ~/SIGN-S81/run/ot_s81sl_leaf__t30/run/results/asap7/dp_ot_s81sl_leaf__t30/base | 0.27 | 2026-12-07 14:34 | c | SIGN-S81 | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/sle_st_a_v2__pv30dda31f__pv88773f93/attempt_4 | 0.17 | 2026-12-07 01:55 | a | kw43-wave-1109n | 
+  ~/ECTLK-REHARDEN/k21/q0/qkd_ectlk_q0__216x172.8/run/results/asap7/hc_qkd_ectlk_q0__216x172_8/base | 0.16 | 2026-12-06 16:05 | c | ECTLK-REHARDEN | 
+  ~/ECTLK-REHARDEN/k19/q0/qkd_ectlk_q0__216x172.8/run/results/asap7/hc_qkd_ectlk_q0__216x172_8/base | 0.16 | 2026-12-06 16:05 | c | ECTLK-REHARDEN | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/cbn_q00__cld7bf7197/attempt_4 | 0.15 | 2026-12-11 10:55 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/cbn_q00__cld7bf7197/attempt_2 | 0.15 | 2026-12-11 08:09 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_7 | 0.15 | 2026-12-08 14:14 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_10 | 0.15 | 2026-12-08 18:03 | a | kw43-wave-1109n | 
+  ~/ECTLK-REHARDEN/k21/q1/qkd_ectlk_q1__243.648x172.8/run/results/asap7/hc_qkd_ectlk_q1__243_648x172_8/base | 0.13 | 2026-12-06 15:50 | c | ECTLK-REHARDEN | 
+  ~/ECTLK-REHARDEN/k19/q1/qkd_ectlk_q1__243.648x172.8/run/results/asap7/hc_qkd_ectlk_q1__243_648x172_8/base | 0.13 | 2026-12-06 15:12 | c | ECTLK-REHARDEN | 
+  ~/ECTLK-REHARDEN/k21/q2/qkd_ectlk_q2__243.648x172.8/run/results/asap7/hc_qkd_ectlk_q2__243_648x172_8/base | 0.12 | 2026-12-06 15:52 | c | ECTLK-REHARDEN | 
+  ~/ECTLK-REHARDEN/k19/q2/qkd_ectlk_q2__243.648x172.8/run/results/asap7/hc_qkd_ectlk_q2__243_648x172_8/base | 0.12 | 2026-12-06 15:45 | c | ECTLK-REHARDEN | 
+  ~/ECTLK-REHARDEN/k19/q3/qkd_ectlk_q3__216x172.8/run/results/asap7/hc_qkd_ectlk_q3__216x172_8/base | 0.11 | 2026-12-06 16:40 | c | ECTLK-REHARDEN | 
+  path | GB | last_use_utc | class | owner | 
+  ~/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t41/attempt_7 | 0.00 | 2026-12-07 08:08 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_8 | 0.00 | 2026-12-08 14:56 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_6 | 0.00 | 2026-12-08 12:12 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_17 | 0.00 | 2026-12-09 04:52 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_16 | 0.00 | 2026-12-09 04:23 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_15 | 0.00 | 2026-12-09 03:53 | a | kw43-wave-1109n | 
+  ~/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_14 | 0.00 | 2026-12-09 03:25 | a | kw43-wave-1109n | 
+  ~/SIGN-S81/run/ot_s81sl_leaf__t58/run/results/asap7/dp_ot_s81sl_leaf__t58/base | 0.00 | 2026-12-07 09:11 | c | SIGN-S81 | 
+  ~/CODEX-VISUAL-1212/validate/kvhub/routing/wigrt/gen/kv3_hub_Wi/run/results/asap7/dp_kv3_hub_Wi/base | 0.00 | 2026-12-11 12:47 | c | CODEX-VISUAL-1212 | 
+- 2026-12-13 OPS-LANE, COORD epyc10 job list (read-only, RE-MEASURED 12:00 UTC = 04:00 PST; nothing stopped or paused). epyc10: 29 containers, MemTotal 1008, used 966, avail 36-42 GB, admit_gb 0, waiting 36 jobs (1966 GB declared, oldest 5.8 h). container | age | actual RSS / declared cap | stage | last log | verdict:
+  dpkit-kv3_hg_v1p5-910185 | 12 h | 85.7 / 128 | detail route, 4 h 0 m elapsed | 11:53Z | progressing
+  dpkit-kv3_hgi_v5-915302 | 12 h | 38.6 / 64 | DRT 2nd opt | 11:54Z | progressing
+  dpkit-hd_lep0N-2500284 | 2 days | 49.5 / 120 | elapsed 2 m step | 11:59Z | progressing (long-lived, 49 GB used of 120 declared)
+  prd-s2eco-dp_hd_lep0N-633283 | 9 h | 46.0 / 71 | ECO 2 h 30 | 11:49Z | progressing (same die as the 2-day job; two lep0N jobs hold 95 GB)
+  prd-s2eco-dp_ot_s81sl_leaf__t24__cl81374cd8-2583160 | 26 h | 27.4 / 74 | ECO 25 m step | 11:59Z | progressing
+  prd-s2eco-dp_ot_s81sl_leaf__t16-2583437 | 26 h | 30.4 / 73 | ECO | 11:49Z, cpu 77% | progressing slowly
+  prd-s2eco-dp_ot_s81sl_leaf__t28-3961179 | 4 h | 45.3 / 72 | ECO 2 h 35 | 11:19Z (41 min silent) | WATCH
+  prd-s2eco-dp_ot_s81sl_leaf__t62-4070889 | 4 h | 43.1 / 80 | ECO 2 h 52 | 11:38Z | progressing
+  prd-s2eco-dp_ot_s81sl_leaf__t54__cl706d9749-976741 | 6 h | 36.8 / 68 | ECO 1 h 54 | 11:46Z | progressing
+  prd-s2eco-dp_ot_s81sl_leaf__t47-4094793 | 1 h | 37.3 / 76 | ECO | n/a | new
+  prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r84d0332e1-4094844 | 4 h | 45.8 / 80 | ECO 2 h 7 | 12:00Z | progressing
+  prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8c6505067-1817721 | 8 h | 50.3 / 192 (declared 192!) | ECO 27 m step | 11:37Z (23 min) | progressing; its 192 GB declaration is 142 GB above use
+  dpkit-kv3_pv_v7e-934318 | 4 h | 37.9 / 64 | GRT extra iter 2/10 | 12:00Z | progressing
+  dpkit-col_h10_r0_p1__t1__cl574cc59d__pvd7af8531-633778 | 27 h | 15.3 / 40 | GRT extra iter 21/30 | 11:53Z, cpu 45% | slow GRT after 27 h
+  otc-1773186-3467 | 25 h | 11.9 / 82 | clock trim | LAST LOG 12-12 11:25Z = 24.6 h ago ('OT_CLKTRIM wire rc /work/setRC_rcx.tcl'), cpu 96% | STALE, looks hung: exact container id otc-1773186-3467 (unit oth-ubuntu-3355921-1796959171), declaration 82 GB vs 12 GB used
+  otc-631856-13730 | 4 h | 11.8 / 36 | DRT | 11:58Z | progressing
+  otc-1081934-31844 (oth-1080213-1797161593) 26 m 39.3/64; otc-874008-22075, otc-869289-27459, otc-859964-17394, otc-760918-6539, otc-746301-23938 (35-39 m, 13.7-13.9 / 40-48 each); otc-3751965-12477 (2 h, 6.2 / 34): the otc-* jobs are fresh S81/Codex-style runs, progressing
+  tiles_chainSb_tiles_t7_24 / t13_29 / t17_11 / t20_24 | 8-55 m | 9-25 / 40 each | tile chain | progressing
+  so_1121557_tt_51333 / _ff_51333 | 24 m | 14.9 / 192 (both rows are one unit oth-ubuntu-3361866-1797072356, declared 192 GB, 15 GB used) | sign-off | progressing; declaration 177 GB above use.
+  IDLE/STALE candidates (do not stop, owner decides): (1) otc-1773186-3467, 24.6 h silent, 12 GB used; (2) prd-s2eco ... t28-3961179 if it stays silent past ~12:30Z; (3) the over-declared pair: so_1121557 (192 vs 15 GB) and prd-s2eco kv3_pc r8c6505067 (192 vs 50 GB) hold 319 GB of admission headroom that they do not use, which is why 36 waiters (2 TB declared) cannot start while MemAvailable is 36-42 GB.
+  ADMISSION ARITHMETIC (computed, not configured): admit_gb = inv_limit_gb (960 = MemTotal 1008 - INV_HEADROOM_GB 48) - committed_gb (966 = in_use 965.9 + peak_gap 153.8 reduced by factor; reported committed 966). The 21 GB 'growth' you saw is computed from running jobs' peak-so-far versus now (growth_raw/young terms are 0 now). Configured knobs in ot-heavy-reconcile: INV_HEADROOM_GB (code default 64, hosts run 48; floor 32 in ot-heavy), PEAK_GAP_FACTOR (0.0 in code), GROWTH_CAP_FRAC 0.35, STATIC_JOB_GB 24. A safe tunable does NOT exist: MemAvailable is 36-42 GB, so lowering INV_HEADROOM from 48 to 32 would admit 16 GB more onto a host that is already under the earlyoom trigger band (3% = 30 GB); I recommend against it. The real levers are the 142-177 GB over-declarations above (a job's cap is its declaration; shrink it when it is relaunched, never in place) and the 2-day / 26 h jobs.
+- 2026-12-13 OPS-LANE, COORD epyc8 disk + 4-host free disk (RE-MEASURED ~04:20 PST). epyc8 /srv/opentallas-scratch2 free: 113 GB (04:05) -> 108 GB (04:20) = about 20 GB/h now, not 47 GB/h; no file over 200 MB was written in the last 10 min (find over claude/ depth 4), so the growth is inside running containers/ot-run outputs, not a single big copy. My own footprint on epyc8: OPS-LANE/regen29 6.2 GB (static), w515rerun 0.3 GB, regen-views-1213 ~0, so no growth from me; KV-LANE/prod 6.2 and prod2 9.8 GB, S81-LANE 4.2 GB. A full per-dir du of claude/ is too slow while the disk is loaded (my scan timed out; I killed my own scan pids 2457632/2457633/2457637/2505017). First victim if free < 80 GB: I cannot name a job yet from file data; the candidates by size would be the largest running writers (route/GRT dirs of the KV G2/bend2 resumes); I will post the exact container once free < 90 GB. Nothing stopped.
+  Other hosts free: intel2 hub 137 GB (97%, above the 100 GB alert line), epyc9 128 GB (99%), epyc10 113 GB (99%).
+  Retally after the Codex lift: I removed the single HOLD row db:6238d9779d743ac4/ (C-CODEX-PRIVATE, col_h10_r0_p1__t1__cl574cc59d__pv67036687) from COUNT-DO-NOT-COUNT.tsv after checking the written lift (CODEX-S81-WALL-1212.md 03:52 PST) against the tally record: DB sha 6238d9779d743ac4... and signoff record 87d63f564e02... both match; backup COUNT-DO-NOT-COUNT.tsv.bak-opslane-1213b; no other hold touched. Headline before: signed 401 / routed 750. The count-hub tick at 04:05 PST has not yet re-published; delta (expect +1 routed, ROUTED only) will be posted after it runs.

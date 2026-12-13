@@ -282,3 +282,28 @@
 - hub_C 3_5 detail place on epyc13 (kvlane_hubc_dp, launched before the hold): at "Report metrics stage 3" (EXTRACTED). Next is stage1_resume --from cts on a host other than epyc13.
 - bend2 (kv3_pv_v4) and G2 (kv3_pv) on epyc8: both past preflight and into CTS/GRT, about 8 min in, 76 GB each declared (EXTRACTED). If either is killed, I resume from do-5_2_route.
 - 2026-12-13 03:18 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 9 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/kv3_astk, qwen_kvsys/qkd_hr_cdc_ch, qwen_kvsys/qkd_hr_cdc_hi, qwen_kvsys/qkd_hr_core_rx, qwen_kvsys/qkd_hr_ingest_eng, qwen_kvsys/qkd_hr_phy_adp, qwen_kvsys/qkd_hr_phy_pad, qwen_kvsys/qkd_kvs_pcc, qwen_kvsys/qkd_kvs_pcf_h_head_p
+
+## KV-LANE hourly push answer (items 1-6)
+1. ROUTED-DB-NO-EXPORT-RECORD: both already have stage-1 records, and both are NOT-ROUTED, so there is nothing to export. No DO_NOT_COUNT marker exists on either kit (Codex lifted it).
+   - kv3_pv_v2n: epyc7 sibP6/kv3_pv_v2n/work/gen/kv3_pv_v2n/stage1_kvlane/signoff.json. Router DRC 75, short scan FAIL (12 shorts), PG pass, odb sha 79c3cdf15b8584e0 (EXTRACTED).
+   - kv3_pv_v7: epyc8 sibP6/kv3_pv_v7 (routed DB sha 775b8697905e132c). Router DRC 37, 4 shorts, die_bays 0/635 (EXTRACTED, earlier record).
+   - Both need a routing fix, not an export. Next for these two is the pcSwap-class macro-pin fix if the shorts sit at macro pins. I have not inspected that yet.
+2. kv3_hg family:
+   - kv3_hg_v1p5 (example): intel2 is not running it. It runs on epyc10 as KV-HG-REBUILD/congfix/kv3_hg_v1p5, detail route 4 h 56 m in (14 CPU-h), in iteration 1 at 20% with 25107 violations (EXTRACTED). Siblings keep waiting.
+   - hg_v1p3__r81da466fe (intel2): the detail route finished its 64th stubborn pass at 22 violations and took 76927 s. Decision: do NOT continue. It plateaus at 22 and more passes give nothing.
+     - 18 of the 22 are one regular M5 short strip at y=317.0-317.4 um, x=3738.8-3773.5 um, at ~4.3 um pitch (a systematic structure, not random). 3 more are Rect Only and 1 is a Lef58EolKeepOut, all M7 at (254.3, 355.9) (EXTRACTED from 5_route_drc.rpt).
+     - Rebuild with KV-CLAND-BAND halo-clear rects over those two spots. r81da466fe's post-route steps are left to finish (no kill). r838481cd7 sits at 24-25 (iteration 60%), the same plateau shape. r8c662a835 is already in 6_report.
+3. GRT-overflow dead: pv_v1e (22265) example started, same placement-change class as the pv_v4e density sibling: PLACE_DENSITY 0.5 -> 0.35, restart from global place, copy in epyc8 KV-PVPC/sibF8e7d35/kv3_pv_v1e (rsync from epyc7 in progress when posted; launch via ot-run --hosts epyc8, route 64 16). pv_v3e, pv_v4e, hg_v1p4 wait for the pv_v1e result and the bend2 result.
+4. kv3_pc__cl5a95b461__r85c02c25c and kv3_pc__cl254f2e73__r8b421e514: same shorted-child-core class as pc_v3. pcSwap result on pc_v3 (epyc13 pcSwap-handoff/v3, qualified.odb sha cc01c248a0f9, 2156882043 B): odb_short_scan shorts 0 (was 24), macro_overlaps 0 (EXTRACTED, short_scan.json). Next is the same recipe on these two DBs, then the normal stage-1 gates. I have not started either (epyc13 hold, and the DBs are not copied to a free host yet).
+5. Dead, no error: 3 of 5 located, all REAL errors, not earlyoom, so no relaunch of the same kit:
+   - pv_v3 (epyc7 sibF8e7): 3_3 global place, OT_CLAND no legal row/site in reserved band (u_cland_i_vport_W_N_vo_d2).
+   - pv_v6 (epyc8 sibF8e8): 3_5 detail place, OT_DLY_LATCH_SITE occupied or blocked row.
+   - pv_v12 (epyc7 sibF8e7): 4_1 CTS, OT_FWD_LEAF FAIL fclk_out_ft13_o: none of 3 launch flops on source tap clk_t114.
+   - hub_Wi and pc_v1__cl23f6a148: not found under the usual kit paths on epyc7/8/9/10/14/intel2; the path is unknown, please give it.
+6. 8 KV units counted DB search: the counted index paths (/archive/opentallas-signed-1114/Qwen_ROM/<unit>/6_final.odb and /home/ubuntu/signed-export-1114/...) are absent on epyc7/8/9/10/14. Size scan of /srv, /archive and /home/ubuntu on those hosts found two matches (sha verified EXTRACTED):
+   | unit | host | path | sha256 | size |
+   | qkd_kvs_pcc | epyc8 | /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/pcc.odb | c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9 | 318177489 |
+   | qkd_kvs_pcf_h_head_p | epyc8 | /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/pc/child.odb | a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b | 126242001 |
+   Not found on epyc7/8/9/10/14 (searched by exact byte size, hosts not epyc13): kv3_astk (218053286, db sha 1aeabd409cf3...), qkd_hr_cdc_hi (98499737, 0525acf1e3e3...), qkd_hr_core_rx (173402388, b37e8472aecb...), qkd_hr_ingest_eng (633404406, 97898d9e017f...), qkd_hr_phy_adp (24971729, 0225e7973106...), qkd_hr_phy_pad (41372230, c4e0930fa7b7...). intel2 scan is still running; epyc13 and intel3 not searched.
+   Note: epyc7 also holds a pcc variant with a different record (explorer-store-r1/tmp/archive/244b8af7f3.../6_final.odb, 284409654 B, qkd_kvs_pcc__ax_244b8af7f3): not the counted db.
+- G2/bend2: both in route/GRT on epyc8, no gate result yet.
