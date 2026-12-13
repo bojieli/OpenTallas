@@ -3649,3 +3649,4 @@
   epyc14 | 117 / 1007 | 157 | 134.86 / 96 | ? / ? | -
   intel3 | 138 / 1007 | 93 | 218.73 / 112 | ? / ? | -
   intel2 | 267 / 1007 | 60 | 59.90 / 112 | ? / ? | -
+- 2026-12-13 09:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
