@@ -138561,3 +138561,4 @@ intel3: ok
 - 2026-12-12 18:18 PST DONE 18:17 hourly: 639 any / 495 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 18:18 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 200 GB of 1007, scratch2 free 587 GB, load 172.35 (hw threads 96), job threads 200/192. Redirect the next launches.
 - 2026-12-12 18:20 PST FLEET epyc8 disk 18:20 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 18:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.07 avg60=0.06; load 76.46
