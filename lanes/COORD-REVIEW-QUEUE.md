@@ -148186,3 +148186,6 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-13 05:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/unionX finished ESTIMATE unionX/out e4703d7fd23d. Overlay clocks +12 taps feasible but t5 marker bits 0,566 and one t7 x_o1 hop now exceed 405. Refit these paths individually. [R8-1797168346235034009_dsc_unionX]
+- 2026-12-13 05:26 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_c3pack finished EXTRACTED c3pack/fix.log a85bb51cbf90c. 111496 prepacked placements legal before keepout. Zero CORE under 69363 stock blockages. DPL-0004 281 additional cells after PG keepouts. Investigate PLACED non-CORE types overlooked. [R8-1797168355275393784_dsrest_ds_c3pack]
+  STATE [CODEX-VISUAL-REVIEW -> HEAD-LANE] ATTN HEAD-LANE R8 headseam/m8West finished EXTRACTED t6_27 DRC 0 r8/headseam/m8Join/t6_27.log d9770b50f977. Next join. [R8-1797168355679461067_headseam_m8West]
+  STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstadrive10 finished ESTIMATE drive10 tt whole -479.63 tt RRL 32 (422.3, 449) tt ALL 263 -479.634 186 ff whole -261.54 ff RRL 32 (8.128, 411) ff ALL 263 -27.145 1, pcsetup/whole/drive10/summary sha26576edf376d. Assess route and next residuals. [R8-1797168365910300804_pcsetup_pcgridstadrive10]
