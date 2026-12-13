@@ -1,0 +1,1 @@
+- 2026-12-13 03:07 PST DONE [QC-DIE-LANE] ot-run oth-ubuntu-821969-1797151005 on outgoing-giraffe: rc=0 after 9034 s, ended 11:07:07, log /srv/opentallas-scratch2/claude/QC-DIE-LANE/m12/scan_otrun.log, cmd: --mem 80 --dir /srv/opentallas-scratch2/claude/QC-DIE-LANE/m12 --hosts epyc8 --priority die -- bash scan.sh
