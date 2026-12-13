@@ -150007,3 +150007,13 @@ ARM QUEUED: spec_t8d (q6c plan row 1814.4 x 1278.72, --ab OT_CONS_UTIL=0.20, --p
 - 2026-12-13 09:06 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-2496899-1797175806 on renewed-glider: rc=1 after 6425 s, ended 17:06:59, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/slice_station__t6__cl0755c26e.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t6__cl07 | class=DESIGN-FAIL cause=DRC_TRUTH markers 126 class_a 88 class_b 0 real 2 odb 9ddb5ef3d482
 - 2026-12-13 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-13 09:07 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 49 GB of 1007, scratch2 free 157 GB, load 237.68 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 09:07 PST FLEET HOSTS TABLE 2026-12-13 09:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 361 / 1007 | 178 | 66.01 / 96 | ? / ? | -
+  epyc8 | 228 / 1007 | 167 | 199.45 / 96 | ? / ? | -
+  epyc9 | 220 / 1007 | 180 | 193.41 / 96 | ? / ? | -
+  epyc10 | 49 / 1007 | 157 | 237.68 / 96 | ? / ? | MEM<100GB
+  epyc13 | 548 / 1007 | 687 | 64.42 / 96 | ? / ? | -
+  epyc14 | 117 / 1007 | 157 | 134.86 / 96 | ? / ? | -
+  intel3 | 138 / 1007 | 93 | 218.73 / 112 | ? / ? | -
+  intel2 | 267 / 1007 | 60 | 59.90 / 112 | ? / ? | -
