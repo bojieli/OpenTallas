@@ -4773,3 +4773,4 @@
 - 2026-12-12 23:32 PST FLEET watch: epyc14 MemAvailable 9.9% (line 10%, level 1). Top 3 by memory: 68 GB /dpkit-kv3_hg_v1__r88f4bfb40-3451524 paused=false oth-ubuntu-3451255-1797135877;61 GB /otc-3499164-12349 paused=false oth-ubuntu-3498325-1797136068;57 GB /dpkit-kv3_pv_v2e-3531697 paused=false oth-ubuntu-3531376-1797081263; No action by me.
 - 2026-12-12 23:32 PST FLEET ALERT epyc8 scratch2 free 146 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-12 23:33 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 244 GB, load 159.67 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-12 23:34 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 151 GB, load 243.06 (hw threads 96), job threads ?/?. Redirect the next launches.
