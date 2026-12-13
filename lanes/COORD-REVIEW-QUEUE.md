@@ -138231,3 +138231,13 @@ intel3: ok
 - 2026-12-12 17:02 PST SMELL [SMELL-WATCH -> HEAD-LEP0N; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: hd_lep0N PLACE-GP: WNS -376.6 ps, TNS -181462, 667 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/HEAD-LEP0N/v9-repower-1212/gen/hd_lep0N/vis_review/place-gp-1212-1700PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-12 17:02 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 238 GB of 1007, scratch2 free 1132 GB, load 167.37 (hw threads 96), job threads 165/192. Redirect the next launches.
 - 2026-12-12 17:03 PST FLEET epyc7 mem trace: MemAvailable 396 GB at 01:03:15Z
+- 2026-12-12 17:03 PST FLEET HOSTS TABLE 2026-12-12 17:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 394 / 1007 | 250 | 126.17 / 96 | 120 / 192 | -
+  epyc8 | 241 / 1007 | 157 | 70.69 / 96 | 77 / 192 | -
+  epyc9 | 148 / 1007 | 629 | 174.37 / 96 | 178 / 192 |  THR>=80%cap
+  epyc10 | 238 / 1007 | 1132 | 167.37 / 96 | 165 / 192 |  THR>=80%cap
+  epyc13 | 602 / 1007 | 912 | 82.18 / 96 | 91 / 192 | -
+  epyc14 | 665 / 1007 | 1004 | 57.06 / 96 | 62 / 192 | -
+  intel3 | 345 / 1007 | 330 | 121.64 / 112 | 139 / 224 | -
+  intel2 | 286 / 1007 | 487 | 168.42 / 112 | 160 / 224 | -
