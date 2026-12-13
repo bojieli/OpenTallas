@@ -148392,3 +148392,4 @@ ROOT CAUSE for lease coverage: the sweep liveness check sees only running proces
 - 2026-12-13 05:59 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_pr3 finished ESTIMATE r8/dsrest/pr3/sensitivity 5552b0a29c2e station.dump.gz matches 31/31 stock loads 13698 registers, 24 groups span 1156. Restoring 32 chunks makes 461 groups but 13 groups violate 300 intrinsically, final 10/31 over peak1288. Next constrained geographical partition. [R8-1797170395002237175_dsrest_ds_pr3]
 - 2026-12-13 06:00 PST FLEET epyc8 disk 06:00 PST: 99% used, 146 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 06:00 PST FLEET epyc14 MemAvailable 110 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 06:00 PST FLEET epyc14 scratch2 free 136 GB (< 600): T3 + the 851-tile cut live there; floor alarm
