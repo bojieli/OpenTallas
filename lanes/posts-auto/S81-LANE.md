@@ -14,3 +14,5 @@
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-12 18:01 PST DONE [S81-WIDEN-BIND] ot-run oth-ubuntu-1035979-1797096849 on civil-redfish: rc=0 after 30464 s, ended 02:01:46 env=wave+3, log /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t26/kit/gen__s2r1/ot_s81sl_leaf__t26.stage1_resume.log, cmd: --mem 64 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t26/kit/gen__s2r1/ot_s81sl_le
   [filed under] S81-LANE: S81-WIDEN-BIND stood down (chain S81-WIDEN-BIND > S81-LANE)
+- 2026-12-12 18:05 PST DONE [COL-CREDIT] ot-run oth-ubuntu-3751865-1797121903 on loved-redfish: rc=0 after 5657 s, ended 02:05:55, log /tmp/s81col_chain2_cd88.log, cmd: --mem 70 --threads 8 --hosts epyc7 --max-wait 21600 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scr
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
