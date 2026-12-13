@@ -355,3 +355,5 @@
   [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-13 02:17 PST PLATEAU-ACT [PLATEAU-ACT -> KV-ALLFIX, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_hg_v1p3__r8c662a835 intel2 oth-ubuntu-2382366-1797075005: DRT flat but low (38 violations, best fell 0.0 % (< 5 %) over the last 10 iterations (4.3 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 03:02 PST PLATEAU-ACT [PLATEAU-ACT -> KV-ALLFIX, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_hg_v1p6 intel2 oth-ubuntu-1290143-1797073205: DRT flat but low (31 violations, best fell 0.0 % (< 5 %) over the last 10 iterations (9.9 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
