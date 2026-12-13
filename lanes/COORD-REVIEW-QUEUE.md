@@ -139503,3 +139503,4 @@ intel3: ok
   ROUTED-DB-NO-EXPORT: pc_v3 and pc r877307f5d: stage1 FAIL 24 shorts, held, not an export gap; kv3_hub_Wo candidate edf4290de338: stage1 ROUTED, shorts 0, queued to the drain; pv_v2 sibP6: NOT-ROUTED 15 shorts DRC 75. 3 RECORD-BOUND-NOT-ROUTED (pc cl254f2e73 r8b421e514, cl5a95b461 r85c02c25c / r882954158): known C-FALSE-CLOCK-PIN (qkd_kvs_pcc ft_ck_i_1 / ck[0], CFG7 class) hold: owner S81-COL-LANE padfix; no KV-side action.
   ECO-RUNNING (kv3_pv sibF3 intel3, v2n sibP6 epyc7, v6n epyc13, v7 epyc9, pc r8f64f1de3 intel3): jobs alive, nothing to do. PAUSED-IN-ROUTE kv3_hub_Wi (epyc8, PLACE-KV, 68 h frozen): left, owner PLACE-KV.
   Next table 23:40 PST.
+- 2026-12-12 20:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
