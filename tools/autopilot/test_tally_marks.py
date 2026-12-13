@@ -304,3 +304,14 @@ def test_drc_fail_signed_units_are_counted_apart():
             dict(die="QC", stage1="yes", signed="yes", die_obligation=""),
             dict(die="KV", stage1="yes", signed="no", die_obligation="DRC FAIL: 1")]
     assert M.drc_fail_alt(rows) == (1, 1) and M.drc_fail_line(rows) == (1, "QC 1")
+
+
+def test_three_number_table_per_die_and_drc_fail():
+    base = dict(stage1="yes", signed="no", die_obligation="")
+    rows = [dict(base, die="QC", signed="yes"), dict(base, die="QC", signed="yes", die_obligation="DRC FAIL: 2 real markers"),
+            dict(base, die="KV"), dict(base, die="S81", signed="yes"), dict(base, die="HBM", signed="yes")]
+    lines = M.three_number_table(rows).strip().split("\n")
+    assert lines[1].split("\t") == ["number", "S81", "HEAD", "QC", "KV", "total"]
+    assert lines[2].split("\t") == ["routing", "1", "0", "2", "1", "4"]
+    assert lines[3].split("\t") == ["timing", "1", "0", "2", "0", "3"]
+    assert lines[4].split("\t") == ["DRC", "1", "0", "1", "0", "2"]

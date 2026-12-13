@@ -278,6 +278,22 @@ def drc_fail_line(rows):
     return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
 
 
+def three_number_table(rows):
+    """OWNER 12-12 (via COORD): three strict numbers per die, no blended "signed".  ROUTING = stage 1 (exported detailed route).
+    TIMING = routed units whose counted record passes the count rule (router DRC 0, TT setup >= -42 ps, internal FF hold >= 0; the
+    counter replays the record: the "signed" column).  DRC = timing-pass units with NO DRC FAIL mark, i.e. no fresh drc_truth real marker
+    on the counted database (units not yet swept carry no mark and count here until the sweep says otherwise)."""
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    tm = [r for r in one if r["signed"] == "yes"]
+    dr = [r for r in tm if "DRC FAIL:" not in (r.get("die_obligation") or "")]
+    cell = lambda xs, d: sum(r["die"] == d for r in xs)
+    out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), DRC = timing pass with no fresh-drc_truth real marker; EXTRACTED from the tally columns)",
+           "number\t" + "\t".join(ACTIVE) + "\ttotal"]
+    for name, xs in (("routing", one), ("timing", tm), ("DRC", dr)):
+        out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
+    return "\n".join(out) + "\n"
+
+
 def strict_drc_text(rows):
     """R44-04: strict-DRC signed total (a labelled alternative; the headline does not change), per die, with the withheld units named,
     and the per-die split of the 'counter source failed' total"""
@@ -289,7 +305,7 @@ def strict_drc_text(rows):
     return ("STRICT-DRC SIGNED TOTAL (labelled alternative, headline unchanged; signed units with a fresh drc_truth real > 0 withheld): %d (%s); withheld %d: %s (EXTRACTED)\n"
             "COUNTER-SOURCE-FAILED SPLIT: %d signed units withheld in the alternative above (%s); signed left %d (%s)\n") % (
         len(rest), split(rest), len(bad), ", ".join("%s %s" % (r["die"], r["unit"]) for r in bad) or "none",
-        len(un), split(un) or "none", len(sg) - len(un), split([r for r in sg if r not in un]))
+        len(un), split(un) or "none", len(sg) - len(un), split([r for r in sg if r not in un])) + three_number_table(rows)
 
 
 def gate_unverifiable(rows):
