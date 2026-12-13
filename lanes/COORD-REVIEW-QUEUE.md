@@ -150022,3 +150022,4 @@ ARM QUEUED: spec_t8d (q6c plan row 1814.4 x 1278.72, --ab OT_CONS_UTIL=0.20, --p
 - 2026-12-13 09:09 PST ALERT [KIT-WAVE -> COORD, FLEET-OPS-R] hub disk floor held 2 ticks: hub disk low: /srv/opentallas-scratch2 60 GB free < 64 GB. Hub writers only are held (launches whose gen host is the hub); build-host launches continue. Top hub writers: unknown
 - 2026-12-13 09:10 PST FLEET epyc8 disk 09:10 PST: 98% used, 168 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 09:10 PST FLEET epyc14 MemAvailable 114 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 09:10 PST FLEET epyc14 scratch2 free 158 GB (< 600): T3 + the 851-tile cut live there; floor alarm
