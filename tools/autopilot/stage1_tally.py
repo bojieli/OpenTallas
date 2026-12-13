@@ -726,6 +726,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r.get(k, "")).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
+    tally_marks.set_sweep(lanes)
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)

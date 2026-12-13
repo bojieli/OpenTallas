@@ -278,18 +278,46 @@ def drc_fail_line(rows):
     return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
 
 
+_SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
+
+
+def set_sweep(lanes):
+    """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count."""
+    _SWEEP.clear()
+    f = Path(lanes) / "evidence" / "SIGNED-DRC-SWEEP2" / "results.tsv"
+    try:
+        for l in f.read_text().split("\n"):
+            c = l.split("\t")
+            if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
+                _SWEEP[c[1]] = int(c[3])
+    except OSError:
+        pass
+    return len(_SWEEP)
+
+
+def drc_state(r):
+    """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
+    counted sha) / 'unknown' (no sweep result for the counted database: S81 and KV were never swept)"""
+    real = _SWEEP.get(r.get("odb_sha256") or "")
+    if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
+        return "fail"
+    return "proven" if real == 0 else "unknown"
+
+
 def three_number_table(rows):
-    """OWNER 12-12 (via COORD): three strict numbers per die, no blended "signed".  ROUTING = stage 1 (exported detailed route).
-    TIMING = routed units whose counted record passes the count rule (router DRC 0, TT setup >= -42 ps, internal FF hold >= 0; the
-    counter replays the record: the "signed" column).  DRC = timing-pass units with NO DRC FAIL mark, i.e. no fresh drc_truth real marker
-    on the counted database (units not yet swept carry no mark and count here until the sweep says otherwise)."""
+    """OWNER 12-12 (via COORD), R56 C1: strict numbers per die.  ROUTING = stage 1 (exported detailed route).  TIMING = routed units whose counted
+    record passes the count rule (router DRC 0, TT setup >= -42 ps, internal FF hold >= 0; the "signed" column).  DRC is three-way over the
+    timing-pass units: PROVEN = fresh drc_truth real 0 on the counted database, FAIL = real marker, UNKNOWN = no sweep result for that database."""
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
     tm = [r for r in one if r["signed"] == "yes"]
-    dr = [r for r in tm if "DRC FAIL:" not in (r.get("die_obligation") or "")]
+    st = {k: [r for r in tm if drc_state(r) == k] for k in ("proven", "unknown", "fail")}
     cell = lambda xs, d: sum(r["die"] == d for r in xs)
-    out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), DRC = timing pass with no fresh-drc_truth real marker; EXTRACTED from the tally columns)",
+    out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), "
+           "DRC = timing pass with no fresh real marker (the owner's third number = proven + unknown); of which DRC proven = fresh drc_truth real 0 on the counted database, "
+           "DRC unknown = no sweep result for it (S81 and KV never swept), DRC fail = a real marker (mark or sweep real > 0))",
            "number\t" + "\t".join(ACTIVE) + "\ttotal"]
-    for name, xs in (("routing", one), ("timing", tm), ("DRC", dr)):
+    drc = st["proven"] + st["unknown"]                 # COORD 12-12: the owner's third number keeps its row: timing pass with no fresh real marker (= proven + unknown)
+    for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"])):
         out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
     return "\n".join(out) + "\n"
 

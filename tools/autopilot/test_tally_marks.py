@@ -306,12 +306,19 @@ def test_drc_fail_signed_units_are_counted_apart():
     assert M.drc_fail_alt(rows) == (1, 1) and M.drc_fail_line(rows) == (1, "QC 1")
 
 
-def test_three_number_table_per_die_and_drc_fail():
-    base = dict(stage1="yes", signed="no", die_obligation="")
-    rows = [dict(base, die="QC", signed="yes"), dict(base, die="QC", signed="yes", die_obligation="DRC FAIL: 2 real markers"),
+def test_three_number_table_per_die_and_drc_three_way():
+    sha = lambda c: c * 64
+    M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3})
+    base = dict(stage1="yes", signed="no", die_obligation="", odb_sha256="")
+    rows = [dict(base, die="QC", signed="yes", odb_sha256=sha("a")), dict(base, die="QC", signed="yes", die_obligation="DRC FAIL: 2 real markers", odb_sha256=sha("a")),
+            dict(base, die="QC", signed="yes", odb_sha256=sha("b")), dict(base, die="QC", signed="yes", odb_sha256=sha("c")),
             dict(base, die="KV"), dict(base, die="S81", signed="yes"), dict(base, die="HBM", signed="yes")]
     lines = M.three_number_table(rows).strip().split("\n")
     assert lines[1].split("\t") == ["number", "S81", "HEAD", "QC", "KV", "total"]
-    assert lines[2].split("\t") == ["routing", "1", "0", "2", "1", "4"]
-    assert lines[3].split("\t") == ["timing", "1", "0", "2", "0", "3"]
-    assert lines[4].split("\t") == ["DRC", "1", "0", "1", "0", "2"]
+    assert lines[2].split("\t") == ["routing", "1", "0", "4", "1", "6"]
+    assert lines[3].split("\t") == ["timing", "1", "0", "4", "0", "5"]
+    assert lines[4].split("\t") == ["DRC", "1", "0", "2", "0", "3"]
+    assert lines[5].split("\t") == ["DRC proven", "0", "0", "1", "0", "1"]
+    assert lines[6].split("\t") == ["DRC unknown", "1", "0", "1", "0", "2"]
+    assert lines[7].split("\t") == ["DRC fail", "0", "0", "2", "0", "2"]
+    M._SWEEP.clear()
