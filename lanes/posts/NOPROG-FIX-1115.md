@@ -3213,3 +3213,10 @@
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 11.5 h job 14.7 h: no new meaningful log line for 11.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 kit s2close.queue stage 7.7 h job 7.7 h: no new meaningful log line for 7.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 kit s2close.queue stage 7.0 h job 7.0 h: no new meaningful log line for 7.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+- 2026-12-13 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-13 15:52 PST: 145 running jobs, PROGRESSING 117, PLATEAU 1, SLOW 20, NO-PROGRESS 6, PAUSED 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 87.6 h job 87.6 h: no new meaningful log line for 87.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 slw_su_c__cl92142dac STAGE1_ADVISORY stage 26.5 h job 26.5 h: no new meaningful log line for 18.2 h; last: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 12.5 h job 15.7 h: no new meaningful log line for 12.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 kit s2close.queue stage 8.7 h job 8.7 h: no new meaningful log line for 8.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 kit s2close.queue stage 8.0 h job 8.0 h: no new meaningful log line for 8.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 6.9 h job 10.7 h: no new meaningful log line for 6.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
