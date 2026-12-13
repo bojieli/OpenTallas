@@ -146977,3 +146977,5 @@ hd_mesh: counted fc0e0d70a6539b71fe32e4230222a7d5b9a2253fc1b07d887912f87a0f110d1
 - 2026-12-13 03:50 PST FLEET epyc8 disk 03:50 PST: 99% used, 121 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 03:50 PST FLEET epyc14 scratch2 free 147 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 03:50 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/hand758 finished EXTRACTED dsc/c1x-physical-review.tgz 7de4366d72ec private hash-guarded replay exact 54eb9a6f022a and 21eca296d90f, 3 physical rows, no archived adoption. co7 trial pending. [R8-1797162621963047086_dsc_hand758]
+- 2026-12-13 03:50 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 118 GB, load 256.26 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 03:50 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=98854 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 8]
