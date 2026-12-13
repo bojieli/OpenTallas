@@ -150865,3 +150865,13 @@ Conclusion: SIGNED-EXCLUDE line 8 is not cleared by a406e9d4; keep it (this data
 - 2026-12-13 12:06 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/mask11 finished EXTRACTED D11 32128 maximum net GRT no congestion allowed rc 0 GRT_PASS 32128 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 retained.txt c8a8a5bb2ec065014fc2fb460d4bd9288587cbb81b7ed045206439905a7195e8 nominated.txt 82892fd34c2f63d76b63be600fbb5bb1794f0eb9aba32760483aa40b13452b07 hei_grt.odb ot-run: RAN on epyc10 (unit oth-ubuntu-1950684-1797174031): exit 0 r8/pctap/mask11.log ee8e13f9ab41c455d03c6e7acd846501185ce12c06e671af226adc1592bd6eb4. DRT only after guard. [R8-1797192391460885584_pctap_mask11]
 - 2026-12-13 12:06 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 151 GB, load 197.38 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 12:07 PST FLEET HOSTS TABLE 2026-12-13 12:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 643 / 1007 | 159 | 66.31 / 96 | ? / ? | -
+  epyc8 | 163 / 1007 | 202 | 249.19 / 96 | ? / ? | -
+  epyc9 | 88 / 1007 | 151 | 197.38 / 96 | ? / ? | MEM<100GB
+  epyc10 | 130 / 1007 | 138 | 200.85 / 96 | ? / ? | -
+  epyc13 | 554 / 1007 | 877 | 53.68 / 96 | ? / ? | -
+  epyc14 | 155 / 1007 | 158 | 152.34 / 96 | ? / ? | -
+  intel3 | 204 / 1007 | 76 | 154.73 / 112 | ? / ? | -
+  intel2 | 354 / 1007 | 117 | 98.70 / 112 | ? / ? | -
