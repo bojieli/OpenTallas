@@ -141858,3 +141858,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-12 22:25 PST DIED [HEAD-DRC-C] ot-run oth-ubuntu-1690764-1797142692 on outgoing-giraffe: rc=1 after 461 s, ended 06:25:42, log /srv/opentallas-scratch2/claude/HEAD-DRC-C/dchn/truth0.otrun.log, cmd: --die --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-DRC-C/dchn --hosts epyc8 --no-spill --priority die -- bash /srv/openta | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./truth0/run.log: DRC_TRUTH markers 1823 class_a 1294 class_b 0 real 28 odb 3afdd80f74ad
