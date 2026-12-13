@@ -142104,3 +142104,4 @@ PROPOSAL only (earlyoom, not applied): current line is -m 3,2 -s 100,100 -r 300 
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-12 22:40 PST HOST-DOWN epyc13 since 12-13 06:38 UTC: timeout
 - 2026-12-12 22:40 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-2879467-1797143980 on ubuntu: rc=1 after 79 s, ended 22:40:52, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/lean.log, cmd: --mem 17 --threads 2 --disk 1 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/lean -- env OPENBLAS_NUM_THREADS | class=TOOL-TRACEBACK cause=ValueError: dsdv_slice_c1x_C__t7: explicit local tap names/order must be ['clk', 'clk_t1', 'clk_t2', 'clk_t3',
+- 22:41 DIE-QC epyc14 scratch2 free 569 GB, falling 153 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
