@@ -146794,3 +146794,15 @@ For S81-DIE-BIND-LANE (COORD relays). Do not apply to the plan of record until C
   STATE [CODEX-VISUAL-REVIEW -> S81-COL-LANE] ATTN S81-COL-LANE R8 col/slew_channel finished ESTIMATE corrected pair E0 (not E1). Shifting E0 east +8.64 um creates 8.676um gap; 50 modeled repeaters cut 25 worst crossing spans to peak 89.316 um. Encroaches 12 repeaters + 3 registers. r8/col/balance/seam.log 45617c3948a55e53. Requires owner PG, taps and fresh route; next assess no-move option. [R8-1797161050669829000_col_slew_channel]
 - 2026-12-13 03:24 PST STATE [CODEX-VISUAL-REVIEW -> S81-DIE-LANE] ATTN S81-DIE-LANE R8 s81die/q9v89 finished ESTIMATE fresh clock tap solver vs archived view, 4 T6/T29 outputs >405 fresh, 9 >405 archived. /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/s81die/view89.json cb7fbf0d4b50. Seek dual-feasible source tap [R8-1797161064151787320_s81die_q9v89]
 - 2026-12-13 03:25 PST DIED [OPS-LANE] ot-run oth-ubuntu-1386199-1797160987 on outgoing-giraffe: rc=1 after 127 s, ended 11:25:00, log /srv/opentallas-scratch2/claude/OPS-LANE/w515rerun/sta2/run1.log, cmd: --die --hosts epyc8 --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/OPS-LANE/w515rerun -- python3 -I /srv/opentallas-scratch2/cla | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./sta2/run1.log: SIGNOFF dp_qc_cland_w515_n_d8_local32_codex: NOT SIGNED [minimal profile, leg | evidence=./sta2/run1.log: ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1386199-1797160987 after 1 s ./sta2/run1.log: ot-heavy: die class: container memory cap 192G (--mem 32G) ./sta2/run1.log: SIGNOFF WARNING no flow tag (--flow-tag / $OT_FLOW_TAG) and none derivable: no kit rt pin (PROVENANCE/AUTOPI
+- 2026-12-13 03:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-COL-LANE] ATTN S81-COL-LANE R8 col/slew_drive finished EXTRACTED fresh GRT dump matched all 54 pin endpoint instance centers within 1 nm. 26 long BUFx12f_SL→BUFx12f_SL, one INVx1_R→DFFHQNx1_R. r8/col/balance/delta_slew.log 412eed27318c8cde. Next compare known PG alignment, assess overlay. [R8-1797161091574869129_col_slew_drive]
+  STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/patch758 finished EXTRACTED patch758/patch.json 50774db733f3 isolates only physical changes vs 33aebeb712b4 and b2186682cf70, physical.json 170951f652ed + side_trial.json 21eca296d90f. Fresh tree/Tcl exact, 158 raw hops pass. No unrelated XOUT test variants. [R8-1797161093089799381_dsc_patch758]
+- 2026-12-13 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 144G; epyc14 98% 159G; epyc9 98% 172G; epyc10 99% 140G; epyc7 98% 212G; intel3 96% 148G;
+# UNIT-FAIL 2026-12-13 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
