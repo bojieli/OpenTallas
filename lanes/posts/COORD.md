@@ -4464,3 +4464,4 @@
 - 2026-12-12 17:42 PST FLEET epyc7 mem trace: MemAvailable 489 GB at 01:42:50Z
 - 2026-12-12 17:44 PST FLEET epyc8 scratch2 free 175 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-12 17:46 PST FLEET fleet-watch ALERT epyc9: MEM<100GB THR>=80%cap. MemAvailable 78 GB of 1007, scratch2 free 612 GB, load 170.74 (hw threads 96), job threads 184/192. Redirect the next launches.
+- 2026-12-12 17:48 PST FLEET epyc7 mem trace: MemAvailable 507 GB at 01:48:24Z
