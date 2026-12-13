@@ -3548,3 +3548,4 @@
   intel3 | 68 / 1007 | 138 | 315.77 / 112 | ? / ? | MEM<100GB
   intel2 | 218 / 1007 | 216 | 128.63 / 112 | 85 / 224 | -
 - 2026-12-13 01:05 PST HOST-REPORT 2026-12-13 01:05 | tolera L125.33/112 units0 free217G | loved- L178.13/96 units27 free209G | outgoi L152.61/96 units43 free204G | renewe L241.58/96 units59 free163G | civil- L276.69/96 units60 free353G | mighty L131.12/96 units58 free675G | exact- L151.79/96 units50 free250G | helped L314.04/112 units58 free139G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-13 01:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
