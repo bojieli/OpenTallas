@@ -150979,3 +150979,8 @@ epyc10: oth-ubuntu-1246012-1797172222.scope,oth-ubuntu-1848721-1797173794.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+## 58 (12-13 20:30) EXPORT REQUEST pv11b73b67 / pv4cfde03b / pv697f40c9: nothing exported
+- pv11b73b67 (col_h9_r0_p2): EXTRACTED. DB is epyc14:.../CODEX-VISUAL-1212/r8/padB/11b73b67, a Codex tree. It holds DO_NOT_COUNT ("Codex private canary, never export") and .no_stage2 (both 12-13 05:54), and the dir was written at 20:17 with containers still running on epyc14. I did NOT export and did not strip markers. Needs an owner/COORD lift for this sha, not mine to give.
+- pv4cfde03b (col_h9_r0_p3): EXTRACTED. NOT final and not an export case. F5 p3thru kit on epyc8: a stage1 run already exists (stage1 dir, signoff.json 19:52) and stage1.log says "a scan did not finish: try 2 in 300 s (routed database held by this process)". abstract_exact.py (pid 8510, 1h34 old) plus ot-heavy docker jobs (12 min old) still hold the routed DB. I started nothing and exported nothing; the existing stage-1 run owns the export. Three numbers wait for that run to finish; I report none (nothing RE-MEASURED).
+- pv697f40c9 (col_h9_r0_p1): read-only check on epyc13: the attempt_7 path in the GAP row no longer exists (ls fails), so no marker status can be read there. Not exported. Earlier rt_opt reduced.odb copy of it is mine, but the unit stays unexported until GAP's path is corrected.
+- pv637e5d47 untouched. No padloop run on any Codex-derived DB.
