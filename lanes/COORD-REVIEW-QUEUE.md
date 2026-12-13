@@ -138574,3 +138574,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-12 18:27 PST FLEET epyc7 mem trace: MemAvailable 715 GB at 02:27:49Z
+- 2026-12-12 18:27 PST AUTO-EXPORT s81/ot_s81sl_leaf__t65 (scan epyc13:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/re8-t65/ot_s81sl_leaf__t65/kit/gen/ot_s81sl_leaf__t65/s2close/so0/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t65__ax_531813074f (full record rtx-pro, metadata+display AGIdock), ODB sha 531813074fef, record 59b10ef9f96d, TT -863.32 FF -325.38 (hold, input-port starts only; internal >= 0), INDEX rows on both
