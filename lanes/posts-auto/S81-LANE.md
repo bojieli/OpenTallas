@@ -32,3 +32,5 @@
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-12 23:27 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-3633489-1797146495 on civil-redfish: rc=0 after 353 s, ended 07:27:20, log /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/kit --hosts epyc10 --stage /srv/opentallas
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-12 23:31 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-3764009-1797146908 on civil-redfish: rc=0 after 173 s, ended 07:31:13, log /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/spec/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/F3-S81-LEAF/kvt2f/ot_s81sl_kv_leaf__t2/kit --hosts epyc10 --stage /srv/opentallas-
+  [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
