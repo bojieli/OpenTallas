@@ -150281,3 +150281,87 @@ NOTICE TO LANES (post only, no message): from now on any record built by rolling
 - RELAY from S81-SVC-DSDV-LANE (a4379739a43c9dda5) for COORD: (1) re-pinning rs__t2_att / pvso_entry__t2_rs off the hub is not feasible (source tree S81-INT-R3/formG/source_s81_formG2g_svcdsdv_t40row, 80 GB, is hub-only; non-hub hosts refuse KITWAVE-BINDOUT; no host has 300 GB free on scratch2: epyc8 158, epyc9 148 (255 on scratch3), epyc10 126, intel3 71; hub scratch3 is the root fs 86 GB). It copied the plan/bound dirs (13 GB) to epyc9 scratch3 and registered them, stopped and restarted the two hub run-items by exact unit name; they still wait for hub room. Options: (a) free about 112 GB on the hub (owners move their trees; I do no deletions), (b) approve copying the 80 GB source tree to epyc9 scratch3 mapped by symlink (seal/manifest checks may reject). (2) t9 outline row written to posts/S81-SVC-DSDV-LANE-t9-outline-row.md (u_xr y +28.08, g_cp[2/3].u_e x +15.12, type outline unchanged 1546.56 x 1226.88). (3) xoext-elab3 on epyc8 still in elab.
 - 2026-12-13 10:00 PST FLEET epyc8 disk 10:00 PST: 98% used, 155 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 10:00 PST FLEET epyc14 scratch2 free 171 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+# REVIEW R60 (Fable) - 2026-12-13 ~09:55 PST - independent, read-only
+Sources, all inside /tmp/codex_race_r60. Read in full: BRIEF.md, PUBLISHED-COUNT.txt, STAGE1-SUMMARY.txt, FAIRSHARE-STATUS.txt, codex.err, run_codex.sh, MILESTONES_and_OWNER_tail.txt, posts/latest-posts-tails.txt (452 lines), the R59 Fable review (prev-reviews.txt lines 1-241), the R58 "R57 items" table and decisions (lines 499-600). BLOCKERS.tsv read with rows cut at about 420 characters. By script: STAGE1-TALLY.tsv, GAP-AUDIT/GAP-UNITS.tsv, COUNT-CHANGES.tsv (tail and greps).
+Not done: no host contacted, no file outside the packet read. The packet holds only posts/latest-posts-tails.txt; the per-lane posts/*.md and REVIEW-R59-codex named in the brief are not in it. The R59 Codex and R57 reviews were not re-read line by line; R57 items are taken through the R58 and R59 tables.
+Labels: EXTRACTED = read from the named file and line, or counted by script. ESTIMATE = my inference.
+Severity: CRIT (loses work or makes the count wrong now), HIGH (blocks Dec 31), MED, LOW.
+Short names: PC = PUBLISHED-COUNT.txt, SS = STAGE1-SUMMARY.txt, T = STAGE1-TALLY.tsv, G = GAP-UNITS.tsv, B = BLOCKERS.tsv, CC = COUNT-CHANGES.tsv, PT:n = posts/latest-posts-tails.txt line n, O = MILESTONES_and_OWNER_tail.txt, R59-n = item n of the R59 Fable review.
+### B. Claims: EXTRACTED against ESTIMATE
+| # | Problem | Evidence | Label | Sev | Lane |
+|---|---|---|---|---|---|
+| 30 | KV-LANE headed a post "EXTRACTED unless marked", then corrected three minutes later: items 1 and 2 "are NOT yet queued", and the pv_v6 cause "is an ESTIMATE, not verified". The BLOCKERS class was already renamed on that estimate. | PT:45-52 | EXTRACTED | MED | KV-LANE |
+| 31 | S81-COL-LANE post 57 is labelled EXTRACTED and contains "I did not verify" on the one fact that mattered (item 6). | PT:304-306 | EXTRACTED | MED | S81-COL-LANE |
+| 32 | S81-LANE on the t72 arm: the earlier failure ran at density 0.1, the new arm at 0.2; "0.20 is not a spread-more change ... t72d may fail the same way". The arm is described to COORD as a spread arm. Honest text, wrong name for the lever (width and layer change). | PT:16 | EXTRACTED | MED | S81-LANE |
+| 33 | DIE-ASSEMBLY watch lines say "(ESTIMATES in notes)" and print 849 of 851 tiles routed, 831 clean on a stand-in roster. The stand-in caveat is in the line; the number still reads as HEAD die progress. | PT:256-266 | EXTRACTED | LOW | HEAD-LANE |
+| 34 | Stamps: KV-LANE "17:55", KV-AREA-R59 "17:4x PST", QC-LANE-R59 "15:55 PST" and "16:30 PST", OPS-LANE "10:10" are UTC or ahead of the clock (packet time 09:55 PST). R59-84 not fixed. | PT:36, 45, 172, 424, 431 | EXTRACTED | LOW | all lanes |
+| 35 | Codex round 8 results are labelled EXTRACTED and carry "No count credit" and "no gate claim". Correctly labelled; listed here because lanes cite them as inputs (pv_v6 kit, t72 kit). | PT:76-81 | EXTRACTED | LOW | COORD |
+### E. Memory, disk, safety
+| # | Problem | Evidence | Label | Sev | Lane |
+|---|---|---|---|---|---|
+| 65 | Hub scratch2: 82 GB at 08:42 (falling 11 GB/h), 61 at 09:05, 38 at 09:47. The hub holds the queue repo and the INDEX. At this slope it is full before noon. | PT:240-241, 67 | EXTRACTED; ESTIMATE on time | CRIT | OPS-LANE |
+| 66 | ot-sweep deleted needed inputs again: the S81 EXT bind dir on the hub (07:13), KV-AREA gateC5/gate3 with ROW-READY.json on three hosts and mkrows.py, KV-PVPC/sib on epyc10, HEAD-LANE small files. The new registry (paths.d) is opt-in and by hand; HEAD-LANE found two of its own roots unregistered after the fact. | PT:3, 176, 366-367; B row pv_v3e | EXTRACTED | CRIT | OPS-LANE |
+| 67 | Guards disagree: sweep below 150 GB, tree-fork refuses below max(150, min(10 %, 300 GB)), FLEET stops launches below 200 on epyc8 and alarms below 600 on epyc14, disk-rate floor 50 on intel2, hub alert 40. Every build host has 93-182 GB free, so tree-fork refuses on most and lanes move to scratch3 by hand. | PT:57-69, 177, 240-251 | EXTRACTED | HIGH | OPS-LANE |
+| 68 | A pause is still armed: "the auto-hold of S81 stage-2 leaf containers starts only under 150 GB" on epyc8, which is at 159-160 GB and falling about 1 GB per 10 min. It would fire within about 2 h, against the owner's 12-13 instruction. | PT:63, 66, 68; O 12-13 | EXTRACTED; ESTIMATE on time | HIGH | OPS-LANE, COORD |
+| 69 | Memory: epyc10 47-53 GB available at load 170-237 on 96 threads; epyc14 24-60 GB (4.3 %). The top three users on epyc14 are Codex containers of 73-74 GB; two are the same unit (kv3_hg_v1__r889141819), which ended GRT with rc 1. | PT:55-70, 60, 79; G row | EXTRACTED | HIGH | COORD |
+| 70 | Large jobs still starve (R59-21): hub_Wo resume queued at 110 GB on epyc10 (47 GB available), pv_v12 waiter 4 h 41 min, pv_v1e about 3 h. No ageing or reservation in admission. | BRIEF; PT:49, 61 | EXTRACTED | HIGH | OPS-LANE |
+| 71 | Over-declaration: 5.3 TB declared on jobs of 32 GB or more, under 25 % used. Padloops declared 70 GB each for a copy-and-reroute. R59-22 not acted on. | BRIEF; PT:307 | EXTRACTED | HIGH | OPS-LANE, all lanes |
+| 72 | epyc13 has 548 GB memory, 687 GB disk, load 64 on 96 threads. Lanes still write "never epyc13", "not epyc13", "epyc13 untouched", "not hashed per COORD". epyc7 has 361 GB and load 66. The two idle hosts are avoided while jobs wait hours on epyc8 and epyc10. | PT:245-249, 3, 12, 38, 225 | EXTRACTED | HIGH | COORD |
+| 73 | FLEET advice contradicts itself in one hour: "launch on epyc13, epyc8, epyc10 first" (09:07), "stop new launches on epyc8, queue on epyc7/epyc14" (09:30-09:50), "epyc10 MEM<100GB, redirect" and "epyc14 MEM<100GB, redirect". The host table still names the fairshare cap and prints "? / ?" for job threads. | PT:242-252, 57-70 | EXTRACTED | MED | OPS-LANE |
+| 74 | epyc14 drops ssh for 5-11 min repeatedly (00:32, 02:04, 02:34, 07:1x, 09:32); epyc7, epyc8 and epyc13 once each overnight. Cause not stated; load and memory pressure fit. | PT:182-214 | EXTRACTED; ESTIMATE on cause | MED | OPS-LANE |
+| 75 | The thread cap (container --cpus) is written and tested but needs a root install by COORD. Until then nothing bounds CPU on hosts at 2-2.5 times their threads. | PT:376 | EXTRACTED | MED | COORD |
+| 76 | epyc14 "has no bwrap and no ot-run"; kit_wave needs a mirror path that had to be symlinked by hand; scratch3 is read-only inside the sandbox unless bound. Each lane rediscovers these. | PT:177 | EXTRACTED | LOW | OPS-LANE |
+| 77 | Lane write quota: KV-PVPC wrote 36 GB in one window on epyc7; alert only. KV-HG-REBUILD and Codex are the top writers on the hub (8 and 6 GB/h). | PT:240, 253 | EXTRACTED | MED | KV-LANE, COORD |
+| 78 | Orphans unchanged: NETPIPE, PG-AUDIT, PV-JSRC, TOOL-SINKLAT processes 201-224 h old (R59-85). | PT:348-361 | EXTRACTED | LOW | OPS-LANE |
+| 79 | No receipt for: earlyoom victim policy and kill census (R59-24, 25), single copy of the formG source on epyc10 (R59-41), 41 unpushed branches on the hub (R59-42), nine runtime snapshots in stage-2 jobs (R59-38), five image contents under one tag (R59-39). | absence in PT | EXTRACTED absence | HIGH | OPS-LANE |
+### F. Lanes, jobs, agents, Codex
+| # | Problem | Evidence | Label | Sev | Lane |
+|---|---|---|---|---|---|
+| 80 | Codex is out of quota: "You've hit your usage limit ... try again at Dec 18th, 2026 9:59 PM". codex.out is 0 bytes; there is no R60 Codex review. The launcher still runs with approval "on-request" in a read-only sandbox (R59-86). | codex.err; codex.out size | EXTRACTED | HIGH | COORD |
+| 81 | If the round-8 lanes use the same account they stopped at about 09:50: 46 containers, 107 registered arms, 32 candidates waiting for an owner gate, 54 blocked, with nobody to read results or cancel. | BRIEF; PT:78; item 80 | EXTRACTED numbers; ESTIMATE that the lanes are down | HIGH | COORD |
+| 82 | DO_NOT_COUNT can only be lifted "by written Codex lift". With Codex down until Dec 18 no held Codex-origin database can be counted for 5.5 days (pv5b02e93b, cld01bb4ae, pv637e5d47, bk_sel trialB, gunit tail, any later one). | BRIEF rule; G rows | EXTRACTED rule; ESTIMATE on effect | HIGH | COORD (owner question) |
+| 83 | 11 open units have Codex jobs only: kv3_hg_v1__r889141819, kv3_pc_v1 r877307f5d, sle_ctl, pv1619ecc6, pv697f40c9, pv11b73b67, iq_C__t1, gunit__t1, leaf t36, leaf t5, pvso_entry__t1. | G (script) | EXTRACTED | HIGH | the live owner of each, COORD |
+| 84 | 26 units have two or more jobs: c3x_C__t1 five (four Codex), sle_ctl four, iq_C four, leaf t36 four, cbf_q00_s2 four, hg_v1p3 r838481cd7 four although it is already counted, t67 three. | G (script); T row | EXTRACTED | MED | COORD |
+| 85 | 55 open units have no job (S81 34, KV 21); 54 are DEAD, 39 unchanged from the previous run. By lane: KV-LANE 21, S81-SVC-DSDV-LANE 20, S81-LANE 7, S81-COL-LANE 6. 14 died on a GRT overflow stop whose named fix is a floorplan change. | G (script) | EXTRACTED | HIGH | the four lanes |
+| 86 | Duplicates found by lanes themselves: HEAD-LANE killed an identical second ot-run client (same command sha) and a no-container hd_lep0N route. Job 55451 (hd_lep0N stage-2 ECO, 44 GB) is "not stopped" and still has no named owner (R59-36). hub_Wi has two arms by agreement. coll_ft__cl78c7b300 was on two lanes' lists. | PT:370-372, 173, 430 | EXTRACTED | MED | HEAD-LANE, KV-LANE |
+| 87 | Stage-1 jobs stuck in place: rs__t5 and rs__t1 on the hub in "Legalizing using diamond search" for 7.8 and 6.1 h; pvso_entry__t2 silent 5 h. Four S81 service units in total. | PT:28-29; B row SILENT-3H-IN-PLACE | EXTRACTED | HIGH | S81-SVC-DSDV-LANE |
+| 88 | High attempt counts with no change of method posted: t32 24, t8 22, pv5c8f2166 17, pv11b73b67 15, pv291547b4 13, pv4cfde03b 10. | G (script) | EXTRACTED | MED | S81-LANE, S81-COL-LANE |
+| 89 | Stale text: 53 GAP rows carry "[OPS-LANE 12-12 R55 ...]" as the next action, 30 have none; 21 KV rows say "COORD next action text to follow". BLOCKERS still holds "KV-PLAN-FORK RESOLVED" and the hd_lep0N v8h text. GAP labels dpkit jobs "COREGDS-PACK". (R59-51, 78.) | G (script); B rows | EXTRACTED | MED | COORD, OPS-LANE |
+| 90 | Watchers that repeat one line: CBC-RULES "unsigned none" (17 h), OPS-WRITEUP and HOURLY-WRITEUP 639/495, DIE-QC "exported 2004 tiles, deleted 1164" unchanged since 00:41, DIE-ASSEMBLY watch, SIGNED-DRC-SWEEP2, PLACE-S81-LEAF. COORD.md tail is FLEET lines only. (R59-81, 83.) | PT:55-70, 130-168, 269-285, 310-329 | EXTRACTED | MED | COORD |
+| 91 | PROGRESS-WATCH: qwen_compute has 14 eligible rows, no kit-wave launch for 1,390 min, 81 holds of which 68 overdue. S81 had 198 holds, 141 overdue on 12-12. Nobody clears overdue holds. | PT:106, 110 | EXTRACTED | MED | COORD |
+| 92 | Lanes absent from the 24 newest posts: QC-DIE, HEAD-DIE, KV-DIE, KV-SIGNOFF, S81-DIE-LANE, MERGED-DRC, ADOPT, F1-F6 (F3-S81-LEAF and CODEX-VISUAL-1212 files are empty in the tail). No alive-or-closed ruling (R59-71, 72). | PT section list; PT:344, 395 | EXTRACTED list; ESTIMATE that silence means idle | HIGH | COORD |
+| 93 | Requests waiting on COORD in this packet: re-pin of the hub kit_rtl stage; host and memory for the M9 guide GRT; t9 outline bind; a second t72 arm value; adoption of the hg halo patch; root install of the thread cap; export of the HEAD fixed copies; removal of the paused container; the OPS timing record for w515/w2104; pv_v5 and pv_v1 cancel. | PT:2, 4, 16, 127, 175, 376, 386, 393, 408, 294-296 | EXTRACTED | HIGH | COORD |
+| 94 | Yield: about 30 lanes plus 107 Codex arms gave 3 new routes, 0 signed, 0 adopted repairs in 3 h. Token use is in no file. | PT throughout; CC | EXTRACTED counts; ESTIMATE cost | MED | COORD |
+### G. Die size
+| # | Problem | Evidence | Label | Sev | Lane |
+|---|---|---|---|---|---|
+| 95 | KV: plan 8357b39a holds rows of 3818.88 um (hg, hub_Eo, hub_Wo; was 1278.72) and 4320 um (sys_c; was 2160). No KV die size is posted after the change. KV may not exceed the reticle (26 x 33 mm); last stated size 19.077 x 27.043 mm at R57. | CC 07:11, 08:11 rows; O 12-09 22:05; prev-reviews line 536 | EXTRACTED rows; ESTIMATE that the die grew | HIGH | KV-AREA-R59, KV-LANE |
+| 96 | KV: the widen-channel row for hub_Wi (plan aad524cf) and "seat/channel rows" for hub_Eo and sys_c add more width; "GRT read decides". No size line is required of the lane. | PT:173-174 | EXTRACTED | MED | KV-AREA-R59 |
+| 97 | S81: working width 34.24 mm against the recorded "at most 34 x 28 mm"; still no owner line (R59-88). New growth queued: c1x_t9 (core shift 28.08 um, wider streets, "die size line to be posted by DIE-BIND"), t5/mus same pattern, t72 row +181.44 um, t3 and t57 records larger than their rows, rs__t2_att 1857.6. | PT:4, 16; G rows t3, t57, t2_att | EXTRACTED sizes; ESTIMATE that width grows again | HIGH | S81-DIE-BIND-LANE, COORD |
+| 98 | QC: cbf_q00_s2 record is 1952.64x3352.32 against a 1235.52x2531.52 row. No QC or HEAD die size in the packet (fifth review asking for QC). | G row; absence | EXTRACTED | MED | QC-HEAD-LANE, HEAD-LANE |
+## 2. R59 items: done, not done, worse
+Done or moved (EXTRACTED):
+- R59-13 t33 and t52 counted (CC 09:41). R59-18/63 kv3_hub_Wo withdrawn; outline check repointed (CC 07:11, 08:11).
+- R59 decision 1 (part): hd_st_n3_turn, hd_spn_end and elemA fixed copies re-timed (PT:339-342). Not adopted.
+- R59 decision 1 (part): w515 / w2104 waiver put to the owner and accepted (BRIEF). No record written yet.
+- R59-27 (part): input-holder registry exists and lanes use it (PT:3, 12, 176, 367). Not automatic.
+- R59-35/36 (part): duplicate client and the no-container route killed by exact pid (PT:370-371).
+- R59-22 (part): thread cap written (PT:376), not installed. R59-65: kv_leaf__t2 back in synthesis (B row DEAD).
+- New lanes KV-AREA-R59 and QC-LANE-R59 are posting results.
+Not done (item numbers of R59; EXTRACTED absence unless cited above):
+- Count: 1, 2, 3, 4, 5, 6, 8, 9, 10, 14, 15, 16, 17, 19, 20.
+- Memory, disk, safety: 21, 22 (declarations), 23, 24, 25, 28, 30, 32, 33, 34, 37, 38, 39, 41, 42, 43.
+- Checks: 44, 45 (STAGE2-READY rows), 46, 47, 48, 49, 50, 51, 52, 53, 54.
+- Tracks: 55 (density arms continue), 56, 58, 59, 60, 61, 62, 64, 66, 67, 69, 70.
+- Lanes: 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87.
+- Die size: 88, 89, 90.
+- R59 decisions not taken: 2, 3, 4 (hand registry only), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21. Decision 22 failed (Codex empty).
+- R57/R58 carried and still open: no-database rebuilds (94), pins-only scan (95), record pick rule (97), earlyoom policy (99), arm cap per unit (100), hub disk (102), pad-hit rule (104), one rebuilt column per family (105), clock-offset measurement (106), live names in the tally (108), COORD.md telemetry (109), silent lanes (110), dead units with no error line (111), witness-LEF merge (112), SDC archived with each record (113), S81 + KV sign-off date (115), QC die verify (117), HEAD die PG / RC (118), QC-KV link rate (119).
+Worse since R59:
+- Block-pin scan pending 14 -> 27. Columns with no valid deck 198 -> 201. Router-DRC class 30 -> 33. Awaiting pack 245 -> 250.
+- Hub disk 137 -> 38 GB. A second sweep loss.
+- DRC fail 136 -> 137; strict 265 -> 264.
+- parent_deck no-progress 78.6 -> 81.6 h.
+- New: items 1-7, 9, 11, 16, 22, 43, 47, 49, 52, 53, 59, 65, 72, 80-82, 95.
+R60 Codex review: not produced (Codex usage limit until Dec 18 21:59 per codex.err, 2026-12-13 09:5x PST). Fable review is REVIEW-R60-1213.md.
+- 2026-12-13 10:00 PST SMELL [SMELL-WATCH -> CODEX-VISUAL-1212; cc COORD] 1 kit-class(es): legal run [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
