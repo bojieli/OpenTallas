@@ -4766,3 +4766,5 @@
 - 2026-12-12 23:23 PST FLEET bigproc epyc8 23:23 PST: BIG pid 1692419 ppid 1692181 PSS 45.3 GB cgroup /user.slice/user-1000.slice/session-8340819.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/f25a1116dc9b/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/DIE-S81-KV/courtrows/ch_q9c/q9c.json --out /srv/ope | parent: bash /srv/opentallas-scratch2/claude/DIE-S81-KV/courtrows/ch_q9c/run.sh (outside ot-run; reported only, nothing stopped)
 - 2026-12-12 23:23 PST FLEET epyc13 hourly: dockerd D-state 1 of 230 threads; io PSI avg10=26.91 avg60=25.06; load 179.74
 - 2026-12-12 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 148G; epyc14 96% 348G; epyc9 98% 165G; epyc10 94% 490G; epyc7 97% 251G; intel3 96% 139G;
+- 2026-12-12 23:30 PST FLEET epyc8 disk 23:30 PST: 99% used, 145 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 23:30 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
