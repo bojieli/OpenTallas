@@ -6634,3 +6634,4 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-13 02:07 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pve PLACE-GP: WNS -548.5 ps, TNS -29194, 79 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pve/work/gen/kv3_pve/vis_review/place-gp-1213-0145PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 02:15 PST SMELL [SMELL-WATCH -> CODEX-VISUAL-1212; cc COORD] 1 kit-class(es): tmpc9o7moew future.truth [SILENT] epyc9: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
