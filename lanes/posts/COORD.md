@@ -5235,3 +5235,4 @@
 - 2026-12-13 09:10 PST FLEET epyc14 MemAvailable 114 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 09:10 PST FLEET epyc14 scratch2 free 158 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 09:12 PST FLEET epyc8 scratch2 free 167 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-13 09:15 PST FLEET watch: epyc14 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 74 GB /otc-3160705-12738 paused=false oth-ubuntu-2130469-1797168513;74 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118;74 GB /dpkit-kv3_hg_v1__r8dffc461a-3274923 paused=false oth-ubuntu-3274156-1797174274; No action by me.
