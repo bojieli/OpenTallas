@@ -140365,3 +140365,4 @@ intel3: ok
    (1) DIAGNOSTIC: 12-08 SDC with the cland lines removed by hand (classB/<unit>), ot-run stage2_close.
    (2) wave-kit SDC 573b2846c90e3946 (generator output, bound to the same pins.json) in classB/<unit>.a4: the candidate for a countable record. Needs your call whether a provenance waiver is needed: this SDC is generator output of the 12-07 plan, so I expect none, but the 12-07 plan row for the type must be the bound plan.
   Same treatment for pvfd79e8b6 once its copy lands (wave kit SDC to be located on epyc hosts). Regenerating from the CURRENT plan would re-emit cland ports and fail the same way, so I did not do that.
+- 2026-12-12 21:32 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 195 GB of 1007, scratch2 free 984 GB, load 163.61 (hw threads 96), job threads 162/192. Redirect the next launches.
