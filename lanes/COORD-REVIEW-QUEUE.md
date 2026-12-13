@@ -147641,3 +147641,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-13 04:25 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 157 GB, load 231.70 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 04:25 PST STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_guard48 finished EXTRACTED mix79/guard.sha 08449c31404a. Verified 96 endpoint assignments changed vs tree79, identical driver graph, 15551.104 um extra L1 sum and same reach 396.846, maximum fanout 6. mix79/placement.png compares placement. Next direct routing. [R8-1797164707336861348_kvdie_f9_guard48]
+  STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/regen7x finished ESTIMATE regen7x/final.log 15116 proposed reset/control sites remove 26 stale FIRM positions by fresh occupancy model; 675253 non-boundary sinks max 99.974 µm. 6474 reset hops direct <300; conservative macro detour flags 117>300, 15>405. Tighten model before handoff. [R8-1797164728326277170_dsc_regen7x]
