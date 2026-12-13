@@ -4485,3 +4485,4 @@
 - 2026-12-12 18:20 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.07 avg60=0.06; load 76.46
 - 2026-12-12 18:22 PST FLEET epyc7 mem trace: MemAvailable 639 GB at 02:22:05Z
 - 2026-12-12 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 167G; epyc14 87% 978G; epyc9 92% 582G; epyc10 86% 1.1T; epyc7 97% 238G; intel3 91% 322G;
+- 2026-12-12 18:27 PST FLEET epyc7 mem trace: MemAvailable 715 GB at 02:27:49Z
