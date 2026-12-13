@@ -4740,3 +4740,4 @@
 - 2026-12-12 22:50 PST FLEET epyc14 scratch2 free 487 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-12 22:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-12 22:32:40 post-checkout flag=0 prev=dfad30b91208 new=dfad30b91208 user=ubuntu cwd=/home/ubuntu/coord cmd:[3829226 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 22:57 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 206 GB, load 219.38 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-12 22:58 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 577 GB, load 248.15 (hw threads 96), job threads ?/?. Redirect the next launches.

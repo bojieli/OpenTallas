@@ -142600,3 +142600,5 @@ r884969661 kit copy: its rsync to epyc13 was stopped by OPS-LANE (bulk writer); 
   - col_h9_r2__t1__clce45cab5__pva119e808 on epyc10: queued for memory (admits ~1 GB; class A job holds 60 GB there)
   - col_h9_r0_p5__t1__pv35382794: NOT started, waits for epyc13 canary green (source on epyc13)
 - Next: after route, hand db to MERGED-DRC-LANE, then stage 2 with wave SDC. No numbers yet.
+- 2026-12-12 22:58 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 577 GB, load 248.15 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-12 22:58 PST HOST-UP epyc13 after 9 min
