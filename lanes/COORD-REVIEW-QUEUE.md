@@ -142603,3 +142603,4 @@ r884969661 kit copy: its rsync to epyc13 was stopped by OPS-LANE (bulk writer); 
 - 2026-12-12 22:58 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 62 GB of 1007, scratch2 free 577 GB, load 248.15 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-12 22:58 PST HOST-UP epyc13 after 9 min
 - 2026-12-12 22:58 PST FLEET watch: epyc14 MemAvailable 5.3% (line 10%, level 1). Top 3 by memory: 62 GB /otc-3499164-12349 paused=false oth-ubuntu-3498325-1797136068;55 GB /dpkit-kv3_pv_v2e-3531697 paused=false oth-ubuntu-3531376-1797081263;46 GB /dpkit-cbf_q00_s2-350786 paused=false oth-ubuntu-350410-1797141207; No action by me.
+- 2026-12-12 22:58 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 38 GB of 1007, scratch2 free 413 GB, load 193.29 (hw threads 96), job threads ?/?. Redirect the next launches.
