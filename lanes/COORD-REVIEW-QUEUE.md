@@ -138653,3 +138653,4 @@ intel3: ok
   S4 recut of the 13 affected tiles (ctl_nstrip t14_25..t16_27 x9, host_w t14_2,t14_3,t15_2,t15_3), scheduled AFTER the running T4 cut finishes (T4 now about 220 of 851 routed at ~46/h: ESTIMATE done in ~14 h), so no worker is disturbed; 13 tiles about 1 h with 13 workers; then merge/scan/PG/export steps.
   S5 hd_lep0N v9 route continues in parallel on epyc13 (CTS/GRT done, detail route ESTIMATE finishes 5-7 h after 22:50 PST), then drc_truth.
   Critical path ESTIMATE: S1 about 11 h, S2 2 h, S3 3-8 h, S4 starts when T4 finishes: all inside 18 days.
+- 2026-12-12 18:55 PST FLEET epyc7 mem trace: MemAvailable 763 GB at 02:55:55Z
