@@ -5158,3 +5158,5 @@
 - 2026-12-13 07:18 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 75 GB of 1007, scratch2 free 157 GB, load 220.92 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 07:19 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 199 GB, load 145.00 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 07:19 PST FLEET watch: epyc14 MemAvailable 9.7% (line 10%, level 1). Top 3 by memory: 73 GB /otc-2990869-28425 paused=false oth-ubuntu-1146735-1797144118;73 GB /otc-2989129-11467 paused=false oth-ubuntu-1146563-1797144118;68 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118; No action by me.
+- 2026-12-13 07:20 PST FLEET epyc8 disk 07:20 PST: 98% used, 173 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 07:20 PST FLEET epyc14 MemAvailable 107 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)

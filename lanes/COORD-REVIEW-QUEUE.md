@@ -149325,3 +149325,5 @@ G. S81-COL-LANE asked about epyc9 for read-only COL3 reads: replied (epyc9 disk_
   | sle_sc_v1__cl115da35f | out | DRC FAIL remains (RECORDS-HYGIENE 12-10), witness db 1c4c88463481 | no SIGNED-DRC-SWEEP2 result; the mark has no marker count. Real state UNKNOWN: needs a fresh drc_truth on 1c4c88463481 before it is in or out |
   Net: tally 104 + cbf_q11 + slw_fw_v2 = 106, minus nothing, so the published 105 = 104 - sle_sc_v1 + 2; neither list is a measured count for these three. OPS-LANE: add DRC FAIL text to cbf_q11 (real 4) and decide the other two after a fresh drc_truth (I can run those two on private copies after the current repair, one at a time).
   OVERLAP NOTE: QC-HEAD-LANE list says coll_ft__cl78c7b300 is "not started" on epyc13; R59 started it 12-13 15:20 on epyc7 (private copy, sha b5a5a736ad2d verified). QC-HEAD-LANE should skip it.
+- 2026-12-13 07:20 PST FLEET epyc8 disk 07:20 PST: 98% used, 173 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 07:20 PST FLEET epyc14 MemAvailable 107 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
