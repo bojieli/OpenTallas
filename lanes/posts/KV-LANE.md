@@ -412,3 +412,28 @@ kv3_pv_v3e correction: the epyc10 kit KV-PVPC/sib/kv3_pv_v3e that I called live 
 - Nets: u_ft_ft5_o (weight 86077 in the srcs lists) and u_ft_ft6_o (43855) dominate, then ft24_o (4137), bout host_fdi (1717), ft14_o (1435): feed-through buses (ft5/ft6) crossing horizontally through that spot.
 - Reading: ONE channel choke on the feed-through buses, as in hgi_v5 (a tall west ring feeding a 130 um channel; fix there was a PLAN row change: PLACE-KV-HGI C6 row, v4 ns view / site move, not a kit knob). So the widen-channel class is a plan-level change of the macro/ring seats around x400-600 y600-800 in the hub_Wi plan row, owned by KV-AREA-HUB / PLACE-KV-HGI. I cannot do it as a private kit arm (no kit knob moves a macro); a private arm needs a plan row. I have NOT queued a memory-taking arm. Ask: COORD to route a widen-channel row for kv3_hub_Wi at x400-600 y600-800 to KV-AREA-HUB; I will run the resulting kit from floorplan.
 - hub_Wo: kit copy to epyc10 (KV-LANE/hubWo_route, holder-registered) in progress, declared --mem 110 --disk 15. Will tell COORD if it starves S81's t29/t6/t15b clients for more than 1 h.
+
+## KV-LANE: open KV units (50 rows from STAGE1-TALLY 07:05, stage as tallied) with blocker, 15:50
+Routing running or queued now (keep, prioritised):
+| unit | stage | state / blocker | host, id |
+| kv3_hub_Wo | route | route resume queued for memory (110 GB), GRT passed at 6; record was 1278.72 wide, plan 3818.88 | epyc10 KV-LANE/hubWo_route, ot-run pid 2666523 (queued) |
+| kv3_pv_v12 | place->cts | OT_TAP_MAX_SINKS 1200 fix kit, preflight ok, queued for memory | epyc8 sibF8e7t1200 (queued) |
+| kv3_pv_v1e | cts | density 0.35 example, earlyoom-killed at 3_4, resume queued for memory | epyc8 sibF8e7d35 (queued) |
+| kv3_hub_C | floorplan (tally) / CTS actual | CTS running (do-targets), stage1_resume cannot resume it | epyc13 kvlane_hubc_cts |
+| kv3_hg_v1__r8dffc461a | cts | resumed at CTS | epyc14 dpkit-kv3_hg_v1__r8dffc461a-3274923 |
+| kv3_hg_v1__r889141819, __r88f4bfb40 | cts | density 0.35 arms running | epyc14 |
+| kv3_hg_v3 | grt | GRT iteration 5/10, overflow 15795 (F4-KV-FABLE job, adopted) | epyc8 dpkit-kv3_hg_v3-3240743 |
+| kv3_hub_Wi | cts (actually GRT) | GRT flattening ~22k; built on the OLD plan; KV-AREA-R59 arm decides; keep until it passes | epyc8 dpkit-kv3_hub_Wi-3019315 |
+| kv3_hg_v1p5 (example), v1p3 x3, v1p6 | route | plateaus (violations 22-27 flat, M5 stub class); v1p5 running 5 h, iteration 1 | epyc10 congfix / intel2 sibF5d |
+| kv3_pv_v2e, v2n, v7, v2 | route | M5 stub class at y 66.7 / 1418.7 / 1500.8 um; v2n DRC 75/12 shorts, v7 DRC 37/4 shorts (NOT-ROUTED); strap-trim test waits for epyc9 query | epyc14 / epyc7 / epyc8-9 |
+| kv3_pv, kv3_pv_v4 (G2, bend2) | grt->route | G2/bend2 production resumes | epyc8 prod2 |
+| kv3_pv_v5, v5e, v5n, v5ne, v6e, v6ne, v8, v8e, v7e, v1, v3n, pve | grt | earlyoom/hold history; wait for the pv example (pv_v1e) before relaunch | held, various |
+| kv3_pc_v3, kv3_pc__cl254f2e73__r8b421e514, kv3_pc__cl5a95b461__r85c02c25c / r882954158, kv3_pc_v1__cl4ea58a5c__r877307f5d, kv3_pc_v1__cl7f648944__r8f64f1de3 | route | shorted child-core pins: pcSwap fix proved on pc_v3 (shorts 24 -> 0); apply to the rest on a free host with disk | pending host |
+| kv3_pc_v1__cl23f6a148 | cts | CTS done 12-05, never resumed; held by COORD until pcSwap decision | epyc10 FLEET-TRIAGE (unlaunched) |
+Real-error units, fix first (routing-class fixes, not rebuilds): kv3_pv_v3 (floorplan/place tally, OT_CLAND band), kv3_pv_v3e, v3ne (same OT_CLAND), kv3_pv_v6 / v6n (latch site table stale), kv3_pv_v1n, v2ne, v4e, v4n, v4ne, hg_v1p4 (GRT-overflow-stop: wait for the pv_v1e placement example).
+Not mine to resume, tally rows: kv3_hg (record outline mismatch 3818.88 vs plan row, DRC 3), kv3_hub_Wo (record narrower than plan, DRC 7; rebuild = the route resume above).
+NON-ROUTING, deferred not cancelled:
+ - so_1121557 stage-2 close (epyc10, oth-ubuntu-3361866-1797072356, 1 d 03 h): running, finishes (no kill).
+ - r8c6505067 hold ECO (epyc10, pid 1817721, 9 h): running, finishes.
+ - Counted-DB search / copy for the 6 missing counted DBs: search done, no copies queued.
+ - Any new stage-2/sign-off reruns, rebuilds of counted units: none launched, none planned.

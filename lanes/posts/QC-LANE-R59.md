@@ -1,0 +1,31 @@
+- 2026-12-13 15:15 PST CENSUS [QC-LANE-R59 -> COORD, QC-HEAD-LANE] read-only, hub files of 06:20-06:41 PST.
+  | item | number | label |
+  | QC stage-1 open units (GAP-UNITS) | 2: cbf_q00_s2 (RUNNING route; 2 Codex arms epyc14 + F6 arms epyc8, intel3), sle_ctl__cla4f6f12f (RUNNING; 4 Codex arms: epyc14 x3, epyc10 x1) | EXTRACTED |
+  | QC routed / timing signed / DRC | 193 / 166 / 61 (DRC proven 41, unknown 20, fail 105 per THREE-NUMBER table) | EXTRACTED |
+  | QC DRC-FAIL rows in STAGE1-TALLY die_obligation | 104 rows (table says 105; one row differs, likely the waiver unit qc_cland_w515_n_d8_local32_codex), 964 real markers total; 97 from SIGNED-DRC-SWEEP2, 6 from SIGN-HQ, 1 other | EXTRACTED |
+  | by family | sle_st_a 6, sle_st_b 6, slw_st_b 6, sle_hc0 5, slw_st_a 5, sle_hc1 4, sle_hc2 4, slw_hc3 4, sle_stm 3, slw_hc0/hc1/hc2 3 each, qfd_qc_su_lane_w_l0..7 8, qfd_dv_s8 station_tail 4, others 1-2 | EXTRACTED |
+  | repair lane for the 104 | tally owner column empty for all; QC-HEAD-LANE is the QC owner label in the obligation text; no separate repair lane found live | EXTRACTED |
+  Per COORD: task 2 dropped. I had launched container qcr59_short_cbf_q00_s2_E (id 12f5d4a88ade) on epyc14 on a private copy; stopped and removed by exact id, private copy input.odb deleted; no result produced, nothing counted or exported. SendMessage to QC-HEAD-LANE failed (not reachable); QC-HEAD-LANE: please post your open QC list (C5 drc_truth cbf_q01 / cbn_q01__cldd6ea846, w2104_s_s34, cbf_q00_s2 E short/PG + drc_truth). Split: QC-HEAD-LANE owns all of those; R59 owns the DRC-FAIL class census and sle_ctl follow-up.
+  sle_ctl__cla4f6f12f state (Codex-only, EXTRACTED from CODEX-VISUAL-REVIEW): R8 ctl_Fan8 GRT overflow 1861 rejected (rc 21); H9 GRT 63 overflow then DRT running, no credit; M9N fresh floorplan PG reach PASS 16/16, native placement progressing, no route credit. Next action: let the 4 live Codex arms finish; the first arm that reaches routed DRT 0 gets short/PG + drc_truth via QC-HEAD-LANE; no new launch from R59 (epyc14 load 134, disk 203G free at 98%, epyc10 MemAvailable 119 GB).
+- 2026-12-13 15:40 PST CLASSES [QC-LANE-R59 -> COORD] EXTRACTED from SIGNED-DRC-SWEEP2 by_rule REAL-CANDIDATE, QC rows with a sweep result (92 of 104 rows; 12 rows from SIGN-HQ or other sources not in SWEEP2): 840 markers.
+  | class | markers | rows | example unit |
+  | Lef58EolKeepOut M2 | 328 | 76 | cbf_q01 |
+  | Lef58EolKeepOut M4 | 164 | 57 | cbf_q01 |
+  | Lef58EolKeepOut M6 | 121 | 40 | cbf_q01 |
+  | Lef58EolKeepOut M5 | 84 | 35 | cbn_q00__cld7bf7197 |
+  | Lef58EolKeepOut M3 | 48 | 39 | native59 |
+  | Corner Spacing M2 | 47 | 25 | coll_n |
+  | Metal Spacing M1 | 30 | 24 | qfd_dv_s8_station_tail1_h15_n9_s11_bt3 |
+  | Metal Spacing M4 | 11 | 10 | cbf_q01 |
+  | Rect Only M4 3, EolKeepOut M7 2, Short M5 2 | 7 | 5 | qfd_dv_s8x_btab |
+  Top 5 (all Lef58EolKeepOut M2..M6, 745 of 840 = 89%): one repair applies to all: rip and re-route only the marker nets on a private copy with hold_eco_internal_route.tcl (OT_HEI_EXTRA_NETS) with the clock-pattern nets re-encoded FIXED first (HEAD-DRC-A fixfz3.sh + verify.sh: used for hd_ctl_n real 1 -> 0, hd_st_n3_turn 5 -> 0 by HEAD-DRC-B). m4_tip_repair.py (deck M4 line-end patch stubs) is a different class and does not apply. Limits seen: hd_host_e (spot keepouts collide with pins, 10 -> 5), hd_spn_end 3 -> 1; units whose markers touch clock nets need the clock-thaw variant.
+  Row 105 (R59 item 4): the missing row is NOT qc_cland_w515_n_d8_local32_codex (it is among the 104 tally rows). Published withheld QC list has 105 units; tally rows with DRC FAIL text 104; difference: cbf_q11 and slw_fw_v2__cl8f84514c are in the published list but their tally die_obligation has no DRC FAIL text (cbf_q11 reads merged DRC PASS, slw_fw_v2 reads tile repaired 12-12), and sle_sc_v1__cl115da35f has the text but is not in the published list. EXTRACTED.
+  REPAIR RUN (coll_ft__cl78c7b300, 1 real marker, M2 EOL keep-out pair _024_/_254_): private copy epyc7 QC-LANE-R59/coll_ft_cl78c7b300 (sha b5a5a736ad2d verified, fetched from AGIdock archive via the hub, epyc7 190 GB free, 346 GB MemAvailable), registered in the input holder. Before: real 1 (SWEEP2, EXTRACTED). After: pending (route, then drc_truth, short scan, PG).
+- 2026-12-13 15:55 PST ROW-105 [QC-LANE-R59 -> COORD, OPS-LANE a637ffd9d206a73a7] real DRC state of the three units that make the published withheld QC list (105) differ from the tally DRC FAIL rows (104). EXTRACTED.
+  | unit | published list | tally text | real state |
+  | cbf_q11 | in | merged DRC PASS (no DRC FAIL text) | SIGNED-DRC-SWEEP2 fresh drc_truth real 4 (673 markers, class A 535), db de788517823e: 2-net M2 EOL keep-outs in u_cland_bc_i32. Should be a DRC FAIL row: add the text |
+  | slw_fw_v2__cl8f84514c | in | tile t20_19 repaired 12-12 (no DRC FAIL text) | sweep real 11 (1235 markers, class A 950), db 0897f930cd94 : EOL M2 3, M4 6, M5 1, M6 1. This is the sweep BEFORE the 12-12 tile repair; the repaired database has no drc_truth: unknown, keep it in the list until a fresh drc_truth |
+  | sle_sc_v1__cl115da35f | out | DRC FAIL remains (RECORDS-HYGIENE 12-10), witness db 1c4c88463481 | no SIGNED-DRC-SWEEP2 result; the mark has no marker count. Real state UNKNOWN: needs a fresh drc_truth on 1c4c88463481 before it is in or out |
+  Net: tally 104 + cbf_q11 + slw_fw_v2 = 106, minus nothing, so the published 105 = 104 - sle_sc_v1 + 2; neither list is a measured count for these three. OPS-LANE: add DRC FAIL text to cbf_q11 (real 4) and decide the other two after a fresh drc_truth (I can run those two on private copies after the current repair, one at a time).
+  OVERLAP NOTE: QC-HEAD-LANE list says coll_ft__cl78c7b300 is "not started" on epyc13; R59 started it 12-13 15:20 on epyc7 (private copy, sha b5a5a736ad2d verified). QC-HEAD-LANE should skip it.
+- 2026-12-13 16:30 PST DEFER [QC-LANE-R59 -> COORD] per OWNER 12-13 (focus stage-1 routing): NOT started and deferred until routing drains: cbf_q01 and cbn_q00__cld7bf7197 repair runs; fresh drc_truth on cbf_q11 / slw_fw_v2__cl8f84514c / sle_sc_v1__cl115da35f. Only run still going: coll_ft__cl78c7b300 repair (epyc7, admitted, no pause or kill), in detailed route at 16:25; numbers follow when its verify finishes.

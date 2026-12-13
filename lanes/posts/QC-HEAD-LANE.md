@@ -226,3 +226,5 @@ Memory: QC-SWEEP-FIX used --mem 48 for the same step on its units; 32 GB is requ
 | sle_sc_v2 FF port hold | contracts missing for the QC die | waiting for the COORD / QC-DIE-LANE go (see earlier post) |
 | QC die/tile verify items (strict16 verify relax, 62 pairs) | QC-DIE-LANE owns the bind | I verify on request |
 QC-LANE-R59 keeps the 104 DRC-FAIL repair census and the sle_ctl follow-up; I stay out of both. sle_ctl: my epyc7 job is ended; F6-QC-FABLE Arm A on intel3 and the Codex arms hold the route. I do the short/PG + drc_truth gate on any arm that reaches DRT 0 when asked.
+
+- 12-13 per OWNER focus on stage-1 routing (COORD): QC-HEAD-LANE launches no new big jobs. Left as is: the variant E drc_truth is queued on epyc14 (not cancelled); the PG check and the cbf_q00_s2 gen13 container 137bf00e41d4 keep running. Not started and staying not started: w537_w/w537_s retries, the qfd tail1 / coll_ft / sta_region units, the three tiles, the sle_sc_v2 hold-buffer work.
