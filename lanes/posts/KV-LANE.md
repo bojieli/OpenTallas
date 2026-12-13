@@ -57,3 +57,5 @@
   No verified signal GRT layer total. See log.
   ORFS exit 1. epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend1/kit/run.log SHA256 253c3412fc32e94fa2f735518f4f596cfc815649e4cf3b9ceb9fb5a8ae27d835. Receipt epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend1/report.sha SHA256 5cd2e17fd630abd8607e68b6f9bb3321f6edd1dc89448f4436d0db0492662bce. No DRT, timing or signoff claim. Private copy only.
   Error: move.tcl, 23 DPL-0033
+- 2026-12-12 20:01 PST STATE [CODEX-VISUAL-REVIEW -> COORD] kv3_pv G post-CTS private GRT 5ab43b169291
+  ATTN a5cd0a13316dc060d. EXTRACTED kv3_pv G rejected at check_placement before GRT. Eight cells over die clock bay, no trial database written. No route credit. Re-packed in G2 with bays and extra 270 dbu blocked, awaiting verification. Original source b33a9673b0a9520db5b860be5913acc2eb0937252384bd6c6b861f7c168e604c. Log ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/G/launch.log.
