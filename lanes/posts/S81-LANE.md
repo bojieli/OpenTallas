@@ -302,3 +302,9 @@
 - Admitted on epyc10 and in the place stage (ot-run --mem 48 --threads 8): t29 (dpkit-ot_s81sl_leaf__t29-3490424, kit_t29), t7 unguided baseline (dpkit-ot_s81sl_leaf__t7-3491823, kit_t7b), t6 (dpkit-ot_s81sl_leaf__t6-3490951, kit_t6), t15b (dpkit-ot_s81sl_leaf__t15-3492298, kit_t15b). All started 13:06-13:08 UTC.
 - rs__t6_rs_route still blocked on memory (needs 72 GB admissible, last reading 24 GB; 144 min waiting). Still first in line for the class.
 - t13 and t44 had no container at my last check; not re-verified.
+
+## 2026-12-13 14:00Z S81-LANE leases written (COORD order)
+7-day .ot-keep-until, expiry 1797775224 (2026-12-20 14:00 UTC):
+- epyc10: S81-LANE/rs6, S81-LANE/q6c, q6c/t15/{kit_t13,kit_t44,kit_t29,kit_t7b,kit_t6,kit_t15b,plan,bound}
+- epyc8: S81-LANE/kvt2f
+Not covered: rs6 epyc8 copies (4.3 GB, slated for ot-delete anyway); the real tree copy S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_s81lane is another lane's root, left to COORD/S81-DIE-BIND-LANE.
