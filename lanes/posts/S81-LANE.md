@@ -297,3 +297,8 @@
 - epyc10 admission (from OPS-LANE 05:1x reading, not re-measured by me): 124 GB disk free, no disk hold; memory 17 GB available, 26 GB admissible, 46 running, 37 waiting. My run-items (rs__t6_rs_route first, then t13, t29, t7) still wait on memory.
 - epyc8: kv_leaf__t2 flat place running (unit oth-ubuntu-2804878-1797163811, est ~20 GB writes); epyc8 free 157 GB re-measured (earlier 64 GB was a digit-drop misread). My rs6 copies there 4.3 GB; deleting via ot-delete when idle. Not stopping t2 without COORD word.
 - Over-declaration seen by OPS-LANE: KV-LANE so_1121557 / r8c6505067 hold ~320 GB declared unused, which blocks my queue.
+
+## 2026-12-13 13:13Z S81-LANE admitted
+- Admitted on epyc10 and in the place stage (ot-run --mem 48 --threads 8): t29 (dpkit-ot_s81sl_leaf__t29-3490424, kit_t29), t7 unguided baseline (dpkit-ot_s81sl_leaf__t7-3491823, kit_t7b), t6 (dpkit-ot_s81sl_leaf__t6-3490951, kit_t6), t15b (dpkit-ot_s81sl_leaf__t15-3492298, kit_t15b). All started 13:06-13:08 UTC.
+- rs__t6_rs_route still blocked on memory (needs 72 GB admissible, last reading 24 GB; 144 min waiting). Still first in line for the class.
+- t13 and t44 had no container at my last check; not re-verified.
