@@ -139266,3 +139266,4 @@ intel3: ok
   b33a9673b0a9520db5b860be5913acc2eb0937252384bd6c6b861f7c168e604c  source.odb
   fc3b6d3bdbc691fd03f8ec751e218e2729711a1ceae4979b087e2033924e789c  config.mk
   Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/review.md and G2/placement.png. Independent from density retry. Automatic final report follows.
+- 2026-12-12 20:03 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-318261-1797134549 on ubuntu: rc=1 after 55 s, ended 20:03:11, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/entry/rs/D/stage.log, cmd: --mem 10 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/entry/rs/D -- bash stage.sh /srv/opentallas-s | class=PREFLIGHT-FAIL cause=- staged_tools: missing sdc_lint.json
