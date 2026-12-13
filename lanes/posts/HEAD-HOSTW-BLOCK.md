@@ -1,0 +1,5 @@
+
+## HEAD-HOSTW-BLOCK 12-12 19:03 step 1
+- epyc14 hd_host_w.odb sha256 = 46480bbe...baa5 (matches tally; RE-MEASURED). Signed record hd_host_w__ax_46480bbe84: TT setup wns +34.55 ps at setup uncertainty 0 (nominal policy), FF hold internal 0 violators, boundary hold -107.99 (advisory), DRC 0 in own route; tally DRC mark 1 real (M2 corner spacing net5631, EXTRACTED).
+- original kit swept: plan = stage2 kitless kit (kitless.py) + hold_eco_internal_run.py --plan-file --skip-setup-room --allow-port-nets (HB4 chain in front of first input buffer A pin, incremental route, sign-off). Work dir epyc14 
+- 12-12 19:18 kit built (kitless, sdc_lint hand-built from record; hold_out_min 26->0 because signoff.py refuses positive out_min; no effect on input/internal checks). Baseline sign-off RE-MEASURED on original: TT setup WNS +91.44 ps at unc 0, internal FF hold 0 violators, DRC record 0, short scan PASS, PG connectivity PASS. Lean insert (42 HB4, radius 13 um, die spots) launched via ot-run epyc14.
