@@ -140301,3 +140301,4 @@ Removed exactly: QC sle_cland_w515_s_201 (cited 17363fd0d649) and QC sta_cland_w
   Not started: ECO inserts (wait for plan + first sign-off). Hosts: hub (406 GB MemAvail at start), epyc13 for STA only.
 - 2026-12-12 21:23 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h10_r1__t1__cld01bb4ae LAUNCHED (kw-s81-colh10r1t1cld01bb4ae-14-39365); ot_s81sl_leaf__t75 LAUNCHED (kw-s81-ots81slleaft75-19-39370)
 - 2026-12-12 21:23 PST HOST-DOWN epyc13 since 12-13 05:21 UTC: timeout
+- 2026-12-12 21:23 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED f6b7ac122a5c dpkit-svc_hi_dsdv_svc_rs__t3-614223 38.2 GB started 2026-12-13T03:13:31.713901082Z (never killed; thaw above 200 GB)
