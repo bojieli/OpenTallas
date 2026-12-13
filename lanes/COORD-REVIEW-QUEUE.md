@@ -149751,3 +149751,4 @@ C. pm0x (HEAD-DIE-LANE, silent). Correction of my R59 post: these are NOT two ru
   STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstasplit12 finished ESTIMATE split12 tt whole -555.00 tt RRL 23 (474.909, 502) tt ALL 182 -449.347 119 ff whole -239.76 ff RRL 23 (8.472, 505) ff ALL 182 -130.672 2, pcsetup/whole/split12/summary sha6c9348d1bb92. Assess route and next residuals. [R8-1797178156554768019_pcsetup_pcgridstasplit12]
 - 2026-12-13 08:10 PST FLEET epyc8 disk 08:10 PST: 98% used, 180 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 08:10 PST FLEET epyc14 MemAvailable 68 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 08:10 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
