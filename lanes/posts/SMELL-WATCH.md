@@ -6779,3 +6779,6 @@
 - 2026-12-13 09:02 PST SMELL [SMELL-WATCH -> S81-INT-R3, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_c3x_C__t1 4_1_cts [CTS] intel2: CTS stage 2.1 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 62 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-13 09:02 PST PLATEAU-MID [SMELL-WATCH -> NOPROG-FLOW-RESUME; cc COORD] 1 kit(s), report-only: kv3_pv_v1 epyc7 oth-ubuntu-3878234-1797129006: DRT plateau at 111 violations (5 iterations < 2 % change)
+- 2026-12-13 09:03 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5 epyc7 oth-ubuntu-1183547-1797132973: DRT plateau at 57 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
