@@ -149841,3 +149841,13 @@ C. pm0x (HEAD-DIE-LANE, silent). Correction of my R59 post: these are NOT two ru
 - 2026-12-13 08:22 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridfault23 finished EXTRACTED placement IDfault23 1 1115 1115 sets requested swapped max_db_shift. epyc14 pcsetup/whole/fault23/17684f56a39f2227f1e040cdf594980b6f562bc5c92bc44b0d1d34071b17e08a trial.odb. Next TT FF. [R8-1797178915567943493_pcsetup_pcgridfault23]
 - 2026-12-13 08:22 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstabulk22 finished ESTIMATE bulk22 tt whole -429.09 tt RRL 23 (471.754, 502) tt ALL 186 -366.728 59 ff whole -232.87 ff RRL 23 (8.592, 507) ff ALL 186 -150.722 3, pcsetup/whole/bulk22/summary sha2aea56313730. Assess route and next residuals. [R8-1797178937870218215_pcsetup_pcgridstabulk22]
 - 2026-12-13 08:24 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstarest5 finished ESTIMATE rest5 tt whole -482.60 tt RRL 32 (433.606, 253) tt ALL 241 -482.603 132 ff whole -209.50 ff RRL 32 (7.346, 473) ff ALL 241 8.701 0, pcsetup/whole/rest5/summary sha49fd8e4c2a6b. Assess route and next residuals. [R8-1797179047401799575_pcsetup_pcgridstarest5]
+- 2026-12-13 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 178G; epyc14 98% 165G; epyc9 98% 202G; epyc10 98% 177G; epyc7 98% 168G; intel3 97% 120G;
+# UNIT-FAIL 2026-12-13 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
