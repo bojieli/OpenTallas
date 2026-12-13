@@ -4479,3 +4479,4 @@
 - 2026-12-12 18:10 PST FLEET epyc8 disk 18:10 PST: 98% used, 175 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 18:10 PST FLEET epyc7 mem trace: MemAvailable 598 GB at 02:10:43Z
 - 2026-12-12 18:14 PST FLEET epyc8 scratch2 free 170 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-12 18:16 PST FLEET epyc7 mem trace: MemAvailable 638 GB at 02:16:19Z
