@@ -977,7 +977,7 @@ KV	qkd_ectlk_q1	keepout	no bays (built before the bay generator existed): counte
 KV	qkd_ectlk_q2	keepout	no bays (built before the bay generator existed): counted record fbdad447fa generated 2026-11-02, generator on main 2026-12-08 03:00 PST	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	qkd_ectlk_q3	keepout	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	qkd_hr_core_tx	keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
-KV	kv3_hg_v1p2	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG; KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3b03c7f910768cbe92 and ODB 434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl141fc26e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl42bc8b12	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -990,7 +990,6 @@ KV	kv3_hgi_v6	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DI
 KV	kv3_hgi_v7	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v8	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hub_Ei	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
-KV	kv3_hub_Eo	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_io_ft	layout-to-replace	KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_io_ft_v1	layout-to-replace	KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_pc__cl254f2e73__r872e39b5a	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
@@ -1010,23 +1009,19 @@ KV	kv3_pc_v1__cl7f648944__r8c6505067	layout-to-replace	kv3_pc_v1 family reset re
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
-KV	kv3_sys_c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; KV outline change 2160x1036.8 -> 4320x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	qkd_ectlk_q0	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	qkd_ectlk_q1	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	qkd_ectlk_q2	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	qkd_ectlk_q3	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
-KV	kv3_hg_v1p2	old-stack	built on the old metal stack	KV-AREA	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl141fc26e	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v1__cl42bc8b12	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v6	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
-KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
-KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
-KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl254f2e73__r872e39b5a	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	signed-source-unverified	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record e46215c16f95 db 55128e5efb7b verdict SIGNED tier SIGNED-OFF); witness differs from cited record: e46215	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 KV	kv3_head_eighth_e5	signed-source-unverified	signed: counter source unverified (79 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 3dfde3235f05 db 4df37ad00029 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); w	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
