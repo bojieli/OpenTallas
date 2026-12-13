@@ -4444,3 +4444,4 @@
 - 2026-12-12 17:03 PST FLEET epyc7 mem trace: MemAvailable 396 GB at 01:03:15Z
 - 2026-12-12 17:05 PST FLEET load table: 2026-12-13T01:05:25Z | intel2 172.06/112 279GB free disk 86% used | epyc7 105.55/96 389GB free disk 97% used | epyc8 74.86/96 244GB free disk 98% used | epyc9 178.73/96 136GB free disk 92% used | epyc10 172.20/96 220GB free disk 85% used | epyc13 81.99/96 567GB free disk 88% used | epyc14 41.60/96 630GB free disk 86% used | intel3 133.09/112 343GB free disk 90% used
 - 2026-12-12 17:08 PST FLEET epyc7 mem trace: MemAvailable 372 GB at 01:08:51Z
+- 2026-12-12 17:10 PST FLEET epyc8 disk 17:10 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
