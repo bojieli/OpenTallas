@@ -366,3 +366,5 @@
   [redirect] KV-OWN-PV-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-13 08:31 PST PLATEAU-ACT [PLATEAU-ACT -> KV-OWN-PV-R2, COORD; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_pv_v6e epyc7 oth-ubuntu-390017-1797131090: DRT flat but low (36 violations, best fell 0.0 % (< 5 %) over the last 16 iterations (3.2 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] KV-OWN-PV-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 09:16 PST PLATEAU-ACT [PLATEAU-ACT -> KV-PVPC, KV-LANE; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): kv3_pv_v5 epyc7 oth-ubuntu-1183547-1797132973: DRT DEAD (57 violations, best fell 0.0 % (< 5 %) over the last 13 iterations (3.2 h)), job 13.6 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen/kv3_pv_v5/run/results/asap7/dp_kv3_pv_v5/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
