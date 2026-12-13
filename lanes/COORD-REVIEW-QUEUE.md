@@ -150496,3 +150496,13 @@ Ask: COORD says go on which cut; deletion via ot-delete only, after you approve 
 - 2026-12-13 10:21 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 152 GB, load 222.18 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 10:22 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 141 GB, load 179.36 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 10:22 PST FLEET epyc8 scratch2 free 229 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-13 10:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 229G; epyc14 98% 168G; epyc9 98% 152G; epyc10 99% 144G; epyc7 98% 152G; intel3 99% 55G;
+# UNIT-FAIL 2026-12-13 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
