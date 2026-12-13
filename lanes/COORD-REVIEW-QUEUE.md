@@ -148185,3 +148185,4 @@ epyc10: oth-ubuntu-2557758-1797164980.scope
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-13 05:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/unionX finished ESTIMATE unionX/out e4703d7fd23d. Overlay clocks +12 taps feasible but t5 marker bits 0,566 and one t7 x_o1 hop now exceed 405. Refit these paths individually. [R8-1797168346235034009_dsc_unionX]
