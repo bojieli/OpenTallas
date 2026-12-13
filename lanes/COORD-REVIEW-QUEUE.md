@@ -149724,3 +149724,13 @@ C. pm0x (HEAD-DIE-LANE, silent). Correction of my R59 post: these are NOT two ru
 (5) Input holder: DONE, status output lists them held (epyc7, epyc8, epyc10, epyc13, epyc14; list in my 15:40 post). HEAD-RETIME2 evidence (epyc7 HEAD-RETIME2/{elemA,n3,spn}) and HEAD-DRC-A fixed copies (intel3 HEAD-DRC-A/deliver) were NOT yet registered: adding now.
 - 2026-12-13 08:04 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstaingress5 finished ESTIMATE ingress5 tt whole -482.60 tt RRL 32 (433.606, 253) tt ALL 241 -482.603 132 ff whole -209.50 ff RRL 32 (7.346, 473) ff ALL 241 8.701 0, pcsetup/whole/ingress5/summary sha49fd8e4c2a6b. Assess route and next residuals. [R8-1797177837545376622_pcsetup_pcgridstaingress5]
 - 2026-12-13 08:04 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 79 GB of 1007, scratch2 free 93 GB, load 196.93 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 08:04 PST FLEET HOSTS TABLE 2026-12-13 08:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 304 / 1007 | 168 | 101.33 / 96 | ? / ? | -
+  epyc8 | 154 / 1007 | 172 | 203.94 / 96 | ? / ? | -
+  epyc9 | 132 / 1007 | 120 | 232.09 / 96 | ? / ? | -
+  epyc10 | 79 / 1007 | 93 | 196.93 / 96 | ? / ? | MEM<100GB
+  epyc13 | 361 / 1007 | 712 | 93.17 / 96 | ? / ? | -
+  epyc14 | 153 / 1007 | 172 | 108.16 / 96 | ? / ? | -
+  intel3 | 100 / 1007 | 128 | 242.59 / 112 | ? / ? | -
+  intel2 | 334 / 1007 | 88 | 53.06 / 112 | ? / ? | -
