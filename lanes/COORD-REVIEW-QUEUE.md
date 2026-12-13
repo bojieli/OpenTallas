@@ -151536,3 +151536,4 @@ intel3: ok
 - 2026-12-13 15:10 PST FLEET epyc8 disk 15:10 PST: 98% used, 185 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 15:11 DIE-QC epyc14 scratch2 free 169 GB, falling 9 GB/h, floor ETA 15 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-13 15:10 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 15:12 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-1699134-1797198106 on renewed-glider: rc=1 after 7274 s, ended 23:12:03, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/slice_station__t14.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t14 -- e | class=DESIGN-FAIL cause=DRC_TRUTH markers 685 class_a 545 class_b 0 real 8 odb 7ce56cbb8f8f
