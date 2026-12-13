@@ -138501,3 +138501,4 @@ intel3: ok
   intel3 | 274 / 1007 | 325 | 105.63 / 112 | 139 / 224 | -
   intel2 | 237 / 1007 | 484 | 171.06 / 112 | 160 / 224 | -
 - 2026-12-12 18:09 PST 17:05 hourly: signed any plan 639 | current 495 (was 639/495 at 16:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-12 18:10 PST FLEET epyc8 disk 18:10 PST: 98% used, 175 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
