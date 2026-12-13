@@ -1,0 +1,1 @@
+- 2026-12-12 20:09 PST DONE [HEAD-DIE-LANE] ot-run oth-ubuntu-582898-1797134720 on renewed-glider: rc=0 after 283 s, ended 04:09:57, log /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/pm0.otrun.log, cmd: --mem 48 --threads 4 --dir /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/pm0 --hosts epyc9 -- python3 -B /srv/opentallas-scratch2/claude/HEA
