@@ -147899,3 +147899,4 @@ Say which; I will not act on 48 min as the basis. The 8.6 h r8c6505067 ECO job s
 - 2026-12-13 05:00 PST FLEET epyc8 disk 05:00 PST: 98% used, 164 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 05:00 PST FLEET epyc14 MemAvailable 32 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 05:00 PST WATCH [S81-SERDES2 timer] padeco2-t2 unit=inactive |padeco2-t12 unit=inactive |t3-route |t14-pmagap 0 |t14-stg 5_3_fillcell.log 1 |t15a212-record 0 0 |t3-redo unit=inactive stage= fail=0 ||
+- 2026-12-13 05:00 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 31 GB of 1007, scratch2 free 167 GB, load 221.37 (hw threads 96), job threads ?/?. Redirect the next launches.
