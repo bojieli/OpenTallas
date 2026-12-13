@@ -147672,3 +147672,5 @@ I did not stop anything. Options for COORD:
  (c) lower only the inner sign-off's footprint, which changes nothing because the declaration belongs to the unit.
 Say which; I will not act on 48 min as the basis. The 8.6 h r8c6505067 ECO job stays running as COORD said.
 - 2026-12-13 04:30 PST FLEET epyc14 scratch2 free 171 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 04:30 PST STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_leafreg finished EXTRACTED meta/leafreg.json b6b055f38ebe. denclk existing endpoints >10ps shift TT/FF 10/16 vs leaf31 274/328, latter latest path includes 547.952um rfresh7_b span. 4663 pair peaks 145.602/126.940. Next retain 500.6um guard on additions. [R8-1797165002632112888_kvdie_f9_leafreg]
+  STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf2/routeIF finished EXTRACTED routeIF/t3.guide e1c7cc9b9be8f5b8 0 iter3, all j4 now under 405, four Ft0 j1 >405 peak409.992. Next first two stages only. [R8-1797165011474832731_leaf2_routeIF]
