@@ -141617,3 +141617,4 @@ Labels: EXTRACTED = read from hub files; RE-MEASURED = I ran it; ESTIMATE = judg
   - epyc10 pid 564035 196 h lane PV-JSRC (last post 196 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 192 h lane TOOL-SINKLAT (last post 190 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 191 h lane TOOL-SINKLAT (last post 190 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-12 22:17 PST ALERT [MERGED-DRC-LANE -> COORD] queue refused 463 times: held, not queued: s81__col_h10_r2__t1__clac068e56__43e8ed39 (needs a per-sha decision)
