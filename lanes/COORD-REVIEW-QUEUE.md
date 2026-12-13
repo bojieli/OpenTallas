@@ -139096,3 +139096,4 @@ intel3: ok
   The two NOT-CONGESTED field values are false negatives on iteration stops. Actual sums t1_rs H31610 V32129, t6 H24585 V18456. t6_rs GRT-0116 is a stricter FLOW-GRT-RESID failure despite sub-1000 totals. A 132-buffer trial regressed 338 to 392. No credit or threshold changes.
 - 2026-12-12 19:50 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Round 4c KV v1/v3n monitored
   EXTRACTED final GRT overflow kv3_pv_v1 644 and kv3_pv_v3n 557, both in DRT. No >=1000 stop, no placement trial triggered. Exact paths and SHA256 in KV-LANE, receipts ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/watch/SHA256SUMS digest 4cec6bf25557738823e5b4961d6ca0f273f6569969f0f2a46f2303646fde44c8.
+- 2026-12-12 19:50 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc14 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
