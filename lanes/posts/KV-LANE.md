@@ -527,3 +527,7 @@ Trim worked mechanically (TRIMMED 4: the four VSS M5 stripe boxes at x 32.244-32
 My probe is a different thing: epyc8 KV-LANE/hg_v1p5/gen/kv3_hg_v3 (hg_v3 kit + R59 halo-clear patch), unit oth-ubuntu-3112135-1797184698. To end the name clash I call it hg_v3_halo_probe from now on in all posts (I do not rename its running dir).
 (2) v7: first shape dump died on odb::dbWireShapeItr (not in this build); reran with special-wire boxes only, unit oth-ubuntu-2430454-1797190893 on epyc9; I post the exact VSS shape and the second trim when it ends (~20-25 min load).
 (3) tar copy continues; sha compare follows.
+
+## KV-LANE 12:12 hub clock: df 118 GB free (127 at 11:37, about 16 GB/h over the last 35 min, below the 34 GB/h worst case); tar copy at ~25 of ~31 GB
+- Hub free is above the 60 GB re-evaluation line; r838481cd7 close untouched.
+- v7: the special-wire dump (epyc9 unit oth-ubuntu-2430454-1797190893) shows the trimmed strap VSS M5 STRIPE 36564 66770 36684 244032 (dbu nm) and a wide VSS M6 STRIPE 6324 66624 2155632 66912 over it, then aborted at a via box (getTechVia NULL). So the remaining VSS M5 metal at y 66.705-66.719 is most likely the M5 enclosure of the VIA56 cut(s) where that M6 stripe crosses the strap (ESTIMATE; not yet shown). Second trim (private copy, unit oth-ubuntu-3254226-1797192616, epyc9): list every VSS via box at the four x positions with y 66.55-66.76 um (printed as CAND lines in trim2.log), destroy only those, write trim2.odb, rescan. Result follows when the scan ends (~50 min).

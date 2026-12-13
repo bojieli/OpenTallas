@@ -19,7 +19,7 @@ S81	layout-to-replace	84	re-route
 S81	open-pins-cfg7_seq	65	ECO
 S81	PRL	37	re-route
 S81	repair-controls-unproven	32	check-only
-S81	router-DRC>0	23	ECO
+S81	router-DRC>0	24	ECO
 S81	keepout	22	ECO
 S81	no-die-bay-readback	15	check-only
 S81	signed-source-unverified	7	re-sign-off
