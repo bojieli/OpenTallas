@@ -50,3 +50,4 @@
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
 - 2026-12-12 23:11 PST DONE [QC-CL622B] ot-run oth-ubuntu-1118211-1797142447 on loved-redfish: rc=0 after 3468 s, ended 07:11:46, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/clv_rawprobe.log, cmd: --mem 120 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7 --hosts epyc7 --priority die -- bash clv_probe.sh
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
+- 2026-12-12 23:24 PST DONE [QC-HEAD-LANE] ot-run oth-ubuntu-3614892-1797146405 on mighty-parakeet: rc=0 after 242 s, ended 07:24:01, log /srv/opentallas-scratch2/claude/QC-HEAD-LANE/fix/sle_cland_w2104_s_s34/dt.log, cmd: --mem 24 --threads 8 --hosts epyc13 -- python3 /srv/opentallas-scratch2/claude/rt/current/tools/die_plan/drc_truth.py --odb /srv/opentallas-
