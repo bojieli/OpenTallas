@@ -4723,3 +4723,4 @@
 - 2026-12-12 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 152G; epyc14 92% 622G; epyc9 96% 317G; epyc10 91% 732G; epyc7 97% 232G; intel3 96% 157G;
 - 2026-12-12 22:30 PST FLEET epyc8 disk 22:30 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 22:30 PST FLEET epyc14 MemAvailable 67 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 22:30 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-2116748;. Other large out-of-scope writers need your OK: tell me which.
