@@ -1503,6 +1503,11 @@
     ],
     "qkd_hr_cdc_ci": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/regen-views-1213/qkd_hr_cdc_ci",
+      "job": "COUNTED qkd_hr_cdc_ci (regenerated 12-13 from counted DB sha b8cc7761edccb6e7fbcdb19c61cad4ad0d60acbbd025f4f1e41ebdd0d445dfbd by OPS-LANE, see REGENERATED-1213.txt in the dir; not the original view; COORD go 12-13)"
+     },
+     {
       "host": "intel1",
       "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_kvsys/9fa798d43466/qkd_hr_cdc_ci",
       "job": "COUNTED qkd_hr_cdc_ci intel1:/srv/opentallas-scratch2/claude/dkv66/hr/resign/cci_x/signoff/signoff.json (KW-FIX-32 export_view)"
@@ -1517,6 +1522,11 @@
     ],
     "qkd_hr_cdc_pc": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/regen-views-1213/qkd_hr_cdc_pc",
+      "job": "COUNTED qkd_hr_cdc_pc (regenerated 12-13 from counted DB sha c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab by OPS-LANE, see REGENERATED-1213.txt in the dir; not the original view; COORD go 12-13)"
+     },
+     {
       "host": "epyc2",
       "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_kvsys/9f7a60f1fffd/qkd_hr_cdc_pc",
       "job": "COUNTED qkd_hr_cdc_pc epyc2:/srv/opentallas-scratch3/claude/ss24/kv_cpc_s_kv/signoff/signoff.json (KW-FIX-32 export_view)"
@@ -1524,12 +1534,22 @@
     ],
     "qkd_hr_core_guard": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/regen-views-1213/qkd_hr_core_guard",
+      "job": "COUNTED qkd_hr_core_guard (regenerated 12-13 from counted DB sha 6eeeefc05261e9f41d7f519b7f7056f38fab9f8868790123fc12394edef6f495 by OPS-LANE, see REGENERATED-1213.txt in the dir; not the original view; COORD go 12-13)"
+     },
+     {
       "host": "epyc2",
       "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_kvsys/0b18b947f443/qkd_hr_core_guard",
       "job": "COUNTED qkd_hr_core_guard epyc2:/srv/opentallas-scratch3/claude/ss24/kv_cg_s_kv/signoff/signoff.json (KW-FIX-32 export_view)"
      }
     ],
     "qkd_hr_core_queue": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/regen-views-1213/qkd_hr_core_queue",
+      "job": "COUNTED qkd_hr_core_queue (regenerated 12-13 from counted DB sha 13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a by OPS-LANE, see REGENERATED-1213.txt in the dir; not the original view; COORD go 12-13)"
+     },
      {
       "host": "epyc2",
       "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_kvsys/c22a59e5769a/qkd_hr_core_queue",
@@ -12707,6 +12727,11 @@
    },
    "prov_view_sources": {
     "dsdv_gunit_l2": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/regen-views-1213/dsdv_gunit_l2",
+      "job": "COUNTED dsdv_gunit_l2 (regenerated 12-13 from counted DB sha afaba7beabdd1d1005d7a6591ca44db15d9fc1a5ba1b2185258ef51de352e546 by OPS-LANE, see REGENERATED-1213.txt in the dir; not the original view; COORD go 12-13)"
+     },
      {
       "host": "epyc2",
       "dir": "/srv/opentallas-scratch3/claude/kw32-views/s81/d45c7facaf7a/dsdv_gunit_l2",
