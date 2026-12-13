@@ -144465,3 +144465,5 @@ CORRECTION to "hold fix is no longer needed if the waiver STA passes": with "set
   First full SIGNAL layer GRT baseline 6649 to 278. Below 1000.
   Signal first pass verified layer sum 278 (M2/4/6/8 157, M3/5/7/9 121), 434762 routed nets and capacity 442314917.
   ORFS exit 0. epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend2/kit/run.log SHA256 de25ae85c7a708ab718ec7d2fbd7b3b0634ce908d324bff4dbf2ed0057e3dbb9. Receipt epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend2/report.sha SHA256 2a930f7232c45be939ece2af927c39bced0516d0923f8d5da7d2c905845f59f7. No DRT, timing or signoff claim. Private copy only.
+- 2026-12-13 00:40 PST FLEET epyc8 disk 00:40 PST: 97% used, 232 GB free
+- 2026-12-13 00:40 PST FLEET epyc14 MemAvailable 82 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
