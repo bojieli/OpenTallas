@@ -140303,3 +140303,4 @@ Removed exactly: QC sle_cland_w515_s_201 (cited 17363fd0d649) and QC sta_cland_w
 - 2026-12-12 21:23 PST HOST-DOWN epyc13 since 12-13 05:21 UTC: timeout
 - 2026-12-12 21:23 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED f6b7ac122a5c dpkit-svc_hi_dsdv_svc_rs__t3-614223 38.2 GB started 2026-12-13T03:13:31.713901082Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:24 PST HOST-DOWN epyc13 since 12-13 05:21 UTC: timeout
+- 2026-12-12 21:24 PST AUTO-EXPORT s81/ot_s81sl_leaf__t22 (spool epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/ot_s81sl_leaf__t22_3292601/ot_s81sl_leaf__t22/stage1_bf_20261213_041227/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t22__ax_54b95015e7 (full record rtx-pro, metadata+display AGIdock), ODB sha 54b95015e78a, record 2a97a4879df5, TT None FF None, INDEX rows on both
