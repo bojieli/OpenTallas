@@ -140874,3 +140874,4 @@ Classes: F1 S81 service (pvso_entry t1/t1_rs/t2/t2_rs, rs t1..t6, att/rs pieces;
 - 2026-12-12 22:01 PST HOST-UP epyc13 after 7 min
 - 2026-12-12 22:01 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-475879-1797141549 on ubuntu: rc=1 after 125 s, ended 22:01:04, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pcbuild/kv3_pc_v3/run.log, cmd: --mem 48 --threads 4 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pcbuild/kv3_pc_v3 -- bash worker | class=TOOL-TRACEBACK cause=Error: drc.tcl, 14 DRT-0405
 - 2026-12-12 22:01 PST HOST-UP epyc13 after 8 min
+- 2026-12-12 22:01 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h10_r1__t1__cld01bb4ae unstarted waiter RESTAGED (epyc13 -> epyc8)
