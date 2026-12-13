@@ -4505,3 +4505,4 @@
   2026-12-12 18:32:00 post-checkout flag=0 prev=9faf322356a1 new=9faf322356a1 user=ubuntu cwd=/home/ubuntu/coord cmd:[98463 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-12 18:48:35 post-checkout flag=0 prev=aaf336bd0699 new=aaf336bd0699 user=ubuntu cwd=/home/ubuntu/coord cmd:[463183 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-12 18:55 PST FLEET epyc7 mem trace: MemAvailable 763 GB at 02:55:55Z
+- 2026-12-12 19:00 PST FLEET epyc8 disk 19:00 PST: 98% used, 169 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
