@@ -4549,3 +4549,5 @@
 - 2026-12-12 20:04 PST FLEET epyc7 mem trace: MemAvailable 196 GB at 04:04:06Z
 - 2026-12-12 20:07 PST FLEET epyc7 MemAvailable 146 GB < 150: PAUSED 83f5491c4303 otc-1937132-7490 14.2 GB started 2026-12-13T04:04:11.631620584Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:08 PST FLEET fleet-watch ALERT epyc7:  THR>=80%cap. MemAvailable 141 GB of 1007, scratch2 free 276 GB, load 186.69 (hw threads 96), job threads 212/192. Redirect the next launches.
+- 2026-12-12 20:09 PST FLEET load table: 2026-12-13T04:09:08Z | intel2 140.48/112 317GB free disk 87% used | epyc7 183.18/96 141GB free disk 97% used | epyc8 97.29/96 325GB free disk 98% used | epyc9 191.95/96 233GB free disk 93% used | epyc10 153.68/96 235GB free disk 87% used | epyc13 154.04/96 539GB free disk 89% used | epyc14 48.13/96 671GB free disk 88% used | intel3 147.59/112 261GB free disk 92% used
+- 2026-12-12 20:09 PST FLEET epyc7 MemAvailable 143 GB < 150: PAUSED 0a2f3feaa3dc otc-1854480-4773 19.2 GB started 2026-12-13T04:01:02.51464906Z (never killed; thaw above 200 GB)
