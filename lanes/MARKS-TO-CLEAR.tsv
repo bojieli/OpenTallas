@@ -987,6 +987,7 @@ KV	kv3_hg	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64
 KV	kv3_hg_v1p3__r81da466fe	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r838481cd7	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r8c662a835	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1p5	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p6	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3b03c7f910768cbe92 and ODB 434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi_v1__cl141fc26e	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1035,6 +1036,7 @@ KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc vi
 KV	kv3_hg_v1p3__r81da466fe	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r838481cd7	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r8c662a835	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1p5	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p6	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
