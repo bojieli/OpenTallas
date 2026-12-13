@@ -4580,3 +4580,4 @@
 - 2026-12-12 20:34 PST FLEET epyc7 MemAvailable 114 GB < 150: PAUSED 6784948213c3 otc-2790806-2233 2.0 GB started 2026-12-13T04:33:48.763758359Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:36 PST FLEET epyc7 MemAvailable 111 GB < 150: PAUSED a52be690577a otc-2675373-7271 17.2 GB started 2026-12-13T04:29:34.624083805Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:38 PST FLEET epyc7 MemAvailable 91 GB < 150: PAUSED 40bb42d57118 otc-2643659-3666 14.6 GB started 2026-12-13T04:28:10.609246713Z (never killed; thaw above 200 GB)
+- 2026-12-12 20:38 PST FLEET epyc7 mem trace: MemAvailable 91 GB at 04:38:36Z
