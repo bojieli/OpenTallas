@@ -4801,3 +4801,5 @@
 - 2026-12-13 00:01 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 70 GB of 1007, scratch2 free 90 GB, load 230.66 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-13 00:02 PST FLEET ALERT epyc8 scratch2 free 123 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-3047928-1797145932 /prd-s2eco-dp_ot_s81sl_leaf__t51-3817413;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-13 00:05 PST FLEET watch: epyc14 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 73 GB /dpkit-kv3_hg_v1__r88f4bfb40-3451524 paused=false oth-ubuntu-3451255-1797135877;62 GB /otc-3499164-12349 paused=false oth-ubuntu-3498325-1797136068;57 GB /dpkit-kv3_pv_v2e-3531697 paused=false oth-ubuntu-3531376-1797081263; No action by me.
+- 2026-12-13 00:10 PST FLEET epyc8 disk 00:10 PST: 97% used, 247 GB free
+- 2026-12-13 00:10 PST FLEET epyc14 MemAvailable 78 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
