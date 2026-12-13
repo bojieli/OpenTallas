@@ -145112,3 +145112,15 @@ Counts below are **EXTRACTED**. Daily requirements are **ESTIMATE**, using **18.
   STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/precensus finished ESTIMATE FF500 all 260 relay pins positive min +7.346ps, 12/807 new setup-tree receivers still negative. Whole FF setup positive at least +194.77, FF hold negative all nine. r8/pctap/preoverlay.tsv 56752e912ea49106fad77d5035ff198c93351ac15cd03eb56e027a3369aed479. Require actual FF overlay and TT. [R8-1797152575595885876_pctap_precensus]
 - 2026-12-13 01:03 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 138 GB, load 315.77 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-13 01:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on intel3 wrote 159 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-13 01:04 PST FLEET HOSTS TABLE 2026-12-13 01:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 92 / 1007 | 210 | 188.25 / 96 | ? / ? | MEM<100GB
+  epyc8 | 377 / 1007 | 206 | 147.09 / 96 | ? / ? | -
+  epyc9 | 96 / 1007 | 147 | 231.20 / 96 | ? / ? | MEM<100GB
+  epyc10 | 60 / 1007 | 352 | 290.00 / 96 | ? / ? | MEM<100GB
+  epyc13 | 281 / 1007 | 676 | 120.05 / 96 | ? / ? | -
+  epyc14 | 197 / 1007 | 253 | 150.03 / 96 | ? / ? | -
+  intel3 | 68 / 1007 | 138 | 315.77 / 112 | ? / ? | MEM<100GB
+  intel2 | 218 / 1007 | 216 | 128.63 / 112 | 85 / 224 | -
+- 2026-12-13 01:04 PST SMELL [SMELL-WATCH -> S81-LEAF-ERR, S81-LANE; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t3 s2close.queue [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/S81-LEAF-ERR/t3armA/gen/ot_s81sl_leaf__t3/smell_review/s2close.queue-1213-0103PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-LEAF-ERR -> S81-LANE (stood down; chain S81-LEAF-ERR > S81-LANE)
