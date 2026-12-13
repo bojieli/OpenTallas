@@ -138458,3 +138458,4 @@ intel3: ok
 - 2026-12-12 17:40 PST FLEET epyc8 disk 17:40 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 17:40 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): slw_fe_v2__cle312294d STAGE-1 ROUTED (not signed off; timing is stage 2) job 29203c5b4ad5
 - 17:40 DIE-QC epyc14 scratch2 free 985 GB, falling 43 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-12 17:42 PST FLEET epyc7 mem trace: MemAvailable 489 GB at 01:42:50Z
