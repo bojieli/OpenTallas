@@ -660,6 +660,7 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	merged-deck-not-run	merged deck not
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl31d0dc4b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -902,6 +903,7 @@ S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	repair-controls-unproven	clock-rep
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed

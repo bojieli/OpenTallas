@@ -1,4 +1,4 @@
-# 2026-12-13 04:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-13 04:42 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -45,6 +45,7 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	7365be64b7e9760be15c6597d9140086546
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	f3f46ea3e5bb7c3e2129564a3cedf2370902bc63e5f0ae341cb32b338024bff9	0	248562	250610	6953	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	90ca0374b8bc9c7c9043d6575ddb0f2497f6d77bf698825156010d2603c832f1	0	254828	256884	5706	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	1e258fdb7691ac5fa536f3df38ac6b996e8a7d5ef6256b556280000e3acae9ba	0	317099	319178	5724	-	-	84	EVIDENCE	-	pins-expected-unchecked
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	916ae6446f08da98067707ff20be1a8d48e2e57988ba112d9d0cb5e1bbe6a6ce	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	156725189dee84854a6d53389c3c61611347b4743521ba7fbe6a6954abe48b97	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r0_p3__t1__cl31d0dc4b	410ee0a9ec5c98767327ee1c7367719e6adc9bd6f9a00c91a41f4f3bb1bc886c	0	255631	257691	5715	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fb770e8394407e0965edb1e5b34c38a6efbf9b224a010e6aa580b857947f1d15	0	349111	351192	5724	-	-	84	EVIDENCE	-	pins-expected-unchecked
@@ -458,7 +459,7 @@ QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	0	164
 QC	glue	72c0145581d85e09bf1252832a38e16e5f98413e9832260f1a4cc2dd74c0ec16	0	255630	255828	5243	-	-	6	EVIDENCE	-	pins-expected-unchecked
 QC	native59	09acdbb56187cbbe396ca37dc34b387fe822d82b97a80d828b8bbcd4e5de0ded	0	370189	370294	6624	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	ot_coll_fold_slice	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d16f14a4	0	58708	59517	729	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	qc_cland_w515_n_d8_local32_codex	68f35d566ff0d92d809befba2b744a5183b6d7096f76e9a9cb17b2b68df9bac2	0	27309	27318	1180	-	PASS	0	EVIDENCE	-	pins-expected-unchecked
+QC	qc_cland_w515_n_d8_local32_codex	395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 QC	qc_cland_w515_n_d8_nb_codex	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1	0	26677	26680	1126	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	qc_cland_w515_n_d8_rsf_codex	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	0	26671	26674	1126	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	qc_cland_w517_s_d4_bci00_codex	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	0	14645	14650	1121	-	-	0	EVIDENCE	-	pins-expected-unchecked
