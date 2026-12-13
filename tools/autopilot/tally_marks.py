@@ -283,35 +283,37 @@ _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-D
 
 
 def set_sweep(lanes):
-    """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count."""
+    """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count.
+    R58 item 4 (OPS-LANE 12-13): also lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same first four columns): the S81 sign-off lane results bound to the counted sha."""
     _SWEEP.clear()
-    f = Path(lanes) / "evidence" / "SIGNED-DRC-SWEEP2" / "results.tsv"
-    try:
-        for l in f.read_text().split("\n"):
-            c = l.split("\t")
-            if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
-                _SWEEP[c[1]] = int(c[3])
-    except OSError:
-        pass
+    for rel in (("SIGNED-DRC-SWEEP2", "results.tsv"), ("S81-DRC-SWEEP-RESULTS.tsv",)):
+        f = Path(lanes).joinpath("evidence", *rel)
+        try:
+            for l in f.read_text().split("\n"):
+                c = l.split("\t")
+                if len(c) > 3 and re.fullmatch(r"[0-9a-f]{64}", c[1]) and c[2] == "OK" and c[3].isdigit():
+                    _SWEEP[c[1]] = int(c[3])
+        except OSError:
+            pass
     return len(_SWEEP)
 
 
 def drc_state(r):
     """-> 'proven' (fresh drc_truth real 0 on the counted database sha, no DRC FAIL mark) / 'fail' (DRC FAIL mark, or a sweep real > 0 on the
-    counted sha) / 'unknown' (no sweep result for the counted database: S81 and KV were never swept)"""
+    counted sha) / 'unknown' (no sweep result for the counted database yet; the SWEPT row of the table says how many per die)"""
     real = _SWEEP.get(r.get("odb_sha256") or "")
     if "DRC FAIL:" in (r.get("die_obligation") or "") or (real or 0) > 0:
         return "fail"
     return "proven" if real == 0 else "unknown"
 
 
-_GONE = set()        # S81 signed units whose counted database no longer exists anywhere (lanes/evidence/S81-SIGNED-DB-GONE-62.tsv, R56 C3)
+_GONE = set()        # S81 signed units whose counted database no longer exists anywhere (lanes/evidence/S81-SIGNED-DB-GONE-30.tsv, R56 C3)
 
 
 def set_dbgone(lanes):
     _GONE.clear()
     try:
-        for l in (Path(lanes) / "evidence" / "S81-SIGNED-DB-GONE-62.tsv").read_text().split("\n")[1:]:
+        for l in (Path(lanes) / "evidence" / "S81-SIGNED-DB-GONE-30.tsv").read_text().split("\n")[1:]:
             c = l.split("\t")
             if c and c[0]:
                 _GONE.add(c[0])
@@ -347,12 +349,13 @@ def three_number_table(rows):
     cell = lambda xs, d: sum(r["die"] == d for r in xs)
     out = ["THREE-NUMBER TABLE (strict, per die; routing = stage-1 routed, timing = count-rule timing pass (DRC 0, TT >= -42 ps, internal FF >= 0), "
            "DRC = timing pass with no fresh real marker (the owner's third number = proven + unknown); of which DRC proven = fresh drc_truth real 0 on the counted database, "
-           "DRC unknown = no sweep result for it (S81 and KV never swept), DRC fail = a real marker (mark or sweep real > 0))",
+           "DRC unknown = no sweep result for that database yet (see the swept row), DRC fail = a real marker (mark or sweep real > 0))",
            "number\t" + "\t".join(ACTIVE) + "\ttotal"]
     drc = st["proven"] + st["unknown"]                 # COORD 12-12: the owner's third number keeps its row: timing pass with no fresh real marker (= proven + unknown)
     for name, xs in (("routing", one), ("timing", tm), ("DRC", drc), ("DRC proven", st["proven"]), ("DRC unknown", st["unknown"]), ("DRC fail", st["fail"]),
                      ("routed under the current gate (no die-pad-hit label)", current_gate_routed(rows)),
-                     ("signed with no database (db_gone)", [r for r in tm if db_gone(r)])):
+                     ("signed with no database (db_gone)", [r for r in tm if db_gone(r)]),
+                     ("swept (sweep result bound to the counted sha)", [r for r in tm if (r.get("odb_sha256") or "") in _SWEEP])):
         out.append(name + "\t" + "\t".join(str(cell(xs, d)) for d in ACTIVE) + "\t%d" % len(xs))
     return "\n".join(out) + "\n"
 

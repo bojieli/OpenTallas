@@ -343,3 +343,12 @@ def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     assert M.drc_fail_alt(rows) == (3, 1) and M.drc_fail_line(rows) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
     assert [r["unit"] for r in rows if M.db_gone(r)] == ["u_gone"] and len(M.current_gate_routed(rows)) == 3
     M._SWEEP.clear(); M._GONE.clear()
+
+def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_path):         # R58 item 4
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    (ev / "SIGNED-DRC-SWEEP2" / "results.tsv").write_text("a\t" + "a" * 64 + "\tOK\t0\n")
+    (ev / "S81-DRC-SWEEP-RESULTS.tsv").write_text("unit\tsha256\tstatus\treal\nu1\t" + "b" * 64 + "\tOK\t4\nu2\t" + "c" * 64 + "\tFAILED\t0\n")
+    (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t" + "d" * 64 + "\tx\n")
+    assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
+    assert M.set_dbgone(tmp_path) == 1 and "u_gone" in M._GONE
+    M._SWEEP.clear(); M._GONE.clear()
