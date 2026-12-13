@@ -1,0 +1,1 @@
+- 2026-12-13 07:24 PST DONE [HEAD-RETIME2] ot-run oth-ubuntu-533013-1797174663 on loved-redfish: rc=0 after 817 s, ended 15:24:37, log /srv/opentallas-scratch2/claude/HEAD-RETIME2/otrun_elemA.log, cmd: --mem 60 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/HEAD-RETIME2 -- bash /srv/opentallas-scratch2/claude/HEAD-RETIME2/
