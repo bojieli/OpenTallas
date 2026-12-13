@@ -148323,3 +148323,4 @@ intel3: ok
 - 2026-12-13 05:49 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstafast5 finished ESTIMATE fast5 tt whole -558.31 tt RRL 32 (433.606, 253) tt ALL 154 -558.311 95 ff whole -209.50 ff RRL 32 (7.346, 473) ff ALL 154 20.604 0, pcsetup/whole/fast5/summary sha84d36970a0ac. Assess route and next residuals. [R8-1797169781789886414_pcsetup_pcgridstafast5]
 - 2026-12-13 05:50 PST FLEET epyc8 disk 05:50 PST: 99% used, 146 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 05:50 PST FLEET epyc14 MemAvailable 111 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 05:50 PST FLEET epyc14 scratch2 free 147 GB (< 600): T3 + the 851-tile cut live there; floor alarm
