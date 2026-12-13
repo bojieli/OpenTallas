@@ -4614,3 +4614,4 @@
 - 2026-12-12 20:58 PST FLEET epyc7 MemAvailable 72 GB < 150: PAUSED b32edfdd4e6c otc-1730120-28796 2.0 GB started 2026-12-13T03:56:54.261557Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:00 PST FLEET epyc8 disk 21:00 PST: 98% used, 158 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 21:00 PST FLEET epyc7 MemAvailable 48 GB < 150: PAUSED fc0cccdae626 otc-1717389-30479 23.7 GB started 2026-12-13T03:56:22.461151083Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:01 PST FLEET epyc7 MemAvailable 32 GB < 150: PAUSED 91c0641b566f dpkit-kv3_pv_v2-1423799 4.2 GB started 2026-12-13T03:46:21.680158875Z (never killed; thaw above 200 GB)
