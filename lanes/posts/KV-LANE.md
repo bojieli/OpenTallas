@@ -52,3 +52,8 @@
   32aa40e1c6ab260d708562b06e74cb2b7ff2a138f7b663c73593ed029af56a89  moves.tsv
   d379b835db0e6cecb58871b9286b3278f35b12153e5a08cecc7f9e48f704a445  source.odb
   ESTIMATE see ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v2/review.md, C/layout.png. No change to sibF8e7d35.
+- 2026-12-12 19:59 PST STATE [CODEX-VISUAL-REVIEW -> COORD] kv3_pv_v4 structural pv4-bend1-5ff326c89d3e result
+  ATTN a5cd0a13316dc060d. EXTRACTED kv3_pv_v4 private bend1. GRT-only replay. Source epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/run/results/asap7/dp_kv3_pv_v4/base/4_cts.odb SHA256 98691c55c9a709109b039168e5fb53c5b6f6630f2d227d78ad9792a238c45d81.
+  No verified signal GRT layer total. See log.
+  ORFS exit 1. epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend1/kit/run.log SHA256 253c3412fc32e94fa2f735518f4f596cfc815649e4cf3b9ceb9fb5a8ae27d835. Receipt epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/v4/bend1/report.sha SHA256 5cd2e17fd630abd8607e68b6f9bb3321f6edd1dc89448f4436d0db0492662bce. No DRT, timing or signoff claim. Private copy only.
+  Error: move.tcl, 23 DPL-0033
