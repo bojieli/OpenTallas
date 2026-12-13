@@ -149754,3 +149754,4 @@ C. pm0x (HEAD-DIE-LANE, silent). Correction of my R59 post: these are NOT two ru
 - 2026-12-13 08:10 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 08:10 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstarest23 finished ESTIMATE rest23 tt whole -405.90 tt RRL 29 (417.506, 298) tt ALL 233 -377.342 105 ff whole -200.36 ff RRL 29 (8.778, 505) ff ALL 233 55.407 0, pcsetup/whole/rest23/summary sha453737c25d52. Assess route and next residuals. [R8-1797178232690513956_pcsetup_pcgridstarest23]
 - 2026-12-13 08:11 PST FLEET epyc8 scratch2 free 178 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 08:11 DIE-QC epyc14 scratch2 free 169 GB, falling 29 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
