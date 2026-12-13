@@ -6743,3 +6743,6 @@
 - 2026-12-13 07:47 PST SMELL [SMELL-WATCH -> PC-REBUILD; cc COORD] 1 kit-class(es): pg_connectivity pg_check [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-13 07:47 PST SMELL [SMELL-WATCH -> S81-INT-R3, CODEX-VISUAL-REVIEW, COORD; cc S81-INT-R3] 1 kit-class(es): c3route2 4_1_cts [CTS] intel2: CTS stage 2.0 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 89 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-13 07:47 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-INT-R3, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v8 epyc7 oth-ubuntu-390268-1797131090: DRT plateau at 39 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
