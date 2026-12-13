@@ -3112,3 +3112,12 @@
   NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 21.4 h job 21.4 h: no new meaningful log line for 21.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
   NO-PROGRESS epyc13 col_h9_r2__t1__clce45cab5__pva119e808 - stage 0.0 h job 1.8 h: no stage log, cpu idle 0.0 cores, job 1.8 h (hung)
   NO-PROGRESS epyc13 kv3_pv_v6n - stage 0.0 h job 6.5 h: no stage log, cpu idle 0.01 cores, job 6.5 h (hung)
+- 2026-12-13 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-13 01:52 PST: 265 running jobs, PROGRESSING 227, PLATEAU 1, SLOW 26, NO-PROGRESS 8, PAUSED 3 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 73.6 h job 73.6 h: no new meaningful log line for 73.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t43 s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/4c4064460820/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/e342a7187d53/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t43 s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/2a1630cb4266/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t16 s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/143a78818a83/tools/die_plan/hold_eco_i
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t24__cl81374cd8 s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a110c873f687/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 22.4 h job 22.4 h: no new meaningful log line for 22.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
+  NO-PROGRESS epyc13 gen sdc_lint stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (1 lines), cpu idle (hung)
