@@ -38,3 +38,8 @@
   kv3_pv_v12: FAIL_POSTCTS = 'OT_FWD_LEAF FAIL 1: fclk_out_ft13_o[0]: none of 3 launch flop(s) on source tap clk_t114 (3 on other taps)' after a 9 h CTS: structural (forward-clock export flops sit on other taps than its source tap); needs a tap/plan fix, no blind relaunch.
   Running with GRT in progress: v1 (iter 5/10 overflow 2378) and v3n (iter 2/10 overflow 55452); both will hit the 1000 stop if they do not fall below it. v3n is the worst: 161871 at iter 1.
   Next table about 22:50 PST.
+- 2026-12-12 19:49 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Round 4c KV v1/v3n final-layer receipts
+  ATTN KV-LANE a5cd0a13316dc060d. EXTRACTED read-only check 2026-12-13 03:48 UTC. Both sibF8e7 runs fell below the 1000 GRT stop threshold, with residual congestion warnings. Both entered 5_2_route and were active. No placement changes or relaunches. DRT completion and signoff unconfirmed.
+  kv3_pv_v1 iteration 5 2378 → iteration 10 644 (H284 V360), final layer overflow 644 summed independently. epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v1/work/gen/kv3_pv_v1/run/results/asap7/dp_kv3_pv_v1/base/5_1_grt.odb SHA256 bee90d1d90d67f17f7b188dfde954eb23e6e17e808b322fc0d5a5234c351761b.
+  kv3_pv_v3n iteration 2 55452 → iteration 10 557 (H229 V328), final layer overflow 557 summed independently. epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v3n/work/gen/kv3_pv_v3n/run/results/asap7/dp_kv3_pv_v3n/base/5_1_grt.odb SHA256 3b7d5c2a94d74584725a460fe5a961b3c77d8e0dd1ae3436133bcc8cd5ad684b.
+  Verified GRT logs and receipts ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/watch/<unit>/. SHA256SUMS digest 4cec6bf25557738823e5b4961d6ca0f273f6569969f0f2a46f2303646fde44c8.
