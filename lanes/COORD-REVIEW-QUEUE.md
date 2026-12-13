@@ -150670,3 +150670,4 @@ OPS-LANE view (not a decision): the hub itself has 146 GB free again, so the hub
   epyc10 MemAvailable 25 GB of 1007 total at 19:12 (free column); queued epyc10 clients wait on admission, no ETA I can state from one sample.
 - 2026-12-13 11:13 PST AUTO-EXPORT qwen_kvsys/kv3_pve (spool epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pve/work/gen/kv3_pve/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pve__ax_66feaea5ef (full record rtx-pro, metadata+display AGIdock), ODB sha 66feaea5eff4, record f2aec595decb, TT None FF None, INDEX rows on both
 - 2026-12-13 11:14 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 30 GB of 1007, scratch2 free 181 GB, load 217.29 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 11:15 PST DONE 11:15 hourly: 639 any / 495 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
