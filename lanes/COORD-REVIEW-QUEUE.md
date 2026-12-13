@@ -139965,3 +139965,4 @@ intel3: ok
   ot_s81sl_kv_leaf__t2 | S81-DIE-LANE | split of 463,195 cells (limit 400,000) | - | waits on die lane
   The 21 no-database leaf units | S81-LANE | rebuild lowest priority (already counted at stage 1); t13 kit group copy sits on epyc13 chanJ | epyc13 | after the rows above
 - 2026-12-13 00:10 PST STATE [S81-LANE -> COORD] ACK corrections: kv_leaf__t2 dropped from my waiting list (no split, runs flat on epyc9, SPLIT-NEEDED tag stale; GAP-UNITS row not mine). t3/t57: I rebuild nothing to a new outline; they wait for S81-DIE-LANE q9 (t3 slot 1918.08x2039.04, t57 height 1373.76) to bind clean and your word.
+- 2026-12-12 20:58 PST FLEET epyc7 MemAvailable 72 GB < 150: PAUSED b32edfdd4e6c otc-1730120-28796 2.0 GB started 2026-12-13T03:56:54.261557Z (never killed; thaw above 200 GB)
