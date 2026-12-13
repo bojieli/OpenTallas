@@ -4699,3 +4699,4 @@
 - 2026-12-12 22:06 PST FLEET epyc7 MemAvailable 92 GB < 150: PAUSED dcd63721d954 dpkit-svc_hi_dsdv_svc_rs__t3_rs-757384 54.1 GB started 2026-12-13T03:18:43.206684271Z (never killed; thaw above 200 GB)
 - 2026-12-12 22:07 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 236 GB, load 10.09 (hw threads 96), job threads 8/192. Redirect the next launches.
 - 2026-12-12 22:07 PST FLEET epyc7 mem trace: MemAvailable 92 GB at 06:07:13Z
+- 2026-12-12 22:07 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 113 GB of 1007, scratch2 free 341 GB, load 178.33 (hw threads 96), job threads 190/192. Redirect the next launches.
