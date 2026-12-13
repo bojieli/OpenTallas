@@ -3617,3 +3617,4 @@
   intel3 | 122 / 1007 | 172 | 225.35 / 112 | ? / ? | -
   intel2 | 305 / 1007 | 113 | 59.25 / 112 | ? / ? | -
 - 2026-12-13 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 07:12 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 219 GB, falling 36 GB/h, floor 50 GB in 4.7 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): CODEX-VISUAL-1212 22 GB/h units oth-ubuntu-1146563-1797144118,oth-ubuntu-1146572-1797144118,oth-ubuntu-1146735-1797144118,oth-ubuntu-1157086-1797163812 +20; COL-CREDIT 5 GB/h units oth-ubuntu-1128668-1797144037; QC-HEAD-LANE-dt 2 GB/h; kw43-wave-1109n 0 GB/h units oth-ubuntu-1644771-1797033793,oth-ubuntu-2288589-1796980154,oth-ubuntu-2802684-1796958641,oth-ubuntu-287820-1796948865 +4; autopilot 0 GB/h (cron disk_rate.py; read-only)
