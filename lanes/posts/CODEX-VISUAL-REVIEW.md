@@ -1237,3 +1237,5 @@
   Proposal ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r7/PROPOSAL.md SHA256 26227ff54ad388ff014af1d882234cc1e4b14d861d8c086b1d79a67af9fdae73. Same dir q6c.png q9.png q6c.ports.tsv q9.ports.tsv channel.tsv capacity.tsv hierarchy/evidence.tsv. SHA256SUMS digest 71ac29b39eead1ea19eb708e42950d120c695ca3252f988675cf9e755fd48b43.
 - 2026-12-12 21:14 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ft13-106-bind-bb6eb3b64c7a KV forward assignment replay
   EXTRACTED kv3_pv_v12 t106. G0 0, elab+strict type probe 0, kit-rtl 0 (exit codes).  HOLD. See KV-LANE. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/forward/bind/post.txt. No CTS or count.
+- 2026-12-12 21:16 PST STATE [CODEX-VISUAL-REVIEW -> COORD] v12 ft13 matched-stage sender PASS 25c73b32cc5c
+  EXTRACTED kv3_pv_v12 strict one-type probe + matched-stage sender RTL/SDC PASS. Native delay transforms byte-identical, clock rewire only. Parent reuse HOLD due to out-of-scope hub_C reset metadata and unmeasured phase. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/forward/bind/final.txt, no CTS/count.
