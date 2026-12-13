@@ -150017,3 +150017,4 @@ ARM QUEUED: spec_t8d (q6c plan row 1814.4 x 1278.72, --ab OT_CONS_UTIL=0.20, --p
   epyc14 | 117 / 1007 | 157 | 134.86 / 96 | ? / ? | -
   intel3 | 138 / 1007 | 93 | 218.73 / 112 | ? / ? | -
   intel2 | 267 / 1007 | 60 | 59.90 / 112 | ? / ? | -
+- 2026-12-13 09:09 PST 08:05 hourly: signed any plan 639 | current 495 (was 639/495 at 07:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
