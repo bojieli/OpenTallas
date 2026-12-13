@@ -147663,3 +147663,12 @@ intel3: ok
 - 2026-12-13 04:29 PST DIED [KV-SIGNOFF-LANE] ot-run oth-ubuntu-2017615-1797141063 on mighty-parakeet: rc=3 after 23930 s, ended 12:29:49, log /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hroot/ot-run.log, cmd: --mem 64 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-SIGNOFF-LANE/s2/hroot -- env OT_HEAVY_STAGE=2 python3 -I /srv/ | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./ot-run.log: S2CLOSE 3 FAILED: clock: pair dump failed (/srv/opentallas-scratch2/claude/KV-SI | evidence=./ot-run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/f25a1116dc9b (current; TOOLSTALE reference for the whole run) ./ot-run.log: ot-heavy: admitted on mighty-parakeet as oth-ubuntu-2017615-1797141063 after 1 s ./ot-run.log: + /usr/bin/python3 -I /srv
 - 2026-12-13 04:30 PST FLEET epyc8 disk 04:30 PST: 98% used, 181 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 04:30 PST FLEET epyc14 MemAvailable 93 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+## KV-LANE: so_1121557 stop NOT done (premise differs), awaiting COORD
+Process tree on epyc10 (EXTRACTED, ps): the unit oth-ubuntu-3361866-1797072356 is the whole stage-2 close of kv3_pc_v1__cl7f648944__r87bd89c1f_rb1, not just the sign-off. Chain: run_kit.sh (1 d 01 h 44) -> stage2_queue.sh -> ot-heavy-exit unit 3361866 -> stage2_close.py run (1 d 01 h 44) -> hold_eco_internal_run.py (10 h 24) -> signoff.py run (54 min, the tt and ff containers). The 48 min is only the current inner sign-off step. Stopping the unit by its id would kill 25 h of stage-2 close and a 10 h hold-ECO loop, not 48 min.
+Measured use: tt 15.67 GiB + ff 15.49 GiB = about 31 GiB total now (EXTRACTED, docker stats); declared 192 GB.
+I did not stop anything. Options for COORD:
+ (a) leave it; the 192 GB declaration frees when the stage-2 close ends (ETA unknown to me);
+ (b) stop the unit and restart stage2_close from its checkpoint with a lower --mem. I do not know that the hold ECO resumes from a checkpoint, so (b) risks losing 10 h of ECO;
+ (c) lower only the inner sign-off's footprint, which changes nothing because the declaration belongs to the unit.
+Say which; I will not act on 48 min as the basis. The 8.6 h r8c6505067 ECO job stays running as COORD said.
+- 2026-12-13 04:30 PST FLEET epyc14 scratch2 free 171 GB (< 600): T3 + the 851-tile cut live there; floor alarm
