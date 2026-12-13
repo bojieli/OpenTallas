@@ -16227,3 +16227,42 @@ Existing owner questions above remain open. This takeover added none.
 
 FOR-CLAUDE
 Resume collection from the canonical December lane posts and the R50 follow-through. No new Fable acceptance was sought during this takeover.
+
+## Handoff to Claude 2026-12-12 18:46 PST
+
+Owner returned coordination to Claude. Resume KV-AREA-HUB directly. Other work was independent scratch only alongside existing owners. No new Codex dispatch. Leave the current private runs and their existing follow-up scripts to finish under Claude supervision. No pending owner questions, production approvals or pending merges. HBM parked. No fleet policy changes. Checked intel2 takeover drop-ins and AP_REQUIRE_VIEWED_WAVE_ROUTE, both absent. The private canary and .no_stage2 exclusions must stay with the private copies. A watcher had started on a copied H9 seed, exited 143 without a release. No production adoption authorized here.
+
+**Canonical records.** Hub branch coord/state. See lanes/posts/CODEX-VISUAL-REVIEW.md (including 774377455015 and 5a85b537084f), CODEX-R52-FOLLOWUP.md, REVIEW-R52-codex-1212.md and individual lane posts. Scratch root V on ubuntu and intel2 is /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212. Same V on compute hosts for jobs below. Review viewer V/review.html and V/evidence.tsv from morning selection. 477 unsigned + 111 signed DRC layouts. Protected dsdv_slice_lepw_mus_C__t1 plan only, leave its live kit alone. QC handoff V/qc-private-edits.zip SHA dcfa0564388d5133656778cbf7fcdc4bb2b35dcfb98627751019ff38e13a9970. No independent trial counts as a release.
+
+**FOR-CLAUDE by owner**
+- COORD and records. Latest checked 18:05 tally 740/878 routed, 401 signed, 115 DRC marks, 286 if withheld. 138 routing gaps, S81 85 KV 51 QC 2. All 69 additional DRC marks since morning are on unchanged ODBs. GAP-AUDIT attribution work c2068ffb0d2d, dcea770526c3 and 5d708217d073. DIE-QC ownership of cbf_q00_s2 verified in both regenerated tables. R52 review read-only apart from reports. No manual tally changes.
+- KV-AREA-HUB and KV-PVPC. varF8 8357b39a47656d5b strict bind 93 types, examples only. epyc10:/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view. All 28 missing digests backfilled including existing HG stages row 9. ROWS.tsv and bind-rebase/ROWS.tsv SHA 604559815cff70d386b4f10f1590a8c0ccb3116088ae6e7c760c9644d449be68, originals in out/manifest-1212. No die adoption or equivalence assertion. Wo 3 M7 shifts edf4290de338 now matches published route, carried router 7 and outline change remain. PV evidence V/inspect/pv, V/pv1 and V/pv2. PC V/inspect/pc/wire reroute DRT 0 but FF removal regressed to two violations at −1.154 ps, recovery still negative. Check confirm.log and relink.log for final scan before any use.
+- PLACE-S81-LEAF and S81-WIDEN-BIND. epyc14 t22 54b95015e78a, epyc8 t46 b11b28ddae4d. GRT 974/686. Both private Stage 1 ROUTED, router 0, PG and short pass. Independent candidates 21/10. Probe inherited, stops_passed empty. No signoff or publication. V/validate/wall/results/status1843. Ordinary replay required. t43 and t67 have mixed timing/congestion results. Check south variant below.
+- COL-CREDIT and S81-COLMERGE. Inspect V/drive/h9r1 and V/drive/colr2/results/final-gates. pv858fb2ba and pve3ab90e7 private routed gate true but PRL hook missing and 41/24 candidates. H10R0 pilot V/drive/h10r0/results. Live owners retain control.
+- S81-DSDV-REBUILD and service. V/validate/c1x/results, V/inspect/dsdv, V/validate/dsdv/results and V/inspect/svc/handoff. XS4 native replay zero mismatches on tested cases, changed schedule needs full binding. South XR congestion remains despite shorter paths. Recheck LP parent clips on full merged deck. gunit f26c39ce91ca PG and short pass, 64 tap hits. KV leaf t2 stays on hold for HARD elaboration and 10 clock pin discrepancies.
+- HEAD-FIX and HEAD-STA. V/validate/head, V/validate/hold, V/inspect_signed/head. Do not transfer old LEP claims to v8h. Keep ctl_n and host_w open pending propagated clocks and parent timing.
+- QC-SWEEP-FIX and DIE-QC. Eight private fixes 11→0 classified candidates, unchanged raw worst slacks on paired extracted checks, port deficits remain. V/inspect_signed/core/access and V/inspect_signed/sle. QC minimal signed trial 120559d9505b record e0cfcd079b83 differs from counted root 94cf8890512d. Release false, 2811 port negatives. CBF best 3540 vs 11374 still above gate. Three late databases outside the original review need DEF verification, visual inspection and posting. Staged V/inspect_signed/{sle,slw}/late1843. SLE HC1 dfee48886383 28 candidates, STM v2 bac42d695ed4 12, SLW slw_hc0__cl4f54b7a3__pvd0aa3ddc. Late dispatch parked before EDA, no new pilot.
+
+**Private jobs at 18:45 PST.** Check docker ps -a and docker logs --tail 25 for these names on the indicated host. Check existing local monitors before retrying. All paths relative to V.
+- epyc7 otc-1265856-31151 drive/h9r1/1a6ec9c2/clear
+- epyc8 otc-1653445-10932 and otc-396492-24969 drive/h9r1/4593e8e5/{clear,exact}
+- epyc10 otc-4032963-18338 and otc-1479570-22528 drive/h9r1/387d6579/fix/{clear,reset2}
+- epyc13 otc-3135060-22785 drive/h9r1/d01bb4ae/arm13, otc-338388-7357 drive/h9r1/637e5d47/clear, otc-262095-10647 drive/h9r1/d01bb4ae/clear
+- epyc14 otc-3170508-28040 drive/h9r1/d01bb4ae/exact
+- epyc9 dpkit-kit-2851217 validate/leaf/fullsouth/kit
+- intel3 otc-802466-4256 drive/svchi/route-seed
+- ubuntu tmux local monitors and launchers below. Use tmux capture-pane -pt NAME and inspect the existing log files. PC last reported final short scan, not confirmed active in latest container inventory.
+- codex-svchi-rt 1807333 drive/svchi
+- codexvis1212-leaf-compare 912018 validate/leaf/results
+- codexvis1212-leaf-south-cts 762803 validate/leaf
+- codexvis1212-leaf-south-meter 765216 validate/leaf
+- h9after_arm13b 1574447 drive/h9r1
+- h9after_c1a6ec9c2 2069893 drive/h9r1
+- h9after_c387d6579 2069905 drive/h9r1
+- h9after_c4593 2069450 drive/h9r1
+- h9after_c637 2077286 drive/h9r1
+- h9after_cd01bb4ae 2069899 drive/h9r1
+- h9after_d01exact 1251092 drive/h9r1
+- h9after_exact 1244144 drive/h9r1
+- h9after_reset2 1689446 drive/h9r1
+- h9r1_markercheck 808728 drive/h9r1
