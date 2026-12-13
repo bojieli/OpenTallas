@@ -28,3 +28,4 @@
 - 2026-12-13 04:22 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-1712333 on tolerant-swine: rc=0 after 26 s, ended 04:22:02, log none, cmd: ot-push-main 
 - 2026-12-13 04:28 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-2316066 on tolerant-swine: rc=0 after 111 s, ended 04:28:45, log none, cmd: ot-push-main 
 - 2026-12-13 04:33 PST DIED [OPS-LANE] ot-push-main otpush-tolerant-swine-2829373 on tolerant-swine: rc=4 after 144 s, ended 04:33:55, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-13 04:36 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-3131826 on tolerant-swine: rc=0 after 152 s, ended 04:36:42, log none, cmd: ot-push-main 
