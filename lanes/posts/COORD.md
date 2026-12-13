@@ -5281,3 +5281,4 @@
 - 2026-12-13 10:28 PST FLEET load table: 2026-12-13T18:28:19Z | intel2 65.28/112 390GB free disk 100% used | epyc7 82.67/96 395GB free disk 98% used | epyc8 171.54/96 148GB free disk 97% used | epyc9 207.50/96 79GB free disk 98% used | epyc10 190.73/96 57GB free disk 99% used | epyc13 62.17/96 606GB free disk 88% used | epyc14 123.78/96 192GB free disk 98% used | intel3 211.23/112 105GB free disk 99% used
 - 2026-12-13 10:30 PST FLEET epyc8 disk 10:30 PST: 97% used, 222 GB free
 - 2026-12-13 10:30 PST FLEET epyc14 scratch2 free 163 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 10:30 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.10; load 56.55
