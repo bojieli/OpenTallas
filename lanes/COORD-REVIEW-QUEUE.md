@@ -138152,3 +138152,13 @@ Lanes used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, Codex trac
 - 2026-12-12 16:24 PST DIED [COL-CREDIT] ot-run oth-ubuntu-3441288-1797121116 on loved-redfish: rc=2 after 358 s, ended 00:24:31, log /tmp/s81col_pn_cd88.log, cmd: --mem 60 --threads 4 --hosts epyc7 --max-wait 7200 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scra | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./pvcd8810ba/padnets.log: TypeError: 'NoneType' object is not iterable | evidence=./pvcd8810ba/padnets.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./pvcd8810ba/padnets.log: [INFO ORD-0030] Using 4 thread(s). ./pvcd8810ba/padnets.log: Traceback (most recent call last): ./pvcd8810ba/padnets.log: File "/t/padnets.py", line 7
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-12 16:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_sc_v2 signed but not counted for 3.6 h: missing gate merged-GDS DRC (retired record sle_sc_v2: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-12 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 153G; epyc14 98% 142G; epyc9 91% 640G; epyc10 85% 1.2T; epyc7 97% 256G; intel3 91% 326G;
+# UNIT-FAIL 2026-12-12 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
