@@ -146585,3 +146585,13 @@ intel3: ok
 - 2026-12-13 03:06 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/cap58 finished EXTRACTED cap58/solve.json 35c4a8603bb3 t5 t8 CAP east 43.2 and FT4 t8 277 middle registers east 51.84, 6 local reset moves, 107 raw and plan pass. ESTIMATE 8840 writes max 114.752 and 97.218. Need downstream. [R8-1797159954881156343_dsc_cap58]
   STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf1/t75E2 finished EXTRACTED clock/first signal/final layer overflow 0/3556/3556 M2=57 M3=1186 M4=98 M5=935 M6=64 M7=1108 M8=108 last 2D 3517 (H 300 V 3217) rc 21, r8/leaf1/75/E2/launch.log b7d12e5d39d2a021. Post-CTS probe, rebuild clocks. Next G under scheduler. [R8-1797159957946857805_leaf1_t75E2]
 - 2026-12-13 03:06 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-524209-1797159842 on ubuntu: rc=1 after 129 s, ended 03:06:06, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/archive7b/ot.log, cmd: --no-spill --mem 25 --threads 4 --disk 5 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsc/archive7b -- env OT_AU | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./trial.log: [ERROR DPL-0033] detailed placement checks failed during check placement. | evidence=./trial.log: u_bound.u_lpad_xring_i0.r\[0\]\[889\]$_DFF_P_ ./trial.log: u_bound.u_lpad_xring_i0.r\[0\]\[90\]$_DFF_P_ ./trial.log: u_bound.u_lpad_xring_i0.r\[0\]\[929\]$_DFF_P_ ./trial.log: u_bound.u_lpad_xring_i0.r\[0\]\[930\]$_DFF_P_ ./trial.log: [ERROR DPL-0033] detailed placement checks failed du
+- 2026-12-13 03:06 PST FLEET HOSTS TABLE 2026-12-13 03:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 135 / 1007 | 212 | 188.70 / 96 | ? / ? | -
+  epyc8 | 191 / 1007 | 162 | 211.25 / 96 | ? / ? | -
+  epyc9 | 115 / 1007 | 179 | 232.35 / 96 | ? / ? | -
+  epyc10 | 103 / 1007 | 161 | 291.13 / 96 | ? / ? | -
+  epyc13 | 172 / 1007 | 674 | 157.46 / 96 | ? / ? | -
+  epyc14 | 122 / 1007 | 173 | 166.72 / 96 | ? / ? | -
+  intel3 | 32 / 1007 | 150 | 272.10 / 112 | ? / ? | MEM<100GB
+  intel2 | 317 / 1007 | 156 | 116.34 / 112 | ? / ? | -
