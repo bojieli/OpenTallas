@@ -300,13 +300,13 @@ CODEX-HARVEST			-	2026-12-06 06:18	dead	COORD	pinned dead since 2026-12-05 19:18
 CODEX-HARVEST2			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-HARVEST3			-	2026-12-06 05:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-HEAD-1113	HEAD		-	2026-12-06 13:47	dead	COORD	no heartbeat, no recent post, no running unit or container
-CODEX-HEAD-HOLD	HEAD		-	2026-12-12 03:17	idle	COORD	no unit or container running, last post 2026-12-12 03:17 (under 24 h): wake or replace if work is expected
+CODEX-HEAD-HOLD	HEAD		-	2026-12-12 03:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-HEAD	HEAD		-	2026-11-22 01:59	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-I			-	2026-12-05 08:39	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-J			-	2026-12-05 09:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-K			-	2026-12-06 01:59	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-L			-	2026-12-05 10:30	dead	COORD	no heartbeat, no recent post, no running unit or container
-CODEX-LEP0N-1212			-	2026-12-12 03:10	idle	COORD	no unit or container running, last post 2026-12-12 03:10 (under 24 h): wake or replace if work is expected
+CODEX-LEP0N-1212			-	2026-12-12 03:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-M			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-N			-	2026-12-05 08:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-O			-	2026-12-05 16:32	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1521,6 +1521,7 @@ PLACEMENT-REVIEW			-	2026-11-26 02:41	dead	COORD	no heartbeat, no recent post, n
 PLAN-GATE-PRE-1115			-	2026-12-01 20:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 PLAN-HARD-1207			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PLANVIS-1900			-	2026-11-29 19:25	dead	COORD	no heartbeat, no recent post, no running unit or container
+PLATEAU-ECO			-	2026-12-12 21:48	idle	COORD	no unit or container running, last post 2026-12-12 21:48 (under 24 h): wake or replace if work is expected
 POST-ROUTE-2200			-	2026-11-20 21:55	dead	COORD	no heartbeat, no recent post, no running unit or container
 PRE-BIND-SPEED			-	2026-11-25 20:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 PRE-QC-GENCHECK	QC		-	2026-11-24 02:50	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -1843,6 +1844,7 @@ QC-STM-FAM	QC		-	2026-11-26 02:06	dead	QC-PUB	no heartbeat, no recent post, no r
 QC-STRAGGLERS	QC		-	2026-11-18 12:54	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-STSLW-ROUTE	QC		-	2026-11-24 15:59	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SU-FAM	QC		-	2026-11-25 20:24	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
+QC-SU-PADECO-LANE	QC		-	2026-12-12 21:45	idle	QC-PUB	no unit or container running, last post 2026-12-12 21:45 (under 24 h): wake or replace if work is expected
 QC-SUC-FTSITE	QC		-	2026-11-25 23:16	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SUC	QC		-	2026-12-04 17:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SUL1-BAND	QC		-	2026-11-25 04:05	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -2005,6 +2007,8 @@ REVIEW-R56-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or
 REVIEW-R56-codex-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R57-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R57-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R58-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R58-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2160,6 +2164,7 @@ S81-J7-HELD-R1	S81		-	2026-11-22 04:25	dead	COORD	no heartbeat, no recent post, 
 S81-J9-ASSEMBLY-R6	S81		-	2026-11-24 05:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KITRTL-NETMAP	S81		-	2026-11-18 09:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KV-CALENDAR	S81		-	2026-11-24 07:26	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-KVLEAF-SPLIT	S81		-	2026-12-12 20:20	idle	COORD	no unit or container running, last post 2026-12-12 20:20 (under 24 h): wake or replace if work is expected
 S81-KVLEAF-T2-ARCH-R2	S81		-	2026-11-24 07:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVLEAF-T2-ARCH	S81		-	2026-11-27 04:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVTC-PINS	S81		-	2026-11-25 17:51	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2254,7 +2259,7 @@ S81-SERDES-R3	S81		-	2026-12-04 01:53	dead	COORD	no heartbeat, no recent post, n
 S81-SERDES-R4	S81		-	2026-12-10 03:37	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SERDES-SEQHOST	S81		-	2026-12-07 07:10	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SERDES-TAPSKEW	S81		-	2026-11-25 12:07	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-SERDES	S81		-	2026-12-12 04:05	idle	COORD	no unit or container running, last post 2026-12-12 04:05 (under 24 h): wake or replace if work is expected
+S81-SERDES	S81		-	2026-12-12 04:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-SIGNOFF-COL-LANE	S81		-	2026-12-12 21:04	idle	COORD	no unit or container running, last post 2026-12-12 21:04 (under 24 h): wake or replace if work is expected
 S81-SLICE-C-OWN	S81		-	2026-11-24 03:21	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2295,7 +2300,7 @@ S81-TYPES-R	S81		-	2026-11-16 18:23	dead	COORD	no heartbeat, no recent post, no 
 S81-TYPES-R2	S81		-	2026-11-17 03:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-TYPES-R3	S81		-	2026-11-18 03:32	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-VPW-CONE	S81		-	2026-11-24 05:55	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-WALLGAP	S81		-	2026-12-12 03:22	idle	COORD	no unit or container running, last post 2026-12-12 03:22 (under 24 h): wake or replace if work is expected
+S81-WALLGAP	S81		-	2026-12-12 03:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-WIDEN	S81		-	2026-12-07 01:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-WREG-PARAM	S81		-	2026-11-25 00:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-XG-NARROW	S81		-	2026-12-09 17:44	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2330,7 +2335,7 @@ SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recen
 SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent post, no running unit or container
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent post, no running unit or container
-STACK-TOOLS			-	2026-12-12 03:50	idle	COORD	no unit or container running, last post 2026-12-12 03:50 (under 24 h): wake or replace if work is expected
+STACK-TOOLS			-	2026-12-12 03:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 STAGE1-PROFILE			-	2026-12-06 16:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 STAGE1-SPEED			-	2026-12-07 18:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 STALE-RUN-2300			-	2026-11-19 23:02	dead	COORD	no heartbeat, no recent post, no running unit or container
