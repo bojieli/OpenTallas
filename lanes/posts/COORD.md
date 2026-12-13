@@ -4721,3 +4721,5 @@
 - 2026-12-12 22:22 PST FLEET epyc13 hourly: dockerd D-state 57 of 230 threads; io PSI avg10=29.49 avg60=30.52; load 211.96
 - 2026-12-12 22:24 PST FLEET watch: epyc7 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 75 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;58 GB /dpkit-kv3_pv_v3n-3880647 paused=false oth-ubuntu-3878457-1797129006;56 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006; No action by me.
 - 2026-12-12 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 152G; epyc14 92% 622G; epyc9 96% 317G; epyc10 91% 732G; epyc7 97% 232G; intel3 96% 157G;
+- 2026-12-12 22:30 PST FLEET epyc8 disk 22:30 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 22:30 PST FLEET epyc14 MemAvailable 67 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
