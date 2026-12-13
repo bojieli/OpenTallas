@@ -140172,3 +140172,5 @@ EXTRACTED from STAGE1-TALLY.tsv (run 20:44), PUBLISHED-COUNT.txt and DIE-OBLIGAT
    S3 only if S1+S2 leave setup short: relay regs/pipeline stages on remaining long legs, or a floorplan change. Not needed before S1 is measured.
   I did not run anything; the running prd-s2eco-* jobs (hold/setup eco) are unchanged. Open check: whether the ECO rounds already add repeaters (r825eb3cd0 setup went -2739 to -992), which would show S1 works; I have not read those eco logs.
 - 2026-12-12 21:14 PST FLEET epyc7 MemAvailable 50 GB < 150: PAUSED 06d9c05acb5f dpkit-kv3_pv_v6e-391156 49.3 GB started 2026-12-13T03:05:13.199841953Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:14 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ft13-106-bind-bb6eb3b64c7a KV forward assignment replay
+  EXTRACTED kv3_pv_v12 t106. G0 0, elab+strict type probe 0, kit-rtl 0 (exit codes).  HOLD. See KV-LANE. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/forward/bind/post.txt. No CTS or count.
