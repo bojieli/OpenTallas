@@ -4756,6 +4756,9 @@
        "type": "string"
       }
      },
+     "pad_keepout": {
+      "type": "boolean"
+     },
      "hard_cores": {
       "type": "array",
       "items": {

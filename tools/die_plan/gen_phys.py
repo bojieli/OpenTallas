@@ -8797,6 +8797,45 @@ def latch_restore_hook_lines(cfg, kd):
     return out
 
 
+PAD_KEEPOUT_HOOKS = (("PRE_GLOBAL_PLACE_TCL", "pad_gpl_pre.tcl", "ot_pad_halo"),
+                     ("PRE_GLOBAL_ROUTE_TCL", "pad_grt_pre.tcl", "ot_pad_keepout"))
+
+
+def pad_keepout_wanted(tn, t):
+    """S81-COL-LANE 12-13: plan type key pad_keepout true, COLUMN types only (col_*); every other type / die is unchanged."""
+    return bool(_is_col_type(tn) and (t or {}).get("pad_keepout"))
+
+
+def install_pad_keepout(kd, tn, t, tool_dir=None):
+    """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
+    its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
+    (hold_repair_pre.tcl or its chain: ot_pad_keepout = M8/M9 routing obstructions over every die pad).  Reads the written config.mk,
+    appends the two override lines.  Not a column type or key absent: nothing written (byte-identical kit).  -> list of (var, wrapper, base)."""
+    if not pad_keepout_wanted(tn, t):
+        return []
+    kd = Path(kd)
+    cfgp = kd / "config.mk"
+    lines = cfgp.read_text().splitlines()
+    shutil.copyfile(Path(tool_dir or Path(__file__).resolve().parent) / "pad_keepout.tcl", kd / "pad_keepout.tcl")
+    out, add = [], []
+    for var, wrapper, proc in PAD_KEEPOUT_HOOKS:
+        base = None
+        for ln in lines:
+            m = re.match(rf"^(?:override\s+)?export\s+{var}\s*:?=\s*(\S+)\s*$", ln)
+            if m:
+                base = m.group(1)
+        if base is None:
+            raise SystemExit(f"pad_keepout: the kit config.mk sets no {var} to chain")
+        (kd / wrapper).write_text(f"# GENERATED (plan pad_keepout): die pads, then the kit's {var}\n"
+                                  f"source /work/pad_keepout.tcl\n{proc}\nsource {base}\n")
+        add.append(f"override export {var} = /work/{wrapper}")
+        out.append((var, wrapper, base))
+    with cfgp.open("a") as f:
+        f.write("# PAD-KEEPOUT 12-13 (plan partition_types.<col type>.pad_keepout): pad_keepout.tcl halo before GPL, M8/M9 obstructions before GRT\n"
+                + "\n".join(add) + "\n")
+    return out
+
+
 def stage_hook_lines(cfg, kd, var, scripts, chain):
     """Generic kit stage hook (S81-SERDES-GEN 11-17): chain kit scripts onto the ORFS stage hook VAR (PRE_DETAIL_PLACE_TCL,
     POST_DETAIL_PLACE_TCL = after detailed placement, before CTS, ...).  The script the kit config already names for VAR (if any) runs
@@ -10935,6 +10974,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.add_macro_halo(kd, _halo)       # also for a kit without a spot list / OT_GEN_DIE_BAYS (the halo gate then verifies, it does not edit)
         (Path(kd) / "die_bays_halo.json").write_text(json.dumps(dict(type=tn, die_bays_macro_halo_um=_halo, config_line="export DIE_BAYS_MACRO_HALO_UM"), indent=1) + "\n")
         print("DIE_BAYS_HALO type %s macro_halo_um %s written to config.mk" % (tn, _halo), flush=True)
+    install_pad_keepout(kd, tn, t)    # PAD-KEEPOUT 12-13: opt-in plan key pad_keepout, column types only
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)

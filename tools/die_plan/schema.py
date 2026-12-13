@@ -999,6 +999,9 @@ SCHEMA = {
                     "core_m6_clear": {"type": "boolean"},
                     # clock_pin_access.py rule A: {master: pins.json of the signed child's BTerm shapes}; extra advertised ports are cut
                     "clock_pin_reconcile": {"type": "object", "additionalProperties": {"type": "string"}},
+                    # S81-COL-LANE 12-13 PAD-KEEPOUT (column types only, default off): the die pads (PG via sites on M7 straps, clock / reset
+                    # tap pads) are kept free of signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE)
+                    "pad_keepout": {"type": "boolean"},
                     # hard cores built on PLATFORM tracks (macros inside): a per-core placement offset puts their
                     # boundary pins on the plan tracks (COORD 10-23 08:36; A0: y +0.012)
                     "hard_cores": {"type": "array", "items": {
