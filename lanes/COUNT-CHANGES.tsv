@@ -617,3 +617,6 @@
 2026-12-13 01:45 run 1213014551-19505107	S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	stage1 no signed no	stage1 yes signed no	new record / database 156725189dee
 2026-12-13 01:45 run 1213014551-19505107	S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	stage1 no signed no	stage1 yes signed no	new record / database 43e52da14bef
 2026-12-13 03:42 run 1213034239-ac619ae9	S81	ot_s81sl_leaf__t44__clf4ea6d4b	stage1 no signed no	stage1 yes signed no	new record / database b587cf5c10a6
+2026-12-13 04:13 run 1213041324-32984c62	S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 6238d9779d74
+2026-12-13 04:13 run 1213041324-32984c62	S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	stage1 no signed no	stage1 yes signed no	new record / database b3c4be001819
+2026-12-13 04:13 run 1213041324-32984c62	S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-CODEX-PRIVATE]: col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b counted DB 0500148741979ed0... has no written Codex lift; CODEX-VISUAL-REVIEW 12-13 00:05 PST: pv5b02e93b PRIVATE DO_NOT_COUNT (3 clock/reset pad hits fail M9 reservati
