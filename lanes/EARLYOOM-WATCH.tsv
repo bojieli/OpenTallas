@@ -2148,3 +2148,11 @@ ts_pst	host	new_kills	victims(comm:count[RSS GiB]) -- NEW kills since the previo
 2026-12-13_00:00	epyc13	0	
 2026-12-13_00:00	epyc14	0	
 2026-12-13_00:00	intel3	6	yosys:2[1] openroad:4[109] 
+2026-12-13_00:30	intel2	0	
+2026-12-13_00:30	epyc7	22	openroad:22[321] 
+2026-12-13_00:30	epyc8	0	
+2026-12-13_00:30	epyc9	0	
+2026-12-13_00:30	epyc10	0	
+2026-12-13_00:30	epyc13	0	
+2026-12-13_00:30	epyc14	9	openroad:9[517] 
+2026-12-13_00:30	intel3	8	openroad:8[197] 
