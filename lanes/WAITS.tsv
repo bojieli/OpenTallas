@@ -1,23 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-06 03:32:43	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:route	124	1819	yes	-
-2026-12-06 03:34:21	tolerant-swine	DSDV	kit	/srv/opentallas-scratch2/claude/DSDV/d1/kit/gen/dsdv_slice_c1x_C__t9:cts	124	1847	yes	-
-2026-12-06 03:39:18	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_su_c_1205093553/gen/sle_su_c:route	124	1816	yes	-
-2026-12-06 03:40:17	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_ctl__cla4f6f12f_1205095521/gen/sle_ctl__cla4f6f12f:grt	124	1815	yes	-
-2026-12-06 03:41:16	outgoing-giraffe	-	durable	oth-ubuntu-3309914-1796528388	75	50	no	-
-2026-12-06 03:42:35	outgoing-giraffe	CODEX2-KVPV	durable	oth-ubuntu-3309914-1796528388	75	50	no	-
-2026-12-06 03:42:35	renewed-glider	CODEX2-KVPV	durable	/srv/opentallas-scratch2/claude/CODEX2-KVPV/seam-seat-probe2/grt/kit:grt	75	50	no	-
-2026-12-06 03:44:17	outgoing-giraffe	CODEX2-KVPV	durable	oth-ubuntu-3309914-1796528388	75	50	no	-
-2026-12-06 03:44:55	tolerant-swine	HEAD-CTL-SHIFT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-CTL-SHIFT/hd_lep0N_h_v4a0/gen/hd_lep0N_h:grt	124	1821	yes	-
-2026-12-06 03:47:16	outgoing-giraffe	-	status	oth-ubuntu-3309914-1796528388	0	410	no	-
-2026-12-06 03:47:19	outgoing-giraffe	CODEX2-KVPV	durable	oth-ubuntu-3309914-1796528388	0	20	no	-
-2026-12-06 03:47:59	renewed-glider	CODEX2-KVPV	durable	/srv/opentallas-scratch2/claude/CODEX2-KVPV/seam-seat-probe2/grt/kit:grt	75	60	no	-
-2026-12-06 03:50:49	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:cts	124	1819	yes	-
-2026-12-06 03:51:16	renewed-glider	CODEX2-KVPV	durable	/srv/opentallas-scratch2/claude/CODEX2-KVPV/seam-banks3-phys/kit:place	75	60	no	-
-2026-12-06 03:52:13	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl92142dac_1205091940/gen/slw_su_c__cl92142dac:route	124	1818	yes	-
-2026-12-06 03:55:28	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:grt	124	1817	yes	-
-2026-12-06 03:56:50	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl19bb38ef_1205091859/gen/slw_su_c__cl19bb38ef:route	124	1817	yes	-
-2026-12-06 03:59:02	tolerant-swine	HEAD-WEST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-WEST/hd_lep0N_w_1204183458/gen/hd_lep0N_w:grt	124	1847	yes	-
-2026-12-06 03:59:03	tolerant-swine	HEAD-WEST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-WEST/hd_lep0N_w_1204183458/gen/hd_lep0N_w:grt	124	2	yes	-
 2026-12-06 04:03:02	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:route	124	1819	yes	-
 2026-12-06 04:04:15	outgoing-giraffe	CODEX2-KVPV	status	oth-ubuntu-205103-1796529745	2	40	no	-
 2026-12-06 04:04:25	outgoing-giraffe	CODEX2-KVPV	durable	oth-ubuntu-205103-1796529745	2	50	no	-
