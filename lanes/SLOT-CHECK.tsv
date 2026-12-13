@@ -25,3 +25,4 @@ KV	kv3_hgi	434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226	NOT-
 KV	kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	NOT-CHECKED	not read
 KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	NOT-CHECKED	not read
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+S81	ot_s81sl_leaf__t26	d71b5deb3b961d2542df162e8adc111f4ade17cb1bcd29dd2c6b08ee7c27225b	PIN-MOVED	signal pins off the plan (6 clk_* M7 pins at the old db coordinates, offsets 6.98 to 103.87 um from the 12-10 plan; S81-LANE 19:45 re-check on d71b5deb3b96, plan side from slot/pinmoved6.tsv); routed credit stays; off signed once the die lane confirms [restored by OPS-LANE 12-12]
