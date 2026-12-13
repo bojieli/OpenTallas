@@ -148570,3 +148570,13 @@ Arm 1 (with spot keepouts) REFUSED STUCK: router drvs 25 (shorts vs keepout obst
 - 2026-12-13 06:24 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridstaclone10 finished ESTIMATE clone10 tt whole -468.45 tt RRL 32 (422.3, 449) tt ALL 263 -468.452 184 ff whole -261.54 ff RRL 32 (8.128, 411) ff ALL 263 -27.145 1, pcsetup/whole/clone10/summary sha9d9a38ac1620. Assess route and next residuals. [R8-1797171882199332547_pcsetup_pcgridstaclone10]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_tap4 finished EXTRACTED tap4/out/replay.log 0f3c896e9f80 C3x 919f2672e191 assignment-only exact 13698 face FF 26 spatial groups all span OK, role exchange t32/44/54/57/155. 9986 ordinary sinks evicted max392.736. Final 1/190 over clk_t166=1501 vs 34/190 max2825, spans 48 over peak604 vs 49 peak1156, pair convergence 0. 109 reset leaves peak224.046. Next reserve and pair-aware span repair. [R8-1797171896252993281_dsrest_ds_tap4]
 - 2026-12-13 06:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 175G; epyc14 97% 228G; epyc9 98% 153G; epyc10 99% 145G; epyc7 98% 206G; intel3 95% 181G;
+- 2026-12-13 06:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/nrHot finished ESTIMATE modeled t5 hot bins originate XOUT stages and t6 AC[5]/D[5]. 440 t5 and 178 t6 placements shifted in 4.32 increments. Arcs ≤392.634 and taps pass. Sliding 21.6 window reveals additional t5 peak 78.74%, t6 falls 70.83%→66.69%. [R8-1797171954674013834_dsc_nrHot]
+# UNIT-FAIL 2026-12-13 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
