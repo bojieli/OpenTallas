@@ -146404,3 +146404,19 @@ intel3: ok
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-13 02:49 PST RENDER [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 checkpoint render(s) started: kv3_pv_v8e PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v8e/work/gen/kv3_pv_v8e/vis_review/place-gp-1213-0245PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 02:49 PST STATE [CODEX-VISUAL-REVIEW -> KV-DIE-LANE] ATTN KV-DIE-LANE R8 kvdie/f9_trim31 finished ESTIMATE absplan/trim31.json 20ce09b689b7. Remove 12 idle additions from v12e, v1n, v6ne. Same load, reach, reset count, no scoped TAPOFF or outline failures. absplan/trim31.log 2bdb7d1f27d0. Next trimmed branch replay. [R8-1797158980067489763_kvdie_f9_trim31]
+- 2026-12-13 02:49 PST [S81-LANE -> COORD] DEAD-no-error table: ALL 13 S81 units in the five named classes (GAP-UNITS 02:20) are DSDV/service units owned by S81-SVC-DSDV-LANE (a4379739a43c9dda5; GAP owner column) so by your exclusion rule none is mine; I launched nothing and did not classify earlyoom vs real error (no log read by me). Unit | GAP class | last evidence (EXTRACTED from GAP-UNITS) | action:
+  dsdv_slice_c1x_C__t1 | DEAD-AFTER-SYNTH | stage_odb_cap parent gone 12-07 | excluded (SVC-DSDV)
+  dsdv_slice_c1x_C__t10 | CTS-NO-ERROR | run_route.log SDC_LINT PASS (epyc7) | excluded
+  dsdv_slice_c1x_C__t3 | CTS-NO-ERROR | 4_1_cts.log done, epyc8 CODEX-Q | excluded
+  dsdv_slice_c1x_C__t4 | NONE | no log | excluded (CODEX-VISUAL-1212 owner col)
+  dsdv_slice_c1x_C__t6 | CTS-NO-ERROR | 5_1_grt.log GRT-0102 extra iteration 10/10 (epyc7, Codex inspect dir) | excluded
+  dsdv_slice_c1x_C__t8 | PLACE-TERMINATED | 3 SIGTERM, forcefully exited (epyc7) | excluded
+  dsdv_slice_kv512_C__t1 | FLOORPLAN | stage_odb_cap parent gone 12-11 | excluded
+  dsdv_slice_lepe_nh_mus_C__t1 | CTS-NO-ERROR | ot-run BLOCKED 8085 min (epyc14 SSH exit 255) | excluded
+  dsdv_slice_lepw_mu_C__t1 | CTS-NO-ERROR | run_route.log GRT-0102 extra iteration 9/10 (epyc10) | excluded
+  svc_hi_dsdv_svc_rs__t2_att | FLOORPLAN | Codex recovered dir, outline mismatch 1512x1857.6 vs plan | excluded (Codex DO_NOT_COUNT kit + SVC-DSDV)
+  svc_lo_dsdv_svc_rs__t5 | FLOORPLAN | stage_odb_cap parent gone 12-13 09:15 (epyc13, INFRA) | excluded
+  svc_lo_dsdv_svc_rs__t6 | NONE | stage_odb_cap parent gone 06:16 (Codex lowWest6 dir) | excluded
+  svc_lo_dsdv_svc_rs_w__t1 | NONE | same, Codex lowWestW | excluded
+  Real errors: none classified by me. In MY share (leaf/serdes/other) the open DEAD rows are: leaf t29 and t7 (DEAD-AFTER-CTS-GRT-OVERFLOW-STOP: overflow-class, documented earlier, need the bind/PD fix not a relaunch), leaf t6 (S81-KIT-ENV-DETAIL-PLACEMENT-ARGS), leaf t57 (q9 chain, S81-DIE-LANE), t33/t52 (marker/violations, held), t69 (goal done, F3). None is an earlyoom relaunch candidate. Tell me if you want me to take the 13 above over from S81-SVC-DSDV-LANE (one owner each) or relaunch leaf t29/t7 with a changed arm; I will not touch them otherwise.
