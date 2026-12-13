@@ -357,6 +357,26 @@ def three_number_table(rows):
     return "\n".join(out) + "\n"
 
 
+def provisional_waiver_line(lanes):
+    """COORD 12-13: units whose SDC-provenance waiver row is COORD-provisional (not one of the owner-accepted waiver units) are NOT in the headline signed
+    number; they are shown on their own line until the owner decides.  -> text line ending in a newline (empty when there is no such row)"""
+    f = Path(lanes) / "SDC-PROVENANCE-WAIVER.tsv"
+    try:
+        lines = [l for l in f.read_text().split("\n") if l.strip() and not l.startswith("#")]
+    except OSError:
+        return ""
+    hdr = lines[0].split("\t") if lines else []
+    units = []
+    for l in lines[1:]:
+        r = dict(zip(hdr, l.split("\t")))
+        if "COORD provisional" in (r.get("owner_quote") or "") and r.get("unit"):
+            units.append(r["unit"])
+    if not units:
+        return ""
+    return "SIGNED UNDER COORD-PROVISIONAL WAIVER (owner decision pending; NOT in the headline signed number, not counted until the owner decides): %d (%s)\n" % (
+        len(units), ", ".join(sorted(set(units))))
+
+
 def strict_drc_text(rows):
     """R44-04: strict-DRC signed total (a labelled alternative; the headline does not change), per die, with the withheld units named,
     and the per-die split of the 'counter source failed' total"""

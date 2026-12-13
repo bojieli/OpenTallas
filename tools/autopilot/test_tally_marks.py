@@ -326,6 +326,13 @@ def test_three_number_table_per_die_and_drc_three_way():
     M._SWEEP.clear()
 
 
+def test_provisional_waiver_line_lists_only_coord_provisional_rows(tmp_path):
+    (tmp_path / "SDC-PROVENANCE-WAIVER.tsv").write_text("# c\nunit\todb_sha256\towner_quote\na1\tx\towner 12-12 yes\nb1\ty\tCOORD provisional 12-13, NOT owner-accepted\n")
+    out = M.provisional_waiver_line(tmp_path)
+    assert "(owner decision pending" in out and ": 1 (b1)" in out and "a1" not in out
+    assert M.provisional_waiver_line(tmp_path / "none") == ""
+
+
 def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     sha = lambda c: c * 64
     M._SWEEP.clear(); M._SWEEP.update({sha("a"): 0, sha("b"): 3}); M._GONE.clear(); M._GONE.add("u_gone")

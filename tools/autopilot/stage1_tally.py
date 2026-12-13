@@ -733,7 +733,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(rows, lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
-         + tally_marks.summary_lines(rows) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
+         + tally_marks.provisional_waiver_line(lanes) + tally_marks.summary_lines(rows) + tally_marks.three_number_table(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
     _put(lanes / "MARKS-TO-CLEAR.tsv", mtc)
@@ -754,7 +754,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes)))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes)) + tally_marks.provisional_waiver_line(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
