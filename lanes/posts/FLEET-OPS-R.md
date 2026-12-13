@@ -3686,3 +3686,4 @@
   epyc14 | 155 / 1007 | 158 | 152.34 / 96 | ? / ? | -
   intel3 | 204 / 1007 | 76 | 154.73 / 112 | ? / ? | -
   intel2 | 354 / 1007 | 117 | 98.70 / 112 | ? / ? | -
+- 2026-12-13 12:13 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 126 GB, falling 29 GB/h, floor 50 GB in 2.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): KV-HG-REBUILD 24 GB/h units oth-ubuntu-1290143-1797073205,oth-ubuntu-1842374-1797074105,oth-ubuntu-2348344-1797180644,oth-ubuntu-2381961-1797075005 +5; CODEX-VISUAL-1212 2 GB/h units oth-ubuntu-1263736-1797178858,oth-ubuntu-2177066-1797173603,oth-ubuntu-3797488-1797169392; kw43-wave-1109n 2 GB/h units oth-ubuntu-3645283-1796693667,oth-ubuntu-568340-1797149162; moved 2 GB/h; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
