@@ -3499,3 +3499,13 @@
   epyc14 | 613 / 1007 | 987 | 51.00 / 96 | 63 / 192 | -
   intel3 | 274 / 1007 | 325 | 105.63 / 112 | 139 / 224 | -
   intel2 | 237 / 1007 | 484 | 171.06 / 112 | 160 / 224 | -
+- 2026-12-12 19:02 PST FLEET HOSTS TABLE 2026-12-12 19:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 713 / 1007 | 238 | 33.18 / 96 | 32 / 192 | -
+  epyc8 | 329 / 1007 | 167 | 73.53 / 96 | 70 / 192 | -
+  epyc9 | 259 / 1007 | 556 | 178.49 / 96 | 182 / 192 |  THR>=80%cap
+  epyc10 | 364 / 1007 | 1057 | 130.52 / 96 | 128 / 192 | -
+  epyc13 | 529 / 1007 | 902 | 126.86 / 96 | 140 / 192 | -
+  epyc14 | 711 / 1007 | 963 | 14.11 / 96 | 17 / 192 | -
+  intel3 | 244 / 1007 | 308 | 166.22 / 112 | 178 / 224 | -
+  intel2 | 260 / 1007 | 491 | 158.31 / 112 | 160 / 224 | -
