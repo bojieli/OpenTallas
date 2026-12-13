@@ -151355,3 +151355,4 @@ intel3: ok
 - 2026-12-13 14:10 PST FLEET epyc8 disk 14:10 PST: 98% used, 155 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 14:11 DIE-QC epyc14 scratch2 free 174 GB, falling 1 GB/h, floor ETA 144 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-13 14:10 PST FLEET epyc14 scratch2 free 175 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 14:13 PST FLEET watch: epyc9 MemAvailable 3.8% (line 6%, level 2). Top 3 by memory: 88 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;78 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;62 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
