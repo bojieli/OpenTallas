@@ -1017,6 +1017,7 @@ KV	kv3_pc_v1__cl7f648944__r8c6505067	layout-to-replace	kv3_pc_v1 family reset re
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v8e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	qkd_ectlk_q0	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	qkd_ectlk_q1	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,NARROW-CHANNEL	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	qkd_ectlk_q2	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
