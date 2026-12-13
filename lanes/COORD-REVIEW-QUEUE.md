@@ -146595,3 +146595,6 @@ intel3: ok
   epyc14 | 122 / 1007 | 173 | 166.72 / 96 | ? / ? | -
   intel3 | 32 / 1007 | 150 | 272.10 / 112 | ? / ? | MEM<100GB
   intel2 | 317 / 1007 | 156 | 116.34 / 112 | ? / ? | -
+- 2026-12-13 03:06 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridhost10 finished EXTRACTED placement IDhost10 1 4 25 10313 trees receivers cells max_db_shift. epyc10 pcsetup/whole/host10/c1af52be8547cc67b49c0959d90ff405f442db8c92d53cf5b64a27ab30e74c59 trial.odb. Next TT FF. [R8-1797159983238013437_pcsetup_pcgridhost10]
+  STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf2/routeGB finished EXTRACTED strict t3 0 overflow at iter11 of24 routeGB/t3.guide c614cfb05d41a328. ESTIMATE 91→22/37251 above405, all FT0. Peak468.612→443.214. Next flex FT0 corridor. [R8-1797159995609437570_leaf2_routeGB]
+  STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 hg/tracer889141819 finished EXTRACTED kv3_hg_v1__r889141819 64-level traceback supersedes prior truncated 5-level tally, 3_place FT designed 1348 found 1348 exact 195 peak shift 1.62 ASTK designed 1046 found 1046 exact 13 peak shift 1.62 13196 13196 389.161 0 traced/expected/peak/over405. ubuntu:r8/hg/T/kv3_hg_v1__r889141819/result 05c9bdf81b86a784. Check CTS and GRT independently. [R8-1797160001490959376_hg_tracer889141819]
