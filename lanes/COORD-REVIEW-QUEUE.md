@@ -149734,3 +149734,4 @@ C. pm0x (HEAD-DIE-LANE, silent). Correction of my R59 post: these are NOT two ru
   epyc14 | 153 / 1007 | 172 | 108.16 / 96 | ? / ? | -
   intel3 | 100 / 1007 | 128 | 242.59 / 112 | ? / ? | -
   intel2 | 334 / 1007 | 88 | 53.06 / 112 | ? / ? | -
+- 2026-12-13 08:05 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/pads9 finished EXTRACTED D9 upper-layer surviving signal metal vs native die pads, geometry-only rc 0 UNIQUE 695 HITS 831 ACTIVE_OVERLAP 0 OWN 18 r8/pctap/pads9.log d4df1141a8f304ad0dd2f35a71bce23386f5dc4c5e68333f0fc7231c17f5786c. Next augment physical keepouts and rip selective surviving conflicts. [R8-1797177898852732590_pctap_pads9]
