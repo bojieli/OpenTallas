@@ -1,2 +1,3 @@
 - 2026-12-13 02:48 PST DONE [S81-COL-LANE] ot-push-main otpush-civil-redfish-3978960 on civil-redfish: rc=0 after 661 s, ended 10:48:05, log none, cmd: ot-push-main 
 - 2026-12-13 02:49 PST DONE [S81-COL-LANE] ot-push-main otpush-civil-redfish-62509 on civil-redfish: rc=0 after 44 s, ended 10:49:38, log none, cmd: ot-push-main 
+- 2026-12-13 04:35 PST DONE [S81-COL-LANE] ot-run oth-ubuntu-3105276-1797164443 on outgoing-giraffe: rc=0 after 902 s, ended 12:35:39, log /srv/opentallas-scratch2/claude/S81-COL-LANE/rb1diag/pdnrepro.ot.log, cmd: --mem 28 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-COL-LANE/rb1diag -- docker run --rm --name s81col_pdnrepro_1 --
