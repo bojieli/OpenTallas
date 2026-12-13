@@ -5204,3 +5204,4 @@
 - 2026-12-13 08:11 PST FLEET epyc8 scratch2 free 178 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 08:12 PST FLEET watch: epyc14 MemAvailable 7.8% (line 10%, level 1). Top 3 by memory: 88 GB /otc-2990869-28425 paused=false oth-ubuntu-1146735-1797144118;74 GB /otc-3160705-12738 paused=false oth-ubuntu-2130469-1797168513;73 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118; No action by me.
 - 2026-12-13 08:15 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 183 GB, load 220.33 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 08:15 PST FLEET fleet-watch ALERT epyc14: MEM<100GB. MemAvailable 88 GB of 1007, scratch2 free 170 GB, load 123.60 (hw threads 96), job threads ?/?. Redirect the next launches.
