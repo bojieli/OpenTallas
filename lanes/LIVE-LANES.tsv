@@ -8,7 +8,7 @@ HOST-WATCH			-	2026-12-13 02:34	live	COORD	post 2026-12-13 02:34
 MERGED-DRC			-	2026-12-07 09:21	live-with-jobs	COORD	running unit or container, last post 2026-12-07 09:21
 NOPROG-FIX-1115			-	2026-12-13 03:52	live	COORD	post 2026-12-13 03:52
 NOPROG-WATCHDOG			-	2026-12-13 04:00	live	COORD	post 2026-12-13 04:00
-OPS-WRITEUP			-	2026-12-13 03:18	live	COORD	post 2026-12-13 03:18
+OPS-WRITEUP			-	2026-12-13 03:18	stale	COORD	post 2026-12-13 03:18 | STALE no writer (OPS-LANE 12-13, COORD R58)
 PARK-STALE			-	2026-12-12 22:17	live	COORD	post 2026-12-12 22:17
 SMELL-WATCH			-	2026-12-13 03:48	live	COORD	post 2026-12-13 03:48
 explorer-store-r1			-	2026-12-10 03:21	live-with-jobs	COORD	running unit or container, last post 2026-12-10 03:21
@@ -76,7 +76,7 @@ S81-SIGNOFF-COL	S81		-	2026-12-12 23:53	live-with-jobs	COORD	automatic job lines
 S81-SIGNOFF-OTHER-LANE	S81		-	2026-12-13 03:20	live	COORD	post 2026-12-13 03:20
 S81-SVC-DSDV-LANE	S81		-	2026-12-13 04:05	live	COORD	post 2026-12-13 04:05
 S81-WIDEN-BIND	S81		-	2026-12-12 03:21	live-with-jobs	COORD	running unit or container, last post 2026-12-12 03:21
-SIGNED-DRC-SWEEP2			-	2026-12-13 00:30	live	COORD	post 2026-12-13 00:30
+SIGNED-DRC-SWEEP2			-	2026-12-13 00:30	stale	COORD	post 2026-12-13 00:30 | STALE no writer (OPS-LANE 12-13, COORD R58)
 XOUT-1212-EXT			-	2026-12-12 23:00	live	COORD	post 2026-12-12 23:00
 hub-coord			-	2026-12-13 03:37	live-with-jobs	COORD	automatic job lines only: no stamped post by the lane
 mq-gate			-	2026-12-10 03:33	live-with-jobs	COORD	running unit or container, last post 2026-12-10 03:33

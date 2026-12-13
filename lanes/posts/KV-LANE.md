@@ -325,3 +325,8 @@
 - kv3_pv_v1e density-0.35 example: sibF8e7d35/kv3_pv_v1e, epyc8, ot-run --mem 64 --disk 10, container dpkit-kv3_pv_v1e-3006678, admitted. Report if disk writes exceed the declared amounts.
 - The v7 identification query on epyc9 waits for memory (ot-heavy, 40 GB).
 - pv_v3 / pv_v6 / pv_v12 private kits: not copied yet. Next after these two settle, on epyc8 if free disk after launch stays >= 70 GB (113 GB free now).
+
+## KV-LANE adopts the two epyc10 PC-REBUILD jobs (decision, one line each)
+- so_1121557_tt_51333 / _ff_51333 (unit oth-ubuntu-3361866-1797072356, kv3_pc_v1__cl7f648944__r87bd89c1f_rb1 sign-off, i2_clock eco): running 48 min, 15 GB used of 192 declared (EXTRACTED). KEEP, do not stop. The pc_v3 pcSwap fix is not relevant: this is a pc_v1 cl7f648944 type, and OPS-LANE.md lists it with shorts=0. Restarting a progressing sign-off to lower its declaration costs its 48 min; the 192 GB frees when it ends. If COORD wants the headroom sooner, I will restart it with --mem 60 only after it finishes a stage boundary, not mid-step.
+- prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8c6505067 (pid 1817721, PC-REBUILD r8c6505067_rb1 hold ECO): running 8 h 36 m, 50 GB used of 192 declared (EXTRACTED), last progress line 27 min ago (OPS-LANE.md). KEEP, do not stop: stopping loses 8.6 h of ECO work and the unit has shorts=0 (the pcSwap route does not apply to it). It cannot be relaunched with a smaller declaration without a restart from its ECO checkpoint; I do not know that this step resumes safely, so I will not try it. Ask me to stop only if COORD prefers the headroom to the 8.6 h.
+- Not the pcSwap pair: the pcSwap route applies to kv3_pc__cl5a95b461__r85c02c25c and kv3_pc__cl254f2e73__r8b421e514 and pc_v3, which stay queued for a free epyc9/epyc10 host.
