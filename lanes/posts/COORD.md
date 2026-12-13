@@ -4594,3 +4594,4 @@
 - 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 426 GB of ?, scratch2 free 902 GB, load 180 (hw threads ?), job threads 178/192. Redirect the next launches.
 - 2026-12-12 20:46 PST FLEET epyc7 MemAvailable 46 GB < 150: PAUSED 1fca92196862 ap-render-dpkit-kv3_pv_v4-1422608-3068079 4.6 GB started 2026-12-13T04:45:20.408645939Z (never killed; thaw above 200 GB)
 - 2026-12-12 20:46 PST FLEET epyc7 mem trace: MemAvailable 46 GB at 04:46:37Z
+- 2026-12-12 20:47 PST FLEET epyc8 scratch2 free 162 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
