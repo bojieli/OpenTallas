@@ -625,3 +625,7 @@
 2026-12-13 07:11 run 1213071200-12a4c50d	KV	kv3_hub_Wo	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-RECORD-WIDTH]: kv3_hub_Wo counted record (odb edf4290de338...) is 1278.72x1676.16 um, plan row now 3818.88x1676.16 um (plan sha 8357b39a47656d5b, KV-LANE RE-MEASURED plan; record width from tally note, not re-measured); route
 2026-12-13 07:41 run 1213074154-c0f61586	S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	stage1 no signed no	stage1 yes signed no	new record / database c2bc6ea0e7b0
 2026-12-13 07:41 run 1213074154-c0f61586	S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	stage1 no signed no	stage1 yes signed no	new record / database 8a120fce13ba
+2026-12-13 08:11 run 1213081154-8d7ad718	KV	kv3_hg	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database d6155a12ebbd
+2026-12-13 08:11 run 1213081154-8d7ad718	KV	kv3_hg_v1p2	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1520.64, plan 3818.88x1520.64
+2026-12-13 08:11 run 1213081154-8d7ad718	KV	kv3_hub_Eo	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1676.16, plan 3818.88x1676.16
+2026-12-13 08:11 run 1213081154-8d7ad718	KV	kv3_sys_c	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 2160x1036.8, plan 4320x1036.8
