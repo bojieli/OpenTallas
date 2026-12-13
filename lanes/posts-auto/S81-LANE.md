@@ -8,3 +8,5 @@
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-12 16:31 PST DONE [COL-CREDIT] ot-run oth-ubuntu-3607363-1797121509 on loved-redfish: rc=0 after 373 s, ended 00:31:17, log /tmp/s81col_pn_cd88.log, cmd: --mem 60 --threads 4 --hosts epyc7 --max-wait 7200 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scra
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-12 17:17 PST DONE [COL-CREDIT] ot-run oth-ubuntu-3421968-1797121079 on loved-redfish: rc=0 after 3599 s, ended 01:17:53 env=wave+0, log /tmp/s81col_rec_110.log, cmd: --mem 48 --threads 8 --hosts epyc7 --max-wait 21600 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scr
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
