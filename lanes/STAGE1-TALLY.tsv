@@ -1,4 +1,4 @@
-# 2026-12-12 21:44 tools/autopilot/stage1_tally.py
+# 2026-12-12 22:12 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					grt	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					none	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -52,7 +52,7 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	type	no		no					signoff	COLUMN-FLAT
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	type	yes	EVIDENCE	no		94c7dd402a087db8199af5b40d9723ff66e48c34b4bcae5f6e5b9fb1c96ef301	a9b783df5ecb632e8d446914f510fdd21864a3e8699315aad68396eb297c45a0	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 914 pg / 57 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb a9b783df5ecb); label only, count unchanged									
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	type	no		no					none	COLUMN-FLAT-BUILD (waits its own flat route record)	COL-CREDIT																		
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	type	yes	EVIDENCE	no		b650bbe952c4864a3b680c8734037f522dca76157ba8f70d086b5d14f10bed20	7aa56f55803cf687e60b3b1d756e2903c414aff9db3d9c7910c69a030e84e488	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 922 pg / 70 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 7aa56f55803c); label only, count unchanged					open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)				
-S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	yes	EVIDENCE	no		579bc3aef603423ec30b28b04a3091a03ef9b37a7a3fcc6f328c47d98aea7c9e	9d8dd5976d2977bdcccfd5e2e73b3d58dea34d07ef61333a10839df848a036e6	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 888 pg / 45 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 9d8dd5976d29); label only, count unchanged									
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	yes	EVIDENCE	no		edf0350fbf610a9fe83c046765dd3ef3b11f4911be79710f648eaee1856b4c5a	fe36b61f3c94c23a9a54dbcc220ba7587daeb5df6610954082f53429a5d3a38e	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 888 pg / 45 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 9d8dd5976d29); label only, count unchanged									
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	type	yes	EVIDENCE	no		0c4a126976baf6425f06f5211735aee371e40f2fc50fa46fbae2e62cf82a94e0	7365be64b7e9760be15c6597d9140086546399b1220f534540818f0a52aa75f2	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 862 pg / 55 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 7365be64b7e9); label only, count unchanged									
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	type	yes	EVIDENCE	no		5aa2126499708820e61b13dbbc4a6432cce8d7def236545d69a0f71c99aaadf2	f3f46ea3e5bb7c3e2129564a3cedf2370902bc63e5f0ae341cb32b338024bff9	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 931 pg / 47 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb f3f46ea3e5bb); label only, count unchanged									
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	type	yes	EVIDENCE	no		d37fbea20bc451d318681b98b30c0295e4e55ccfb37be0e77d53dd2cd36b9456	90ca0374b8bc9c7c9043d6575ddb0f2497f6d77bf698825156010d2603c832f1	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run				DIE-PADS ENFORCE FAIL on the COL-CREDIT recu2 stage-1 record (stage1_bf_20261212_0204-0208, epyc7, EXTRACTED signoff.json, post 12-12 03:53 UTC): tap pads only, real metal on M8/M9 (frame_int_o0 family nets), pg_hits 0: tap 7 of 103 pads; label only, count unchanged									
@@ -243,7 +243,7 @@ S81	dsdv_slice_c1x_C__t3	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV
 S81	dsdv_slice_c1x_C__t4	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t5	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t6	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
-S81	dsdv_slice_c1x_C__t7	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
+S81	dsdv_slice_c1x_C__t7	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t8	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t9	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c3x_C__t1	type	no		no					synth	S81DISP-DSDV-BUILDING	S81-DSDV																		
@@ -468,7 +468,7 @@ S81	svc_hi_dsdv_svc_rs__t6	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
-S81	svc_lo_dsdv_svc_rs__t3	type	no		no					synth	S81DISP-B-BUILDING	S81-SVC																		
+S81	svc_lo_dsdv_svc_rs__t3	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t6	type	no		no					none	S81DISP-B-BUILDING	S81-SVC																		
@@ -772,10 +772,10 @@ KV	kv3_pv_pair	core	yes	EVIDENCE	yes		f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a
 KV	kv3_pv_v1	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v12	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v12e	type	yes	EVIDENCE	no		f0b6d45b3d6cd3afd3e734f4f806286adc1a360e5ba5c26411d85ae16f1b9657	f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	0.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING						PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompiled pair image; example record, mark applies when it lands								
-KV	kv3_pv_v1e	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
+KV	kv3_pv_v1e	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v1n	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v2	type	no		no					route	UNCENSUSED/RUNNING	KV-PV																		
-KV	kv3_pv_v2e	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v2e	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v2n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v2ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v3	type	no		no					floorplan	UNCENSUSED/HELD	KV-PV																		
@@ -790,14 +790,14 @@ KV	kv3_pv_v5	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV
 KV	kv3_pv_v5e	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v5n	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v5ne	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v6	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-PV																		
+KV	kv3_pv_v6	type	no		no					place	UNCENSUSED/RUNNING	KV-PV																		
 KV	kv3_pv_v6e	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v6n	type	no		no					route	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v6ne	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v7	type	no		no					route	UNCENSUSED/RUNNING	KV-PV																		
 KV	kv3_pv_v7e	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v8	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
-KV	kv3_pv_v8e	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
+KV	kv3_pv_v8e	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pve	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_sys_SD	type	yes	EVIDENCE	yes		427a33134c0a03ffdbfcf8a9d9f7a62c7be617824fcdda9b92172f01ec23aaec	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	0.0							EQUIVALENT													427a33134c0a03ffdbfcf8a9d9f7a62c7be617824fcdda9b92172f01ec23aaec	
 KV	kv3_sys_SD_v1	type	yes	EVIDENCE	yes		6c7515ab2573cdcf39260f8ab6dbef95c44be4cddb93cbb5eafdbb328da8eebd	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	0.0							PENDING													6c7515ab2573cdcf39260f8ab6dbef95c44be4cddb93cbb5eafdbb328da8eebd	
