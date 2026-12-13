@@ -3575,3 +3575,4 @@
   intel3 | 32 / 1007 | 150 | 272.10 / 112 | ? / ? | MEM<100GB
   intel2 | 317 / 1007 | 156 | 116.34 / 112 | ? / ? | -
 - 2026-12-13 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 03:58 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 160 min, rt/current ca3c6f3e5405: exit 4 (see /home/ubuntu/merge-queue/log)
