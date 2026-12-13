@@ -151251,3 +151251,13 @@ R61 Codex review: not produced (Codex usage limit until Dec 18 21:59 per codex.e
 - 2026-12-13 13:21 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 154 GB, load 197.74 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 13:22 PST DIED [KV-PVPC] ot-run oth-ubuntu-3645293-1797177717 on outgoing-giraffe: rc=21 after 22926 s, ended 21:22:51, log /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35/kv3_pv_v1e/work/gen/kvlane_route_launch2.log, cmd: --mem 64 --disk 10 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35/kv3_pv_v1e/work/gen/kv3_pv_v1e -- env | class=CANCEL cause=make: *** [Makefile:603: do-grt] Terminated | evidence=./stage_odb_cap.log: 2026-12-13 21:21:41 STAGE-CAP keep /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35/kv3_pv_v1e/work/gen/kv3_pv_v1e/run/results/asap7/dp_kv3_pv_v1e/base/4_1_cts.odb: [Errno 13] Permission denied: '/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35/kv3_pv_v1e/work/gen/kv3_pv_v1e
   [filed under] KV-LANE: KV-PVPC stood down (chain KV-PVPC > KV-LANE)
+- 2026-12-13 13:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 173G; epyc14 98% 176G; epyc9 98% 155G; epyc10 99% 146G; epyc7 98% 190G; intel3 98% 90G;
+# UNIT-FAIL 2026-12-13 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
