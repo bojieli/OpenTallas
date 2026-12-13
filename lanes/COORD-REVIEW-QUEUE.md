@@ -139835,3 +139835,4 @@ intel3: ok
 - Needs COORD/owner decision: (a) change block setup contract / input delay for ctl_nstrip, (b) different delay mechanism (smaller cells or parent-side only), or (c) accept partial stages. Host_w block result pending; same risk expected.
 - Delivered at epyc14 /srv/opentallas-scratch2/claude/HEAD-CTLN-BLOCK/out/ (new_hd_ctl_n.odb sha 37d9dd00...).
 - 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 229 GB of 1007, scratch2 free 442 GB, load 195.76 (hw threads 96), job threads 203/192. Redirect the next launches.
+- 2026-12-12 20:45 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 237 GB of 1007, scratch2 free 996 GB, load 169.26 (hw threads 96), job threads 174/192. Redirect the next launches.
