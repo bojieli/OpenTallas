@@ -3650,3 +3650,13 @@
   intel3 | 138 / 1007 | 93 | 218.73 / 112 | ? / ? | -
   intel2 | 267 / 1007 | 60 | 59.90 / 112 | ? / ? | -
 - 2026-12-13 09:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-13 10:00 PST FLEET HOSTS TABLE 2026-12-13 10:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 373 / 1007 | 158 | 87.92 / 96 | ? / ? | -
+  epyc8 | 125 / 1007 | 154 | 187.38 / 96 | ? / ? | -
+  epyc9 | 140 / 1007 | 145 | 194.75 / 96 | ? / ? | -
+  epyc10 | 104 / 1007 | 122 | 153.33 / 96 | ? / ? | -
+  epyc13 | 628 / 1007 | 746 | 55.87 / 96 | ? / ? | -
+  epyc14 | 129 / 1007 | 169 | 108.54 / 96 | ? / ? | -
+  intel3 | 119 / 1007 | 67 | 215.81 / 112 | ? / ? | -
+  intel2 | 421 / 1007 | 30 | 49.71 / 112 | ? / ? | -
