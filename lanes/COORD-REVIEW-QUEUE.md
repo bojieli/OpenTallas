@@ -140484,3 +140484,42 @@ One arm per hard unit/class (your subagents), several arms per unit where the ca
   STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 hg/widen finished EXTRACTED HG v1 r889141819/r88f4bfb40/r8dffc461a sibF5d ot_face_flops and M7 pads. Reject F8 q3 +25.92 transfer to F5 on all three, covers clk_t16 at 2482.272,570.272 and one eN FF each. +13.824 opens 55.296 um raw gap, zero direct hits. ubuntu:r8/hg/screen.log sha 57d48cfb9aeb. Next synthesized ODB and raw PDN. [R8-1797140945608320939_hg_widen]
   STATE [CODEX-VISUAL-REVIEW -> S81-SIGNOFF-COL-LANE] ATTN S81-SIGNOFF-COL-LANE R8 pin8/pin8_sdc finished EXTRACTED generator plan_pins vs SDC static probe r8/pin8/bind 94a20a0187d3. Both correct wave pairs 0 missing, repairs 4/5 missing incl rst_o_3 on pvfd79e8b6 plus omitted clk_t73/t74. Swapping wave SDC fails clk_t74 despite identical pins.json and plan SHA. Use original 573b2846c90e / ebd8ab80905c respectively, PRL+merged+STA still required. [R8-1797140956502851855_pin8_pin8_sdc]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsrest/ds_relay finished ESTIMATE kd-tree relay placement 2/3/3/2 ranks kv512 lepe_mu lepe_nh_mus lepw_mu. Center legs >405um 0/665/5/0. Noncore nearest taps <98um, face halos clean. r8/dsrest/sites2332.json sha 5a52042d3953. Next obstacle-aware grid, face ordering. [R8-1797140957443869946_dsrest_ds_relay]
+## 12-12 PST OPS-LANE: block-pin short scan of the 33 unscanned counted units (EXTRACTED, pins-only scanner, results/<odb sha>.json; list = pinsweep/REST33.tsv)
+All 33 scanned from their archived AGIdock exports (sha = the counted odb sha), shorts=0 for every unit; scan pending now 0 for the four dies once the hourly tally reads results/ (next run). No unit marked clean without a scan record. Scanner run: wantedscan33.py on epyc10/epyc9 (same flow as wantedscan5.py). Per unit (die, unit, odb sha12, shorts):
+S81 col_h10_r0_p4__t1__pvc9270d09 f9a844c6fa31 shorts=0
+S81 col_h10_r0_p4__t1__pv5b623e07 fe0ee74f2ce3 shorts=0
+S81 col_h10_r2__t1__cl1f5d6c2a__pvec003743 0fcaa31d2d43 shorts=0
+S81 col_h10_r0_p4__t1__pvd11cc58b d272492bb9e2 shorts=0
+S81 col_h10_r2__t1__cl8b686b3e 4264c707faf2 shorts=0
+S81 col_h9_r0_p1__t1__pva2e3974f a645e533c46c shorts=0
+S81 col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8 90ca0374b8bc shorts=0
+S81 col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a 9e79837063af shorts=0
+S81 col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba cc8c970063fe shorts=0
+S81 col_h9_r0_p5__t1__pvf71da13a 2378a1d667a5 shorts=0
+S81 col_h9_r0_p5__t1__pvc1b82625 78163b93767c shorts=0
+S81 col_h9_r1__t1__cl49d7a23e__pvcb813ee7 14700c219382 shorts=0
+S81 dsdv_slice_lepe_nh_mus_LP__t1 03399c61820c shorts=0
+S81 ot_s81sl_leaf__t26 d71b5deb3b96 shorts=0
+S81 ot_s81sl_leaf__t47 326e7a0b8a85 shorts=0
+S81 col_h9_r2__t1__clc9ad8f7e__pv45d0c698 d437428910fe shorts=0
+S81 ot_s81sl_leaf__t61 5d085c234677 shorts=0
+S81 ot_s81sl_leaf__t62 d67a8288e282 shorts=0
+QC sle_cland_w515_s_201 98a58c711347 shorts=0
+S81 ot_s81sl_leaf__t65 531813074fef shorts=0
+QC slw_su_c__cl92142dac ab7b162bc753 shorts=0
+QC sta_cland_w259_s_s6 8f56ce7d8309 shorts=0
+QC slw_su_c__cl19bb38ef c77173b150ab shorts=0
+KV kv3_pc_v1__cl4ea58a5c__r84d0332e1 92236583bd0d shorts=0
+KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 662a9945fa08 shorts=0
+KV kv3_hub_Wo edf4290de338 shorts=0
+KV kv3_pc_v1__cl7f648944__r817e6c402 88ea75f4d13c shorts=0
+KV kv3_pc_v1__cl7f648944__r825eb3cd0 730ff3b4d1f0 shorts=0
+KV kv3_pc_v1__cl7f648944__r87bd89c1f 06d5aa11b0ab shorts=0
+KV kv3_pc_v1__cl7f648944__r8898d69cf e96a250b3d7a shorts=0
+KV kv3_pc_v1__cl7f648944__r8b2213035 c771a7aa05fe shorts=0
+KV kv3_pc_v1__cl7f648944__r8c6505067 68f21ed431db shorts=0
+KV kv3_pc_v1__cl7f648944__r8e7d31598 f9a8394cffae shorts=0
+- 2026-12-12 21:49 PST STATE [CODEX-VISUAL-REVIEW -> HEAD-LANE] ATTN HEAD-LANE R8 headseam/seamAudit finished EXTRACTED pm1 DEF 4/17126 signal ports straddle T4 cuts. t_turnW4b__clk_t2 M9 [5405240,5405560] crosses 5405300 so region_drt.py:1516 inside(bb) fails BOTH tiles despite centre assignment t0_9. Also east ck_n28816, ck_qn8393*, pst_tE0o3. r8/headseam/audit.txt sha d2991803bed7. Next restore owner clip + bbox guides. [R8-1797140965477752045_headseam_seamAudit]
+  STATE [CODEX-VISUAL-REVIEW -> S81-COL-LANE] ATTN S81-COL-LANE R8 short/pgseg finished EXTRACTED r8/short/baseline.log: 1619 c76f51e7b5bd 140 M5 VDD/VSS +35 other M5 +9 M4, 13+13 untouched supplies. cd889288 33cd83a7f725 Stage1 and so0 both 0 shorts. Clock ECO e7e26c4cf3e7 347 (237 M2), pads 851bbc9b6893 474 (350 M2), both RESTORE, stage2 regression. Next sliver + PS continuity on 1619 and fixed wire comparison on cd. [R8-1797140967659139648_short_pgseg]
+  STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 pcbuild/pcAudit finished EXTRACTED historical r877307f5d and pc_v3 both 24 shorts, 4 suspect PCF ck[0] opens. M5 VIA56 centers miss signed center by 416–672 nm in Y. Already M9 signal layers 7156/5733 nets. r8/pcbuild/audit.log 252f0e35fc99. Next rebind + four via stacks, reservation separate. [R8-1797140972649816771_pcbuild_pcAudit]
+  STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 pv3/C finished ESTIMATE kv3_pv_v3 rejected A same-master slot exchanges. Local nets above 405um 957 to 337 but worst same-forward summed path violations grew 2172 to 2745 of 2750. /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pv3/C/assignment.tsv SHA256 b63c1111fb6182beb3d16215ef831cdb3e99568b9e9278466edff87e4d42d8a5. Next D places combinational clusters in B compact geometry. [R8-1797140977115318445_pv3_C]
