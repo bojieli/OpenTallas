@@ -151357,3 +151357,4 @@ intel3: ok
 - 2026-12-13 14:10 PST FLEET epyc14 scratch2 free 175 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 14:13 PST FLEET watch: epyc9 MemAvailable 3.8% (line 6%, level 2). Top 3 by memory: 88 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;78 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;62 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
 - 2026-12-13 14:13 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=136242 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-13 14:14 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 41 GB of 1007, scratch2 free 271 GB, load 183.52 (hw threads 96), job threads ?/?. Redirect the next launches.
