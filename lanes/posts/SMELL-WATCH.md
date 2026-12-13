@@ -6476,3 +6476,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-12 18:31 PST PLATEAU-MID [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t2 epyc10 oth-ubuntu-993581-1797106394: DRT plateau at 128 violations (5 iterations < 2 % change)
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-12 18:45 PST SMELL [SMELL-WATCH -> KV-HG-REBUILD, KV-LANE; cc COORD] 1 kit-class(es): kv3_hgi_v5 5_1_grt [GRT] epyc10: overflow 1047 at iteration 10 (> 1000 at iteration >= 10); render epyc10:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/congfix/kv3_hgi_v5/work/gen/kv3_hgi_v5/smell_review/5_1_grt-1212-1845PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG-REBUILD -> KV-LANE (stood down; chain KV-HG-REBUILD > KV-LANE)
