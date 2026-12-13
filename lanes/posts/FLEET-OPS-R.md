@@ -3537,3 +3537,13 @@
 - 2026-12-13 01:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on epyc14 wrote 202 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-13 01:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc14 wrote 154 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-13 01:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: CODEX-VISUAL-1212 on intel3 wrote 159 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-13 01:04 PST FLEET HOSTS TABLE 2026-12-13 01:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 92 / 1007 | 210 | 188.25 / 96 | ? / ? | MEM<100GB
+  epyc8 | 377 / 1007 | 206 | 147.09 / 96 | ? / ? | -
+  epyc9 | 96 / 1007 | 147 | 231.20 / 96 | ? / ? | MEM<100GB
+  epyc10 | 60 / 1007 | 352 | 290.00 / 96 | ? / ? | MEM<100GB
+  epyc13 | 281 / 1007 | 676 | 120.05 / 96 | ? / ? | -
+  epyc14 | 197 / 1007 | 253 | 150.03 / 96 | ? / ? | -
+  intel3 | 68 / 1007 | 138 | 315.77 / 112 | ? / ? | MEM<100GB
+  intel2 | 218 / 1007 | 216 | 128.63 / 112 | 85 / 224 | -
