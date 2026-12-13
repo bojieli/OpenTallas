@@ -4897,3 +4897,4 @@
 - 2026-12-13 01:50 PST FLEET epyc14 MemAvailable 68 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 01:50 PST FLEET watch: epyc14 MemAvailable 6.9% (line 10%, level 1). Top 3 by memory: 75 GB /dpkit-kv3_hg_v1__r889141819-3456336 paused=false oth-ubuntu-3455484-1797135897;61 GB /otc-3499164-12349 paused=false oth-ubuntu-3498325-1797136068;58 GB /dpkit-svc_hi_dsdv_svc_pvso_entry__t1-3378078 paused=false oth-ubuntu-3377941-1797135560; No action by me.
 - 2026-12-13 01:50 PST FLEET epyc14 scratch2 free 220 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 01:51 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 124 GB, load 238.07 (hw threads 96), job threads ?/?. Redirect the next launches.
