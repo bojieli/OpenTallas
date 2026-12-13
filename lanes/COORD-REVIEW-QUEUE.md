@@ -150843,3 +150843,4 @@ Conclusion: SIGNED-EXCLUDE line 8 is not cleared by a406e9d4; keep it (this data
   NO-PROGRESS epyc14 slw_su_c__cl92142dac STAGE1_ADVISORY stage 22.5 h job 22.5 h: no new meaningful log line for 14.2 h; last: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 8.5 h job 11.7 h: no new meaningful log line for 8.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel3 gen 3_5_place_dp stage 6.8 h job 6.8 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-13 11:53 PST FLEET epyc8 scratch2 free 203 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
