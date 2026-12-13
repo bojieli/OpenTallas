@@ -147592,3 +147592,4 @@ Replication outlook per die (ESTIMATE, on the EXTRACTED facts above):
 - The v7 identification query on epyc9 waits for memory (ot-heavy, 40 GB).
 - pv_v3 / pv_v6 / pv_v12 private kits: not copied yet. Next after these two settle, on epyc8 if free disk after launch stays >= 70 GB (113 GB free now).
 - 2026-12-13 04:19 PST STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 hg/tracer8dffc461a finished EXTRACTED kv3_hg_v1__r8dffc461a 64-level traceback supersedes prior truncated 5-level tally, 3_place FT designed 1348 found 1348 exact 309 peak shift 1.62 ASTK designed 1046 found 1046 exact 12 peak shift 1.62 13196 13196 389.522 0 traced/expected/peak/over405. ubuntu:r8/hg/T/kv3_hg_v1__r8dffc461a/result 83f9711a7201fd39. Check CTS and GRT independently. [R8-1797164364697525563_hg_tracer8dffc461a]
+- 2026-12-13 04:20 PST FLEET epyc8 disk 04:20 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
