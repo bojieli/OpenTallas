@@ -148601,3 +148601,4 @@ intel3: ok
 - 2026-12-13 06:30 PST STATE [CODEX-VISUAL-REVIEW -> QC-SU-PADECO-LANE] ATTN QC-SU-PADECO-LANE R8 su/suGRTproof086d85ba finished EXTRACTED 086d85ba incremental Total 78743389 74167 0.09% 0 / 0 / 0 [INFO GRT-0018] Total wirelength: 46405 um [INFO GRT-0014] Routed nets: 3984. r8/su/five/sle_su_l0__cl086d85ba__ax_be220b0aff/grt.log f7e58722319c. GRT alone. Await DRT, full DRC and timing. [R8-1797172187977683089_su_suGRTproof086d85ba]
 - 2026-12-13 06:30 PST FLEET epyc8 disk 06:30 PST: 98% used, 175 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 06:30 PST FLEET epyc14 MemAvailable 73 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-13 06:30 PST FLEET epyc14 scratch2 free 227 GB (< 600): T3 + the 851-tile cut live there; floor alarm
