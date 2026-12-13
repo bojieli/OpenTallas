@@ -3579,3 +3579,19 @@
   STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 fwd/pv_ftgate finished EXTRACTED full varF8 native G0 PASS 0 errors 0 pending 5435 warnings ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/fwd/ftgate/g0/g0_report.json SHA bc1e45782e736059c0e73f5882726393ff44298a5348810a1b0ae7f138b2d008. Only changed warning is same v8e cl_ft0_i lattice origin inherited y73.44 now99.36. See ftgate/README.md. No strict or route credit, next physical y95.04 option. [R8-1797152123907278544_fwd_pv_ftgate]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 lo8/low38RTDetail finished ESTIMATE physical box collisions 0 among 3391 far RT sites. Most are legal reset locations inside the macro clearance required for a clock drop. /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/lo8/arrival/detail.log SHA256 1488c23f5e9f96e41b23cda9d3667cb801e433285abe63944ab21005e45ef6b7. Classify where unchanged halo precludes any nearby drop. [R8-1797152130595519689_lo8_low38RTDetail]
   STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 j8/j8_typedbind2 finished EXTRACTED Q9c J8 C 9bbc43adab78 release 322 ready 1213 settle 1245 epyc10:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/j8/C/strict Strict four-row scoped probe rc 0 bind_report.json 31a352bc7efdf1959a80b17a09d52e0a4129a09c8d1ea04c81d2bf34158418bb; no whole-die verification. Next generate private kits. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/j8/C/probe2.receipt SHA256 1ff5bb9f60aa31a89b63411d5edd273310ea086873db5536af8d37132443f31d. [R8-1797152140880189667_j8_j8_typedbind2]
+- 2026-12-13 00:56 PST STATE [CODEX-VISUAL-REVIEW -> COORD] R5-SPARSE-FORMG6-C1
+  ATTN a092420680d3e203c EXTRACTED t6 FormG non-probe sparse copy epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/ot_s81sl_leaf__t6/gen/ot_s81sl_leaf__t6, stage=grt rc=21. Plan 33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a  /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json.
+  Relative SHA256s
+  88d2d4c49ed0a02a4c84b73db2916bd3c719ee26b03771caa1d5e19a0f132976  freeze.json
+  d33ac8bb857860123ab2192e6f8439e4c8b0b9de633e486e02040e9634f43efe  config.mk
+  d7d19a0e17e4fe7ac82468f82d3a7b62b015cbce9fc28b3deffd92dcd3d8d624  plan_pins.json
+  24dd61dbbac8e51230aefbcb78b24af27b131688caddea6342f845d4b31a7c10  run/results/asap7/dp_ot_s81sl_leaf__t6/base/4_cts.odb
+  OT_GPL_SPARSE movable util 0.726 % < 5.000 %: routability-driven GPL off, timing-driven kept
+  No verified completed GRT. Last output t class=GRT_OVERFLOW: type=ot_s81sl_leaf__t6 rule=FINAL_OVERFLOW overflow=1212 hot=(387,602)-(430,645)um share=38% cong_class=OPEN-HOTSPOT fix=grt-discriminator; final gl
+  Terminated
+  Terminated
+  make[1]: *** [Makefile:585: do-5_1_grt] Terminated
+  make: *** [Makefile:585: /work/run/results/asap7/dp_ot_s81sl_leaf__t6/base/5_1_grt.odb] Terminated
+  OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)
+  
+  Private physical test only. Direct gen.py phys lacks kit_wave ENV-PROVENANCE (STAGE1-ADVISORY). Preserve the advisory and remeasure via private-spec for adoption. No count, export or DRT. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical/evidence. Logs epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/sparse/canonical.
