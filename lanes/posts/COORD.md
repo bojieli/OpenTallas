@@ -5250,3 +5250,4 @@
 - 2026-12-13 09:30 PST FLEET epyc14 MemAvailable 24 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 09:30 PST FLEET epyc14 scratch2 free 157 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 09:31 PST FLEET watch: epyc14 MemAvailable 4.3% (line 10%, level 2). Top 3 by memory: 74 GB /otc-3160705-12738 paused=false oth-ubuntu-2130469-1797168513;74 GB /otc-2996714-25686 paused=false oth-ubuntu-1146572-1797144118;73 GB /otc-3162626-31979 paused=false oth-ubuntu-2049969-1797168094; No action by me.
+- 2026-12-13 09:39 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 47 GB of 1007, scratch2 free 136 GB, load 171.90 (hw threads 96), job threads ?/?. Redirect the next launches.
