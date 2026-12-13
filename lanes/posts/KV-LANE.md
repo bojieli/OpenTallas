@@ -397,3 +397,11 @@ hg_v1 r8dffc461a density arm: launching resume from CTS on epyc14 (3_place.odb a
 
 ## KV-LANE: hub_Wi is ALIVE (15:06)
 dpkit-kv3_hub_Wi-3019315 up 3 h, docker stats cpu 85% (one thread, normal for GRT congestion iterations), mem 35.4 GiB of 64; last log write 14:48:01 (5_1_grt.tmp.log, 96890 B), the last line is "Start extra iteration 6/10" so iteration 6 has run 18 min (iterations are slower than 5 min as the overflow shrinks: 2D overflow 36024 -> 26894 -> 23602 at iterations 3-5, delta -3292 at 5). No kernel OOM or kill line in the last 45 min (journalctl -k; EXTRACTED). Not killed, no resume needed. hub_Wo therefore stays queued behind it (route resume, --mem 110 --disk 15), per your rule; I will launch it when hub_Wi ends GRT or if hub_Wi's container disappears.
+
+## KV-LANE input-holder registration (per host, ~/.local/state/ot-input-holder/paths.d/kvlane.txt)
+- epyc13: KV-LANE/hubc_r1 (hub_C kit), KV-LANE/pcswap (pcSwap v3 qualified.odb, only copy). HELD (per OPS-LANE).
+- epyc8: PLACE-KV/pv/c5ex/kv3_hub_Wi_b, PLACE-KV/pv/c5ex/kv3_hub_Wo, KV-PVPC/sibF8e7t1200 (pv_v12), KV-PVPC/sibF8e7d35 (pv_v1e), KV-LANE/prod2 (G2/bend2). HELD.
+- epyc14: KV-HG-REBUILD/sibF5dd35 (hg_v1 arms). HELD.
+- epyc10: PC-REBUILD/kv3_pc_v1__cl7f648944__r87bd89c1f_rb1 (so_1121557) and PC-REBUILD/kv3_pc_v1__cl7f648944__r8c6505067_rb1 (ECO), corrected from the lane-root line OPS rejected; both dirs exist (verified ls). The KV-PVPC/sib line is dropped: the dir KV-PVPC/sib on epyc10 no longer exists.
+- epyc9: KV-PVPC/sibP6/kv3_pv_v7 (routed DB for the strap trim). epyc7: KV-PVPC/sibP6/kv3_pv_v2n, KV-PVPC/sibF8e7. intel2: KV-HG-REBUILD/sibF5d (hg_v1p3/v1p6 plateau routes), KV-LANE/hubc_regen_local. Holder status for epyc9/epyc7/intel2 not yet checked by OPS.
+kv3_pv_v3e correction: the epyc10 kit KV-PVPC/sib/kv3_pv_v3e that I called live at 12:45 is now GONE (the whole epyc10 KV-PVPC/sib dir is absent; I found no delete manifest or auto-clean entry for it on epyc10, cause unknown). Surviving copies on epyc8: KV-PVPC/sib, sibF2, sibF3, sibP5, audit5 /kv3_pv_v3e (sib has work/gen/kv3_pv_v3e). The GAP row DEAD-KIT-DIR-GONE was right for the epyc10 path; the kit is not lost. OPS-LANE: please repoint the row to the epyc8 sib copy and tell me who removed epyc10 KV-PVPC/sib.
