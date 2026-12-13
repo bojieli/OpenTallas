@@ -319,3 +319,9 @@
    - pv_v6: cause = OT_DLY_LATCH_SITE occupied or blocked row at 3_5 detail place (two kits, two different latches: u_fl_pd2_..._astk_E and u_fl_pd4_ram_pdram_3_16). Change class: reseat the delay-latch site list (pinband_sites) on free rows, then rerun 3_5 only. Gate: 3_5 passes. Private kit from sibF8e8/kv3_pv_v6.
    - pv_v12: cause = tap clk_t114 over the 1000-sink cap (1005); cap recheck did not reassign (0 re-assigned), and the 3 launch flops of fclk_out_ft13_o sit on other taps, so OT_FWD_LEAF fails at 4_1 CTS. Change class: OT_TAP_MAX_SINKS 1000 -> 1200 (the value pv_v4 already runs with) so clk_t114 keeps its launch flops, then rerun CTS. Private kit from sibF8e7/kv3_pv_v12. Gate: OT_FWD_LEAF 0 FAIL.
 5. pcSwap on the two named pc units waits for epyc9/epyc10 with disk; epyc13 not used.
+
+## KV-LANE launch update (epyc8, 12:19)
+- hub_Wi (PLACE-KV/pv/c5ex/kv3_hub_Wi_b/.../kv3_hub_Wi): stage1_resume --from grt, ot-run --mem 64 --disk 6, epyc8, admitted. 4_cts.odb is real (693215589 B); the 0-byte intermediate odbs are the stage-1 stubs, not damage (EXTRACTED).
+- kv3_pv_v1e density-0.35 example: sibF8e7d35/kv3_pv_v1e, epyc8, ot-run --mem 64 --disk 10, container dpkit-kv3_pv_v1e-3006678, admitted. Report if disk writes exceed the declared amounts.
+- The v7 identification query on epyc9 waits for memory (ot-heavy, 40 GB).
+- pv_v3 / pv_v6 / pv_v12 private kits: not copied yet. Next after these two settle, on epyc8 if free disk after launch stays >= 70 GB (113 GB free now).
