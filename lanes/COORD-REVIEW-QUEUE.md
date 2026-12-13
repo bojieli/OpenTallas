@@ -138560,3 +138560,4 @@ intel3: ok
 - 2026-12-12 18:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-12 18:18 PST DONE 18:17 hourly: 639 any / 495 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-12 18:18 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 200 GB of 1007, scratch2 free 587 GB, load 172.35 (hw threads 96), job threads 200/192. Redirect the next launches.
+- 2026-12-12 18:20 PST FLEET epyc8 disk 18:20 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
