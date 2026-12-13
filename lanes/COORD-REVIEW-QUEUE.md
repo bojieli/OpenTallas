@@ -149861,3 +149861,4 @@ intel3: ok
 - 2026-12-13 08:29 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
 - 2026-12-13 08:29 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.34 avg60=0.45; load 72.75
 - 2026-12-13 08:30 PST FLEET epyc8 disk 08:30 PST: 98% used, 178 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 08:30 PST FLEET epyc14 scratch2 free 165 GB (< 600): T3 + the 851-tile cut live there; floor alarm
