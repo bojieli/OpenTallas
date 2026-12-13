@@ -151429,3 +151429,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-13 14:25 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 269 GB, load 178.37 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 14:25 PST FLEET bigproc epyc7 14:25 PST: BIG pid 3057903 ppid 3048538 PSS 39.0 GB cgroup /user.slice/user-1000.slice/session-5048980.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t57/chain/p3_fstart.json --out /sr | parent: bash ../tools/bind_unit.sh t57 ot_s81sl_leaf__t57 /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t57/chain/p3_fstart.json (outside ot-run; reported only, nothing stopped)
