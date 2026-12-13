@@ -138073,3 +138073,46 @@ Lanes used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, Codex trac
 - 2026-12-12 16:16 PST PLATEAU-ACT [PLATEAU-ACT -> S81-WIDEN-BIND, S81-LANE; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): ot_s81sl_leaf__t26 epyc10 oth-ubuntu-1035979-1797096849: DRT flat but low (1 violations, best fell 0.0 % (< 5 %) over the last 18 iterations (3.0 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now; ECO-HANDOFF (report-only, auto at <= 20 violations): would arm QC-DRT-ECO waiter.sh ot_s81sl_leaf__t26 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t26/kit/gen__s2r1/ot_s81sl_leaf__t26 epyc10; ECO stops after ONE attempt gaining < 5 % (P-ECO-NO-GAIN) and the type returns to the die integrator as a structural row; ECO-HANDOFF armed: waiter ot_s81sl_leaf__t26 on epyc10. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] S81-WIDEN-BIND -> S81-LANE (stood down; chain S81-WIDEN-BIND > S81-LANE)
 - 2026-12-12 16:16 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst slw_su_c__cl19bb38ef 14421: port:x_su_l1_p1_i -> u_cland_x_su_l1_p1_i/u_ring.dch.sd_c 485.1 um); tap skew>=100 ps in 1. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-12 16:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-12 16:17 PST ORPHAN-WATCH 599 process(es) older than the age limit, ppid 1, lane silent > 12 h on the hub (REPORT ONLY, nothing killed):
+  - epyc8 pid 430363 738 h lane explorer-2 (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8767
+  - epyc8 pid 2521826 730 h lane vl3-svcstn (last post never): bash -c mkdir -p /srv/opentallas-scratch2/claude/s88 && scp -q -o ControlPath=none epyc2:/srv/opentallas-scrat
+  - epyc8 pid 501642 687 h lane explorer-2-work (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8791 --bind 
+  - intel2 pid 3852421 624 h lane tools-converge (last post never): python3 -u /srv/opentallas-scratch2/claude/tools-converge/failure_context_1116/watch_HG1A_PGR1_D3_gen_review_h
+  - intel2 pid 2929757 620 h lane kv-hub-wo (last post 562 h ago): bash -c until grep -q "RAN on" ~/tmp/kv-hub-wo-proof.out && ssh epyc10 "test -s /srv/opentallas-scratch2/claud
+  - epyc8 pid 3525735 493 h lane explorer-store-r1 (last post 61 h ago): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python3 -I server.py --port 8771 --bind 127.0.0.1
+  - intel2 pid 2497142 466 h lane s81-leaf-j9 (last post 455 h ago): bash /srv/opentallas-scratch2/claude/s81-leaf-j9/lec_chain.sh
+  - epyc8 pid 1522613 416 h lane QC-DRT-TAIL (last post 401 h ago): bash -c cat > /srv/opentallas-scratch2/claude/QC-DRT-TAIL/replay_fe/probe.tcl; cd /srv/opentallas-scratch2/cla
+  - intel2 pid 2303991 270 h lane DIE-INTEG-1201 (last post 262 h ago): bash -s
+  - epyc10 pid 1873687 228 h lane SVC-SCHED (last post 206 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
+  - epyc10 pid 3843607 227 h lane SVC-SCHED (last post 206 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+  - epyc10 pid 594631 226 h lane SVC-SCHED (last post 206 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; f="sx_arms_fix.log sx_arms_L.log rs_R_fix_L.lo
+  - epyc7 pid 432477 226 h lane S81-MDRC-R3 (last post 224 h ago): bash -c W=/srv/opentallas-scratch2/claude/S81-MDRC-R3/nnfd; until grep -qE "NNFD_DONE|rc [1-9]|Error|Traceback
+  - epyc7 pid 559313 226 h lane S81-MDRC-R3 (last post 224 h ago): bash -c W=/srv/opentallas-scratch2/claude/S81-MDRC-R3/nnfd; until grep -qE "NNFD_DONE|rc [1-9]|Error|Traceback
+  - epyc9 pid 3740386 220 h lane PG-AUDIT (last post 189 h ago): python3 driver.py epyc9
+  - epyc13 pid 1848422 220 h lane PG-AUDIT (last post 189 h ago): python3 driver.py epyc13
+  - intel2 pid 3020164 217 h lane S81-CALVIEW (last post 211 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 3670093 216 h lane S81-CALVIEW (last post 211 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 3679390 216 h lane S81-CALVIEW (last post 211 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; p=""; while true; do o=$(ssh -n -o ControlPath=none e
+  - intel2 pid 59619 216 h lane S81-CALVIEW (last post 211 h ago): bash -c A=/srv/opentallas-scratch2/claude/S81-CALVIEW/A; while true; do o=$(ssh -n -o ControlPath=none epyc8 "
+  - epyc9 pid 2210615 212 h lane PG-AUDIT (last post 189 h ago): bash -c cd /srv/opentallas-scratch2/claude/PG-AUDIT/island/out/eco93e553f5; until [ -s uf.txt ] && ! pgrep -f 
+  - epyc13 pid 674599 210 h lane LEAF-VIEWEOL (last post 205 h ago): bash -c until ! pgrep -f "LEAF-VIEWEOL/tool/drc.tcl" >/dev/null; do sleep 20; done; cd /srv/opentallas-scratch
+  - epyc10 pid 1390676 210 h lane SVC-SCHED (last post 206 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^LXRES|L
+  - epyc13 pid 2909389 209 h lane CONG-ARCH (last post 202 h ago): bash -c while pgrep -f "git -C /srv/opentallas-scratch2/claude/CONG-ARCH/CI-LEAF/wt checkout" >/dev/null; do s
+  - epyc13 pid 3040481 209 h lane PHYSLOOP (last post 195 h ago): bash -c R=/srv/opentallas-scratch2/claude/PHYSLOOP/cong; while pgrep -f "physloop-cong/nothing" >/dev/null || 
+  - epyc13 pid 3456145 208 h lane CONG-ARCH (last post 202 h ago): bash -c D=/srv/opentallas-scratch2/claude/CONG-ARCH/CI-LEAF; until grep -q "plan seed=3" $D/bench/out_kit_firs
+  - epyc10 pid 3495826 208 h lane NETPIPE (last post 187 h ago): bash -c R=/srv/opentallas-scratch2/claude/NETPIPE/FLOW/smoke2/cbn_q00__cl622f65d2_np_1bed778d; K=$R/cbn_q00__c
+  - epyc10 pid 3700705 208 h lane NETPIPE (last post 187 h ago): bash -c cd /srv/opentallas-scratch2/claude/NETPIPE/TOOL; while ! grep -q "^rc=" out_post3/run.log 2>/dev/null;
+  - epyc9 pid 2366073 208 h lane NETPIPE (last post 187 h ago): bash -c while pgrep -f 'np_rep.sh /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/reptest' >
+  - epyc9 pid 2426410 208 h lane NETPIPE (last post 187 h ago): bash -c while pgrep -f '[n]p_rep.sh /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/reptest'
+  - epyc9 pid 2481758 208 h lane NETPIPE (last post 187 h ago): bash -c while pgrep -f '[n]p_rep.sh /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/reptest'
+  - epyc9 pid 2535602 208 h lane NETPIPE (last post 187 h ago): bash -c while pgrep -f '[n]p_rep.sh /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/reptest'
+  - epyc7 pid 4110317 204 h lane PG-AUDIT (last post 189 h ago): python3 /home/ubuntu/.local/bin/ot-run --mem 8 --threads 2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/rebu
+  - epyc7 pid 2331617 203 h lane PG-AUDIT (last post 189 h ago): python3 /home/ubuntu/.local/bin/ot-run --mem 14 --threads 2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/reb
+  - epyc7 pid 2887875 202 h lane PG-AUDIT (last post 189 h ago): python3 /home/ubuntu/.local/bin/ot-run --mem 14 --threads 2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/reb
+  - epyc7 pid 2704797 192 h lane PG-AUDIT (last post 189 h ago): python3 /home/ubuntu/.local/bin/ot-run --mem 14 --threads 2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/reb
+  - epyc7 pid 2705056 192 h lane PG-AUDIT (last post 189 h ago): python3 /home/ubuntu/.local/bin/ot-run --mem 14 --threads 2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/reb
+  - epyc10 pid 564035 190 h lane PV-JSRC (last post 190 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
+  - epyc7 pid 1985335 186 h lane TOOL-SINKLAT (last post 184 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
+  - epyc7 pid 2273490 185 h lane TOOL-SINKLAT (last post 184 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-12 16:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 7 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s5_sc2_leaf_dn0, qwen_compute/sle_cland_w2_e_200, qwen_compute/sle_cland_w515_s_200, qwen_compute/sle_cland_w515_s_201, qwen_compute/sle_cland_w517_n_200, qwen_compute/sle_cland_w765_e_200, qwen_compute/sle_cland_w767_e_200
