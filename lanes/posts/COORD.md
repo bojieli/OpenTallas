@@ -5439,3 +5439,5 @@
 - 2026-12-13 15:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 180G; epyc14 98% 167G; epyc9 97% 255G; epyc10 98% 174G; epyc7 98% 152G; intel3 99% 55G;
 - 2026-12-13 15:26 PST FLEET bigproc epyc10 15:26 PST: BIG pid 3883065 ppid 3880030 PSS 31.5 GB cgroup /user.slice/user-1000.slice/session-3887312.scope cmd: python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t3/p3_fstart.json --out /srv/opent | parent: bash ../tools/bind_unit10.sh t3 ot_s81sl_leaf__t3 /srv/opentallas-scratch2/claude/S81-T9-BIND/rows/t3/p3_fstart.json (outside ot-run; reported only, nothing stopped)
 - 2026-12-13 15:28 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 167 GB, load 153.71 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 15:30 PST FLEET epyc8 disk 15:30 PST: 98% used, 180 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 15:30 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
