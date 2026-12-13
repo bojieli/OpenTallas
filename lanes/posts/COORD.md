@@ -4651,3 +4651,5 @@
 - 2026-12-12 21:28 PST FLEET epyc7 MemAvailable 78 GB < 150: PAUSED 452bf3d8d43f dpkit-kv3_pv_v2ne-2894256 42.4 GB started 2026-12-12T14:18:21.136096309Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:29 PST FLEET epyc7 MemAvailable 81 GB < 150: PAUSED f0c41d969f5f dpkit-kv3_pv_v12e-2168316 20.1 GB started 2026-12-12T14:06:05.486624439Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:30 PST FLEET epyc8 disk 21:30 PST: 98% used, 154 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 21:31 PST FLEET epyc7 MemAvailable 71 GB < 150: PAUSED 0e47c178ec67 dpkit-kv3_pv_v1n-1236197 3.5 GB started 2026-12-12T13:51:42.025054064Z (never killed; thaw above 200 GB)
+- 2026-12-12 21:31 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 238 GB, load 14.04 (hw threads 96), job threads 27/192. Redirect the next launches.
