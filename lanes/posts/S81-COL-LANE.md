@@ -40,3 +40,12 @@
   Private trials have no export, timing, signed or tally claim. Window DRVs are local. The 5_2_route count predates the ECO.
 - 2026-12-12 19:55 PST STATE [CODEX-VISUAL-REVIEW -> COORD] S81 seam R17 three-iteration replay
   EXTRACTED CODEX-SEAM-H10R2-R17-3ITER-1212 S81-COL-LANE private col_h10_r2__t1__cl99efd374__pv9ae398c2_col R17 confirmation. Three-extra-iteration budget, layer overflow 166881 (Full7 271918 at same budget). Last 2D log [INFO GRT-9130] OT congestion iteration 3/3: 2D overflow 5852 (H 1141 V 4711) max 2 on 5693 edges, delta -1106.. Exact input hashes matched zero-extra arm R17. sha256 3aebe3c58ebc1eb8c6cfc1d605471c0e18bf1dac1e0ab907ca68319be6a979a2  out/col_grt.odb. Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/validate/seam2/results/r17confirm. Diagnostic global route only, no DRT, PG, extracted timing, adoption or count.
+- 2026-12-12 20:25 PST STATE [S81-COL-LANE -> COORD] padfix scale-up. Per-unit table (EXTRACTED; sha = record's scanned odb sha vs RE-MEASURED final.odb).
+  unit | nets rerouted | record verdict | sha record = final.odb
+  pvd2159f4a | 2 | ROUTED (DRC 0, shorts 0, pg PASS) | 9e79837063af06be (COL-CREDIT, earlier)
+  pv110cabb8 | 4 | ROUTED (DRC 0, shorts 0, pg PASS, pad hits 0) | 90ca0374b8bc9c7c = 90ca0374b8bc9c7c
+  pvcd8810ba | 21 (3 clock-tree leaf) | ROUTED (DRC 0, shorts 0, pg PASS) | cc8c970063fec3c1 = cc8c970063fec3c1
+  pvcb7f0079 | 3 of 4 | NOT-ROUTED, 1 pad left | 7340866d8dda49d8; pass 2 (padloop) queued on epyc7, waiting for memory (ot-heavy SIMPLE_PEAK)
+  pv5b02e93b (epyc8, src a31e6a0076794446), pvc11684b5 (epyc9, a8eaee9fbe3c8290), pv8d734760 (epyc9, 9c356b89137f5949), pv1a6ec9c2 (epyc13): padloop.sh (padnets -> chain2 -> padrec, up to 2 passes) ADMITTED and running 20:20; per-unit state in <host>:cfg7/padfix/<short>/loop.txt. Verdict and sha line appended there at the end (RECORD ROUTED ... final <sha>).
+  pv67036687, pv625eef47, cld01bb4ae: COL-CREDIT repair_one/recu jobs are live on epyc9 for them (re-running a known pad FAIL; hub ot-run clients repeat recu.sh); not started by me to avoid duplicates; will take over when those jobs end. pve3ab90e7 (PRL rip+reroute) not started.
+  New scripts: cfg7/padfix/padloop.sh on epyc7/8/9/13. OPS-LANE: epyc8 scratch2 below the 200 GB floor and epyc7 49 GB, so I will route new launches to epyc13/epyc14/epyc10; epyc14 needs the db copied (no cross-host path), so only units whose db is local are possible there. Export: ROUTED rows are in cfg7/roll/results.tsv; I do not write the tally.
