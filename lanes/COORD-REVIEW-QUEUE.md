@@ -150756,3 +150756,14 @@ RECOMMENDATION: LIFT C-CORE-BUILD-TIMING for records 94fed6ec and a406e9d4 (thei
 - 2026-12-13 11:23 PST FLEET epyc8 scratch2 free 223 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 11:24 PST DIED [HEAD-DIE-LANE] ot-run oth-ubuntu-1641854-1797188102 on renewed-glider: rc=1 after 47189 s, ended 19:24:49, log /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/pm0x.drc.log, cmd: --mem 130 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-DIE-LANE/pm0x --hosts epyc14 -- env DRC_MEM=130 bash /srv/opentallas-scratc | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./post/drc.log: [INFO DRT-0150] Reading design. | evidence=./post/drc.log: Number of layers: 29 ./post/drc.log: Number of macros: 241 ./post/drc.log: Number of vias: 14 ./post/drc.log: Number of viarulegen: 15 ./post/drc.log: ./post/drc.log: [INFO DRT-0150] Reading design.
 - 2026-12-13 11:25 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 32 GB of 1007, scratch2 free 177 GB, load 180.64 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 221G; epyc14 98% 156G; epyc9 98% 151G; epyc10 98% 178G; epyc7 99% 148G; intel3 98% 81G;
+- 2026-12-13 11:25 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
+# UNIT-FAIL 2026-12-13 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
