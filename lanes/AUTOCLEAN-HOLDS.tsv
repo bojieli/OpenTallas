@@ -141,3 +141,4 @@ DIE-S1-OTHERS/t3sb/chainSb/ck	DIE-ASSEMBLY	2026-12-12 13:58	COORD 12-12 FLEET-OP
 DIE-QC/qc8r	DIE-QC	2026-12-12 13:58	COORD 12-12 FLEET-OPS-R: whole qc8r tree (tiles, swap_ledger.tsv, kit/, tilecheck/, tc_all/, landrepair/, tcrepo/), all 6 hosts
 S81-INT-R3/formG/source_s81_formG2g_svcdsdv_t40row	F1-S81-SERVICE-FABLE	2026-12-13 01:06	COORD R57 item 7 (OPS-LANE 12-13): 81 GB hub source tree read by live run-items (svcdsdv kits, q9 rs__t1); lease until F1 and S81-SVC-DSDV-LANE confirm the kits are generated
 F1-S81-SERVICE-FABLE/q6c	F1-S81-SERVICE-FABLE	2026-12-13 01:06	COORD R57 item 7: q6c plan/bound copy (6.8 GB) read by live run-items
+count-archive-2/s81views_v20261110	OPS-LANE	2026-12-13	regenerated counted child views ot_s81_cfg7_seq and _bfp (COORD 12-13); kit_wave prov_view_sources point here
