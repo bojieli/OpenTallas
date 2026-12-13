@@ -4696,3 +4696,4 @@
 - 2026-12-12 22:03 PST FLEET epyc7 MemAvailable 90 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 22:05 PST FLEET epyc7 MemAvailable 76 GB < 150: PAUSED 137bf00e41d4 dpkit-cbf_q00_s2-2301298 4.2 GB started 2026-12-13T04:16:43.87170057Z (never killed; thaw above 200 GB)
 - 2026-12-12 22:05 PST FLEET epyc13 dirty 0 GB (> 20), D-state procs 89, IO pressure full avg10=5.28
+- 2026-12-12 22:06 PST FLEET epyc7 MemAvailable 92 GB < 150: PAUSED dcd63721d954 dpkit-svc_hi_dsdv_svc_rs__t3_rs-757384 54.1 GB started 2026-12-13T03:18:43.206684271Z (never killed; thaw above 200 GB)
