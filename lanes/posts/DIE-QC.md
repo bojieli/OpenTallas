@@ -654,3 +654,5 @@
 - 16:36 DIE-QC resumed the same 0 containers (free 1016 GB > 700)
 
 - 16:40 DIE-QC epyc14 scratch2 free 1014 GB, falling -1727 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+
+- 17:10 DIE-QC epyc14 scratch2 free 1007 GB, falling 13 GB/h, floor ETA 75 h; exported 2004 tiles, region.odb deleted 1164
