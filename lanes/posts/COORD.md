@@ -4667,3 +4667,4 @@
 - 2026-12-12 21:41 PST FLEET epyc7 MemAvailable 66 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:42 PST FLEET epyc7 MemAvailable 65 GB < 150: NONE no running non-HEAD-FIX, non-sign-off container (never killed; thaw above 200 GB)
 - 2026-12-12 21:42 PST FLEET epyc7 mem trace: MemAvailable 65 GB at 05:42:47Z
+- 2026-12-12 21:43 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 66 GB of 1007, scratch2 free 238 GB, load 5.14 (hw threads 96), job threads 2/192. Redirect the next launches.
