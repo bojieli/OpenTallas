@@ -4646,3 +4646,4 @@
 - 2026-12-12 21:23 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED f6b7ac122a5c dpkit-svc_hi_dsdv_svc_rs__t3-614223 38.2 GB started 2026-12-13T03:13:31.713901082Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:25 PST FLEET epyc7 MemAvailable 87 GB < 150: PAUSED 8f16e0e41742 dpkit-kv3_pv_v1-3880017 56.6 GB started 2026-12-13T02:30:39.80280019Z (never killed; thaw above 200 GB)
 - 2026-12-12 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 153G; epyc14 89% 811G; epyc9 94% 424G; epyc10 87% 988G; epyc7 97% 239G; intel3 92% 268G;
+- 2026-12-12 21:26 PST FLEET epyc7 MemAvailable 84 GB < 150: PAUSED 6ee2b1397d81 dpkit-kv3_pv_v3n-3880647 59.4 GB started 2026-12-13T02:30:32.067358338Z (never killed; thaw above 200 GB)
