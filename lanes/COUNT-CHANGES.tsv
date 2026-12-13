@@ -636,3 +636,5 @@
 2026-12-13 09:41 run 1213094110-5d26cb22	S81	ot_s81sl_leaf__t33	stage1 no signed no	stage1 yes signed no	new record / database d6c6ee205b1b
 2026-12-13 09:41 run 1213094110-5d26cb22	S81	ot_s81sl_leaf__t52	stage1 no signed no	stage1 yes signed no	new record / database d201d2c183ad
 2026-12-13 09:41 run 1213094110-5d26cb22	KV	kv3_hg_v1p3__r838481cd7	stage1 no signed no	stage1 yes signed no	new record / database 3b56dff4343b
+2026-12-13 10:12 run 1213101221-f6d7b82e	S81	col_h10_r1__t1__cld01bb4ae	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-CODEX-NO-LIFT]: col_h10_r1__t1__cld01bb4ae padfix record bda6bc54bd0d (S81-COL-LANE roll copy) is byte-identical (sha256 154534a97e677d50...) to the Codex private pad4/d01bb4ae database (DO_NOT_COUNT, no lift); exported by th
+2026-12-13 10:12 run 1213101221-f6d7b82e	KV	kv3_hg_v1p6	stage1 no signed no	stage1 yes signed no	new record / database a880334283f4
