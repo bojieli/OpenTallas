@@ -138051,3 +138051,4 @@ Lanes used for assignment: KV-LANE, S81-LANE, QC-HEAD-LANE, OPS-LANE, Codex trac
   epyc14 | 194 / 1007 | 152 | 30.24 / 96 | 27 / 192 | -
   intel3 | 333 / 1007 | 330 | 103.79 / 112 | 113 / 224 | -
   intel2 | 321 / 1007 | 473 | 153.31 / 112 | 146 / 224 | -
+- 2026-12-12 16:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem): hub 146/224 thr, free 4, load 159, 322 GB;epyc7 100/192 thr, free 3, load 83, 577 GB;epyc8 61/192 thr, free 26, load 59, 379 GB;epyc9 176/192 thr, free 13, load 166, 116 GB;epyc10 188/192 thr, free 20, load 178, 191 GB;epyc13 65/192 thr, free 15, load 60, 663 GB;epyc14 27/192 thr, free 5, load 37, 198 GB;intel3 113/224 thr, free 8, load 104, 339 GB; Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
