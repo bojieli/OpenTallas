@@ -150494,3 +150494,4 @@ C. autopilot/admission_tools (201 G, 1463 bundles): 1396 shas referenced anywher
 SAFE SET total = 430 + 123 + 73 = about 626 G, over the 150 G bar. The no-regret first cut: the two identical duplicates (124 G) + unreferenced old admission bundles (73 G) = 197 G.
 Ask: COORD says go on which cut; deletion via ot-delete only, after you approve the exact list. Lane owner for AUTO-CLOSE/snap is not named anywhere; S81-COL-LANE should confirm the KEEP four.
 - 2026-12-13 10:21 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 86 GB of 1007, scratch2 free 152 GB, load 222.18 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 10:22 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 141 GB, load 179.36 (hw threads 96), job threads ?/?. Redirect the next launches.
