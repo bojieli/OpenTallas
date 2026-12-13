@@ -2,7 +2,7 @@
 
 Owner instruction (verbatim): "are there any hard to close types in both stage 1, stage 2 and stage 3? you should hand all the hard types to codex and let them work in parallel, iterate without stopping".
 
-Rules (unchanged, binding): work on copies/private roots, never plan-of-record in place; stop jobs by exact id only, pause not kill, resume not restart; admission is memory only (declare memory); structurally safe fixes (relay regs, pipeline stages, wider channels/gaps, re-layout, grow outline) are all allowed; owner 12-03: multicycle / lower rate OK; any-cost academic closure. Post one STATE line per result in CODEX-VISUAL-REVIEW.md with ATTN to the owning lane; the owning lane runs the gate. No count credit from Codex trials. Do not wait for review between iterations: after each result start the next arm. Keep Round 7 split proposal in force.
+Rules (unchanged, binding): work on copies/private roots, never plan-of-record in place; stop jobs by exact id only, no pausing (OWNER 12-13: no pause mechanism; memory is the limit), resume not restart; admission is memory only (declare memory); structurally safe fixes (relay regs, pipeline stages, wider channels/gaps, re-layout, grow outline) are all allowed; owner 12-03: multicycle / lower rate OK; any-cost academic closure. Post one STATE line per result in CODEX-VISUAL-REVIEW.md with ATTN to the owning lane; the owning lane runs the gate. No count credit from Codex trials. Do not wait for review between iterations: after each result start the next arm. Keep Round 7 split proposal in force.
 
 ## STAGE 1 (not routed): hard types
 S81 service/DSDV (owner lane S81-SVC-DSDV-LANE a4379739a43c9dda5):
