@@ -247,7 +247,7 @@ def id_match(a, b):
     return len(a) >= 12 and len(b) >= 12 and (a.startswith(b) or b.startswith(a))
 
 
-def host_image_ids(host, run=None, now=None, path=None, ttl=TTL_S, fresh=False):
+def host_image_ids(host, run=None, now=None, path=None, ttl=TTL_S, fresh=False, cache_only=False):
     """-> {'repo:tag': id hex} on HOST (cached 5 min under the key 'HOST#ids'), None when the host did not answer"""
     now = time.time() if now is None else now
     path = cache_path() if path is None else path
@@ -256,6 +256,8 @@ def host_image_ids(host, run=None, now=None, path=None, ttl=TTL_S, fresh=False):
     ent = book.get(key)
     if not fresh and isinstance(ent, dict) and now - float(ent.get("ts", 0)) < ttl and isinstance(ent.get("ids"), dict):
         return dict(ent["ids"])
+    if cache_only:
+        return None                                          # ot-run's run() logs ids from the placement cache and never opens an ssh of its own
     run = run or _gate_run()
     argv = ["bash", "-c", ID_LIST_CMD] if host in ("localhost", "", None) else ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, ID_LIST_CMD]
     try:
