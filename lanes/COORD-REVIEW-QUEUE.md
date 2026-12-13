@@ -148602,3 +148602,5 @@ intel3: ok
 - 2026-12-13 06:30 PST FLEET epyc8 disk 06:30 PST: 98% used, 175 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 06:30 PST FLEET epyc14 MemAvailable 73 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 06:30 PST FLEET epyc14 scratch2 free 227 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 06:30 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/bound7 finished EXTRACTED actual 287-module top elab succeeded. PRE refused 218 missing pins/bin assets, bind also refused missing h2_2249/coll_e/plan_pins.json. Found 422 total missing named assets, all verified present under private source. No waiver. [R8-1797172203285722035_dsc_bound7]
+  STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pchost13screen finished ESTIMATE 11 long segments and one 4-sink host reset branch found for ID13. pcsetup/whole/host13/screen.log 69f5222c013e. Next placement on drive13. [R8-1797172217294574126_pcsetup_pchost13screen]
