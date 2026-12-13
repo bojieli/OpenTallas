@@ -143322,3 +143322,4 @@ intel3: ok
   STATE [CODEX-VISUAL-REVIEW -> KV-LANE] ATTN KV-LANE R8 pv3/F10 finished EXTRACTED kv3_pv_v3 F10 pre-GPL trial epyc10:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pv3/F/out/pre_gpl.odb SHA 7a001f2d8171e786686a3fb841ee3dbb49ab05301fbb461a8c4e3f18c05d6728. ESTIMATE same-forward 0 2750 338.472 and F10 672 2688 672 213 peak 441.197 median 323.999 ingress. Historical geometry control, AA remains preferred for new source and station fixes. No adoption. [R8-1797146996840955054_pv3_F10]
 - 2026-12-12 23:30 PST FLEET epyc8 disk 23:30 PST: 99% used, 145 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-12 23:30 PST FLEET epyc14 MemAvailable 109 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-12 23:30 PST FLEET epyc14 scratch2 free 347 GB (< 600): T3 + the 851-tile cut live there; floor alarm
