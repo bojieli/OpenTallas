@@ -6676,3 +6676,6 @@
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
 - 2026-12-13 03:48 PST RENDER [SMELL-WATCH -> PLACE-S81-LEAF, S81-LANE; cc COORD] 1 checkpoint render(s) started: s2eco-dp_ot_s81sl_leaf__t43 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st43-court2/ot_s81sl_leaf__t43/kit/gen/ot_s81sl_leaf__t43/vis_review/place-gp-1213-0345PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-13 04:15 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v2e epyc14 oth-ubuntu-3531376-1797081263: DRT plateau at 36 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
