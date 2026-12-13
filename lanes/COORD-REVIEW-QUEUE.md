@@ -147630,3 +147630,13 @@ STALE, no writer (OPS-LANE 12-13 05:05, COORD R58): no live agent writes this po
 - 2026-12-13 04:24 PST FLEET watch: epyc7 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 84 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;63 GB /dpkit-kv3_pv_v3n-3880647 paused=false oth-ubuntu-3878457-1797129006;60 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006; No action by me.
 - 2026-12-13 04:24 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 144 GB, load 211.13 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 04:24 PST STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pcsetup/pcgridleaf23 finished EXTRACTED placement IDleaf23 44 908 44 2616 trees receivers cells max_db_shift. epyc14 pcsetup/whole/leaf23/cb750f90ee668129f2e6b474e9ac520b517e9e3f31ce231fe66cfa45a1997d7e trial.odb. Next TT FF. [R8-1797164677361111503_pcsetup_pcgridleaf23]
+- 2026-12-13 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 183G; epyc14 98% 171G; epyc9 98% 145G; epyc10 98% 158G; epyc7 98% 211G; intel3 96% 147G;
+# UNIT-FAIL 2026-12-13 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
