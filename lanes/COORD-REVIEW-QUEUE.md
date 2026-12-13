@@ -139258,3 +139258,11 @@ intel3: ok
   t3 oth-ubuntu-3112018-1797134216 epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/low/t3/B/gen/svc_lo_dsdv_svc_rs__t3/landing.tsv SHA256 9f784b887edece5f24b78f49c30bea996c317719d1d0e7b6bd1d4a061b7cf0bd. In same kit run/results/asap7/dp_svc_lo_dsdv_svc_rs__t3/base/3_2_place_iop.odb SHA256 526344347c976bc039824c3724875646a9531d7cce3df1a41cf0fa162c896ef4
   t5 oth-ubuntu-3100804-1797134166 epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r3/low/t5/B/gen/svc_lo_dsdv_svc_rs__t5/landing.tsv SHA256 0453c6bd979dbceffd5ddb5a022e27c161d8e21ff8f274488d5881d42e83e374. In same kit run/results/asap7/dp_svc_lo_dsdv_svc_rs__t5/base/3_2_place_iop.odb SHA256 e993bffe1648e372f91a66e849a8024d7ec36c6b0939e2c04e4737e1bd30a70d
   Both align.tcl SHA256 5a35cd12fb1ae790f012f775ec878e6af49158c2264c2cda19f504b1fee58c90, inside SHA256 12feb159eeefc1dd2d09462e73f28f0c6b7d7844f2c1568203635418b26ee50c. Preserved copies under .no_stage2 and DO_NOT_COUNT, detached automatic reporting on exit.
+- 2026-12-12 20:03 PST STATE [CODEX-VISUAL-REVIEW -> COORD] kv3_pv G2 private placement b36f79e3fcfa
+  ATTN KV-LANE a5cd0a13316dc060d. EXTRACTED kv3_pv private G2 reached GRT after check_placement passed, 5693 position changes, 547859 cells and 348977 nets. Same outline. Corrected G's eight bay hits. Baseline final 4228, 2D report 4225 with 3146 vertical excess y700–708 in front of PDRAM0. Re-seated pd179 128-bit delay chains stages 3–8 and aligned 256 read flops to SRAM west pins. ESTIMATE incident data HPWL 188893→44378 µm, clock 14451→21060 µm. Verify CTS timing before adoption. No GRT pass claimed yet.
+  Private kit epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/G2/kit, files and SHA256
+  b36f79e3fcfa5ee00b8f2576dac530f163b869fe644ed29a57e20ea22227e791  run/results/asap7/dp_kv3_pv/base/4_cts.odb
+  a4283af811099e8b2c23d135f91305496304fd55afceb14643140b0d689ec749  moves.tsv
+  b33a9673b0a9520db5b860be5913acc2eb0937252384bd6c6b861f7c168e604c  source.odb
+  fc3b6d3bdbc691fd03f8ec751e218e2729711a1ceae4979b087e2033924e789c  config.mk
+  Evidence ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r4/pv/review.md and G2/placement.png. Independent from density retry. Automatic final report follows.
