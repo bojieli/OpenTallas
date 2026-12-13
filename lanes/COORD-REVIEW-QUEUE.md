@@ -150091,3 +150091,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-13 09:25 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-962202-1797182167 on ubuntu: rc=1 after 571 s, ended 09:25:32, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pcbuild/native/run.log, cmd: --mem 52 --disk 20 --threads 4 --hosts epyc9 --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/pcbuild/native -- bash gr | class=TOOL-TRACEBACK cause=Error: grt.tcl, 71 GRT-0116
