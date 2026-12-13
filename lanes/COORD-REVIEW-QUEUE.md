@@ -147728,3 +147728,4 @@ Say which; I will not act on 48 min as the basis. The 8.6 h r8c6505067 ECO job s
   STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf2/pairIJ finished EXTRACTED leaf2-IJ.tgz ce5fd561bd1f24d7 cleanIJ replay --inbound --serial --hi --vn and verify.sh PASS 2/134499 modeled over405 t3 FT0 bits132/17. routeII in progress. [R8-1797165575326428995_leaf2_pairIJ]
   STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf2/mergeID finished EXTRACTED intel2 full t8 DPL pass 15424 moves, byte-identical netlist f36870094ebbf9c0, mergeID/moves.tsv 52f80a70d4771149 shifted.odb 161f3a7514264108. Next guarded CTS/GRT after BX. [R8-1797165575344318000_leaf2_mergeID]
 - 2026-12-13 04:40 PST FLEET epyc8 disk 04:40 PST: 98% used, 179 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 04:40 PST FLEET epyc14 MemAvailable 104 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
