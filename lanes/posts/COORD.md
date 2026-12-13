@@ -5301,3 +5301,4 @@
 - 2026-12-13 10:58 PST FLEET load table: 2026-12-13T18:58:47Z | intel2 82.49/112 431GB free disk 99% used | epyc7 62.52/96 632GB free disk 98% used | epyc8 203.13/96 127GB free disk 97% used | epyc9 193.13/96 108GB free disk 98% used | epyc10 164.56/96 132GB free disk 99% used | epyc13 62.66/96 581GB free disk 89% used | epyc14 118.43/96 243GB free disk 98% used | intel3 183.19/112 112GB free disk 99% used
 - 2026-12-13 11:00 PST FLEET epyc8 disk 11:00 PST: 97% used, 227 GB free
 - 2026-12-13 11:00 PST FLEET epyc14 scratch2 free 167 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 11:02 PST FLEET hub scratch2 free is back above 100 GB (133 GB).
