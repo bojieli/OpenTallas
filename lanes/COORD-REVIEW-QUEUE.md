@@ -138468,3 +138468,6 @@ intel3: ok
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
 - 2026-12-12 17:48 PST FLEET epyc7 mem trace: MemAvailable 507 GB at 01:48:24Z
 - 2026-12-12 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-12 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-12 17:52 PST: 197 running jobs, PROGRESSING 119, PLATEAU 9, SLOW 13, NO-PROGRESS 2, PAUSED 54 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-544836-1796983824 s2close.queue stage 16.7 h job 16.7 h: no new meaningful log line for 16.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/54c4656d2201/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t65 s2close.queue stage 14.4 h job 14.4 h: no new meaningful log line for 14.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/857054f51ae7/tools/die_plan/hold_eco_i
