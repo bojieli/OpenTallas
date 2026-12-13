@@ -1,0 +1,4 @@
+# die unit w h source (OPS-LANE 12-13: owner shrink rows, NOT read by the counter; COORD decides)
+KV	kv3_hub_Ei	1278.72	1676.16	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
+KV	kv3_io_cor	1278.72	1036.8	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
+KV	kv3_io_cor_v1	1278.72	1036.8	OWNER-1212-SLOT-SHRINK; plan bind pending (COORD 12-13; plan rows 8357b39a/gP1c say 1494.72)
