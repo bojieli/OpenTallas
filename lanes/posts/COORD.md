@@ -5031,3 +5031,4 @@
 - 2026-12-13 04:50 PST FLEET epyc8 disk 04:50 PST: 98% used, 174 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 04:50 PST FLEET epyc14 MemAvailable 112 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-13 04:50 PST FLEET epyc14 scratch2 free 174 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 04:53 PST FLEET load table: 2026-12-13T12:52:58Z | intel2 74.84/112 418GB free disk 96% used | epyc7 207.49/96 175GB free disk 98% used | epyc8 219.80/96 124GB free disk 98% used | epyc9 214.40/96 48GB free disk 99% used | epyc10 203.32/96 84GB free disk 99% used | epyc13 162.90/96 149GB free disk 92% used | epyc14 216.61/96 148GB free disk 98% used | intel3 211.72/112 91GB free disk 96% used
