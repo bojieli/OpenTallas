@@ -41,3 +41,10 @@
   EXTRACTED 31 per-unit records, 20:05 PST inventory. ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/full/receipts/HEAD.tsv SHA256 6d29f049876de9bd23e1b9a3359bf7c5d550984abfa4cbffc2e83e77c96368f5. Source, per-unit candidate path, SHA256 and paired images in each row relative to ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/. Read family review.md and remaining checks. Level may describe the source, not candidate verification.
   ESTIMATE 30 static, 1 prior placement. 3704 reservations on 18 maps, 398 existing adjustments and 9 optional. Two tight RESETN shifts require M3 checks. Prior hd_lep0N placement moves modeled receive chains above 405 um from 89 to zero. West escape 8.64 to 9.72 um. No access to active CTS.
   Private comparisons only. Preserve original ODBs. Require exact bind, legality, PG, clock/reset, equivalence, timing, route and DRC before adoption. No tally changes.
+
+## 12-12 hd_ctl_n block hold ECO result (RE-MEASURED by HEAD-CTLN-BLOCK, copy only, nothing live changed)
+- ECO ran: 238 HB4xp67 placed, router DRC 0, short 0, PG ok, FF internal hold 0 violators, port hold unit +19.3 -> +224.4 ps, lepf -50.0 -> +125.3 ps. drc_truth 127 vs 126 markers (1 extra ARTIFACT-A M1 spacing; real-candidate count unchanged).
+- BUT block TT setup fails its own gate (-42): unit -107.6 ps, lepf -68.2 ps (HB4 costs ~67-70 ps/stage at TT vs ~41-44 at FF). Not a signed-off version; NOT adopted, no gate relaxed.
+- ESTIMATE: max stages keeping block TT >= -42 is 4 (unit) / 3 (lepf); die FF then ~ -29.3 / -12.3 ps, hold not closed. Both gates cannot hold with HB4 chains and current contract input delays.
+- Needs COORD/owner decision: (a) change block setup contract / input delay for ctl_nstrip, (b) different delay mechanism (smaller cells or parent-side only), or (c) accept partial stages. Host_w block result pending; same risk expected.
+- Delivered at epyc14 /srv/opentallas-scratch2/claude/HEAD-CTLN-BLOCK/out/ (new_hd_ctl_n.odb sha 37d9dd00...).
