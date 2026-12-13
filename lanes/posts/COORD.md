@@ -4875,3 +4875,4 @@
 - 2026-12-13 01:23 PST FLEET epyc8 scratch2 free 188 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 01:24 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=22.59 avg60=22.82; load 129.29
 - 2026-12-13 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 189G; epyc14 97% 233G; epyc9 99% 139G; epyc10 96% 344G; epyc7 98% 209G; intel3 95% 174G;
+- 2026-12-13 01:26 PST FLEET watch: epyc9 MemAvailable 5.1% (line 6%, level 1). Top 3 by memory: 78 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635440 paused=false oth-ubuntu-2555120-1797097843;58 GB /prd-s2eco-dp_slw_su_c__cl19bb38ef-2438870 paused=false oth-ubuntu-2037885-1796977582;47 GB /prd-s2eco-dp_ot_s81sl_leaf__t43-4070870 paused=false oth-ubuntu-991011-1796950829; No action by me.
