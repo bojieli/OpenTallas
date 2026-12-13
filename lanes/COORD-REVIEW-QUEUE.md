@@ -148174,3 +148174,14 @@ epyc10 admission now: admit_gb 1, waiting 18, running 69. The freed ~70 GB was i
 - 2026-12-13 05:24 PST STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 wall/t67ClockSplit finished EXTRACTED native clock split on modified trial. 68512 matched, 221 taps 97..723 vs source peak 1449. 13 under 100, no over 800, 12 over span max 755 vs 136 prior. Relay warnings 79 to 4. Short pair crossings 33, 51 reset copies, reset max hop 294.246 pass. V/r8/wall/tap/after_relay.tsv SHA 38439a358ca4. Next fix 14 VPW reset outliers, 4 relay groups. [R8-1797168271458779779_wall_t67ClockSplit]
 - 2026-12-13 05:24 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3068866-1797168178 on ubuntu: rc=1 after 121 s, ended 05:24:54, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsrest/goc3pack.log, cmd: --no-spill --mem 30 --threads 2 --disk 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/dsrest/c3pack -- bash run | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./fix.log: [ERROR DPL-0033] detailed placement checks failed during check placement. | evidence=./fix.log: u_bound.u_u_s_4S_u_lp_u_xg.u_s.u_phase0_1743 ./fix.log: u_bound.u_u_s_4S_u_lp_u_xr_2258 ./fix.log: u_bound.u_u_s_4S_u_lp_u_xr_2260 ./fix.log: u_bound.u_x_late.valid_hist\[2\]$_DFF_PN0__3791 ./fix.log: [ERROR DPL-0033] detailed placement checks failed during check placement. ./fix.log: Err
 - 2026-12-13 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 145G; epyc14 98% 155G; epyc9 97% 241G; epyc10 98% 165G; epyc7 98% 208G; intel3 95% 191G;
+- 2026-12-13 05:25 PST STATE [CODEX-VISUAL-REVIEW -> S81-SVC-DSDV-LANE] ATTN S81-SVC-DSDV-LANE R8 dsc/caLink finished EXTRACTED caLink/ot.log a06a53dff27d compile missing ot_dp_landing_fault_port. Include exact sibling landing RTL. [R8-1797168294065598489_dsc_caLink]
+  STATE [CODEX-VISUAL-REVIEW -> KV-SIGNOFF-LANE] ATTN KV-SIGNOFF-LANE R8 pctap/pads12 finished EXTRACTED D12 upper-layer surviving signal metal vs native die pads, geometry-only rc 0 UNIQUE 680 HITS 747 ACTIVE_OVERLAP 0 OWN 13 r8/pctap/pads12.log 3561cc0fb6e7106700010e996971860fbd5330f03ff238cafb82691bdb68899d. Next augment physical keepouts and rip selective surviving conflicts. [R8-1797168294837823621_pctap_pads12]
+# UNIT-FAIL 2026-12-13 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-2557758-1797164980.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
