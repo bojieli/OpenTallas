@@ -1588,7 +1588,8 @@ def scan(now=None, act=False, probe_s=4):
         if row["verdict"] not in ("KEEP", "EXCLUDED", "PAUSED") and row["age_h"] > UNSIGNABLE_MIN_AGE_H:
             # a 4_1_cts.json under the kit / work dir written by THIS container; the verdict is only a label here (the HUB cancels, host scans never do)
             ms = latest_setup_ex([kit, work], started)
-            ev = unsignable_evidence(ident, prio, kind, row["age_h"], ms)
+            # R58 item 7 (COORD, OPS-LANE 12-13): a setup WNS at CTS/GRT is a stage-2 estimate; stage 1 = exported route.  Only a job whose routed db exists is judged.
+            ev = unsignable_evidence(ident, prio, kind, row["age_h"], ms) if route_done(work) else None
             if ms:
                 row["setup_ps"] = ms[0]
             if not ev and lane and grt_flat_exempt(dict(row, ident=ident)).startswith("OT_LANE"):
@@ -2123,11 +2124,13 @@ def unsignable_pass(rows, seen, now, post=True, cancel=ot_run_cancel):
         if now - st[k].get("last", now) > UNSIGNABLE_FORGET_S:
             del st[k]
     keeps = keep_posts()
-    notices, decisions, done = {}, {}, []
+    notices, decisions, done, failed = {}, {}, [], []
     for (h, u), rs in sorted(cand):
         k = f"{h}|{u}"
         e = st[k]
         if e.get("done"):
+            continue
+        if e.get("failed") and now - e["failed"] < 3600:
             continue
         ident = " ".join([rs[0].get("container", ""), rs[0].get("ident", ""), rs[0].get("kit") or ""])
         dl = decide_only(ident)
@@ -2155,9 +2158,17 @@ def unsignable_pass(rows, seen, now, post=True, cancel=ot_run_cancel):
         first = rs[0]
         write_cancel_marks([r.get("kit") for r in rs], "UNSIGNABLE watchdog", f"CANCEL-UNSIGNABLE: {first.get('why', '')}", now)
         rc, out = cancel(u)
+        cancel_failed = rc != 0 or bool(re.search(r"\b0 scope\(s\) stopped\b|^no output$", out or ""))      # R58 item 7: a cancel that stopped nothing is FAILED, not done
+        if cancel_failed:
+            out = "CANCEL FAILED, nothing stopped: " + (out or "")
         rec = {"t": now, "unit": u, "host": h, "type": first["type"], "plan": plan_of(first.get("kit")), "evidence": f"{first['why']}; " + (f"NOTICE to {e['owner']} {time.strftime('%H:%M', time.localtime(e['notice']))}, no KEEP in {UNSIGNABLE_GRACE_S // 60} min" if UNSIGNABLE_GRACE_S > 0 else "first-pass cancel (no KEEP post)"),
                "freed_gb": round(sum(r.get("gb", 0) for r in rs), 1), "class": "UNSIGNABLE-SETUP" if "setup" in first["why"] else "UNSIGNABLE", "cancel_method": f"ot-run --cancel {u} rc={rc}: {out}",
                "owner": e["owner"]}
+        if cancel_failed:
+            rec["class"] = "CANCEL-FAILED"
+            e["failed"] = now                       # retried after an hour, never reported as cancelled
+            failed.append(rec)
+            continue
         done.append(rec)
         e["done"] = now
         seen.setdefault("unsig_cancelled", []).append(k)
@@ -2178,10 +2189,13 @@ def unsignable_pass(rows, seen, now, post=True, cancel=ot_run_cancel):
         for owner, ds in sorted(by_owner.items()):
             _post(poster, f"CANCELLED [{poster} -> {owner}] UNSIGNABLE watchdog cancelled {len(ds)} job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): "
                   + "; ".join(f"{d['host']} {d['unit']} {d['type']} ({d['evidence'][:120]}; {d['cancel_method'][-80:]})" for d in ds) + ". Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.")
-    if done:
+    if post:
+        for d in failed:
+            _post(poster, f"CANCEL FAILED [{poster} -> {d['owner']}] UNSIGNABLE watchdog could NOT cancel {d['host']} {d['unit']} {d['type']} ({d['cancel_method'][-160:]}); the job is still running; the lane or COORD must stop it by exact id.")
+    if done or failed:
         path = os.path.join(COORD, "lanes/CANCEL-UNSIGNABLE-1120.tsv")
         with open(path, "a") as f:
-            for d in done:
+            for d in done + failed:
                 f.write("\t".join(str(d[k]).replace("\t", " ").replace("\n", " ") for k in ("unit", "host", "type", "plan", "evidence", "freed_gb", "class", "cancel_method")) + "\n")
     return mode, [r for _k, rs in cand for r in rs], done
 

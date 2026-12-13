@@ -250,3 +250,22 @@ def test_unsignable_cancel_writes_the_cancel_mark_before_the_cancel(tmp_path, mo
     j = {"path": "/s/runs/s81/kit-wave/s81/3fa87b/items/t1/gen/t1", "started": NOW - 3600}
     got = AP.marked_cancel(j, now=NOW + 1900, marks=str(marks), actions=str(tmp_path / "none.tsv"))
     assert got and "CANCEL-UNSIGNABLE" in got and "not an OOM" in got
+
+
+def test_a_cancel_that_stopped_nothing_is_reported_failed_and_retried_later(tmp_path, monkeypatch):      # R58 item 7
+    monkeypatch.setattr(nw, "COORD", str(tmp_path)); (tmp_path / "lanes").mkdir(exist_ok=True)
+    posts = []; monkeypatch.setattr(nw, "_post", lambda who, txt: posts.append(txt))
+    seen = {}
+    cancel = lambda u: (0, "intel3: ot-heavy-stop: 0 scope(s) stopped")
+    nw.unsignable_pass([row(lane="L1")], seen, NOW, cancel=cancel)
+    _m, _c, done = nw.unsignable_pass([row(lane="L1")], seen, NOW + 1801, cancel=cancel)
+    assert done == [] and any("CANCEL FAILED" in t for t in posts) and not any(t.startswith("CANCELLED") for t in posts)
+    tsv = (tmp_path / "lanes/CANCEL-UNSIGNABLE-1120.tsv").read_text()
+    assert "CANCEL-FAILED" in tsv
+    n = len(posts)
+    nw.unsignable_pass([row(lane="L1")], seen, NOW + 2000, cancel=cancel)       # not retried inside the hour
+    assert len(posts) == n
+
+
+def test_a_job_that_has_not_routed_is_never_judged_unsignable_on_a_setup_wns():
+    assert nw.unsignable_evidence("job", "", "grt", 5, None) is None      # no measurement at all stays None (route_done gates the caller)
