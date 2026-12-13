@@ -5302,3 +5302,4 @@
 - 2026-12-13 11:00 PST FLEET epyc8 disk 11:00 PST: 97% used, 227 GB free
 - 2026-12-13 11:00 PST FLEET epyc14 scratch2 free 167 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 11:02 PST FLEET hub scratch2 free is back above 100 GB (133 GB).
+- 2026-12-13 11:05 PST FLEET watch: epyc10 MemAvailable 8.0% (line 10%, level 1). Top 3 by memory: 86 GB /dpkit-kv3_hg_v1p5-910185 paused=false oth-ubuntu-909769-1797118462;56 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r87bd89c1f-3037228 paused=false oth-ubuntu-3361866-1797072356;56 GB /dpkit-kv3_pv_v7e-934318 paused=false oth-ubuntu-818822-1797150141; No action by me.
