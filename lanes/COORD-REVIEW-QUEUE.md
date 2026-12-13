@@ -141841,3 +141841,4 @@ ESTIMATE: worst need 128.72 ps -> ceil((128.72 + 5) / 37.41) = 4 HB4xp67 stages 
   run-item goal route started 22:23 as units s81svcdsdv-kpvso_entry__t2 and s81svcdsdv-krs__t5; logs evidence/S81-SVC-DSDV-LANE/runitem_*.log. Tool re-picked stage hosts epyc8,epyc10,epyc9,epyc13 (epyc8 disk is 99 percent: watch). Memory: hub available 385 GB, tool admission by memory.
   rs__t1 DIAGNOSTIC place-only probe at q6c outline (NOT the real kit): private-spec running (unit s81svcdsdv-spec-rst1, spec_rs__t1_diag.json). Real rs__t1 still waits on S81-DIE-LANE q9 bind verdict.
   Not duplicating F1 pvso_entry__t2_rs.
+- 2026-12-12 22:24 PST FLEET watch: epyc7 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 75 GB /dpkit-svc_lo_dsdv_svc_rs__t4-615383 paused=false oth-ubuntu-614358-1797131567;58 GB /dpkit-kv3_pv_v3n-3880647 paused=false oth-ubuntu-3878457-1797129006;56 GB /dpkit-kv3_pv_v1-3880017 paused=false oth-ubuntu-3878234-1797129006; No action by me.
