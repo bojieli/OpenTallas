@@ -112,6 +112,7 @@ EPYC8-DISK		lane id added 12-11 (COORD R47)	aeb07350c2955cd71		dead	COORD	pinned
 QC-WIRE-COMBINE	QC	lane id added 12-11 (COORD R47)	a1c32203928e17fa5	2026-12-11 20:50	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 TILE-ABSTRACT		lane id added 12-11 (COORD R47)	a03eb39cd78bf8471	2026-12-11 10:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-PG-REPAIR	S81	lane id added 12-11 (COORD R47)	a928003c48ed64fa3	2026-12-11 13:38	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-DEAD-RESUME	S81	lane id added 12-11 (COORD R47)	a0873036ef0bcbe1d	2026-12-11 19:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DEAD-RESUME	KV	lane id added 12-11 (COORD R47)	a34aded231a1ab230	2026-12-11 10:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGN-HQ		lane id added 12-11 (COORD R47)	a37b964dba904de42	2026-12-11 21:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 QC-KITLESS-DRC	QC	lane id added 12-11 (COORD R47)	a662a34a259b3f274	2026-12-11 23:27	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -1081,6 +1082,7 @@ HEAD-R6	HEAD		-	2026-12-03 09:28	dead	COORD	no heartbeat, no recent post, no run
 HEAD-R7	HEAD		-	2026-12-03 16:51	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-REALVIEWS	HEAD		-	2026-12-07 01:04	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-RETIME	HEAD		-	2026-12-13 04:22	idle	COORD	no unit or container running, last post 2026-12-13 04:22 (under 24 h): wake or replace if work is expected
+HEAD-RETIME2	HEAD		-	2026-12-13 08:35	idle	COORD	no unit or container running, last post 2026-12-13 08:35 (under 24 h): wake or replace if work is expected
 HEAD-REVIEWNOW-R2	HEAD		-	2026-11-29 21:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-ROSTER	HEAD		-	2026-12-11 08:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-RSTREC-R1	HEAD		-	2026-12-03 04:51	dead	COORD	no heartbeat, no recent post, no running unit or container
