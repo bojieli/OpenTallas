@@ -4486,3 +4486,4 @@
 - 2026-12-12 18:22 PST FLEET epyc7 mem trace: MemAvailable 639 GB at 02:22:05Z
 - 2026-12-12 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 167G; epyc14 87% 978G; epyc9 92% 582G; epyc10 86% 1.1T; epyc7 97% 238G; intel3 91% 322G;
 - 2026-12-12 18:27 PST FLEET epyc7 mem trace: MemAvailable 715 GB at 02:27:49Z
+- 2026-12-12 18:29 PST FLEET fleet-watch ALERT epyc9:  THR>=80%cap. MemAvailable 252 GB of 1007, scratch2 free 578 GB, load 175.21 (hw threads 96), job threads 196/192. Redirect the next launches.
