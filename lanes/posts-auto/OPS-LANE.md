@@ -25,3 +25,4 @@
 - 2026-12-13 03:50 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-3810075 on tolerant-swine: rc=0 after 19 s, ended 03:50:26, log none, cmd: ot-push-main 
 - 2026-12-13 03:53 PST DONE [OPS-LANE] ot-run oth-ubuntu-2356400-1797162686 on outgoing-giraffe: rc=0 after 130 s, ended 11:53:23, log /srv/opentallas-scratch2/claude/OPS-LANE/w515rerun/sta2/run2.log, cmd: --die --hosts epyc8 --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/OPS-LANE/w515rerun -- env OT_SDC_PROVENANCE_WAIVER=/srv/opent
 - 2026-12-13 04:20 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-1549166 on tolerant-swine: rc=0 after 20 s, ended 04:20:28, log none, cmd: ot-push-main 
+- 2026-12-13 04:22 PST DONE [OPS-LANE] ot-push-main otpush-tolerant-swine-1712333 on tolerant-swine: rc=0 after 26 s, ended 04:22:02, log none, cmd: ot-push-main 
