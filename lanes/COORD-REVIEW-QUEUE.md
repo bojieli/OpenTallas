@@ -150969,3 +150969,13 @@ Exportable now (no marker, no Codex hit): 10 units with hashes: kv3_pv_v2e, kv3_
 EXTRACTED from the localhost records (signed-export-1114/qwen_kvsys/<unit>__ax_<sha10>/signoff.json): both TIER-ROUTED, "router DRC 0, NOT signed off", checks.drc count 0 (source 5_2_route.json, verdict INFO), verdict NOT SIGNED ('stage 1 record: timing, LEC and merged DRC not run'), pg_connectivity blocking false, no errors (v8e 8,840,478 instances, 18 macros; pve 8,832,660 instances, 17 macros). Shorts: no SHORT-SCAN/WALL row and no PIN-SCAN-WANTED row for either: NOT scanned (pending in the unscanned KV 10). Codex: neither is in a Codex tree: dbs at epyc7 KV-PVPC/sibF8hub/kv3_pv_v8e and kv3_pve (6_final.odb 3.60 GB and 3.58 GB), no DO_NOT_COUNT marker within 8 parent dirs, and shas 24ba68ee114a, 66feaea5eff4, 5ad174f37b4a, f2aec595decb are absent from COUNT-DO-NOT-COUNT, CODEX-DNC-SHAS, CODEX-DNC-LIFT and EXPORT-HOLD. Owner lane: KV-LANE for both.
 Also done: (1) per your decision nothing else deleted; I retry the 6 guarded closed archives only when ot-delete stops skipping them (not retried now).
 - 2026-12-13 12:24 PST FLEET epyc8 scratch2 free 201 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- 2026-12-13 12:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 202G; epyc14 99% 132G; epyc9 98% 142G; epyc10 99% 139G; epyc7 98% 150G; intel3 98% 68G;
+# UNIT-FAIL 2026-12-13 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-1246012-1797172222.scope,oth-ubuntu-1848721-1797173794.scope
+epyc13: ok
+epyc14: ok
+intel3: ok
