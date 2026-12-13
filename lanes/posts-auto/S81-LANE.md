@@ -42,3 +42,5 @@
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-13 00:03 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-399527-1797148839 on tolerant-swine: rc=0 after 157 s, ended 00:03:12, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212/ot_s81sl_leaf__t69/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212/ot_s81sl_leaf__t69/kit --hosts localhost -- bash -c [
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-13 00:06 PST DIED [COL-CREDIT] ot-run oth-ubuntu-2085645-1797141252 on mighty-parakeet: rc=3 after 7931 s, ended 08:06:20 env=wave+0, log /tmp/s81col_armA_pv5c8f2166.log, cmd: --mem 70 --threads 8 --max-wait 21600 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-sc | class=RUNTIME-INPUT-MISSING cause=grep: apply.log: No such file or directory | evidence=./pv5c8f2166/armA/win.log: reduce 1048s ./pv5c8f2166/armA/win.log: ROUTE_FAIL
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
