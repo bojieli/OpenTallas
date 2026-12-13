@@ -1,11 +1,11 @@
-# 2026-12-12 20:44 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-12 21:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	0	269272	271358	7215	-	-	95	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	0	221161	223187	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked
-S81	col_h10_r0_p4__t1__pv5b623e07	fe0ee74f2ce3ba869e15f0388894697e8f3583d16f04cc3a5a1ae8f985a9e656	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
-S81	col_h10_r0_p4__t1__pvc9270d09	f9a844c6fa3172bb3b3a213f878cf85d25df4bcce40bc5bd9640c86fb85f108e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h10_r0_p4__t1__pv5b623e07	fe0ee74f2ce3ba869e15f0388894697e8f3583d16f04cc3a5a1ae8f985a9e656	0	224654	226673	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked
+S81	col_h10_r0_p4__t1__pvc9270d09	f9a844c6fa3172bb3b3a213f878cf85d25df4bcce40bc5bd9640c86fb85f108e	0	224276	226292	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r0_p4__t1__pvcc166a6d	6ccf2bb2e1d6d48c7a55e5f6a87e9790ef2e395aaddea7760a3cd015d82af695	0	228746	230766	4512	-	-	95	EVIDENCE	-	pins-expected-unchecked
-S81	col_h10_r0_p4__t1__pvd11cc58b	d272492bb9e2aa9073bb3e7f7e063d3b7bde94f7459c3d40d1b8de888701c9dd	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h10_r0_p4__t1__pvd11cc58b	d272492bb9e2aa9073bb3e7f7e063d3b7bde94f7459c3d40d1b8de888701c9dd	0	229177	231200	4510	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	a0d8c765d698a6b7b6d30cde083882d0cf2f906d640b4ade94ea7a31c0fbcecf	0	181990	185288	3557	-	-	89	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	5306ee5ea948fb2092124199efe6fac2336d0ebe3dc7c19abb3912d40cbfc9b4	0	182169	185469	3563	-	-	89	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	a5e2ee3afb618c32fec4280dcbe5ee8dfdd73cd0715c17fd77dd13bd69649644	0	182383	185681	3556	-	-	89	EVIDENCE	-	pins-expected-unchecked
@@ -20,15 +20,15 @@ S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	e4417da4b5843ca1d467539469d01aa68cad8
 S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	b078aeffe1d427e0e1844da53d1ff751be242140f08ba7928dbc4838eca73715	0	125005	127044	2015	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	b192c27423528e815e6af4b1a685157ae3ce424f30ea95d4518c3985041abef3	0	124964	127006	2015	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	33cd83a7f725d3b7380b677790c4f811b745b02070f2f4cf328be3e7ee96be5f	0	124870	126899	2012	-	-	75	EVIDENCE	-	pins-expected-unchecked
-S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	0fcaa31d2d43947d662014314ca6b3391d230d89c51e4dab31edf82ac853d657	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	0fcaa31d2d43947d662014314ca6b3391d230d89c51e4dab31edf82ac853d657	0	125401	127438	2022	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	ea77ecb52dd1757a5c158f02ea2f054b480b0a7071ffad40b98bbf96c67b1f6e	0	124730	126758	2012	-	-	75	EVIDENCE	-	pins-expected-unchecked
-S81	col_h10_r2__t1__cl8b686b3e	4264c707faf2f7f7372761f730fa62256a4c9af03159c3388262de07b62e013e	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h10_r2__t1__cl8b686b3e	4264c707faf2f7f7372761f730fa62256a4c9af03159c3388262de07b62e013e	0	125382	127420	2021	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	18660808913a1b8e59ba98161bd47e5a59fbfa119606feb4e2ffc26f1a742274	0	124789	126819	2013	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	bff460761ff04ad2645d886b17304a887e1d28e00b5fea9bb14ad5f717b79857	0	124999	127042	2015	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	29ce08615689ac383fbb7c862ac880917909f4f2c002b608be82ef0b436254f1	0	125004	127043	2015	-	-	75	EVIDENCE	-	pins-expected-unchecked
 S81	col_h10_r2__t1__clac068e56	4cbe8dd5e47b2feaa792a35798f8d702bb46a82489db2aa0865663e5b7808775	0	126139	128168	2026	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p1__t1__pv8c197f8e	82b0930145a12275ae1e0d27f4e1c4d5104f35e51ce2b596cf4f9e30578357ab	0	294519	296578	7112	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p1__t1__pva2e3974f	a645e533c46c2b679d30462441b21ac3ffb5199155b6461ca598b6c737bb46f7	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p1__t1__pva2e3974f	a645e533c46c2b679d30462441b21ac3ffb5199155b6461ca598b6c737bb46f7	0	294577	296633	7110	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p1__t1__pvb3e2a60a	062c263762d6dac2def13b057dfdf4ccb320daa875da58fbcf8ac7576e15c009	0	293799	295865	7106	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p1__t1__pvb49c16c8	f765c97fab352df364eb1e12f8aff575b178c3ef021ecb4802fb2ce4a192328c	0	293966	296029	7102	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p1__t1__pvf9acce4c	036482d9b330fb8bf31ed52833def5b6af74f5e60cffb2bd1e4bb26e7d8e17aa	0	293331	295398	7111	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -41,12 +41,12 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	7aa56f55803cf687e60b3b1d756e2903c41
 S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	9d8dd5976d2977bdcccfd5e2e73b3d58dea34d07ef61333a10839df848a036e6	0	248780	250829	6953	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	7365be64b7e9760be15c6597d9140086546399b1220f534540818f0a52aa75f2	0	248421	250468	6951	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	f3f46ea3e5bb7c3e2129564a3cedf2370902bc63e5f0ae341cb32b338024bff9	0	248562	250610	6953	-	-	0	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	90ca0374b8bc9c7c9043d6575ddb0f2497f6d77bf698825156010d2603c832f1	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	90ca0374b8bc9c7c9043d6575ddb0f2497f6d77bf698825156010d2603c832f1	0	254828	256884	5706	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	1e258fdb7691ac5fa536f3df38ac6b996e8a7d5ef6256b556280000e3acae9ba	0	317099	319178	5724	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl31d0dc4b	410ee0a9ec5c98767327ee1c7367719e6adc9bd6f9a00c91a41f4f3bb1bc886c	0	255631	257691	5715	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fb770e8394407e0965edb1e5b34c38a6efbf9b224a010e6aa580b857947f1d15	0	349111	351192	5724	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	cc8c970063fec3c1c6aae2d072463344f6249b0011e8c504b6a08a301b8e4ff6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
-S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	9e79837063af06becbeaaf6bfeb09ce9c333ed0abd3cc5724eb1d62270fd7ea4	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	cc8c970063fec3c1c6aae2d072463344f6249b0011e8c504b6a08a301b8e4ff6	0	256587	258647	5714	-	-	84	EVIDENCE	-	pins-expected-unchecked
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	9e79837063af06becbeaaf6bfeb09ce9c333ed0abd3cc5724eb1d62270fd7ea4	0	318621	320690	5724	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fad8703337f9107208bf45ba8296d3122fea80d9207cb4155b9836c510759dad	0	212771	214818	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ca6722e68ab8970a22dbbd21c2054244b7fd37f7af3060295d5df2d23798737d	0	213143	215194	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	c8999ad6dc2bce71d5e36883718924b60ca94c4b01272ef59d55db0b77ad7d54	0	212930	214970	4450	-	-	84	EVIDENCE	-	pins-expected-unchecked
@@ -57,12 +57,12 @@ S81	col_h9_r0_p5__t1__pv35382794	3ac4e60d61f76dfd077259230c44415b0b16b2463770bcc
 S81	col_h9_r0_p5__t1__pv8995e794	175d93fc3a2c47acebf37db50c9d83c381ca1531353579b74ae79a745cdb2398	0	269935	272034	4315	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvb22875c0	91398b3a0b2304aedab3a089b11504c9a32f667c74b53903d2d9b404ef1047bd	0	269660	271754	4315	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvbca8d846	8b57bd0e8972d44a6c6bb024e5775779c749fd83aa604e9e741e26846a5d7c82	0	269894	272000	4319	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p5__t1__pvc1b82625	78163b93767cd949f82d6be3b4ca37a0442fa577cecce1a36bfabade978f499b	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p5__t1__pvc1b82625	78163b93767cd949f82d6be3b4ca37a0442fa577cecce1a36bfabade978f499b	0	242031	244107	4318	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvc6e5797f	1ae3ac64656baf6cc788465b0b17f84973a93c6becf62e634884c6765f8ae2d9	0	238808	240902	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvc93af856	980df6e7f636fa00b71ea6c1c7d2fe36d7b64b0e14893b50e4de70b494cb91d3	0	237884	239977	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pveda1ecc9	f4e6ccb6c802b98fc3188dc6b20331f182eddf5950ca47914a72540be9dd36c1	0	237794	239857	4303	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvee6f8140	b630bf4472fb4dab4bda0e7d2c1b38ad0d602ea4b8e348b64b87ac3390e49dc7	0	238206	240292	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p5__t1__pvf71da13a	2378a1d667a5c3a45d30ecdfb41ecf1d8ff39aeffbc6e777b419cbc9d019257f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r0_p5__t1__pvf71da13a	2378a1d667a5c3a45d30ecdfb41ecf1d8ff39aeffbc6e777b419cbc9d019257f	0	238144	240222	4314	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvf731e6ec	565df11e90d5890f137ff0282bc3a4092747cd5fe3d26adb263d2170628cc5d3	0	238786	240876	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p6__t1__pv0012ba28	d017e9caee934f258fccd13d5a24e61beea7a6653c49fed03ff770fbd9fdaf77	0	169766	171788	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p6__t1__pv082a7609	ea38af232356e31338dcf501718ed9d5b614d8d11d333afde5295e7db4f30033	0	172163	174186	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
@@ -122,7 +122,7 @@ S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	53c485bea06140d86f3651e8825339b314d71a
 S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	c43c2b4bd149777ea41bfbff0a83883555f8e6875ab2e5e7c308976bcb7f5b8f	0	160439	162512	3350	-	-	81	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	54ca50a0254a5a3ebe94084d999bce2d32676ef715351305f3cd24be17202dd2	0	160941	163004	3348	-	-	81	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	8a33d5dfda04ffbf92b597d422500a491367dcee906151ddb7200bfc0c3ee4c1	0	160605	162665	3347	-	-	0	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	14700c21938248e07a8ece881f2d19ed43f895690c6db6088466980b809b477f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	14700c21938248e07a8ece881f2d19ed43f895690c6db6088466980b809b477f	0	160965	163024	3347	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r1__t1__cl49d7a23e__pve273b259	4ed2203f9eb2694fe39f9bd19fc010ee5bebfcf12510d1064d540e179ee48c2e	0	160304	162378	3351	-	-	81	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	81c3c653fc8585f22be7df83d628c3ce0fb879b7aa7d4ca73e754f4bdc4e4b5e	0	160307	162381	3351	-	-	81	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	a15e15a5c63cd6270c76b11d662f19f5ebefd382728007640e5536ed30d77500	0	160311	162377	3351	-	-	81	EVIDENCE	-	pins-expected-unchecked
@@ -715,7 +715,7 @@ KV	kv_cland_w800_ns_d4b51	9f324c9700ccac9cd19bc68186fadc3267bc52e2ee2982cb346e16
 KV	kv_cland_w83_ew_4b021	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	0	2800	2808	201	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv_cland_w909_ns_e56d0	48ab4a56b79c742a1d69e6a56c718ccaef181200e0c40435ffc1c607ac7e1ca3	0	25333	25339	1927	-	PASS	0	EVIDENCE	-	pins-expected-unchecked
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	0	80986	80986	4697	-	-	0	EVIDENCE	-	pins-expected-unchecked
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	0	80986	80986	4697	-	-	0	EVIDENCE	-	pins-expected-unchecked
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	qkd_ahub	3b7ea319e6bd7ee03930df5d6bd156900b3f0298e7eeb63c757da339b017dd66	0	20386	20516	1331	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	qkd_astk_ex_s	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	0	103044	103054	186	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	0	28352	28995	1574	-	PASS	2	EVIDENCE	-	pins-expected-unchecked

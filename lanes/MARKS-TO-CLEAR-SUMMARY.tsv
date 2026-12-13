@@ -37,4 +37,3 @@ KV	signed-source-unverified	3	re-sign-off
 KV	slot-not-checked	3	check-only
 KV	equivalence-unproven	2	check-only
 KV	parameters-default	2	re-route
-KV	pin-moved	1	re-route

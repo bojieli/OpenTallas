@@ -994,7 +994,6 @@ KV	kv3_hgi_v7	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built 
 KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built on the old metal stack: re-route on the 13-layer stack	routed
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	pin-moved	PIN-MOVED: signal pins off the plan: routed credit stays; off signed once the die lane confirms	KV-DISPATCH	re-route	signal / clock pins of the cited database off the plan ports (die lane decides plan vs database; fit table lanes/DIE-FIT.tsv, detail slot/pinmoved6.tsv)	routed
 KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
