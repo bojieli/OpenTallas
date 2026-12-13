@@ -52,3 +52,5 @@
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-13 00:13 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-557684-1797149143 on tolerant-swine: rc=0 after 500 s, ended 00:13:58, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212/ot_s81sl_leaf__t69/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/f3wt69b-1212/ot_s81sl_leaf__t69/kit --hosts localhost -- bash -c [
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-13 00:19 PST DONE [COL-CREDIT] ot-run oth-ubuntu-50216-1797135007 on outgoing-giraffe: rc=0 after 14953 s, ended 08:19:16 env=wave+0, log /tmp/s81col_loop_pv5b02e93b.log, cmd: --mem 70 --threads 8 --max-wait 21600 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix -- bash /srv/opentallas-scr
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
