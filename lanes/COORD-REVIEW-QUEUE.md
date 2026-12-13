@@ -151248,3 +151248,4 @@ R61 Codex review: not produced (Codex usage limit until Dec 18 21:59 per codex.e
   KV under Rule A with best candidates (ESTIMATE): routed 130 -> 129 (io_cor, io_cor_v1 count on bee94da6 / 1d2273a6; hub_Ei not until 969b18c3 has a sweep and its HOLD is lifted); with a swept hub_Ei and the HOLD lifted, 130. Signed: unchanged today (the three exclude rows stay); if COORD deletes the io_cor and io_cor_v1 rows after adoption, signed +2 (401 -> 403, ESTIMATE); hub_Ei stays unsigned.
 - 2026-12-13 13:20 PST FLEET epyc8 disk 13:20 PST: 98% used, 176 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 13:20 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 13:21 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 65 GB of 1007, scratch2 free 154 GB, load 197.74 (hw threads 96), job threads ?/?. Redirect the next launches.
