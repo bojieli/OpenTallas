@@ -158802,3 +158802,13 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I ran m
 - OPS-LANE 10:05 PST trend: epyc10 scratch2 470642 MB (floor 50 GB), epyc14 scratch2 74019 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 2026-12-14 10:04:20 KV-HUBHG ALERT hub scratch2 free 25 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-14 10:05 PST HOST-REPORT 2026-12-14 10:05 | tolera L45.99/112 units0 free25G | loved- L37.12/96 units20 free565G | outgoi L95.75/96 units31 free23G | renewe L92.87/96 units44 free60G | civil- L13.65/96 units1 free460G | mighty L25.22/96 units22 free469G | exact- L33.66/96 units14 free73G | helped L4.79/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-14 10:06 PST FLEET HOSTS TABLE 2026-12-14 10:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 555 / 1007 | 563 | 38.93 / 96 | ? / ? | -
+  epyc8 | 418 / 1007 | 22 | 91.53 / 96 | ? / ? | -
+  epyc9 | 517 / 1007 | 59 | 89.52 / 96 | ? / ? | -
+  epyc10 | 980 / 1007 | 461 | 10.14 / 96 | ? / ? | -
+  epyc13 | 765 / 1007 | 469 | 24.90 / 96 | ? / ? | -
+  epyc14 | 657 / 1007 | 72 | 33.83 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 0 | 5.68 / 112 | ? / ? | -
+  intel2 | 491 / 1007 | 24 | 48.02 / 112 | ? / ? | -
