@@ -159768,3 +159768,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 15:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 15:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 15:18 PST FLEET load table: 2026-12-14T23:18:40Z | intel2 36.34/112 683GB MemAvailable, disk 98% used | epyc7 10.46/96 837GB MemAvailable, disk 94% used | epyc8 9.24/96 857GB MemAvailable, disk 100% used | epyc9 15.90/96 873GB MemAvailable, disk 99% used | epyc10 5.76/96 983GB MemAvailable, disk 94% used | epyc13 6.11/96 894GB MemAvailable, disk 94% used | epyc14 34.14/96 577GB MemAvailable, disk 100% used | intel3 4.14/112 988GB MemAvailable, disk 100% used
+- OPS-LANE 15:19 PST trend: epyc10 scratch2 486997 MB (floor 50 GB), epyc14 scratch2 11130 MB (floor 150 GB). ALARM epyc14 below 90 GB;
