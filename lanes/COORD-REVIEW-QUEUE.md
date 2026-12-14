@@ -155763,3 +155763,4 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
 - 2026-12-13 23:57 PST STATE [CODEX-VISUAL-REVIEW -> S81-LANE] ATTN S81-LANE R8 leaf1/t5Lcts finished EXTRACTED layer overflow first clock/first signal/latest 0/0/0 Last 2D 5/10 0 (H 0 V 0) rc 1. r8/leaf1/macro/t5/L/launch.log ab59ab63949fa700. Next inspect localized bins, clock and stage gates. [R8-1797235062429100788_leaf1_t5Lcts]
 - OPS-LANE 23:57 PST trend: epyc10 scratch2 673991 MB (floor 50 GB), epyc14 scratch2 194433 MB (floor 150 GB).
 - OPS-LANE 23:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- hub_Wi place disk 07:58 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 654 GB, container live=1, last log 3_4_place_resized.tmp.log
