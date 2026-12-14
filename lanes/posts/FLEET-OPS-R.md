@@ -3739,3 +3739,4 @@
   intel2 | 183 / 1007 | 66 | 80.57 / 112 | ? / ? | -
 - 2026-12-13 16:05 PST HOST-REPORT 2026-12-13 16:05 | tolera L86.09/112 units0 free66G | loved- L107.19/96 units19 free165G | outgoi L187.91/96 units44 free180G | renewe L124.49/96 units58 free246G | civil- L190.22/96 units48 free122G | mighty L32.81/96 units21 free842G | exact- L82.00/96 units24 free155G | helped L81.72/112 units22 free13G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-13 16:05 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 75 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 15)
+- 2026-12-13 16:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 75 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
