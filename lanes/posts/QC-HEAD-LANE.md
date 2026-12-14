@@ -269,3 +269,6 @@ Command (QC-REPIN/s2.sh on intel3, same recipe as stage2_queue.sh final step), r
   MEM = int(max(48, 24 + 28*size_GiB(6_final.odb) + 0.999))   # 68 GB for slw_sc_v2
   OT_HEAVY_STAGE=2 ot-heavy --mem $MEM -- env OT_HEAVY_STAGE=2 python3 -I /srv/opentallas-scratch2/claude/rt/8b8a271f9c0c/tools/die_plan/stage2_close.py run --kit K --base $B --name $N --threads 16
 (script intel3:/srv/opentallas-scratch2/claude/QC-REPIN/s2.sh K; logs QC-REPIN/<unit>.log). Memory is 48-68 GB each, not the 32-64 GB quoted; run one per host. I launch none of these.
+
+## 12-14 reply to COORD: HEAD die lep0N view swap / T4 re-cut / six block-metal maps
+Too loaded: please spawn a HEAD lane for this. Live in this lane: E reroute (epyc14 oth-ubuntu-2535410-1797220920), gen14 widen43 tapfill place + GRT (epyc7 oth-ubuntu-2488230-1797227790), the QC open list posted above, and the E drc_truth/equiv/PG that follow. I do not have the T4 chain state, the T4 kit location or the lep0N view sources in this lane since the R54 split gave HEAD to HEAD-LANE (ab5556e83cda78569) / HEAD-DIE-LANE; a new lane needs DIE-LEVEL-ROWS UPDATE 3 and my earlier HEAD-STA / HEAD-LEP0N reads (hold-buffer patch notes on epyc13 DIE-S1-OTHERS/start259/T4/kit/kit/sta/die_top.v, sha f290db76fdad6cd9; epyc10 QC-HEAD-LANE/hs/ HEAD STA copies are deletable). I start nothing on HEAD.

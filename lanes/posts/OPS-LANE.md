@@ -1550,3 +1550,22 @@ No counted record db missing in these three: all archived with full sha match. I
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 06:36:43 free=0MB
     == DIP 06:38:45 free=0MB
+- OPS-LANE 22:42 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 22:44 PST epyc13 canary 256 MB dsync: 4.672477215 s
+- OPS-LANE 22:47 PST trend: epyc10 scratch2 720399 MB (floor 50 GB), epyc14 scratch2 219806 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 05:44:20 free=0MB
+    == DIP 05:50:22 free=0MB
+    == DIP 05:56:24 free=0MB
+    == SAMPLE 05:56:26 free=0MB
+    == DIP 06:02:28 free=0MB
+    == DIP 06:08:30 free=0MB
+    == DIP 06:14:32 free=0MB
+    == SAMPLE 06:16:35 free=0MB
+    == DIP 06:20:37 free=0MB
+    == DIP 06:26:39 free=0MB
+    == DIP 06:32:41 free=0MB
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
+    == DIP 06:44:47 free=0MB
+- OPS-LANE 22:47 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
