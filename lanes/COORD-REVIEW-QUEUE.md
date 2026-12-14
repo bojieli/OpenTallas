@@ -159087,3 +159087,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 11:26 PST trend: epyc10 scratch2 483742 MB (floor 50 GB), epyc14 scratch2 71095 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:26 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
