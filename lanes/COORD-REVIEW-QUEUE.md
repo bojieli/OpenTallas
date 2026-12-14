@@ -157864,3 +157864,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 05:27 PST trend: epyc10 scratch2 511390 MB (floor 50 GB), epyc14 scratch2 140262 MB (floor 150 GB).
 - OPS-LANE 05:28 PST epyc13 canary 256 MB dsync: 2.436115757 s
 - 2026-12-14 05:28 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-3463105-1797249209 on renewed-glider: rc=1 after 5732 s, ended 13:28:56, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/serdes__t1__clb45db5be.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/serdes__t1__clb45db5be  | class=DESIGN-FAIL cause=DRC_TRUTH markers 1668 class_a 1212 class_b 0 real 30 odb f2ba6fd5b97a
+- OPS-LANE 05:30 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
