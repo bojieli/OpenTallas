@@ -159301,3 +159301,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:37 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 12:37 PST trend: epyc10 scratch2 487063 MB (floor 50 GB), epyc14 scratch2 49529 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 12:37 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-14 12:37 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-3405009-1797135659 on ubuntu: rc=1 after 145026 s, ended 12:37:53, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/macro/t5/C/launch.log, cmd: --mem 68 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/macro/t5/C -- bash grt.sh ot_s81sl_leaf__t5 | class=TOOL-TRACEBACK cause=[ERROR RSZ-0060] Max buffer count reached. | evidence=./kit/run.log: 190 | 0 | 192 | 0 | +0.0% | -23.419 | -29712.727 | u_bound.u_ft_ft0_o_0/q[151]$_DFF_P_/D
