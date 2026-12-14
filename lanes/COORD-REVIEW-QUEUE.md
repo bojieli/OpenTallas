@@ -159475,3 +159475,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 13:40 PST FLEET epyc14 scratch2 free 38 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 13:40 PST FLEET hourly rt/current promotion: 089f41bea057 -> f50872147635 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-14 13:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=1.16; load 7.91
+- OPS-LANE 13:42 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 13:42 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
