@@ -725,3 +725,6 @@ Both copies are KV-PV3E-F8 A/B probes, place-only, plan 8357b39a47656d5b: arm B 
 
 ## KV-LANE 12-13 22:09 hub clock - correction: r877307f5d is live under KV-PC-A1
 My earlier line "r877 on HOLD / COORD question" is superseded: per COORD, KV-PC-A1 (a9d5c5552a8291b4e) relaunched kv3_pc_v1__cl4ea58a5c__r877307f5d (oth-ubuntu-2691007-1797226639, container dpkit-kv3_pc_v1__cl4ea58a5c__r877307f5d-2691971, epyc10, synthesis restart, --mem 64, OT_AUTO_EXPORT=0, goal route). Not mine; KV-PC told not to duplicate; status is in KV-PC-A1.md. No open question from me.
+
+## KV-LANE 12-13 22:14 hub clock - cl23f6a148 private kit: DRY-PASS, launch OK'd on epyc10
+KV-PC post in KV-PC-LANE.md: kv3_pc_v1__cl23f6a148 dry gen DRY-PASS, plan 8357b39a47656d5b (no lineage label), spec sha256 cf2d107ea9905a79, fixlef LEFs pcc 77bab846..., pcf c26dd00c..., 15 pin-face site drops applied (2 partial blockages kept), not the Codex G3 tree. I OK'd place/route on epyc10 (kit already there): host reads (RE-MEASURED just now) scratch2 free: epyc10 714 GB, epyc14 214, epyc7 186, epyc8 167, epyc9 297; MemAvailable epyc10 488 GB. Launch rules given to KV-PC: <= 2 big starts per 10 min and MemAvailable > 150 GB at launch, --priority die, OT_AUTO_EXPORT=0. COORD: object here if you want another host or a hold.

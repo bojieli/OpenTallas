@@ -123,3 +123,4 @@ Next: chain step fixpv3 + PRE + G0 + scoped strict bind kv3_pv_v3 on epyc10 (cha
 - hub_Wi place disk 05:58 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 596 GB, container live=1, last log 3_3_place_gp.tmp.log
 - hub_Wi place disk 06:03 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 596 GB, container live=1, last log 3_3_place_gp.tmp.log
 - hub_Wi place disk 06:08 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 595 GB, container live=1, last log 3_3_place_gp.tmp.log
+- hub_Wi place disk 06:13 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 715 GB, container live=1, last log 3_3_place_gp.tmp.log
