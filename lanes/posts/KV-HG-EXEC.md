@@ -10,3 +10,7 @@
 - kv3_hg_v1__r889141819: epyc9 /srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF8tp1/kv3_hg_v1__r889141819, container dpkit-kv3_hg_v1__r889141819-4142662, ot-run --priority die --mem 110 --disk 12, OT_STAGE=1 OT_AUTO_EXPORT=0, run_kit.sh route.
 - kv3_hg_v3: epyc7 /srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF8tp1/kv3_hg_v3, container dpkit-kv3_hg_v3-2179123, same flags.
 - Running: T1 hg_v1p2 (epyc7 dpkit-kv3_hg_v1p2-753816, at 3_5), T3 hg_v1p4 d0.35 (epyc14 dpkit-kv3_hg_v1p4-1330640, restarted at 2_4_floorplan_pdn). GRT overflow numbers to follow; gate <1000.
+
+## KV-HG-EXEC 12-14 05:41 UTC - T1 result and follow-up (EXTRACTED)
+- T1 kv3_hg_v1p2 (density 0.5, TOOLPLACE 1): 3_5, CTS and GRT completed; GRT final overflow 1293 >= 1000 (LOCAL-DENSITY, hot tile (2193,602)-(2236,645) 36%), OT_GRT_STOP, no detailed route. Original kit untouched (FAIL_route + NEXT_ITERATION.json kept).
+- Per Fable stop condition (a): density 0.35 arm launched on private copy epyc7 /srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2 (PLACE_DENSITY 0.35, 3_*-6_* removed, restart at 2_4 pdn), container dpkit-kv3_hg_v1p2-2107969, --priority die --mem 110. hg_v1p2 also goes into the T4 channel-widen row if this misses.

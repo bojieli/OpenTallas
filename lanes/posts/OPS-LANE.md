@@ -1309,3 +1309,22 @@ Answer for S81-COL-LANE sent separately (5 column databases: auto-export ledger 
     == DIP 05:26:11 free=2832MB
     == DIP 05:32:13 free=0MB
     == SAMPLE 05:36:15 free=0MB
+- OPS-LANE 21:41 PST trend: epyc10 scratch2 613912 MB (floor 50 GB), epyc14 scratch2 165429 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+    == DIP 05:26:11 free=2832MB
+    == DIP 05:32:13 free=0MB
+    == SAMPLE 05:36:15 free=0MB
+    == DIP 05:38:17 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 05:36:15 free=0MB
+    == DIP 05:38:17 free=0MB
