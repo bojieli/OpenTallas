@@ -157671,3 +157671,5 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
   intel2 | 484 / 1007 | 77 | 46.96 / 112 | ? / ? | -
 - OPS-LANE 04:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 04:05 PST HOST-REPORT 2026-12-14 04:05 | tolera L48.14/112 units0 free78G | loved- L53.68/96 units14 free208G | outgoi L79.07/96 units38 free87G | renewe L165.15/96 units48 free157G | civil- L36.96/96 units6 free517G | mighty L37.56/96 units26 free538G | exact- L34.86/96 units20 free141G | helped L10.41/112 units3 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 04:06 PST trend: epyc10 scratch2 529266 MB (floor 50 GB), epyc14 scratch2 142469 MB (floor 150 GB).
+- 2026-12-14 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
