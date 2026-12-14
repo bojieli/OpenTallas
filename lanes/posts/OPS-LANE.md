@@ -3534,3 +3534,5 @@ Three QC units (`w517_n_200`, `w537_w_s10`, `w1574_e_s26`) have SIGNED records e
 - OPS-LANE 08:00 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 08:03 PST trend: epyc10 scratch2 475061 MB (floor 50 GB), epyc14 scratch2 105097 MB (floor 150 GB).
 - OPS-LANE 08:05 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 08:09 PST trend: epyc10 scratch2 473946 MB (floor 50 GB), epyc14 scratch2 94117 MB (floor 150 GB).
+- OPS-LANE 08:10 PST epyc13 canary 256 MB dsync: 2.702190380 s
