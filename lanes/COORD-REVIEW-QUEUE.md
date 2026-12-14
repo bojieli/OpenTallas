@@ -154368,3 +154368,5 @@ No counted record db missing in these three: all archived with full sha match. I
 - Hub */5 crons: ot-udevd-guard, ms_guard.py, idle_fill.py (IDLE-FILL controller, flock, timeout 280). I grepped idle_fill.py and ms_guard.py: no "no_stage2" text. OPS-LANE also says tools only read .no_stage2. Not found; needs the owner of the */5 jobs (FLEET / FLEET-OPS-R5) to check whether idle_fill or a lane loop re-asserts .no_stage2 on kit-wave items, or to pause it so the guard's 15 min rule can clear.
 - Effect: 18 epyc14 dirs (13 RELEASE ~140 GB + 5 archived KEEP ~83 GB) cannot be ot-deleted. epyc14 free 161.5 GiB (floor 150).
 - Option if COORD prefers: delete only .odb intermediates inside those dirs is no different (same directory write time check applies to the whole tree); only a stop of the writer, or COORD overriding the 15 min rule with a named guard flag, would free them. I will not bypass.
+- 2026-12-13 22:00 PST FLEET epyc8 disk 22:00 PST: 98% used, 177 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 22:00 PST FLEET epyc14 scratch2 free 180 GB (< 600): T3 + the 851-tile cut live there; floor alarm
