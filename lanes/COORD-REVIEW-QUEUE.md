@@ -159700,3 +159700,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-14 15:07 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 15:07 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 15:08 PST FLEET HOSTS TABLE 2026-12-14 15:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 824 / 1007 | 487 | 11.72 / 96 | ? / ? | -
+  epyc8 | 898 / 1007 | 1 | 11.01 / 96 | ? / ? | -
+  epyc9 | 848 / 1007 | 75 | 21.35 / 96 | ? / ? | -
+  epyc10 | 983 / 1007 | 475 | 5.86 / 96 | ? / ? | -
+  epyc13 | 864 / 1007 | 483 | 6.23 / 96 | ? / ? | -
+  epyc14 | 516 / 1007 | 15 | 28.62 / 96 | ? / ? | -
+  intel3 | 988 / 1007 | 0 | 4.19 / 112 | ? / ? | -
+  intel2 | 659 / 1007 | 76 | 34.21 / 112 | ? / ? | -
