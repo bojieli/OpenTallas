@@ -223,3 +223,6 @@ Source: posts/REVIEW-R64-1213.md items 16, 21, 23, 25, 26 (and section C). Evide
 +    assert "ROUTED WITHOUT COLUMNS THAT HAVE NO VALID MERGED DECK (label, headline unchanged): 2 of 4 routed (S81 1, QC 1)" in txt
 +    assert "routed 4" in txt or "/ routed 4" in txt                                 # headline number unchanged
 ```
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

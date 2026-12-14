@@ -16,3 +16,6 @@
 - route_demand.py rank on arm A 3_5_place_dp.odb (epyc9 KV-PV3E-F8/rd/rank.txt, RE-MEASURED): 110 tiles, max TOTAL demand/capacity 0.322 at x0-216 y304-456 (read-port 0.016), then 0.321 (x0-216 y760-912), 0.284, 0.280. All <= 0.35. Reference: v2ne known hot tile 0.414, v1 (GRT passes) max 0.297. So route is allowed (ESTIMATE: borderline, west column x0-216 carries 7 of the top 10 tiles).
 - Launch: epyc9 KV-PV3E-F8/armA/work/gen/kv3_pv_v3e, stage1_resume --from cts --goal route, --priority die --mem 96 --disk 16. Fix class: NONE (unedited F8 kit). PG sliver trim to follow post-route with pg_strap_trim.py (hook route abandoned, see above).
 - LAUNCHED route kv3_pv_v3e epyc9 unit oth-ubuntu-1164149-1797230679 (from cts, goal route). Next report on CTS/GRT/route result.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

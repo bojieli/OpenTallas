@@ -29,3 +29,6 @@
   pva2e3974f (ODB af88edc7): FAIL 28 {M4.S.3 8, V4.S.1-2-3 17, V4.M5.AUX.2 3}; same classes plus M4.S.3. Row published, held.
   hd_tile a406e9d4: PASS (nested_logic=filled, 2026-12-13) after the explicit re-run; hd_tile now has PASS rows for both SIGNED exports. PASS delta this lane: +1 (hd_tile). OPS-LANE (a637ffd9d206a73a7): count-changing, please run the export gate on hd_tile a406e9d4.
   Column FAILs are not count-changing (stay uncounted, now with a cause class instead of ERROR). Next: apply the 12-09 OBSv2 views + NNfd corrected core (signed 8b35d3fe) to these two columns and re-run; AUX.2 on sstn_base566 pad needs the OWNER/DRC-TRUTH deck-semantics call. Unfixed: patch not yet on main (MERGE-QUEUE); hd_lep0N_w retired record still unnamed.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

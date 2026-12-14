@@ -778,3 +778,8 @@
 - 22:42 DIE-QC epyc14 scratch2 free 215 GB, falling 1 GB/h, floor ETA 185 h; exported 2004 tiles, region.odb deleted 1164
 
 - 23:12 DIE-QC epyc14 scratch2 free 190 GB, falling 49 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
+
+- 23:42 DIE-QC epyc14 scratch2 free 189 GB, falling 1 GB/h, floor ETA 159 h; exported 2004 tiles, region.odb deleted 1164
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

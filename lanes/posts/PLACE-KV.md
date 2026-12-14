@@ -325,3 +325,6 @@
 - 2026-12-13 00:10 PST STATE [PLACE-KV-HUB] CTS-DONE kv3_hub_Wi
 - 2026-12-13 00:10 PST STATE [PLACE-KV-HUB] FAIL-RESUME kv3_hub_Wi grt (/srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wi_b/prep.log)
 - 2026-12-13 00:13 PST CHAIN-ENDED [PLACE-KV-HUB] kv3_hub_Wi_b unit placekv-ex-kv3-hub-Wi-b ended; STATE, log tails, pictures saved in lanes/evidence/PLACE-KV/pv/c5ex/kv3_hub_Wi_b
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

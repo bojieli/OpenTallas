@@ -51,3 +51,6 @@
 - 2026-12-12 21:48 PST DRT-END-EARLY intel2 kv3_hg oth-ubuntu-3729856-1797070505: 3 violations, route ends after the running iteration; not armed: intel2 is not a kit host
 - 2026-12-13 12:16 PST DRT-END-EARLY epyc8 slw_su_c oth-ubuntu-2420407-1797144540: 15 violations, route ends after the running iteration; waiter already armed for this kit
 - 2026-12-13 12:31 PST DRT-END-EARLY epyc8 slw_su_c oth-ubuntu-2420407-1797144540: 15 violations, route ends after the running iteration; waiter already armed for this kit
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

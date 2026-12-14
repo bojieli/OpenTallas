@@ -35,3 +35,6 @@ Full-layout merged DRC of epyc8:/srv/opentallas-scratch2/claude/S81-COL-LANE/rb1
 - Same classes as the 12-02 e0c088dd col_h9_r2 FAIL (M4.S.5, M5.S.5, AUX.2, V4.S.1-2-3), i.e. core boundary spacing + the sstn_base566 pad, not parent routing.
 - Rule applied (COORD): DRC mark only, NO MERGED-DRC.tsv hold-row, NO COUNT-DO-NOT-COUNT row. The unit is not in the published routed count (STAGE1-TALLY: stage1 no, WAITS-FAMILY-ROUTE, owner COL-CREDIT), so the mark moves no published number today; when it is credited it will carry the mark.
 - Output: epyc8:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc8/out/drc/s81__col_h9_r2__pve3ab90e7__f7a1bd49
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

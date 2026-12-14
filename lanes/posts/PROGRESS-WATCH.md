@@ -1229,3 +1229,6 @@
 - 2026-12-12 09:42 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 08:13:27 (89 min; no launch or classify meanwhile) running tick started 09:41:13, last mark 'after geom'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-12 23:01 PST ALERT NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); DIE-OFF x1; NO-LAUNCH x9
 - 2026-12-13 09:43 PST ALERT NO-PROGRESS qwen_compute: 14 eligible rows, 0 KIT-WAVE LAUNCH for 1390 min (last 10:33) and 0 private-spec launches for 60 min (last none in window); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; DIE-OFF x1; NO-LAUNCH x1
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

@@ -81,3 +81,6 @@ Round 8 has no agent; the jobs are plain ot-run units owned by the host schedule
 2. Copy (never move) the db to an ot-run scratch dir; run recu.sh on the COPY for the stage-1 record (route, drc_truth, short scan); no big job beyond that.
 3. sha check: add 595397bd616d... / 31a95c2b0479... full sha to a lookup against CODEX-DNC-SHAS, CODEX-DNC-INDEXED, COUNT-DO-NOT-COUNT, EXPORT-HOLD, AUTO-RESIGN-HOLD (today: zero hits for either). Unit-level holds still apply: cbf_q00_s2 AUTO-RESIGN-HOLD + C-SLOT-OUTLINE (run slot-fit against the QC die plan first); pva2e3974f C-COL3-PG-OMISSION (check G0/PG on the new db) and C-MERGED-DRC (merged DRC needed; S81 sign-off lane).
 4. If the record passes, enqueue through OPS-LANE a637ffd9d206a73a7 with db path, sha, record path; credit stays "stage 1 routed" (EVIDENCE), not signed off.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

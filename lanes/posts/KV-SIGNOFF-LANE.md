@@ -62,3 +62,6 @@ epyc13 stage-2 first sign-offs (hroot, io_cor_v1, hub_Ei): docker run clients ar
 Relaunch elsewhere: the DB copy from epyc13 was too slow (105 MB in 4 min, and it adds read load), so I fetched hroot / hub_Ei / io_cor_v1 directly from AGIdock to epyc8 (rt f25a1116dc9b exists on epyc8 under scratch2/rt; sha verify pending). epyc13 clients killed only after the epyc8 launch is admitted. epyc8 disk 99% (133 GB free), so --disk is declared small.
 kv3_sys_c: regeneration still in kit_topology/run-item (no SDC yet); DEFERRED cutoff ~08:50 UTC.
 r884969661 kit copy: its rsync to epyc13 was stopped by OPS-LANE (bulk writer); fix-1 waits for epyc13 canary green or a different host.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

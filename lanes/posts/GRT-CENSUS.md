@@ -61,3 +61,6 @@ Note: pvso_entry C2 config.mk read M9 but its grt log (intel3 .../entry/C2) not 
 4. KV: physical/die_plan/qwen_kvsys/cores/harden/gen_core_kit_kv.py:1836 uses recipe sigmax (recipes_kv.json: 1x M5, 4x M7; argparse default M5). The pv kits read were M9, so they were patched too, not generated at M9.
 5. S81 leaf/svc/dsdv: NOT all M8: t6/t7/t8 leaf and svc_lo t7 are M8; leaf t72/t29, svc_hi t6/t3/t5_att, dsdv iq/lepw/c1x t7, svc_lo t4 read M9. Other open units not read.
 Next actions: add a G0 gate failing any new kit with MAX_ROUTING_LAYER < M9 (read config.mk and GRT-0021); make the generator (not post-patch) emit M9 for S81 and KV; rerun t6/t7/t8/svc_lo t7 with M9 before any floorplan growth (their overflow was measured with M8 only: owner rule M2-M9 not satisfied). Do not count the M8 overflow numbers as M9 evidence.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

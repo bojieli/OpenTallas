@@ -239,3 +239,6 @@ Replication outlook per die (ESTIMATE on the EXTRACTED facts above):
 ## 5. Limits of this review
 
 No host, database or tool was touched. Only the tails of the 24 newest posts were available, so "no receipt" means none in those tails, and lane silence is inferred from that list. The byte-identity of cld01bb4ae and the fleet figures (243 containers, 76 route, 33 stage-2, 21 tile chains, 5.3 TB declared) are taken from the brief, not re-measured. Item 5 assumes the nine INDEX hits include the five lifted shas and cld01bb4ae. Item 81 assumes the Codex lanes share the account that returned the limit error. Item 9 cannot tell a compared record from an uncompared one, which is the finding. The hub disk slope uses three readings from different writers. BLOCKERS rows were read truncated. Agent token use is in no file.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

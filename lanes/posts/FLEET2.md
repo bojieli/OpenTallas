@@ -115,3 +115,6 @@ QC-PLACE shared dirs: ~/tmp/qcplace 6 MB, ~/coord/autopilot/private_specs/QC-PLA
  ROLLBACK per host: `rm ~/.config/systemd/user/noprog.service.d/zz-report-only.conf && systemctl --user daemon-reload` (the existing unsignable-report.conf stays).
  Manual scan (scan, no --act) run once per host at 00:15 UTC: epyc7 13 containers 0 flagged 0 cancelled; epyc8 22/2 flagged/0 cancelled; epyc9 28/2/0; epyc10 30/0/0; epyc13 4/0/0; epyc14 18/1/0; intel3 21/1/0; intel2 14/1/0. actions.jsonl line counts unchanged on every host and held-file line counts unchanged: NO new holds. Frozen-scope counts after: 0 on epyc7/8/9/13/14/intel3, 3 epyc10 (pre-existing, unauthorized), 17 intel2 (pre-existing).
  Scan itself still runs flow_resume_pass (dead-kit resume logic, unchanged behavior; unrelated to freezing).
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

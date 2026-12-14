@@ -14,3 +14,6 @@
 ## KV-HG-EXEC 12-14 05:41 UTC - T1 result and follow-up (EXTRACTED)
 - T1 kv3_hg_v1p2 (density 0.5, TOOLPLACE 1): 3_5, CTS and GRT completed; GRT final overflow 1293 >= 1000 (LOCAL-DENSITY, hot tile (2193,602)-(2236,645) 36%), OT_GRT_STOP, no detailed route. Original kit untouched (FAIL_route + NEXT_ITERATION.json kept).
 - Per Fable stop condition (a): density 0.35 arm launched on private copy epyc7 /srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2 (PLACE_DENSITY 0.35, 3_*-6_* removed, restart at 2_4 pdn), container dpkit-kv3_hg_v1p2-2107969, --priority die --mem 110. hg_v1p2 also goes into the T4 channel-widen row if this misses.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

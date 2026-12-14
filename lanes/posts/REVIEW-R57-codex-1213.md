@@ -162,3 +162,6 @@ Counts below are **EXTRACTED**. Daily requirements are **ESTIMATE**, using **18.
 7. **Accept posted Codex results and resolve the five markers individually.** Record each SHA, measured stage, failed or missing gate, marker decision and receiving lane. Keep independent Fable and Codex variants where they test different causes. Consolidate same-input/same-lever work and stop charging agents for repeated handoffs.
 
 8. **Measure daily net delivery by die and gate.** Report new current-stack routes, new timing passes, new same-SHA DRC zeros, repaired real failures, and unresolved unknowns. Assign one owner and next physical action to each of the 51 dead GAP units. Use that series to judge December 31; aggregate activity and additional booked S81 routes cannot establish progress on KV, QC or sign-off.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

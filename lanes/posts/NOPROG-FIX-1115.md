@@ -3281,3 +3281,6 @@
   NO-PROGRESS epyc14 ot_s81sl_leaf__t44__clf4ea6d4b s2close.queue stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/f25a1116dc9b/tools/die_plan/hold_eco_intern
   NO-PROGRESS intel2 kv3_hg_v1p6 abstract_exact stage 8.7 h job 8.7 h: no new meaningful log line for 7.0 h; last: AE_STAGE 23:56:40 real-metal exposure
   NO-PROGRESS epyc14 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 8.7 h job 8.7 h: no new meaningful log line for 8.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/944ea81cdd75/tools/die_plan/hold_eco_intern
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

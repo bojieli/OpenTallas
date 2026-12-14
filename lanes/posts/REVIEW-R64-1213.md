@@ -327,3 +327,6 @@ Posting names with no id in the roster (item 66): HEAD-DRC-C, QC-HEAD-LANE, MERG
 - Items 16, 37, 53, 71, 88: the arithmetic is mine (PUB / TALLY columns, CC dates, CC net per day); KV-DISPATCH and KV-PV as "silent" owners are inference.
 - Rates assume 17.1 days; HBM is parked and excluded.
 - Agent token use is in no file. This is one reviewer, Sonnet 5.5; the Codex half is a stub.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

@@ -3885,3 +3885,6 @@
   epyc14 | 329 / 1007 | 189 | 67.93 / 96 | ? / ? | -
   intel3 | 875 / 1007 | 0 | 19.43 / 112 | ? / ? | -
   intel2 | 444 / 1007 | 79 | 69.26 / 112 | ? / ? | -
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

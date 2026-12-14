@@ -582,3 +582,6 @@ SPOOL RECORD: signoff.py stage1 on this db returns NOT-ROUTED (exit 3, nothing s
 
 ## 80 (S81-COL-LANE, 12-13) fresh DRC started on pva2e3974f copy
 drc_truth.py (rt/current, the HEAD-DRC-B runner) on the epyc8 copy 6_final.odb sha 595397bd616d..., ot-run die, --mem 64 declared (container cap 192G), --threads 8, OT_AUTO_EXPORT=0, unit oth-ubuntu-1527378-1797233972, result -> recu_codex_pva2e3974f/.../dt/result_full.json. First attempt failed in 20 s (work dir missing; my mistake, no db touched). Expected ~40+ min. Next after it: 5 padloop units staggered (<=2 big starts/10 min/host), pv697f40c9 clock re-route when MemAvailable >150 GB. Stage-1 (stored-marker pass) already listed 24 real candidates for this db; the fresh run decides.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

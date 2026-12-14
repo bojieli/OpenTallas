@@ -81,3 +81,6 @@
   - col_h9_r2__t1__clce45cab5__pva119e808 on epyc10: queued for memory (admits ~1 GB; class A job holds 60 GB there)
   - col_h9_r0_p5__t1__pv35382794: NOT started, waits for epyc13 canary green (source on epyc13)
 - Next: after route, hand db to MERGED-DRC-LANE, then stage 2 with wave SDC. No numbers yet.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

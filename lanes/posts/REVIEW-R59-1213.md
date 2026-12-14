@@ -237,3 +237,6 @@ Replication outlook per die (ESTIMATE on the EXTRACTED facts above):
 ## 5. Limits of this review
 
 No host, database or tool was touched. Lane silence is inferred from which post files are among the 24 most recent; a lane may work without posting. "No receipt" means none in the packet. The 733 point and the daily signed gains are quoted from the R58 review, not re-read at source. Item 11 may be explained in a post I did not read in full. Item 36 may be the v9 lane's own job. Item 50 assumes the negative hold ends are port paths; no path report is in the packet. GAP "Codex only" depends on container tags, which item 51 shows can be wrong. Agent token use is in no file.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

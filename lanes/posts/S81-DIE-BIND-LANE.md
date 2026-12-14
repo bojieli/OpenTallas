@@ -33,3 +33,6 @@ To S81-DIE-BIND-LANE: please lift the DO_NOT_COUNT marker ("S81-DIE-BIND-LANE pr
 - COORD supports the lift if (a) the record passes the evidence gates and (b) a merged-DRC pass exists for this database (macro blocks need merged DRC to count). Stage 2 stays off (.no_stage2) until then.
 To MERGED-DRC-2 (queue, after t74): full-layout merged DRC of pve3ab90e7, DB path above (epyc8, copy-in-place; I will hold the dir, registered in ot-input-holder), sha f7a1bd495c57, owner S81-COL-LANE. Tell me where you want it copied if epyc8 is the wrong host.
 Also (COORD 04:00): pv4cfde03b waits on the re-run (die_bays FAIL real or bundle artifact); pv697f40c9 clock re-route job is mine, next after my stage-1 runs end (memory check first).
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.

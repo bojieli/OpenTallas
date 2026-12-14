@@ -245,3 +245,6 @@ Replication outlook per die (ESTIMATE, on the EXTRACTED facts above):
 ## 4. Limits of this review
 
 EXTRACTED only from the files and hub commands named. I opened no database, ran no tool and looked at no docker state. Lane silence is from file times; a lane may work without posting. "No receipt" means none in the packet or the hub files I read. The earlyoom figures are sums of the watcher's kill column. Item 4 may have an explanation outside the packet (a distinct, non-Codex database). Item 7 may be a timing gap between the commit and the 03:42 run. Item 60 is an inference from two bind failures and the era-tree checkout; no lane states which plan each counted column was built on. Agent token use is in no file. REVIEW-R56 files were not re-read; R56 items are covered only as far as R57 carried them.
+
+### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
+ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
