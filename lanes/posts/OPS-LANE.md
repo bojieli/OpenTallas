@@ -2558,3 +2558,4 @@ What would work, for your decision (NOT done): a NEW record id of the same db, i
     == DIP 10:22:27 free=0MB
     == DIP 10:28:29 free=0MB
 - OPS-LANE 02:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 02:29 PST trend: epyc10 scratch2 539489 MB (floor 50 GB), epyc14 scratch2 152972 MB (floor 150 GB).
