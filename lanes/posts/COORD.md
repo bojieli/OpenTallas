@@ -5942,3 +5942,4 @@
 - 2026-12-14 14:40 PST FLEET epyc14 scratch2 free 42 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 14:40 PST FLEET hourly rt/current promotion: 089f41bea057 -> f50872147635 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-14 14:41 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=1.04; load 7.05
+- 2026-12-14 14:47 PST FLEET ALERT epyc8 scratch2 free 0 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
