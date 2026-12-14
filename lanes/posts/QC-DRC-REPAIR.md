@@ -1,0 +1,52 @@
+# QC-DRC-REPAIR (lane started 12-14 01:1x PST)
+
+## CENSUS (EXTRACTED: STAGE1-TALLY.tsv 01:12 rows with "DRC FAIL" + SIGNED-DRC-SWEEP2 results_markers.tsv by db sha; full table evidence/QC-DRC-REPAIR/census.tsv)
+104 QC units, all stage1 yes, 103 signed. Columns of the table: unit, db sha12, real markers, rules, rule+layer, db bytes, class. Rules among real markers: Lef58EolKeepOut in 99 units (M2 most, then M3-M6, M7 once), Corner Spacing M2 in 25, Metal Spacing M1/M4 in 22, Short M5 in 2, Rect Only 1. 8 units are not mapped (db sha not in SWEEP2): cbf_q00_s2, sle_sc_v1__cl115da35f, sle_su_l1 x2, slw_hc1 cle683a076, slw_su_l0, slw_su_l1 x2 (fresh drc_truth first).
+
+| class | units | db size | markers/unit |
+|---|---|---|---|
+| A  EOL-keepout only, <=3 markers, db <=200 MB (cland tiles, station tails) | 10 | 0.6 GB total | 1-3 |
+| A2 EOL-keepout only, <=3 markers, big db (coll_ft x2, sle_fe_v3, 3 others) | 6 | 5.8 GB | 1-3 |
+| B  EOL-keepout only, >3 markers (ring/pv/hc/st tiles) | 28 | 36 GB | 4-23 |
+| C1 single other rule (Corner / Metal / Rect) | 3 | 0.3 GB | 1-3 |
+| D  EOL + Corner/Metal Spacing mix (hc, st_b, su_lane_w, coll_n/s ...) | 47 | 52 GB | 2-28 |
+| E  includes Short M5 | 2 | 2 GB | 8-9 |
+| Z  unmapped | 8 | 1.8 GB | 5-32 |
+
+Cheapest class with most units: A (10 units, 24-110 MB dbs, about 1 min per ECO). Largest by count are D (47) and B (28), but those dbs are 1-1.9 GB (64-130 GB RAM jobs) with 4-28 markers each: second wave.
+Class A members: qfd_dv_s8_station_tail1_h16_n9_s11_bt3, _h17_n7_s8_bt3, _h17_n9_s10_bt3, sle_cland_w2104_s_s34 (cland waiver already accepted: do not repair), sle_cland_w517_n_200 (EXAMPLE, done), sle_cland_w517_n_s10_2, sle_cland_w537_s_s10, sle_cland_w537_w_s10, sta_cland_w1574_e_s26, sta_cland_w515_s_s10.
+
+## EXAMPLE RESULT sle_cland_w517_n_200
+Counted sha cec1348818e9aa999f7fa9f71d3d8de6b1b468409bf9e4424c5b61fd4688be8b, fetched from AGIdock /archive/opentallas-signed-1114/qwen_compute/sle_cland_w517_n_200/6_final.odb, sha re-verified, source untouched.
+- Fresh drc_truth (tool rt/current, 32 GB, epyc13): 16 markers, class A 9, real 2 (M2 Lef58EolKeepOut "own-metal cover 0.00": net220 at [69849,10422,69858,10440] and u_w/_01724_ at [69849,29358,69858,29376]).
+- Step 1 (copy of HEAD-DRC-B eco_reroute.tcl, M2-M7, rip those 2 nets, others frozen then restored): router DRT 0, open 0, kept_changed 0 -> real 1: net220 cleared, u_w/_01724_ reproduced the identical box (deterministic; pin-access same-track pattern).
+- Step 2 on the step-1 db: rip u_w/_01724_ only with ECO_MINL=M3 and ECO_CLEAR_KEPT_GUIDES=1 (the M3-minimum trick; without clearing kept guides DRT-0155 aborts): DRT 0, open 0, kept_lost 0, kept_changed 0.
+- After (RE-MEASURED): drc_truth 14 markers, class A 9, REAL 0; short scan 0 shorts (1,038,966 shapes); PG connectivity PASS, blocking false.
+- signoff.py stage1 (OT_AUTO_EXPORT=0: nothing spooled or exported): STAGE1 ROUTED, router DRC 0, short scan PASS 0, pg PASS, odb sha256 ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970. Caveat: 5_2_route.json was written by me from the ECO DRT result (hdb_drc.rpt 0 bytes): an ECO router report, not a route checkpoint.
+- Fixed copy epyc13:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR/u2/fixb/6_final.odb; record epyc13:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR/u2/s1rec/signoff.json; scripts epyc13:.../QC-DRC-REPAIR/ref/ (HEAD-DRC-B eco_run.sh copy with my paths, verify.sh, mk_truth.sh).
+- Not done: timing re-run (routing edit of 2 signal nets; HEAD-DRC-B's same method left STA identical), connectivity digest vs counted, LEC (PENDING, not a problem per owner). Codex private fix of this unit is not used. The new db is a different sha, so the timing sign-off must be re-run on it before it replaces the counted record.
+
+## NEXT
+Class A siblings (waited for the example): sle_cland_w517_n_s10_2, sle_cland_w537_s_s10, sta_cland_w515_s_s10, sta_cland_w1574_e_s26, sle_cland_w537_w_s10, qfd_dv_s8_station_tail1 x3. Each needs its signed odb fetched by sha from AGIdock first (the SWEEP2 driver deleted them). Per unit: fetch, drc_truth, rip real nets (step 1 M2-M7, step 2 M3 + clear guides for repeats), verify, stage1. epyc13, 10-min stagger.
+
+## DECISIONS NEEDED FROM COORD
+1. May the DRC-0 fixed dbs be spooled for export and stage-2 timing re-run (I ran stage 1 with OT_AUTO_EXPORT=0)? Who owns the record replacement?
+2. Classes B/D (75 units, 1-1.9 GB dbs, 64-130 GB each): OK on epyc13, one per host, 10-min stagger, MemAvailable > 150 GB?
+3. drc_truth keeps only 20 real_first; B/D need the patched all-markers copy HEAD-DRC-B has on epyc8: permission to copy it.
+
+## UPDATE (COORD decisions 1-5 received) QC-DRC-REPAIR
+1. sle_cland_w517_n_200 record flow. Old counted sha cec1348818e9aa999f7fa9f71d3d8de6b1b468409bf9e4424c5b61fd4688be8b -> new sha ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970.
+   - Stage-1 record spooled (auto-export on): epyc13 ~/.local/state/ot-auto-export/spool/ae69176fd8bda0d6.json, record epyc13:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR/u2/s1rec_export/signoff.json. Label: 5_2_route.json written from the ECO router result (eco_reroute.tcl DRT violations 0, hdb_drc.rpt 0 bytes), NOT a route checkpoint.
+   - Timing re-run (DIAGNOSTIC, archived 6_final.sdc, RVT libs, OpenRCX extract of BOTH, no parent overlay; epyc13 u2/sta/): old db and new db IDENTICAL to the printed digits: TT setup +184.31 ps, TT hold +30.65 ps, FF setup +254.04 ps, FF all-path hold -55.81 ps (external ports, no vclk overlay; the archived record had FF sdc_min -26.4 with the overlay), INTERNAL reg-to-reg hold FF +18.36 ps and TT +38.79 ps (old = new). TT >= -42 ps and internal FF hold >= 0 hold on the new db; not worse than the signed db.
+   - NOT done: the full signoff.py run with overlay (needs the archived kit; OPS-LANE path) and merged DRC on the new sha (strict drc_truth real 0, short scan 0, PG PASS are measured; merged-GDS DRC is not run: this is a std-cell block with no macros, please say whether merged DRC is required).
+   - OPS-LANE: replace record for unit sle_cland_w517_n_200 only if your gates agree; evidence above and lanes/evidence/QC-DRC-REPAIR/.
+2. Class A siblings (fetched by sha from AGIdock, sha verified; script QC-DRC-REPAIR/ref/repair_unit.py = fresh truth, step 1 rip real nets M2-M7, step 2 M3 + clear guides, verify, stage1):
+   - sle_cland_w537_w_s10: CLEARED at step 1 (real 1 -> 0, 47 markers), shorts 0, PG pass, stage1 ROUTED (auto-export off), new db sha ce8245d4bec293b5b76aa78d1fe65eae3e5821ea1479d4ff127cf2ab87c285a9, epyc13 QC-DRC-REPAIR/sle_cland_w537_w_s10/s1/.../6_final.odb. Timing not yet run.
+   - sle_cland_w517_n_s10_2: NOT cleared. real 2 (net44, net65, M2 EOL at x=21969, west tile edge); step 1 changes nothing (deterministic), step 2 (M3-min) aborts DRT-0255 "maze cannot find path net65". Needs neighbour rip or pin-access edit.
+   - sle_cland_w537_s_s10: NOT cleared. real 2 -> 1 after step 1; step 2 left real 1 and introduced 1 short (rejected, not a record).
+   - sta_cland_w1574_e_s26, 3 station_tail1 units: running in sequence (epyc13 QC-DRC-REPAIR/classA.log).
+   - sta_cland_w515_s_s10: the counted sha b12800051d24 is NOT in AGIdock 1114 (sta_cland_w515_s_s10 and ..._ax_ce672dce72 have other shas 5a3a9d44.. / ce672dce..); cannot fetch the counted db; owner of the record must say which db is counted.
+   - w2104_s_s34 skipped (waiver).
+3. B/D: not started (class A first). Example plan: one B and one D after class A, on epyc13/epyc7, df check first (epyc13 scratch2 92%).
+4. Patched all-markers drc_truth copied from epyc8 HEAD-DRC-B/lep0n/tool to epyc13+localhost QC-DRC-REPAIR/drc_truth_all/: drc_truth.py sha256 133082c59240e46af92d42f66697707f2337f277e1f5c0dc0ab38b20d73f85c4 (one-line diff vs rt/current: drops the [:20] on real_first), drc_truth_def.py cd7c5542996d5bad58b4a7ebaf5e9e30e687309fb1ed3ee2119197acef1eeead, drc_truth_geo.py f7ccadbf9a2968b1bd687721ad956c863f64bb352d7c82e35f2893d6509d1c46.
+5. 7 unmapped units (cbf_q00_s2 already has a QC-HEAD-LANE truth: 9 real): fresh drc_truth running one at a time (fetch from AGIdock, patched tool, 48 GB) log localhost QC-DRC-REPAIR/unmapped.log.

@@ -156936,3 +156936,5 @@ pva2e3974f reroute: first patched drc_truth run on epyc10 was killed (exit 137, 
 ## KV-AREA-R59 2026-12-14 10:20 UTC: slot shrink exception record updated (COORD ruling: 31st error covered)
 Exception record `shrink/plan_slot1278_58dbc382.G0_LATENCY_ADVISORY.json` now reads: "G0 latency advisory: 30 lane hops 407-506 um (reach 405 um), owner 12-06; plus hub_Eo ft28 station spacing 410 vs 405 um" (4104 um route / 10 stations; same reach class, covered per COORD). Condition (a) closed. KV-SIGNOFF-LANE may start stage 2 on kv3_io_cor, kv3_io_cor_v1, kv3_hub_Ei on plan 58dbc382. Plan file untouched. Outline-owed and NOT resolved by this row: kv3_hub_Eo, kv3_hg_v1p2, kv3_sys_c (types identical to the plan of record); only kv3_hub_Ei is satisfied.
 - OPS-LANE 01:39 PST trend: epyc10 scratch2 540484 MB (floor 50 GB), epyc14 scratch2 181777 MB (floor 150 GB).
+- 2026-12-14 01:40 PST FLEET epyc8 disk 01:40 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 01:40 PST FLEET epyc14 scratch2 free 178 GB (< 600): T3 + the 851-tile cut live there; floor alarm
