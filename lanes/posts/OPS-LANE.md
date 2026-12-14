@@ -1169,3 +1169,31 @@ Result: almost all refused dirs are held by LIVE containers with moving logs; th
 Stale-client candidates for owner lanes (I stop nothing): epyc10 79 h clients 230483, 230788, 237165, 237170; epyc7 52 h clients 3643760, 3644878; epyc9 51 h clients 1029541, 1596025, 1596582, 1596583; epyc14 earlier list (t30/attempt_7 clients 6.4 d). The no-holder rows (r8b2213035, pv637e5d47) need the fleet_live entry checked, not a process stop.
 Count note received: published routed 771 since 20:41 (not 768).
 - OPS-LANE 21:14 PST epyc13 canary 256 MB dsync: .307169161 s
+- OPS-LANE 21:15 PST trend: epyc10 scratch2  MB (floor 50 GB), epyc14 scratch2 164444 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 03:35:53 free=127258MB
+    == SAMPLE 03:55:55 free=115014MB
+      WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+
+## 21:17 OPS-LANE epyc10 orphan git grep (read-only identification, EXTRACTED 05:2x UTC)
+- pid 3417566 /usr/bin/git grep -l rows_s81_col_bftgeneric HEAD -- . :!tools/die_plan/rows_s81_col_bftgeneric.py : 97 threads, etimes 68566 s (19.0 h), 14.8 % CPU average, RSS 1.9 GB, user ubuntu, cwd /srv/opentallas-scratch2/claude/S81-COL-LANE/wt.
+- Parent: pid 3416934 `bash -s`, ppid 1 (orphan: its ssh/session is gone), same cwd; its only other child is the pipe's `head` pid 3417567 (blocked reader, so grep is likely stuck on a closed pipe).
+- Owner lane: S81-COL-LANE (agent aeec90cb2c240882e), worktree S81-COL-LANE/wt. Safe to stop by exact pids 3417566 and 3416934 (and 3417567) if the owner confirms; I stop nothing.
+- epyc10: load 297 at 05:16 (COORD read 254), scratch2 69.8 GB, then 74.4 GB at 05:2x. Load is openroad: hold_eco_internal_route.tcl pids 3828901, 332959, 1706686; global_place 929788, 1748162; 3 CLK-REBAL census python pids 1905931, 2333114, 1473596 (kv3_pv_v1n, ~100% each, 12 min+ in RSS 740 MB each); bind.py S81-T9-BIND q6d pid 1772867 (42 GB RSS); pg_connectivity openroad 572773 (57 GB RSS). No container count issue seen; 696 GB RAM available per COORD.
+- Class c deletes on epyc10 still running (pid 2055453, bash del10c.sh); epyc10 free 74.4 GB now (floor 50). Final figure follows when it ends.
+
+## 21:19 OPS-LANE r8b2213035 and epyc14 client 1007144 (EXTRACTED)
+(1) delete-liveness is NOT a holder. ~/coord/delete-liveness/<host>.jsonl is a pulled copy of each host's ~/.local/state/ot-liveness/log.jsonl (fleet_live_sync.py line 12: "who deleted X, and what did it see"): an audit log of ot-delete verdicts. The two r8b2213035 lines I found are verdict "delete" records for the old kw43-wave-1109/.../items/kv3_pc_v1__cl7f648944__r8b2213035 tree (12-07), not holds. Nothing to retire; I did not edit any jsonl.
+What the guard actually says for PC-REBUILD/kv3_pc_v1__cl7f648944__r8b2213035_rb1 (epyc14, dry run now): SKIP keep marker .ot-keep-until (owner's result dir) until 1797320412 = 2026-12-15 07:40:12 UTC, marker text "renewed by FLEET keep_renew" twice. It is only 4.2 GB. The marker is not mine; I leave it. If COORD/FLEET want it freed, FLEET must stop renewing or remove the marker; then ot-delete takes the exact path. No fleet_live line names r8b2213035_rb1 any more.
+Earlier refusal of its files was the same family (running clients of its sibling kits); pv637e5d47 under COL-CREDIT is named by 14-day `sleep 1209600; : <paths>` keeper shells on epyc14 (pids 420403, 441148, 855425 etc., ~5 days old, 110 such shells exist on epyc14); those are the holders, not a process of that unit.
+(2) epyc14 ot-run client pid 1007144 (age 6.26 d, started 12-07 ~): a BLOCKED client, no children, no container. Command: ot-run --mem 8 --threads 2 --dir .../kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl7f648944__r8b2213035/attempt_6/gen/.../smell_review/3_5_place_dp-1207-1500PST --hosts exact-sole --no-spill --direct -- bash .../tools/render_review.sh. Its render.log shows it retrying every 10 min: "ot-run: BLOCKED 9016 min: --disk 20 GB; exact-sole: SSH probe exit 255: Host key verification failed" (epyc14 cannot ssh to itself by that name). It is a smell-review render job of the 12-07 15:00 PST place for a dead kit-wave attempt (KV-A5t9-g6v6r3 refloor 1204, kv3_pc r8b2213035 attempt_6); it has never run and holds only that kit-wave dir. Owner: the 12-07 KV smell-review lane (kit-wave KV family, not a live lane I can name; KV-LANE a5cd0a13316dc060d confirmed the unit dead). Candidate exact pid to stop: 1007144 (and nothing else). I did not stop it.
+Note: the 54 PC-REBUILD files refused earlier on epyc14 were not freed; r8b2213035_rb1 is 4.2 GB under keep-marker only.
