@@ -157779,3 +157779,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 643 / 1007 | 136 | 30.51 / 96 | ? / ? | -
   intel3 | 978 / 1007 | 0 | 9.20 / 112 | ? / ? | -
   intel2 | 435 / 1007 | 64 | 46.73 / 112 | ? / ? | -
+- OPS-LANE 05:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
