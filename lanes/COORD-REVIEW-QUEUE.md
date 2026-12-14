@@ -159249,3 +159249,4 @@ OWNER?/COORD: I'm not killing PID 74464 myself -- this task was scoped to me as 
   - epyc7 pid 1338314 218 h lane CODEX-AC (last post 179 h ago): ssh: /home/ubuntu/.ssh/cm-c0d9fde1f1b1b0cde1988d167b61390dda89d04b [mux]
   - epyc7 pid 1658195 218 h lane COL-BFT (last post 194 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 217 h lane CODEX-H2 (last post 212 h ago): python3 -IB watch.py
+- 2026-12-14 12:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
