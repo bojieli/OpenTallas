@@ -159722,3 +159722,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 15:13 PST epyc13 canary 256 MB dsync: 1.008732138 s
 - OPS-LANE 15:14 PST trend: epyc10 scratch2 487050 MB (floor 50 GB), epyc14 scratch2 15196 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 15:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
