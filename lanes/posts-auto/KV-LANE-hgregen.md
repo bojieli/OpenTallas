@@ -1,0 +1,1 @@
+- 2026-12-13 18:33 PST DONE [KV-LANE-hgregen] ot-run oth-ubuntu-3370937-1797215510 on civil-redfish: rc=0 after 130 s, ended 02:33:56, log /srv/opentallas-scratch3/claude/KV-LANE-hgregen/kv3_hg_v3/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch3/claude/KV-LANE-hgregen/kv3_hg_v3/work --hosts civil-redfish --stage /srv/opentallas-scra
