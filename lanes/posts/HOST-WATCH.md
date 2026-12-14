@@ -1471,3 +1471,4 @@
 - 2026-12-13 21:44 PST HOST-DOWN epyc10 since 12-14 05:41 UTC: Timeout, server 185.8.107.162 not responding.
 - 2026-12-13 21:44 PST HOST-DOWN epyc10 since 12-14 05:41 UTC: Timeout, server 185.8.107.162 not responding.
 - 2026-12-13 21:44 PST HOST-DOWN epyc10 since 12-14 05:41 UTC: Timeout, server 185.8.107.162 not responding.
+- 2026-12-13 21:46 PST HOST-UP epyc10 after 5 min
