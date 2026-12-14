@@ -1378,3 +1378,4 @@ f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	2160	1520.64	ag
 24ba68ee114accb031ed966dc5fc9a47b8f135be0219a599f5df81defd605b07	2160	1520.64	agidock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_pv_v8e__ax_24ba68ee11/6_final.def DEF DIEAREA @1000dbu (OPS-LANE 12-13)
 66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	2160	1520.64	agidock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_pve__ax_66feaea5ef/6_final.def DEF DIEAREA @1000dbu (OPS-LANE 12-13)
 0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	172.8	172.8	record signoff.json short_scan.die_um /archive/opentallas-signed-1114/qwen_kvsys/ot_qwen_tp8_pv_join_t__ax_0b1241897b/signoff.json (OPS-LANE 12-13; no DEF)
+75813ea9564bb1f047c685d18c88dde823bacd48b9e35251a21c209a670cb4d2	1235.52	2531.52	record short_scan.die_um of intel3 F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2/stage1/signoff.json (COORD 12-13 via OPS-LANE)
