@@ -159314,3 +159314,4 @@ intel3: ot-disk-autoprune.service
 - 12:43 DIE-QC epyc14 scratch2 free 42 GB, falling 51 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 12:45 PST FLEET ALERT epyc8 scratch2 free 1 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-3273368;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-14 12:46 PST FLEET load table: 2026-12-14T20:46:18Z | intel2 32.02/112 644GB MemAvailable, disk 98% used | epyc7 51.13/96 645GB MemAvailable, disk 93% used | epyc8 44.52/96 624GB MemAvailable, disk 100% used | epyc9 90.04/96 601GB MemAvailable, disk 100% used | epyc10 6.73/96 984GB MemAvailable, disk 94% used | epyc13 5.63/96 864GB MemAvailable, disk 94% used | epyc14 32.95/96 620GB MemAvailable, disk 100% used | intel3 4.12/112 988GB MemAvailable, disk 100% used
+- 2026-12-14 12:47 PST  [R8-hour-0039]
