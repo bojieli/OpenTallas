@@ -159548,3 +159548,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:12 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 14:12 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-14 14:12 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-2899996-1797284923 on loved-redfish: rc=1 after 1446 s, ended 22:12:45, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/cbn_q01__cld9ff4c40/run.log, cmd: --die --mem 24 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/cbn_q01__cld9ff4c40 -- python3 -I /srv/open | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1309 class_a 1084 class_b 0 real 16 odb 207cb0332d28 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/089f41bea057 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2899996-1797284923 after 0 s ./run.log: ot-heavy: die 
+- 14:13 DIE-QC epyc14 scratch2 free 38 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 14:13 PST epyc13 canary 256 MB dsync: 2.530164573 s
+- OPS-LANE 14:13 PST trend: epyc10 scratch2 487002 MB (floor 50 GB), epyc14 scratch2 38479 MB (floor 150 GB). ALARM epyc14 below 90 GB;
