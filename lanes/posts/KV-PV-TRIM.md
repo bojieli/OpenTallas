@@ -133,3 +133,6 @@ Queue change (KV-LANE): pv_v3n, pv_v8 wait for KV-REC-A final record; pv_v2e REM
 
 ## post19 KV-PV-TRIM started trims of pv_v3n and pv_v8 (KV-REC-A final records, rt a180a818106c)
 epyc7 unit oth-ubuntu-2534091-1797245873: chain t2_pv_v3n then t2_pv_v8 (one big job per host), pg_strap_trim.py post mode on private copies, site list from each record's own short scan (v3n 14 shorts db sha e28ab84a8a5bd9e8; v8 7 shorts db sha 9cdaa736f135b3c7; scan odb shas match the recA records). Gates after: shorts 0, PG, check_drc after-minus-before, DEF COMPONENTS + SPECIALNETS compare. Then stage-1 on rt a180a818106c under own name, ROUTER-DRC-OPEN, diff gate: instance/net counts only, no origin digest (host-copy stats.tcl).
+
+## post20 KV-PV-TRIM pv_v6e queued (handed over by KV-LANE)
+kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short scan): wrapper t2_pv_v6e, runs after t2_pv_v8 finishes (waiter unit oth-ubuntu-3195818-1797247720, epyc7). Private copy, pg_strap_trim.py post mode, same gates; stage-1 on rt a180a818106c under own record name, ROUTER-DRC-OPEN, diff gate: instance/net counts only, no origin digest (host-copy stats.tcl).
