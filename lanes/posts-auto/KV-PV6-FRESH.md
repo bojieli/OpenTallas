@@ -1,0 +1,1 @@
+- 2026-12-13 19:24 PST DONE [KV-PV6-FRESH] ot-run oth-ubuntu-93079-1797218206 on civil-redfish: rc=0 after 446 s, ended 03:24:08, log /srv/opentallas-scratch2/claude/KV-PV6-FRESH/ot_bind.out, cmd: --priority die --mem 40 --disk 10 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-PV6-FRESH -- bash bind_pv6.sh
