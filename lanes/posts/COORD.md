@@ -5577,3 +5577,4 @@
 - 2026-12-13 20:41 PST FLEET watch: epyc7 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 108 GB /kvpvtrim_pg_pv_v2n paused=false oth-ubuntu-874661-1797213496;90 GB /kvlane_pg_pv_v6e paused=false oth-ubuntu-1989912-1797215468;74 GB /prd-s2eco-dp_kv3_pv_v5-1204500 paused=false oth-ubuntu-1349317-1797207332; No action by me.
 - 2026-12-13 20:50 PST FLEET epyc8 disk 20:50 PST: 99% used, 130 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 20:50 PST FLEET epyc14 scratch2 free 133 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 20:53 PST FLEET ALERT epyc8 scratch2 free 129 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-3449861;. Other large out-of-scope writers need your OK: tell me which.
