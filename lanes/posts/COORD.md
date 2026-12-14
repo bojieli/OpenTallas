@@ -5586,3 +5586,4 @@
 - 2026-12-13 21:10 PST FLEET epyc8 disk 21:10 PST: 99% used, 119 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 21:10 PST FLEET epyc14 scratch2 free 162 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 21:11 PST FLEET PIN STOPPED 21:11 PST on epyc10 (): host unreachable: those paths are UNPROTECTED from ot-delete until restarted (systemctl --user start <unit>).
+- 2026-12-13 21:13 PST FLEET epyc8 scratch2 free 161 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
