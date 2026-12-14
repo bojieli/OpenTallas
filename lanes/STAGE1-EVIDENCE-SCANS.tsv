@@ -1,4 +1,4 @@
-# 2026-12-13 18:44 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-13 19:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -445,6 +445,7 @@ HEAD	ot_s81hd_he_epc	63bb24d399d3a9043b9112e9ac1376518fea35118eafc905cfd62082d76
 HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	0	123644	124243	2498	-	PASS	55	EVIDENCE	-	pins-expected-unchecked
 QC	cbf_q00__cl1b5a6458	61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70	0	302721	302886	5072	-	-	0	EVIDENCE	record 38d05ccfc27a | odb 61d58a295f71 | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked
 QC	cbf_q00__cl870de686	a0a3c821089e09c6c401154317ebe6e95079a409f4b4661f4a8189f036f05696	0	319300	319457	5026	-	-	0	EVIDENCE	record 7c71191f6e94 | odb a0a3c821089e | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked
+QC	cbf_q00_s2	75813ea9564bb1f047c685d18c88dde823bacd48b9e35251a21c209a670cb4d2	0	327145	327322	7425	-	-	4	EVIDENCE	-	pins-expected-unchecked
 QC	cbf_q01	ec7b6d5a65878255b44a6551d2ee6a7870d556b4f3ef05049995c12118e8cd70	0	286690	286829	3979	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	cbf_q01_s2	f3f45e00ecac9e0866b917a09bad96072fdf84601b0150b2f7dab69b8d582927	0	250479	250640	6327	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	cbf_q11	de788517823ee3e24d2dec3ccde0ae3502fd57048a5e0bcc52c5e116498d9c74	0	252833	252953	3933	-	-	0	EVIDENCE	record 15c193dcb786 | odb de788517823e | merged-DRC PASS run 7b7709a45883	pins-expected-unchecked

@@ -1025,3 +1025,7 @@ CORRECTION: my last post said "w2104 not started" and listed w515 run2 as the re
 ## OPS-LANE 12-13 19:08 PST: epyc10 scratch2 for t3 private-spec
 - Re-measured (df, 03:08 UTC): epyc10 /srv/opentallas-scratch2 = 154 GB free (7393G, 98%); scratch3 = 155 GB free. That is already above the ~90 GB t3 private-spec needs (50 floor + 40 margin), so I deleted nothing. Your 63 GB figure is older than this reading: free space rose after S81-LANE's culls and other lanes' deletions.
 - Told S81-LANE it may run t3 private-spec now; it should re-check df at launch because epyc10 writers (13 containers) move the number.
+
+## OPS-LANE 12-13 19:13 PST: cbf_q00_s2 E tally result
+STAGE1-TALLY 19:05 run (EXTRACTED): cbf_q00_s2 stage1 YES (was no), record 9fefb82522c0ba28 (the 18:50 export), odb 75813ea9564b..., outline match (blank = no mismatch), router drc 0.0, blocker blank, die_obligation blank (no DRC FAIL text). Routed (S81+HEAD+QC+KV stage1 yes) 767 -> 768 (+1, this unit). signed = no (stage 1 only, as expected).
+- OPS-LANE 19:15 PST: intel3 scratch2 free 174589 MB
