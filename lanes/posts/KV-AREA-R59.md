@@ -157,3 +157,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 2. hub_C fresh 4320 scoped bind kv3_hub_C: submitted on epyc10 (bind_hubc, plan 854ef6d4 = plan of record + the pv_v3 band row; hub_C is unchanged vs 8357b39a), chain running PRE now; unit id follows with the result.
 3. pv_v3 row/bind/view handed to KV-LANE (a5cd0a13316dc060d) for KV-PV3E-F8.
 - hub_Wi place disk 07:53 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 665 GB, container live=1, last log 3_4_place_resized.tmp.log
+- hub_Wi place disk 07:58 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 654 GB, container live=1, last log 3_4_place_resized.tmp.log
