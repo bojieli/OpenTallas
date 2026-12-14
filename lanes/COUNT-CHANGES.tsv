@@ -646,3 +646,4 @@
 2026-12-13 15:43 run 1213154339-bedd6a04	S81	ot_s81sl_leaf__t69	stage1 no signed no	stage1 yes signed no	new record / database 869e27818e3f
 2026-12-13 18:12 run 1213181254-f823aa47	S81	col_h10_r1__t1__cld01bb4ae	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 154534a97e67
 2026-12-13 18:12 run 1213181254-f823aa47	S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 050014874197
+2026-12-13 19:12 run 1213191239-574f9440	QC	cbf_q00_s2	stage1 no signed no	stage1 yes signed no	OUTLINE MISMATCH 1952.64x3352.32, plan 1235.52x2531.52
