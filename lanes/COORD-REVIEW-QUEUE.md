@@ -156026,3 +156026,14 @@ Started the padloop fresh DRC runs (staggered, drc_truth, --mem 64, epyc8): pv4c
 - 2026-12-14 00:22 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 222 GB, falling 39 GB/h, floor 50 GB in 4.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PLACE-S81-LEAF 16 GB/h; KV-PV-TRIM 5 GB/h; kw43-wave-1109n 5 GB/h units oth-ubuntu-2068081-1796732513,oth-ubuntu-2485081-1796733799,oth-ubuntu-2819155-1796723647,oth-ubuntu-2826881-1796723666 +7; S81-SIGNOFF-OTHER 4 GB/h; S81-DEAD-TRIAGE 2 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 00:23 PST trend: epyc10 scratch2 657829 MB (floor 50 GB), epyc14 scratch2 185448 MB (floor 150 GB).
 - OPS-LANE 00:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- hub_Wi place disk 08:24 UTC: kitwork_hubWi 5207 MB, epyc10 scratch2 free 642 GB, container live=1, last log 3_5_place_dp.tmp.log
+- 2026-12-14 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 151G; epyc14 98% 180G; epyc9 98% 207G; epyc10 92% 640G; epyc7 97% 251G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3222092-1797235373.scope
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
