@@ -153512,3 +153512,4 @@ Freeable by me: ~10 GB launch.old.* + 1.2 GB (stale bind_r59, bind_r59e) + 3.9 G
   epyc14 | 398 / 1007 | 153 | 69.60 / 96 | ? / ? | -
   intel3 | 700 / 1007 | 115 | 37.77 / 112 | ? / ? | -
   intel2 | 453 / 1007 | 103 | 55.77 / 112 | ? / ? | -
+- 2026-12-13 20:08 PST FLEET load table: 2026-12-14T04:08:32Z | intel2 53.97/112 447GB free disk 98% used | epyc7 89.33/96 110GB free disk 98% used | epyc8 114.13/96 401GB free disk 99% used | epyc9 176.41/96 130GB free disk 98% used | epyc10 82.28/96 638GB free disk 99% used | epyc13 13.37/96 887GB free disk 90% used | epyc14 77.49/96 426GB free disk 98% used | intel3 39.46/112 703GB free disk 97% used
