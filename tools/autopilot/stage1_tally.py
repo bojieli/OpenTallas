@@ -643,6 +643,18 @@ def _tools_line():
     return "%s; %s" % (("patched hub-local copy " + root) if "tools-patched" in str(here) else "release " + root, shas)
 
 
+def _label_extra(rows, unscanned):
+    """OPS-LANE 12-14 (COORD, review R56 A4/A5/A7): the exact labels for three header gaps; text only, no count change"""
+    act = [r for r in rows if r["die"] != "HBM"]
+    blank = sum(1 for r in act if not (r.get("outline") or ""))
+    out = ["OUTLINE COLUMN (EXTRACTED): filled on %d of %d rows (private kit / private outline only); blank means the plan outline is not compared in this column (the OUTLINE MISMATCH hold is the blocker column), NOT outline verified" % (len(act) - blank, len(act))]
+    if any(r.get("unit") == "cbf_q00_s2" and r.get("stage1") == "yes" for r in act):
+        out.append("QC cbf_q00_s2 (EXTRACTED): counted at stage 1 on a hand-added outline row in DB-OUTLINE.tsv (record short_scan.die_um 1235.52 x 2531.52 vs plan 1952.64 x 3352.32) with real DRC markers; OUTLINE-OWED-LIKE, no count change")
+    if unscanned:
+        out.append("UNSCANNED %s (ESTIMATE of their short state): counted on record evidence (basis EVIDENCE), block-pin short scan not run; no count change" % unscanned)
+    return "\n".join(out)
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -658,6 +670,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "NO READBACK (die bays): %d counted records (units launched without a die-bay pre-check; counted with the mark until a read-back passes)\n"
             "LABELS (R43-75): signed / routed / clean routed = EXTRACTED (counter scan + export records + marks tables, this run); viewable / awaiting pack = EXTRACTED from the explorer snapshot, ESTIMATE for units not in the snapshot; block-pin short scan = EXTRACTED (sweep result files); per-unit hidden-pad and stale-pad marks = ESTIMATE unless the mark says unit-level check\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
+            "%s\n"
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n"
             "TOOLS (written by): %s\n") % (
@@ -668,7 +681,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
-                " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line())
+                _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line())
 
 
 def held_note(lanes):
