@@ -152932,3 +152932,109 @@ Not produced: Codex is out until Dec 18 21:59 (same as R60/R61/R62). Fable half:
 - 2026-12-13 19:00 PST FLEET epyc8 disk 19:00 PST: 98% used, 167 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 19:00 PST FLEET epyc14 scratch2 free 138 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 19:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 140 containers {'NO-PROGRESS': 5, 'YOUNG': 63, 'NO-DATA': 22, 'KEEP': 13, 'PROGRESS': 37}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 2689442 STAGE1_ADVISORY [NO-PROGRESS: no new non-iteration log line for 20.6 h] WOULD-CANCEL (report mode); epyc7 2471289 run [NO-PROGRESS: repair_TNS best 730045 vs 735842 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc8 2467822 run [NO-PROGRESS: repair_TNS best 891342 vs 896622 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc9 897259 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.8 h] REPORT-ONLY: lane-own kit (A; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+# REVIEW R63 (Fable, independent, read-only) — 2026-12-13 19:00 PST
+Inputs: the bundle /tmp/codex_race_r63, /tmp/dead_diag_1213 (28 Fable batch diagnoses), the worktree /tmp/kvstruct/wt, and two read-only reads of hub files named in the posts (18:56 PST). Nothing was changed except this file.
+Labels: EXTRACTED = read from a file (path given); ESTIMATE = my inference or arithmetic; BRIEF = stated only in BRIEF.md.
+Short names: posts L<n> = line n of posts/latest-posts-tails.txt; TALLY = STAGE1-TALLY.tsv; PUB = PUBLISHED-COUNT.txt; SUM = STAGE1-SUMMARY.txt; GAP = GAP-AUDIT/GAP-UNITS.tsv; CC = COUNT-CHANGES.tsv; diag = /tmp/dead_diag_1213/.
+Severity: H = can change a count, lose data or miss Dec 31; M = wastes capacity or hides state; L = hygiene.
+State (EXTRACTED, PUB run 1213184427, 18:44): routed 767 of 878 (S81 411/474, HEAD 32/32, QC 193/195, KV 131/177). Signed 401, unchanged since 12-11. Strict DRC 263 = proven 87 + unknown 176; DRC fail 138. Open 111 (S81 63, KV 46, QC 2). Since R62 (15:43): no newly routed database was counted. The +2 are two record-layer lifts (CC 18:12). cbf_q00_s2 was exported at 18:50 and is not yet tallied.
+---
+## 1. Problems
+### A. Where COORD, a lane or a diagnosis was wrong (checked against evidence)
+1. **"OWNER? pending: move S81 die PG/clock to M12-M13" is not an open owner question.** The owner ruled it on 12-08 01:30 and 03:00: M12-M13 carry die power, clock and reset; die global route redone on 13 layers (MILESTONES lines 34-41, 78-83). The S81 plan q6c still has the clock spine and PG on M8/M9 (posts L237, S81-T9-BIND). This is a five-day-old decision that was never executed. EXTRACTED. H. Owner: COORD, S81-T9-BIND, DIE-S81-KV.
+2. **Row growth is being used where a layer would do, against "layers before growth".** With M9 signal, t6 passed global route at overflow 256 and t57 routed with 0 violations on 12-10; today's kits are M8-capped because M9 holds the die spine (diag_s81_widen.md sections 0 and 5). S81-LANE is generating grow-row kits for t8 (die 34292.16 x 26118.72) and waits for rows on t6/t7/t13/t29 (posts L247). EXTRACTED. H. Owner: COORD.
+3. **Three M9 examples were launched before the die decision and cannot count as launched.** S81-SVC-EXEC started rs__t6, rs__t4_att and bk_sel__t2 at 18:38 with OT_GEN_STACK13 and M9 (posts L257-L260). S81-T9-BIND at 18:39: "NOT safe/countable against the unchanged q6c die plan" (posts L237). 96 GB declared each. EXTRACTED. H. Owner: COORD.
+4. **The kv3_sys_c stop did not hold.** BRIEF lists the sys_c chain as stopped. Hub lanes/NOPROG.tsv at 18:56 shows dpkit-kv3_sys_c-1559522 on epyc14 in 3_3_place_gp, job 0.5 h old, kit path kw43-wave-1109/.../KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_sys_c/attempt_4. SMELL-WATCH 18:46 reports 19 timing-driven passes on it (posts L71). diag_run_kv_other.md section 4 item 2 warned that without a wave hold the autopilot repeats the stale 2160-wide build. EXTRACTED; that attempt_4 is 2160 wide is ESTIMATE. H. Owner: OPS2, KV-LANE.
+5. **The Fable diagnosis itself described the trim as via-only.** diag run/diag_run_kv_pv.md section 2: "KV-LANE trim (delete the VSS VIA56 at each short site, rescan, PG). Proven on kv3_pv_v7". Via-only then failed on pv_v6e; the working recipe also shortens the strap to site top + 51 nm (posts L119, L308-L310). Item 6 of the same diagnosis ("apply the same via trim to 2_floorplan.odb") carries the same error. EXTRACTED. M. Owner: KV-PV-TRIM (already corrected); COORD should mark the diagnosis line.
+6. **The Fable class "GRT overflow from stacked boundary stations" is refuted by measurement.** diag_kv_pv.md class B names station stacking for v1e, v2ne, v4n, v4ne. KV-STRUCT-TOOLS: stacking "does NOT predict GRT overflow" (pv_v1 passed with 11 triple stacks); KV-PV-DESTACK: the hot-tile nets are SRAM read-port nets (posts L122, L287). A lane named for the refuted cause still runs the station move as "one experiment". Four units have no valid fix class. EXTRACTED. H. Owner: KV-PV-DESTACK, COORD.
+7. **kv3_pv_v12 was reported as diverging; it is not.** "79,780 -> 117,916" is the running count inside iteration 0 (diag run/diag_run_kv_pv.md section 1; acknowledged posts L100). EXTRACTED. L (corrected).
+8. **KV-LANE misread the pv_v6 CTS stop twice.** It posted pv_v6 as running when it was dead (diag_kv_pv.md headline 3), then blamed a stale group name; the cause is the tap-group regex tail `_sg0[/.]q` against flops named `r[0]` (diag_pv6_cts.md; accepted posts L109). Four resume cycles went into a Codex private canary kit at M7 with no die bays that could never be exported. EXTRACTED. M. Owner: KV-LANE.
+9. **The CLEARED row for pv5b02e93b carries a defect that belongs to another database.** Hub COUNT-DO-NOT-COUNT.tsv row db:0500148741979ed0: "evidence note ... 3 clock/reset pad hits fail the M9 reservation". diag_s81_col.md unit 5: the 3 tap hits are on the Codex database b3f3796c, not on the lane's 05001487. Either the note is wrong or the counted database was never checked for those hits; the TALLY row has no pad mark either way. EXTRACTED. M. Owner: OPS-LANE, S81-COL-EXEC.
+10. **BRIEF figures are stale against its own bundle.** "pad gate 765 vs 609" is 767 vs 611 (PUB). "epyc10 50 GB free" is 42-45 GB (posts L40, L132). "intel3 0-25 GB": 17 GB at 18:25, 6 GB per OPS2, 0 MB measured at 17:56 (posts L40, L331; diag run/diag_run_kv_pv.md section 0). BRIEF. L. Owner: COORD.
+11. **BRIEF says two t3 stage-2 jobs and rs__t5 were stopped; GAP 18:20 still shows them.** GAP: ot_s81sl_leaf__t3 2 jobs, svc_hi rs__t5 RUNNING-IN-GRT 1 job. Hub OPS-LANE.md lines 971-972 give the rs__t7 and rs__t5 stop text; no t3 receipt is in the tails. So GAP is stale or the t3 stops are not done. EXTRACTED / ESTIMATE on which. M. Owner: OPS-LANE, GAP-AUDIT.
+12. **Posts stamped in the future.** KV-PV-TRIM posts are stamped "~19:30 PST" and "~19:50 PST" in a file captured at 18:53 PST (posts L307, L312). S81-LANE writes "2026-12-13 00:15 UTC" for a post made on 12-14 UTC (posts L244). KV-LANE uses "hub clock", KV-HG-EXEC UTC. R62-D23 not done. EXTRACTED. L. Owner: all lanes.
+13. **diag_kv_area and the tally disagree on kv3_hg_v1p2 and neither is wrong, which shows the mark problem.** The kit is at 3818.88 (diag_kv_area.md headline); the withdrawn record 524f1b4c is at 1278.72 (TALLY). The GAP text mixes the two. Same pattern on svc_hi rs__t3 / rs__t3_rs (diag run/diag_run_s81_exports.md item 3) and cbf_q00_s2 (diag_qc.md). EXTRACTED. M. Owner: GAP-AUDIT.
+### B. Count integrity
+14. **The Codex lift changed the count by hand edits; the lift table is read by nothing.** CODEX-DNC-LIFT.tsv has 2,445 rows; its header says "patch OPTC, not live" (hub file). The two units were counted by setting COUNT-DO-NOT-COUNT rows to CLEARED and commenting out an EXPORT-HOLD row. cbf_q00_s2's sha is in CODEX-DNC-SHAS.tsv and the drain exported it at 18:50, so the live drain has no Codex check at all. "DO_NOT_COUNT" was enforced only by people. EXTRACTED. H. Owner: OPS-LANE.
+15. **After the lift a Codex-origin unit carries no mark in the tally.** TALLY has no origin column; cld01bb4ae and pv5b02e93b show only the column re-check mark. The owner lifted the refusal, not the label. EXTRACTED. M. Owner: OPS-LANE.
+16. **"Evidence gates stay" is not applied evenly.** pv11b73b67 was refused at export for 2 tap hits (posts L364); pv5b02e93b counts with a note of 3 clock/reset pad hits (item 9). Both lifted columns count with "controls not passed; merged deck not run" (TALLY). EXTRACTED. H. Owner: COORD.
+17. **The pins-only scan evidence is bound to the database by file name only.** The drain accepts any JSON named <sha>.json with keys pin_shapes and integer shorts (posts L92). For cbf_q00_s2 the file's own db field is the container path /db/6_final.odb; the sha was set in the name by the lane and the file was copied to the hub by scp (posts L9). The lane did re-hash the input, so this instance is sound; the check can pass without looking. EXTRACTED. H. Owner: OPS-LANE.
+18. **The outline gate for cbf_q00_s2 was satisfied by a hand-added table row.** OPS-LANE added sha 75813ea9 at 1235.52 x 2531.52 to DB-OUTLINE.tsv from the record's own short_scan.die_um (posts L3). A record certifies its own outline. EXTRACTED. M. Owner: OPS-LANE.
+19. **cbf_q00_s2 arm E is on a private plan fork.** Plan r002t_cbf_s2_nsstride2 (5a74655e), strict bind PASS; the QC plan of record is 7180415f and QC-DIE-LANE's die bind moved to widen_ut00_west_tapmove (803231c0), for which no routed cbf_q00_s2 exists (diag_qc.md gate 2 and risks). Bind WARN: 4 of 10 forwarded-clock outputs take a tap over 300 um away (posts L88). Ledger carries 9 real DRC candidates (posts L10). If counted, QC routing is 194/195 on a plan the die may not use. EXTRACTED. H. Owner: COORD, QC-DIE-LANE.
+20. **DRC 263 is still two-thirds unlooked** (proven 87, unknown 176; PUB). "Unknown counted as passing" is owed since R60-D19. ESTIMATE from R62 unchanged: about 155 of 401 clean at measured rates. H. Owner: COORD.
+21. **The signed sweep made no net progress in 3 h.** Newest row moved from 07:40 to 18:09, but HEAD is still 12 / 10 / 5 failed and QC 36 / 81 / 23 failed with 20 not run; one QC unit moved from real > 0 to failed (posts L153 against R62 item 2). S81 swept 12 of 117, KV 40 of 89 (PUB). EXTRACTED. H. Owner: SIGNED-DRC-SWEEP2.
+22. **Sweep and PUB still do not reconcile.** HEAD sweep 12 / 10 / 5 against PUB 13 / 14 / 2; QC 36 / 81 / 23 against 41 / 105 / 20. Failed runs land in "unknown" and count as passing. R62 item 4 not done. EXTRACTED. M. Owner: OPS-LANE.
+23. **hd_ctl: sweep real > 0, tally "real 0 twice", signed.** Unchanged from R62 item 3 (posts L153; TALLY hd_ctl). EXTRACTED. H. Owner: HEAD-FIX, OPS-LANE.
+24. **qc_cland_w515_n_d8_local32_codex: the DRC mark names another database.** TALLY odb_sha256 395b61bb6c66; the mark says "odb 68f35d566ff0 = the counted database". QC-HEAD-LANE lists 395b61bb as the item with real 0 after reroute (posts L269). The row was re-pointed or the mark is wrong; "whether repaired records replace the seed ones" is listed as pending while the tally may already have done it. EXTRACTED. H. Owner: OPS-LANE.
+25. **Owner-accepted items still not in the tally.** w515_n_d8 and w2104 waivers (still in PUB's 138), hd_ctl_n 2-cycle row (still "DRC FAIL: 1 real"), hd_tile clock-spot mark (row has no mark). R60-D7/D9, R61-D8, R62 items 19-21. EXTRACTED. M. Owner: OPS-LANE, HEAD-FIX.
+26. **KV outline rule still not uniform.** 11 counted units carry "KV outline change ... plan d4d0f9ec" (2 signed: io_ft, io_ft_v1); 3 are withdrawn as OUTLINE MISMATCH (hg_v1p2, hub_Eo, sys_c) and hub_Wo sits as WAITS-FAMILY-ROUTE (TALLY). kv3_hg_v1p5 was built today at 3818.88 yet carries the old-outline mark, so the mark cannot be read as either meaning. R61-D1, R62 item 5. EXTRACTED. H. Owner: COORD, OPS-LANE.
+27. **KV plan identity got worse: nine plan shas are live.** 8357b39a (record), d4d0f9ec (marks), 99cab437 (pv_v6n), 51f87052 (pv_v2, v2n), 04350c8a (pc A1), aad524cf, 58dbc382 (shrink), eebd5b65 (hub_Wi fix), plus the t4_s2 draft (posts L304, L334-L345; BRIEF). Three trimmed, scanned pv units are held on this (posts L304). EXTRACTED. H. Owner: COORD.
+28. **Columns: 203 of the 411 S81 routed, none signed, none with a valid deck, 65 with open pins** (SUM lines 10-11; TALLY). Two more were credited by lift at 18:12 against R61-D18 / R62-D15. diag run/diag_run_s81_col.md says column export is "held by the R62 ruling"; the tally did not follow it. EXTRACTED. H. Owner: COORD.
+29. **Strict stage 1 is far below 767.** Counted routed with no pad-hit label, old stack, router DRC, re-check, open-pin, slot, read-back or DRC FAIL mark: 381 (S81 162, HEAD 16, QC 85, KV 118); no column is in it. ESTIMATE (my filter over TALLY columns). PUB's own figures: 611 under the pad gate, 731 pin-scanned, 262 with no mark. H. Owner: COORD (state which is "proven stage 1").
+30. **Unscanned counted units rose again: 36 (S81 23, QC 2, KV 11)**; 30 at R61, 33 at R62 (PUB). Units are counted before the scan. EXTRACTED. M. Owner: OPS-LANE.
+31. **Pad gate: 156 S81 units count only in report mode** (TALLY die_obligation; PUB 611 of 767). Moving the die spine to M12-M13 changes the pad sites (M8-M11 pads, posts L237), so these labels will all need a re-run. EXTRACTED / ESTIMATE. H. Owner: COORD.
+32. **Still owed from R62 with no change in the files:** t74 counted with 19 M5 shorts; two t44 rows; ot_s81_kp4_dchn counted twice on one sha; "aliases 62" with an empty alias_of column; 62 signed rows with no record id; 64 empty router-DRC cells; outline cell empty on 741 of 767; 30 signed S81 units with no database; explorer line "767 / 767" from a 12-10 search; 15 read-back FAIL units counted. EXTRACTED (TALLY, SUM, PUB). M-H. Owner: COORD, OPS-LANE.
+33. **Any-plan count has no source in the bundle.** PUB gives current plan only; the 639 / 495 writers are not in these tails. Derivation of an any-plan figure cannot be checked. EXTRACTED. L. Owner: OPS-LANE.
+34. **Signed flat for 2.75 days; DRC proven +1.** CC: signed +11 on 12-10, +4 on 12-11, 0 on 12-12, 0 on 12-13. EXTRACTED. H. Owner: COORD.
+## 2. R62 decisions: receipt or not
+| R62 # | Subject | Receipt |
+|---|---|---|
+| 1 | Publish proven beside unknown; restart sweep on epyc13 | PARTIAL: PUB shows the split; sweep moved, no net result |
+| 2 | One KV outline rule; plan of record | PARTIAL: plan named (BRIEF); rule not applied |
+| 3 | Shrink plan as one owner question | NONE |
+| 4 | Disk order; intel3 prune; hub hg closes | PARTIAL: 76 GB + 12.6 GB deleted; prune still failed; hub writers run |
+| 5 | Automatic registration at enqueue | NONE |
+| 6 | Remove epyc8 auto-hold; one floor table | NONE |
+| 7 | Move work to epyc13 / epyc7; stop hg_v1p5 86 GB; bind under ot-run | PARTIAL: epyc7 used (now overcommitted); epyc13 idle |
+| 8 | Codex round 8; hand over Codex-only units; lift | PARTIAL: owner lifted; S81-CODEX-LEAVES exists; round 8 unattended |
+| 9 | Live drain check following lineage | NONE (lift table unread; no check live) |
+| 10 | OPTF test; no spool hand edits | NONE |
+| 11 | Export 7 dead KV databases; split KV-LANE | PARTIAL: six KV executors; 0 exported |
+| 12 | Split svc / DSDV; example-first | DONE (S81-SVC-EXEC, S81-DSDV-EXEC; siblings held) |
+| 13 | Stop t6a, t72d; rows to bind lane; second S81 lane | PARTIAL: rows requested; second lane exists for t36 / t5 only |
+| 14 | M9 guide | NONE as a decision; three M9 kits launched ahead of it |
+| 15 | No column credit before a merged-deck pass | NOT FOLLOWED (+2 by lift) |
+| 16 | Count rulings (10 items) | NONE |
+| 17 | Stage 2 under routing focus | PARTIAL: 4 stops; auto closes still fire |
+| 18 | Exact-unit stops; plateau v2; watchdog claim | PARTIAL: 6-10 stops; parent_deck, epyc9 closes, slw_su_c run; v2 off |
+| 19 | HEAD T4 chain; lep0N pick; DIE-QC status | NONE in the tails |
+| 20 | Retire repeating writers; stop orphans | NONE |
+| 21 | GAP job detection, attribution, stale texts | PARTIAL: three override rows |
+| 22 | Sign-off lane status; owner's date | NONE |
+| 23 | Time zone and two labels | NONE |
+| 24 | Agent token use | NONE |
+Score: 1 done, 11 partial, 11 none, 1 not followed. Still open from R60 / R61: R60-D13, D14, D15, D24; R61-D8 (all five OPS-LANE items), D16, D18.
+---
+## 3. Rates against Dec 31 (18.2 days left from 12-13 19:00 PST)
+Achieved = EXTRACTED from CC (net per day); need = arithmetic on PUB; verdicts are ESTIMATE.
+| Measure | Now | Target | Left | Need / day | Achieved | Verdict |
+|---|---|---|---|---|---|---|
+| Stage 1, four dies | 767 | 878 | 111 | 6.1 | +32 (12-11), +17 (12-12), +23 net (12-13: 30 adds of which 15 columns and 4 lifts, 7 withdrawals); 0 new databases in the last 3.3 h | On paper yes; 59 of 111 have no job and three families have no working recipe |
+| Stage 1 S81 | 411 | 474 | 63 | 3.5 | +19 net on 12-13 | At risk: svc (22), DSDV (16, no routed database of any type), leaf rows wait on the M9 / growth decision |
+| Stage 1 KV | 131 | 177 | 46 | 2.5 | +4 net on 12-13 | Reachable if the trim wave exports: about 20 pv units share one class; 4 pv overflow units and pc A1 lineage are open |
+| Stage 1 QC | 193 | 195 | 2 | 0.1 | +1 pending (cbf_q00_s2) | Near; plan fork on cbf, sle_ctl in GRT |
+| Stage 1 HEAD | 32 | 32 | 0 | - | - | Unit level done; hd_lep0N old stack |
+| Strict stage 1 (item 29) | 381 | 878 | 497 | 27 | not tracked | Not reachable; decide which definition Dec 31 uses |
+| Signed (timing), HEAD + QC | 195 | 227 | 32 | 1.8 | 0 for 2.75 days | Not on track |
+| Signed, DRC not failing, HEAD + QC | 76 | 227 | 151 | 8.3 | 0 | Not on track |
+| Signed, DRC proven, HEAD + QC | 54 | 227 | 173 | 9.5 | +1 | Not on track |
+| Signed (timing), four dies | 401 | 878 | 477 | 26 | 0 | Not reachable |
+| Signed, DRC proven, four dies | 87 | 878 | 791 | 43 | +1 | Not reachable |
+| Die-level route + merged scan | 0 dies | 2 (HEAD, QC) | 2 | - | no post today | Not on track |
+Replication outlook per die (ESTIMATE; facts as cited above):
+- **HEAD**: nearest. Units routed. Open: hd_lep0N (old stack, no chosen candidate), clock spots not reserved on 24 units, hd_ctl sweep conflict, 14 signed units with real markers. No HEAD lane text in today's newest 30 posts.
+- **QC**: 105 of 166 signed fail fresh DRC; two repairs are finished and wait for a record since R60; the repair census (104) has no throughput figure. Routing will read 194/195 on a private plan for cbf_q00_s2. Tiles static.
+- **S81**: weakest. 203 columns without a valid deck, 156 leaves outside the pad gate, the die plan in conflict with the 13-layer rule, several private row plans, width past 34 mm. Replication of service and DSDV types has not started: no example routes. If the spine moves to M12-M13, expect leaf types to close at M9 quickly (two 12-10 data points) and the pad labels to be redone.
+- **KV**: best replication prospect. One strap class covers about 20 pv units and has a tool; once one trimmed unit is exported on the plan of record the rest are mechanical, about 1 h each. Blocked by plan lineage (nine shas) and by having no generator fix. hg has two routes in iteration 1 on the hg_v1p5 curve.
+---
+- No build host was contacted. The hub was read twice (file listings, NOPROG.tsv, three ledger tables, four post tails). Nothing was re-measured on a database.
+- Only tails of 30 posts were in the bundle; HEAD-FIX, DIE-ASSEMBLY, KV-PC-A1, S81-LEAF-EXEC, AUTO-CLOSE and CODEX-VISUAL-REVIEW have no text there, so "no receipt" means none in these files.
+- The 15 diagnosis files were read at their headline, stop and risk sections, not line by line; their per-unit recipes were not checked against logs.
+- Item 4: the width of sys_c attempt_4 is inferred from the wave name and the diagnosis, not read from config.mk.
+- Item 11: GAP is 18:20; stops after that would not show.
+- Item 24: I cannot tell which of the two shas is the repaired database.
+- Item 29: the strict filter is mine; some marks (slot, re-check) may not be defects.
+- Item 81: declared sums are not peaks.
+- Item 102: I did not read the q6c file; the die size is taken from two diagnoses and one lane post.
+- BRIEF-only facts: intel3 deletions, pc A1 pod plan, t13 "22 types", tool-call counts, the stop list.
+- 2026-12-13 19:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 95 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
