@@ -158584,3 +158584,5 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - 2026-12-14 08:40 PST FLEET epyc14 scratch2 free 94 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 08:40 PST epyc13 canary 256 MB dsync: 2.508077281 s
 - OPS-LANE 08:40 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 08:42 DIE-QC epyc14 scratch2 free 94 GB, falling -3 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 08:43 PST FLEET ALERT epyc8 scratch2 free 35 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1337314;. Other large out-of-scope writers need your OK: tell me which.
