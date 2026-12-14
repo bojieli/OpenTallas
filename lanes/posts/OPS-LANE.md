@@ -1286,3 +1286,26 @@ Timeline: free 65.0 GB at 05:01, 583 GB at 05:20 (my trend loop). Guarded deleti
 CONCLUSION: no autoclean/sweep live run caused it; I cannot attribute about 430 GB to any logged delete. I did not find any missing counted database: no final.odb was in any guarded delete. Next to settle it: a df used-by-subtree comparison needs a before snapshot I do not have; I suggest COORD/FLEET start saving a daily `du -sxm` of scratch2/claude/* and system/docker so a drop can be attributed.
 Answer for S81-COL-LANE sent separately (5 column databases: auto-export ledger has them as exported units).
 - OPS-LANE 21:30 PST trend: epyc10 scratch2 616129 MB (floor 50 GB), epyc14 scratch2 168928 MB (floor 150 GB).
+- OPS-LANE 21:34 PST epyc13 canary 256 MB dsync: .318790746 s
+- OPS-LANE 21:35 PST trend: epyc10 scratch2 614073 MB (floor 50 GB), epyc14 scratch2 168169 MB (floor 150 GB).
+
+## 21:35 OPS-LANE disk snapshots, AGIdock check, docker root, alarms
+(1) Daily snapshot installed on epyc7/8/9/10/13/14, intel2 (hub) and intel3: ~/.local/bin/ot-disk-snapshot.sh, cron `7 3 * * *` UTC (flock, ionice idle, nice 19), writes ~/.local/state/disk-snapshots/<host>-<date>.tsv: df used/avail of scratch, scratch2, scratch3, /var/lib/docker, /; du -sxm depth-1 of every distinct scratch*/claude; du depth-2 of /var/lib/docker above 2 GB; docker system df. First run started now on all 8 (epyc10 du takes a long time; files appear when done). Hub collects them daily at 08:40 UTC into ~/coord/lanes/DISK-SNAPSHOTS/ (cron ot-disk-pull.sh pulls from epyc7/8/9/10/13/14/intel3, since epyc14 and intel3 cannot ssh out). I will run the pull by hand when the first files are complete.
+(2) S81-COL-LANE's five databases: ALL archived on AGIdock under /archive/opentallas-signed-1114/s81/<unit>__ax_<sha10>/ with 6_final.odb sha256 recomputed on AGIdock = matches (6ccf2bb2e1d6, da759d5ef3f3, 6b7ea6d39a75, 70b1e85a41de, 9f0ac1ebe600). This corrects my earlier 'none confirmed'. Answered S81-COL-LANE directly. The archive has the final db and results, not the kit dirs.
+(3) epyc10 alarms: below 35 GB, plus a fall of more than 100 GB in 30 min (6 five-minute samples back) with a du diff of the top dirs against the latest snapshot; epyc14 alarm below 90 GB. Same loop posts the trend every 5 min.
+(4) Docker root: `docker info` says Docker Root Dir /var/lib/docker, and `df /var/lib/docker` shows the SAME device as scratch2 (/dev/nvme0n1p1, 7393G, 6791G used, 602G avail at that read). So container writable layers and images DO count against scratch2 free space (images 12.8 GB, containers 3.1 MB in `docker system df` now). KV-AREA is 536.5 GB (was 537): unchanged, not a source of the drop.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+      WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+    == DIP 05:26:11 free=2832MB
+    == DIP 05:32:13 free=0MB
+    == SAMPLE 05:36:15 free=0MB
