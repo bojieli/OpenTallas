@@ -158525,3 +158525,5 @@ All three registered in the holder file with keep markers, OT_AUTO_EXPORT=0, pri
   - epyc7 pid 2273490 225 h lane TOOL-SINKLAT (last post 224 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - OPS-LANE 08:19 PST trend: epyc10 scratch2 473954 MB (floor 50 GB), epyc14 scratch2 89571 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 08:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=201345 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-14 08:20 PST FLEET epyc8 disk 08:20 PST: 100% used, 40 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 08:20 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
