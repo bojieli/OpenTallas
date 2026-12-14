@@ -157681,3 +157681,5 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - 2026-12-14 04:10 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 04:10 PST FLEET ALERT epyc8 scratch2 free 88 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1784627;oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 04:11 PST trend: epyc10 scratch2 528221 MB (floor 50 GB), epyc14 scratch2 143836 MB (floor 150 GB).
+- 04:12 DIE-QC epyc14 scratch2 free 141 GB, falling 11 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 04:13 PST DONE 04:13 hourly: 639 any / 495 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
