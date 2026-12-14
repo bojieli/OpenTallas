@@ -373,7 +373,7 @@ def r_minimal_pass(rec):
     return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
-def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
+def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, supersede_die=None):
     """spool one R-MINIMAL SIGNED record; -> spool path or None (not R-MINIMAL PASS / disabled)."""
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
@@ -394,6 +394,8 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
                die=die or os.environ.get('OT_EXPORT_DIE') or None,
                element=element or os.environ.get('OT_EXPORT_ELEMENT') or None,
                kind=kind or os.environ.get('OT_EXPORT_KIND') or None)
+    if supersede_die:                         # WRONG-DIE-SUPERSEDE 12-14: only the explicit flag adds the field (spool schema unchanged otherwise)
+        row['supersede_die'] = supersede_die
     p = os.path.join(spool, sha[:16] + '.json')
     tmp = p + '.tmp%d' % os.getpid()
     with open(tmp, 'w') as f:
@@ -710,7 +712,7 @@ if mode == "spool":
         if not f.endswith(".json"): continue
         try: s = json.load(open(os.path.join(SPOOL, f)))
         except Exception: continue
-        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind")}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
+        u = unit(s["signoff"], {k: s.get(k) for k in ("die", "element", "kind", "supersede_die") if s.get(k) is not None or k != "supersede_die"}) if os.path.isfile(s.get("signoff", "")) else dict(signoff=s.get("signoff"), err="signoff.json gone")
         u["spool"] = f
         try: u["spool_age_s"] = round(time.time() - os.path.getmtime(os.path.join(SPOOL, f)), 1)
         except OSError: pass
@@ -981,9 +983,45 @@ def supersede_key(key, rec):
     return '%s#record=%s' % (key, rec[:16])
 
 
+# WRONG-DIE-SUPERSEDE 12-14 (COORD, OPS-LANE): a SIGNED record exported under a die name that is no plan die (hint die 'QC' instead of 'qwen_compute') is
+# inert for the counter, and the export is idempotent by host:odb#record, so a plain re-enqueue under the right die is dropped.  An explicit
+# `enqueue --die <right> --supersede-die <wrong>` files the record of the SAME database as a NEW unit under the right die; the wrong-die unit, its files
+# and its INDEX row stay (both rows are kept, the old die is logged in the src column).  Refused when a row of the right die for that database and record
+# already exists, when the ledger already holds the new unit, when no SIGNED wrong-die row of the database exists, or when the dies are not plan dies.
+def wrongdie_key(key, rec, die):
+    """ledger key of a wrong-die superseding unit"""
+    return '%s#die=%s#record=%s' % (key, die, rec[:16])
+
+
+def wrongdie_supersedes(L, u, osha, rows):
+    """-> (archived record ids of the wrong-die rows the candidate supersedes, None) or (None, reason).  u['hint'] carries die and supersede_die."""
+    hint = u.get('hint') or {}
+    old, die, rec = hint.get('supersede_die'), hint.get('die'), u.get('record')
+    if not old:
+        return None, 'no supersede_die'
+    if die not in DIES:
+        return None, 'die %r is not a plan die' % (die,)
+    if old == die:
+        return None, 'supersede_die equals die'
+    if not (isinstance(osha, str) and re.fullmatch(r'[0-9a-f]{64}', osha)) or not (isinstance(rec, str) and re.fullmatch(r'[0-9a-f]{64}', rec)):
+        return None, 'ODB sha or record id missing'
+    if u.get('verdict') != 'SIGNED':
+        return None, 'record is not SIGNED'
+    wrong = [r for r in rows or () if r[7] == osha and r[0] == old]
+    if not wrong or any(row_not_signed(r) for r in wrong):
+        return None, 'no SIGNED row of this database under die %r' % old
+    if any(r[7] == osha and r[0] == die and r[3] == rec for r in rows or ()):
+        return None, 'a row of die %r for this database and record already exists' % die
+    key = '%s:%s' % (u.get('host'), u.get('odb'))
+    if wrongdie_key(key, rec, die) in L['units']:
+        return None, 'the ledger already holds this unit'
+    return sorted({r[3] for r in wrong if r[3]}) or ['-'], None
+
+
 def index_has(rows, u):
     """INDEX dedup on both stores: the ODB sha; for a superseding unit the ODB sha AND its record id"""
-    return any(c[7] == u['odb_sha'] and (not u.get('supersedes') or c[3] == u.get('record')) for c in rows)
+    wd = (u.get('hint') or {}).get('supersede_die') and u.get('supersedes')      # WRONG-DIE-SUPERSEDE: a row of the same database and record under the OLD die is not this unit's row
+    return any(c[7] == u['odb_sha'] and (not u.get('supersedes') or c[3] == u.get('record')) and (not wd or c[0] == u.get('die')) for c in rows)
 
 
 def agi(cmd, input=None, timeout=600):
@@ -1461,6 +1499,9 @@ def spool_triage(L, cands, now=None, rows=None):
             prev = L['units'][k2] or {}
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
             prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
+        elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
+            k3 = wrongdie_key(okey, u['record'], (u.get('hint') or {}).get('die'))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
+            prev = L['units'].get(k3) or {}
         if prev.get('state') in ('done', 'skip'):
             drop.setdefault(h, []).append(f)
             continue
@@ -2238,6 +2279,10 @@ def drain(a):
             if k2 in L['units']:                       # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
                 key, prev = k2, L['units'][k2] or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
+            elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
+                k3 = wrongdie_key(key, u['record'], (u.get('hint') or {}).get('die'))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
+                key, prev = k3, L['units'].get(k3) or {}
+                u['supersedes'] = prev.get('supersedes') or ['-']
             elif prev.get('state') in ('done', 'skip') or (prev.get('state') in ('agi', 'meta') and u.get('tier') == 'ROUTED'):
                 sup = superseded_records(L, u, prev.get('odb_sha'), rows)
                 if sup:
@@ -2279,7 +2324,18 @@ def drain(a):
         k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
         sup = superseded_records(L, u, osha, rows)
         own = L['units'].get(k2) or {} if k2 else {}
-        if sup or (u.get('supersedes') and own.get('odb_sha') == osha):
+        wd = None
+        if (u.get('hint') or {}).get('supersede_die'):
+            wd, _why = wrongdie_supersedes(L, u, osha, rows)
+            if not wd:
+                say('wrong-die supersede %s record %s: refused, %s' % (key, str(u.get('record'))[:12], _why))
+                u.pop('supersedes', None)
+                return
+        if wd:
+            key = wrongdie_key(key, u['record'], u['hint']['die'])
+            u['supersedes'] = wd
+            u['superseded_die'] = u['hint']['supersede_die']
+        elif sup or (u.get('supersedes') and own.get('odb_sha') == osha):
             key = k2
             u['supersedes'] = sup or own.get('supersedes') or u['supersedes']
         elif u.get('supersedes'):
@@ -2307,6 +2363,8 @@ def drain(a):
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
             ' SUPERSEDES record %s of the same ODB (archived record %s; its unit and row are kept)' % (','.join(x[:12] for x in u['supersedes']), 'has no short scan, this ROUTED record has one' if u.get('verdict') != 'SIGNED' else 'not SIGNED')
+            if u.get('supersedes') and not u.get('superseded_die') else
+            ' SUPERSEDES the row of the same ODB filed under die %s (record %s; its unit and row are kept, WRONG-DIE-SUPERSEDE 12-14)' % (u['superseded_die'], ','.join(x[:12] for x in u['supersedes']))
             if u.get('supersedes') else ''))
         if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
             u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off%s] ' % (u.get('drc_router'), ', ' + u['drc_gate'] if u.get('drc_gate') else ''), 1)
@@ -2641,6 +2699,7 @@ def main(argv=None):
     e.add_argument('--die')
     e.add_argument('--element')
     e.add_argument('--kind', choices=('t', 'c'))
+    e.add_argument('--supersede-die', dest='supersede_die', help='the WRONG die an earlier export of this database was filed under; --die must then be a plan die')
     d = sub.add_parser('drain')
     d.add_argument('--scan', action='store_true')
     d.add_argument('--list-only', action='store_true')
@@ -2662,7 +2721,10 @@ def main(argv=None):
     if a.cmd == 'view-packs':
         return view_packs(a)
     if a.cmd == 'enqueue':
-        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind)
+        if a.supersede_die and (a.die not in DIES or a.supersede_die == a.die):
+            print('--supersede-die needs --die to be a plan die (%s) different from it: nothing queued' % ', '.join(DIES))
+            return 2
+        p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die)
         print(p or 'not R-MINIMAL SIGNED: nothing queued')
         return 0
     return drain(a) if a.cmd == 'drain' else rtx_pull(a)
