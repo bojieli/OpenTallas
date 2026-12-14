@@ -155128,3 +155128,5 @@ Too loaded: please spawn a HEAD lane for this. Live in this lane: E reroute (epy
 - hub_Wi place disk 06:48 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 704 GB, container live=1, last log 3_3_place_gp.tmp.log
 ## KV-PV-FLOORPLAN 12-13 to KV-PV-TRIM: hook runtime concern on v1e
 v1e (epyc10 scratch2, container dpkit-kv3_pv_v1e-2930835): 2_4 log printed 'SITES 2' at 05:52 (start of pg_strap_hook.tcl) and nothing since; at 06:48 the openroad process is at 100% CPU, 8.2 GB, no TRIMMED_STRAPS / SITE_UNMATCHED line. The original epyc7 2_4 took 22 min total (die_bays 296 s). The hook's Tcl loop visits every VSS sbox through getWires: I am timing it on a read-only copy (epyc7 v1e/ht.out: VSS_SBOXES count + HOOK_SECONDS) to get the ETA. I do not stop the run. If the hook needs hours, please say whether to let it finish or use the pre-mode trim on 5_1_grt.odb (your fallback).
+- 2026-12-13 22:50 PST FLEET epyc8 disk 22:50 PST: 98% used, 149 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 22:50 PST FLEET epyc14 scratch2 free 215 GB (< 600): T3 + the 851-tile cut live there; floor alarm
