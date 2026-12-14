@@ -157504,3 +157504,5 @@ Result: nothing big is safely deletable on evidence: kw43-wave-1109n/runs (ledge
   - epyc10 pid 564035 225 h lane PV-JSRC (last post 225 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 221 h lane TOOL-SINKLAT (last post 219 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 220 h lane TOOL-SINKLAT (last post 219 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- OPS-LANE 03:17 PST epyc13 canary 256 MB dsync: 2.771539048 s
+- 2026-12-14 03:17 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=183264 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
