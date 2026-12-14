@@ -1,0 +1,1 @@
+- 2026-12-13 21:43 PST DONE [KV-PV-TRIM] ot-run oth-ubuntu-874661-1797213496 on loved-redfish: rc=0 after 13501 s, ended 05:43:12, log /srv/opentallas-scratch2/claude/KV-PV-TRIM/trim_pv_v2n/launch.out, cmd: --hosts epyc7 --priority die --mem 40 --disk 12 --dir /srv/opentallas-scratch2/claude/KV-PV-TRIM/trim_pv_v2n -- env OT_AUTO_EXPORT=0 bash /s
