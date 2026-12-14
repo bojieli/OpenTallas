@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-13 22:12 PST
+# AUTOLOOP dry list 2026-12-13 22:22 PST
 # SETUP rows 79 measured (+22 left out: setup not measured 22) | HELD-REDESIGN 76, NOT-AUTO 2, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 1; held for redesign: KV 24, S81 52
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -74,7 +74,7 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t54__cl706d9749	grt	-1184.5	epyc9	s81_leaf	S81-
 HELD-REDESIGN	S81	dsdv_slice_lepw_mu_C__t1	cts	-92.9	epyc7	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc9 1_1_yosys_canonicalize /srv/opentallas-scratch2/claude/S81-DEAD-TRIAGE/lepw_mu/dsdv_slice_lepw_mu_C__t1	/srv/opentallas-scratch2/claude/CODEX-Q/kit
 HELD-REDESIGN	S81	dsdv_slice_lepe_nh_mus_C__t1	cts	-263.8	epyc14	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepe_nh_mus_C__t1/attempt_5/gen/dsdv_slice_lepe_nh_mus_C__t1
 HELD-REDESIGN	S81	ot_s81sl_leaf__t7	cts	-369.9	intel3	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf2/cornerFP/kit
-HELD-REDESIGN	KV	kv3_pc_v1__cl23f6a148	cts	-689.0	epyc10	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/FLEET-TRIAGE/shm-moved-1207/CODEX-G3/route
+HELD-REDESIGN	KV	kv3_pc_v1__cl23f6a148	cts	-689.0	epyc10	kv	KV-PC	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 1_2_yosys /srv/opentallas-scratch2/claude/KV-PC/kv3_pc_v1__cl23f6a148/work/gen/kv3_pc_v1__cl23f6a148	/srv/opentallas-scratch2/claude/FLEET-TRIAGE/shm-moved-1207/CODEX-G3/route
 HELD-REDESIGN	S81	dsdv_slice_c3x_C__t1	cts	-704.5	intel2	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV/seed/dsdv_slice_c3x_C__t1/gen/dsdv_slice_c3x_C__t1
 HELD-REDESIGN	S81	ot_s81sl_leaf__t29	cts	-843.3	epyc9	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf1/F/kit
 HELD-REDESIGN	KV	kv3_hub_C	cts	-1342.3	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1/kv3_hub_C

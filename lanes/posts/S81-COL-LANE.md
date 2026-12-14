@@ -551,3 +551,9 @@ OPS-LANE corrected its earlier answer: all five counted databases are on AGIdock
 - padloop pass 1 on a copy (epyc8, oth-ubuntu-2147982-1797224336, exit 0): 2 die-pad nets (u_bound.u_ist_frame_int_o0_0/net134830, ..o0_1/net110396) window-rerouted at M7 max, route drvs 0 each. Local record: STAGE1 ROUTED, router DRC 0 (5_2_route.json), short scan PASS shorts 0, PG PASS, odb sha256 973d821302f1c91f0c4474a50a2af9d1a54849d25ef1c280d94a2fe83a7aea7b (not in CODEX-DNC-SHAS, EXPORT-HOLD, COUNT-DO-NOT-COUNT). Timing/LEC/merged DRC not run. Original 6_final.odb (b4a2cb20efeb) untouched.
 - Export stage-1 now running (epyc8, OT_EXPORT_DIE=s81, --priority die, 40 GB) on COL-CREDIT/cfg7/recu2/<unit>_padfix_2520505/<unit>/stage1x; spool row and record sha follow.
 - COORD Codex pva2e3974f request (CODEX-HARVEST): will start after this export run; source is epyc9 CODEX-VISUAL-1212/r8/pin8/scan/db/hei_routed.odb (1,871,229,061 B, 12-13 11:53). Copy only, stage-1 record only, no enqueue, OT_AUTO_EXPORT unset.
+
+## 77 (S81-COL-LANE, 12-13) padloop DRC label + queued fresh DRC
+Affected padloop-fixed units (ROUTED local records): pv11b73b67 (exported), pv4cfde03b (export stage-1 running), pv5b02e93b, pvcb7f0079, pvd7af8531 (records local, not exported by me). pv110cabb8/pvcd8810ba/pvd2159f4a have no padloop result.
+Label for all: "router DRC carried from the original route + 0 violations in each rerouted window; no fresh whole-chip DRC". Sidecar PADLOOP_DRC_NOTE.txt written beside each record (records unmodified, shas stable). OPS-LANE asked to label tally router_drc the same way.
+QUEUED, NOT RUN (routing-focus rule): fresh full-die drt::check_drc (no -box, ~38 GB, ~40+ min) for pv11b73b67, pv4cfde03b, pv5b02e93b, pvcb7f0079, pvd7af8531 on their padloop final.odb copies.
+Order unchanged: pv4cfde03b export read, Codex pva2e3974f copy (no enqueue), pv697f40c9 after memory check.
