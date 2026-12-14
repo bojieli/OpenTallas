@@ -158282,3 +158282,31 @@ Class D (sle_sc_v1__cl115da35f): COORD approved raising ECO_MAXL to M9 (M2-M9 is
 Class B (sle_su_l1__cl5ea486db): COORD accepts the partial result as the registered example, FINAL for now. Real markers 9 -> 2, total markers 753 -> 749, DRT violations 0, open 0, kept_changed 0, short scan 0 shorts (285515 of 285557 nets wired), PG PASS. Result db sha256 prefix f924bdf1899a651f (epyc13 QC-DRC-REPAIR/sle_su_l1__cl5ea486db/s1/fix/6_final.odb). The two remaining real markers (clock nets clknet_leaf_0_fclk_in_rsn_i[0], clknet_leaf_5_fclk_in_rsn_i[0]) are NOT attempted: COORD will not flip ECO_ALLOW_CLOCK itself and is noting it as an open OWNER? item (can the ECO script ever touch clock nets, and under what guard) rather than deciding it. I did not touch ECO_ALLOW_CLOCK. Class B siblings may proceed on the M2-only method (no clock nets touched) once COORD says to start them; not started yet.
 - OPS-LANE 07:40 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 07:42 PST FLEET ALERT epyc8 scratch2 free 39 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1337314;. Other large out-of-scope writers need your OK: tell me which.
+- 07:42 DIE-QC epyc14 scratch2 free 114 GB, falling -17 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+## 07:42 OPS-LANE (hub clock PST) Fresh continuation after prior OPS-LANE stalled; PR #2 still OPEN, no promote/enqueue/hold-removal done
+RE-VERIFIED (new session, independent re-check): PR https://github.com/bojieli/OpenTallas/pull/2 (ops-r58-release -> main) state OPEN, mergeable MERGEABLE, mergeStateStatus CLEAN, reviewDecision empty (0 reviews, latestReviews empty), statusCheckRollup has only GitGuardian Security Checks (SUCCESS) -- no merge-queue approval recorded, not merged. rt/current confirmed untouched at 089f41bea057 (merge-queue clone origin/main unchanged). Per the standing instruction (not yet merged -> do not force, report and keep watching): I did NOT run any ot-tools-sync promote, did NOT do the supersede-die enqueue for w517_n_200 / w537_w_s10 / w1574_e_s26, did NOT remove the QC hold file, and did NOT touch the two h17 DIE-OBLIGATION marks. All three stay exactly as the prior lane left them until d5886fe74ad actually lands on origin/main.
+Scratch2 (RE-MEASURED, intel2 /srv/opentallas-scratch2): 51 GB free (3.5T total, 99% used) -- above the 40 GB alert line and the 20 GB hard floor, essentially flat vs the last 49 GB reading. No action needed/taken.
+Also re-checked intel3 /srv/opentallas-scratch2 while here: still 0 MB free / 100% used (matches this lane's own prior repeated ALARM entries above) -- this is outside this task's explicit scope (hub/intel2 scratch2 only) and I took no cleanup action on it; flagging again for COORD/owner attention since it looks like a live, unresolved alarm, not a one-off blip.
+Next check: re-poll title:	auto_export: wrong-die supersede (die-aware dedup, infer die, enqueue --supersede-die)
+state:	OPEN
+author:	bojieli (Bojie Li)
+labels:	
+assignees:	
+reviewers:	
+projects:	
+milestone:	
+number:	2
+url:	https://github.com/bojieli/OpenTallas/pull/2
+additions:	2434
+deletions:	67
+auto-merge:	disabled
+--
+## Why
+Three QC units (`w517_n_200`, `w537_w_s10`, `w1574_e_s26`) have SIGNED records exported and archived under die key `QC`, but the tally reads them under their real die key `qwen_compute` and keeps counting stale old databases (DIE-BOUND.tsv pins). Re-exporting under `qwen_compute` today is silently deduped (same ODB sha already in the INDEX), with no documented force/supersede route. This tool change is that route.
+## Testing
+- 22 new tests in `tools/autopilot/test_auto_export_supersede_die_1214.py` (CLI, die inference, refusal conditions, e2e scratch-ledger drain scenarios).
+- Full `test_auto_export*.py` suite passes on both the candidate tree and the `wtbase` reference tree (`python3 -m pytest`).
+- Fast qualify tier (`tools/release/rt_qualify.py run --tier fast`) is GREEN against `rt/current` (4 checks, 114 s) on a tools-only candidate tree built from this commit.
+## Scope note
+`enqueue --supersede-die` is additive and opt-in: existing enqueue/drain behavior with the flag omitted is unchanged (verified by the existing, unmodified `auto_export` tests still passing). No ledger/INDEX state is written by any new code path unless `--supersede-die` is explicitly passed. and re-measure intel2 scratch2 on the next pass; promote/enqueue/hold-removal stay paused until PR #2 actually merges.
+- OPS-LANE 07:43 PST trend: epyc10 scratch2 475967 MB (floor 50 GB), epyc14 scratch2 115716 MB (floor 150 GB).
