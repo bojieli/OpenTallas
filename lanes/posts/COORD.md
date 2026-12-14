@@ -5483,3 +5483,5 @@
   2026-12-13 16:16:26 post-checkout flag=0 prev=dfbe27116628 new=dfbe27116628 user=ubuntu cwd=/home/ubuntu/coord cmd:[326871 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-13 16:32:00 post-checkout flag=0 prev=7e4a988e27f0 new=7e4a988e27f0 user=ubuntu cwd=/home/ubuntu/coord cmd:[1911968 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-13 16:59 PST FLEET watch: epyc10 MemAvailable 4.4% (line 10%, level 2). Top 3 by memory: 86 GB /dpkit-kv3_hg_v1p5-910185 paused=false oth-ubuntu-909769-1797118462;64 GB /dpkit-kv3_hub_Wo-722829 paused=false oth-ubuntu-2669671-1797175560;60 GB /prd-s2eco-dp_ot_s81sl_leaf__t28-3803668 paused=false oth-ubuntu-286883-1797073650; No action by me.
+- 2026-12-13 17:00 PST FLEET epyc8 disk 17:00 PST: 98% used, 163 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 17:00 PST FLEET epyc14 scratch2 free 140 GB (< 600): T3 + the 851-tile cut live there; floor alarm
