@@ -153289,3 +153289,4 @@ intel3: ok
 - 2026-12-13 19:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 96 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-13 19:40 PST FLEET epyc8 disk 19:40 PST: 99% used, 123 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 19:40 PST FLEET epyc14 scratch2 free 144 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 19:40 PST FLEET hourly rt/current promotion: 1a70f26f9c15 -> 089f41bea057 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
