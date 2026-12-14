@@ -3715,3 +3715,4 @@ Staged and ready to resume the instant the blocker clears: `/tmp/admtools_stale_
 
 OWNER?/COORD: I'm not killing PID 74464 myself -- this task was scoped to me as read-and-delete-via-guarded-tool only, explicitly not a process-stopping task, and I don't have standing authorization to stop processes outside my own lane's work. But it's an orphaned shell loop doing nothing but spinning on its own bug (not a build/sim/fleet job, holds no resources besides the PID slot), and as long as it's alive, *no one* -- not this lane, not the next -- can delete anything under admission_tools, so `ot-tools-sync sync` stays blocked on this path indefinitely. Recommend `kill 74464` (exact PID, not a pattern-kill) and then resuming the staged batches above.
 - OPS-LANE 12:06 PST trend: epyc10 scratch2 487002 MB (floor 50 GB), epyc14 scratch2 68749 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 12:07 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
