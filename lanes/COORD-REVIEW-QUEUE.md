@@ -152584,3 +152584,13 @@ CORRECTION: my last post said "w2104 not started" and listed w515 run2 as the re
   Settings: PLACE_DENSITY 0.2, M9, no fence (as t9row). Kit: epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-EXEC/t9fix/dsdv_slice_c1x_C__t9 (registered in the input-holder), resume from floorplan, goal grt (place + CTS + GRT screen only, OT_AUTO_EXPORT=0, no DRT).
 - 2026-12-13 18:05 PST DIED [COL-CREDIT] ot-run oth-ubuntu-2126949-1797179754 on outgoing-giraffe: rc=2 after 39759 s, ended 02:05:48 env=wave+0, log /srv/opentallas-scratch2/claude/COL-CREDIT/rebuild/pv5c8f2166/rebuild4.ot.log, cmd: --mem 70 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/rebuild/pv5c8f2166/gen/col_h9_r0_p5__t1__pv5c8f2166 -- b | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:589: do-5_2_route] Error 1 | evidence=./run_route.log: ( 634 284 7 ) (Idx) / ( 872670 921400 ) (coords) ./run_route.log: extBBox (xDim, yDim, zDim) = (1006, 870, 8) ./run_route.log: [ERROR DRT-0255] Maze Route cannot find path of net net199546 in worker of routeBox ( 868680 920550 ) ( 872670 924540 ). ./run_route.log: Error: detail_rout
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-13 18:05 PST FLEET HOSTS TABLE 2026-12-13 18:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 410 / 1007 | 174 | 102.40 / 96 | ? / ? | -
+  epyc8 | 258 / 1007 | 146 | 131.41 / 96 | ? / ? | -
+  epyc9 | 150 / 1007 | 162 | 170.56 / 96 | ? / ? | -
+  epyc10 | 268 / 1007 | 45 | 130.53 / 96 | ? / ? | -
+  epyc13 | 856 / 1007 | 818 | 18.29 / 96 | ? / ? | -
+  epyc14 | 627 / 1007 | 156 | 71.95 / 96 | ? / ? | -
+  intel3 | 547 / 1007 | 11 | 58.30 / 112 | ? / ? | -
+  intel2 | 239 / 1007 | 93 | 84.06 / 112 | ? / ? | -
