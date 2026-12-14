@@ -158081,3 +158081,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 979 / 1007 | 0 | 4.49 / 112 | ? / ? | -
   intel2 | 540 / 1007 | 49 | 32.79 / 112 | ? / ? | -
 - 2026-12-14 07:05 PST HOST-REPORT 2026-12-14 07:05 | tolera L33.29/112 units0 free50G | loved- L57.46/96 units15 free181G | outgoi L108.95/96 units32 free42G | renewe L77.33/96 units46 free85G | civil- L23.68/96 units2 free498G | mighty L7.93/96 units20 free493G | exact- L37.24/96 units16 free105G | helped L6.85/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 07:05 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
