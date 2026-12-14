@@ -159649,3 +159649,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:42 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 14:43 PST epyc13 canary 256 MB dsync: 2.567099951 s
 - OPS-LANE 14:43 PST trend: epyc10 scratch2 486029 MB (floor 50 GB), epyc14 scratch2 35981 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 14:45 PST SMELL [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 kit-class(es): kv3_hg_v1p2 stage1 [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/work/gen/kv3_hg_v1p2/smell_review/stage1-1214-1445PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
