@@ -2337,3 +2337,31 @@ New candidate ee80414b... (QC-DRC-REPAIR, ECO reroute of 2 nets): full signoff r
 Path to a replaceable record: run the full signoff on ee80414b... with the OLD basis: the kit constraint.sdc + boundary_guard_context + core.json of /srv/opentallas-scratch3/claude/codex-qc-sul1-qualified-1106/qual/sle_cland_w517_n_200/kit (paths in the old record's inputs; the AGIdock copy only holds 6_final.sdc, not the kit constraint.sdc, so the kit dir must still exist on a host) with the same overlay; if that yields SIGNED with sdc_lint PASS and face_guard ok it is same-or-better basis and I put the record through the normal path with the label "repaired DRC-0 db, ECO router result, waiver path per owner 12-13 (cland measured overlay + control)". If the kit dir is gone, the waiver path (post-route SDC) is a basis change COORD/owner must accept explicitly, not an automatic replace.
 sle_cland_w537_w_s10: same test when its timing runs. sta_cland_w515_s_s10: AGIdock exact-size search (24658373 bytes) found no file; the counted db sha b12800051d24b17c... is not retrievable from AGIdock 1114/1106 by size; it may only have existed on the (gone) build host path die-qc-103/rk2/.../synth0 (ledger done RTX-FULL-AGI-META from epyc10) and rtx-pro; QC-DRC-REPAIR told.
 - OPS-LANE 01:44 PST trend: epyc10 scratch2 539036 MB (floor 50 GB), epyc14 scratch2 179465 MB (floor 150 GB).
+
+## 01:45 OPS-LANE: w517_n_200 follow-up for COORD: old-basis kit is gone, replacement needs explicit acceptance (EXTRACTED)
+
+QC-DRC-REPAIR searched epyc7/8/9/10/13/14, intel2, intel3: /srv/opentallas-scratch3/claude/codex-qc-sul1-qualified-1106/qual/sle_cland_w517_n_200/kit no longer exists. Its lead SIGN-HQ-OV/w517_n_200/kit/constraint.sdc (epyc7) is NOT the old basis: its POSTROUTE_SDC.json says it is the post-route 6_final.sdc of the old counted db (283810 bytes, same size as the archived 6_final.sdc), "not the golden pre-route constraint.sdc: valid for a routing-only ECO re-check of this exact odb, never for a from-scratch rebuild"; KITLESS.json confirms no original kit. So the old record's sign-off basis (kit constraint.sdc, sdc_lint PASS, face_guard 1036/1036) cannot be reproduced for ee80414b.
+Decision needed from COORD/owner (not me): accept replacing the counted db cec13488 by ee80414b on a changed basis (post-route SDC, sdc_lint FAIL, face_guard not run, but timing no worse: TT setup +174.2 vs +171.96, FF hold +19.52 vs +18.68, same overlay, DRC 0, shorts 0, PG pass, orig-db control identical), or keep cec13488 counted as it is. No tally change until you say. Same for w537_w_s10 (feae27d2 -> ce8245d4, timing not run yet). sta_cland_w515_s_s10: counted, no retrievable db (QC-DRC-REPAIR UPDATE 4).
+
+## 01:45 OPS-LANE: ot-sweep marker guard, report-mode would-delete lists of all 8 hosts (COORD approval 1), then enabled
+
+Report mode of the patched copy (~/tools-patched/fleet-sweepguard-1214) on each host, nothing deleted by the run. Would-delete (existing guard + new marker rule both pass): hub 0; epyc7 0; epyc8 0; epyc9 0; epyc10 5: COL-FP/h9r0p3, PAIR-ELASTIC/restart1206 (scratch), KV-AREA-R59-view_eo/tree, KV-AREA-R59-view_hubc/tree, KV-AREA-R59-view_pv3b/tree (scratch3, the lane's old dead dirs it asked to delete); epyc13 1: scratch3 CODEX-AB/r2 (a Codex dir: the sweep, not I, would remove it; I did not mark or touch it); epyc14 0; intel3 1: COL-CREDIT/e2e_mv3_pv8ea75ee5 (2.8 GB, already in the intel3 4.3 GB list). The new marker rule (no disk floor) additionally held back 116-566 entries per host (keep marker (no floor): hub 198, epyc7 566, epyc8 271, epyc9 491, epyc10 423, epyc13 389, epyc14 153, intel3 116) that the old guard might have treated as unmarked on a low-disk host.
+Enabled: per host drop-in ~/.config/systemd/user/ot-sweep.service.d/50-markerguard.conf (ExecStart= the patched copy with --apply; backup = the rt/current ExecStart line is unchanged under the unit). Revert on a host: `rm ~/.config/systemd/user/ot-sweep.service.d/50-markerguard.conf && systemctl --user daemon-reload`. Report-only fallback: same drop-in without --apply. Removal when the release carries the guard: delete the drop-in and ~/tools-patched/fleet-sweepguard-1214.
+- OPS-LANE 01:46 PST epyc13 canary 256 MB dsync: 5.220245355 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+- OPS-LANE 01:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:49 PST trend: epyc10 scratch2 538806 MB (floor 50 GB), epyc14 scratch2 179465 MB (floor 150 GB).
