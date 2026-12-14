@@ -1464,3 +1464,4 @@
 - 2026-12-13 21:05 PST HOST-DOWN epyc14 since 12-14 05:03 UTC: Timeout, server 88.216.197.85 not responding.
 - 2026-12-13 21:10 PST HOST-UP epyc14 after 7 min
 - 2026-12-13 21:10 PST HOST-UP epyc14 after 7 min
+- 2026-12-13 21:21 PST HOST-UP epyc10 after 20 min
