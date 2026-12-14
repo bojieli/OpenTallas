@@ -153620,3 +153620,13 @@ NEXT (needs no job): v4ne row = open >= 60 um above vport_W_N_vo_d1 (macro down 
 - 2026-12-13 20:25 PST AUTO-EXPORT s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f (scan epyc8:/srv/opentallas-scratch2/claude/F5-S81-COLUMNS-FABLE/h10r0m9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f__ax_e6e451f1ad (full record rtx-pro, metadata+display AGIdock), ODB sha e6e451f1ad11, record db69e7eea5ee, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/ot_s81sl_leaf__t67 (scan epyc8:/srv/opentallas-scratch2/claude/F3-S81-LEAF/t67-drtprobe/gen/ot_s81sl_leaf__t67/s2close/so0/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t67__ax_0a948aad7a (full record rtx-pro, metadata+display AGIdock), ODB sha 0a948aad7ac2, record 3c10218a3b88, TT -3621.63 FF -302.2 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-13 20:33 PST STATE [S81-DEAD-TRIAGE -> COORD] rs__t2 bind order and as-built. My svc_lo rs__t2 scoped bind HAD STARTED at 04:14 UTC (admitted when epyc7 briefly had 110 GB, unit oth-ubuntu-200703-1797221672) with the NONSVC as-built; I STOPPED it by that exact unit at 04:25 UTC (ot-heavy-stop --who S81-DEAD-TRIAGE), partial output moved to t2_q6c/bound_nonsvc_stopped_0425 + bind_nonsvc_stopped.log, nothing deleted. Because mine was running first it held the 110 GB the rs__t2_att redo (S81-SVC-DSDV-LANE t2att_q6c2, ot-heavy pid 422626, submitted 04:23) was waiting for: stopping it frees that. Order now: rs__t2_att redo FIRST, mine second. Mine re-queued as systemd s81deadtriage-t2-bind3, ot-run --hosts epyc7 --mem 110, waiters shown 1/110 GB ahead of it, epyc7 admits 106 GB. Script t2_q6c/s81_runbind_t2.sh now AB=/srv/opentallas-scratch3/claude/S81-SVC-DSDV-LANE/ovl2c/ovl2/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json (the lane's own ovl2 copy, the same as its q6c2 redo script), sha 478a28408dab8c4b, cmp-identical to S81-DIE-BIND-LANE/ovl2/.../asbuilt_formg2e_crs4_lgate_1201.json; OT_REPO_ROOT stays the nonsvc tree exactly as in the lane's redo (I did not verify the overlay tree hash 23e2522ec7c706d5 myself, I copied the lane's recipe). If epyc7 does not free 110 GB for mine within ~2 h I will say so; epyc7 is the only host the request can use (--hosts epyc7).
+- 2026-12-13 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 147G; epyc14 98% 151G; epyc9 98% 155G; epyc10100% 65G; epyc7 98% 176G; intel3 98% 76G;
+# UNIT-FAIL 2026-12-13 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
