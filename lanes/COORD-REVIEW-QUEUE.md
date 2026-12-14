@@ -157538,3 +157538,13 @@ h17_n7: CLEARED, real 0, fresh drc_truth + short scan 0 + PG PASS. Stage-1 recor
 Class D example sle_sc_v1__cl115da35f: step 1 ECO FAILED, DRT-0155 "Guide in net clk_t101 uses layer M8 outside the allowed range M2-M7" (kept clock net with M8 guides; same cure as w517 step 2: clear kept guides). Re-running the 41 marker nets with ECO_CLEAR_KEPT_GUIDES=1, M2-M7 (s6/). Class B example still in step 1.
 - OPS-LANE 03:24 PST trend: intel3 scratch2 53822 MB.
 - 2026-12-14 03:24 PST DIED [S81-DIEBAYS-RERUN] ot-run oth-ubuntu-177510-1797243459 on outgoing-giraffe: rc=2 after 4036 s, ended 11:24:52, log /srv/opentallas-scratch2/claude/S81-DIEBAYS-RERUN/run_col_h9_r0_p1__t1__pva2e3974f.out, cmd: --mem 64 --threads 8 --disk 10 --hosts epyc8 --strict-host --priority die --dir /srv/opentallas-scratch2/claude/S81-DIEBAYS-RERUN -- /usr/bi | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./col_h9_r0_p1__t1__pva2e3974f/backfill.log: - stage 1 record: timing, LEC and merged DRC not  | evidence=./col_h9_r0_p1__t1__pva2e3974f/backfill.log: STAGE1-BACKFILL NEEDS /srv/opentallas-scratch2/claude/S81-DIEBAYS-RERUN/col_h9_r0_p1__t1__pva2e3974f/col_h9_r0_p1__t1__pva2e3974f/run/results/asap7/dp_col_h9_r0_p1__t1__pva2e3974f/base/6_final.odb ./col_h9_r0_p1__t1__pva2e3974f/backfill.log: STAGE1-BACKFI
+- 2026-12-14 03:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 105G; epyc14 98% 150G; epyc9 98% 159G; epyc10 93% 527G; epyc7 98% 221G; intel3 99% 52G;
+# UNIT-FAIL 2026-12-14 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
