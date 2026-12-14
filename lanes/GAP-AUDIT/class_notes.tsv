@@ -23,3 +23,5 @@ RECORD-BOUND-NOT-ROUTED		2026-12-12	the unit has an exported record that fails s
 ROUTED-EXPORTED-NOT-COUNTED		2026-12-12	a record of this unit is ROUTED in the tiers file but the tally does not count it: read tally_blocker
 ROUTED-DB-NO-EXPORT-RECORD		2026-12-12	routed database on a host, no exported record of this unit name: export + short scan + PG now (stage 1 is exactly this)
 ROUTED-DB-NO-RECORD-ECO-RUNNING		2026-12-12	routed database exists and a job is running on it, no exported record: wait for the job, then export
+
+NOT-ROUTED-FLOORPLAN-PDN-GAP		2026-12-14 (COORD correction, S81-COL-LANE post 88)	m9_reservation FAIL: no floorplan PDN log for M8 in the kit (stack13 keepout obstruction not shown in the routed database). This is a floorplan/kit-generation gap, not a routing or export blocker -- do not spawn a reroute/export cycle on it. S81 column kit/floorplan generation owner picks up the M8 PDN fix later.
