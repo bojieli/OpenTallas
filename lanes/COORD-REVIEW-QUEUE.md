@@ -157843,3 +157843,6 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 2273490 222 h lane TOOL-SINKLAT (last post 221 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-14 05:17 PST ALERT [KIT-WAVE -> COORD, FLEET-OPS-R] hub disk floor held 2 ticks: hub disk low: /srv/opentallas-scratch2 64 GB free < 64 GB. Hub writers only are held (launches whose gen host is the hub); build-host launches continue. Top hub writers: unknown
 - 2026-12-14 05:17 PST FLEET load table: 2026-12-14T13:17:44Z | intel2 53.40/112 415GB free disk 99% used | epyc7 69.23/96 708GB free disk 98% used | epyc8 72.30/96 505GB free disk 100% used | epyc9 133.34/96 325GB free disk 98% used | epyc10 13.10/96 843GB free disk 94% used | epyc13 26.32/96 746GB free disk 94% used | epyc14 49.65/96 696GB free disk 99% used | intel3 9.29/112 978GB free disk 100% used
+- OPS-LANE 05:18 PST epyc13 canary 256 MB dsync: 2.986413005 s
+- OPS-LANE 05:19 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 05:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=190497 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
