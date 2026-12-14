@@ -152295,3 +152295,5 @@ Next: KV-PC (a2668f5598fc798c1) builds the private pc_v3 spec and the LEF bind f
 - 17:12 DIE-QC epyc14 scratch2 free 154 GB, falling -15 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-13 17:13 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 202 GB, load 148.34 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 17:13 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 77 GB, load 177.13 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-13 17:14 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=147094 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-13 17:15 PST DONE 17:15 hourly: 639 any / 495 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
