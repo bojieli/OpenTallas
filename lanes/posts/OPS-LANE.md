@@ -1098,3 +1098,4 @@ Input copy: epyc7 /srv/opentallas-scratch2/claude/OPS-LANE/t74scan/db/6_final.od
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 04:15:58 free=106987MB
 - OPS-LANE 20:34 PST: epyc10 scratch2 free 53776 MB (floor 50 GB, target 100 GB)
+- OPS-LANE 20:39 PST: epyc10 scratch2 free 47908 MB (floor 50 GB, target 100 GB)
