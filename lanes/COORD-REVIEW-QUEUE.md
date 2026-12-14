@@ -157926,3 +157926,4 @@ intel3: ot-disk-autoprune.service
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-14 06:01 PST RENDER [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_hg_v1p2 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/work/gen/kv3_hg_v1p2/vis_review/grt-1214-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
+- OPS-LANE 06:02 PST trend: epyc10 scratch2 511596 MB (floor 50 GB), epyc14 scratch2 123611 MB (floor 150 GB).
