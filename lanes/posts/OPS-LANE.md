@@ -1948,3 +1948,23 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 08:17:30 free=0MB
     == DIP 08:21:32 free=0MB
+- OPS-LANE 00:23 PST trend: epyc10 scratch2 657829 MB (floor 50 GB), epyc14 scratch2 185448 MB (floor 150 GB).
+- OPS-LANE 00:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:25 PST epyc13 canary 256 MB dsync: 2.494008894 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+    == DIP 08:15:28 free=0MB
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
+    == DIP 08:27:34 free=0MB
+- OPS-LANE 00:28 PST trend: epyc10 scratch2 653746 MB (floor 50 GB), epyc14 scratch2 182624 MB (floor 150 GB).
+- OPS-LANE 00:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
