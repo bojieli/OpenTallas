@@ -158597,3 +158597,6 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - kv3_hg_v1p4 (epyc14 sibF5dd35, density 0.35): past route and export, now in abstract_exact (census then splice/regrow/check), matching the sibling kits r88f4bfb40 and r8dffc461a precedent of about 4.5 h for this step; currently at splice/regrow, started census 14:35 UTC. Container dpkit-kv3_hg_v1p4-1330640 still up, expected result within the next 1-2 h.
 - 2026-12-14 08:50 PST FLEET epyc8 disk 08:50 PST: 100% used, 36 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 08:50 PST FLEET epyc14 scratch2 free 94 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 08:50 PST epyc13 canary 256 MB dsync: 2.585912997 s
+- OPS-LANE 08:51 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 08:51 PST FLEET load table: 2026-12-14T16:51:14Z | intel2 47.16/112 434GB free disk 99% used | epyc7 70.13/96 541GB free disk 98% used | epyc8 83.85/96 463GB free disk 100% used | epyc9 102.42/96 532GB free disk 99% used | epyc10 21.86/96 868GB free disk 94% used | epyc13 33.12/96 685GB free disk 94% used | epyc14 23.09/96 708GB free disk 99% used | intel3 5.88/112 979GB free disk 100% used
