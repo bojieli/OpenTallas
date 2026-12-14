@@ -157181,3 +157181,5 @@ What would work, for your decision (NOT done): a NEW record id of the same db, i
 12-14 02:19 PST KV-REC-B kv3_pv_v2e (epyc14 sibF8): 6_final.odb sha f27a7cc0827719c6, router DRC 36 (5_2_route.json, open), short scan FAIL 8 shorts, PG PASS, die_bays PASS (638 bays, 0 metal), tier NOT-ROUTED; record sibF8/kv3_pv_v2e/work/gen/kv3_pv_v2e/stage1_bf_20261214_095035/signoff.json (backfill_of stage1/signoff.json 12-13 same verdict); not exported/enqueued.
 12-14 02:19 PST KV-REC-B kv3_pv_v3ne (intel3 sibF8): 6_final.odb present (3.83 GB, 12-14 03:32), 5_2_route.json present; stage-1 backfill NOT RUN: ot-run PIN-WAIT, intel3 scratch2 0 GB free < 50 GB admission floor (override refused); nothing deleted; empty FAIL_route marker 12-14 01:58 predates final odb.
 - OPS-LANE 02:19 PST trend: epyc10 scratch2 545978 MB (floor 50 GB), epyc14 scratch2 157812 MB (floor 150 GB).
+- 2026-12-14 02:20 PST FLEET epyc8 disk 02:20 PST: 99% used, 132 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 02:20 PST FLEET epyc14 scratch2 free 155 GB (< 600): T3 + the 851-tile cut live there; floor alarm
