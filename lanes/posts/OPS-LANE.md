@@ -1345,3 +1345,27 @@ Answer for S81-COL-LANE sent separately (5 column databases: auto-export ledger 
     == SAMPLE 05:36:15 free=0MB
     == DIP 05:38:17 free=0MB
     == DIP 05:44:20 free=0MB
+- OPS-LANE 21:51 PST trend: epyc10 scratch2 610072 MB (floor 50 GB), epyc14 scratch2 192753 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+    == DIP 05:26:11 free=2832MB
+    == DIP 05:32:13 free=0MB
+    == SAMPLE 05:36:15 free=0MB
+    == DIP 05:38:17 free=0MB
+    == DIP 05:44:20 free=0MB
+    == DIP 05:50:22 free=0MB
+
+## 21:53 OPS-LANE epyc10 v1e deaths: cause = earlyoom (EXTRACTED epyc10 ~/.local/state/ot-deaths.log, journal -k, ps)
+- Cause: the host daemon earlyoom (EARLYOOM_ARGS `-m 3,2 -s 100,100 -r 300 -n --prefer ^(openroad|...)`: SIGTERM when MemAvailable < 3 %, SIGKILL when < 2 % of 1007 GB, i.e. about 30 / 20 GB; swap condition is always true) killed them. Not the kernel OOM killer (dmesg and journal -k show no oom lines), not a sweep/guard, not docker.
+- dpkit-kv3_pv_v1e-1678098 (exit 137 at 2_4): earlyoom SIGKILLed its `make ... do-2_4_floorplan_pdn` (pid 1795286) at 05:15:38 UTC, plus its openroad pdn.tcl (pid 1796005, 8.3 GB) at 05:02:47 in an earlier spike; die logged 05:15:35 (ot-deaths: exit=137).
+- dpkit-kv3_pv_v1e-2646847 (scratch2, 2_2 floorplan_macro, 0.53 s): earlyoom SIGKILLed its openroad macro_place.tcl (pid 2795895, VmRSS 86 MiB, a victim only because of oom_score_adj 500 / --prefer openroad) at 05:42:05; die logged 05:42:11 (exit=2 in ot-deaths). MemAvailable at that moment: 55 -> 39 -> 20 -> 11 GB between 05:41:30 and 05:42:02 (ot-deaths mem samples), i.e. under the 20 GB SIGKILL line; 4 GB at 05:02:48, 18-11-4 GB at 05:02:27-05:02:48.
+- Same sweeps also killed (05:02-05:15 and 05:42 UTC): 28 earlyoom kills in total: openroad 10 (big ones: `-threads 8 /w/c.tcl` 26-31 GB each, pids 1586491, 1590634, 4140187 `clock74.tcl`, 2220758, 2221121; and `hold_eco_internal_route.tcl` 41-46 GB pids 3827164 and 3828901), make 4, bwrap 3 and 8 `sh -c docker run ... routed-final-signoff` signoff clients (so_2631239_tt/ff = S81-WIDEN-BIND st24 t24__cl81374cd8, so_2217801_tt/ff = KV-PC r8ef700d7c, so_2631167 = hd_lep0N PLACE-HEAD, so_2631049 = KV-PVPC r84d0332e1): those signoff runs lost their client and need re-running by their owners.
+- Now: MemAvailable 650 GB (620-650 GB at 05:49), load 71 and falling; not overcommitted at the moment. Spikes come in bursts of seconds: each time several 30-46 GB openroad jobs plus signoff containers peak together. Suggest to throttle (not stopped by me): the 30 GB `/w/c.tcl -threads 8` jobs (oth units with oom_score_adj 799; owner not yet identified: ask whoever runs /w/c.tcl on epyc10) and the 41-46 GB hold_eco_internal_route runs (COL-CREDIT cfg7/roll units, S81-COL-LANE), at most 2-3 of each at once; and give the 8-thread c.tcl jobs a --mem near their 30 GB peak.
+- Fix options for COORD (not applied): raise the earlyoom floor margin only with owner say-so; or keep earlyoom's --prefer on openroad but have the lane relaunch killed fixed-state kits (v1e): its owner KV-PV-FLOORPLAN should relaunch after the burst.
