@@ -3833,3 +3833,13 @@
 - 2026-12-13 19:49 PST STATE tools sync recovered after 224 min (rt/current 089f41bea057)
 - 2026-12-13 20:05 PST HOST-REPORT 2026-12-13 20:05 | tolera L59.88/112 units0 free104G | loved- L87.52/96 units32 free185G | outgoi L117.95/96 units40 free133G | renewe L186.54/96 units56 free163G | civil- L82.60/96 units31 free69G | mighty L11.23/96 units18 free802G | exact- L68.38/96 units25 free146G | helped L39.01/112 units8 free102G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-13 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 20:07 PST FLEET HOSTS TABLE 2026-12-13 20:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 120 / 1007 | 186 | 88.19 / 96 | ? / ? | -
+  epyc8 | 404 / 1007 | 132 | 101.86 / 96 | ? / ? | -
+  epyc9 | 129 / 1007 | 162 | 174.44 / 96 | ? / ? | -
+  epyc10 | 631 / 1007 | 92 | 81.70 / 96 | ? / ? | -
+  epyc13 | 900 / 1007 | 801 | 7.38 / 96 | ? / ? | -
+  epyc14 | 398 / 1007 | 153 | 69.60 / 96 | ? / ? | -
+  intel3 | 700 / 1007 | 115 | 37.77 / 112 | ? / ? | -
+  intel2 | 453 / 1007 | 103 | 55.77 / 112 | ? / ? | -
