@@ -5522,3 +5522,4 @@
 - 2026-12-13 18:20 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 18:20 PST FLEET epyc8 scratch2 free 158 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 158G; epyc14 98% 148G; epyc9 99% 138G; epyc10100% 42G; epyc7 98% 157G; intel3100% 17G;
+- 2026-12-13 18:28 PST FLEET watch: epyc10 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-kv3_hub_Wo-722829 paused=false oth-ubuntu-2669671-1797175560;58 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r84d0332e1-4038727 paused=false oth-ubuntu-1385375-1797107497;58 GB /dpkit-kv3_pv_v4e-3497363 paused=false oth-ubuntu-3426709-1797167210; No action by me.
