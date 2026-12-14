@@ -152241,3 +152241,4 @@ Next: KV-PC (a2668f5598fc798c1) builds the private pc_v3 spec and the LEF bind f
   NO-PROGRESS epyc9 kit s2close.queue stage 9.7 h job 9.7 h: no new meaningful log line for 9.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 kit s2close.queue stage 9.0 h job 9.0 h: no new meaningful log line for 9.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 7.9 h job 11.7 h: no new meaningful log line for 7.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-13 16:52 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
