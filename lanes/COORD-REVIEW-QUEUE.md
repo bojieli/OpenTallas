@@ -155795,3 +155795,5 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
 - hub_Wi place disk 08:03 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 653 GB, container live=1, last log 3_4_place_resized.tmp.log
 - OPS-LANE 00:03 PST trend: epyc10 scratch2 668412 MB (floor 50 GB), epyc14 scratch2 194432 MB (floor 150 GB).
 - OPS-LANE 00:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 2.592371859 s
+- 2026-12-14 00:05 PST HOST-REPORT 2026-12-14 00:05 | tolera L55.73/112 units0 free88G | loved- L20.02/96 units19 free273G | outgoi L75.85/96 units39 free132G | renewe L104.19/96 units56 free225G | civil- L139.70/96 units31 free652G | mighty L15.72/96 units23 free616G | exact- L38.72/96 units19 free189G | helped L11.07/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
