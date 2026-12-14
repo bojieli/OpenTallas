@@ -157229,3 +157229,5 @@ Queue change (KV-LANE): pv_v3n, pv_v8 wait for KV-REC-A final record; pv_v2e REM
   kv3_pv_v5ne, kv3_pv_v5 | KV-PV-TRIM | trim queue as before after SPECIALNETS and after-minus-before post-gates; record after trim; no other record lane
   kv3_pv_v6e | KV-LANE | band-trim rerun (epyc7 oth-ubuntu-3168143-1797229457) on the shared tool
   kv3_pc_v1__cl7f648944__r8f64f1de3 | KV-PC | NOT-ROUTED (24 shorts + 4 opens, PG FAIL); rebuild waits for the pc_v3 route result
+- OPS-LANE 02:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 02:29 PST trend: epyc10 scratch2 539489 MB (floor 50 GB), epyc14 scratch2 152972 MB (floor 150 GB).
