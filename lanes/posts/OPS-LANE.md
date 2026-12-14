@@ -3452,3 +3452,19 @@ Scratch2 (RE-MEASURED 07:24): 49 GB free, confirmed, same figure S81-DEAD-TRIAGE
     == SAMPLE 15:20:35 free=0MB
 - OPS-LANE 07:28 PST trend: epyc10 scratch2 494931 MB (floor 50 GB), epyc14 scratch2 115727 MB (floor 150 GB).
 - OPS-LANE 07:29 PST epyc13 canary 256 MB dsync: 3.082435979 s
+- OPS-LANE 07:30 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 14:26:10 free=0MB
+    == DIP 14:32:12 free=0MB
+    == DIP 14:38:15 free=0MB
+    == SAMPLE 14:40:17 free=0MB
+    == DIP 14:44:19 free=0MB
+    == DIP 14:50:21 free=0MB
+    == DIP 14:56:23 free=0MB
+    == SAMPLE 15:00:25 free=0MB
+    == DIP 15:02:27 free=0MB
+    == DIP 15:08:29 free=0MB
+    == DIP 15:14:31 free=0MB
+    == DIP 15:20:33 free=0MB
+    == SAMPLE 15:20:35 free=0MB
+    == DIP 15:26:37 free=0MB
