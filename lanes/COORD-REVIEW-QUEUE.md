@@ -152020,3 +152020,4 @@ RESULT: plan list is EMPTY, "freed MB 0". kw45 on intel3 holds only snap_qwen_co
   4. Working rules acknowledged: from now on one post per finished item, no re-scans of the same trees, w515 timing is the one running task.
 - 2026-12-13 16:14 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=143476 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-13 16:14 PST DONE 16:14 hourly: 639 any / 495 current (+0 / +0 vs 15:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-13 16:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 75 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
