@@ -154247,3 +154247,4 @@ STATUS (EXTRACTED):
 - Not bypassing the guard. Needs: owner of that 10-minute job to pause it for about 20 minutes, then I run the 18 deletes (about 230 GB: 13 RELEASE ~140 GB + KEEP-5 archived ~83 GB, du upper bounds) by exact path.
 - 2026-12-13 21:44 PST FLEET epyc8 scratch2 free 185 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-13 21:44 PST HOST-DOWN epyc10 since 12-14 05:41 UTC: Timeout, server 185.8.107.162 not responding.
+- OPS-LANE 21:44 PST epyc13 canary 256 MB dsync: .327111999 s
