@@ -158271,3 +158271,5 @@ Cause found (read-only DEF dump of the counted db): the two HDB SKIP-FREEZE cloc
 Not memory-bound, not specific to class D's clock nets, and not caused by ECO_CLEAR_KEPT_GUIDES (both SKIP-FREEZE nets stay under M7 regardless). Likely to recur on any unit/box where ECO_MAXL=M7 is set in a region with pre-existing M8 signal wire.
 Proposed fix, not yet tried: raise ECO_MAXL to M8 (or M9) for this unit only, so the maze-cost layer range covers the existing M8 geometry (new ripped nets may then also be allowed M8, a wider blast radius than the M2-M7 method used elsewhere - a tradeoff, not free). Will try on a copy, same checks (fresh drc_truth, short scan, PG) and same reject rule, only after COORD agrees; not touching class B or the other three DRT-0255 units with this change. Class B example (sle_su_l1__cl5ea486db) step 1 still in progress.
 - OPS-LANE 07:39 PST epyc13 canary 256 MB dsync: 2.669359508 s
+- 2026-12-14 07:40 PST FLEET epyc8 disk 07:40 PST: 100% used, 40 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 07:40 PST FLEET epyc14 scratch2 free 114 GB (< 600): T3 + the 851-tile cut live there; floor alarm
