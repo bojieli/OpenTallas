@@ -5509,3 +5509,5 @@
 - 2026-12-13 17:40 PST FLEET hourly rt/current promotion: 1a70f26f9c15 -> 089f41bea057 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-13 17:44 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 28 GB of 1007, scratch2 free 56 GB, load 197.86 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 17:46 PST FLEET watch: epyc10 MemAvailable 2.9% (line 10%, level 2). Top 3 by memory: 86 GB /dpkit-kv3_hub_Wo-722829 paused=false oth-ubuntu-2669671-1797175560;59 GB /prd-s2eco-dp_ot_s81sl_leaf__t62-3811815 paused=false oth-ubuntu-1282492-1797041962;58 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r8c6505067-3489256 paused=false oth-ubuntu-4043464-1797127684; No action by me.
+- 2026-12-13 17:49 PST FLEET ALERT epyc8 scratch2 free 149 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-2918420;. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-13 17:50 PST FLEET epyc8 disk 17:50 PST: 98% used, 150 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
