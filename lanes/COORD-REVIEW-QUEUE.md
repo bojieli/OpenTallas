@@ -157762,3 +157762,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 04:56 PST trend: epyc10 scratch2 512065 MB (floor 50 GB), epyc14 scratch2 140262 MB (floor 150 GB).
 - OPS-LANE 04:58 PST epyc13 canary 256 MB dsync: 2.222315299 s
 - OPS-LANE 04:59 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 05:00 PST FLEET epyc8 disk 05:00 PST: 99% used, 77 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 05:00 PST FLEET epyc14 scratch2 free 137 GB (< 600): T3 + the 851-tile cut live there; floor alarm
