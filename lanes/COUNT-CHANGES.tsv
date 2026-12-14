@@ -673,4 +673,4 @@
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_hg_v1p2	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 4d924706a53d
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_hub_Eo	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 49e6b9e631df
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_sys_c	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database f948c5ee8853
-# 2026-12-14 01:1x OPS-LANE (COORD): rows 663-675 episode. At 00:05 the hourly tier report (count-hourly-hub, run from rt/current, unpatched) withdrew the 6 outline-owed units (OUTLINE MISMATCH, 774); at 00:41 count-hub (patched hub-local copy) reinstated them. The reason text \hold
+# 2026-12-14 01:1x OPS-LANE (COORD): rows 663-675 episode. At 00:05 the hourly tier report (count-hourly-hub, run from rt/current, unpatched) withdrew the 6 outline-owed units (OUTLINE MISMATCH, 774); at 00:41 count-hub (patched hub-local copy) reinstated them. The reason text \hold2026-12-14 01:05 run 1214010502-2eae3c79	KV	kv3_hg_v1__r88f4bfb40	stage1 no signed no	stage1 yes signed no	new record / database 023767de79c3
