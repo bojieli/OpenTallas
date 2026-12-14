@@ -6889,3 +6889,4 @@
 - 2026-12-13 17:46 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v7e epyc10 oth-ubuntu-818822-1797150141: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 18:00 PST SMELL [SMELL-WATCH -> AUTO-CLOSE; cc COORD] 1 kit-class(es): slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue [SILENT] epyc8: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 144 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
