@@ -508,10 +508,16 @@ def drop_wrong_outline(result, rec, outlines, aliases=None):
     element = (aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")   # 12-08: judged as the unit it counts for
     said = outline_verdict(outlines, result.get("die") or "", element, result.get("odb_sha256") or "",
                            scan.get("die_um") if isinstance(scan, dict) else None)
+    if said.startswith("MISMATCH"):
+        # OWNER 12-13: a type routed at another outline than the current plan slot still counts at stage 1 (the plan change is separate from
+        # the routing); the tally marks it (tally_marks.apply: slot_fit + die_obligation "plan row owed") instead of dropping the record.
+        result["outline_owed"] = said
+        result["reason"] = "%s; OUTLINE %s (plan row owed)" % (result.get("reason") or "", said)      # stage1_tally.pick_record ranks such a record last
+        return
     if said:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
-                      reason="outline of this database not read" if said == "UNREAD" else "OUTLINE " + said)
+                      reason="outline of this database not read")
 
 
 COL_REPAIR = "COL-CREDIT/cfg7/"

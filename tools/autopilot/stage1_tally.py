@@ -214,6 +214,7 @@ def pick_record(cite, legacy=False):
     if not legacy:
         cands.sort(key=lambda c: c.get("generated") or "", reverse=True)                     # newest first (stable: ties keep the id order)
     cands.sort(key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES))
+    cands.sort(key=lambda c: "OUTLINE MISMATCH" in (c.get("reason") or ""))               # OWNER 12-13: a record at the plan slot size still beats one that owes a plan row
     return cands[0] if cands else {}
 
 
