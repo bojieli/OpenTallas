@@ -158820,3 +158820,6 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I ran m
 - 2026-12-14 10:10 PST FLEET epyc8 disk 10:10 PST: 100% used, 22 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 10:10 PST FLEET epyc14 scratch2 free 73 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 10:10 PST ALERT NO-PROGRESS s81_head: 6 eligible rows, 0 KIT-WAVE LAUNCH for >24 h (last none in window) and 0 private-spec launches for 60 min (last none in window); DIE-OFF x1; NO-LAUNCH x2
+- OPS-LANE 10:10 PST trend: epyc10 scratch2 471539 MB (floor 50 GB), epyc14 scratch2 74019 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:11 PST epyc13 canary 256 MB dsync: .485370661 s
+- OPS-LANE 10:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
