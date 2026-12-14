@@ -673,4 +673,11 @@
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_hg_v1p2	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 4d924706a53d
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_hub_Eo	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 49e6b9e631df
 2026-12-14 00:41 run 1214004108-c75a2650	KV	kv3_sys_c	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database f948c5ee8853
-# 2026-12-14 01:1x OPS-LANE (COORD): rows 663-675 episode. At 00:05 the hourly tier report (count-hourly-hub, run from rt/current, unpatched) withdrew the 6 outline-owed units (OUTLINE MISMATCH, 774); at 00:41 count-hub (patched hub-local copy) reinstated them. The reason text \hold2026-12-14 01:05 run 1214010502-2eae3c79	KV	kv3_hg_v1__r88f4bfb40	stage1 no signed no	stage1 yes signed no	new record / database 023767de79c3
+# 2026-12-14 01:1x OPS-LANE (COORD): rows 663-675 episode. At 00:05 the hourly tier report (count-hourly-hub, run from rt/current, unpatched) withdrew the 6 outline-owed units (OUTLINE MISMATCH, 774); at 00:41 count-hub (patched hub-local copy) reinstated them. The reason text for those 6 rows said "hold or exclusion lifted", which was tool wording (now OUTLINE-OWED in the patched copy), not a hold lift.
+2026-12-14 01:05 run 1214010502-2eae3c79	KV	kv3_hg_v1__r88f4bfb40	stage1 no signed no	stage1 yes signed no	new record / database 023767de79c3
+2026-12-14 01:05 run 1214011245-335604ed	S81	ot_s81sl_leaf__t3	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1918.08x2039.04, plan 1512x1278.72
+2026-12-14 01:05 run 1214011245-335604ed	S81	ot_s81sl_leaf__t57	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1546.56x1369.44, plan 1546.56x1226.88
+2026-12-14 01:05 run 1214011245-335604ed	S81	svc_hi_dsdv_svc_rs__t2_att	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1512x1857.6, plan 1512x1736.64
+2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_hg_v1p2	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1520.64, plan 3818.88x1520.64
+2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_hub_Eo	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1676.16, plan 3818.88x1676.16
+2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_sys_c	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 2160x1036.8, plan 4320x1036.8
