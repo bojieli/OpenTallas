@@ -1006,6 +1006,7 @@ KV	qkd_ectlk_q2	keepout	no bays (built before the bay generator existed): counte
 KV	qkd_ectlk_q3	keepout	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	qkd_hr_core_tx	keepout	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -	KV-AREA	ECO	die keepout / clock-reset reservation conflict (die lane)	signed
 KV	kv3_hg	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1__r88f4bfb40	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1__r8dffc461a	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p2	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LONG-RESET-LEG; KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r81da466fe	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
@@ -1061,6 +1062,7 @@ KV	kv3_hgi_v8	old-stack	built on the old metal stack	KV-DISPATCH	re-route	built 
 KV	kv3_hg_v1p2	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA-SYSIO 12-08, COORD rule): counted routed, never signed until rebuilt on the recompiled pair image; record 524f1b4cf59a: C3 bind, hook failed (EX_ADD at 	KV-AREA	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_pv_v12e	parameters-default	PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompi	KV-PV	re-route	rebuild with the die-bound leaf parameters	routed
 KV	kv3_hg	router-DRC>0	router DRC 3	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1__r88f4bfb40	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1__r8dffc461a	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r81da466fe	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed

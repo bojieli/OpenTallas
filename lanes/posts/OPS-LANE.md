@@ -2066,3 +2066,67 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
     == SAMPLE 08:57:49 free=0MB
 - OPS-LANE 01:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 01:03 PST trend: epyc10 scratch2 546434 MB (floor 50 GB), epyc14 scratch2 184879 MB (floor 150 GB).
+- OPS-LANE 01:05 PST epyc13 canary 256 MB dsync: 2.572632539 s
+
+## 01:07 OPS-LANE: COORD six items + header republish (EXTRACTED unless marked)
+
+1. Count label. Review claim TRUE: DRC FAIL 168 = 119 carry the "DRC FAIL:" mark in die_obligation + 49 only in sweep files (SIGNED-DRC-SWEEP2, S81-DRC-SWEEP-RESULTS); strict 233 is not derivable from the tally column alone. Fixed in code (single-writer path, no tally hand edit): label states the split; header now has a line `TOOLS (written by): patched hub-local copy 089f41bea057-outline1214; routed_tier 28a7a8ae79b6245e, stage1_tally a90352cc5738ba40, tally_marks c23c9f9218d46b0a` (published 01:06, run 1214010637-2eae3c79; headline signed 401 / routed 782; strict-DRC 233 unchanged). COUNT-CHANGES reason for outline-owed rows now reads "OUTLINE-OWED ... counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift)"; the 00:05 withdraw / 774-for-36-min episode is explained in a '#' line of COUNT-CHANGES.tsv (history rows stay as written). Tests 95 pass. Commit bfac74bd8c7 on branch ops-r58-release (same files).
+   Drop-in `~/.config/systemd/user/count-hourly-hub.service.d/30-tally-after.conf` (COORD: keep). REMOVAL when the new rt release lands (rt/current has the patch): on hub `rm ~/.config/systemd/user/count-hourly-hub.service.d/30-tally-after.conf && systemctl --user daemon-reload`, restore the `S=` line of ~/.local/bin/count-tally-after-scan.sh from `.bak-coord-1214-patched`, delete the two '#' lines in COUNT-CHANGES.tsv, then retire ~/coord/tools-patched/089f41bea057-outline1214.
+
+2. Outline-owed, 6 units (summed die effect, no change made): S81 leaf t3 +102% area; S81 t57 +142.56 um; S81 rs__t2_att +120.96 um; KV 3 units narrower. Plus QC cbf_q00_s2: hand-added outline row (DB-OUTLINE.tsv line 1381) with its 9 real DRC markers; listed only. Patch: evidence/OPS-LANE/outline-owed-1214.patch.
+
+3. intel3 0 GB. Read-only scans: the 1.1 TB under kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute (r002t_1205 803 GB, r002t_cland23_1209 393 GB) is almost all guard-SKIP ("a running process or container uses it"); only 5 exact paths pass the guard, 4.3 GB total. Proposed delete TSV (ot-delete WOULD-DELETE rows only, exact paths, cwd /), for COORD approval:
+```
+2.8	/srv/opentallas-scratch2/claude/COL-CREDIT/e2e_mv3_pv8ea75ee5
+1.2	/srv/opentallas-scratch2/claude/COL-CREDIT/seam
+0.3	/srv/opentallas-scratch2/claude/COL-CREDIT/hooks
+0.0	/srv/opentallas-scratch2/claude/PLACE-KV/hgi
+0.0	/srv/opentallas-scratch2/claude/COL-CREDIT/fef-r21-check-1209
+```
+   This does not clear the alarm (0 GB free, ~700 GB du gap still unexplained); the real fix is a decision on the live qwen_compute kit runs that hold 1.1 TB (KV-LANE/COORD). Nothing deleted.
+
+4. Parked tool branches (private hub clone /srv/opentallas-scratch2/claude/OPS-LANE/wt): feat/kv-struct-tools head 908a3a20af1e (merged into ops-r58-release, 69470068761); q6d-stack13-g0 (merged, af1d2dc66bc); grt-tooling-advisory (GRT-TOOLING, epyc10 /srv/opentallas-scratch2/claude/GRT-TOOLING/repo, 2 commits on 11f69601; applied as patch, 15c8d8a8f2f; its own tests: no new failures in 4852 files); outline-owed + holder WARN + keep-floor + schema.json regen (ops-r58-release, mine). Other tool branches seen in the clone (claude/fleet-export-*, fleet-*, ft-*) are not in this release. Owner column: OPS-LANE for ops-r58-release, KV-LANE for feat/kv-struct-tools, S81/q6d owner for q6d-stack13-g0, GRT-TOOLING for its patch. ot-push-main: owner not found, not installed where I can reach.
+
+5. run-item clean guard (NOT installed): evidence/OPS-LANE/run-item-clean-guard-1214.patch (33 lines) + test_run_item_clean_guard-1214.py (5 cases pass). Refuses (exit 3, "KW-CLEAN-REFUSED") when gen/ holds .odb results spanning >= 1 h unless force_clean/KW_FORCE_CLEAN=1; with force it moves gen to gen.bak-<epoch> instead of deleting.
+
+6. 29 open units with routed databases but not counted (reader ignores stage1_* records): evidence/OPS-LANE/routed-not-counted-1214.tsv (die, unit, db path); reader unchanged.
+
+Release gate (candidate 160d3027a3fe = ops-r58-release before bfac74bd8c7): fast tier GREEN (4 checks, 98 s). Full tier still running; verdict in the next post. Nothing pushed or switched.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+    == DIP 08:15:28 free=0MB
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
+    == DIP 08:27:34 free=0MB
+    == DIP 08:33:36 free=0MB
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+- OPS-LANE 01:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:08 PST trend: epyc10 scratch2 552325 MB (floor 50 GB), epyc14 scratch2 183909 MB (floor 150 GB).
+
+## 01:09 OPS-LANE: intel3 qwen_compute reconciled, no delete TSV (EXTRACTED)
+
+Reconciliation: my "guard-skipped because live processes use it" was imprecise but the verdict stands. KV-LANE searched command lines; the holder is a CWD. pid 845193 `/bin/sleep infinity` (user ubuntu, since 12-11 21:55, systemd unit `ft-pin-ra0aece8d.service`, "FLEET 12-11 COORD pin of .../kw43-wave-1109n/runs/qwen_compute (counted records point here)", Restart=always) has cwd = the qwen_compute dir. ot-delete reason string for every unit under it: "inside a directory a running process or container uses: .../qwen_compute". That is the guard verdict for all ~20 largest dirs (r002t_1205/private/{QC-PLACE 638 GB, PLACE-QC 125 GB} and cland23_1209/items/*); no marker, no recent-write, no seal reason. The only unit with an extra reason was cland23 items/sle_st_a_v2__pv4242de79 ("a running process or container uses it", from my r62-live line for attempt_9).
+Holder line: no container on intel3 mounts anything under kw43 (docker inspect, 2 containers, 0 matches); I removed that one line from my `opslane-r62-live.txt` (backup `.bak-1214`; file 24 -> 23 lines; the other CODEX/COL-CREDIT lines untouched). Nothing else of mine holds cland23/items; the pin unit is COORD's (revert command is in its unit description: systemctl --user disable --now ft-pin-ra0aece8d.service, not run by me).
+
+Records check (hub tally record -> counted db path; INDEX = ~/coord agi_index by the tally record sha). Sizes GB, 20 largest unit dirs:
+- Counted db INSIDE this dir: sle_st_a_v2__pv4242de79 82.3, sle_stm_v1__cl27746664 47.5, slw_su_l1__cla2a78701 46.1, sle_st_a_v1__cl989804f6__cled3c1d7b 43.5, __cl18eece69 39.2, sle_st_a_v2__pv30dda31f__pvd2ec7769 33.0, cbn_q11__cl49ae4555 28.7 (all signed=yes), and sle_sc_v2 118.5, slw_sc_v2 76.6, slw_stm_v1__cle34a73c3 65.5, sle_stm_v2__cl55be2264 60.0, sle_su_c 57.8 (PLACE-QC), sle_sc_v3 56.6, sle_sc_v1__cl7479a5ec 44.1, slw_sc_v1__cl64543eaf__cl4590432d 35.0, sle_stm_v1__clbe630b9c 23.6 (stage1=yes, signed=no).
+- Counted db elsewhere (dir only holds attempts): slw_su_c__cl92142dac 67.3, cbf_q00__cl1b5a6458 58.5, sle_su_l1__clc6d66f5b 38.8, cbn_q00__cldbcda913 31.6, slw_fw_v2__cl8f84514c 29.0.
+- INDEX status for every one of the 20 record shas: RTX-FULL-AGI-META (metadata on rtx only). None is ARCHIVED-BOTH, no signed-store INDEX record (slw_stm_v1__cle34a73c3 neighbours show ARCHIVED-BOTH-NO-VIEWPACK for other records, not for this unit's counted sha). "Export" exists only as metadata, so by your rule (signed-store INDEX record, not just an export) the verified set is EMPTY.
+DELETE TSV: empty for this tree. Nothing to approve now. Path to space: (a) archive the counted dbs of the 12 units above to the signed store (needs COORD OK for a large archive; ~600 GB), then re-check INDEX = ARCHIVED-BOTH per record, then list; (b) for the 5 "db elsewhere" units, the attempt dirs (~225 GB) can go once their non-counted status is confirmed (still pinned by ft-pin, so COORD must drop the pin first). The earlier 5-path 4.3 GB list (COL-CREDIT/PLACE-KV) still stands for approval. intel3 stays at 0 GB free.
+
+## 01:10 OPS-LANE: epyc10 ssh resets, read-only diagnosis (EXTRACTED; nothing changed, no big jobs run there)
+
+Cause (high confidence): sshd 10.2 PerSourcePenalties, triggered by load stalls. Not MaxStartups/MaxSessions/conntrack.
+- sshd -T: maxstartups 200:30:500 (never hit; no "maxstartups" lines in 12 h), maxsessions 10 (per connection), logingracetime 300, persourcepenalties crash:90 authfail:5 noauth:1 grace-exceeded:10 refuseconnection:10 max:600 min:15, PerSourcePenaltyExemptList none, persourcenetblocksize 32 (one /32 = the hub = all lanes' source).
+- Journal (12 h): "drop connection #N ... penalty: connections without attempting authentication" and "... exceeded LoginGraceTime", plus "srclimit_penalise: IP/32: activating ipv4 penalty of 16-20 seconds". The #N reached 40 at 09:08 (40 unauthenticated connections from one source at once). Each drop penalises the whole source IP, so every lane ssh from that IP is then refused/reset for 15-600 s, which is exactly "client ended" mid-run-item. Also 27 "ssh_dispatch_run_fatal ... Broken pipe [preauth]".
+- Clusters (lines/min of drop/reset): 05:42 (54), 08:12 (147), 08:35 (68), 09:04 (69), 09:08 (36); smaller at 22:45, 23:32, 01:05, 02:29, 05:15. They coincide with load spikes: sar load avg 311 at 08:10 (96 cores), 187/263 at 09:10 (run queue 100+, cpu 88% user, PSI cpu some avg300 35, memory full avg300 38), and a kernel OOM kill of a 42 GB python3 (session scope, earlyoom running) at 09:07:46 matching the 09:08 cluster. sshd preauth cannot get CPU/memory in time, clients open many connections that sit unauthenticated, then the penalty cascade starts.
+- Not the cause: conntrack 231/262144, sockets 586, iface errors 0 (bond slave "missed" 576709 rx is old counter, 16 TB total), established ssh sessions 27, 0 unauthenticated now.
+
+Proposed fix, for COORD approval (not applied): (1) `/etc/ssh/sshd_config.d/50-ot-penalty.conf` on epyc10 (and the other loaded hosts): `PerSourcePenaltyExemptList <hub address>/32,<other lane host addresses>` plus `PerSourcePenalties noauth:0 grace-exceeded:0 authfail:5 crash:90 refuseconnection:10 max:600 min:15`; `sudo sshd -t && sudo systemctl reload ssh` (reload keeps sessions). (2) Lane clients: `ControlMaster auto, ControlPersist 10m, ControlPath ~/.ssh/cm-%C, ServerAliveInterval 30` in `~/.ssh/config` for epyc hosts, so run-item/pollers reuse one connection (note maxsessions 10 per mux). (3) Load: 96 cores at 170-310 load with memory PSI full 38% is the root pressure (memory-only admission lets CPU oversubscribe); optional, COORD's call. Revert for (1): delete the drop-in and reload ssh. I did not touch sshd.

@@ -355,3 +355,6 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - epyc13 container dpkit-svc_hi_dsdv_svc_rs__t2_att-1342747 Up, openroad pid 1735457 CPU time 02:18:30 -> 02:19:00 over 30 s (100% of one core, RSS 26 GB of 96 GB): advancing, not hung.
 - 5_1_grt.tmp.log mtime 08:45:25 (about 13 min old at 08:58, not an hour); last line signal-phase iteration 3/10 overflow 508,690 (H 130,034 V 378,656). GRT started 08:04:15 (cts end), so about 41 min for clock phase + iterations 0-3; the later iterations are slow single-thread rerouts, roughly 10+ min each (ESTIMATE, log has no per-iteration timestamps).
 - Healthy but slow; iteration 10 not before about 09:50-10:30 (ESTIMATE). Watcher armed; stop rule unchanged (exact container only if overflow > 20000 at iteration 10 or routecut FAIL).
+
+## 2026-12-14 01:05 QUESTION to COORD (rs__t2_att +120.96 um row)
+Decision: for rs__t2_att, is the +120.96 um north growth (1857.6, plan babe2f1db03) still wanted, or is the congestion fix taken by S81-T9-BIND 1589.76 x 1753.92? Options: (a) drop my growth row, keep q6c 1512 x 1736.64 as the outline-owed record, route-fix via T9-BIND geometry; (b) keep +120.96 as my fallback if the q6c GRT fails at iteration 10. Recommendation: (a), no separate growth row from me; I decide after iteration 10 and only ask for a channel row if GRT fails.
