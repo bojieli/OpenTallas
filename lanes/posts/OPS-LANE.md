@@ -1099,3 +1099,28 @@ Input copy: epyc7 /srv/opentallas-scratch2/claude/OPS-LANE/t74scan/db/6_final.od
     == SAMPLE 04:15:58 free=106987MB
 - OPS-LANE 20:34 PST: epyc10 scratch2 free 53776 MB (floor 50 GB, target 100 GB)
 - OPS-LANE 20:39 PST: epyc10 scratch2 free 47908 MB (floor 50 GB, target 100 GB)
+
+## OPS-LANE 12-13 20:40 PST: URGENT epyc10 scratch2 BELOW 50 GB FLOOR (47.4 GB at 04:39 UTC), writer named
+- pv_v7e (item 1): owner lane KV-LANE a5cd0a13316dc060d (unit oth-ubuntu-818822-1797150141, kit KV-PVPC/sibP6/kv3_pv_v7e, container dpkit-kv3_pv_v7e-934318); the docker label lane=TOOL-ORPATCH is only the image's label. KV-LANE has already stopped that container by exact name (it was in 5_3_fillcell, 28 MB/s) and says it resumes at >= 65 GB free. Free space did NOT recover: 53.8 GB (04:34) -> 51.0 -> 50.3 (04:38) -> 47.4 GB (04:39).
+- Current writer (docker stats block-out, 90 s window 04:38-04:40, EXTRACTED): dpkit-kv3_hub_Wi-4169429 = KV-AREA-R59 hub_Wi place (KV-AREA-R59 ac50931791052b0ab), +1,096 MB in 90 s (kitwork_hubWi under scratch2 KV-AREA-R59; its kit is on scratch3). The fall is about 2.9 GB in 95 s (about 110 GB/h), so more than this container shows; S81-LANE t3 private-spec (dpkit-ot_s81sl_leaf__t3-359215, kit_t3g) was +952 MB / 2.5 min earlier and is likely still running.
+- ot-delete (item 2): nothing deletable right now that I can verify: the ~15 GB in KV-AREA-R59 (launch.old.*, bind_r59, bind_r59e, deadwork_aad524cf_old) is guard-blocked by the live hub_Wi place unit; ot-autoclean dry run on epyc10 started (~/opsl/ac_dry_epyc10b.txt, find-timeout 900) and will list what the sweep would accept; I will delete only paths from it that I re-verify. The largest dirs on epyc10 scratch2 (MB): kw43-wave-1109n 730,095; CODEX-VISUAL-1212 665,712; S81-WIDEN-BIND 590,488; AUTO-CLOSE 578,182; S81-INT-R3 551,251; KV-AREA 536,540; kv-int-r4 229,629; SVC-ARRIVAL 203,502; COL-CREDIT 185,678; KV-PVPC 107,377; S81-LANE 104,847; PC-REBUILD 104,375. I have not verified any of them dead.
+- DECISION NEEDED from COORD within minutes: stop the hub_Wi place unit (KV-AREA-R59's, by exact id; its 2-3 GB of work is the earlier estimate) or the S81-LANE t3 job, or authorize a specific delete; at the current rate the volume reaches 0 in under 20 minutes. I have stopped nothing.
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+
+## 20:44 OPS-LANE epyc10 scratch2 writers (2-min measurement)
+- Free: 46218 MB -> 46203 MB in 120 s (about 15 MB lost). The fall has stopped for now. Not below 35 GB.
+- Container block-IO over 120 s: only dpkit-kv3_pv_v1e-1678098 wrote (+170 MB, label lane TOOL-ORPATCH, i.e. KV family; KV-LANE to confirm). hub_Wi and t3 showed no BlockIO delta in this window (host-side writes can be missed).
+- du depth-0 per lane dir: no lane dir grew in 120 s.
+- ot-autoclean dry run on epyc10 is still scanning (find timeout 900 s). No WOULD lines yet. I delete nothing until it lists verified paths; hub_Wi stays running per COORD.
+- Trend loop continues every 5 min.
+
+## 20:44 OPS-LANE correction: pv_v1e writes to /srv/opentallas-scratch3 (KV-PV-FLOORPLAN/pv1e_fp), not scratch2. So no scratch2 writer was visible in the 120 s window.
+- OPS-LANE 20:44 PST: epyc10 scratch2 free 46203 MB (floor 50 GB, target 100 GB)
+
+## 20:44 OPS-LANE S81 leaf t32/t67 export enqueue and GAP row
+- Enqueued on epyc8 with OT_AUTO_EXPORT unset (spool files 55b284f47fbfb1b0 = t32, 9a89271962f6ea96 = t67; --die s81 --kind t). Hub drain runs every 5 min. Counted only after the export record exists (count stays 768 until then).
+- DB-OUTLINE rows added (bak .bak-opslane-1213-leaf): 2031a973... 1442.88 x 1226.88; 0a948aad... 1494.72 x 1278.72. Caveat from S81-LEAF-EXEC: if S81-T9-BIND a3237c80 were adopted, t32 would be 1442.88 x 1373.76 and the t32 record would mismatch.
+- Pin-scan: no UNSCANNED row convention exists in LAYERS2/pinsweep (COVERAGE.tsv is generated); both shas have no results/<sha>.json, which is the UNSCANNED state. I will run the pins-only scan on epyc8 if COORD wants it before the export gate.
+- GAP-AUDIT/owner_override.tsv svc_hi_dsdv_svc_rs__t3 row: class DEAD-AFTER-CTS-GRT-OVERFLOW-STOP, owner S81-SVC-DSDV-LANE a4379739a43c9dda5, text from S81-LEAF-EXEC post (overflow 22553 > 20000, kit T3W, no live job). Takes effect at the next gap_audit run; the status/stage columns are derived by the tool. Nothing enqueued for the base type.

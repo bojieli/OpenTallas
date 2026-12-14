@@ -618,6 +618,7 @@ S81	serdes__t13	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81
 S81	serdes__t1__clb45db5be	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	PLACE-S81-SVC	re-route	replacement layout of the block (owner of the type)	signed
 S81	serdes__t1__clfe1f0815	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl911743eb	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed

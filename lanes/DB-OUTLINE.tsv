@@ -1379,3 +1379,5 @@ f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	2160	1520.64	ag
 66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	2160	1520.64	agidock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_pve__ax_66feaea5ef/6_final.def DEF DIEAREA @1000dbu (OPS-LANE 12-13)
 0b1241897b41fc5713b1554e9e27ae1271cfe1c7e97b724e3af8cc852cdc5ae4	172.8	172.8	record signoff.json short_scan.die_um /archive/opentallas-signed-1114/qwen_kvsys/ot_qwen_tp8_pv_join_t__ax_0b1241897b/signoff.json (OPS-LANE 12-13; no DEF)
 75813ea9564bb1f047c685d18c88dde823bacd48b9e35251a21c209a670cb4d2	1235.52	2531.52	record short_scan.die_um of intel3 F6-QC-FABLE/cbf_e_drt/gen-native-entry/cbf_q00_s2/stage1/signoff.json (COORD 12-13 via OPS-LANE)
+2031a973db3c598f612919a40e3f3d07cfce759fe53ed08e3d00e4bfed683e44	1442.88	1226.88	config.mk DIE_AREA of epyc8 S81-LEAF-EXEC/t32rec dp_ot_s81sl_leaf__t32 base; signoff die_um same (COORD 12-13 via OPS-LANE; S81-T9-BIND a3237c80 unbound would change it)
+0a948aad7ac21755fed83308d4ff9429502cba62982a4d24c5173446b8ae10cb	1494.72	1278.72	config.mk DIE_AREA of epyc8 S81-LEAF-EXEC/t67rec dp_ot_s81sl_leaf__t67 base (COORD 12-13 via OPS-LANE)
