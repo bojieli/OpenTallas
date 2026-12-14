@@ -158823,3 +158823,5 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I ran m
 - OPS-LANE 10:10 PST trend: epyc10 scratch2 471539 MB (floor 50 GB), epyc14 scratch2 74019 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 10:11 PST epyc13 canary 256 MB dsync: .485370661 s
 - OPS-LANE 10:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 10:12 DIE-QC epyc14 scratch2 free 73 GB, falling 1 GB/h, floor ETA 43 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 10:12 PST DONE 10:12 hourly: 639 any / 495 current (+0 / +0 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
