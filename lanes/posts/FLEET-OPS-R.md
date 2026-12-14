@@ -3843,3 +3843,4 @@
   epyc14 | 398 / 1007 | 153 | 69.60 / 96 | ? / ? | -
   intel3 | 700 / 1007 | 115 | 37.77 / 112 | ? / ? | -
   intel2 | 453 / 1007 | 103 | 55.77 / 112 | ? / ? | -
+- 2026-12-13 21:06 PST HOST-REPORT 2026-12-13 21:05 | tolera L27.09/112 units0 free104G | loved- L83.26/96 units25 free152G | outgoi L80.39/96 units38 free124G | renewe L162.56/96 units54 free144G | Connection to 185.8.107.162 port 22 timed out | mighty L17.11/96 units19 free808G | exact- L50.18/96 units22 free163G | helped L36.13/112 units7 free30G | HOST-CAPS 1 flagged: epyc10:unread | TOOL-COPY ok
