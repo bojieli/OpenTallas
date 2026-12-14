@@ -159718,3 +159718,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 15:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 15:12 PST DONE 15:12 hourly: 639 any / 495 current (+0 / +0 vs 14:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-14 15:12 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 15:13 DIE-QC epyc14 scratch2 free 16 GB, falling 39 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 15:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 15:13 PST epyc13 canary 256 MB dsync: 1.008732138 s
