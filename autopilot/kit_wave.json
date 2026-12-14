@@ -367,7 +367,8 @@
     "kv3_pc__cl254f2e73__r8b421e514": "KV-PC 12-09: waits for corrected pcc/pcf views in the wave tree (LEF before synthesis; in-database patch is a no-op) and the die clock site drop row rows_kv_pcdrop.py (example PLACE-KV-PC arm D, intel3). owner=KV-PC eta=2026-12-10 12:00",
     "kv3_hub_Ei": "HELD (KV-PV 12-09, PLACE-KV R34): waits for the bound KV plan with the new outlines (KV-AREA C6) + ONE routed hub example on it (PLACE-KV; bayed stack13 form); a lifted hold launches the old-plan wave kit, which can never count. owner=KV-AREA eta=KV-AREA-date (a476866c5816ee38a)",
     "kv3_hub_Wi": "HELD (KV-PV 12-09, PLACE-KV R34): waits for the bound KV plan with the new outlines (KV-AREA C6) + ONE routed hub example on it (PLACE-KV; bayed stack13 form); a lifted hold launches the old-plan wave kit, which can never count. owner=KV-AREA eta=KV-AREA-date (a476866c5816ee38a)",
-    "kv3_hub_Wo": "HELD (KV-PV 12-09, PLACE-KV R34): waits for the bound KV plan with the new outlines (KV-AREA C6) + ONE routed hub example on it (PLACE-KV; bayed stack13 form); a lifted hold launches the old-plan wave kit, which can never count. owner=KV-AREA eta=KV-AREA-date (a476866c5816ee38a)"
+    "kv3_hub_Wo": "HELD (KV-PV 12-09, PLACE-KV R34): waits for the bound KV plan with the new outlines (KV-AREA C6) + ONE routed hub example on it (PLACE-KV; bayed stack13 form); a lifted hold launches the old-plan wave kit, which can never count. owner=KV-AREA eta=KV-AREA-date (a476866c5816ee38a)",
+    "kv3_sys_c": "OPS2 12-13 (COORD): wave kit rebuilt sys_c at 2160x1036.8 but plan of record 8357b39a47656d5b says 4320x1036.8 (PG FAIL); stage-2 chain ap-3cb563cb93d9-a1 stopped. Wave must not relaunch the old-width kit. Lift = KV-AREA-R59 (ac50931791052b0ab) delivers the plan-width kit + new scoped bind. owner=KV-AREA-R59 eta=2026-12-15 12:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
