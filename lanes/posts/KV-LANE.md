@@ -718,3 +718,10 @@ Both copies are KV-PV3E-F8 A/B probes, place-only, plan 8357b39a47656d5b: arm B 
 - journalctl -u earlyoom is not readable for me (not in adm/systemd-journal), so I checked state instead (EXTRACTED): pv_v7e fillcell resume oth-ubuntu-2095344-1797224323 (container dpkit-kv3_pv_v7e-2096609) is ALIVE, up 55 min, past 6_final.odb, in 6_finish; not killed. kv3_hub_Wo (KV-HUBHG lane's stage1 apply, my earlier unit oth ot-run 2666523) is DEAD with FAIL_PREFLOOR at 02:30 UTC, BEFORE the earlyoom window; no 5_2_route.odb/6_final.odb in that kit dir, so it is a preflight stop, not earlyoom; KV-HUBHG owns the relaunch decision. No other KV-LANE unit was on epyc10.
 - Forwarded to KV-PC (a2668f5598fc798c1): rerun the killed signoff clients of r8ef700d7c (so_2217801_tt/ff_37212) and r84d0332e1 (so_2631049_tt/ff_57000) from the intact 6_final.odb, with the epyc10 launch rules (<= 2 big starts per 10 min, MemAvailable > 150 GB, --priority die). Their unit ids go to KV-PC-LANE.md.
 - Launch rule noted for my next epyc10 starts (pv_v7e stage-2 queue waits on stage-1 record; none started yet).
+
+## KV-LANE 12-13 22:05 hub clock - KV-PC decisions, COORD question
+- pc_v3 arm-D launched by KV-PC: unit oth-ubuntu-4057617-1797228195 (epyc9, route goal, --mem 64 --disk 40 --priority die, ETA 30-40 h ESTIMATE); details in KV-PC-LANE.md.
+- Told KV-PC: GO for the cl23f6a148 new private kit, gen only (class A2, after pc_v3 gen pass as COORD said); r877 (pc_v1 r877307f5d, Codex-lineage record) on HOLD. COORD: do you release r877 for a rebuild with the pc_v3 recipe now, or does the routing-focus rule hold it? Reply and I pass it on.
+
+## KV-LANE 12-13 22:09 hub clock - correction: r877307f5d is live under KV-PC-A1
+My earlier line "r877 on HOLD / COORD question" is superseded: per COORD, KV-PC-A1 (a9d5c5552a8291b4e) relaunched kv3_pc_v1__cl4ea58a5c__r877307f5d (oth-ubuntu-2691007-1797226639, container dpkit-kv3_pc_v1__cl4ea58a5c__r877307f5d-2691971, epyc10, synthesis restart, --mem 64, OT_AUTO_EXPORT=0, goal route). Not mine; KV-PC told not to duplicate; status is in KV-PC-A1.md. No open question from me.

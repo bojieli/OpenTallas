@@ -1422,3 +1422,20 @@ No counted record db missing in these three: all archived with full sha match. I
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 05:56:26 free=0MB
 - OPS-LANE 22:04 PST epyc13 canary 256 MB dsync: 3.300959555 s
+- OPS-LANE 22:06 PST trend: epyc10 scratch2 607121 MB (floor 50 GB), epyc14 scratch2 221342 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+    == DIP 05:26:11 free=2832MB
+    == DIP 05:32:13 free=0MB
+    == SAMPLE 05:36:15 free=0MB
+    == DIP 05:38:17 free=0MB
+    == DIP 05:44:20 free=0MB
+    == DIP 05:50:22 free=0MB
+    == DIP 05:56:24 free=0MB
+    == SAMPLE 05:56:26 free=0MB
+    == DIP 06:02:28 free=0MB
+- OPS-LANE 22:10 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1797228449 SIGTERM pid 2908893 openroad 30710MiB;1797228458 SIGTERM pid 2890854 openroad 12666MiB;0;]
