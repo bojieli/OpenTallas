@@ -2365,3 +2365,55 @@ Enabled: per host drop-in ~/.config/systemd/user/ot-sweep.service.d/50-markergua
     == DIP 09:46:10 free=0MB
 - OPS-LANE 01:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 01:49 PST trend: epyc10 scratch2 538806 MB (floor 50 GB), epyc14 scratch2 179465 MB (floor 150 GB).
+
+## 01:51 OPS-LANE (hub clock PST)
+- SWEEP CHECK TIMER: one-line post "no marked or lane-live dir was removed" due 07:30 PST 12-14. Timer = background loop /tmp/sweepcheck_timer.sh on the OPS-LANE host (prints SWEEPCHECK-DUE). If lost after a context reset: check ~/.local/state/ot-sweep/log.jsonl and ot-liveness/log.jsonl on all 8 hosts against .ot-keep-until markers and lane posts (24 h), then post the line.
+- w517_n_200: waiver row appended (backups .bak-opslane-1214-w517new/new2; drc_truth_sha256 16 hex of drc_truth.v1 json 0e2f69b72b099de5). QC-DRC-REPAIR sign-off e41f1d4f SIGNED (minimal), odb ee80414b; stage-1 record ae69176f already in ledger (ROUTED). Sign-off record enqueued via auto_export on epyc13; waiting for ledger. Gaps: sdc_lint FAIL (waiver), face_guard/antenna/latch_swap NOT RUN on new db (old 049a7aa7 had face_guard 1036/1036). Old record 049a7aa7 / db cec13488 kept as the revert evidence.
+
+## 01:53 OPS-LANE (hub clock PST) w517_n_200 swap: checks result, COORD decision needed
+Relay of QC-DRC-REPAIR UPDATE 5 (epyc13 u2/, MEASURED unless stated). Old record 049a7aa7 / db cec13488 untouched.
+- antenna on ee80414b: MEASURED PASS, 0 net / 0 pin violations (ant/new.log); old db control identical.
+- face_guard and latch_swap: NOT RUN, cannot be run faithfully (need 1_synth.v, boundary_guard_context.json, core.json, pins.json from the swept scratch3 kit; AGIdock keeps only 6_final.v; epyc find for copies still running). Nothing substituted.
+- Supporting evidence, NOT a pass: netlist digest of old vs new db IDENTICAL (sha256 80d4e3e505a90bf8.. over 48034 lines; instances+master+orientation+location+per-net terminals; ant/d_new vs d_orig). ECO changed routing only. This argues the old face_guard 1036/1036 and latch_swap results still hold; COORD decides if enough.
+- Hence the swap stays marked "sdc_lint FAIL (waiver), face_guard / latch_swap NOT RUN on the new db". Revert evidence kept. No revert needed: nothing failed.
+- Record state: sign-off e41f1d4f is still in the epyc13 export spool (drain not yet run); stage-1 record ae69176f is in the ledger (ROUTED). Tally still shows 049a7aa7 / cec13488. I write the DIE-OBLIGATION mark (with backup) when the ledger entry lands.
+- w537_w_s10: same gaps; QC-DRC-REPAIR sends no SIGNED record (COORD order). Paired control TT setup 144.51 / FF hold 17.2 both dbs, delta 0.00; antenna 0/0 both; netlist digest identical. No COORD waiver row exists for it.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+- OPS-LANE 01:53 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## 01:54 OPS-LANE (hub clock PST) w537_w_s10: waiver row needs COORD's OK (NOT written)
+SDC-PROVENANCE-WAIVER.tsv rows are COORD-only; your authorisation covered w517_n_200 only ("not a precedent"). I have NOT written a w537 row. QC-DRC-REPAIR's evidence (epyc13, relayed, not re-measured by me):
+- old counted db feae27d245b4418d.. (old record be2dac2c), new ce8245d4bec293b5.. ; netlist digest IDENTICAL sha256 2e51f44489215f67.. (chk/new vs chk/orig netlist.txt); antenna 0/0 both.
+- paired control under post-route-SDC kit, overlay -40/0 carried from archived record: TT setup 144.51 / FF hold 17.2 on both, delta 0.00. drc_truth real 0, short scan 0, PG pass; no macros.
+- proposed row: epyc13 QC-DRC-REPAIR/sle_cland_w537_w_s10/ov/WAIVER-PROPOSED.tsv (sha256 993ded50864db998..); sdc ov/kit_t/constraint.sdc sha ab82c54be0590da5..; drc_truth_sha256 16 hex of s1/ver/truth/result.json = 17fb678447214bca.
+- face_guard/latch_swap would be carried by digest, marked like w517_n_200.
+Decision needed: authorise me to append this row (with backup, w517 wording and COORD citation) so QC-DRC-REPAIR re-runs the full sign-off, or write it yourself. I wait for your word.
+- OPS-LANE 01:54 PST trend: epyc10 scratch2 538076 MB (floor 50 GB), epyc14 scratch2 179464 MB (floor 150 GB).
+
+## 01:55 OPS-LANE (hub clock PST) stale-checker census (EXTRACTED, all 8 hosts + hub, census done; current signoff.py 0b8b26605cf0, failfast_rules.py d89ec9631769)
+- 45,297 stale copies of signoff.py / failfast_rules.py in kit dirs (epyc10 15.7k, epyc8 9.5k, hub 7.8k, epyc13 4.1k, epyc7 3.1k, epyc9 2.5k, epyc14 1.8k, intel3 0.8k). Noise; summary only. Full list: hub ~/opsl/census_so.out.
+- By sha (top): signoff.py 4558bae9b876 6,758; 2753a69872ed 2,616; bcdae03c3a8d 1,222; 244ad36c4405 1,206; a52be7694388 1,055; 9a54dac43b6f 1,034; 045fdd8747b0 1,008. failfast_rules.py 97a1334c4a49 4,495; 1e04dbf9790f 2,947; 478d1b740ad3 2,437; 40251771d26b 1,130; 79fc9837457e 1,040. Older stale checkers report bays_inspected=0 (30,858 copies) or no bays field (13,228); 1,211 inspect 1 bay.
+- By lane tree: SIGNOFF-INTEG 10.5k, autopilot 7.0k, wt 3.6k, kw45 3.4k, .push-tmp 2.6k, S81-INT-R3 2.6k, KV-AREA 2.3k, mq1 1.9k, kv-int-r4 1.8k.
+- By tally unit (path component equals a tally unit name; a stale copy under a unit dir is NOT proof that a record used it): 519 tally units touched: S81 stage1 yes/signed no 277, S81 not stage1 53, QC counted+signed 55, QC stage1 yes/signed no 19, KV stage1 yes/signed no 44, KV not stage1 38, HEAD counted+signed 22 (+3 stage1 only), S81 signed 5, KV signed 1, HBM 1, QC not stage1 1. List: hub ~/opsl/stale_units.txt.
+- Of the 18 die_bays units (diebays-18-units-1214.tsv), 18 of 18 have a stale copy somewhere under their dir name (12 col_h9/h10 columns, kv3_hg_v1p5, ot_s81sl_leaf t11/t14/t45/t61/ + 1); S81-DIEBAYS-RERUN is re-running them with the current checker. Not yet joined to the records' inputs.kit (which exact kit a record ran with): next step, no override used.
+
+## 01:56 OPS-LANE (hub clock PST) why e41f1d4f was not in the ledger yet: nothing is stalled (EXTRACTED from journal)
+- Drain = hub systemd user timer ot-auto-export.timer (OnCalendar *:0/5, every 5 min at :00 :05 ...) running ot-auto-export.service (flock -n service.lock, drain, Nice 15, 6 h timeout). It scans each build host spool over ssh once, near the start of the run (about 25 s in), then exports.
+- e41f1d4f enqueued on epyc13 01:50:31 PST (09:50:31 UTC). The 01:50 run had already read the spools at 01:50:24 (0 candidates), so it missed it by 7 s. The 01:55 run read the spool at 01:55:26 and started "export QC/sle_cland_w517_n_200__ax_ee80414b94__re41f1d4f04 from epyc13:.../ov_new2/so0/signoff.json" at 01:55:27. A run takes about 2 min (AGIdock copy + sha verify), so the ledger entry lands about 01:57-01:58.
+- 830c97b2 (w537_w_s10) was enqueued 01:55:42 PST, after the 01:55 scan, so it goes in the 02:00 run (ledger about 02:02-02:03). Next runs 02:00, 02:05, 02:10.
+- Needs no entry-dir lock or quiet period beyond the service flock; no run failed or was skipped today (journal 01:30-01:55 all Finished, Result success). Earlier 01:30 run exported the w517 stage-1 record (ae69176f). Nothing hand-written, nothing to fix.
+- Next on my side after each ledger entry: confirm the tally swap on the next count run, then write the DIE-OBLIGATION mark with COORD's wording (backup first).
