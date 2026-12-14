@@ -156270,3 +156270,13 @@ OPS-LANE: A1, A2, A3, A4(label), A5, A6, A9-A13, C1, C2, C3 (guard), C12-C15, D1
   AUTO-EXPORT qwen_kvsys/kv3_hg_v1__r88f4bfb40 (spool epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1__r88f4bfb40/work/gen/kv3_hg_v1__r88f4bfb40/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hg_v1__r88f4bfb40__ax_023767de79 (full record rtx-pro, metadata+display AGIdock), ODB sha 023767de79c3, record 141db28c6bf3, TT None FF None, INDEX rows on both
 - 2026-12-14 01:00 PST FLEET epyc8 disk 01:00 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 01:00 PST FLEET epyc14 scratch2 free 181 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 01:00 PST FLEET HOSTS TABLE 2026-12-14 01:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 644 / 1007 | 234 | 77.28 / 96 | ? / ? | -
+  epyc8 | 409 / 1007 | 143 | 101.06 / 96 | ? / ? | -
+  epyc9 | 296 / 1007 | 175 | 101.85 / 96 | ? / ? | -
+  epyc10 | 475 / 1007 | 536 | 83.48 / 96 | ? / ? | -
+  epyc13 | 742 / 1007 | 664 | 23.73 / 96 | ? / ? | -
+  epyc14 | 515 / 1007 | 180 | 29.84 / 96 | ? / ? | -
+  intel3 | 985 / 1007 | 0 | 7.87 / 112 | ? / ? | -
+  intel2 | 408 / 1007 | 83 | 49.49 / 112 | ? / ? | -

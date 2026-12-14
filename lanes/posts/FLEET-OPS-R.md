@@ -3903,3 +3903,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-14 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-14 00:22 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PVPC on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-14 00:22 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 222 GB, falling 39 GB/h, floor 50 GB in 4.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): PLACE-S81-LEAF 16 GB/h; KV-PV-TRIM 5 GB/h; kw43-wave-1109n 5 GB/h units oth-ubuntu-2068081-1796732513,oth-ubuntu-2485081-1796733799,oth-ubuntu-2819155-1796723647,oth-ubuntu-2826881-1796723666 +7; S81-SIGNOFF-OTHER 4 GB/h; S81-DEAD-TRIAGE 2 GB/h (cron disk_rate.py; read-only)
+- 2026-12-14 01:00 PST FLEET HOSTS TABLE 2026-12-14 01:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 644 / 1007 | 234 | 77.28 / 96 | ? / ? | -
+  epyc8 | 409 / 1007 | 143 | 101.06 / 96 | ? / ? | -
+  epyc9 | 296 / 1007 | 175 | 101.85 / 96 | ? / ? | -
+  epyc10 | 475 / 1007 | 536 | 83.48 / 96 | ? / ? | -
+  epyc13 | 742 / 1007 | 664 | 23.73 / 96 | ? / ? | -
+  epyc14 | 515 / 1007 | 180 | 29.84 / 96 | ? / ? | -
+  intel3 | 985 / 1007 | 0 | 7.87 / 112 | ? / ? | -
+  intel2 | 408 / 1007 | 83 | 49.49 / 112 | ? / ? | -
