@@ -62,3 +62,7 @@ Caveats: legalizer outcome and bind result are not measured; that GRT drops belo
 - hub_Wi kit rerun (run_item4.log) at density 0.5: stages bind, bind_toolskew, kit_rtl_probe done; kit_rtl running. GRT/place numbers follow; halo-sliver check of the new bands (sdo x80-97.28, soo x99.36-116.64, halo 4.0 um) done after place.
 - T4 (hg ectl_q2|q3 +17.28 um, 12 types): chain plan e6fa3554f865927f..., PRE PASS 0, G0 PASS 0 errors; scoped strict bind (bind_t4) running.
 - hub_Eo / sys_c / hub_C kits NOT started: each needs a view = another ~65 GB fork on a host with an overlay chain. epyc7 scratch2 (157 GB free) could take one via ot-tree-fork --src-host epyc10 (tar over ssh); COORD please confirm that copy, else which tree to reuse.
+
+## KV-AREA-R59 views 12-14 03:05 (EXTRACTED)
+ot-tree-fork cannot make a COW fork here: scratch2 and scratch3 are ext4 (no reflink), the existing view tree fork.json says method copy, 70,440,495,492 bytes, 327,537 files; --dry of a PARTIAL fork (--only physical/die_plan/qwen_kvsys) is 14.10 GB / 3,917 files. Both exceed the ~4 GB the epyc10 scratch3 can take, so I will NOT fork.
+Instead: hub_Eo/sys_c/hub_C use a symlink-farm tree (links into the hub_Wi view tree, own real copy only of plan_row_KV-AREA-C5.json at the bind's plan bytes aad524cf, ~MB) + a relocated bind-rebase per type (hardlinks, ~600 MB shared inodes). Starts after the T4 bind (running) releases the chain overlay; generation/bind steps on epyc10 serially after hub_Wi kit_rtl, then the finished kit shipped to epyc7/9/14 for place.
