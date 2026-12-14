@@ -153632,3 +153632,4 @@ epyc14: ok
 intel3: ok
 - 2026-12-13 20:25 PST DIED [QC-CL622B] ot-run otrun-loved-redfish-469610 on loved-redfish: rc=78 after 4 s, ended 04:25:28, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/tapfill.log, cmd: --die --hosts epyc7 --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/src -- python3 -I tools/die_plan/tap_offset_co | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/qcplace/r002t_cbf_s2_nsstride2_ftspread2_widen43_tapfill.json
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
+- 2026-12-13 20:30 PST FLEET epyc8 disk 20:30 PST: 99% used, 140 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
