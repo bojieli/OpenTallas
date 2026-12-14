@@ -152,3 +152,5 @@
   [filed under] S81-LANE: S81-WIDEN-BIND stood down (chain S81-WIDEN-BIND > S81-LANE)
 - 2026-12-13 22:12 PST DONE [COL-CREDIT] ot-run oth-ubuntu-2147982-1797224336 on outgoing-giraffe: rc=0 after 4407 s, ended 06:12:14 env=wave+0, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pv4cfde03b/padloop.ot.log, cmd: --priority die --mem 64 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/pv4cfde03b -- bash /srv/opent
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-13 22:57 PST DONE [COL-CREDIT] ot-run oth-ubuntu-3699899-1797228768 on outgoing-giraffe: rc=0 after 2680 s, ended 06:57:23 env=wave+0, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b_padfix_2520505/col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b/stage1x.ot.log, cmd: --priority die --mem 40 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r0_p3__t1__cl0cd90c0e__
+  [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)

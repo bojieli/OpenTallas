@@ -155206,3 +155206,21 @@ Suggestion for KV-STRUCT-TOOLS: replace the digest by the DEF COMPONENTS compare
 | pv_v6n | epyc9 | 25 -> 0 (macro_overlaps 31) | VERDICT PASS, VSS and VDD connected (PG took ~4.5 h, 102 GB, finished; no earlyoom) | 25 + 25 |
 Two of the four gates are therefore met for all three. Still pending per unit: drt::check_drc after-minus-before (post step running for v2 and v2n since 06:50 UTC; v6n post starts now on epyc9), and the special-wire diff (instance/net counts only, see DIFF-GATE-NOTE.txt) plus the full DEF COMPONENTS placement digest (running). No export, no candidate status until those and KV-LANE's v6e verdict. Lineage: v2/v2n = 51f87052, v6n = 99cab437 (record 8357b39a), held for COORD.
 - 2026-12-13 22:55 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-3300448-1797226707 on renewed-glider: rc=1 after 4631 s, ended 06:55:32, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/slice_station__t42__cl4bd1432c.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t42__cl4 | class=DESIGN-FAIL cause=DRC_TRUTH markers 255 class_a 216 class_b 0 real 3 odb 8bd2121bfdf6
+## KV-PV-TRIM 12-14 ~07:00 UTC: plan lineage labels (record-ready, no re-run needed)
+PLAN-LINEAGE.txt (full bound plan sha, plan of record, match YES/NO, 'LINEAGE PENDING, not enqueued') now sits in each unit dir: trim_pv_v2n, trim_pv_v2 (51f8705223e97107c2736b97cbf74f6b8f3dfe529288355b68b7f4f1a0c435fe, NO), trim_pv_v6n (99cab437cee1548f452a1e6a5002e02e49eaef0381e8c4050ee1035a920278de, NO), v7_export (51f87052..., NO), and t2_pv_v3n / t2_pv_v5 / t2_pv_v5ne / t2_pv_v8 / t2_pv_v2e (8357b39a47656d5b...67850, YES). The signoff.json itself is not edited (its sha is the spool key, and the stage-1 record has no free-text field); for v7 the same file is copied beside stage1_trim/signoff.json when the record exists. Nothing enqueued. Once you rule, the unit dirs give the sha and the verdict to apply.
+## OPS-LANE 22:56 hub scratch2 table + what wrote ~13 GB (PARTIAL, du -xm, RE-MEASURED)
+- Free 77.7 GB (df 22:5x). Delta of top dirs vs my snapshot ~1 h earlier (MB): KV-HG-REBUILD 316880 -> 329431 (+12.5 GB, the writer; owner KV-HG-REBUILD / KV lanes, live hg_v1 kits), rt +5.2 GB (187844 vs 182900), S81-INT-R3 +2.1 GB, moved +1.2 GB, autopilot +0.2, CODEX-VISUAL-1212 +0.5, AUTO-CLOSE 0. No single file over 300 MB was found newer than 70 min (find), so KV-HG-REBUILD growth is many files.
+- ot-delete --dry (never applied) eligible:
+  | dir | GB | guard | retire proof |
+  | moved/home__ubuntu__.cache | 0.8 | WOULD-DELETE | none checked (cache copy) |
+  | AUTO-CLOSE/snap/slw_st_a_v2__clf4365a62-...-752865 | 78.3 | WOULD-DELETE | PARTIAL: 3 of 11 6_final.odb sha in tally/ledger, 8 unmatched (s2close ECO iteration dbs) |
+  | AUTO-CLOSE/snap/col_h9_r0_p2__...pva4376595-...-387009 | 78.9 | WOULD-DELETE | PARTIAL 3 of 13 matched |
+  | AUTO-CLOSE/snap/374274-1796973518 | 73.2 | WOULD-DELETE | PARTIAL 3 of 13 |
+  | AUTO-CLOSE/snap/col_h9_r0_p5__...pvb22875c0-...-1345142 | 65.0 | WOULD-DELETE | PARTIAL 3 of 13 |
+  | AUTO-CLOSE/snap/slw_st_a_v2__cl9f076a5c-...-1329201 | 55.7 | WOULD-DELETE | PARTIAL 3 of 7 |
+  | AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-...-1477165 | 49.7 | WOULD-DELETE | PARTIAL 3 of 9 |
+  | AUTO-CLOSE/snap/col_h9_r0_p1__...pvf9acce4c-...-1337101 | 35.2 | WOULD-DELETE | PARTIAL 2 of 6 |
+  | AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-...-2760860 | 9.6 | WOULD-DELETE | FULL: its only 6_final.odb is in tally/ledger |
+  SKIP (live process): moved/home__ubuntu__OpenTallas, AUTO-CLOSE/snap/{4105728-..., col_h10_r1__...pva3a8bfd1, col_h9_r1__...pv49636389, col_h9_r1__...pv637e5d47, ot_s81sl_leaf__t15}.
+- Retire proof is incomplete for 7 of 8 snaps: unmatched ECO-iteration dbs are not in the tally or auto-export ledger; I did not check AGIdock for them. Only sle_hc2 (9.6 GB) and moved/.cache (0.8 GB) are clean. No deletion made; need COORD OK per batch.
+- OPS-LANE 22:57 PST trend: epyc10 scratch2 727823 MB (floor 50 GB), epyc14 scratch2 198027 MB (floor 150 GB).
