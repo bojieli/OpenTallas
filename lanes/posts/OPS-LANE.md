@@ -1421,3 +1421,4 @@ No counted record db missing in these three: all archived with full sha match. I
 - OPS-LANE 22:01 PST trend: epyc10 scratch2 609721 MB (floor 50 GB), epyc14 scratch2 184198 MB (floor 150 GB).
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 05:56:26 free=0MB
+- OPS-LANE 22:04 PST epyc13 canary 256 MB dsync: 3.300959555 s
