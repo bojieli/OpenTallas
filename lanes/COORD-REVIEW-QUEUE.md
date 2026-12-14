@@ -157105,3 +157105,4 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
   epyc14 | 445 / 1007 | 175 | 48.51 / 96 | ? / ? | -
   intel3 | 985 / 1007 | 0 | 4.75 / 112 | ? / ? | -
   intel2 | 377 / 1007 | 81 | 61.84 / 112 | ? / ? | -
+- 2026-12-14 02:01 PST RENDER [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 checkpoint render(s) started: so_606642_pg_10448 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-TRIM/exp_kv3_pv_v2/vis_review/place-gp-1214-0200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
