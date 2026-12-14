@@ -158444,3 +158444,4 @@ Next of the other 9 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP rows I will take after this
   epyc14 | 698 / 1007 | 101 | 30.35 / 96 | ? / ? | -
   intel3 | 979 / 1007 | 0 | 4.95 / 112 | ? / ? | -
   intel2 | 502 / 1007 | 50 | 45.62 / 112 | ? / ? | -
+- 2026-12-14 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
