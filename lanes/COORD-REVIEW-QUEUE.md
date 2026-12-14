@@ -159311,3 +159311,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:42 PST epyc13 canary 256 MB dsync: 2.632730658 s
 - OPS-LANE 12:42 PST trend: epyc10 scratch2 487010 MB (floor 50 GB), epyc14 scratch2 42839 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 12:42 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 12:43 DIE-QC epyc14 scratch2 free 42 GB, falling 51 GB/h, floor ETA 0 h; exported 2004 tiles, region.odb deleted 1164
