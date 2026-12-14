@@ -158001,3 +158001,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:19 PST epyc13 canary 256 MB dsync: 2.518361489 s
 - 2026-12-14 06:20 PST FLEET epyc8 disk 06:20 PST: 100% used, 56 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 06:20 PST FLEET epyc14 scratch2 free 116 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 06:20 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 06:21 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-1778598-1797254940 on renewed-glider: rc=1 after 3149 s, ended 14:21:26, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/slice_station__t18.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t18 -- e | class=DESIGN-FAIL cause=DRC_TRUTH markers 304 class_a 225 class_b 0 real 9 odb b8f65c2094d7
