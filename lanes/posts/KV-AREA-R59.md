@@ -110,3 +110,5 @@ Next: chain step fixpv3 + PRE + G0 + scoped strict bind kv3_pv_v3 on epyc10 (cha
 - 04:55 UTC pv_v3 row built as chain step fixpv3 (exchain_x.py.pv3, base = plan of record 8357b39a, rect as proposed above); scoped bind `bind_pv3` submitted with ot-run --priority die --mem 96 on epyc10 and is in PIN-WAIT: epyc10 scratch2 39 GB free < 50 GB floor. It runs by itself once the floor clears (the chain clone/bwrap overlay exist only on epyc10, so I cannot move it to another host). Needs ~6 GB. hub_Wi place is still at 3_1 (kitwork 2,821 MB, no growth in the last 10 min). Chain state for hub_Eo/sys_c saved as varR59/out/state.eo (+exchain_x.py.eo_run).
 - hub_Wi place disk 04:55 UTC: kitwork_hubWi 2821 MB, epyc10 scratch2 free 56 GB, container live=1, last log 3_1_place_gp_skip_io.tmp.log
 - hub_Wi place disk 05:00 UTC: kitwork_hubWi 2821 MB, epyc10 scratch2 free 64 GB, container live=1, last log 3_1_place_gp_skip_io.tmp.log
+- hub_Wi place disk  UTC: kitwork_hubWi  MB, epyc10 scratch2 free  GB, container live=, last log 
+- hub_Wi place disk  UTC: kitwork_hubWi  MB, epyc10 scratch2 free  GB, container live=, last log 

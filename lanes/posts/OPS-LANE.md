@@ -1152,3 +1152,20 @@ These are stale-looking old processes, but I stop nothing; owner decision (S81 l
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 04:56:02 free=45347MB
       WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+
+## 21:02 OPS-LANE holder table for the refused dirs (EXTRACTED: ps etimes + docker inspect/logs on all 8 hosts at ~05:01 UTC 12-14)
+Result: almost all refused dirs are held by LIVE containers with moving logs; the delete refusals are correct. Hosts are not the delete host: epyc14 refusals are held from epyc7/8/10/13.
+| dir (kit) | host | live container (log last line) | other ot-run clients / procs (age) | verdict |
+|---|---|---|---|---|
+| PC-REBUILD ..r817e6c402_rb1 | epyc7 | so_3424635_pg_1521 (PGCHK 04:51, moving) | run_kit.sh 2483276 + 4 python 45 h; ot-run clients 3643760, 3644878 52 h | live unit; 52 h clients probably predate the current s2close, check with owner |
+| PC-REBUILD ..r8898d69cf_rb1 (gen__s2r1__s2r1) | epyc8 | dpkit-..r8898d69cf-772994 (write_timing_model 05:00, moving), so_2126111_short | run_kit_stage1 772994/794522, clients 769285.. 9 h | live |
+| PC-REBUILD ..r8e08b358d_rb1 | epyc8 | so_2865093_tt/ff_3965 (PAIR_DONE 04:58, moving) | pids 2861079.. <1 h | live |
+| PC-REBUILD ..r87bd89c1f_rb1 | epyc10 | prd-s2eco-..-4122736 (elapsed 00:57:57 at 04:57, moving) | run_kit.sh 3361779 42 h; ot-run clients 230483, 237165 79 h (--hosts epyc10 --no-spill) | live; 79 h clients likely superseded by the 42 h run_kit, owner to confirm |
+| PC-REBUILD ..r8c6505067_rb1 | epyc10 | so_3367684_pg_86742 (last log 04:16, about 45 min quiet) | run_kit.sh 4043074 26 h; clients 230788, 237170 79 h; so pids 3489256 9 h | possibly stale: container quiet 45 min, 79 h clients |
+| PC-REBUILD ..r8e7d31598_rb1 | epyc13 | prd-s2eco-..-2546239 (elapsed 00:08:37 at 05:01, moving) | clients 2051988/2055372 18 h; run_kit_stage1 3045714 7 h | live |
+| PC-REBUILD ..r8b2213035_rb1 | NONE FOUND | none | none | no process on any of 8 hosts names it: the fleet_live entry is likely queued or stale; owner KV-PC to confirm |
+| COL-CREDIT/cfg7/clock-recovery-1210/..pv637e5d47 | NONE FOUND | none | none | same: no host process; likely stale fleet_live entry |
+| HEAD-LEP0N/v8h-padfix-1210/gen/hd_lep0N (epyc10 refusals) | epyc9 | otc-3571611-19542 i3_clock (OT_CLKTRIM 04:32, about 30 min quiet) | clients 1029541, 1596025/6/7 51 h; i1_setup pid 3569067 | possibly stale: container quiet 30 min, clients 51 h |
+Stale-client candidates for owner lanes (I stop nothing): epyc10 79 h clients 230483, 230788, 237165, 237170; epyc7 52 h clients 3643760, 3644878; epyc9 51 h clients 1029541, 1596025, 1596582, 1596583; epyc14 earlier list (t30/attempt_7 clients 6.4 d). The no-holder rows (r8b2213035, pv637e5d47) need the fleet_live entry checked, not a process stop.
+Count note received: published routed 771 since 20:41 (not 768).
+- OPS-LANE 21:14 PST epyc13 canary 256 MB dsync: .307169161 s
