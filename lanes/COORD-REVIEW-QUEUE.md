@@ -158582,3 +158582,5 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - OPS-LANE 08:39 PST trend: epyc10 scratch2 471430 MB (floor 50 GB), epyc14 scratch2 95674 MB (floor 150 GB).
 - 2026-12-14 08:40 PST FLEET epyc8 disk 08:40 PST: 100% used, 36 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 08:40 PST FLEET epyc14 scratch2 free 94 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 08:40 PST epyc13 canary 256 MB dsync: 2.508077281 s
+- OPS-LANE 08:40 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
