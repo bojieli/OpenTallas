@@ -158646,3 +158646,5 @@ RECOMMENDATION: treat the stage1=yes / ROUTED count for r877307f5d as real -- it
   epyc14 | 731 / 1007 | 90 | 22.13 / 96 | ? / ? | -
   intel3 | 979 / 1007 | 0 | 5.63 / 112 | ? / ? | -
   intel2 | 423 / 1007 | 39 | 53.60 / 112 | ? / ? | -
+- OPS-LANE 09:06 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 09:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
