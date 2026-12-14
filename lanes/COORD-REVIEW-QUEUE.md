@@ -157625,3 +157625,4 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - OPS-LANE 03:45 PST trend: epyc10 scratch2 531188 MB (floor 50 GB), epyc14 scratch2 148762 MB (floor 150 GB).
 - 2026-12-14 03:46 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ATTN COORD Round 8 hour 30 · 29 registered arms running (includes analysis and queued trials), 3941 finished, 33 candidates for owner gate, 60 blocked. No count credit. [R8-hour-0030]
 - 2026-12-14 03:46 PST FLEET load table: 2026-12-14T11:46:17Z | intel2 64.78/112 376GB free disk 98% used | epyc7 66.21/96 592GB free disk 98% used | epyc8 75.51/96 529GB free disk 99% used | epyc9 172.73/96 224GB free disk 98% used | epyc10 63.55/96 736GB free disk 93% used | epyc13 32.87/96 676GB free disk 93% used | epyc14 38.52/96 613GB free disk 98% used | intel3 11.75/112 972GB free disk 100% used
+- OPS-LANE 03:47 PST epyc13 canary 256 MB dsync: 4.536109936 s
