@@ -2487,3 +2487,50 @@ Cause 1 (all three): the new SIGNED records are tiered NOT-ROUTED, signed_off Fa
 Cause 2 (w517 only): lanes/DIE-BOUND.tsv line 67 pins QC sle_cland_w517_n_200 to db cec1348818e9 (RECORDS-HYGIENE 12-12); it overrides any newer record. A repoint to ee80414b needs COORD's OK (precedent: dsdv_svc_sx_hrow repoint 12-11); w537/w1574 have no DIE-BOUND row.
 Options, per unit, none applied: (A) QC-DRC-REPAIR re-runs the sign-off so the minimal record's short_scan is the pin-aware form (block_pin_shapes > 0); the record then passes the gate by itself, new record id, old one superseded. (B) a pin-aware scan result for the db added to pinsweep/results (needs the d918ab17ac5+ scanner run on exactly that db; the stage-1 short_scan.json is the pin-aware kind but lacks the key pin_shapes the reader checks). I ask QC-DRC-REPAIR for A. For w517 also: OK to repoint DIE-BOUND line 67 to ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970 (backup, evidence text) once the record is ROUTED+SIGNED? Until then the old record keeps counting; the DIE-OBLIGATION marks are not written (nothing to mark yet).
 - OPS-LANE 02:16 PST epyc13 canary 256 MB dsync: 2.373675689 s
+
+## 02:18 OPS-LANE (hub clock PST) MY ERROR: three records exported under die "QC" instead of "qwen_compute"; pin-sweep fallback done
+1. Pin-sweep (COORD-approved fallback): QC-DRC-REPAIR's pins-only scans (odb_short_scan.py --pins-only, schema opentallas.odb_short_scan.v1, integer shorts 0, pin_shapes 1096 / 1118 / 3207) copied with cp -n into lanes/evidence/LAYERS2/pinsweep/results/ as <odb sha>.json for ee80414b, ce8245d4, bdfecbb5 (file sha256 starts 8aca2af0 / ead43524 / 97ce20c8). Nothing existed under those names. Dry run (routed_tier.py --write-tsv /tmp/tiers_dry.tsv, patched copy, no tally write): e41f1d4f (w517) now tiers ROUTED+DRC+TIMING (the pin-pair block is gone).
+2. But it still does not credit the unit: when I enqueued the three sign-offs I passed --die QC. The tally keys on the plan die name qwen_compute, so the three ledger units carry hint die "QC" and their INDEX rows sit under QC/<unit>__ax_... ; the tally never matches them (e41f1d4f dry-run row: die QC, signed_off False, plan any). w537 (830c97b2) and w1574 (be143729) have ledger units (tier ROUTED) but no row in the dry-run tiers yet. The earlier stage-1 records (ae69176f etc., die by lane dir) are under qwen_compute and fine. My mistake; the earlier tally row for w517 still shows the OLD record 049a7aa7, so no count is wrong today.
+3. Not done, no hand-edit: I did not touch the ledger or INDEX. The export is idempotent by ODB sha + record id, so a plain re-enqueue with --die qwen_compute is likely to be dropped as "already exported". Need COORD's route to correct the die of these three units: (a) retire the three QC/ entries and re-enqueue with --die qwen_compute through the export tool's documented path, or (b) a documented die-correction in the ledger/INDEX. I will do whichever you name; until then DIE-BOUND stays on cec13488 and no mark is written.
+
+## 02:18 OPS-LANE (hub clock PST) die re-export: no documented force / supersede route for this case; stopped as ordered (EXTRACTED from auto_export.py + ledger)
+Dry run by reading the tool (nothing enqueued, nothing written): a re-enqueue of e41f1d4f / 830c97b2 / be143729 with --die qwen_compute would be skipped. The drain keys a unit by host:odb path plus supersede_key host:odb#record=<record16>; the three units already exist there with state done (hint die QC). In the todo loop: k2 in ledger -> key = k2, prev state done -> `continue` ("already exported" -> spool file dropped).
+What the tool supports (its docstring and flags): enqueue takes only --die / --element / --kind (and env OT_EXPORT_DIE/ELEMENT/KIND) and those only set the hint of a NEW unit; there is no force, retry-state or re-export flag. drain flags: --scan, --list-only, --hosts, --evidence (backfills landing evidence + view packs of already exported units), --budget-s. SUPERSEDE-RECORD (12-05) creates a new unit <element>__ax_<odb10>__r<record10> only when every INDEX row of that ODB says its record is NOT SIGNED and the candidate record id is in none of them: not our case (e41f1d4f's own row is SIGNED and carries the same record id).
+So no documented route corrects the die of an existing done unit; I stopped and did not improvise. Inert wrong-die entries stay (nothing deleted or edited).
+What would work, for your decision (NOT done): a NEW record id of the same db, i.e. QC-DRC-REPAIR re-runs the sign-off on ee80414b / ce8245d4 / bdfecbb5 (new generated time = new sha = new record id), then enqueue with --die qwen_compute. Whether the drain accepts it depends on the odb-already-in-INDEX check (the SUPERSEDE rule above does not cover a SIGNED earlier row), so it may still be skipped; I can test it on w517_n_200 only, as the first unit you named, and show the result of `drain --list-only` before the real drain picks it up. Alternative: a tool change (supersede a SIGNED row filed under the wrong die) via the rt release path. Tell me which.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+    == DIP 10:04:19 free=0MB
+    == DIP 10:10:21 free=0MB
+    == DIP 10:16:23 free=0MB
+    == SAMPLE 10:18:25 free=0MB
+- OPS-LANE 02:19 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 02:19 PST trend: epyc10 scratch2 545978 MB (floor 50 GB), epyc14 scratch2 157812 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+    == DIP 10:04:19 free=0MB
+    == DIP 10:10:21 free=0MB
+    == DIP 10:16:23 free=0MB
+    == SAMPLE 10:18:25 free=0MB
+    == DIP 10:22:27 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 10:18:25 free=0MB
+    == DIP 10:22:27 free=0MB
+- OPS-LANE 02:24 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
