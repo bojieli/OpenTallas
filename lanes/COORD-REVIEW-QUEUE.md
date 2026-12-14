@@ -155986,3 +155986,4 @@ Started the padloop fresh DRC runs (staggered, drc_truth, --mem 64, epyc8): pv4c
   - epyc7 pid 1985335 218 h lane TOOL-SINKLAT (last post 216 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 217 h lane TOOL-SINKLAT (last post 216 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-14 00:17 PST HOST-UP epyc10 after 6 min
+- 2026-12-14 00:17 PST PLATEAU-MID [SMELL-WATCH -> KV-PV-DESTACK; cc COORD] 1 kit(s), report-only: kv3_pv_v1 epyc7 oth-ubuntu-1264995-1797213914: DRT plateau at 111 violations (5 iterations < 2 % change)
