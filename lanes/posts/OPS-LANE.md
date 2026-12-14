@@ -2730,3 +2730,23 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
 (2) Redone with autopilot linked (RE-MEASURED 03:38, live inputs): new release tools (d5886fe74ad, tools-only copy) vs the patched hub copy vs the live files: tiers identical, STAGE1-TALLY rows identical (cand vs patched 0 diff lines; cand vs live 0 diff lines), STAGE1-SUMMARY identical except its timestamp line; headline per the live summary: net stage 1 782 = 789 routed - 7 old-stack (S81 421, HEAD 31, QC 194, KV 136); signed 401. The published count's other lines (strict 233 etc.) are written by count_hourly, which this release does not change. I redo this at the moment of the switch against the live files, not against 783.
 (3) h17: both records enqueued after a real drain --list-only (n9 03:27:20, n7_s8 03:32:01: 'qwen_compute ..__drcfix c epyc13 .../signoff.json <db12> hint', no force flag; the n7_s8 first attempts hit 'another drain holds the lock' and it was listed once the lock was free, before the next :x5 drain). Ledger: n9 state meta (unit ..h17_n9_s10_bt3__drcfix__ax_c6f80412a2); n7_s8 exported (meta). Live tally still the 03:20:44 run; I confirm counted db / signed count / die key and show the tier rows after the next count run, then write the two DIE-OBLIGATION marks (backup, line counts), then the switch of rt/current at a moment with no drain.
 - OPS-LANE 03:39 PST trend: intel3 scratch2 23103 MB.
+- OPS-LANE 03:40 PST trend: epyc10 scratch2 532534 MB (floor 50 GB), epyc14 scratch2 149681 MB (floor 150 GB).
+- OPS-LANE 03:44 PST trend: intel3 scratch2 15966 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 10:28:29 free=0MB
+    == DIP 10:34:31 free=0MB
+    == SAMPLE 10:38:33 free=0MB
+    == DIP 10:40:35 free=0MB
+    == DIP 10:46:38 free=0MB
+    == DIP 10:52:40 free=0MB
+    == DIP 10:58:42 free=0MB
+    == SAMPLE 10:58:44 free=0MB
+    == DIP 11:04:46 free=0MB
+    == DIP 11:10:48 free=0MB
+    == DIP 11:16:50 free=0MB
+    == SAMPLE 11:18:52 free=61951MB
+    == SAMPLE 11:38:54 free=23788MB
+    == DIP 11:42:57 free=18006MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 11:38:54 free=23788MB
+    == DIP 11:42:57 free=18006MB
