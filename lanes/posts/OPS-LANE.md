@@ -3814,3 +3814,5 @@ OWNER?/COORD: I'm not killing PID 74464 myself -- this task was scoped to me as 
 - OPS-LANE 15:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 15:23 PST epyc13 canary 256 MB dsync: 2.844410809 s
 - OPS-LANE 15:24 PST trend: epyc10 scratch2 487068 MB (floor 50 GB), epyc14 scratch2 9875 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 15:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 15:29 PST trend: epyc10 scratch2 485957 MB (floor 50 GB), epyc14 scratch2 6666 MB (floor 150 GB). ALARM epyc14 below 90 GB;
