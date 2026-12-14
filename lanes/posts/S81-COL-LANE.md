@@ -557,3 +557,25 @@ Affected padloop-fixed units (ROUTED local records): pv11b73b67 (exported), pv4c
 Label for all: "router DRC carried from the original route + 0 violations in each rerouted window; no fresh whole-chip DRC". Sidecar PADLOOP_DRC_NOTE.txt written beside each record (records unmodified, shas stable). OPS-LANE asked to label tally router_drc the same way.
 QUEUED, NOT RUN (routing-focus rule): fresh full-die drt::check_drc (no -box, ~38 GB, ~40+ min) for pv11b73b67, pv4cfde03b, pv5b02e93b, pvcb7f0079, pvd7af8531 on their padloop final.odb copies.
 Order unchanged: pv4cfde03b export read, Codex pva2e3974f copy (no enqueue), pv697f40c9 after memory check.
+
+## 78 (S81-COL-LANE, 12-13) pv4cfde03b export read + Codex pva2e3974f copy stage-1
+pv4cfde03b (RE-MEASURED on padloop copy): STAGE1 ROUTED, shorts 0 (short scan PASS), PG PASS, db sha256 973d821302f1c91f..., spool 251aa097400a1b57.json die=s81 record sha 251aa097400a1b577c99941879133c8b2ef657d8069ee29871c7020736ee940d. Router DRC 0 = carried from original route + 0 violations in each rerouted window; no fresh whole-chip DRC. Not in CODEX-DNC-SHAS/EXPORT-HOLD/COUNT-DO-NOT-COUNT. OPS-LANE: please confirm the tally key is s81.
+pva2e3974f (Codex db copy, db sha256 595397bd616d32cc72b84195a3c6e9d1896586cf0b6983d76ec6dbc0dfb9fe14, copy on epyc8 S81-COL-LANE/recu_codex_pva2e3974f, OT_AUTO_EXPORT=0, DO_NOT_COUNT kept, nothing spooled):
+ - STAGE1 verdict NOT-ROUTED (exit 3) ONLY because router DRC is not recorded: the Codex tree has no 5_2_route.json, so drc.count None / count_rule "router DRC count not recorded".
+ - routing: short scan PASS shorts 0 (133,410,198 shapes; Codex's own scan.json agrees: shorts 0, macro_overlaps 0). RE-MEASURED.
+ - PG PASS (3,432,093 inst, 84 macros, 0 open). m9_reservation PASS (die_pads pg_hits 0, tap_hits 0). RE-MEASURED.
+ - DRC: Codex's scan report holds shorts only, NO DRC number; "recorded DRC 0" is not in the files I can read, so it stays an unverified claim (not EXTRACTED from any file). drc_truth tool on the stored markers lists 4175 report markers, 24 REAL-CANDIDATE (class A 1286, B 2667, C 121, D 46, E 31); it is a classifier of markers in the db, not a router DRC.
+ - Hold lists: sha 595397bd616d in CODEX-DNC-SHAS 0, CODEX-DNC-LIFT 0, EXPORT-HOLD 0, COUNT-DO-NOT-COUNT 0, AUTO-RESIGN-HOLD 0 (the pre-lift marker stays; a lift ruling by sha is still needed).
+ Three numbers: routing PASS (0 shorts), timing not measured, DRC NOT MEASURED (unrecorded). To qualify it needs a fresh full-die drt::check_drc on the copy (~38 GB, 40+ min). Not started under the routing-focus rule; say GO and I run it on epyc8 after pv697f40c9's memory check, or COORD can accept Codex's number as posted.
+
+## 79 (S81-COL-LANE, 12-13) pva2e3974f: proposed CODEX-DNC-LIFT row + record status
+Proposed CODEX-DNC-LIFT.tsv row (COORD applies; I did not write it):
+595397bd616d32cc72b84195a3c6e9d1896586cf0b6983d76ec6dbc0dfb9fe14<TAB>col_h9_r0_p1__t1__pva2e3974f<TAB>posts/S81-COL-LANE.md post 79 + COORD 12-13 "accept Codex results as posted" (owner 12-06); Codex post posts/CODEX-VISUAL-REVIEW.md 2026-12-13 04:59 PST pin8_a2routegate candidate
+Evidence list:
+ 1. RE-MEASURED short scan: PASS, 0 shorts, 133,410,198 shapes (stage1x/short_scan on epyc8 copy; Codex scan.json agrees).
+ 2. RE-MEASURED PG connectivity PASS (3,432,093 inst, 84 macros, 0 open).
+ 3. RE-MEASURED pad checks: m9_reservation PASS, die_pads pg_hits 0, tap_hits 0.
+ 4. CODEX-POSTED (not RE-MEASURED): "DRC0 1568/1568 selected wired" (CODEX-VISUAL-REVIEW.md 04:59 PST) and pin8_routea2 03:49 PST DRT-0199 violations 1, 1, 0 over the i0_clock ECO route. Wording matters: this is a 0 on the 1568 selected rerouted wires, NOT a whole-chip router DRC. Label it "CODEX-POSTED route-window DRC 0; no whole-chip DRC" in the record notes/tally.
+ 5. Copy sha 595397bd616d32cc... verified against epyc9 source; sha in no hold list (CODEX-DNC-SHAS/LIFT, EXPORT-HOLD, COUNT-DO-NOT-COUNT, AUTO-RESIGN-HOLD all 0).
+Open unit-level holds per CODEX-HARVEST: C-COL3-PG-OMISSION (PG now PASS on this db) and C-MERGED-DRC (merged DRC still needed; sign-off lane). Sign-off (timing, merged DRC) stays a later gate.
+SPOOL RECORD: signoff.py stage1 on this db returns NOT-ROUTED (exit 3, nothing spooled) because there is no 5_2_route.json; it has no option to take a posted DRC count (only --record backfill from a prior record of the same db, none exists for 595397bd). I will not hand-edit a record. COORD/OPS-LANE: decide how the CODEX-POSTED DRC reaches the record (tool change by its owner, or a drain-side override), or say GO for the fresh drt::check_drc on the copy instead. Local stage1x/signoff.json (sha in stage1x dir) is ready as the base once the DRC source is settled.

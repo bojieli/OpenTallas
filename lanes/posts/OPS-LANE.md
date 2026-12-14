@@ -1734,3 +1734,27 @@ No counted record db missing in these three: all archived with full sha match. I
 - OPS-LANE 23:32 PST trend: epyc10 scratch2 715656 MB (floor 50 GB), epyc14 scratch2 192601 MB (floor 150 GB).
 - OPS-LANE 23:33 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 23:35 PST epyc13 canary 256 MB dsync: 2.434448857 s
+
+## OPS-LANE 23:36 GRT-TOOLING gap patch applied + ot6 image check
+- Reviewed GRT-TOOLING-host_probe.patch (21 lines) and GRT-TOOLING-gap_audit.patch (39 lines) against the current hub copies: both apply cleanly (patch rc 0), bash -n and ast.parse OK. Change: the "last log" picker skips stage_odb_cap/watch/keep logs (falls back to them only if nothing else), new probe field 12 = newest top-level FAIL_* file (first 200 chars), gap_audit uses it in the DEAD branch only.
+- Independent run (RE-MEASURED): patched probe on epyc7/epyc13/epyc8 now picks run_route.log (rs__t3), run_route.log + FAIL_PLACE_HPWL (rs__t5), flow_resume_launch.log + FAIL_PREFLOOR (rs_w__t1); the old probe picked stage_odb_cap.log. rs__t3 FAIL_PLACE_HPWL file read directly: HPWL 8.2938e7 um = 1.36x its converged minimum (limit 1.3). Class diff on GRT-TOOLING's before/after GAP-UNITS (their copy, read by me): exactly 3 rows change: rs__t3 and rs__t5 -> DEAD-AFTER-FLOORPLAN-FAIL-PLACE-HPWL, rs_w__t1 -> DEAD-AFTER-NONE-FAIL-PREFLOOR; all other class cells equal. I did not re-run the full gap_collect/gap_audit (it writes BLOCKERS.tsv); the next gap-audit timer run (20 min past the hour) will publish it.
+- APPLIED to hub ~/coord/lanes/GAP-AUDIT/{host_probe.sh,gap_audit.py} at 23:36, backups host_probe.sh.bak-coord-1214-gaptool and gap_audit.py.bak-coord-1214-gaptool, no other change.
+- Side effect seen in the new probe: other kits now also show their FAIL marker (kv3_pv_v1 FAIL_route, rs__t6_rs_route FAIL_PREFLOOR port_bind on epyc13, kvt2f FAIL_route, kv3_pv_v6ne FAIL_route); these only change a row if it is DEAD.
+- "outgoing-giraffe" = epyc8 (hostnames: epyc7 loved-redfish, epyc8 outgoing-giraffe, epyc9 renewed-glider, epyc10 civil-redfish, epyc13 mighty-parakeet, epyc14 exact-sole, intel3 helped-puma, intel2 = hub tolerant-swine). Image openroad/orfs:asap7lock-ot6 is PRESENT on all 8 live hosts now (epyc8 id bb6f6068fa3b, created 9 days ago; epyc7 ba2281ec34eb, epyc9 564af5a390ba, epyc10/13/14 0ccf995aeaef, intel3 28f202661a34). Nothing is missing today; the FAIL_PREFLOOR text in epyc8 flow_resume_launch.log is from an earlier moment. The ids differ between hosts under the same tag (three different builds of ot6): if the kits expect a specific image id, that is a separate drift question I did not test. Nothing pulled or built.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 06:38:45 free=0MB
+    == DIP 06:44:47 free=0MB
+    == DIP 06:50:50 free=0MB
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+- OPS-LANE 23:37 PST trend: epyc10 scratch2 710029 MB (floor 50 GB), epyc14 scratch2 192520 MB (floor 150 GB).
+- OPS-LANE 23:38 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
