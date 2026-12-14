@@ -158743,3 +158743,4 @@ Net effect of the reroute so far: real DRC candidates 24->10 (improvement), die_
 - OPS-LANE 09:50 PST trend: epyc10 scratch2 469922 MB (floor 50 GB), epyc14 scratch2 74022 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 09:50 PST epyc13 canary 256 MB dsync: 2.434409289 s
 - OPS-LANE 09:51 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 09:52 PST FLEET load table: 2026-12-14T17:52:07Z | intel2 46.32/112 524GB free disk 100% used | epyc7 45.29/96 576GB free disk 99% used | epyc8 87.39/96 391GB free disk 100% used | epyc9 68.81/96 494GB free disk 99% used | epyc10 9.12/96 980GB free disk 94% used | epyc13 23.32/96 740GB free disk 94% used | epyc14 35.29/96 650GB free disk 99% used | intel3 4.81/112 979GB free disk 100% used
