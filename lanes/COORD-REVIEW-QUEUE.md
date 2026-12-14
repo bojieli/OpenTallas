@@ -155489,3 +155489,4 @@ Corrected fixes (primary = geometry; horizontal tracks scale with height, vertic
 - hub_Wi place disk 07:23 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 702 GB, container live=1, last log 3_4_place_resized.tmp.log
 - OPS-LANE 23:22 PST trend: epyc10 scratch2 719628 MB (floor 50 GB), epyc14 scratch2 192602 MB (floor 150 GB).
 - OPS-LANE 23:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-13 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/ot_s81sl_kv_leaf__t5 signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record ot_s81sl_kv_leaf__t5: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
