@@ -159018,3 +159018,4 @@ Checked subdir ages: 1,461 of 1,464 subdirs are untouched since before 2026-12-1
 - OPS-LANE 11:11 PST epyc13 canary 256 MB dsync: 4.345571915 s
 - OPS-LANE 11:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 11:12 PST DONE 11:12 hourly: 639 any / 495 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 11:12 DIE-QC epyc14 scratch2 free 70 GB, falling 3 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
