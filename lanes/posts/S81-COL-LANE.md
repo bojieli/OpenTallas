@@ -662,3 +662,10 @@ Bookkeeping correction made directly on the hub (backups kept: owner_override.ts
  - lanes/GAP-AUDIT/class_notes.tsv: added the NOT-ROUTED-FLOORPLAN-PDN-GAP class with the same reason text, so GAP-UNITS' next_action column reads correctly even before any other unit joins the class.
  - lanes/DIE-OBLIGATION.tsv: checked, no existing row for this unit -- nothing to correct there.
 Next gap-audit.timer run (hourly) should show pv697f40c9 under NOT-ROUTED-FLOORPLAN-PDN-GAP instead of ROUTED-DB-NO-EXPORT-RECORD; future BLOCKER-PUSH cycles should stop citing it as an export-record gap.
+
+## 90 (S81-COL-LANE, 12-14) padloop RE-MEASURED (untruncated drc_truth): pv11b73b67, pvcb7f0079 NOT DRC-clean
+Earlier runs used the truncated tool (real_first capped at 20, real_count null); these are the patched/untruncated reruns, full whole-chip classifier.
+ - col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67: odb sha256 27f1e05557c3ba04258a638f4617450d1ce0ccfa5d55713d8e1a11beb9f9e317 (same db as the EVIDENCE/PENDING tally row, same db as the die_bays 288/288 PASS in post 88). RE-MEASURED: markers 4045 total, class_a 1107, class_b 2681, real 35.
+ - col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079: odb sha256 156725189dee84854a6d53389c3c61611347b4743521ba7fbe6a6954abe48b97 (same db as the EVIDENCE/PENDING tally row). RE-MEASURED: markers 4610 total, class_a 1502, class_b 2824, real 27.
+Neither is DRC-clean; both stay PENDING (consistent with STAGE1-TALLY's existing "clock-repair record: controls not passed" note, now with a real-marker count behind it). pv5b02e93b run still in progress on epyc7.
+Per COORD's GO (reroute every padloop unit with real markers, pva2e3974f done as the example): next is building the real-net lists (chain2.txt-style, same method as rr_pva2e3974f) for pv11b73b67 and pvcb7f0079 and launching the HEAD-DRC-B eco reroute on copies, once pv5b02e93b's count is in.
