@@ -156826,3 +156826,10 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+## post14 2026-12-14 09:30 UTC KV-PV-TRIM stage-1 results (lineage pending, PLAN-LINEAGE.txt + DIFF-GATE-NOTE.txt on each unit)
+diff gate: instance/net counts only, no origin digest (host-copy stats.tcl); DEF COMPONENTS compare identical for all.
+- pv_v6n (epyc9, exp_kv3_pv_v6n): STAGE1 ROUTED, router DRC 75, shorts 0, PG PASS, odb sha 999661e59eef2733. AUTO_EXPORT queued spool dd8074e63b67b9e1.
+- pv_v2n (epyc7, exp_kv3_pv_v2n): STAGE1 NOT-ROUTED, router DRC 75, shorts 0, PG PASS, sha 8e630de200039aeb. Cause: die_bays check FAIL (0 of 636 declared bays hold block metal or cells). Not enqueued.
+- pv_v2 (epyc7, exp_kv3_pv_v2): STAGE1 NOT-ROUTED, router DRC 75, shorts 0, PG PASS, sha 3a6988874c8b841c. Same die_bays FAIL (0 of 637). Not enqueued.
+- pv_v7 (epyc9, v7_export): NOT-ROUTED, router DRC 37, shorts 0, PG PASS, sha 7649176604ab87ce, die_bays FAIL (0 of 635). Not enqueued. check_drc before/after reports in v7_export/drc_{before,after}.rpt.
+Open: die_bays FAIL reads "0 of N bays hold block metal or cells" (looks like a checker/bay-count mismatch on v2/v2n/v7 kits; v6n kit passes). Needs KV-LANE/COORD ruling (stage1_kvlane variant passed earlier for v7). check_drc after-minus-before and defspecial diffs for v2/v2n/v6n still running.
