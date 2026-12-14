@@ -5614,3 +5614,4 @@
 - 2026-12-13 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 153G; epyc14 97% 213G; epyc9 96% 292G; epyc10 91% 709G; epyc7 98% 186G; intel3100% 0;
 - 2026-12-13 22:30 PST FLEET epyc8 disk 22:30 PST: 98% used, 154 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 22:30 PST FLEET epyc14 scratch2 free 213 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 22:30 PST FLEET bigproc epyc10 22:30 PST: BIG pid 3497534 ppid 3497515 PSS 91.3 GB cgroup /user.slice/user-1000.slice/session-3921401.scope cmd: python3 -I /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/q6d_cand.json --out /srv/opentallas | parent: bash bind_q6d_full.sh q6dfull ALL /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/q6d_cand.json (outside ot-run; reported only, nothing stopped)
