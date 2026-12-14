@@ -1197,3 +1197,57 @@ What the guard actually says for PC-REBUILD/kv3_pc_v1__cl7f648944__r8b2213035_rb
 Earlier refusal of its files was the same family (running clients of its sibling kits); pv637e5d47 under COL-CREDIT is named by 14-day `sleep 1209600; : <paths>` keeper shells on epyc14 (pids 420403, 441148, 855425 etc., ~5 days old, 110 such shells exist on epyc14); those are the holders, not a process of that unit.
 (2) epyc14 ot-run client pid 1007144 (age 6.26 d, started 12-07 ~): a BLOCKED client, no children, no container. Command: ot-run --mem 8 --threads 2 --dir .../kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl7f648944__r8b2213035/attempt_6/gen/.../smell_review/3_5_place_dp-1207-1500PST --hosts exact-sole --no-spill --direct -- bash .../tools/render_review.sh. Its render.log shows it retrying every 10 min: "ot-run: BLOCKED 9016 min: --disk 20 GB; exact-sole: SSH probe exit 255: Host key verification failed" (epyc14 cannot ssh to itself by that name). It is a smell-review render job of the 12-07 15:00 PST place for a dead kit-wave attempt (KV-A5t9-g6v6r3 refloor 1204, kv3_pc r8b2213035 attempt_6); it has never run and holds only that kit-wave dir. Owner: the 12-07 KV smell-review lane (kit-wave KV family, not a live lane I can name; KV-LANE a5cd0a13316dc060d confirmed the unit dead). Candidate exact pid to stop: 1007144 (and nothing else). I did not stop it.
 Note: the 54 PC-REBUILD files refused earlier on epyc14 were not freed; r8b2213035_rb1 is 4.2 GB under keep-marker only.
+- OPS-LANE 21:20 PST trend: epyc10 scratch2 583052 MB (floor 50 GB), epyc14 scratch2 162826 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 03:35:53 free=127258MB
+    == SAMPLE 03:55:55 free=115014MB
+      WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+
+## 21:22 OPS-LANE CORRECTION and epyc14 keeper table (EXTRACTED 05:3x UTC, read-only; I stopped no keeper)
+CORRECTION: the keeper pids 420403, 441148, 626566, 855425 (AUTO-CLOSE/snap/..pv637e5d47-route-tolerant-swine.. paths, ~5 days) are on intel2 (tolerant-swine, the hub), NOT epyc14: my paired ssh printed the hub's ps lines under the epyc14 command and I misread them. So no epyc14 keeper holds COL-CREDIT/..pv637e5d47. Also my "110" counted each keeper twice (bash -c plus its child `sleep`). Actual `bash -c sleep 1209600; : <paths>` shells now: epyc14 55 (pgrep, pids e.g. 47502 age 3.4 d, 108639, 162234, 831166, 812035, 1796873, 3271946), intel2 24, epyc8 17 (pids 115830, 301914, 309285 ...).
+What uses COL-CREDIT/cfg7 (the guard's named parent; fleet_live has the bare path COL-CREDIT/cfg7 plus padfix/padloop.sh, padfix/pv4cfde03b, recu.sh, recu2/..pv4cfde03b_padfix_2520505/pins.json): LIVE work on epyc8: pids 2143261/2143263 (ot-run --dir cfg7/padfix/pv4cfde03b, 21 min), ot-heavy unit oth-ubuntu-2147982-1797224336 running padloop.sh for col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b, padrec.sh 2520505, stage1_backfill 2522447, signoff.py 2522455, container so_2522455_short_973d821302 (mount cfg7/recu2/..pv4cfde03b_padfix_2520505). Also epyc9 and a further host: stage2_close.py on cfg7/roll/col_h9_r2__..pvf8d9f9e5, col_h10_r2__..pv7a8a5452, ..pv4c1f67ff (pids 1420411, 2032215, 3062356 etc., cwd in cfg7/roll), prd-s2eco containers ..pv7a8a5452-2513821 and ..pv4c1f67ff-3729234. So the cfg7 refusals are real live work (S81-COL-LANE family padloop/roll), not keepers; pv637e5d47 itself is not named by any live process or fleet_live line (grep count 0), the refusal is for the parent dir cfg7 being in use.
+epyc14 keeper table (65 distinct protected dirs, du -sx per dir, ESTIMATE of freeable: dirs may share hardlinked files, so freed GB can be lower; none named by any process/container on epyc14 or by a fleet_live line; owner from path = S81-COL-LANE columns family, agent aeec90cb2c240882e):
+| # | GB | dir (under /srv/opentallas-scratch2/claude/) | keeper pids (first 3) | age d | owner lane |
+|---|---|---|---|---|---|
+| 1 | 34.8 | COL-FP/h10r0p4-review-1208/relay-corridor-1208/route-input/gen/col_h10_r0_p4__t1__pvcc166a6d | 47502,108639,162234 | 4.4 | S81-COL-LANE |
+| 2 | 12.6 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff/attempt_5/gen/col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff | 47502,108639,162234 | 5.2 | S81-COL-LANE |
+| 3 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv2f96c04f_1209080029/gen/col_h9_r1__t1__cl49d7a23e__pv2f96c04f | 47502,162234,831166 | 3.9 | S81-COL-LANE |
+| 4 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv36da905c_1209081954/gen/col_h9_r1__t1__cl49d7a23e__pv36da905c | 47502,162234,831166 | 3.9 | S81-COL-LANE |
+| 5 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv4593e8e5_1209084158/gen/col_h9_r1__t1__cl49d7a23e__pv4593e8e5 | 47502,1796873,3271946 | 3.8 | S81-COL-LANE |
+| 6 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv0bab1162_1209004932/gen/col_h9_r1__t1__cl49d7a23e__pv0bab1162 | 47502,108639,162234 | 4.3 | S81-COL-LANE |
+| 7 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv4108910d_1209082112/gen/col_h9_r1__t1__cl49d7a23e__pv4108910d | 47502,162234,831166 | 3.9 | S81-COL-LANE |
+| 8 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv49636389_1209093336/gen/col_h9_r1__t1__cl49d7a23e__pv49636389 | 47502,831166,1796873 | 3.8 | S81-COL-LANE |
+| 9 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__clf32cde8d__pv48cfde67_1208235334/gen/col_h9_r1__t1__clf32cde8d__pv48cfde67 | 47502,108639,162234 | 4.4 | S81-COL-LANE |
+| 10 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__clf32cde8d__pvee46d7b8_1209001234/gen/col_h9_r1__t1__clf32cde8d__pvee46d7b8 | 47502,108639,162234 | 4.5 | S81-COL-LANE |
+| 11 | 12.2 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__clf32cde8d__pv3b9ba75c_1208233209/gen/col_h9_r1__t1__clf32cde8d__pv3b9ba75c | 47502,108639,162234 | 4.3 | S81-COL-LANE |
+| 12 | 12.1 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__clf32cde8d__pv387d6579_1208070105/gen/col_h9_r1__t1__clf32cde8d__pv387d6579 | 47502,108639,162234 | 5.2 | S81-COL-LANE |
+| 13 | 10.8 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1209004912/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191 | 47502,162234,812035 | 4.3 | S81-COL-LANE |
+| 14 | 10.7 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pvc93af856/attempt_4/gen/col_h9_r0_p5__t1__pvc93af856 | 47502,108639,162234 | 5.4 | S81-COL-LANE |
+| 15 | 10.6 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p3__t1__cl0cd90c0e__pv13474472/attempt_6/gen/col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 | 47502,108639,162234 | 5.3 | S81-COL-LANE |
+| 16 | 10.0 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p4__t1__clcb2fbfe8__pvec137455/attempt_4/gen/col_h9_r0_p4__t1__clcb2fbfe8__pvec137455 | 47502,108639,162234 | 5.4 | S81-COL-LANE |
+| 17 | 8.7 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10_r1__t1__cl95b37463__pvce76611c/attempt_3/gen/col_h10_r1__t1__cl95b37463__pvce76611c | 47502,108639,162234 | 5.6 | S81-COL-LANE |
+| 18 | 8.5 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31/attempt_3/gen/col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31 | 47502,108639,162234 | 5.7 | S81-COL-LANE |
+| 19 | 7.8 | COL-FP/h9r0p5-floorplan-resume-1208/repeater-targeted/route-input/gen/col_h9_r0_p5__t1__pvc1b82625 | 47502,108639,162234 | 4.4 | S81-COL-LANE |
+| 20 | 7.7 | kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r2__t1__clce45cab5__pvdc7d4221/attempt_5/gen/col_h9_r2__t1__clce45cab5__pvdc7d4221 | 47502,108639,162234 | 6.0 | S81-COL-LANE |
+TOP20_GB 244.1 ALL65_GB 558.0 ndirs 65 keepers_pids_distinct 55
+Excluded from the top 20: S81-COL-LANE/resume/col_h10_r2__t1__cl99efd374__pv1619ecc6 (11.0 GB, keeper 3271946, age 0 d: fresh keeper, likely a live resume; owner S81-COL-LANE to say).
+r8b2213035_rb1 (4.2 GB): FLEET keep_renew marker to 12-15 07:40 UTC, no action. Pid 1007144 stopped by COORD order (cmdline checked: render_review.sh, KV-A5t9-g6v6r3, r8b2213035/attempt_6; gone).
+epyc10 final class c free-space figure still pending (host slow).
+
+## 21:23 OPS-LANE epyc10 final free-space figure
+epyc10 scratch2: 583052 MB free at 21:20 PST (RE-MEASURED; KV-LANE read 569 GB a few minutes earlier). My class c run (del10c.sh) has ended. The rise from about 74 GB to 583 GB is far more than my deletes (class a/b/c non-Codex about 35 GB plus the earlier 16 GB); the rest came from other lanes/owners releasing and deleting, I did not measure which. epyc14 162826 MB (floor 150 GB). epyc13 canary 0.31 s at 21:14.
+- OPS-LANE 21:24 PST epyc13 canary 256 MB dsync: .341786689 s
+- OPS-LANE 21:25 PST trend: epyc10 scratch2 582002 MB (floor 50 GB), epyc14 scratch2 169199 MB (floor 150 GB).
