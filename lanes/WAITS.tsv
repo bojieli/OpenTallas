@@ -1,15 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-07 06:05:25	tolerant-swine	S81-DISPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/serdes__t15__cla3d02796_1207022829/gen/serdes__t15__cla3d02796:cts	124	1817	yes	-
-2026-12-07 06:05:54	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-VIEWFIX/hd_lep0N_w_1207041211/gen/hd_lep0N_w:grt	0	676	no	-
-2026-12-07 06:06:21	tolerant-swine	ATTEND	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/sle_fe_v2_1207011541/gen/sle_fe_v2:cts	124	1818	yes	-
-2026-12-07 06:10:00	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-VIEWFIX/hd_spn_1207041202/gen/hd_spn:route	124	1844	yes	-
-2026-12-07 06:12:24	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t3_1206181554/gen/ot_s81sl_leaf__t3:cts	0	1274	no	-
-2026-12-07 06:14:49	tolerant-swine	S81-SERDES-SEQHOST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SERDES-SEQHOST/seqhost__t1_1206184645/gen/seqhost__t1:route	124	1818	yes	-
-2026-12-07 06:17:58	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae:cts	124	1821	yes	-
-2026-12-07 06:17:59	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122:cts	124	1821	yes	-
-2026-12-07 06:18:04	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb:cts	124	1821	yes	-
-2026-12-07 06:18:39	renewed-glider	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t2_1206182722/gen/ot_s81sl_leaf__t2:cts	124	1821	yes	-
-2026-12-07 06:23:30	tolerant-swine	S81-DISPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/serdes__t4_1207022805/gen/serdes__t4:cts	124	1817	yes	-
 2026-12-07 06:35:42	tolerant-swine	S81-DISPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/serdes__t15__cla3d02796_1207022829/gen/serdes__t15__cla3d02796:cts	124	1817	yes	-
 2026-12-07 06:36:36	tolerant-swine	ATTEND	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/sle_fe_v2_1207011541/gen/sle_fe_v2:cts	124	1816	yes	-
 2026-12-07 06:36:39	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-VIEWFIX/hd_lep0N_w_1207041211/gen/hd_lep0N_w:route	124	1845	yes	-
@@ -638,6 +627,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-14 02:54:32	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-DSDV-LANE/svc_hi_dsdv_svc_pvso_entry__t2_1212224653/gen/svc_hi_dsdv_svc_pvso_entry__t2:cts	124	60	yes	-
 2026-12-14 05:13:43	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:cts	124	1814	yes	-
 2026-12-14 05:43:57	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:cts	124	1813	yes	-
+2026-12-14 06:14:09	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_pvso_entry__t2_rs/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs:cts	124	1812	yes	-
 2026-12-14 08:04:20	civil-redfish	-	status	oth-abc	3	0	no	-
 2026-12-14 08:04:20	civil-redfish	-	status	otrun-h-1	3	0	no	-
 2026-12-14 08:04:20	civil-redfish	-	status	otrun-h-2	0	0	no	-
