@@ -157690,3 +157690,4 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - OPS-LANE 04:16 PST trend: epyc10 scratch2 519495 MB (floor 50 GB), epyc14 scratch2 143835 MB (floor 150 GB).
 - 2026-12-14 04:16 PST FLEET load table: 2026-12-14T12:16:46Z | intel2 52.26/112 497GB free disk 98% used | epyc7 64.74/96 607GB free disk 98% used | epyc8 75.00/96 434GB free disk 99% used | epyc9 159.57/96 241GB free disk 98% used | epyc10 25.43/96 757GB free disk 94% used | epyc13 28.83/96 651GB free disk 93% used | epyc14 30.25/96 647GB free disk 98% used | intel3 9.99/112 971GB free disk 100% used
 - 2026-12-14 04:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-14 04:17 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=186881 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
