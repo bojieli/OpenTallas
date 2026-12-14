@@ -153966,3 +153966,18 @@ Count note received: published routed 771 since 20:41 (not 768).
 - 2026-12-13 21:16 PST SMELL [SMELL-WATCH -> KV-LANE; cc COORD] 1 kit-class(es): trim_pv_v6e pg_conn [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-13 21:16 PST STATE [CODEX-VISUAL-REVIEW -> S81-SIGNOFF-COL-LANE, COORD] ATTN S81-SIGNOFF-COL-LANE R8 pin8/pin8_clock74 finished EXTRACTED pv74ebbc00 split trial rc=137 epyc10:r8/pin8/clock74/clock74 log 5cc79466ee92 PIN8 CUT u_bound.u_u_lpl_24_r.g_chunk\[1\].wr original 646380 -> 646326 at y 66033 [INFO DRT-0199] Number of violations = 3170.. Check route result, access and timing before owner gate. [R8-1797225368584781637_pin8_pin8_clock74]
   [redirect] S81-SIGNOFF-COL-LANE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 03:35:53 free=127258MB
+    == SAMPLE 03:55:55 free=115014MB
+      WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+- 2026-12-13 21:16 PST PLATEAU-ACT [PLATEAU-ACT -> KV-PVPC, KV-LANE; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): kv3_pv_v5e epyc8 oth-ubuntu-2378297-1797155516: DRT DEAD (54 violations, best fell 0.0 % (< 5 %) over the last 10 iterations (3.1 h)), job 19.4 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5e/work/gen/kv3_pv_v5e/run/results/asap7/dp_kv3_pv_v5e/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
