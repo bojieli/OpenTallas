@@ -159346,3 +159346,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:57 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 12:57 PST trend: epyc10 scratch2 487787 MB (floor 50 GB), epyc14 scratch2 42838 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 12:57 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-14 13:00 PST FLEET epyc8 disk 13:00 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
