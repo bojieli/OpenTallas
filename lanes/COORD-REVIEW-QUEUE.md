@@ -158405,3 +158405,5 @@ FINAL BAY-COUNT DIFF FOR THE RECORD: hd_ctl bay_openings.bays 166 -> 166 (unchan
 The T4 die kit is now on the counted hd_ctl db (2504eecda99a), with the 3 prior STA ECOs (headsta-fix, sp3bw32, parentsubset) intact. Next T4-dependent step (tile re-cut / re-route for the hd_ctl area, merge, all-layer scan, PG, export) is DIE-ASSEMBLY/DIE-LEVEL-ROWS' per the R56 C2 end-to-end pass; no counted odb, tally or DIE-BOUND edit made by me at any step.
 - OPS-LANE 07:58 PST trend: epyc10 scratch2 474957 MB (floor 50 GB), epyc14 scratch2 113286 MB (floor 150 GB).
 - OPS-LANE 07:59 PST epyc13 canary 256 MB dsync: 2.604442435 s
+- 2026-12-14 08:00 PST FLEET epyc8 disk 08:00 PST: 100% used, 42 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 08:00 PST FLEET epyc14 scratch2 free 105 GB (< 600): T3 + the 851-tile cut live there; floor alarm
