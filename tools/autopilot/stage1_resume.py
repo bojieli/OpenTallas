@@ -349,7 +349,7 @@ def bound_leaf_affinity(kit, rt=None):
     return True
 
 
-def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mode="eco"):
+def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mode="eco", priority="die"):
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
     rt = Path(rt) if rt else HERE.parent
@@ -363,8 +363,10 @@ def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mod
     if stage == 1:
         inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))
     inner.append("exit $rc")
-    cmd = ["python3", "-I", str(rt / "fleet" / "ot-run"), "--mem", str(mem), "--threads", str(threads), "--hosts", fleet_name(ot_run=rt / "fleet" / "ot-run"),
-           "--dir", kit, "--", "bash", "-c", "; ".join(inner)]
+    # owner rule: die-level jobs run --priority die (admitted ahead of tile gates); ot-run accepts only 'die'; "none" omits it
+    prio = ["--priority", priority] if priority and priority != "none" else []
+    cmd = ["python3", "-I", str(rt / "fleet" / "ot-run"), "--mem", str(mem), "--threads", str(threads)] + prio + [
+           "--hosts", fleet_name(ot_run=rt / "fleet" / "ot-run"), "--dir", kit, "--", "bash", "-c", "; ".join(inner)]
     return runner, cmd
 
 
@@ -376,6 +378,9 @@ def main(argv=None):
     ap.add_argument("--mem", type=int, default=64)
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--goal", default="route")
+    ap.add_argument("--priority", choices=("die", "none"), default="die",
+                    help="ot-run --priority (default die, the owner rule for die-level jobs; 'none' omits it). On the local ot-heavy "
+                         "fallback (ot-heavy has no flag) it is passed as OT_HEAVY_PRIO=die in the environment")
     ap.add_argument("--launch", action="store_true")
     ap.add_argument("--set", dest="sets", action="append", default=[], metavar="KEY=VAL",
                     help="write KEY=VAL into config.mk (repeatable); accepted only when the variable is first read at or after the --from stage")
@@ -407,7 +412,7 @@ def main(argv=None):
     if bad:
         print("STAGE1-RESUME REFUSED --set: " + "; ".join(bad))
         return 5
-    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage, mode=a.mode)
+    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage, mode=a.mode, priority=a.priority)
     for n in write_sets(kit, sets, a.start) if sets else ():
         print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
@@ -431,6 +436,8 @@ def main(argv=None):
         print("STAGE1-RESUME this host cannot ssh to itself: running locally under ot-heavy", flush=True)
         env = {k: v for k, v in os.environ.items() if k not in ("OT_HEAVY_STAGE", "OT_HEAVY_UNIT")}
         env["OT_HEAVY_THREADS"] = str(a.threads)
+        if a.priority == "die":
+            env["OT_HEAVY_PRIO"] = "die"       # ot-heavy has no --priority flag; it reads this variable (its own classifier sets the same)
         cmd = local_cmd(cmd, a.mem)
     line = " ".join(shlex.quote(c) for c in cmd)
     print("STAGE1-RESUME runner %s%s" % (runner, " resume-from " + a.start if a.start else ""))
