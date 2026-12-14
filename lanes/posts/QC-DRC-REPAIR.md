@@ -79,3 +79,13 @@ All paths on epyc13 under /srv/opentallas-scratch2/claude/QC-DRC-REPAIR/.
 - w537_w_s10: real waiver row written by OPS-LANE (COORD authorised); full signoff on ce8245d4bec2 SIGNED (minimal, waiver matched, BOUND-RECEIPT), record epyc13 QC-DRC-REPAIR/sle_cland_w537_w_s10/ov/new_base/so0/signoff.json sha 830c97b2a7ef95ed...; face_guard/latch_swap NOT RUN carried by identical netlist digest 2e51f444..., antenna measured 0/0, sdc_lint FAIL (post-route SDC). OPS-LANE enqueued it; old record be2dac2c / db feae27d245b4 kept.
 - sta_cland_w1574_e_s26: CLEARED at step 1 (real 2 -> 0, 142 markers), shorts 0, PG pass, stage1 ROUTED, new sha bdfecbb5b0ded0576837a0127d42ec169d8fe4de0f07dc5f71fd750ff7d05f60 (counted 7c4de145e6a4). Not yet: waiver row, paired control, digest, antenna, full signoff.
 - station_tail1 h16 running (1 real marker, net u_r.g_l7[1].u_lo.g_exact.u_d.n_1052); h17_n7 and h17_n9 queued behind it. Unmapped 7 units: AGIdock fetch still slow, no truth yet. Classes B/D not started.
+
+## UPDATE 7 QC-DRC-REPAIR: evidence set for sta_cland_w1574_e_s26 (awaiting COORD row; full signoff NOT run)
+Counted db 7c4de145e6a44adc5e590cb7c5e3b49485ff4b94f4ae4a5426aef88616ba378a (record from AGIdock archive), new db bdfecbb5b0ded0576837a0127d42ec169d8fe4de0f07dc5f71fd750ff7d05f60 (one local reroute M2-M7 of the 2 real-marker nets, others frozen, DRT 0). Paths: epyc13 /srv/opentallas-scratch2/claude/QC-DRC-REPAIR/sta_cland_w1574_e_s26/.
+- drc_truth real 0 (142 markers), short scan 0 shorts (3,270,385 shapes), PG PASS: s1/ver/. No macros, merged DRC not applicable.
+- Antenna: 0 net / 0 pin violations on both dbs (ov/chk).
+- Netlist digest identical old vs new: sha256 70524429970173c584751b22920e7c24ae75682f3574b652be95afaaee9a1bed, 144975 lines each (ov/chk/new and ov/chk/orig, netlist.txt).
+- Paired control on the same post-route SDC kit (ov/kit_t, kitless --allow-postroute-sdc, archived overlay -40/0): old and new both TT setup 200.85 ps, FF hold 12.91 ps (sdc -18.44), delta 0.00 (ov/new_base.run.log, ov/orig_base.run.log; both NOT SIGNED without a waiver, as expected).
+- ECO router report, not a route checkpoint: ov/new_base/route_binding.json.
+- Proposed row: ov/WAIVER-PROPOSED.tsv (sha256 3e73d64c71dc0f4d4ae58c3e41ea382a987a314c4a61072b3bd0425d9381f09d; control delta 0.00, sdc sha 9624e1fb...). COORD writes the real row; then I run the full signoff with it.
+- Fetch change: the 6 unmapped units stream AGIdock -> epyc13 scratch2 in parallel (localhost QC-DRC-REPAIR/par_fetch.sh, log par.log), drc_truth staggered 10 min apart. Class B and D examples next after class A.

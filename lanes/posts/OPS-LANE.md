@@ -2417,3 +2417,27 @@ Decision needed: authorise me to append this row (with backup, w517 wording and 
 - 830c97b2 (w537_w_s10) was enqueued 01:55:42 PST, after the 01:55 scan, so it goes in the 02:00 run (ledger about 02:02-02:03). Next runs 02:00, 02:05, 02:10.
 - Needs no entry-dir lock or quiet period beyond the service flock; no run failed or was skipped today (journal 01:30-01:55 all Finished, Result success). Earlier 01:30 run exported the w517 stage-1 record (ae69176f). Nothing hand-written, nothing to fix.
 - Next on my side after each ledger entry: confirm the tally swap on the next count run, then write the DIE-OBLIGATION mark with COORD's wording (backup first).
+- OPS-LANE 01:56 PST epyc13 canary 256 MB dsync: 2.628449466 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+
+## 01:58 OPS-LANE (hub clock PST) sta_cland_w1574_e_s26: waiver row needs COORD's OK (NOT written)
+Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off NOT run (COORD order). Per unit only; waiver rows are COORD-authorised per unit, so I wrote nothing.
+- counted db 7c4de145e6a44adc.. ; new db bdfecbb5b0ded057.. ; drc_truth real 0, short scan 0, PG pass, no macros (merged DRC n/a); antenna 0/0 both; netlist digest IDENTICAL 70524429970173c5.. ; paired control under post-route-SDC kit, overlay -40/0: TT setup 200.85, FF hold 12.91 both dbs, delta 0.00.
+- proposed row: epyc13 QC-DRC-REPAIR/sta_cland_w1574_e_s26/ov/WAIVER-PROPOSED.tsv (sha256 3e73d64c71dc0f4d..).
+- Decision needed: authorise me to append it (backup, same wording as w517/w537, 16 hex of the drc_truth.v1 json), then QC-DRC-REPAIR runs the full sign-off and sends the record. face_guard/latch_swap would be carried by digest, marked like w517/w537.
+- OPS-LANE 01:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:59 PST trend: epyc10 scratch2 538120 MB (floor 50 GB), epyc14 scratch2 179463 MB (floor 150 GB).
