@@ -1,0 +1,3 @@
+
+KV-REC-A 02:58 PST kv3_pv_v3n job oth-ubuntu-1156297-1797241840 FINAL exit 3: db sha e28ab84a8a5bd9e8, router DRC 57 (5_2_route.json, INFO), short scan FAIL 14 (VSS vs signal net, M5 y=1500.9), PG PASS, die_bays PASS, tier NOT-ROUTED, no export/enqueue; record epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v3n/work/gen/kv3_pv_v3n/stage1_bf_recA/signoff.json
+KV-REC-A 02:58 PST kv3_pv_v8 job oth-ubuntu-1155980-1797241840 FINAL exit 3: db sha 9cdaa736f135b3c7, router DRC 39 (5_2_route.json, INFO), short scan FAIL 7 (VSS vs signal net, M5 y=1500.9), PG PASS, die_bays PASS, tier NOT-ROUTED, no export/enqueue; record epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v8/work/gen/kv3_pv_v8/stage1_bf_recA/signoff.json
