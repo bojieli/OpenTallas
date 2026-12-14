@@ -276,7 +276,10 @@ def drc_fail_alt(rows):
 
 def drc_fail_line(rows):
     bad = drc_fail_signed(rows)
-    return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
+    # OPS-LANE 12-14 (COORD, review R56): the set is the DRC FAIL mark in die_obligation OR a sweep real > 0 on the counted database; only the first is a tally column
+    marked = [r for r in bad if "DRC FAIL:" in (r.get("die_obligation") or "")]
+    return len(bad), (", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none") + \
+        "; %d carry the DRC FAIL mark in the die_obligation column, %d only in the sweep result files (SIGNED-DRC-SWEEP2 / S81-DRC-SWEEP-RESULTS, fresh drc_truth real > 0 on the counted database; not a tally column)" % (len(marked), len(bad) - len(marked))
 
 
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
