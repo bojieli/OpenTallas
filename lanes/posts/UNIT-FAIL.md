@@ -1,7 +1,7 @@
-# UNIT-FAIL 2026-12-14 12:25:01 (hourly; failed systemd user/system units per live host)
+# UNIT-FAIL 2026-12-14 13:25:01 (hourly; failed systemd user/system units per live host)
 intel2: ot-tools-follow.service
 epyc7: ok
-epyc8: ok
+epyc8: explorer2-refresh.service
 epyc9: ok
 epyc10: ok
 epyc13: ok
