@@ -155226,3 +155226,4 @@ PLAN-LINEAGE.txt (full bound plan sha, plan of record, match YES/NO, 'LINEAGE PE
 - OPS-LANE 22:57 PST trend: epyc10 scratch2 727823 MB (floor 50 GB), epyc14 scratch2 198027 MB (floor 150 GB).
 - OPS-LANE 22:57 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-13 22:58 PST HANDOVER [FAIL-ROUTE-1115 -> S81-SVC-EXEC] FAIL-CLASS 958ddd525b owner S81-SVC-EXEC s81/waiter RESULT FAIL: open 8140 min, owner chain DIE-S81-KV > S81-RECORDS > S81-LANE > S81-DSDV-EXEC > S81-SVC-EXEC: S81-SVC-EXEC@21:53, S81-SVC-EXEC@21:49. You inherit this class from S81-DSDV-EXEC: post RESULT or ACK naming 958ddd525b within 30 min. NEEDS-LANE already went to COORD; no second one.
+- hub_Wi place disk 06:58 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 711 GB, container live=1, last log 3_3_place_gp.tmp.log
