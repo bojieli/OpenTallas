@@ -158070,3 +158070,13 @@ intel3: ot-disk-autoprune.service
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
 - 2026-12-14 07:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 7 flagged of 90 containers {'NO-PROGRESS': 7, 'YOUNG': 23, 'NO-DATA': 30, 'KEEP': 8, 'PROGRESS': 22}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 2689442 STAGE1_ADVISORY [NO-PROGRESS: no new non-iteration log line for 21.6 h] WOULD-CANCEL (report mode); epyc14 3491616 s2close.queue [NO-PROGRESS: no new non-iteration log line for 16.8 h] WOULD-CANCEL (report mode); epyc9 2176397 s2close.queue [NO-PROGRESS: no new non-iteration log line for 19.8 h] REPORT-ONLY: lane-own kit (S; epyc9 2360337 s2close.queue [NO-PROGRESS: no new non-iteration log line for 13.2 h] REPORT-ONLY: lane-own kit (A; epyc9 2799290 s2close.queue [NO-PROGRESS: no new non-iteration log line for 19.8 h] REPORT-ONLY: lane-own kit (S; epyc9 897259 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.0 h] REPORT-ONLY: lane-own kit (A; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
 - OPS-LANE 07:03 PST trend: epyc10 scratch2 509172 MB (floor 50 GB), epyc14 scratch2 107069 MB (floor 150 GB).
+- 2026-12-14 07:04 PST FLEET HOSTS TABLE 2026-12-14 07:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 639 / 1007 | 180 | 58.28 / 96 | ? / ? | -
+  epyc8 | 397 / 1007 | 41 | 110.59 / 96 | ? / ? | -
+  epyc9 | 506 / 1007 | 85 | 75.02 / 96 | ? / ? | -
+  epyc10 | 860 / 1007 | 497 | 23.83 / 96 | ? / ? | -
+  epyc13 | 847 / 1007 | 492 | 8.18 / 96 | ? / ? | -
+  epyc14 | 679 / 1007 | 104 | 36.65 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 0 | 4.49 / 112 | ? / ? | -
+  intel2 | 540 / 1007 | 49 | 32.79 / 112 | ? / ? | -
