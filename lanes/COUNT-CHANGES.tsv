@@ -681,3 +681,9 @@
 2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_hg_v1p2	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1520.64, plan 3818.88x1520.64
 2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_hub_Eo	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 1278.72x1676.16, plan 3818.88x1676.16
 2026-12-14 01:05 run 1214011245-335604ed	KV	kv3_sys_c	stage1 yes signed no	stage1 no signed no	OUTLINE MISMATCH 2160x1036.8, plan 4320x1036.8
+2026-12-14 01:16 run 1214011701-5b531d7a	S81	ot_s81sl_leaf__t3	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database c72fd9380e18
+2026-12-14 01:16 run 1214011701-5b531d7a	S81	ot_s81sl_leaf__t57	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database 8ac5a3cc729f
+2026-12-14 01:16 run 1214011701-5b531d7a	S81	svc_hi_dsdv_svc_rs__t2_att	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database 225750b3054b
+2026-12-14 01:16 run 1214011701-5b531d7a	KV	kv3_hg_v1p2	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database 4d924706a53d
+2026-12-14 01:16 run 1214011701-5b531d7a	KV	kv3_hub_Eo	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database 49e6b9e631df
+2026-12-14 01:16 run 1214011701-5b531d7a	KV	kv3_sys_c	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database f948c5ee8853
