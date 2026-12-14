@@ -1513,3 +1513,4 @@ No counted record db missing in these three: all archived with full sha match. I
     == SAMPLE 06:16:35 free=0MB
     == DIP 06:20:37 free=0MB
     == DIP 06:26:39 free=0MB
+- OPS-LANE 22:31 PST trend: epyc10 scratch2 724928 MB (floor 50 GB), epyc14 scratch2 219807 MB (floor 150 GB).
