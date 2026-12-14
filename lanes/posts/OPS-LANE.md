@@ -2750,3 +2750,6 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 11:38:54 free=23788MB
     == DIP 11:42:57 free=18006MB
+- OPS-LANE 03:45 PST trend: epyc10 scratch2 531188 MB (floor 50 GB), epyc14 scratch2 148762 MB (floor 150 GB).
+- OPS-LANE 03:47 PST epyc13 canary 256 MB dsync: 4.536109936 s
+- OPS-LANE 03:49 PST trend: intel3 scratch2 9080 MB. ALARM intel3 below 20 GB;
