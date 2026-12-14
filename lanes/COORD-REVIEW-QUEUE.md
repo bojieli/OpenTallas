@@ -157792,3 +157792,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 05:10 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 05:11 PST trend: epyc10 scratch2 511460 MB (floor 50 GB), epyc14 scratch2 140262 MB (floor 150 GB).
 - 2026-12-14 05:12 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: /srv/opentallas-scratch2 64 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
+- 05:12 DIE-QC epyc14 scratch2 free 137 GB, falling 7 GB/h, floor ETA 15 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 05:13 PST DONE 05:13 hourly: 639 any / 495 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
