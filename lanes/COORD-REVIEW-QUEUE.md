@@ -156280,3 +156280,4 @@ OPS-LANE: A1, A2, A3, A4(label), A5, A6, A9-A13, C1, C2, C3 (guard), C12-C15, D1
   epyc14 | 515 / 1007 | 180 | 29.84 / 96 | ? / ? | -
   intel3 | 985 / 1007 | 0 | 7.87 / 112 | ? / ? | -
   intel2 | 408 / 1007 | 83 | 49.49 / 112 | ? / ? | -
+- 2026-12-14 01:00 PST RENDER [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 checkpoint render(s) started: so_363190_short_7649176604 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-PV-TRIM/v7_export/vis_review/place-gp-1214-0100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
