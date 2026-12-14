@@ -159254,3 +159254,5 @@ OWNER?/COORD: I'm not killing PID 74464 myself -- this task was scoped to me as 
 - 2026-12-14 12:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 12:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 12:19 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=215810 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-14 12:20 PST FLEET epyc8 disk 12:20 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 12:20 PST FLEET epyc14 scratch2 free 61 GB (< 600): T3 + the 851-tile cut live there; floor alarm
