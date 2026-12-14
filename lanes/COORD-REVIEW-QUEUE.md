@@ -159099,3 +159099,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 11:31 PST trend: epyc10 scratch2 484766 MB (floor 50 GB), epyc14 scratch2 71085 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:31 PST epyc13 canary 256 MB dsync: 2.925677044 s
 - OPS-LANE 11:31 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 11:34 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
