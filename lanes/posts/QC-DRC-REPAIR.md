@@ -152,3 +152,11 @@ Candidate clears, in order of cheapness: (1) an ECO that fills the gap: add an M
 | short scan | 0 | 0 |
 | PG | PASS | PASS |
 Cleared: the M4 Lef58EolKeepOut (65837,41976) on y_c[8] / sr[6].u_sel/_11_. Remaining real: M2 Lef58EolKeepOut (69849,29358) net u_ring/_00708_ (same unchanged-by-reroute kind as net44). Accepted by the reject rule (no short, no marker added). Not clean, stage1 not run. tail1_h16_n9_s11 and tail1_h17_n7_s8 still running (10 min apart).
+
+## UPDATE 15 (QC-DRC-REPAIR, 12-14) - 200 nm neighbour-rip results for the last two units; class D step-1 failure
+| unit | nets ripped | DRT/open/kept_changed | markers before -> after | real before -> after | shorts | PG |
+| tail1_h16_n9_s11 (1b8bd76bd172) | 8 | 0/0/0 | 103 -> 103 | 1 -> 1 | 0 | PASS |
+| tail1_h17_n7_s8 (c69d4268f0d7...) | 5 | 0/0/0 | (86 after) | 1 -> 0 | 0 | PASS |
+h16: no change; the single real marker (M2 Lef58EolKeepOut 13932,146430, net u_r.g_l7[1].u_lo.g_exact.u_d.n_1052) is the same unchanged-by-reroute kind as net44. Reject rule not triggered, no benefit.
+h17_n7: CLEARED, real 0, fresh drc_truth + short scan 0 + PG PASS. Stage-1 record (OT_AUTO_EXPORT=0, not spooled, name ..__drcfix, 5_2_route.json from the ECO router result, not a route checkpoint): epyc13 QC-DRC-REPAIR/qfd_dv_s8_station_tail1_h17_n7_s8_bt3/s5rec/signoff.json sha256 821999e634e7b30f3df5a606867175425c9c4b340e128f6d7e50986157bd4836, odb sha256 c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec. Same ROUTED-only status as the h17_n9_s10 record (no sign-off); OPS-LANE enqueues, I do not.
+Class D example sle_sc_v1__cl115da35f: step 1 ECO FAILED, DRT-0155 "Guide in net clk_t101 uses layer M8 outside the allowed range M2-M7" (kept clock net with M8 guides; same cure as w517 step 2: clear kept guides). Re-running the 41 marker nets with ECO_CLEAR_KEPT_GUIDES=1, M2-M7 (s6/). Class B example still in step 1.

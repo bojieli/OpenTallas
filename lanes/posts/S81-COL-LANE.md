@@ -621,3 +621,21 @@ ot-delete --dry on epyc7, epyc8, epyc10: every S81-COL-LANE dir lists SKIP. Wrot
 ## 86 (S81-COL-LANE, 12-14) epyc14 markers + RENEWAL TIME
 epyc14: .ot-keep-until written in 46 dirs (every dir in epyc14 s81-col-lane.txt; 0 missing); ot-delete --dry sample shows SKIP on the keep marker. Some are kit-wave attempt gen dirs I use, not my own dirs; markers only protect them.
 RENEWAL: all markers (epyc7, epyc8, epyc10, epyc14) were written 12-14 ~01:27-01:35 PST (epoch ~1797241600-1797241650) and the guard clamps to 48 h. RENEW BY epoch 1797349600 (30 h after writing, about 12-14 07:30 PST); re-run the marker-write loop (padfix/pv*, recu2/*padfix*, recu, rb1g, recu_codex_pva2e3974f, rt_opt, arm_pv3d0d4d97, rr_pva2e3974f on epyc7/8/10; all dirs in s81-col-lane.txt on epyc14). Hard expiry about epoch 1797414400.
+
+## 87 (S81-COL-LANE, 12-14) die_bays census (interim) + pva2e3974f database table
+CAUSE: signoff.py runs die_bays only when run/results/*/*/*/die_bays.tsv exists in the kit. My kit COPIES lacked the file, so checks.die_bays is null in my stage-1 records (null is correct only when the original kit declares no bays). Bay geometry does not change with a reroute or pad ECO; I copy the unit's OWN original-kit tsv, never a sibling's.
+TABLE A: pva2e3974f databases (read-only; I run nothing new for a645e533 or af88edc7)
+ db sha256 prefix | what it is / who produced it | die_bays | merged DRC
+ a645e533c46c2b679d30462441b21ac3ffb5199155b6461ca598b6c737bb46f7 | TALLY-counted db, EVIDENCE PRIVATE-KIT, record ca777ecd, COL-FP private kit route 12-10 (AUTO-CLOSE logged it with 1 short) | PASS 294 of 294 bays (S81-DIEBAYS-RERUN, record be937c1c0184, own-kit tsv b465361c20f4fdf9; per their report, not re-measured by me) | PENDING "merged deck not run" in tally
+ af88edc7df65af5407495e0775283e54d3ee0fd80b2562cba6cf54cbb6b0c1db | AUTO-EXPORT 12-12 12:31 record from epyc13 kit s2close/i4_pads ECO signoff (an ECO route of the same unit), INDEXED, in CODEX-DNC-LIFT | not run by me; no die_bays verdict known | merged DRC FAIL 28 hard-core markers (M4.S.3 8, V4.S.1-2-3 17, V4.M5.AUX.2 3) per MERGED-DRC-2 via COORD; I did not check that it is this db
+ 595397bd616d32cc72b84195a3c6e9d1896586cf0b6983d76ec6dbc0dfb9fe14 | Codex round-8 route-only ECO (pin8_a2routegate), my stage-1 on a copy, nothing spooled, lift row applied by COORD | null in my record (tsv missing); rerun with own-kit tsv b465361c20 queued after the padloop ones | not run; short scan 0, PG PASS, pads PASS; fresh drc_truth 24 real (NOT DRC-clean)
+ => no merged-DRC pass or die_bays PASS may be claimed for 595397bd; the 294/294 PASS belongs to a645e533 only, and the 28-marker merged-DRC FAIL belongs to af88edc7 (unconfirmed which of the three it ran on).
+TABLE B: my own stage-1 records with checks.die_bays null (census on epyc7/8/10/14, records I produced; recu2 backfills from other lanes excluded)
+ unit | db sha prefix | record | exported | original kit tsv (own kit)
+ pv4cfde03b | 973d821302f1 | 251aa097400a1b57 | spooled/exported (die s81) | yes, F5 kit tsv d7e2825b84; rerun running (stage1y, --disk 10 after an ot-run disk-floor block on epyc8), result follows
+ pv11b73b67 | 27f1e05557c3 | 76c8047f7cb0 | exported earlier | yes, COL-FP kit ..._1210182047 tsv c0d00d7ead; rerun running on epyc7 (stage1y)
+ pva2e3974f Codex copy | 595397bd616d | 2c5e3f2c520f | no | yes (see table A), copied
+ pvd8c0565f | cac259c2d11f | dec545ae755b | exported | original kit on intel3; tsv not located yet
+ pvd7af8531, pv5b02e93b, pvcb7f0079 (f1d9d22802), pv110cabb8 (d7e2825b84), pvcd8810ba, pvd2159f4a (f1d9d22802) | various | local records | no | tsv shas shown where the COL-FP kit was found; others not located yet
+ pve3ab90e7 (rb1g), pv858fb2ba (rb1g), pv291547b4 and pv1619ecc6 (resume) | various | local | no | not located yet
+NOTE: a re-run record on the same database sha is skipped by the export drain (OPS-LANE rehearsal with t61), so a corrected die_bays record for pv4cfde03b/pv11b73b67 cannot replace the exported one through the normal path; if a rerun gives FAIL the exported ROUTED record needs a mark through OPS-LANE. Verdicts follow in the next post.
