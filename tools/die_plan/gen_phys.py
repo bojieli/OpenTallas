@@ -10834,6 +10834,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     shutil.copyfile(Path(__file__).with_name("lec_async.sh"), kd / "lec_async.sh")
     shutil.copyfile(Path(__file__).with_name("stage_odb_cap.py"), kd / "stage_odb_cap.py")   # STAGE-CAP 11-17
     shutil.copyfile(Path(__file__).with_name("kit_reports.py"), kd / "kit_reports.py")
+    for _ka in ("kit_advisory.py", "kit_m9_cap_check.py", "tap_group_sinks_check.py"):   # GRT-TOOLING: pre-launch G0 advisory (report-only)
+        shutil.copyfile(Path(__file__).with_name(_ka), kd / _ka)
     shutil.copyfile(Path(__file__).resolve().parents[1] / "fleet" / "seal_gate.py", kd / "seal_gate.py")           # FLEET-OPS 11-25 F-06: run_kit.sh seal gate
     shutil.copyfile(Path(__file__).resolve().parents[1] / "autopilot" / "kit_resume.py", kd / "kit_resume.py")           # FLOW-FIX-2045: run_kit.sh writes its own resume file for an in-place restart       # FLOW-FIX-2045: run_kit.sh quarantines reports that are not this kit's own
     import core_flow; core_flow.stage_grt183(kd)   # FLOW-28 11-04: GRT-0183 fresh-process re-run (run_kit.sh)
@@ -10953,9 +10955,14 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if _hf:
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
-    if os.environ.get("OT_GEN_STACK13", "0").strip() == "1":   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation
-        import stack13
+    import stack13
+    if stack13.wanted(P.layer_budget, os.environ):   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation; GRT-TOOLING: or the plan says layer_budget.stack_layers = 13
         stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX), pins=planned_pins)
+        if P.layer_budget.get("require_signal_m9"):
+            import kit_m9_cap_check as _M9C
+            _mf = _M9C.kit_findings(kd)
+            if _mf:
+                raise ValueError(f"type {tn}: " + "; ".join(_mf))
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1" and os.environ.get("OT_ALLOW_STACK14") != "1":
         raise SystemExit("gen phys: stack14 is superseded (OWNER 12-08): use OT_GEN_STACK13=1")
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:
@@ -12023,6 +12030,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     if [ \$rc != 0 ]; then echo 'FAIL_PREFLOOR synth_odb_v (openroad write_verilog)' | tee -a /work/FAIL_PREFLOOR; fi; \
     if [ \$rc = 0 ]; then python3 -I /work/face_guard.py /work/1_synth_odb.v --types-from \$N --pins /work/pins.json --out /work/face_guard_odb.json; fg=\$?; \
       if [ \$fg != 0 ]; then if [ \$FG != 0 ]; then echo 'FAIL_PREFLOOR face_guard_odb' | tee -a /work/FAIL_PREFLOOR; rc=\$fg; else echo 'WARN face_guard_odb ADVISORY (R-MINIMAL; export OT_FACE_GUARD_GATE = 1 restores the stop)'; fi; fi; fi; fi; \
+  if [ \$rc = 0 ] && [ -s /work/1_synth_odb.v ] && [ -f /work/kit_advisory.py ]; then KA=\$(python3 -I /work/kit_advisory.py /work --netlist /work/1_synth_odb.v 2>&1); [ -z \"\$KA\" ] || echo \"\$KA\" | tee -a /work/KIT_ADVISORY.log; fi; \
   if [ \$rc = 0 ] && [ -s /work/1_synth_odb.v ] && [ \"\${OT_FLOORPLAN_REPAIR:-auto}\" = auto ]; then FPN=\$(grep -cE '^ +[^ ]+ +[^ ]+ +[(]' /work/1_synth_odb.v); FPC=\${OT_FLOORPLAN_REPAIR_MAX_INST:-1500000}; \
     if [ \"\${FPN:-0}\" -gt \"\$FPC\" ]; then M=\"\$M REMOVE_ABC_BUFFERS=1\"; echo \"OT_FLOORPLAN_REPAIR SKIPPED class=SIZE: \$FPN instances > \$FPC: the floorplan-stage repair_timing (wire-load model, every endpoint) is not run, only remove_buffers (S81 svc_lo_dsdv_svc_rs__t7: 4,992,695 instances, 45,249 endpoints, RSZ-0505 runtime 21,913 s, then 30 min per metrics report); OT_FLOORPLAN_REPAIR=on keeps it\" | tee -a /work/floorplan_repair_skipped.log; fi; fi; \
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh check-synth /work '$NAME'; rc=\$?; fi; \

@@ -467,6 +467,16 @@ def pg_v4_bar(pdn):
     return re.sub(stock, lambda m: f"{m[0]} -fixed_vias {{{PG_V4_BAR}}}", pdn)
 
 
+def wanted(layer_budget, env):
+    """GRT-TOOLING: does this kit get the stack13 patch (signals M2-M9)?  env OT_GEN_STACK13 = 1 / 0 decides when set; otherwise the plan:
+    layer_budget.stack_layers == 13 (opt-in per plan, no global default).  NOTE: M9 is a VERTICAL layer: lifting the cap from M7/M8 to M9
+    adds vertical capacity only; it does not fix horizontal (H) overflow, which needs wider channels or a different placement."""
+    e = str(env.get("OT_GEN_STACK13", "")).strip()
+    if e in ("0", "1"):
+        return e == "1"
+    return int((layer_budget or {}).get("stack_layers") or 0) == 13
+
+
 def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     """pins: the die-plan pin records, for a generator that has not written plan_pins.json yet"""
     kit, files = Path(kit), Path(files)
