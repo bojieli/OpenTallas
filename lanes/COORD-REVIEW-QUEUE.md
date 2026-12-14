@@ -158091,3 +158091,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 07:10 PST FLEET epyc14 scratch2 free 105 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 07:10 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 07:11 PST FLEET ALERT epyc8 scratch2 free 40 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1337314;. Other large out-of-scope writers need your OK: tell me which.
+- 07:12 DIE-QC epyc14 scratch2 free 105 GB, falling 7 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 07:12 PST DONE 07:12 hourly: 639 any / 495 current (+0 / +0 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
