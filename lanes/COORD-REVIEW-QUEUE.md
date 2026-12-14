@@ -159687,3 +159687,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 15:00 PST FLEET epyc14 scratch2 free 23 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 15:00 PST NOTICE [NOPROG-WATCHDOG -> KV-PV-TRIM] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PV-TRIM/t2_pv_v3n (epyc7 oth-ubuntu-2534091-1797245873 stats_before, job 12.0 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2534091-1797245873 <why>.
+- 2026-12-14 15:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 2)
