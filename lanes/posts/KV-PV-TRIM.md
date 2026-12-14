@@ -118,3 +118,15 @@ Labels: ROUTER-DRC-OPEN.txt added to pv_v2n (75), pv_v2 (75), pv_v6n (75), pv_v7
 
 ## post16 KV-PV-TRIM kits carrying an OLD kit-local signoff.py (no bays_inspected; sha vs rt a180a818106c = a52be7694388)
 Scanned epyc7/9/10/14 (KV-PVPC sib*, KV-PV-FLOORPLAN). OLD: sibP6 kv3_pv_v2, v2n, v7, v7e, v8e (sha d8483b88843a, seen on epyc7/9/10/14 copies); sibF3 kv3_pv_v1 (sha a26fec065898, epyc10). All other kits seen (sibF7, sibF8, sibF8e7, sibF8e7d35, sibF8e7fr, sibF8e8, sibF8hub, pv1e_fp) carry a52be7694388 = current. Not scanned: epyc8, epyc13, intel3 (pv_v6n lives on epyc13 and passed). Any stage1 on an OLD kit needs the rt signoff.py.
+
+## post17 KV-PV-TRIM rerun on rt a180a818106c, die_bays PASS, enqueued (label ROUTER-DRC-OPEN, lineage pending)
+diff gate: instance/net counts only, no origin digest (host-copy stats.tcl). Not clean; router DRC open.
+- pv_v2n (epyc7): stage1_trim_rt/signoff.json ROUTED, die_bays PASS (bays_inspected 636), router DRC 75, shorts 0, PG PASS, db sha 8e630de200039aeb. Spool d9906221b0a63b98.
+- pv_v2 (epyc7): ROUTED, die_bays PASS (637), router DRC 75, shorts 0, PG PASS, db sha 3a6988874c8b841c. Spool 309fbe70f2eb2b24.
+- pv_v7 (epyc9): ROUTED, die_bays PASS (635), router DRC 37, shorts 0, PG PASS, db sha 7649176604ab87ce. Spool 85893f2878ce7977. (OPS-LANE: v7 records at v7_export/stage1_trim_rt.)
+- pv_v6n: counted at stage1 (COUNT-CHANGES 01:19 run), router DRC 75, ROUTER-DRC-OPEN.
+Enqueue done via signoff.auto_export_enqueue from rt a180a818106c (hold lists applied by it); no override, checker unedited. Old stage1_trim records (kit-local signoff.py, die_bays FAIL) superseded; keep for audit.
+
+## post18 KV-PV-TRIM die key check (read-only) + queue change
+Spool files d9906221b0a63b98 (pv_v2n), 309fbe70f2eb2b24 (pv_v2), 85893f2878ce7977 (pv_v7) carry die=None, element=None, kind=None (no OT_EXPORT_DIE hint; no --die was passed, unlike the QC records). The drain infers die. auto_export.infer() run read-only on each signoff path gives die qwen_kvsys, element kv3_pv_v2n / kv3_pv_v2 / kv3_pv_v7, kind t, how 'lane dir' (path .../claude/KV-PV-TRIM/). The same call on pv_v6n's record (spooled the same way, no hint) gives qwen_kvsys / kv3_pv_v6n / t; pv_v6n is counted in the tally as die KV (STAGE1-TALLY, COUNT-CHANGES 01:19). So the three key identically to pv_v6n; no mismatch, nothing to rename. Will post ledger/tally rows after the next count run.
+Queue change (KV-LANE): pv_v3n, pv_v8 wait for KV-REC-A final record; pv_v2e REMOVED (KV-REC-B shorts ECO); pv_v3ne no trim until KV-REC-B record; pv_v5ne, pv_v5 as queued after post-gates.

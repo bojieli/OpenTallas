@@ -2534,3 +2534,27 @@ What would work, for your decision (NOT done): a NEW record id of the same db, i
     == SAMPLE 10:18:25 free=0MB
     == DIP 10:22:27 free=0MB
 - OPS-LANE 02:24 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## 02:24 OPS-LANE (hub clock PST) wrong-die test (1): INDEX-by-db-sha dedup SKIPS a new record id of the same db -> tool route needed (EXTRACTED)
+- QC-DRC-REPAIR re-ran the w517_n_200 sign-off on the same db ee80414b (new record 60354bed.., epyc13 u2/ov_new2/so1/signoff.json, SIGNED, block_pin_shapes 1096, OT_AUTO_EXPORT=0, not enqueued).
+- 02:22:22 I enqueued it with --die qwen_compute (current rt, no other flag) right after a :x0/:x5 scan point and ran `drain --list-only --hosts epyc13` at 02:22:24 (first attempt 02:20:48 found "another drain holds the lock", nothing written). Output: "SPOOL 1 file(s) ... 1 candidate DBs (1 from spool)", then NO listed row (list-only prints a row per unit it would export; none was printed). The tool's own skip path ran: ledger unit epyc13:/srv/.../QC-DRC-REPAIR/u2/ov_new2/6_final.odb state skip, why "ODB sha already in INDEX / ledger" (written by the drain tool itself, save_ledger at the end of list-only; no hand edit).
+- Kept the real drain away: spool file renamed to 60354bedf8dac9aa.json.hold-opslane-1214 at 02:23:02 (before the 02:25 scan; my first hold step mis-ran and restored the file for about 10 s, between 02:22:53 and 02:23:02, no drain in that window). It is the only change; to undo: mv back to .json (it would then be dropped as "already exported").
+- Conclusion: a plain re-enqueue under the right die, even with a new record id, is skipped by the db-sha dedup. Only the explicit tool route works. w537 / w1574 not tried (wait for your word).
+- OPS-LANE 02:24 PST trend: epyc10 scratch2 538438 MB (floor 50 GB), epyc14 scratch2 155865 MB (floor 150 GB).
+- OPS-LANE 02:26 PST epyc13 canary 256 MB dsync: 2.563389231 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+    == DIP 10:04:19 free=0MB
+    == DIP 10:10:21 free=0MB
+    == DIP 10:16:23 free=0MB
+    == SAMPLE 10:18:25 free=0MB
+    == DIP 10:22:27 free=0MB
+    == DIP 10:28:29 free=0MB
+- OPS-LANE 02:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
