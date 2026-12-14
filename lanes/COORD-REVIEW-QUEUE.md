@@ -159521,3 +159521,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:02 PST epyc13 canary 256 MB dsync: 2.497695016 s
 - OPS-LANE 14:03 PST trend: epyc10 scratch2 487020 MB (floor 50 GB), epyc14 scratch2 38479 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 14:03 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 83 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-14 14:03 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 86 GB, falling 12 GB/h, floor 50 GB in 3.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): KV-HG-REBUILD 8 GB/h units oth-ubuntu-288634-1797177206,oth-ubuntu-3758206-1797183070; moved 2 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
