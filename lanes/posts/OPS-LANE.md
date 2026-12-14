@@ -2234,3 +2234,21 @@ Verification: for each of the 21 units (tally record -> counted odb sha256), the
     == SAMPLE 09:17:58 free=0MB
     == DIP 09:22:00 free=0MB
 - OPS-LANE 01:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:24 PST trend: epyc10 scratch2 545805 MB (floor 50 GB), epyc14 scratch2 183907 MB (floor 150 GB).
+- OPS-LANE 01:26 PST epyc13 canary 256 MB dsync: 4.327279995 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:27:34 free=0MB
+    == DIP 08:33:36 free=0MB
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+- OPS-LANE 01:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
