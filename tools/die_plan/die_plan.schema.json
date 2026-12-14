@@ -272,7 +272,7 @@
       "properties": {
        "name": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        },
        "dir": {
         "enum": [
@@ -300,13 +300,13 @@
      "properties": {
       "partition_signal_max": {
        "type": "string",
-       "pattern": "^M[1-9]$"
+       "pattern": "^M([1-9]|1[0-3])$"
       },
       "die_layers": {
        "type": "array",
        "items": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        }
       },
       "die_use": {
@@ -332,7 +332,7 @@
        "type": "array",
        "items": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        },
        "minItems": 1
       },
@@ -467,7 +467,7 @@
        },
        "layer": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        },
        "part": {
         "type": "string",
@@ -572,7 +572,7 @@
         "type": "array",
         "items": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "minItems": 1
        },
@@ -595,7 +595,7 @@
      "properties": {
       "partition_pg_max": {
        "type": "string",
-       "pattern": "^M[1-9]$"
+       "pattern": "^M([1-9]|1[0-3])$"
       },
       "pin_band_origins_um": {
        "type": "array",
@@ -683,7 +683,7 @@
         "properties": {
          "layer": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "width_um": {
           "type": "number",
@@ -764,7 +764,7 @@
            "properties": {
             "layer": {
              "type": "string",
-             "pattern": "^M[1-9]$"
+             "pattern": "^M([1-9]|1[0-3])$"
             },
             "width_um": {
              "type": "number",
@@ -1514,7 +1514,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1,
          "maxItems": 3
@@ -1831,7 +1831,7 @@
         },
         "layer": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "sites_um": {
          "type": "array",
@@ -1964,7 +1964,7 @@
         },
         "layer": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "in_window_um": {
          "type": "array",
@@ -1986,7 +1986,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1,
          "maxItems": 3
@@ -2001,7 +2001,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1,
          "maxItems": 3
@@ -2010,7 +2010,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1,
          "maxItems": 3
@@ -2064,7 +2064,7 @@
        },
        "layer": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        },
        "insertion_ps": {
         "type": "number",
@@ -5307,7 +5307,7 @@
            },
            "layer": {
             "type": "string",
-            "pattern": "^M[1-9]$"
+            "pattern": "^M([1-9]|1[0-3])$"
            },
            "xy": {
             "type": "array",
@@ -5340,7 +5340,7 @@
         },
         "obs_max": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "route_channels": {
          "type": "array",
@@ -5372,7 +5372,7 @@
             "type": "array",
             "items": {
              "type": "string",
-             "pattern": "^M[1-9]$"
+             "pattern": "^M([1-9]|1[0-3])$"
             },
             "minItems": 1
            },
@@ -6417,7 +6417,7 @@
            },
            "obs_max": {
             "type": "string",
-            "pattern": "^M[1-9]$"
+            "pattern": "^M([1-9]|1[0-3])$"
            },
            "note": {
             "type": "string"
@@ -6786,7 +6786,7 @@
         },
         "obs_max": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "cells": {
          "type": "integer",
@@ -7158,7 +7158,7 @@
         "type": "array",
         "items": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "minItems": 1
        },
@@ -7166,7 +7166,7 @@
         "type": "array",
         "items": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "minItems": 1
        },
@@ -7174,7 +7174,7 @@
         "type": "array",
         "items": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "minItems": 1
        },
@@ -7182,7 +7182,7 @@
         "type": "array",
         "items": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "minItems": 1
        }
@@ -7224,7 +7224,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1
         },
@@ -7263,7 +7263,7 @@
          "type": "array",
          "items": {
           "type": "string",
-          "pattern": "^M[1-9]$"
+          "pattern": "^M([1-9]|1[0-3])$"
          },
          "minItems": 1
         },
@@ -9447,7 +9447,7 @@
       "type": "array",
       "items": {
        "type": "string",
-       "pattern": "^M[1-9]$"
+       "pattern": "^M([1-9]|1[0-3])$"
       },
       "minItems": 1,
       "maxItems": 3
@@ -9555,7 +9555,7 @@
       "type": "array",
       "items": {
        "type": "string",
-       "pattern": "^M[1-9]$"
+       "pattern": "^M([1-9]|1[0-3])$"
       },
       "minItems": 1
      },
@@ -9695,11 +9695,11 @@
        "properties": {
         "straps_h": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "straps_v": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         }
        }
       },
@@ -10246,7 +10246,7 @@
        "type": "array",
        "items": {
         "type": "string",
-        "pattern": "^M[1-9]$"
+        "pattern": "^M([1-9]|1[0-3])$"
        }
       },
       "root_um": {
@@ -10370,7 +10370,7 @@
        "properties": {
         "layer": {
          "type": "string",
-         "pattern": "^M[1-9]$"
+         "pattern": "^M([1-9]|1[0-3])$"
         },
         "node_x_um": {
          "type": "number"

@@ -39,7 +39,7 @@ def test_default_on_launches_command_once_per_item():
     n, ap = run(st)
     assert n == 1 and len(ap.cmds) == 1
     cmd = ap.cmds[0][-1]
-    assert "stage1_resume.py /k/a --stage 2 --mem 48 --threads 4 --launch" in cmd and cmd.startswith("python3 -I ")
+    assert "stage1_resume.py /k/a --stage 2 --mem 48 --threads 4 --priority none --launch" in cmd and cmd.startswith("python3 -I ")
     assert st["items"]["a"]["stage2"]["state"] == "QUEUED" and "stage2" not in st["items"]["b"]
     n2, ap2 = run(st)                                    # never re-enqueued after a result
     assert n2 == 0 and not ap2.cmds

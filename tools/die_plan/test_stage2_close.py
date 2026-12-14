@@ -428,7 +428,7 @@ def test_register_fork_swaps_the_stage_db_and_resumes_the_route(tmp_path):
     r = S2.reroute_fork(kit, base, "4_cts.odb", acl, 2, launch=False)
     fk = tmp_path / "gen__s2r2" / "typ"
     fb = fk / "run" / "results" / "asap7" / "dp_typ" / "base"
-    assert r["fork"] == str(fk) and r["resume_from"] == "grt" and "stage1_resume.py" in r["cmd"] and r["cmd"].endswith("--from grt --launch")
+    assert r["fork"] == str(fk) and r["resume_from"] == "grt" and "stage1_resume.py" in r["cmd"] and r["cmd"].endswith("--from grt --priority none --launch")
     assert (fb / "4_cts.odb").read_text() == "with registers" and (base / "4_cts.odb").read_text() == "orig 4_cts.odb"   # original untouched
     assert (fb / "3_place.odb").is_file() and not any((fb / f).exists() for f in ("5_1_grt.odb", "5_route.odb", "6_final.odb", "6_final.spef"))
     assert (base / "6_final.odb").is_file() and not (fk / "s2close").exists() and (tmp_path / "gen__s2r2" / "run_kit.sh").is_file()

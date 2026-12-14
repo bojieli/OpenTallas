@@ -294,3 +294,41 @@ def test_local_cmd_runs_the_same_payload_under_ot_heavy():
     cmd = ["python3", "-I", "/rt/fleet/ot-run", "--mem", "64", "--threads", "16", "--hosts", "epyc14", "--dir", "/k", "--", "bash", "-c", "x"]
     assert S.local_cmd(cmd, 64) == ["ot-heavy", "--mem", "64", "--", "bash", "-c", "x"]
     assert S.ssh_ok("localhost")
+
+
+def test_ot_run_line_carries_priority_die_by_default(tmp_path):
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    runner, cmd = R.plan(k)
+    assert cmd[cmd.index("--priority") + 1] == "die" and cmd.index("--priority") < cmd.index("--")
+    assert "--priority die" in " ".join(cmd)
+    assert "--priority" not in R.plan(k, priority="none")[1]
+    assert R.build_parser().parse_args([str(k)]).priority == "die" if hasattr(R, "build_parser") else True
+
+
+def test_main_passes_priority_to_plan_and_local_fallback_sets_env(tmp_path, monkeypatch, capsys):
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k.parent / "run_kit.sh").write_text("")
+    seen = {}
+    real_plan = R.plan
+    monkeypatch.setattr(R, "stage1_runner", lambda s: (s, [], []))
+    monkeypatch.setattr(R, "gate_core_hooks", lambda kit: [])
+    monkeypatch.setattr(R, "plan", lambda *a, **kw: seen.update(prio=kw.get("priority")) or real_plan(*a, **kw))
+    assert R.main([str(k)]) == 0
+    assert seen["prio"] == "die" and "--priority die" in capsys.readouterr().out
+    assert R.main([str(k), "--priority", "none"]) == 0 and seen["prio"] == "none"
+    assert "--priority" not in capsys.readouterr().out.split("DRY")[1]
+
+    class P:
+        pid, returncode = 1, None
+        def __init__(self, cmd, **kw):
+            seen.update(cmd=cmd, env=kw.get("env"))
+        def poll(self):
+            return None
+    monkeypatch.setattr(R.subprocess, "Popen", P)
+    monkeypatch.setattr(R, "ssh_ok", lambda h: False)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert R.main([str(k), "--launch"]) == 0
+    assert seen["cmd"][0] == "ot-heavy" and seen["env"]["OT_HEAVY_PRIO"] == "die"

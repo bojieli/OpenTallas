@@ -43,6 +43,20 @@ class KeepMarker(unittest.TestCase):
             finally:
                 G.KEEP_DISK_FLOOR_GB = old
 
+    def test_marker_wins_on_a_nearly_full_but_not_empty_disk(self):
+        # OPS-LANE 12-14: 125-152 GB free (epyc7/epyc8 at 87-98 % used) must NOT void a valid marker; only < 20 GB does
+        import types
+        with tempfile.TemporaryDirectory() as r:
+            t = self.mk(r, "%d\n" % (time.time() + 3600))
+            real = G.os.statvfs
+            try:
+                G.os.statvfs = lambda p: types.SimpleNamespace(f_bavail=125 * 2**30 // 4096, f_frsize=4096)
+                self.assertIn("keep marker", G.keep_marker_refusal(t) or "")
+                G.os.statvfs = lambda p: types.SimpleNamespace(f_bavail=10 * 2**30 // 4096, f_frsize=4096)
+                self.assertIsNone(G.keep_marker_refusal(t))
+            finally:
+                G.os.statvfs = real
+
 
 if __name__ == "__main__":
     unittest.main()

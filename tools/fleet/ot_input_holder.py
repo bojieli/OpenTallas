@@ -20,8 +20,9 @@ MAX_PATHS = 4000
 OK_PATH = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/[^/]+/.+")
 
 
-def read_lists(d):
-    """-> {path: reason} from every *.txt in d (bad lines dropped, never raises)"""
+def read_lists(d, dropped=None):
+    """-> {path: reason} from every *.txt in d (bad lines dropped, never raises).  dropped (a list), when given, receives "file<TAB>line<TAB>why" for every
+    path line that holds nothing (OPS-LANE 12-14: a lane-dir line such as /srv/.../claude/<lane> failed OK_PATH silently and protected nothing)."""
     out = {}
     for f in sorted(glob.glob(os.path.join(d, "*.txt"))):
         try:
@@ -34,6 +35,8 @@ def read_lists(d):
                     p = p.strip().rstrip("/")
                     if OK_PATH.match(p) and ".." not in p.split("/") and len(out) < MAX_PATHS:
                         out.setdefault(p, (why.strip() or os.path.basename(f))[:120])
+                    elif dropped is not None:
+                        dropped.append("%s\t%s\t%s" % (os.path.basename(f), p[:200], "not under /srv/opentallas-scratch*/claude/<lane>/<dir>: lists a lane dir or a bad path, holds nothing" if not OK_PATH.match(p) else "dotdot or over MAX_PATHS"))
         except OSError:
             continue
     return out
@@ -157,9 +160,19 @@ def hold(d, period=30, state=STATE, once=False):
         pass
     held = {}
     kits, t_kits = {}, 0.0
+    last_dropped = None
     os.chdir("/")
     while True:
-        want = read_lists(d)
+        dropped = []
+        want = read_lists(d, dropped)
+        if dropped != last_dropped:                       # WARN once per change, not every period
+            last_dropped = dropped
+            try:
+                with open(os.path.join(state, "dropped.log"), "a") as lg:
+                    for x in dropped:
+                        lg.write("%s WARN dropped %s\n" % (time.strftime("%F %T"), x))
+            except OSError:
+                pass
         if time.time() - t_kits > 180 and not once:
             try:
                 kits = {**route_kits(), **unexported_kits()}

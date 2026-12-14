@@ -58,6 +58,19 @@ class Cap(unittest.TestCase):
         self.assertEqual(C.once(d2, d2, now=NOW, log=log.append, scan=lambda p: (set(), ["python3 eco_loop.py"])), [])
         self.assertTrue(any("eco/resume process active" in m for m in log))
 
+    def test_unlink_permission_denied_is_logged_once_per_path(self):
+        """GRT-TOOLING (kv3_pv_v5n): the same 'keep ... Permission denied' line every poll became the kit's newest log."""
+        from unittest import mock
+        d = mk(FULL, age=100000); log = []
+        C._KEEP_LOGGED.clear()
+        with mock.patch.object(C.os, "unlink", side_effect=PermissionError(13, "Permission denied")):
+            C.once(d, d, log=log.append, scan=lambda p: (set(), []))
+            n1 = len([m for m in log if "STAGE-CAP keep" in m])
+            C.once(d, d, log=log.append, scan=lambda p: (set(), []))
+            n2 = len([m for m in log if "STAGE-CAP keep" in m])
+        self.assertGreater(n1, 0); self.assertEqual(n1, n2)
+        self.assertTrue(all("not a stage failure" in m for m in log if "STAGE-CAP keep" in m))
+
     def test_real_pass_deletes_and_dry_pass_does_not(self):
         d = mk(FULL, age=100000)
         dry = C.once(d, d, dry=True, log=lambda m: None, scan=lambda p: (set(), []))

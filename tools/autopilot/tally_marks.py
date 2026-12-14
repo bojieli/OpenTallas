@@ -276,7 +276,10 @@ def drc_fail_alt(rows):
 
 def drc_fail_line(rows):
     bad = drc_fail_signed(rows)
-    return len(bad), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none"
+    # OPS-LANE 12-14 (COORD, review R56): the set is the DRC FAIL mark in die_obligation OR a sweep real > 0 on the counted database; only the first is a tally column
+    marked = [r for r in bad if "DRC FAIL:" in (r.get("die_obligation") or "")]
+    return len(bad), (", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in bad).items())) or "none") + \
+        "; %d carry the DRC FAIL mark in the die_obligation column, %d only in the sweep result files (SIGNED-DRC-SWEEP2 / S81-DRC-SWEEP-RESULTS, fresh drc_truth real > 0 on the counted database; not a tally column)" % (len(marked), len(bad) - len(marked))
 
 
 _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-DRC-SWEEP2 row of that exact database (R56 C1)
@@ -582,10 +585,12 @@ def apply(rows, lanes):
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
     import routed_tier                                      # an alias-credited unit is judged against its own slot
     outlines = routed_tier.load_outlines(lanes)
+    outline_owed = {}
     for r in rows:
         said = outline_said(routed_tier, outlines, r)
         if said.startswith("MISMATCH") and r.get("stage1") == "yes":
-            r.update(stage1="no", blocker="OUTLINE " + said)
+            # OWNER 12-13: counted at stage 1 with a visible mark; the die still owes the plan row (die assembly needs the slot size)
+            outline_owed[(r["die"], r["unit"])] = "plan row owed: record %s" % said[len("MISMATCH "):].replace(", plan ", " vs plan ")
     owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
     pardef = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "PARAM-DEFAULT.tsv") if len(f) >= 3}
     fresh = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DRC-FRESH.tsv") if len(f) >= 3}
@@ -614,6 +619,8 @@ def apply(rows, lanes):
         if r["die"] == "S81" and r["unit"].startswith("col_") and r["unit"].split("__")[-1] in opens:       # COORD R36 MDRC-CORES: marks only, counted
             r["open_pins"] = "open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)"        # no figures until the two tests agree (COORD 12-10)
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
+        if not r["slot_fit"] and (r["die"], r["unit"]) in outline_owed:
+            r["slot_fit"] = "OUTLINE-OWED: " + outline_owed[(r["die"], r["unit"])]
         if r["slot_fit"].startswith("NOT-CHECKED"):                  # COORD 12-10: "slot not checked" is its own class, not a mismatch
             r["slot_unchecked"], r["slot_fit"] = r["slot_fit"], ""
         r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
@@ -624,6 +631,8 @@ def apply(rows, lanes):
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
         r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
+        if (r["die"], r["unit"]) in outline_owed and not r["die_obligation"]:
+            r["die_obligation"] = outline_owed[(r["die"], r["unit"])] + "; die assembly needs the slot size (OWNER 12-13)"
         r["param_default"] = pardef.get((r["die"], r["unit"]), "")
         try:
             r["router_drc"] = ("router DRC %g" % float(r.get("drc_router"))) if float(r.get("drc_router") or 0) > 0 else ""

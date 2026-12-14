@@ -189,3 +189,19 @@ def test_default_on_with_opt_out():
     assert 'os.environ.get("OT_FWDCLK_BALANCE", "1").strip() != "0"' in gp
     assert 'os.environ.get("OT_FWDCLK_BALANCE", "").strip() == "1"' not in gp
     assert "set lim [ot_fwb_knob OT_FWB_MAX 16]" in TCL.read_text()
+
+
+def test_rollback_after_padding_with_dont_touch_buffer_nets():
+    """GRT-TOOLING: c3x t1 (ODB-0375).  After padding the inserted nets are dont_touch; the BTerm sits on the last one; rollback must still restore."""
+    strict = MOCK.replace('disconnect { set ::st($o,net) "" }',
+                          'disconnect { if {$::st($o,net) ne "" && $::st($::st($o,net),dt)} { error "ODB-0375 Attempt to disconnect bterm of dont_touch net" }; set ::st($o,net) "" }')
+    assert strict != MOCK
+    out = tcl(strict + r"""
+set r [ot_fwb_insert $blk BUF A Y $r]
+set r [ot_fwb_insert $blk BUF A Y $r]
+foreach o [dict get $r made] { $o setDoNotTouch 1 }
+puts [ot_fwb_rollback $blk]
+puts [expr {[$bt getNet] eq $orig}]
+puts [$orig isDoNotTouch]
+""")
+    assert out == ["2", "1", "1"]

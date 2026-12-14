@@ -944,6 +944,9 @@ def check_m89_signals(P, R, max_msgs=40):
     """ruling 9.3: signals (partition pins, ft, die-top nets) only on <= M7; M8/M9 = die clock spine / reset / PG."""
     res = set(S.RESERVED_DIE_LAYERS)
     smax = lnum(S.SIGNAL_LAYER_MAX)
+    if S.is_stack13_die(P.layer_budget):       # q6d (OWNER 12-08 13-layer stack): die clock / reset / PG on M12-M13, block signal up to M9
+        res = set(P.layer_budget["die_layers"])
+        smax = lnum("M9")
     cnt = defaultdict(int)
     n = [0]
 
@@ -1646,7 +1649,8 @@ def check_clock_reset(P, R):
             x, y = ck["tap_um"]
             if not (0 <= x <= w and 0 <= y <= h):
                 R.err("clock", f"type {tn}: clock tap {x},{y} outside the outline", type=tn)
-            if ck.get("layer") and ck["layer"] not in die_l:
+            if ck.get("layer") and ck["layer"] not in die_l and not (
+                    S.is_stack13_die(P.layer_budget) and lnum(ck["layer"]) <= lnum(P.layer_budget["partition_signal_max"])):
                 R.err("clock", f"type {tn}: clock tap layer {ck['layer']} is not a die layer {sorted(die_l)}", type=tn)
             far = max(abs(x - a) + abs(y - b) for a in (0, w) for b in (0, h))
             ck_reach = min(RT.TABLE[n]["measured_um"] for n in S.RESERVED_DIE_LAYERS)   # clock wire: M8/M9 relay reach

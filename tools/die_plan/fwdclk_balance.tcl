@@ -205,6 +205,11 @@ proc ot_fwb_rollback {block} {
       $old rename $name
       if {[$old getName] ne $name} { error "cannot restore source net $name" }
     }
+    # GRT-TOOLING: after the padding loop the inserted nets are dont_touch and the BTerm sits on the LAST one; ODB-0375 "Attempt to disconnect
+    # bterm of dont_touch net" aborted the rollback (c3x t1: DPL-0033 in check_placement, then rollback failed).  Clear dont_touch on the net
+    # the BTerm is on before moving it back.
+    set cur [$bt getNet]
+    if {$cur ne "" && $cur ne "NULL"} { $cur setDoNotTouch 0 }
     $bt disconnect
     $bt connect $old
     $old setDoNotTouch $dt

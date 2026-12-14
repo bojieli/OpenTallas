@@ -214,6 +214,7 @@ def pick_record(cite, legacy=False):
     if not legacy:
         cands.sort(key=lambda c: c.get("generated") or "", reverse=True)                     # newest first (stable: ties keep the id order)
     cands.sort(key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES))
+    cands.sort(key=lambda c: "OUTLINE MISMATCH" in (c.get("reason") or ""))               # OWNER 12-13: a record at the plan slot size still beats one that owes a plan row
     return cands[0] if cands else {}
 
 
@@ -411,6 +412,11 @@ def change_rows(before, rows, lanes, stamp, items=()):
         if not why:
             gained = (r["stage1"], r["signed"]).count("yes") > (old.get("stage1"), old.get("signed")).count("yes")
             same = old.get("odb_sha256") == r.get("odb_sha256")
+            if gained and (r.get("slot_fit") or "").startswith("OUTLINE-OWED"):     # OPS-LANE 12-14 (COORD, review R56): a tool rule, not a hold lift
+                out.append("\t".join([stamp, r["die"], r["unit"], "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")),
+                                      "stage1 %s signed %s" % (r["stage1"], r["signed"]),
+                                      ("counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database %s" % r.get("odb_sha256", "")[:12])]))
+                continue
             why = (("hold or exclusion lifted on database %s" if same else "new record / database %s") % r.get("odb_sha256", "")[:12]) if gained else "no hold row on the earlier database %s: reason not recorded" % old.get("odb_sha256", "")[:12]
         out.append("\t".join([stamp, r["die"], r["unit"], "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")),
                               "stage1 %s signed %s" % (r["stage1"], r["signed"]), why.replace("\t", " ")[:240]]))
@@ -628,6 +634,27 @@ def evidence_scan_text(rows, lanes, stamp):
     return "\n".join(out) + "\n"
 
 
+def _tools_line():
+    """OPS-LANE 12-14 (COORD): the exact tool files that wrote this count; a hub-local patched copy carries its dir name"""
+    import hashlib
+    here = Path(__file__).resolve().parent
+    shas = ", ".join("%s %s" % (n, hashlib.sha256((here / n).read_bytes()).hexdigest()[:16]) for n in ("routed_tier.py", "stage1_tally.py", "tally_marks.py") if (here / n).is_file())
+    root = here.parent.parent.name
+    return "%s; %s" % (("patched hub-local copy " + root) if "tools-patched" in str(here) else "release " + root, shas)
+
+
+def _label_extra(rows, unscanned):
+    """OPS-LANE 12-14 (COORD, review R56 A4/A5/A7): the exact labels for three header gaps; text only, no count change"""
+    act = [r for r in rows if r["die"] != "HBM"]
+    blank = sum(1 for r in act if not (r.get("outline") or ""))
+    out = ["OUTLINE COLUMN (EXTRACTED): filled on %d of %d rows (private kit / private outline only); blank means the plan outline is not compared in this column (the OUTLINE MISMATCH hold is the blocker column), NOT outline verified" % (len(act) - blank, len(act))]
+    if any(r.get("unit") == "cbf_q00_s2" and r.get("stage1") == "yes" for r in act):
+        out.append("QC cbf_q00_s2 (EXTRACTED): counted at stage 1 on a hand-added outline row in DB-OUTLINE.tsv (record short_scan.die_um 1235.52 x 2531.52 vs plan 1952.64 x 3352.32) with real DRC markers; OUTLINE-OWED-LIKE, no count change")
+    if unscanned:
+        out.append("UNSCANNED %s (ESTIMATE of their short state): counted on record evidence (basis EVIDENCE), block-pin short scan not run; no count change" % unscanned)
+    return "\n".join(out)
+
+
 def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
@@ -638,13 +665,15 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
             "ALTERNATIVE SIGNED TOTALS (marks only, no count change): %d signed as counted (QC %d); %d if units with no alternative witness are withheld (QC %d); %d if every unit whose counter source failed is withheld (QC %d); %d if the %d signed units carrying a DRC FAIL mark (fresh drc_truth real markers) are withheld (EXTRACTED)\n"
-            "SIGNED WITH DRC FAIL (signed, counted with marks; the mark names real DRC markers from a fresh drc_truth; EXTRACTED from the die_obligation column; no count change): %d (%s)\n"
+            "SIGNED WITH DRC FAIL (signed, counted with marks; real DRC markers from a fresh drc_truth, by the die_obligation mark or by a sweep result file (split in the brackets); EXTRACTED; no count change): %d (%s)\n"
             "%s\n"
             "NO READBACK (die bays): %d counted records (units launched without a die-bay pre-check; counted with the mark until a read-back passes)\n"
             "LABELS (R43-75): signed / routed / clean routed = EXTRACTED (counter scan + export records + marks tables, this run); viewable / awaiting pack = EXTRACTED from the explorer snapshot, ESTIMATE for units not in the snapshot; block-pin short scan = EXTRACTED (sweep result files); per-unit hidden-pad and stale-pad marks = ESTIMATE unless the mark says unit-level check\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
+            "%s\n"
             "inputs: %s\n"
-            "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
+            "per-unit changes with reasons: COUNT-CHANGES.tsv\n"
+            "TOOLS (written by): %s\n") % (
                 run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 ("routed (viewable) %d, exported awaiting pack %d, not in the explorer snapshot %d" % (viewable["viewable"], viewable["awaiting"], viewable["unknown"])) if viewable else "viewable not computed",
                 tally_marks.clean_counts(act)[0], ("%d of %d" % proven + (", unscanned %s" % unscanned if unscanned else "")) if proven else "not computed",
@@ -652,7 +681,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
-                " ".join("%s=%s" % kv for kv in hashes.items()))
+                _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line())
 
 
 def held_note(lanes):

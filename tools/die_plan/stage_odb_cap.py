@@ -244,6 +244,9 @@ def is_early(name):
     return any(rx.match(name) for rx, _ in EARLY_RULES)
 
 
+_KEEP_LOGGED = set()
+
+
 def once(base, kit=None, dry=False, now=None, log=print, scan=open_procs, alive=lambda: True, ended=False):
     why = kept_by_env(kit or base)
     if why:
@@ -265,7 +268,17 @@ def once(base, kit=None, dry=False, now=None, log=print, scan=open_procs, alive=
             else:
                 os.unlink(p); done.append((p, size)); log("STAGE-CAP deleted %s %d" % (p, size))
         except OSError as e:
-            log("STAGE-CAP keep %s: %s" % (p, e))
+            # GRT-TOOLING: a file this uid cannot unlink (dir mode 755 from another uid, kv3_pv_v5n 4_1_cts.odb) was logged every poll, and the log became the kit's
+            # newest log: failure readers took it for the first blocker.  Log it once per (path, error); it is not a stage failure.
+            key = (p, getattr(e, "errno", None))
+            if key not in _KEEP_LOGGED:
+                _KEEP_LOGGED.add(key)
+                parent = os.path.dirname(p)
+                try:
+                    st = os.stat(parent); ctx = " [not a stage failure; uid %d, dir uid %d mode %o: space not capped; logged once]" % (os.getuid(), st.st_uid, st.st_mode & 0o7777)
+                except OSError:
+                    ctx = " [not a stage failure; logged once]"
+                log("STAGE-CAP keep %s: %s%s" % (p, e, ctx))
     if not dry:       # what the deletion rules do not remove yet (successor still being written): identical finish ODBs share one inode meanwhile
         for p, size in link_dups(base, now, files):
             log("STAGE-CAP linked %s (%d bytes shared)" % (p, size))

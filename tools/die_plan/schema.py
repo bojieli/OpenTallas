@@ -56,6 +56,35 @@ ASAP7_LAYERS = [
     dict(name="M8", dir="H", pitch_um=0.080, offset_um=0.040),
     dict(name="M9", dir="V", pitch_um=0.080, offset_um=0.040),
 ]
+# STACK13 die (OWNER 12-08 "ASAP7 plus four layers", tools/die_plan/stack13.py): M10 H / M11 V signal at 124 nm, M12 H / M13 V thick
+# 720 nm = die PG, die clock, die reset (no block signal on M12+).  Added to Plan.layers ONLY for a plan whose layer_budget.die_layers
+# names M12 or M13, so every pre-stack13 plan (q6c, formG ...) sees exactly ASAP7_LAYERS as before.
+STACK13_LAYERS = [
+    # M10 / M11 (124 nm signal, a listed exception) are in STACK13_SIGNAL_EXC and join Plan.layers only when the plan lists them.
+    dict(name="M12", dir="H", pitch_um=0.720, offset_um=0.360),
+    dict(name="M13", dir="V", pitch_um=0.720, offset_um=0.360),
+]
+
+
+STACK13_SIGNAL_EXC = [
+    dict(name="M10", dir="H", pitch_um=0.124, offset_um=0.062),
+    dict(name="M11", dir="V", pitch_um=0.124, offset_um=0.062),
+]
+
+
+def stack13_lists_layer(layer_budget, name):
+    """True when the plan's layer_budget names `name` anywhere (die_layers, ft_route_layers, partition_signal_max ...)"""
+    for v in (layer_budget or {}).values():
+        if v == name or (isinstance(v, (list, tuple)) and name in v):
+            return True
+    return False
+
+
+def is_stack13_die(layer_budget):
+    """True when the die infrastructure layers are M12 / M13 (the stack13 die)"""
+    return any(L in ("M12", "M13") for L in (layer_budget or {}).get("die_layers") or ())
+
+
 # M4-M9 (the pin layers) use SYMMETRIC tracks, offset = pitch / 2 (platform make_tracks: 0.012 / 0.016 / 0.116).  With
 # partition origins and outlines on the die lattice (GRID_UM, a multiple of every pitch), a track at offset + k*p in the
 # type frame lands on a die track for R0, MX, MY and R180 instances alike (h - (p/2 + k p) = p/2 + (h/p - k - 1) p),
@@ -103,7 +132,7 @@ _rect = {"type": "array", "items": _num, "minItems": 4, "maxItems": 4}
 _name = {"type": "string", "minLength": 1}
 _early_late = {"type": "object", "required": ["early", "late"], "additionalProperties": False,
                "properties": {"early": {"type": "number", "minimum": 0}, "late": {"type": "number", "minimum": 0}}}
-_layer = {"type": "string", "pattern": "^M[1-9]$"}
+_layer = {"type": "string", "pattern": "^M([1-9]|1[0-3])$"}   # M10-M13: stack13 die (OWNER 12-08), see STACK13_LAYERS
 # C-DIECLOCK-TRUNK-UNPINNED: one plan-relative file of the die clock tree of record, pinned by sha12 (sha256 hex, first 12)
 _tor_file = {"type": "object", "additionalProperties": False, "required": ["path", "sha12"],
              "properties": {"path": {"type": "string", "minLength": 1}, "sha12": {"type": "string", "pattern": "^[0-9a-f]{12}$"}}}
@@ -3191,6 +3220,12 @@ class Plan:
         self.rep_um = float(d.get("rep_um", 450.0))
         self.grid = float(d.get("grid_um", GRID_UM))
         self.layers = {L["name"]: L for L in d.get("layers", ASAP7_LAYERS)}
+        if is_stack13_die(d.get("layer_budget")):
+            for L in STACK13_LAYERS:
+                self.layers.setdefault(L["name"], L)
+            for L in STACK13_SIGNAL_EXC:        # the lattice / pitch checks see M10/M11 only if the plan uses them
+                if stack13_lists_layer(d.get("layer_budget"), L["name"]):
+                    self.layers.setdefault(L["name"], L)
         _org = (d.get("pg") or {}).get("pin_band_origins_um")
         if _org:        # GENBUG: opt-in extra stripe-band phases for the face-pin spreader (copy: ASAP7_LAYERS is shared)
             self.layers = {n: (dict(L, pg_origins=tuple(float(o) for o in _org)) if n in PART_PG_BANDS else L) for n, L in self.layers.items()}

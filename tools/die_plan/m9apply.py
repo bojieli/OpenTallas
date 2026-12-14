@@ -72,6 +72,6 @@ if "--launch" in sys.argv:
     start = "grt" if have("4_cts") else "cts" if have("3_place") else "place"
     for f in glob.glob(K + "/FAIL_*") + (glob.glob(B + "/5_*") + glob.glob(B + "/6_*")):
         os.remove(f)
-    r = subprocess.run(["python3", "-I", RT + "/tools/autopilot/stage1_resume.py", K, "--from", start, "--mem", "64", "--threads", "12", "--launch"], capture_output=True, text=True, timeout=900, cwd=os.path.dirname(K))
+    r = subprocess.run(["python3", "-I", RT + "/tools/autopilot/stage1_resume.py", K, "--from", start, "--mem", "64", "--threads", "12", "--priority", "none", "--launch"], capture_output=True, text=True, timeout=900, cwd=os.path.dirname(K))
     m = re.search(r"queued ot-run client pid \d+|REFUSE.*", r.stdout)
     print("launch", start, os.path.basename(K), m.group(0) if m else (r.stdout + r.stderr)[-200:])

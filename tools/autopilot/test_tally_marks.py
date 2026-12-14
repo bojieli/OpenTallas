@@ -214,13 +214,14 @@ def test_an_outline_that_is_not_the_slot_is_refused(tmp_path):                  
     (tmp_path / "DB-OUTLINE.tsv").write_text("%s\t1918.08\t2039.04\tx\n%s\t1512\t1278.72\tx\n" % (A, B))
     (tmp_path / "OUTLINE-AGREED.tsv").write_text("KV\thgi\t1494.72\t1520.64\tagreed\n")
     o = T.load_outlines(tmp_path)
-    for el, db, routed in (("leaf__t3", A, False), ("leaf__t3", B, True), ("leaf__t3", "c" * 64, False), ("no_slot", A, True)):
+    for el, db, routed in (("leaf__t3", A, True), ("leaf__t3", B, True), ("leaf__t3", "c" * 64, False), ("no_slot", A, True)):
         res = dict(die="s81", element=el, odb_sha256=db, routed=True, signed_off=False)
         T.drop_wrong_outline(res, {}, o)
         assert res["routed"] is routed, (el, db[:1])
     assert T.outline_verdict(o, "KV", "hgi_v1", "d" * 64, [1494.72, 1520.64]) == ""
     rows = M.apply([row("leaf__t3", die="S81", odb_sha256=A)], tmp_path)
-    assert rows[0]["stage1"] == "no" and rows[0]["blocker"].startswith("OUTLINE MISMATCH")
+    assert rows[0]["stage1"] == "yes" and rows[0]["slot_fit"].startswith("OUTLINE-OWED: plan row owed: record 1918.08x2039.04 vs plan 1512x1278.72")
+    assert "plan row owed" in rows[0]["die_obligation"] and not rows[0].get("blocker")           # OWNER 12-13: counted, marked, still owed
 
 
 def test_a_die_lane_keepout_finding_marks_the_database(tmp_path):                     # COORD 12-08: HEAD hd_tile
@@ -303,7 +304,7 @@ def test_drc_fail_signed_units_are_counted_apart():
     rows = [dict(die="QC", stage1="yes", signed="yes", die_obligation="DRC FAIL: 8 real markers (fresh drc_truth)"),
             dict(die="QC", stage1="yes", signed="yes", die_obligation=""),
             dict(die="KV", stage1="yes", signed="no", die_obligation="DRC FAIL: 1")]
-    assert M.drc_fail_alt(rows) == (1, 1) and M.drc_fail_line(rows) == (1, "QC 1")
+    assert M.drc_fail_alt(rows) == (1, 1) and (M.drc_fail_line(rows)[0], M.drc_fail_line(rows)[1].split(";")[0]) == (1, "QC 1")
 
 
 def test_three_number_table_per_die_and_drc_three_way():
@@ -340,7 +341,7 @@ def test_one_drc_fail_set_and_db_gone_and_headline_counts():
     rows = [dict(base, die="QC", unit="q1", odb_sha256=sha("a")), dict(base, die="QC", unit="q2", odb_sha256=sha("b")),
             dict(base, die="S81", unit="u_gone", odb_sha256=sha("c")), dict(base, die="S81", unit="s2", die_obligation="DIE-PAD-HITS 5 pg")]
     assert M.drc_counts(rows) == (1, 2, 1)
-    assert M.drc_fail_alt(rows) == (3, 1) and M.drc_fail_line(rows) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
+    assert M.drc_fail_alt(rows) == (3, 1) and (M.drc_fail_line(rows)[0], M.drc_fail_line(rows)[1].split(";")[0]) == (1, "QC 1")      # strict total = signed - fail = the table's DRC number
     assert [r["unit"] for r in rows if M.db_gone(r)] == ["u_gone"] and len(M.current_gate_routed(rows)) == 3
     M._SWEEP.clear(); M._GONE.clear()
 
