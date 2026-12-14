@@ -1,0 +1,1 @@
+- 2026-12-14 01:19 PST DONE [HEAD-T4KIT] ot-run oth-ubuntu-2734065-1797239683 on mighty-parakeet: rc=0 after 271 s, ended 09:19:10, log /srv/opentallas-scratch2/claude/HEAD-T4KIT/kit2504/run1.otrun.log, cmd: --mem 80 --dir /srv/opentallas-scratch2/claude/HEAD-T4KIT --hosts epyc13 -- bash /srv/opentallas-scratch2/claude/HEAD-T4KIT/scripts/run1.sh
