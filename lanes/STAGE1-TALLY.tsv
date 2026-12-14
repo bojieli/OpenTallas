@@ -1,4 +1,4 @@
-# 2026-12-14 01:16 tools/autopilot/stage1_tally.py
+# 2026-12-14 01:21 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					cts	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -792,7 +792,7 @@ KV	kv3_pv_v5n	type	no		no					grt	UNCENSUSED/HELD	KV-PV
 KV	kv3_pv_v5ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v6	type	no		no					place	DEAD-AGAIN-0137UTC-LATCH-TABLE-KV-LANE	KV-PV																		
 KV	kv3_pv_v6e	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v6n	type	no		no					route	UNCENSUSED/HELD	KV-PV																		
+KV	kv3_pv_v6n	type	yes	EVIDENCE	no		dd8074e63b67b9e13a7e247d0ec983486e86580ce52ba91fc436823ea6215a87	999661e59eef2733ba8a29d1200f01772d32c8c6a1e6dc30fb2b223fd18731cf	75.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 75							
 KV	kv3_pv_v6ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v7	type	no		no					route	UNCENSUSED/RUNNING	KV-PV																		
 KV	kv3_pv_v7e	type	no		no					route	UNCENSUSED/HELD	KV-PV																		

@@ -186,3 +186,4 @@ Plan sha256 050f19c420aff7446769043e511014328fc69e44858c138614925b5020073978 (pl
 - hub_Wi place disk 09:04 UTC: kitwork_hubWi 5208 MB, epyc10 scratch2 free 537 GB, container live=1, last log 3_5_place_dp.tmp.log
 - hub_Wi place disk 09:09 UTC: kitwork_hubWi 5209 MB, epyc10 scratch2 free 540 GB, container live=1, last log 3_5_place_dp.tmp.log
 - hub_Wi place disk 09:14 UTC: kitwork_hubWi 6524 MB, epyc10 scratch2 free 537 GB, container live=1, last log 3_5_place_dp.log
+- hub_Wi place disk 09:19 UTC: kitwork_hubWi 6524 MB, epyc10 scratch2 free 535 GB, container live=0, last log 3_5_place_dp.log

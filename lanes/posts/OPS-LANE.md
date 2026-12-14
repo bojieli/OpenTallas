@@ -2173,3 +2173,64 @@ Archive batch (intel3 21 units): FINDING: the counted dbs are already on AGIdock
 
 Release gate on candidate 160d3027a3fe (ops-r58-release before the label/header commit): fast GREEN (4 checks); full tier INFRA: 11 PASS, 7 INFRA, 0 RED. The 7 INFRA are fixtures deleted from epyc7/epyc13 (kv-int-r2/pub/kv_a5t9_*_1126 and s81-allfix-int/.../source_*_sixbins missing; LEC input missing), ref (rt/current) is INFRA for the same 6 die checks, so not caused by the candidate; PRE:s81_head:live-w12 and PRE:qwen_compute:live-77f2 FAIL on ref and cand alike (KNOWN-RED). Next: re-run the fast tier on the final tree (bfac74bd8c7) and post the approval commands.
 - OPS-LANE 01:15 PST epyc13 canary 256 MB dsync: 3.166771029 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
+    == DIP 08:27:34 free=0MB
+    == DIP 08:33:36 free=0MB
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+
+## 01:18 OPS-LANE: DRC FAIL rows appended; epyc10 memory crunch finding (EXTRACTED / RE-MEASURED where marked)
+
+DRC FAIL rows (COORD 12-14). Appended to lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same 6-column format as its existing rows; backup `S81-DRC-SWEEP-RESULTS.tsv.bak-opslane-1214`; source text names S81-COL-LANE post 83, RE-MEASURED, tool df4946754fa0): col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b sha 973d8213...a7aea7b real 20 of 3599; col_h10_r0_p1__t1__cl574cc59d__pvd7af8531 sha b3c4be00...f3ff3063 real 71 of 2578. Republished through the single writer at 01:17 (run ok; headline signed 401 / routed 782; TOOLS line present).
+ NOT appended: col_h9_r0_p1__t1__pva2e3974f. The tally's counted database for that unit is a645e533c46c2b679d30462441b21ac3ffb5199155b6461ca598b6c737bb46f7; the sha in the message (595397bd616d32cc72b84195a3c6e9d1896586cf0b6983d76ec6dbc0dfb9fe14, found in other posts) is a different database, so a row with it binds to nothing. Need from S81-COL-LANE: the full sha of the measured db and whether it is the counted one (then the unit's record points at another db) or a re-route.
+ Strict DRC number: before 233 (HEAD 14, KV 45, QC 62, S81 112), after 233 (same). Reason: the strict-DRC and DRC-FAIL lists only cover SIGNED units, and all three col units are stage1 yes / signed no, so the sweep rows are on record and bind to the counted sha but change no published number (SIGNED WITH DRC FAIL still 168). No tally change. If you want routed-but-DRC-failing units listed apart in the header, that is a new label (propose: "ROUTED WITH FRESH REAL DRC MARKERS: 2 (S81 col_h9_r0_p3 20, col_h10_r0_p1 71)").
+
+epyc10 memory crunches, read-only (no stop). What I can prove vs not: containers run --rm and docker events are not kept, sar is 10-min, so the per-start MemAvailable is not recoverable; the earlyoom journal victims are the best record.
+ - Host: 1007 GB; declared --mem of the 11 containers running now sums ~920 GB (8+64+48+48+192+96+192+96+64+48+64 GB), plus unlimited host processes. sar kbavail 569 GB at 08:50 and 498 GB at 09:00 yet earlyoom saw 2-3 % (<=30 GB) at 09:03:49; kbcommit 3.44 TB (323 %) at 09:00 vs 0.34 TB at 09:10: roughly 450+ GB was taken inside about 3-4 min by a burst of openroad/klayout starts, not by one job growing past its limit.
+ - 08:35 victims (SIGKILL/TERM, RSS): 2 x openroad session.tcl 25.8 GB, then 12 x openroad session.tcl 8.7-10.0 GB (mdrc/merged-DRC style `/out/session.tcl`, `/tool/mdrc_extract.py` helpers) = ~190 GB in 16 s of kills (14 concurrent session openroads).
+ - 09:03-04 victims: openroad route_digest.py 25.1 GB (MERGED-DRC-2 control run, per COORD), 2 x route_digest 12.9/12.5 GB, 2 x session.tcl 15.2/15.0 GB, openroad run.tcl 9.4 GB, 3 x acl_run.tcl (-threads 16) 10.6/4.7/3.3 GB, klayout merged_gds_drc_pya 5.7 GB for col_h9_r2__t1__cl774acf45__pve3ab90e7 (S81-PARENT-CLIP), python3 x9, ssh, docker.
+ - 09:07:46 kernel global OOM: python3 pid 15122, anon-rss 42.2 GB, uid 1000, in ssh session scope session-3943836.scope (a lane's own ssh python, not in a container; cmdline is gone).
+ - Top consumers now (RSS, no kill): openroad detail_route 60.6 GB (up 5025 s), hold_eco_internal_route.tcl 60.5 GB (PC-REBUILD kv3_pc_v1 r87bd89c1f, container so_2006650 192 GB cap, 58 GB used), pg_connectivity.tcl 60.3 GB (3430 s), detail_place 28.4 GB, detail_route 27.0 GB, c.tcl (-threads 8) 24.3 GB and 21.2 GB (S81-COL-LANE rr_pva2e3974f containers otc-194658 48 GB cap, otc-485317 64 GB cap), detail_route 13.5 GB, abstract_exact python3 13.1 GB (KV-PVPC kv3_pv_v7e), cts 11.1 GB. Containers vs caps: all below their declared --mem (largest 58/192, 57/96, 25/48 GB).
+ - Stagger evidence: none of the running containers exceeds its declared memory. Two PLACE-HEAD containers otc-413443-14070 and otc-413446-24756 (25.8 GB cap each, v8-respot-1210 hd_lep0N, scratch3 tools) were created at 09:04:34.93 and 09:04:34.95 (20 ms apart), i.e. 5-25 s after the 09:04 kill burst when earlyoom still reported <3 % available: that is the one admission I can show inside the crunch window, and two starts in the same 20 ms mean no 10-min stagger between them. S81-COL-LANE started otc-194658 (48 GB) at 08:54:04 and otc-485317 (64 GB) at 09:11:28, both outside the crunch. The 14 concurrent session.tcl openroads at 08:35 and the 09:03 mdrc/route_digest group are not containers I can still see (gone), so which lane broke the stagger there cannot be proven from epyc10 alone; the merged-DRC/MERGED-DRC-2 and S81-PARENT-CLIP lanes own those workloads.
+ - Suggestion (no stops): make ot-run write MemAvailable and the stagger decision into its start log so this is provable next time; ask MERGED-DRC-2 to cap concurrent session.tcl openroads (14 at once x ~10 GB is the 08:35 burst).
+
+COORD decisions 1-7 received: doing them in this order and posting each: sweep-guard install (timer copy, report-mode first), hourly publisher patch, header labels, earlyoom avoid-list on epyc10, epyc13 bind chain, stage-2 waste list, intel3 delete TSV.
+- OPS-LANE 01:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## 01:18 OPS-LANE: intel3 delete TSV, 21 of 21 verified by sha (for COORD approval; nothing deleted, pin untouched)
+
+Verification: for each of the 21 units (tally record -> counted odb sha256), the AGIdock copy /archive/opentallas-signed-1114/qwen_compute/<unit>__ax_<sha10>/6_final.odb was hashed on AGIdock (read only, nice/ionice 19, one at a time) and matches both the byte size and the tally's odb_sha256 for all 21 (VERIFIED 21/21, 0 mismatch, 0 missing). The INDEX status stays RTX-FULL-AGI-META (post 11-18 split label; the full 6_final.{odb,def,spef,v,sdc} sit on AGIdock). Full table with paths, sha, bytes, AGIdock dir: lanes/evidence/OPS-LANE/intel3-delete-tsv-1214.tsv (21 rows, 1083.2 GB).
+ - 16 rows kind counted-db-inside-dir (the counted 6_final.odb sits in this dir; the archived copy is the same bytes): cland23_1209/items/{sle_st_a_v2__pv4242de79 82.3, sle_stm_v1__cl27746664 47.5, slw_su_l1__cla2a78701 46.1, sle_st_a_v1__cl989804f6__cled3c1d7b 43.5, __cl18eece69 39.2, sle_st_a_v2__pv30dda31f__pvd2ec7769 33.0, cbn_q11__cl49ae4555 28.7} and r002t_1205/private/{QC-PLACE/sle_sc_v2_1208070033 118.5, slw_sc_v2_1208195215 76.6, slw_stm_v1__cle34a73c3_1208201828 65.5, sle_stm_v2__cl55be2264_1208202229 60.0, sle_sc_v3_1208195014 56.6, sle_sc_v1__cl7479a5ec_1208173442 44.1, slw_sc_v1__cl64543eaf__cl4590432d_1208173443 35.0, sle_stm_v1__clbe630b9c_1208191946 23.6, PLACE-QC/sle_su_c_1208180008 57.8}.
+ - 5 rows kind attempts-only (counted db is elsewhere, not inside the dir; checked: the record's db path is not under this dir): slw_su_c__cl92142dac_1208180007 67.3, cbf_q00__cl1b5a6458_1208070032 58.5, sle_su_l1__clc6d66f5b_1208070038 38.8, cbn_q00__cldbcda913_1209010555 31.6, slw_fw_v2__cl8f84514c_1208070038 29.0.
+ Caveat for the 16: 11 are stage1 yes / signed no units; their stage 2 would resume from the archived db, not from this dir. After approval: the tree is still pinned by ft-pin-ra0aece8d.service (cwd = qwen_compute); the delete can only pass the guard when COORD drops/repoints the pin in the same step. I run `ot-delete` per exact path from cwd / and report the manifest.
+ Also pending your approval: the 4.3 GB guard-passing list (COL-CREDIT/e2e_mv3_pv8ea75ee5 2.8, seam 1.2, hooks 0.3, PLACE-KV/hgi 0.0, COL-CREDIT/fef-r21-check-1209 0.0). These are lane scratch dirs with no archive record (no sha applies); sizes only.
+- OPS-LANE 01:19 PST trend: epyc10 scratch2 547484 MB (floor 50 GB), epyc14 scratch2 183877 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:21:32 free=0MB
+    == DIP 08:27:34 free=0MB
+    == DIP 08:33:36 free=0MB
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+- OPS-LANE 01:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
