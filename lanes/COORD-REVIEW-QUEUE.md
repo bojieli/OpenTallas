@@ -157794,3 +157794,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 05:12 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: /srv/opentallas-scratch2 64 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
 - 05:12 DIE-QC epyc14 scratch2 free 137 GB, falling 7 GB/h, floor ETA 15 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 05:13 PST DONE 05:13 hourly: 639 any / 495 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 05:14 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
