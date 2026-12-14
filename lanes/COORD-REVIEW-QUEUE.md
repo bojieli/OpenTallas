@@ -155490,3 +155490,34 @@ Corrected fixes (primary = geometry; horizontal tracks scale with height, vertic
 - OPS-LANE 23:22 PST trend: epyc10 scratch2 719628 MB (floor 50 GB), epyc14 scratch2 192602 MB (floor 150 GB).
 - OPS-LANE 23:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-13 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/ot_s81sl_kv_leaf__t5 signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record ot_s81sl_kv_leaf__t5: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+## C. LAYER CAP CENSUS (COORD request: MAX_ROUTING_LAYER / OT_CONS_SIGNAL_MAX per kit). Labels: config.mk values EXTRACTED today from the kits listed (18 kits read, not every open unit); grt = 5_1_grt.log GRT-0021 where present.
+| unit | die | kit config.mk cap (MAX_ROUTING_LAYER / OT_CONS_SIGNAL_MAX) | source of the cap | GRT overflow (stop) |
+|---|---|---|---|---|
+| ot_s81sl_leaf__t8 (mergeIK, intel3) | S81 | M8 / M8, GRT-0021 Max routing layer M8 | plan generator default (kit_env_provenance: wave spec event-b6a3..t8, plan plan_s81_formG2g_nonsvc_1203, wave_env OT_CONS_MAX_LAYER=M9 + OT_GEN_M8_GRANT=1 but cap stays M8; no m9apply) | 59127 OVER-MACRO (CAPPED BELOW M9) |
+| ot_s81sl_leaf__t7 (cornerFP, intel3) | S81 | M8 / M8, GRT-0021 M8 | same (leaf2 family: bxCW, cornerFP, mergeIK, vniCU kits all M8/M8) | 1522 OPEN-HOTSPOT (CAPPED) |
+| ot_s81sl_leaf__t6 (q6c kit_t6a, epyc9) | S81 | M8 / M8 | S81-LANE private-spec kit, wave_env OT_CONS_MAX_LAYER=M9 + OT_GEN_M8_GRANT=1, rt b6293a1cd67e; cap M8 | 7604 OPEN-HOTSPOT (CAPPED) |
+| svc_lo_dsdv_svc_rs__t7 (rowt7, epyc8) | S81 | M8 / (no OT_CONS_SIGNAL_MAX line) | private-spec S81-SVC-PLANROWS, plan_t7band.json, only OT_GEN_M8_GRANT=1 in env; no m9apply | 44998 NOT-CONGESTED (CAPPED) |
+| ot_s81sl_leaf__t72 (gap72, epyc10) | S81 | M9 / M9 | Codex-visual kit patched to M9 (no provenance file) | 65295 |
+| ot_s81sl_leaf__t29 (gap/M, epyc9) | S81 | M9 / M9 | same, patched | 8629 |
+| svc_hi_dsdv_svc_rs__t6 (dens_t6) | S81 | M9 / (none), GRT-0021 M9 | wave kit, wave_env OT_GEN_M8_GRANT=1; M9 reached | 48401 |
+| svc_hi_dsdv_svc_rs__t5_att, t3 (T3W), iq t1, lepw_mus t1, c1x t7, svc_lo t4, pvso_entry C2 | S81 | M9 (pvso_entry C2 GRT-0021 M8? see note) | config.mk M9 for all except note | per section A |
+| kv3_pv_v4ne, v4n, v2ne | KV | M9 | KV config.mk M9 | 50743 / 4642 / 46798 |
+Note: pvso_entry C2 config.mk read M9 but its grt log (intel3 .../entry/C2) not separately verified; intel3 cornerFP and mergeIK logs say M8.
+## D. Where the cap is set
+1. Generator default: tools/die_plan/gen_phys.py line 2747 writes MAX_ROUTING_LAYER = P.type_top_layer(tn) = layer_budget.partition_signal_max (schema.py DEFAULT_LAYER_BUDGET partition_signal_max M7) raised only by face_layers (M8 faces, schema.type_top_layer). So a plain gen kit is M7/M8, never M9.
+2. M9 is added AFTER generation by a post-patch: lanes/evidence/S81-DSDV/tools/m9apply.py (OWNER 12-07 signals M2-M9) rewrites config.mk MAX_ROUTING_LAYER and OT_CONS_SIGNAL_MAX to M9 and removes die M8/M9 obstructions (m9stack.tcl). Kits that did not go through it keep M8. OT_CONS_SIGNAL_MAX is not present in the repo main tree (grep over tools/physical found only m9apply/prep/m12b scripts on the hub evidence dir); it is written into config.mk by the kit generator in rt (scratch3, not read).
+3. kit_wave: wave_env OT_CONS_MAX_LAYER=M9 is present in the t6/t8 kits but did NOT change the M8 cap: that variable is not honoured for MAX_ROUTING_LAYER (EXTRACTED: kit says M9 in env, M8 in config.mk and GRT-0021). OT_GEN_M8_GRANT=1 only enables the per-type M8 leftover grant (m8_grant.py), not M9.
+4. KV: physical/die_plan/qwen_kvsys/cores/harden/gen_core_kit_kv.py:1836 uses recipe sigmax (recipes_kv.json: 1x M5, 4x M7; argparse default M5). The pv kits read were M9, so they were patched too, not generated at M9.
+5. S81 leaf/svc/dsdv: NOT all M8: t6/t7/t8 leaf and svc_lo t7 are M8; leaf t72/t29, svc_hi t6/t3/t5_att, dsdv iq/lepw/c1x t7, svc_lo t4 read M9. Other open units not read.
+Next actions: add a G0 gate failing any new kit with MAX_ROUTING_LAYER < M9 (read config.mk and GRT-0021); make the generator (not post-patch) emit M9 for S81 and KV; rerun t6/t7/t8/svc_lo t7 with M9 before any floorplan growth (their overflow was measured with M8 only: owner rule M2-M9 not satisfied). Do not count the M8 overflow numbers as M9 evidence.
+- OPS-LANE 23:25 PST epyc13 canary 256 MB dsync: 2.592681075 s
+- 2026-12-13 23:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 137G; epyc14 98% 189G; epyc9 97% 241G; epyc10 91% 702G; epyc7 99% 144G; intel3100% 0;
+# UNIT-FAIL 2026-12-13 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
