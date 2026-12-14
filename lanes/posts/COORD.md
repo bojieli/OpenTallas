@@ -5570,3 +5570,4 @@
 - 2026-12-13 20:30 PST FLEET epyc8 disk 20:30 PST: 99% used, 140 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 20:30 PST FLEET epyc14 scratch2 free 148 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 20:30 PST FLEET bigproc epyc7 20:30 PST: POOL parent pid 508161 has 36 'python3' workers outside ot-run; parent cmd: /usr/bin/python3 -I -B /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/plan_gate_pre.py check --tree /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/src --p (outside ot-run; reported only, nothing stopped)
+- 2026-12-13 20:34 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.01; load 17.80
