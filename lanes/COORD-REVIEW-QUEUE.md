@@ -158065,3 +158065,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 07:00 PST AUTO-EXPORT qwen_kvsys/kv3_pc_v3 (spool epyc9:/srv/opentallas-scratch2/claude/KV-PC/pc_v3_armD/work/gen/kv3_pc_v3/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc_v3__ax_0bc45d3340 (full record rtx-pro, metadata+display AGIdock), ODB sha 0bc45d334094, record 56f7ad8f996f, TT None FF None, INDEX rows on both
 - 2026-12-14 07:00 PST FLEET epyc8 disk 07:00 PST: 100% used, 44 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 07:00 PST FLEET epyc14 scratch2 free 105 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 07:00 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 07:00 PST PLATEAU-ACT [PLATEAU-ACT -> KV-PVPC, KV-LANE; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): kv3_pv_v4e epyc10 dpkit-kv3_pv_v4e-2874640: DRT DEAD (90 violations, best fell 0.0 % (< 5 %) over the last 23 iterations (3.0 h)), job 7.1 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7d35/kv3_pv_v4e/work/gen/kv3_pv_v4e/run/results/asap7/dp_kv3_pv_v4e/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
