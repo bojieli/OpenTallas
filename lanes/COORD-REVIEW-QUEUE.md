@@ -154981,3 +154981,4 @@ epyc10: oth-ubuntu-1105264-1797150859.scope,oth-ubuntu-117963-1796613006.scope,o
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- 2026-12-13 22:25 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1042365-1797229229 on civil-redfish: rc=1 after 295 s, ended 06:25:16, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qkd_hr_core_order/run.log, cmd: --die --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qkd_hr_core_order -- python3 -I /srv/opent | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 507 class_a 396 class_b 0 real 17 odb 0cfa3044f7d8 | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/089f41bea057 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-1042365-1797229229 after 1 s ./run.log: ot-heavy
