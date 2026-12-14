@@ -213,6 +213,63 @@ class Hooks(unittest.TestCase):
         self.assertEqual(eff["X_TCL"]["value"], "/work/a.tcl")
 
 
+TAPNET = """module m (clk);
+  DFFHQNx1_ASAP7_75t_R \\u_bound.u_pd3_x_p_2_512_pvg2_p3_67_sg0.r[0]$_DFF_P_  (.CLK(clk),
+    .QN(n1));
+  DFFHQNx1_ASAP7_75t_R \\u_bound.u_pd3_x_p_2_513_pvg2_p3_67_sg0.r[0]$_DFF_P_  (.CLK(clk),
+    .QN(n2));
+  DFFHQNx1_ASAP7_75t_R \\u_bound.other.r[0]$_DFF_P_  (.CLK(clk),
+    .QN(n3));
+  BUFx2_ASAP7_75t_R \\u_bound.u_pd3_x_p_2_514_pvg2_p3_67_sg0.q  (.A(a));
+endmodule
+"""
+BAD_RE = "(u_pd3_x_p_2)_(?:51[2-9]|5[2-9][0-9])_pvg2_p3_67_sg0[/.]q"
+GOOD_RE = "(u_pd3_x_p_2)_(?:51[2-9]|5[2-9][0-9])_pvg2_p3_67_sg0[/.](?:q|r)[^A-Za-z0-9_]"
+
+
+class TapGroups(unittest.TestCase):
+    def go(self, rx, fixed="u_pd3_x_p_2:clk_t109", extra=""):
+        d = kit({"config.mk": "export OT_TAP_GROUP_RE = %s\nexport OT_TAP_GROUP_FIXED = %s\n%s" % (rx, fixed, extra),
+                 "1_synth_odb.v": TAPNET})
+        return K.tap_groups(d)
+
+    def test_failing_regex_gives_zero_groups(self):
+        err, info = self.go(BAD_RE)
+        self.assertEqual(info["groups"], 0)
+        self.assertTrue(any("0 groups" in e for e in err))
+        self.assertTrue(any("has no sinks: u_pd3_x_p_2" in e for e in err))
+
+    def test_fixed_regex_passes_only_sequential_cells(self):
+        err, info = self.go(GOOD_RE)
+        self.assertEqual(err, [])
+        self.assertEqual((info["groups"], info["grouped_sinks"], info["sequential_cells"]), (1, 2, 3))   # BUF .q is not a sink
+
+    def test_fixed_key_must_equal_captured_key(self):
+        err, _ = self.go(GOOD_RE, fixed="u_pd3_x_p_3:clk_t1")
+        self.assertIn("has no sinks: u_pd3_x_p_3", err[0])
+
+    def test_plain_only_spelling_is_flagged(self):
+        rx = "(u_pd3_x_p_2)_5[0-9]+_pvg2_p3_67_sg0[.]r[[]0[]]"       # matches r[0] but not the odb spelling r\\[0\\]
+        err, info = self.go(rx)
+        self.assertTrue(err and "unescaped spelling only" in err[0], err)
+
+    def test_misc_failures(self):
+        self.assertIn("compile", self.go("(unclosed")[0][0])
+        self.assertIn("no capture group", self.go("u_pd3")[0][0])
+        self.assertIn("without OT_TAP_GROUP_RE", K.tap_groups(kit({"config.mk": "export OT_TAP_GROUP_FIXED = a:b\n"}))[0][0])
+        self.assertFalse(K.tap_groups(kit({"config.mk": "export X = 1\n"}))[1]["applies"])
+        self.assertIn("missing", K.tap_groups(kit({"config.mk": "export OT_TAP_GROUP_RE = (a)\n"}))[0][0])
+
+    def test_reset_split_key_needs_fixed_port(self):
+        err, _ = self.go(GOOD_RE, extra="export OT_TAP_FIXED_BEFORE_RESET_SPLIT = zzz\n")
+        self.assertIn("zzz", err[0])
+
+    def test_in_all(self):
+        d = kit({"config.mk": "export OT_TAP_GROUP_RE = %s\nexport OT_TAP_GROUP_FIXED = u_pd3_x_p_2:t\n" % BAD_RE, "1_synth_odb.v": TAPNET})
+        self.assertEqual(K.check_kit(d)["tap_groups"]["verdict"], "FAIL")
+        self.assertEqual(K.main(["tap-groups", str(d)]), 1)
+
+
 class Driver(unittest.TestCase):
     def test_all_and_exit_code(self):
         d = kit({"config.mk": CFG + S81, "freeze.json": json.dumps({"outline_um": [2160.0, 1520.64]}), "istations.tcl": ISTA})

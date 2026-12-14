@@ -18,12 +18,17 @@ same shape as tools/die_plan/kit_contract.py checks, so one line in kit_contract
              class: hub_C / sys_c kit 2160 wide vs plan 4320; S81 q6c outline.
   mem        declared container memory vs measured step peak                        (--step, --mem, DIE_AREA)
              class: hg_v1p2 3_5 killed at the 16 GB cap (measured 16.77 GB), v1n GRT 91 GB peak.
+  tap-groups OT_TAP_GROUP_RE / OT_TAP_GROUP_FIXED vs netlist sequential cell names      (config.mk, 1_synth_odb.v)
+             same rule as clock_taps.tcl (unanchored regexp per sink instance name, capture 1 = key; every FIXED key must
+             own >= 1 sink).  class: kv3_pv_v6 CTS stop, regex tail `_sg0[/.]q` vs netlist `_sg0.r[0]$_DFF_P_` -> 0 groups.
   hooks      config.mk assignments that REPLACE an earlier *_TCL / *_SDC hook without chaining it
              class: S81 col line 45 PRE_DETAIL_PLACE_TCL = pre_dp_hotblk.tcl wiped by `override` on line 179 (blockage
              never removed -> detail place and route failures).  Chain files (`source x.tcl`) are followed.
 
   kv_static_precheck.py all KIT [--step 3_5|5_1_grt|5_2_route --mem GB] [--plan-outline WxH] [--netlist F] [--json OUT]
   kv_static_precheck.py {stations|latch|die-area|mem|hooks} KIT ...
+Lane call order: RIGHT AFTER SYNTH (netlist 1_synth_odb.v exists) run `all KIT --step ... --mem ...`: latch and tap-groups
+need the netlist; stations / die-area / hooks / mem can run earlier, at kit generation.
 Exit 0 = no FAIL (WARN allowed), 1 = FAIL.  Pre-launch use: run `all` right after kit generation (before synth for
 stations/die-area/hooks/mem; after synth for latch) and again before any resume that changes the declared memory.
 """
@@ -370,6 +375,71 @@ def mem(kit, step, declared_gb, dims=None):
     return [], info
 
 
+# ---------------------------------------------------------------- tap groups
+SEQ_MASTER = re.compile(r"^(?:ASYNC_)?DFF\w*|^DLL\w*|^DHL\w*")
+_SEQ_LINE = re.compile(r"^\s*((?:ASYNC_)?DFF\w*|DLL\w*|DHL\w*)\s+(\\\S+|[A-Za-z_][\w$.]*)\s*\(")
+
+
+def tap_group_scan(netlist, rx):
+    """Stream the netlist; apply rx exactly like clock_taps.tcl `regexp -- $OT_TAP_GROUP_RE <instance name> -> g` (unanchored
+    search, capture 1 = key) to every sequential cell, in the odb spelling (brackets escaped: authoritative) and the
+    plain spelling.  -> (groups_odb {key: n}, groups_plain {key: n}, sinks).  NOTE: Python re stands in for Tcl ARE; the
+    constructs used by the plan rows ((?:), [..], \\[ ) behave the same, lookbehind / \\m \\M / \\y do not."""
+    pat = re.compile(rx)
+    odb, plain, sinks = collections.Counter(), collections.Counter(), 0
+    with open(netlist, errors="replace") as fh:
+        for line in fh:
+            m = _SEQ_LINE.match(line)
+            if not m:
+                continue
+            sinks += 1
+            name = plain_name(m.group(2)).strip()
+            for spelling, acc in ((odb_name(name), odb), (name, plain)):
+                g = pat.search(spelling)
+                if g and g.lastindex and g.group(1):
+                    acc[g.group(1)] += 1
+    return odb, plain, sinks
+
+
+def tap_groups(kit, netlist=None):
+    kit = Path(kit)
+    if not (kit / "config.mk").is_file():
+        return ["config.mk missing"], dict(applies=True)
+    cfg = effective(parse_config_mk(read_text(kit / "config.mk")))
+    rx = cfg.get("OT_TAP_GROUP_RE", {}).get("value", "").strip()
+    fixed = cfg.get("OT_TAP_GROUP_FIXED", {}).get("value", "").strip()
+    if not rx and not fixed:
+        return [], dict(applies=False, reason="no tap group in config.mk")
+    if fixed and not rx:
+        return ["OT_TAP_GROUP_FIXED without OT_TAP_GROUP_RE"], dict(applies=True)
+    try:
+        re.compile(rx)
+    except re.error as exc:
+        return ["OT_TAP_GROUP_RE does not compile: %s" % exc], dict(applies=True)
+    if "(" not in rx:
+        return ["OT_TAP_GROUP_RE has no capture group (clock_taps.tcl uses capture 1 as the key)"], dict(applies=True)
+    net = Path(netlist) if netlist else kit / "1_synth_odb.v"
+    if not net.is_file():
+        return ["netlist %s missing: run right after synthesis" % net], dict(applies=True)
+    odb, plain, sinks = tap_group_scan(net, rx)
+    err = []
+    want = {}
+    for item in filter(None, (s.strip() for s in fixed.split(","))):
+        k, _, port = item.partition(":")
+        want[k] = port
+    for k in want:
+        if k not in odb:       # clock_taps.tcl:267 error "OT_TAP_GROUP_FIXED group has no sinks"
+            hint = " (matches under the unescaped spelling only)" if k in plain else ""
+            err.append("OT_TAP_GROUP_FIXED group has no sinks: %s%s" % (k, hint))
+    for k in filter(None, (s.strip() for s in cfg.get("OT_TAP_FIXED_BEFORE_RESET_SPLIT", {}).get("value", "").split(","))):
+        if k not in want:
+            err.append("OT_TAP_FIXED_BEFORE_RESET_SPLIT key %s has no OT_TAP_GROUP_FIXED port" % k)
+    if not odb:
+        err.append("OT_TAP_GROUP_RE matches none of %d sequential cells (0 groups)" % sinks)
+    return err, dict(applies=True, sequential_cells=sinks, groups=len(odb), grouped_sinks=sum(odb.values()),
+                     fixed=len(want), groups_plain_spelling=len(plain))
+
+
 # ---------------------------------------------------------------- hook replacement
 HOOK_RE = re.compile(r"(_TCL|_SDC)$")
 
@@ -432,13 +502,14 @@ def check_kit(kit, step=None, mem_gb=None, plan_outline=None, netlist=None, fail
     run("die_area", lambda: die_area(kit, plan_outline))
     if step:
         run("mem", lambda: mem(kit, step, mem_gb))
+    run("tap_groups", lambda: tap_groups(kit, netlist))
     run("hooks", lambda: hooks(kit))
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("check", choices=("all", "stations", "latch", "die-area", "mem", "hooks"))
+    ap.add_argument("check", choices=("all", "stations", "latch", "die-area", "mem", "hooks", "tap-groups"))
     ap.add_argument("kit", type=Path)
     ap.add_argument("--step", help="3_5 | 5_1_grt | 5_2_route (mem check)")
     ap.add_argument("--mem", type=float, help="declared container memory, GB")
