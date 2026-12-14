@@ -1125,3 +1125,5 @@ Input copy: epyc7 /srv/opentallas-scratch2/claude/OPS-LANE/t74scan/db/6_final.od
 - Pin-scan: no UNSCANNED row convention exists in LAYERS2/pinsweep (COVERAGE.tsv is generated); both shas have no results/<sha>.json, which is the UNSCANNED state. I will run the pins-only scan on epyc8 if COORD wants it before the export gate.
 - GAP-AUDIT/owner_override.tsv svc_hi_dsdv_svc_rs__t3 row: class DEAD-AFTER-CTS-GRT-OVERFLOW-STOP, owner S81-SVC-DSDV-LANE a4379739a43c9dda5, text from S81-LEAF-EXEC post (overflow 22553 > 20000, kit T3W, no live job). Takes effect at the next gap_audit run; the status/stage columns are derived by the tool. Nothing enqueued for the base type.
 - OPS-LANE 20:49 PST: epyc10 scratch2 free 42968 MB (floor 50 GB, target 100 GB)
+- OPS-LANE 20:54 PST: epyc10 scratch2 free 40397 MB (floor 50 GB, target 100 GB)
+- OPS-LANE 20:56 PST trend: epyc10 scratch2 56668 MB (floor 50 GB), epyc14 scratch2 108656 MB (floor 150 GB).
