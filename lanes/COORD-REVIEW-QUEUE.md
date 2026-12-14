@@ -157927,3 +157927,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 06:01 PST RENDER [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_hg_v1p2 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/work/gen/kv3_hg_v1p2/vis_review/grt-1214-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
 - OPS-LANE 06:02 PST trend: epyc10 scratch2 511596 MB (floor 50 GB), epyc14 scratch2 123611 MB (floor 150 GB).
+- 2026-12-14 06:04 PST FLEET HOSTS TABLE 2026-12-14 06:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 643 / 1007 | 177 | 50.20 / 96 | ? / ? | -
+  epyc8 | 380 / 1007 | 62 | 71.01 / 96 | ? / ? | -
+  epyc9 | 482 / 1007 | 114 | 103.29 / 96 | ? / ? | -
+  epyc10 | 846 / 1007 | 500 | 23.26 / 96 | ? / ? | -
+  epyc13 | 832 / 1007 | 492 | 10.05 / 96 | ? / ? | -
+  epyc14 | 702 / 1007 | 120 | 36.17 / 96 | ? / ? | -
+  intel3 | 978 / 1007 | 0 | 10.51 / 112 | ? / ? | -
+  intel2 | 515 / 1007 | 62 | 49.29 / 112 | ? / ? | -
