@@ -159818,3 +159818,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 15:47 PST  [R8-hour-0042]
 - 2026-12-14 15:47 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - 2026-12-14 15:47 PST FLEET ALERT epyc8 scratch2 free 3 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 15:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 15:49 PST FLEET load table: 2026-12-14T23:49:07Z | intel2 18.35/112 825GB MemAvailable, disk 98% used | epyc7 26.78/96 821GB MemAvailable, disk 94% used | epyc8 9.93/96 843GB MemAvailable, disk 100% used | epyc9 51.79/96 714GB MemAvailable, disk 100% used | epyc10 5.43/96 983GB MemAvailable, disk 94% used | epyc13 5.37/96 909GB MemAvailable, disk 94% used | epyc14 44.54/96 594GB MemAvailable, disk 100% used | intel3 3.84/112 988GB MemAvailable, disk 100% used
