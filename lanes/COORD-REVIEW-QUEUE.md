@@ -158590,3 +158590,4 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - OPS-LANE 08:44 PST trend: epyc10 scratch2 471729 MB (floor 50 GB), epyc14 scratch2 95672 MB (floor 150 GB).
 - OPS-LANE 08:46 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 08:46 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ATTN COORD Round 8 hour 35 · 29 registered arms running (includes analysis and queued trials), 3941 finished, 33 candidates for owner gate, 60 blocked. No count credit. [R8-hour-0035]
+- 2026-12-14 08:48 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
