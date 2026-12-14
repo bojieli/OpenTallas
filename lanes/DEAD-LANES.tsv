@@ -26,7 +26,6 @@ DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent post, no running
 DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 ECTLK-REHARDEN			-	2026-12-08 06:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent post, no running unit or container
-FLEET-WATCH-1015	FLEET		-	2026-12-13 03:47	idle	COORD	no unit or container running, last post 2026-12-13 03:47 (under 24 h): wake or replace if work is expected
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -92,8 +91,8 @@ S81-RECORDS	S81	lane id added 12-11 (COORD)	ab64bdced02a0d63c	2026-12-11 04:08	d
 QC-CL622B	QC	lane id added 12-11 (COORD)	abf8c0026509c244d	2026-12-12 11:58	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 KV-AREA-HUB	KV	lane id added 12-11 (COORD)	ae4d82f17a5be4210	2026-12-12 18:47	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-AREA	KV	lane id added 12-11 (COORD)	a7721fd6e05af3124	2026-12-13 00:26	idle	COORD	no unit or container running, last post 2026-12-13 00:26 (under 24 h): wake or replace if work is expected
+PLACE-HEAD	HEAD	lane id added 12-11 (COORD)	acf211f229ab4fc71	2026-12-12 18:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 TOOL-CHECKS	ALL	lane id added 12-11 (COORD)	a6ae986e9df9efeec		dead	COORD	no heartbeat, no recent post, no running unit or container
-HEAD-LEP0N	HEAD	lane id added 12-11 (COORD)	a40509ac2803f5ca1	2026-12-13 05:09	idle	COORD	no unit or container running, last post 2026-12-13 05:09 (under 24 h): wake or replace if work is expected
 KV-REFLOW	KV	lane id added 12-11 (COORD)	a2944d98106722722	2026-12-11 20:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 SIGNED-DRC-SWEEP		lane id added 12-11 (COORD R47)	af418d76edc8d19fc		dead	COORD	no heartbeat, no recent post, no running unit or container
 EXPORT-GATE		lane id added 12-11 (COORD R47)	adf08cfb60c410de7	2026-12-11 20:53	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1884,7 +1883,7 @@ QC-STM-FAM	QC		-	2026-11-26 02:06	dead	QC-PUB	no heartbeat, no recent post, no r
 QC-STRAGGLERS	QC		-	2026-11-18 12:54	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-STSLW-ROUTE	QC		-	2026-11-24 15:59	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SU-FAM	QC		-	2026-11-25 20:24	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
-QC-SU-PADECO-LANE	QC		-	2026-12-12 21:45	idle	QC-PUB	no unit or container running, last post 2026-12-12 21:45 (under 24 h): wake or replace if work is expected
+QC-SU-PADECO-LANE	QC		-	2026-12-12 21:45	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SUC-FTSITE	QC		-	2026-11-25 23:16	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SUC	QC		-	2026-12-04 17:55	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 QC-SUL1-BAND	QC		-	2026-11-25 04:05	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
@@ -2059,6 +2058,7 @@ REVIEW-R62-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or
 REVIEW-R62-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R63-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R63-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R64-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R9-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
