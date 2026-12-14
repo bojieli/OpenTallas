@@ -152642,3 +152642,4 @@ pv_v2ne (task 5, class B example) GEOMETRY BEFORE EDIT (EXTRACTED from epyc7 KV-
 - No job stopped. I will post free GB every 20 minutes until above 30 GB.
 - 2026-12-13 18:14 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=150711 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-13 18:15 PST DONE 18:15 hourly: 639 any / 495 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-13 18:15 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_sys_c LAUNCHED (kw-qwenkv-kv3sysc-4-14451)
