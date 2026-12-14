@@ -3888,3 +3888,13 @@
 
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
+- 2026-12-14 00:00 PST FLEET HOSTS TABLE 2026-12-14 00:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 613 / 1007 | 116 | 21.13 / 96 | ? / ? | -
+  epyc8 | 407 / 1007 | 131 | 69.53 / 96 | ? / ? | -
+  epyc9 | 198 / 1007 | 224 | 106.59 / 96 | ? / ? | -
+  epyc10 | 559 / 1007 | 653 | 150.55 / 96 | ? / ? | -
+  epyc13 | 868 / 1007 | 620 | 23.12 / 96 | ? / ? | -
+  epyc14 | 469 / 1007 | 189 | 46.32 / 96 | ? / ? | -
+  intel3 | 948 / 1007 | 0 | 11.73 / 112 | ? / ? | -
+  intel2 | 354 / 1007 | 83 | 61.20 / 112 | ? / ? | -
