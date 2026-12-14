@@ -1968,3 +1968,5 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
     == DIP 08:27:34 free=0MB
 - OPS-LANE 00:28 PST trend: epyc10 scratch2 653746 MB (floor 50 GB), epyc14 scratch2 182624 MB (floor 150 GB).
 - OPS-LANE 00:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:33 PST trend: epyc10 scratch2 644290 MB (floor 50 GB), epyc14 scratch2 182623 MB (floor 150 GB).
+- OPS-LANE 00:33 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
