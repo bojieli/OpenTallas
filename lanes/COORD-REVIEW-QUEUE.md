@@ -158657,3 +158657,4 @@ RECOMMENDATION: treat the stage1=yes / ROUTED count for r877307f5d as real -- it
 - OPS-LANE 09:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 09:12 DIE-QC epyc14 scratch2 free 87 GB, falling 13 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 09:13 PST DONE 09:12 hourly: 639 any / 495 current (+0 / +0 vs 08:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-14 09:13 PST FLEET ALERT epyc8 scratch2 free 27 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-118083;. Other large out-of-scope writers need your OK: tell me which.
