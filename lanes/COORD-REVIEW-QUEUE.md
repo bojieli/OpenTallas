@@ -159437,3 +159437,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 13:20 PST FLEET epyc14 scratch2 free 40 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 13:20 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=219426 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-14 13:22 PST DIED [CODEX-VISUAL-REVIEW] ot-run oth-ubuntu-2451660-1797144592 on ubuntu: rc=1 after 138754 s, ended 13:22:15, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf1/probe/t36/launch.log, cmd: --mem 68 --threads 8 --hosts epyc8 --disk 12 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf1/probe/t36 -- bash grt.sh ot_s8 | class=TOOL-TRACEBACK cause=[ERROR RSZ-0060] Max buffer count reached. | evidence=./kit/run.log: OT_HB4PAD: after hold repair the design holds 14897 HB4xp67 cells
+- OPS-LANE 13:22 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 13:22 PST epyc13 canary 256 MB dsync: 5.095457010 s
+- 2026-12-14 13:22 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
