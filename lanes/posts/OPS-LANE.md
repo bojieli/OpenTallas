@@ -2614,3 +2614,37 @@ What would work, for your decision (NOT done): a NEW record id of the same db, i
 - OPS-LANE intel3 monitor sample (20 min):
     == SAMPLE 10:58:44 free=0MB
 - OPS-LANE 03:05 PST trend: epyc10 scratch2 540314 MB (floor 50 GB), epyc14 scratch2 153476 MB (floor 150 GB).
+
+## 03:07 OPS-LANE (hub clock PST) (1) h17_n9 dry-run three-way table, (2) release candidate for the supersede-die tool change, (3) aec2f4c26e10.tmp reference check, (4) t61 note
+(1) DRY RUN (RE-MEASURED, scratch shadow coord /tmp/h17dry on the hub: lanes/ and signed-store symlinked, written outputs and the ledger copied, index and tier-record cache copied; routed_tier.py + stage1_tally.py of the hourly count's patched copy 089f41bea057-outline1214; live files untouched, nothing enqueued). Repaired record = QC-DRC-REPAIR s1rec/signoff.json sha256 22138533d6fc8b37.., db c6f80412a2d8.., added as an INDEX row copied from the unit's own row (status RTX-FULL-AGI-META) plus its record body.
+| case | counted db | signed | die key | unit row in STAGE1-TALLY.tsv | repaired record tier |
+| baseline | 79cc5d69d4cb | yes (SIGNED-OFF tier) | QC | stage1 yes, EVIDENCE, DRC FAIL: 1 real marker text | n/a |
+| IA: element = unit name | 79cc5d69d4cb | yes | QC | whole STAGE1-TALLY.tsv and SUMMARY identical to baseline (diff = timestamp line only) | its own tier row ROUTED+DRC (routed True, drc True, signed False), plan current, router DRC 0.0, short scan 0, powered |
+| IB: element = ..__drcfix | 79cc5d69d4cb | yes | QC | identical to baseline | ROUTED+DRC, plan any, not a tally unit |
+Reading: the tally does NOT swap the counted db in either case, signed count and die key unchanged. The stage-1 mark is NOT created by the record: the unit row keeps its old DRC FAIL obligation text (it stays 'DRC FAIL: 1 real markers' bound to the counted db), so 'repaired db, no sign-off on the post-route SDC (hold basis)' would have to be a DIE-OBLIGATION mark written by the documented path. An unexported record gives only NOT-ROUTED ('no routed export', first dry run, inconclusive). Per your rule the IA/IB result allows enqueue of the repaired record; I enqueue only on your word, element name = ..__drcfix (IB; keeps it out of the plan unit's key), die qwen_compute, through the normal path. Not done yet.
+(2) Release candidate for the tool change (EXTRACTED): ops-r58-release commit d5886fe74ad, tree sha 7b70a34327df5d035abe6e3453cf7da5c2a5e253, tools tree 9796df67d51871c13bd8842dea72e886815412d8; fast tier GREEN (4 checks, 114 s, candidate /tmp/opsl-rtcand/d5886fe74ad, 581 MB tools-only). Versus rt 089f41bea057: 35 files, +2434/-67 (this is the whole approved merge, not only my change): my change = tools/autopilot/auto_export.py (+101/-10) and test_auto_export_supersede_die_1214.py (+240, 22 tests); the rest is the earlier approved merge (stage1_tally, routed_tier, tally_marks, stage1_resume, reclass_next_iteration, die_plan checks incl. kv_static_precheck, pg_strap_trim, stack13, ot_delete_guard, ot_input_holder). What changes in rt/current: the auto-export drain reads tools/autopilot/auto_export.py from rt/current, so enqueue --supersede-die and the wrong-die supersede in the drain exist only after rt/current points at the new release. Install = rt release materialize of d5886fe74ad (full tier gate first) then rt/current symlink switch; I do neither without your approval. Rollback: repoint rt/current to 089f41bea057 (kept, immutable), ~1 s; the spool hold file stays until then, and no ledger/INDEX state is written by the tool unless --supersede-die is used.
+(3) aec2f4c26e10.tmp: not growing, no holder, last written 12-10 10:19, newest atime in tree 12-10 17:01 (about 3.4 days, not 4); full-repo tree 331,521 files / 50.55 GB; sibling release aec2f4c26e10 complete (.materialized 12-10 10:15:58, 20,713 files, 522.7 MB); 40 of 40 sampled sha256 equal the manifest in both; the release lacks 6 root files (.gitattributes, AGENTS.md, CODE_OF_CONDUCT.md, Makefile, STATUS.md, pyproject.toml), the .tmp lacks 2 (tools/.flow_blobs.json, tools/.tree_tool_blobs.json); no reference to the .tmp path in rt/current/tools, user units, the five lane posts; creator unknown. Per COORD: TSV row = HOLD, delete only if hub scratch2 < 40 GB free, and then first copy the 6 root files with their shas to the coord evidence dir.
+(4) S81-DIEBAYS-RERUN's t61 record (d187b5ff5bfc, die_bays PASS): held in place; the same shadow dry run goes next (it needs the record body from epyc7).
+Hub free now: scratch2 81 GB, / 85 GB. The fast-tier run and the dry runs wrote only to /tmp (hub) and ~/.cache/rt-qualify.
+- OPS-LANE 03:07 PST epyc13 canary 256 MB dsync: 5.716590428 s
+
+## 03:08 OPS-LANE (hub clock PST) hub du table + delete TSV (proposal, nothing deleted)
+File: ~/coord/lanes/evidence/OPS-LANE/hub-delete-tsv-1214.tsv. Hub scratch2 top consumers (RE-MEASURED du, GB): AUTO-CLOSE 494, KV-HG-REBUILD 332, autopilot 282 (admission_tools 201, closed 81), S81-INT-R3 243, moved 209, CODEX-VISUAL-1212 186, rt 179 (incl. aec2f4c26e10.tmp 50.6), kw43-wave-1109n 142, LEAF-REFUSED 125, SIGN-S81 114, kit-store 101, KV-PC 95, kv-int-r4 85, OPS-LANE 82 (now 1.7), mq1 73, F4-KV-FABLE 69; hub /home/ubuntu is only 323 MB (skyhum-work 224 MB, not referenced).
+Result: nothing big is safely deletable on evidence: kw43-wave-1109n/runs (ledger 46017 refs), LEAF-REFUSED gA/gD (185/89), SIGN-S81/snap (181) carry counted-record paths; AUTO-CLOSE/snap, KV-HG-REBUILD/sibF5d, S81-INT-R3/formG, CODEX-VISUAL-1212/r8 were written 12-12..12-14 (live lane data). Only rows: aec2f4c26e10.tmp HOLD (your rule), and my own 1.7 GB (rtcand 160d3027a3fe, e5d5295c835b, ro, wtbase) after the release lands. With 80 GB free no deletion is needed now; I ask the owners of the live lanes (AUTO-CLOSE retire-proof, KV-HG-REBUILD, S81-INT-R3, CODEX-VISUAL) for retire evidence only if free space falls under 40 GB.
+- OPS-LANE 03:09 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 10:04:19 free=0MB
+    == DIP 10:10:21 free=0MB
+    == DIP 10:16:23 free=0MB
+    == SAMPLE 10:18:25 free=0MB
+    == DIP 10:22:27 free=0MB
+    == DIP 10:28:29 free=0MB
+    == DIP 10:34:31 free=0MB
+    == SAMPLE 10:38:33 free=0MB
+    == DIP 10:40:35 free=0MB
+    == DIP 10:46:38 free=0MB
+    == DIP 10:52:40 free=0MB
+    == DIP 10:58:42 free=0MB
+    == SAMPLE 10:58:44 free=0MB
+    == DIP 11:04:46 free=0MB
+- OPS-LANE 03:10 PST trend: epyc10 scratch2 540411 MB (floor 50 GB), epyc14 scratch2 153475 MB (floor 150 GB).
