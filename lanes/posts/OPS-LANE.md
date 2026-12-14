@@ -2884,3 +2884,37 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
     == SAMPLE 12:19:14 free=0MB
     == DIP 12:25:16 free=0MB
 - OPS-LANE 04:31 PST trend: epyc10 scratch2 516427 MB (floor 50 GB), epyc14 scratch2 143833 MB (floor 150 GB).
+- OPS-LANE 04:34 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 11:16:50 free=0MB
+    == SAMPLE 11:18:52 free=61951MB
+    == SAMPLE 11:38:54 free=23788MB
+    == DIP 11:42:57 free=18006MB
+    == DIP 11:48:59 free=9733MB
+    == DIP 11:55:01 free=1562MB
+    == SAMPLE 11:59:03 free=0MB
+    == DIP 12:01:05 free=0MB
+    == DIP 12:07:07 free=0MB
+    == DIP 12:13:09 free=0MB
+    == DIP 12:19:11 free=0MB
+    == SAMPLE 12:19:14 free=0MB
+    == DIP 12:25:16 free=0MB
+    == DIP 12:31:18 free=0MB
+- OPS-LANE 04:36 PST trend: epyc10 scratch2 514433 MB (floor 50 GB), epyc14 scratch2 143832 MB (floor 150 GB).
+- OPS-LANE 04:38 PST epyc13 canary 256 MB dsync: 2.988484344 s
+- OPS-LANE 04:39 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 11:38:54 free=23788MB
+    == DIP 11:42:57 free=18006MB
+    == DIP 11:48:59 free=9733MB
+    == DIP 11:55:01 free=1562MB
+    == SAMPLE 11:59:03 free=0MB
+    == DIP 12:01:05 free=0MB
+    == DIP 12:07:07 free=0MB
+    == DIP 12:13:09 free=0MB
+    == DIP 12:19:11 free=0MB
+    == SAMPLE 12:19:14 free=0MB
+    == DIP 12:25:16 free=0MB
+    == DIP 12:31:18 free=0MB
+    == DIP 12:37:20 free=0MB
+    == SAMPLE 12:39:22 free=0MB
