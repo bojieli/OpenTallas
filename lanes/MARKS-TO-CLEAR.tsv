@@ -651,6 +651,7 @@ S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	merged-deck-not-run	merged deck not r
 S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl8b686b3e	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -1046,7 +1047,10 @@ KV	kv3_pc_v1__cl7f648944__r8c6505067	layout-to-replace	kv3_pc_v1 family reset re
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v2	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v2n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v6n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v7	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v8e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pve	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_sys_c	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; KV outline change 2160x1036.8 -> 4320x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1075,7 +1079,12 @@ KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh che
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl254f2e73__r872e39b5a	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pc__cl5a95b461__r85c02c25c	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pc__cl5a95b461__r882954158	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v2	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v2n	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v6n	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v7	router-DRC>0	router DRC 37	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	signed-source-unverified	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record e46215c16f95 db 55128e5efb7b verdict SIGNED tier SIGNED-OFF); witness differs from cited record: e46215	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 KV	kv3_head_eighth_e5	signed-source-unverified	signed: counter source unverified (79 on terminated hosts; 1 gone on live hosts; alternative witness: yes: store record 3dfde3235f05 db 4df37ad00029 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); w	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 KV	qkd_hr_core_prompt	signed-source-unverified	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record 946f696e11d2 db 1fb4ba2952c9 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); witness not independent:	RECORDS-HYGIENE	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
