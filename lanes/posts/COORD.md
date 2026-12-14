@@ -5871,3 +5871,5 @@
 - 2026-12-14 10:50 PST FLEET epyc14 scratch2 free 72 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 11:00 PST FLEET epyc8 disk 11:00 PST: 100% used, 11 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 11:00 PST FLEET epyc14 scratch2 free 70 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 11:10 PST FLEET epyc8 disk 11:10 PST: 100% used, 7 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 11:10 PST FLEET epyc14 scratch2 free 70 GB (< 600): T3 + the 851-tile cut live there; floor alarm
