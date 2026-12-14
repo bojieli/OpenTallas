@@ -158655,3 +158655,5 @@ RECOMMENDATION: treat the stage1=yes / ROUTED count for r877307f5d as real -- it
 - 2026-12-14 09:10 PST FLEET epyc14 scratch2 free 90 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 09:10 PST epyc13 canary 256 MB dsync: 3.095848161 s
 - OPS-LANE 09:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 09:12 DIE-QC epyc14 scratch2 free 87 GB, falling 13 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 09:13 PST DONE 09:12 hourly: 639 any / 495 current (+0 / +0 vs 08:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
