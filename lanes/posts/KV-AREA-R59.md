@@ -177,3 +177,4 @@ Per COORD (no work on scratch3): hub_C view built on scratch2 as a full copy of 
 - CORRECTION 09:07 UTC: the ot-delete of the scratch3 view_hubc / kit kv3_hub_C / kit kv3_hub_Eo did NOT run (SKIP: "too shallow to be a job folder" for view_hubc, "a running process or container uses it" for the two kit dirs). They are hardlink/small dirs still on scratch3 (view_hubc ~ inodes only, kit dirs small); I will retry when the holders exit.
 - hub_Wi place disk 08:49 UTC: kitwork_hubWi 5207 MB, epyc10 scratch2 free 559 GB, container live=1, last log 3_5_place_dp.tmp.log
 - hub_Wi place disk 08:54 UTC: kitwork_hubWi 5207 MB, epyc10 scratch2 free 548 GB, container live=1, last log 3_5_place_dp.tmp.log
+- hub_Wi place disk 08:59 UTC: kitwork_hubWi 5207 MB, epyc10 scratch2 free 537 GB, container live=1, last log 3_5_place_dp.tmp.log
