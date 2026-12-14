@@ -158653,3 +158653,5 @@ RECOMMENDATION: treat the stage1=yes / ROUTED count for r877307f5d as real -- it
 - OPS-LANE 09:09 PST trend: epyc10 scratch2 471779 MB (floor 50 GB), epyc14 scratch2 92201 MB (floor 150 GB).
 - 2026-12-14 09:10 PST FLEET epyc8 disk 09:10 PST: 100% used, 29 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 09:10 PST FLEET epyc14 scratch2 free 90 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 09:10 PST epyc13 canary 256 MB dsync: 3.095848161 s
+- OPS-LANE 09:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
