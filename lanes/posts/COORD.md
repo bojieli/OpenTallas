@@ -5704,3 +5704,10 @@
 - 2026-12-14 02:30 PST FLEET epyc8 disk 02:30 PST: 99% used, 112 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 02:30 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 02:30 PST FLEET ALERT hub scratch2 free 32 GB (under 40 GB).
+- 2026-12-14 02:37 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=1.00 avg60=0.52; load 39.75
+- 2026-12-14 02:39 PST FLEET ALERT epyc8 scratch2 free 111 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-14 02:40 PST FLEET epyc8 disk 02:40 PST: 99% used, 112 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 02:40 PST FLEET epyc14 scratch2 free 145 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 02:45 PST FLEET load table: 2026-12-14T10:45:34Z | intel2 59.56/112 379GB free disk 100% used | epyc7 77.78/96 575GB free disk 97% used | epyc8 84.32/96 339GB free disk 99% used | epyc9 183.34/96 146GB free disk 98% used | epyc10 51.93/96 763GB free disk 93% used | epyc13 33.17/96 661GB free disk 93% used | epyc14 51.72/96 603GB free disk 98% used | intel3 4.12/112 980GB free disk 100% used
+- 2026-12-14 02:50 PST FLEET epyc8 disk 02:50 PST: 99% used, 114 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 02:50 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm

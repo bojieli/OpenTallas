@@ -3313,3 +3313,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc14 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 11.7 h job 11.7 h: no new meaningful log line for 11.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/944ea81cdd75/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 parent_deck s2close.queue stage 8.1 h job 8.1 h: no new meaningful log line for 8.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 svc_hi_dsdv_svc_pvso_entry__t2_rs 3_5_place_dp stage 7.5 h job 9.2 h: no new meaningful log line for 7.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-14 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-14 02:52 PST: 100 running jobs, PROGRESSING 83, PLATEAU 0, SLOW 10, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.
