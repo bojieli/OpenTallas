@@ -5764,3 +5764,4 @@
 - 2026-12-14 05:17 PST FLEET load table: 2026-12-14T13:17:44Z | intel2 53.40/112 415GB free disk 99% used | epyc7 69.23/96 708GB free disk 98% used | epyc8 72.30/96 505GB free disk 100% used | epyc9 133.34/96 325GB free disk 98% used | epyc10 13.10/96 843GB free disk 94% used | epyc13 26.32/96 746GB free disk 94% used | epyc14 49.65/96 696GB free disk 99% used | intel3 9.29/112 978GB free disk 100% used
 - 2026-12-14 05:20 PST FLEET epyc8 disk 05:20 PST: 100% used, 69 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 05:20 PST FLEET epyc14 scratch2 free 137 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 68G; epyc14 99% 137G; epyc9 99% 135G; epyc10 94% 499G; epyc7 98% 198G; intel3100% 0;
