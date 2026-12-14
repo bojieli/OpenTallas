@@ -160,3 +160,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - hub_Wi place disk 07:58 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 654 GB, container live=1, last log 3_4_place_resized.tmp.log
 - hub_Wi place disk 08:03 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 653 GB, container live=1, last log 3_4_place_resized.tmp.log
 - hub_Wi place disk 08:08 UTC: kitwork_hubWi 4547 MB, epyc10 scratch2 free 652 GB, container live=1, last log 3_4_place_resized.tmp.log
+- hub_Wi place disk 08:14 UTC: kitwork_hubWi 5207 MB, epyc10 scratch2 free 651 GB, container live=1, last log 3_5_place_dp.tmp.log

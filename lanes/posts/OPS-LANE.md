@@ -1879,3 +1879,29 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
     == DIP 08:03:24 free=0MB
 - OPS-LANE 00:08 PST trend: epyc10 scratch2 667116 MB (floor 50 GB), epyc14 scratch2 193093 MB (floor 150 GB).
 - OPS-LANE 00:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+### OPS-LANE 00:10 - (A) S81-T9-BIND-q6d lost dirs: who/when/why; (B) mgd_hard_macros gate list (read-only)
+A. EPYC10 S81-T9-BIND DIRS (EXTRACTED from ot-liveness/ot-sweep logs and delete manifests, epyc10, times UTC; PST = UTC-8):
+ 1. scratch3 S81-T9-BIND-q6d/bindrows/p_t6 AND p_t57 (6.63 GB each, 88 files): NOT ot-sweep, NOT ot-autoclean. Deleted at 06:01:06 and 06:01:08 UTC (22:01 PST 12-13) by explicit ot-delete pid 317483, called from an agent shell command (caller text: "kill 2586866 3517043; sleep 2; S3=/srv/opentallas-scratch3/claude/S81-T9-BIND-q6d/bindrows; ot-delete $S3/p_t6 $S3/p_t57 ... ls $S3; df -h /srv/opentallas-scratch3"). Guard verdict "delete": no process, no holder (holder listed only the scratch2 lane dirs), no marker. Manifest lane field is empty, so the lane is not recorded; the command kills two pids and frees scratch3 (root device), matching GRT-OVERMACRO's "deleted (root-device rule)". Manifests keep the file list and an inputs tar: delete-manifests/2026-12-14/060106-...p_t6 and 060108-...p_t57 (.jsonl.gz + .inputs.tar.gz, 59 inputs each). The databases themselves are not recoverable from them; the pilot reports (bind.log, bind_report.json) remain in scratch2 S81-T9-BIND-q6d/pilot_reports.
+ 2. scratch2 S81-T9-BIND/rows (the earlier loss, via alias /srv/opentallas-scratch/...): ot-sweep --apply, pid 960687, 04:05:24 UTC, verdict delete (procs 11800, no recent write, no marker, no holder match). RULE THAT HIT IT: the same silent-drop bug as lepe_nh_mus: the holder file s81t9bind-1213.txt listed the LANE dirs S81-T9-BIND and S81-T9-BIND-q6d, which fail OK_PATH (needs <lane>/<dir>/...) and protected nothing; the entry rows/ had no .ot-keep-until (the lane-level markers cover only the lane dir itself). Not a scratch3 alias problem; scratch3 entries are swept too, but p_t6/p_t57 went by the explicit delete above.
+ FIX APPLIED (epyc10 and epyc7): holder file opslane-t9bind-1214.txt listing the ENTRY dirs (epyc10: S81-T9-BIND/{q6d,tools,work}, S81-T9-BIND-q6d/{bindrows,pilot_reports} on scratch2 and scratch3 bindrows; epyc7: S81-T9-BIND/{q6d,tools,work,rows}) and a .ot-keep-until marker in each (48 h, epoch 1797408556 on epyc10 / 1797408597 on epyc7 = about 12-15 08:00 UTC). ot-delete --dry now SKIPs every one with "keep marker". Markers last at most 48 h and keep_renew runs only on the hub, so the owner lane must renew them (or tell me). Holder lines stay until removed. epyc7 free is 267 GB now (marker honoured above the 150 GB floor).
+B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 12-13 item (b): merged_drc_gate.mgd_needed also returns True for a record without corners whose pg_connectivity.macros > 0 ("blind", the t74 case); test in test_merged_drc_gate.py; not applied in the tools tree. Method: all 401 signed units, record body from ~/.local/state/fleet-viz/tier_record_cache by the tally record sha, old vs new gate, PASS row in lanes/MERGED-DRC.tsv by odb or record sha. 143 of the 401 records are not in that cache, so this is a LOWER BOUND (not checked: 143 units). Units the patch would drop (signed, blind, generated >= 2026-11-30T09:30 UTC, no PASS row): 3, all QC, all with the record verdict "NOT SIGNED" in the record body and mdrc_recheck PENDING in the tally: QC cbx_q10__cl89936551 (record 518b98c62631, db 19bd41672305, generated 2026-12-07 21:34 UTC, pg macros 4); QC cbx_q10__cl89936551_h (8cb18b0b8891, 12036017f348, 2026-12-08 05:08 UTC, macros 4); QC glue (e8b5b633aae0, 72c0145581d8, 2026-12-08 23:34 UTC, macros 6). Not on the list: t74 (S81 leaf__t74 is not a signed unit in this tally). The other three of COORD's "up to 6" are among the 143 records not in the cache; I can extend the list from AGIdock record bodies if COORD wants (read-only fetch).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+- OPS-LANE 00:13 PST trend: epyc10 scratch2 666394 MB (floor 50 GB), epyc14 scratch2 192360 MB (floor 150 GB).
+- OPS-LANE 00:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:14 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1797235888 SIGTERM pid 2677384 openroad 31857MiB;1797235900 SIGKILL pid 2677627 openroad 30955MiB;1797235907 SIGKILL pid 2682493 openroad 28423MiB;1797235912 SIGKILL pid 2671268 openroad 9276MiB;1797235914 SIGKILL pid 2675127 openroad 9258MiB;1797235916 SIGKILL pid 2673469 openroad 8965MiB;1797235918 SIGKILL pid 3455225 openroad 85MiB;1797235919 SIGKILL pid 2689753 openroad 32387MiB;0;]
+- OPS-LANE 00:15 PST epyc13 canary 256 MB dsync: 5.557345686 s

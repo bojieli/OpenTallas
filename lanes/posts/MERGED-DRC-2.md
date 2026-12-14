@@ -38,3 +38,10 @@ Full-layout merged DRC of epyc8:/srv/opentallas-scratch2/claude/S81-COL-LANE/rb1
 
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
+
+## MERGED-DRC-2 12-14 08:1x EVIDENCE NOTE
+- epyc8:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc8 (pve3ab90e7 f7a1bd495c57 run: record.json, compare_windows.json, staged cores/ODB copy) is GONE, removed ~08:10 despite the .ot-keep-until marker (scratch2 98% used, 152 GB free). The pve3ab90e7 numbers (433 = M4.S.5 312, M5.S.5 104, V4.S.1-2-3 12, V4.M5.AUX.2 3, M4.W.3 2; per-core split in the RESULT post) survive only in this file and in the DIE-OBLIGATION row, whose evidence path no longer exists. A re-run needs ~3.2 GB re-staged (cores + ODB) and a free host; NOT re-run (disk 98%, routing focus) unless COORD asks.
+- t74 evidence (small files) copied to hub ~/coord/lanes/evidence/MERGED-DRC-2/t74_bd961f95/ (record.json, mgd/compare_windows.json, mgd/verdict.json, landing.json); full dir still on epyc7 under MERGED-DRC-2/mdrc.
+
+## MERGED-DRC-2 12-14 ack COORD
+- pve3ab90e7 DIE-OBLIGATION row: dangling epyc8 evidence path replaced with "evidence dir removed 12-14, numbers in posts/MERGED-DRC-2.md" (backup DIE-OBLIGATION.tsv.bak-mdrc2-1214pve3b, one row changed, atomic replace). Not re-run; re-stage (~3.2 GB) only when the parent-side lane delivers a candidate and asks. V4.M5.AUX.2 treated as real. From now on: small result files (record.json, window comparisons, marker lists) go to hub ~/coord/lanes/evidence/MERGED-DRC-2/<unit>_<sha>/ right after each run.
