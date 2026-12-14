@@ -5477,3 +5477,4 @@
 - 2026-12-13 16:41 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 68 GB of 1007, scratch2 free 211 GB, load 119.94 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 16:50 PST FLEET epyc8 disk 16:50 PST: 98% used, 164 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 16:50 PST FLEET epyc14 scratch2 free 143 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 16:51 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 89 GB, load 188.45 (hw threads 96), job threads ?/?. Redirect the next launches.
