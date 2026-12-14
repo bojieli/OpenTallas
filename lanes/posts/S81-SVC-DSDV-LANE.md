@@ -391,3 +391,6 @@ Fix: moved the 2_, 3_, 4_ and 5_ prefixed result, log and report files, plus die
 
 ## 2026-12-14 08:30 rs__t3 widen x4 CONFIRMED (RE-MEASURED from the live log)
 2_1_floorplan.log now reads: Die BBox (0.000 0.000) (1330.560 2747.520) um -- the widened area took. Place/CTS/GRT proceeding on the correct geometry this time. Watching for 4_cts.odb, then GRT with the same stop policy as rs__t2_att (exact container dpkit-widen1_rs__t3-490378 only, overflow>20000 at iteration 10 or routecut FAIL).
+
+## 2026-12-14 10:28 rs__t3 widen x4 progress (RE-MEASURED)
+2_floorplan.odb 16:35, 3_place.odb 18:04, 4_cts.odb 18:28, all todays dates, container dpkit-widen1_rs__t3-490378 still Up after 2h. GRT next. Watcher armed for iteration 10 or routecut; stop policy unchanged (exact container only, overflow>20000 at iteration 10 or routecut FAIL).
