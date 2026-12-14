@@ -158046,3 +158046,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 06:50 PST FLEET epyc8 disk 06:50 PST: 100% used, 47 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 06:50 PST FLEET epyc14 scratch2 free 107 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 06:50 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-14 06:52 PST: 73 running jobs, PROGRESSING 49, PLATEAU 1, SLOW 14, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 102.6 h job 102.6 h: no new meaningful log line for 102.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 slw_su_c__cl92142dac STAGE1_ADVISORY stage 41.5 h job 41.5 h: no new meaningful log line for 32.7 h; last: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/
+  NO-PROGRESS epyc9 kit s2close.queue stage 23.7 h job 23.7 h: no new meaningful log line for 23.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 kit s2close.queue stage 23.0 h job 23.0 h: no new meaningful log line for 23.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 16.7 h job 16.7 h: no new meaningful log line for 16.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/944ea81cdd75/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 13.1 h job 13.1 h: no new meaningful log line for 13.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 trim_pv_v2 stats_before stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 7.9 h job 7.9 h: no new meaningful log line for 7.9 h; last: [INFO ORD-0030] Using 8 thread(s).
