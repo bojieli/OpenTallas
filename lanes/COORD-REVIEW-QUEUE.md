@@ -155758,3 +155758,4 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
   2026-12-13 23:30:31 post-checkout flag=0 prev=40ccbb679e36 new=40ccbb679e36 user=ubuntu cwd=/home/ubuntu/coord cmd:[3253651 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-13 23:46:43 post-checkout flag=0 prev=db0e675dc11f new=db0e675dc11f user=ubuntu cwd=/home/ubuntu/coord cmd:[3691824 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - OPS-LANE 23:55 PST epyc13 canary 256 MB dsync: 2.264150606 s
+- 2026-12-13 23:56 PST FLEET ALERT epyc8 scratch2 free 131 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1187095;. Other large out-of-scope writers need your OK: tell me which.
