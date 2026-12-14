@@ -1,4 +1,4 @@
-# 2026-12-13 23:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-13 23:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	e6e451f1ad114687fb207af2f027fdbc0fed133d9f2e63460a8e30514305ce02	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -430,9 +430,9 @@ HEAD	hd_mesh_e	19b42862ae4e0cdff37702d205d50ab99706b22dc3fe5e3a1bd03da303c74463	
 HEAD	hd_serdes	7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a	0	295097	295280	5101	-	-	3	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_spn	1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	0	127376	128453	6514	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_spn_end	97f5279c018495fd3b7f342481fa5ee8e7ee90f697ddba9d3bab9b496c3afc97	0	134386	135480	5363	-	-	0	EVIDENCE	-	pins-expected-unchecked
-HEAD	hd_spn_eshim_rx	37a20c4fb6ab9af0257bf34f4109c12cb7fa3a6bde89ee06f3be37419302b129	0	36158	36166	1177	-	-	0	EVIDENCE	-	pins-expected-unchecked
+HEAD	hd_spn_eshim_rx	cce5171cc52df30bc254198f3f1c0d202166869234032fa272645f73f5ea9cce	0	17290	17300	1177	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_spn_eshim_tx	e430faed255bf284e1af9c4499e75071c2fb3ce39651e5e21489735ef79c423e	0	17806	17815	1169	-	-	0	EVIDENCE	-	pins-expected-unchecked
-HEAD	hd_spn_wshim_rx	a5ea4f0eb40c3f2f4816a65273ad94e1c14742568846c92a2037c7d0a2fd575d	0	27722	27756	1330	-	-	0	EVIDENCE	-	pins-expected-unchecked
+HEAD	hd_spn_wshim_rx	2876fb6bb3894a2b71b6536090bfed1df7bd15ec29b7c37a3c79a00177b9e98c	0	21591	21612	1330	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_spn_wshim_tx	6123686adf0f70a43f4abb071a0b822d868a43651478781b5e74cc29689bcd58	0	17895	17906	1314	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_st_k5	db22e890b4430990306ffad80359525bba2d3517cdca4a772438daf0211ce20b	0	68986	69029	2755	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_st_m	3a540500bed03ee3c0f57cacbaf2d52e0ae036e34d4d27db4d887b557769d5ef	0	6556	6560	639	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -442,8 +442,8 @@ HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	0
 HEAD	hd_st_str	1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	0	70108	70131	2451	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_st_turn	03e3f57313164502500b3dd860b1a0e005c98598cefbee6c78f5fed22efb300d	0	70296	70336	2435	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	hd_tile	a406e9d44d815f9654c989b3eebb5fb0b07bc7f25c540510acedc2abb7c0d858	0	97381	97713	1401	-	-	0	EVIDENCE	-	pins-expected-unchecked
-HEAD	hd_turn_a	d1ad2183862681fdd0f0d27f2a627414c0968dd6295dcf499601f84bf6f8b26d	0	39527	39536	1200	-	-	0	EVIDENCE	-	pins-expected-unchecked
-HEAD	hd_turn_b	4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6	0	36248	36257	1195	-	-	0	EVIDENCE	-	pins-expected-unchecked
+HEAD	hd_turn_a	1e604561ba5b182613d1cc223ad67fd8faa23bba1431632c93f3ea7e7006182f	0	22755	22766	1200	-	-	0	EVIDENCE	-	pins-expected-unchecked
+HEAD	hd_turn_b	5aa3c8cabf9ccaaa96cb979d526279ea89898430086391e74c708d7e98842110	0	18479	18489	1195	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	ot_s81_kp4_dchn	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0	179097	179097	1069	-	-	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	ot_s81hd_elemA_cv	8b179951550a7d26e3b3619679e4a1778bb7f20876c0ba7da918bb5c7358324a	0	130177	131708	616	-	PASS	0	EVIDENCE	-	pins-expected-unchecked
 HEAD	ot_s81hd_elemB_cv	ec8e457d97320de5bc1b6075beb58f8d84323617fd05620c94a6593e1d184140	0	114294	115645	437	-	PASS	0	EVIDENCE	-	pins-expected-unchecked
