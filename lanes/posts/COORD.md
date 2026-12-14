@@ -5638,3 +5638,5 @@
 - 2026-12-13 23:30 PST FLEET epyc14 scratch2 free 189 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 23:31 PST FLEET bigproc epyc10 23:31 PST: BIG pid 2276163 ppid 2276156 PSS 31.4 GB cgroup /user.slice/user-1000.slice/session-3936728.scope cmd: python3 -I /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/tools/die_plan/bind.py bind /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/q6d_cand.json --out /srv/opentallas | parent: bash bind_q6d_oldab.sh oldab_t3 serdes__t3,slice_station__t52 /srv/opentallas-scratch2/claude/S81-T9-BIND/q6d/q6d_cand.json (outside ot-run; reported only, nothing stopped)
 - 2026-12-13 23:35 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.77 avg60=2.29; load 9.61
+- 2026-12-13 23:40 PST FLEET epyc8 disk 23:40 PST: 99% used, 137 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 23:40 PST FLEET epyc14 scratch2 free 189 GB (< 600): T3 + the 851-tile cut live there; floor alarm
