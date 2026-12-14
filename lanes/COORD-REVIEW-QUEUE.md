@@ -157887,3 +157887,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 05:40 PST FLEET ALERT epyc8 scratch2 free 66 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 05:42 PST trend: epyc10 scratch2 510372 MB (floor 50 GB), epyc14 scratch2 112878 MB (floor 150 GB).
 - 05:42 DIE-QC epyc14 scratch2 free 111 GB, falling 51 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 05:45 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 05:45 PST NOTICE [NOPROG-WATCHDOG -> ATTEND] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/ATTEND/rescue/cl19-mif1-a6f9/parent_deck (epyc9 oth-ubuntu-2555075-1797097843 s2close.queue, job 12.0 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (203/203 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2555075-1797097843 <why>.
