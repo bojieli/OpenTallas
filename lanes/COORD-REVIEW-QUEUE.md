@@ -159377,3 +159377,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:12 PST epyc13 canary 256 MB dsync: 2.444016877 s
 - OPS-LANE 13:12 PST trend: epyc10 scratch2 486988 MB (floor 50 GB), epyc14 scratch2 42838 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 13:12 PST DONE 13:12 hourly: 639 any / 495 current (+0 / +0 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-14 13:12 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
