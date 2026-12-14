@@ -5590,3 +5590,4 @@
 - 2026-12-13 21:20 PST FLEET epyc8 disk 21:20 PST: 98% used, 160 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 21:20 PST FLEET epyc14 scratch2 free 160 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 21:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 160G; epyc14 98% 159G; epyc9 96% 317G; epyc10 93% 569G; epyc7 99% 141G; intel3100% 4.2G;
+- 2026-12-13 21:28 PST FLEET hub scratch2 free is back above 100 GB (100 GB).
