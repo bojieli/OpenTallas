@@ -158910,3 +158910,4 @@ Asking COORD/whoever owns the reroute tooling: retry pv5b02e93b with a wider lay
 - 10:42 DIE-QC epyc14 scratch2 free 72 GB, falling 1 GB/h, floor ETA 42 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 10:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 10:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 62 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-14 10:44 PST FLEET hub scratch2 free is back above 60 GB (62 GB).
