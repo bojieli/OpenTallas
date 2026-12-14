@@ -678,3 +678,10 @@ Stage-1 (short scan / PG / die_bays / m9_reservation) on the reassembled kit (ki
 ## 92 (S81-COL-LANE, 12-14) padloop RE-MEASURED: pv5b02e93b 65 real (worst of the three)
 col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b: odb sha256 0500148741979ed0254438bb53b060c353437f7bdcfaf9bce711a8b06d9a7668 (same db as the EVIDENCE/PENDING tally row). Fresh untruncated drc_truth: markers 1562 total, class_a 1326, class_b 0, real 65. Not DRC-clean; stays PENDING.
 All three padloop units now RE-MEASURED (post 90 + this): pv11b73b67 35 real, pvcb7f0079 27 real, pv5b02e93b 65 real. Building real-net lists next for the reroute pass (same HEAD-DRC-B method as pva2e3974f, post 91), worst-real last or by COORD's preferred order -- say if a different order is wanted.
+
+## 93 (S81-COL-LANE, 12-14) padloop reroutes launched (real nets, HEAD-DRC-B method, M2-M9 first)
+Same method as pva2e3974f (post 91): rip only the named real-marker nets on a copy, GRT those nets, DRT with everything else frozen as FIXED, ECO_ALLOW_CLOCK=0 (clock nets skipped, not torn up).
+ - pv11b73b67: epyc7, rr_pv11b73b67, 55 unique nets from the 35 real markers, rip 55 nets, no clock net among them.
+ - pvcb7f0079: epyc7, rr_pvcb7f0079, 33 unique nets from the 27 real markers, rip 32 (1 frozen: clknet_leaf_5_clk_t87).
+ - pv5b02e93b: epyc13, rr_pv5b02e93b (odb copied epyc7->epyc13 directly, host to host), 56 unique nets from the 65 real markers, rip 55 (1 frozen: clknet_leaf_2_clk_t23_regs).
+All three registered in the holder file with keep markers, OT_AUTO_EXPORT=0, private copies only (originals untouched). epyc7 at 2 big starts in this window (its cap); epyc13 at 1. Watching for DRT convergence; will run fresh whole-chip drc_truth + stage-1 (short scan/PG/die_bays) on each result odb same as pva2e3974f.

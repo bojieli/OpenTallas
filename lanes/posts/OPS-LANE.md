@@ -3545,3 +3545,6 @@ Confirmed local HEAD == origin/ops-r58-release (d5886fe74ad) before committing, 
 rt/current untouched at 089f41bea057 throughout. No ot-tools-sync promote, no supersede-die enqueue, no QC hold-file removal, no DIE-OBLIGATION mark changes -- all still paused on the merge, as before. Waiting on COORD's consolidated review report / go-no-go before any further action on this PR.
 - OPS-LANE 08:14 PST trend: epyc10 scratch2 474982 MB (floor 50 GB), epyc14 scratch2 89571 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 08:15 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 08:19 PST trend: epyc10 scratch2 473954 MB (floor 50 GB), epyc14 scratch2 89571 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:20 PST epyc13 canary 256 MB dsync: 2.979013134 s
+- OPS-LANE 08:20 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;

@@ -1,4 +1,4 @@
-# 2026-12-14 08:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-14 08:18 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	e6e451f1ad114687fb207af2f027fdbc0fed133d9f2e63460a8e30514305ce02	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -709,7 +709,7 @@ KV	kv3_pv_v2	3a6988874c8b841c432f2f6680edad8d69638c57bb64d87552ee2ce1c0bb96d7	no
 KV	kv3_pv_v2n	8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pv_v6n	999661e59eef2733ba8a29d1200f01772d32c8c6a1e6dc30fb2b223fd18731cf	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pv_v7	7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
-KV	kv3_pv_v8e	24ba68ee114accb031ed966dc5fc9a47b8f135be0219a599f5df81defd605b07	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+KV	kv3_pv_v8e	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_pve	66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 KV	kv3_sys_SD	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	0	82099	82122	2001	-	-	0	EVIDENCE	-	pins-expected-unchecked
 KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	0	92301	92324	2004	-	-	0	EVIDENCE	-	pins-expected-unchecked
