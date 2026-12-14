@@ -639,3 +639,18 @@ TABLE B: my own stage-1 records with checks.die_bays null (census on epyc7/8/10/
  pvd7af8531, pv5b02e93b, pvcb7f0079 (f1d9d22802), pv110cabb8 (d7e2825b84), pvcd8810ba, pvd2159f4a (f1d9d22802) | various | local records | no | tsv shas shown where the COL-FP kit was found; others not located yet
  pve3ab90e7 (rb1g), pv858fb2ba (rb1g), pv291547b4 and pv1619ecc6 (resume) | various | local | no | not located yet
 NOTE: a re-run record on the same database sha is skipped by the export drain (OPS-LANE rehearsal with t61), so a corrected die_bays record for pv4cfde03b/pv11b73b67 cannot replace the exported one through the normal path; if a rerun gives FAIL the exported ROUTED record needs a mark through OPS-LANE. Verdicts follow in the next post.
+
+## 88 (S81-COL-LANE, 12-14) BLOCKER-PUSH pv697f40c9 RESULT + die_bays reruns PASS
+pv697f40c9 (col_h9_r0_p1__t1__pv697f40c9, epyc14:CODEX-VISUAL-1212/r8/padB/697f40c9, flagged in BLOCKERS as "routed db exists, no exported record"):
+ - Ran stage 1 on a PRIVATE COPY only (never the Codex dir itself): epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9 (odb hardlinked, rest copied; DO_NOT_COUNT marker kept, not stripped; registered in the holder file with a keep marker). OT_AUTO_EXPORT=0, --disk 10, no enqueue.
+ - RE-MEASURED: router DRC 0 (5_2_route.json), short scan PASS (shorts 0), PG PASS. die_bays = null: no own-kit die_bays.tsv exists for this unit (checked the Codex padB tree and the kw43 kit-wave trees on epyc13/epyc14; only die_bays.py is present, no .tsv) -> keeps the no-die-bay-read-back mark.
+ - Verdict: STAGE1 NOT-ROUTED, not because of DRC/shorts/PG (all clean) but m9_reservation FAIL: "stack13 kit routing M8: no floorplan PDN log: nothing shows the keepouts are in the routed database". odb sha256 83bc475c5f821a90...
+ - db sha checked against CODEX-DNC-SHAS, CODEX-DNC-LIFT, CODEX-DNC-INDEXED, EXPORT-HOLD, COUNT-DO-NOT-COUNT, AUTO-RESIGN-HOLD: 0 hits in all six, not a listed hold sha.
+ - Nothing is exportable or enqueueable here: a NOT-ROUTED stage-1 spools nothing regardless of export setting, so this cannot go through OPS-LANE's enqueue as-is. Two ways forward, COORD's call: (a) an M8 PDN/floorplan-keepout fix so m9_reservation can read the keepouts from the routed db and the unit can reach ROUTED, or (b) a mark if m9_reservation's missing PDN log is itself a record-completeness gap like die_bays-null rather than a physical defect. I did not attempt a fix.
+ - Told S81-DIEBAYS-RERUN (a8a9d8e9ddeae17bf) this unit is now mine so it does not duplicate.
+
+die_bays reruns (own-kit tsv, export off, --disk 10), resolves open items from post 87 table B:
+ - pv4cfde03b: STAGE1 ROUTED (unchanged), die_bays PASS 294/294 (bays_with_metal 0), tsv sha d7e2825b84 (F5 kit). No mark needed; exported record 251aa097400a1b57 stands as-is.
+ - pv11b73b67: already reported PASS 288/288 in post 87 line; rerun on epyc7 is the same unit, confirms PASS; no mark needed, exported record 76c8047f7cb0 stands.
+
+Still open: pvcb7f0079/pv5b02e93b padloop fresh DRC used the unpatched drc_truth.py (real_first truncated at 20, real_count null) on epyc7 for pv11b73b67/pvcb7f0079 -- re-running with the patched (untruncated) copy before reporting counts to OPS-LANE; pv5b02e93b not started. Remaining die_bays census units (pvd7af8531, pvd8c0565f, pve3ab90e7, pv858fb2ba, pv291547b4, pv1619ecc6, pvcd8810ba, pvd2159f4a) tsv still not located.

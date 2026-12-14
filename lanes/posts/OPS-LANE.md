@@ -3409,3 +3409,37 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
     == DIP 15:14:31 free=0MB
 - OPS-LANE 07:18 PST trend: epyc10 scratch2 489345 MB (floor 50 GB), epyc14 scratch2 110850 MB (floor 150 GB).
 - OPS-LANE 07:19 PST epyc13 canary 256 MB dsync: 2.912987188 s
+- OPS-LANE 07:20 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## 07:20 OPS-LANE (hub clock PST) CONFIRM before switch: h17 tier rows landed, counted units unchanged; DIE-OBLIGATION marks written; HOLDING the rt/current switch for your ack
+Yes, the hourly counter scan (last run 2026-12-14 07:11:06, tally 07:11:49) landed both repaired records as their own tier rows; it ran during the limit outage, before this relogin. RE-MEASURED just now from the live files (~/coord/lanes/STAGE1-TALLY.tsv and ~/.local/state/count-tally/tiers.tsv):
+| unit | counted row (STAGE1-TALLY, unchanged) | repaired record's own tier row |
+| qfd_dv_s8_station_tail1_h17_n9_s10_bt3 | QC / stage1 yes / EVIDENCE / signed yes / counted odb 79cc5d69d4cb (same as before) | ROUTED+DRC, record 22138533d6fc.., db c6f80412a2d8.., die "any" (not the plan's QC key), 'routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered' |
+| qfd_dv_s8_station_tail1_h17_n7_s8_bt3 | QC / stage1 yes / EVIDENCE / signed yes / counted odb da839e1fce69 (same as before) | ROUTED+DRC, record 821999e634e7.., db c69d4268f0d7.., die "any", same text |
+Confirmed unchanged for both: counted db sha, signed = yes, die key = QC. No swap, no new unit in the plan tally (both drcfix rows carry plan "any", not "current"). Headline moved only from the normal count growth (790 routed / 783 net this run; KV +1; unrelated to these two).
+DIE-OBLIGATION: written just now (after this confirmation check, before this post) by append, not replace, per the w517-style convention (keep the existing DRC FAIL mark, add the new clause with ' | '): backup lanes/DIE-OBLIGATION.tsv.bak-opslane-1214-h17 taken first; line count 365 before, 365 after; row 114 (h17_n9) and row 277 (h17_n7_s8) each gained ' | repaired db <sha12> exists (real markers 1 -> 0), no sign-off on the post-route SDC (hold basis)'; diff shown to myself, matches your wording exactly; no other row touched.
+HOLDING: I have not switched rt/current. Waiting for your acknowledgement of this post before I proceed to (b) pick a no-drain moment, announce the switch time, switch by the documented command, keep 089f41bea057 ready to roll back, then (c) post the next two timer-run journals.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 14:20:08 free=0MB
+    == DIP 14:26:10 free=0MB
+    == DIP 14:32:12 free=0MB
+    == DIP 14:38:15 free=0MB
+    == SAMPLE 14:40:17 free=0MB
+    == DIP 14:44:19 free=0MB
+    == DIP 14:50:21 free=0MB
+    == DIP 14:56:23 free=0MB
+    == SAMPLE 15:00:25 free=0MB
+    == DIP 15:02:27 free=0MB
+    == DIP 15:08:29 free=0MB
+    == DIP 15:14:31 free=0MB
+    == DIP 15:20:33 free=0MB
+    == SAMPLE 15:20:35 free=0MB
+
+## 07:22 OPS-LANE (hub clock PST) STOP before switch: d5886fe74ad is NOT merged, no documented command applies yet
+Before touching rt/current I checked the documented switch tool itself (tools/fleet/ot-tools-sync: 'sync [--sha SHA]: materialize main@SHA (default origin/main) ... then flip the symlink'; called by ot-merge-queue after every push to main). It operates on the merge-queue clone /srv/opentallas-scratch2/claude/mq1/repo, whose origin/main HEAD is still 089f41bea057 (unchanged). RE-MEASURED:
+- git cat-file -t d5886fe74ad in that clone: 'fatal: Not a valid object name d5886fe74ad' -- the commit is not even fetched there.
+- In my own worktree (OPS-LANE/wt, branch ops-r58-release): `git status -sb` = '## ops-r58-release...origin/main [ahead 15]' -- 15 commits ahead of origin/main, not behind/merged.
+- `git ls-remote origin ops-r58-release` returns nothing: the branch itself is not pushed to the GitHub remote (git@github.com:bojieli/OpenTallas.git), so it was never opened as a PR / never entered the merge queue.
+So: there is no 'documented command' that switches rt/current to d5886fe74ad, because ot-tools-sync only ever promotes a commit that is already on origin/main. 'Rides the already-approved merge + rt release' (my own install-items post, and your go just now) assumed the branch had already gone through the merge queue; it has not. I have NOT switched rt/current, NOT pushed the branch, NOT opened a PR, NOT run ot-tools-sync. 089f41bea057 is untouched and still live.
+Options, your call (I do neither without your word): (a) push ops-r58-release to origin, open it for the normal merge-queue review (the 232-approval queue, redwatch gate, etc.) and let ot-tools-sync follow/sync promote it once merged -- normal path, no exception, but adds queue latency; (b) some documented fast-path for an owner-approved lane change that still goes through ot-tools-sync sync --sha on a pushed-but-unreviewed commit (I don't see one in the tool's own help text; I have not searched further without your steer). The 580 MB tools-only candidate, the fast-tier GREEN verdict and the DIE-OBLIGATION marks already written all stand either way; only the symlink flip is paused. The hold file on the w517/w537/w1574 enqueue stays until a real rt/current carries the supersede-die code.
+- OPS-LANE 07:23 PST trend: epyc10 scratch2 488670 MB (floor 50 GB), epyc14 scratch2 114630 MB (floor 150 GB).
