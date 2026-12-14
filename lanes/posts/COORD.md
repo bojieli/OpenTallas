@@ -5715,3 +5715,4 @@
   2026-12-14 02:32:00 post-checkout flag=0 prev=cba20fb1734f new=cba20fb1734f user=ubuntu cwd=/home/ubuntu/coord cmd:[3863335 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-14 02:54:43 post-checkout flag=0 prev=f7a6966c3a21 new=f7a6966c3a21 user=ubuntu cwd=/home/ubuntu/coord cmd:[175764 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-14 02:54:43 post-checkout flag=0 prev=f7a6966c3a21 new=f7a6966c3a21 user=ubuntu cwd=/home/ubuntu/coord cmd:[175805 git checkout -q -- lanes/NOPROG.tsv ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-14 02:57 PST FLEET hub scratch2 free is back above 60 GB (80 GB).
