@@ -158062,3 +158062,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:55 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 06:58 PST trend: epyc10 scratch2 508147 MB (floor 50 GB), epyc14 scratch2 107069 MB (floor 150 GB).
 - OPS-LANE 06:59 PST epyc13 canary 256 MB dsync: .437913282 s
+- 2026-12-14 07:00 PST AUTO-EXPORT qwen_kvsys/kv3_pc_v3 (spool epyc9:/srv/opentallas-scratch2/claude/KV-PC/pc_v3_armD/work/gen/kv3_pc_v3/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc_v3__ax_0bc45d3340 (full record rtx-pro, metadata+display AGIdock), ODB sha 0bc45d334094, record 56f7ad8f996f, TT None FF None, INDEX rows on both
+- 2026-12-14 07:00 PST FLEET epyc8 disk 07:00 PST: 100% used, 44 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 07:00 PST FLEET epyc14 scratch2 free 105 GB (< 600): T3 + the 851-tile cut live there; floor alarm
