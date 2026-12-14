@@ -751,3 +751,14 @@ Not exported; no Codex-lineage question (kit is KV-PVPC sibF8hub production line
 
 ## KV-LANE 12-13 22:50 hub clock - BLOCKERS row text (KV)
 kv3_pc_v1__cl7f648944__r8f64f1de3: NOT-ROUTED 24 shorts/4 opens/DRC 7, rebuild waits on pc_v3 result (epyc9 oth-ubuntu-4057617-1797228195). Owner KV-LANE, executor KV-PC (told: no launch before the pc_v3 result shows the recipe cuts shorts/opens; then a new private kit off intel3 with memory check and earlyoom stagger).
+
+## KV-LANE 12-13 23:01 hub clock - KV-HG-REBUILD trim candidates (read-only, nothing deleted; COORD decides per batch)
+Hub scratch2 claude/KV-HG-REBUILD is ONE dir: sibF5d = 329,431 MB with 9 kit dirs (du, EXTRACTED; all dirs last written 12-11 20:56-21:15 at the top level, the stage-2 subdirs 12-13). Owner of the hg stage-2 closes and hg_v1p* kits: KV-HUBHG (a7bb85f6ab9aae84b); hg_v1__r8* counted records: KV-LANE (887054d84a9c lives on intel3, not here).
+| kit under sibF5d | GB | live? | note |
+| kv3_hg | 69.8 | NO live container | stage-2 close FAILED (S2CLOSE.json verdict: clock and pads: incremental route failed; register: no certified acl.odb; setup: insert failed, RSZ-0074/SIGSEGV; final tt_wns -1574 ps, 9563 setup ends, 2681 hold ends); candidates: i3_pads 18.5 + i2_clock 19.8 + i1_register 1.3 = 39.6 GB of FAILED-iteration dirs (failed iterations are never read); keep i0_setup 7.3, so0 3.4, run/results 19 GB (6_final.odb 6.3 GB 12-12) until KV-HUBHG says the db is exported |
+| kv3_hg_v1p6 | 67.7 | YES (prd-s2eco-dp_kv3_hg_v1p6-3540470 + dpkit-kv3_hg_v1p6-1293762) | s2close 35.4 (i2_clock 21.1 live now, i0_setup 8.0, so0 5.0, i1_register 1.3) + run/results 27.9: nothing now; after the close ends the non-kept iteration dirs |
+| kv3_hg_v1p3__r81da466fe | 61.4 | YES (prd-s2eco ...-102287) | s2close 41.6 (i2_clock 20.8, i0_setup 14.7, so0 4.6, i1 1.5): after the close ends, i0_setup 14.7 + so0 4.6 are the first candidates |
+| kv3_hg_v1p3__r838481cd7 | 55.0 | YES (prd-s2eco ...-2582825) | s2close 35.2 (i2_clock 17.6, i0_setup 14.8, so0 4.6, i1 1.5): same, i0_setup 14.8 + so0 4.6 after it ends |
+| kv3_hg_v1p3__r8c662a835 | 55.2 | YES (prd-s2eco ...-4142275) | s2close 35.2 (i0_setup 14.8, i2_clock 14.2, so0 4.6, i1 1.5): same, i0_setup 14.8 + so0 4.6 after it ends |
+| kv3_hg_v1__r889141819 / r88f4bfb40 / r8dffc461a, kv3_hg_v1p4 | 5.2 / 4.8 / 5.4 / 4.9 | no mount on this host | small route-only kits; r88f4bfb40's route ran on epyc14, so these hub dirs are stale copies; 20.3 GB total, owner KV-HUBHG to confirm no resume plan |
+Totals: deletable NOW with owner OK: kv3_hg failed iterations 39.6 GB; v1_ stale copies 20.3 GB (confirm); AFTER the live closes end: about 55 GB (i0_setup+so0 of the three v1p3 kits) plus v1p6 non-kept iterations. Which running closes are still worth finishing is COORD's rule (routing focus: they finish unless they can never sign off; kv3_hg's own verdict says its close cannot pass).
