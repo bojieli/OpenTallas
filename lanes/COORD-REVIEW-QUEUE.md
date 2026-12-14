@@ -155753,3 +155753,4 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
   NO-PROGRESS intel2 kv3_hg_v1p6 abstract_exact stage 9.7 h job 9.7 h: no new meaningful log line for 8.0 h; last: AE_STAGE 23:56:40 real-metal exposure
   NO-PROGRESS epyc14 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 9.7 h job 9.7 h: no new meaningful log line for 9.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/944ea81cdd75/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc8 ot_s81sl_leaf__t39 s2close.queue stage 6.6 h job 6.6 h: no new meaningful log line for 6.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+- hub_Wi place disk 07:53 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 665 GB, container live=1, last log 3_4_place_resized.tmp.log
