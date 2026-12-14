@@ -158993,3 +158993,14 @@ Checked subdir ages: 1,461 of 1,464 subdirs are untouched since before 2026-12-1
 - 2026-12-14 11:05 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - 2026-12-14 11:05 PST HOST-REPORT 2026-12-14 11:05 | tolera L34.89/112 units0 free67G | loved- L51.45/96 units18 free552G | outgoi L71.30/96 units29 free9G | renewe L144.28/96 units46 free34G | civil- L7.35/96 units1 free474G | mighty L7.05/96 units21 free480G | exact- L24.22/96 units14 free70G | helped L9.85/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-14 11:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 68 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 11:06 PST trend: epyc10 scratch2 484747 MB (floor 50 GB), epyc14 scratch2 71156 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 11:06 PST FLEET HOSTS TABLE 2026-12-14 11:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 600 / 1007 | 550 | 59.97 / 96 | ? / ? | -
+  epyc8 | 508 / 1007 | 7 | 69.79 / 96 | ? / ? | -
+  epyc9 | 438 / 1007 | 33 | 153.33 / 96 | ? / ? | -
+  epyc10 | 970 / 1007 | 473 | 8.32 / 96 | ? / ? | -
+  epyc13 | 801 / 1007 | 479 | 8.37 / 96 | ? / ? | -
+  epyc14 | 837 / 1007 | 69 | 24.31 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 0 | 9.91 / 112 | ? / ? | -
+  intel2 | 572 / 1007 | 68 | 38.05 / 112 | ? / ? | -
