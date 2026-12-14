@@ -5,7 +5,7 @@ HEAD	layout-to-replace	1	re-route
 HEAD	mdrc-recheck	1	check-only
 HEAD	old-stack	1	re-route
 HEAD	router-DRC>0	1	ECO
-QC	die-obligation	121	ECO
+QC	die-obligation	122	ECO
 QC	layout-to-replace	47	re-route
 QC	keepout	37	ECO
 QC	equivalence-unproven	9	check-only
@@ -18,7 +18,7 @@ S81	die-obligation	196	ECO
 S81	layout-to-replace	84	re-route
 S81	open-pins-cfg7_seq	65	ECO
 S81	PRL	37	re-route
-S81	repair-controls-unproven	35	check-only
+S81	repair-controls-unproven	36	check-only
 S81	router-DRC>0	24	ECO
 S81	keepout	22	ECO
 S81	no-die-bay-readback	15	check-only
