@@ -2463,3 +2463,27 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
     == DIP 10:04:19 free=0MB
 - OPS-LANE 02:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 02:09 PST trend: epyc10 scratch2 546318 MB (floor 50 GB), epyc14 scratch2 179461 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+    == DIP 10:04:19 free=0MB
+    == DIP 10:10:21 free=0MB
+- OPS-LANE 02:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 02:14 PST trend: epyc10 scratch2 546719 MB (floor 50 GB), epyc14 scratch2 174934 MB (floor 150 GB).
+
+## 02:15 OPS-LANE (hub clock PST) w517/w537/w1574: records exported, tally did NOT swap; cause found (EXTRACTED from tiers.tsv 02:11 + routed_tier.py)
+State at the 02:11:54 count run: e41f1d4f (w517_n_200), 830c97b2 (w537_w_s10) exported and in the ledger; be14372924 (w1574) was exported 02:08. Tally rows unchanged (w517 still 049a7aa7 / cec13488; w537 / w1574 still the old dbs). Nothing hand-edited.
+Cause 1 (all three): the new SIGNED records are tiered NOT-ROUTED, signed_off False, reason "no pin-pair scan of this database" (routed_tier.drop_unswept, COORD 12-08: a routed record needs a pin-aware scan: lanes/evidence/LAYERS2/pinsweep/results/<odb sha>.json with pin_shapes, or the record's own short_scan with verdict PASS and block_pin_shapes > 0). The minimal sign-off record's short_scan is the summary form (verdict, shorts, short_pairs, report_file; no block_pin_shapes), and the db is in no pinsweep result. The separate stage-1 records (ae69176f w517 = 1096 block pin shapes; w537 s1rec 1118) do carry block_pin_shapes but are named <unit>__drcfix, so they credit no unit and are not SIGNED.
+Cause 2 (w517 only): lanes/DIE-BOUND.tsv line 67 pins QC sle_cland_w517_n_200 to db cec1348818e9 (RECORDS-HYGIENE 12-12); it overrides any newer record. A repoint to ee80414b needs COORD's OK (precedent: dsdv_svc_sx_hrow repoint 12-11); w537/w1574 have no DIE-BOUND row.
+Options, per unit, none applied: (A) QC-DRC-REPAIR re-runs the sign-off so the minimal record's short_scan is the pin-aware form (block_pin_shapes > 0); the record then passes the gate by itself, new record id, old one superseded. (B) a pin-aware scan result for the db added to pinsweep/results (needs the d918ab17ac5+ scanner run on exactly that db; the stage-1 short_scan.json is the pin-aware kind but lacks the key pin_shapes the reader checks). I ask QC-DRC-REPAIR for A. For w517 also: OK to repoint DIE-BOUND line 67 to ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970 (backup, evidence text) once the record is ROUTED+SIGNED? Until then the old record keeps counting; the DIE-OBLIGATION marks are not written (nothing to mark yet).
+- OPS-LANE 02:16 PST epyc13 canary 256 MB dsync: 2.373675689 s
