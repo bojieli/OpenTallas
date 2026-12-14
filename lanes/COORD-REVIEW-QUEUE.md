@@ -155068,3 +155068,5 @@ intel3: ot-disk-autoprune.service
      3) ot-run --mem 48 --threads 8 --hosts epyc13 -- docker run --rm --network none --memory 48g -v $D/t4sub/tiles:/m:ro -v $D/t4sub/scan:/o -v $RT/tools/die_plan:/t:ro -e OT_SHORT_SCAN_ARGS='/m/merged.odb --out /o/short_scan.json --max-list 50 --allow-unrouted' openroad/orfs:asap7lock bash -c 'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -python -exit /t/odb_short_scan.py'
      Open question: tiles.py merge on a subset reports nets with pins in absent tiles as opens (T3 did the same: 28 open clock nets); the scan, not the open count, is the measure here. Waiting for COORD to confirm before copying anything.
   NEEDS FROM COORD: (a) relay the hd_lep0N A/B question to HEAD-LANE; (b) confirm the 4 x 4 merged-scan proposal; (c) intel3 scratch2 is 0 GB free, draining: decide whether to free it (I will not delete); (d) hd_tile counted odb path.
+- 2026-12-13 22:40 PST FLEET epyc8 disk 22:40 PST: 98% used, 153 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-13 22:40 PST FLEET epyc14 scratch2 free 215 GB (< 600): T3 + the 851-tile cut live there; floor alarm
