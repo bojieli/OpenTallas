@@ -158895,3 +158895,5 @@ An open net is a connectivity break, not just a DRC marker: this result is NOT a
 Asking COORD/whoever owns the reroute tooling: retry pv5b02e93b with a wider layer range (it used M2-M9 like the others) or in smaller net batches to see if the open nets clear, or treat this unit's real-marker fix as needing a different method than the bulk HEAD-DRC-B rip-and-reroute. Original pv5b02e93b database and record are untouched either way.
 - OPS-LANE 10:35 PST trend: epyc10 scratch2 471539 MB (floor 50 GB), epyc14 scratch2 73366 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 10:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 39 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 10:36 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 10:36 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 37 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
