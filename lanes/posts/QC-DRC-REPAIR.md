@@ -50,3 +50,18 @@ Class A siblings (waited for the example): sle_cland_w517_n_s10_2, sle_cland_w53
 3. B/D: not started (class A first). Example plan: one B and one D after class A, on epyc13/epyc7, df check first (epyc13 scratch2 92%).
 4. Patched all-markers drc_truth copied from epyc8 HEAD-DRC-B/lep0n/tool to epyc13+localhost QC-DRC-REPAIR/drc_truth_all/: drc_truth.py sha256 133082c59240e46af92d42f66697707f2337f277e1f5c0dc0ab38b20d73f85c4 (one-line diff vs rt/current: drops the [:20] on real_first), drc_truth_def.py cd7c5542996d5bad58b4a7ebaf5e9e30e687309fb1ed3ee2119197acef1eeead, drc_truth_geo.py f7ccadbf9a2968b1bd687721ad956c863f64bb352d7c82e35f2893d6509d1c46.
 5. 7 unmapped units (cbf_q00_s2 already has a QC-HEAD-LANE truth: 9 real): fresh drc_truth running one at a time (fetch from AGIdock, patched tool, 48 GB) log localhost QC-DRC-REPAIR/unmapped.log.
+
+## UPDATE 3 QC-DRC-REPAIR (COORD msg: merged DRC N/A, full signoff, rejected list)
+- Merged DRC: no macros: merged DRC not applicable (std-cell block). DRC evidence = drc_truth real 0 + short scan 0 + PG pass.
+- w517_n_200 full signoff.py run with overlay (kit = copy of QC-SWEEP-FIX kit_ov, post-route SDC, hold in 0 / out -25), orig control and new run side by side (epyc13 QC-DRC-REPAIR/u2/ov_orig, ov_new): both give TT setup 174.2, FF hold 19.52 (sdc -19.79) and both end NOT SIGNED for the same reasons (drc NOT RUN in the minimal profile, sdc_provenance post-route not golden, sdc_lint FAIL, face_guard NOT RUN, no route binding). So the new db is timing-identical to the signed db but a SIGNED record is not producible with this kit. Sent to OPS-LANE: unit, old/new sha, evidence paths, labels (5_2_route.json written from the ECO router result, not a route checkpoint; paired STA diagnostic; full run above). Counted record NOT replaced.
+- w537_w_s10: stage-1 ROUTED db ce8245d4bec2 (counted feae27d245b4); timing not run yet (needs a kit with the same overlay).
+- DRC-OPEN, rejected repairs (no more attempts until class A finishes; for a later class-specific approach):
+  * sle_cland_w517_n_s10_2: real 2 (net44, net65 M2 EOL at x=21969, west tile edge); step 1 no change, step 2 DRT-0255 maze cannot find path net65. Ideas: neighbour rip, pin-access edit at the tile edge.
+  * sle_cland_w537_s_s10: real 2 -> 1 after step 1; step 2 left real 1 and added 1 short (rejected).
+- sta_cland_w515_s_s10 skipped: OPS-LANE says counted sha b12800051d24 (indexed as sle_st_a_v1__cl67389ecd, RTX-FULL-AGI-META, odb not under /archive/1114); waiting for its path.
+- Still running: class A sta_cland_w1574_e_s26 and 3 station_tail1 (epyc13 classA.log); 7 unmapped fresh truths (fetch from AGIdock is slow; localhost unmapped.log).
+
+## UPDATE 4 QC-DRC-REPAIR (old-basis re-run for w517_n_200 / w537_w_s10)
+- The old-basis kit /srv/opentallas-scratch3/claude/codex-qc-sul1-qualified-1106/qual/sle_cland_w517_n_200/kit does NOT exist on any host I can reach (epyc7/8/9/10/13/14, intel2, intel3, localhost: ls only, nothing copied, nothing run on scratch3). Per COORD: stop; I did NOT substitute the post-route-SDC kit_ov. Replacement of the counted db cec1348818e9 by ee80414b943d (and feae27d245b4 by ce8245d4bec2) therefore needs an explicit owner acceptance of the basis change (post-route SDC, sdc_lint FAIL/face_guard not run) or a golden constraint.sdc + boundary_guard_context + core.json from somewhere else. Evidence stays as posted (new db and orig control identical on the same basis: TT setup 174.2, FF hold 19.52).
+- w537_w_s10: same blocker (its original kit is also a scratch3 qualified kit, not looked for), so no timing/full signoff run; stays "stage-1 ROUTED repaired db, not replaceable".
+- sta_cland_w515_s_s10: counted, no retrievable db (skipped).

@@ -2302,3 +2302,38 @@ Also posted for S81-DIEBAYS-RERUN: evidence/OPS-LANE/diebays-18-units-1214.tsv (
     == SAMPLE 09:38:06 free=0MB
 - OPS-LANE 01:38 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 01:39 PST trend: epyc10 scratch2 540484 MB (floor 50 GB), epyc14 scratch2 181777 MB (floor 150 GB).
+
+## 01:43 OPS-LANE: QC-DRC-REPAIR evidence for COORD (cland waiver question) + w515_s_s10 db location
+
+For COORD's decision (no tally change): QC-DRC-REPAIR reports repaired DRC-0 dbs but no SIGNED record yet.
+ - sle_cland_w517_n_200: old counted sha cec1348818e9aa99..., new ee80414b943db3e6da3bb7b708e1c0ac652515b43e0ae56b52ce1c5b4d6a0970 (ECO reroute of 2 real nets); drc_truth real 0 (14 markers), shorts 0, PG PASS; paired STA identical old vs new; full signoff.py run with overlay (hold in 0 / out -25) copied from QC-SWEEP-FIX kit_ov: new TT setup 174.2, FF hold 19.52; orig control SAME numbers; both NOT SIGNED for the same reasons (minimal-profile drc NOT RUN, sdc_provenance post-route SDC not golden, sdc_lint FAIL, face_guard NOT RUN, no route binding). Evidence on epyc13 QC-DRC-REPAIR/u2/{fixb, ver1, verb, s1rec_export, sta, ov_new/so0/signoff.json, ov_orig/so0/signoff.json}. 5_2_route.json was written from the ECO router result (DRT 0 violations), not a route checkpoint (their label).
+ - sle_cland_w537_w_s10: old feae27d2..., new ce8245d4bec293b5b76aa78d1fe65eae3e5821ea1479d4ff127cf2ab87c285a9 (real 1 -> 0, shorts 0, PG PASS, stage 1 ROUTED); timing not run yet.
+ Question: owner 12-13 waived sdc_provenance only for w515_n_d8 and w2104_s_s34, others need measured overlay + control. w517_n_200 now has overlay and control with identical numbers: does COORD accept the waiver path for it (then QC-DRC-REPAIR produces the SIGNED record with the waiver block and I check it before the tally takes it)?
+ sta_cland_w515_s_s10 counted db: sha b12800051d24b17c... is indexed under unit name sle_st_a_v1__cl67389ecd (record 36a5cc1f..., RTX-FULL-AGI-META), full 6_final.odb not on rtx-pro and not in AGIdock 1114; ARCHIVED.json names a 1106 archive dir that lists empty; AGIdock search by exact size 24658373 bytes running, result goes to QC-DRC-REPAIR.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 08:39:41 free=0MB
+    == DIP 08:45:43 free=0MB
+    == DIP 08:51:45 free=0MB
+    == DIP 08:57:47 free=0MB
+    == SAMPLE 08:57:49 free=0MB
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+- OPS-LANE 01:43 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## 01:44 OPS-LANE: sle_cland_w517_n_200 replacement test (COORD ruling): DO NOT REPLACE yet, different sign-off basis (EXTRACTED)
+
+Old counted record 049a7aa7... (db cec13488..., INDEX ARCHIVED-BOTH; signoff.json in /home/ubuntu/signed-export-1114/qwen_compute/sle_cland_w517_n_200/): verdict SIGNED, generated 2026-11-06, setup TT wns +171.96 ps, hold FF overlay "applied vclk in_min 0 out_min -25" wns +18.68 (sdc -26.4), drc count 0 (source 5_2_route.json, PASS), sdc_source kit with kit constraint.sdc and sdc_lint PASS (0 errors), face_guard run: 1036 checked, 1036 ok, no fails. It carries no sdc_provenance / waiver block (older tool).
+New candidate ee80414b... (QC-DRC-REPAIR, ECO reroute of 2 nets): full signoff run with the same overlay (in 0 / out -25) gives setup TT 174.2 and FF hold +19.52 (sdc -19.79): numerically no worse (+2.2 / +0.8 ps) and the orig-db control is identical. DRC real 0, shorts 0, PG pass. But the sign-off basis differs from the old record: the new run ends NOT SIGNED with sdc_provenance "post-route SDC, not golden", sdc_lint FAIL (old: PASS, kit constraint.sdc), face_guard NOT RUN (old: 1036 checked ok), drc NOT RUN in the minimal profile (old: 0 from 5_2_route.json) and no route binding; its 5_2_route.json is from the ECO router result, not a route checkpoint. Your rule is replace only if the old record was signed on the same non-golden post-route SDC; it was not (old basis = kit constraint.sdc with sdc_lint PASS and face_guard run, new basis = post-route SDC with sdc_lint FAIL and face_guard not run), so I do not replace and I make no tally edit.
+Path to a replaceable record: run the full signoff on ee80414b... with the OLD basis: the kit constraint.sdc + boundary_guard_context + core.json of /srv/opentallas-scratch3/claude/codex-qc-sul1-qualified-1106/qual/sle_cland_w517_n_200/kit (paths in the old record's inputs; the AGIdock copy only holds 6_final.sdc, not the kit constraint.sdc, so the kit dir must still exist on a host) with the same overlay; if that yields SIGNED with sdc_lint PASS and face_guard ok it is same-or-better basis and I put the record through the normal path with the label "repaired DRC-0 db, ECO router result, waiver path per owner 12-13 (cland measured overlay + control)". If the kit dir is gone, the waiver path (post-route SDC) is a basis change COORD/owner must accept explicitly, not an automatic replace.
+sle_cland_w537_w_s10: same test when its timing runs. sta_cland_w515_s_s10: AGIdock exact-size search (24658373 bytes) found no file; the counted db sha b12800051d24b17c... is not retrievable from AGIdock 1114/1106 by size; it may only have existed on the (gone) build host path die-qc-103/rk2/.../synth0 (ledger done RTX-FULL-AGI-META from epyc10) and rtx-pro; QC-DRC-REPAIR told.
+- OPS-LANE 01:44 PST trend: epyc10 scratch2 539036 MB (floor 50 GB), epyc14 scratch2 179465 MB (floor 150 GB).
