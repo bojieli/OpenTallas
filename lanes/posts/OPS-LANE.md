@@ -1586,3 +1586,37 @@ No counted record db missing in these three: all archived with full sha match. I
     == DIP 06:50:50 free=0MB
       WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
 - OPS-LANE 22:52 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 22:54 PST epyc13 canary 256 MB dsync: 2.817287472 s
+
+## OPS-LANE 22:56 hub scratch2 table + what wrote ~13 GB (PARTIAL, du -xm, RE-MEASURED)
+- Free 77.7 GB (df 22:5x). Delta of top dirs vs my snapshot ~1 h earlier (MB): KV-HG-REBUILD 316880 -> 329431 (+12.5 GB, the writer; owner KV-HG-REBUILD / KV lanes, live hg_v1 kits), rt +5.2 GB (187844 vs 182900), S81-INT-R3 +2.1 GB, moved +1.2 GB, autopilot +0.2, CODEX-VISUAL-1212 +0.5, AUTO-CLOSE 0. No single file over 300 MB was found newer than 70 min (find), so KV-HG-REBUILD growth is many files.
+- ot-delete --dry (never applied) eligible:
+  | dir | GB | guard | retire proof |
+  | moved/home__ubuntu__.cache | 0.8 | WOULD-DELETE | none checked (cache copy) |
+  | AUTO-CLOSE/snap/slw_st_a_v2__clf4365a62-...-752865 | 78.3 | WOULD-DELETE | PARTIAL: 3 of 11 6_final.odb sha in tally/ledger, 8 unmatched (s2close ECO iteration dbs) |
+  | AUTO-CLOSE/snap/col_h9_r0_p2__...pva4376595-...-387009 | 78.9 | WOULD-DELETE | PARTIAL 3 of 13 matched |
+  | AUTO-CLOSE/snap/374274-1796973518 | 73.2 | WOULD-DELETE | PARTIAL 3 of 13 |
+  | AUTO-CLOSE/snap/col_h9_r0_p5__...pvb22875c0-...-1345142 | 65.0 | WOULD-DELETE | PARTIAL 3 of 13 |
+  | AUTO-CLOSE/snap/slw_st_a_v2__cl9f076a5c-...-1329201 | 55.7 | WOULD-DELETE | PARTIAL 3 of 7 |
+  | AUTO-CLOSE/snap/sle_st_a_v2__pv4242de79-...-1477165 | 49.7 | WOULD-DELETE | PARTIAL 3 of 9 |
+  | AUTO-CLOSE/snap/col_h9_r0_p1__...pvf9acce4c-...-1337101 | 35.2 | WOULD-DELETE | PARTIAL 2 of 6 |
+  | AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-...-2760860 | 9.6 | WOULD-DELETE | FULL: its only 6_final.odb is in tally/ledger |
+  SKIP (live process): moved/home__ubuntu__OpenTallas, AUTO-CLOSE/snap/{4105728-..., col_h10_r1__...pva3a8bfd1, col_h9_r1__...pv49636389, col_h9_r1__...pv637e5d47, ot_s81sl_leaf__t15}.
+- Retire proof is incomplete for 7 of 8 snaps: unmatched ECO-iteration dbs are not in the tally or auto-export ledger; I did not check AGIdock for them. Only sle_hc2 (9.6 GB) and moved/.cache (0.8 GB) are clean. No deletion made; need COORD OK per batch.
+- OPS-LANE 22:57 PST trend: epyc10 scratch2 727823 MB (floor 50 GB), epyc14 scratch2 198027 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 06:02:28 free=0MB
+    == DIP 06:08:30 free=0MB
+    == DIP 06:14:32 free=0MB
+    == SAMPLE 06:16:35 free=0MB
+    == DIP 06:20:37 free=0MB
+    == DIP 06:26:39 free=0MB
+    == DIP 06:32:41 free=0MB
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
+    == DIP 06:44:47 free=0MB
+    == DIP 06:50:50 free=0MB
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+- OPS-LANE 22:57 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
