@@ -153091,3 +153091,4 @@ Instead: hub_Eo/sys_c/hub_C use a symlink-farm tree (links into the hub_Wi view 
   intel3 | 565 / 1007 | 181 | 66.00 / 112 | ? / ? | -
   intel2 | 315 / 1007 | 94 | 72.64 / 112 | ? / ? | -
 - 2026-12-13 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 19:07 PST FLEET load table: 2026-12-14T03:07:32Z | intel2 73.12/112 300GB free disk 98% used | epyc7 98.93/96 431GB free disk 98% used | epyc8 129.05/96 315GB free disk 98% used | epyc9 151.89/96 229GB free disk 99% used | epyc10 76.32/96 699GB free disk 99% used | epyc13 18.84/96 833GB free disk 89% used | epyc14 53.24/96 471GB free disk 98% used | intel3 66.34/112 560GB free disk 95% used
