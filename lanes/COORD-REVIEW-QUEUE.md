@@ -157924,3 +157924,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 06:00 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v4e epyc10 dpkit-kv3_pv_v4e-2874640: DRT plateau at 90 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-14 06:01 PST RENDER [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_hg_v1p2 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/work/gen/kv3_hg_v1p2/vis_review/grt-1214-0600PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
