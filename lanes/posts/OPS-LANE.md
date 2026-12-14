@@ -3277,3 +3277,4 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
     == DIP 14:26:10 free=0MB
     == DIP 14:32:12 free=0MB
 - OPS-LANE 06:37 PST trend: epyc10 scratch2 507904 MB (floor 50 GB), epyc14 scratch2 111295 MB (floor 150 GB).
+- OPS-LANE 06:39 PST epyc13 canary 256 MB dsync: 2.591447653 s
