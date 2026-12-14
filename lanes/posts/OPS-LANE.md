@@ -1251,3 +1251,38 @@ epyc10 final class c free-space figure still pending (host slow).
 epyc10 scratch2: 583052 MB free at 21:20 PST (RE-MEASURED; KV-LANE read 569 GB a few minutes earlier). My class c run (del10c.sh) has ended. The rise from about 74 GB to 583 GB is far more than my deletes (class a/b/c non-Codex about 35 GB plus the earlier 16 GB); the rest came from other lanes/owners releasing and deleting, I did not measure which. epyc14 162826 MB (floor 150 GB). epyc13 canary 0.31 s at 21:14.
 - OPS-LANE 21:24 PST epyc13 canary 256 MB dsync: .341786689 s
 - OPS-LANE 21:25 PST trend: epyc10 scratch2 582002 MB (floor 50 GB), epyc14 scratch2 169199 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 03:35:53 free=127258MB
+    == SAMPLE 03:55:55 free=115014MB
+      WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+      WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+    == SAMPLE 04:15:58 free=106987MB
+    == SAMPLE 04:36:00 free=73079MB
+      WRITER +1126 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 05:14:04 free=18842MB
+      WRITER +2458 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == SAMPLE 05:16:07 free=16323MB
+    == DIP 05:20:09 free=10881MB
+    == DIP 05:26:11 free=2832MB
+
+## 21:27 OPS-LANE epyc10 free-space accounting, first pass (EXTRACTED from epyc10 ~/.local/state/delete-manifests/2026-12-14, manifests since 04:45 UTC)
+- epyc10 free: 64996 MB at 21:01 PST, 583052 MB at 21:20 PST (+518 GB). epyc14 162824 MB, epyc8 161882 MB (floor 150 GB each).
+- ot-delete manifests since 04:45 UTC: 223, all tool ot-delete, host civil-redfish, 86.6 GB total (sum of file sizes in the manifests). By top dir: AUTO-CLOSE 46.2 GB, kw43-wave-1109n 22.0 GB, S81-LEAF-ERR 11.2 GB, KV-PC 4.9 GB, S81-DSDV 0.9 GB, KV-PVPC 0.8 GB, QC-STAGE 0.46 GB, HDTILE-REBUILD 0.19 GB. Mine (del10.sh/del10c.sh class a/b/c, non-Codex) are inside this; the 3 refused kit-wave dirs and Codex trees were not deleted.
+- NO deleted file in these manifests is a 6_final.odb or final.odb (0 of them); every deleted file is a stage intermediate (floorplan/place/cts/route/fill odbs, logs, preflight json) or under a dead kit-wave attempt.
+- So ot-delete explains only about 87 GB of the +518 GB. About 430 GB is NOT in any ot-delete manifest: not mine. Candidates I have not yet proven: rm by a lane or container-exit cleanup (no manifest), the AUTO-CLOSE timer, release of deleted-but-open files by an exiting process (117 deleted-open entries still listed by lsof +L1 on epyc10 now), or another filesystem effect. du depth-1 of the six biggest dirs is running now to see what shrank; I will post it.
+- Counted-database cross-check: the tally has no database path column (only record, odb_sha256), so I check by content: none of the manifest files is a final odb. Full path check of counted databases for epyc10 is pending the du result and a sha scan of the six big dirs.
+
+## 21:30 OPS-LANE epyc10 +518 GB: what I can and cannot attribute (EXTRACTED epyc10 journal, ot-liveness log, ot-sweep log, delete manifests, 05:3x UTC)
+Timeline: free 65.0 GB at 05:01, 583 GB at 05:20 (my trend loop). Guarded deletion tools in that window explain only part:
+- ot-delete: 222 delete rows in ~/.local/state/ot-liveness/log.jsonl 04:45-05:30 = 86.6 GB in manifests (AUTO-CLOSE 69 rows, kw43-wave-1109n 71, KV-PC 30, QC-STAGE 12, HDTILE-REBUILD/KV-PVPC/S81-DSDV/S81-LEAF-ERR 10 each). 0 final odbs.
+- ot-sweep.service (systemd user timer, ran 05:04:16 to 05:20:09 UTC, `ot_sweep.py --apply`, rule "delete every entry one level below each lane dir unless a live process/container uses it; keep markers are refused"): summary {"applied": true, "freed_gb": 512.0, "deleted": 0, "refused": 1338, "failed": 6}. Its freed_gb is only the df difference over its run; it deleted 0 entries itself: it removed 6 entries, all FAILED with permission denied, all under /srv/opentallas-scratch (not scratch2): ARMD-PUBLISH/gate_r2, AUTOLOOP/CONS-KV, BLK-S81-LPADRST x2, CODEX-VISUAL-1212/r3, FLOW-OPS-R2/tmp. Refusals: small 506, local-live 401, keep 327, fleet-live 77, sealed 19, lane keep marker 12, recent-write 5, symlink 3. So the +512 GB is NOT from ot-sweep; it is just free-space growth that happened while it ran.
+- ot-autoclean: last epyc10 run 04:52:01, dry (my own dry run; manifest AUTOCLEAN-auto-epyc10-20261214-045201.tsv, 0 deleted). No live run.
+- ot-store-gc 05:25: ot-store 81558 objects keep, delete 0, freed 0; kit-snap GC removed 1 snap on scratch2 and 1 on scratch3 (kit-store, small). ot-wave-retire, ot-finisher, unit-hygiene: no delete lines in the journal.
+- ot-delete audit shows no rm of the six big dirs: du now kw43-wave-1109n 719.6 GB (was 730), CODEX-VISUAL-1212 665.7 (666), S81-WIDEN-BIND 592.6 (590), AUTO-CLOSE 556.1 (578), S81-INT-R3 551.3 (551): none lost hundreds of GB. Top-level dirs: 169 under scratch2/claude now (173 entries incl. files); the claude dir mtime is 05:17:50 UTC, so one top-level entry was removed or created then (inside the ot-sweep window; sweep rmdir's empty lane dirs) but my log shows no scratch2 delete by ot-sweep. I cannot name it without yesterday's listing: I do not have one.
+- S81-T9-BIND/rows: the dir mtime of S81-T9-BIND is 04:05:28 UTC, so `rows` vanished at 04:05, BEFORE the free-space jump and before the sweep; not in my ot-delete log for 04:45-05:30 (I did not look before 04:45). About 6 GB.
+- Docker data root is under scratch2 (/srv/opentallas-scratch2/system/docker/rootfs/overlayfs): container writable layers count against scratch2 free space. docker events 04:45-05:30: 35 container destroys, 8 ot-canary dies and about 15 job containers dying; `docker system df` containers now 2.3 MB. Unproven candidate: large container upper layers released as containers exited, plus deleted-open files released (116 deleted-open entries now, 1.3 MB total). I cannot prove either.
+CONCLUSION: no autoclean/sweep live run caused it; I cannot attribute about 430 GB to any logged delete. I did not find any missing counted database: no final.odb was in any guarded delete. Next to settle it: a df used-by-subtree comparison needs a before snapshot I do not have; I suggest COORD/FLEET start saving a daily `du -sxm` of scratch2/claude/* and system/docker so a drop can be attributed.
+Answer for S81-COL-LANE sent separately (5 column databases: auto-export ledger has them as exported units).
+- OPS-LANE 21:30 PST trend: epyc10 scratch2 616129 MB (floor 50 GB), epyc14 scratch2 168928 MB (floor 150 GB).

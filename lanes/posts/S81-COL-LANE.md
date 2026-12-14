@@ -496,3 +496,34 @@ Also (COORD 04:00): pv4cfde03b waits on the re-run (die_bays FAIL real or bundle
 
 ## 69 (12-14 05:25) epyc10 orphan git grep: stopped
 - Confirmed mine: pid 3417566 cmdline "git grep -l rows_s81_col_bftgeneric HEAD ...", cwd S81-COL-LANE/wt (my sparse clone), parent 3416934 (bash -s, ppid 1), reader 3417567 (head), all 19 h old, left over from an early repo search; no longer needed. SIGTERM sent to exactly those three pids; 3416934 and 3417567 gone, 3417566 shows defunct (zombie awaiting init reap, no CPU/threads). Nothing else touched.
+
+## 70 (12-14 05:30) epyc14 keeper table classification (S81-COL-LANE; top 20 of OPS-LANE's 65 dirs)
+Method (EXTRACTED): per dir read run/results (all 20 hold a 6_final.odb), stage1/signoff.json odb sha (or sha256 of 6_final.odb where no stage1 record), last file time, docker (0 containers name any of the 20), and compared the dir's odb sha with the odb sha of the counted record in STAGE1-TALLY.tsv (col 9). KEEP = a tally record was built from THIS database. RELEASE = no tally record points at this database (the tally record of the same unit name comes from a different DB, or none).
+| GB | unit | last file | dir odb sha12 | tally odb12 | class |
+| 34.8 | pvcc166a6d (col_h10_r0_p4 relay-corridor route-input) | 12-09 19:05 | 6ccf2bb2e1d6 | 6ccf2bb2e1d6 | KEEP |
+| 12.6 | pv5752c4ff attempt_5 | 12-09 00:09 | 0ac71470ba7f | 7aa56f55803c | RELEASE |
+| 12.2 | pv2f96c04f | 12-10 07:48 | 63d9443ba65f | f1bdeb29969d | RELEASE |
+| 12.2 | pv36da905c (mark PRIVATE-KIT) | 12-10 08:52 | da759d5ef3f3 | da759d5ef3f3 | KEEP |
+| 12.2 | pv4593e8e5 | 12-10 10:52 | 791062181cc4 | ce5527399f63 | RELEASE |
+| 12.2 | pv0bab1162 | 12-09 21:32 | 6b7ea6d39a75 | 6b7ea6d39a75 | KEEP |
+| 12.2 | pv4108910d | 12-10 09:34 | 161a92a277a9 | a16539c0b86e | RELEASE |
+| 12.2 | pv49636389 | 12-10 10:02 | cc7c091a38f6 | facae726dd8e | RELEASE |
+| 12.2 | pv48cfde67 | 12-09 20:49 | 70b1e85a41de | 70b1e85a41de | KEEP |
+| 12.2 | pvee46d7b8 | 12-09 18:15 | 9f0ac1ebe600 | 9f0ac1ebe600 | KEEP |
+| 12.2 | pv3b9ba75c | 12-09 21:33 | 8dd4b55c5f9c | 9186940091d6 | RELEASE |
+| 12.1 | pv387d6579 (Codex-withheld unit, no tally record) | 12-09 00:23 | d04d72d950cd | none | KEEP (Codex canary lineage, not mine to drop) |
+| 10.8 | pv0a45e191 | 12-09 23:15 | 36d5fd354daf | 5cc4e0df2bf5 | RELEASE |
+| 10.7 | pvc93af856 attempt_4 | 12-08 17:25 | d101aa0ce0aa | 980df6e7f636 | RELEASE |
+| 10.6 | pv13474472 attempt_6 | 12-08 21:58 | 50aafecbd57d | 1e258fdb7691 | RELEASE |
+| 10.0 | pvec137455 attempt_4 | 12-08 18:35 | cd809559b8bc | 465e57d4e49f | RELEASE |
+| 8.7 | pvce76611c attempt_3 | 12-08 14:32 | 91e115872014 | 807207d7bc35 | RELEASE |
+| 8.5 | pv3544fb31 attempt_3 | 12-08 13:44 | 39d70c1de535 | d1dadd477f21 | RELEASE |
+| 7.8 | pvc1b82625 (h9r0p5 repeater-targeted route-input) | 12-09 19:39 | 13d930328362 | no tally record | RELEASE |
+| 7.7 | pvdc7d4221 attempt_5 | 12-07 23:46 | 1068685179a5 | 8d4bc140a872 | RELEASE |
+KEEP 6 dirs (94.7 GB), RELEASE 14 dirs (about 148 GB du). Caveat: tally rows are tier EVIDENCE; I did not verify AGIdock copies for the KEEP rows, so they stay.
+Batch 1 (05:22): keepers are shared shells (one names up to 64 dirs), so I first re-registered the 51 other paths those keepers protect in my holder file (s81-col-lane.txt on epyc14), then stopped exactly the 54 keeper bash shells that name a RELEASE dir (cmdline read first: all "bash -c sleep 1209600; : <paths>"; plus their 54 sleep children; pids in plan /tmp/s81_keep_plan.json on epyc14), then ot-delete by exact path. Result: pvc1b82625 DELETED (7.8 GB du; free 158.9 -> 165.2 GiB). The other 13 SKIP: guard "written in the last 15 min: .../.no_stage2" - every one of those dirs' .no_stage2 got touched at 05:23:11 (same second, a single writer I did not identify; not my command) so the 15 min idle rule blocks them; no bypass. Retry scheduled at about 05:40 (output follows). epyc14 free now 165.2 GiB (floor 150).
+
+## 71 (12-14 05:50) .no_stage2 05:23:11 writer: NOT my keeper stop; KEEP dirs question sent
+- Timeline (EXTRACTED): my keeper plan file /tmp/s81_keep_plan.json 05:24:40, my holder-file write 05:24:48, keeper stops right after, ot-delete of pvc1b82625 05:25:16 (liveness log). The .no_stage2 files were rewritten at 05:23:11, 1.5 min BEFORE any stop of mine. The 54 keeper cmdlines are exactly "/usr/bin/bash -c sleep 1209600; : <paths>" (no touch, no trap). So my stops are not the writer.
+- Scope: 62 .no_stage2 files under the 33aebeb712 kit-wave tree were rewritten after 05:22 (find -newermt), all stamped 05:23:11.27. No liveness-log line (ot-sweep / ot-delete) at that second; the last ot-sweep summary is 05:01:47. Writer unidentified; only .no_stage2 changed in the dir (no other file). Nothing of mine ran a write at that time (I was hashing 6 odbs read-only). The guard's 15 min rule expires about 05:39; background retry runs after that and will say if .no_stage2 is rewritten again.
+- KEEP dirs (6, 94.7 GB): asked OPS-LANE (a637ffd9d206a73a7) whether archived copies exist for the five counted pv databases (6ccf2bb2e1d6, da759d5ef3f3, 6b7ea6d39a75, 70b1e85a41de, 9f0ac1ebe600); none will be released before a confirmed archive plus COORD's word. pv387d6579 (Codex canary) stays.
