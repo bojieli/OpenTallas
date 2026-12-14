@@ -1531,3 +1531,22 @@ No counted record db missing in these three: all archived with full sha match. I
     == DIP 06:26:39 free=0MB
     == DIP 06:32:41 free=0MB
     == SAMPLE 06:36:43 free=0MB
+- OPS-LANE 22:42 PST trend: epyc10 scratch2 720731 MB (floor 50 GB), epyc14 scratch2 219806 MB (floor 150 GB).
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 05:38:17 free=0MB
+    == DIP 05:44:20 free=0MB
+    == DIP 05:50:22 free=0MB
+    == DIP 05:56:24 free=0MB
+    == SAMPLE 05:56:26 free=0MB
+    == DIP 06:02:28 free=0MB
+    == DIP 06:08:30 free=0MB
+    == DIP 06:14:32 free=0MB
+    == SAMPLE 06:16:35 free=0MB
+    == DIP 06:20:37 free=0MB
+    == DIP 06:26:39 free=0MB
+    == DIP 06:32:41 free=0MB
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
