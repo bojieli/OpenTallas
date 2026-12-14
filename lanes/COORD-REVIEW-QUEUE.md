@@ -157090,3 +157090,5 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
 - Decision needed: authorise me to append it (backup, same wording as w517/w537, 16 hex of the drc_truth.v1 json), then QC-DRC-REPAIR runs the full sign-off and sends the record. face_guard/latch_swap would be carried by digest, marked like w517/w537.
 - OPS-LANE 01:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 01:59 PST trend: epyc10 scratch2 538120 MB (floor 50 GB), epyc14 scratch2 179463 MB (floor 150 GB).
+- 2026-12-14 02:00 PST FLEET epyc8 disk 02:00 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 02:00 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
