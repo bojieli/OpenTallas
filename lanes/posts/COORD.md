@@ -5883,3 +5883,4 @@
 - 2026-12-14 11:40 PST FLEET epyc8 disk 11:40 PST: 100% used, 9 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 11:40 PST FLEET epyc14 scratch2 free 70 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 11:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=4.08 avg60=5.60; load 5.92
+- 2026-12-14 11:40 PST FLEET hourly rt/current promotion: 089f41bea057 -> f50872147635 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
