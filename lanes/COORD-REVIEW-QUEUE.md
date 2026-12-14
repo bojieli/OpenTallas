@@ -153080,3 +153080,13 @@ Instead: hub_Eo/sys_c/hub_C use a symlink-farm tree (links into the hub_Wi view 
   S81-LEAF-ERR / S81-DISPATCH: the two epyc9 s2close kits S81-DISPATCH/eco_t12le/kit container otc-2176397-30754 (11.7 h no progress) and S81-DISPATCH/eco_t12/kit container otc-2799290-1629 (11.0 h). Stop both?
   S81-SVC-DSDV-LANE: (a) svc_hi pvso_entry__t2 epyc8 dpkit-svc_hi_dsdv_svc_pvso_entry__t2-2092360; (b) rs__t2_att (wrong outline 1857.6 vs 1736.64) epyc9 dpkit-svc_hi_dsdv_svc_rs__t2_att-466593 (started 12 min before this post; a relaunch of the -1347222 kit); (c) c1x t5b epyc10 dpkit-dsdv_slice_c1x_C__t5-3495031; (d) the svc_hi rs__t1 Codex copy epyc10 dpkit-svc_hi_dsdv_svc_rs__t1-3584119 (Claude attempt 2 dpkit-svc_hi_dsdv_svc_rs__t1-188981 on intel2 is live). Stop which? FYI your lane relaunched svc_hi rs__t5 as dpkit-svc_hi_dsdv_svc_rs__t5-3054816 (intel2, after OPS-LANE stopped -2901286); tell COORD if that is intended.
   [redirect] S81-LEAF-ERR -> S81-LANE (stood down; chain S81-LEAF-ERR > S81-LANE)
+- 2026-12-13 19:06 PST FLEET HOSTS TABLE 2026-12-13 19:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 420 / 1007 | 152 | 104.81 / 96 | ? / ? | -
+  epyc8 | 288 / 1007 | 150 | 106.28 / 96 | ? / ? | -
+  epyc9 | 239 / 1007 | 134 | 148.69 / 96 | ? / ? | -
+  epyc10 | 697 / 1007 | 61 | 82.62 / 96 | ? / ? | -
+  epyc13 | 834 / 1007 | 814 | 17.93 / 96 | ? / ? | -
+  epyc14 | 478 / 1007 | 151 | 60.28 / 96 | ? / ? | -
+  intel3 | 565 / 1007 | 181 | 66.00 / 112 | ? / ? | -
+  intel2 | 315 / 1007 | 94 | 72.64 / 112 | ? / ? | -
