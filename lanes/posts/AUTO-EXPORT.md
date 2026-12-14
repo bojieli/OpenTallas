@@ -1995,3 +1995,4 @@
 
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
+- 2026-12-14 00:25 PST AUTO-EXPORT qwen_kvsys/kv3_hg_v1__r8dffc461a (spool epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1__r8dffc461a/work/gen/kv3_hg_v1__r8dffc461a/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hg_v1__r8dffc461a__ax_1c4ad10f23 (full record rtx-pro, metadata+display AGIdock), ODB sha 1c4ad10f235b, record ac88fb55f5d9, TT None FF None, INDEX rows on both

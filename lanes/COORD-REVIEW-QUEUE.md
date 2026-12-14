@@ -156037,3 +156037,5 @@ epyc10: oth-ubuntu-3222092-1797235373.scope
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 00:25 PST epyc13 canary 256 MB dsync: 2.494008894 s
+- 2026-12-14 00:25 PST AUTO-EXPORT qwen_kvsys/kv3_hg_v1__r8dffc461a (spool epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1__r8dffc461a/work/gen/kv3_hg_v1__r8dffc461a/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hg_v1__r8dffc461a__ax_1c4ad10f23 (full record rtx-pro, metadata+display AGIdock), ODB sha 1c4ad10f235b, record ac88fb55f5d9, TT None FF None, INDEX rows on both
