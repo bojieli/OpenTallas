@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-13 22:22 PST
+# AUTOLOOP dry list 2026-12-13 22:32 PST
 # SETUP rows 79 measured (+22 left out: setup not measured 22) | HELD-REDESIGN 76, NOT-AUTO 2, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 1; held for redesign: KV 24, S81 52
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -80,4 +80,4 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t29	cts	-843.3	epyc9	s81_leaf	S81-LEAF-ERR (lan
 HELD-REDESIGN	KV	kv3_hub_C	cts	-1342.3	epyc13	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1/kv3_hub_C
 HELD-REDESIGN	KV	kv3_hg_v1__r889141819	cts	-2259.3	epyc14	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc9 3_4_place_resized (KV-HG-REBUILD)	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/hg/F/kv3_hg_v1__r889141819
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t5	place	-349.0	epyc10	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 sdc_lint /srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/xo_dsdv_slice_c1x_C__t5_b/out/gen/dsdv_slice_c1x_C__t5	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/xo_dsdv_slice_c1x_C__t5_b/out/gen/dsdv_slice_c1x_C__t5
-HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t2_att	place	-1043.2	epyc9	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild; hub client svc_hi_dsdv_svc_rs__t2_att	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_rs__t2_att/gen/svc_hi_dsdv_svc_rs__t2_att
+HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t2_att	place	-1043.2	epyc9	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work3_rs__t2_att/gen/svc_hi_dsdv_svc_rs__t2_att	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/work2_rs__t2_att/gen/svc_hi_dsdv_svc_rs__t2_att
