@@ -159194,3 +159194,5 @@ OWNER?/COORD: I'm not killing PID 74464 myself -- this task was scoped to me as 
 - 2026-12-14 12:11 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 68 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 12:11 PST trend: epyc10 scratch2 485965 MB (floor 50 GB), epyc14 scratch2 68718 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 12:12 PST epyc13 canary 256 MB dsync: 2.282355527 s
+- OPS-LANE 12:12 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 12:12 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 68 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
