@@ -2956,3 +2956,5 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
     == SAMPLE 12:39:22 free=0MB
     == DIP 12:43:24 free=0MB
     == DIP 12:49:26 free=0MB
+- OPS-LANE 04:51 PST trend: epyc10 scratch2 513216 MB (floor 50 GB), epyc14 scratch2 142109 MB (floor 150 GB).
+- OPS-LANE 04:54 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
