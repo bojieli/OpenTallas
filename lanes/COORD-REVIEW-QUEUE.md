@@ -152716,3 +152716,18 @@ pv_v2ne (task 5, class B example) GEOMETRY BEFORE EDIT (EXTRACTED from epyc7 KV-
 ## KV-PV-DESTACK 12-13 18:23 PST
 pv_v1n (task 6, class C): plan lineage OK (plan_sha256 8357b39a47656d5b...). Private copy epyc9 KV-PV-DESTACK/pv1n_grt/kv3_pv_v1n (tar|ssh from epyc7 KV-PVPC/sibF8e7/kv3_pv_v1n, excluding 5_*; 4_cts.odb sha 0a6a8db2... and config.mk sha 70e5bc40... verified equal; registered in epyc9 paths.d/kvpvdestack.txt). Launch: stage1_resume.py --from grt --mem 128 --threads 16 --launch, --hosts epyc9, OT_AUTO_EXPORT=0, GRT only expected to stop at iteration 10 on the overflow rule. STATUS: ot-run on epyc9 is HOLDING (disk-ETA hold: 139 GB free falling 94 GB/h from other writers, floor 50 GB), re-placing every 120 s; memory admits 90 GB at the moment. I keep it queued on epyc9 and do not move it to epyc7/epyc14 (each already has one big job of mine). Earlier posts: pv_v1 route running on epyc7 (container dpkit-kv3_pv_v1-1265909, --mem 80); pv_v2ne place-to-GRT running on epyc14 (container dpkit-kv3_pv_v2ne-1437314, --mem 96). Priority: neither stage1_resume launch passes --priority die (it builds the ot-run line itself); I did not hand-edit that.
 - 2026-12-13 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 158G; epyc14 98% 148G; epyc9 99% 138G; epyc10100% 42G; epyc7 98% 157G; intel3100% 17G;
+## KV-AREA-R59 status 12-14 02:35 (EXTRACTED unless marked)
+1. hub_Wi place fail cause: plan aad524cf left bands i_hsl_WS_N_sdo and _soo on ONE rect (85.86..103.14); OT_CLAND "no legal site in ring:i_hsl_WS_N_soo". Fix row "fixsoo": sdo x[80.0,97.28], soo x[99.36,116.64], same y 578.745..621.945, 4.0 um halo clear of the moved prompt (x 120.96).
+   Result: plan sha eebd5b65d3ea0c42..., PRE PASS 0 findings, G0 PASS 0 errors, scoped strict bind kv3_hub_Wi 0 errors (varR59/out/bind_r59f, copy in scratch3 KV-AREA-R59-view/bind_r59).
+   BLOCKED: the view rebuild (mkview, ot-run waiting, PIN-WAIT) - epyc10 scratch has 43 GB free < 50 GB floor. Kit rerun at density 0.5 (failing example ran 0.25) waits on that. No unit id yet. Need ~7 GB freed on epyc10 scratch, or COORD says which host to build the view on.
+2. T4 hg channel widen: widen_ectl.py moves ectl_q3 +17.28 um east (gap 41.472 -> 58.752) in 12 hg types; tap re-site check 0 failing; draft plan varR59/../shrink/t4_s2.json. Scoped strict bind NOT yet run (same disk wait). No kit.
+3. Not started (waiting on host/disk): hub_Eo kit (bind_r59e clean) on epyc7/9, sys_c at 4320x1036.8, hub_C bind at 4320.
+# UNIT-FAIL 2026-12-13 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-tools-follow.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
