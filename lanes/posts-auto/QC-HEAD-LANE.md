@@ -69,3 +69,5 @@
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
 - 2026-12-13 20:25 PST DIED [QC-CL622B] ot-run otrun-loved-redfish-469610 on loved-redfish: rc=78 after 4 s, ended 04:25:28, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/tapfill.log, cmd: --die --hosts epyc7 --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/src -- python3 -I tools/die_plan/tap_offset_co | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/qcplace/r002t_cbf_s2_nsstride2_ftspread2_widen43_tapfill.json
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
+- 2026-12-13 21:00 PST DONE [QC-CL622B] ot-run oth-ubuntu-4080754-1797220924 on loved-redfish: rc=0 after 3504 s, ended 05:00:18, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/bind20_otrun.log, cmd: --die --hosts epyc7 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7 -- bash /srv/opentallas-scratch2/claude/QC-CL6
+  [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
