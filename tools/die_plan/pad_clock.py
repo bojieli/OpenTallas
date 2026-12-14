@@ -55,6 +55,7 @@ def pins(P, tn):
     required = {'name', 'dir', 'period_ps', 'source', 'layer', 'xy_um'}
     periods = {}
     import gen_phys
+    import schema
     periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.clock_pins(P, tn) + gen_phys.core_tap_pins(P, tn)})
     periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.die_clock_pins(P, tn)})    # arm D feed pin
     periods.update({n: float(P.die['period_ps']) * m for n, _x, _y, m in gen_phys.edge_clock_pins(P, tn)})
@@ -77,7 +78,12 @@ def pins(P, tn):
             raise ValueError(f'{tn}.{n}: finite physical xy_um required')
         if not (0.096 <= xy[0] <= w - 0.096 and 0.096 <= xy[1] <= h - 0.096):
             raise ValueError(f'{tn}.{n}: full clock pin rectangle must fit the unchanged outline')
-        if p['layer'] != P.layer_budget['partition_signal_max'] or p['layer'] not in P.layers:
+        top = P.layer_budget['partition_signal_max']
+        if schema.is_stack13_die(P.layer_budget):     # stack13 die: the pad clock sits on a signal layer at or below the (raised) top
+            bad = p['layer'] not in P.layers or int(p['layer'][1:]) > int(top[1:]) or int(p['layer'][1:]) < 7
+        else:
+            bad = p['layer'] != top or p['layer'] not in P.layers
+        if bad:
             raise ValueError(f'{tn}.{n}: physical pad clock must use the partition top signal layer')
         if p['dir'] == 'out':
             src = p.get('source_clock_port')
