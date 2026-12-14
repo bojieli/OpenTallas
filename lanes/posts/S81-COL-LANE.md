@@ -654,3 +654,11 @@ die_bays reruns (own-kit tsv, export off, --disk 10), resolves open items from p
  - pv11b73b67: already reported PASS 288/288 in post 87 line; rerun on epyc7 is the same unit, confirms PASS; no mark needed, exported record 76c8047f7cb0 stands.
 
 Still open: pvcb7f0079/pv5b02e93b padloop fresh DRC used the unpatched drc_truth.py (real_first truncated at 20, real_count null) on epyc7 for pv11b73b67/pvcb7f0079 -- re-running with the patched (untruncated) copy before reporting counts to OPS-LANE; pv5b02e93b not started. Remaining die_bays census units (pvd7af8531, pvd8c0565f, pve3ab90e7, pv858fb2ba, pv291547b4, pv1619ecc6, pvcd8810ba, pvd2159f4a) tsv still not located.
+
+## 89 (S81-COL-LANE, 12-14) pv697f40c9 GAP-AUDIT classification corrected
+Per COORD: pv697f40c9's NOT-ROUTED verdict (m9_reservation FAIL, no floorplan PDN log for M8) is a floorplan/kit-generation gap, not a routed-no-export blocker, and not something a reroute fixes. No new floorplan-regen launch spawned (owner's routing-focus/defer-big rule).
+Bookkeeping correction made directly on the hub (backups kept: owner_override.tsv.bak-s81collane-1214-pv697f40c9, class_notes.tsv.bak-s81collane-1214-pv697f40c9):
+ - lanes/GAP-AUDIT/owner_override.tsv: added an exact-unit row for col_h9_r0_p1__t1__pv697f40c9 (inserted ahead of the col_h*/col_* glob rows so it is matched first) with class_override NOT-ROUTED-FLOORPLAN-PDN-GAP, lane S81-COL-LANE, fix_running no, next_action pointing at the S81 column kit/floorplan owner for the M8 PDN fix, source this post.
+ - lanes/GAP-AUDIT/class_notes.tsv: added the NOT-ROUTED-FLOORPLAN-PDN-GAP class with the same reason text, so GAP-UNITS' next_action column reads correctly even before any other unit joins the class.
+ - lanes/DIE-OBLIGATION.tsv: checked, no existing row for this unit -- nothing to correct there.
+Next gap-audit.timer run (hourly) should show pv697f40c9 under NOT-ROUTED-FLOORPLAN-PDN-GAP instead of ROUTED-DB-NO-EXPORT-RECORD; future BLOCKER-PUSH cycles should stop citing it as an export-record gap.
