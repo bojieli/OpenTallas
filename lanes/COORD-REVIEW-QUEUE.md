@@ -157231,3 +157231,6 @@ Queue change (KV-LANE): pv_v3n, pv_v8 wait for KV-REC-A final record; pv_v2e REM
   kv3_pc_v1__cl7f648944__r8f64f1de3 | KV-PC | NOT-ROUTED (24 shorts + 4 opens, PG FAIL); rebuild waits for the pc_v3 route result
 - OPS-LANE 02:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 02:29 PST trend: epyc10 scratch2 539489 MB (floor 50 GB), epyc14 scratch2 152972 MB (floor 150 GB).
+- 2026-12-14 02:30 PST FLEET epyc8 disk 02:30 PST: 99% used, 112 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 02:30 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 02:30 PST FLEET ALERT hub scratch2 free 32 GB (under 40 GB).
