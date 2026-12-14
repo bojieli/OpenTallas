@@ -152351,3 +152351,13 @@ Next: KV-PC (a2668f5598fc798c1) builds the private pc_v3 spec and the LEF bind f
 - 2026-12-13 17:20 PST FLEET epyc14 scratch2 free 154 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-13 17:24 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 84 GB of 1007, scratch2 free 69 GB, load 186.47 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-13 17:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
+- 2026-12-13 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 161G; epyc14 98% 154G; epyc9 98% 200G; epyc10100% 69G; epyc7 98% 155G; intel3 99% 38G;
+# UNIT-FAIL 2026-12-13 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
