@@ -159477,3 +159477,7 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 13:40 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=1.16; load 7.91
 - OPS-LANE 13:42 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 13:42 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 13:43 DIE-QC epyc14 scratch2 free 38 GB, falling 7 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 13:42 PST epyc13 canary 256 MB dsync: 3.191450144 s
+- OPS-LANE 13:43 PST trend: epyc10 scratch2 487117 MB (floor 50 GB), epyc14 scratch2 38479 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 13:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 81 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
