@@ -3391,3 +3391,21 @@ Both pass your condition; the stage-1 mark 'repaired db, no sign-off on the post
     == DIP 15:02:27 free=0MB
     == DIP 15:08:29 free=0MB
 - OPS-LANE 07:13 PST trend: epyc10 scratch2 498418 MB (floor 50 GB), epyc14 scratch2 110851 MB (floor 150 GB).
+- OPS-LANE 07:15 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 14:14:04 free=0MB
+    == DIP 14:20:06 free=0MB
+    == SAMPLE 14:20:08 free=0MB
+    == DIP 14:26:10 free=0MB
+    == DIP 14:32:12 free=0MB
+    == DIP 14:38:15 free=0MB
+    == SAMPLE 14:40:17 free=0MB
+    == DIP 14:44:19 free=0MB
+    == DIP 14:50:21 free=0MB
+    == DIP 14:56:23 free=0MB
+    == SAMPLE 15:00:25 free=0MB
+    == DIP 15:02:27 free=0MB
+    == DIP 15:08:29 free=0MB
+    == DIP 15:14:31 free=0MB
+- OPS-LANE 07:18 PST trend: epyc10 scratch2 489345 MB (floor 50 GB), epyc14 scratch2 110850 MB (floor 150 GB).
+- OPS-LANE 07:19 PST epyc13 canary 256 MB dsync: 2.912987188 s
