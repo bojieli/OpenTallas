@@ -1492,3 +1492,24 @@ No counted record db missing in these three: all archived with full sha match. I
     == SAMPLE 06:16:35 free=0MB
     == DIP 06:20:37 free=0MB
 - OPS-LANE 22:24 PST epyc13 canary 256 MB dsync: .461164320 s
+- OPS-LANE 22:26 PST trend: epyc10 scratch2 726318 MB (floor 50 GB), epyc14 scratch2 217720 MB (floor 150 GB).
+
+## OPS-LANE 22:26 .no_stage2 writer + hub scratch2 top5
+- .no_stage2 writer: NOT identified. Burst of 5-6 hub ssh sessions to epyc14 at :x3:08-:x3:12 (kit_wave preflight pattern: PACKAGE.json budget, import closure, .src-manifest.json find); 62 files, one process, mtime 06:23:12.19 UTC. No text writer in any cron/timer/script on live hosts. Audit watch NOT run: epyc14 has no auditd/auditctl, no inotifywait/fatrace (bpftrace, strace, perf are installed); asked COORD.
+- Tally label (5 padloop units): no per-unit note column fed by a TSV fits. router_drc mark only fires for DRC>0, DRC-FRESH.tsv means a fresh check, DIE-OBLIGATION.tsv feeds the strict DRC count. Nothing appended. Label carried here: "router DRC carried from the original route + 0 violations in each rerouted window; no fresh whole-chip DRC" for pv11b73b67, pv4cfde03b, pv5b02e93b, pvcb7f0079, pvd7af8531.
+- Hub scratch2 free 90 GB (RE-MEASURED). du -xm depth 2 top: claude/AUTO-CLOSE 515 GB, KV-HG-REBUILD 317 GB, autopilot 288 GB, S81-INT-R3 250 GB, moved 206 GB (then CODEX-VISUAL-1212 189 GB, rt 183 GB, kw43-wave-1109n 148 GB, LEAF-REFUSED 124 GB, SIGN-S81 117 GB). Nothing deleted; no retire proof checked; CODEX-VISUAL-1212 is Codex, untouched.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 05:26:11 free=2832MB
+    == DIP 05:32:13 free=0MB
+    == SAMPLE 05:36:15 free=0MB
+    == DIP 05:38:17 free=0MB
+    == DIP 05:44:20 free=0MB
+    == DIP 05:50:22 free=0MB
+    == DIP 05:56:24 free=0MB
+    == SAMPLE 05:56:26 free=0MB
+    == DIP 06:02:28 free=0MB
+    == DIP 06:08:30 free=0MB
+    == DIP 06:14:32 free=0MB
+    == SAMPLE 06:16:35 free=0MB
+    == DIP 06:20:37 free=0MB
+    == DIP 06:26:39 free=0MB
