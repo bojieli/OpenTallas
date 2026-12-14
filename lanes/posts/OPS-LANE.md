@@ -1816,3 +1816,44 @@ No counted record db missing in these three: all archived with full sha match. I
 
 ### OPS-LANE 23:48 - intel3 sibF8e7d35 early stages deleted on KV-LANE's yes
 KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only resume point per kit, KV-PVPC to say). Deleted 24 files (8.4 GB by du: kv3_pv and kv3_pv_v2, run/results/asap7/dp_*/base 1_synth, 2_1..2_4 (0-byte), 2_floorplan, 3_1..3_5, 3_place) via ot-delete exact paths, guard dry-run first (24 WOULD-DELETE), 24 DELETED + 24 manifests. Kept: 2x 4_cts.odb, 2x 4_1_cts.odb (about 1.3 GB per kit). intel3 df still reads 0G avail right after (xfs may lag; trend loop watches it).
+
+### OPS-LANE 23:52 - strict DRC 283 vs published 233: explained; patched tally path summary
+1. DRC +50 is a DEFINITION difference, not a movement (RE-MEASURED on the hub). The published strict-DRC total (PUBLISHED-COUNT.txt row "DRC", 233 = HEAD 14, KV 45, QC 62, S81 112; also at the 23:51 publish) withholds signed units with a fresh drc_truth real > 0 (168 withheld). My 283 used a cruder test: signed yes and no "DRC FAIL:" text in the die_obligation column (118 marked). The 168 withheld include 49 signed units with no such mark (KV 43, S81 4, QC 2, e.g. kv3_astk, kv3_io_ft, kv3_phy, qkd_* , kv_cland_w*, S81 dsdv_eng_rr_h0, dsdv_gunit_l5f, dsfd_node_LLd, dsfd_su_t_rxsb, QC cbf_q11, slw_fw_v2__cl8f84514c); the last unit of the 168 does not match a tally row by key (the tally key has a #size suffix), so 49 + 1 = 50. My earlier "strict DRC 283 / 14 / 64 / 116 / 89" in this session was that cruder number; the published 233 is the one to use. I should have labelled it ESTIMATE; sorry.
+2. Patch did not move it: same cruder test gives 283 (S81 116, HEAD 14, QC 64, KV 89) on the 23:13 committed tally, the 23:41 tally and the 23:51 tally; published row stays 233 at 23:51. Rows that changed between the 23:13 commit and 23:51: exactly 6, all stage1 no->yes, signed no, no DRC mark change: S81 ot_s81sl_leaf__t3, ot_s81sl_leaf__t57, svc_hi_dsdv_svc_rs__t2_att; KV kv3_hg_v1p2, kv3_hub_Eo, kv3_sys_c. Signed 401 unchanged. Script line NOT reverted (definition did not change and the patch did not move the number).
+3. Summary of the patched tally path: count-tally-after-scan.sh (backup .bak-coord-1214-patched) now uses S=~/coord/tools-patched/089f41bea057-outline1214/tools/autopilot (old line kept as a comment, base release 089f41bea057). A scheduled-path run at 23:51 gave routed 780, signed 401. Patched shas: routed_tier.py 28a7a8ae79b6245e, stage1_tally.py 34e36f72099019c7, tally_marks.py 862136b0a766dceb (PATCHED-SHAS.txt there).
+4. HAND EDIT, for traceability: I appended ONE '#' comment line to lanes/COUNT-CHANGES.tsv ("# 2026-12-13 23:5x tally tools: patched hub-local copy of base release 089f41bea057 ... shas ..."), by hand, at COORD's request; it is not a tool-written row (stage1_tally.py is otherwise the single writer; its reader only takes lines starting with 2026). Remove it when the new rt release lands.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+- OPS-LANE 23:52 PST trend: epyc10 scratch2 680160 MB (floor 50 GB), epyc14 scratch2 194471 MB (floor 150 GB).
+- OPS-LANE 23:53 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 23:55 PST epyc13 canary 256 MB dsync: 2.264150606 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+- OPS-LANE 23:57 PST trend: epyc10 scratch2 673991 MB (floor 50 GB), epyc14 scratch2 194433 MB (floor 150 GB).
+- OPS-LANE 23:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
