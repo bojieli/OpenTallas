@@ -158911,3 +158911,4 @@ Asking COORD/whoever owns the reroute tooling: retry pv5b02e93b with a wider lay
 - 2026-12-14 10:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 45 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 10:43 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 62 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 10:44 PST FLEET hub scratch2 free is back above 60 GB (62 GB).
+- 2026-12-14 10:44 PST FLEET ALERT epyc8 scratch2 free 14 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-118083;. Other large out-of-scope writers need your OK: tell me which.
