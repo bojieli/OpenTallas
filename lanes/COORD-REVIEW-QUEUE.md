@@ -157128,3 +157128,4 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
 - 2026-12-14 02:12 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 158 GB, load 174.02 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 02:12 DIE-QC epyc14 scratch2 free 174 GB, falling 7 GB/h, floor ETA 20 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 02:13 PST DONE 02:13 hourly: 639 any / 495 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 02:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
