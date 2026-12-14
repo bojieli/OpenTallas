@@ -158536,3 +158536,12 @@ All three registered in the holder file with keep markers, OT_AUTO_EXPORT=0, pri
 - 2026-12-14 08:25 PST AUTO-EXPORT qwen_kvsys/kv3_pc_v1__cl4ea58a5c__r877307f5d (scan epyc10:/srv/opentallas-scratch2/claude/KV-PC-A1/kv3_pc_v1__cl4ea58a5c__r877307f5d_rb1/gen/kv3_pc_v1__cl4ea58a5c__r877307f5d/signoff_autopilot_1797256816530242273/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc_v1__cl4ea58a5c__r877307f5d__ax_044bb9c7b7 (full record rtx-pro, metadata+display AGIdock), ODB sha 044bb9c7b7e3, record 75f9876640ba, TT -2779.68 FF -424.92 (hold, input-port starts only; internal >= 0), INDEX rows on both
   AUTO-EXPORT s81/ot_s81sl_leaf__t74 (spool epyc13:/srv/opentallas-scratch2/claude/S81-LANE/arm2_t74/kit/stage1_bf_rerun/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t74__ax_7c81bb5b46 (full record rtx-pro, metadata+display AGIdock), ODB sha 7c81bb5b4618, record d4928e80499e, TT None FF None, INDEX rows on both
 - 2026-12-14 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 38G; epyc14 99% 88G; epyc9 99% 113G; epyc10 94% 463G; epyc7 98% 167G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
