@@ -158404,3 +158404,4 @@ VERIFIED LIVE NOW (RE-MEASURED, post-swap): kit/kit/sta/die_top.v sha f045de6455
 FINAL BAY-COUNT DIFF FOR THE RECORD: hd_ctl bay_openings.bays 166 -> 166 (unchanged, no tile re-cut required). hd_spn bay_openings.bays 470 -> 472 (dependent shift from the shared die-cell/clock solve, same odb sha 1bd3fd85... both sides). All other 25 roster types: bay_openings and rects byte-identical to pre-swap. 
 The T4 die kit is now on the counted hd_ctl db (2504eecda99a), with the 3 prior STA ECOs (headsta-fix, sp3bw32, parentsubset) intact. Next T4-dependent step (tile re-cut / re-route for the hd_ctl area, merge, all-layer scan, PG, export) is DIE-ASSEMBLY/DIE-LEVEL-ROWS' per the R56 C2 end-to-end pass; no counted odb, tally or DIE-BOUND edit made by me at any step.
 - OPS-LANE 07:58 PST trend: epyc10 scratch2 474957 MB (floor 50 GB), epyc14 scratch2 113286 MB (floor 150 GB).
+- OPS-LANE 07:59 PST epyc13 canary 256 MB dsync: 2.604442435 s
