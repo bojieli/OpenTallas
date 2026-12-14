@@ -1,4 +1,4 @@
-# 2026-12-14 04:41 tools/autopilot/stage1_tally.py
+# 2026-12-14 05:12 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					grt	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -241,7 +241,7 @@ S81	dsdv_slice_c1x_C__t1	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV
 S81	dsdv_slice_c1x_C__t10	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t3	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t4	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
-S81	dsdv_slice_c1x_C__t5	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
+S81	dsdv_slice_c1x_C__t5	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t6	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t7	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t8	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
@@ -732,7 +732,7 @@ KV	kv3_hgi_v6	type	yes	EVIDENCE	no		26984f28dc5564f69e9dfe7cbe66f7d8349d7a3f26a9
 KV	kv3_hgi_v7	type	yes	EVIDENCE	no		b442479d44590f4717de12e7ecdcf6715ba2a7e9b144ba282a1b2b987045d473	b0db5e3b00673de760944ded7864deceb9dc83067ef2857bf537a2bb7da75985	0.0			KV-DISPATCH		PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,NARROW-CHANNEL		PENDING				yes										
 KV	kv3_hgi_v8	type	yes	EVIDENCE	no		037b67f0560c1e98d9b6904bb8862294a012369f76d411c240f2f4c4eeff1721	ffb770b4c9835a66c2dfda58f69c2655d157cd8769cdf5a4f2c5c780a527f97e	21.0			KV-DISPATCH		PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE		PENDING				yes			router DRC 21							
 KV	kv3_hroot	type	yes	EVIDENCE	no		1af798d14a3a2581fb39201396d9f8fb898895b38c2c2896128b72a00d6eb877	8c8d549758487482d1bbe20d6f42c9af02bcc2b335b0704254b3690266d52e40	0.0			KV-DISPATCH				PENDING			built with die bays (die_bays.tsv PASS in the record, kit hroot-pad-review/stack13-bay-kit); bay halo not recorded: bays at 2.0 um possible (KV-AREA-HUB 12-09); re-check against die_bays_halo.tsv when a kit records it											
-KV	kv3_hub_C	type	no		no					cts	KV-KIT-WIDTH-2160-VS-PLAN-4320-CODEX-REPAIRED-INPUT	KV-DISPATCH																		
+KV	kv3_hub_C	type	no		no					grt	KV-KIT-WIDTH-2160-VS-PLAN-4320-CODEX-REPAIRED-INPUT	KV-DISPATCH																		
 KV	kv3_hub_Ei	type	yes	EVIDENCE	no		c61ab6c69e2027ececea5cffed9e4c4ac99cff12235dacc9ea41b3e56b793099	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	0.0			KV-DISPATCH		PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL		PENDING											NOT-CHECKED: not read			
 KV	kv3_hub_Eo	type	yes	EVIDENCE	no	PRIVATE-KIT	195118c1b3e65cf02e4cd39b141eee6c3b7640eae4f3f9c811c17419addaaada	49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a	11.0			KV-DISPATCH		PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL,PINFACE-AT-EDGE; KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)		PENDING		OUTLINE-OWED: plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16			plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16; die assembly needs the slot size (OWNER 12-13)		router DRC 11							
 KV	kv3_hub_Wi	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-DISPATCH																		
