@@ -157999,3 +157999,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 06:18 PST FLEET load table: 2026-12-14T14:18:41Z | intel2 48.06/112 509GB free disk 99% used | epyc7 54.02/96 648GB free disk 98% used | epyc8 94.59/96 405GB free disk 100% used | epyc9 73.84/96 516GB free disk 99% used | epyc10 13.97/96 843GB free disk 94% used | epyc13 6.79/96 831GB free disk 94% used | epyc14 28.27/96 703GB free disk 99% used | intel3 3.89/112 979GB free disk 100% used
 - 2026-12-14 06:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=194113 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - OPS-LANE 06:19 PST epyc13 canary 256 MB dsync: 2.518361489 s
+- 2026-12-14 06:20 PST FLEET epyc8 disk 06:20 PST: 100% used, 56 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 06:20 PST FLEET epyc14 scratch2 free 116 GB (< 600): T3 + the 851-tile cut live there; floor alarm
