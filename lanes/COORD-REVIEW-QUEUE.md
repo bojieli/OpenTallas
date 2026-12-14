@@ -158038,3 +158038,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 06:42 PST trend: epyc10 scratch2 508029 MB (floor 50 GB), epyc14 scratch2 110764 MB (floor 150 GB).
 - 06:42 DIE-QC epyc14 scratch2 free 109 GB, falling 19 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 06:45 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 06:46 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ATTN COORD Round 8 hour 33 · 29 registered arms running (includes analysis and queued trials), 3941 finished, 33 candidates for owner gate, 60 blocked. No count credit. [R8-hour-0033]
