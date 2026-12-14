@@ -157683,3 +157683,6 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - OPS-LANE 04:11 PST trend: epyc10 scratch2 528221 MB (floor 50 GB), epyc14 scratch2 143836 MB (floor 150 GB).
 - 04:12 DIE-QC epyc14 scratch2 free 141 GB, falling 11 GB/h, floor ETA 10 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 04:13 PST DONE 04:13 hourly: 639 any / 495 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- OPS-LANE 04:14 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 04:15 PST SMELL [SMELL-WATCH -> KV-HG-REBUILD, KV-LANE; cc COORD] 1 kit-class(es): kv3_hg_v1p4 5_2_route [DRT] epyc14: fell < 70 % from iteration 3 to 6: 454 -> 143; render host-unfit: /srv/opentallas-scratch2 has 140 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG-REBUILD -> KV-LANE (stood down; chain KV-HG-REBUILD > KV-LANE)
