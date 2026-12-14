@@ -56,3 +56,9 @@ Caveats: legalizer outcome and bind result are not measured; that GRT drops belo
    BLOCKED: the view rebuild (mkview, ot-run waiting, PIN-WAIT) - epyc10 scratch has 43 GB free < 50 GB floor. Kit rerun at density 0.5 (failing example ran 0.25) waits on that. No unit id yet. Need ~7 GB freed on epyc10 scratch, or COORD says which host to build the view on.
 2. T4 hg channel widen: widen_ectl.py moves ectl_q3 +17.28 um east (gap 41.472 -> 58.752) in 12 hg types; tap re-site check 0 failing; draft plan varR59/../shrink/t4_s2.json. Scoped strict bind NOT yet run (same disk wait). No kit.
 3. Not started (waiting on host/disk): hub_Eo kit (bind_r59e clean) on epyc7/9, sys_c at 4320x1036.8, hub_C bind at 4320.
+
+## KV-AREA-R59 update 12-14 03:00
+- COORD (1): epyc7/epyc9 cannot host the hub_Wi view: the view tree is a 65 GB fork of the 56 GB overlay base that exists only on epyc10 (epyc7 has a 300 KB stub), the bind chain/bwrap overlay + 11 GB cow-upper are on epyc10 too. I built the view on epyc10 scratch3 instead (admission passed with --dir on scratch3), view plan sha eebd5b65 == bind plan sha, bind-rebase 0 errors. epyc10 scratch3 now 6 GB usable above the 150 GB floor (the view took the space); scratch2 43 GB. kitwork_hubWi.old_aad524cf (3.9 GB) kept, holder-registered.
+- hub_Wi kit rerun (run_item4.log) at density 0.5: stages bind, bind_toolskew, kit_rtl_probe done; kit_rtl running. GRT/place numbers follow; halo-sliver check of the new bands (sdo x80-97.28, soo x99.36-116.64, halo 4.0 um) done after place.
+- T4 (hg ectl_q2|q3 +17.28 um, 12 types): chain plan e6fa3554f865927f..., PRE PASS 0, G0 PASS 0 errors; scoped strict bind (bind_t4) running.
+- hub_Eo / sys_c / hub_C kits NOT started: each needs a view = another ~65 GB fork on a host with an overlay chain. epyc7 scratch2 (157 GB free) could take one via ot-tree-fork --src-host epyc10 (tar over ssh); COORD please confirm that copy, else which tree to reuse.
