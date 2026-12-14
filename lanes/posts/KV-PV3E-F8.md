@@ -1,0 +1,10 @@
+## KV-PV3E-F8 12-14 03:04 UTC - GEN start (kit generation, no P&R job)
+- Unit: kv3_pv_v3e (D2 band fragmented). Plan of record sha 8357b39a47656d5b (view varF8 plan_row_KV-AREA-C5.json). Generator: same recipe as KV-PVPC sibF8e7 sib_gen.sh (kit_wave.py private-spec + run-item stopped at gen_lint/preflight), rt 4b7c77b174e9, host epyc10 (gen only, disk 37 GB free there), private dir epyc10 KV-PV3E-F8/sib/kv3_pv_v3e. Fix class: FRESH-KIT (no band edit yet). Next: static precheck, tar|ssh to epyc9/epyc7, place-only probe.
+## KV-PV3E-F8 12-14 03:17 UTC - LAUNCH place-only probes (2 arms), unit kv3_pv_v3e
+- Kit generated: epyc10 KV-PV3E-F8/sib/kv3_pv_v3e/work/gen/kv3_pv_v3e, bound_native_reset.json plan_sha256 8357b39a47656d5b (EXTRACTED). kv_static_precheck all: stations/die_area/hooks PASS (stations WARN 3-stacks at y 410.4, advisory), latch/mem/tap_groups NA (pre-synth). Kit preflight rc 0.
+- Arm A (fix class: BASELINE-F8, no edit) epyc9 KV-PV3E-F8/armA/work/gen/kv3_pv_v3e : stage1_resume --from place --goal place --mem 16 --disk 8 --priority die.
+- Arm B (fix class: HALO-FRAG + PG-TRIM-HOOK) epyc7 KV-PV3E-F8/armB/work/gen/kv3_pv_v3e : landing_placement.tcl gets KV-AREA-R59 halo-fragment patch (OT_CLAND_HALO_FRAG_UM default 4.32; same code as pv_v3 sibF8e7fr, applied by patch, orig kept .f8_orig) plus pg_strap_trim.render_hook_tcl bands 66.684:66.719 / 1500.924:1500.959 appended to post_pdn_bays_chain.tcl (R63 item 1). Same resume command.
+- Both: probe stops at BAND FAIL or at place done (3_5). Then route_demand.py gate (R63 item 4) before any route. Unit ids follow in next post.
+## KV-PV3E-F8 12-14 03:19 UTC - LAUNCHED (kv3_pv_v3e, plan 8357b39a47656d5b)
+- Arm B (HALO-FRAG + PG-TRIM-HOOK) epyc7 unit oth-ubuntu-3063554-1797218299 (container dpkit-kv3_pv_v3e-3064277).
+- Arm A (BASELINE-F8) epyc9 unit oth-ubuntu-1319226-1797218381. First attempt on epyc9 had no --hosts and started a 75 GB spill copy to epyc14: cancelled by exact pid 1244948 before any container ran, relaunched with --hosts epyc9.
