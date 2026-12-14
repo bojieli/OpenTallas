@@ -158739,3 +158739,4 @@ Net effect of the reroute so far: real DRC candidates 24->10 (improvement), die_
 - 2026-12-14 09:46 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ATTN COORD Round 8 hour 36 · 29 registered arms running (includes analysis and queued trials), 3941 finished, 33 candidates for owner gate, 60 blocked. No count credit. [R8-hour-0036]
 - OPS-LANE 09:46 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 09:50 PST FLEET epyc8 disk 09:50 PST: 100% used, 25 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 09:50 PST FLEET epyc14 scratch2 free 73 GB (< 600): T3 + the 851-tile cut live there; floor alarm
