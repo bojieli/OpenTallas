@@ -156814,3 +156814,15 @@ MEASURED db (4175 markers, 24 real, fresh drc_truth RE-MEASURED, tool df4946754f
 TALLY-counted db: a645e533c46c2b679d30462441b21ac3ffb5199155b6461ca598b6c737bb46f7 (STAGE1-TALLY S81 col_h9_r0_p1__t1__pva2e3974f, EVIDENCE PRIVATE-KIT, record ca777ecd..., COL-CREDIT). That is an earlier, different database (the 12-10 COL-FP private kit route; AUTO-CLOSE logged it with 1 short). Different sha, so a different route from the measured db. I did not diff them structurally; the measured db is Codex's later i0_clock route-only ECO, so it is not the same route as the tally row.
 Lift rows now in CODEX-DNC-LIFT.tsv: a645e533... and af88edc7... (12-13 owner lift, INDEXED list) and 595397bd616d32cc... (12-14). No correction needed: the 595397bd row names the db I measured; the first two cover the tally's db. The DRC FAIL sweep row belongs on sha 595397bd... (real 24) only once that db is a tally candidate; the tally's a645e533 unit is a separate row with its own measurement.
 - OPS-LANE 01:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:24 PST trend: epyc10 scratch2 545805 MB (floor 50 GB), epyc14 scratch2 183907 MB (floor 150 GB).
+- 2026-12-14 09:24 UTC S81-LANE t3 PLACE STARTED (MEASURED run_t3e.log): run-item retry passed every setup stage (flow_refresh, env_provenance, place_mode rc 0); stage place started 09:24 UTC as service kwp-97946ec2116cfb94e91e, ot-run --mem 48 --threads 8, container dpkit-ot_s81sl_leaf__t3-791706, unit runitem-ot_s81sl_leaf__t3-c25dfdde, kit epyc10 S81-LANE/q6c/t15/kit_t3g, goal route in ONE run-item (place then the stage chain through CTS/GRT/DRT in the same run; no goal change, no relaunch), plan 3f554b071d84 die 1728 x 1278.72, export off. Resume path I rely on (quoting the rule you set): the same run-item/spec continues the stage chain after place by itself; I do not issue another run-item/ot-run on kit_t3g. Safe copy per the hard rule: a watcher on epyc10 copies 3_place.odb, 4_cts.odb and 5_1_grt.odb to S81-LANE/t3_safe (holder line + 48 h keep marker set) as each appears, 90 s after it lands. Expect place about 5 h (previous run 4.8 h), earlyoom-avoid list on epyc10 now includes sshd-session (OPS-LANE).
+- 2026-12-14 01:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 151G; epyc14 98% 180G; epyc9 98% 166G; epyc10 93% 528G; epyc7 97% 230G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
