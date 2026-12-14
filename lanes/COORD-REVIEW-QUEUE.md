@@ -156833,3 +156833,4 @@ diff gate: instance/net counts only, no origin digest (host-copy stats.tcl); DEF
 - pv_v2 (epyc7, exp_kv3_pv_v2): STAGE1 NOT-ROUTED, router DRC 75, shorts 0, PG PASS, sha 3a6988874c8b841c. Same die_bays FAIL (0 of 637). Not enqueued.
 - pv_v7 (epyc9, v7_export): NOT-ROUTED, router DRC 37, shorts 0, PG PASS, sha 7649176604ab87ce, die_bays FAIL (0 of 635). Not enqueued. check_drc before/after reports in v7_export/drc_{before,after}.rpt.
 Open: die_bays FAIL reads "0 of N bays hold block metal or cells" (looks like a checker/bay-count mismatch on v2/v2n/v7 kits; v6n kit passes). Needs KV-LANE/COORD ruling (stage1_kvlane variant passed earlier for v7). check_drc after-minus-before and defspecial diffs for v2/v2n/v6n still running.
+- OPS-LANE 01:26 PST epyc13 canary 256 MB dsync: 4.327279995 s
