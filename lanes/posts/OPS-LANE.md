@@ -1021,3 +1021,7 @@ CORRECTION: my last post said "w2104 not started" and listed w515 run2 as the re
 - Tally before: STAGE1-TALLY 18:44 run: cbf_q00_s2 stage1 no, rec ed2cc71886f3 (odb 547f9d98...), OUTLINE MISMATCH 1952.64x3352.32; routed 767 (S81/HEAD/QC/KV stage1 yes). After: the next tally run is after the export; I will post it.
 - GAP/BLOCKERS rows (GAP-AUDIT/owner_override.tsv, backup .bak11-opslane-1213): kv3_hg_v1p2 -> lane KV-HG-EXEC, fix_running yes (dpkit-kv3_hg_v1p2-753816, epyc7); kv3_hub_C -> owner KV-AREA-R59 ac50931791052b0ab, new 4320 bind, fix_running no; dsdv_slice_c1x_C__t9 -> owner S81-SVC-DSDV-LANE a4379739a43c9dda5 (executor S81-DSDV-EXEC), fix_running no. They show in BLOCKERS.tsv at the next gap_run (that file is generated). I did not know the agent ids of KV-HG-EXEC and S81-DSDV-EXEC, so their id fields are blank/other.
 - OPS-LANE 18:55 PST: intel3 scratch2 free 0 MB
+
+## OPS-LANE 12-13 19:08 PST: epyc10 scratch2 for t3 private-spec
+- Re-measured (df, 03:08 UTC): epyc10 /srv/opentallas-scratch2 = 154 GB free (7393G, 98%); scratch3 = 155 GB free. That is already above the ~90 GB t3 private-spec needs (50 floor + 40 margin), so I deleted nothing. Your 63 GB figure is older than this reading: free space rose after S81-LANE's culls and other lanes' deletions.
+- Told S81-LANE it may run t3 private-spec now; it should re-check df at launch because epyc10 writers (13 containers) move the number.
