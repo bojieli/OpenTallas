@@ -1989,3 +1989,24 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
 - OPS-LANE 00:38 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 00:38 PST trend: epyc10 scratch2 609854 MB (floor 50 GB), epyc14 scratch2 182623 MB (floor 150 GB).
 - OPS-LANE 00:40 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1797237309 SIGTERM pid 3962639 openroad 1016MiB;1797237317 SIGKILL pid 3938909 sh 1MiB;1797237317 SIGKILL pid 3939514 sh 1MiB;1797237317 SIGKILL pid 3682166 sh 1MiB;1797237318 SIGKILL pid 3682167 sh 1MiB;1797237318 SIGKILL pid 3933903 sh 1MiB;1797237318 SIGKILL pid 3940813 sh 1MiB;1797237319 SIGKILL pid 3941279 sh 1MiB;0;]
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+    == DIP 08:15:28 free=0MB
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
+    == DIP 08:27:34 free=0MB
+    == DIP 08:33:36 free=0MB
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 08:37:39 free=0MB
+    == DIP 08:39:41 free=0MB
+- OPS-LANE 00:43 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:43 PST trend: epyc10 scratch2 576373 MB (floor 50 GB), epyc14 scratch2 182623 MB (floor 150 GB).
+- OPS-LANE 00:45 PST epyc13 canary 256 MB dsync: .341661051 s
