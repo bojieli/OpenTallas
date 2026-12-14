@@ -1620,3 +1620,7 @@ No counted record db missing in these three: all archived with full sha match. I
     == DIP 06:56:52 free=0MB
     == SAMPLE 06:56:54 free=0MB
 - OPS-LANE 22:57 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 23:02 PST trend: epyc10 scratch2 723793 MB (floor 50 GB), epyc14 scratch2 195393 MB (floor 150 GB).
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 06:56:54 free=0MB
+- OPS-LANE 23:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
