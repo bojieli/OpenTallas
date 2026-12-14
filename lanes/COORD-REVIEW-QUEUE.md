@@ -157995,3 +157995,4 @@ intel3: ot-disk-autoprune.service
   - epyc10 pid 564035 228 h lane PV-JSRC (last post 228 h ago): bash -c cd /srv/opentallas-scratch2/claude/PV-JSRC/splitref; until ! pgrep -f "splitref/ref_jsrc" >/dev/null; 
   - epyc7 pid 1985335 224 h lane TOOL-SINKLAT (last post 222 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 223 h lane TOOL-SINKLAT (last post 222 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- OPS-LANE 06:17 PST trend: epyc10 scratch2 512657 MB (floor 50 GB), epyc14 scratch2 119735 MB (floor 150 GB).
