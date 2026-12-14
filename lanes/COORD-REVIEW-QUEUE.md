@@ -157918,3 +157918,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 05:57 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 4755 min (since 2026-12-10 22:42 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv tools/count_hourly.py (writers: autopilot/OWNERS.tsv[mtime 05:48:57] autopilot/kit_wave_stages.tsv[mtime 05:55:33] autopilot/tick_hosts.tsv[mtime 05:54:01] tools/count_hourly.py[mtime 01:19:06]). The autopilot reads a stale coord checkout until it clears.
 - OPS-LANE 05:57 PST trend: epyc10 scratch2 512642 MB (floor 50 GB), epyc14 scratch2 123611 MB (floor 150 GB).
 - OPS-LANE 05:58 PST epyc13 canary 256 MB dsync: 4.092849249 s
+- 2026-12-14 06:00 PST FLEET epyc8 disk 06:00 PST: 100% used, 65 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 06:00 PST FLEET epyc14 scratch2 free 121 GB (< 600): T3 + the 851-tile cut live there; floor alarm
