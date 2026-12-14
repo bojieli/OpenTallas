@@ -158592,3 +158592,8 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - 2026-12-14 08:46 PST STATE [CODEX-VISUAL-REVIEW -> COORD] ATTN COORD Round 8 hour 35 · 29 registered arms running (includes analysis and queued trials), 3941 finished, 33 candidates for owner gate, 60 blocked. No count credit. [R8-hour-0035]
 - 2026-12-14 08:48 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
 - OPS-LANE 08:49 PST trend: epyc10 scratch2 471783 MB (floor 50 GB), epyc14 scratch2 95672 MB (floor 150 GB).
+## KV-HG-EXEC 12-14 16:50 UTC - progress check (EXTRACTED)
+- kv3_hg_v1p2 (epyc7 sib_cur_d35, density 0.35): detailed route at 80 percent, 33096 violations, 02:29:24 elapsed, memory about 90 GB (within mem 110 declaration). Container dpkit-kv3_hg_v1p2-2107969 still up.
+- kv3_hg_v1p4 (epyc14 sibF5dd35, density 0.35): past route and export, now in abstract_exact (census then splice/regrow/check), matching the sibling kits r88f4bfb40 and r8dffc461a precedent of about 4.5 h for this step; currently at splice/regrow, started census 14:35 UTC. Container dpkit-kv3_hg_v1p4-1330640 still up, expected result within the next 1-2 h.
+- 2026-12-14 08:50 PST FLEET epyc8 disk 08:50 PST: 100% used, 36 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 08:50 PST FLEET epyc14 scratch2 free 94 GB (< 600): T3 + the 851-tile cut live there; floor alarm
