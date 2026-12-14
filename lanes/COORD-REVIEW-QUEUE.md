@@ -159103,3 +159103,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 11:35 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
 - 2026-12-14 11:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 67 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 11:36 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 61 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 11:36 PST trend: epyc10 scratch2 485563 MB (floor 50 GB), epyc14 scratch2 71074 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:36 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 11:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
