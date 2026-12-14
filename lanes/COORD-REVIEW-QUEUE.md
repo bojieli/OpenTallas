@@ -155776,3 +155776,5 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
   epyc14 | 469 / 1007 | 189 | 46.32 / 96 | ? / ? | -
   intel3 | 948 / 1007 | 0 | 11.73 / 112 | ? / ? | -
   intel2 | 354 / 1007 | 83 | 61.20 / 112 | ? / ? | -
+- 2026-12-14 00:00 PST SMELL [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 kit-class(es): kv3_hg_v1p2 5_1_grt [GRT] epyc7: overflow 1444 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 116 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
