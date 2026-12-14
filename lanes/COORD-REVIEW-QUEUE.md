@@ -157743,3 +157743,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 04:47 PST FLEET load table: 2026-12-14T12:47:14Z | intel2 67.86/112 482GB free disk 98% used | epyc7 64.52/96 614GB free disk 98% used | epyc8 62.30/96 421GB free disk 99% used | epyc9 140.69/96 359GB free disk 98% used | epyc10 16.34/96 871GB free disk 94% used | epyc13 35.78/96 673GB free disk 94% used | epyc14 19.69/96 680GB free disk 98% used | intel3 10.37/112 979GB free disk 100% used
 - OPS-LANE 04:48 PST epyc13 canary 256 MB dsync: 2.644671934 s
 - OPS-LANE 04:49 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 04:50 PST FLEET epyc8 disk 04:50 PST: 99% used, 82 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 04:50 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
