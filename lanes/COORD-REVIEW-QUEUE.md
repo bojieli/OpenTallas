@@ -157654,3 +157654,4 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - OPS-LANE 03:59 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 04:00 PST FLEET epyc8 disk 04:00 PST: 99% used, 84 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 04:00 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 04:00 PST SMELL [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 kit-class(es): t2_pv_v3n stats_before [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
