@@ -5525,3 +5525,4 @@
 - 2026-12-13 18:28 PST FLEET watch: epyc10 MemAvailable 9.4% (line 10%, level 1). Top 3 by memory: 87 GB /dpkit-kv3_hub_Wo-722829 paused=false oth-ubuntu-2669671-1797175560;58 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r84d0332e1-4038727 paused=false oth-ubuntu-1385375-1797107497;58 GB /dpkit-kv3_pv_v4e-3497363 paused=false oth-ubuntu-3426709-1797167210; No action by me.
 - 2026-12-13 18:30 PST FLEET epyc8 disk 18:30 PST: 98% used, 157 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 18:30 PST FLEET epyc14 scratch2 free 148 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 18:33 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.03; load 20.60
