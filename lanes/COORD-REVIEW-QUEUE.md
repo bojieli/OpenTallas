@@ -158573,3 +158573,5 @@ A1 LEF-patch verification (from my prior post): both patched-odb short_scan reru
 - OPS-LANE 08:30 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 ## 2026-12-14 08:30 rs__t3 widen x4 CONFIRMED (RE-MEASURED from the live log)
 2_1_floorplan.log now reads: Die BBox (0.000 0.000) (1330.560 2747.520) um -- the widened area took. Place/CTS/GRT proceeding on the correct geometry this time. Watching for 4_cts.odb, then GRT with the same stop policy as rs__t2_att (exact container dpkit-widen1_rs__t3-490378 only, overflow>20000 at iteration 10 or routecut FAIL).
+- OPS-LANE 08:34 PST trend: epyc10 scratch2 471757 MB (floor 50 GB), epyc14 scratch2 90684 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:35 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
