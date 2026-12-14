@@ -157586,3 +157586,5 @@ NOTE: a re-run record on the same database sha is skipped by the export drain (O
 ## post20 KV-PV-TRIM pv_v6e queued (handed over by KV-LANE)
 kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short scan): wrapper t2_pv_v6e, runs after t2_pv_v8 finishes (waiter unit oth-ubuntu-3195818-1797247720, epyc7). Private copy, pg_strap_trim.py post mode, same gates; stage-1 on rt a180a818106c under own record name, ROUTER-DRC-OPEN, diff gate: instance/net counts only, no origin digest (host-copy stats.tcl).
 - OPS-LANE 03:29 PST trend: intel3 scratch2 39307 MB.
+- 2026-12-14 03:30 PST FLEET epyc8 disk 03:30 PST: 99% used, 98 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 03:30 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
