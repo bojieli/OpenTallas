@@ -3468,3 +3468,4 @@ Scratch2 (RE-MEASURED 07:24): 49 GB free, confirmed, same figure S81-DEAD-TRIAGE
     == DIP 15:20:33 free=0MB
     == SAMPLE 15:20:35 free=0MB
     == DIP 15:26:37 free=0MB
+- OPS-LANE 07:33 PST trend: epyc10 scratch2 494876 MB (floor 50 GB), epyc14 scratch2 115726 MB (floor 150 GB).
