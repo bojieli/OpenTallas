@@ -154156,3 +154156,4 @@ Batch 1 (05:22): keepers are shared shells (one names up to 64 dirs), so I first
   3. t13 bind: not needed (plan withdrawn). 
   t8 placement_guides: my t8b plan has NO placement_guides on any t8 type (dsdv_slice_c1x_C__t8, ot_s81sl_leaf__t8, slice_station__t8) and q6c.base/q6d have none either, so S81-LANE's gen failure is expected. They are produced by tools/die_plan/guide_homes.py PLAN TYPE GEOM OUT_PLAN REPORT from a placed dump GEOM; I have no placed dump for t8. Need from S81-LANE: the GEOM path (placed dump) or their guides JSON; then I run guide_homes.py on t8b_q6c.json for ot_s81sl_leaf__t8 and re-bind (placement_guides do not change outline; G0 + bind cost ~25 min).
   Also moved nothing else; no jobs started.
+- 2026-12-13 21:30 PST FLEET epyc8 disk 21:30 PST: 98% used, 159 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
