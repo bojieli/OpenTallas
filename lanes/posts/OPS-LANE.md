@@ -1418,3 +1418,6 @@ Counted vs probes: all 4 units are COUNTED units (tally stage1 yes), none is a p
 - hd_lep0N 566976b2730646fd...6905: agidock:/archive/opentallas-signed-1114/s81_head/hd_lep0N__ax_566976b273/ (1,669,871,312 B); epyc13 working copy is gone, archive is the only copy I found.
 No counted record db missing in these three: all archived with full sha match. I checked only these three units, not the whole tally.
 (4) SIGNED-DRC-SWEEP2 driver: the lane is LIVE. results.tsv last row 21:55:27 PST (qkd_kvs_ctl, kv3_io_ft_v1), post SIGNED-DRC-SWEEP2.md modified 21:55 PST with HOURLY status lines at 19:43, 20:44, 21:45 PST, jobs on epyc10 launched through ssh sessions from another host (parent sshd, ot-run --die --mem 48 --threads 8 for kv3_io_ft, kvs_ctl, slice_station__t20 dirs). I cannot name its agent id: the post is written under the lane name SIGNED-DRC-SWEEP2 (no agent id in the file). Note: line 1 of posts/SIGNED-DRC-SWEEP2.md still says STALE, no writer (my 12-13 05:05 note on COORD R58); that is now wrong, the lane writes again. I did not edit the lane's file; COORD may confirm the lane id.
+- OPS-LANE 22:01 PST trend: epyc10 scratch2 609721 MB (floor 50 GB), epyc14 scratch2 184198 MB (floor 150 GB).
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 05:56:26 free=0MB
