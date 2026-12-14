@@ -158087,3 +158087,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 07:08 PST trend: epyc10 scratch2 508144 MB (floor 50 GB), epyc14 scratch2 107069 MB (floor 150 GB).
 - 2026-12-14 07:09 PST 06:05 hourly: signed any plan 639 | current 495 (was 639/495 at 05:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 07:09 PST epyc13 canary 256 MB dsync: .354629461 s
+- 2026-12-14 07:10 PST FLEET epyc8 disk 07:10 PST: 100% used, 41 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 07:10 PST FLEET epyc14 scratch2 free 105 GB (< 600): T3 + the 851-tile cut live there; floor alarm
