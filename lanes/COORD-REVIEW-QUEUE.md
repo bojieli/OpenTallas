@@ -158636,3 +158636,13 @@ RECOMMENDATION: treat the stage1=yes / ROUTED count for r877307f5d as real -- it
 - OPS-LANE 09:04 PST trend: epyc10 scratch2 471804 MB (floor 50 GB), epyc14 scratch2 92201 MB (floor 150 GB).
 2026-12-14 09:04:20 KV-HUBHG ALERT hub scratch2 free 40 GB < 45 (EXTRACTED): standing rule triggers v1p6 close 91ce453d9017 stop; lane must act
 - 2026-12-14 09:05 PST HOST-REPORT 2026-12-14 09:05 | tolera L54.14/112 units0 free40G | loved- L61.22/96 units18 free153G | outgoi L99.99/96 units31 free29G | renewe L100.55/96 units44 free97G | civil- L16.80/96 units4 free460G | mighty L22.55/96 units22 free478G | exact- L22.55/96 units17 free91G | helped L6.24/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-14 09:05 PST FLEET HOSTS TABLE 2026-12-14 09:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 529 / 1007 | 152 | 64.04 / 96 | ? / ? | -
+  epyc8 | 465 / 1007 | 28 | 100.16 / 96 | ? / ? | -
+  epyc9 | 537 / 1007 | 96 | 97.17 / 96 | ? / ? | -
+  epyc10 | 879 / 1007 | 459 | 17.16 / 96 | ? / ? | -
+  epyc13 | 739 / 1007 | 477 | 22.02 / 96 | ? / ? | -
+  epyc14 | 731 / 1007 | 90 | 22.13 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 0 | 5.63 / 112 | ? / ? | -
+  intel2 | 423 / 1007 | 39 | 53.60 / 112 | ? / ? | -
