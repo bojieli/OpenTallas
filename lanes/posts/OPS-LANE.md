@@ -1861,3 +1861,21 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
     == SAMPLE 07:57:22 free=0MB
 - OPS-LANE 00:03 PST trend: epyc10 scratch2 668412 MB (floor 50 GB), epyc14 scratch2 194432 MB (floor 150 GB).
 - OPS-LANE 00:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 2.592371859 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+- OPS-LANE 00:08 PST trend: epyc10 scratch2 667116 MB (floor 50 GB), epyc14 scratch2 193093 MB (floor 150 GB).
+- OPS-LANE 00:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;

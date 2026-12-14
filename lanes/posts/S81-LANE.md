@@ -511,3 +511,13 @@ PIN-SPREAD ROW (not built, needs a plan row, for S81-T9-BIND via COORD): the t29
 
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
+
+- 2026-12-14 S81-LANE answer to COORD owner ruling (non-routing core fixes in parallel; deferral lifted for queued core fixes). Six Sonnet lanes spawned, one per independent fix, no funnelling; each posts to its own hub file posts/<LANE>.md, builds on epyc13 only if MemAvailable > 150 GB with launches staggered 10 min, asks MERGED-DRC-2 (a0fbdaf0d9dec39b5) for the merged DRC rerun after its fix, and ends with a REVIEW-PACKET line. Lane id / unit:
+  CORE-FIX-BF-FRONT-ROOTS acf4acde7f136e569 / dsfd_bf_front_roots (290 of 433: M4.S.5 242, M5.S.5 48; the biggest single fix)
+  CORE-FIX-RXSB ac144b16dd9585eba / dsfd_su_t_rxsb (core build dsfd_su_t_rxsb__c0261b8e; 6 M4.S.5 markers on t74 db bd961f957426)
+  CORE-FIX-CFG7-SEQ ad200e7b40c3614e0 / ot_s81_cfg7_seq
+  CORE-FIX-SSTN-BASE566 a862e9ed23d412421 / ot_s81_sstn_base566 (M5.S.5 40 + V4.M5.AUX.2 3; lane first gets the DRC-TRUTH deck-semantics call, AUX.2 fix waits for it)
+  CORE-FIX-V41-BF-COL3-C a58a0fd67d039df86 / ot_v41_bf_col3_c
+  CORE-FIX-NODE-NNFD a0cf05c21465b4372 / dsfd_node_NNfd (lane resolves the real NN from the pve3ab90e7 record)
+  Not launched, no builds started by me yet. Fable review: queued for Dec 16 (Fable down); each lane leaves a REVIEW-PACKET line, COORD or the next Fable session reads them. Example-first R62 stays for counted siblings of each core.
+  st24 owner question (EXTRACTED from REVIEW-R64-1213 item 5): the two lost sign-off clients so_2631239_tt/ff belong to S81-WIDEN-BIND st24 (last post 12-12 03:20, silent about 2 days); OPS-LANE holds the st24__cl81374cd8 rerun row. Proposal: a fresh Sonnet lane S81-ST24-SIGNOFF as the owner, tasked with st24__cl81374cd8 (unit ot_s81sl_leaf__t24__cl81374cd8, kit epyc10 S81-WIDEN-BIND/b2/st24__cl81374cd8-court-e): read the lost-client record, decide whether the stage-2 s2r1 ECO result is signable, and rerun sign-off only if it is (counts toward signed, so it falls under the lifted deferral). I have not spawned it; COORD says GO and I launch it, or COORD assigns S81-WIDEN-BIND.
