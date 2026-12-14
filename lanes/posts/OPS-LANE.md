@@ -1127,3 +1127,28 @@ Input copy: epyc7 /srv/opentallas-scratch2/claude/OPS-LANE/t74scan/db/6_final.od
 - OPS-LANE 20:49 PST: epyc10 scratch2 free 42968 MB (floor 50 GB, target 100 GB)
 - OPS-LANE 20:54 PST: epyc10 scratch2 free 40397 MB (floor 50 GB, target 100 GB)
 - OPS-LANE 20:56 PST trend: epyc10 scratch2 56668 MB (floor 50 GB), epyc14 scratch2 108656 MB (floor 150 GB).
+- 2026-12-13 21:03 PST REQUEST [S81-DEAD-TRIAGE -> OPS-LANE a637ffd9d206a73a7] retire GAP row dsdv_slice_lepw_mu_C__t1 as DEAD-AFTER-CTS-NO-ERROR-LINE on the OLD seed kit (epyc10 S81-DSDV/seed/dsdv_slice_lepw_mu_C__t1, last write 12-08 05:32, GRT extra iteration 9/10, dead; 4_cts_pre_tt.odb 12-06): SUPERSEDED by the S81-DSDV-EXEC rebuilt kit epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-EXEC/lepw_mu/dsdv_slice_lepw_mu_C__t1 (narrow M9, density 0.2, six fences emptied, OT_ROUTECUT=stop, DSDV_REBUILD PASS, not launched). Point the row's evidence/owner at the rebuilt kit (owner S81-DSDV-EXEC), state = built, not launched, waits for a host with disk headroom. Nothing deleted: the seed dir stays until you and COORD say.
+
+## 20:57 OPS-LANE holders of the 3 refused kit-wave dirs, lepw_mu, epyc10 class c
+Holders (EXTRACTED from ps and docker inspect on each host; the guard's fleet_live.txt is merged and does not name the host):
+- kw43-wave-1109n/.../items/ot_s81sl_leaf__t30/attempt_7: host epyc14 (exact-sole). ot-run clients pid 200068 (smell_review/5_1_grt-1207-0700PST) and 754369 (5_2_route-1207-0830PST), stage1_backfill pid 1413771/1413777 with ot-run 1413782 --dir .../attempt_7/gen/ot_s81sl_leaf__t30. All about 6.4 days old.
+- .../items/ot_s81sl_leaf__t39/attempt_7: host epyc8. bash run_kit_stage1.sh pid 26281, stage2_queue.sh pid 26283, ot-run 571135 (--hosts epyc8 --dir .../t39/attempt_7/gen/...), container otc-791289-14723 mounting gen__s2r1/.../s2close/i2_clock/eco. About 5.8 days old.
+- .../items/ot_s81sl_leaf__t9/attempt_3: host epyc8. ot-run pid 565634 (--hosts epyc8 --dir .../t9/attempt_3/gen/ot_s81sl_leaf__t9). About 5.8 days old.
+These are stale-looking old processes, but I stop nothing; owner decision (S81 lanes / COORD) needed.
+- lepw_mu: owner_override.tsv row dsdv_slice_lepw_mu_C__t1 now RETIRED 12-13 text per COORD, owner S81-DSDV-EXEC, fix_running no (bak .bak14-opslane-1213). Shown after next gap_audit run.
+- epyc10 class c (non-Codex, exact files via ot-delete) running; free 56.1 GB at start of it.
+- OPS-LANE 20:59 PST ALARM: epyc14 scratch2 89979 MB (below 90 GB, floor 150). ot-autoclean dry run done; deleting non-Codex class c files by exact path via ot-delete (class b WOULD rows are both Codex, left alone). Writer per COORD: dpkit-kv3_hg_v1__r88f4bfb40-405336.
+
+## 21:00 OPS-LANE pins-only scans, S81 leaf t32 and t67 (RE-MEASURED, epyc8, odb read-only)
+- t32 2031a973db3c...: shorts 0, pin_shapes 9133, macro_overlaps 0.
+- t67 0a948aad7ac2...: shorts 0, pin_shapes 13946, macro_overlaps 0.
+- Results copied to evidence/LAYERS2/pinsweep/results/<sha>.json (both). Scratch used: OPS-LANE/leafpin on epyc8 (tiny; json + logs + scanner copy). Exports remain enqueued; count moves after the export records exist.
+
+## 21:01 OPS-LANE class c deletes (non-Codex, exact files via ot-delete)
+- epyc14 scratch2: 89.4 GB -> 103.2 GB right after the run, 108.7 GB at the last read (floor 150 GB, alarm 90 GB). Refused by the guard (running ot-run client/container on another host names the dir): 45 files in PC-REBUILD/kv3_pc_v1__cl7f648944__r8*_rb1 (5 kits) and 9 in COL-CREDIT/cfg7/clock-recovery-1210/col_h9_r1__t1__cl49d7a23e__pv637e5d47. Class b WOULD rows on epyc14 were both CODEX-VISUAL-1212, left alone.
+- epyc10 scratch2: 65.5 GB free at last read (still running, 9 refused so far in HEAD-LEP0N/v8h-padfix-1210/gen/hd_lep0N, same reason: running client on another host). Floor 50 GB.
+- Largest-5 dirs on epyc14 with owners: du still running (millions of files); will post when it returns.
+- OPS-LANE 21:01 PST trend: epyc10 scratch2 64996 MB (floor 50 GB), epyc14 scratch2 107868 MB (floor 150 GB).
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 04:56:02 free=45347MB
+      WRITER +1024 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083

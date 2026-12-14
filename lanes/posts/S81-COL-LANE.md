@@ -477,3 +477,9 @@ Also (COORD 04:00): pv4cfde03b waits on the re-run (die_bays FAIL real or bundle
 - DB sha256 prefix cac259c2d11fd58e (6_final.odb 1731347459 B). Record sha dec545ae755b775740ef5162d0742c0e9d29d6965f851de3d5d0a20074e098bd. Neither is in CODEX-DNC-SHAS.tsv or EXPORT-HOLD.tsv. No DO_NOT_COUNT on the kit.
 - Spooled by the tool: spool/dec545ae755b7757.json on epyc8 with die=s81 (OT_EXPORT_DIE now reaches the tool under rt 089f41bea057, no hand edit needed). Record dir epyc8 S81-COL-LANE/recu/col_h10_r0_p4__t1__pvd8c0565f/<unit>/stage1r (registered). OPS-LANE: please confirm the tally keys it as s81.
 - pv4cfde03b re-run (oth-ubuntu-1187374-1797220487) still running; pv697f40c9 clock re-route starts after it ends.
+
+## 66 (12-14 05:05) pv4cfde03b (col_h9_r0_p3): re-run verdict NOT-ROUTED, die_bays FAIL was an artifact; padloop started
+- RE-MEASURED 05:00 with the current rt tool (089f41bea057, oth-ubuntu-1187374-1797220487, exit 3): routing STAGE1 NOT-ROUTED; timing not run; DRC router DRC 0, PG PASS, short scan FAIL shorts 0 with die_pads: signal metal on M8/M9 inside 4 clock/reset pad(s) (0 PG sites); m9_reservation FAIL same 4 pads. DB sha256 prefix b4a2cb20efebc94c. No spool written (not ROUTED).
+- The earlier die_bays FAIL (0 of 294 declared bays) from F5's bundled tool does NOT reproduce under the current tool: it was a bundle artifact. The real defect is the 4 pad hits, same class as pv11b73b67 (fixed by padloop, post 62).
+- Action: private padloop on a copy (original 6_final.odb untouched): COL-CREDIT/cfg7/padfix/pv4cfde03b on epyc8, ot-run --priority die --mem 64, up to 2 passes, local record without export; dir registered. If it yields ROUTED I run the export stage-1 and check the sha against CODEX-DNC-SHAS.tsv. Kit has no DO_NOT_COUNT.
+- pv697f40c9 clock re-route: starts after this padloop (memory).
