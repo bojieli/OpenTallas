@@ -157411,3 +157411,13 @@ epyc7 unit oth-ubuntu-2534091-1797245873: chain t2_pv_v3n then t2_pv_v8 (one big
 - 2026-12-14 03:01 PST RENDER [SMELL-WATCH -> PC-REBUILD; cc COORD] 1 checkpoint render(s) started: so_2234388_ff_89539 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc__cl5a95b461__r85c02c25c_rb1/gen/kv3_pc__cl5a95b461__r85c02c25c/vis_review/grt-1214-0300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-14 03:02 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches resume: hub disk above the floor again
 - 2026-12-14 03:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 8 flagged of 116 containers {'DRT-BOX-STALL': 1, 'NO-PROGRESS': 7, 'GRT-LABEL': 1, 'YOUNG': 40, 'NO-DATA': 33, 'KEEP': 14, 'PROGRESS': 20}; full table lanes/NOPROG-TABLE.md; flagged: epyc14 2689442 STAGE1_ADVISORY [NO-PROGRESS: no new non-iteration log line for 21.2 h] WOULD-CANCEL (report mode); epyc14 3405756 run [NO-PROGRESS: repair_TNS best 162287 vs 163475 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C; epyc14 3491616 s2close.queue [NO-PROGRESS: no new non-iteration log line for 12.8 h] WOULD-CANCEL (report mode); epyc9 2176397 s2close.queue [NO-PROGRESS: no new non-iteration log line for 19.7 h] REPORT-ONLY: lane-own kit (S; epyc9 2799290 s2close.queue [NO-PROGRESS: no new non-iteration log line for 19.0 h] REPORT-ONLY: lane-own kit (S; epyc9 897259 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.9 h] REPORT-ONLY: lane-own kit (A; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc7 kv3_hg_v3 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 4327 at round 10 > 1000] 
+- 2026-12-14 03:03 PST FLEET HOSTS TABLE 2026-12-14 03:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 501 / 1007 | 222 | 86.59 / 96 | ? / ? | -
+  epyc8 | 311 / 1007 | 104 | 92.04 / 96 | ? / ? | -
+  epyc9 | 133 / 1007 | 158 | 179.36 / 96 | ? / ? | -
+  epyc10 | 782 / 1007 | 527 | 52.15 / 96 | ? / ? | -
+  epyc13 | 641 / 1007 | 563 | 45.31 / 96 | ? / ? | -
+  epyc14 | 590 / 1007 | 149 | 59.04 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 0 | 5.66 / 112 | ? / ? | -
+  intel2 | 375 / 1007 | 79 | 61.15 / 112 | ? / ? | -
