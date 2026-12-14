@@ -157996,3 +157996,5 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 1985335 224 h lane TOOL-SINKLAT (last post 222 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 223 h lane TOOL-SINKLAT (last post 222 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - OPS-LANE 06:17 PST trend: epyc10 scratch2 512657 MB (floor 50 GB), epyc14 scratch2 119735 MB (floor 150 GB).
+- 2026-12-14 06:18 PST FLEET load table: 2026-12-14T14:18:41Z | intel2 48.06/112 509GB free disk 99% used | epyc7 54.02/96 648GB free disk 98% used | epyc8 94.59/96 405GB free disk 100% used | epyc9 73.84/96 516GB free disk 99% used | epyc10 13.97/96 843GB free disk 94% used | epyc13 6.79/96 831GB free disk 94% used | epyc14 28.27/96 703GB free disk 99% used | intel3 3.89/112 979GB free disk 100% used
+- 2026-12-14 06:18 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=194113 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
