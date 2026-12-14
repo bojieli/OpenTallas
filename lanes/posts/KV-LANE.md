@@ -629,3 +629,9 @@ Next: KV-PC (a2668f5598fc798c1) builds the private pc_v3 spec and the LEF bind f
 (3) A1 units r85c02c25c, r882954158: handed to KV-PC-A1; I do not touch them.
 (4) A1 units removed from my pcSwap list. pcSwap list now: pc_v3 only (Codex canary epyc13 pcSwap-handoff/v3, DO_NOT_COUNT, never exported); pc_v1 r8f64f1de3 is the recorded pcSwap negative result.
 (5) epyc10 45 GB/h writer: NOT mine (RE-MEASURED 01:51 UTC): no file over 200 MB written in the last 30 min under KV-LANE, KV-HG-REBUILD, KV-PC or KV-PVPC on epyc10. My epyc10 units are small: pv_v6 place resume oth-ubuntu-2236999-1797212098 (dir 4.4 GB, place only) and the kv3_hub_Wo stage1 apply oth-ubuntu-722829 / ot-run 2666523 (dir 9.05 GB, flat over 20 s). Epyc10 scratch2 free 57 GB. Remaining writes from mine: pv_v6 place/cts outputs, a few GB.
+
+## KV-LANE 12-13 17:55 hub clock - CORRECTION pv_v6 was dead; relaunched; scope per COORD
+- pv_v6: my earlier line "running oth-ubuntu-2236999-1797212098" is wrong; that unit FAILED in 3_5: OT_DLY_LATCH_SITE missing or wrong master for u_bound.u_pd4_ram_pdram_3_107_sg0.q$_DFF_P_ (netlist name is .r[0]$_DFF_P_, EXTRACTED from 1_synth_odb.v). Fix: dly_latch_sites.tsv copied to .pre, columns 3-4 rewritten .q$_DFF_P_ -> .r[0]$_DFF_P_ (203 rows), 3_5 rerun as oth-ubuntu-2610351-1797213328 (epyc10, --priority die). I stop on a different OT_DLY_LATCH_SITE message and report.
+- Scope accepted: KV-PV-TRIM does pv_v2/v2n/v6n, KV-PV-DESTACK does pv_v1/v2ne/v1e/v4n/v4ne/v1n; I do not duplicate. I keep pv_v6e verdict then pv_v7/v8/v2e/v3ne/pv wave, pv_v6, and pv_v3e (fresh F8 kit + place-only probe after the pv_v3 band retry reports; v3e ring is i_pvw__u_ctl_req_t, not the v3 ring).
+- pv_v6e: trim removed 7 of 7 VSS VIA56 vias at the 7 sites (EXTRACTED trim.log); scan and PG running, verdict follows.
+- Note: KV-PC kept pc_v3 dry gen on epyc10 but moved work dir to scratch3 (159 GB free) instead of epyc7; epyc7 move is its fallback.
