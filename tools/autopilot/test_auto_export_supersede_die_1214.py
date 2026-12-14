@@ -108,3 +108,133 @@ def test_cli_refuses_bad_dies():
     for extra in (['--die', 'QC', '--supersede-die', 'x'], ['--die', 'qwen_compute', '--supersede-die', 'qwen_compute']):
         r = subprocess.run([sys.executable, '-I', str(HERE / 'auto_export.py'), 'enqueue', '/nonexistent/signoff.json'] + extra, capture_output=True, text=True)
         assert r.returncode == 2 and 'plan die' in r.stdout
+
+
+# ---- end to end on a scratch ledger: enqueue --supersede-die -> drain -> new qwen_compute unit AND the old QC unit kept -------------------------
+import argparse  # noqa: E402
+
+KEY = 'h1:/k/base/6_final.odb'
+
+
+def _scratch_ledger():
+    return dict(units={KEY + '#record=' + OLDREC[:16]: dict(state='done', odb_sha=OSHA, record=OLDREC, unit='w517__ax_eeeeeeeeee', die='QC', element='w517',
+                                                           signoff='/k/so0/signoff.json', hint=dict(die='QC'))}, last_scan=0)
+
+
+def _e2e_cand(old='QC', die='qwen_compute', rec=REC):
+    c = cand(die=die, old=old, rec=rec)
+    c['hint']['element'] = 'w517'
+    c.update(spool='60.json', spool_age_s=10, via='spool', tt=174.2, ff=19.52, top='w517', files=[('/k/base', '6_final.odb'), ('/k/so1', 'signoff.json')], display=[])
+    return c
+
+
+def _drain_e2e(tmp_path, monkeypatch, L, rows, cands, list_only=False):
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    for f in ('write_guard_exported', 'save_ledger', 'finish', 'kick_view_packs'):
+        monkeypatch.setattr(AE, f, lambda *a, **k: None)
+    monkeypatch.setattr(AE, 'load_ledger', lambda: L)
+    monkeypatch.setattr(AE, 'agi_index', lambda: rows)
+    monkeypatch.setattr(AE, 'collect_counted', lambda L, hosts, **k: [])
+    monkeypatch.setattr(AE, 'release_held', lambda L, **k: False)
+    monkeypatch.setattr(AE, 'signed_drc_gate', lambda *a, **k: None)
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ((OSHA if p.endswith('6_final.odb') else 'sha-' + p), 10) for p in arg['paths']}] if mode == 'hash' else [])
+    out = []
+    monkeypatch.setattr(AE, 'export_agi_meta', lambda u: out.append(dict(u)) and None)
+    monkeypatch.setattr(AE, 'collect', lambda hosts, scan, spool=True: [dict(c) for c in cands] if spool else [])
+    assert AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=False, list_only=list_only, budget_s=60)) == 0
+    return out
+
+
+def test_e2e_new_die_unit_is_exported_and_the_wrong_die_unit_stays(tmp_path, monkeypatch):
+    L, rows = _scratch_ledger(), [irow()]
+    old_unit = json.dumps(L['units'][KEY + '#record=' + OLDREC[:16]], sort_keys=True)
+    out = _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand()])
+    assert len(out) == 1
+    u = out[0]
+    assert u['die'] == 'qwen_compute' and u['element'] == 'w517' and u['superseded_die'] == 'QC' and u['supersedes'] == [OLDREC]
+    assert u['unit'] == 'w517__ax_%s__r%s' % (OSHA[:10], REC[:10])
+    assert 'SUPERSEDES the row of the same ODB filed under die QC' in u['src'] and 'WRONG-DIE-SUPERSEDE' in u['src']
+    kn = AE.wrongdie_key(KEY, REC, 'qwen_compute')
+    assert L['units'][kn]['state'] == 'meta' and L['units'][kn]['die'] == 'qwen_compute'
+    assert json.dumps(L['units'][KEY + '#record=' + OLDREC[:16]], sort_keys=True) == old_unit          # the QC unit is untouched
+    assert len(L['units']) == 2
+    assert _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand()]) == []                           # second drain: not exported twice
+
+
+def test_e2e_refused_when_right_die_row_exists_or_flag_absent(tmp_path, monkeypatch):
+    L, rows = _scratch_ledger(), [irow(), irow(die='qwen_compute', rec=REC)]
+    assert _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand()]) == []
+    L2 = _scratch_ledger()
+    assert _drain_e2e(tmp_path, monkeypatch, L2, [irow()], [_e2e_cand(old=None)]) == []             # plain enqueue under the right die: still the dedup skip
+    assert len(L2['units']) == 2 and L2['units'][KEY]['state'] == 'skip'
+
+
+def test_e2e_list_only_prints_the_row_and_writes_no_unit(tmp_path, monkeypatch, capsys):
+    L = _scratch_ledger()
+    assert _drain_e2e(tmp_path, monkeypatch, L, [irow()], [_e2e_cand()], list_only=True) == []
+    o = capsys.readouterr().out
+    assert 'qwen_compute\tw517' in o and 'SUPERSEDES e4e4e4e4e4e4' in o
+
+
+def test_e2e_index_append_is_die_aware_and_keeps_both_rows(tmp_path):
+    root = tmp_path / 'agi'; root.mkdir()
+    head = 'die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc\n'
+    (root / 'INDEX.tsv').write_text(head + '\t'.join(irow()) + '\n')
+    new = AE.index_row(dict(die='qwen_compute', unit='w517__ax_eeeeeeeeee__r6060606060', element='w517', kind='c', record=REC, odb_sha=OSHA, odb_size=10,
+                            state='meta', src='x'))
+
+    def app(die):
+        r = subprocess.run([sys.executable, '-I', '-c', AE.INDEX_APPEND, str(root), OSHA, REC, die], input=new, text=True, capture_output=True)
+        return r.stdout.strip()
+    lines = [x for x in (root / 'INDEX.tsv').read_text().split('\n') if x]
+    assert app('qwen_compute') in ('APPENDED', 'HAVE')
+    assert app('qwen_compute') == 'HAVE'                                  # idempotent
+    rows = [x.split('\t') for x in (root / 'INDEX.tsv').read_text().split('\n')[1:] if x]
+    assert [r[0] for r in rows].count('QC') == 1 and [r[0] for r in rows].count('qwen_compute') == 1
+
+
+def test_e2e_rtx_side_dedup_is_die_aware():
+    u = dict(odb_sha=OSHA, record=OLDREC, supersedes=[OLDREC], die='qwen_compute', superseded_die='QC')     # what pending_rtx.json carries (no hint)
+    assert AE.index_has([irow()], u) is False
+    assert AE.index_has([irow(), irow(die='qwen_compute')], u) is True
+    pend = dict(state='meta', odb_sha=OSHA, record=OLDREC, die='qwen_compute', superseded_die='QC', supersedes=[OLDREC], unit='u', host='h')
+    import unittest.mock as M
+    with tempfile.TemporaryDirectory() as d, M.patch.object(AE, 'STATE', d):
+        AE.save_ledger(dict(units={'k': pend}))
+        assert json.load(open(os.path.join(d, 'pending_rtx.json')))[0]['superseded_die'] == 'QC'
+
+
+# ---- --die omitted: the die is what infer() says (COORD 12-14, KV records: qwen_kvsys by lane / wave path) ----------------------------------------
+KVSO = '/x/kit-wave/qwen_kvsys/k1/items/kv3_pv_v6e/gen/signoff/signoff.json'
+
+
+def _kv_cand(old='QC'):
+    c = cand(die=None, old=old)
+    c['hint'] = dict(supersede_die=old)
+    c.update(signoff=KVSO, top='kv3_pv_v6e', spool='kv.json', spool_age_s=10, via='spool', tt=1.0, ff=2.0, files=[('/k/base', '6_final.odb'), ('/x/so', 'signoff.json')], display=[])
+    return c
+
+
+def test_inferred_die_is_used_when_die_is_omitted():
+    assert AE.wd_die(_kv_cand(), []) == 'qwen_kvsys'
+    sup, why = AE.wrongdie_supersedes(ledger(), _kv_cand(), OSHA, [irow()])
+    assert why is None and sup == [OLDREC]
+
+
+def test_refuses_when_the_inferred_die_equals_the_wrong_die():
+    sup, why = AE.wrongdie_supersedes(ledger(), _kv_cand(old='qwen_kvsys'), OSHA, [irow(die='qwen_kvsys')])
+    assert sup is None and 'equals' in why
+
+
+def test_e2e_inferred_die_unit_is_exported_and_the_wrong_die_unit_stays(tmp_path, monkeypatch):
+    L = _scratch_ledger()
+    out = _drain_e2e(tmp_path, monkeypatch, L, [irow()], [_kv_cand()])
+    assert len(out) == 1 and out[0]['die'] == 'qwen_kvsys' and out[0]['superseded_die'] == 'QC' and out[0]['element'] == 'kv3_pv_v6e'
+    assert AE.wrongdie_key(KEY, REC, 'qwen_kvsys') in L['units'] and len(L['units']) == 2
+
+
+def test_cli_accepts_omitted_die(tmp_path):
+    f = tmp_path / 'signoff.json'
+    f.write_text('{}')
+    r = subprocess.run([sys.executable, '-I', str(HERE / 'auto_export.py'), 'enqueue', str(f), '--supersede-die', 'QC'], capture_output=True, text=True)
+    assert r.returncode == 0 and 'infers the die' in r.stdout

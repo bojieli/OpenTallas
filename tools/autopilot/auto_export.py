@@ -993,10 +993,21 @@ def wrongdie_key(key, rec, die):
     return '%s#die=%s#record=%s' % (key, die, rec[:16])
 
 
+def wd_die(u, rows):
+    """the die of a wrong-die superseding unit: the enqueue hint, else what infer() says (COORD 12-14: --die may be omitted; the tool's own inference is the right die)"""
+    d = (u.get('hint') or {}).get('die')
+    if d:
+        return d
+    try:
+        return infer(u, rows or [])[0]
+    except Exception:      # noqa: BLE001
+        return None
+
+
 def wrongdie_supersedes(L, u, osha, rows):
-    """-> (archived record ids of the wrong-die rows the candidate supersedes, None) or (None, reason).  u['hint'] carries die and supersede_die."""
+    """-> (archived record ids of the wrong-die rows the candidate supersedes, None) or (None, reason).  u['hint'] carries supersede_die and, when --die was typed, die."""
     hint = u.get('hint') or {}
-    old, die, rec = hint.get('supersede_die'), hint.get('die'), u.get('record')
+    old, die, rec = hint.get('supersede_die'), wd_die(u, rows), u.get('record')
     if not old:
         return None, 'no supersede_die'
     if die not in DIES:
@@ -1020,7 +1031,7 @@ def wrongdie_supersedes(L, u, osha, rows):
 
 def index_has(rows, u):
     """INDEX dedup on both stores: the ODB sha; for a superseding unit the ODB sha AND its record id"""
-    wd = (u.get('hint') or {}).get('supersede_die') and u.get('supersedes')      # WRONG-DIE-SUPERSEDE: a row of the same database and record under the OLD die is not this unit's row
+    wd = (u.get('superseded_die') or (u.get('hint') or {}).get('supersede_die')) and u.get('supersedes')      # WRONG-DIE-SUPERSEDE: a row of the same database and record under the OLD die is not this unit's row (the rtx-pull reads pending_rtx.json, which carries superseded_die, not the hint)
     return any(c[7] == u['odb_sha'] and (not u.get('supersedes') or c[3] == u.get('record')) and (not wd or c[0] == u.get('die')) for c in rows)
 
 
@@ -1152,7 +1163,7 @@ def save_ledger(L):
     os.replace(tmp, p)
     pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes') if x in u})
+                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes', 'superseded_die') if x in u})
             for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
@@ -1240,9 +1251,10 @@ INDEX_APPEND = (
     'import sys,fcntl,os\n'
     'root=sys.argv[1];sha=sys.argv[2];row=sys.stdin.buffer.read()\n'
     'rec=sys.argv[3].encode() if len(sys.argv)>3 and sys.argv[3] else None\n'
+    'die=sys.argv[4].encode() if len(sys.argv)>4 and sys.argv[4] else None\n'
     'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
     'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
-    'if any(len(c)==n and c[7:8]==[sha.encode()] and (rec is None or c[3:4]==[rec]) for c in (x.split(b"\\t") for x in lines)):\n'
+    'if any(len(c)==n and c[7:8]==[sha.encode()] and (rec is None or c[3:4]==[rec]) and (die is None or c[0:1]==[die]) for c in (x.split(b"\\t") for x in lines)):\n'
     '    print("HAVE");sys.exit()\n'
     'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
     'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
@@ -1254,11 +1266,11 @@ INDEX_APPEND = (
     'print("APPENDED")\n')
 
 
-def append_agi_index(row, sha, record=None):
+def append_agi_index(row, sha, record=None, die=None):
     """append under the INDEX lock unless the ODB sha (with `record`: the ODB sha AND that record id, SUPERSEDE-RECORD) is already a well-formed
     row; -> True when this call appended."""
     script = INDEX_APPEND
-    r = subprocess.run(AGI + ['python3 -I -c %s %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha), shlex.quote(record or ''))], input=row,
+    r = subprocess.run(AGI + ['python3 -I -c %s %s %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha), shlex.quote(record or ''), shlex.quote(die or ''))], input=row,
                        capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX append: ' + r.stderr[-200:])
@@ -1500,7 +1512,7 @@ def spool_triage(L, cands, now=None, rows=None):
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
             prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
         elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
-            k3 = wrongdie_key(okey, u['record'], (u.get('hint') or {}).get('die'))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
+            k3 = wrongdie_key(okey, u['record'], wd_die(u, rows))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
             prev = L['units'].get(k3) or {}
         if prev.get('state') in ('done', 'skip'):
             drop.setdefault(h, []).append(f)
@@ -1580,7 +1592,8 @@ def finish(L, have):
                 say('receipt for superseding unit %s/%s ignored: the rtx-pro pull does not know the record rule yet' % (u['die'], u['unit']))
             elif u and u.get('state') in ('agi', 'meta') and d.get('ok'):
                 try:
-                    if append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None):
+                    if (append_agi_index(index_row(u), u['odb_sha'], u['record'], die=u['die']) if u.get('superseded_die')
+                            else append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None)):
                         have.add(u['odb_sha'])
                 except (RuntimeError, OSError, subprocess.SubprocessError) as e:    # volume full / unreachable: keep for the next tick
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
@@ -2280,7 +2293,7 @@ def drain(a):
                 key, prev = k2, L['units'][k2] or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
             elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
-                k3 = wrongdie_key(key, u['record'], (u.get('hint') or {}).get('die'))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
+                k3 = wrongdie_key(key, u['record'], wd_die(u, rows))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
                 key, prev = k3, L['units'].get(k3) or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
             elif prev.get('state') in ('done', 'skip') or (prev.get('state') in ('agi', 'meta') and u.get('tier') == 'ROUTED'):
@@ -2332,7 +2345,11 @@ def drain(a):
                 u.pop('supersedes', None)
                 return
         if wd:
-            key = wrongdie_key(key, u['record'], u['hint']['die'])
+            wdie = wd_die(u, rows)
+            if not (u.get('hint') or {}).get('die'):
+                say('wrong-die supersede %s: die inferred as %s (supersede_die %s)' % (key, wdie, u['hint']['supersede_die']))
+            u['hint'] = dict(u['hint'], die=wdie)               # infer() below then returns the same die
+            key = wrongdie_key(key, u['record'], wdie)
             u['supersedes'] = wd
             u['superseded_die'] = u['hint']['supersede_die']
         elif sup or (u.get('supersedes') and own.get('odb_sha') == osha):
@@ -2699,7 +2716,7 @@ def main(argv=None):
     e.add_argument('--die')
     e.add_argument('--element')
     e.add_argument('--kind', choices=('t', 'c'))
-    e.add_argument('--supersede-die', dest='supersede_die', help='the WRONG die an earlier export of this database was filed under; --die must then be a plan die')
+    e.add_argument('--supersede-die', dest='supersede_die', help='the WRONG die an earlier export of this database was filed under; --die (a plan die) is optional, the drain infers it otherwise')
     d = sub.add_parser('drain')
     d.add_argument('--scan', action='store_true')
     d.add_argument('--list-only', action='store_true')
@@ -2721,9 +2738,11 @@ def main(argv=None):
     if a.cmd == 'view-packs':
         return view_packs(a)
     if a.cmd == 'enqueue':
-        if a.supersede_die and (a.die not in DIES or a.supersede_die == a.die):
-            print('--supersede-die needs --die to be a plan die (%s) different from it: nothing queued' % ', '.join(DIES))
+        if a.supersede_die and a.die is not None and (a.die not in DIES or a.supersede_die == a.die):
+            print('--supersede-die needs --die (when given) to be a plan die (%s) different from it: nothing queued' % ', '.join(DIES))
             return 2
+        if a.supersede_die and a.die is None:
+            print('no --die: the drain infers the die with infer() and refuses when it equals %s' % a.supersede_die)
         p = enqueue(a.signoff, die=a.die, element=a.element, kind=a.kind, supersede_die=a.supersede_die)
         print(p or 'not R-MINIMAL SIGNED: nothing queued')
         return 0
