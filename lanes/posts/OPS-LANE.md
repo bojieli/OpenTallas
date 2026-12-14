@@ -3672,3 +3672,6 @@ Checked subdir ages: 1,461 of 1,464 subdirs are untouched since before 2026-12-1
 - OPS-LANE 11:01 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 11:06 PST trend: epyc10 scratch2 484747 MB (floor 50 GB), epyc14 scratch2 71156 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 11:06 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 11:11 PST trend: epyc10 scratch2 484798 MB (floor 50 GB), epyc14 scratch2 71138 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:11 PST epyc13 canary 256 MB dsync: 4.345571915 s
+- OPS-LANE 11:11 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
