@@ -65,3 +65,5 @@
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
 - 2026-12-13 20:12 PST DONE [QC-CL622B] ot-run oth-ubuntu-3915227-1797220514 on loved-redfish: rc=0 after 1023 s, ended 04:12:11, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/bf16_otrun.log, cmd: --mem 24 --threads 8 --hosts epyc7 -- bash /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/bf16.sh
   [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
+- 2026-12-13 20:24 PST DIED [QC-CL622B] ot-run oth-ubuntu-294749-1797221947 on loved-redfish: rc=1 after 350 s, ended 04:24:45, log /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/pgp19.log, cmd: --die --hosts epyc7 --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/src -- python3 -I tools/die_plan/plan_gate_pre | class=DESIGN-FAIL cause=WARN DERIVEDNAME slw_su_l1__cla2a78701: 1 referenced relay name(s) gone from the tree that the bind re-picks /
+  [filed under] QC-HEAD-LANE: QC-CL622B stood down (chain QC-CL622B > QC-HEAD-LANE)
