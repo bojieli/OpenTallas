@@ -3598,3 +3598,5 @@ rt/current untouched at 089f41bea057 throughout. No ot-tools-sync promote, no su
 - OPS-LANE 10:00 PST trend: epyc10 scratch2 469863 MB (floor 50 GB), epyc14 scratch2 74022 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 10:00 PST epyc13 canary 256 MB dsync: 1.373007226 s
 - OPS-LANE 10:01 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 10:05 PST trend: epyc10 scratch2 470642 MB (floor 50 GB), epyc14 scratch2 74019 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:06 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
