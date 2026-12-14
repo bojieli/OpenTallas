@@ -154594,3 +154594,15 @@ Posting names with no id in the roster (item 66): HEAD-DRC-C, QC-HEAD-LANE, MERG
 - hub_Wi place disk 06:08 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 595 GB, container live=1, last log 3_3_place_gp.tmp.log
 - 2026-12-13 22:08 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-663383-1797228292 on civil-redfish: rc=1 after 215 s, ended 06:08:16, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qkd_hr_core_rx/run.log, cmd: --die --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qkd_hr_core_rx -- python3 -I /srv/opentall | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 225 class_a 199 class_b 0 real 6 odb b37e8472aecb | evidence=./run.log: ot-run: -> epyc10 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/089f41bea057 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on civil-redfish as oth-ubuntu-663383-1797228292 after 1 s ./run.log: ot-heavy:
 - 2026-12-13 22:09 PST 21:05 hourly: signed any plan 639 | current 495 (was 639/495 at 20:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+## KV-LANE 12-13 22:09 hub clock - correction: r877307f5d is live under KV-PC-A1
+My earlier line "r877 on HOLD / COORD question" is superseded: per COORD, KV-PC-A1 (a9d5c5552a8291b4e) relaunched kv3_pc_v1__cl4ea58a5c__r877307f5d (oth-ubuntu-2691007-1797226639, container dpkit-kv3_pc_v1__cl4ea58a5c__r877307f5d-2691971, epyc10, synthesis restart, --mem 64, OT_AUTO_EXPORT=0, goal route). Not mine; KV-PC told not to duplicate; status is in KV-PC-A1.md. No open question from me.
+- 2026-12-13 22:09 PST FLEET HOSTS TABLE 2026-12-13 22:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 396 / 1007 | 185 | 78.62 / 96 | ? / ? | -
+  epyc8 | 478 / 1007 | 169 | 73.49 / 96 | ? / ? | -
+  epyc9 | 180 / 1007 | 297 | 132.09 / 96 | ? / ? | -
+  epyc10 | 667 / 1007 | 593 | 93.01 / 96 | ? / ? | -
+  epyc13 | 901 / 1007 | 748 | 7.52 / 96 | ? / ? | -
+  epyc14 | 479 / 1007 | 216 | 42.32 / 96 | ? / ? | -
+  intel3 | 804 / 1007 | 0 | 30.34 / 112 | ? / ? | -
+  intel2 | 594 / 1007 | 90 | 35.14 / 112 | ? / ? | -
