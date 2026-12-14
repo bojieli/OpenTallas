@@ -6933,3 +6933,5 @@
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-13 21:16 PST SMELL [SMELL-WATCH -> KV-LANE; cc COORD] 1 kit-class(es): trim_pv_v6e pg_conn [SILENT] epyc7: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-13 21:30 PST SMELL [SMELL-WATCH -> KV-HG, KV-LANE; cc COORD] 1 kit-class(es): kv3_hg_v1p2 5_1_grt [GRT] epyc7: overflow 1444 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 140 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-HG -> KV-LANE (stood down; chain KV-HG > KV-LANE)
