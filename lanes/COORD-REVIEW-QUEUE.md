@@ -157781,3 +157781,5 @@ intel3: ot-disk-autoprune.service
   intel2 | 435 / 1007 | 64 | 46.73 / 112 | ? / ? | -
 - OPS-LANE 05:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 05:05 PST HOST-REPORT 2026-12-14 05:05 | tolera L49.82/112 units0 free65G | loved- L56.71/96 units14 free202G | outgoi L67.67/96 units34 free77G | renewe L136.32/96 units48 free144G | civil- L25.81/96 units3 free500G | mighty L27.64/96 units23 free497G | exact- L28.62/96 units16 free137G | helped L9.94/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 05:06 PST trend: epyc10 scratch2 510439 MB (floor 50 GB), epyc14 scratch2 140262 MB (floor 150 GB).
+- 2026-12-14 05:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
