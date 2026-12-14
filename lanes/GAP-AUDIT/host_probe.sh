@@ -14,7 +14,7 @@ kit() { # $1 dir $2 tag
   if [ ! -d "$d" ]; then echo -e "K\t$d\tGONE"; return; fi
   local lst; lst=$(timeout 25 find "$d" -maxdepth 7 \( -name '*.log' -o -name '*.odb' -o -name '1_synth.v' -o -name '1_2_yosys.v' -o -name '*.gds' -o -name 'config.mk' \) -printf '%T@\t%s\t%p\n' 2>/dev/null | sort -rn | head -400)
   local odbs; odbs=$(echo "$lst" | awk -F'\t' '$3~/\.(odb|v)$/ && $3!~/\/(cores|macros|abstracts?|views?|lib|lef)\//{n=split($3,a,"/"); printf "%s@%d ",a[n],$1}' | cut -c1-700)
-  local nl; nl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/{print; exit}')
+  local nl; nl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3!~/(stage_odb_cap|watch|keep)[^\/]*\.log$/{print; exit}'); [ -z "$nl" ] && nl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/{print; exit}')   # GRT-TOOLING: STAGE-CAP watcher notes ("parent gone") are not the unit's last log
   local lf lt last err des
   lf=$(echo "$nl" | cut -f3); lt=$(echo "$nl" | cut -f1 | cut -d. -f1)
   if [ -n "$lf" ]; then
@@ -27,7 +27,8 @@ kit() { # $1 dir $2 tag
   [ -n "$nij" ] && nit=$(tr -d '\n' < "$nij" 2>/dev/null | grep -a -o -E '"(rule|overflow|cong_class|fix)": *("[^"]*"|[0-9]+)' | head -4 | tr -d '" ' | tr '\n' ' ' | cut -c1-160)
   local rl gst=""; rl=$(echo "$lst" | awk -F'\t' '$3~/\/run_[a-z0-9_]*\.log$/{print $3; exit}'); [ -z "$rl" ] && rl=$(echo "$lst" | awk -F'\t' '$3~/\.log$/ && $3!~/stage_odb_cap|watch|keep/{print $3; exit}')
   [ -n "$rl" ] && gst=$(tail -c 4000 "$rl" 2>/dev/null | tr -d '\000' | grep -v '^[[:space:]]*$' | tail -5 | grep -a -E 'OT_GRT_STOP|GRT-0116|OT_GRT_OVERFLOW_ABORT' | tail -1 | tr '\t' ' ' | cut -c1-200)
-  echo -e "K\t$d\tOK\t$des\t$odbs\t$lf\t$lt\t$last\t$err\t$nit\t$gst"
+  local fm=""; fm=$(ls -t "$d"/FAIL_* 2>/dev/null | head -1); [ -n "$fm" ] && fm="$(basename "$fm"): $(head -c 400 "$fm" 2>/dev/null | tr -d '\000' | tr '\t\n' '  ' | sed 's/ *$//' | cut -c1-200)"   # GRT-TOOLING: top-level FAIL_* marker (newest) = first blocker
+  echo -e "K\t$d\tOK\t$des\t$odbs\t$lf\t$lt\t$last\t$err\t$nit\t$gst\t$fm"
 }
 ps -eo pid,stat,etimes,times,nlwp,rss,comm,args --no-headers | awk '$7~/^(openroad|yosys|klayout|yosys-abc|abc|eqy|magic|netgen)$/' | while read -r pid stat et ct nl rss comm args; do
   cid=$(grep -a -o -m1 -E 'docker[-/][0-9a-f]{12}' /proc/$pid/cgroup 2>/dev/null | head -1 | sed 's/docker[-\/]//')
