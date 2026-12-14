@@ -3831,3 +3831,4 @@
 - 2026-12-13 19:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 96 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-13 19:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
 - 2026-12-13 19:49 PST STATE tools sync recovered after 224 min (rt/current 089f41bea057)
+- 2026-12-13 20:05 PST HOST-REPORT 2026-12-13 20:05 | tolera L59.88/112 units0 free104G | loved- L87.52/96 units32 free185G | outgoi L117.95/96 units40 free133G | renewe L186.54/96 units56 free163G | civil- L82.60/96 units31 free69G | mighty L11.23/96 units18 free802G | exact- L68.38/96 units25 free146G | helped L39.01/112 units8 free102G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
