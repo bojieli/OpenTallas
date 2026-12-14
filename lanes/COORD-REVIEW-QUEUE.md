@@ -157588,3 +157588,6 @@ kv3_pv_v6e (epyc7 kit db sha 654b47f09f2b178f..., 7 shorts per kit stage1 short 
 - OPS-LANE 03:29 PST trend: intel3 scratch2 39307 MB.
 - 2026-12-14 03:30 PST FLEET epyc8 disk 03:30 PST: 99% used, 98 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 03:30 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 03:30 PST trend: epyc10 scratch2 539000 MB (floor 50 GB), epyc14 scratch2 153475 MB (floor 150 GB).
+- 2026-12-14 03:30 PST RENDER [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_pv_v5 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5/work/gen__s2r1/kv3_pv_v5/vis_review/place-gp-1214-0330PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
