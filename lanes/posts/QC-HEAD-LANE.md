@@ -229,3 +229,4 @@ QC-LANE-R59 keeps the 104 DRC-FAIL repair census and the sle_ctl follow-up; I st
 
 - 12-13 per OWNER focus on stage-1 routing (COORD): QC-HEAD-LANE launches no new big jobs. Left as is: the variant E drc_truth is queued on epyc14 (not cancelled); the PG check and the cbf_q00_s2 gen13 container 137bf00e41d4 keep running. Not started and staying not started: w537_w/w537_s retries, the qfd tail1 / coll_ft / sta_region units, the three tiles, the sle_sc_v2 hold-buffer work.
 - 2026-12-13 10:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
+- 2026-12-13 17:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
