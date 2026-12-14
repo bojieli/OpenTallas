@@ -2446,3 +2446,20 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
 - OPS-LANE 02:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 02:04 PST trend: epyc10 scratch2 548655 MB (floor 50 GB), epyc14 scratch2 179462 MB (floor 150 GB).
 - OPS-LANE 02:06 PST epyc13 canary 256 MB dsync: 5.031823130 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 09:03:51 free=0MB
+    == DIP 09:09:53 free=0MB
+    == DIP 09:15:55 free=0MB
+    == SAMPLE 09:17:58 free=0MB
+    == DIP 09:22:00 free=0MB
+    == DIP 09:28:02 free=0MB
+    == DIP 09:34:04 free=0MB
+    == SAMPLE 09:38:06 free=0MB
+    == DIP 09:40:08 free=0MB
+    == DIP 09:46:10 free=0MB
+    == DIP 09:52:12 free=0MB
+    == DIP 09:58:14 free=0MB
+    == SAMPLE 09:58:17 free=0MB
+    == DIP 10:04:19 free=0MB
+- OPS-LANE 02:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 02:09 PST trend: epyc10 scratch2 546318 MB (floor 50 GB), epyc14 scratch2 179461 MB (floor 150 GB).
