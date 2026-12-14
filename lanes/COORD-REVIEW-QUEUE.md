@@ -159552,3 +159552,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:13 PST epyc13 canary 256 MB dsync: 2.530164573 s
 - OPS-LANE 14:13 PST trend: epyc10 scratch2 487002 MB (floor 50 GB), epyc14 scratch2 38479 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 14:16 PST FLEET ALERT epyc8 scratch2 free 2 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-14 14:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-14 14:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
