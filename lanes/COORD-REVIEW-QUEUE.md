@@ -155935,3 +155935,4 @@ Started the padloop fresh DRC runs (staggered, drc_truth, --mem 64, epyc8): pv4c
 - OPS-LANE 00:15 PST epyc13 canary 256 MB dsync: 5.557345686 s
 - 2026-12-14 00:15 PST NOTICE [NOPROG-WATCHDOG -> PLACE-S81-LEAF, S81-LANE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/wt44-1210/ot_s81sl_leaf__t44__clf4ea6d4b/kit/gen/ot_s81sl_leaf__t44__clf4ea6d4b (epyc14 oth-ubuntu-173346-1797159156 s2close.queue, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (10/10 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-173346-1797159156 <why>.
   [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-14 00:15 PST HOST-UP epyc10 after 5 min

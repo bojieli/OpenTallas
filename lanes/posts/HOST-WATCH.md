@@ -1476,3 +1476,4 @@
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
 - 2026-12-14 00:11 PST HOST-DOWN epyc10 since 12-14 08:10 UTC: Timeout, server 185.8.107.162 not responding.
+- 2026-12-14 00:15 PST HOST-UP epyc10 after 5 min
