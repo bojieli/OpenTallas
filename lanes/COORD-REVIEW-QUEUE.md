@@ -152190,3 +152190,5 @@ Next: KV-PC (a2668f5598fc798c1) builds the private pc_v3 spec and the LEF bind f
 - 2026-12-13 16:32 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-13 16:32 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.00; load 32.78
 - 2026-12-13 16:32 PST PLATEAU-MID [SMELL-WATCH -> CODEX-VISUAL-REVIEW; cc COORD] 1 kit(s), report-only: sle_ctl epyc14 oth-ubuntu-3209772-1797153570: DRT plateau at 194 violations (5 iterations < 2 % change)
+- 2026-12-13 16:33 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-LANE, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv epyc8 oth-ubuntu-2156169-1797158420: DRT plateau at 39 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
