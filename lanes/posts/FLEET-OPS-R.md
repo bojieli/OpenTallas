@@ -3875,3 +3875,13 @@
 - 2026-12-13 22:54 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 161 GB, top writers 4 h: KV-HG-REBUILD 23 GB, moved 8 GB, S81-SVC-DSDV-LANE 0 GB, autopilot 0 GB, S81-DEAD-TRIAGE 0 GB | epyc7 freed 7 GB, top writers 4 h: PC-REBUILD 23 GB, S81-SVC-DSDV-LANE 15 GB, KV-HG-REBUILD 10 GB, S81-SVC-EXEC 10 GB, MERGED-DRC-2 10 GB | epyc8 freed 62 GB, top writers 4 h: KV-LANE 26 GB, KV-PVPC 25 GB, F3-S81-LEAF 18 GB, PC-REBUILD 12 GB, MERGED-DRC-2 11 GB | epyc9 freed 8 GB, top writers 4 h: S81-DISPATCH 13 GB, HEAD-LEP0N 13 GB, CODEX-VISUAL-1212 12 GB, S81-LANE 9 GB, KV-HG-REBUILD 8 GB | epyc10 freed 60 GB, top writers 4 h: S81-WIDEN-BIND 15 GB, KV-PVPC 14 GB, PC-REBUILD 13 GB, KV-AREA-R59 10 GB, PLACE-HEAD 7 GB | epyc13 freed 295 GB, top writers 4 h: PC-REBUILD 15 GB, S81-WIDEN-BIND 11 GB, S81-SVC-DSDV-LANE 8 GB, DIE-LEVEL-ROWS 7 GB, S81-DEAD-TRIAGE 4 GB | epyc14 freed 60 GB, top writers 4 h: KV-HG-REBUILD 54 GB, QC-HEAD-LANE 7 GB, kw43-wave-1109n 7 GB, S81-COL-LANE 7 GB, KV-PV-DESTACK 5 GB | intel3 freed 0 GB, top writers 4 h: KV-PVPC 25 GB, MERGED-DRC 4 GB, COL-CREDIT 3 GB, KV-HG-REBUILD 2 GB, F1-S81-SERVICE-FABLE 1 GB | FAILED UNITS: intel3: ot-disk-autoprune.service
 - 2026-12-13 23:05 PST HOST-REPORT 2026-12-13 23:05 | tolera L53.87/112 units0 free80G | loved- L57.05/96 units22 free151G | outgoi L56.80/96 units38 free139G | renewe L129.29/96 units54 free267G | civil- L90.75/96 units30 free707G | mighty L10.48/96 units20 free705G | exact- L69.90/96 units22 free191G | helped L19.92/112 units3 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-13 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 23:09 PST FLEET HOSTS TABLE 2026-12-13 23:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 447 / 1007 | 149 | 55.34 / 96 | ? / ? | -
+  epyc8 | 543 / 1007 | 133 | 60.16 / 96 | ? / ? | -
+  epyc9 | 274 / 1007 | 255 | 133.57 / 96 | ? / ? | -
+  epyc10 | 585 / 1007 | 704 | 76.53 / 96 | ? / ? | -
+  epyc13 | 866 / 1007 | 696 | 8.78 / 96 | ? / ? | -
+  epyc14 | 329 / 1007 | 189 | 67.93 / 96 | ? / ? | -
+  intel3 | 875 / 1007 | 0 | 19.43 / 112 | ? / ? | -
+  intel2 | 444 / 1007 | 79 | 69.26 / 112 | ? / ? | -

@@ -155296,3 +155296,14 @@ Totals: deletable NOW with owner OK: kv3_hg failed iterations 39.6 GB; v1_ stale
 - hub_Wi place disk 07:08 UTC: kitwork_hubWi 3932 MB, epyc10 scratch2 free 705 GB, container live=1, last log 3_3_place_gp.tmp.log
 - OPS-LANE 23:08 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-13 23:09 PST 22:05 hourly: signed any plan 639 | current 495 (was 639/495 at 21:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-13 23:09 PST FLEET HOSTS TABLE 2026-12-13 23:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 447 / 1007 | 149 | 55.34 / 96 | ? / ? | -
+  epyc8 | 543 / 1007 | 133 | 60.16 / 96 | ? / ? | -
+  epyc9 | 274 / 1007 | 255 | 133.57 / 96 | ? / ? | -
+  epyc10 | 585 / 1007 | 704 | 76.53 / 96 | ? / ? | -
+  epyc13 | 866 / 1007 | 696 | 8.78 / 96 | ? / ? | -
+  epyc14 | 329 / 1007 | 189 | 67.93 / 96 | ? / ? | -
+  intel3 | 875 / 1007 | 0 | 19.43 / 112 | ? / ? | -
+  intel2 | 444 / 1007 | 79 | 69.26 / 112 | ? / ? | -
+- 2026-12-14 HEAD-SHACHECK CORRECTION to RESULT 2 task C [-> HEAD-LANE, COORD, DIE-ASSEMBLY] The epyc9 search I flagged as unfinished has completed (RE-MEASURED): a block-metal map for hd_ctl 2504eecda99a ALREADY EXISTED before my build: epyc9:/srv/opentallas-scratch2/claude/DIE-LEVEL-ROWS/pilot/hd_ctl_2504.bm.json.gz, 3,142,107 B, written 12-14 06:16 (PST-day label as in file mtime, DIE-LEVEL-ROWS pilot), sha256 3100a57b58483d62be9ac041517f068f1f200265f3380e527b2aeefd5017d6e2, header odb_sha256 2504eecda99a..., gap_nm 200, nets_routed 188,030, patches 280,377, size_nm 587520 x 518400 = identical content fields to my map (c2d9ffaa..., 3,142,101 B; differs only in the odb path string, /source.odb vs /db/hd_ctl_2504.odb). So my RESULT 2 "NONE found" was wrong for epyc9 and my map build was redundant; either file serves the gate. The gap_nm 200 question is moot (both carry it). The copy-to-epyc13 + roster_T4 symlink step by DIE-ASSEMBLY is still required. Either path may be used; the DIE-LEVEL-ROWS one is the earlier. Also found: explorer-store-r1/tmp/archive/f902fe57.../6_final.odb on epyc9 matched my 2504 name search; not examined.
