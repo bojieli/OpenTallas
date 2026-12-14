@@ -158213,3 +158213,13 @@ Before touching rt/current I checked the documented switch tool itself (tools/fl
 So: there is no 'documented command' that switches rt/current to d5886fe74ad, because ot-tools-sync only ever promotes a commit that is already on origin/main. 'Rides the already-approved merge + rt release' (my own install-items post, and your go just now) assumed the branch had already gone through the merge queue; it has not. I have NOT switched rt/current, NOT pushed the branch, NOT opened a PR, NOT run ot-tools-sync. 089f41bea057 is untouched and still live.
 Options, your call (I do neither without your word): (a) push ops-r58-release to origin, open it for the normal merge-queue review (the 232-approval queue, redwatch gate, etc.) and let ot-tools-sync follow/sync promote it once merged -- normal path, no exception, but adds queue latency; (b) some documented fast-path for an owner-approved lane change that still goes through ot-tools-sync sync --sha on a pushed-but-unreviewed commit (I don't see one in the tool's own help text; I have not searched further without your steer). The 580 MB tools-only candidate, the fast-tier GREEN verdict and the DIE-OBLIGATION marks already written all stand either way; only the symlink flip is paused. The hold file on the w517/w537/w1574 enqueue stays until a real rt/current carries the supersede-die code.
 - OPS-LANE 07:23 PST trend: epyc10 scratch2 488670 MB (floor 50 GB), epyc14 scratch2 114630 MB (floor 150 GB).
+- 2026-12-14 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 42G; epyc14 99% 114G; epyc9 99% 77G; epyc10 94% 483G; epyc7 98% 178G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
