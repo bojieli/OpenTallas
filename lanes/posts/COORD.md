@@ -5738,3 +5738,6 @@
   2026-12-14 03:32:00 post-checkout flag=0 prev=244f1be92b71 new=244f1be92b71 user=ubuntu cwd=/home/ubuntu/coord cmd:[1090327 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-14 04:00 PST FLEET epyc8 disk 04:00 PST: 99% used, 84 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 04:00 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 04:10 PST FLEET epyc8 disk 04:10 PST: 99% used, 89 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 04:10 PST FLEET epyc14 scratch2 free 141 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 04:10 PST FLEET ALERT epyc8 scratch2 free 88 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1784627;oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
