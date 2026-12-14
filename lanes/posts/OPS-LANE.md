@@ -1788,3 +1788,31 @@ No counted record db missing in these three: all archived with full sha match. I
 6. Image ids asap7lock-ot6 (RE-MEASURED, no pull/build): contents identical on epyc7/8/9/10/13/14/intel3. Same labels (build 20261204_055751_699536, lane TOOL-ORPATCH, same base sha, same patch list), 27 layers each, 25 layers byte-identical digests; only the top 2 layers (ot_patches COPY, openroad binary COPY) differ in digest = tar metadata, same COPY source shas. openroad binary sha256 578970804b7b... and ot_patches content hash 8da89794ecd3... identical on all 7 hosts. Created times differ (epyc10/13/14 06:13, epyc7 09:49, epyc8 09:52, epyc9 09:54, intel3 09:40 on 12-04): each host built locally. Harmless.
 7. intel3 KV-PVPC/sibF8e7d35: 20 odb (11.6 GB: kv3_pv, kv3_pv_v2 stage checkpoints 1_synth..4_cts), 0 match AGIdock INDEX/tally/ledger -> NOT proven, NOT deleted. These are intermediate flow stages, not exported finals; KV-LANE can say if they are disposable (that is a lane/COORD call, not a retire proof). <20 GB alarm loop stays.
 - OPS-LANE 23:45 PST epyc13 canary 256 MB dsync: 2.567319549 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 06:50:50 free=0MB
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+- OPS-LANE 23:47 PST trend: epyc10 scratch2 679148 MB (floor 50 GB), epyc14 scratch2 192586 MB (floor 150 GB).
+- OPS-LANE 23:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+### OPS-LANE 23:48 - COORD follow-up (outline patch run, notice strip, marker check)
+1. PATCHED TALLY RUN (RE-MEASURED, single writer = stage1_tally.py, run once from a hub-local copy, rt/current untouched): copy ~/coord/tools-patched/089f41bea057-outline1214/tools/ (full tools tree, base release 089f41bea057; patched files sha256[:16]: routed_tier.py 28a7a8ae79b6245e (base 25754112751d29c0), stage1_tally.py 34e36f72099019c7 (base c3f5582d09e5f1b7), tally_marks.py 862136b0a766dceb (base d7ac1d91680e1bd1); listed in PATCHED-SHAS.txt there). Published 23:46: routed 774 -> 780 (S81 417->420, KV 131->134, HEAD 32, QC 194), signed 401 unchanged, strict DRC 283 unchanged. Only movers (stage1 no->yes, all 6 in COUNT-CHANGES run 1213234700-7949c2b3 as "hold or exclusion lifted" for 4 rows; leaf__t3 and leaf__t57 moved too): S81 ot_s81sl_leaf__t3, ot_s81sl_leaf__t57, svc_hi_dsdv_svc_rs__t2_att; KV kv3_hg_v1p2, kv3_hub_Eo, kv3_sys_c. No signed or other row moved. The publish header and COUNT-CHANGES text are written by the tool and name only tools/autopilot/stage1_tally.py, so the patched shas are recorded in PATCHED-SHAS.txt, not in the tool-owned files (I did not hand-edit them).
+   DECISION FOR COORD: the next count-hub scan runs ~/.local/bin/count-tally-after-scan.sh via count-hub.service.d/tally.conf (ExecStartPost) and that script hardcodes S=rt/current/tools/autopilot, so it will republish 774 from the unpatched release. To keep 780 until the release lands, that script's S= line must point at the patched copy (hub-local, COORD-owned). I did not touch it. Say yes and I change that one line with a .bak, or you do it.
+2. LANDING PROPOSAL (not pushed): branch ops-r57-count (worktree OPS-LANE/wt, base 089f41bea05) carries 4 files: tools/autopilot/{routed_tier,stage1_tally,tally_marks,test_tally_marks}.py; subject "tally: count OUTLINE MISMATCH units at stage 1 with an owed-plan-row mark (OWNER 12-13)"; merge via ot-merge-queue, then cut a new rt release and repoint rt/current; the patched copy and the script line are then removed. Diff: evidence/OPS-LANE/outline-owed-1214.patch. The ot_input_holder WARN diff (private, not installed, needs the new release): evidence/OPS-LANE/input-holder-warn-1214.patch, 46 lines, could ride the same release.
+3. NOTICE STRIP: removed my exact appended block from 150 post files (those with no git commit in the last 26 h, a proxy for not modified in 24 h because my append reset mtimes); 122 files keep it. No file had anything after my block.
+4. intel3 sibF8e7d35: asked KV-LANE (a5cd0a13316dc060d); nothing deleted until its yes.
+5. MARKER CHECK (ot-delete --dry, test dirs under OPS-LANE, removed after): the .ot-keep-until marker is honoured only when the delete target IS the marked entry (<lane>/<entry>/.ot-keep-until): epyc10 target ktest -> "SKIP keep marker ... (owner's result dir, until ..., max 48 h)". A child path under the marked entry (ktest/a) is NOT protected (WOULD-DELETE). Also the guard ignores every marker when the filesystem has < 150 GB free (KEEP_DISK_FLOOR_GB): epyc7 125 G, epyc8 132 G and the hub 82 G are below it, so there NO marker protects anything right now. For MERGED-DRC-2: the epyc7 OPS-LANE/t74scan entry (marker present) is protected today only by the live process/holder, not by the marker. t74scan/db alone: SKIP only because a process uses the parent. The notice I sent lanes says to set markers; add: marker must be on the entry itself, max 48 h, void under 150 GB free.
+
+### OPS-LANE 23:48 - intel3 sibF8e7d35 early stages deleted on KV-LANE's yes
+KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only resume point per kit, KV-PVPC to say). Deleted 24 files (8.4 GB by du: kv3_pv and kv3_pv_v2, run/results/asap7/dp_*/base 1_synth, 2_1..2_4 (0-byte), 2_floorplan, 3_1..3_5, 3_place) via ot-delete exact paths, guard dry-run first (24 WOULD-DELETE), 24 DELETED + 24 manifests. Kept: 2x 4_cts.odb, 2x 4_1_cts.odb (about 1.3 GB per kit). intel3 df still reads 0G avail right after (xfs may lag; trend loop watches it).
