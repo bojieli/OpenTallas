@@ -3925,3 +3925,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 445 / 1007 | 175 | 48.51 / 96 | ? / ? | -
   intel3 | 985 / 1007 | 0 | 4.75 / 112 | ? / ? | -
   intel2 | 377 / 1007 | 81 | 61.84 / 112 | ? / ? | -
+- 2026-12-14 02:05 PST HOST-REPORT 2026-12-14 02:05 | tolera L63.40/112 units0 free82G | loved- L69.72/96 units22 free230G | outgoi L104.03/96 units38 free145G | renewe L131.48/96 units50 free159G | civil- L58.19/96 units5 free536G | mighty L44.82/96 units26 free615G | exact- L48.02/96 units18 free176G | helped L5.90/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
