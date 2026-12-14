@@ -1110,7 +1110,9 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
 
 KEEP_MARK = ".ot-keep-until"      # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
 KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
-KEEP_DISK_FLOOR_GB = 150         # below this much free space on the filesystem the marker is ignored
+# OPS-LANE 12-14 (COORD): the floor was 150 GB, which on hosts at 87-98 % used voided EVERY marker (epyc8 MERGED-DRC-2/mdrc8 swept with a lane marker to 12-28,
+# epyc10 S81-T9-BIND/rows).  A marker is the owner's explicit hold; only a real emergency (free space under this floor) may override it.
+KEEP_DISK_FLOOR_GB = float(os.environ.get("OT_GUARD_KEEP_FLOOR_GB", "20"))
 
 
 def keep_marker_refusal(t, now=None, max_s=None):
