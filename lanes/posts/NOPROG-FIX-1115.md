@@ -3236,3 +3236,14 @@
   NO-PROGRESS epyc9 kit s2close.queue stage 10.7 h job 10.7 h: no new meaningful log line for 10.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 kit s2close.queue stage 10.0 h job 10.0 h: no new meaningful log line for 10.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 8.9 h job 12.7 h: no new meaningful log line for 8.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-13 18:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-13 18:52 PST: 135 running jobs, PROGRESSING 108, PLATEAU 4, SLOW 13, NO-PROGRESS 10, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 90.6 h job 90.6 h: no new meaningful log line for 90.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 slw_su_c__cl92142dac STAGE1_ADVISORY stage 29.5 h job 29.5 h: no new meaningful log line for 20.8 h; last: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/
+  NO-PROGRESS intel2 kv3_hg_v1p3__r81da466fe s2close.queue stage 14.6 h job 39.4 h: no new meaningful log line for 8.8 h; last: + bash /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/autoclose_run.sh /srv/opentall
+  NO-PROGRESS intel2 kv3_hg_v1p3__r8c662a835 abstract_exact stage 13.6 h job 39.3 h: no new meaningful log line for 7.9 h; last: AE_STAGE 20:01:38 real-metal exposure
+  NO-PROGRESS intel2 kv3_hg_v1p3__r838481cd7 abstract_exact stage 12.7 h job 39.6 h: no new meaningful log line for 6.5 h; last: AE_STAGE 21:39:28 real-metal exposure
+  NO-PROGRESS epyc9 kit s2close.queue stage 11.7 h job 11.7 h: no new meaningful log line for 11.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 kit s2close.queue stage 11.0 h job 11.0 h: no new meaningful log line for 11.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 9.9 h job 13.7 h: no new meaningful log line for 9.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 kv3_hg_v1p3__r8c662a835 abstract_exact stage 8.1 h job 8.1 h: no new meaningful log line for 6.9 h; last: AE_STAGE 20:01:38 real-metal exposure
+  NO-PROGRESS epyc14 ot_s81sl_leaf__t44__clf4ea6d4b s2close.queue stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/f25a1116dc9b/tools/die_plan/hold_eco_intern
