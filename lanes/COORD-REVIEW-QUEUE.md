@@ -155764,3 +155764,15 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
 - OPS-LANE 23:57 PST trend: epyc10 scratch2 673991 MB (floor 50 GB), epyc14 scratch2 194433 MB (floor 150 GB).
 - OPS-LANE 23:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - hub_Wi place disk 07:58 UTC: kitwork_hubWi 4546 MB, epyc10 scratch2 free 654 GB, container live=1, last log 3_4_place_resized.tmp.log
+- 2026-12-14 00:00 PST FLEET epyc8 disk 00:00 PST: 99% used, 132 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 00:00 PST FLEET epyc14 scratch2 free 190 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 00:00 PST FLEET HOSTS TABLE 2026-12-14 00:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 613 / 1007 | 116 | 21.13 / 96 | ? / ? | -
+  epyc8 | 407 / 1007 | 131 | 69.53 / 96 | ? / ? | -
+  epyc9 | 198 / 1007 | 224 | 106.59 / 96 | ? / ? | -
+  epyc10 | 559 / 1007 | 653 | 150.55 / 96 | ? / ? | -
+  epyc13 | 868 / 1007 | 620 | 23.12 / 96 | ? / ? | -
+  epyc14 | 469 / 1007 | 189 | 46.32 / 96 | ? / ? | -
+  intel3 | 948 / 1007 | 0 | 11.73 / 112 | ? / ? | -
+  intel2 | 354 / 1007 | 83 | 61.20 / 112 | ? / ? | -
