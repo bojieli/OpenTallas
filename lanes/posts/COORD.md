@@ -5466,3 +5466,4 @@
 - 2026-12-13 16:28 PST FLEET watch: epyc9 MemAvailable 2.9% (line 6%, level 2). Top 3 by memory: 101 GB /kvlane_v7pg paused=false oth-ubuntu-328463-1797195262;77 GB /prd-s2eco-dp_ot_s81sl_leaf__t3-2635942 paused=false oth-ubuntu-2555120-1797097843;62 GB /dpkit-ot_s81sl_leaf__t3-3773983 paused=false oth-ubuntu-3719140-1797165459; No action by me.
 - 2026-12-13 16:30 PST FLEET epyc8 disk 16:30 PST: 98% used, 164 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-13 16:30 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-13 16:30 PST FLEET fleet-watch ALERT epyc9: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 217 GB, load 173.75 (hw threads 96), job threads ?/?. Redirect the next launches.
