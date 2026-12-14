@@ -1705,3 +1705,29 @@ No counted record db missing in these three: all archived with full sha match. I
     == DIP 07:21:05 free=0MB
 - OPS-LANE 23:22 PST trend: epyc10 scratch2 719628 MB (floor 50 GB), epyc14 scratch2 192602 MB (floor 150 GB).
 - OPS-LANE 23:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 23:25 PST epyc13 canary 256 MB dsync: 2.592681075 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 06:32:41 free=0MB
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
+    == DIP 06:44:47 free=0MB
+    == DIP 06:50:50 free=0MB
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+- OPS-LANE 23:27 PST trend: epyc10 scratch2 717869 MB (floor 50 GB), epyc14 scratch2 192602 MB (floor 150 GB).
+- OPS-LANE 23:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+## OPS-LANE 23:28 epyc8 deaths, lepe_nh_mus removal, OUTLINE MISMATCH patch (read-only; nothing applied)
+- epyc8 c1x deaths: NOT reproduced at the stated time. epyc8 clock is UTC (hub log PST = UTC-8; 23:21 PST = 07:21 UTC, checked at 07:20 UTC: nothing yet). Last c1x deaths in ot-deaths.log: t4/t8/t10 at epoch 1797206732-780 (= 00:05 UTC Dec 14 = 16:05 PST Dec 13): "kill sig=15", then "kill sig=9" 20 s later, exit 137, units oth-ubuntu-3156694/3423211/15903 = a stop by the ot-run/lane tooling, NOT earlyoom (no earlyoom line, no OOM in dmesg/journal, min MemAvailable 284 GB since 05:10 UTC, 546 GB at 07:20 UTC). t9 died exit=2 at 1797213001 (06:50 PST... 02:10 UTC). In the last 15 min epyc8 shows a burst of ~25 short otc-* containers exit=1 under unit oth-ubuntu-918322-1797232344 (not killed, failing fast). I cannot confirm the 23:21 deaths; if they happened after 07:21 UTC, name the units and I re-read.
+- lepe_nh_mus (epyc14): removed by ot-sweep (apply), pid 3133149, 2026-12-14 05:01:33 UTC (21:01 PST), path /srv/opentallas-scratch/claude/S81-DSDV-EXEC/lepe_nh_mus (the alias of scratch2: /srv/opentallas-scratch/claude -> scratch2/claude on every host), ot-sweep log.jsonl t=1797224494, liveness verdict "delete", why=null, recent writes none (15 min cap), no live process. No ot-delete manifest exists (ot-sweep deletes without one), so there is no file list to recover from. Not ot-autoclean: its 04:58 dry pass SKIPped the scratch2 copy (c: lt6h 3_place.odb). Same sweep also removed QC-WIRE-COMBINE-in/ck and S81-LANE/t22src. Rule: ot-sweep deletes any lane-dir entry with no live process/container, no .ot-keep-until marker, no input-holder path and no write in the last 15 min, whether or not the run ended at a routecut verdict; lepe_nh_mus had no marker (keep_renew only marks new entries <24 h and renews markers <6 h old). Why the holder did not cover it: s81dsdvexec.txt lists the lane dir /srv/.../claude/S81-DSDV-EXEC, but ot_input_holder only accepts paths matching /claude/<lane>/<something> (OK_PATH), so a lane-dir line is silently dropped; it holds nothing. Fix for owners: list the kit dirs, not the lane dir.
+- lepw_mu is now protected twice on epyc14: .ot-keep-until (until 1797322808, about 28 h) on lepw_mu, lepw_mu_src (and plandir until 1797322208), plus new holder file epyc14:~/.local/state/ot-input-holder/paths.d/opslane-lepwmu-1214.txt naming lepw_mu and lepw_mu_src (status.json lists both as held). ot-delete --dry via both path spellings: SKIP keep marker. Please have S81-DSDV-EXEC renew its marker (keep_renew renews only markers <6 h old) or tell me when to drop my holder file.
+- OUTLINE MISMATCH counts at stage 1 (OWNER 12-13): patch in private worktree hub:/srv/opentallas-scratch2/claude/OPS-LANE/wt (not pushed, not applied), copy at coord/lanes/evidence/OPS-LANE/outline-owed-1214.patch (91 lines): routed_tier.drop_wrong_outline no longer drops a MISMATCH record (keeps routed, appends "; OUTLINE MISMATCH .. (plan row owed)" to its reason; UNREAD still drops); stage1_tally.pick_record ranks a mismatch record last (a conforming record still wins); tally_marks.apply keeps stage1 yes and sets slot_fit "OUTLINE-OWED: plan row owed: record WxH vs plan WxH" and die_obligation "... die assembly needs the slot size (OWNER 12-13)"; test_tally_marks updated. Tests: tally_marks 34/34, routed_tier 23/23, stage1_tally 35/35, outline_unread_gate 5/5 (run as plain functions, pytest not installed).
+- Read-only run on a copy of hub lanes (current tools vs patched tools, same inputs; the real tally and git were not touched): 6 units move stage 1 no -> yes: S81 417->420 routed (ot_s81sl_leaf__t3 1918.08x2039.04 vs plan 1512x1278.72; ot_s81sl_leaf__t57 1546.56x1369.44 vs 1546.56x1226.88; svc_hi_dsdv_svc_rs__t2_att 1512x1857.6 vs 1512x1736.64), KV 131->134 (kv3_hg_v1p2 1278.72x1520.64 vs 3818.88x1520.64, router DRC 19, old_stack, PARAMETERS DEFAULT marks; kv3_hub_Eo 1278.72x1676.16 vs 3818.88x1676.16, router DRC 11; kv3_sys_c 2160x1036.8 vs 4320x1036.8, DRC 0). HEAD 32 and QC 194 unchanged. Signed unchanged (S81 117, KV 89, QC 166, HEAD 29), strict DRC unchanged (116, 89, 64, 14): all 6 are unsigned. kv3_hub_Wo and cbf_q00_s2 are not outline-mismatch rows now (hub_Wo stays no: WAITS-FAMILY-ROUTE; cbf_q00_s2 already counted). Side effect: kv3_hub_Wo gains a cited held record (still no). Units failing outline plus another failure: none of the 6 (all move); 70 tier rows carry OUTLINE MISMATCH but belong to superseded databases of units that already count on another record (no count change).
+- HEAD baseline for the ~23:41 publish (hub tally at 23:13, my method): routed 32, signed 29, strict DRC 14 (COORD's 15 uses another rule); a watcher compares after the publish.
