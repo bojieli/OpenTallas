@@ -159426,3 +159426,6 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 1338314 219 h lane CODEX-AC (last post 180 h ago): ssh: /home/ubuntu/.ssh/cm-c0d9fde1f1b1b0cde1988d167b61390dda89d04b [mux]
   - epyc7 pid 1658195 219 h lane COL-BFT (last post 195 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 218 h lane CODEX-H2 (last post 213 h ago): python3 -IB watch.py
+- OPS-LANE 13:17 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 13:17 PST trend: epyc10 scratch2 487051 MB (floor 50 GB), epyc14 scratch2 40764 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 13:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
