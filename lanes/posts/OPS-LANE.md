@@ -2610,3 +2610,7 @@ What would work, for your decision (NOT done): a NEW record id of the same db, i
     == SAMPLE 10:58:44 free=0MB
 - OPS-LANE 02:59 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 03:00 PST trend: epyc10 scratch2 539497 MB (floor 50 GB), epyc14 scratch2 153476 MB (floor 150 GB).
+- OPS-LANE 03:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 10:58:44 free=0MB
+- OPS-LANE 03:05 PST trend: epyc10 scratch2 540314 MB (floor 50 GB), epyc14 scratch2 153476 MB (floor 150 GB).
