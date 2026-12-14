@@ -492,7 +492,7 @@ EXPLORER-ANY-PLAN-BREAKDOWN			-	2026-11-26 02:44	dead	COORD	no heartbeat, no rec
 EXPLORER-PACKS			-	2026-12-11 19:57	dead	COORD	no heartbeat, no recent post, no running unit or container
 EXPORT-RESCUE			-	2026-12-06 20:58	dead	COORD	no heartbeat, no recent post, no running unit or container
 EXPORT-SPOOL			-	2026-11-24 23:45	dead	COORD	no heartbeat, no recent post, no running unit or container
-F2-DSDV-FABLE			-	2026-12-13 01:17	idle	COORD	no unit or container running, last post 2026-12-13 01:17 (under 24 h): wake or replace if work is expected
+F2-DSDV-FABLE			-	2026-12-13 01:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 F3-S81-LEAF-FABLE	S81		-	2026-12-13 00:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 F4-KV-FABLE	KV		-	2026-12-12 23:34	dead	COORD	no heartbeat, no recent post, no running unit or container
 FABLE-CBC-HEAD-0130	HEAD		-	2026-11-20 00:55	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1001,6 +1001,7 @@ GRT-HSTARVED			-		dead	COORD	no heartbeat, no recent post, no running unit or co
 GRT-NOTCONGESTED			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 GRT-OVERMACRO			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 GRT-RETRY			-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent post, no running unit or container
+GRT-TOOLING			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 GRT-TRIAGE-0920			-	2026-11-20 09:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 GUNIT			-	2026-12-03 23:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 H1			-	2026-12-02 08:06	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1064,7 +1065,7 @@ HEAD-LEP0N-CLOSE	HEAD		-	2026-11-30 04:01	dead	COORD	no heartbeat, no recent pos
 HEAD-LEP0N-OPUS	HEAD		-	2026-11-17 23:29	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-LEP0N-R2	HEAD		-	2026-11-29 23:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-LEP0N-R3	HEAD		-	2026-11-30 05:50	dead	COORD	no heartbeat, no recent post, no running unit or container
-HEAD-LEP0N-V9	HEAD		-	2026-12-13 02:01	idle	COORD	no unit or container running, last post 2026-12-13 02:01 (under 24 h): wake or replace if work is expected
+HEAD-LEP0N-V9	HEAD		-	2026-12-13 02:01	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-LEP0N14	HEAD		-	2026-12-08 01:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-LEPPAIR	HEAD		-	2026-11-23 23:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-LEPW-R1	HEAD		-	2026-11-29 18:28	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1484,6 +1485,7 @@ ONBOARD-EPYC12			-	2026-11-25 00:30	dead	COORD	no heartbeat, no recent post, no 
 ONBOARD-EPYC13			-	2026-11-29 02:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 ONE-CLK			-	2026-12-07 01:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 OPS-HYGIENE			-	2026-12-06 04:09	dead	COORD	no heartbeat, no recent post, no running unit or container
+OPS2			-	2026-12-13 19:37	idle	COORD	no unit or container running, last post 2026-12-13 19:37 (under 24 h): wake or replace if work is expected
 OPS3			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 OPUS-FIX-HEAD-LEP0N-R2	HEAD		-	2026-11-21 02:59	dead	COORD	no heartbeat, no recent post, no running unit or container
 OPUS-FIX-HEAD-LEP0N-R3	HEAD		-	2026-11-21 03:50	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2055,6 +2057,7 @@ REVIEW-R55-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or
 REVIEW-R56-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R56-1214			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R56-codex-1212			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R56-fable-1214			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R57-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R57-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R58-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
