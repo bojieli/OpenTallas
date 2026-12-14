@@ -3754,3 +3754,13 @@
 - 2026-12-13 16:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 83 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-13 17:00 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 2)
 - 2026-12-13 17:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 1a70f26f9c15: RuntimeError: /srv/opentallas-scratch2/claude/rt: 84 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-13 17:02 PST FLEET HOSTS TABLE 2026-12-13 17:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 468 / 1007 | 158 | 109.38 / 96 | ? / ? | -
+  epyc8 | 141 / 1007 | 162 | 183.70 / 96 | ? / ? | -
+  epyc9 | 67 / 1007 | 205 | 128.02 / 96 | ? / ? | MEM<100GB
+  epyc10 | 37 / 1007 | 83 | 195.75 / 96 | ? / ? | MEM<100GB
+  epyc13 | 860 / 1007 | 833 | 21.60 / 96 | ? / ? | -
+  epyc14 | 409 / 1007 | 139 | 81.54 / 96 | ? / ? | -
+  intel3 | 412 / 1007 | 62 | 64.29 / 112 | ? / ? | -
+  intel2 | 226 / 1007 | 83 | 90.15 / 112 | ? / ? | -
