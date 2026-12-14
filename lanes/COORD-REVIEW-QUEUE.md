@@ -158726,3 +158726,7 @@ Net effect of the reroute so far: real DRC candidates 24->10 (improvement), die_
 - OPS-LANE 09:40 PST trend: epyc10 scratch2 471615 MB (floor 50 GB), epyc14 scratch2 76045 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 09:40 PST FLEET epyc8 disk 09:40 PST: 100% used, 25 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 09:40 PST FLEET epyc14 scratch2 free 75 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 09:41 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/ot_s81sl_leaf__t8: CAUSE-CAP [owner COORD]: attempt 22 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type ot_
+- 2026-12-14 09:41 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
+- OPS-LANE 09:40 PST epyc13 canary 256 MB dsync: 2.464475112 s
+- OPS-LANE 09:41 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
