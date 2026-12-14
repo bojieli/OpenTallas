@@ -159117,3 +159117,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 11:41 PST epyc13 canary 256 MB dsync: 2.901155972 s
 - OPS-LANE 11:41 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 11:43 DIE-QC epyc14 scratch2 free 70 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-14 11:44 PST FLEET ALERT epyc8 scratch2 free 8 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-3273368;oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-118083;. Other large out-of-scope writers need your OK: tell me which.
