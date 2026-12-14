@@ -1,4 +1,4 @@
-# 2026-12-14 11:05 exports not taken in until the die area of the database is in DB-OUTLINE.tsv: die element db_sha256
+# 2026-12-14 11:18 exports not taken in until the die area of the database is in DB-OUTLINE.tsv: die element db_sha256
 qwen_compute	cbf_q00__cl1b5a6458	fab029f7264460573315886212bc670579b7e33784f240d47bcbf48a139c8bff
 qwen_compute	cbx_q10__cl89936551	8a349096ef9d65e78c481207df75b4512d412fa4a83b1ca1aa5c42fd5399b9be
 qwen_compute	qc_cland_w515_n_d8_local32_codex	395b61bb6c6621da2766fd81e1c52da1b75d7a034991f2a05489251e41827a13
