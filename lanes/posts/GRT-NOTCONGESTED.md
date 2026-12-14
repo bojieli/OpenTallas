@@ -34,3 +34,18 @@ svc_lo rs__t7 (stale row): not a GRT unit. run-item stopped at cell_check: 73005
 
 ### OPS-LANE 23:44 - NOTICE to all lanes and holder owners (COORD 12-14)
 ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>/<dir>/...; a line that lists a lane dir itself (e.g. .../claude/<lane>) is silently dropped and protects nothing (this cost lepe_nh_mus to ot-sweep). List kit/KV dirs, not lane dirs. Any dir holding a routecut verdict or a result not yet written to a post: set .ot-keep-until in it now. A WARN-on-drop patch is prepared (evidence/OPS-LANE/input-holder-warn-1214.patch), not yet installed.
+
+## 2026-12-14 CHECK of the sizing rule against rs__t2_att (read-only, INTERIM: no congestion-N.rpt written yet; GRT at iteration 4/10)
+EXTRACTED from epyc13 S81-SVC-DSDV-LANE/work3_rs__t2_att/gen/svc_hi_dsdv_svc_rs__t2_att (outline 1512 x 1736.64, MAX_ROUTING_LAYER = M8, not M9):
+- GRT 2D overflow per iteration: 1767641 (H 616747 V 1150894), 1051511, 713988, 508690 (H 130034 V 378656). V share 65% at it 0 and 74% at it 3. This is V-heavy, unlike rs__t6 (H 54%) and rs__t4 (H 64%).
+- Pre-GRT routecut: FAIL overflow H 6013 V 3685, usage 21.1%, max layer M8, 7 cuts:
+  1 H x=735 y965-1125 +790 tracks (142%) pinch over core hc_g_h_4; 2 H x=715 same range +699 (137%) pinch over hc_g_h_3; 3 H x=735 y530-655 +297 (120%) pinch over hc_g_h_5; 4 V y=485 x270-340 +227 (133%) pinch over hc_g_h_1; 5 V y=1030 x715-735 +192 (130%) STREET 15.1 um between hc_g_h_3 and hc_g_h_4; 6 H x=725 y475-495 +66 (108%) STREET 8.6 um between tr_3 and tr_2; 7 V y=485 x740-835 +64 (107%) pinch over hc_g_h_5.
+  Bits crossing the pinches: 2678 vs 1888 tracks, dominated by an anonymous ~1700-1750 bit pass-through bus.
+- pack_check_grt: verdict PACKED, hot_bins 502 > limit 300 (vertical hot bins 338); worst 57 um windows at (627,1710), (399,1425), (1083,1425), (399,1710), (798,1425). That is the LOCAL-DENSITY class: the classifier would not call it a channel problem.
+
+RULE CHECK (ESTIMATE)
+- Only 2 of 7 cuts (5, 6) are channel/street cuts that the "gap >= 65 um" rule covers. 5 of 7 cuts are pinches OVER the hcore: 2678 bits vs 1888 tracks, where only M6 and M8 are free for H (M1-M5 blocked). Widening gaps beside the macro adds bypass tracks but does not fix the macro pinch; the ~1700-bit pass-through bus has to be re-legged around the hcore column (routecut says: move the legs) or given a bypass channel.
+- Track need from the routecut (ESTIMATE, scaling tracks per um from the cut itself, ~11.8 H tracks/um over the macro, ~23.6 over a free 4-layer H gap, ~14.5 V/um in a 3-layer V gap): bypass gap +33 um (cut 1), +30 um (cut 2), +13 um (cut 3), +16 um (cut 4); street 5: 15.1 -> ~28 um; street 6: 8.6 -> ~12 um. So 65 um is about 2x what the routecut needs; start at the per-cut numbers, keep 65 only if GRT at iteration 10 still overflows there.
+- Layers: this kit is capped at M8. M9 adds a V layer only, so it helps the V cuts (4, 5, 7, and the V-heavy 74% share) but not the H cuts 1-3 (M10 is the only extra H layer and is an exception). The M9 guide should be included as already planned.
+- Not covered by the rule: the PACKED hot windows at y 1425 and y 1710 (cell packing, 57 um windows). Handle with density/spread, not gap width.
+- West strip >= 90 um: not supported by this unit (no overflow near an edge in the routecut); keep it only for the t6 type where 75% of overflow was at x<100.
