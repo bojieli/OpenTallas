@@ -157548,3 +157548,11 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 03:25 PST trend: epyc10 scratch2 539032 MB (floor 50 GB), epyc14 scratch2 153475 MB (floor 150 GB).
+- 2026-12-14 S81-DIEBAYS-RERUN RECORDS (die_bays PASS, non-null, own-kit tsv; checker rt 089f41bea057; OT_AUTO_EXPORT=0; no override; PARKED per COORD/OPS-LANE: not enqueued, not spooled, records and dbs stay in place). All tier ROUTED, pg PASS, not signed (timing/LEC/merged DRC stage 2/3). Paths under /srv/opentallas-scratch2/claude/S81-DIEBAYS-RERUN/<u>/<u>/<dir>/signoff.json:
+  | unit | old | new | host | dir | record sha256 | tsv sha | bays |
+  | ot_s81sl_leaf__t61 | FAIL | PASS | epyc7 | stage1_bf2_diebays | d187b5ff5bfc | 9aa1894cf075c3fd | 342/342 |
+  | col_h9_r0_p1__t1__pva2e3974f | FAIL | PASS | epyc8 | stage1_bf_20261214_102221 | be937c1c018436bb... | b465361c20f4fdf9 | 294/294 |
+  | col_h10_r0_p4__t1__pv07945c1e | FAIL | PASS | epyc13 (db copied from epyc9, record sha-checked) | stage1_bf_20261214_104135 | dfcc4f1dbaabf918... | ad942dfd098663ae | 315/315 |
+  | col_h9_r1__t1__cl49d7a23e__pv0bab1162 | NOT RUN | PASS | epyc14 | stage1_bf_20261214_103822 | 4d8b27ecf47e51eb... | f320993280d233fa | 289/289 |
+  Invalid (die_bays null, tsv missing from my first copy, superseded): ot_s81sl_leaf__t61/.../stage1_bf_20261214_093438 (sha e57a9493e64b).
