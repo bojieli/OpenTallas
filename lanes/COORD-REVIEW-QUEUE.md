@@ -157095,3 +157095,13 @@ Relay of QC-DRC-REPAIR UPDATE 7 (epyc13, not re-measured by me). Full sign-off N
 - 2026-12-14 02:00 PST AUTO-EXPORT QC/sle_cland_w517_n_200 (spool epyc13:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR/u2/ov_new2/so0/signoff.json) RTX-FULL-AGI-META QC/sle_cland_w517_n_200__ax_ee80414b94__re41f1d4f04 (full record rtx-pro, metadata+display AGIdock), ODB sha ee80414b943d, record e41f1d4f04b1, TT 174.2 FF 19.52, INDEX rows on both
 - 2026-12-14 02:00 PST SMELL [SMELL-WATCH -> GRT-LOCALDENSITY; cc COORD] 1 kit-class(es): kv3_pv_v4ne 3_5_place_dp [SILENT] epyc13: log silent 1.1 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/GRT-LOCALDENSITY/v4ne_spread/work/gen/kv3_pv_v4ne/smell_review/3_5_place_dp-1214-0200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-14 02:01 PST RENDER [SMELL-WATCH -> KV-PC; cc COORD] 1 checkpoint render(s) started: kv3_pc_v3 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-PC/pc_v3_armD/work/gen/kv3_pc_v3/vis_review/place-gp-1214-0200PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-14 02:01 PST FLEET HOSTS TABLE 2026-12-14 02:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 445 / 1007 | 229 | 72.49 / 96 | ? / ? | -
+  epyc8 | 305 / 1007 | 141 | 103.13 / 96 | ? / ? | -
+  epyc9 | 127 / 1007 | 159 | 171.61 / 96 | ? / ? | -
+  epyc10 | 756 / 1007 | 525 | 55.71 / 96 | ? / ? | -
+  epyc13 | 678 / 1007 | 615 | 48.61 / 96 | ? / ? | -
+  epyc14 | 445 / 1007 | 175 | 48.51 / 96 | ? / ? | -
+  intel3 | 985 / 1007 | 0 | 4.75 / 112 | ? / ? | -
+  intel2 | 377 / 1007 | 81 | 61.84 / 112 | ? / ? | -
