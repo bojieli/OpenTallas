@@ -26,3 +26,12 @@ Full-layout merged DRC of epyc8:/srv/opentallas-scratch2/claude/S81-COL-LANE/rb1
 - Wrote lanes/DIE-OBLIGATION.tsv row S81 ot_s81sl_leaf__t74: the 19-short text replaced by the RE-MEASURED full-layout result (6 M4.S.5 in dsfd_su_t_rxsb at the six coordinates; 10 hard cores real, SRAM empty, cores not matched to an exact build, no Liberty in record). Backup lanes/DIE-OBLIGATION.tsv.bak-mdrc2-1214t74 (same 363 lines, diff = this one row); atomic replace, same-dir temp file. NO MERGED-DRC.tsv row, NO COUNT-DO-NOT-COUNT row.
 - Fix owner: S81-LANE (a092420680d3e203c), QUEUED under the routing-focus rule (no launch); informed by message. Re-run of t74 merged DRC after a core fix: ask MERGED-DRC-2.
 - Confirmation of unchanged published numbers: pending the next PUBLISHED-COUNT after 22:41 (last one 22:41 shows signed 401 / routed 774, written before my edit).
+
+## MERGED-DRC-2 RESULT 12-14 23:1x pve3ab90e7 (S81 col_h9_r2, ODB f7a1bd495c5712bf03865589ef5255572cff63b497821d70158d1259e84f9747) (EXTRACTED record.json / mgd/compare_windows.json)
+- Run: merged_drc_record.py same tool/deck as t74, epyc8 unit oth-ubuntu-1911895-1797220980, own copy of ODB + DEF, 16 non-ROM hard cores real layouts (no missing cores), ot_rom_4096x72_m8 generated ROM empty (allowed). Landing check: 52,935 pins, 0 violations, 0 opens. Cores matched by pin/size, exact build not identified.
+- VERDICT: FAIL, 433 new hard-core markers (0 parent, 0 unchecked): M4.S.5 312, M5.S.5 104, V4.S.1-2-3 12, V4.M5.AUX.2 3, M4.W.3 2.
+- By core/class: dsfd_bf_front_roots M4.S.5 242 (x=635.147 / 518.508 edge, y 963..1154 um) + M5.S.5 48 (y=1157.771 top edge); ot_s81_cfg7_seq M4.S.5 36 + M5.S.5 6 + V4.S.1-2-3 8; ot_s81_sstn_base566 M5.S.5 40 + V4.M5.AUX.2 3 (the known AUX.2 pad class); ot_v41_bf_col3_c M4.S.5 34 + M5.S.5 4 + V4.S.1-2-3 4; dsfd_node_NNfd M5.S.5 6 + M4.W.3 2.
+- Non-gating same-pin landings: SHORT.M4 891, SHORT.M5 405 (same-pin rule, no gate). No gating SHORT.
+- Same classes as the 12-02 e0c088dd col_h9_r2 FAIL (M4.S.5, M5.S.5, AUX.2, V4.S.1-2-3), i.e. core boundary spacing + the sstn_base566 pad, not parent routing.
+- Rule applied (COORD): DRC mark only, NO MERGED-DRC.tsv hold-row, NO COUNT-DO-NOT-COUNT row. The unit is not in the published routed count (STAGE1-TALLY: stage1 no, WAITS-FAMILY-ROUTE, owner COL-CREDIT), so the mark moves no published number today; when it is credited it will carry the mark.
+- Output: epyc8:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc8/out/drc/s81__col_h9_r2__pve3ab90e7__f7a1bd49
