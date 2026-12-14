@@ -653,3 +653,10 @@
 2026-12-13 21:40 run 1213214100-b90e81d5	S81	col_h10_r0_p4__t1__pvd8c0565f	stage1 no signed no	stage1 yes signed no	new record / database cac259c2d11f
 2026-12-13 22:41 run 1213224108-33366781	S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	stage1 no signed no	stage1 yes signed no	new record / database 80dd4c68dd83
 2026-12-13 22:41 run 1213224108-33366781	S81	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	stage1 no signed no	stage1 yes signed no	new record / database 973d821302f1
+2026-12-13 23:46 run 1213234700-7949c2b3	S81	ot_s81sl_leaf__t3	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database c72fd9380e18
+2026-12-13 23:46 run 1213234700-7949c2b3	S81	ot_s81sl_leaf__t57	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 8ac5a3cc729f
+2026-12-13 23:46 run 1213234700-7949c2b3	S81	svc_hi_dsdv_svc_rs__t2_att	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 225750b3054b
+2026-12-13 23:46 run 1213234700-7949c2b3	KV	kv3_hg_v1p2	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 4d924706a53d
+2026-12-13 23:46 run 1213234700-7949c2b3	KV	kv3_hub_Eo	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database 49e6b9e631df
+2026-12-13 23:46 run 1213234700-7949c2b3	KV	kv3_sys_c	stage1 no signed no	stage1 yes signed no	hold or exclusion lifted on database f948c5ee8853
+# 2026-12-13 23:5x tally tools: patched hub-local copy of base release 089f41bea057 (outline-owed, OWNER 12-13): routed_tier.py 28a7a8ae79b6245e, stage1_tally.py 34e36f72099019c7, tally_marks.py 862136b0a766dceb (OPS-LANE, COORD ruling)
