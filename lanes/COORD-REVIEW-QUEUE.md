@@ -158834,3 +158834,5 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I ran m
 - OPS-LANE 10:16 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 10:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-14 10:19 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=208578 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-14 10:20 PST FLEET epyc8 disk 10:20 PST: 100% used, 24 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 10:20 PST FLEET epyc14 scratch2 free 73 GB (< 600): T3 + the 851-tile cut live there; floor alarm
