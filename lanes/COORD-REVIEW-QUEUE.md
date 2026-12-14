@@ -156989,3 +156989,5 @@ RENEWAL: all markers (epyc7, epyc8, epyc10, epyc14) were written 12-14 ~01:27-01
 - 2026-12-14 01:47 PST DIED [S81-SIGNOFF-OTHER-LANE] ot-run oth-ubuntu-661274-1797237807 on renewed-glider: rc=1 after 3875 s, ended 09:47:58, log /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/logs_epyc9/slice_station__t25.log, cmd: --mem 32 --threads 8 --hosts epyc9 --max-wait 43200 --dir /srv/opentallas-scratch2/claude/S81-SIGNOFF-OTHER-LANE/dbs/slice_station__t25 -- e | class=DESIGN-FAIL cause=DRC_TRUTH markers 892 class_a 702 class_b 0 real 16 odb d638287211d3
 - OPS-LANE 01:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 01:49 PST trend: epyc10 scratch2 538806 MB (floor 50 GB), epyc14 scratch2 179465 MB (floor 150 GB).
+- 2026-12-14 01:50 PST FLEET epyc8 disk 01:50 PST: 99% used, 146 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 01:50 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
