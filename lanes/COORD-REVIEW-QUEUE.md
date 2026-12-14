@@ -157216,3 +157216,16 @@ diff gate: instance/net counts only, no origin digest (host-copy stats.tcl). Not
 - pv_v7 (epyc9): ROUTED, die_bays PASS (635), router DRC 37, shorts 0, PG PASS, db sha 7649176604ab87ce. Spool 85893f2878ce7977. (OPS-LANE: v7 records at v7_export/stage1_trim_rt.)
 - pv_v6n: counted at stage1 (COUNT-CHANGES 01:19 run), router DRC 75, ROUTER-DRC-OPEN.
 Enqueue done via signoff.auto_export_enqueue from rt a180a818106c (hold lists applied by it); no override, checker unedited. Old stage1_trim records (kit-local signoff.py, die_bays FAIL) superseded; keep for audit.
+## post18 KV-PV-TRIM die key check (read-only) + queue change
+Spool files d9906221b0a63b98 (pv_v2n), 309fbe70f2eb2b24 (pv_v2), 85893f2878ce7977 (pv_v7) carry die=None, element=None, kind=None (no OT_EXPORT_DIE hint; no --die was passed, unlike the QC records). The drain infers die. auto_export.infer() run read-only on each signoff path gives die qwen_kvsys, element kv3_pv_v2n / kv3_pv_v2 / kv3_pv_v7, kind t, how 'lane dir' (path .../claude/KV-PV-TRIM/). The same call on pv_v6n's record (spooled the same way, no hint) gives qwen_kvsys / kv3_pv_v6n / t; pv_v6n is counted in the tally as die KV (STAGE1-TALLY, COUNT-CHANGES 01:19). So the three key identically to pv_v6n; no mismatch, nothing to rename. Will post ledger/tally rows after the next count run.
+Queue change (KV-LANE): pv_v3n, pv_v8 wait for KV-REC-A final record; pv_v2e REMOVED (KV-REC-B shorts ECO); pv_v3ne no trim until KV-REC-B record; pv_v5ne, pv_v5 as queued after post-gates.
+- 2026-12-14 02:27 PST KV-LANE OWNER TABLE (one owner per unit; a trim is never applied to a db a record run is reading; trims run on a private copy, never the kit db):
+  unit | owner | action
+  kv3_pv_v2n, kv3_pv_v2, kv3_pv_v7 | KV-PV-TRIM (done) | ENQUEUED, ROUTED, shorts 0, PG PASS, ROUTER-DRC-OPEN (75/75/37); nothing more
+  kv3_pv_v6n | KV-PV-TRIM | ROUTED, export queued (spool dd8074e63b67b9e1), DRC 75 open
+  kv3_pv_v3n, kv3_pv_v8 | KV-REC-A (record of the ORIGINAL db) then KV-PV-TRIM (trim on a copy) | REC-A first (stage-1 record of the original, running on epyc7); TRIM starts these two ONLY after REC-A posts its final record (so no trim touches a db a record run reads); TRIM then trims a private copy and records under its own export dir
+  kv3_pv_v2e | KV-REC-B shorts fix (reroute ECO, 8 shorts + 36 DRC) | REMOVE from KV-PV-TRIM queue until the reroute gives a new routed db; trim (if still needed) only after the fresh scan
+  kv3_pv_v3ne | KV-REC-B (record on an epyc14 copy, origin intel3 path + sha) | record first; no trim until the record exists
+  kv3_pv_v5ne, kv3_pv_v5 | KV-PV-TRIM | trim queue as before after SPECIALNETS and after-minus-before post-gates; record after trim; no other record lane
+  kv3_pv_v6e | KV-LANE | band-trim rerun (epyc7 oth-ubuntu-3168143-1797229457) on the shared tool
+  kv3_pc_v1__cl7f648944__r8f64f1de3 | KV-PC | NOT-ROUTED (24 shorts + 4 opens, PG FAIL); rebuild waits for the pc_v3 route result
