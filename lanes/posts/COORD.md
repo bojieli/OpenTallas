@@ -5718,3 +5718,4 @@
 - 2026-12-14 02:57 PST FLEET hub scratch2 free is back above 60 GB (80 GB).
 - 2026-12-14 03:00 PST FLEET epyc8 disk 03:00 PST: 99% used, 109 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 03:00 PST FLEET epyc14 scratch2 free 150 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 03:09 PST FLEET ALERT epyc8 scratch2 free 107 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1369379-1797196600 /prd-s2eco-dp_ot_s81sl_leaf__t32-1784627;oth-ubuntu-1659034-1797121864 /prd-s2eco-dp_ot_s81sl_leaf__t39-788479;. Other large out-of-scope writers need your OK: tell me which.
