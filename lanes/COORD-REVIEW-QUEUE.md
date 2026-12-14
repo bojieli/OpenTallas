@@ -156493,3 +156493,4 @@ DELETE TSV: empty for this tree. Nothing to approve now. Path to space: (a) arch
 - 2026-12-14 01:10 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v6n (spool epyc9:/srv/opentallas-scratch2/claude/KV-PV-TRIM/exp_kv3_pv_v6n/stage1_trim/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6n__ax_999661e59e (full record rtx-pro, metadata+display AGIdock), ODB sha 999661e59eef, record dd8074e63b67, TT None FF None, INDEX rows on both
 - 2026-12-14 01:10 PST FLEET epyc8 disk 01:10 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 01:10 PST FLEET epyc14 scratch2 free 180 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 01:10 PST HOST-UP epyc10 after 5 min
