@@ -264,7 +264,7 @@ QC	tt_ctlm	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,PINFACE-AT-EDGE	QC-PLAC
 QC	sle_su_l0__cl7a55c676	mdrc-recheck	RE-CHECK unknown	QC-STAGE	check-only	merged-DRC re-check result (MDRC-CORES)	routed
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	mdrc-recheck	RE-CHECK unknown	MDRC-CORES	check-only	merged-DRC re-check result (MDRC-CORES)	signed
 QC	sle_su_c	router-DRC>0	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'	QC-PLACE	ECO	route-step or fresh check_drc violations to repair	routed
-QC	slw_su_c__cl19bb38ef	router-DRC>0	router DRC 18	ATTEND	ECO	route-step or fresh check_drc violations to repair	routed
+QC	slw_su_c__cl19bb38ef	router-DRC>0	router DRC 15	ATTEND	ECO	route-step or fresh check_drc violations to repair	routed
 QC	sle_fw_v1__cl9d029624	signed-source-unverified	signed: counter source unverified (2 gone on live hosts; alternative witness: yes: store record 8378cb88e8b0 db 3498a98202c5 verdict SIGNED tier SIGNED-OFF); witness differs from cited record: 8378cb8	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	sle_sc_v1__cl115da35f	signed-source-unverified	signed: counter source unverified (1 gone on live hosts; alternative witness: yes: current archive record b2aa7858e3a7 db 1c4c88463481 tier SIGNED-OFF, router DRC 0, complete internal FF hold 0, merge	SIGN-QC-HEAD	re-sign-off	counter source file gone or on a terminated host: re-sign-off from the archived database	signed
 QC	cbn_q00__cld7bf7197	slot-fit	STRAP-OR-TAP-POSITION: strap / tap positions differ: die tap view pending	QC-PLACE	re-route	outline / slot fit of the counted database against the die plan	signed
@@ -635,6 +635,7 @@ S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	merged-deck-not-run	merged deck not r
 S81	col_h10_r1__t1__cl95b37463__pvce76611c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r1__t1__cl95b37463__pve28d14fa	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r1__t1__cl95b37463__pvf724da2a	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h10_r1__t1__cld01bb4ae	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -664,6 +665,7 @@ S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	merged-deck-not-run	merged deck not
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r0_p3__t1__cl31d0dc4b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -906,10 +908,12 @@ S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	repair-controls-unproven	clock-rep
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	col_h10_r1__t1__cld01bb4ae	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	repair-controls-unproven	clock-repair record: controls not passed	COL-CREDIT	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
