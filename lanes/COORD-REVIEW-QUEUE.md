@@ -159625,3 +159625,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 14:28 PST trend: epyc10 scratch2 487043 MB (floor 50 GB), epyc14 scratch2 38466 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 14:30 PST FLEET epyc8 disk 14:30 PST: 100% used, 3 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 14:30 PST FLEET epyc14 scratch2 free 38 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 14:30 PST SMELL [SMELL-WATCH -> KV-LANE; cc COORD] 1 kit-class(es): pg_connectivity pg_check [SILENT] epyc8: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
