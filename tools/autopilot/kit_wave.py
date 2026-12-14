@@ -24122,7 +24122,7 @@ def stage2_pass(AP, cfg, st, notices, unlaunched=None, rt=None, ap_dir=None):
         host, _, kit = str(rec["kit"]).partition(":")
         mem, thr = place_mem_gb(cfg, die, rec["item"]), int(opt(cfg, die, "place_threads"))
         cmd = (f"python3 -I {shlex.quote(rt)}/tools/autopilot/stage1_resume.py {shlex.quote(kit)} --stage 2 "
-               f"--mem {mem} --threads {thr} --launch")
+               f"--mem {mem} --threads {thr} --priority none --launch")
         if AP.DRY:
             AP.log(f"KIT-WAVE STAGE2 would launch {die}/{rec['item']} on {host}: {cmd}")
             continue

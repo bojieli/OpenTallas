@@ -668,7 +668,7 @@ def affinity_fork(kit, base, launch=True):
             f.unlink()
     write_baseline(fkit)
     cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--stage", "2", "--mode", "cts",
-           "--from", "cts", "--set", "OT_LEAF_AFFINITY=1", "--launch"]
+           "--from", "cts", "--set", "OT_LEAF_AFFINITY=1", "--priority", "none", "--launch"]
     out = {"fork": str(fkit), "cmd": " ".join(cmd)}
     if launch:
         log = open(fgen / "s2_affinity_resume.log", "w")
@@ -789,7 +789,7 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     shutil.copyfile(acl, fbase / sd)
     (fkit / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"reason": "stage-2 register insertion (autoclose cut-set loop) on %s" % sd, "from": str(acl)}) + "\n")
     write_baseline(fkit)
-    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", RESUME_AFTER[sd], "--launch"]
+    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", RESUME_AFTER[sd], "--priority", "none", "--launch"]
     out = {"fork": str(fkit), "cmd": " ".join(cmd), "resume_from": RESUME_AFTER[sd]}
     if launch:
         log = open(fgen / "s2_register_resume.log", "w")

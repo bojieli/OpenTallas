@@ -82,7 +82,7 @@ def balance(kit, launch=True):
         # the 16 explicitly instantiated CFIFO clock gates the source build already carries; synthesis is reused unchanged
         run.write_text(run.read_text().replace(a, "--report /work/dont_use_check.json; rc=0;"))
         note = " (dont_use check report-only in this fork: source build's CFIFO clock gates)"
-    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", "cts"] + (["--launch"] if launch else [])
+    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", "cts", "--priority", "none"] + (["--launch"] if launch else [])
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(fgen), timeout=600)
     (fgen / "bal_launch.log").write_text(r.stdout + r.stderr)
     return "%s rc %d%s" % (fkit, r.returncode, note)
