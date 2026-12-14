@@ -153881,3 +153881,4 @@ These are stale-looking old processes, but I stop nothing; owner decision (S81 l
 - 2026-12-13 21:01 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5e epyc8 oth-ubuntu-2378297-1797155516: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-13 21:02 PST FLEET watch: epyc10 MemAvailable 5.2% (line 10%, level 1). Top 3 by memory: 58 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r87bd89c1f-4122736 paused=false oth-ubuntu-3361866-1797072356;54 GB /so_3367684_pg_86742 paused=false oth-ubuntu-4043464-1797127684;45 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r84d0332e1-3826771 paused=false oth-ubuntu-1385375-1797107497; No action by me.
