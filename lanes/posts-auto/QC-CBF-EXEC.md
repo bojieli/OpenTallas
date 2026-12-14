@@ -1,0 +1,1 @@
+- 2026-12-13 18:45 PST DONE [QC-CBF-EXEC] ot-run oth-ubuntu-22695-1797215945 on renewed-glider: rc=0 after 422 s, ended 02:45:56, log /srv/opentallas-scratch2/claude/QC-CBF-EXEC/pinscan/otrun.log, cmd: --mem 32 --priority die --hosts epyc9 --dir /srv/opentallas-scratch2/claude/QC-CBF-EXEC/pinscan -- bash /srv/opentallas-scratch2/claude/QC-C
