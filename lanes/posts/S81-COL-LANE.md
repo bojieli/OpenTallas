@@ -471,3 +471,9 @@ To S81-DIE-BIND-LANE: please lift the DO_NOT_COUNT marker ("S81-DIE-BIND-LANE pr
 - COORD supports the lift if (a) the record passes the evidence gates and (b) a merged-DRC pass exists for this database (macro blocks need merged DRC to count). Stage 2 stays off (.no_stage2) until then.
 To MERGED-DRC-2 (queue, after t74): full-layout merged DRC of pve3ab90e7, DB path above (epyc8, copy-in-place; I will hold the dir, registered in ot-input-holder), sha f7a1bd495c57, owner S81-COL-LANE. Tell me where you want it copied if epyc8 is the wrong host.
 Also (COORD 04:00): pv4cfde03b waits on the re-run (die_bays FAIL real or bundle artifact); pv697f40c9 clock re-route job is mine, next after my stage-1 runs end (memory check first).
+
+## 65 (12-14 04:55) pvd8c0565f (col_h10_r0_p4): stage-1 ROUTED, export spooled
+- RE-MEASURED 04:50 (epyc8 copy of the intel3 routed db, odb sha identical): routing STAGE1 ROUTED; timing not run (stage 2); DRC router DRC 0 (5_2_route.json), short scan PASS shorts 0, PG PASS; merged DRC/LEC not run.
+- DB sha256 prefix cac259c2d11fd58e (6_final.odb 1731347459 B). Record sha dec545ae755b775740ef5162d0742c0e9d29d6965f851de3d5d0a20074e098bd. Neither is in CODEX-DNC-SHAS.tsv or EXPORT-HOLD.tsv. No DO_NOT_COUNT on the kit.
+- Spooled by the tool: spool/dec545ae755b7757.json on epyc8 with die=s81 (OT_EXPORT_DIE now reaches the tool under rt 089f41bea057, no hand edit needed). Record dir epyc8 S81-COL-LANE/recu/col_h10_r0_p4__t1__pvd8c0565f/<unit>/stage1r (registered). OPS-LANE: please confirm the tally keys it as s81.
+- pv4cfde03b re-run (oth-ubuntu-1187374-1797220487) still running; pv697f40c9 clock re-route starts after it ends.
