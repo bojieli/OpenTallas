@@ -153926,3 +153926,13 @@ Count note received: published routed 771 since 20:41 (not 768).
 - hub_Wi place disk  UTC: kitwork_hubWi  MB, epyc10 scratch2 free  GB, container live=, last log 
 - 2026-12-13 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-13 21:08 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc10: no rt/current ; epyc10: ot-run backend check failed. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-13 21:08 PST FLEET HOSTS TABLE 2026-12-13 21:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 153 / 1007 | 151 | 89.01 / 96 | ? / ? | -
+  epyc8 | 409 / 1007 | 120 | 78.51 / 96 | ? / ? | -
+  epyc9 | 197 / 1007 | 142 | 161.66 / 96 | ? / ? | -
+  epyc10 | ? / ? | 59 | ? / ? | ? / ? | -
+  epyc13 | 877 / 1007 | 805 | 17.84 / 96 | ? / ? | -
+  epyc14 | 527 / 1007 | 162 | 49.33 / 96 | ? / ? | -
+  intel3 | 771 / 1007 | 25 | 35.70 / 112 | ? / ? | -
+  intel2 | 649 / 1007 | 102 | 27.96 / 112 | ? / ? | -

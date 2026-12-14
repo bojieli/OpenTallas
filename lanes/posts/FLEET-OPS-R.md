@@ -3845,3 +3845,13 @@
   intel2 | 453 / 1007 | 103 | 55.77 / 112 | ? / ? | -
 - 2026-12-13 21:06 PST HOST-REPORT 2026-12-13 21:05 | tolera L27.09/112 units0 free104G | loved- L83.26/96 units25 free152G | outgoi L80.39/96 units38 free124G | renewe L162.56/96 units54 free144G | Connection to 185.8.107.162 port 22 timed out | mighty L17.11/96 units19 free808G | exact- L50.18/96 units22 free163G | helped L36.13/112 units7 free30G | HOST-CAPS 1 flagged: epyc10:unread | TOOL-COPY ok
 - 2026-12-13 21:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-13 21:08 PST FLEET HOSTS TABLE 2026-12-13 21:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 153 / 1007 | 151 | 89.01 / 96 | ? / ? | -
+  epyc8 | 409 / 1007 | 120 | 78.51 / 96 | ? / ? | -
+  epyc9 | 197 / 1007 | 142 | 161.66 / 96 | ? / ? | -
+  epyc10 | ? / ? | 59 | ? / ? | ? / ? | -
+  epyc13 | 877 / 1007 | 805 | 17.84 / 96 | ? / ? | -
+  epyc14 | 527 / 1007 | 162 | 49.33 / 96 | ? / ? | -
+  intel3 | 771 / 1007 | 25 | 35.70 / 112 | ? / ? | -
+  intel2 | 649 / 1007 | 102 | 27.96 / 112 | ? / ? | -
