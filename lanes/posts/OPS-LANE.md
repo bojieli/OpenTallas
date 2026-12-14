@@ -1905,3 +1905,46 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
 - OPS-LANE 00:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 00:14 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc10: 1797235888 SIGTERM pid 2677384 openroad 31857MiB;1797235900 SIGKILL pid 2677627 openroad 30955MiB;1797235907 SIGKILL pid 2682493 openroad 28423MiB;1797235912 SIGKILL pid 2671268 openroad 9276MiB;1797235914 SIGKILL pid 2675127 openroad 9258MiB;1797235916 SIGKILL pid 2673469 openroad 8965MiB;1797235918 SIGKILL pid 3455225 openroad 85MiB;1797235919 SIGKILL pid 2689753 openroad 32387MiB;0;]
 - OPS-LANE 00:15 PST epyc13 canary 256 MB dsync: 5.557345686 s
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 07:17:02 free=0MB
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+    == DIP 08:15:28 free=0MB
+    == SAMPLE 08:17:30 free=0MB
+- OPS-LANE 00:18 PST trend: epyc10 scratch2 662766 MB (floor 50 GB), epyc14 scratch2 191546 MB (floor 150 GB).
+- OPS-LANE 00:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+
+### OPS-LANE 00:19 - deletion mechanisms (epyc8 MERGED-DRC-2, keep_renew loop), per-host scratch2, release prep status
+1. EPYC8 MERGED-DRC-2/mdrc8 (EXTRACTED, epyc8 ot-sweep log): removed by ot-sweep --apply pid 1971269 at 08:10:18 UTC 12-14 (rt 089f41bea057, guard 9562739d8d5f), path via the alias /srv/opentallas-scratch/claude/MERGED-DRC-2/mdrc8, verdict "delete", saw: no process, no recent write. It was NOT a separate disk-pressure sweep: no autoclean/other mechanism logged it. The lane marker (MERGED-DRC-2/.ot-keep-until, written 07:41, epoch 1798443662 = 12-28) was IGNORED by design: ot_delete_guard.keep_marker_refusal returns None when the filesystem has < KEEP_DISK_FLOOR_GB = 150 GB free (ot_sweep applies the same call to the lane marker, max 7 days from mtime), and epyc8 had about 132-151 GB free (98% used). Not in the input holder either. So every marker is void on a host under 150 GB free: epyc7 (253 G now, was 125), epyc8, the hub (87 G), intel3 (0 G); epyc14 188 G is above. The 12-28 date is also capped to 7 days (lane) / 48 h (entry) from mtime.
+   RULE PROPOSED (private patch + test, NOT installed): floor 150 GB -> 20 GB (env OT_GUARD_KEEP_FLOOR_GB), so a valid marker wins unless the disk is nearly empty; holder entries are not subject to any floor already (hold = open fd), so the gap there is only unlisted paths (lane dirs silently dropped; WARN patch posted earlier). Patch: evidence/OPS-LANE/keep-floor-1214.patch (ot_delete_guard.py one line + new test test_marker_wins_on_a_nearly_full_but_not_empty_disk); copy-tree test run: old 4 tests OK, patched 5 tests OK (python3 -m unittest, fleet dir copy ~/opsl/floor). Note OWNER 12-06 "disk never blocks": the 20 GB emergency floor keeps that for a real emergency; COORD/owner decides before it ships in the release.
+2. WHAT RE-CREATES .ot-keep-until (EXTRACTED, found on epyc13 DIE-LEVEL-ROWS t4src/clip4/clip16/fetch, marker text "[FLEET keep_renew: new lane-root entry < 24 h, auto marker]", mtime 08:10:43): the hub cron */10 ~/bin/keep_renew_all.sh --apply, which runs keep_renew.py on every host over ssh (not a lane watcher, not ot-run). Rule: an entry with no marker, whose lane has no valid lane marker, and whose mtime/ctime is < 24 h gets an auto marker (30 h); markers expiring < 6 h are renewed to +47 h if the entry was written in the last 48 h. LOOP: writing the marker bumps the entry's mtime, and removing it (the lane's own rm) bumps it again, so the entry stays "new" and is re-marked within 10 min after every removal. Same mechanism explains "oddly behaving" markers: every lane entry gets one automatically for its first day, and the marker is honoured only above the disk floor (item 1).
+   RELEASED: added DIE-LEVEL-ROWS/{t4src,clip4,clip16,fetch} to keep_renew.py SKIP_ENTRIES (existing never-re-mark list; backup ~/bin/keep_renew.py.bak-opslane-1214), removed the 4 markers on epyc13 at 08:20 UTC. ot-delete --dry now says only "written in the last 15 min" (my rm bumped the dir mtime); clears about 08:36 UTC. Told DIE-LEVEL-ROWS (a684a119942a8ff78) to run ot-delete once on the four exact paths after that (about 79 GB).
+3. SCRATCH2 PER HOST (RE-MEASURED 08:12-08:25 UTC; top-8 by du, du timed out at 280 s on epyc8/9/10/13 so those have df only): hub 87 G free 98% (AUTO-CLOSE 494 GB, KV-HG-REBUILD 331, autopilot 281, S81-INT-R3 242, CODEX-VISUAL-1212 183, kw43-wave-1109n 142, LEAF-REFUSED 125, SIGN-S81 113); epyc7 253 G 97% (DIE-S1-OTHERS 1241, QC-CL622B 631, QC-CLOCK-GAPS2 457, KV-PVPC 454, S81-INT-R3 411, autopilot 383, kw43-wave-1109n 329, PLACE-S81-LEAF 265); epyc8 151 G 98%; epyc9 213 G 97%; epyc10 648 G 92%; epyc13 602 G 92%; epyc14 188 G 98% (DIE-QC 3131, kw43-wave-1109n 1937, CODEX-VISUAL-1212 497, KV-DISPATCH 141, kw45 136, COL-CREDIT 118); intel3 0 G 100% (kw43-wave-1109n 1164, CODEX-VISUAL-1212 359, COL-CREDIT 201, PLACE-KV 130, MERGED-DRC 120, S81-INT-R3 90). CANDIDATES to free space via ot-delete (guard decides; none deleted by me; owner of each lane to confirm): kw43-wave-1109n (a 12-09 wave dir, 4.8 TB over epyc14, intel3, epyc7, hub), then the lane-owned dead trees listed in each lane's own post; CODEX-* dirs are Codex's and untouched. Next step if COORD agrees: per-host ot-delete --dry census of kw43-wave-1109n children against counted/exported shas.
+4. RELEASE PREP (private worktree hub OPS-LANE/wt, branch ops-r58-release from origin/main 089f41bea05; nothing pushed, no release switched): sources found: feat/kv-struct-tools = 3 commits (d99df3f14c8 pg_strap_trim + kv_static_precheck, a5434a3dea9 stage1_resume --priority, 908a3a20af1 tap-groups check) on base 33541dd09f1, 7 files +2300; q6d-stack13-g0 = 1 commit 486435744db (schema.py, pad_clock.py, test_stack13_die_layers.py, +1) on base 72d8cd5c99e (52 behind main). TRIAL MERGE kv into main: CONFLICT add/add in tools/autopilot/stage1_resume.py and test_stage1_resume.py (main already carries its own stage1_resume.py, 458 lines, newest commit becd9f8fcb6 "Preserve CTS hook on later Stage 2 resumes"; the kv branch's version is 465 lines, differing by the --priority plumbing: +11/-4 lines in the .py and +38 test lines); resolution = take main's file and re-apply only the --priority hunks. q6d merge not yet trialled (blocked behind the kv resolution in the same worktree). Rt release rule (OWNER-RULES 13): main head auto-promotes to rt/current after its own tests (no qualification run); the gate tool is ot-merge-queue (gate claude/<branch>[@sha]); ot-push-main is not installed on any host I can reach: owner of that tool still to be found. NOT YET DONE: q6d trial merge, the 4 outline-owed files + holder WARN + keep-floor on top, GRT-TOOLING-rt.patch (applies with patch -p1 on a private rt/current copy; tools/die_plan + tools/autopilot; its full-suite comparison still has to pass before I post commands). Will post the exact commands and diff summary for approval when those are in.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 07:21:05 free=0MB
+    == DIP 07:27:07 free=0MB
+    == DIP 07:33:09 free=0MB
+    == SAMPLE 07:37:11 free=0MB
+    == DIP 07:39:13 free=0MB
+    == DIP 07:45:15 free=0MB
+    == DIP 07:51:17 free=0MB
+    == DIP 07:57:20 free=0MB
+    == SAMPLE 07:57:22 free=0MB
+    == DIP 08:03:24 free=0MB
+    == DIP 08:09:26 free=0MB
+    == DIP 08:15:28 free=0MB
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 08:17:30 free=0MB
+    == DIP 08:21:32 free=0MB
