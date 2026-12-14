@@ -159790,3 +159790,4 @@ epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-14 15:27 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 15:28 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 15:29 PST trend: epyc10 scratch2 485957 MB (floor 50 GB), epyc14 scratch2 6666 MB (floor 150 GB). ALARM epyc14 below 90 GB;
