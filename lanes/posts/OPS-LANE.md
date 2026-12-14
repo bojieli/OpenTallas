@@ -1076,3 +1076,18 @@ Input copy: epyc7 /srv/opentallas-scratch2/claude/OPS-LANE/t74scan/db/6_final.od
     == SAMPLE 03:55:55 free=115014MB
       WRITER +1331 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
       WRITER +1178 MB blk-out dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 unit/tag: oth-ubuntu-110173-1797166451 otrun-tolerant-swine-1585245-142004425
+
+## OPS-LANE 12-13 20:02 PST: epyc10 writers (03:56-03:59 UTC) and asap7lock-ot6 image check
+1. epyc10 scratch2 free 81.96 GB -> 76.97 GB in 2.6 min (EXTRACTED df): about 115 GB/h. Read-only, nice 19. Per-container block-out delta over 2.5 min (docker stats, cumulative counters), with owners:
+ - dpkit-ot_s81sl_leaf__t3-359215: +952 MB, S81-LANE q6c/t15/kit_t3g (the t3 private-spec I told S81-LANE it may run at 03:08 UTC; it was sized at ~90 GB)
+ - so_818181_tt_64776 and so_818181_ff_64776: +431 MB each, S81-WIDEN-BIND chanJ ot_s81sl_leaf__t26 s2close i0_setup/eco so_run/so_out
+ Together about 1.8 GB of the 5 GB fall: roughly 3 GB is in writers docker stats does not show (host-side ot-run staging, view copies, ODB writes by non-container steps, KV-AREA-R59 hub_Wi/hub_Eo chain on epyc10); a find for files modified in the last 4 min above 300 MB returned nothing, so no single large open file was seen, du growth per directory was not measured (a full du of this volume exceeds the time you gave). Not stopped, nothing deleted, no re-verified dead path to free: I did not find dead paths in this pass; S81-LANE's earlier culls were done.
+ At this rate the 50 GB floor is about 14 minutes away (76.97 - 50 = 27 GB / 1.9 GB per min); the t3 private-spec and the KV-AREA-R59 view/kit work are the two big consumers I can name; owners should pace or pause new copies.
+2. asap7lock-ot6 image: ids differ per host but the content does not. Table (docker image inspect; same build label org.opentallas.build 20261204_055751_699536, base 16470cea1d34, OpenROAD commit 6cb3f2b7..., identical Config sha 58b11d08bb7c, 26 layers everywhere):
+ | host | image id | created | layer-id list hash |
+ | intel2, intel3 | 28f202661a34 | 12-04 09:40 | 950fd710... |
+ | epyc7 | ba2281ec34eb | 09:49 | 02ba4865... |
+ | epyc8 | bb6f6068fa3b | 09:52 | 14e1d087... |
+ | epyc9 | 564af5a390ba | 09:54 | dcf9f7b9... |
+ | epyc10, epyc13, epyc14 | 0ccf995aeaef | 06:13 | a7eaaedd... |
+ The ids differ because each host built or imported its own layers (different layer ids and creation times). MEASURED content check, same on all 8 hosts: sha256 of the openroad binary 578970804b7babe3, hash of the whole OpenROAD-flow-scripts/tools/install tree (694 files) a723e36a4573ee1e, hash of flow/platforms/asap7 + flow/scripts e9a7f60b933e88f7. So no host really differs in the tools; no results are affected by the image content. The 'patched image asap7lock-ot6 missing' error was a transient absence on one host, not a different image (I did not find which host or when; no RepoDigest exists since the image is local-built).
