@@ -2062,3 +2062,7 @@ B. mgd_hard_macros GATE (read-only, nothing changed). Patch = TALLY-HYGIENE.md 1
     == SAMPLE 08:57:49 free=0MB
 - OPS-LANE 00:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 00:58 PST trend: epyc10 scratch2 549467 MB (floor 50 GB), epyc14 scratch2 184879 MB (floor 150 GB). ALARM epyc10 fell 101 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-14.tsv;
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 08:57:49 free=0MB
+- OPS-LANE 01:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 01:03 PST trend: epyc10 scratch2 546434 MB (floor 50 GB), epyc14 scratch2 184879 MB (floor 150 GB).

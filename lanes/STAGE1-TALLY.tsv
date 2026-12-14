@@ -1,4 +1,4 @@
-# 2026-12-14 00:41 tools/autopilot/stage1_tally.py
+# 2026-12-14 01:02 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					cts	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -467,7 +467,7 @@ S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC
 S81	svc_hi_dsdv_svc_rs__t6	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
-S81	svc_lo_dsdv_svc_rs__t2	type	no		no					synth	S81DISP-B-BUILDING	S81-SVC																		
+S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					cts	S81DISP-B-BUILDING	S81-SVC																		
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					floorplan	S81DISP-B-BUILDING	S81-SVC																		
@@ -745,7 +745,7 @@ KV	kv3_pc__cl254f2e73__r872e39b5a	type	yes	EVIDENCE	no		a7f53d903eaffd817dd6be12
 KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc__cl5a95b461__r85c02c25c	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc__cl5a95b461__r882954158	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
-KV	kv3_pc_v1__cl23f6a148	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-PC																		
+KV	kv3_pc_v1__cl23f6a148	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	type	yes	EVIDENCE	no		b2cc79afcea3aefbab03512fcd5876d247c706a960a078954a9247b7d1a7d496	72bff9d57f2789d8332efade594987da8cdce16344a2e7dced0e2ceead7cc01d	0.0			KV-PC		kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout to be replaced by the reset-relay rebuild, record stays counted until the replacement records. Label only, OPS-LANE 12-12		PENDING														
 KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	type	yes	EVIDENCE	no		b0530d101e45d48534a45f73bc05eb6f267cbefaf42f284d898b500a149492c3	92236583bd0dfd6db0aadbf72cbf1c6351903f0485b9abcd7ece209d9d323118	0.0			KV-PC		kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout to be replaced by the reset-relay rebuild, record stays counted until the replacement records. Label only, OPS-LANE 12-12		PENDING														
 KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
@@ -764,7 +764,7 @@ KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	type	yes	EVIDENCE	no		29d0b08cf16c608156e03
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	type	yes	EVIDENCE	no		4505a9a8d3de8acf9f2233ebf59a64c3b472a9c6631bd9612fb29049746d46fe	0b884f725e0c0439fcc092b0ead65f15fe07928a4678c541f2e7b013204c3787	0.0			KV-PC		kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout to be replaced by the reset-relay rebuild, record stays counted until the replacement records. Label only, OPS-LANE 12-12		PENDING														
 KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	yes	EVIDENCE	no		b8e5fdcb9f22e319b0f660a31e4f49fe590da6591c3095f4d9dda72df8bfdb6a	3c69bd6864af4454c1caa38b62b2f92d88f3ccc23085eb0cb8da348f544f5973	0.0			KV-PC				PENDING														
 KV	kv3_pc_v1__cl7f648944__r8f64f1de3	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
-KV	kv3_pc_v3	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-PC																		
+KV	kv3_pc_v3	type	no		no					place	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_phy	type	yes	EVIDENCE	yes		c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0.0							PENDING													c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	
 KV	kv3_phy_v1	type	yes	EVIDENCE	yes		3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	0.0							EQUIVALENT													3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f	
 KV	kv3_pv	type	no		no					route	UNCENSUSED/RUNNING	KV-PV																		
