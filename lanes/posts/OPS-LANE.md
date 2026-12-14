@@ -3667,3 +3667,6 @@ The first admission_tools delete attempt (201 GB, whole tree) took 17 minutes to
 Checked subdir ages: 1,461 of 1,464 subdirs are untouched since before 2026-12-13 (only 3 are newer -- almost certainly what's keeping the parent flagged live). Re-running ot-delete per-subdirectory (xargs over the 1,461 old ones only, each checked and deleted independently, PID 1382920, detached via nohup so it survives this session) instead of on the whole tree. Will report final hub df once it finishes or on next check-in.
 - OPS-LANE 10:56 PST trend: epyc10 scratch2 471534 MB (floor 50 GB), epyc14 scratch2 71327 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 10:56 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 11:01 PST trend: epyc10 scratch2 471580 MB (floor 50 GB), epyc14 scratch2 71176 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:01 PST epyc13 canary 256 MB dsync: .339717034 s
+- OPS-LANE 11:01 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
