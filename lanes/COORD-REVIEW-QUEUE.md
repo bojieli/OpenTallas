@@ -155224,3 +155224,4 @@ PLAN-LINEAGE.txt (full bound plan sha, plan of record, match YES/NO, 'LINEAGE PE
   SKIP (live process): moved/home__ubuntu__OpenTallas, AUTO-CLOSE/snap/{4105728-..., col_h10_r1__...pva3a8bfd1, col_h9_r1__...pv49636389, col_h9_r1__...pv637e5d47, ot_s81sl_leaf__t15}.
 - Retire proof is incomplete for 7 of 8 snaps: unmatched ECO-iteration dbs are not in the tally or auto-export ledger; I did not check AGIdock for them. Only sle_hc2 (9.6 GB) and moved/.cache (0.8 GB) are clean. No deletion made; need COORD OK per batch.
 - OPS-LANE 22:57 PST trend: epyc10 scratch2 727823 MB (floor 50 GB), epyc14 scratch2 198027 MB (floor 150 GB).
+- OPS-LANE 22:57 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
