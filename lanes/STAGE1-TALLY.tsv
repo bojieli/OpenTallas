@@ -1,9 +1,9 @@
-# 2026-12-13 16:13 tools/autopilot/stage1_tally.py
+# 2026-12-13 16:43 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					cts	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	type	yes	EVIDENCE	no		87d63f564e0230da68dfaad9d7bcacd89d29284f8cf618c022b782fc0f054f66	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run													
-S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	no		no					grt	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	type	yes	EVIDENCE	no		484b0f3ea90189ae3eb60be05d42a0fe3daeca47eb499821787a0d5962e8aab3	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run													
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	type	yes	EVIDENCE	no		67f4c570da859129ada0d1fe7868f9cf4b60a7f9caef3b635874bb089442bda4	c2bc6ea0e7b04c89ec021d9740767d46ff829823668422570bae3929ffa22b0d	0.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run													
 S81	col_h10_r0_p1__t1__cl911743eb	type	yes	EVIDENCE	no		19a109b4e02696dbf84ea74dc8d5f51d3c341cf8b5034831c2a48545485da90c	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	0.0			COL-CREDIT				PENDING	merged deck not run													
@@ -12,7 +12,7 @@ S81	col_h10_r0_p4__t1__pv5b623e07	type	yes	EVIDENCE	no	PRIVATE-KIT	79716d5321772
 S81	col_h10_r0_p4__t1__pvc9270d09	type	yes	EVIDENCE	no	PRIVATE-KIT	0b4958f52432dd0d9516440978c5a785d630ff7bd398c9d7d53f711b79a349a7	f9a844c6fa3172bb3b3a213f878cf85d25df4bcce40bc5bd9640c86fb85f108e	0.0			COL-CREDIT				PENDING	merged deck not run													
 S81	col_h10_r0_p4__t1__pvcc166a6d	type	yes	EVIDENCE	no		0482e5b14d9413bc0ac7fa69333ae35370e4aea5d68f6344939467eb93417ad4	6ccf2bb2e1d6d48c7a55e5f6a87e9790ef2e395aaddea7760a3cd015d82af695	0.0			COL-CREDIT				PENDING	merged deck not run				no measured metal defect (checks.m9_reservation / checks.short_scan.die_pads PASS on the counted routed odb: pg_hits 0, tap_hits 0; EXTRACTED from the counted signoff.json; independently re-run by S81-PAD-RESCAN 12-11 against the sha-verified odb, confirms exactly on pv0c1de895 + pvcc166a6d so far, remaining re-runs in flight -- see lanes/posts/S81-PAD-RESCAN.md). Prior 'stale-pad CONFIRMED' label (STACK-TOOLS unit38_pad_check 12-10: 23 of 54 pads hidden) was a pre-route planning-file offset (stack13_kit.json taps vs plan_pins.json pins, max 0.024 um), not the routed geometry: tally odb sha12 6ccf2bb2e1d6 == this counted database (EXTRACTED sha256, S81-PAD-RESCAN 12-11, confirmed by COL-CREDIT). Mechanism is real elsewhere (5 h9_r1 siblings + pvc1b82625 genuinely FAIL the same live scan): not a tool bug, just not present on this unit's counted database. COL-CREDIT rebuild-arm status for this unit is stale in earlier rows of this file; current status in COL-CREDIT.md, not here.									
 S81	col_h10_r0_p4__t1__pvd11cc58b	type	yes	EVIDENCE	no	PRIVATE-KIT	3eb33ddfb1514fa0281e63bff75b6627eda5de2984ec306faf94b9433fe07d78	d272492bb9e2aa9073bb3e7f7e063d3b7bde94f7459c3d40d1b8de888701c9dd	0.0			COL-CREDIT				PENDING	merged deck not run													
-S81	col_h10_r0_p4__t1__pvd8c0565f	type	no		no					grt	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER	COL-CREDIT																		
+S81	col_h10_r0_p4__t1__pvd8c0565f	type	no		no					route	S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER	COL-CREDIT																		
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	type	yes	EVIDENCE	no		d38182e9315cd45088ce872d0c8dd9483f191d0be0ea77c5ee9aa4c7febf54be	a0d8c765d698a6b7b6d30cde083882d0cf2f906d640b4ade94ea7a31c0fbcecf	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 319 pg / 21 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb a0d8c765d698); label only, count unchanged					open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)				
 S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	type	yes	EVIDENCE	no		6ef352533831443edd190ddd8aeb13e6c1ab9230713c6b3ba8d862a6f1ed7be0	05ce123ec269d4fbce2e6b6548a05c2d8bccf5cfeb170b8466daae0b28e6ad85	1.0			COL-CREDIT				PENDING	clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv); merged deck not run						router DRC 1							
 S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	type	yes	EVIDENCE	no		183fd0667203c8910025af1751db09a7135a5582544f7cdb8bc0cfc3d95da644	5306ee5ea948fb2092124199efe6fac2336d0ebe3dc7c19abb3912d40cbfc9b4	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 349 pg / 23 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 5306ee5ea948); label only, count unchanged					open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)				
@@ -238,8 +238,8 @@ S81	dsdv_gunit_l5	core	yes	EVIDENCE	yes		b275cd95fb10c4942fa4b91d88d47ff4bd5e28c
 S81	dsdv_gunit_l5f	core	yes	EVIDENCE	yes		84cad3a6ba798115e1ab774f2b3a22d10c2c0155532aea09630cf3b94ac1b0bf	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	0.0							PENDING													84cad3a6ba798115e1ab774f2b3a22d10c2c0155532aea09630cf3b94ac1b0bf	
 S81	dsdv_idx_tx_n32	core	yes	EVIDENCE	yes		a307853e68a45be0d5b8428f1a73f88d0df6c7f32216ee301b5be92122c2b4c9	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	0.0							PENDING													809a343cb7c47de8003f30f11ecd18169d3444689b1d0268c356b99def605aea	independent signed-record 809a343cb7c4 is a different record of the same database than the cited a307853e68a4
 S81	dsdv_slice_c1x_C__t1	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
-S81	dsdv_slice_c1x_C__t10	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
-S81	dsdv_slice_c1x_C__t3	type	no		no					cts	S81DISP-DSDV-BUILDING	S81-DSDV																		
+S81	dsdv_slice_c1x_C__t10	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
+S81	dsdv_slice_c1x_C__t3	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t4	type	no		no					none	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t5	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
 S81	dsdv_slice_c1x_C__t6	type	no		no					place	S81DISP-DSDV-BUILDING	S81-DSDV																		
@@ -779,7 +779,7 @@ KV	kv3_pv_v2e	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV
 KV	kv3_pv_v2n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v2ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v3	type	no		no					floorplan	UNCENSUSED/HELD	KV-PV																		
-KV	kv3_pv_v3e	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v3e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v3n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v3ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v4	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																		
