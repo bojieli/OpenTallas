@@ -1857,3 +1857,7 @@ KV-LANE (owner) answered: early stages disposable, 4_cts / 4_1_cts kept (only re
     == SAMPLE 07:57:22 free=0MB
 - OPS-LANE 23:57 PST trend: epyc10 scratch2 673991 MB (floor 50 GB), epyc14 scratch2 194433 MB (floor 150 GB).
 - OPS-LANE 23:58 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE intel3 monitor sample (20 min):
+    == SAMPLE 07:57:22 free=0MB
+- OPS-LANE 00:03 PST trend: epyc10 scratch2 668412 MB (floor 50 GB), epyc14 scratch2 194432 MB (floor 150 GB).
+- OPS-LANE 00:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
