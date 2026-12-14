@@ -1659,3 +1659,29 @@ No counted record db missing in these three: all archived with full sha match. I
     == DIP 07:08:58 free=0MB
 - OPS-LANE 23:12 PST trend: epyc10 scratch2 721406 MB (floor 50 GB), epyc14 scratch2 194473 MB (floor 150 GB).
 - OPS-LANE 23:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 23:14 PST epyc13 canary 256 MB dsync: 3.804352008 s
+
+## OPS-LANE 23:17 epyc10 scratch2 candidates (read-only; du -xm, guard --dry only) + hub batch 1 + hub 7-snap proof
+- epyc10 scratch2 free is 702-705 GB (df, RE-MEASURED), NOT 86 GB. 86 GB is the HUB's figure after batch 1 (hub 75.7 -> 86.1 GB). Lanes citing "epyc10 ~86 GB" read the hub or an old number; pv_v3 bind and pv_v6 kit gen do not need epyc10 disk space freed.
+- Earlier "unattributed ~430-518 GB jump": now du total 6836 GB vs df used 6688 GB, no gap left. Top dirs (GB): kw43-wave-1109n 690, CODEX-VISUAL-1212 655, S81-WIDEN-BIND 588, AUTO-CLOSE 556, S81-INT-R3 551, KV-AREA 537, kw45 338, kv-int-r4 230, kit-store 219, COL-CREDIT 165, ot-store 156, KV-PVPC 117, PC-REBUILD 114.
+- Guard: AUTO-CLOSE/snap, KV-AREA/hgiland, S81-WIDEN-BIND/b2 have owner keep markers (SKIP); S81-WIDEN-BIND/chanJ live. AUTO-CLOSE/snap children WOULD-DELETE (GB): cbn_q01__clab6e67f2-...-3284015 65.6; slw_st_a_v2__cl9f076a5c-...-2683658 58.6; cbn_q01__cld9ff4c40-...-3896941 38.5; cbf_q00__cl1b5a6458-...-3620925 27.4; cbx_q10__cl89936551_h 21.7; kv3_pc__cl254f2e73__r872e39b5a 15.9; slw_st_a_v1__clfc5867a6__pvf82a6c28 11.4; sle_hc2__cl9c4c4509__cl3edce1b8 10.5; sle_st_a_v2__pv30dda31f__pv88773f93 10.2 (total ~260 GB). Retire proof NOT yet checked for these (same s2close ECO-iteration content as the hub snaps, which was only partly archived). The 5 GB HEAD STA copies QC-HEAD-LANE named: not located in this pass.
+- Hub batch 1 DONE via ot-delete (manifests in ~/.local/state/delete-manifests/2026-12-13/): moved/home__ubuntu__.cache and AUTO-CLOSE/snap/sle_hc2__cl9c4c4509__cl3edce1b8-...-2760860; hub free 75.7 -> 86.1 GB (df, ~10.4 GB). The .cache delete needed ot-delete's own ROOT-FALLBACK (ubuntu-side rmdir failed, directory not empty).
+- Hub 7 partial snaps: 6_final.odb sha vs AGIdock INDEX.tsv (+tally/ledger): none is provably safe. NOT archived 6_final.odb per snap: 374274 10 of 13 (18.1 GB); col_h9_r0_p1 4 of 6 (7.2); col_h9_r0_p2 10 of 13 (18.1); col_h9_r0_p5 10 of 13 (16.8); sle_st_a_v2__pv4242de79 6 of 9 (6.0); slw_st_a_v2__cl9f076a5c 4 of 7 (4.0); slw_st_a_v2__clf4365a62 8 of 11 (7.8). 76.7 GB of unarchived 6_final.odb in total (AGIdock INDEX only; non-6_final dbs unchecked). Not eligible; waiting on COORD.
+- Batch 2 (KV-HG-REBUILD, requested by KV-LANE): NOT deleted. ot-delete --dry SKIPs all 7 paths (live process uses sibF5d / i3_pads); the batch-2 approval came via KV-LANE, not COORD directly. Awaiting COORD confirmation.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == DIP 06:20:37 free=0MB
+    == DIP 06:26:39 free=0MB
+    == DIP 06:32:41 free=0MB
+    == SAMPLE 06:36:43 free=0MB
+    == DIP 06:38:45 free=0MB
+    == DIP 06:44:47 free=0MB
+    == DIP 06:50:50 free=0MB
+      WRITER +410 MB blk-out dpkit-kv3_pv_v3ne-1962055 unit/tag: oth-ubuntu-1960869-1797081379 otrun-helped-puma-1955141-81379083
+    == DIP 06:56:52 free=0MB
+    == SAMPLE 06:56:54 free=0MB
+    == DIP 07:02:56 free=0MB
+    == DIP 07:08:58 free=0MB
+    == DIP 07:15:00 free=0MB
+    == SAMPLE 07:17:02 free=0MB
+- OPS-LANE 23:17 PST trend: epyc10 scratch2 718148 MB (floor 50 GB), epyc14 scratch2 192602 MB (floor 150 GB).
+- OPS-LANE 23:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
