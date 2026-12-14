@@ -2669,3 +2669,39 @@ Result: nothing big is safely deletable on evidence: kw43-wave-1109n/runs (ledge
     == DIP 11:04:46 free=0MB
     == DIP 11:10:48 free=0MB
 - OPS-LANE 03:15 PST trend: epyc10 scratch2 539026 MB (floor 50 GB), epyc14 scratch2 153475 MB (floor 150 GB).
+- OPS-LANE 03:17 PST epyc13 canary 256 MB dsync: 2.771539048 s
+
+## 03:18 OPS-LANE (hub clock PST) INTEL3 7 attempt dirs: checks a-c, DELETED 5, kept 2; pin history; pv047ea3b3 staged
+Checks (RE-MEASURED 11:14-11:17 UTC, intel3 + hub). (a) References: for each of the 7 dirs the only hits are provenance text: ledger src entries (state done), INDEX rows whose src names the dir, evidence/AUTO-CLOSE and VIS/SMELL listings, lane posts AUTO-EXPORT/AUTO-CLOSE/KIT-WAVE*. Every INDEX row naming a dir is a NOT-counted record; each unit's counted record is another record (524fa911, 4dc38857, 913a48bb, 2135e924, 0be5e884, 7fdcc148, 22a6e088); nothing in STAGE1-TALLY, DIE-BOUND, COUNT-DO-NOT-COUNT, DIE-OBLIGATION or RECORD-DB uses a dir as source or counted path. (b) Origin: kit-wave qwen_compute_qc_r002t_cland23_1209 items (attempts 2-20, QC retry chain, AUTO-CLOSE lane); no process, fd or cwd on any dir, no container names cland23_1209 (docker ps 2, 0 match). Newest write in any dir: sle_st_a_v2__pv4242de79 12-14 02:21 UTC, the rest 12-10..12-12. (c) Anything not on AGIdock: sha256 of every 6_final.odb in the 7 dirs (29 files) against the INDEX: 6 dirs: all dbs are on the INDEX with status RTX-FULL-AGI-META (AGIdock copy + meta). slw_su_l1__cla2a78701 FAILS (c): 11 s2close ECO iteration dbs (i0..i5 eco in/so_run, 764 MB-767 MB class) are NOT in the INDEX, only 3 of its 14 dbs are; a stage-2 retry could need them. Kept.
+Done (log: intel3 ~/opsl/i3stage1-real.log, manifests ~/.local/state/delete-manifests/2026-12-14/): pin ft-pin-ra0aece8d.service stopped 11:17:01Z, ot-delete by exact path with the guard from cwd /: DELETED sle_st_a_v2__pv4242de79, sle_stm_v1__cl27746664, sle_st_a_v1__cl989804f6__cled3c1d7b, sle_st_a_v1__cl989804f6__cl18eece69, cbn_q11__cl49ae4555; SKIPPED by the guard: sle_st_a_v2__pv30dda31f__pvd2ec7769 ('a running ot-run client or container on another host names it (fleet live list)'); NOT submitted: slw_su_l1__cla2a78701 (fails c). Pin restarted 11:18:28Z (active). Intel3 scratch2 free: 0 GB -> 62 GB. (The df lines of the first deletes show 0.0 because blocks freed late; END df 62 G.) The two kept dirs are 47.2 GB + 33.8 GB. Whoever holds pv30dda31f is a live job on another host: not touched. The 14 other rows left as ordered; my TSV kind column for the 7 'counted-db-inside-dir' rows is wrong.
+Pin history (EXTRACTED): unit file created 2026-12-11 21:55:38 UTC, started 21:55:43; description 'FLEET 12-11 COORD pin of .../kw43-wave-1109n/runs/qwen_compute (counted records point here; guard ignores .keep since 12-06, a live process with cwd inside is what ot-delete refuses). REVERT: ...'. No lane post other than mine mentions it; I cannot name the lane agent that created it beyond 'FLEET, for COORD'. It was not touched except stop/start above.
+pv047ea3b3: AGIdock db streamed hub -> epyc13, VERIFIED (1,464,584,179 bytes, sha 09ad8fd8..) at epyc13:/srv/opentallas-scratch2/claude/S81-DIEBAYS-RERUN/pv047ea3b3_agidock/6_final.odb; .ot-keep-until (48 h, to epoch 1797419914) and holder line ~/.local/state/ot-input-holder/paths.d/opslane-pv047ea3b3.txt in place; S81-DIEBAYS-RERUN told it was a wrong guess to call it dead. The first stream try failed (key path expanded on the wrong host, 0-byte .part removed by the rerun); no harm.
+Next: t61 shadow dry run.
+- OPS-LANE 03:19 PST trend: intel3 scratch2 61359 MB.
+- OPS-LANE $(date +%H:%M) PST: INTEL3 DIP (free < 20 GB) writer snapshot:
+    == SAMPLE 10:18:25 free=0MB
+    == DIP 10:22:27 free=0MB
+    == DIP 10:28:29 free=0MB
+    == DIP 10:34:31 free=0MB
+    == SAMPLE 10:38:33 free=0MB
+    == DIP 10:40:35 free=0MB
+    == DIP 10:46:38 free=0MB
+    == DIP 10:52:40 free=0MB
+    == DIP 10:58:42 free=0MB
+    == SAMPLE 10:58:44 free=0MB
+    == DIP 11:04:46 free=0MB
+    == DIP 11:10:48 free=0MB
+    == DIP 11:16:50 free=0MB
+    == SAMPLE 11:18:52 free=61951MB
+- OPS-LANE 03:20 PST trend: epyc10 scratch2 539818 MB (floor 50 GB), epyc14 scratch2 153475 MB (floor 150 GB).
+
+## 03:20 OPS-LANE (hub clock PST) t61 shadow dry run (ot_s81sl_leaf__t61, S81-DIEBAYS-RERUN record d187b5ff5bfc, die_bays PASS 342/342)
+Method as for h17 (shadow coord /tmp/h17dry, record added as an INDEX row copied from the unit's own row with the new record id and body; same db sha256 5d085c234677363f; live files untouched; nothing enqueued). RE-MEASURED:
+| item | baseline | with the new record |
+| counted db sha | 5d085c234677 | 5d085c234677 (unchanged) |
+| stage1 / basis / signed / die | yes / EVIDENCE / no / S81 | same |
+| tally row record column | 7a9a5ed66dc4 | d187b5ff5bfc (the tally picks the better tier record; same db) |
+| tier of the unit's records | old record ROUTED (die_bays gate) | old ROUTED, new ROUTED+DRC (routed True, drc True) |
+| rest of STAGE1-TALLY.tsv and SUMMARY | | identical (diff = this one row, timestamp) |
+Reading: counted db, stage-1 yes, signed no and die key unchanged; the row now cites the new record. Allowed by your same-unit dry-run rule. Blocker for the normal path: the new record has the same ODB sha as an INDEX row, so the drain skips it (dedup on ODB sha, SUPERSEDE-RECORD covers only NOT SIGNED archived rows of the same unit in the 12-05 form; I have not tested whether it applies to this pair). Before I enqueue anything I will run `drain --list-only` on the real spool and show whether it would export it; no force or INDEX hand edit. Say go and I enqueue d187b5ff (die s81, element ot_s81sl_leaf__t61) and show the list-only output first.
+Also: pv047ea3b3 closed by S81-DIEBAYS-RERUN as 'db present (sha verified), own kit and die_bays.tsv missing; no valid die_bays record possible'; AGIdock holds no die_bays.tsv/5_2_route.json/kit for ax_09ad8fd838 (the siblings hold stage2_kit.tar.gz of other attempts, not staged).
