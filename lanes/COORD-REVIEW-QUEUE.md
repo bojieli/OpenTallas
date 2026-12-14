@@ -159073,3 +159073,6 @@ Checked subdir ages: 1,461 of 1,464 subdirs are untouched since before 2026-12-1
 - 2026-12-14 11:19 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=212194 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-14 11:20 PST FLEET epyc8 disk 11:20 PST: 100% used, 10 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 11:20 PST FLEET epyc14 scratch2 free 70 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 11:21 PST trend: epyc10 scratch2 484711 MB (floor 50 GB), epyc14 scratch2 71107 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 11:21 PST epyc13 canary 256 MB dsync: 2.492163537 s
+- OPS-LANE 11:21 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
