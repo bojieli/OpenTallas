@@ -3524,3 +3524,6 @@ Three QC units (`w517_n_200`, `w537_w_s10`, `w1574_e_s26`) have SIGNED records e
 `enqueue --supersede-die` is additive and opt-in: existing enqueue/drain behavior with the flag omitted is unchanged (verified by the existing, unmodified `auto_export` tests still passing). No ledger/INDEX state is written by any new code path unless `--supersede-die` is explicitly passed. and re-measure intel2 scratch2 on the next pass; promote/enqueue/hold-removal stay paused until PR #2 actually merges.
 - OPS-LANE 07:43 PST trend: epyc10 scratch2 475967 MB (floor 50 GB), epyc14 scratch2 115716 MB (floor 150 GB).
 - OPS-LANE 07:45 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 07:48 PST trend: epyc10 scratch2 474938 MB (floor 50 GB), epyc14 scratch2 115715 MB (floor 150 GB).
+- OPS-LANE 07:49 PST epyc13 canary 256 MB dsync: 2.540625000 s
+- OPS-LANE 07:50 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
