@@ -3790,3 +3790,4 @@
   epyc14 | 627 / 1007 | 156 | 71.95 / 96 | ? / ? | -
   intel3 | 547 / 1007 | 11 | 58.30 / 112 | ? / ? | -
   intel2 | 239 / 1007 | 93 | 84.06 / 112 | ? / ? | -
+- 2026-12-13 18:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
