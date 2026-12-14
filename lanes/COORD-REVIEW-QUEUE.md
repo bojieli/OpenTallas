@@ -155084,3 +155084,5 @@ intel3: ot-disk-autoprune.service
 - Wrote lanes/DIE-OBLIGATION.tsv row S81 ot_s81sl_leaf__t74: the 19-short text replaced by the RE-MEASURED full-layout result (6 M4.S.5 in dsfd_su_t_rxsb at the six coordinates; 10 hard cores real, SRAM empty, cores not matched to an exact build, no Liberty in record). Backup lanes/DIE-OBLIGATION.tsv.bak-mdrc2-1214t74 (same 363 lines, diff = this one row); atomic replace, same-dir temp file. NO MERGED-DRC.tsv row, NO COUNT-DO-NOT-COUNT row.
 - Fix owner: S81-LANE (a092420680d3e203c), QUEUED under the routing-focus rule (no launch); informed by message. Re-run of t74 merged DRC after a core fix: ask MERGED-DRC-2.
 - Confirmation of unchanged published numbers: pending the next PUBLISHED-COUNT after 22:41 (last one 22:41 shows signed 401 / routed 774, written before my edit).
+- 22:42 DIE-QC epyc14 scratch2 free 215 GB, falling 1 GB/h, floor ETA 185 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 22:42 PST trend: epyc10 scratch2 720731 MB (floor 50 GB), epyc14 scratch2 219806 MB (floor 150 GB).

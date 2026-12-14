@@ -1,0 +1,1 @@
+- 2026-12-13 22:42 PST DONE [S81-DEAD-TRIAGE] ot-run oth-ubuntu-476647-1797230140 on tolerant-swine: rc=0 after 430 s, ended 22:42:37, log /srv/opentallas-scratch2/claude/S81-DEAD-TRIAGE/spec_lo_t2g/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DEAD-TRIAGE/svc_lo_d
