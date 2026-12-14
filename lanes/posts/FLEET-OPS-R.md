@@ -3855,3 +3855,4 @@
   epyc14 | 527 / 1007 | 162 | 49.33 / 96 | ? / ? | -
   intel3 | 771 / 1007 | 25 | 35.70 / 112 | ? / ? | -
   intel2 | 649 / 1007 | 102 | 27.96 / 112 | ? / ? | -
+- 2026-12-13 21:13 PST DISK-RATE epyc7 /srv/opentallas-scratch2: free 163 GB, falling 31 GB/h, floor 50 GB in 3.6 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc7 (written last hour): S81-DEAD-TRIAGE 7 GB/h; S81-SVC-DSDV-LANE 7 GB/h units oth-ubuntu-2019117-1797189357,oth-ubuntu-756620-1797131892; MERGED-DRC-2 6 GB/h units oth-ubuntu-3782967-1797220206; PC-REBUILD 3 GB/h units oth-ubuntu-2484304-1797061704,oth-ubuntu-3645167-1797034745,oth-ubuntu-570230-1797213151; KV-HG-REBUILD 2 GB/h units oth-ubuntu-2178654-1797215996 (cron disk_rate.py; read-only)
