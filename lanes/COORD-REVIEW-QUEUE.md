@@ -160592,3 +160592,4 @@ Housekeeping: found and stopped (exact name only) a stale orphaned container kvp
   [redirect] COL-CREDIT -> S81-LANE (stood down; chain COL-CREDIT > S81-LANE)
   [filed under] FLEET-OPS-R7: FLEET-OPS-R5 stood down (chain FLEET-OPS-R5 > FLEET-OPS-R7)
 - 2026-12-14 18:51 PST FLEET load table: 2026-12-15T02:51:30Z | intel2 61.85/112 714GB MemAvailable, disk 92% used | epyc7 65.90/96 724GB MemAvailable, disk 95% used | epyc8 72.57/96 685GB MemAvailable, disk 95% used | epyc9 43.13/96 734GB MemAvailable, disk 100% used | epyc10 32.63/96 796GB MemAvailable, disk 95% used | epyc13 36.74/96 709GB MemAvailable, disk 95% used | epyc14 9.07/96 918GB MemAvailable, disk 98% used | intel3 11.32/112 987GB MemAvailable, disk 97% used
+- OPS-LANE 18:51 PST trend: epyc10 scratch2 442531 MB (floor 50 GB), epyc14 scratch2 177627 MB (floor 150 GB).
