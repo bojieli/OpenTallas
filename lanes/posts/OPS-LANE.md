@@ -3924,3 +3924,4 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 - OPS-LANE 17:33 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 17:34 PST epyc13 canary 256 MB dsync: 3.115392181 s
 - OPS-LANE 17:35 PST trend: epyc10 scratch2 485441 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 17:38 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
