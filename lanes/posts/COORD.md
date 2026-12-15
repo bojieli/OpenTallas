@@ -6107,3 +6107,4 @@
 - 2026-12-14 23:30 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 23:40 PST FLEET epyc8 disk 23:40 PST: 95% used, 389 GB free
 - 2026-12-14 23:40 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 23:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=7.74 avg60=7.34; load 12.27
