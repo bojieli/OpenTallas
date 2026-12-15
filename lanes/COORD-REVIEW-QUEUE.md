@@ -164467,3 +164467,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:06 PST epyc13 canary 256 MB dsync: 2.311350047 s
 - OPS-LANE 15:06 PST trend: epyc10 scratch2 333196 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
 - 2026-12-15 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-15 15:07 PST FLEET HOSTS TABLE 2026-12-15 15:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 626 / 1007 | 184 | 21.26 / 96 | ? / ? | -
+  epyc8 | 534 / 1007 | 146 | 52.55 / 96 | ? / ? | -
+  epyc9 | 881 / 1007 | 415 | 27.85 / 96 | ? / ? | -
+  epyc10 | 838 / 1007 | 325 | 10.40 / 96 | ? / ? | -
+  epyc13 | 981 / 1007 | 421 | 3.10 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 98 | 2.97 / 96 | ? / ? | -
+  intel3 | 872 / 1007 | 0 | 52.01 / 112 | ? / ? | -
+  intel2 | 730 / 1007 | 182 | 22.03 / 112 | ? / ? | -
