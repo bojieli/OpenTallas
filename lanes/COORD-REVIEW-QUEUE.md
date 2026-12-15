@@ -161009,3 +161009,5 @@ Summary for the 10-unit scope: 1 CLOSED (gunit__t1, STAGE1 ROUTED), 1 real fix r
 - OPS-LANE 20:43 PST trend: epyc10 scratch2 416040 MB (floor 50 GB), epyc14 scratch2 165784 MB (floor 150 GB).
 - 2026-12-14 20:43 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.09; load 41.56
 - 20:43 DIE-QC epyc14 scratch2 free 162 GB, falling 15 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 20:44 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 20:45 PST RENDER [SMELL-WATCH -> S81-SVC-DSDV-LANE; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t9 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row2/dsdv_slice_c1x_C__t9/vis_review/place-gp-1214-2045PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
