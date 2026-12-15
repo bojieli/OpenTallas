@@ -162195,3 +162195,4 @@ intel3: ok
 - 2026-12-15 03:40 PST FLEET epyc14 scratch2 free 127 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 03:40 PST epyc13 canary 256 MB dsync: 2.261136853 s
 - 2026-12-15 03:40 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 135 GB, falling 15 GB/h, floor 50 GB in 5.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): kw43-wave-1109n 14 GB/h units oth-ubuntu-2764693-1797328234,oth-ubuntu-3011242-1797329834; ADOPT-LANE 0 GB/h; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h; CHANNEL-AUDIT 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 03:41 PST trend: intel3 scratch2 693044 MB.
