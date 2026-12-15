@@ -161648,3 +161648,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- OPS-LANE 00:25 PST trend: epyc10 scratch2 418915 MB (floor 50 GB), epyc14 scratch2 161298 MB (floor 150 GB).
+- OPS-LANE 00:25 PST trend: intel3 scratch2 1168431 MB.
