@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-08 01:03:19	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1820	yes	-
 2026-12-08 01:30:22	civil-redfish	-	pid	2965565	143	90249	no	-
 2026-12-08 01:33:39	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1820	yes	-
 2026-12-08 02:03:59	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1820	yes	-
@@ -527,3 +526,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-15 08:49:02	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:grt	124	1807	yes	-
 2026-12-15 08:55:06	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t39_1215072234/gen/ot_s81sl_leaf__t39:cts	0	422	no	-
 2026-12-15 08:57:06	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:grt	1	484	no	-
+2026-12-15 09:25:13	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t39_1215072234/gen/ot_s81sl_leaf__t39:grt	124	1808	yes	-
