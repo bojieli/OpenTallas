@@ -161080,3 +161080,5 @@ Summary for the 10-unit scope: 1 CLOSED (gunit__t1, STAGE1 ROUTED), 1 real fix r
 - OPS-LANE 21:16 PST epyc13 canary 256 MB dsync: 4.269165857 s
 - 2026-12-14 21:16 PST SMELL [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v6ne PLACE-GP: WNS -1222.7 ps, TNS -198275, 283 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne/vis_review/place-gp-1214-2115PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
+- 2026-12-14 21:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-14 21:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
