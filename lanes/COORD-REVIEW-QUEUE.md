@@ -160755,3 +160755,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 19:49 PST trend: intel3 scratch2 10471 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 19:50 PST FLEET epyc8 disk 19:50 PST: 95% used, 411 GB free
 - 2026-12-14 19:50 PST FLEET epyc14 scratch2 free 172 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 19:50 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 10 GB, falling 48 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): MERGED-DRC 16 GB/h; COL-CREDIT 4 GB/h units oth-ubuntu-2274023-1797303066,oth-ubuntu-2275991-1797303081; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h; CHANNEL-AUDIT 0 GB/h AUTO-RETIRE rc 3: ; deleted 0,  ALERT top writer lane MERGED-DRC (/srv/opentallas-scratch2/claude/MERGED-DRC, 16 GB written in the last hour): no new admission under it on intel3 until space recovers; running units untouched (cron disk_rate.py; read-only)
