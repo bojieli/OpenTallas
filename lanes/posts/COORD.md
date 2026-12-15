@@ -6422,3 +6422,7 @@
 - 2026-12-15 15:50 PST FLEET epyc8 disk 15:50 PST: 99% used, 136 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 15:50 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 15:50 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=14.73 avg60=17.68; load 3.31
+- 2026-12-15 15:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 4 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-15 15:07:16	lanes/NOPROG.tsv(58752->21900)	NOPROG-FIX-1115: NOPROG.tsv refresh	398338	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+  2026-12-15 15:22:11	lanes/NOPROG.tsv(58752->20714)	NOPROG-FIX-1115: NOPROG.tsv refresh	750028	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+  2026-12-15 15:37:11	lanes/NOPROG.tsv(58752->18387)	NOPROG-FIX-1115: NOPROG.tsv refresh	1053275	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+  2026-12-15 15:52:11	lanes/NOPROG.tsv(58752->17870)	NOPROG-FIX-1115: NOPROG.tsv refresh	1409883	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
