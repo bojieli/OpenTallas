@@ -418,6 +418,113 @@ def test_export_only_still_refuses_holds_and_shorts_and_child_macros():
     assert S.export_only(_exported("record is of a child landing macro (foo), not of this type"), held) is False
 
 
+def _pending(reason="router DRC count from 5_2_route.json not recorded", **kw):
+    """the real early window (COUNT-CHANGES flap, 12-15): routed=False with one of EXPORT_ONLY_OK's own allowed soft
+    labels, because this record's OWN evidence (router DRC / short scan / power) has not landed yet -- but it is
+    already hash-bound (record id + database sha both 64-hex and consistent; routed_tier._routed_reason sets
+    hash_bound True at that point, well before any of those later, softer checks even run)."""
+    return dict(dict(plan="current", source="INDEX", die="qwen_kvsys", record="a" * 64, odb_sha256="b" * 64,
+                      hash_bound=True, routed=False, routed_evidence=False, signed_off=False, reason=reason), **kw)
+
+
+def test_the_blind_spot_reproduces_pre_fix_and_is_closed_for_all_three_gates():
+    """Reproduces the live COUNT-CHANGES flap end to end, through export_only() -- the function stage1_tally actually
+    calls -- for every gate sharing the blind spot (drop_unswept, drop_pc_unchecked, drop_deck_failed):
+    (a) PRE-FIX repro: before the gate runs, the pending record (routed False, an allowed soft-label reason) is
+        wrongly admitted by export_only() on the label alone -- exactly the state the old
+        `if not result.get("routed"): return` guard left untouched, because routed was False.
+    (b) POST-FIX: once the (now hash_bound-gated) function runs, it stamps the real blocker and export_only()
+        correctly refuses the same record, independent of what routed happened to be a moment earlier.
+    (c) no regression: a record that is already routed=True (the path that always worked) is refused exactly as
+        before the fix."""
+    held = (frozenset(), frozenset())
+
+    pin_pair = _pending(element="kv3_hub_top")
+    assert S.export_only(pin_pair, held) is True                         # (a) the bug: admitted while still pending
+    T.drop_unswept(pin_pair, {}, swept={})
+    assert pin_pair["reason"] == T.NO_PIN_PAIR and pin_pair["routed"] is False
+    assert S.export_only(pin_pair, held) is False                        # (b) fixed
+
+    pc_clock = _pending(element="kv3_pc__cl1__r8")
+    assert S.export_only(pc_clock, held) is True
+    T.drop_pc_unchecked(pc_clock, passed=set())
+    assert "pcc / pcf clock pin check" in pc_clock["reason"] and pc_clock["routed"] is False
+    assert S.export_only(pc_clock, held) is False
+
+    deck = _pending(element="col_b")
+    assert S.export_only(deck, held) is True
+    T.drop_deck_failed(deck, failed={deck["odb_sha256"]})
+    assert "C-ROUTE-DRC-REAL" in deck["reason"] and deck["routed"] is False
+    assert S.export_only(deck, held) is False
+
+    for already_routed, call in (
+        (_pending(element="kv3_hub_top", routed=True, reason=""), lambda r: T.drop_unswept(r, {}, swept={})),
+        (_pending(element="kv3_pc__cl1__r8", routed=True, reason=""), lambda r: T.drop_pc_unchecked(r, passed=set())),
+        (_pending(element="col_b", routed=True, reason=""), lambda r: T.drop_deck_failed(r, failed={r["odb_sha256"]})),
+    ):
+        call(already_routed)
+        assert already_routed["routed"] is False and S.export_only(already_routed, held) is False    # (c) unchanged
+
+
+def test_a_signoff_promoted_record_still_gets_its_mandatory_checks():
+    """Found on review of this very fix (12-15): nest() runs BEFORE drop_unswept / drop_pc_unchecked / drop_deck_failed and
+    promotes any signed_off record to routed=True whenever its _routed_reason failure is not one of nest.CONFLICT's
+    contradicting reasons -- e.g. a signed-off record missing the post-12-08 pin-metal check, which _routed_reason rejects
+    BEFORE it ever reaches the line that sets hash_bound.  A hash_bound-ONLY guard (an earlier draft of this fix) would then
+    wrongly skip the mandatory pin-pair check on a record nest() had already counted as ROUTED -- exactly the state the
+    ORIGINAL `if not result.get("routed")` guard correctly caught, pre-fix.  The fix must cover both windows:
+    _mandatory_evidence_candidate(c) = hash_bound OR routed (routed_tier.py)."""
+    rec = dict(generated="2026-12-10T00:00:00", pg_connectivity=dict(macros=2), name="kv3_pc_x")
+    row = dict(die="qwen_kvsys", element="kv3_pc__cl1__r8", record="a" * 64, sha256="b" * 64, status="ARCHIVED", db="x")
+    c = T.classify_record(rec, row, clean=True)
+    assert c["signed_off"] is True and c["routed"] is False and c["hash_bound"] is False      # pin-metal-missing, pre-nest
+    assert "pin-metal check" in c["reason"]
+    T.nest(c)
+    assert c["routed"] is True and c["hash_bound"] is False and c["tier_basis"] == "SIGNOFF"  # nest promoted it anyway
+    T.drop_unswept(c, rec, swept={})                                                           # database never pin-pair-swept
+    assert c["routed"] is False and c["reason"] == T.NO_PIN_PAIR                               # must still be caught
+
+
+def test_a_more_specific_exclusion_is_never_clobbered_by_a_later_mandatory_gate():
+    """Found on the SECOND review pass of this fix (12-15): _mandatory_evidence_candidate's `hash_bound or routed` does
+    not, by itself, know that an EARLIER gate (drop_known_short, drop_path_held, drop_wrong_outline's UNREAD branch) has
+    already made a final, more specific exclusion call -- hash_bound (a structural fact from classify_record) is never
+    cleared by those holds, so a later gate re-fired and overwrote e.g. "known short (...)" with "no pin-pair scan of
+    this database", or "HOLD row ..." with the merged-deck reason, erasing the real diagnosis (export_only()'s
+    accept/reject outcome happened to be unaffected since neither overwritten reason was allow-listed either way, but
+    the displayed root cause was wrong).  Fixed with the `excluded` flag: every demoting gate stamps it, and
+    _mandatory_evidence_candidate refuses to re-fire once it is set."""
+    known_short = dict(record="a" * 64, odb_sha256="b" * 64, hash_bound=True, routed=True, signed_off=False, excluded=False)
+    T.drop_known_short(known_short, (set(), {"b" * 64}), {})
+    assert known_short["excluded"] is True and "known short" in known_short["reason"]
+    T.drop_unswept(known_short, {}, swept={})                             # no pin-pair sweep evidence either -- must not matter
+    assert "known short" in known_short["reason"], known_short["reason"]  # NOT overwritten with NO_PIN_PAIR
+
+
+def test_outline_and_diebay_gates_also_run_in_the_pending_window():
+    """THIRD review pass (12-15): drop_wrong_outline's UNREAD branch and drop_diebay_unread were left gating on plain
+    `routed`, correct only because their own reason text happens to be in stage1_tally.EXPORT_ONLY_OK's allow-list today
+    -- a fragile, cross-file assumption, not a property of this file.  Now uniformly on _mandatory_evidence_candidate,
+    like the other three, so correctness no longer depends on what a separate file's allow-list currently contains."""
+    pending_outline = dict(die="s81", element="leaf__t3", odb_sha256="a" * 64, hash_bound=True, routed=False,
+                           excluded=False, signed_off=False, reason="router DRC count from 5_2_route.json not recorded")
+    outlines = ({("S81", "leaf__t3"): (10.0, 10.0)}, {}, [])
+    T.drop_wrong_outline(pending_outline, {}, outlines)
+    assert pending_outline["routed"] is False and pending_outline["reason"] == "outline of this database not read"
+
+    pending_diebay = dict(die="s81", element="leaf", odb_sha256="b" * 64, hash_bound=True, routed=False,
+                          excluded=False, signed_off=False, reason="router DRC count from 5_2_route.json not recorded")
+    T.drop_diebay_unread(pending_diebay, {("S81", "leaf"): {"c" * 64}}, set())
+    assert pending_diebay["routed"] is False and "stage-1 die-bay read-back" in pending_diebay["reason"]
+
+    path_held = dict(die="s81", element="u", src="h:/kit/signoff/signoff.json", odb_sha256="c" * 64,
+                      hash_bound=True, routed=True, signed_off=False, excluded=False)
+    T.drop_path_held(path_held, {"INDEX:s81/u/"})
+    assert path_held["excluded"] is True and "HOLD row" in path_held["reason"]
+    T.drop_deck_failed(path_held, failed={"c" * 64})                      # deck-failed too -- must not matter either
+    assert "HOLD row" in path_held["reason"], path_held["reason"]         # NOT overwritten with the merged-deck reason
+
+
 def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch):
     """end-to-end reproduction of the bug: a unit whose only candidate record was dropped by drop_unswept (routed_evidence=False,
     reason NO_PIN_PAIR) must not reach stage1=yes through the export_only() fallback."""

@@ -198,7 +198,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
                drc_router=ev["drc_router"], drc_fresh_check=ev["drc_fresh_check"], short_scan=ev["short_scan"],
                power=ev["power"], power_label="EXTRACTED", tt_ps=ev["tt_ps"], ff_ps=ev["ff_ps"],
                merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
-               signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False,
+               signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False, hash_bound=False, excluded=False,
                generated=str((rec or {}).get("generated") or ""),
                scan_die_um=_scan_size_text(rec))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
 
@@ -278,6 +278,10 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         return no("hashless record (record names no database sha)")
     if dbsha != rsha:
         return no("record database sha %s != exported database %s" % (dbsha[:12], rsha[:12]))
+    # record id and database sha are both 64-hex and consistent with each other from here on: every later reason in this
+    # function (and every post-classify gate keyed on it, e.g. drop_unswept / drop_pc_unchecked / drop_deck_failed) is a
+    # SOFT / pending label on a real, hash-bound candidate, never a structural rejection -- so those gates must still run.
+    out["hash_bound"] = True
     src_ = str(ev["drc_router_source"] or "")
     # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
     if ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
@@ -382,18 +386,43 @@ def drop_path_held(result, paths):
     own = "INDEX:%s/%s/" % (result.get("die"), result.get("element"))
     if own in paths or any(p in src for p in paths if not p.startswith("INDEX:")):
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="HOLD row on this export's directory (defect of the route, power or netlist); held, not deleted")
 
 
 NO_PIN_PAIR = "no pin-pair scan of this database"
 
 
+def _mandatory_evidence_candidate(result):
+    """-> True for every record a post-nest mandatory-evidence gate (drop_unswept / drop_pc_unchecked / drop_wrong_outline /
+    drop_deck_failed / drop_diebay_unread) must still evaluate, by this point in classify_all (after nest()).  Used by all five
+    uniformly -- not just the three whose un-gated reason text happens not to be in stage1_tally.EXPORT_ONLY_OK today -- because
+    correctness must not depend on a separate file's current allow-list contents (third review pass, 12-15):
+      hash_bound   a real, hash-bound candidate record (set once in _routed_reason) whose OWN evidence -- router DRC, short scan,
+                   power -- simply has not landed yet; routed is still False, reason is one of stage1_tally.EXPORT_ONLY_OK's allowed
+                   soft labels (this is the COUNT-CHANGES flap, 12-15: skipping the gate here let the soft label alone get it credited).
+      routed       nest() has ALREADY promoted this record to routed=True on its signed-off flag alone (tier_basis SIGNOFF), despite
+                   an early _routed_reason failure that left hash_bound False -- e.g. a signed-off record missing the post-12-08
+                   pin-metal check, a hashless record, a child-landing-macro record, or a SUPERSEDED_RECORDS entry, none of which are
+                   in nest.CONFLICT.  Skipping the gate here (as a hash_bound-only check would) let a real defect on one of these
+                   nest-promoted records silently count as ROUTED/SIGNED-OFF -- found on review of this very fix, 12-15.
+    EXCEPT when `excluded` is already True: an earlier gate in this same post-classify_record pipeline (drop_known_short,
+    drop_path_held, drop_wrong_outline's UNREAD branch, or one of these three gates itself) has already made a final,
+    more specific exclusion call and stamped its own reason -- hash_bound/routed from the record's EARLIER state must not
+    make a later gate re-fire and clobber that diagnosis with an unrelated, equally-excluding reason (found on review of
+    this fix, 12-15: drop_known_short's "known short (...)" or drop_path_held's "HOLD row ..." getting silently overwritten
+    by drop_unswept's "no pin-pair scan of this database" purely because hash_bound, a structural fact from classify_record,
+    was never cleared by the later hold).  A record that is neither a candidate nor already excluded is not this gate's
+    business either way."""
+    return bool((result.get("hash_bound") or result.get("routed")) and not result.get("excluded"))
+
+
 def drop_unswept(result, rec, swept):
     """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
     overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
-    all-layer scan that says how many block pin shapes it read."""
-    if not result.get("routed"):
+    all-layer scan that says how many block pin shapes it read.
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see that function's docstring."""
+    if not _mandatory_evidence_candidate(result):
         return
     if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
         return
@@ -402,7 +431,7 @@ def drop_unswept(result, rec, swept):
     if isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0:
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, reason=NO_PIN_PAIR)
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True, reason=NO_PIN_PAIR)
 
 
 SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}
@@ -463,13 +492,18 @@ def diebay_gates(lanes):
 
 
 def drop_diebay_unread(result, gates, passed):
-    """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes"""
+    """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes.
+    THIRD review pass, 12-15: gates on _mandatory_evidence_candidate, not plain routed -- an earlier draft left this on `routed` because
+    the reason text it stamps ("... stage-1 die-bay read-back ...") happens to be one of stage1_tally.EXPORT_ONLY_OK's allowed soft
+    labels today, so skipping it while pending changed nothing export_only() would decide.  That correctness depended on a separate
+    file's current allow-list contents staying what they are -- if EXPORT_ONLY_OK ever drops that string, this would silently
+    reintroduce the same flap class the other three gates were just fixed for, with nothing here to catch it.  Uniform now."""
     die = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}.get(result.get("die"), result.get("die"))
     allowed = gates.get((die, result.get("element") or ""))
     sha = result.get("odb_sha256") or ""
-    if allowed is not None and result.get("routed") and sha not in allowed and sha not in passed:
+    if allowed is not None and _mandatory_evidence_candidate(result) and sha not in allowed and sha not in passed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="new record without a passing stage-1 die-bay read-back (lanes/DIEBAY-GATE.tsv, DIEBAY-READBACK.tsv)")
 
 
@@ -493,15 +527,24 @@ def column_deck_failed(lanes):
 
 
 def drop_deck_failed(result, failed):
-    if result.get("routed") and (result.get("odb_sha256") or "") in failed:
+    """BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- same blind spot as
+    drop_unswept.  This reason string ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck ...") is NOT in stage1_tally.EXPORT_ONLY_OK, so
+    skipping this check while the record's own evidence is still pending let a deck-FAIL database slip through export_only() under an
+    unrelated allowed soft label."""
+    if _mandatory_evidence_candidate(result) and (result.get("odb_sha256") or "") in failed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
 
 
 def drop_wrong_outline(result, rec, outlines, aliases=None):
-    """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines)."""
-    if not result.get("routed"):
+    """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines).
+    THIRD review pass, 12-15: gates on _mandatory_evidence_candidate, not plain routed -- same reasoning as drop_diebay_unread: an
+    earlier draft left this on `routed` because the UNREAD reason text happens to be allow-listed in stage1_tally.EXPORT_ONLY_OK
+    today, which is a separate file's current contents, not something this function should depend on staying true.  The MISMATCH
+    branch never drops routed at all (OWNER 12-13: such a record still counts) -- only which records it's even evaluated for
+    changes, not what it does with them.  Stamps excluded=True on the UNREAD demotion so no later gate re-fires on this record."""
+    if not _mandatory_evidence_candidate(result):
         return
     rec = rec if isinstance(rec, dict) else {}
     scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
@@ -516,7 +559,7 @@ def drop_wrong_outline(result, rec, outlines, aliases=None):
         return
     if said:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="outline of this database not read")
 
 
@@ -530,7 +573,9 @@ def column_repair_proven(lanes):
 
 def drop_unproven_repair(result, rec, proven):
     """OWNER 12-09 (Option A): repaired S81 columns COUNT at routed; the controls not passed (COL-CREDIT, REVIEW-R26 C1-C3) are a mark now,
-    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed)."""
+    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed).
+    AUDITED 12-15 (COUNT-CHANGES flap fix): still gates on routed, but by design this never withholds credit -- it only stamps an
+    informational "repair_unproven" mark, never touches routed/reason, so export_only() can never be affected either way. Not this bug."""
     rec = rec if isinstance(rec, dict) else {}
     where = "%s %s" % (result.get("src") or "", (rec.get("inputs") or {}).get("base") or "")
     if result.get("routed") and COL_REPAIR in where and (result.get("odb_sha256") or "") not in proven:
@@ -552,17 +597,26 @@ def pc_clock_passed(lanes):
 
 def drop_pc_unchecked(result, passed, aliases=None):
     """KV PC 12-08: the PC builds consumed core views with a false clock pin rectangle, and a build writes its own record before the
-    clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database."""
-    if not result.get("routed") or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")) or (result.get("odb_sha256") or "") in passed:
+    clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database.
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see drop_unswept / that
+    function's docstring for why; the same blind spot let a kv3_pc* record pending its own router-DRC evidence skip the PCCLK check
+    entirely, get export_only-credited, then flip once its evidence landed and routed turned True triggered this gate for the first
+    time."""
+    if (not _mandatory_evidence_candidate(result)
+            or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or ""))
+            or (result.get("odb_sha256") or "") in passed):
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                   reason="KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)")
 
 
 def drop_known_short(result, held, scans):
     """OWNER 12-06: a KNOWN short removes a record from every ROUTED tier (the record is held and listed, never deleted): a shorted-child hold on
-    it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS)."""
+    it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS).
+    Runs first in classify_all, before nest() and every other drop_* gate; stamps excluded=True so none of them (checking
+    _mandatory_evidence_candidate) can later re-fire on this record and clobber the "known short" diagnosis (found on review of the
+    COUNT-CHANGES flap fix, 12-15)."""
     import merged_drc_gate as MG
     rid, db = result.get("record") or "", result.get("odb_sha256") or ""
     try:
@@ -571,7 +625,7 @@ def drop_known_short(result, held, scans):
         n = 0
     if not (n > 0 or MG.id_match(rid, held[0]) or MG.id_match(db, held[1])):
         return
-    result.update(routed=False, routed_drc=False, routed_timing=False, tier=SO if result.get("signed_off") else NONE,
+    result.update(routed=False, routed_drc=False, routed_timing=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                   reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "HOLD row: shorted child core, "
                                                                   "layer ceiling or superseded export"))
 

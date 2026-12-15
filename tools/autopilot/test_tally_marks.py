@@ -139,13 +139,24 @@ def test_override_replaces_a_wrong_verdict_and_mdrc_recheck_is_marked(tmp_path):
 
 def test_a_routed_record_needs_a_pin_pair_check_of_its_database():                    # COORD 12-08: pre-trim QC clock-pin shorts
     import routed_tier as T
-    new = lambda: dict(odb_sha256=A, routed=True, routed_evidence=True, signed_off=False, reason="")
+    new = lambda: dict(odb_sha256=A, hash_bound=True, routed=True, routed_evidence=True, signed_off=False, reason="")
     for rec, swept, routed in (({}, {}, False), ({}, {A: 0}, True), ({"short_scan": {"verdict": "PASS", "shorts": 0}}, {}, False),
                                ({"checks": {"short_scan": {"verdict": "PASS", "block_pin_shapes": 7}}}, {}, True)):
         res = new()
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
         assert routed or res["reason"] == T.NO_PIN_PAIR
+    # COUNT-CHANGES flap fix (12-15): the gate must run in the early window too -- hash_bound True, routed False, reason
+    # still one of stage1_tally.EXPORT_ONLY_OK's own allowed soft labels because this record's OWN router-DRC evidence
+    # simply has not landed yet (this is exactly the live state ~20 kv3_pc/kv3_pc_v1 records flapped through, 10-15x/day)
+    pending = dict(odb_sha256=A, hash_bound=True, routed=False, routed_evidence=False, signed_off=False,
+                   reason="router DRC count from 5_2_route.json not recorded")
+    T.drop_unswept(pending, {}, {})
+    assert pending["routed"] is False and pending["reason"] == T.NO_PIN_PAIR
+    # and a record that never became hash-bound at all (e.g. no database sha) is still none of this gate's business
+    unbound = dict(odb_sha256=A, hash_bound=False, routed=False, reason="hashless record (record names no database sha)")
+    T.drop_unswept(unbound, {}, {})
+    assert unbound["reason"] == "hashless record (record names no database sha)"      # untouched
 
 
 def test_slot_fit_and_keepout_are_marks_on_the_cited_database_only(tmp_path):          # COORD 12-08; STACK-TOOLS
@@ -194,9 +205,15 @@ def test_a_pc_record_needs_a_passing_clock_pin_check(tmp_path):                 
     (tmp_path / "PCCLK-CHECK.tsv").write_text("%s\tPASS\tx\n%s\tPASS\tx\n%s\tOPEN\tx\n" % (A, B, B))
     ok = T.pc_clock_passed(tmp_path)
     for el, db, routed in (("kv3_pc__cl1__r8", A, True), ("kv3_pc_v1__cl2", B, False), ("kv3_pc_v3", "c" * 64, False), ("kv3_pv", "c" * 64, True)):
-        res = dict(element=el, odb_sha256=db, routed=True, signed_off=False)
+        res = dict(element=el, odb_sha256=db, hash_bound=True, routed=True, signed_off=False)
         T.drop_pc_unchecked(res, ok)
         assert res["routed"] is routed, el
+    # COUNT-CHANGES flap fix (12-15): the unchecked PC database must be refused even while the record is still pending
+    # (routed=False, reason one of EXPORT_ONLY_OK's allowed soft labels) -- the actual live bug, confirmed in real time
+    pending = dict(element="kv3_pc_v3", odb_sha256="c" * 64, hash_bound=True, routed=False, signed_off=False,
+                   reason="router DRC count from 5_2_route.json not recorded")
+    T.drop_pc_unchecked(pending, ok)
+    assert pending["routed"] is False and "pcc / pcf clock pin check" in pending["reason"]
 
 
 def test_die_obligation_is_a_mark(tmp_path):
@@ -262,9 +279,20 @@ def test_every_column_without_a_deck_pass_is_marked_and_a_fail_is_held(tmp_path)
     (tmp_path / "COLUMN-DECK.tsv").write_text("%s\tPASS\tx\n%s\tOPEN\tpin\n" % (A, B))
     rows = M.apply([row("col_a", die="S81", odb_sha256=A), row("col_b", die="S81", odb_sha256=B), row("col_c", die="S81", odb_sha256="c" * 64), row("a", die="QC")], tmp_path)
     assert [r["mdrc_recheck"] for r in rows] == ["", "merged deck not run", "merged deck not run", ""]
-    res = dict(die="s81", element="col_b", odb_sha256=B, routed=True, signed_off=False)
+    res = dict(die="s81", element="col_b", odb_sha256=B, hash_bound=True, routed=True, signed_off=False)
     T.drop_deck_failed(res, T.column_deck_failed(tmp_path))
     assert res["routed"] is False and "C-ROUTE-DRC-REAL" in res["reason"]
+    # COUNT-CHANGES-flap-class fix (12-15): drop_deck_failed had the identical blind spot -- its reason text is NOT one
+    # of stage1_tally.EXPORT_ONLY_OK's allowed soft labels, so skipping it while pending let a deck-FAIL database slip
+    # through export_only() under an unrelated allowed label.  Must still catch it with routed already False (pending).
+    pending = dict(die="s81", element="col_b", odb_sha256=B, hash_bound=True, routed=False, signed_off=False,
+                   reason="router DRC count from 5_2_route.json not recorded")
+    T.drop_deck_failed(pending, T.column_deck_failed(tmp_path))
+    assert pending["routed"] is False and "C-ROUTE-DRC-REAL" in pending["reason"]
+    # and a record that was never hash-bound stays out of this gate's business, same as the other two
+    unbound = dict(die="s81", element="col_b", odb_sha256=B, hash_bound=False, routed=False, reason="hashless record")
+    T.drop_deck_failed(unbound, T.column_deck_failed(tmp_path))
+    assert unbound["reason"] == "hashless record"
 
 
 def test_router_drc_above_zero_is_a_mark(tmp_path):                                      # R31 12-09
