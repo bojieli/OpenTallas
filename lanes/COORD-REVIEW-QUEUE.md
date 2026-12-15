@@ -160155,3 +160155,14 @@ Three real containers running now: dpkit-reseat1_rs__t3-2955229 (epyc13), dpkit-
 - 2026-12-14 17:24 PST AUTO-EXPORT qwen_kvsys/kv3_pc__cl5a95b461__r882954158 (spool epyc9:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1/kv3_pc__cl5a95b461__r882954158/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc__cl5a95b461__r882954158__ax_10dcaae939 (full record rtx-pro, metadata+display AGIdock), ODB sha 10dcaae939e8, record bad5e193e4f7, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 (spool epyc9:/srv/opentallas-scratch2/claude/S81-COL-LANE/arm_pv3d0d4d97/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97__ax_d6a45e7b92 (full record rtx-pro, metadata+display AGIdock), ODB sha d6a45e7b9265, record f80d4558c43f, TT None FF None, INDEX rows on both
   AUTO-EXPORT qwen_kvsys/kv3_hg_v1p4 (scan epyc14:/srv/opentallas-scratch2/claude/KV-HG-REBUILD/sibF5dd35/kv3_hg_v1p4/work/gen/kv3_hg_v1p4/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_hg_v1p4__ax_d5ae5850a5 (full record rtx-pro, metadata+display AGIdock), ODB sha d5ae5850a5cd, record 5e41e55653e4, TT None FF None, INDEX rows on both
+- OPS-LANE 17:24 PST epyc13 canary 256 MB dsync: 3.998000116 s
+- 2026-12-14 17:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 27G; epyc14100% 0; epyc9100% 60G; epyc10 94% 475G; epyc7 94% 473G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 17:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
