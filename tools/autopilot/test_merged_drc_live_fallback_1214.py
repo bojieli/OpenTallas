@@ -1,0 +1,115 @@
+"""BUG-2 12-14: MDRC_EXPORT (signed-export-1114) had its ODB/DEF swept to reclaim disk -- only 3 real 6_final.odb files
+remained across the whole 2554-row INDEX.tsv, so a unit whose export copy is gone was silently never queued / pushed.
+Its own routed database still lives on its original build host at <kit>/run/results/asap7/dp_<element>/base/
+(<kit> = the directory one level above its "signoff*" dir); `where` already names that host and kit."""
+import merged_drc_queue as Q
+
+# a local shell in place of ssh: runs the command for real against the local filesystem (the test's "live host" paths
+# are real tmp_path directories, so ls/cat/zstd/mv all do real work, same trick as test_merged_drc_push.py's FAKE_SSH)
+FAKE_SSH = ["bash", "-c", 'eval "$2"', "x"]
+
+
+def test_live_base_from_signoff_where():
+    u = dict(where="epyc8:/srv/x/lane1/gen/col_h9_r2/signoff", element="col_h9_r2")
+    assert Q.live_base(u) == ("epyc8", "/srv/x/lane1/gen/col_h9_r2/run/results/asap7/dp_col_h9_r2/base")
+    # a retry directory keeps the fallback (COORD posts: "epyc9:...signoff_rt1")
+    assert Q.live_base(dict(where="epyc9:/srv/x/lane1/gen/e/signoff_rt1", element="e")) == \
+        ("epyc9", "/srv/x/lane1/gen/e/run/results/asap7/dp_e/base")
+    assert Q.live_base(dict(where="-", element="e")) is None
+    assert Q.live_base(dict(where="", element="e")) is None
+    assert Q.live_base(dict(where="epyc8:/srv/x/not_a_signoff_dir", element="e")) is None
+
+
+def test_present_and_has_def_fall_back_to_live_build_host(tmp_path, monkeypatch):
+    monkeypatch.setattr(Q, "_LIVE", {})
+    d = tmp_path / "export_unit"
+    d.mkdir()                              # the export dir exists but was swept: no ODB/DEF left in it
+    u = dict(where="epyc8:/k/gen/col_h9_r2/signoff", element="col_h9_r2")
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: "6_final.odb\n6_final.def.zst\n" if host == "epyc8" else "")
+    assert not Q.present(str(d), "6_final.odb")              # no u given: no fallback, matches the pre-fix behavior
+    assert Q.present(str(d), "6_final.odb", u)                # with u: resolves on the live build host
+    assert Q.present(str(d), "6_final.def.zst", u)
+    assert not Q.present(str(d), "signoff.json", u)           # the live dir does not list this file: still absent
+    assert not Q.has_def(str(d))
+    assert Q.has_def(str(d), u)
+
+
+def test_pending_does_not_skip_a_swept_export_when_the_live_host_has_the_def(tmp_path, monkeypatch):
+    monkeypatch.setattr(Q, "_LIVE", {})
+    monkeypatch.setattr(Q.G, "mgd_needed", lambda s, since: True)
+    monkeypatch.setattr(Q, "retry_ready", lambda u, rows, units: True)
+    d = tmp_path / "export_unit"
+    d.mkdir()
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: "6_final.def.zst\n" if host == "livehost" else "")
+    u = dict(die="s81", element="col_h9_r2", odb_sha="a" * 64, record="", dir=str(d), signoff={},
+              where="livehost:/k/gen/col_h9_r2/signoff")
+    assert Q.pending([u], []) == [u]
+
+
+def test_push_falls_back_to_live_build_host_when_export_is_swept(tmp_path, monkeypatch):
+    kit = tmp_path / "lane1" / "gen" / "u1"
+    live_src = kit / "run" / "results" / "asap7" / "dp_u1" / "base"
+    live_src.mkdir(parents=True)
+    (live_src / "6_final.odb").write_bytes(b"live-odb-bytes")
+    src = tmp_path / "export_unit"
+    src.mkdir()                             # the export copy: exists, but swept empty
+    dst = tmp_path / "work" / "rec" / "u1"
+    u = dict(where="livehost:%s/signoff" % kit, element="u1")
+
+    monkeypatch.setattr(Q, "SSH", FAKE_SSH)
+    monkeypatch.setattr(Q, "_LIVE", {})
+    Q.push(str(src), str(dst), u)
+    assert (dst / "6_final.odb").read_bytes() == b"live-odb-bytes"
+    assert sorted(p.name for p in dst.iterdir()) == ["6_final.odb"]   # def/signoff: not on the live host either
+
+
+def test_push_prefers_local_over_live(tmp_path, monkeypatch):
+    """the live build host is a last resort for a given file: a local copy of THAT file is used first, never fetched
+    from the unit's build host when the export already has the bytes"""
+    kit = tmp_path / "lane1" / "gen" / "u1"
+    live_src = kit / "run" / "results" / "asap7" / "dp_u1" / "base"
+    live_src.mkdir(parents=True)
+    (live_src / "6_final.odb").write_bytes(b"WRONG: must not be fetched")
+    src = tmp_path / "export_unit"
+    src.mkdir()
+    (src / "6_final.odb").write_bytes(b"local-odb-bytes")
+    dst = tmp_path / "work" / "rec" / "u1"
+    u = dict(where="livehost:%s/signoff" % kit, element="u1")
+
+    calls = []
+    real_live_rel = Q.live_rel
+
+    def spy_live_rel(u, f):
+        calls.append(f)
+        return real_live_rel(u, f)
+
+    monkeypatch.setattr(Q, "SSH", FAKE_SSH)
+    monkeypatch.setattr(Q, "_LIVE", {})
+    monkeypatch.setattr(Q, "live_rel", spy_live_rel)
+    Q.push(str(src), str(dst), u)
+    assert (dst / "6_final.odb").read_bytes() == b"local-odb-bytes"
+    assert "6_final.odb" not in calls                  # local already had it: the live host is never asked for it
+
+
+def test_push_prefers_archive_over_live(tmp_path, monkeypatch):
+    """an ARCHIVE mirror copy (MDRC-CORES 12-07, this script's designed bulk-safe copy path) is still preferred over
+    the live build host, which is only a last resort when neither the export nor the archive has the bytes"""
+    kit = tmp_path / "lane1" / "gen" / "u1"
+    live_src = kit / "run" / "results" / "asap7" / "dp_u1" / "base"
+    live_src.mkdir(parents=True)
+    (live_src / "6_final.odb").write_bytes(b"WRONG: must not be fetched from the live host")
+    archive_root = tmp_path / "archive"
+    (archive_root / "s81" / "u1").mkdir(parents=True)
+    (archive_root / "s81" / "u1" / "6_final.odb").write_bytes(b"archive-odb-bytes")
+    src = tmp_path / "export" / "s81" / "u1"
+    src.mkdir(parents=True)                  # export dir exists, swept empty
+    dst = tmp_path / "work" / "rec" / "u1"
+    u = dict(where="livehost:%s/signoff" % kit, element="u1")
+
+    monkeypatch.setattr(Q, "SSH", FAKE_SSH)
+    monkeypatch.setattr(Q, "_LIVE", {})
+    monkeypatch.setattr(Q, "EXPORT", tmp_path / "export")
+    monkeypatch.setattr(Q, "ARCHIVE", "u@h:%s" % archive_root)
+    monkeypatch.setattr(Q, "_ARCHIVED", [{"s81/u1/6_final.odb"}])
+    Q.push(str(src), str(dst), u)
+    assert (dst / "6_final.odb").read_bytes() == b"archive-odb-bytes"

@@ -324,7 +324,7 @@ def test_store_hashes_are_cached(tmp_path, monkeypatch):
 
 def test_the_exact_offer_is_removed_after_the_run(tmp_path, monkeypatch):
     sent, pushed = [], []
-    monkeypatch.setattr(Q, "push", lambda s, d: pushed.append(d))
+    monkeypatch.setattr(Q, "push", lambda s, d, *a: pushed.append(d))
     monkeypatch.setattr(Q, "core_exports", lambda *a: {})
     monkeypatch.setattr(Q, "exact_offer", lambda *a: ([], {"ot_core__" + A: str(tmp_path)}))
     monkeypatch.setattr(Q, "note_tried", lambda *a: None)
