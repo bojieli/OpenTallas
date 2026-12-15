@@ -6027,3 +6027,5 @@
   2026-12-14 18:46:10 post-checkout flag=0 prev=d54ec238c253 new=d54ec238c253 user=ubuntu cwd=/home/ubuntu/coord cmd:[2889079 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-14 19:00 PST FLEET epyc8 disk 19:00 PST: 95% used, 417 GB free
 - 2026-12-14 19:00 PST FLEET epyc14 scratch2 free 174 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 19:10 PST FLEET epyc8 disk 19:10 PST: 95% used, 417 GB free
+- 2026-12-14 19:10 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
