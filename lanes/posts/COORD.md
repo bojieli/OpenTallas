@@ -6013,3 +6013,4 @@
 - 2026-12-14 18:19 PST FLEET ALERT epyc8 scratch2 free 25 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-14 18:20 PST FLEET epyc8 disk 18:20 PST: 100% used, 25 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 18:20 PST FLEET epyc14 scratch2 free 18 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 18:21 PST FLEET load table: 2026-12-15T02:21:03Z | intel2 25.08/112 822GB MemAvailable, disk 97% used | epyc7 34.43/96 770GB MemAvailable, disk 95% used | epyc8 22.13/96 794GB MemAvailable, disk 100% used | epyc9 48.00/96 743GB MemAvailable, disk 100% used | epyc10 15.10/96 944GB MemAvailable, disk 94% used | epyc13 31.79/96 854GB MemAvailable, disk 94% used | epyc14 5.98/96 946GB MemAvailable, disk 100% used | intel3 2.67/112 988GB MemAvailable, disk 100% used
