@@ -3531,3 +3531,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 7.8 h job 7.8 h: no new meaningful log line for 7.8 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 7.0 h job 7.0 h: no new meaningful log line for 7.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+- 2026-12-15 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 02:52 PST: 101 running jobs, PROGRESSING 86, PLATEAU 1, SLOW 5, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 33.1 h job 33.1 h: no new meaningful log line for 33.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 28.0 h job 28.0 h: no new meaningful log line for 28.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 27.9 h job 27.9 h: no new meaningful log line for 27.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 25.7 h job 25.7 h: no new meaningful log line for 25.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 11.5 h job 11.5 h: no new meaningful log line for 11.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv s2close.queue stage 9.5 h job 9.5 h: no new meaningful log line for 9.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 8.8 h job 8.8 h: no new meaningful log line for 8.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 8.4 h job 8.4 h: no new meaningful log line for 8.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: [INFO ORD-0030] Using 8 thread(s).
