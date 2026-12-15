@@ -162176,3 +162176,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-15 03:25 PST DIED [S81-SVC-DSDV-LANE] ot-run oth-ubuntu-2481985-1797299627 on civil-redfish: rc=21 after 34323 s, ended 11:25:47 env=wave+0, log /srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/dens_rs_t5/gen/svc_hi_dsdv_svc_rs__t5/launch_dens.log, cmd: --mem 64 --dir /srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/dens_rs_t5/gen/svc_hi_dsdv_svc_rs__t5 --hosts epyc10 --priority die -- env  | class=CANCEL cause=OT-RUN-EVIDENCE ./launch_dens.log: FAIL_route make exit 21: no make error line: tail make[1]: *** [Makefile:58 | evidence=./launch_dens.log: Terminated ./launch_dens.log: Terminated ./launch_dens.log: make[1]: *** [Makefile:585: do-5_1_grt] Terminated ./launch_dens.log: make: *** [Makefile:585: /work/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t5/base/5_1_grt.odb] Terminated ./launch_dens.log: OT_GRT_STOP grt_overflow: st
