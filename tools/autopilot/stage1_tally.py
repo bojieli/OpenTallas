@@ -674,21 +674,26 @@ def _patched_copy_drift(here):
         live = Path(os.environ.get(RT_CURRENT_ENV, RT_CURRENT_DEFAULT)).resolve(strict=True) / "tools" / "autopilot"
     except OSError:
         return ""
-    diffs = [n for n in PATCHED_TOOL_FILES if (here / n).is_file() and (live / n).is_file() and (here / n).read_bytes() != (live / n).read_bytes()]
+    read = lambda p: p.read_bytes() if p.is_file() else None          # a file missing on either side (renamed/relocated
+    diffs = [n for n in PATCHED_TOOL_FILES if read(here / n) != read(live / n)]  # upstream) is drift too, not "nothing to compare"
     if not diffs:
         return ""
     return "PATCHED COPY DRIFT: %s differ from rt/current (%s) -- this patched copy may be running tool code older or newer than the live release; verify before trusting a count from here" % (
         ", ".join(diffs), live.parent.parent)
 
 
-def _tools_line(here=None):
+def _tools_line(here=None, drift=None):
     """OPS-LANE 12-14 (COORD): the exact tool files that wrote this count; a hub-local patched copy carries its dir name.
-    OPS-LANE 12-15: also names any drift from rt/current (_patched_copy_drift), so a stale patched copy is visible every run."""
+    OPS-LANE 12-15: also names any drift from rt/current (_patched_copy_drift), so a stale patched copy is visible every
+    run.  `drift`: pass the value _write_locked already computed for PATCHED-COPY-DRIFT.tsv, so a patched copy's three
+    tool files are not re-read and re-compared against rt/current a second time every run; omit it (None) to compute it
+    here, e.g. for a standalone call."""
     import hashlib
     here = here or _here()
     shas = ", ".join("%s %s" % (n, hashlib.sha256((here / n).read_bytes()).hexdigest()[:16]) for n in PATCHED_TOOL_FILES if (here / n).is_file())
     root = here.parent.parent.name
-    drift = _patched_copy_drift(here)
+    if drift is None:
+        drift = _patched_copy_drift(here)
     return "%s; %s%s" % (("patched hub-local copy " + root) if "tools-patched" in str(here) else "release " + root, shas, (" -- " + drift) if drift else "")
 
 
@@ -704,7 +709,7 @@ def _label_extra(rows, unscanned):
     return "\n".join(out)
 
 
-def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None):
+def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None, unscanned=None, drift=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
@@ -730,7 +735,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None, viewable=None
                 sum(r["signed"] == "yes" and r["stage1"] == "yes" and tally_marks.db_gone(r) for r in act),
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), *tally_marks.drc_fail_alt(act), *tally_marks.drc_fail_line(act), tally_marks.strict_drc_text(act).rstrip(chr(10)), tally_marks.no_readback_count(act),
-                _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line())
+                _label_extra(rows, unscanned), " ".join("%s=%s" % kv for kv in hashes.items()), _tools_line(drift=drift))
 
 
 def held_note(lanes):
@@ -834,7 +839,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
                                                       time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes),
-                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes)) + tally_marks.provisional_waiver_line(lanes))
+                                                      explorer_split(rows, lanes), unscanned_by_die(rows, lanes), drift) + tally_marks.provisional_waiver_line(lanes))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
