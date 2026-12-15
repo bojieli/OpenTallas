@@ -163181,3 +163181,4 @@ intel3: ok
 - 2026-12-15 07:29 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
 - OPS-LANE 07:28 PST trend: intel3 scratch2 204962 MB.
 - 2026-12-15 07:29 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 193 GB, load 338.38 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-15 07:30 PST FLEET epyc8 disk 07:30 PST: 97% used, 258 GB free
