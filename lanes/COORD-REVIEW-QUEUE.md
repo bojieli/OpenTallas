@@ -161144,3 +161144,10 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:50 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 21:50 PST FLEET epyc8 disk 21:50 PST: 95% used, 383 GB free
 - 2026-12-14 21:50 PST FLEET epyc14 scratch2 free 157 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 21:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-14 21:52 PST: 72 running jobs, PROGRESSING 54, PLATEAU 0, SLOW 12, NO-PROGRESS 6, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 117.6 h job 117.6 h: no new meaningful log line for 117.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 28.1 h job 28.1 h: no new meaningful log line for 28.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 23.0 h job 23.0 h: no new meaningful log line for 23.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 22.9 h job 22.9 h: no new meaningful log line for 22.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 20.7 h job 20.7 h: no new meaningful log line for 20.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
