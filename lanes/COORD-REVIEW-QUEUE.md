@@ -161747,3 +161747,4 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command run dir
   epyc14 | 842 / 1007 | 155 | 30.73 / 96 | ? / ? | -
   intel3 | 790 / 1007 | 1057 | 70.41 / 112 | ? / ? | -
   intel2 | 753 / 1007 | 288 | 26.69 / 112 | ? / ? | -
+- 2026-12-15 01:05 PST HOST-REPORT 2026-12-15 01:05 | tolera L33.68/112 units0 free289G | loved- L30.82/96 units17 free353G | outgoi L48.10/96 units23 free375G | renewe L30.74/96 units32 free105G | civil- L16.37/96 units9 free384G | mighty L11.54/96 units13 free412G | exact- L31.02/96 units6 free156G | helped L67.16/112 units34 free1058G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
