@@ -160068,3 +160068,5 @@ Next: finish admission_tools (watching PID 868933 by exact PID), promote rt/curr
   intel3 | 988 / 1007 | 0 | 4.55 / 112 | ? / ? | -
   intel2 | 809 / 1007 | 91 | 24.49 / 112 | ? / ? | -
 - 2026-12-14 17:10 PST FLEET epyc8 disk 17:10 PST: 100% used, 21 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 17:10 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 17:10 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
