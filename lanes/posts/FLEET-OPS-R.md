@@ -4212,3 +4212,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-14 17:22 PST STATE tools sync recovered after 419 min (rt/current f50872147635)
 - 2026-12-14 17:41 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 59 GB, falling 9 GB/h, floor 50 GB in 1.0 h (state 2, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 10 GB/h; KV-PC 4 GB/h; COL-CREDIT 2 GB/h; PC-REBUILD 2 GB/h; S81-LANE 1 GB/h AUTO-RETIRE rc 0: df before: 55G / df after: 55G; deleted 0,  (cron disk_rate.py; read-only)
 - 2026-12-14 17:53 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 58 GB, falling 9 GB/h, floor 50 GB in 0.8 h (state 3, was 2) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 10 GB/h; KV-PC 4 GB/h; PC-REBUILD 2 GB/h; COL-CREDIT 2 GB/h; S81-LANE 1 GB/h AUTO-RETIRE rc 0: df before: 54G / df after: 54G; deleted 0,  ALERT top writer lane S81-DISPATCH (/srv/opentallas-scratch2/claude/S81-DISPATCH, 10 GB written in the last hour): no new admission under it on epyc9 until space recovers; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-14 18:00 PST FLEET HOSTS TABLE 2026-12-14 18:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 826 / 1007 | 458 | 32.23 / 96 | ? / ? | -
+  epyc8 | 803 / 1007 | 28 | 23.55 / 96 | ? / ? | -
+  epyc9 | 756 / 1007 | 53 | 46.30 / 96 | ? / ? | -
+  epyc10 | 970 / 1007 | 473 | 6.33 / 96 | ? / ? | -
+  epyc13 | 902 / 1007 | 475 | 8.86 / 96 | ? / ? | -
+  epyc14 | 940 / 1007 | 8 | 6.07 / 96 | ? / ? | -
+  intel3 | 988 / 1007 | 0 | 4.54 / 112 | ? / ? | -
+  intel2 | 822 / 1007 | 114 | 20.75 / 112 | ? / ? | -

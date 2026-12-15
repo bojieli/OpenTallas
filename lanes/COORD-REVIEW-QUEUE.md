@@ -160271,3 +160271,13 @@ Next: confirm w517_n_200 reaches state=done + INDEX row on the next pass; otherw
   STATUS at post time: running, past floorplan+PDN+place_pins (log confirms PLACED lines for all 6 insts + matching I/O HPWL), now in global_route with 50 allowed iterations instead of 3. No ETA: uncapped iterations means duration is genuinely unknown; expect somewhere above Full7's 7h20m, bounded by the new 48h docker guard. Will not force-kill a progressing job; will check back rather than restart.
   STILL NOT COUNTED either way: even a clean pass here is an EXAMPLE/method proof per owner's E33 ruling, not a routed unit, and does not by itself move the Dec 31 STAGE-1 ROUTED tally for the ~170 waiting column types. OPEN QUESTION FOR OWNER/COORD: if armK (or any future arm) produces a real 0-short, PG-passing merged column, does the 1.8x slot-growth needed for a seam-merged column count toward STAGE-1 ROUTED, or does it stay example-only until a separate slot-growth-counting decision is made? Without that answer, closing the seam-merge proof does not by itself unblock the 12 counted + 13 template + ~170 waiting column types' STAGE-1 credit; it only tells us whether the geometry can be made to route at all.
   Next check on armK: read epyc10:/srv/opentallas-scratch2/claude/COL-CREDIT/seam/armK/out/{route.log,congestion.rpt,shorts.json,pg.json} once global_route/detailed_route print a result; if it fails again, the congestion.rpt iteration trace plus the shorts breakdown will say whether it's the same seam congestion (needs a real floorplan/PDN redesign beyond this fix) or something new.
+- 2026-12-14 18:00 PST FLEET HOSTS TABLE 2026-12-14 18:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 826 / 1007 | 458 | 32.23 / 96 | ? / ? | -
+  epyc8 | 803 / 1007 | 28 | 23.55 / 96 | ? / ? | -
+  epyc9 | 756 / 1007 | 53 | 46.30 / 96 | ? / ? | -
+  epyc10 | 970 / 1007 | 473 | 6.33 / 96 | ? / ? | -
+  epyc13 | 902 / 1007 | 475 | 8.86 / 96 | ? / ? | -
+  epyc14 | 940 / 1007 | 8 | 6.07 / 96 | ? / ? | -
+  intel3 | 988 / 1007 | 0 | 4.54 / 112 | ? / ? | -
+  intel2 | 822 / 1007 | 114 | 20.75 / 112 | ? / ? | -
