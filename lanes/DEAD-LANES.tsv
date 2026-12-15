@@ -2282,7 +2282,6 @@ S81-KVLEAF-SPLIT	S81		-	2026-12-13 04:20	dead	COORD	no heartbeat, no recent post
 S81-KVLEAF-T2-ARCH-R2	S81		-	2026-11-24 07:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVLEAF-T2-ARCH	S81		-	2026-11-27 04:07	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-KVTC-PINS	S81		-	2026-11-25 17:51	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-LANE	S81		-	2026-12-14 23:19	idle	COORD	no unit or container running, last post 2026-12-14 23:19 (under 24 h): wake or replace if work is expected
 S81-LANEROWS	S81		-	2026-12-09 18:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LAUNCHALL	S81		-	2026-11-30 00:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-LEAF-CLASS-1730	S81		-	2026-11-20 21:23	dead	COORD	no heartbeat, no recent post, no running unit or container
