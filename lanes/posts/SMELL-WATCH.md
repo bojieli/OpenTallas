@@ -7068,3 +7068,6 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-14 14:46 PST SMELL [SMELL-WATCH -> NOPROG-FLOW-RESUME; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v12e PLACE-GP: WNS -752.4 ps, TNS -25008, 54 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v12e/work/gen__s2r1/kv3_pv_v12e/vis_review/place-gp-1214-1445PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-14 16:00 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-LANE, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5ne epyc14 oth-ubuntu-2152037-1797269288: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-14 17:00 PST PLATEAU-REPAIR [SMELL-WATCH -> PLACE-KV, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel3 oth-ubuntu-411643-1797140021: DRT plateau at 9 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] PLACE-KV -> KV-LANE (stood down; chain PLACE-KV > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)

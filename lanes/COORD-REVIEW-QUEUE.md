@@ -160016,3 +160016,7 @@ RE-MEASURED off hub ~/coord/lanes/BLOCKERS.tsv + lanes/GAP-AUDIT/GAP-UNITS.tsv (
 - Net read: with rs__t3's widen arm now also dead (above), 0 of 11 units in this class have cleared today; 1 of 11 (rs__t3) got a real physical attempt and failed again; the other 10 are unchanged/idle. I am not launching new arms on the other 10 in this post; will pick one in a follow-up once I confirm host admission (epyc13/epyc7 memory) and whether F2-DSDV-FABLE still owns c1x__t7 (per 12-12 23:30 PST note, I do not duplicate their units).
 - 2026-12-14 17:00 PST FLEET epyc8 disk 17:00 PST: 100% used, 22 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 17:00 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 17:00 PST trend: epyc10 scratch2 487115 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 17:00 PST PLATEAU-REPAIR [SMELL-WATCH -> PLACE-KV, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel3 oth-ubuntu-411643-1797140021: DRT plateau at 9 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] PLACE-KV -> KV-LANE (stood down; chain PLACE-KV > KV-LANE)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
