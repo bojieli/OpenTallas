@@ -106,6 +106,19 @@ def test_cancel_and_unknown():
     assert not F.is_tool_failure("", 1) and F.is_tool_failure("ModuleNotFoundError: x", 1)
 
 
+def test_deliberate_grt_stop_beats_the_generic_mem_kill_rule():
+    # FLOW-RESUME 12-14: grt183_make.sh's own gstop ("OT_GRT_STOP ...: stage rc N -> 21 (no re-run)") is a policy-correct
+    # stop, not a memory kill - even when the line itself carries a stage rc of 137, or the outer container also exits
+    # 137.  Before this rule, tier 3's generic "make exit 137" / "\brc[ =]+137\b" pattern won and the watchdog tried to
+    # auto-resume a deliberately-stopped kit.
+    v = F.classify("OT_GRT_STOP noconverge: stage rc 137 -> 21 (no re-run)", 137)
+    assert (v.origin, v.cls, v.fix, v.auto, v.resume) == ("cancel", "manual-cancel", "none", False, False)
+    v = F.classify("[INFO DRT-0195] congested\nOT_GRT_STOP drt_no_progress: stage rc 143 -> 21 (no re-run)\nmake: *** [do-5_2_route] Error 247", 137)
+    assert (v.origin, v.cls) == ("cancel", "manual-cancel")
+    v = F.classify("OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=leaf__t1 rule=r1 overflow=1294 hot=M9; (OVERFLOW-STOP)", 137)
+    assert (v.origin, v.cls, v.resume) == ("cancel", "manual-cancel", False)
+
+
 def test_admission_chatter_is_not_evidence():
     assert c("ot-run: waiting for memory: no host admits 48 GB now\nPLACE-SETUP-STOP", 1)[0] == "design"
 

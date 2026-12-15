@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -108,6 +109,42 @@ def test_prepare_heals_archives_marks_writes_the_ledger_and_is_bounded(monkeypat
         rc, r = FR.prepare(str(K), "route", "", 6, start="cts", auto=False, why="LANE X")
         assert rc == 0 and (K / ".resume_from").read_text() == "cts\n" and FR.ledger(str(K))[-1]["auto"] is False
         assert KR.auto_write(str(K), "route")["start"] == "cts"
+    finally:
+        shutil.rmtree(d)
+
+
+def test_command_runner_defaults_to_the_kit_dir_not_the_lane_dir():
+    # FLOW-RESUME crash repro (epyc13 S81-SVC-DSDV-LANE/widen1_rs__t3, 2026-12-14): "bash: /srv/.../S81-SVC-DSDV-LANE/
+    # run_kit.sh: No such file or directory".  A hand-built lane kit's run_kit.sh lives inside the kit dir itself; the
+    # lane dir one level up (os.path.dirname(K), the old default) never has one.
+    d = tempfile.mkdtemp()
+    try:
+        lane = Path(d) / "S81-SVC-DSDV-LANE"
+        K = lane / "widen1_rs__t3"
+        K.mkdir(parents=True)
+        (K / "run_kit.sh").write_text("#!/bin/bash\necho ran-kit-runner\n")
+        os.chmod(str(K / "run_kit.sh"), 0o755)
+        assert not (lane / "run_kit.sh").exists()                            # the exact condition that crashed: nothing one level up
+        cmd = FR.command(str(K), {"goal": "route", "mode": "runner"}, mem=48, threads=8)
+        assert cmd == ["bash", str(K / "run_kit.sh"), str(K), "route", "48", "8"]
+        r = subprocess.run(cmd[:2], capture_output=True, text=True)
+        assert r.returncode == 0 and "ran-kit-runner" in r.stdout           # the old path would have failed: No such file or directory
+    finally:
+        shutil.rmtree(d)
+
+
+def test_command_runner_falls_back_to_the_parent_dir_for_a_kit_wave_shared_runner():
+    # kit-wave / private-spec layout (gen_phys.py --out W/gen writes ONE W/gen/run_kit.sh beside several W/gen/<type>
+    # kit dirs; kit_wave.py: "K = f'{W}/gen/{T}'... runner W/gen/run_kit.sh").  No run_kit.sh inside the kit itself:
+    # the parent-dir fallback must still be used so this layout keeps resuming after the dirname(K) bug is fixed.
+    d = tempfile.mkdtemp()
+    try:
+        gen = Path(d) / "wave-work" / "gen"
+        K = gen / "leaf__t1"
+        K.mkdir(parents=True)
+        (gen / "run_kit.sh").write_text("#!/bin/bash\necho ran-wave-runner\n")
+        cmd = FR.command(str(K), {"goal": "route", "mode": "runner"}, mem=48, threads=8)
+        assert cmd[:2] == ["bash", str(gen / "run_kit.sh")]
     finally:
         shutil.rmtree(d)
 

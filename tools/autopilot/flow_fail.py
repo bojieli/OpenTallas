@@ -78,7 +78,11 @@ RULES = (
      r"ot-run: \S+ skipped: no /|ot-run: NEEDS: \S+ lacks /|HELPER_MISSING|TREE-COW REFUSED|SPILL not possible: absolute symlink|lacks the (?:kit|tree|input)"),
     (1, "admission", I, "retry", True, r"REBALANCE: not admitted|LOAD SPILL not possible|ot-run: \S+ +admits +\d+ GB \(avail"),
     (1, "state-not-death", C, "none", False, r"WAIT-PLAN-VISUAL|WAIT-VISUAL|WAIT-FORM|ROW-GATE NOT-READY|STOP_REPUB"),
-    (1, "manual-cancel", C, "none", False, r"OT-RUN-CANCEL reason=(?:hang|design|manual)|KW_STAGE_CANCELLED|QUEUE-CANCELLED|\bSUPERSEDED\b|WITHDRAW-REQUESTED"),
+    (1, "manual-cancel", C, "none", False,
+     r"OT-RUN-CANCEL reason=(?:hang|design|manual)|KW_STAGE_CANCELLED|QUEUE-CANCELLED|\bSUPERSEDED\b|WITHDRAW-REQUESTED"
+     # FLOW-RESUME 12-14: the project's own deliberate-stop markers (grt183_make.sh gstop, failfast_rules.py OVERFLOW-STOP) - a policy-correct
+     # stop, not a memory kill, even when the outer container also exits 137; must win over tier 3's generic mem-kill rc/signal match
+     r"|OT_GRT_STOP \S+: stage rc -?\d+ -> \d+ \(no re-run\)|OT_GRT_OVERFLOW_ABORT\b"),
     # ---- tier 2: measured design verdicts
     (2, "timing", D, "none", False,
      r"PLACE-SETUP-STOP|SETUP_TRIAGE|OT_HOLD_GATE FAIL|FF structural hold gate|pre-route insertion gate|setup_tt[= ]+FAIL|hold_ff[= ]+FAIL"

@@ -310,7 +310,17 @@ def _append(K, rec):
 def command(K, d, runner=None, mem=48, threads=8):
     """the command a controller launches through ot-run for a prepared plan"""
     K = os.path.abspath(K)
-    runner = runner or os.path.join(os.path.dirname(K), "run_kit.sh")
+    if runner is None:
+        # FLOW-RESUME crash (epyc13 S81-SVC-DSDV-LANE/widen1_rs__t3, 2026-12-14): a hand-built / lane kit carries its own
+        # run_kit.sh inside the kit dir itself; os.path.dirname(K) is the LANE dir one level up and has none there, so
+        # bash was pointed at a script that was never generated ("No such file or directory").  Prefer the kit's own
+        # runner; fall back to the parent dir only for the kit-wave / private-spec layout (gen_phys.py --out W/gen
+        # writes ONE shared W/gen/run_kit.sh beside several W/gen/<type> kit dirs: kit.parent, not the kit itself).
+        runner = os.path.join(K, "run_kit.sh")
+        if not os.path.isfile(runner):
+            parent_runner = os.path.join(os.path.dirname(K), "run_kit.sh")
+            if os.path.isfile(parent_runner):
+                runner = parent_runner
     goal = d["goal"] if d["goal"] != "auto" else "route"
     mem = d.get("mem_gb") or mem
     if d["mode"] == "signoff-only":
