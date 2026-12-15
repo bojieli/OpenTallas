@@ -162434,3 +162434,13 @@ re-measurement).
 ---
 *R67, Sonnet 5, read-only. Nothing started, stopped, deleted or edited besides this file.*
 - 2026-12-15 04:05 PST HOST-REPORT 2026-12-15 04:05 | tolera L47.89/112 units0 free273G | loved- L45.48/96 units15 free312G | outgoi L42.31/96 units24 free325G | renewe L46.81/96 units30 free85G | civil- L22.08/96 units9 free363G | mighty L5.30/96 units8 free412G | exact- L17.29/96 units5 free119G | helped L170.20/112 units67 free646G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 04:05 PST FLEET HOSTS TABLE 2026-12-15 04:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 627 / 1007 | 311 | 45.45 / 96 | ? / ? | -
+  epyc8 | 658 / 1007 | 324 | 42.85 / 96 | ? / ? | -
+  epyc9 | 742 / 1007 | 84 | 42.96 / 96 | ? / ? | -
+  epyc10 | 796 / 1007 | 362 | 21.97 / 96 | ? / ? | -
+  epyc13 | 973 / 1007 | 411 | 4.82 / 96 | ? / ? | -
+  epyc14 | 915 / 1007 | 118 | 17.28 / 96 | ? / ? | -
+  intel3 | 487 / 1007 | 643 | 171.34 / 112 | ? / ? | -
+  intel2 | 668 / 1007 | 272 | 49.64 / 112 | ? / ? | -
