@@ -182,6 +182,45 @@ proc ot_clk_dump {path {tag ""} {nets_file ""}} {
     [expr {([clock milliseconds] - $t0) / 1000.0}]]
 }
 
+# Shared trip-wire budget for every odb::dbWireDecoder loop in this tool family. Called
+# directly by ot_clk_wire_ops below and by tools/die_plan/seam_tip_final.tcl's
+# ot_seam_tip_scan (which already unconditionally sources this file). The other sibling
+# loops keep their own copy of the same formula/override instead of calling this proc,
+# because each is staged into its kit's work directory without a reliably co-located
+# copy of this file at a stable relative path:
+#   - tools/die_plan/core_clock_overpass_audit.tcl is staged as a standalone text blob
+#     (core_clock_overpass.py's stage_clock_overpass copies only its own source text,
+#     no sibling files);
+#   - tools/die_plan/post_route_drv/prd_clock_inventory.tcl has two real staging paths
+#     (prd_mk.sh; eco_loop.py's ECO_TOOL_FILES bundle) that place this file at
+#     inconsistent relative locations to it (flat sibling vs. one directory up);
+#   - tools/physloop/actions/eco_reroute.tcl only ever has a staged per-kit copy of this
+#     file at a runtime path ($out/clk_freeze.tcl), and some of its modes call wire_walk
+#     before that staged copy even exists.
+# Keeping the cap value/override name identical everywhere (checked by
+# tools/die_plan/test_wire_decode_stuck_guard.py) gets the real benefit of
+# consolidation -- no drift -- without adding an unvalidatable cross-file dependency to
+# any of those three.
+#
+# Defense in depth alongside each caller's own unrecognized-op rejection: bound how many
+# ops a single wire's decode can take before it must have reached END_DECODE. This is a
+# correctness trip-wire for the proven HEAD-DRC-A class of defect (a decode that never
+# reaches END_DECODE), not a build/simulation time or capacity budget under AGENTS.md's
+# costly-build resource policy -- one net's wire decode is an in-memory traversal of an
+# already-routed, already-encoded op stream, not a scheduled build or simulation. Per
+# that policy, "any protective bound must be justified by actual ... capacity, not
+# copied from a small pilot": [$w length] (already used elsewhere in this file, e.g.
+# ot_clk_wire_tokens) is THIS wire's own already-materialized raw opcode count, which a
+# correctly-terminating decode cannot exceed -- so the cap is self-calibrated per wire,
+# not a guessed global constant. The +16/1000-floor margin covers END_DECODE's own slot
+# and any one-off lookahead (e.g. the optional RULE op ot_clk_wire_ops below consumes via
+# an extra `next`). OT_WIRE_DECODE_MAX_OPS (absolute, not a multiplier) overrides it for
+# test determinism (see tools/die_plan/test_wire_decode_stuck_guard.py).
+proc ot_wire_decode_max_ops {w} {
+  if {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)]} { return $::env(OT_WIRE_DECODE_MAX_OPS) }
+  return [expr {max(1000, [$w length] + 16)}]
+}
+
 # decode one net's wire into an encoder op list (wire type forced FIXED); [] when the net has no wire
 proc ot_clk_wire_ops {net} {
   set w [$net getWire]
@@ -190,22 +229,7 @@ proc ot_clk_wire_ops {net} {
   set dec [odb::dbWireDecoder]
   $dec begin $w
   set END $odb::dbWireDecoder_END_DECODE
-  # Defense in depth alongside the `default` error below: bound how many ops a single
-  # wire's decode can take before it must have reached END_DECODE. This is a correctness
-  # trip-wire for the proven HEAD-DRC-A class of defect (a decode that never reaches
-  # END_DECODE), not a build/simulation time or capacity budget under AGENTS.md's
-  # costly-build resource policy -- one net's wire decode is an in-memory traversal of
-  # an already-routed, already-encoded op stream, not a scheduled build or simulation.
-  # Per that policy, "any protective bound must be justified by actual ... capacity, not
-  # copied from a small pilot": [$w length] (already used elsewhere in this file, e.g.
-  # ot_clk_wire_tokens) is THIS wire's own already-materialized raw opcode count, which a
-  # correctly-terminating decode cannot exceed -- so the cap is self-calibrated per wire,
-  # not a guessed global constant. The +16/1000-floor margin covers END_DECODE's own slot
-  # and any one-off lookahead (e.g. the optional RULE op consumed via an extra `next`
-  # below). All five odb::dbWireDecoder loops in this tool family share the same
-  # OT_WIRE_DECODE_MAX_OPS override (absolute, not a multiplier) for test determinism
-  # (see tools/die_plan/test_wire_decode_stuck_guard.py).
-  set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$w length] + 16)}]
+  set max_ops [ot_wire_decode_max_ops $w]
   set ot_clk_wire_ops_iters 0
   while {1} {
     incr ot_clk_wire_ops_iters

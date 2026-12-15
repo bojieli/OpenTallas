@@ -13,10 +13,13 @@ proc ot_prd_inventory_wire_top {wire} {
   # Defense in depth: an unrecognized decode op is rejected immediately by the switch's
   # default case below. This cap additionally bounds any other way a wire's decode could
   # fail to reach END_DECODE. A correctness trip-wire, not a build/sim budget -- see the
-  # rationale in tools/die_plan/clk_freeze.tcl's ot_clk_wire_ops. [$wire length]
-  # self-calibrates the cap to this wire's own already-materialized size (not a guessed
-  # global constant); OT_WIRE_DECODE_MAX_OPS is shared by every odb::dbWireDecoder loop
-  # in this tool family.
+  # fuller rationale in tools/die_plan/clk_freeze.tcl's ot_wire_decode_max_ops. [$wire
+  # length] self-calibrates the cap to this wire's own already-materialized size (not a
+  # guessed global constant); OT_WIRE_DECODE_MAX_OPS is the one override name shared by
+  # every odb::dbWireDecoder loop in this tool family. NOT calling ot_wire_decode_max_ops
+  # directly: this file's two real staging paths (prd_mk.sh vs. eco_loop.py's
+  # ECO_TOOL_FILES bundle) place clk_freeze.tcl at inconsistent relative locations to it
+  # (flat sibling vs. one directory up), so no single `source`-relative path is safe here.
   set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$wire length] + 16)}]
   try {
     $decoder begin $wire
