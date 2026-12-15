@@ -601,7 +601,7 @@ S81	dsdv_slice_lepw_mu_LP__t2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG
 S81	dsdv_slice_lepw_mus_LP__t2	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG,NARROW-CHANNEL	S81-DSDV	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_kv_leaf__t1	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_kv_leaf__t4	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
-S81	ot_s81sl_kv_leaf__t5	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
+S81	ot_s81sl_kv_leaf__t5	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	PLACE-S81-SVC	re-route	replacement layout of the block (owner of the type)	signed
 S81	ot_s81sl_leaf__t10	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t15	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
 S81	ot_s81sl_leaf__t16	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG	S81-WIDEN-BIND	re-route	replacement layout of the block (owner of the type)	routed
@@ -960,7 +960,7 @@ S81	dsdv_slice_lepe_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step
 S81	dsdv_slice_lepe_nh_mus_LP__t1	router-DRC>0	router DRC 4	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepw_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepw_mus_LP__t2	router-DRC>0	router DRC 8	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
-S81	ot_s81sl_kv_leaf__t5	router-DRC>0	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
+S81	ot_s81sl_kv_leaf__t5	router-DRC>0	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	PLACE-S81-SVC	ECO	route-step or fresh check_drc violations to repair	signed
 S81	ot_s81sl_leaf__t16	router-DRC>0	router DRC 3	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t25__cl55642d17	router-DRC>0	fresh bare check_drc 594 markers on database 1ed7b1db553d (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed
 S81	ot_s81sl_leaf__t33	router-DRC>0	router DRC 74	S81-WIDEN-BIND	ECO	route-step or fresh check_drc violations to repair	routed

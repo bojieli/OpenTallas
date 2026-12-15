@@ -1001,3 +1001,4 @@
 2026-12-15 01:19 run 1215011948-e36d09fd	KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
 2026-12-15 01:19 run 1215011948-e36d09fd	KV	kv3_pc_v1__cl7f648944__r8e08b358d	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
 2026-12-15 01:19 run 1215011948-e36d09fd	KV	kv3_pc_v1__cl7f648944__r8e7d31598	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-15 01:40 run 1215014055-63157036	S81	ot_s81sl_kv_leaf__t5	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 9caefad63bc5
