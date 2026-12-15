@@ -162907,3 +162907,4 @@ intel3: ok
 - OPS-LANE 07:03 PST trend: intel3 scratch2 232069 MB.
 - 2026-12-15 07:05 PST HOST-REPORT 2026-12-15 07:05 | tolera L18.65/112 units0 free244G | loved- L22.24/96 units14 free264G | outgoi L71.37/96 units26 free265G | renewe L44.81/96 units33 free42G | civil- L17.41/96 units6 free354G | mighty L4.82/96 units8 free422G | exact- L2.81/96 units3 free98G | helped L340.02/112 units100 free226G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - OPS-LANE 07:05 PST trend: epyc10 scratch2 361617 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
