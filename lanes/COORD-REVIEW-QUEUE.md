@@ -161352,3 +161352,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 22:50 PST AUTO-EXPORT qwen_kvsys/kv3_pc__cl5a95b461__r882954158 (spool epyc9:/srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1__s2r1/kv3_pc__cl5a95b461__r882954158/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc__cl5a95b461__r882954158__ax_b780680cc9 (full record rtx-pro, metadata+display AGIdock), ODB sha b780680cc950, record bea62592b485, TT None FF None, INDEX rows on both
 - 2026-12-14 22:50 PST FLEET epyc8 disk 22:50 PST: 95% used, 373 GB free
 - 2026-12-14 22:50 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 22:50 PST trend: intel3 scratch2 1366470 MB.
