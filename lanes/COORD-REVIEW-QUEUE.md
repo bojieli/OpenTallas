@@ -163341,3 +163341,4 @@ intel3: ok
 - 2026-12-15 09:00 PST FLEET epyc8 disk 09:00 PST: 97% used, 255 GB free
 - 2026-12-15 09:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 09:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 29 GB, falling 2 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): S81-SERDES-1207 7 GB/h units oth-ubuntu-1590803-1797172759,oth-ubuntu-2633315-1797302177; KV-HG-REBUILD 5 GB/h units oth-ubuntu-3758206-1797183070; moved 1 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 09:02 PST trend: epyc10 scratch2 347420 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
