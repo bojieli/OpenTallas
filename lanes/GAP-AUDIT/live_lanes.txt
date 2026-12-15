@@ -1,6 +1,5 @@
 # generated from lanes/LIVE-LANES.tsv (status live, post under 3 h old) before each gap_run; do not edit
 ATTEND
-AUTO-CLOSE
 AUTO-CLOSE2
 COL-CREDIT
 COORD
