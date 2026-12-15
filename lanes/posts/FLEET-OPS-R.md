@@ -4423,3 +4423,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-15 08:05 PST HOST-REPORT 2026-12-15 08:05 | tolera L23.51/112 units0 free225G | loved- L43.14/96 units15 free247G | outgoi L73.06/96 units25 free256G | renewe L27.02/96 units29 free41G | civil- L15.25/96 units6 free352G | mighty L4.51/96 units8 free422G | exact- L3.68/96 units3 free98G | helped L363.75/112 units95 free157G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-15 08:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-15 09:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 29 GB, falling 2 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): S81-SERDES-1207 7 GB/h units oth-ubuntu-1590803-1797172759,oth-ubuntu-2633315-1797302177; KV-HG-REBUILD 5 GB/h units oth-ubuntu-3758206-1797183070; moved 1 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-15 09:03 PST FLEET HOSTS TABLE 2026-12-15 09:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 615 / 1007 | 242 | 39.19 / 96 | ? / ? | -
+  epyc8 | 525 / 1007 | 250 | 61.72 / 96 | ? / ? | -
+  epyc9 | 813 / 1007 | 41 | 33.44 / 96 | ? / ? | -
+  epyc10 | 875 / 1007 | 339 | 15.34 / 96 | ? / ? | -
+  epyc13 | 935 / 1007 | 421 | 5.56 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.39 / 96 | ? / ? | -
+  intel3 | 53 / 1007 | 104 | 355.69 / 112 | ? / ? | MEM<100GB
+  intel2 | 862 / 1007 | 221 | 21.87 / 112 | ? / ? | -
