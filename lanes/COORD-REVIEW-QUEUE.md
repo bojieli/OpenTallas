@@ -162534,3 +162534,4 @@ intel3: ok
 - OPS-LANE 04:28 PST trend: epyc10 scratch2 370563 MB (floor 50 GB), epyc14 scratch2 118095 MB (floor 150 GB).
 - 2026-12-15 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 310 GB free
 - 2026-12-15 04:30 PST FLEET epyc14 scratch2 free 116 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 04:30 PST FLEET load table: 2026-12-15T12:30:14Z | intel2 48.83/112 678GB MemAvailable, disk 93% used | epyc7 45.04/96 606GB MemAvailable, disk 96% used | epyc8 34.53/96 642GB MemAvailable, disk 96% used | epyc9 44.32/96 762GB MemAvailable, disk 99% used | epyc10 17.94/96 781GB MemAvailable, disk 96% used | epyc13 5.47/96 973GB MemAvailable, disk 95% used | epyc14 30.76/96 869GB MemAvailable, disk 99% used | intel3 190.65/112 412GB MemAvailable, disk 83% used
