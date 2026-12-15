@@ -160527,3 +160527,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
+- OPS-LANE 18:25 PST epyc13 canary 256 MB dsync: 2.505501001 s
