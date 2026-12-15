@@ -1,6 +1,7 @@
 lane	die	classes	agent	last_post	status	integrator	evidence
 KV-PC-STRUCT	KV	KV PC structure	-	2026-12-06 07:15	dead	COORD	no heartbeat, no recent post, no running unit or container
 VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-06 10:40	dead	COORD	no heartbeat, no recent post, no running unit or container
+AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-15 06:15	idle	COORD	no unit or container running, last post 2026-12-15 06:15 (under 24 h): wake or replace if work is expected
 CODEX2-HEADDIE			-	2026-12-06 21:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX2-LEAF74			-	2026-12-06 09:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX2-QCSUC			-	2026-12-07 01:23	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2121,6 +2122,7 @@ REVIEW-R67-1215			-	2026-12-15 01:07	idle	COORD	no unit or container running, la
 REVIEW-R68-1215			-	2026-12-15 06:05	idle	COORD	no unit or container running, last post 2026-12-15 06:05 (under 24 h): wake or replace if work is expected
 REVIEW-R69-1215			-	2026-12-15 03:19	idle	COORD	no unit or container running, last post 2026-12-15 03:19 (under 24 h): wake or replace if work is expected
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R70-1215			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R9-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-SVCR			-	2026-12-06 02:02	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2232,6 +2234,7 @@ S81-DSDV-EXEC	S81		-	2026-12-14 00:05	dead	COORD	no heartbeat, no recent post, n
 S81-DSDV-LANE	S81		-	2026-12-13 16:25	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-PUSH-B	S81		-	2026-12-15 03:48	idle	COORD	no unit or container running, last post 2026-12-15 03:48 (under 24 h): wake or replace if work is expected
 S81-DSDV-PUSH-C	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-DSDV-PUSH	S81		-	2026-12-15 06:12	idle	COORD	no unit or container running, last post 2026-12-15 06:12 (under 24 h): wake or replace if work is expected
 S81-DSDV-REBUILD	S81		-	2026-12-12 09:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-REP	S81		-	2026-12-05 03:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-REVIVE	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
