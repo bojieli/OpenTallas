@@ -1,5 +1,5 @@
-# UNIT-FAIL 2026-12-14 17:25:01 (hourly; failed systemd user/system units per live host)
-intel2: ot-autoclean.service
+# UNIT-FAIL 2026-12-14 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
 epyc7: ok
 epyc8: ok
 epyc9: ok
