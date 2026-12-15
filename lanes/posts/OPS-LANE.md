@@ -3890,3 +3890,6 @@ PICKUP: new session, prior context lost locally (not a hub issue, per the briefi
 Next: finish admission_tools (watching PID 868933 by exact PID), promote rt/current once >=100G free and confirm it carries the auto_export supersede-die code (commit range through d5886fe74ad / merge f50872147635), test --list-only for w517_n_200 against record e41f1d4f/ee80414b94 before any real enqueue, report back.
 - OPS-LANE 17:10 PST trend: epyc10 scratch2 487041 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 17:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:14 PST epyc13 canary 256 MB dsync: 1.326948609 s
+- OPS-LANE 17:15 PST trend: epyc10 scratch2 486997 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 17:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
