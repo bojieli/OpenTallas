@@ -6,6 +6,11 @@ proc ot_clock_overpass_layer_level {layer} {
   if {![regexp {^M([0-9]+)$} $name -> level]} {error "OT_CLOCK_OVERPASS_AUDIT unknown routing layer $name"}
   return $level
 }
+# Defense in depth: an unrecognized decode op is rejected immediately by the switch's
+# default case below. This cap additionally bounds any other way a wire's decode could
+# fail to reach END_DECODE (e.g. a future/unknown op the default case is updated to
+# tolerate but that still never terminates). Override via env for test determinism.
+set ot_co_max_wire_ops [expr {[info exists ::env(OT_CO_MAX_WIRE_OPS)] ? $::env(OT_CO_MAX_WIRE_OPS) : 1000000}]
 set ot_co_bad {}; set ot_co_clock6 0; set ot_co_routed 0
 foreach net [[ord::get_db_block] getNets] {
   set type [$net getSigType]
@@ -15,7 +20,12 @@ foreach net [[ord::get_db_block] getNets] {
   incr ot_co_routed
   set decoder [odb::dbWireDecoder]; $decoder begin $wire
   set top 0
+  set ot_co_ops 0
   while {1} {
+    incr ot_co_ops
+    if {$ot_co_ops > $ot_co_max_wire_ops} {
+      error "OT_CLOCK_OVERPASS_AUDIT wire decode of [$net getName] did not reach END_DECODE after $ot_co_max_wire_ops ops; stuck decode loop"
+    }
     set op [$decoder next]
     if {$op == $odb::dbWireDecoder_END_DECODE} break
     set layers {}
@@ -25,6 +35,12 @@ foreach net [[ord::get_db_block] getNets] {
         set via [expr {$op == 6 ? [$decoder getVia] : [$decoder getTechVia]}]
         if {$via eq "" || $via eq "NULL"} {error "OT_CLOCK_OVERPASS_AUDIT missing native via"}
         set layers [list [$via getBottomLayer] [$via getTopLayer]]
+      }
+      1 - 4 - 5 - 8 - 9 - 10 - 11 {
+        # JUNCTION / POINT / POINT_EXT / RECT / ITERM / BTERM / RULE: no layer info, ignored by this audit
+      }
+      default {
+        error "OT_CLOCK_OVERPASS_AUDIT unrecognized wire decode op $op on [$net getName]"
       }
     }
     foreach layer $layers {set top [expr {max($top,[ot_clock_overpass_layer_level $layer])}]}

@@ -10,9 +10,18 @@ proc ot_prd_inventory_layer {layer} {
 proc ot_prd_inventory_wire_top {wire} {
   set top 0
   set decoder [odb::dbWireDecoder]
+  # Defense in depth: an unrecognized decode op is rejected immediately by the switch's
+  # default case below. This cap additionally bounds any other way a wire's decode could
+  # fail to reach END_DECODE. Override via env for test determinism.
+  set max_ops [expr {[info exists ::env(OT_PRD_MAX_WIRE_OPS)] ? $::env(OT_PRD_MAX_WIRE_OPS) : 1000000}]
   try {
     $decoder begin $wire
+    set ops 0
     while {1} {
+      incr ops
+      if {$ops > $max_ops} {
+        error "OT_PRD_CLOCK_INVENTORY wire decode did not reach END_DECODE after $max_ops ops; stuck decode loop"
+      }
       set op [$decoder next]
       if {$op == $::odb::dbWireDecoder_END_DECODE} break
       set layers {}
@@ -22,6 +31,12 @@ proc ot_prd_inventory_wire_top {wire} {
           set via [expr {$op == 6 ? [$decoder getVia] : [$decoder getTechVia]}]
           if {$via eq "" || $via eq "NULL"} { error "OT_PRD_CLOCK_INVENTORY missing decoded via" }
           set layers [list [$via getBottomLayer] [$via getTopLayer]]
+        }
+        1 - 4 - 5 - 8 - 9 - 10 - 11 {
+          # JUNCTION / POINT / POINT_EXT / RECT / ITERM / BTERM / RULE: no layer info, ignored
+        }
+        default {
+          error "OT_PRD_CLOCK_INVENTORY unrecognized wire decode op $op"
         }
       }
       foreach layer $layers { set top [expr {max($top,[ot_prd_inventory_layer $layer])}] }
