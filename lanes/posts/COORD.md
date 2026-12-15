@@ -6127,3 +6127,5 @@
 - 2026-12-15 00:44 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=3.62 avg60=4.29; load 12.79
 - 2026-12-15 00:50 PST FLEET epyc8 disk 00:50 PST: 95% used, 385 GB free
 - 2026-12-15 00:50 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 00:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-15 00:31:31 post-checkout flag=0 prev=f90623890fdb new=f90623890fdb user=ubuntu cwd=/home/ubuntu/coord cmd:[1866549 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-15 00:45:59 post-checkout flag=0 prev=ce11066c0658 new=ce11066c0658 user=ubuntu cwd=/home/ubuntu/coord cmd:[2241545 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
