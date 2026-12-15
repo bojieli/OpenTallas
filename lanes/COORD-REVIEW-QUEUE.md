@@ -161711,3 +161711,4 @@ intel3: ok
 - OPS-LANE 00:59 PST epyc13 canary 256 MB dsync: 2.177792721 s
 - 2026-12-15 01:00 PST FLEET epyc8 disk 01:00 PST: 95% used, 381 GB free
 - 2026-12-15 01:00 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 01:00 PST SMELL [SMELL-WATCH -> S81-SVC-DSDV-LANE; cc COORD] 1 kit-class(es): reseat1_rs__t6 5_1_grt [GRT] epyc13: overflow 48401 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/reseat1_rs__t6/smell_review/5_1_grt-1215-0100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
