@@ -163330,3 +163330,4 @@ intel3: ok
   NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 14.0 h job 14.0 h: no new meaningful log line for 14.0 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 mgd deck_pin stage 7.6 h job 7.7 h: no new meaningful log line for 7.6 h; last: /out/beol.lydrc: OK
   NO-PROGRESS intel3 mgd deck_pin stage 6.8 h job 7.1 h: no new meaningful log line for 6.8 h; last: /out/beol.lydrc: OK
+- 2026-12-15 08:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 112 GB, load 357.99 (hw threads 112), job threads ?/?. Redirect the next launches.
