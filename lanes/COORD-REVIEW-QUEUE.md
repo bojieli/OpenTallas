@@ -160517,3 +160517,13 @@ Net: 4 of 5 units have a real, evidence-based physical-fix attempt running now (
   svc_hi_dsdv_svc_rs__t6    epyc13  dpkit-svc_hi_dsdv_svc_rs__t6-3882966   DIE_AREA +5% (NOT-CONGESTED/fix:none; density already tried at 0.35)
   svc_hi_dsdv_svc_rs__t5_att epyc13 dpkit-svc_hi_dsdv_svc_rs__t5_att-3821111  PLACE_DENSITY 0.5 -> 0.35 (first density arm; east-channel widen already tried 12-10 and failed)
   None stopped or pattern-killed; the one duplicate I caused myself was stopped by exact pid, not by pattern. No verdicts yet -- t3/t5_att are multi-hour GRT/GPL runs, will report floorplan/place/cts/grt results as they land.
+- 2026-12-14 18:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 22G; epyc14100% 25G; epyc9100% 53G; epyc10 94% 445G; epyc7 95% 437G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
