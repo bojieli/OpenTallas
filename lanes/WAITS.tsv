@@ -1,6 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-08 07:44:47	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ftm_1208062643/gen/coll_ftm:cts	124	1814	yes	-
-2026-12-08 07:45:47	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ftm_1208062643/gen/coll_ftm:cts	124	60	yes	-
 2026-12-08 09:00:44	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_su_l1__clc6d66f5b_1208070038/gen/sle_su_l1__clc6d66f5b:cts	0	482	no	-
 2026-12-08 09:17:50	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_su_l1__clc6d66f5b_1208070038/gen/sle_su_l1__clc6d66f5b:grt	0	1026	no	-
 2026-12-08 09:28:14	tolerant-swine	QC-STAGE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-STAGE/slw_hc1__cl68f9248e__cle683a076_1208061945/gen/slw_hc1__cl68f9248e__cle683a076:cts	124	1811	yes	-
@@ -534,3 +532,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-15 11:22:26	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215073859/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1807	yes	-
 2026-12-15 11:52:36	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215073859/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1810	yes	-
 2026-12-15 11:55:37	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215073859/gen/dsdv_slice_lepw_mu_C__t1:cts	0	181	no	-
+2026-12-15 15:31:58	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847/gen/dsdv_slice_lepw_mu_C__t1:cts	124	1807	yes	-
