@@ -3567,3 +3567,11 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 11.8 h job 11.8 h: no new meaningful log line for 11.8 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 11.4 h job 11.4 h: no new meaningful log line for 11.4 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 11.0 h job 11.0 h: no new meaningful log line for 11.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+- 2026-12-15 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 06:52 PST: 146 running jobs, PROGRESSING 127, PLATEAU 0, SLOW 12, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 37.1 h job 37.1 h: no new meaningful log line for 37.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 32.0 h job 32.0 h: no new meaningful log line for 32.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 31.9 h job 31.9 h: no new meaningful log line for 31.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 29.7 h job 29.7 h: no new meaningful log line for 29.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 12.8 h job 12.8 h: no new meaningful log line for 12.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 12.4 h job 12.4 h: no new meaningful log line for 12.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 12.0 h job 12.0 h: no new meaningful log line for 12.0 h; last: [INFO ORD-0030] Using 8 thread(s).
