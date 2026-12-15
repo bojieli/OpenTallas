@@ -1,4 +1,4 @@
-# 2026-12-14 18:18 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-14 18:40 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d6a45e7b926536009277ec4b4aecb3b3b133e0f46386a97e2926ea6c46d2ac18	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -83,7 +83,7 @@ S81	col_h9_r0_p5__t1__pvee6f8140	b630bf4472fb4dab4bda0e7d2c1b38ad0d602ea4b8e348b
 S81	col_h9_r0_p5__t1__pvf71da13a	2378a1d667a5c3a45d30ecdfb41ecf1d8ff39aeffbc6e777b419cbc9d019257f	0	238144	240222	4314	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p5__t1__pvf731e6ec	565df11e90d5890f137ff0282bc3a4092747cd5fe3d26adb263d2170628cc5d3	0	238786	240876	4314	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p6__t1__pv0012ba28	d017e9caee934f258fccd13d5a24e61beea7a6653c49fed03ff770fbd9fdaf77	0	169766	171788	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
-S81	col_h9_r0_p6__t1__pv082a7609	ea38af232356e31338dcf501718ed9d5b614d8d11d333afde5295e7db4f30033	0	172163	174186	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
+S81	col_h9_r0_p6__t1__pv082a7609	a8b459f2b26a4a155ea89a981ec928f83e9fe77d57997fbc20cd51fdbfff998c	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r0_p6__t1__pv6398a5b7	25ccf311eaed026848cb76f4be0aab423a6161611ba6ed8193eb3695068291ab	0	169684	171704	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p6__t1__pv7808008f	1d1dffa020fc9db09edf83725f8e313136fabc583048d241d9b1e2dfd4fda1d9	0	169698	171718	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p6__t1__pv8241ebb8	d98d25b7d3b1e23f72a5971e7e6f5beee0c971a8d16636b5a217d21068b7d635	0	169698	171718	2984	-	-	84	EVIDENCE	-	pins-expected-unchecked
