@@ -3921,3 +3921,6 @@ Next: finish admission_tools (watching PID 868933 by exact PID), promote rt/curr
 
 Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering bug fix, (b) keep an eye on admission_tools -- another delete pass after some time may clear more of the 1108 skipped dirs the same way the second pass did, (c) epyc8/14/intel3 low-disk states are untouched pre-existing conditions, not caused by or fixed by this session.
 - OPS-LANE 17:30 PST trend: epyc10 scratch2 486468 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 17:33 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:34 PST epyc13 canary 256 MB dsync: 3.115392181 s
+- OPS-LANE 17:35 PST trend: epyc10 scratch2 485441 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
