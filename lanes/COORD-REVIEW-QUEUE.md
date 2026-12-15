@@ -161151,3 +161151,4 @@ intel3: ot-disk-autoprune.service
   NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 22.9 h job 22.9 h: no new meaningful log line for 22.9 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 20.7 h job 20.7 h: no new meaningful log line for 20.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+- 2026-12-14 21:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc9: rt/current e8e87d4f960a != hub 3a8bf323adc4
