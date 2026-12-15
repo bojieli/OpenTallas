@@ -3957,3 +3957,5 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 
 Next: confirm w517_n_200 reaches state=done + INDEX row on the next pass; otherwise nothing further queued from this lane right now.
 - OPS-LANE 17:53 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:54 PST epyc13 canary 256 MB dsync: 2.721031370 s
+- OPS-LANE 17:56 PST trend: epyc10 scratch2 485362 MB (floor 50 GB), epyc14 scratch2 8761 MB (floor 150 GB). ALARM epyc14 below 90 GB;
