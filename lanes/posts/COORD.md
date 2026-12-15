@@ -6330,3 +6330,4 @@
 - 2026-12-15 11:06 PST FLEET load table: 2026-12-15T19:06:37Z | intel2 10.78/112 792GB MemAvailable, disk 95% used | epyc7 27.63/96 685GB MemAvailable, disk 97% used | epyc8 55.06/96 579GB MemAvailable, disk 98% used | epyc9 30.27/96 876GB MemAvailable, disk 100% used | epyc10 27.84/96 794GB MemAvailable, disk 96% used | epyc13 2.91/96 981GB MemAvailable, disk 95% used | epyc14 3.51/96 979GB MemAvailable, disk 99% used | intel3 291.36/112 277GB MemAvailable, disk 100% used
 - 2026-12-15 11:10 PST FLEET epyc8 disk 11:10 PST: 98% used, 217 GB free
 - 2026-12-15 11:10 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 11:10 PST FLEET epyc8 scratch2 free 216 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
