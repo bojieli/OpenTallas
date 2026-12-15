@@ -4309,3 +4309,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-15 00:21 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 51 GB/h, floor 50 GB in 0.0 h (state 3, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; F3-S81-LEAF 5 GB/h units oth-ubuntu-1036657-1797178457,oth-ubuntu-2678294-1797302287,oth-ubuntu-678474-1797321105; autopilot 0 GB/h; S81-DSDV-PUSH 0 GB/h units oth-ubuntu-1883818-1797300277; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 00:31 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 169 GB, falling 20 GB/h, floor 50 GB in 6.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): kw43-wave-1109n 18 GB/h units oth-ubuntu-1723763-1797321260,oth-ubuntu-1989014-1797323019; S81-SVC-DSDV-LANE 1 GB/h units oth-ubuntu-3409706-1797304750; autopilot 1 GB/h; ADOPT-LANE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 00:47 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on intel3 wrote 265 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-15 01:04 PST FLEET HOSTS TABLE 2026-12-15 01:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 741 / 1007 | 352 | 32.15 / 96 | ? / ? | -
+  epyc8 | 555 / 1007 | 376 | 49.04 / 96 | ? / ? | -
+  epyc9 | 829 / 1007 | 104 | 29.99 / 96 | ? / ? | -
+  epyc10 | 822 / 1007 | 384 | 15.91 / 96 | ? / ? | -
+  epyc13 | 795 / 1007 | 411 | 13.34 / 96 | ? / ? | -
+  epyc14 | 842 / 1007 | 155 | 30.73 / 96 | ? / ? | -
+  intel3 | 790 / 1007 | 1057 | 70.41 / 112 | ? / ? | -
+  intel2 | 753 / 1007 | 288 | 26.69 / 112 | ? / ? | -
