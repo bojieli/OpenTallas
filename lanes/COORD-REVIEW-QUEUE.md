@@ -160689,3 +160689,4 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I (or a
 - OPS-LANE 19:19 PST trend: intel3 scratch2 50464 MB.
 - 2026-12-14 19:19 PST DIED [COL-CREDIT] ot-run oth-ubuntu-201394-1797300934 on loved-redfish: rc=1 after 3858 s, ended 03:19:48 env=wave+0, log /tmp/s81colpush_gunit_padrec.log, cmd: --mem 48 --threads 8 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/gunit__t1_chain2done -- bash  | class=DESIGN-FAIL cause=PADREC gunit__t1 0edaee371a5145f4 /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/gunit__t1_padfix_20171
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
+- 2026-12-14 19:20 PST FLEET epyc8 disk 19:20 PST: 95% used, 414 GB free
