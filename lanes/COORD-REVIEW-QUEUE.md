@@ -162580,3 +162580,5 @@ intel3: ok
 - 2026-12-15 05:00 PST FLEET epyc8 disk 05:00 PST: 96% used, 298 GB free
 - 2026-12-15 05:00 PST FLEET epyc14 scratch2 free 114 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 05:00 PST FLEET load table: 2026-12-15T13:00:50Z | intel2 51.35/112 679GB MemAvailable, disk 93% used | epyc7 56.23/96 606GB MemAvailable, disk 96% used | epyc8 31.08/96 646GB MemAvailable, disk 96% used | epyc9 37.64/96 837GB MemAvailable, disk 100% used | epyc10 16.46/96 777GB MemAvailable, disk 96% used | epyc13 4.10/96 979GB MemAvailable, disk 95% used | epyc14 18.78/96 915GB MemAvailable, disk 99% used | intel3 218.32/112 324GB MemAvailable, disk 86% used
+- OPS-LANE 05:01 PST epyc13 canary 256 MB dsync: 2.296279451 s
+- 2026-12-15 05:01 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 76 GB, falling 15 GB/h, floor 50 GB in 1.7 h (state 2, was 1) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 15 GB/h; PC-REBUILD 7 GB/h; COL-CREDIT 4 GB/h; S81-LANE 1 GB/h; ATTEND 0 GB/h AUTO-RETIRE rc 0: df before: 70G / df after: 70G; deleted 0,  (cron disk_rate.py; read-only)
