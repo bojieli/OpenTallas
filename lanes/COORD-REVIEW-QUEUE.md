@@ -160086,3 +160086,4 @@ Net effect in our case: no harm done (the bad launch crashed before any containe
 - OPS-LANE 17:14 PST epyc13 canary 256 MB dsync: 1.326948609 s
 - 2026-12-14 17:14 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 98 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-14 17:15 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 17:15 PST trend: epyc10 scratch2 486997 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
