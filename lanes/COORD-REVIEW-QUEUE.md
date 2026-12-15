@@ -161765,3 +161765,98 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command run dir
 - 2026-12-15 01:12 PST DONE 01:12 hourly: 639 any / 495 current (+0 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-15 01:12 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 01:13 DIE-QC epyc14 scratch2 free 154 GB, falling 3 GB/h, floor ETA 41 h; exported 2004 tiles, region.odb deleted 1164
+# COUNT-SWING-ATTRIBUTION-1215 (2026-12-15, ~01:20 PST)
+Posted in response to REVIEW-R65 item #2 / REVIEW-R66 item #3 (OPS-LANE owed a per-unit
+COUNT-CHANGES.tsv explanation for the S81/KV swing around PR #6's export_only() fix;
+flagged again in R66 as still not posted). This is sourced directly from
+`~/coord/lanes/COUNT-CHANGES.tsv` on intel2 (read live, not from any summary), restricted
+to the window R65 actually compared: 2026-12-13 21:40 PST (R64's reading) through
+Computed by taking every COUNT-CHANGES.tsv row in `[2026-12-13 21:40, 2026-12-14 21:45]`,
+grouping by (die, unit), and comparing each unit's first `before` in that window to its
+last `after`:
+| die | gained (no->yes) | lost (yes->no) | net |
+|---|---|---|---|
+| S81 | 8 | 2 | **+6** |
+| KV | 12 | 17 | **-5** |
+(R65 read this as "+5 S81 / -5 KV" from the published headline arithmetic; the +6 here vs
+R65's +5 is a 1-unit difference, almost certainly `gunit__t1` landing at 21:11 PST, right at
+R65's own snapshot boundary - not a disagreement about mechanism.) **KV's real net is -5,
+not -19.** The "-19" that circulated is the raw KV row count of the single 19:29 run (step
+1 above), which is a different number from the net and which was itself reversed within the
+hour - it should not be read as a persisting loss.
+## 3. Unit-level attribution
+**S81 gained (8), all unrelated to PR #6** - landed before PR #6 even merged (19:15 PST):
+- `col_h10_r0_p4__t1__pvd8c0565f` - new record, 21:40 PST 12-13
+- `col_h9_r0_p2__t1__cl9f71e63d__pv291547b4` - new record, 22:41 PST 12-13
+- `col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b` - new record, 22:41 PST 12-13
+- `col_h10_r2__t1__cl99efd374__pv1619ecc6` - new record, 03:11 PST 12-14
+- `gunit__t1` - new record, 21:11 PST 12-14
+- `ot_s81sl_leaf__t3`, `ot_s81sl_leaf__t57`, `svc_hi_dsdv_svc_rs__t2_att` - all "counted at
+  stage 1 with the plan row owed" (OWNER 12-13 outline rule, a tool-change recount), 01:16
+  PST 12-14
+**KV gained (12), also all unrelated to PR #6**:
+- `kv3_hg_v1__r8dffc461a`, `kv3_hg_v1__r88f4bfb40`, `kv3_pv_v6n`,
+  `kv3_pc__cl5a95b461__r85c02c25c`, `kv3_pv_v2`, `kv3_pv_v7`, `kv3_pv_v2n`, `kv3_pc_v3`,
+  `kv3_hg_v1p4` - all "new record" (00:41-17:41 PST 12-14, before the fix)
+- `kv3_hg_v1p2`, `kv3_hub_Eo`, `kv3_sys_c` - "counted at stage 1 ... outline rule owed,"
+  01:16 PST 12-14 (same recount as the S81 three above)
+**S81 lost (2) - directly attributable to PR #6**, finalized by `run 1214211841-3601bdc5`
+(21:18 PST, 22 min before R65's snapshot; this run, not the named 19:29 run, is the one
+whose losses actually stuck):
+- `col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f` - `KNOWN-DEFECT[C-ROUTE-DRC-REAL]`: merged
+  deck / landing check fail (real DRC marker)
+- `svc_hi_dsdv_svc_rs__t3_rs` - "no pin-pair scan of this database"
+**KV lost (17) - directly attributable to PR #6**, same `1214211841-3601bdc5` run, all with
+reason "KV PC database without a passing pcc / pcf clock pin check": `kv3_pc__cl254f2e73__
+r872e39b5a`, `kv3_pc_v1__cl4ea58a5c__r828e1c2a5`, `r84d0332e1`, `r884969661`, `r8afe1e027`,
+`r8c9cba7ae`, `r8ef700d7c`, and `kv3_pc_v1__cl7f648944__r817e6c402`, `r825eb3cd0`,
+`r8422a4b86`, `r87bd89c1f`, `r8898d69cf`, `r8b2213035`, `r8c6505067`, `r8d9b5d53e`,
+`r8e08b358d`, `r8e7d31598` (17 total).
+The loss-side reasons are exactly the two real gates R65 item #1 named as being silently
+granted `stage1=yes` by the `export_only()` allowlist bug (the KV PC clock-pin check and
+"no pin-pair scan of this database"), plus the real merged-deck DRC check. PR #6 (merged
+19:15 PST) is what made these losses stick where they previously leaked through.
+## 4. Conclusion: not zero-sum, not one event - two unrelated things that landed the same day
+The S81 gain and the KV loss are **not causally linked and do not net to zero**. The gain
+side (new routed databases landing on their own schedule, plus the separate 12-13
+OWNER outline-rule recount applied at 01:16 PST) would have happened with or without PR #6.
+The loss side is PR #6 closing a real count-integrity leak on two named gates. They happened
+to land in the same ~24h window and partially offset in the published total (roughly +6 and
+-5), which is why the headline (772, now 794 again - see #5) looked stable while hiding a
+real discontinuity underneath, exactly as R65 #2 worried. There is no missing "which unit
+caused which" story beyond what's listed above - every gained and lost unit in the window is
+named above with its real reason.
+## 5. New finding surfaced while checking this: the loss-side gate outputs are flapping, live
+The same KV-PC-clock-pin-check / S81 route-DRC-and-pin-pair-scan units did not fail once and
+stay failed. They flapped: failed at 19:29 PST (step 1), recovered at 20:05 PST, failed again
+at 21:18 PST (the run R65's 21:40 snapshot actually reflects), and as of the latest run on
+disk right now (`1215011144-224195a0`, 01:05 PST) several of the same units (`col_h9_r0_p2`,
+`col_h10_r0_p1`, `kv3_pc__cl5a95b461__r882954158`, `kv3_pc_v1__cl4ea58a5c__r877307f5d`) have
+flipped back to "new record" / yes again - current PUBLISHED-COUNT.txt (01:05 PST) now reads
+routed 794/878 (S81 423, KV 145), not 772. This looks less like a one-time PR #6 effect and
+more like `lanes/PCCLK-CHECK.tsv` and `lanes/COLUMN-DECK.tsv` (the two source files these
+gates read) being rewritten/raced by another lane during the tally scan, producing
+intermittent false negatives on an otherwise-correct gate. Flagging for **OPS-LANE** /
+whoever owns PCCLK-CHECK.tsv and COLUMN-DECK.tsv: the same ~19 units going yes/no/yes/no/yes
+within 4 hours on an unchanged physical database is itself worth a stability check, separate
+from and in addition to the count-integrity question this post was asked to close out.
+---
+Sourced entirely from live reads of `~/coord/lanes/COUNT-CHANGES.tsv` (978 lines as of this
+post) and `~/coord/lanes/PUBLISHED-COUNT.txt` on intel2. No host state changed to produce
+this post; read-only.
+`run 1214192915-0ecfca21` (2026-12-14 19:29 PST, ~14 min after PR #6 merged at 19:15 PST)
+contains exactly 21 rows in COUNT-CHANGES.tsv, **all losses** (`stage1 yes -> stage1 no`):
+2 S81 units + 19 KV units. There is no S81 gain anywhere in this run - the "+5 S81 in the
+same run as -19 KV" framing does not match what is actually logged for this run id.
+Worse, this specific batch was transient: the **same 21 units flipped back** `no -> yes`
+36 minutes later, in `run 1214201150-d2050c5c` (20:05 PST), each with reason "new record."
+So run `1214192915-0ecfca21` by itself explains nothing about the day's final net - it was
+reversed before the next hour was out.
+## 2. The real net swing (R64's 12-13 21:40 reading -> R65's 12-14 21:40 reading)
+2026-12-14 21:40-21:45 PST (R65's reading of 772/878).
+**Correction to the framing that circulated tonight: there is no single run where S81
+gained units in the same breath KV lost them, and the right net numbers are S81 +6 / KV -5,
+not "S81 +5 / KV -19."** Details below.
+## 1. The specific run named as "the re-tally after PR #6" is not the source of the swing
+- 2026-12-15 01:15 PST RENDER [SMELL-WATCH -> S81-INT-R3, FLEET-OPS-R5-HDLYSEAT, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: ot_s81sl_leaf__t39 PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t39_1215072234/gen/ot_s81sl_leaf__t39/vis_review/place-gp-1215-0115PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
