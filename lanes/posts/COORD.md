@@ -6325,3 +6325,5 @@
   echo "=== current time ==="
   date
   echo "=== performing revert ==="
+- 2026-12-15 11:00 PST FLEET epyc8 disk 11:00 PST: 98% used, 222 GB free
+- 2026-12-15 11:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
