@@ -161113,3 +161113,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 21:30 PST FLEET epyc8 disk 21:30 PST: 95% used, 391 GB free
 - 2026-12-14 21:30 PST FLEET epyc14 scratch2 free 145 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 21:30 PST RENDER [SMELL-WATCH -> PLACE-S81-SVC, S81-LANE; cc COORD] 1 checkpoint render(s) started: svc_hi_dsdv_svc_rs__t5_att PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/t5att-dens35-1214/gen/svc_hi_dsdv_svc_rs__t5_att/vis_review/place-gp-1214-2130PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
