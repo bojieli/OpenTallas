@@ -6317,3 +6317,11 @@
 - 2026-12-15 10:48 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=17.85 avg60=19.33; load 3.02
 - 2026-12-15 10:50 PST FLEET epyc8 disk 10:50 PST: 97% used, 225 GB free
 - 2026-12-15 10:50 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 10:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 20 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-15 10:15:36 post-checkout flag=0 prev=c4a9610c17fa new=c4a9610c17fa user=ubuntu cwd=/home/ubuntu/coord cmd:[2782639 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-15 10:20:58 post-checkout flag=0 prev=0d04a35aad79 new=0d04a35aad79 user=ubuntu cwd=/home/ubuntu/coord cmd:[2924589 /usr/bin/git checkout -- tools/count_hourly.py ] parent:[bash -c 
+  cd ~/coord
+  echo "=== before revert: git status ==="
+  git status --short -- tools/count_hourly.py
+  echo "=== current time ==="
+  date
+  echo "=== performing revert ==="
