@@ -6,7 +6,7 @@
 die	unit	odb_sha256	owner	status
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	d6a45e7b926536009277ec4b4aecb3b3b133e0f46386a97e2926ea6c46d2ac18	COL-CREDIT	DONE FAIL (epyc10 retry 2026-12-15, 45 new markers V4.S.1-2-3/AUX.2/M4.W.3/SHORT.V4; see COLUMN-DECK.tsv + MERGED-DRC.tsv)
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	e6e451f1ad114687fb207af2f027fdbc0fed133d9f2e63460a8e30514305ce02	COL-CREDIT	DONE FAIL (epyc10 2026-12-15, landing-check open pin; see COLUMN-DECK.tsv + MERGED-DRC.tsv)
-S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	COL-CREDIT	RUNNING epyc7
+S81	col_h10_r0_p1__t1__cl911743eb	4657eba6b5a7581dd57382c9ee072d73ddd1da930057dc3b331f16c8c24e81f0	COL-CREDIT	ERROR epyc7 2026-12-15 (net-witness DEF-parser crash, ODB-0421; source dir name is ROUTED-FAILS, pre-existing known-bad build; retrying with OT_MDRC_NET_WITNESS=0)
 S81	col_h10_r0_p4__t1__pv07945c1e	0bf4facd8e9ea8dbbc5e5acdbd71300d7b3d9909e3b6a6482292f811f28cb47a	COL-CREDIT	PENDING
 S81	col_h10_r0_p4__t1__pv5b623e07	fe0ee74f2ce3ba869e15f0388894697e8f3583d16f04cc3a5a1ae8f985a9e656	COL-CREDIT	PENDING
 S81	col_h10_r0_p4__t1__pvc9270d09	f9a844c6fa3172bb3b3a213f878cf85d25df4bcce40bc5bd9640c86fb85f108e	COL-CREDIT	PENDING
