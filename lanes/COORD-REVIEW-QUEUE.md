@@ -163158,3 +163158,5 @@ kits stuck at the identical `stats_before` stage** for 12.0-12.2 h each at time 
 - OPS-LANE 07:18 PST trend: intel3 scratch2 213248 MB.
 - 2026-12-15 07:19 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 54 GB of 1007, scratch2 free 203 GB, load 345.94 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-15 07:20 PST FLEET epyc8 disk 07:20 PST: 97% used, 258 GB free
+- OPS-LANE 07:20 PST trend: epyc10 scratch2 361396 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 07:20 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
