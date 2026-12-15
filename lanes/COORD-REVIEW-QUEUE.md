@@ -159937,3 +159937,12 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 16:24 PST epyc13 canary 256 MB dsync: 2.431651688 s
 - OPS-LANE 16:25 PST trend: epyc10 scratch2 487042 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 16:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 1.1G; epyc14100% 0; epyc9100% 64G; epyc10 94% 476G; epyc7 94% 480G; intel3100% 0;
+# UNIT-FAIL 2026-12-14 16:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service,ot-tools-follow.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
