@@ -162559,3 +162559,13 @@ intel3: ok
 - 2026-12-15 04:50 PST FLEET epyc14 scratch2 free 116 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 04:51 PST epyc13 canary 256 MB dsync: 2.271140574 s
 - 2026-12-15 04:51 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; autopilot 0 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 04:52 PST trend: intel3 scratch2 522396 MB.
+- 2026-12-15 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 04:52 PST: 130 running jobs, PROGRESSING 111, PLATEAU 0, SLOW 11, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 35.1 h job 35.1 h: no new meaningful log line for 35.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 30.0 h job 30.0 h: no new meaningful log line for 30.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 29.9 h job 29.9 h: no new meaningful log line for 29.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 27.7 h job 27.7 h: no new meaningful log line for 27.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv s2close.queue stage 11.5 h job 11.5 h: no new meaningful log line for 11.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 10.8 h job 10.8 h: no new meaningful log line for 10.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 10.4 h job 10.4 h: no new meaningful log line for 10.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 10.0 h job 10.0 h: no new meaningful log line for 10.0 h; last: [INFO ORD-0030] Using 8 thread(s).
