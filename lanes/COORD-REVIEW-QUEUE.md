@@ -161292,3 +161292,4 @@ Real sign-off: TT setup -1263.65 ps, FF hold -177.62 ps, face_guard FAIL (odb `7
 - OPS-LANE 22:19 PST trend: epyc10 scratch2 409496 MB (floor 50 GB), epyc14 scratch2 158958 MB (floor 150 GB).
 - 2026-12-14 22:20 PST FLEET epyc8 disk 22:20 PST: 95% used, 375 GB free
 - 2026-12-14 22:20 PST FLEET epyc14 scratch2 free 155 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 22:20 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
