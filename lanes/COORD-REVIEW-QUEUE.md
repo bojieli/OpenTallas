@@ -159848,3 +159848,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 16:00 PST FLEET epyc14 scratch2 free 6 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 16:00 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-LANE, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5ne epyc14 oth-ubuntu-2152037-1797269288: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-14 16:01 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 77 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 2)
