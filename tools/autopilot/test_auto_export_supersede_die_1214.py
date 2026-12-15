@@ -161,6 +161,24 @@ def test_e2e_new_die_unit_is_exported_and_the_wrong_die_unit_stays(tmp_path, mon
     assert _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand()]) == []                           # second drain: not exported twice
 
 
+def test_e2e_same_record_resubmitted_under_supersede_die_is_exported(tmp_path, monkeypatch):
+    # WRONG-DIE-SUPERSEDE-ORDER (12-15, real w517_n_200 case): re-filing the IDENTICAL record already exported under the wrong die (no
+    # new signing) -- the candidate's own record equals OLDREC, so its k2 (supersede_key) is the exact key the first export already
+    # occupies in the scratch ledger.  Before the fix this collided with the "this record already has its own unit, done" check and was
+    # silently dropped; it must still produce the new qwen_compute unit and leave the QC unit untouched.
+    L, rows = _scratch_ledger(), [irow()]
+    old_unit = json.dumps(L['units'][KEY + '#record=' + OLDREC[:16]], sort_keys=True)
+    out = _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand(rec=OLDREC)])
+    assert len(out) == 1
+    u = out[0]
+    assert u['die'] == 'qwen_compute' and u['superseded_die'] == 'QC' and u['supersedes'] == [OLDREC]
+    kn = AE.wrongdie_key(KEY, OLDREC, 'qwen_compute')
+    assert L['units'][kn]['state'] == 'meta' and L['units'][kn]['die'] == 'qwen_compute'
+    assert json.dumps(L['units'][KEY + '#record=' + OLDREC[:16]], sort_keys=True) == old_unit    # the QC unit is untouched
+    assert len(L['units']) == 2
+    assert _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand(rec=OLDREC)]) == []              # second drain: not exported twice
+
+
 def test_e2e_refused_when_right_die_row_exists_or_flag_absent(tmp_path, monkeypatch):
     L, rows = _scratch_ledger(), [irow(), irow(die='qwen_compute', rec=REC)]
     assert _drain_e2e(tmp_path, monkeypatch, L, rows, [_e2e_cand()]) == []

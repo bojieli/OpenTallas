@@ -1507,13 +1507,18 @@ def spool_triage(L, cands, now=None, rows=None):
         okey = '%s:%s' % (h, u['odb']) if u.get('odb') else None
         prev = L['units'].get(okey) or {} if okey else {}
         k2 = supersede_key(okey, u['record']) if okey and isinstance(u.get('record'), str) else None
-        if k2 in L['units']:                           # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
+        # WRONG-DIE-SUPERSEDE-ORDER (12-15): checked BEFORE the plain k2 lookup.  A wrong-die record's own first export can land at the
+        # exact k2 slot (same host:odb#record key, no die) when the plain host:odb slot was already taken by an earlier record of the
+        # same ODB -- re-filing that SAME record under the right die then found its own "done" unit at k2 and was dropped as a duplicate,
+        # never reaching this branch.  The explicit --supersede-die flag is the caller's own assertion that this record should move to a
+        # new, die-qualified unit; it must not be masked by an incidental collision with the (die-blind) SUPERSEDE-RECORD key.
+        if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
+            k3 = wrongdie_key(okey, u['record'], wd_die(u, rows))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
+            prev = L['units'].get(k3) or {}
+        elif k2 in L['units']:                          # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
             prev = L['units'][k2] or {}
         elif prev.get('state') in ('done', 'skip', 'agi', 'meta') and superseded_records(L, u, prev.get('odb_sha'), rows):
             prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
-        elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str) and okey:
-            k3 = wrongdie_key(okey, u['record'], wd_die(u, rows))     # WRONG-DIE-SUPERSEDE: the spool follows the wrong-die unit's own ledger unit
-            prev = L['units'].get(k3) or {}
         if prev.get('state') in ('done', 'skip'):
             drop.setdefault(h, []).append(f)
             continue
@@ -2289,12 +2294,15 @@ def drain(a):
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
             k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
-            if k2 in L['units']:                       # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
-                key, prev = k2, L['units'][k2] or {}
-                u['supersedes'] = prev.get('supersedes') or ['-']
-            elif (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
+            # WRONG-DIE-SUPERSEDE-ORDER (12-15): checked BEFORE the plain k2 lookup -- see the matching note in spool_triage().  Without
+            # this order, re-filing the SAME already-wrong-die-exported record (no new signing, --supersede-die on its own prior record)
+            # collides with its own k2 unit and is silently treated as "already done", so the wrong-die branch is never reached.
+            if (u.get('hint') or {}).get('supersede_die') and isinstance(u.get('record'), str):
                 k3 = wrongdie_key(key, u['record'], wd_die(u, rows))   # WRONG-DIE-SUPERSEDE: own ledger unit; decided on the hashed bytes in export_one
                 key, prev = k3, L['units'].get(k3) or {}
+                u['supersedes'] = prev.get('supersedes') or ['-']
+            elif k2 in L['units']:                     # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
+                key, prev = k2, L['units'][k2] or {}
                 u['supersedes'] = prev.get('supersedes') or ['-']
             elif prev.get('state') in ('done', 'skip') or (prev.get('state') in ('agi', 'meta') and u.get('tier') == 'ROUTED'):
                 sup = superseded_records(L, u, prev.get('odb_sha'), rows)
