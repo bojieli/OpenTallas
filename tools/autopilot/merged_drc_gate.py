@@ -29,6 +29,17 @@ def mgd_hard_macros(record):
     return sorted(n for n in names if not re.match(generated, n))
 
 
+def mgd_blind(record):
+    """BUG-1 12-14: True when the record carries no corners/macro_libs data at all (its STA was never loaded into this
+    signoff.json, as with the S81 column stage-1 signoff population, 12-07), so mgd_hard_macros() returning [] is not
+    evidence of "no hard macros" -- it is evidence of nothing.  A record whose corners DO carry macro_libs data (even an
+    empty list, a real "this corner used no macros") is not blind: that [] is trustworthy."""
+    corners = record.get("corners") if isinstance(record, dict) else None
+    if not isinstance(corners, dict) or not corners:
+        return True
+    return not any(isinstance(corner, dict) and "macro_libs" in corner for corner in corners.values())
+
+
 def mgd_needed(record, since="2026-11-30T09:30:00"):
     """True when this record counts only with a merged-DRC PASS"""
     from datetime import datetime, timezone
@@ -50,7 +61,12 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
         cutoff = as_utc(since)
     except ValueError:
         return False
-    return generated >= cutoff and bool(mgd_hard_macros(record))
+    if generated < cutoff:
+        return False
+    # BUG-1 12-14: a blind record (no corners/macro_libs at all, e.g. the S81 column stage-1 signoff population) still
+    # needs the check -- merged_drc_record.py finds the real hard macros from the ODB itself regardless of what the
+    # signoff.json says; only a record that POSITIVELY shows zero hard macros is skipped as nothing-to-check.
+    return bool(mgd_hard_macros(record)) or mgd_blind(record)
 
 
 def _rows(path):

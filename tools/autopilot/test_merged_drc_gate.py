@@ -98,6 +98,45 @@ def test_core_store_builds_are_candidates_beside_the_exports(tmp_path):
     assert Q.core_exports(units, {"m_core"}, store=tmp_path / "none") == {"m_core__cccccccc": str(exp)}
 
 
+def test_blind_signoff_record_still_needs_merged_drc():
+    """BUG-1 12-14: the S81 column stage-1 signoff.json population has no corners/macro_libs at all (STA never loaded
+    into it), so mgd_hard_macros() returns [] the same as a record that genuinely has zero hard macros.  A silent-drop
+    bug treated both the same way ("nothing to check"); a blind record must still be queued -- merged_drc_record.py
+    finds its real hard macros from the ODB itself."""
+    blind = {"generated": NEW, "verdict": "SIGNED"}                 # no "corners" key: never STA-loaded
+    assert G.mgd_hard_macros(blind) == []
+    assert G.mgd_blind(blind)
+    assert G.mgd_needed(blind)                                      # used to be silently False before the fix
+    blind_empty_corners = {"generated": NEW, "verdict": "SIGNED", "corners": {}}
+    assert G.mgd_blind(blind_empty_corners) and G.mgd_needed(blind_empty_corners)
+    blind_corner_no_key = {"generated": NEW, "verdict": "SIGNED", "corners": {"tt": {}}}
+    assert G.mgd_blind(blind_corner_no_key) and G.mgd_needed(blind_corner_no_key)
+    # a record whose corners DO carry macro_libs (even an empty list: STA ran and genuinely used no macros) is not
+    # blind, and a genuine zero stays excluded -- the fix must not turn every record into a forced check
+    assert not G.mgd_blind(rec(NEW))
+    assert not G.mgd_needed(rec(NEW))
+    # pre-cutoff records are still excluded regardless of blindness (records signed off before SINCE stay counted
+    # until they have a verdict)
+    assert not G.mgd_needed(dict(blind, generated=OLD))
+
+
+def test_named_includes_blind_records():
+    """BUG-1 12-14: merged_drc_queue.named() (the --only explicit re-check path) used the same mgd_hard_macros()==[]
+    test to mean "nothing to check" and silently dropped blind records too."""
+    blind = dict(die="s81", element="col_h9_r2", odb_sha="f" * 64, signoff={"generated": NEW, "verdict": "SIGNED"})
+    known_empty = dict(die="s81", element="col_other", odb_sha="e" * 64, signoff=rec(NEW))
+    assert Q.named([blind], ["f" * 8]) == [blind]
+    assert Q.named([known_empty], ["e" * 8]) == []                 # a genuinely macro-free record is still excluded
+
+
+def test_pending_queues_blind_s81_column_signoff():
+    """BUG-1 12-14 end to end: pending() must queue a blind S81-column-shaped record for a merged DRC run instead of
+    silently dropping it as nothing-to-check."""
+    u = dict(die="s81", element="col_h9_r2", odb_sha="abcd1234" + "0" * 56, record="r", where="h:/a/signoff",
+              signoff={"generated": NEW, "verdict": "SIGNED"})
+    assert Q.pending([u], []) == [u]
+
+
 def test_own_open_merged_check_is_never_counted_without_a_pass(tmp_path, monkeypatch):
     """negative control: wing 2c878099 and 13 QC units - the record itself says NOT RUN or FAIL; its date does not matter"""
     for verdict in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE"):

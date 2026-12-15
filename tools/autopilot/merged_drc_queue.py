@@ -50,6 +50,10 @@ EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
 HOST = os.environ.get("MDRC_HOST", "epyc7")
 WORK = os.environ.get("MDRC_WORK", "/srv/opentallas-scratch3/claude/MERGED-DRC")
 HUB = os.environ.get("MDRC_HUB", "intel2")
+# TERMINATED-HOST-GUARD 12-14 (code review follow-up on PR #5): never ssh to a host the provider removed, whatever a
+# stale `where` names.  tools/fleet/host_caps.TERMINATED_HOSTS is canonical; duplicated here the same way
+# auto_export.py already does, since this runner copy does not ship tools/fleet to the build host.
+TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")
 # VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the
 # child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (it still picks by pin / PG match)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
@@ -94,12 +98,91 @@ def archive_rel(d, f):
     return rel if ARCHIVE and not rel.startswith("..") and rel in archived() else None
 
 
-def present(d, f):
-    return os.path.isfile(os.path.join(d, f)) or archive_rel(d, f) is not None
+def present(d, f, u=None):
+    return os.path.isfile(os.path.join(d, f)) or archive_rel(d, f) is not None or (u is not None and live_rel(u, f) is not None)
 
 
 def sh(host, cmd, stdin=None, timeout=900):
     return subprocess.run(SSH + [host, cmd], input=stdin, capture_output=True, text=True, timeout=timeout, check=True).stdout
+
+
+# BUG-2 12-14: MDRC_EXPORT (signed-export-1114) had its ODB/DEF swept to reclaim disk -- only 3 real 6_final.odb files
+# remained across the whole 2554-row INDEX.tsv -- so a unit whose export dir (or ARCHIVE mirror) lost its database was
+# silently skipped (has_def()/present() both false).  Its own routed database still lives on its ORIGINAL build host, at
+# the live ORFS results path <kit>/run/results/asap7/dp_<element>/base/ (<kit> is the directory one level above its
+# "signoff*" dir, e.g. "<lane>/gen/<element>").  `where` ("host:signoff_dir", built in exports() from the INDEX.tsv `src`
+# field) already names that host and kit, so no extra bookkeeping is needed to find it.
+_LIVE = {}
+
+
+def live_base(u):
+    """-> (host, live base dir) of the unit's own routed database on its original build host, or None when `where` is
+    not a usable host:signoff-dir pair (export without a host dir, a terminated host, or a signoff dir that is not
+    literally "signoff*").  A terminated host is refused here, before any caller can reach sh()/ssh for it."""
+    host, sep, path = (u.get("where") or "").partition(":")
+    path = path.rstrip("/")
+    if not sep or not host or not path or host in TERMINATED_HOSTS or not os.path.basename(path).startswith("signoff"):
+        return None
+    return host, "%s/run/results/asap7/dp_%s/base" % (os.path.dirname(path), u["element"])
+
+
+def live_listing(host, d):
+    """file names present in host:d (asked once per directory, lazily if live_prefetch() did not already cover it;
+    unreachable host or missing dir = none)"""
+    key = (host, d)
+    if key not in _LIVE:
+        try:
+            _LIVE[key] = set(sh(host, "ls -A %s 2>/dev/null" % shlex.quote(d)).split())
+        except (subprocess.SubprocessError, OSError) as e:
+            print("MDRC live build host not listed for %s:%s: %s" % (host, d, type(e).__name__), flush=True)
+            _LIVE[key] = set()
+    return _LIVE[key]
+
+
+def live_prefetch(units):
+    """SCALE 12-14 (code review follow-up on PR #5): pending()/core_exports()/exact_offer() between them call
+    live_rel() for nearly every indexed unit (2551 of 2554 12-14) -- one `ls` per unit is hundreds of serial ssh
+    round trips a cron pass.  archived() avoids this for the ARCHIVE mirror with a single `find` over its one shared
+    root; a live base has no shared root (each unit's kit lives under its own lane), so this groups by HOST instead
+    and lists every directory that host still needs in ONE ssh round trip (a small server-side loop, one `ls` per
+    directory but zero extra ssh connects).  Call once with the full units list before any of them scan for real;
+    live_listing() still answers correctly, just one ssh call at a time, for anything this did not cover."""
+    need = {}
+    for u in units:
+        loc = live_base(u)
+        if loc and loc not in _LIVE:
+            need.setdefault(loc[0], set()).add(loc[1])
+    for host, dirs in need.items():
+        dirs = sorted(d for d in dirs if (host, d) not in _LIVE)
+        if not dirs:
+            continue
+        script = "; ".join("printf 'MDRC-DIR\\t%s\\n'; ls -A -- %s 2>/dev/null; printf 'MDRC-END\\n'" % (shlex.quote(d), shlex.quote(d))
+                            for d in dirs)
+        try:
+            out = sh(host, script)
+        except (subprocess.SubprocessError, OSError) as e:
+            print("MDRC live build host not listed for %s (%d dirs): %s" % (host, len(dirs), type(e).__name__), flush=True)
+            out = ""
+        cur = None
+        for line in out.split("\n"):
+            if line.startswith("MDRC-DIR\t"):
+                cur = line[len("MDRC-DIR\t"):]
+                _LIVE[(host, cur)] = set()
+            elif line == "MDRC-END":
+                cur = None
+            elif cur is not None and line:
+                _LIVE[(host, cur)].add(line)
+        for d in dirs:                           # a host that failed, or died mid-script, still gets a definite answer
+            _LIVE.setdefault((host, d), set())
+
+
+def live_rel(u, f):
+    """-> (host, path) of <f> on the unit's own live build host when it is there, else None"""
+    loc = live_base(u)
+    if not loc:
+        return None
+    host, d = loc
+    return (host, d + "/" + f) if f in live_listing(host, d) else None
 
 
 def exports(export=EXPORT):
@@ -215,8 +298,8 @@ def hub_holds():
     return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
 
 
-def has_def(d):
-    return not os.path.isdir(d) or any(present(d, f) for f in ("6_final.def.zst", "6_final.def"))
+def has_def(d, u=None):
+    return not os.path.isdir(d) or any(present(d, f, u) for f in ("6_final.def.zst", "6_final.def"))
 
 
 def reopened(text):
@@ -239,7 +322,7 @@ def pending(units, rows, since=G.SINCE, reopen=frozenset()):
             continue
         if not retry_ready(u, [r for r in rows if not (again and r[5] == "PASS" and G.FILLED_MARK not in "\t".join(r[6:]))], units):
             continue
-        if u.get("dir") and not has_def(u["dir"]) and not present(u["dir"], "6_final.odb"):
+        if u.get("dir") and not has_def(u["dir"], u) and not present(u["dir"], "6_final.odb", u):
             # FLEET-HEALTH 12-05: five exports without a DEF were re-submitted every run, died NOT-RUN "missing input 6_final.def" and wrote no row
             print("MDRC not queued, export has no 6_final.def[.zst]: %s %s %s" % (u["die"], u["element"], u["dir"]), file=sys.stderr)
             continue
@@ -265,7 +348,7 @@ def core_exports(units, masters, store=None):
         base = re.split(r"__(?:ax|vec)", u["element"])[0]
         key = "%s__%s" % (base, u["odb_sha"][:8])
         local = os.path.isfile(os.path.join(u["dir"], "6_final.odb"))
-        if base in masters and (local or (key not in out and present(u["dir"], "6_final.odb"))):
+        if base in masters and (local or (key not in out and present(u["dir"], "6_final.odb", u))):
             out[key] = u["dir"]
     return out
 
@@ -298,18 +381,19 @@ def bulk_copy():
         yield
 
 
-def push(src_dir, dst):
+def push(src_dir, dst, u=None):
     with bulk_copy():
-        _push(src_dir, dst)
+        _push(src_dir, dst, u)
 
 
-def _push(src_dir, dst):
+def _push(src_dir, dst, u=None):
     sh(HOST, "mkdir -p %s" % shlex.quote(dst))
     for f in ("6_final.odb", "6_final.def.zst", "6_final.def", "signoff.json"):
         p = os.path.join(src_dir, f)
         local = os.path.isfile(p)
         rel = None if local else archive_rel(src_dir, f)
-        if local or rel:
+        live = None if (local or rel) else (live_rel(u, f) if u else None)      # BUG-2 12-14: unit's own build host
+        if local or rel or live:
             q = shlex.quote(dst + "/" + f)
             if subprocess.run(SSH + [HOST, "test -s " + q]).returncode == 0:
                 continue
@@ -317,8 +401,13 @@ def _push(src_dir, dst):
                 a = None
                 z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
             else:
-                path = shlex.quote(ARCHIVE.partition(":")[2] + "/" + rel)
-                a = subprocess.Popen(archive_cmd("cat " + path), stdout=subprocess.PIPE)
+                if rel:
+                    path = shlex.quote(ARCHIVE.partition(":")[2] + "/" + rel)
+                    cat, where = archive_cmd("cat " + path), "archive:" + rel
+                else:
+                    live_host, live_path = live
+                    cat, where = SSH + [live_host, "cat %s" % shlex.quote(live_path)], "%s:%s" % (live_host, live_path)
+                a = subprocess.Popen(cat, stdout=subprocess.PIPE)
                 z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c"], stdin=a.stdout, stdout=subprocess.PIPE)
                 a.stdout.close()
             # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
@@ -330,7 +419,7 @@ def _push(src_dir, dst):
                 raise RuntimeError("zstd failed on %s" % p)
             if a is not None and a.wait():
                 sh(HOST, "rm -f " + q)
-                raise RuntimeError("archive read failed: %s" % rel)
+                raise RuntimeError("read failed: %s" % where)
 
 
 _REGISTRY = {}
@@ -403,7 +492,7 @@ def exact_offer(u, units, store=None):
         reg = view_registry(macros, units)
         libs = VS.parent_libs(u["signoff"])
         wanted = {m: VS.possible(m, reg, libs.get(m)) for m in macros}
-        held_at = {x["odb_sha"]: x["dir"] for x in units if present(x["dir"], "6_final.odb")}
+        held_at = {x["odb_sha"]: x["dir"] for x in units if present(x["dir"], "6_final.odb", x)}
         if any(wanted.values()):
             held_at.update(store_shas(store))
         return reg, {"%s__%s" % (m, d): held_at[d] for m, ds in wanted.items() for d in ds if d in held_at}
@@ -683,7 +772,7 @@ def run_one(u, units):
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
     macros = wanted_masters(u)
-    push(u["dir"], "%s/rec/%s" % (WORK, name))
+    push(u["dir"], "%s/rec/%s" % (WORK, name), u)
     for key, d in core_exports(units, macros).items():
         push(d, "%s/core/%s" % (WORK, key))
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
@@ -695,7 +784,7 @@ def run_one(u, units):
         tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
         sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
-    dfile = "6_final.def.zst" if present(u["dir"], "6_final.def.zst") else "6_final.def"
+    dfile = "6_final.def.zst" if present(u["dir"], "6_final.def.zst", u) else "6_final.def"
     reg, extra = exact_offer(u, units)
     exact = ""
     if extra or reg:
@@ -712,7 +801,7 @@ def run_one(u, units):
     # shares as builds: OT_HEAVY_STAGE=1 keeps ot-heavy-docker from lowering them to 128
     cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 "
            "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
-           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
+           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile, u) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on
@@ -758,6 +847,7 @@ def main(argv=None):
             tally[x.split("\t")[4]] = tally.get(x.split("\t")[4], 0) + 1
         print("PASS records", len(lines), json.dumps(tally, sort_keys=True))
         return 0
+    live_prefetch(units)                  # one ssh round trip per host, ahead of the per-unit present()/has_def() scans below
     holds = hub_holds()
     todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds))
     skip = os.environ.get("MDRC_SKIP")       # records another lane judges and publishes itself (regex on <die>__<element>__<sha8>)
@@ -776,10 +866,13 @@ def main(argv=None):
 
 
 def named(units, prefixes):
-    """the exported records whose ODB sha256 starts with one of the prefixes (an explicit re-check), one per ODB"""
+    """the exported records whose ODB sha256 starts with one of the prefixes (an explicit re-check), one per ODB.
+    BUG-1 12-14: a blind record (no corners/macro_libs, mgd_hard_macros()==[]) is not known to be macro-free, so it is
+    still a candidate here too -- only a record that POSITIVELY shows zero hard macros is excluded."""
     out = {}
     for u in units:
-        if any(len(p) >= 8 and u["odb_sha"].startswith(p) for p in prefixes) and G.mgd_hard_macros(u["signoff"]):
+        if any(len(p) >= 8 and u["odb_sha"].startswith(p) for p in prefixes) and (
+                G.mgd_hard_macros(u["signoff"]) or G.mgd_blind(u["signoff"])):
             out.setdefault(u["odb_sha"], u)
     return list(out.values())
 
