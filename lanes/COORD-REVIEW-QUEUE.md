@@ -160671,3 +160671,5 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I (or a
 - OPS-LANE 19:09 PST trend: intel3 scratch2 64699 MB.
 - 2026-12-14 19:10 PST FLEET epyc8 disk 19:10 PST: 95% used, 417 GB free
 - 2026-12-14 19:10 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 19:12 PST trend: epyc10 scratch2 426691 MB (floor 50 GB), epyc14 scratch2 172907 MB (floor 150 GB).
+- 2026-12-14 19:12 PST DONE 19:12 hourly: 639 any / 495 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
