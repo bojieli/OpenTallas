@@ -159923,3 +159923,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 1658195 222 h lane COL-BFT (last post 198 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 221 h lane CODEX-H2 (last post 216 h ago): python3 -IB watch.py
 - 2026-12-14 16:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 2026-12-14 16:18 PST FLEET ALERT epyc8 scratch2 free 1 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
