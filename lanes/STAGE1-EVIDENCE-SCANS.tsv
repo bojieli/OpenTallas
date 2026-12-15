@@ -1,4 +1,4 @@
-# 2026-12-14 23:18 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-14 23:40 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -45,7 +45,6 @@ S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	8a120fce13ba9de4a152326ee13acef81e5
 S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	f17fe0276e31040c753dc6695ec029e7ee04118be8e3188b8df3d9721fd40aff	0	246334	248376	6954	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	cbdcf3cf03799b63793f57020412dbf490a936faca4237e851fe2f01672ff9ef	0	245823	247874	6946	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	27f1e05557c3ba04258a638f4617450d1ce0ccfa5d55713d8e1a11beb9f9e317	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
-S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	80dd4c68dd83dd9e30259411f14b050726d33c8ff2ecfa433ad16c748c570386	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	7aa56f55803cf687e60b3b1d756e2903c414aff9db3d9c7910c69a030e84e488	0	256047	258100	6962	-	-	84	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	9d8dd5976d2977bdcccfd5e2e73b3d58dea34d07ef61333a10839df848a036e6	0	248780	250829	6953	-	-	0	EVIDENCE	-	pins-expected-unchecked
 S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	7365be64b7e9760be15c6597d9140086546399b1220f534540818f0a52aa75f2	0	248421	250468	6951	-	-	84	EVIDENCE	-	pins-expected-unchecked
