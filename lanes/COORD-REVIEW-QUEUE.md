@@ -162069,3 +162069,4 @@ intel3: ok
 - 2026-12-15 02:45 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PVPC, QC-DRT-TAIL, KV-LANE, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5e epyc8 oth-ubuntu-4059976-1797301996: DRT plateau at 54 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-15 02:45 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=9.79 avg60=8.39; load 7.65
