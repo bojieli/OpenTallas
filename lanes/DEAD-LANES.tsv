@@ -34,7 +34,6 @@ HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent post, n
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent post, no running unit or container
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent post, no running unit or container
-HOST-WATCH			-	2026-12-14 22:41	idle	COORD	no unit or container running, last post 2026-12-14 22:41 (under 24 h): wake or replace if work is expected
 KIT-WAVE			-	2026-12-11 00:53	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -377,6 +376,7 @@ CODEX3-QCSUC			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent post, no ru
 CODEX3-SPINE			-	2026-12-07 21:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-ABUT			-	2026-12-05 08:32	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-CENSUS-1119			-	2026-11-19 21:55	dead	COORD	no heartbeat, no recent post, no running unit or container
+COL-CREDIT			-	2026-12-12 09:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-D2-RESUME			-	2026-12-05 17:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-EQUIV			-	2026-12-05 09:12	dead	COORD	no heartbeat, no recent post, no running unit or container
 COL-FP			-	2026-12-13 07:03	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1498,7 +1498,6 @@ MERGE-AUTO			-	2026-11-18 04:26	dead	COORD	no heartbeat, no recent post, no runn
 MERGE-CENSUS			-	2026-11-15 12:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGE-QUEUE-1			-	2026-12-06 12:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGE-QUEUE			-	2026-12-08 16:10	dead	COORD	no heartbeat, no recent post, no running unit or container
-MERGE			-	2026-11-20 08:45	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGED-DRC-LANE			-	2026-12-12 22:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 MQ-PACK-FIX			-	2026-11-17 04:03	dead	COORD	no heartbeat, no recent post, no running unit or container
 MQ-RATIFY-R1			-	2026-11-27 11:07	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1580,6 +1579,7 @@ PARENT2			-	2026-12-05 15:45	dead	COORD	no heartbeat, no recent post, no running
 PATHCENSUS-KV	KV		-	2026-11-30 00:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 PATHCENSUS-QC-HEAD	QC		-	2026-11-30 00:43	dead	QC-PUB	no heartbeat, no recent post, no running unit or container
 PATHCENSUS-S81	S81		-	2026-11-30 00:00	dead	COORD	no heartbeat, no recent post, no running unit or container
+PC-REBUILD			-	2026-12-15 07:56	idle	COORD	no unit or container running, last post 2026-12-15 07:56 (under 24 h): wake or replace if work is expected
 PD-AUDIT-1208			-	2026-12-08 11:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 PD-LINT			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PD-REVIEW-KV-D22	KV		-	2026-11-17 21:45	dead	COORD	no heartbeat, no recent post, no running unit or container
