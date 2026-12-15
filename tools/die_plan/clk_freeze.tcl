@@ -190,7 +190,16 @@ proc ot_clk_wire_ops {net} {
   set dec [odb::dbWireDecoder]
   $dec begin $w
   set END $odb::dbWireDecoder_END_DECODE
+  # Defense in depth alongside the `default` error below: bound how many ops a single
+  # wire's decode can take before it must have reached END_DECODE. Overridable via env
+  # for test determinism (see tools/die_plan/test_wire_decode_stuck_guard.py).
+  set max_ops [expr {[info exists ::env(OT_CLK_MAX_WIRE_OPS)] ? $::env(OT_CLK_MAX_WIRE_OPS) : 1000000}]
+  set ot_clk_wire_ops_iters 0
   while {1} {
+    incr ot_clk_wire_ops_iters
+    if {$ot_clk_wire_ops_iters > $max_ops} {
+      error "OT_CLK_FREEZE FAIL: wire decode of [$net getName] did not reach END_DECODE after $max_ops ops; stuck decode loop"
+    }
     set op [$dec next]
     if {$op == $END} break
     switch $op {

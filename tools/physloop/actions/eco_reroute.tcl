@@ -63,7 +63,16 @@ proc wire_walk {w script} {
   set dec [odb::dbWireDecoder]
   $dec begin $w
   set prev ""; set layer ""
+  # Defense in depth: unrecognized ops are rejected below instead of silently looping;
+  # this additionally bounds any other way a wire's decode could fail to reach
+  # END_DECODE. Overridable via env for test determinism.
+  set max_ops [expr {[info exists ::env(ER_MAX_WIRE_OPS)] ? $::env(ER_MAX_WIRE_OPS) : 1000000}]
+  set iters 0
   while {1} {
+    incr iters
+    if {$iters > $max_ops} {
+      error "ER wire_walk did not reach END_DECODE after $max_ops ops; stuck decode loop"
+    }
     set op [$dec next]
     if {$op == $odb::dbWireDecoder_END_DECODE} { return 0 }
     if {$op == $odb::dbWireDecoder_PATH || $op == $odb::dbWireDecoder_JUNCTION || $op == $odb::dbWireDecoder_SHORT || $op == $odb::dbWireDecoder_VWIRE} {
@@ -77,6 +86,9 @@ proc wire_walk {w script} {
       set prev [list $x $y]
     } elseif {$op == $odb::dbWireDecoder_VIA || $op == $odb::dbWireDecoder_TECH_VIA} {
       set layer [$dec getLayer]
+    } elseif {$op ni {8 9 10 11}} {
+      # anything other than RECT(8)/ITERM(9)/BTERM(10)/RULE(11) here is an unrecognized op
+      error "ER wire_walk unrecognized wire decode op $op"
     }
   }
 }

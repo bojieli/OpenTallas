@@ -21,31 +21,34 @@ foreach net [[ord::get_db_block] getNets] {
   set decoder [odb::dbWireDecoder]; $decoder begin $wire
   set top 0
   set ot_co_ops 0
-  while {1} {
-    incr ot_co_ops
-    if {$ot_co_ops > $ot_co_max_wire_ops} {
-      error "OT_CLOCK_OVERPASS_AUDIT wire decode of [$net getName] did not reach END_DECODE after $ot_co_max_wire_ops ops; stuck decode loop"
+  try {
+    while {1} {
+      incr ot_co_ops
+      if {$ot_co_ops > $ot_co_max_wire_ops} {
+        error "OT_CLOCK_OVERPASS_AUDIT wire decode of [$net getName] did not reach END_DECODE after $ot_co_max_wire_ops ops; stuck decode loop"
+      }
+      set op [$decoder next]
+      if {$op == $odb::dbWireDecoder_END_DECODE} break
+      set layers {}
+      switch $op {
+        0 - 2 - 3 {set layers [list [$decoder getLayer]]}
+        6 - 7 {
+          set via [expr {$op == 6 ? [$decoder getVia] : [$decoder getTechVia]}]
+          if {$via eq "" || $via eq "NULL"} {error "OT_CLOCK_OVERPASS_AUDIT missing native via"}
+          set layers [list [$via getBottomLayer] [$via getTopLayer]]
+        }
+        1 - 4 - 5 - 8 - 9 - 10 - 11 {
+          # JUNCTION / POINT / POINT_EXT / RECT / ITERM / BTERM / RULE: no layer info, ignored by this audit
+        }
+        default {
+          error "OT_CLOCK_OVERPASS_AUDIT unrecognized wire decode op $op on [$net getName]"
+        }
+      }
+      foreach layer $layers {set top [expr {max($top,[ot_clock_overpass_layer_level $layer])}]}
     }
-    set op [$decoder next]
-    if {$op == $odb::dbWireDecoder_END_DECODE} break
-    set layers {}
-    switch $op {
-      0 - 2 - 3 {set layers [list [$decoder getLayer]]}
-      6 - 7 {
-        set via [expr {$op == 6 ? [$decoder getVia] : [$decoder getTechVia]}]
-        if {$via eq "" || $via eq "NULL"} {error "OT_CLOCK_OVERPASS_AUDIT missing native via"}
-        set layers [list [$via getBottomLayer] [$via getTopLayer]]
-      }
-      1 - 4 - 5 - 8 - 9 - 10 - 11 {
-        # JUNCTION / POINT / POINT_EXT / RECT / ITERM / BTERM / RULE: no layer info, ignored by this audit
-      }
-      default {
-        error "OT_CLOCK_OVERPASS_AUDIT unrecognized wire decode op $op on [$net getName]"
-      }
-    }
-    foreach layer $layers {set top [expr {max($top,[ot_clock_overpass_layer_level $layer])}]}
+  } finally {
+    $decoder -delete
   }
-  $decoder -delete
   if {$type eq "CLOCK" && $top == 6} {incr ot_co_clock6}
   set ceiling [expr {$type eq "CLOCK" ? 6 : 5}]
   if {$top > $ceiling} {dict set ot_co_bad [$net getName] [list $type M$top M$ceiling]}

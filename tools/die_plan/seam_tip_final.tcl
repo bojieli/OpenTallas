@@ -69,7 +69,16 @@ proc ot_seam_tip_scan {net max} {
   $dec begin $w
   set END $odb::dbWireDecoder_END_DECODE
   set pt {}; set k -1; set out {}
+  # Defense in depth: unrecognized ops are rejected below instead of silently looping;
+  # this additionally bounds any other way a wire's decode could fail to reach
+  # END_DECODE. Overridable via env for test determinism.
+  set max_ops [expr {[info exists ::env(OT_SEAM_TIP_MAX_WIRE_OPS)] ? $::env(OT_SEAM_TIP_MAX_WIRE_OPS) : 1000000}]
+  set iters 0
   while {1} {
+    incr iters
+    if {$iters > $max_ops} {
+      error "OT_SEAM_TIP: wire decode of [$net getName] did not reach END_DECODE after $max_ops ops; stuck decode loop"
+    }
     set op [$dec next]
     if {$op == $END} break
     if {$op == 4} { set pt [$dec getPoint] } elseif {$op == 5} { set pt [$dec getPoint_ext] } elseif {$op == 8} {
@@ -92,6 +101,8 @@ proc ot_seam_tip_scan {net max} {
         lset new $s [expr {[lindex $new $s] + $delta}]
       }
       lappend out [list $k $d $new $ln $r $n]
+    } elseif {$op ni {0 1 2 3 6 7 9 10 11}} {
+      error "OT_SEAM_TIP: unrecognized wire decode op $op on [$net getName]"
     }
   }
   return $out
