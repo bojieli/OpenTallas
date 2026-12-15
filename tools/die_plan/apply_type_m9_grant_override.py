@@ -9,10 +9,12 @@ same "git plan vs. live plan" disconnect class flagged by REVIEW-R65-1214 (PR #7
 Writes a new plan file, identical to PLAN_IN except for one addition: die.layer_budget.type_m9_grant, scoped to
 exactly the given --types, pointing at an already-computed m9_provisional_guide.py GUIDE (absolute path, so it
 resolves without needing to sit next to the plan; see m8_grant.kit_grant_inputs). Refuses (does not write anything)
-if PLAN_IN already carries a type_m9_grant (never silently overwrites a grant), if OUT already exists (never
-clobbers), or if GUIDE is not an absolute, existing file. Never touches PLAN_IN. Writes OUT plus OUT + ".receipt.json"
-(source/guide sha256, the exact added value, --why, timestamp) so the live-plan change this script makes is
-traceable even though the target file itself is not git-tracked.
+if PLAN_IN already carries an ACTIVE type_m9_grant (never silently overwrites one; absent, false, or {enable: false}
+is not active -- same definition m8_grant.grant_config and rows_kv_m9_grant.py use, so this tool does not block a
+plan whose grant was only ever declared off), if OUT already exists (never clobbers), or if GUIDE is not an
+absolute, existing file. Never touches PLAN_IN. Writes OUT plus OUT + ".receipt.json" (source/guide sha256, the
+exact added value, --why, timestamp) so the live-plan change this script makes is traceable even though the target
+file itself is not git-tracked.
 
 This is a narrow, private --plan override for one lane's own build (kit_wave.py private-spec --plan OUT); it is not
 a publish/adopt step for the die's live plan of record and does not change what any other lane's kit reads.
@@ -37,9 +39,21 @@ def sha256_text(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
+def _grant_is_active(existing):
+    """Mirror m8_grant.grant_config's own notion of "no active grant": absent, False, or a dict with enable: False
+    are all inactive (rows_kv_m9_grant.py treats the same three forms as empty and merges into them); anything else
+    (True, or a dict whose enable is absent/true) is an active grant."""
+    if existing is None or existing is False:
+        return False
+    if isinstance(existing, dict) and existing.get("enable", True) is False:
+        return False
+    return True
+
+
 def apply_override(plan, types, guide_path, note=None):
     """plan: the loaded plan dict. Returns a new dict (plan is not mutated) with die.layer_budget.type_m9_grant set.
-    Raises ValueError if a type_m9_grant is already present (refuse to overwrite one), or if types is empty."""
+    Raises ValueError if an ACTIVE type_m9_grant is already present (refuse to overwrite one; an absent, False, or
+    enable:False grant is not active and is safely replaced, matching m8_grant.grant_config), or if types is empty."""
     if not types:
         raise ValueError("--types: at least one type name is required")
     die = plan.get("die")
@@ -48,8 +62,8 @@ def apply_override(plan, types, guide_path, note=None):
     lb = die.get("layer_budget")
     if not isinstance(lb, dict):
         raise ValueError("plan has no 'die.layer_budget' object")
-    if lb.get("type_m9_grant") is not None:
-        raise ValueError("plan already carries die.layer_budget.type_m9_grant: refusing to overwrite an existing grant")
+    if _grant_is_active(lb.get("type_m9_grant")):
+        raise ValueError("plan already carries an active die.layer_budget.type_m9_grant: refusing to overwrite an existing grant")
     new_plan = dict(plan)
     new_die = dict(die)
     new_lb = dict(lb)

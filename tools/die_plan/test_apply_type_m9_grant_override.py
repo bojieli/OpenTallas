@@ -58,6 +58,16 @@ def test_apply_override_refuses_existing_grant():
         M.apply_override(plan, ["kv3_pv_v4n"], "/abs/to.guide")
 
 
+@pytest.mark.parametrize("inactive", [False, {"enable": False, "types": ["other_type"], "guide": "x"}])
+def test_apply_override_allows_an_inactive_existing_grant(inactive):
+    """m8_grant.grant_config treats type_m9_grant: false and {enable: false, ...} as NO active grant (same as
+    absent); rows_kv_m9_grant.py merges into both forms instead of refusing. apply_override must match that
+    definition of "active", not refuse on mere key presence."""
+    plan = _plan(extra_layer_budget={"type_m9_grant": inactive})
+    out = M.apply_override(plan, ["kv3_pv_v4n"], "/abs/to.guide")
+    assert out["die"]["layer_budget"]["type_m9_grant"]["types"] == ["kv3_pv_v4n"]
+
+
 def test_apply_override_requires_at_least_one_type():
     with pytest.raises(ValueError, match="--types"):
         M.apply_override(_plan(), [], "/abs/to.guide")
