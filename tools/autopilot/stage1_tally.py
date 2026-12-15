@@ -191,7 +191,21 @@ def is_held(item, held):
     return merged_drc_gate.id_match(item.get("record"), held[0]) or merged_drc_gate.id_match(item.get("odb_sha256"), held[1])
 
 
-EXPORT_ONLY_NOT = ("known short", "hold row", "child landing macro")        # owner 12-10: holds kept; every other gate is a label
+# owner 12-10: ONLY these six non-routed reasons (routed_tier.py, lowercased substrings of the real reason text) are labels, not blockers.
+# Every other non-routed reason is a real gate and stays a blocker -- including ones added after 12-10 (12-08-dated code, landed later):
+# drop_unswept's "no pin-pair scan of this database" and drop_pc_unchecked's "... pcc / pcf clock pin check ...", neither of which is one
+# of the six below.  This must be a deny-by-default allowlist, not a 3-string denylist: a denylist silently admits every future gate.
+EXPORT_ONLY_OK = (
+    "all-layer short scan",                                 # scan        (routed_tier._routed_reason)
+    "short scan was of another database",                   # scan        (routed_tier._routed_reason)
+    "macros not powered",                                    # PG          (routed_tier._routed_reason)
+    "pin-metal check",                                        # PG          (routed_tier.pin_metal_missing)
+    "hashless record",                                        # hash-bound evidence (routed_tier._routed_reason)
+    "record database sha",                                    # hash-bound evidence (routed_tier._routed_reason)
+    "outline of this database not read",                      # outline     (routed_tier.drop_wrong_outline)
+    "stage-1 die-bay read-back",                              # die-bay     (routed_tier.drop_diebay_unread)
+    "router drc count from 5_2_route.json not recorded",      # router-DRC  (routed_tier._routed_reason)
+)
 
 
 def export_only(c, held):
@@ -202,7 +216,7 @@ def export_only(c, held):
     if not (HEX64_RE.match(c.get("record") or "") and HEX64_RE.match(c.get("odb_sha256") or "")):
         return False
     why = (c.get("reason") or "").lower()
-    return not any(k in why for k in EXPORT_ONLY_NOT) and not is_held(c, held)
+    return any(k in why for k in EXPORT_ONLY_OK) and not is_held(c, held)
 
 
 def pick_record(cite, legacy=False):
