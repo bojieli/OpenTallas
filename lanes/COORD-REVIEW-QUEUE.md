@@ -160748,3 +160748,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 19:44 PST trend: intel3 scratch2 19733 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 19:45 PST RENDER [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_pv_v5e PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e8/kv3_pv_v5e/work/gen__s2r1/kv3_pv_v5e/vis_review/place-gp-1214-1945PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
+- OPS-LANE 19:45 PST epyc13 canary 256 MB dsync: 2.553868714 s
