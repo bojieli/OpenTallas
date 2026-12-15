@@ -160600,3 +160600,4 @@ Housekeeping: found and stopped (exact name only) a stale orphaned container kvp
   NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 20.0 h job 20.0 h: no new meaningful log line for 20.0 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 19.9 h job 19.9 h: no new meaningful log line for 19.9 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 17.7 h job 17.7 h: no new meaningful log line for 17.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+- 2026-12-14 18:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current 089f41bea057 != hub 233da7fcdcdb
