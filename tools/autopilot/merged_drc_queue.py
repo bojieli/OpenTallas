@@ -50,6 +50,10 @@ EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
 HOST = os.environ.get("MDRC_HOST", "epyc7")
 WORK = os.environ.get("MDRC_WORK", "/srv/opentallas-scratch3/claude/MERGED-DRC")
 HUB = os.environ.get("MDRC_HUB", "intel2")
+# TERMINATED-HOST-GUARD 12-14 (code review follow-up on PR #5): never ssh to a host the provider removed, whatever a
+# stale `where` names.  tools/fleet/host_caps.TERMINATED_HOSTS is canonical; duplicated here the same way
+# auto_export.py already does, since this runner copy does not ship tools/fleet to the build host.
+TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")
 # VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the
 # child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (it still picks by pin / PG match)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
@@ -113,16 +117,18 @@ _LIVE = {}
 
 def live_base(u):
     """-> (host, live base dir) of the unit's own routed database on its original build host, or None when `where` is
-    not a usable host:signoff-dir pair (export without a host dir, or a signoff dir that is not literally "signoff*")"""
+    not a usable host:signoff-dir pair (export without a host dir, a terminated host, or a signoff dir that is not
+    literally "signoff*").  A terminated host is refused here, before any caller can reach sh()/ssh for it."""
     host, sep, path = (u.get("where") or "").partition(":")
     path = path.rstrip("/")
-    if not sep or not host or not path or not os.path.basename(path).startswith("signoff"):
+    if not sep or not host or not path or host in TERMINATED_HOSTS or not os.path.basename(path).startswith("signoff"):
         return None
     return host, "%s/run/results/asap7/dp_%s/base" % (os.path.dirname(path), u["element"])
 
 
 def live_listing(host, d):
-    """file names present in host:d (asked once per directory; unreachable host or missing dir = none)"""
+    """file names present in host:d (asked once per directory, lazily if live_prefetch() did not already cover it;
+    unreachable host or missing dir = none)"""
     key = (host, d)
     if key not in _LIVE:
         try:
@@ -131,6 +137,43 @@ def live_listing(host, d):
             print("MDRC live build host not listed for %s:%s: %s" % (host, d, type(e).__name__), flush=True)
             _LIVE[key] = set()
     return _LIVE[key]
+
+
+def live_prefetch(units):
+    """SCALE 12-14 (code review follow-up on PR #5): pending()/core_exports()/exact_offer() between them call
+    live_rel() for nearly every indexed unit (2551 of 2554 12-14) -- one `ls` per unit is hundreds of serial ssh
+    round trips a cron pass.  archived() avoids this for the ARCHIVE mirror with a single `find` over its one shared
+    root; a live base has no shared root (each unit's kit lives under its own lane), so this groups by HOST instead
+    and lists every directory that host still needs in ONE ssh round trip (a small server-side loop, one `ls` per
+    directory but zero extra ssh connects).  Call once with the full units list before any of them scan for real;
+    live_listing() still answers correctly, just one ssh call at a time, for anything this did not cover."""
+    need = {}
+    for u in units:
+        loc = live_base(u)
+        if loc and loc not in _LIVE:
+            need.setdefault(loc[0], set()).add(loc[1])
+    for host, dirs in need.items():
+        dirs = sorted(d for d in dirs if (host, d) not in _LIVE)
+        if not dirs:
+            continue
+        script = "; ".join("printf 'MDRC-DIR\\t%s\\n'; ls -A -- %s 2>/dev/null; printf 'MDRC-END\\n'" % (shlex.quote(d), shlex.quote(d))
+                            for d in dirs)
+        try:
+            out = sh(host, script)
+        except (subprocess.SubprocessError, OSError) as e:
+            print("MDRC live build host not listed for %s (%d dirs): %s" % (host, len(dirs), type(e).__name__), flush=True)
+            out = ""
+        cur = None
+        for line in out.split("\n"):
+            if line.startswith("MDRC-DIR\t"):
+                cur = line[len("MDRC-DIR\t"):]
+                _LIVE[(host, cur)] = set()
+            elif line == "MDRC-END":
+                cur = None
+            elif cur is not None and line:
+                _LIVE[(host, cur)].add(line)
+        for d in dirs:                           # a host that failed, or died mid-script, still gets a definite answer
+            _LIVE.setdefault((host, d), set())
 
 
 def live_rel(u, f):
@@ -804,6 +847,7 @@ def main(argv=None):
             tally[x.split("\t")[4]] = tally.get(x.split("\t")[4], 0) + 1
         print("PASS records", len(lines), json.dumps(tally, sort_keys=True))
         return 0
+    live_prefetch(units)                  # one ssh round trip per host, ahead of the per-unit present()/has_def() scans below
     holds = hub_holds()
     todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds))
     skip = os.environ.get("MDRC_SKIP")       # records another lane judges and publishes itself (regex on <die>__<element>__<sha8>)

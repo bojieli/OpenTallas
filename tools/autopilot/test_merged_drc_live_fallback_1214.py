@@ -21,6 +21,51 @@ def test_live_base_from_signoff_where():
     assert Q.live_base(dict(where="epyc8:/srv/x/not_a_signoff_dir", element="e")) is None
 
 
+def test_live_base_refuses_a_terminated_host(monkeypatch):
+    """TERMINATED-HOST-GUARD 12-14 (code review follow-up): never ssh to a host the provider removed, whatever a
+    stale `where` names -- live_base() (and therefore live_rel(), which resolves through it) must refuse before any
+    ssh is attempted, not merely report absence after trying one."""
+    def no_ssh(*a, **k):
+        raise AssertionError("must never ssh to a terminated host")
+    monkeypatch.setattr(Q, "sh", no_ssh)
+    monkeypatch.setattr(Q, "_LIVE", {})
+    assert Q.TERMINATED_HOSTS                                     # sanity: the guard has something to check against
+    for host in Q.TERMINATED_HOSTS:
+        u = dict(where="%s:/srv/x/lane1/gen/e/signoff" % host, element="e")
+        assert Q.live_base(u) is None
+        assert Q.live_rel(u, "6_final.odb") is None                # must resolve to "no fallback", not raise
+    # a live (non-terminated) host still resolves a base dir -- the guard targets only the named terminated set
+    assert Q.live_base(dict(where="epyc7:/srv/x/lane1/gen/e/signoff", element="e")) is not None
+
+
+def test_live_prefetch_batches_one_ssh_call_per_host(monkeypatch):
+    """SCALE 12-14 (code review follow-up): pending()/core_exports()/exact_offer() between them call live_rel() for
+    nearly every indexed unit (2551 of 2554 12-14) -- many units sharing a build host must cost ONE ssh round trip
+    for that host, not one `ls` per unit."""
+    monkeypatch.setattr(Q, "_LIVE", {})
+    calls = []
+
+    def fake_sh(host, cmd, *a, **k):
+        calls.append(host)
+        if host == "epyc8":
+            # one combined reply answering for every directory epyc8 was asked about in this single call
+            return ("MDRC-DIR\t/k/a/run/results/asap7/dp_u1/base\n6_final.odb\nMDRC-END\n"
+                     "MDRC-DIR\t/k/b/run/results/asap7/dp_u2/base\nMDRC-END\n")
+        return ""
+    monkeypatch.setattr(Q, "sh", fake_sh)
+
+    units = [dict(where="epyc8:/k/a/signoff", element="u1"), dict(where="epyc8:/k/b/signoff", element="u2"),
+             dict(where="epyc9:/k/c/signoff", element="u3")]
+    Q.live_prefetch(units)
+    assert calls.count("epyc8") == 1                  # one ssh for epyc8, however many of its units/dirs
+    assert calls.count("epyc9") == 1                  # a different host still gets its own one call
+    assert Q.live_rel(units[0], "6_final.odb") == ("epyc8", "/k/a/run/results/asap7/dp_u1/base/6_final.odb")
+    assert Q.live_rel(units[1], "6_final.odb") is None           # listed by the same call, just empty
+    calls.clear()
+    assert Q.live_rel(units[0], "6_final.odb") == ("epyc8", "/k/a/run/results/asap7/dp_u1/base/6_final.odb")
+    assert calls == []                                 # already cached by the prefetch: no further ssh at all
+
+
 def test_present_and_has_def_fall_back_to_live_build_host(tmp_path, monkeypatch):
     monkeypatch.setattr(Q, "_LIVE", {})
     d = tmp_path / "export_unit"
