@@ -164336,3 +164336,4 @@ Files: lanes/COLUMN-DECK.tsv (+20 rows), lanes/MERGED-DRC.tsv (+20 rows), lanes/
 - OPS-LANE 14:15 PST trend: epyc10 scratch2 333914 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
 - OPS-LANE 14:15 PST trend: intel3 scratch2 58447 MB.
 - OPS-LANE 14:15 PST epyc13 canary 256 MB dsync: 2.250720529 s
+- 2026-12-15 14:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
