@@ -161523,3 +161523,11 @@ intel3: ok
 - 2026-12-14 23:50 PST FLEET epyc14 scratch2 free 168 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 23:50 PST trend: epyc10 scratch2 411745 MB (floor 50 GB), epyc14 scratch2 172076 MB (floor 150 GB).
 - OPS-LANE 23:50 PST trend: intel3 scratch2 1242820 MB.
+- 2026-12-14 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-14 23:52 PST: 84 running jobs, PROGRESSING 73, PLATEAU 0, SLOW 4, NO-PROGRESS 7, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 119.6 h job 119.6 h: no new meaningful log line for 119.6 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/a3b278bdcf19/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 30.1 h job 30.1 h: no new meaningful log line for 30.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 25.0 h job 25.0 h: no new meaningful log line for 25.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 24.9 h job 24.9 h: no new meaningful log line for 24.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 22.7 h job 22.7 h: no new meaningful log line for 22.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv s2close.queue stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
