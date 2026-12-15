@@ -163680,3 +163680,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 10:48 PST trend: epyc10 scratch2 336637 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
 - 2026-12-15 10:48 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=17.85 avg60=19.33; load 3.02
 - OPS-LANE 10:49 PST trend: intel3 scratch2 21804 MB.
+- 2026-12-15 10:50 PST FLEET epyc8 disk 10:50 PST: 97% used, 225 GB free
+- 2026-12-15 10:50 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
