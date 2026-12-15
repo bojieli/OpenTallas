@@ -161655,3 +161655,5 @@ intel3: ok
 - OPS-LANE 00:29 PST epyc13 canary 256 MB dsync: 2.306477350 s
 - 2026-12-15 00:30 PST FLEET epyc8 disk 00:30 PST: 95% used, 384 GB free
 - 2026-12-15 00:30 PST FLEET epyc14 scratch2 free 158 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 00:30 PST SMELL [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] 1 kit-class(es): kv3_pv_v6ne 5_2_route [DRT] epyc8: fell < 70 % from iteration 3 to 6: 366 -> 126; render epyc8:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne/smell_review/5_2_route-1215-0030PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
