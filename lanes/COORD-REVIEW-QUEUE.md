@@ -160194,3 +160194,4 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 - OPS-LANE 17:33 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 17:34 PST epyc13 canary 256 MB dsync: 3.115392181 s
 - OPS-LANE 17:35 PST trend: epyc10 scratch2 485441 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 17:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (3 new): epyc14: rt/current 089f41bea057 != hub f50872147635 ; epyc8: rt/current 089f41bea057 != hub f50872147635 ; intel3: rt/current 089f41bea057 != hub f50872147635. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
