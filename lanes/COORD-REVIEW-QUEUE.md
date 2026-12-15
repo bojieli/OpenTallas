@@ -164241,3 +164241,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 13:35 PST trend: epyc10 scratch2 333915 MB (floor 50 GB), epyc14 scratch2 100654 MB (floor 150 GB).
 - OPS-LANE 13:35 PST epyc13 canary 256 MB dsync: 2.121273626 s
 - OPS-LANE 13:35 PST trend: intel3 scratch2 126534 MB.
+- 2026-12-15 13:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc9: rt/current f3b8f859596b != hub efa44bfba381 ; intel3: rt/current f3b8f859596b != hub efa44bfba381
