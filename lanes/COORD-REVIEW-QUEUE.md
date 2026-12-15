@@ -162698,3 +162698,4 @@ intel3: ok
 - 2026-12-15 05:40 PST FLEET epyc8 disk 05:40 PST: 97% used, 286 GB free
 - 2026-12-15 05:40 PST FLEET epyc14 scratch2 free 102 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 05:41 PST epyc13 canary 256 MB dsync: 2.156359176 s
+- 2026-12-15 05:42 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
