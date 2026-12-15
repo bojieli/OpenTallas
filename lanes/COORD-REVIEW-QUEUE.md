@@ -161573,3 +161573,5 @@ intel3: ok
 - OPS-LANE 00:10 PST trend: epyc10 scratch2 421263 MB (floor 50 GB), epyc14 scratch2 166547 MB (floor 150 GB).
 - OPS-LANE 00:10 PST trend: intel3 scratch2 1201398 MB.
 - 2026-12-15 00:11 PST DISK-RATE intel2 /srv/opentallas-scratch: free 72 GB, falling 10 GB/h, floor 50 GB in 2.1 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 22 GB/h; F3-S81-LEAF 6 GB/h units oth-ubuntu-1036657-1797178457,oth-ubuntu-2678294-1797302287,oth-ubuntu-678474-1797321105; autopilot 0 GB/h; S81-DSDV-PUSH 0 GB/h units oth-ubuntu-1883818-1797300277; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
+- 2026-12-15 00:12 PST STATE [FLOW-HEALTH-1 -> COORD] kit wave launches nothing: hub disk low: / 38 GB free < 64 GB (a hub ENOSPC killed 28 units on 11-15; running units untouched; free the hub disk, the next tick resumes)
+- 2026-12-15 00:12 PST DONE 00:12 hourly: 639 any / 495 current (+0 / +0 vs 23:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
