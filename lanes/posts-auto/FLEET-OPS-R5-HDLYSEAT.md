@@ -1,0 +1,1 @@
+- 2026-12-14 23:24 PST DONE [FLEET-OPS-R5-HDLYSEAT] ot-run oth-ubuntu-3894577-1797319160 on mighty-parakeet: rc=0 after 314 s, ended 07:24:32, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5-HDLYSEAT/specs/t38/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_
