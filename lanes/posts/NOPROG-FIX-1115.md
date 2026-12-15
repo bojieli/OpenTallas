@@ -3624,3 +3624,19 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS intel3 mgd run stage 10.1 h job 10.1 h: no new meaningful log line for 10.1 h; last: OT_MGD_WIN_RETRY /out/win/merged_5.gds
   NO-PROGRESS intel3 qwen_kvsys__kv3_hgi_v3__f4de1532 landing stage 7.8 h job 7.8 h: no new meaningful log line for 7.8 h; last: MACRO_LANDING {"pins": 27608, "landed_pin_shapes": 27459, "violations": 0, "real_pins_checked": 2578
   NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv11dcdcd2__e2df965b def stage 7.2 h job 7.2 h: no new meaningful log line for 7.2 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+- 2026-12-15 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 12:52 PST: 100 running jobs, PROGRESSING 79, PLATEAU 0, SLOW 6, NO-PROGRESS 15, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 43.1 h job 43.1 h: no new meaningful log line for 43.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 38.0 h job 38.0 h: no new meaningful log line for 38.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 37.9 h job 37.9 h: no new meaningful log line for 37.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 35.7 h job 35.7 h: no new meaningful log line for 35.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 18.8 h job 18.8 h: no new meaningful log line for 18.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 18.4 h job 18.4 h: no new meaningful log line for 18.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 18.0 h job 18.0 h: no new meaningful log line for 18.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 s81__col_h10_r2__t1__cl1f5d6c2a__pv16277ca6__b078aeff def stage 9.3 h job 9.3 h: no new meaningful log line for 9.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 qwen_kvsys__kv3_hgi_v3__f4de1532 landing stage 8.8 h job 8.8 h: no new meaningful log line for 8.8 h; last: MACRO_LANDING {"pins": 27608, "landed_pin_shapes": 27459, "violations": 0, "real_pins_checked": 2578
+  NO-PROGRESS intel3 mgd deck_pin stage 8.8 h job 9.0 h: no new meaningful log line for 8.8 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS intel3 s81__col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898__fb770e83 def stage 8.6 h job 8.6 h: no new meaningful log line for 8.6 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv11dcdcd2__e2df965b def stage 8.2 h job 8.2 h: no new meaningful log line for 8.2 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9__2c72cc39 def stage 7.8 h job 7.8 h: no new meaningful log line for 7.8 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 mgd deck_pin stage 7.5 h job 7.8 h: no new meaningful log line for 7.5 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 6.2 h job 6.2 h: no new meaningful log line for 6.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
