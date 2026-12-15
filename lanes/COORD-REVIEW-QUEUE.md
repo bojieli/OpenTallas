@@ -161999,3 +161999,4 @@ intel3: ok
   epyc14 | 884 / 1007 | 146 | 13.26 / 96 | ? / ? | -
   intel3 | 722 / 1007 | 924 | 74.71 / 112 | ? / ? | -
   intel2 | 742 / 1007 | 277 | 25.74 / 112 | ? / ? | -
+- 2026-12-15 02:05 PST HOST-REPORT 2026-12-15 02:05 | tolera L25.92/112 units0 free278G | loved- L32.62/96 units14 free328G | outgoi L58.77/96 units23 free367G | renewe L52.60/96 units31 free92G | civil- L24.20/96 units9 free385G | mighty L10.54/96 units11 free413G | exact- L14.38/96 units6 free146G | helped L74.76/112 units40 free925G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
