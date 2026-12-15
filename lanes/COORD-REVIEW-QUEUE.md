@@ -163741,3 +163741,5 @@ intel3: ot-disk-autoprune.service
 - 11:14 DIE-QC epyc14 scratch2 free 98 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 11:14 PST epyc13 canary 256 MB dsync: 2.250841974 s
 - OPS-LANE 11:14 PST trend: intel3 scratch2 10537 MB. ALARM intel3 below 20 GB;
+- 2026-12-15 11:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-15 11:17 PST ALERT [VIEW-CANARY -> COORD, QC-HEAD-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/sle_cland_w515_s_201
