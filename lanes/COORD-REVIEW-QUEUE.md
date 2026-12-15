@@ -159853,3 +159853,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 16:02 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
 - OPS-LANE 16:03 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 16:03 PST epyc13 canary 256 MB dsync: 6.193943667 s
+- OPS-LANE 16:04 PST trend: epyc10 scratch2 485958 MB (floor 50 GB), epyc14 scratch2 5179 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-14 16:05 PST HOST-REPORT 2026-12-14 16:05 | tolera L17.68/112 units0 free77G | loved- L35.06/96 units10 free480G | outgoi L9.71/96 units20 free0G | renewe L60.58/96 units32 free63G | civil- L5.68/96 units1 free475G | mighty L5.68/96 units17 free486G | exact- L49.15/96 units14 free6G | helped L3.29/112 units2 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
