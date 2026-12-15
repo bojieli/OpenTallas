@@ -160957,3 +160957,5 @@ Within bucket (c): 3 units have a live kit on disk but this specific report is m
 - OPS-LANE 20:17 PST trend: epyc10 scratch2 417853 MB (floor 50 GB), epyc14 scratch2 173076 MB (floor 150 GB).
 - 2026-12-14 20:18 PST HOST-UP epyc10 after 5 min
 - OPS-LANE 20:19 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 20:20 PST FLEET epyc8 disk 20:20 PST: 95% used, 406 GB free
+- 2026-12-14 20:20 PST FLEET epyc14 scratch2 free 170 GB (< 600): T3 + the 851-tile cut live there; floor alarm
