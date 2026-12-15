@@ -6276,3 +6276,4 @@
 - 2026-12-15 08:40 PST FLEET epyc8 disk 08:40 PST: 97% used, 259 GB free
 - 2026-12-15 08:40 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 08:41 PST FLEET watch: intel3 MemAvailable 4.7% (line 10%, level 2). Top 3 by memory: 28 GB /dpkit-dsdv_slice_iq_C__t1-1917863 paused=false oth-ubuntu-1917788-1797315641;13 GB /otc-861205-21048 paused=false oth-ubuntu-3779838-1797342581;13 GB /otc-492671-32520 paused=false oth-ubuntu-3376763-1797341946; No action by me.
+- 2026-12-15 08:42 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 43 GB of 1007, scratch2 free 119 GB, load 368.08 (hw threads 112), job threads ?/?. Redirect the next launches.
