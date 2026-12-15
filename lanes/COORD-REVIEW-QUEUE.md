@@ -160470,3 +160470,4 @@ Scope given: kv3_pv_v1, v1n, v2e, v2ne, v3, v3e, v3ne, v4e, v4n, all marked DEAD
 ### Census corrections (GAP row said RUNNING; real state is DEAD now)
 - OPS-LANE 18:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 18:19 PST FLEET ALERT epyc8 scratch2 free 25 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-14 18:20 PST FLEET epyc8 disk 18:20 PST: 100% used, 25 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
