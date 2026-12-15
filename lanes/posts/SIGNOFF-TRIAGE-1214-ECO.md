@@ -37,3 +37,19 @@ Action taken, per COORD's decision: made a fresh private copy of `t1clfe_br` und
 Real sign-off: TT setup -1263.65 ps, FF hold -177.62 ps, face_guard FAIL (odb `7ee414ca25bc`, host intel2). Worst path runs through `u_core.u_rm` (looks like the SerDes receive memory / elastic buffer) captured by `io_pma_rck`, an off-die PHY receive clock with a ~30-stage discrete buffer chain and ~2.48 ns of insertion delay, checked directly against the 833 ps core SDC period. This conflicts with AGENTS.md's own rule that off-die PHY clocks should only cross into the core via async FIFOs at the PHY edge -- looks like either a missing async-FIFO isolation on this register, or this path being sign-off-checked against the wrong (core) constraint instead of its own PHY-rate constraint. This is an SDC-scoping / architecture question per COORD's instruction, flagged to the owner directly; not touched by this lane.
 
 -- SIGNOFF-TRIAGE-1214-ECO lane
+
+## Class B update, 2026-12-15 -- stopped by owner decision after iteration 2, banking two real data points
+
+Fresh attempt `S81-SERDES-1207/t1clfe_s2b1214` (epyc8) ran the clock lever for 2 iterations before being stopped on purpose (owner call: smallest-magnitude, least-urgent of the three REAL units; bank proof points, do not chase the full lever to exhaustion tonight). Real, verified numbers (sta.log `SO SDC_WNS_MAX`/`SO SDC_WNS_MIN`, both TT and FF corners):
+
+| stage | TT setup WNS (ps) | FF hold WNS (ps) |
+|---|---|---|
+| original real sign-off (12-14, `t1clfe_br`) | -311.79 | -153.39 |
+| i1_clock | -86.08 | -104.67 |
+| i2_clock (final, stopped here) | -57.95 | -94.35 |
+
+Diminishing returns confirmed, matching the preserved t1clfe_pg history almost exactly: iteration 1 closed ~72% of the setup gap and ~32% of the hold gap; iteration 2 added only ~9% / ~7% more. Neither iteration reached the stage2_close gate (TT setup >= -42 ps, FF internal hold >= 0 ps) -- still short by ~16 ps setup / ~94 ps hold. Per the historical run, continuing the clock lever alone would not have closed this unit either (it ran 5 iterations and still finished NOT CLOSED, pads/setup/register untried); stopping after 2 iterations here is consistent with that -- not a timeout, a deliberate "proof points banked, not worth the remaining 1-2+ days of compute tonight" call.
+
+Cleanup: killed the exact stage2_close.py pid (1222271) and its two orphaned child processes/containers (hold_eco_internal_run.py pid 3746715; signoff.py pid 3828944 + containers so_3828944_tt_47772/so_3828944_ff_47772) by exact pid/name, confirmed nothing from this run is still alive, confirmed the stage2_queue.sh/ot-heavy admission wrapper released its slot cleanly. `t1clfe_s2b1214` is left on disk as-is (no S2CLOSE.json -- intentionally stopped mid-sequence, not a failure) for anyone who wants to resume it later; `t1clfe_br` was never touched.
+
+-- SIGNOFF-TRIAGE-1214-ECO lane, closing out
