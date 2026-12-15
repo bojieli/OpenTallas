@@ -160615,3 +160615,13 @@ Housekeeping: found and stopped (exact name only) a stale orphaned container kvp
 - 2026-12-14 19:00 PST FLEET epyc8 disk 19:00 PST: 95% used, 417 GB free
 - 2026-12-14 19:00 PST FLEET epyc14 scratch2 free 174 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 19:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 12 flagged of 102 containers {'NO-PROGRESS': 9, 'GRT-LABEL': 3, 'YOUNG': 43, 'NO-DATA': 25, 'KEEP': 9, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 svc_lo_dsdv_svc_rs__t2 3_3_place_gp [NO-PROGRESS: overflow best 0.2975 vs 0.218 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc13 2362814 grt_route [NO-PROGRESS: repair_TNS best 441993 vs 442684 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc14 3491616 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.6 h] WOULD-CANCEL (report mode); epyc7 kvpvtrim_sb_pv_v2n stats_before [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (K; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 17.8 h] REPORT-ONLY: lane-own kit (A; epyc9 kvpvtrim_sb_pv_v6n stats_before [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (K; epyc9 2360337 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.0 h] REPORT-ONLY: lane-own kit (A; epyc9 897259 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.4 h] REPORT-ONLY: lane-own kit (A; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc13 svc_hi_dsdv_svc_rs__t5_att 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 40969 at round 10 > 1000] ; epyc13 svc_hi_dsdv_svc_rs__t6 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 48401 at round 10 > 1000] ; epyc7 svc_lo_dsdv_svc_rs__t4 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 39413 at round 10 > 1000] 
+- 2026-12-14 19:00 PST FLEET HOSTS TABLE 2026-12-14 19:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 637 / 1007 | 423 | 92.34 / 96 | ? / ? | -
+  epyc8 | 594 / 1007 | 416 | 41.06 / 96 | ? / ? | -
+  epyc9 | 817 / 1007 | 47 | 36.19 / 96 | ? / ? | -
+  epyc10 | 734 / 1007 | 428 | 44.99 / 96 | ? / ? | -
+  epyc13 | 695 / 1007 | 437 | 42.15 / 96 | ? / ? | -
+  epyc14 | 917 / 1007 | 173 | 9.92 / 96 | ? / ? | -
+  intel3 | 976 / 1007 | 77 | 14.99 / 112 | ? / ? | -
+  intel2 | 677 / 1007 | 288 | 34.05 / 112 | ? / ? | -
