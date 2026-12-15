@@ -162894,3 +162894,6 @@ intel3: ok
 - OPS-LANE 06:58 PST trend: intel3 scratch2 243333 MB.
 - 2026-12-15 06:58 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 83 GB of 1007, scratch2 free 236 GB, load 333.74 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-15 07:00 PST FLEET epyc8 disk 07:00 PST: 97% used, 270 GB free
+- OPS-LANE 07:00 PST trend: epyc10 scratch2 361648 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 07:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 07:00 PST NOTICE [NOPROG-WATCHDOG -> KV-PV-TRIM] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PV-TRIM/t2_pv_v5ne (epyc14 oth-ubuntu-2972025-1797301838 stats_before, job 12.2 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (5/5 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2972025-1797301838 <why>.
