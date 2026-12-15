@@ -161406,3 +161406,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 23:10 PST FLEET epyc8 disk 23:10 PST: 96% used, 369 GB free
 - 2026-12-14 23:10 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 23:10 PST trend: intel3 scratch2 1328122 MB.
+- 2026-12-14 23:12 PST DONE 23:12 hourly: 639 any / 495 current (+0 / +0 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
