@@ -191,9 +191,18 @@ proc ot_clk_wire_ops {net} {
   $dec begin $w
   set END $odb::dbWireDecoder_END_DECODE
   # Defense in depth alongside the `default` error below: bound how many ops a single
-  # wire's decode can take before it must have reached END_DECODE. Overridable via env
-  # for test determinism (see tools/die_plan/test_wire_decode_stuck_guard.py).
-  set max_ops [expr {[info exists ::env(OT_CLK_MAX_WIRE_OPS)] ? $::env(OT_CLK_MAX_WIRE_OPS) : 1000000}]
+  # wire's decode can take before it must have reached END_DECODE. This is a correctness
+  # trip-wire for the proven HEAD-DRC-A class of defect (a decode that never reaches
+  # END_DECODE), not a build/simulation time or capacity budget under AGENTS.md's
+  # costly-build resource policy -- one net's wire decode is an in-memory traversal of
+  # an already-routed, already-encoded op stream, not a scheduled build or simulation.
+  # 1,000,000 is ~10,000x the only real measured wire in this repo (93 opcodes, the clk
+  # net fixture in tools/die_plan/post_route_drv/test_prd_clock_inventory.sh), so it
+  # bounds a stuck loop without constraining any plausible real net. All five
+  # odb::dbWireDecoder loops in this tool family share this same override, for test
+  # determinism (see tools/die_plan/test_wire_decode_stuck_guard.py) and so an operator
+  # who ever needs to raise it only has one name to remember.
+  set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : 1000000}]
   set ot_clk_wire_ops_iters 0
   while {1} {
     incr ot_clk_wire_ops_iters

@@ -9,8 +9,10 @@ proc ot_clock_overpass_layer_level {layer} {
 # Defense in depth: an unrecognized decode op is rejected immediately by the switch's
 # default case below. This cap additionally bounds any other way a wire's decode could
 # fail to reach END_DECODE (e.g. a future/unknown op the default case is updated to
-# tolerate but that still never terminates). Override via env for test determinism.
-set ot_co_max_wire_ops [expr {[info exists ::env(OT_CO_MAX_WIRE_OPS)] ? $::env(OT_CO_MAX_WIRE_OPS) : 1000000}]
+# tolerate but that still never terminates). A correctness trip-wire, not a build/sim
+# budget -- see the rationale in tools/die_plan/clk_freeze.tcl's ot_clk_wire_ops.
+# OT_WIRE_DECODE_MAX_OPS is shared by every odb::dbWireDecoder loop in this tool family.
+set ot_co_max_wire_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : 1000000}]
 set ot_co_bad {}; set ot_co_clock6 0; set ot_co_routed 0
 foreach net [[ord::get_db_block] getNets] {
   set type [$net getSigType]

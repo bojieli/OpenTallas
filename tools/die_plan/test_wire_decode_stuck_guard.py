@@ -109,7 +109,7 @@ def test_core_clock_overpass_audit_known_op_without_end_decode_hits_iteration_ca
     # 1 (JUNCTION) is a perfectly valid, explicitly-ignored op; the decoder here just
     # never reaches END_DECODE (corrupt/odd wire). The per-op switch alone can't catch
     # this, so the iteration cap (overridden small for test speed) is the only guard.
-    proc = _co_source(1, extra_env={"OT_CO_MAX_WIRE_OPS": "5"})
+    proc = _co_source(1, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stdout
     assert "did not reach END_DECODE after 5 ops" in proc.stderr
@@ -135,7 +135,7 @@ def test_core_clock_overpass_audit_cleans_up_decoder_on_unrecognized_op():
 
 
 def test_core_clock_overpass_audit_cleans_up_decoder_on_iteration_cap():
-    proc = _co_source(1, extra_env={"OT_CO_MAX_WIRE_OPS": "5"})
+    proc = _co_source(1, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stdout
     assert "DELETE_CALLED" in proc.stderr
@@ -193,7 +193,7 @@ def test_prd_inventory_wire_top_unrecognized_op_raises_promptly():
 
 
 def test_prd_inventory_wire_top_known_op_without_end_decode_hits_iteration_cap():
-    proc = _prd_call(1, extra_env={"OT_PRD_MAX_WIRE_OPS": "5"})
+    proc = _prd_call(1, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stderr
     assert "did not reach END_DECODE after 5 ops" in proc.stderr
@@ -256,7 +256,7 @@ def test_clk_wire_ops_unrecognized_op_raises_promptly():
 
 def test_clk_wire_ops_known_op_without_end_decode_hits_iteration_cap():
     # POINT (4) is a normal op; the decoder here just never reaches END_DECODE.
-    proc = _clk_call(4, extra_env={"OT_CLK_MAX_WIRE_OPS": "5"})
+    proc = _clk_call(4, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stderr
     assert "did not reach END_DECODE after 5 ops" in proc.stderr
@@ -321,7 +321,7 @@ def test_seam_tip_scan_unrecognized_op_raises_promptly():
 def test_seam_tip_scan_known_op_without_end_decode_hits_iteration_cap():
     # 0 (PATH) is a normal, explicitly-ignored-here op; the decoder just never reaches
     # END_DECODE.
-    proc = _seam_call(0, extra_env={"OT_SEAM_TIP_MAX_WIRE_OPS": "5"})
+    proc = _seam_call(0, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stderr
     assert "did not reach END_DECODE after 5 ops" in proc.stderr
@@ -389,7 +389,7 @@ def test_wire_walk_unrecognized_op_raises_promptly():
 def test_wire_walk_known_op_without_end_decode_hits_iteration_cap():
     # 8 (RECT) is a normal, explicitly-ignored-here op; the decoder just never reaches
     # END_DECODE.
-    proc = _er_call(8, extra_env={"ER_MAX_WIRE_OPS": "5"})
+    proc = _er_call(8, extra_env={"OT_WIRE_DECODE_MAX_OPS": "5"})
     assert proc.returncode == 0, proc.stderr
     assert "RC=1" in proc.stderr
     assert "did not reach END_DECODE after 5 ops" in proc.stderr

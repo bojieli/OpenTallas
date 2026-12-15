@@ -71,8 +71,10 @@ proc ot_seam_tip_scan {net max} {
   set pt {}; set k -1; set out {}
   # Defense in depth: unrecognized ops are rejected below instead of silently looping;
   # this additionally bounds any other way a wire's decode could fail to reach
-  # END_DECODE. Overridable via env for test determinism.
-  set max_ops [expr {[info exists ::env(OT_SEAM_TIP_MAX_WIRE_OPS)] ? $::env(OT_SEAM_TIP_MAX_WIRE_OPS) : 1000000}]
+  # END_DECODE. A correctness trip-wire, not a build/sim budget -- see the rationale in
+  # tools/die_plan/clk_freeze.tcl's ot_clk_wire_ops. OT_WIRE_DECODE_MAX_OPS is shared by
+  # every odb::dbWireDecoder loop in this tool family.
+  set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : 1000000}]
   set iters 0
   while {1} {
     incr iters
