@@ -6152,3 +6152,4 @@
 - 2026-12-15 02:10 PST FLEET epyc14 scratch2 free 144 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 02:20 PST FLEET epyc8 disk 02:20 PST: 96% used, 356 GB free
 - 2026-12-15 02:20 PST FLEET epyc14 scratch2 free 142 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 356G; epyc14 98% 142G; epyc9 99% 90G; epyc10 95% 379G; epyc7 96% 325G; intel3 74% 883G;
