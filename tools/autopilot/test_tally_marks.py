@@ -78,7 +78,10 @@ def test_a_row_cites_the_unheld_record_not_the_held_one(tmp_path):       # 12-08
              dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=False, signed_off=True, record=good_rec, odb_sha256=B),
              dict(die="qwen_kvsys", element="b", source="INDEX", routed_evidence=True, record=held_rec, odb_sha256=A)]
     rows = {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}
-    assert (rows["a"]["record"], rows["a"]["odb_sha256"], rows["a"]["basis"], rows["a"]["outline"]) == (good_rec, B, S.EVIDENCE, "")
+    # owner 12-10's export_only() bug (fixed here) had flipped this expectation to S.EVIDENCE: item2 (signed_off, no routed
+    # evidence, no reason) was wrongly waived in by export_only's old 3-string denylist; the real, intended basis is SIGNOFF
+    # (the unheld signed export shows no short scan + power of its own -- see tally()'s comment two lines above this test's call).
+    assert (rows["a"]["record"], rows["a"]["odb_sha256"], rows["a"]["basis"], rows["a"]["outline"]) == (good_rec, B, S.SIGNOFF, "")
     items[1].update(short_scan="PASS", power="POWERED")
     assert {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}["a"]["basis"] == S.EVIDENCE
     assert rows["b"]["outline"] == "CITES-HELD-RECORD"                   # nothing else to cite: said, not hidden

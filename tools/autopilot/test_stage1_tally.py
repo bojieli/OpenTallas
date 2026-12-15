@@ -381,3 +381,47 @@ def test_attach_signed_records_note_r52():
     assert rows[1]["signed_record"] == "other" and "different record" in rows[1]["signed_record_note"]
     assert rows[2]["signed_record"] == "same" and rows[2]["signed_record_note"] == ""
     assert rows[3]["signed_record"] == "" and rows[3]["signed_record_note"] == ""
+
+
+def _exported(reason):
+    return dict(plan="current", source="INDEX", record="a" * 64, odb_sha256="b" * 64, reason=reason)
+
+
+def test_export_only_still_refuses_the_12_08_pin_pair_and_pc_clock_gates():
+    """owner 12-10's export_only() names exactly six label-only categories (scan, PG, hash-bound evidence, outline, die-bay, router-DRC);
+    drop_unswept and drop_pc_unchecked (routed_tier.py, COORD 12-08) are NOT among them and must stay real blockers, not labels."""
+    held = (frozenset(), frozenset())
+    assert S.export_only(_exported("no pin-pair scan of this database"), held) is False
+    assert S.export_only(_exported("KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)"), held) is False
+
+
+def test_export_only_still_grants_the_six_owner_1210_label_categories():
+    held = (frozenset(), frozenset())
+    for reason in (
+        "all-layer short scan NOT RUN",                                                               # scan
+        "short scan was of another database (abc123456789)",                                          # scan
+        "macros not powered (UNPOWERED)",                                                              # PG
+        "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again",  # PG
+        "hashless record (record id / database sha256 not 64 hex)",                                   # hash-bound evidence
+        "record database sha abc123456789 != exported database def987654321",                         # hash-bound evidence
+        "outline of this database not read",                                                           # outline
+        "new record without a passing stage-1 die-bay read-back (lanes/DIEBAY-GATE.tsv, DIEBAY-READBACK.tsv)",  # die-bay
+        "router DRC count from 5_2_route.json not recorded",                                           # router-DRC
+    ):
+        assert S.export_only(_exported(reason), held) is True, reason
+
+
+def test_export_only_still_refuses_holds_and_shorts_and_child_macros():
+    held = (frozenset(), frozenset())
+    assert S.export_only(_exported("known short (sidecar scan 1); held, not deleted"), held) is False
+    assert S.export_only(_exported("HOLD row on this export's directory (defect of the route, power or netlist); held, not deleted"), held) is False
+    assert S.export_only(_exported("record is of a child landing macro (foo), not of this type"), held) is False
+
+
+def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch):
+    """end-to-end reproduction of the bug: a unit whose only candidate record was dropped by drop_unswept (routed_evidence=False,
+    reason NO_PIN_PAIR) must not reach stage1=yes through the export_only() fallback."""
+    monkeypatch.setattr(S, "plan_units", lambda cache: {S.DIES[0][0]: {"u": dict(names=["u"], signed=False, composed=False, unmatched=False, kind="type")}})
+    c = dict(die=S.DIES[0][0], element="u", record="a" * 64, odb_sha256="b" * 64, routed=False, routed_evidence=False, source="INDEX",
+             reason="no pin-pair scan of this database")
+    assert S.tally([c], {})[0]["stage1"] == "no"
