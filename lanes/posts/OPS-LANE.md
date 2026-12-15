@@ -4099,3 +4099,5 @@ Next: confirm w517_n_200 reaches state=done + INDEX row on the next pass; otherw
 - OPS-LANE 22:35 PST trend: intel3 scratch2 1384108 MB.
 - OPS-LANE 22:38 PST epyc13 canary 256 MB dsync: 11.664078972 s
 - OPS-LANE 22:39 PST trend: epyc10 scratch2 409240 MB (floor 50 GB), epyc14 scratch2 151698 MB (floor 150 GB).
+- OPS-LANE 22:40 PST trend: intel3 scratch2 1379253 MB.
+- OPS-LANE 22:40 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc13: 1797316748 SIGTERM pid 202305 make 1MiB;1797316749 SIGTERM pid 759637 make 1MiB;1797316750 SIGTERM pid 759744 openroad 36652MiB;0;]
