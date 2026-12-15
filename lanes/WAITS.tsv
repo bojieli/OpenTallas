@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-08 04:35:28	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1810	yes	-
 2026-12-08 05:05:44	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1815	yes	-
 2026-12-08 05:36:02	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1818	yes	-
 2026-12-08 05:37:03	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	61	yes	-
@@ -520,6 +519,8 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-15 03:45:06	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v4n_1215002344/gen/kv3_pv_v4n:grt	124	1817	yes	-
 2026-12-15 04:07:21	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:cts	124	1809	yes	-
 2026-12-15 04:15:15	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v4n_1215002344/gen/kv3_pv_v4n:grt	124	1809	yes	-
+2026-12-15 04:37:31	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:cts	124	1810	yes	-
+2026-12-15 04:45:23	tolerant-swine	KV-DENSITY-FAM	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v4n_1215002344/gen/kv3_pv_v4n:grt	124	1808	yes	-
 2026-12-15 08:18:55	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:cts	0	362	no	-
 2026-12-15 08:49:02	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t45_1215072316/gen/ot_s81sl_leaf__t45:grt	124	1807	yes	-
 2026-12-15 08:55:06	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t39_1215072234/gen/ot_s81sl_leaf__t39:cts	0	422	no	-
