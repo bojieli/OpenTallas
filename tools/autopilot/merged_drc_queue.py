@@ -305,7 +305,7 @@ def core_exports(units, masters, store=None):
         base = re.split(r"__(?:ax|vec)", u["element"])[0]
         key = "%s__%s" % (base, u["odb_sha"][:8])
         local = os.path.isfile(os.path.join(u["dir"], "6_final.odb"))
-        if base in masters and (local or (key not in out and present(u["dir"], "6_final.odb"))):
+        if base in masters and (local or (key not in out and present(u["dir"], "6_final.odb", u))):
             out[key] = u["dir"]
     return out
 
@@ -449,7 +449,7 @@ def exact_offer(u, units, store=None):
         reg = view_registry(macros, units)
         libs = VS.parent_libs(u["signoff"])
         wanted = {m: VS.possible(m, reg, libs.get(m)) for m in macros}
-        held_at = {x["odb_sha"]: x["dir"] for x in units if present(x["dir"], "6_final.odb")}
+        held_at = {x["odb_sha"]: x["dir"] for x in units if present(x["dir"], "6_final.odb", x)}
         if any(wanted.values()):
             held_at.update(store_shas(store))
         return reg, {"%s__%s" % (m, d): held_at[d] for m, ds in wanted.items() for d in ds if d in held_at}

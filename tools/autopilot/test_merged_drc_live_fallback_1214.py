@@ -3,6 +3,7 @@ remained across the whole 2554-row INDEX.tsv, so a unit whose export copy is gon
 Its own routed database still lives on its original build host at <kit>/run/results/asap7/dp_<element>/base/
 (<kit> = the directory one level above its "signoff*" dir); `where` already names that host and kit."""
 import merged_drc_queue as Q
+import view_sources as VS  # noqa: E402 - tools/die_plan is on sys.path once merged_drc_queue is imported
 
 # a local shell in place of ssh: runs the command for real against the local filesystem (the test's "live host" paths
 # are real tmp_path directories, so ls/cat/zstd/mv all do real work, same trick as test_merged_drc_push.py's FAKE_SSH)
@@ -89,6 +90,45 @@ def test_push_prefers_local_over_live(tmp_path, monkeypatch):
     Q.push(str(src), str(dst), u)
     assert (dst / "6_final.odb").read_bytes() == b"local-odb-bytes"
     assert "6_final.odb" not in calls                  # local already had it: the live host is never asked for it
+
+
+def test_core_exports_finds_a_swept_export_via_live_fallback(tmp_path, monkeypatch):
+    """code-review follow-up 12-14: core_exports() must not silently drop a core-macro candidate whose own export
+    copy was swept -- the loop already holds the unit `u`, with the `where` the live fallback needs, in hand."""
+    kit = tmp_path / "lane1" / "gen" / "core_a"
+    live_src = kit / "run" / "results" / "asap7" / "dp_core_a" / "base"
+    live_src.mkdir(parents=True)
+    (live_src / "6_final.odb").write_bytes(b"live-odb-bytes")
+    export_dir = tmp_path / "export_unit"
+    export_dir.mkdir()                        # the export copy: exists, but swept empty
+    u = dict(element="core_a__ax_0123", odb_sha="c" * 64, dir=str(export_dir), where="livehost:%s/signoff" % kit)
+
+    monkeypatch.setattr(Q, "_LIVE", {})
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: "6_final.odb\n" if host == "livehost" else "")
+    got = Q.core_exports([u], {"core_a"}, store=tmp_path / "none")
+    assert got == {"core_a__cccccccc": str(export_dir)}
+
+
+def test_exact_offer_finds_a_swept_export_via_live_fallback(tmp_path, monkeypatch):
+    """code-review follow-up 12-14: exact_offer()'s held_at scan must consult the live build host for a unit whose
+    export copy was swept, instead of reporting it as not-held/unknown even though live_rel() can recover it -- the
+    loop already holds the unit `x`, with the `where` the live fallback needs, in hand."""
+    kit = tmp_path / "lane1" / "gen" / "u1"
+    live_src = kit / "run" / "results" / "asap7" / "dp_u1" / "base"
+    live_src.mkdir(parents=True)
+    (live_src / "6_final.odb").write_bytes(b"live-odb-bytes")
+    export_dir = tmp_path / "export_unit"
+    export_dir.mkdir()                        # the export copy: exists, but swept empty
+    x = dict(odb_sha="b" * 64, dir=str(export_dir), where="livehost:%s/signoff" % kit, element="u1")
+    u = dict(signoff={}, element="e")
+
+    monkeypatch.setattr(Q, "_LIVE", {})
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: "6_final.odb\n" if host == "livehost" else "")
+    monkeypatch.setattr(Q, "view_registry", lambda m, units: [])
+    monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
+    monkeypatch.setattr(VS, "possible", lambda m, reg, libsha=None: ["b" * 64])
+    reg, offer = Q.exact_offer(u, [x])
+    assert offer == {"ot_core__" + "b" * 64: str(export_dir)}
 
 
 def test_push_prefers_archive_over_live(tmp_path, monkeypatch):
