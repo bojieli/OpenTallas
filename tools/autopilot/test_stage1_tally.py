@@ -418,6 +418,54 @@ def test_export_only_still_refuses_holds_and_shorts_and_child_macros():
     assert S.export_only(_exported("record is of a child landing macro (foo), not of this type"), held) is False
 
 
+def _pending(reason="router DRC count from 5_2_route.json not recorded", **kw):
+    """the real early window (COUNT-CHANGES flap, 12-15): routed=False with one of EXPORT_ONLY_OK's own allowed soft
+    labels, because this record's OWN evidence (router DRC / short scan / power) has not landed yet -- but it is
+    already hash-bound (record id + database sha both 64-hex and consistent; routed_tier._routed_reason sets
+    hash_bound True at that point, well before any of those later, softer checks even run)."""
+    return dict(dict(plan="current", source="INDEX", die="qwen_kvsys", record="a" * 64, odb_sha256="b" * 64,
+                      hash_bound=True, routed=False, routed_evidence=False, signed_off=False, reason=reason), **kw)
+
+
+def test_the_blind_spot_reproduces_pre_fix_and_is_closed_for_all_three_gates():
+    """Reproduces the live COUNT-CHANGES flap end to end, through export_only() -- the function stage1_tally actually
+    calls -- for every gate sharing the blind spot (drop_unswept, drop_pc_unchecked, drop_deck_failed):
+    (a) PRE-FIX repro: before the gate runs, the pending record (routed False, an allowed soft-label reason) is
+        wrongly admitted by export_only() on the label alone -- exactly the state the old
+        `if not result.get("routed"): return` guard left untouched, because routed was False.
+    (b) POST-FIX: once the (now hash_bound-gated) function runs, it stamps the real blocker and export_only()
+        correctly refuses the same record, independent of what routed happened to be a moment earlier.
+    (c) no regression: a record that is already routed=True (the path that always worked) is refused exactly as
+        before the fix."""
+    held = (frozenset(), frozenset())
+
+    pin_pair = _pending(element="kv3_hub_top")
+    assert S.export_only(pin_pair, held) is True                         # (a) the bug: admitted while still pending
+    T.drop_unswept(pin_pair, {}, swept={})
+    assert pin_pair["reason"] == T.NO_PIN_PAIR and pin_pair["routed"] is False
+    assert S.export_only(pin_pair, held) is False                        # (b) fixed
+
+    pc_clock = _pending(element="kv3_pc__cl1__r8")
+    assert S.export_only(pc_clock, held) is True
+    T.drop_pc_unchecked(pc_clock, passed=set())
+    assert "pcc / pcf clock pin check" in pc_clock["reason"] and pc_clock["routed"] is False
+    assert S.export_only(pc_clock, held) is False
+
+    deck = _pending(element="col_b")
+    assert S.export_only(deck, held) is True
+    T.drop_deck_failed(deck, failed={deck["odb_sha256"]})
+    assert "C-ROUTE-DRC-REAL" in deck["reason"] and deck["routed"] is False
+    assert S.export_only(deck, held) is False
+
+    for already_routed, call in (
+        (_pending(element="kv3_hub_top", routed=True, reason=""), lambda r: T.drop_unswept(r, {}, swept={})),
+        (_pending(element="kv3_pc__cl1__r8", routed=True, reason=""), lambda r: T.drop_pc_unchecked(r, passed=set())),
+        (_pending(element="col_b", routed=True, reason=""), lambda r: T.drop_deck_failed(r, failed={r["odb_sha256"]})),
+    ):
+        call(already_routed)
+        assert already_routed["routed"] is False and S.export_only(already_routed, held) is False    # (c) unchanged
+
+
 def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch):
     """end-to-end reproduction of the bug: a unit whose only candidate record was dropped by drop_unswept (routed_evidence=False,
     reason NO_PIN_PAIR) must not reach stage1=yes through the export_only() fallback."""

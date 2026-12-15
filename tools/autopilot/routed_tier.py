@@ -198,7 +198,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
                drc_router=ev["drc_router"], drc_fresh_check=ev["drc_fresh_check"], short_scan=ev["short_scan"],
                power=ev["power"], power_label="EXTRACTED", tt_ps=ev["tt_ps"], ff_ps=ev["ff_ps"],
                merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
-               signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False,
+               signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False, hash_bound=False,
                generated=str((rec or {}).get("generated") or ""),
                scan_die_um=_scan_size_text(rec))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
 
@@ -278,6 +278,10 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         return no("hashless record (record names no database sha)")
     if dbsha != rsha:
         return no("record database sha %s != exported database %s" % (dbsha[:12], rsha[:12]))
+    # record id and database sha are both 64-hex and consistent with each other from here on: every later reason in this
+    # function (and every post-classify gate keyed on it, e.g. drop_unswept / drop_pc_unchecked / drop_deck_failed) is a
+    # SOFT / pending label on a real, hash-bound candidate, never a structural rejection -- so those gates must still run.
+    out["hash_bound"] = True
     src_ = str(ev["drc_router_source"] or "")
     # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
     if ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
@@ -392,8 +396,13 @@ NO_PIN_PAIR = "no pin-pair scan of this database"
 def drop_unswept(result, rec, swept):
     """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
     overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
-    all-layer scan that says how many block pin shapes it read."""
-    if not result.get("routed"):
+    all-layer scan that says how many block pin shapes it read.
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed.  routed can still be False while the record's own evidence
+    (router DRC count, short scan, power) has not landed yet -- a SOFT/pending label, not a structural rejection -- and
+    "router drc count from 5_2_route.json not recorded" is itself one of EXPORT_ONLY_OK's allowed labels (stage1_tally.py).  Gating on
+    routed let such a record skip this check entirely while pending, get export_only-credited under that allowed label, then flip to
+    NOT-ROUTED (demoted here) the moment its own evidence landed and routed flipped True -- a count that flaps with no real fix behind it."""
+    if not result.get("hash_bound"):
         return
     if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
         return
@@ -463,7 +472,11 @@ def diebay_gates(lanes):
 
 
 def drop_diebay_unread(result, gates, passed):
-    """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes"""
+    """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes.
+    AUDITED 12-15 (COUNT-CHANGES flap fix): this still gates on routed, unlike drop_unswept / drop_pc_unchecked / drop_deck_failed.  Left
+    as-is on purpose: the reason text it stamps ("... stage-1 die-bay read-back ...") is itself one of stage1_tally.EXPORT_ONLY_OK's
+    allowed soft labels, so skipping this check while routed is still False changes nothing export_only() would decide -- the record is
+    export_only-credited either way, under this reason or the earlier pending one.  Not the same blind spot; no behavior change needed."""
     die = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}.get(result.get("die"), result.get("die"))
     allowed = gates.get((die, result.get("element") or ""))
     sha = result.get("odb_sha256") or ""
@@ -493,14 +506,20 @@ def column_deck_failed(lanes):
 
 
 def drop_deck_failed(result, failed):
-    if result.get("routed") and (result.get("odb_sha256") or "") in failed:
+    """BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed -- same blind spot as drop_unswept.  This reason string
+    ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck ...") is NOT in stage1_tally.EXPORT_ONLY_OK, so skipping this check while the record's
+    own evidence is still pending let a deck-FAIL database slip through export_only() under an unrelated allowed soft label."""
+    if result.get("hash_bound") and (result.get("odb_sha256") or "") in failed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
                       reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
 
 
 def drop_wrong_outline(result, rec, outlines, aliases=None):
-    """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines)."""
+    """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines).
+    AUDITED 12-15 (COUNT-CHANGES flap fix): still gates on routed; left as-is like drop_diebay_unread -- the UNREAD reason text
+    ("outline of this database not read") is itself allow-listed in stage1_tally.EXPORT_ONLY_OK, so skipping it while pending changes no
+    export_only() outcome, and the MISMATCH branch never drops routed at all (OWNER 12-13: such a record still counts). Not this bug."""
     if not result.get("routed"):
         return
     rec = rec if isinstance(rec, dict) else {}
@@ -530,7 +549,9 @@ def column_repair_proven(lanes):
 
 def drop_unproven_repair(result, rec, proven):
     """OWNER 12-09 (Option A): repaired S81 columns COUNT at routed; the controls not passed (COL-CREDIT, REVIEW-R26 C1-C3) are a mark now,
-    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed)."""
+    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed).
+    AUDITED 12-15 (COUNT-CHANGES flap fix): still gates on routed, but by design this never withholds credit -- it only stamps an
+    informational "repair_unproven" mark, never touches routed/reason, so export_only() can never be affected either way. Not this bug."""
     rec = rec if isinstance(rec, dict) else {}
     where = "%s %s" % (result.get("src") or "", (rec.get("inputs") or {}).get("base") or "")
     if result.get("routed") and COL_REPAIR in where and (result.get("odb_sha256") or "") not in proven:
@@ -552,8 +573,11 @@ def pc_clock_passed(lanes):
 
 def drop_pc_unchecked(result, passed, aliases=None):
     """KV PC 12-08: the PC builds consumed core views with a false clock pin rectangle, and a build writes its own record before the
-    clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database."""
-    if not result.get("routed") or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")) or (result.get("odb_sha256") or "") in passed:
+    clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database.
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed -- see drop_unswept for why; the same blind spot let a
+    kv3_pc* record pending its own router-DRC evidence skip the PCCLK check entirely, get export_only-credited, then flip once its
+    evidence landed and routed turned True triggered this gate for the first time."""
+    if not result.get("hash_bound") or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")) or (result.get("odb_sha256") or "") in passed:
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
