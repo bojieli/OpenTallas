@@ -162681,3 +162681,4 @@ intel3: ok
 - OPS-LANE 05:29 PST trend: epyc10 scratch2 363586 MB (floor 50 GB), epyc14 scratch2 105033 MB (floor 150 GB).
 - 2026-12-15 05:30 PST FLEET epyc8 disk 05:30 PST: 97% used, 295 GB free
 - 2026-12-15 05:30 PST FLEET epyc14 scratch2 free 103 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 05:30 PST NOTICE [NOPROG-WATCHDOG -> KV-LANE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-LANE/prod2/sibF8e7/kv3_pv/work/gen/kv3_pv (epyc8 oth-ubuntu-1627999-1797293894 s2close.queue, job 12.1 h): no new non-iteration log line for 12.0 h; last meaningful line 12.0 h ago (64/64 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1627999-1797293894 <why>.
