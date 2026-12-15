@@ -161127,3 +161127,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 21:40 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 21:40 PST FLEET epyc8 disk 21:40 PST: 95% used, 391 GB free
 - 2026-12-14 21:40 PST FLEET epyc14 scratch2 free 131 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 21:41 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 131 GB < 145. Writers: ;
