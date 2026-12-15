@@ -3593,3 +3593,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 14.0 h job 14.0 h: no new meaningful log line for 14.0 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 mgd deck_pin stage 7.6 h job 7.7 h: no new meaningful log line for 7.6 h; last: /out/beol.lydrc: OK
   NO-PROGRESS intel3 mgd deck_pin stage 6.8 h job 7.1 h: no new meaningful log line for 6.8 h; last: /out/beol.lydrc: OK
+- 2026-12-15 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 09:52 PST: 127 running jobs, PROGRESSING 104, PLATEAU 0, SLOW 14, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 40.1 h job 40.1 h: no new meaningful log line for 40.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 35.0 h job 35.0 h: no new meaningful log line for 35.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 34.9 h job 34.9 h: no new meaningful log line for 34.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 32.7 h job 32.7 h: no new meaningful log line for 32.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 15.8 h job 15.8 h: no new meaningful log line for 15.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 15.4 h job 15.4 h: no new meaningful log line for 15.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 15.0 h job 15.0 h: no new meaningful log line for 15.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 mgd deck_pin stage 8.2 h job 8.4 h: no new meaningful log line for 8.2 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS intel3 mgd deck_pin stage 7.8 h job 8.1 h: no new meaningful log line for 7.8 h; last: /out/beol.lydrc: OK
