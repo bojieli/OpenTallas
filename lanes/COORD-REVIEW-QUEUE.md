@@ -162512,3 +162512,5 @@ re-measurement).
 - OPS-LANE 04:18 PST trend: epyc10 scratch2 370819 MB (floor 50 GB), epyc14 scratch2 118095 MB (floor 150 GB).
 - 2026-12-15 04:20 PST FLEET epyc8 disk 04:20 PST: 96% used, 312 GB free
 - 2026-12-15 04:20 PST FLEET epyc14 scratch2 free 116 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 04:21 PST epyc13 canary 256 MB dsync: 4.072565843 s
+- 2026-12-15 04:21 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 86 GB, falling 9 GB/h, floor 50 GB in 3.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 10 GB/h; PC-REBUILD 5 GB/h; PLACE-S81-LEAF 4 GB/h; S81-LANE 1 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
