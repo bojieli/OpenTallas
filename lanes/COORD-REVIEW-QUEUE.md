@@ -160982,3 +160982,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 20:27 PST trend: epyc10 scratch2 417111 MB (floor 50 GB), epyc14 scratch2 171479 MB (floor 150 GB).
 - 2026-12-14 20:28 PST DIED [SIGNOFF-TRIAGE-1214-ECO] ot-run oth-ubuntu-312774-1797308923 on loved-redfish: rc=1 after 6 s, ended 04:28:45 env=wave+0, log none, cmd: --mem 64 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t50/attempt_6/gen/ot_s8 | class=SETUP cause=died after 6 s with no log: the command failed at start (rc 1)
 - OPS-LANE 20:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 20:30 PST FLEET epyc8 disk 20:30 PST: 95% used, 407 GB free
+- 2026-12-14 20:30 PST FLEET epyc14 scratch2 free 168 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 20:30 PST DIED [SIGNOFF-TRIAGE-1214-ECO] ot-run oth-ubuntu-347433-1797308998 on loved-redfish: rc=4 after 6 s, ended 04:30:00 env=wave+0, log none, cmd: --mem 64 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t50/attempt_6/gen/ot_s8 | class=NO-PATTERN cause=rc 4 after 6 s, no log
