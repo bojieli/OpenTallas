@@ -1,4 +1,4 @@
-# 2026-12-15 01:05 tools/autopilot/stage1_tally.py
+# 2026-12-15 01:12 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	yes	EVIDENCE	no		f80d4558c43f4a6805c02f37e15a2bcfc4b711c60107dccc30f45717cd202c6f	d6a45e7b926536009277ec4b4aecb3b3b133e0f46386a97e2926ea6c46d2ac18	0.0			COL-CREDIT				PENDING	merged deck not run													
