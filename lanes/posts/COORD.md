@@ -5988,3 +5988,5 @@
 - 2026-12-14 16:50 PST FLEET load table: 2026-12-15T00:49:59Z | intel2 17.29/112 824GB MemAvailable, disk 98% used | epyc7 28.66/96 818GB MemAvailable, disk 94% used | epyc8 10.01/96 865GB MemAvailable, disk 100% used | epyc9 48.09/96 741GB MemAvailable, disk 100% used | epyc10 4.68/96 983GB MemAvailable, disk 94% used | epyc13 4.16/96 908GB MemAvailable, disk 94% used | epyc14 5.28/96 938GB MemAvailable, disk 100% used | intel3 3.63/112 988GB MemAvailable, disk 100% used
 - 2026-12-14 17:00 PST FLEET epyc8 disk 17:00 PST: 100% used, 22 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 17:00 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 17:10 PST FLEET epyc8 disk 17:10 PST: 100% used, 21 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 17:10 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm

@@ -160067,3 +160067,4 @@ Next: finish admission_tools (watching PID 868933 by exact PID), promote rt/curr
   epyc14 | 948 / 1007 | 0 | 5.27 / 96 | ? / ? | -
   intel3 | 988 / 1007 | 0 | 4.55 / 112 | ? / ? | -
   intel2 | 809 / 1007 | 91 | 24.49 / 112 | ? / ? | -
+- 2026-12-14 17:10 PST FLEET epyc8 disk 17:10 PST: 100% used, 21 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
