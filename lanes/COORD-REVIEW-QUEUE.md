@@ -161333,3 +161333,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 22:40 PST FLEET epyc8 disk 22:40 PST: 95% used, 374 GB free
 - 2026-12-14 22:40 PST FLEET epyc14 scratch2 free 149 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 22:40 PST DIED [S81-LANE] ot-run oth-ubuntu-2362492-1797174348 on mighty-parakeet: rc=143 after 142416 s, ended 06:39:20, log /srv/opentallas-scratch2/claude/S81-LANE/rs13/route13.live.log, cmd: --mem 72 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-LANE/rs13/rs__t6_rs_route --hosts epyc13 --strict-host --no-spill -- bash /sr | class=CANCEL cause=OT-RUN-EVIDENCE ./grt_route.log: Terminated | evidence=./grt_route.log: 50 | 0 | 96 | 0 | +0.0% | -69.043 | -362290.062 | attn_o1[731] ./grt_route.log: 60 | 0 | 115 | 0 | +0.0% | -68.991 | -361496.312 | attn_o1[1203] ./grt_route.log: OT_GRT_REPAIR_NO_PROGRESS attempt 2 rc 143 2026-12-15 06:39:10 ./grt_route.log: make[1]: *** [Makefile:585: do-5_1_grt] T
+- OPS-LANE 22:40 PST trend: intel3 scratch2 1379253 MB.
+- OPS-LANE 22:40 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc13: 1797316748 SIGTERM pid 202305 make 1MiB;1797316749 SIGTERM pid 759637 make 1MiB;1797316750 SIGTERM pid 759744 openroad 36652MiB;0;]
+- 2026-12-14 22:41 PST HOST-DOWN epyc13 since 12-15 06:39 UTC: Connection closed by 84.32.189.120 port 22
