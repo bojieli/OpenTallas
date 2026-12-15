@@ -159922,3 +159922,4 @@ intel3: ot-disk-autoprune.service
   - epyc7 pid 1338314 222 h lane CODEX-AC (last post 183 h ago): ssh: /home/ubuntu/.ssh/cm-c0d9fde1f1b1b0cde1988d167b61390dda89d04b [mux]
   - epyc7 pid 1658195 222 h lane COL-BFT (last post 198 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 221 h lane CODEX-H2 (last post 216 h ago): python3 -IB watch.py
+- 2026-12-14 16:17 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
