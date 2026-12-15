@@ -1,5 +1,6 @@
 # generated from lanes/LIVE-LANES.tsv (status live, post under 3 h old) before each gap_run; do not edit
 ATTEND
+AUTO-CLOSE
 AUTO-CLOSE2
 AUTO-EXPORT
 COL-CREDIT
@@ -21,8 +22,8 @@ MDRC-CORES
 NOPROG-FIX-1115
 NOPROG-WATCHDOG
 OPS-WRITEUP
-ORPHAN-WATCH
 QC
+REVIEW-R68-1215
 S81-BLOCKS
 S81-COLUMNS
 S81-DSDV
