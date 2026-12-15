@@ -4298,3 +4298,6 @@ Next: confirm w517_n_200 reaches state=done + INDEX row on the next pass; otherw
 - OPS-LANE 05:14 PST trend: epyc10 scratch2 364385 MB (floor 50 GB), epyc14 scratch2 113131 MB (floor 150 GB).
 - OPS-LANE 05:17 PST trend: intel3 scratch2 448468 MB.
 - OPS-LANE 05:19 PST trend: epyc10 scratch2 364296 MB (floor 50 GB), epyc14 scratch2 113131 MB (floor 150 GB).
+- OPS-LANE 05:21 PST epyc13 canary 256 MB dsync: 2.361792792 s
+- OPS-LANE 05:22 PST trend: intel3 scratch2 438972 MB.
+- OPS-LANE 05:24 PST trend: epyc10 scratch2 363665 MB (floor 50 GB), epyc14 scratch2 108620 MB (floor 150 GB).
