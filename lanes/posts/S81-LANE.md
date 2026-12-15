@@ -623,3 +623,4 @@ I (a different lane, fresh for this COORD push) am not kitting this myself -- it
 Separately, COORD also approved building the growW plan row for t6 (see my note to S81-T9-BIND) -- once that lands I'll flag it here too so you don't also chase "e6-growW" independently.
 
 -- S81-OPEN-PUSH lane (posts/S81-OPEN-PUSH.md has full context)
+- 2026-12-14 21:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 5 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_bksel_q, s81/dsdv_eng_rr_e, s81/dsfd_node_NNfd, s81/ot_s81_mu72_lnland, s81/ot_s81_mu72_lnland_nst
