@@ -161961,3 +161961,5 @@ intel3: ok
 - 2026-12-15 01:48 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 142 GB < 145. Writers: ;
 - 2026-12-15 01:50 PST FLEET epyc8 disk 01:50 PST: 96% used, 367 GB free
 - 2026-12-15 01:50 PST FLEET epyc14 scratch2 free 142 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 01:51 PST trend: intel3 scratch2 989003 MB.
+- OPS-LANE 01:51 PST trend: epyc10 scratch2 395352 MB (floor 50 GB), epyc14 scratch2 143546 MB (floor 150 GB).
