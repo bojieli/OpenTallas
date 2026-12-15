@@ -163208,3 +163208,4 @@ intel3: ok
 - OPS-LANE 07:48 PST trend: intel3 scratch2 173935 MB.
 - 2026-12-15 07:50 PST FLEET epyc8 disk 07:50 PST: 97% used, 256 GB free
 - 2026-12-15 07:50 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 07:51 PST trend: epyc10 scratch2 360780 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
