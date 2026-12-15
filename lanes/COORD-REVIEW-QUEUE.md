@@ -163870,3 +163870,13 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:04 PST epyc13 canary 256 MB dsync: 2.247549539 s
 - OPS-LANE 12:04 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-15 12:05 PST HOST-REPORT 2026-12-15 12:05 | tolera L32.37/112 units0 free189G | loved- L26.88/96 units12 free202G | outgoi L53.73/96 units21 free202G | renewe L29.83/96 units29 free22G | civil- L25.50/96 units6 free323G | mighty L2.64/96 units7 free422G | exact- L3.43/96 units3 free98G | helped L258.97/112 units60 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 12:05 PST FLEET HOSTS TABLE 2026-12-15 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 636 / 1007 | 201 | 25.13 / 96 | ? / ? | -
+  epyc8 | 572 / 1007 | 200 | 49.53 / 96 | ? / ? | -
+  epyc9 | 855 / 1007 | 21 | 28.13 / 96 | ? / ? | -
+  epyc10 | 788 / 1007 | 324 | 24.26 / 96 | ? / ? | -
+  epyc13 | 981 / 1007 | 421 | 2.35 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 6.06 / 96 | ? / ? | -
+  intel3 | 326 / 1007 | 0 | 256.70 / 112 | ? / ? | -
+  intel2 | 655 / 1007 | 188 | 33.89 / 112 | ? / ? | -

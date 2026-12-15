@@ -4466,3 +4466,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-15 11:39 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 1 GB, top writers 4 h: KV-HG-REBUILD 21 GB, F3-S81-LEAF 14 GB, S81-SERDES-1207 12 GB, moved 5 GB, precheck-cache 0 GB | epyc7 freed 0 GB, top writers 4 h: KV-PVPC 19 GB, MERGED-DRC-2 13 GB, S81-SVC-DSDV-LANE 2 GB, kw43-wave-1109n 1 GB, ATTEND 0 GB | epyc8 freed 0 GB, top writers 4 h: KV-PVPC 24 GB, S81-SERDES-1207 20 GB, KV-LANE 16 GB, explorer-2-work 0 GB, ATTEND 0 GB | epyc9 freed 0 GB, top writers 4 h: S81-DISPATCH 26 GB, COL-CREDIT 5 GB, PC-REBUILD 1 GB, S81-LANE 1 GB, ATTEND 0 GB | epyc10 freed 0 GB, top writers 4 h: KV-LANE 14 GB, MERGED-DRC-2 13 GB, ARMD-PUBLISH 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB | epyc13 freed 0 GB, top writers 4 h: ATTEND 0 GB, AUTO-CLOSE 0 GB, AUTO-CLOSE2 0 GB, AUTOCLOSE 0 GB, BLK-S81-LPADRST 0 GB | epyc14 freed 0 GB, top writers 4 h: ADOPT-LANE 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, CHANNEL-AUDIT 0 GB, CODEX-VISUAL-1212 0 GB | intel3 freed 0 GB, top writers 4 h: MERGED-DRC 264 GB, S81-DSDV-REVIVE 0 GB, ATTEND 0 GB, AUTO-CLOSE 0 GB, CHANNEL-AUDIT 0 GB | FAILED UNITS: intel3: ot-disk-autoprune.service
 - 2026-12-15 11:41 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): KV-HG-REBUILD 13 GB/h units oth-ubuntu-3758206-1797183070; F3-S81-LEAF 9 GB/h units oth-ubuntu-3015119-1797326238; moved 1 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 12:05 PST HOST-REPORT 2026-12-15 12:05 | tolera L32.37/112 units0 free189G | loved- L26.88/96 units12 free202G | outgoi L53.73/96 units21 free202G | renewe L29.83/96 units29 free22G | civil- L25.50/96 units6 free323G | mighty L2.64/96 units7 free422G | exact- L3.43/96 units3 free98G | helped L258.97/112 units60 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 12:05 PST FLEET HOSTS TABLE 2026-12-15 12:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 636 / 1007 | 201 | 25.13 / 96 | ? / ? | -
+  epyc8 | 572 / 1007 | 200 | 49.53 / 96 | ? / ? | -
+  epyc9 | 855 / 1007 | 21 | 28.13 / 96 | ? / ? | -
+  epyc10 | 788 / 1007 | 324 | 24.26 / 96 | ? / ? | -
+  epyc13 | 981 / 1007 | 421 | 2.35 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 6.06 / 96 | ? / ? | -
+  intel3 | 326 / 1007 | 0 | 256.70 / 112 | ? / ? | -
+  intel2 | 655 / 1007 | 188 | 33.89 / 112 | ? / ? | -
