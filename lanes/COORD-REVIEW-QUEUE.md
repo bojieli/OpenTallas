@@ -161238,3 +161238,4 @@ Real sign-off: TT setup -1263.65 ps, FF hold -177.62 ps, face_guard FAIL (odb `7
 - 2026-12-14 22:10 PST FLEET epyc8 disk 22:10 PST: 95% used, 380 GB free
 - 2026-12-14 22:10 PST FLEET epyc14 scratch2 free 156 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 22:11 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h9_r0_p5__t1__pvc1b82625 STAGE-2 launch FAILED rc 2 (timing pass of the ROUTED kit); col_h9_r1__t1__cl49d7a23e__pvc382fb14 STAGE-2 launch FAILED rc 2 (timing pass of the ROUTED kit)
+- OPS-LANE 22:10 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
