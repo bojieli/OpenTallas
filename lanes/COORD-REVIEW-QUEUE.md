@@ -163589,3 +163589,4 @@ and worsening) and to explain/confirm epyc14's plateau rather than assume it is 
 - OPS-LANE 10:13 PST epyc13 canary 256 MB dsync: 2.188524008 s
 - 10:14 DIE-QC epyc14 scratch2 free 98 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 10:14 PST trend: intel3 scratch2 44113 MB.
+- 2026-12-15 10:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
