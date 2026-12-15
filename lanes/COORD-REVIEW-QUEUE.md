@@ -163880,3 +163880,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 979 / 1007 | 97 | 6.06 / 96 | ? / ? | -
   intel3 | 326 / 1007 | 0 | 256.70 / 112 | ? / ? | -
   intel2 | 655 / 1007 | 188 | 33.89 / 112 | ? / ? | -
+- 2026-12-15 12:06 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 6564 min (since 2026-12-10 22:42 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv (writers: autopilot/OWNERS.tsv[mtime 11:58:46] autopilot/kit_wave_stages.tsv[mtime 12:04:14] autopilot/tick_hosts.tsv[mtime 12:02:56]). The autopilot reads a stale coord checkout until it clears.
