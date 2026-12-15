@@ -160538,3 +160538,5 @@ Housekeeping: found and stopped (exact name only) a stale orphaned container kvp
 - OPS-LANE 18:29 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 18:30 PST FLEET epyc8 disk 18:30 PST: 100% used, 22 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-14 18:30 PST FLEET epyc14 scratch2 free 175 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 18:30 PST SMELL [SMELL-WATCH -> PLACE-S81-SVC, S81-LANE; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t4 5_1_grt [GRT] epyc7: overflow 39413 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/CT_LOT4_WIDE/gen/svc_lo_dsdv_svc_rs__t4/smell_review/5_1_grt-1214-1830PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
