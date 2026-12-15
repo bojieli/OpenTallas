@@ -160959,3 +160959,4 @@ Within bucket (c): 3 units have a live kit on disk but this specific report is m
 - OPS-LANE 20:19 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 20:20 PST FLEET epyc8 disk 20:20 PST: 95% used, 406 GB free
 - 2026-12-14 20:20 PST FLEET epyc14 scratch2 free 170 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 20:21 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 256 GB, falling 55 GB/h, floor 50 GB in 3.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): explorer-store-r1 43 GB/h units oth-ubuntu-2649328-1797302221,oth-ubuntu-3357902-1797303910,oth-ubuntu-3357932-1797303910; moved 22 GB/h; S81-SVC-DSDV-LANE 3 GB/h units oth-ubuntu-2452260-1797301733; S81-DSDV-PUSH 3 GB/h units oth-ubuntu-1883818-1797300277; F3-S81-LEAF 1 GB/h units oth-ubuntu-1036657-1797178457,oth-ubuntu-2678294-1797302287 (cron disk_rate.py; read-only)
