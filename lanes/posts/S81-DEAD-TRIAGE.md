@@ -151,3 +151,4 @@ rs__t2 geom: still in 3_3_place_gp (routability rollbacks), progressing; monitor
 - 2026-12-14 21:41 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 131 GB < 145. Writers: ;
 - 2026-12-14 22:26 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 138 GB < 145. Writers: ;
 - 2026-12-14 23:26 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
+- 2026-12-15 01:48 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 142 GB < 145. Writers: ;
