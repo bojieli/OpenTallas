@@ -1,71 +1,67 @@
-# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-15 05:45 PST)
+# NOPROG-TABLE (NOPROG-WATCHDOG, generated 2026-12-15 06:00 PST)
 
-Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 7, 'GRT-LABEL': 1, 'YOUNG': 21, 'NO-DATA': 18, 'KEEP': 9, 'PROGRESS': 15}. Hosts without report: none.
+Window 6 h, improvement >= 2 % from best. Verdict counts: {'NO-PROGRESS': 7, 'GRT-LABEL': 1, 'YOUNG': 20, 'NO-DATA': 14, 'KEEP': 9, 'PROGRESS': 16}. Hosts without report: none.
 
 | host | container | type | stage | age h | metric trend | verdict | action |
 |---|---|---|---|---|---|---|---|
-| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t1-2994929 | svc_lo_dsdv_svc_rs__t1 | 3_3_place_gp | 11.5 | overflow best 0.217 last 0.462 rows 1763 | before-window best 0.217, window best 0.3546 | NO-PROGRESS: overflow best 0.3546 vs 0.217 before window: < 2 % in 6 h | REPORT-ONLY: lane-own kit (S81-SVC-DSDV-LANE decid |
-| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t7-2825911 | svc_lo_dsdv_svc_rs__t7 | 3_3_place_gp | 11.6 | overflow best 0.2268 last 0.4498 rows 1405 | before-window best 0.2268, window best 0.3691 | NO-PROGRESS: overflow best 0.3691 vs 0.2268 before window: < 2 % in 6 h | REPORT-ONLY: lane-own kit (S81-SVC-DSDV-LANE decid |
-| epyc7 | kvpvtrim_sb_pv_v2n | kvpvtrim_sb_pv_v2n | stats_before | 30.9 | last meaningful line 22.2 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.2 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
-| epyc8 | otc-2907672-25723 | 2907672 | s2close.queue | 28.6 | last meaningful line 20.5 h ago (18/18 lines) | NO-PROGRESS: no new non-iteration log line for 20.5 h | REPORT-ONLY: lane-own kit (AUTO-CLOSE decides; nev |
-| epyc9 | kvpvtrim_sb_pv_v6n | kvpvtrim_sb_pv_v6n | stats_before | 30.8 | last meaningful line 22.2 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.2 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
-| epyc9 | otc-2360337-2798 | 2360337 | s2close.queue | 36.0 | last meaningful line 20.1 h ago (203/203 lines) | NO-PROGRESS: no new non-iteration log line for 20.1 h | REPORT-ONLY: lane-own kit (ATTEND decides; never a |
+| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t1-2994929 | svc_lo_dsdv_svc_rs__t1 | 3_3_place_gp | 11.7 | overflow best 0.217 last 0.4562 rows 1806 | before-window best 0.217, window best 0.3664 | NO-PROGRESS: overflow best 0.3664 vs 0.217 before window: < 2 % in 6 h | REPORT-ONLY: lane-own kit (S81-SVC-DSDV-LANE decid |
+| epyc10 | dpkit-svc_lo_dsdv_svc_rs__t7-2825911 | svc_lo_dsdv_svc_rs__t7 | 3_3_place_gp | 11.8 | overflow best 0.2268 last 0.443 rows 1446 | before-window best 0.2268, window best 0.3774 | NO-PROGRESS: overflow best 0.3774 vs 0.2268 before window: < 2 % in 6 h | REPORT-ONLY: lane-own kit (S81-SVC-DSDV-LANE decid |
+| epyc7 | kvpvtrim_sb_pv_v2n | kvpvtrim_sb_pv_v2n | stats_before | 31.2 | last meaningful line 22.2 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.2 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
+| epyc8 | otc-2907672-25723 | 2907672 | s2close.queue | 28.8 | last meaningful line 20.5 h ago (18/18 lines) | NO-PROGRESS: no new non-iteration log line for 20.5 h | REPORT-ONLY: lane-own kit (AUTO-CLOSE decides; nev |
+| epyc9 | kvpvtrim_sb_pv_v6n | kvpvtrim_sb_pv_v6n | stats_before | 31.1 | last meaningful line 22.2 h ago (5/5 lines) | NO-PROGRESS: no new non-iteration log line for 22.2 h | REPORT-ONLY: lane-own kit (KV-PV-TRIM decides; nev |
+| epyc9 | otc-2360337-2798 | 2360337 | s2close.queue | 36.3 | last meaningful line 20.1 h ago (203/203 lines) | NO-PROGRESS: no new non-iteration log line for 20.1 h | REPORT-ONLY: lane-own kit (ATTEND decides; never a |
 | intel3 | dpkit-sle_st_a_v2__pv4242de79-2464174 | sle_st_a_v2 | 5_2_route | 43.7 | drt_violations best 2220 last 2830 rows 23 | before-window best 2220, window best 2830 | NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5 h | REPORTED (cancel next pass) |
-| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t6-2838480 | svc_hi_dsdv_svc_rs__t6 | 5_1_grt | 2.5 | grt rounds 2 overflow 5:55659 -> 10:48401 | GRT-LABEL: DESIGN-FAIL: overflow 48401 at round 10 > 1000 |  |
-| epyc10 | dpkit-dsdv_slice_c1x_C__t5-2973081 | dsdv_slice_c1x_C__t5 | 5_1_grt | 11.5 | last meaningful line 2.3 h ago (370/1380 lines) | YOUNG: evidence 2.7 h < 7.5 h |  |
-| epyc10 | dpkit-kv3_hub_Wo-3455049 | kv3_hub_Wo | abstract_exact | 11.1 | last meaningful line 1.4 h ago (9/9 lines) | YOUNG: evidence 3.5 h < 7.5 h |  |
-| epyc10 | dpkit-kv3_pv_v4n-2308574 | kv3_pv_v4n | 5_1_grt | 2.8 | last meaningful line 2.3 h ago (286/1295 lines) | YOUNG: evidence 2.5 h < 7.5 h |  |
-| epyc14 | so_522121_ff_91477 | so_522121_ff_91477 | - | 0.3 |  | NO-DATA: no log found |  |
-| epyc14 | so_522121_tt_91477 | so_522121_tt_91477 | - | 0.3 |  | NO-DATA: no log found |  |
-| epyc7 | acl-1315907 | acl | s2close.queue | 0.7 | last meaningful line 0.5 h ago (5/5 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| epyc7 | dpkit-dens_lot4-3437409 | dens_lot4 | 5_1_grt | 11.8 | last meaningful line 0.3 h ago (1449/1451 lines) | YOUNG: evidence 1.0 h < 7.5 h |  |
-| epyc7 | dpkit-dsdv_slice_lepw_mu_C__t1-658455 | dsdv_slice_lepw_mu_C__t1 | 3_1_place_gp_skip_io | 1.1 | overflow best 0.8363 last 0.8403 rows 9 | YOUNG: stage 0.1 h < 1 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-3134848 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 2.5 | last meaningful line 0.0 h ago (100/100 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t4-3089482 | svc_lo_dsdv_svc_rs__t4 | 3_5_place_dp | 2.5 | last meaningful line 0.0 h ago (185/185 lines) | YOUNG: evidence 0.5 h < 7.5 h |  |
-| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t6-3990362 | svc_lo_dsdv_svc_rs__t6 | 5_1_grt | 11.6 | last meaningful line 0.0 h ago (1386/1400 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
-| epyc7 | prd-s2eco-dp_kv3_pv_v8e-2130975 | s2eco-dp_kv3_pv_v8e | - | 2.8 |  | NO-DATA: no log found |  |
-| epyc7 | zen_mendel | zen_mendel | - | 30.9 |  | NO-DATA: no log found |  |
-| epyc8 | dpkit-kv3_pv_v5e-4060043 | kv3_pv_v5e | s2close.queue | 11.2 | last meaningful line 0.9 h ago (3/3 lines) | YOUNG: evidence 2.1 h < 7.5 h |  |
-| epyc8 | otc-3750223-20254 | 3750223 | - | 1.4 |  | NO-DATA: no log found |  |
-| epyc8 | prd-s2eco-dp_kv3_pv-2815898 | s2eco-dp_kv3_pv | - | 0.1 |  | NO-DATA: no log found |  |
-| epyc8 | prd-s2eco-dp_kv3_pv_v4-2822105 | s2eco-dp_kv3_pv_v4 | - | 1.8 |  | NO-DATA: no log found |  |
-| epyc8 | prd-s2eco-dp_kv3_pv_v6ne-4114703 | s2eco-dp_kv3_pv_v6ne | - | 0.5 |  | NO-DATA: no log found |  |
-| epyc8 | so_16606_short_b150457332 | so_16606_short_b150457332 | scan | 0.1 | last meaningful line 0.1 h ago (4/4 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc8 | so_710356_ff_51974 | so_710356_ff_51974 | s2close.queue | 0.4 | last meaningful line 0.3 h ago (3/3 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc8 | so_710356_tt_51974 | so_710356_tt_51974 | s2close.queue | 0.4 | last meaningful line 0.3 h ago (3/3 lines) | YOUNG: evidence 0.4 h < 7.5 h |  |
-| epyc9 | ot-rb-1778037-0-digest | ot-rb-1778037-0-digest | - | 0.3 |  | NO-DATA: no log found |  |
-| epyc9 | ot-rb-1917762-0-digest | ot-rb-1917762-0-digest | - | 0.0 |  | NO-DATA: no log found |  |
-| epyc9 | so_1056716_short_df485747e2 | so_1056716_short_df485747e2 | scan | 0.2 | last meaningful line 0.2 h ago (4/4 lines) | YOUNG: evidence 0.2 h < 7.5 h |  |
-| epyc9 | so_1777510_short_83da8c7d6e | so_1777510_short_83da8c7d6e | - | 0.1 |  | NO-DATA: no log found |  |
-| epyc9 | so_2142474_ff_5649 | so_2142474_ff_5649 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (1239/1239 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc9 | so_2142474_tt_5649 | so_2142474_tt_5649 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (1239/1239 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc9 | so_2275670_ff_50259 | so_2275670_ff_50259 | - | 0.0 |  | NO-DATA: no log found |  |
-| epyc9 | so_2275670_tt_50259 | so_2275670_tt_50259 | - | 0.0 |  | NO-DATA: no log found |  |
-| intel2 | dpkit-dsdv_slice_c1x_C__t1-1884093 | dsdv_slice_c1x_C__t1 | 5_1_grt | 11.7 | last meaningful line 3.5 h ago (287/1297 lines) | YOUNG: evidence 4.1 h < 7.5 h |  |
-| intel2 | dpkit-serdes__t3-2633665 | serdes__t3 | 5_2_route | 11.1 | drt_violations best 96720 last 96720 rows 1 | YOUNG: evidence 2.9 h < 7.5 h |  |
-| intel2 | prd-s2eco-dp_kv3_hg_v1p6-612999 | s2eco-dp_kv3_hg_v1p6 | - | 7.6 |  | NO-DATA: no log found |  |
-| intel2 | so_4075271_ff_77167 | so_4075271_ff_77167 | - | 0.0 |  | NO-DATA: no log found |  |
-| intel2 | so_4075271_tt_77167 | so_4075271_tt_77167 | - | 0.0 |  | NO-DATA: no log found |  |
+| epyc13 | dpkit-svc_hi_dsdv_svc_rs__t6-2838480 | svc_hi_dsdv_svc_rs__t6 | 5_1_grt | 2.8 | grt rounds 2 overflow 5:55659 -> 10:48401 | GRT-LABEL: DESIGN-FAIL: overflow 48401 at round 10 > 1000 |  |
+| epyc10 | dpkit-dsdv_slice_c1x_C__t5-2973081 | dsdv_slice_c1x_C__t5 | 5_1_grt | 11.7 | last meaningful line 2.5 h ago (370/1380 lines) | YOUNG: evidence 2.9 h < 7.5 h |  |
+| epyc10 | dpkit-kv3_hub_Wo-3455049 | kv3_hub_Wo | abstract_exact | 11.4 | last meaningful line 1.6 h ago (9/9 lines) | YOUNG: evidence 3.8 h < 7.5 h |  |
+| epyc10 | dpkit-kv3_pv_v4n-2308574 | kv3_pv_v4n | 5_1_grt | 3.1 | last meaningful line 2.5 h ago (286/1296 lines) | YOUNG: evidence 2.8 h < 7.5 h |  |
+| epyc7 | acl-1315907 | acl | s2close.queue | 0.9 | last meaningful line 0.8 h ago (5/5 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc7 | dpkit-dens_lot4-3437409 | dens_lot4 | 5_1_grt | 12.0 | last meaningful line 0.5 h ago (1449/2453 lines) | YOUNG: evidence 1.2 h < 7.5 h |  |
+| epyc7 | dpkit-dsdv_slice_lepw_mu_C__t1-658455 | dsdv_slice_lepw_mu_C__t1 | 3_3_place_gp | 1.4 | last meaningful line 0.0 h ago (57/57 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t3-3134848 | svc_lo_dsdv_svc_rs__t3 | 3_5_place_dp | 2.7 | last meaningful line 0.3 h ago (100/100 lines) | YOUNG: evidence 0.6 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t4-3089482 | svc_lo_dsdv_svc_rs__t4 | 4_1_cts | 2.8 | last meaningful line 0.1 h ago (146/146 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc7 | dpkit-svc_lo_dsdv_svc_rs__t6-3990362 | svc_lo_dsdv_svc_rs__t6 | 5_1_grt | 11.9 | last meaningful line 0.2 h ago (1401/1403 lines) | YOUNG: evidence 0.9 h < 7.5 h |  |
+| epyc7 | prd-s2eco-dp_kv3_pv_v8e-2130975 | s2eco-dp_kv3_pv_v8e | - | 3.0 |  | NO-DATA: no log found |  |
+| epyc7 | zen_mendel | zen_mendel | - | 31.2 |  | NO-DATA: no log found |  |
+| epyc8 | otc-3750223-20254 | 3750223 | - | 1.7 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_kv3_pv-2815898 | s2eco-dp_kv3_pv | - | 0.4 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_kv3_pv_v4-2822105 | s2eco-dp_kv3_pv_v4 | - | 2.0 |  | NO-DATA: no log found |  |
+| epyc8 | prd-s2eco-dp_kv3_pv_v6ne-4114703 | s2eco-dp_kv3_pv_v6ne | - | 0.7 |  | NO-DATA: no log found |  |
+| epyc8 | so_16606_short_b150457332 | so_16606_short_b150457332 | scan | 0.3 | last meaningful line 0.3 h ago (4/4 lines) | YOUNG: evidence 0.3 h < 7.5 h |  |
+| epyc8 | so_710356_ff_51974 | so_710356_ff_51974 | abstract_exact | 0.7 | last meaningful line 0.2 h ago (7/7 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| epyc8 | so_710356_tt_51974 | so_710356_tt_51974 | abstract_exact | 0.7 | last meaningful line 0.2 h ago (7/7 lines) | YOUNG: evidence 0.7 h < 7.5 h |  |
+| epyc9 | ot-rb-1917762-0-digest | ot-rb-1917762-0-digest | - | 0.3 |  | NO-DATA: no log found |  |
+| epyc9 | otc-2547025-26028 | 2547025 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (260/260 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc9 | so_2275670_ff_50259 | so_2275670_ff_50259 | - | 0.3 |  | NO-DATA: no log found |  |
+| epyc9 | so_2275670_tt_50259 | so_2275670_tt_50259 | - | 0.3 |  | NO-DATA: no log found |  |
+| epyc9 | so_2517734_ff_45368 | so_2517734_ff_45368 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (924/924 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| epyc9 | so_2517734_tt_45368 | so_2517734_tt_45368 | s2close.queue | 0.1 | last meaningful line 0.1 h ago (924/924 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
+| intel2 | dpkit-dsdv_slice_c1x_C__t1-1884093 | dsdv_slice_c1x_C__t1 | 5_1_grt | 11.9 | last meaningful line 3.8 h ago (287/1297 lines) | YOUNG: evidence 4.4 h < 7.5 h |  |
+| intel2 | dpkit-serdes__t3-2633665 | serdes__t3 | 5_2_route | 11.4 | drt_violations best 96720 last 96720 rows 1 | YOUNG: evidence 3.2 h < 7.5 h |  |
+| intel2 | prd-s2eco-dp_kv3_hg_v1p6-612999 | s2eco-dp_kv3_hg_v1p6 | - | 7.9 |  | NO-DATA: no log found |  |
+| intel2 | so_4075271_ff_77167 | so_4075271_ff_77167 | - | 0.3 |  | NO-DATA: no log found |  |
+| intel2 | so_4075271_tt_77167 | so_4075271_tt_77167 | - | 0.3 |  | NO-DATA: no log found |  |
 | intel3 | dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-367347 | svc_hi_dsdv_svc_pvso_entry__t2_rs | 4_1_cts | 11.2 | last meaningful line 2.0 h ago (9062/9062 lines) | YOUNG: evidence 2.6 h < 7.5 h |  |
 | intel3 | jolly_chatterjee | jolly_chatterjee | - | 8.8 |  | NO-DATA: no log found |  |
 | intel3 | otc-2980636-19193 | 2980636 | 5_1_grt | 3.3 | last meaningful line 2.1 h ago (288/1301 lines) | YOUNG: evidence 2.7 h < 7.5 h |  |
 | intel3 | otc-663479-20796 | 663479 | - | 5.1 |  | NO-DATA: no log found |  |
 | intel3 | so_2885384_short_a2e18a616c | so_2885384_short_a2e18a616c | generate_abstract | 0.1 | last meaningful line 0.0 h ago (57/57 lines) | YOUNG: evidence 0.1 h < 7.5 h |  |
-| epyc10 | otc-308662-27039 | 308662 | merged_22 | 1.0 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
-| epyc7 | otc-1469339-25683 | 1469339 | macros_only_0 | 0.6 |  | KEEP: col_h9_r1__t1__cl49d7a23e__pv62bca836	S81-COL-INHERIT	representative (COORD 11-1 |  |
-| epyc9 | prd-s2eco-col_h9_r2__t1__clb8d86cd5__pv982ec12c-1156962 | s2eco-col_h9_r2__t1 | - | 0.5 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc10 | otc-308662-27039 | 308662 | shorts | 1.2 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
+| epyc7 | otc-1469339-25683 | 1469339 | macros_only_8 | 0.8 |  | KEEP: col_h9_r1__t1__cl49d7a23e__pv62bca836	S81-COL-INHERIT	representative (COORD 11-1 |  |
+| epyc9 | prd-s2eco-col_h9_r2__t1__clb8d86cd5__pv982ec12c-1156962 | s2eco-col_h9_r2__t1 | - | 0.7 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | dpkit-5c8f2166-3107069 | 5c8f2166 | 5_2_route | 12.1 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | dpkit-col_h10_r0_p4__t1__pvd8c0565f-1852284 | col_h10_r0_p4__t1 | 6_1_fill | 17.9 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | otc-3218685-20516 | 3218685 | 5_2_route | 12.1 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r0_p1__t1__cl911743eb-1700881 | s2eco-col_h10_r0_p1__t1 | - | 15.6 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0-3599414 | s2eco-col_h10_r2__t1 | - | 9.7 |  | KEEP: col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with n |  |
 | intel3 | prd-s2eco-col_h10_r2__t1__cl1f5d6c2a__pvf1512c16-3587509 | s2eco-col_h10_r2__t1 | - | 9.7 |  | KEEP: col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	S81-COL-INHERIT	representative (COORD 11- |  |
-| epyc14 | modest_hermann | modest_hermann | stats_before | 11.3 | last meaningful line 11.3 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 11.27 h < 12 h: silence is not a stall while the CPU  |  |
-| epyc14 | otc-3142996-31728 | 3142996 | stats_before | 10.9 | last meaningful line 10.8 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 10.79 h < 12 h: silence is not a stall while the CPU  |  |
-| epyc7 | otc-2471289-27039 | 2471289 | 5_1_grt | 57.4 | grt_hold_TNS best 142880 last 142880 rows 100 | before-window best 210914, window best 142880 | PROGRESS: grt_hold_TNS improved 32.3 % in window |  |
-| epyc7 | otc-3673240-32387 | 3673240 | stats_before | 11.7 | last meaningful line 11.5 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 11.54 h < 12 h: silence is not a stall while the CPU  |  |
-| epyc8 | dpkit-kv3_pv_v6ne-4056980 | kv3_pv_v6ne | abstract_exact | 11.2 | last meaningful line 0.9 h ago (9/9 lines) | PROGRESS: log still growing |  |
-| epyc8 | otc-2467822-30324 | 2467822 | 5_1_grt | 54.9 | grt_hold_TNS best 376049 last 376049 rows 71 | before-window best 450818, window best 376049 | PROGRESS: grt_hold_TNS improved 16.6 % in window |  |
+| epyc14 | modest_hermann | modest_hermann | stats_before | 11.6 | last meaningful line 11.5 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 11.52 h < 12 h: silence is not a stall while the CPU  |  |
+| epyc14 | otc-3142996-31728 | 3142996 | stats_before | 11.2 | last meaningful line 11.0 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 11.03 h < 12 h: silence is not a stall while the CPU  |  |
+| epyc7 | otc-2471289-27039 | 2471289 | 5_1_grt | 57.6 | grt_hold_TNS best 140172 last 140172 rows 100 | before-window best 202168, window best 140172 | PROGRESS: grt_hold_TNS improved 30.7 % in window |  |
+| epyc7 | otc-3673240-32387 | 3673240 | stats_before | 12.0 | last meaningful line 11.8 h ago (5/5 lines) | PROGRESS: computing (1 cores), quiet 11.79 h < 12 h: silence is not a stall while the CPU  |  |
+| epyc8 | dpkit-kv3_pv_v5e-4060043 | kv3_pv_v5e | abstract_exact | 11.4 | last meaningful line 0.5 h ago (7/7 lines) | PROGRESS: log still growing |  |
+| epyc8 | dpkit-kv3_pv_v6ne-4056980 | kv3_pv_v6ne | abstract_exact | 11.4 | last meaningful line 1.1 h ago (9/9 lines) | PROGRESS: log still growing |  |
+| epyc8 | otc-2467822-30324 | 2467822 | 5_1_grt | 55.2 | grt_hold_TNS best 372828 last 372828 rows 72 | before-window best 450818, window best 372828 | PROGRESS: grt_hold_TNS improved 17.3 % in window |  |
 | intel3 | dpkit-kv3_hg_v1p5-4133204 | kv3_hg_v1p5 | stage1 | 48.1 | last meaningful line 7.8 h ago (3/3 lines) | PROGRESS: computing (1 cores), quiet 7.84 h < 12 h: silence is not a stall while the CPU w |  |
 | intel3 | dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-412631 | kv3_pc_v1 | 5_2_route | 18.7 | drt_violations best 9 last 9 rows 29 | before-window best 22, window best 9 | PROGRESS: drt_violations improved 59.1 % in window |  |
 | intel3 | dpkit-kv3_pv-2013867 | kv3_pv | generate_abstract | 23.4 | last meaningful line 0.4 h ago (57/57 lines) | PROGRESS: log still growing |  |
