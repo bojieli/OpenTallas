@@ -163228,3 +163228,13 @@ intel3: ok
 - OPS-LANE 07:58 PST trend: intel3 scratch2 164117 MB.
 - 2026-12-15 08:00 PST FLEET epyc8 disk 08:00 PST: 97% used, 256 GB free
 - 2026-12-15 08:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 08:00 PST FLEET HOSTS TABLE 2026-12-15 08:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 548 / 1007 | 247 | 40.20 / 96 | ? / ? | -
+  epyc8 | 445 / 1007 | 255 | 73.54 / 96 | ? / ? | -
+  epyc9 | 822 / 1007 | 40 | 30.24 / 96 | ? / ? | -
+  epyc10 | 781 / 1007 | 352 | 11.72 / 96 | ? / ? | -
+  epyc13 | 934 / 1007 | 421 | 4.74 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.41 / 96 | ? / ? | -
+  intel3 | 103 / 1007 | 153 | 346.55 / 112 | ? / ? | -
+  intel2 | 799 / 1007 | 224 | 24.62 / 112 | ? / ? | -

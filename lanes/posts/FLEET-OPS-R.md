@@ -4410,3 +4410,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 774 / 1007 | 242 | 25.47 / 112 | ? / ? | -
 - 2026-12-15 07:44 PST DISK-RATE intel2 /srv/opentallas-scratch2: free 241 GB, falling 36 GB/h, floor 50 GB in 5.4 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel2 (written last hour): KV-HG-REBUILD 17 GB/h units oth-ubuntu-3758206-1797183070; S81-SERDES-1207 15 GB/h units oth-ubuntu-1590803-1797172759,oth-ubuntu-2633315-1797302177; F3-S81-LEAF 3 GB/h units oth-ubuntu-3015119-1797326238; moved 1 GB/h; precheck-cache 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 07:44 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 45 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 10 GB/h; S81-LANE 1 GB/h; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h; CHANNEL-AUDIT 0 GB/h AUTO-RETIRE rc 0: df before: 43G / df after: 43G; deleted 0,  ALERT top writer lane S81-DISPATCH (/srv/opentallas-scratch2/claude/S81-DISPATCH, 10 GB written in the last hour): no new admission under it on epyc9 until space recovers; running units untouched (cron disk_rate.py; read-only)
+- 2026-12-15 08:00 PST FLEET HOSTS TABLE 2026-12-15 08:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 548 / 1007 | 247 | 40.20 / 96 | ? / ? | -
+  epyc8 | 445 / 1007 | 255 | 73.54 / 96 | ? / ? | -
+  epyc9 | 822 / 1007 | 40 | 30.24 / 96 | ? / ? | -
+  epyc10 | 781 / 1007 | 352 | 11.72 / 96 | ? / ? | -
+  epyc13 | 934 / 1007 | 421 | 4.74 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.41 / 96 | ? / ? | -
+  intel3 | 103 / 1007 | 153 | 346.55 / 112 | ? / ? | -
+  intel2 | 799 / 1007 | 224 | 24.62 / 112 | ? / ? | -
