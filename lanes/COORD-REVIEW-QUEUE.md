@@ -161245,3 +161245,4 @@ Real sign-off: TT setup -1263.65 ps, FF hold -177.62 ps, face_guard FAIL (odb `7
 - OPS-LANE 22:14 PST trend: epyc10 scratch2 409557 MB (floor 50 GB), epyc14 scratch2 159095 MB (floor 150 GB).
 - OPS-LANE 22:15 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 22:15 PST SMELL [SMELL-WATCH -> F6-QC-FABLE; cc COORD] 1 kit-class(es): sle_ctl__cla4f6f12f 5_2_route [DRT] epyc13: iteration-3 violations 8039 (> 1500); render epyc13:/srv/opentallas-scratch2/claude/F6-QC-FABLE/slectl_bayfix_epyc13/sle_ctl__cla4f6f12f/smell_review/5_2_route-1214-2215PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-14 22:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
