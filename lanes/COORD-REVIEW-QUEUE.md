@@ -161041,3 +161041,13 @@ Summary for the 10-unit scope: 1 CLOSED (gunit__t1, STAGE1 ROUTED), 1 real fix r
 - 2026-12-14 21:00 PST FLEET epyc8 disk 21:00 PST: 95% used, 395 GB free
 - 2026-12-14 21:00 PST FLEET epyc14 scratch2 free 159 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 21:00 PST RENDER [SMELL-WATCH -> S81-SVC-DSDV-LANE; cc COORD] 2 checkpoint render(s) started: svc_hi_dsdv_svc_rs__t5 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/dens_rs_t5/gen/svc_hi_dsdv_svc_rs__t5/vis_review/place-gp-1214-2100PST | svc_hi_dsdv_svc_rs__t6 PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/dens_t6_wide/gen/svc_hi_dsdv_svc_rs__t6/vis_review/place-gp-1214-2100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-14 21:02 PST FLEET HOSTS TABLE 2026-12-14 21:02 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 634 / 1007 | 378 | 47.69 / 96 | ? / ? | -
+  epyc8 | 497 / 1007 | 393 | 88.95 / 96 | ? / ? | -
+  epyc9 | 797 / 1007 | 39 | 43.82 / 96 | ? / ? | -
+  epyc10 | 714 / 1007 | 407 | 37.45 / 96 | ? / ? | -
+  epyc13 | 634 / 1007 | 419 | 32.90 / 96 | ? / ? | -
+  epyc14 | 852 / 1007 | 160 | 21.21 / 96 | ? / ? | -
+  intel3 | 974 / 1007 | 0 | 11.69 / 112 | ? / ? | -
+  intel2 | 689 / 1007 | 277 | 37.19 / 112 | ? / ? | -
