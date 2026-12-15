@@ -162216,3 +162216,5 @@ intel3: ok
   Common thread across all four GRT/placement failures: the x_o0 relay-station family (ist_xring/ist_leafdn/ist_x_o0/bout_x_o0) is the recurring structural culprit across every DSDV type in this batch (c1x and c3x alike), consistent with COORD's own earlier note. Density lowering alone clears admission/preflight but not the station-driven congestion; my one attempted targeted station re-seat (c1x_t9) did not help and may have hurt. Holding further fix attempts pending direction -- each of t8/t9/t10/c3x now has its own fresh, real evidence (own congestion-10.rpt or own legality error) that a next arm should be built from, rather than reusing another unit's coordinates again.
 - 2026-12-15 03:50 PST FLEET epyc8 disk 03:50 PST: 96% used, 328 GB free
 - 2026-12-15 03:50 PST FLEET epyc14 scratch2 free 124 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 03:50 PST epyc13 canary 256 MB dsync: 2.376953836 s
+- OPS-LANE 03:51 PST trend: intel3 scratch2 688150 MB.
