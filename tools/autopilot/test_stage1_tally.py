@@ -466,6 +466,25 @@ def test_the_blind_spot_reproduces_pre_fix_and_is_closed_for_all_three_gates():
         assert already_routed["routed"] is False and S.export_only(already_routed, held) is False    # (c) unchanged
 
 
+def test_a_signoff_promoted_record_still_gets_its_mandatory_checks():
+    """Found on review of this very fix (12-15): nest() runs BEFORE drop_unswept / drop_pc_unchecked / drop_deck_failed and
+    promotes any signed_off record to routed=True whenever its _routed_reason failure is not one of nest.CONFLICT's
+    contradicting reasons -- e.g. a signed-off record missing the post-12-08 pin-metal check, which _routed_reason rejects
+    BEFORE it ever reaches the line that sets hash_bound.  A hash_bound-ONLY guard (an earlier draft of this fix) would then
+    wrongly skip the mandatory pin-pair check on a record nest() had already counted as ROUTED -- exactly the state the
+    ORIGINAL `if not result.get("routed")` guard correctly caught, pre-fix.  The fix must cover both windows:
+    _mandatory_evidence_candidate(c) = hash_bound OR routed (routed_tier.py)."""
+    rec = dict(generated="2026-12-10T00:00:00", pg_connectivity=dict(macros=2), name="kv3_pc_x")
+    row = dict(die="qwen_kvsys", element="kv3_pc__cl1__r8", record="a" * 64, sha256="b" * 64, status="ARCHIVED", db="x")
+    c = T.classify_record(rec, row, clean=True)
+    assert c["signed_off"] is True and c["routed"] is False and c["hash_bound"] is False      # pin-metal-missing, pre-nest
+    assert "pin-metal check" in c["reason"]
+    T.nest(c)
+    assert c["routed"] is True and c["hash_bound"] is False and c["tier_basis"] == "SIGNOFF"  # nest promoted it anyway
+    T.drop_unswept(c, rec, swept={})                                                           # database never pin-pair-swept
+    assert c["routed"] is False and c["reason"] == T.NO_PIN_PAIR                               # must still be caught
+
+
 def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch):
     """end-to-end reproduction of the bug: a unit whose only candidate record was dropped by drop_unswept (routed_evidence=False,
     reason NO_PIN_PAIR) must not reach stage1=yes through the export_only() fallback."""

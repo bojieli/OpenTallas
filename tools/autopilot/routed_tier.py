@@ -393,16 +393,27 @@ def drop_path_held(result, paths):
 NO_PIN_PAIR = "no pin-pair scan of this database"
 
 
+def _mandatory_evidence_candidate(result):
+    """-> True for every record a post-nest mandatory-evidence gate (drop_unswept / drop_pc_unchecked / drop_deck_failed) must still
+    evaluate, by this point in classify_all (after nest()):
+      hash_bound   a real, hash-bound candidate record (set once in _routed_reason) whose OWN evidence -- router DRC, short scan,
+                   power -- simply has not landed yet; routed is still False, reason is one of stage1_tally.EXPORT_ONLY_OK's allowed
+                   soft labels (this is the COUNT-CHANGES flap, 12-15: skipping the gate here let the soft label alone get it credited).
+      routed       nest() has ALREADY promoted this record to routed=True on its signed-off flag alone (tier_basis SIGNOFF), despite
+                   an early _routed_reason failure that left hash_bound False -- e.g. a signed-off record missing the post-12-08
+                   pin-metal check, a hashless record, a child-landing-macro record, or a SUPERSEDED_RECORDS entry, none of which are
+                   in nest.CONFLICT.  Skipping the gate here (as a hash_bound-only check would) let a real defect on one of these
+                   nest-promoted records silently count as ROUTED/SIGNED-OFF -- found on review of this very fix, 12-15.
+    A record that is neither (never hash-bound, never routed/promoted) is not this gate's business either way."""
+    return bool(result.get("hash_bound") or result.get("routed"))
+
+
 def drop_unswept(result, rec, swept):
     """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
     overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
     all-layer scan that says how many block pin shapes it read.
-    BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed.  routed can still be False while the record's own evidence
-    (router DRC count, short scan, power) has not landed yet -- a SOFT/pending label, not a structural rejection -- and
-    "router drc count from 5_2_route.json not recorded" is itself one of EXPORT_ONLY_OK's allowed labels (stage1_tally.py).  Gating on
-    routed let such a record skip this check entirely while pending, get export_only-credited under that allowed label, then flip to
-    NOT-ROUTED (demoted here) the moment its own evidence landed and routed flipped True -- a count that flaps with no real fix behind it."""
-    if not result.get("hash_bound"):
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see that function's docstring."""
+    if not _mandatory_evidence_candidate(result):
         return
     if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
         return
@@ -506,10 +517,11 @@ def column_deck_failed(lanes):
 
 
 def drop_deck_failed(result, failed):
-    """BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed -- same blind spot as drop_unswept.  This reason string
-    ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck ...") is NOT in stage1_tally.EXPORT_ONLY_OK, so skipping this check while the record's
-    own evidence is still pending let a deck-FAIL database slip through export_only() under an unrelated allowed soft label."""
-    if result.get("hash_bound") and (result.get("odb_sha256") or "") in failed:
+    """BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- same blind spot as
+    drop_unswept.  This reason string ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck ...") is NOT in stage1_tally.EXPORT_ONLY_OK, so
+    skipping this check while the record's own evidence is still pending let a deck-FAIL database slip through export_only() under an
+    unrelated allowed soft label."""
+    if _mandatory_evidence_candidate(result) and (result.get("odb_sha256") or "") in failed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
                       reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
@@ -574,10 +586,13 @@ def pc_clock_passed(lanes):
 def drop_pc_unchecked(result, passed, aliases=None):
     """KV PC 12-08: the PC builds consumed core views with a false clock pin rectangle, and a build writes its own record before the
     clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database.
-    BUGFIX (COUNT-CHANGES flap, 12-15): gate on hash_bound, never on routed -- see drop_unswept for why; the same blind spot let a
-    kv3_pc* record pending its own router-DRC evidence skip the PCCLK check entirely, get export_only-credited, then flip once its
-    evidence landed and routed turned True triggered this gate for the first time."""
-    if not result.get("hash_bound") or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")) or (result.get("odb_sha256") or "") in passed:
+    BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- see drop_unswept / that
+    function's docstring for why; the same blind spot let a kv3_pc* record pending its own router-DRC evidence skip the PCCLK check
+    entirely, get export_only-credited, then flip once its evidence landed and routed turned True triggered this gate for the first
+    time."""
+    if (not _mandatory_evidence_candidate(result)
+            or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or ""))
+            or (result.get("odb_sha256") or "") in passed):
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
