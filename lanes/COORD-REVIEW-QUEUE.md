@@ -160223,3 +160223,5 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 - OPS-LANE 17:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 17:49 PST FLEET ALERT epyc8 scratch2 free 32 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-14 17:50 PST FLEET epyc8 disk 17:50 PST: 100% used, 33 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 17:50 PST FLEET epyc14 scratch2 free 9 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 17:50 PST FLEET load table: 2026-12-15T01:50:38Z | intel2 21.68/112 824GB MemAvailable, disk 97% used | epyc7 22.44/96 869GB MemAvailable, disk 94% used | epyc8 23.86/96 840GB MemAvailable, disk 100% used | epyc9 52.71/96 740GB MemAvailable, disk 100% used | epyc10 5.13/96 983GB MemAvailable, disk 94% used | epyc13 8.44/96 888GB MemAvailable, disk 94% used | epyc14 5.37/96 940GB MemAvailable, disk 100% used | intel3 4.14/112 988GB MemAvailable, disk 100% used
