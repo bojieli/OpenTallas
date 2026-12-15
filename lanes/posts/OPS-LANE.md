@@ -3925,3 +3925,19 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 - OPS-LANE 17:34 PST epyc13 canary 256 MB dsync: 3.115392181 s
 - OPS-LANE 17:35 PST trend: epyc10 scratch2 485441 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 17:38 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:40 PST trend: epyc10 scratch2 486517 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+
+## 17:40 OPS-LANE (hub clock PST) COORD decisions actioned: real fix + PR for the supersede-key collision, override row for col_h10_r0_p1
+
+(1) w517_n_200 tool bug: fixed properly, not hot-patched. Worktree /home/ubuntu/wt-fix-wrongdie-supersede (branch fix-wrongdie-supersede-order), base origin/main == f50872147635 (confirmed same sha rt/current now runs).
+  - Root cause confirmed exactly as posted at 17:30: pick() (~line 2289) and spool_triage() (~line 1507) in tools/autopilot/auto_export.py check the plain supersede_key (k2, die-blind) BEFORE the --supersede-die hint; a wrong-die record's own first export can land at that exact k2 slot, so re-filing the SAME record under the right die collides with its own unit and is dropped before the wrong-die branch is ever reached. export_one() already has the correct priority; the two gatekeepers in front of it did not.
+  - Fix: swapped the check order in both functions (supersede-die hint checked first), matching export_one()'s existing priority. No change to the refusal rules in wrongdie_supersedes() itself.
+  - Added two regression tests reproducing the exact collision (candidate record == the archived wrong-die record): test_wrong_die_supersede_of_its_own_record_is_not_dropped_by_the_k2_collision (spool_triage, direct) and test_e2e_same_record_resubmitted_under_supersede_die_is_exported (full drain, e2e). VERIFIED both FAIL without the fix (git stash of only auto_export.py, reproduced the live "1 file(s) dropped" symptom exactly) and PASS with it.
+  - Full suite: tools/autopilot/test_auto_export*.py = 163 passed. Also ran every tools/fleet and tools/die_plan test that imports auto_export (test_fleet_load_1206, test_m9_reservation, test_signoff_stage1, test_drc_truth, test_signoff_pg_connectivity, test_route_layer_check, test_hooks_stage1, test_view_pack_terminated, test_count_pickup_1203, test_record_rulings_1207, test_rtx_small_first, test_private_kit_count, test_mdrc_logic_empty_1205): all pass.
+  - Pushed, PR opened: https://github.com/bojieli/OpenTallas/pull/3 (fix-wrongdie-supersede-order -> main). NOT merged by me. Did not touch rt/current again; e41f1d4f/ee80414b94 enqueue retry waits for this to merge + promote, per COORD's instruction.
+
+(2) col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97: added an override row to GAP-AUDIT/owner_override.tsv (backup taken first: owner_override.tsv.bak18-opslane-1214), same 8-column pattern as the pv697f40c9 and KV-LANE rows: die S81, class_override S2CLOSE-HELD-SIGN-S81-R21, lane S81-COL-LANE (agent aeec90cb2c240882e), fix_running no, next_action explains the stale-text / real-HELD-reason finding from the 17:08 post, source cites posts/OPS-LANE.md + the S2CLOSE.json path + "COORD correction 12-14". Bookkeeping only; no launch, no BLOCKERS.tsv hand-edit.
+
+(3) epyc8/epyc14/intel3 rt propagation: noted, no action now. Will flag back to COORD once their disk situation clears (separate work in progress per COORD) so they get rt/current synced instead of staying on 089f41bea057 indefinitely.
+- OPS-LANE 17:43 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:44 PST epyc13 canary 256 MB dsync: 2.603525828 s

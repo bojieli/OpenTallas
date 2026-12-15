@@ -621,6 +621,7 @@ S81	ot_s81sl_leaf__t74	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHAN
 S81	serdes__t13	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
 S81	serdes__t1__clb45db5be	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	PLACE-S81-SVC	re-route	replacement layout of the block (owner of the type)	signed
 S81	serdes__t1__clfe1f0815	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL	S81-SERDES	re-route	replacement layout of the block (owner of the type)	routed
+S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -1013,6 +1014,7 @@ KV	kv3_hg_v1p2	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE,LONG-DATA-LEG,LO
 KV	kv3_hg_v1p3__r81da466fe	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r838481cd7	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p3__r8c662a835	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_hg_v1p4	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p5	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hg_v1p6	layout-to-replace	KV outline change 1278.72x1520.64 -> 3818.88x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-AREA	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_hgi	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG; layout to be replaced; exact counted record 16ca8a7ead8dfaa656d141e6cfd415133de2e16c82cb4e3b03c7f910768cbe92 and ODB 434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
@@ -1073,6 +1075,7 @@ KV	kv3_hg_v1p2	router-DRC>0	router DRC 19	KV-AREA	ECO	route-step or fresh check_
 KV	kv3_hg_v1p3__r81da466fe	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r838481cd7	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p3__r8c662a835	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_hg_v1p4	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p5	router-DRC>0	router DRC 22	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hg_v1p6	router-DRC>0	router DRC 21	KV-AREA	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
