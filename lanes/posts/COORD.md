@@ -6383,3 +6383,5 @@
   2026-12-15 13:00:12 post-checkout flag=0 prev=3c9ad7865db2 new=3c9ad7865db2 user=ubuntu cwd=/home/ubuntu/coord cmd:[1650493 git checkout -q -- lanes/NOPROG.tsv ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-15 13:02:00 post-checkout flag=0 prev=435fec58d783 new=435fec58d783 user=ubuntu cwd=/home/ubuntu/coord cmd:[1714267 git checkout -q -- lanes/NOPROG.tsv ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-15 13:04:53 post-checkout flag=0 prev=4f8eba15e503 new=4f8eba15e503 user=ubuntu cwd=/home/ubuntu/coord cmd:[1790400 git checkout -q -- lanes/NOPROG.tsv ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-15 14:00 PST FLEET epyc8 disk 14:00 PST: 98% used, 162 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 14:00 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
