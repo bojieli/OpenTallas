@@ -163291,3 +163291,5 @@ intel3: ok
 - 2026-12-15 08:30 PST FLEET epyc8 disk 08:30 PST: 97% used, 259 GB free
 - 2026-12-15 08:30 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 08:31 PST FLEET die-memwatch: intel3 MemAvailable 6% (68 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1917788-1797315641;]; largest resident containers:  (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- OPS-LANE 08:31 PST trend: epyc10 scratch2 355838 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 08:31 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 72 GB of 1007, scratch2 free 131 GB, load 370.69 (hw threads 112), job threads ?/?. Redirect the next launches.
