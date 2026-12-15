@@ -4384,3 +4384,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-15 05:54 PST DISK-RATE epyc14 /srv/opentallas-scratch2: free 105 GB, falling 18 GB/h, floor 50 GB in 3.0 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc14 (written last hour): kw43-wave-1109n 17 GB/h units oth-ubuntu-4018042-1797336553; ADOPT-LANE 0 GB/h; ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h; CHANNEL-AUDIT 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 06:01 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): F3-S81-LEAF 6 GB/h units oth-ubuntu-3015119-1797326238; moved 1 GB/h; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
 - 2026-12-15 06:05 PST HOST-REPORT 2026-12-15 06:05 | tolera L35.45/112 units0 free266G | loved- L20.64/96 units14 free288G | outgoi L57.72/96 units25 free283G | renewe L32.77/96 units31 free51G | civil- L13.96/96 units6 free353G | mighty L4.75/96 units8 free422G | exact- L3.45/96 units3 free98G | helped L294.67/112 units100 free336G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 06:06 PST FLEET HOSTS TABLE 2026-12-15 06:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 654 / 1007 | 287 | 21.52 / 96 | ? / ? | -
+  epyc8 | 604 / 1007 | 278 | 57.58 / 96 | ? / ? | -
+  epyc9 | 872 / 1007 | 48 | 34.33 / 96 | ? / ? | -
+  epyc10 | 838 / 1007 | 352 | 13.05 / 96 | ? / ? | -
+  epyc13 | 941 / 1007 | 421 | 4.35 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.81 / 96 | ? / ? | -
+  intel3 | 173 / 1007 | 333 | 291.58 / 112 | ? / ? | -
+  intel2 | 679 / 1007 | 265 | 37.63 / 112 | ? / ? | -

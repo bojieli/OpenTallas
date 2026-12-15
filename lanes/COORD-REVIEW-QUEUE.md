@@ -162745,3 +162745,13 @@ intel3: ok
 - 2026-12-15 06:03 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 6201 min (since 2026-12-10 22:42 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv tools/count_hourly.py (writers: autopilot/OWNERS.tsv[mtime 05:58:47] autopilot/kit_wave_stages.tsv[mtime 06:00:49] autopilot/tick_hosts.tsv[mtime 05:59:36] tools/count_hourly.py[mtime 01:19:06]). The autopilot reads a stale coord checkout until it clears.
 - OPS-LANE 06:04 PST trend: epyc10 scratch2 360988 MB (floor 50 GB), epyc14 scratch2 100243 MB (floor 150 GB).
 - 2026-12-15 06:05 PST HOST-REPORT 2026-12-15 06:05 | tolera L35.45/112 units0 free266G | loved- L20.64/96 units14 free288G | outgoi L57.72/96 units25 free283G | renewe L32.77/96 units31 free51G | civil- L13.96/96 units6 free353G | mighty L4.75/96 units8 free422G | exact- L3.45/96 units3 free98G | helped L294.67/112 units100 free336G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 06:06 PST FLEET HOSTS TABLE 2026-12-15 06:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 654 / 1007 | 287 | 21.52 / 96 | ? / ? | -
+  epyc8 | 604 / 1007 | 278 | 57.58 / 96 | ? / ? | -
+  epyc9 | 872 / 1007 | 48 | 34.33 / 96 | ? / ? | -
+  epyc10 | 838 / 1007 | 352 | 13.05 / 96 | ? / ? | -
+  epyc13 | 941 / 1007 | 421 | 4.35 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.81 / 96 | ? / ? | -
+  intel3 | 173 / 1007 | 333 | 291.58 / 112 | ? / ? | -
+  intel2 | 679 / 1007 | 265 | 37.63 / 112 | ? / ? | -
