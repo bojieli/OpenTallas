@@ -161502,3 +161502,4 @@ intel3: ok
 - 2026-12-14 23:40 PST FLEET epyc14 scratch2 free 176 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 23:40 PST trend: epyc10 scratch2 412980 MB (floor 50 GB), epyc14 scratch2 178713 MB (floor 150 GB).
 - 2026-12-14 23:40 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
+- OPS-LANE 23:40 PST trend: intel3 scratch2 1260740 MB.
