@@ -160722,3 +160722,4 @@ intel3: ot-disk-autoprune.service
   Lesson for the lane: after any dsdv_rebuild_kit.py run, check the OUT kit for resume.json / .kit_resume_inputs.json / .kwrs_done.* / stale .ot-job-*.json before first launch -- the tool does not strip them, and a kit whose source never finished synthesis will wrongly claim it did.
 - 2026-12-14 19:30 PST FLEET epyc8 disk 19:30 PST: 95% used, 412 GB free
 - 2026-12-14 19:30 PST FLEET epyc14 scratch2 free 168 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 19:30 PST SMELL [SMELL-WATCH -> KV-PV-TRIM; cc COORD] 1 kit-class(es): t2_pv_v1b stats_before [SILENT] epyc14: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
