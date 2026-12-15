@@ -27,6 +27,14 @@
    "cut_avail": {
     "M8": 0.0,
     "M9": 0.0
+   },
+   "type_m9_grant": {
+    "enable": true,
+    "types": [
+     "kv3_pv_v4n"
+    ],
+    "guide": "m9_PROVISIONAL_kv3_pv_v4n.guide",
+    "note": "OWNER 12-06: types route M9 over their own area after the die reservation: PG = die.pg straps (m8_grant); clock = PROVISIONAL guide m9_PROVISIONAL_kv3_pv_v4n.guide (219 tap nets); reset = PROVISIONAL (4 die hops over the type, 287 reservation hops modelled); lock PENDING real die clock route (OVER-MACRO congestion fix, kv3_pv_v4n only: COORD/owner 2026-12-06 ruling, PV-WIDEN / m9_provisional_guide.py)"
    }
   },
   "pg": {
