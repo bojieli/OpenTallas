@@ -164269,3 +164269,4 @@ Files: lanes/COLUMN-DECK.tsv (+20 rows), lanes/MERGED-DRC.tsv (+20 rows), lanes/
 - OPS-LANE 13:45 PST trend: epyc10 scratch2 333915 MB (floor 50 GB), epyc14 scratch2 100654 MB (floor 150 GB).
 - OPS-LANE 13:45 PST epyc13 canary 256 MB dsync: 2.337248205 s
 - OPS-LANE 13:45 PST trend: intel3 scratch2 121605 MB.
+- 2026-12-15 13:47 PST HOST-DOWN intel3 since 12-15 21:42 UTC: Connection to 185.8.107.41 port 22 timed out
