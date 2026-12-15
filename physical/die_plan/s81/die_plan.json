@@ -272977,7 +272977,14 @@
   "cut_step_um": 250,
   "core_internal_reach_um": 405.0,
   "reach_margin": 1.0,
-  "ft_station_max_um": 405.0
+  "ft_station_max_um": 405.0,
+  "r_hdly_seat": [
+   "ot_s81sl_leaf__t24",
+   "ot_s81sl_leaf__t28",
+   "ot_s81sl_leaf__t38",
+   "ot_s81sl_leaf__t39",
+   "ot_s81sl_leaf__t45"
+  ]
  },
  "latency": {
   "lanes": {
