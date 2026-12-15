@@ -150,3 +150,4 @@ rs__t2 geom: still in 3_3_place_gp (routability rollbacks), progressing; monitor
 - Side note: hub scratch2 itself is back down to 49 GB free (15:23 UTC), from about 80 GB OPS-LANE freed earlier; newest dirs are hub-coord/precheck-cache/fleet-ops-r (its own tooling) and KV-PC-MERGE/KV-PC-CLKSITE/KV-AREA/EXPLORER-PACKS/S81-DIEBAYS-RERUN (other lanes). Not investigated further here since OPS-LANE already owns the hub du/delete-TSV work; flagging in case it is not yet aware of this second dip.
 - 2026-12-14 21:41 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 131 GB < 145. Writers: ;
 - 2026-12-14 22:26 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 138 GB < 145. Writers: ;
+- 2026-12-14 23:26 PST ALARM [S81-DEAD-TRIAGE -> COORD] epyc14 scratch2 free 144 GB < 145. Writers: ;
