@@ -343,6 +343,7 @@ CODEX-TOKEN			-	2026-11-24 06:59	dead	COORD	no heartbeat, no recent post, no run
 CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent post, no running unit or container
+CODEX-VISUAL-REVIEW			-	2026-12-14 15:47	idle	COORD	no unit or container running, last post 2026-12-14 15:47 (under 24 h): wake or replace if work is expected
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-X			-	2026-12-07 10:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -501,7 +502,7 @@ F1-S81-SERVICE-FABLE	S81		-	2026-12-13 01:26	dead	COORD	no heartbeat, no recent 
 F2-DSDV-FABLE			-	2026-12-13 01:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 F3-S81-LEAF-FABLE	S81		-	2026-12-13 00:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 F4-KV-FABLE	KV		-	2026-12-12 23:34	dead	COORD	no heartbeat, no recent post, no running unit or container
-F5-S81-COLUMNS-FABLE	S81		-	2026-12-13 21:30	idle	COORD	no unit or container running, last post 2026-12-13 21:30 (under 24 h): wake or replace if work is expected
+F5-S81-COLUMNS-FABLE	S81		-	2026-12-13 21:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 FABLE-CBC-HEAD-0130	HEAD		-	2026-11-20 00:55	dead	COORD	no heartbeat, no recent post, no running unit or container
 FABLE-CBC-QK-0130			-	2026-11-20 01:20	dead	COORD	no heartbeat, no recent post, no running unit or container
 FABLE-CENSUS-1815			-	2026-11-15 18:46	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1501,6 +1502,7 @@ NETCENSUS			-		dead	COORD	no heartbeat, no recent post, no running unit or conta
 NETPIPE			-	2026-12-04 21:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOMCAP			-	2026-11-18 05:57	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOPROG-CANCEL-2105			-	2026-11-21 21:13	dead	COORD	no heartbeat, no recent post, no running unit or container
+NOPROG-FLOW-RESUME			-	2026-12-14 15:22	idle	COORD	no unit or container running, last post 2026-12-14 15:22 (under 24 h): wake or replace if work is expected
 NOPROG-TNS0			-	2026-11-24 20:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOROUTE			-	2026-12-06 01:37	dead	COORD	no heartbeat, no recent post, no running unit or container
 ONBOARD-EPYC11			-	2026-11-23 18:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2101,6 +2103,7 @@ REVIEW-R63-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or
 REVIEW-R63-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R64-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R64-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R65-1214			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R9-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2195,7 +2198,6 @@ S81-CORES-OPUS	S81		-	2026-11-18 13:44	dead	COORD	no heartbeat, no recent post, 
 S81-CORES-R	S81		-	2026-11-17 03:35	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CORES-R3	S81		-	2026-11-17 12:53	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-CRS4	S81		-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent post, no running unit or container
-S81-DEAD-TRIAGE	S81		-	2026-12-14 03:53	idle	COORD	no unit or container running, last post 2026-12-14 03:53 (under 24 h): wake or replace if work is expected
 S81-DEADROWS	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DIE-BIND-LANE	S81		-	2026-12-13 09:42	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DIE-BIND-RUN6	S81		-	2026-12-13 07:09	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2621,7 +2623,6 @@ lanes-wt			-	2026-12-06 12:53	dead	COORD	no heartbeat, no recent post, no runnin
 lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent post, no running unit or container
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent post, no running unit or container
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent post, no running unit or container
-mq-gate			-	2026-12-10 03:33	dead	COORD	no heartbeat, no recent post, no running unit or container
 mq1			-	2026-12-10 03:39	dead	COORD	no heartbeat, no recent post, no running unit or container
 noprog-grthold			-	2026-11-24 23:28	dead	COORD	no heartbeat, no recent post, no running unit or container
 ops-support-r1			-	2026-11-23 21:01	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2635,7 +2636,6 @@ romw-1119			-	2026-11-26 04:42	dead	COORD	no heartbeat, no recent post, no runni
 row			-	2026-11-29 08:54	dead	COORD	no heartbeat, no recent post, no running unit or container
 rrgen-1530			-	2026-11-20 17:56	dead	COORD	no heartbeat, no recent post, no running unit or container
 rrgen-r2			-	2026-11-21 01:01	dead	COORD	no heartbeat, no recent post, no running unit or container
-rt-data			-	2026-12-13 21:15	idle	COORD	no unit or container running, last post 2026-12-13 21:15 (under 24 h): wake or replace if work is expected
 rt-prune-refs			-	2026-11-25 01:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 rt-qualify			-	2026-12-04 00:46	dead	COORD	no heartbeat, no recent post, no running unit or container
 s81-gunit-ownership-1126	S81		-	2026-11-27 00:25	dead	COORD	no heartbeat, no recent post, no running unit or container
