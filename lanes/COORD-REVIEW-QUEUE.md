@@ -161132,3 +161132,6 @@ intel3: ot-disk-autoprune.service
 - 21:43 DIE-QC epyc14 scratch2 free 129 GB, falling 61 GB/h, floor ETA 1 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-14 21:43 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.01 avg60=0.50; load 28.06
 - OPS-LANE 21:43 PST trend: epyc10 scratch2 411706 MB (floor 50 GB), epyc14 scratch2 130872 MB (floor 150 GB).
+- OPS-LANE 21:45 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 21:45 PST RENDER [SMELL-WATCH -> KV-PVPC, KV-LANE; cc COORD] 1 checkpoint render(s) started: kv3_pv_v6ne GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne/vis_review/grt-1214-2145PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
