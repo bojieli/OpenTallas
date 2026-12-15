@@ -163320,3 +163320,13 @@ intel3: ok
 - 2026-12-15 08:50 PST FLEET epyc8 disk 08:50 PST: 97% used, 259 GB free
 - 2026-12-15 08:50 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 08:51 PST trend: epyc10 scratch2 357091 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 08:52 PST: 132 running jobs, PROGRESSING 108, PLATEAU 0, SLOW 15, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 39.1 h job 39.1 h: no new meaningful log line for 39.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 34.0 h job 34.0 h: no new meaningful log line for 34.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 33.9 h job 33.9 h: no new meaningful log line for 33.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 31.7 h job 31.7 h: no new meaningful log line for 31.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 14.8 h job 14.8 h: no new meaningful log line for 14.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 14.4 h job 14.4 h: no new meaningful log line for 14.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 14.0 h job 14.0 h: no new meaningful log line for 14.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 mgd deck_pin stage 7.6 h job 7.7 h: no new meaningful log line for 7.6 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS intel3 mgd deck_pin stage 6.8 h job 7.1 h: no new meaningful log line for 6.8 h; last: /out/beol.lydrc: OK
