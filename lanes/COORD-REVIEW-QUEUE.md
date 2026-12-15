@@ -163102,3 +163102,4 @@ kits stuck at the identical `stats_before` stage** for 12.0-12.2 h each at time 
   intel3 | 79 / 1007 | 220 | 340.38 / 112 | ? / ? | MEM<100GB
   intel2 | 774 / 1007 | 242 | 25.47 / 112 | ? / ? | -
 - 2026-12-15 07:09 PST 06:05 hourly: signed any plan 640 | current 496 (was 640/496 at 05:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- 2026-12-15 07:10 PST FLEET epyc8 disk 07:10 PST: 97% used, 265 GB free
