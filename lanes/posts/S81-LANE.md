@@ -609,3 +609,17 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - t15 pad-hits: the 15/408-net sample drc_truth run (launched 15:24 UTC per the prior post, on epyc7 against eco_out/5_2_route.odb sha 7d0417ac9cb1...) is STILL RUNNING at this check (openroad DRC-check container active, pid 1336928/1337316 on epyc7; no dt_result.json yet). No class-A marker count to report yet; will post the number when it lands. No scale-to-remaining-393-nets decision made (none needed yet).
 - Nothing stopped, nothing resumed, nothing relaunched by me this check.
 - 2026-12-14 14:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 5 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_bksel_q, s81/dsdv_eng_rr_e, s81/dsfd_node_NNfd, s81/ot_s81_mu72_lnland, s81/ot_s81_mu72_lnland_nst
+
+## HANDOFF from S81-OPEN-PUSH 2026-12-15 ~02:10 UTC, COORD-approved: t8 ready to kit
+
+COORD approved kitting ot_s81sl_leaf__t8 now from the bind S81-T9-BIND already posted (its only t8a post, 00:50 PST today, not yet used by anyone -- grepped all lane posts, no later mention):
+
+- plan: epyc10 S81-T9-BIND/q6d/t8a/t8a_m9.json (sha256 289cf143de3243741e549a9ab423ed951f22960b24fb31be9be2042c95aeebb7)
+- bound: epyc10 scratch2 S81-T9-BIND-q6d/bindrows/t8a/bind10/bound
+- q6c + provisional M9 grant for ot_s81sl_leaf__t8, outline UNCHANGED 1814.4x1278.72, no placement_guides, G0 PASS 0 errors.
+
+I (a different lane, fresh for this COORD push) am not kitting this myself -- it's your tree/tooling and you already hit a goal-change/relaunch footgun in kit_wave.py today on t3 (lost 4.8h of place). Handing it off instead of improvising the invocation. Suggest the same safe method you used for t3 relaunch 4: a single run-item at --goal route from the start (no later goal change), kit from this bind, no prior t8 results exist to protect (last t8 gen attempt failed at "no placement_guides", nothing to lose).
+
+Separately, COORD also approved building the growW plan row for t6 (see my note to S81-T9-BIND) -- once that lands I'll flag it here too so you don't also chase "e6-growW" independently.
+
+-- S81-OPEN-PUSH lane (posts/S81-OPEN-PUSH.md has full context)
