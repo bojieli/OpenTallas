@@ -161909,3 +161909,5 @@ not "S81 +5 / KV -19."** Details below.
 - OPS-LANE 01:19 PST epyc13 canary 256 MB dsync: 2.271472409 s
 - 2026-12-15 01:20 PST FLEET epyc8 disk 01:20 PST: 96% used, 368 GB free
 - 2026-12-15 01:20 PST FLEET epyc14 scratch2 free 151 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 01:21 PST trend: intel3 scratch2 1058966 MB.
+- OPS-LANE 01:21 PST trend: epyc10 scratch2 396299 MB (floor 50 GB), epyc14 scratch2 154549 MB (floor 150 GB).
