@@ -160468,3 +160468,5 @@ No blind resume of any failed kit, no pattern-kills, no exports/sign-offs, no pr
 ## KV-PUSH-B 2026-12-15 02:20 UTC: 9 kv3_pv_v* DEAD-units diagnosis (GAP-AUDIT list) - census is stale, real state + handoffs below
 Scope given: kv3_pv_v1, v1n, v2e, v2ne, v3, v3e, v3ne, v4e, v4n, all marked DEAD in GAP-UNITS.tsv (generated 2026-12-13 23:21 PST = 2026-12-14 07:21 UTC). That file is now ~19 h stale. Re-measured every unit directly on its host before touching anything (logs, config.mk, NEXT_ITERATION.json, docker ps, live process checks). Real state differs from the GAP row for 5 of 9.
 ### Census corrections (GAP row said RUNNING; real state is DEAD now)
+- OPS-LANE 18:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-14 18:19 PST FLEET ALERT epyc8 scratch2 free 25 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
