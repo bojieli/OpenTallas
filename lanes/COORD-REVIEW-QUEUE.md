@@ -164320,3 +164320,4 @@ Files: lanes/COLUMN-DECK.tsv (+20 rows), lanes/MERGED-DRC.tsv (+20 rows), lanes/
   epyc14 | 956 / 1007 | 98 | 6.05 / 96 | ? / ? | -
   intel3 | 272 / 1007 | 105 | 229.85 / 112 | ? / ? | -
   intel2 | 631 / 1007 | 185 | 35.76 / 112 | ? / ? | -
+- 2026-12-15 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
