@@ -161462,3 +161462,5 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 23:19 PST DIED [PLACE-S81-SVC] ot-run oth-ubuntu-198521-1797300932 on loved-redfish: rc=21 after 18222 s, ended 07:19:09 env=wave+0, log none, cmd: --mem 96 --dir /srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/CT_LOT4_WIDE/gen/svc_lo_dsdv_svc_rs__t4 --hosts epyc7 --priority die -- en | class=CANCEL cause=./run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t4/base/5_1_grt.odb]  | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_lo_dsdv_svc_rs__t4 rule=ITER_OVERFLOW overflow=39413 hot=(860,2193)-(903,2236)um share=10% cong_class=NOT-CONGESTED fix=none; overflow 39413 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATION record NEXT_ITERATION
   [filed under] S81-LANE: PLACE-S81-SVC stood down (chain PLACE-S81-SVC > S81-LANE)
 - OPS-LANE 23:20 PST trend: epyc10 scratch2 415402 MB (floor 50 GB), epyc14 scratch2 148165 MB (floor 150 GB).
+- 2026-12-14 23:20 PST FLEET epyc8 disk 23:20 PST: 96% used, 367 GB free
+- 2026-12-14 23:20 PST FLEET epyc14 scratch2 free 145 GB (< 600): T3 + the 851-tile cut live there; floor alarm
