@@ -164142,3 +164142,13 @@ straight cycles - worth someone deciding whether to finally create this file or 
 - OPS-LANE 13:05 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 13:05 PST epyc13 canary 256 MB dsync: 2.230190944 s
 - 2026-12-15 13:05 PST HOST-REPORT 2026-12-15 13:05 | tolera L30.60/112 units0 free188G | loved- L40.95/96 units11 free195G | outgoi L48.16/96 units21 free181G | renewe L24.87/96 units30 free22G | civil- L22.08/96 units6 free323G | mighty L2.77/96 units7 free422G | exact- L3.10/96 units3 free98G | helped L123.19/112 units14 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 13:06 PST FLEET HOSTS TABLE 2026-12-15 13:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 622 / 1007 | 194 | 38.97 / 96 | ? / ? | -
+  epyc8 | 596 / 1007 | 180 | 47.47 / 96 | ? / ? | -
+  epyc9 | 853 / 1007 | 21 | 25.12 / 96 | ? / ? | -
+  epyc10 | 796 / 1007 | 323 | 21.54 / 96 | ? / ? | -
+  epyc13 | 981 / 1007 | 421 | 2.93 / 96 | ? / ? | -
+  epyc14 | 979 / 1007 | 97 | 3.54 / 96 | ? / ? | -
+  intel3 | 697 / 1007 | 0 | 118.36 / 112 | ? / ? | -
+  intel2 | 650 / 1007 | 186 | 34.86 / 112 | ? / ? | -
