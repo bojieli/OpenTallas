@@ -159870,3 +159870,4 @@ intel3: ot-disk-autoprune.service
   intel3 | 988 / 1007 | 0 | 3.58 / 112 | ? / ? | -
   intel2 | 800 / 1007 | 76 | 19.97 / 112 | ? / ? | -
 - 2026-12-14 16:09 PST 15:05 hourly: signed any plan 639 | current 495 (was 639/495 at 14:05; +0/+0). Types signed: S81 71 + 46t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+- OPS-LANE 16:09 PST trend: epyc10 scratch2 486994 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
