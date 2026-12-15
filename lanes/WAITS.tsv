@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-08 02:34:20	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1820	yes	-
 2026-12-08 03:04:39	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1819	yes	-
 2026-12-08 03:35:00	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1821	yes	-
 2026-12-08 04:05:18	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1818	yes	-
