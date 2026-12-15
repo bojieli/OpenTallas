@@ -160690,3 +160690,5 @@ Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command I (or a
 - 2026-12-14 19:19 PST DIED [COL-CREDIT] ot-run oth-ubuntu-201394-1797300934 on loved-redfish: rc=1 after 3858 s, ended 03:19:48 env=wave+0, log /tmp/s81colpush_gunit_padrec.log, cmd: --mem 48 --threads 8 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/padfix/gunit__t1_chain2done -- bash  | class=DESIGN-FAIL cause=PADREC gunit__t1 0edaee371a5145f4 /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/gunit__t1_padfix_20171
   [filed under] S81-LANE: COL-CREDIT stood down (chain COL-CREDIT > S81-LANE)
 - 2026-12-14 19:20 PST FLEET epyc8 disk 19:20 PST: 95% used, 414 GB free
+- 2026-12-14 19:20 PST FLEET epyc14 scratch2 free 169 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 19:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=241119 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
