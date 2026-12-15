@@ -1,6 +1,7 @@
 # generated from lanes/LIVE-LANES.tsv (status live, post under 3 h old) before each gap_run; do not edit
 ATTEND
 AUTO-CLOSE2
+AUTO-EXPORT
 COL-CREDIT
 COORD
 DIE-ASSEMBLY
@@ -22,7 +23,6 @@ NOPROG-FIX-1115
 NOPROG-WATCHDOG
 OPS-WRITEUP
 ORPHAN-WATCH
-PLATEAU-ACT
 QC
 QC-HEAD-LANE
 S81-BLOCKS
