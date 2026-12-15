@@ -163267,3 +163267,4 @@ intel3: ok
 - OPS-LANE 08:18 PST trend: intel3 scratch2 147676 MB.
 - 2026-12-15 08:20 PST FLEET epyc8 disk 08:20 PST: 97% used, 259 GB free
 - 2026-12-15 08:20 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 08:21 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 82 GB of 1007, scratch2 free 133 GB, load 372.37 (hw threads 112), job threads ?/?. Redirect the next launches.
