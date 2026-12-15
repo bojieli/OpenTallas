@@ -161558,3 +161558,5 @@ intel3: ok
   intel3 | 817 / 1007 | 1191 | 41.96 / 112 | ? / ? | -
   intel2 | 731 / 1007 | 289 | 32.54 / 112 | ? / ? | -
 - 2026-12-15 00:05 PST HOST-REPORT 2026-12-15 00:05 | tolera L30.05/112 units0 free290G | loved- L44.93/96 units19 free360G | outgoi L40.08/96 units24 free392G | renewe L33.44/96 units32 free108G | civil- L19.02/96 units8 free412G | mighty L13.57/96 units16 free412G | exact- L23.26/96 units6 free164G | helped L42.89/112 units24 free1191G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 00:05 PST trend: epyc10 scratch2 421094 MB (floor 50 GB), epyc14 scratch2 167417 MB (floor 150 GB).
+- OPS-LANE 00:05 PST trend: intel3 scratch2 1217922 MB.
