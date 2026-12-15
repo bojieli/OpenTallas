@@ -163112,3 +163112,4 @@ kits stuck at the identical `stats_before` stage** for 12.0-12.2 h each at time 
 - 07:13 DIE-QC epyc14 scratch2 free 98 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 07:13 PST trend: intel3 scratch2 215168 MB.
 - OPS-LANE 07:15 PST trend: epyc10 scratch2 359342 MB (floor 50 GB), epyc14 scratch2 100242 MB (floor 150 GB).
+- 2026-12-15 07:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
