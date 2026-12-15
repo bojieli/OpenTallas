@@ -1254,6 +1254,7 @@ KV-D23-PC	KV		-	2026-11-17 22:45	dead	COORD	no heartbeat, no recent post, no run
 KV-D23-REACH	KV		-	2026-11-18 03:50	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-D29	KV		-	2026-11-23 21:39	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DEAD-TRIAGE	KV		-		dead	COORD	no heartbeat, no recent post, no running unit or container
+KV-DENSITY-FAM	KV		-	2026-12-15 05:32	idle	COORD	no unit or container running, last post 2026-12-15 05:32 (under 24 h): wake or replace if work is expected
 KV-DIE-1201	KV		-	2026-12-01 13:52	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIE-LANE	KV		-	2026-12-13 00:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-DIE-SEAMHOLD	KV		-	2026-11-23 23:02	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1341,7 +1342,7 @@ KV-OWN-PV-R2	KV		-	2026-11-25 08:06	dead	COORD	no heartbeat, no recent post, no 
 KV-OWN-PV	KV		-	2026-11-24 04:55	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-OWN-RSTREACH	KV		-	2026-11-25 03:36	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PAIR	KV		-	2026-12-06 06:45	dead	COORD	no heartbeat, no recent post, no running unit or container
-KV-PC-A1	KV		-	2026-12-14 11:11	idle	COORD	no unit or container running, last post 2026-12-14 11:11 (under 24 h): wake or replace if work is expected
+KV-PC-A1	KV		-	2026-12-14 11:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PC-BANK	KV		-	2026-11-26 10:02	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PC-DELTA-1115	KV		-	2026-11-17 20:38	dead	COORD	no heartbeat, no recent post, no running unit or container
 KV-PC-HGI-1119	KV		-	2026-11-19 19:22	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2117,6 +2118,7 @@ REVIEW-R64-codex-1213			-		dead	COORD	no heartbeat, no recent post, no running u
 REVIEW-R65-1214			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R66-1215			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R67-1215			-	2026-12-15 01:07	idle	COORD	no unit or container running, last post 2026-12-15 01:07 (under 24 h): wake or replace if work is expected
+REVIEW-R68-1215			-	2026-12-15 06:05	idle	COORD	no unit or container running, last post 2026-12-15 06:05 (under 24 h): wake or replace if work is expected
 REVIEW-R69-1215			-	2026-12-15 03:19	idle	COORD	no unit or container running, last post 2026-12-15 03:19 (under 24 h): wake or replace if work is expected
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2232,6 +2234,7 @@ S81-DSDV-PUSH-B	S81		-	2026-12-15 03:48	idle	COORD	no unit or container running,
 S81-DSDV-PUSH-C	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-REBUILD	S81		-	2026-12-12 09:13	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-REP	S81		-	2026-12-05 03:23	dead	COORD	no heartbeat, no recent post, no running unit or container
+S81-DSDV-REVIVE	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV	S81		-	2026-12-10 05:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDVDENS	S81		-	2026-12-05 16:49	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-ENG-RR	S81		-	2026-12-08 17:43	dead	COORD	no heartbeat, no recent post, no running unit or container
