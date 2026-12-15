@@ -109,6 +109,39 @@ No `git_mirror` (servers cannot reach GitHub; sync falls back to the tar stream)
 so old specs that pin them fall back to admission.
 
 
+## Live plan pointers vs. git-tracked design source (R65/R66, 2026-12-15)
+
+Three same-day incidents (PR #7 S81 hdly-pad-seat, PR #9 KV M9 grant, and PR #10's workaround for #9) showed that
+editing `physical/die_plan/<die>/**.json` in this repo and merging the PR can have **zero production effect**. The
+wave only ever runs on the COMMITTED `kit_wave.json` (see `read_config_text` / `kit_wave_edit.py`), and that file's
+`dies.<die>.plan` / `dies.<die>.src` point at a private, per-wave scratch tree (`/srv/opentallas-scratch2/claude/...`
+on the die's `gen_host`), not at a live checkout of this repo. That scratch tree is assembled once -- as a full
+immutable fork (`.fork.json`, read-only files), a sparse partial copy, or an ad hoc directory, depending on the lane
+-- and is never kept in sync with `origin/main` afterward. Some of the files it reads were never a git commit at all
+(private-spec / refloor tooling writes new plan variants straight into the scratch tree).
+
+A full unification (making the live pointer a symlink into this checkout) was considered and rejected: a running
+place-and-route job's inputs must stay byte-identical for the run's duration (the "pinned clean worktrees" /
+"evidence is committed, source-pinned records" rules in AGENTS.md), so the live tree being an immutable snapshot is
+deliberate, not itself the bug. A CI gate was also rejected: GitHub-hosted runners cannot reach the fleet hosts that
+hold the live `kit_wave.json`, and per-PR procedural gates are off by owner decision (`.github/workflows/ci.yml`'s
+`repo-size-guard` job is warn-only for the same reason).
+
+What actually ships tonight is a read-only discovery tool that answers, for any die, "what does the live pipeline
+read right now, and how does that relate to what's in this checkout" -- `tools/autopilot/kit_wave_live_plan.py`. It
+reads the live `kit_wave.json` the same way the wave itself does (hub ssh / pushed-config fallback, no new access
+path), then checks the die's recorded `src_sha` against local git history:
+
+    python3 -I tools/autopilot/kit_wave_live_plan.py s81 qwen_kvsys     # the dies a PR touches
+    python3 -I tools/autopilot/kit_wave_live_plan.py --all              # every die (run as of 2026-12-15: all 5 were
+                                                                          #   NOT-GIT-TRACKED or UNVERIFIABLE -- none
+                                                                          #   of the five live plan pointers was the
+                                                                          #   git-tracked file)
+
+Before believing a `physical/die_plan/**.json` PR changed production behavior, run it for the die(s) the PR touches.
+When it reports `NOT-GIT-TRACKED` or `STALE`, the PR needs a matching wave/kit regeneration and a `kit_wave_edit.py`
+pointer update before it has any effect -- note that explicitly in the PR instead of assuming the merge was enough.
+
 ## Host provisioning checklist (gen hosts)
 
 A host is a gen host of a die only when ALL of these hold; `tools/autopilot/derive_gen_hosts.py` (hourly, rt/current) checks the mechanical ones and takes a host out of `gen_hosts` when one fails:
