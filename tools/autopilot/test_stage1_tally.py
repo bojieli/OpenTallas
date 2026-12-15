@@ -46,6 +46,116 @@ def test_write_makes_the_three_tables(tmp_path):
         assert (tmp_path / "lanes" / name).read_text()
 
 
+def _rt_and_patched(tmp_path, rt_files, patched_files):
+    """build a fake rt/current/tools/autopilot (rt_files: name -> content) and a fake tools-patched/x/tools/autopilot
+    (patched_files: name -> content); return (rt_current_dir, patched_autopilot_dir)"""
+    rt = tmp_path / "rt" / "current" / "tools" / "autopilot"
+    rt.mkdir(parents=True)
+    for n, c in rt_files.items():
+        (rt / n).write_text(c)
+    patched = tmp_path / "coord" / "tools-patched" / "x" / "tools" / "autopilot"
+    patched.mkdir(parents=True)
+    for n, c in patched_files.items():
+        (patched / n).write_text(c)
+    return rt.parent.parent, patched
+
+
+def test_patched_copy_drift_flags_a_divergent_patched_copy(tmp_path, monkeypatch):
+    # COUNT-CHANGES flap (12-15): a patched hub-local copy pinned past the point rt/current picked up a real fix.
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "FIXED", "stage1_tally.py": "B", "tally_marks.py": "C"},
+                                   {"routed_tier.py": "STALE-PRE-FIX", "stage1_tally.py": "B", "tally_marks.py": "C"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    drift = S._patched_copy_drift(patched)
+    assert "PATCHED COPY DRIFT" in drift and "routed_tier.py" in drift
+    assert "stage1_tally.py" not in drift and "tally_marks.py" not in drift     # only the file that actually differs is named
+
+
+def test_patched_copy_drift_silent_when_the_patched_copy_matches_rt_current(tmp_path, monkeypatch):
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "SAME"}, {"routed_tier.py": "SAME"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    assert S._patched_copy_drift(patched) == ""
+
+
+def test_patched_copy_drift_never_checked_for_a_plain_release_copy(tmp_path, monkeypatch):
+    # not a "tools-patched" path at all -> no check, even though rt/current (if it existed) would disagree
+    release = tmp_path / "rt" / "f3b8f859596b" / "tools" / "autopilot"
+    release.mkdir(parents=True)
+    (release / "routed_tier.py").write_text("whatever")
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(tmp_path / "does-not-exist"))
+    assert S._patched_copy_drift(release) == ""
+
+
+def test_patched_copy_drift_silent_when_rt_current_is_unreachable(tmp_path, monkeypatch):
+    # a dev/test sandbox has no /srv/opentallas-scratch2 mount at all: that is normal, not drift
+    patched = tmp_path / "coord" / "tools-patched" / "x" / "tools" / "autopilot"
+    patched.mkdir(parents=True)
+    (patched / "routed_tier.py").write_text("A")
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(tmp_path / "rt" / "current"))      # never created
+    assert S._patched_copy_drift(patched) == ""
+
+
+def test_patched_copy_drift_flags_a_file_missing_from_rt_current(tmp_path, monkeypatch):
+    # a file renamed or removed upstream is drift too -- not "nothing to compare" (code-review R1 on PR #13)
+    rt, patched = _rt_and_patched(tmp_path, {"stage1_tally.py": "B"}, {"routed_tier.py": "A", "stage1_tally.py": "B"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    drift = S._patched_copy_drift(patched)
+    assert "routed_tier.py" in drift and "stage1_tally.py" not in drift
+
+
+def test_patched_copy_drift_flags_everything_when_rt_currents_autopilot_dir_is_gone(tmp_path, monkeypatch):
+    # rt/current itself resolves, but its tools/autopilot layout moved or was removed entirely
+    rt_current = tmp_path / "rt" / "current"
+    rt_current.mkdir(parents=True)
+    patched = tmp_path / "coord" / "tools-patched" / "x" / "tools" / "autopilot"
+    patched.mkdir(parents=True)
+    (patched / "routed_tier.py").write_text("A")
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt_current))
+    assert "routed_tier.py" in S._patched_copy_drift(patched)
+
+
+def test_tools_line_names_the_drift(tmp_path, monkeypatch):
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "FIXED"}, {"routed_tier.py": "STALE"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    line = S._tools_line(patched)
+    assert line.startswith("patched hub-local copy x;") and "PATCHED COPY DRIFT: routed_tier.py" in line
+
+
+def test_tools_line_uses_a_precomputed_drift_without_recomputing_it(tmp_path, monkeypatch):
+    # code-review R2 on PR #13: _write_locked computes drift once and must thread it through, not re-read/re-compare
+    # the patched copy's files against rt/current a second time every run
+    patched = tmp_path / "coord" / "tools-patched" / "x" / "tools" / "autopilot"
+    patched.mkdir(parents=True)
+    (patched / "routed_tier.py").write_text("whatever")
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(tmp_path / "does-not-exist"))      # a real recompute would yield ""
+    line = S._tools_line(patched, drift="FAKE DRIFT TEXT FROM THE CALLER")
+    assert "FAKE DRIFT TEXT FROM THE CALLER" in line
+
+
+def test_write_logs_patched_copy_drift_to_its_own_tsv_and_the_published_header(tmp_path, monkeypatch):
+    (tmp_path / "lanes").mkdir()
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "FIXED"}, {"routed_tier.py": "STALE"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    monkeypatch.setattr(S, "_here", lambda: patched)
+    S.write([], cache, tmp_path, "now")
+    drift_tsv = (tmp_path / "lanes" / "PATCHED-COPY-DRIFT.tsv").read_text()
+    assert "PATCHED COPY DRIFT: routed_tier.py" in drift_tsv
+    assert "PATCHED COPY DRIFT" in (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").read_text()
+
+
+def test_write_leaves_no_drift_tsv_when_the_patched_copy_matches_rt_current(tmp_path, monkeypatch):
+    (tmp_path / "lanes").mkdir()
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    rt, patched = _rt_and_patched(tmp_path, {"routed_tier.py": "SAME"}, {"routed_tier.py": "SAME"})
+    monkeypatch.setenv(S.RT_CURRENT_ENV, str(rt))
+    monkeypatch.setattr(S, "_here", lambda: patched)
+    S.write([], cache, tmp_path, "now")
+    assert not (tmp_path / "lanes" / "PATCHED-COPY-DRIFT.tsv").exists()
+    assert "PATCHED COPY DRIFT" not in (tmp_path / "lanes" / "PUBLISHED-COUNT.txt").read_text()
+
+
 def res(signed, routed, drc, timing, reason=""):
     return dict(die="s81", signed_off=signed, routed=routed, routed_drc=drc, routed_timing=timing, reason=reason, tier="x")
 
