@@ -162101,3 +162101,4 @@ intel3: ok
 - 2026-12-15 03:00 PST FLEET epyc14 scratch2 free 140 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 03:00 PST RENDER [SMELL-WATCH -> S81-INT-R3, S81-SERDES-1207, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: serdes__t3 GRT on intel2: intel2:/srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_spread/gen__s2r0__s2r1/serdes__t3/vis_review/grt-1215-0300PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- OPS-LANE 03:01 PST trend: intel3 scratch2 814356 MB.
