@@ -394,8 +394,10 @@ NO_PIN_PAIR = "no pin-pair scan of this database"
 
 
 def _mandatory_evidence_candidate(result):
-    """-> True for every record a post-nest mandatory-evidence gate (drop_unswept / drop_pc_unchecked / drop_deck_failed) must still
-    evaluate, by this point in classify_all (after nest()):
+    """-> True for every record a post-nest mandatory-evidence gate (drop_unswept / drop_pc_unchecked / drop_wrong_outline /
+    drop_deck_failed / drop_diebay_unread) must still evaluate, by this point in classify_all (after nest()).  Used by all five
+    uniformly -- not just the three whose un-gated reason text happens not to be in stage1_tally.EXPORT_ONLY_OK today -- because
+    correctness must not depend on a separate file's current allow-list contents (third review pass, 12-15):
       hash_bound   a real, hash-bound candidate record (set once in _routed_reason) whose OWN evidence -- router DRC, short scan,
                    power -- simply has not landed yet; routed is still False, reason is one of stage1_tally.EXPORT_ONLY_OK's allowed
                    soft labels (this is the COUNT-CHANGES flap, 12-15: skipping the gate here let the soft label alone get it credited).
@@ -491,14 +493,15 @@ def diebay_gates(lanes):
 
 def drop_diebay_unread(result, gates, passed):
     """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes.
-    AUDITED 12-15 (COUNT-CHANGES flap fix): this still gates on routed, unlike drop_unswept / drop_pc_unchecked / drop_deck_failed.  Left
-    as-is on purpose: the reason text it stamps ("... stage-1 die-bay read-back ...") is itself one of stage1_tally.EXPORT_ONLY_OK's
-    allowed soft labels, so skipping this check while routed is still False changes nothing export_only() would decide -- the record is
-    export_only-credited either way, under this reason or the earlier pending one.  Not the same blind spot; no behavior change needed."""
+    THIRD review pass, 12-15: gates on _mandatory_evidence_candidate, not plain routed -- an earlier draft left this on `routed` because
+    the reason text it stamps ("... stage-1 die-bay read-back ...") happens to be one of stage1_tally.EXPORT_ONLY_OK's allowed soft
+    labels today, so skipping it while pending changed nothing export_only() would decide.  That correctness depended on a separate
+    file's current allow-list contents staying what they are -- if EXPORT_ONLY_OK ever drops that string, this would silently
+    reintroduce the same flap class the other three gates were just fixed for, with nothing here to catch it.  Uniform now."""
     die = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}.get(result.get("die"), result.get("die"))
     allowed = gates.get((die, result.get("element") or ""))
     sha = result.get("odb_sha256") or ""
-    if allowed is not None and result.get("routed") and sha not in allowed and sha not in passed:
+    if allowed is not None and _mandatory_evidence_candidate(result) and sha not in allowed and sha not in passed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="new record without a passing stage-1 die-bay read-back (lanes/DIEBAY-GATE.tsv, DIEBAY-READBACK.tsv)")
@@ -536,12 +539,12 @@ def drop_deck_failed(result, failed):
 
 def drop_wrong_outline(result, rec, outlines, aliases=None):
     """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines).
-    AUDITED 12-15 (COUNT-CHANGES flap fix): still gates on routed; left as-is like drop_diebay_unread -- the UNREAD reason text
-    ("outline of this database not read") is itself allow-listed in stage1_tally.EXPORT_ONLY_OK, so skipping it while pending changes no
-    export_only() outcome, and the MISMATCH branch never drops routed at all (OWNER 12-13: such a record still counts). Not this bug.
-    Still stamps excluded=True on the UNREAD demotion so a later gate (drop_deck_failed) checking _mandatory_evidence_candidate
-    never re-fires on this record and clobbers this reason with its own (found on review of this fix, 12-15)."""
-    if not result.get("routed"):
+    THIRD review pass, 12-15: gates on _mandatory_evidence_candidate, not plain routed -- same reasoning as drop_diebay_unread: an
+    earlier draft left this on `routed` because the UNREAD reason text happens to be allow-listed in stage1_tally.EXPORT_ONLY_OK
+    today, which is a separate file's current contents, not something this function should depend on staying true.  The MISMATCH
+    branch never drops routed at all (OWNER 12-13: such a record still counts) -- only which records it's even evaluated for
+    changes, not what it does with them.  Stamps excluded=True on the UNREAD demotion so no later gate re-fires on this record."""
+    if not _mandatory_evidence_candidate(result):
         return
     rec = rec if isinstance(rec, dict) else {}
     scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})

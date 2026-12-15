@@ -500,6 +500,23 @@ def test_a_more_specific_exclusion_is_never_clobbered_by_a_later_mandatory_gate(
     T.drop_unswept(known_short, {}, swept={})                             # no pin-pair sweep evidence either -- must not matter
     assert "known short" in known_short["reason"], known_short["reason"]  # NOT overwritten with NO_PIN_PAIR
 
+
+def test_outline_and_diebay_gates_also_run_in_the_pending_window():
+    """THIRD review pass (12-15): drop_wrong_outline's UNREAD branch and drop_diebay_unread were left gating on plain
+    `routed`, correct only because their own reason text happens to be in stage1_tally.EXPORT_ONLY_OK's allow-list today
+    -- a fragile, cross-file assumption, not a property of this file.  Now uniformly on _mandatory_evidence_candidate,
+    like the other three, so correctness no longer depends on what a separate file's allow-list currently contains."""
+    pending_outline = dict(die="s81", element="leaf__t3", odb_sha256="a" * 64, hash_bound=True, routed=False,
+                           excluded=False, signed_off=False, reason="router DRC count from 5_2_route.json not recorded")
+    outlines = ({("S81", "leaf__t3"): (10.0, 10.0)}, {}, [])
+    T.drop_wrong_outline(pending_outline, {}, outlines)
+    assert pending_outline["routed"] is False and pending_outline["reason"] == "outline of this database not read"
+
+    pending_diebay = dict(die="s81", element="leaf", odb_sha256="b" * 64, hash_bound=True, routed=False,
+                          excluded=False, signed_off=False, reason="router DRC count from 5_2_route.json not recorded")
+    T.drop_diebay_unread(pending_diebay, {("S81", "leaf"): {"c" * 64}}, set())
+    assert pending_diebay["routed"] is False and "stage-1 die-bay read-back" in pending_diebay["reason"]
+
     path_held = dict(die="s81", element="u", src="h:/kit/signoff/signoff.json", odb_sha256="c" * 64,
                       hash_bound=True, routed=True, signed_off=False, excluded=False)
     T.drop_path_held(path_held, {"INDEX:s81/u/"})
