@@ -953,15 +953,15 @@ S81	ot_s81sl_leaf__t32	repair-controls-unproven	clock-repair record: controls no
 S81	ot_s81sl_leaf__t33	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	ot_s81sl_leaf__t46	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
 S81	ot_s81sl_leaf__t52	repair-controls-unproven	clock-repair record: controls not passed	S81-WIDEN-BIND	check-only	controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv	routed
-S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
-S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	router-DRC>0	router DRC 60	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	router-DRC>0	fresh bare check_drc 852 markers on database 05ce123ec269 (12-14, FLEET-OPS-R5; ran a live drt::check_drc myself, read-only, since this unit was marked verdict INFO with an unconfirmed route-step-only	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	router-DRC>0	fresh bare check_drc 1734 markers on database 1e258fdb7691 (12-14, FLEET-OPS-R5 verification against real drc.rpt files; same route-step-vs-bare-check_drc gap RECORDS-HYGIENE flagged 12-09 for the lea	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	router-DRC>0	router DRC 2	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
-S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	router-DRC>0	router DRC 34	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
-S81	col_h9_r0_p5__t1__pv8995e794	router-DRC>0	router DRC 56	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	router-DRC>0	fresh bare check_drc 1142 markers on database c8999ad6dc2b (12-14, FLEET-OPS-R5 verification against real drc.rpt files; same route-step-vs-bare-check_drc gap RECORDS-HYGIENE flagged 12-09 for the lea	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h9_r0_p5__t1__pv8995e794	router-DRC>0	fresh bare check_drc 1629 markers on database 175d93fc3a2c (12-14, FLEET-OPS-R5 verification against real drc.rpt files; same route-step-vs-bare-check_drc gap RECORDS-HYGIENE flagged 12-09 for the lea	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	router-DRC>0	router DRC 1	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	router-DRC>0	router DRC 16	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
-S81	col_h9_r2__t1__clce45cab5__pv9a22736e	router-DRC>0	router DRC 136	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	router-DRC>0	fresh bare check_drc 580 markers on database 769ccd207105 (12-14, FLEET-OPS-R5 verification against real drc.rpt files; same route-step-vs-bare-check_drc gap RECORDS-HYGIENE flagged 12-09 for the leaf	COL-CREDIT	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepe_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepe_nh_mus_LP__t1	router-DRC>0	router DRC 4	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
 S81	dsdv_slice_lepw_mu_LP__t2	router-DRC>0	router DRC 16	S81-DSDV	ECO	route-step or fresh check_drc violations to repair	routed
