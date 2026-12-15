@@ -161521,3 +161521,5 @@ intel3: ok
 - OPS-LANE 23:48 PST epyc13 canary 256 MB dsync: 2.486347585 s
 - 2026-12-14 23:50 PST FLEET epyc8 disk 23:50 PST: 95% used, 388 GB free
 - 2026-12-14 23:50 PST FLEET epyc14 scratch2 free 168 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- OPS-LANE 23:50 PST trend: epyc10 scratch2 411745 MB (floor 50 GB), epyc14 scratch2 172076 MB (floor 150 GB).
+- OPS-LANE 23:50 PST trend: intel3 scratch2 1242820 MB.
