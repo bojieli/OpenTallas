@@ -1342,3 +1342,4 @@
 2026-12-15 07:18 run 1215071825-e981217c	KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
 2026-12-15 07:18 run 1215071825-e981217c	KV	kv3_pc_v1__cl7f648944__r8e08b358d	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
 2026-12-15 07:18 run 1215071825-e981217c	KV	kv3_pc_v1__cl7f648944__r8e7d31598	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-15 08:10 run 1215081059-39f47a87	S81	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
