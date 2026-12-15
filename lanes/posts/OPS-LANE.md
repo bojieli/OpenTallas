@@ -3941,3 +3941,5 @@ Next for whoever picks this up: (a) decide the w517 supersede-die tool-ordering 
 (3) epyc8/epyc14/intel3 rt propagation: noted, no action now. Will flag back to COORD once their disk situation clears (separate work in progress per COORD) so they get rt/current synced instead of staying on 089f41bea057 indefinitely.
 - OPS-LANE 17:43 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 17:44 PST epyc13 canary 256 MB dsync: 2.603525828 s
+- OPS-LANE 17:45 PST trend: epyc10 scratch2 486526 MB (floor 50 GB), epyc14 scratch2 8761 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 17:48 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
