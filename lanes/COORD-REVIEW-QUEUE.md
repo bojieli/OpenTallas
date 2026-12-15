@@ -162218,3 +162218,12 @@ intel3: ok
 - 2026-12-15 03:50 PST FLEET epyc14 scratch2 free 124 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 03:50 PST epyc13 canary 256 MB dsync: 2.376953836 s
 - OPS-LANE 03:51 PST trend: intel3 scratch2 688150 MB.
+- 2026-12-15 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 03:52 PST: 114 running jobs, PROGRESSING 100, PLATEAU 1, SLOW 5, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 34.1 h job 34.1 h: no new meaningful log line for 34.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 29.0 h job 29.0 h: no new meaningful log line for 29.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 28.9 h job 28.9 h: no new meaningful log line for 28.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 26.7 h job 26.7 h: no new meaningful log line for 26.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv s2close.queue stage 10.5 h job 10.5 h: no new meaningful log line for 10.5 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 9.8 h job 9.8 h: no new meaningful log line for 9.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 9.0 h job 9.0 h: no new meaningful log line for 9.0 h; last: [INFO ORD-0030] Using 8 thread(s).
