@@ -703,3 +703,24 @@
 2026-12-14 08:41 run 1214084134-a649047f	KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	stage1 no signed no	stage1 yes signed no	new record / database 044bb9c7b7e3
 2026-12-14 17:41 run 1214174102-b63d7a27	S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	stage1 no signed no	stage1 yes signed no	new record / database d6a45e7b9265
 2026-12-14 17:41 run 1214174102-b63d7a27	KV	kv3_hg_v1p4	stage1 no signed no	stage1 yes signed no	new record / database d5ae5850a5cd
+2026-12-14 19:29 run 1214192915-0ecfca21	S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	S81	svc_hi_dsdv_svc_rs__t3_rs	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc__cl5a95b461__r882954158	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r884969661	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r817e6c402	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r825eb3cd0	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8422a4b86	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r87bd89c1f	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8898d69cf	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8b2213035	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8c6505067	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8e08b358d	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
+2026-12-14 19:29 run 1214192915-0ecfca21	KV	kv3_pc_v1__cl7f648944__r8e7d31598	stage1 yes signed no	stage1 no signed no	KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)
