@@ -648,13 +648,48 @@ def evidence_scan_text(rows, lanes, stamp):
     return "\n".join(out) + "\n"
 
 
-def _tools_line():
-    """OPS-LANE 12-14 (COORD): the exact tool files that wrote this count; a hub-local patched copy carries its dir name"""
+def _here():
+    return Path(__file__).resolve().parent
+
+
+PATCHED_TOOL_FILES = ("routed_tier.py", "stage1_tally.py", "tally_marks.py")
+RT_CURRENT_ENV = "OT_RT_CURRENT"
+RT_CURRENT_DEFAULT = "/srv/opentallas-scratch2/claude/rt/current"
+
+
+def _patched_copy_drift(here):
+    """OPS-LANE 12-15 (COUNT-CHANGES flap, kv3_pc_v1/PCCLK, confirmed live): COORD reports this is the second time this
+    drift pattern has bitten -- a 'patched hub-local copy' (tools-patched in its own path) is a frozen snapshot of
+    PATCHED_TOOL_FILES made once, from some base rt release, so it can be run beside rt/current while a fix is in
+    flight; nothing ever told it that rt/current had since moved on, so it kept silently publishing pre-fix numbers
+    for hours after rt/current (and a sibling process reading rt/current directly) had already been fixed.
+    -> '' when `here` is not a patched copy, rt/current cannot be
+    resolved (RT_CURRENT_ENV, else RT_CURRENT_DEFAULT -- missing in a dev/test sandbox is normal, not an error), or the
+    three tracked tool files match rt/current byte for byte; otherwise a one-line, human-readable warning naming exactly
+    which files differ.  Never a publish gate (OWNER: archive/count never blocks) -- it only makes drift impossible to
+    miss in the published header and in lanes/PATCHED-COPY-DRIFT.tsv, instead of invisible for however many hours."""
+    if "tools-patched" not in str(here):
+        return ""
+    try:
+        live = Path(os.environ.get(RT_CURRENT_ENV, RT_CURRENT_DEFAULT)).resolve(strict=True) / "tools" / "autopilot"
+    except OSError:
+        return ""
+    diffs = [n for n in PATCHED_TOOL_FILES if (here / n).is_file() and (live / n).is_file() and (here / n).read_bytes() != (live / n).read_bytes()]
+    if not diffs:
+        return ""
+    return "PATCHED COPY DRIFT: %s differ from rt/current (%s) -- this patched copy may be running tool code older or newer than the live release; verify before trusting a count from here" % (
+        ", ".join(diffs), live.parent.parent)
+
+
+def _tools_line(here=None):
+    """OPS-LANE 12-14 (COORD): the exact tool files that wrote this count; a hub-local patched copy carries its dir name.
+    OPS-LANE 12-15: also names any drift from rt/current (_patched_copy_drift), so a stale patched copy is visible every run."""
     import hashlib
-    here = Path(__file__).resolve().parent
-    shas = ", ".join("%s %s" % (n, hashlib.sha256((here / n).read_bytes()).hexdigest()[:16]) for n in ("routed_tier.py", "stage1_tally.py", "tally_marks.py") if (here / n).is_file())
+    here = here or _here()
+    shas = ", ".join("%s %s" % (n, hashlib.sha256((here / n).read_bytes()).hexdigest()[:16]) for n in PATCHED_TOOL_FILES if (here / n).is_file())
     root = here.parent.parent.name
-    return "%s; %s" % (("patched hub-local copy " + root) if "tools-patched" in str(here) else "release " + root, shas)
+    drift = _patched_copy_drift(here)
+    return "%s; %s%s" % (("patched hub-local copy " + root) if "tools-patched" in str(here) else "release " + root, shas, (" -- " + drift) if drift else "")
 
 
 def _label_extra(rows, unscanned):
@@ -761,6 +796,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
         return rows
     hashes = input_hashes(items, cache_path, lanes)
     run = "%s-%s" % (time.strftime("%m%d%H%M%S"), hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:8])
+    drift = _patched_copy_drift(_here())                # OPS-LANE 12-15: logged every run it is seen, not just in the header, so its start time is on record
+    _append(lanes / "PATCHED-COPY-DRIFT.tsv", "# time\trun\tnote", [("%s\t%s\t%s" % (stamp, run, drift))] if drift else [])
     last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
     before = previous_tally(last_tally if last_tally.exists() else lanes / "STAGE1-TALLY.tsv")
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
