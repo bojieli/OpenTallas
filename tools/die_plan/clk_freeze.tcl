@@ -196,13 +196,16 @@ proc ot_clk_wire_ops {net} {
   # END_DECODE), not a build/simulation time or capacity budget under AGENTS.md's
   # costly-build resource policy -- one net's wire decode is an in-memory traversal of
   # an already-routed, already-encoded op stream, not a scheduled build or simulation.
-  # 1,000,000 is ~10,000x the only real measured wire in this repo (93 opcodes, the clk
-  # net fixture in tools/die_plan/post_route_drv/test_prd_clock_inventory.sh), so it
-  # bounds a stuck loop without constraining any plausible real net. All five
-  # odb::dbWireDecoder loops in this tool family share this same override, for test
-  # determinism (see tools/die_plan/test_wire_decode_stuck_guard.py) and so an operator
-  # who ever needs to raise it only has one name to remember.
-  set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : 1000000}]
+  # Per that policy, "any protective bound must be justified by actual ... capacity, not
+  # copied from a small pilot": [$w length] (already used elsewhere in this file, e.g.
+  # ot_clk_wire_tokens) is THIS wire's own already-materialized raw opcode count, which a
+  # correctly-terminating decode cannot exceed -- so the cap is self-calibrated per wire,
+  # not a guessed global constant. The +16/1000-floor margin covers END_DECODE's own slot
+  # and any one-off lookahead (e.g. the optional RULE op consumed via an extra `next`
+  # below). All five odb::dbWireDecoder loops in this tool family share the same
+  # OT_WIRE_DECODE_MAX_OPS override (absolute, not a multiplier) for test determinism
+  # (see tools/die_plan/test_wire_decode_stuck_guard.py).
+  set max_ops [expr {[info exists ::env(OT_WIRE_DECODE_MAX_OPS)] ? $::env(OT_WIRE_DECODE_MAX_OPS) : max(1000, [$w length] + 16)}]
   set ot_clk_wire_ops_iters 0
   while {1} {
     incr ot_clk_wire_ops_iters

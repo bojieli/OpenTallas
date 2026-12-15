@@ -64,6 +64,10 @@ proc net {m args} {
   }
   return {}
 }
+proc wire {m args} {
+  if {$m eq "length"} {return 0}
+  return {}
+}
 set odb::dbWireDecoder_END_DECODE 99
 proc odb::dbWireDecoder {} {return dec}
 proc dec {m args} {
@@ -160,6 +164,10 @@ proc block {m args} {
     getMinLayerForClock {return 0}
     getMaxLayerForClock {return 0}
   }
+  return {}
+}
+proc mywire {m args} {
+  if {$m eq "length"} {return 0}
   return {}
 }
 set odb::dbWireDecoder_END_DECODE 99
@@ -284,6 +292,10 @@ proc net {m args} {
   }
   return {}
 }
+proc wire {m args} {
+  if {$m eq "length"} {return 0}
+  return {}
+}
 set odb::dbWireDecoder_END_DECODE 99
 proc odb::dbWireDecoder {} {return dec}
 proc dec {m args} {
@@ -348,6 +360,10 @@ def _wire_walk_source():
 
 
 _ER_STUB = '''namespace eval odb {}
+proc mywire {m args} {
+  if {$m eq "length"} {return 0}
+  return {}
+}
 set odb::dbWireDecoder_END_DECODE 99
 set odb::dbWireDecoder_PATH 0
 set odb::dbWireDecoder_JUNCTION 1
