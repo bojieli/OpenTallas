@@ -161983,3 +161983,5 @@ intel3: ok
 - OPS-LANE 01:59 PST epyc13 canary 256 MB dsync: 2.225491000 s
 - 2026-12-15 02:00 PST FLEET epyc8 disk 02:00 PST: 96% used, 367 GB free
 - 2026-12-15 02:00 PST FLEET epyc14 scratch2 free 139 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 02:00 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v2ne 3_5_place_dp [SILENT] epyc10: log silent 1.2 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne/smell_review/3_5_place_dp-1215-0200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
