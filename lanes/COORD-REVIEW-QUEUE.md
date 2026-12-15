@@ -163238,3 +163238,5 @@ intel3: ok
   epyc14 | 979 / 1007 | 97 | 3.41 / 96 | ? / ? | -
   intel3 | 103 / 1007 | 153 | 346.55 / 112 | ? / ? | -
   intel2 | 799 / 1007 | 224 | 24.62 / 112 | ? / ? | -
+- 2026-12-15 08:00 PST SMELL [SMELL-WATCH -> PLACE-S81-SVC, S81-LANE; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t4 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/CT_LOT4_WIDE/gen/svc_lo_dsdv_svc_rs__t4/smell_review/4_1_cts-1215-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
