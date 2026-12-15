@@ -485,6 +485,29 @@ def test_a_signoff_promoted_record_still_gets_its_mandatory_checks():
     assert c["routed"] is False and c["reason"] == T.NO_PIN_PAIR                               # must still be caught
 
 
+def test_a_more_specific_exclusion_is_never_clobbered_by_a_later_mandatory_gate():
+    """Found on the SECOND review pass of this fix (12-15): _mandatory_evidence_candidate's `hash_bound or routed` does
+    not, by itself, know that an EARLIER gate (drop_known_short, drop_path_held, drop_wrong_outline's UNREAD branch) has
+    already made a final, more specific exclusion call -- hash_bound (a structural fact from classify_record) is never
+    cleared by those holds, so a later gate re-fired and overwrote e.g. "known short (...)" with "no pin-pair scan of
+    this database", or "HOLD row ..." with the merged-deck reason, erasing the real diagnosis (export_only()'s
+    accept/reject outcome happened to be unaffected since neither overwritten reason was allow-listed either way, but
+    the displayed root cause was wrong).  Fixed with the `excluded` flag: every demoting gate stamps it, and
+    _mandatory_evidence_candidate refuses to re-fire once it is set."""
+    known_short = dict(record="a" * 64, odb_sha256="b" * 64, hash_bound=True, routed=True, signed_off=False, excluded=False)
+    T.drop_known_short(known_short, (set(), {"b" * 64}), {})
+    assert known_short["excluded"] is True and "known short" in known_short["reason"]
+    T.drop_unswept(known_short, {}, swept={})                             # no pin-pair sweep evidence either -- must not matter
+    assert "known short" in known_short["reason"], known_short["reason"]  # NOT overwritten with NO_PIN_PAIR
+
+    path_held = dict(die="s81", element="u", src="h:/kit/signoff/signoff.json", odb_sha256="c" * 64,
+                      hash_bound=True, routed=True, signed_off=False, excluded=False)
+    T.drop_path_held(path_held, {"INDEX:s81/u/"})
+    assert path_held["excluded"] is True and "HOLD row" in path_held["reason"]
+    T.drop_deck_failed(path_held, failed={"c" * 64})                      # deck-failed too -- must not matter either
+    assert "HOLD row" in path_held["reason"], path_held["reason"]         # NOT overwritten with the merged-deck reason
+
+
 def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch):
     """end-to-end reproduction of the bug: a unit whose only candidate record was dropped by drop_unswept (routed_evidence=False,
     reason NO_PIN_PAIR) must not reach stage1=yes through the export_only() fallback."""
