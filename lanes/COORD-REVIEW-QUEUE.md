@@ -159875,3 +159875,6 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 16:10 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-14 16:12 PST DONE 16:12 hourly: 639 any / 495 current (+0 / +0 vs 15:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-14 16:12 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] 
+- 16:13 DIE-QC epyc14 scratch2 free 0 GB, falling 13 GB/h, floor ETA -2 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 16:13 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 16:14 PST epyc13 canary 256 MB dsync: 2.007511833 s
