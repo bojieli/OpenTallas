@@ -159966,3 +159966,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-14 16:40 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 16:40 PST trend: epyc10 scratch2 486032 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-14 16:40 PST FLEET hourly rt/current promotion: 089f41bea057 -> f50872147635 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-14 16:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 089f41bea057: RuntimeError: /srv/opentallas-scratch2/claude/rt: 79 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
