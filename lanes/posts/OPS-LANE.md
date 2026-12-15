@@ -3894,3 +3894,6 @@ Next: finish admission_tools (watching PID 868933 by exact PID), promote rt/curr
 - OPS-LANE 17:15 PST trend: epyc10 scratch2 486997 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 17:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 17:20 PST trend: epyc10 scratch2 487097 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 17:23 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 17:24 PST epyc13 canary 256 MB dsync: 3.998000116 s
+- OPS-LANE 17:25 PST trend: epyc10 scratch2 485441 MB (floor 50 GB), epyc14 scratch2 0 MB (floor 150 GB). ALARM epyc14 below 90 GB;
