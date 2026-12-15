@@ -160134,3 +160134,5 @@ Net effect in our case: no harm done (the bad launch crashed before any containe
 - OPS-LANE 17:18 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - 2026-12-14 17:18 PST FLEET ALERT epyc8 scratch2 free 24 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-14 17:20 PST FLEET epyc8 disk 17:20 PST: 100% used, 27 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-14 17:20 PST FLEET epyc14 scratch2 free 0 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-14 17:20 PST FLEET load table: 2026-12-15T01:20:07Z | intel2 23.77/112 824GB MemAvailable, disk 98% used | epyc7 22.22/96 855GB MemAvailable, disk 94% used | epyc8 11.82/96 895GB MemAvailable, disk 100% used | epyc9 28.62/96 805GB MemAvailable, disk 100% used | epyc10 4.57/96 983GB MemAvailable, disk 94% used | epyc13 7.40/96 893GB MemAvailable, disk 94% used | epyc14 4.93/96 940GB MemAvailable, disk 100% used | intel3 3.98/112 988GB MemAvailable, disk 100% used
