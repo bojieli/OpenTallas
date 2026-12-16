@@ -1054,10 +1054,15 @@ def run(a):
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
     steps_allowed = a.steps.split(",")
-    if (why := out_not_under_kit(kit, out)):         # kitless only (the parser refused it for an explicit --kit): advisory, the layout is the documented one
-        print("S2CLOSE ADVISORY clock lever limited: %s" % why, flush=True)
-    rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
-           "out_under_kit": not why,
+    why = out_not_under_kit(kit, out)               # kitless only (the parser refuses it for an explicit --kit with the clock step)
+    if why and "clock" in steps_allowed:
+        kitless = Path(kit).resolve().parent == Path(out).resolve()
+        print("S2CLOSE ADVISORY clock lever limited: %s" % (
+            "the kitless kit %s is built under --out %s, so a kept round moves the routed database outside the kit and the clock step "
+            "cannot read it there; the clock lever is available for the first round only" % (Path(kit).resolve(), Path(out).resolve())
+            if kitless else why), flush=True)
+    rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "out": str(out), "out_under_kit": not why,
+           "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
            "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image}
 
     def finish(code, verdict):
@@ -1308,8 +1313,8 @@ def main(argv=None):
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
-        if not a.kitless and a.kit and a.out:           # refuse an invocation that cannot run the clock lever to its end
-            why = out_not_under_kit(a.kit, a.out)
+        if not a.kitless and a.kit and a.out and "clock" in a.steps.split(","):
+            why = out_not_under_kit(a.kit, a.out)       # only the clock lever needs the kit mount: --steps without it runs anywhere
             if why:
                 ap.error(why)
         return run(a)

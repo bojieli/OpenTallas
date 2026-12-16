@@ -65,7 +65,58 @@ def test_pairs_dump_is_why_the_guard_exists(tmp_path):
     assert S2.out_not_under_kit(kit, tmp_path / "lane" / "s2close") != ""    # and the guard would have caught it at parse time
 
 
-def test_record_carries_whether_the_step_tree_is_under_the_kit(tmp_path):
-    """the kitless layout builds its kit under --out, so it keeps running with an advisory; the record says which it was"""
+def _record_of(tmp_path, monkeypatch, out, steps, bypass_parser=False):
+    """drive run() to its first finish() without docker (no routed db, no SDC -> FAILED-INPUT) and return the S2CLOSE.json it wrote.
+    bypass_parser: take the namespace the parser builds for an accepted invocation and point its --out elsewhere, which is how a kitless
+    run reaches run() with the step tree outside the kit (there the kit is built under --out, so the parser cannot check it)."""
     kit = _kit(tmp_path)
-    assert S2.out_not_under_kit(kit, tmp_path / "kitless_root") != ""        # kit = <root>/kit, so the step tree is a sibling
+    (kit / "constraint.sdc").unlink()                                       # so the run stops at the missing-context check
+    (kit / "base" / "6_final.odb").unlink()
+    monkeypatch.setattr(S2, "sh", lambda *a, **k: 0)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda *a, **k: 0)
+    argv = ["run", "--kit", str(kit), "--base", str(kit / "base"), "--name", "dp_u", "--steps", steps, "--no-docker-check"]
+    if bypass_parser:
+        held = {}
+        monkeypatch.setattr(S2, "run", lambda a: held.setdefault("a", a) and 0 or 0)
+        S2.main(argv + ["--out", str(kit / "s2close")])                     # accepted, so we get a real namespace
+        monkeypatch.undo()
+        monkeypatch.setattr(S2, "sh", lambda *a, **k: 0)
+        monkeypatch.setattr(S2, "wait_for_memory", lambda *a, **k: 0)
+        ns = held["a"]
+        ns.out = str(out)
+        rc = S2.run(ns)
+    else:
+        rc = S2.main(argv + ["--out", str(out)])
+    return rc, json.loads((Path(out) / "S2CLOSE.json").read_text()), kit
+
+
+def test_record_carries_whether_the_step_tree_is_under_the_kit(tmp_path, monkeypatch):
+    rc, rec, kit = _record_of(tmp_path, monkeypatch, tmp_path / "kit" / "s2close", "pads,clock")
+    assert rc == 3 and rec["out_under_kit"] is True and rec["out"] == str(kit / "s2close")
+
+
+def test_record_says_false_for_a_step_tree_outside_the_kit(tmp_path, monkeypatch, capsys):
+    out = tmp_path / "lane" / "s2close"
+    rc, rec, _kitp = _record_of(tmp_path, monkeypatch, out, "pads,clock", bypass_parser=True)   # the kitless shape
+    assert rc == 3 and rec["out_under_kit"] is False and rec["out"] == str(out)
+    assert "clock lever limited" in capsys.readouterr().out
+
+
+def test_a_run_without_the_clock_step_is_not_refused_anywhere(tmp_path, monkeypatch, capsys):
+    """only the clock lever needs the kit mount: --steps pads with --out outside the kit is a working invocation, not an error"""
+    out = tmp_path / "lane" / "s2close"
+    rc, rec, _kitp = _record_of(tmp_path, monkeypatch, out, "pads")
+    assert rc == 3 and rec["out_under_kit"] is False                        # recorded, but no refusal and no advisory
+    assert "clock lever limited" not in capsys.readouterr().out
+
+
+def test_the_parse_time_refusal_only_fires_when_the_clock_step_is_asked_for(tmp_path, monkeypatch):
+    kit = _kit(tmp_path)
+    out = tmp_path / "lane" / "s2close"
+    seen = []
+    monkeypatch.setattr(S2, "run", lambda a: seen.append(a.steps) or 0)
+    base = ["run", "--kit", str(kit), "--base", str(kit / "base"), "--name", "dp_u", "--out", str(out)]
+    assert S2.main(base + ["--steps", "pads,setup"]) == 0 and seen == ["pads,setup"]
+    with pytest.raises(SystemExit) as e:
+        S2.main(base + ["--steps", "pads,clock"])
+    assert e.value.code == 2
