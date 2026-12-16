@@ -1632,6 +1632,44 @@ def apply_layout(P, tn, layout, plan_path, root=None, bins_out=None):
 
 
 # ------------------------------------------------------------------------------------------------- check
+def sync_station_bits(t):
+    """S81-LEAF-OVF 12-16: a station whose register count changed (reach_fix class 4 adds regs_um) keeps its per-bit / per-stage
+    sites in step: stage j of the new chain takes the nearest old stage's bit pattern re-centred on the new register site
+    regs_um[j].  Only stations that carry bit_sites_um.  -> [(station idx, stages before, stages after)]"""
+    out = []
+    for i, e in enumerate(t.get("internal_stations") or []):
+        bs, regs = e.get("bit_sites_um"), e.get("regs_um")
+        if not bs or not regs or len(bs) == len(regs):
+            continue
+        d0, d1 = len(bs), len(regs)
+        new = []
+        for j in range(d1):
+            k = int(round(j * (d0 - 1) / (d1 - 1))) if d1 > 1 and d0 > 1 else 0
+            blk = bs[min(d0 - 1, max(0, k))]
+            cx, cy = (sum(p[m] for p in blk) / len(blk) for m in (0, 1))
+            new.append([[round(p[0] - cx + regs[j][0], 4), round(p[1] - cy + regs[j][1], 4)] for p in blk])
+        e["bit_sites_um"] = new
+        e["note"] = (e.get("note") or "") + f" | LEAF-RESITE bit sites re-derived for {d1} stages (were {d0})"
+        out.append((i, d0, d1))
+    return out
+
+
+def station_bit_errors(t):
+    """{station idx: text} of stations whose bit_sites_um stage count differs from regs_um, or whose stages differ in bit count / from `bits`"""
+    out = {}
+    for i, e in enumerate(t.get("internal_stations") or []):
+        bs = e.get("bit_sites_um")
+        if not bs:
+            continue
+        n = len(e.get("regs_um") or [])
+        w = {len(b) for b in bs}
+        if len(bs) != n:
+            out[i] = f"{len(bs)} bit-site stages vs {n} registers"
+        elif len(w) > 1 or (e.get("bits") and w != {e["bits"]}):
+            out[i] = f"bit-site counts {sorted(w)} vs bits {e.get('bits')}"
+    return out
+
+
 def stale_items(t):
     """{family: set of keys} of sites standing inside a core box, and rows over reach: what a move leaves behind"""
     B = [b[1:] for b in H.boxes(t)]
@@ -1703,6 +1741,10 @@ def check_type(tn, t, base):
         new = a[k] - b[k]
         if new:
             fail.append(f"{k}: {len(new)} new ({sorted(map(str, new))[:3]})")
+    sb, sb0 = station_bit_errors(t), station_bit_errors(base)
+    newb = sorted(i for i in sb if i not in sb0)
+    if newb:
+        fail.append(f"station_bits: {len(newb)} station(s) with bit sites out of step with their registers ({[(i, sb[i]) for i in newb[:3]]})")
     d, d0 = bank_drift(t), bank_drift(base)
     stale = sorted(k for k, v in d.items() if v > DRIFT and v > d0.get(k, 0.0) + 20.0)
     if stale:
@@ -1814,6 +1856,7 @@ def place_main(a, P, base):
         if a.reach:
             ev, rc = reach_run("fix", mid, [tn], a.root, tmp, ["--out-plan", str(fixed), "--classes", "1,2,4,5", "--ref-plan", str(bp)])
             P = json.load(open(fixed))
+            r["station_bits_resynced"] = sync_station_bits(P["partition_types"][tn])
             r["sinks_seated_after_reach_fix"] = seat_sinks(P["partition_types"][tn], [corebox(P["partition_types"][tn])[n] for n in r["moves"]])
             json.dump(P, open(fixed, "w"))
             f, tab = reach_compare(bp, fixed, [tn], a.root, tmp)
@@ -1951,6 +1994,9 @@ def main():
             json.dump(base, open(bp, "w"))
             ev, rc = reach_run("fix", mid, moved, a.root, tmp, ["--out-plan", str(fixed), "--classes", "1,2,4,5", "--ref-plan", str(bp)])
             P = json.load(open(fixed))
+            for tn_ in moved:
+                sync_station_bits(P["partition_types"][tn_])
+            json.dump(P, open(fixed, "w"))
             f, tab = reach_compare(bp, fixed, moved, a.root, tmp)
             f += anchor_check(fixed, moved, a.root)
         rep.append(dict(reach_fix=dict(applied=ev.get("applied"), rc=rc, cycles_added=ev.get("cycles_added")), reach=tab, reach_fail=f))
