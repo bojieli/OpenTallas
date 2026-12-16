@@ -50,6 +50,15 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
     then sees no renamed, added or removed name; the shifted taps are reported as name-kept site moves, not as rebinds, and need no
     --tap-remap.  The receipt records them (report.tap_freeze.site_moves: name, from, to); tap_rebind.py check reads them from the
     receipt chain and accepts exactly those moves (LIST TAPREBIND-SITEMOVE, a die clock obligation), any other rebind still FAILs.
+  * DERIVEDNAME (KV-PV2NE 12-16, COORD: C5 kv3_pv_v1e P7 passed this tool and the tap gate, then plan_gate_pre refused the bind:
+    the displaced riders re-solve the reset tree, reset relays are named by enumeration (rst_rl_626..629 -> 637..640), and 13
+    landing_raw_branches chains still named the old relays): before OUT is written (also on --dry) the moved type is judged by
+    plan_gate_pre's DERIVEDNAME check (derived_drop.findings, class DERIVEDNAME, base = PLAN_IN, scope = the type; --tree DIR is the
+    tree plan-relative inputs resolve under, --sidecar FILE the landing sidecar plan_gate_pre passes for its RESETCHAIN part -- without
+    it RESETCHAIN is not judged here and plan_gate_pre still is).  OT_DERIVED_TYPES is cleared for the call.  A FAIL that PLAN_IN
+    does not already carry, any "not checked" line of the type, or a budget summary with types not checked refuses.
+    --repair-rstnode runs the repair plan_gate_pre names (landing_remap.remap_plan(resets="rstnode"): rebuild the landing chains
+    over the re-solved tree) inside the tool, then judges again; the repair is recorded in the receipt (report.derivedname).
 Footprints: origin_um is the bounding-box lower-left in the type frame for every orient (matches place_macro -location); R90 / R270 /
 MXR90 / MYR90 swap width and height.  Never touches PLAN_IN.  Writes OUT and OUT + ".receipt.json" (sha256 in / out, every move with
 old / new rect, edge gaps, nearest-core clearance, rider census, --why, UTC).
@@ -57,6 +66,7 @@ This is not a publish / adopt step for the die plan of record and changes no oth
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -498,6 +508,78 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
     return site_moves
 
 
+def derivedname_lines(raw, plan_path, tn, tree=None, sidecar=None, base_path=None):
+    """plan_gate_pre DERIVEDNAME (derived_drop.findings) on plan `raw` (whose plan-relative inputs resolve from plan_path), base =
+    base_path, scope = {tn} -> lines.  OT_DERIVED_TYPES is cleared for the call (a lane's narrowing never skips the moved type).
+    tree: the repository tree (default $OT_REPO_ROOT, else this tool checkout); sidecar: the landing sidecar (RESETCHAIN)."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import derived_drop as DD
+    tree = tree or os.environ.get("OT_REPO_ROOT") or str(HERE.parents[1])
+    kw = {"sidecar": sidecar} if sidecar else {}
+    saved = os.environ.pop("OT_DERIVED_TYPES", None)
+    try:
+        return DD.findings(raw, str(Path(plan_path).resolve()), tree, ["DERIVEDNAME"],
+                           base=str(Path(base_path).resolve()) if base_path else None, scope={tn}, **kw)
+    finally:
+        if saved is not None:
+            os.environ["OT_DERIVED_TYPES"] = saved
+
+
+def derivedname_refusals(lines, base_lines=()):
+    """the lines that refuse: a DERIVEDNAME FAIL that the base (PLAN_IN) does not already carry, any DERIVEDNAME "not checked"
+    line, or a derived_drop budget summary with types not checked (a crash or a timeout never passes silently)"""
+    old = set(base_lines)
+    out = []
+    for x in lines:
+        if x.startswith("FAIL DERIVEDNAME") and x not in old:
+            out.append(x)
+        elif "DERIVEDNAME" in x and "not checked" in x:
+            out.append(x)
+        elif x.startswith("WARN DERIVED summary"):
+            m = re.search(r"(\d+) not checked", x)
+            if m and int(m.group(1)) > 0:
+                out.append(x)
+    return out
+
+
+def derivedname_judge(new, plan, plan_in, tn, tree=None, sidecar=None, repair=False):
+    """-> (refusing lines, record).  The output `new` is judged; a FAIL is only weighed against PLAN_IN's own lines when there is
+    one (a die-wide relay FAIL the move did not cause does not refuse).  repair: landing_remap rstnode pass on `new` (in place)
+    and a second judgement.  Writes nothing."""
+    import tempfile
+    rec = {}
+
+    def judge(raw):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", dir=str(Path(plan_in).resolve().parent), delete=False) as f:
+            json.dump(raw, f)
+            tmp = f.name
+        try:
+            return derivedname_lines(raw, tmp, tn, tree, sidecar, base_path=plan_in)
+        finally:
+            os.unlink(tmp)
+
+    lines = judge(new)
+    base_lines = []
+    if any(x.startswith("FAIL DERIVEDNAME") for x in lines):
+        base_lines = derivedname_lines(plan, plan_in, tn, tree, sidecar)
+    bad = derivedname_refusals(lines, base_lines)
+    rec.update(lines=lines[:40], base_fail=[x for x in base_lines if x.startswith("FAIL")][:20])
+    if bad and repair:
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        import landing_remap as LR
+        root = tree or os.environ.get("OT_REPO_ROOT") or str(HERE.parents[1])
+        rr = LR.remap_plan(plan, new, root, Path(plan_in).resolve().parent, {tn}, False, resets="rstnode")
+        rec["repair"] = {"tool": "landing_remap.remap_plan(resets=rstnode)", "rstnodes": rr.get("rstnodes"),
+                         "rstnode_unresolved": rr.get("rstnode_unresolved")}
+        lines = judge(new)
+        bad = derivedname_refusals(lines, base_lines)
+        rec["lines_after_repair"] = lines[:40]
+    rec["refused"] = bool(bad)
+    return bad, rec
+
+
 def judge_remap(plan, new, tn, before, after, remap, tol, skip=()):
     """tap_rebind.judge (the PR #42 / #50 gate rule) on the TAP-NAME CHECK sites with remap {OLD: NEW}; name-kept site moves of a
     --stable-tap-names freeze (skip) are not judged as rebinds.  -> judge's dict(rebound, vanished, rode, remapped, bad_remap)"""
@@ -541,6 +623,10 @@ def main(argv=None):
                                         "rebind refuses (the remap is recorded in the receipt; applying it to name-keyed records is "
                                         "the caller's job: tap_offset_cover stale removal, fwdclk_repoint)")
     ap.add_argument("--dry", action="store_true", help="check and print the report; write nothing")
+    ap.add_argument("--tree", help="DERIVEDNAME: tree plan-relative inputs resolve under (default $OT_REPO_ROOT, else this checkout)")
+    ap.add_argument("--sidecar", help="DERIVEDNAME: the landing sidecar plan_gate_pre passes (judges RESETCHAIN here too)")
+    ap.add_argument("--repair-rstnode", action="store_true",
+                    help="on a DERIVEDNAME FAIL, run landing_remap's rstnode pass on the output (receipted) and judge again")
     ap.add_argument("--displace-riders", type=parse_offset, default=None, metavar="DX,DY",
                     help="shift rider-class points the NEW footprint covers by k x (DX, DY) to the nearest legal spot (receipted)")
     ap.add_argument("--max-hop-um", type=float, default=405.0, help="REACH limit for every hop touching a displaced rider")
@@ -641,6 +727,21 @@ def main(argv=None):
             return 2
         rep["tap_check"]["remap"] = remap
         rep["tap_check"]["judged"] = {"remapped": len(judged["remapped"]), "rode": len(judged["rode"])}
+    # DERIVEDNAME (plan_gate_pre's check): stale generated reset / tap names in the moved type refuse here, not at the bind
+    try:
+        bad, dnrec = derivedname_judge(new, plan, a.plan_in, a.type, a.tree, a.sidecar, a.repair_rstnode)
+    except Exception as e:  # noqa: BLE001 - as plan_gate_pre: a checker crash names itself and refuses, never passes silently
+        print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: DERIVEDNAME could not be checked ({e!r})", file=sys.stderr)
+        return 2
+    rep["derivedname"] = dnrec
+    print(f"DERIVEDNAME {a.type}: {len(dnrec['lines'])} line(s), {len(bad)} refusing"
+          + (f"; rstnode repair: {len((dnrec['repair'].get('rstnodes') or []))} type record(s)" if "repair" in dnrec else ""))
+    if bad:
+        hint = ("" if a.repair_rstnode else "\n  (the moved type re-solves its reset tree: re-run with --repair-rstnode to rebuild the "
+                "landing chains over the re-solved tree -- landing_remap.py --resets rstnode -- or change the move)")
+        print("APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: plan_gate_pre DERIVEDNAME on the output:\n  " + "\n  ".join(bad[:12]) + hint,
+              file=sys.stderr)
+        return 2
     if a.dry:
         print("DRY: nothing written")
         return 0
