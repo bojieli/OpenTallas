@@ -6604,3 +6604,4 @@
 - 2026-12-15 23:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.08; load 32.60
 - 2026-12-15 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-15 23:46:07 post-checkout flag=0 prev=f8b35e6a6c6d new=f8b35e6a6c6d user=ubuntu cwd=/home/ubuntu/coord cmd:[3366996 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-15 23:55 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 65 GB, load 369.81 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-15 23:57 PST FLEET ALERT epyc8 scratch2 free 103 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
