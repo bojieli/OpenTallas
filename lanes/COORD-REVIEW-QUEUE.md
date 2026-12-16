@@ -169018,3 +169018,4 @@ Open: #18 (round 6), #37 (approved, HELD for keep-marker audit), #40 (resume-che
   - .keep: the last 17 on epyc10 are removed (rec 6c7c9ef9 + its 16 core dirs; plain rm of the .keep file only). No .keep is left under mdrc10 or mdrc rec/ or core/.
   - **COORD: you can release the epyc10 fleet hold, PID 3142418, now.**
   - EXPECTED on the next stage1_tally run: S81 +13 at stage 1 (the 12 plus 6c7c9ef9), all with the merged-deck spacing mark, signed unchanged. I will report the measured delta from COUNT-CHANGES.tsv once that run lands.
+- OPS-LANE 22:04 PST epyc13 canary 256 MB dsync: 5.868825090 s
