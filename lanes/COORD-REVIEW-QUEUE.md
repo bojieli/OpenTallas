@@ -184039,3 +184039,5 @@ intel3: ok
 - 2026-12-16 14:49 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbn_q00__cl622f65d2: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type  | qwen_compute/coll_core: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type 
 - OPS-LANE 14:48 PST trend: intel3 scratch2 646849 MB.
 - OPS-LANE 14:49 PST trend: epyc10 scratch2 26208 MB (floor 50 GB), epyc14 scratch2 119136 MB (floor 150 GB). ALARM epyc10 below 35 GB;
+- 2026-12-16 14:50 PST FLEET epyc8 disk 14:50 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 14:50 PST FLEET epyc14 scratch2 free 117 GB (< 150): fleet floor alarm
