@@ -51,8 +51,8 @@ def _kind(mode):
 
 
 def _open_regular(path):
-    """O_NONBLOCK|O_NOFOLLOW open + fstat: a FIFO swapped in after the lstat must not block (raises OSError for a non-regular file)"""
-    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0))
+    """O_NONBLOCK open + fstat: a FIFO swapped in after the lstat must not block (raises OSError for a non-regular file)"""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
     try:
         if not _stat.S_ISREG(os.fstat(fd).st_mode):
             raise OSError(22, "not a regular file", path)
