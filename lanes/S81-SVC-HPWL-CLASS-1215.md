@@ -1015,3 +1015,40 @@ does not get there.  Consequences: (1) no DRT, no export, so **t6_rs does not co
 print** -- the stop fires on the iteration-10 point and the final table comes after the loop, so the layer question may stay
 unanswerable on this unit; (3) the residual escape will not apply (1.09M vs a 500 cap, and the spread is ~208k congested edges,
 not <= 3 bins).  Nothing launched or changed; COORD to decide whether to run it to the stop just to see if the table prints.
+
+### 7ad. THE PLACEMENT FIX IS PROVEN AND NOT SUFFICIENT -- but a class member HAS routed
+**Stated plainly for the owner relay (COORD 12-16):** the placement fix is proven (three units rescued, 1.02-1.07 x) and it is
+**not sufficient** -- those three have not shown a routable signal pass.  The class has a second, independent blocker:
+route congestion.  **However, "nobody has shown route is closeable" is false.**
+
+**svc_hi_dsdv_svc_rs__t3_rs** (epyc7 `S81-SVC-DSDV-LANE/t3rs_route`) has a stage-1 record on disk:
+- `tier = ROUTED`, stage 1, verdict `NOT SIGNED`, reason *"stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"* -- paperwork, not a defect
+- checks `m9_reservation PASS`, `pg_connectivity PASS`, `route_layer PASS`, `short_scan PASS`, `drc INFO`
+- **`max_layer_used: M9`** (3D, post-route, this unit)
+- signal final congestion **1** (`1 / 0 / 1`), 447,675 nets; DRT 14 h 44 m with **8 violations**; abstract + 6_report ran
+- It printed **no GRT-913x iteration lines at all** -- it never entered the congestion loop, which is why an overflow ranking hides it.
+So: routed, not DRC 0 (8 violations), unsigned only for stage 2/3.
+
+**Ranking by starting signal-pass 2D overflow** (GRT-913x iteration 0, signal pass; reliable field):
+
+| unit | start | end @ iter 9 |
+|---|---|---|
+| svc_hi rs__t4_att | 1,678,448 | 123,163 |
+| svc_hi rs__t2_att | 1,767,641 | 215,984 |
+| svc_hi rs__t6_rs (running) | 2,582,525 | 1,052,783 @4 |
+| svc_hi pvso_entry__t2 | 3,728,108 | 899,089 |
+| svc_hi pvso_entry__t2 (2nd) | 5,099,575 | 1,612,682 |
+| svc_hi pvso_entry__t2_rs | 5,231,212 | 4,086,863 |
+| svc_hi pvso_entry__t2_rs (2nd) | 6,383,257 | 5,117,900 |
+| svc_lo rs__t6 | 7,195,030 | 1,029,140 |
+| svc_hi rs__t5 | 8,646,973 | 6,610,782 |
+| svc_lo rs__t3 | 11,333,567 | 5,313,519 |
+
+Nothing starts near the 20,000 iteration-10 gate; only t4_att and t2_att get within ~10x by iteration 9.
+
+**Parser error corrected:** my first scan reported t3_rs `sig_final=0`; that 0 was `Total Placement Failures: 0`, not the congestion
+table (the regex took the last line starting with "Total ").  True signal final = 1.  Every `sig_final` from that scan is
+unreliable; `sig_it0` above comes from a distinct pattern and is sound.
+
+**Recommendation**: read *why* t3_rs routed (placement / utilisation / plan rows vs t6_rs) before spending another 15 h DRT on a
+recipe run; if a run is wanted, t4_att is the candidate.  Nothing launched.
