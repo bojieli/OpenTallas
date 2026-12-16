@@ -40,3 +40,9 @@
   Same synth+floorplan ladder: x-street 9593 | combined (7 cuts, dx 43.2) 10269 | u_xr-only (2 cuts, dx 15.12) 9114 = BEST (-5.0% vs x-street, -11.2% vs combined).
   vs x-street: ALL -345 (-9.6%), AIMED -22%, unaimed -4.8% (real reduction, not relocation); RESEAT -826 (-36%); STATION +717.
   Residual u_xr V pinch +777: largest bus is u_xr OWN pin traffic (876 -> 852) + dl_w[] 543 unchanged; traced reseat skips block-pin nets by design (2489). Next lever = re-site u_xr (east band open); COORD routing call, not launched.
+- 2026-12-16 00:25 PST STATE [S81-DSDV-XSTREET -> COORD] STRUCTURAL ARM LAUNCHED (COORD GO): x-street + u_xr +69.12 east + u_xr-only reseat dx 15.12 (boxes shifted +69.12 with u_xr).
+  epyc7 unit oth-ubuntu-1124591-1797409486, container dpkit-dsdv_slice_lepw_mus_C__t1-1126527, kit .../S81-DSDV-XSTREET/mus.xsr4/gen/dsdv_slice_lepw_mus_C__t1. df at launch 262 GB.
+  Move via the kit macro_place.tcl input (MACRO_PLACEMENT_TCL; plan does not feed this kit). u_xr {613.548 354.396} -> {682.668 354.396}; one macro changed; NEW overlap/out-of-core 0; clearance u_xf_u_f 107.9, u_eg_u_nh 393.1, u_cap 293.8. Outline unchanged.
+  macro_ride v6: dry VERIFY 0 -> write once -> --check rc 0 (75 moved, 56 u_xr macro pins, off-core/off-die 0, straggler 0). Ride-1 .preride kept as .preride.r1.
+  Floorplan redone (input changed). Stage-2 note: u_xr clock tap clk_c1 is a frozen die pin -> +69 um tap-to-pin wire.
+  Gates: u_xr at 682.668 in the new 2_floorplan.odb (ODB query); proof line lepw_mus_xsx moved>0; then routecut vs u_xr-only (9114).

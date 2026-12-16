@@ -232,3 +232,20 @@
     - The only die obligation is that the clk_t32 / clk_t41 port sites move 52.8 um; it is recorded in the receipt.
   Follow-up PR plan (on KV-PV-REBUILD's base branch), in addition to --displace-riders: --stable-tap-names. It freezes the type's pre-move tap_grid as tap_mode explicit (names and order kept, added_taps folded). It shifts any tap a moved core's new box covers by the same k x offset rule to the nearest legal site (name kept) and checks explicit_tap_sites. The TAP-NAME CHECK then reports renamed 0, with the site moves listed. Tests are added for both.
   Waiting for KV-PV-REBUILD's branch head to open it.
+- 2026-12-16 12:00 UTC KV-PV2NE v1e tooling: PR #61 rebased on main (after #60 merged), code-reviewed, fixes pushed (5ef8fdce456); STOPPED for independent review (lanes do not self-merge)
+  PR #61 (https://github.com/bojieli/OpenTallas/pull/61) carries:
+    - --displace-riders: no shared sites (co-sited points move together); station end-hop reach; unmodeled riders capped by --max-unmodeled-shift-um, default 0 = refuse, receipted.
+    - --stable-tap-names: freeze_taps uses explicit_tap_sites' own tests; refuses view_taps / child_root_taps / bare single tap.
+    - follow-up 1: --tap-remap is judged with tap_rebind.judge, so a self-remap refuses.
+    - follow-up 3a: main() tests with a stub schema.
+    - tap_rebind.py: reads receipted site moves (report.tap_freeze.site_moves) and accepts exactly those, as LIST TAPREBIND-SITEMOVE. Tool and gate agree.
+    - 68 tests pass (the tool tests + test_tap_rebind.py).
+  The split with KV-PV-REBUILD holds: they own apply_port_window_override.py + route_rule.py; I touched neither.
+  C5 v1e dry run with the PR tool (epyc7, --displace-riders 0.54,0 --max-unmodeled-shift-um 40 --stable-tap-names):
+    - cland cl_i_slg_E_N_rsp_d1 (25.92, 17.28)-(69.55, 235.01) -> (25.92, 319.68)-(69.55, 537.41).
+    - 22 riders displaced to x 70.1-70.6: collector relays, 3 mirrored reset consumer sites, 4 relay sites (shift 33-38 um), 2 raw-branch stages, 3 station regs. Max touching hop 363.96 um.
+    - 193 taps frozen; clk_t32 / clk_t41 keep their names and move to x 78.36. Renamed 0, added 0, removed 0.
+  Reset reach: the cland's S-face bus hop goes ~17 -> ~320 um (< 405, stage-2 timing only). Max displaced relay hop 363.96 um.
+  After merge: build the v1e plan, run the tap_rebind gate (expect site moves listed, 0 FAIL), schema, then hand over to KV-PV-REBUILD as P7 on epyc7.
+  v2ne arm (a): past gen. kit_m9_cap_check ok (MAX_ROUTING_LAYER M9, stack13); grant record has the M9 extra grant (6574 tracks). gen_lint running on epyc7.
+  v5n: waits for the P6 bind on epyc7.
