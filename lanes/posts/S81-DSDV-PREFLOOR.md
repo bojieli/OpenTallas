@@ -157,3 +157,46 @@ dsdv_rebuild_kit.py --narrow with --max-layer M11 instead of M9, same plan (all 
 byte-identical, md5 7fa9dc78d1a19d5a56a346414bb06102), as new tags c1x_t4.m11 (epyc8, 289 GB) and c1x_t6.m11 (epyc7,
 215 GB).  The baselines keep running untouched.  build_one.sh now takes MAXLAYER and PLAN arguments and refuses a layer
 outside M7..M11 (M12-M13 are die PG/clock/reset).
+
+## 2026-12-16 14:40 UTC [DSDV-PREFLOOR -> COORD] ARM 1 (layer arm, M11) LAUNCHED for t4 and t6 + two tool defects found on the way
+
+ARM 1, approved by COORD, is running.  Same source kits, same plan, same stage-1 driver, ONE variable: --max-layer M11
+instead of M9.  The M9 baselines keep running untouched (never stopped, never paused).
+  c1x_t4.m11b  epyc8  oth-ubuntu-667754-1797428169   MAX_ROUTING_LAYER = M11, DSDV_REBUILD_CHECK PASS (pad hooks 154,
+               clock pins 28, 0 without hook), STAGE1-PROFILE confirmed
+  c1x_t6.m11b  epyc7  oth-ubuntu-1410995-1797428248  MAX_ROUTING_LAYER = M11, DSDV_REBUILD_CHECK PASS (pad hooks 274,
+               clock pins 61, 0 without hook), STAGE1-PROFILE confirmed
+Rationale, measured not assumed: both funnels are OVER macros (73.0% of die H in the first 45 um inside t4's macro, 0.0%
+deeper; 81.3% of die V over t6's col2 mem macros against 11.9% in the street between the columns), the macro blocks only
+M5, and the kits were generated with a signal ceiling of M9 -- so over-macro crossing has very few layers.  Owner rule:
+layers before growth, the layer test decides, signal layers first.  Each arm will be reported against its own baseline on
+the SAME metric, and I will name which layer the crossing traffic actually takes once the ceiling lifts.
+OT_GRT_RESID_MAX is left at the driver's 5000 on both arms deliberately, so arm and baseline are measured alike; any
+ROUTE pass will carry 999 explicitly.
+
+TWO TOOL DEFECTS FOUND WHILE BUILDING THE ARMS, both now fixed in build_one.sh (old copy kept as .bak-pre1216driver):
+1. A 293 MB die plan copied host-to-host with `ssh A cat FILE | ssh B cat > FILE` ARRIVED TRUNCATED at 27.8 MB, and
+   dsdv_rebuild_kit.py died on it mid-build with JSONDecodeError at char 27787264 -- but the build CARRIED ON and produced
+   a plausible-looking partial kit (it printed STATE CLEAN and took the config.mk edits) with no config.mk in it, because
+   `python3 ... | tail -15` returns TAIL's exit status, not python's.  Fixed three ways: the plan is now staged with
+   rsync to a .tmp and mv (stage_plan2.sh, md5 AND size verified, 293313007 bytes / 7fa9dc78d1a19d5a56a346414bb06102 on
+   both hosts), the remote block runs with `set -eo pipefail`, and it parses the plan as JSON and refuses before the
+   build, plus a post-condition that the kit has a config.mk at all.  This is the same family as the day's other findings:
+   a step failed and the run looked fine.
+2. `lec_async.runs` is a DIRECTORY.  The merged stale-state stripper (PR #76) strips top-level FILES, so it survives a
+   kit copy, and then check() fails the kit on it ("stale_state": ["lec_async.runs"]) -- the stripper and the checker
+   disagree about the same name.  That is why both arm kits first came out DSDV_REBUILD FAIL with everything else
+   passing.  Worked around by excluding it (and the other armed lec_async state) in build_one.sh's tar, keeping
+   lec_async.sh; the real fix belongs in dsdv_rebuild_kit.copy_kit, which should strip a stale-state DIRECTORY too.
+   COORD: that is a one-line fix in the merged tool and it will bite every future kit copy until someone makes it.
+
+ARM 2 (physical) is prepared but NOT launched, per instruction, until final GRT:
+  t6 -- re-pitch or thin col2 (mem master 94.824 x 41.064 at x 380.160) so vertical traffic is not forced over 95 um of
+        macro; t4 -- move u_xf_g_cp_1_u_e (ot_s81dv_eng_finish 181.44 x 190.08 at 604.812,293.760 MX) or its driving logic
+        off the west approach.  Plan route only: delta_c_macro_sites_1105.py authors these origin_um rows (one-shot, it
+        REFUSES a second run on a plan that already carries them, and its column packer silently re-packs anything that
+        violates >= 10.8 channels / clear of ft corridors and bit sites / +10.8 cores / +21.6 clock-reset points / 43.2
+        edge band), 8.64 um quantum in BOTH axes, then gen.py phys -> macro_place.tcl, proved by diffing the regenerated
+        macro_place.tcl macro by macro.  Strand check first with macro_ride.py (now copied into the lane tools, sha256
+        f3685479c6f47f32...): dry run, then --write once, then --check; its refusals are to be taken as refusals, since
+        t6's funnel sits in the bottom macro row where tap and landing records cluster.

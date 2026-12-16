@@ -174335,3 +174335,5 @@ ARM 2 (physical) is prepared but NOT launched, per instruction, until final GRT:
         macro_place.tcl macro by macro.  Strand check first with macro_ride.py (now copied into the lane tools, sha256
         f3685479c6f47f32...): dry run, then --write once, then --check; its refusals are to be taken as refusals, since
         t6's funnel sits in the bottom macro row where tap and landing records cluster.
+- 2026-12-16 05:40 PST FLEET epyc8 disk 05:40 PST: 97% used, 271 GB free
+- 2026-12-16 05:40 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
