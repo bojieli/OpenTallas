@@ -130,6 +130,34 @@ def test_packed_still_names_overflow_left_in_open_standard_cell_area():
     assert wide["class"] == "LOCAL-DENSITY" and wide["also"] == "DIE-WIDE"  # die-wide AND packed: spread the rows, and the spread is recorded
 
 
+def test_a_capped_report_never_flips_packed_cells_to_grow_outline():
+    """A truncated report says nothing about packing: same hot spot, capped or not, same class (review of PR 16)."""
+    spot = dict(total=150000, die=KV_DIE, bins=bins(600, 560, 760, 600), pack=PACK)
+    for capped in (False, True):
+        c = R.cong_classify(dict(spot, capped=capped))
+        assert c["class"] == "LOCAL-DENSITY" and c["fix"] == "spread-rows"
+    assert R.cong_classify(dict(spot, capped=True))["also"] == "DIE-WIDE"
+    del spot["pack"]
+    assert R.cong_classify(dict(spot, capped=True))["class"] == "DIE-WIDE"          # unpacked: unchanged
+
+
+def test_overflow_over_macros_is_never_called_local_density():
+    """over, but free layers to spare on a die-wide spread: OVER-MACRO is skipped and the kit is DIE-WIDE, packed or not."""
+    g = dict(total=67455, die=KV_DIE, max_layer="M9", hv={"H": 1, "V": 1}, bins=bins(0, 0, 1494, 1000),
+             macros=[(100.0, 100.0, 1400.0, 900.0, "big")], blocked={"big": ["M1"]})
+    plain, packed = R.cong_classify(g), R.cong_classify(dict(g, pack=PACK))
+    assert plain["shares"]["macro"] >= 0.4 and plain["spread_frac"] >= R.CONG_DIEWIDE_FRAC
+    assert plain["class"] == packed["class"] == "DIE-WIDE" and packed["packed_cells"] is True
+    assert "no macro, channel or pin face holds the overflow" not in packed["evidence"]
+
+
+def test_packed_cells_is_always_on_the_record():
+    assert R.cong_classify(dict(total=0, pack=PACK))["packed_cells"] is True                       # total < 1000, pack_check
+    assert R.cong_classify(dict(total=0, drt0=482850))["packed_cells"] is True                     # total < 1000, mass DRC
+    assert R.cong_classify(dict(total=0, drt0=33571))["packed_cells"] is False                     # NOT-CONGESTED
+    assert R.cong_classify(f(bins=bins(150, 200, 350, 800)))["packed_cells"] is False              # OVER-MACRO, no evidence
+
+
 def test_flow_setting_and_unlocated():
     assert R.cong_classify(dict(total=0, drt0=25827, drt_end_iter=0))["class"] == "FLOW-SETTING"
     assert R.cong_classify(dict(total=60000, layers={"M3": 30000, "M4": 30000}))["class"] == "UNLOCATED"

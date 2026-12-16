@@ -812,6 +812,7 @@ def cong_classify(f):
     if hv:
         ev.append("H %d V %d" % (hv.get("H", 0), hv.get("V", 0)))
     packed = pack.get("verdict") == "PACKED"
+    out["packed_cells"] = packed       # always present; set again below once the detail / global ratio is known
     if pack:
         ev.append("pack_check %s hot bins %s / %s vertical" % (pack.get("verdict"), pack.get("hot_bins"), pack.get("vertical_hot_bins")))
     if drt0 is not None:
@@ -840,6 +841,7 @@ def cong_classify(f):
             return done("LOCAL-DENSITY")
         if (drt0 is not None and drt0 >= CONG_DRT0_MASS) or (last is not None and iters >= CONG_DRT_LATE_ITERS and last >= CONG_DRT_LATE):
             ev.append("mass DRC under a global route below 1000 overflow: global route does not see it, detail route does")
+            out["packed_cells"] = True
             return done("LOCAL-DENSITY")
         return done("NOT-CONGESTED", note="no overflow at or above 1000 and no mass DRC")
     axis, ash = cong_axis(layers)
@@ -856,8 +858,7 @@ def cong_classify(f):
     if ratio_packed:
         ev.append("detail route opens at %d times the global route overflow: packed cells, not track capacity" % (drt0 // max(1, total)))
     packed_cells = packed or ratio_packed
-    if packed_cells:
-        out["packed_cells"] = True
+    out["packed_cells"] = packed_cells
     bins, die, macros = f.get("bins") or {}, f.get("die"), f.get("macros") or []
     if not bins or not die:
         ev.append("no congestion report or die size")
@@ -909,7 +910,9 @@ def cong_classify(f):
             ev.append("top routing layer M%d is below M8 (hard core): no M9 grant, the room has to come from the channels" % top)
             return done("CHANNEL", also="OVER-MACRO", widen_axis="x" if hv.get("V", 0) >= hv.get("H", 0) else "y")
         return done("OVER-MACRO", also="DIE-WIDE" if diewide else "CHANNEL" if shares["channel"] >= 0.25 else None)
-    if huge:
+    # A capped report is huge but says nothing about packing: packed cells fall through to the located classes and the packed test below
+    # (before 12-15 they never reached here and were LOCAL-DENSITY; a truncated report must not flip that to grow-outline).
+    if huge and not packed_cells:
         return done("DIE-WIDE", also="M9" if top <= 8 else None)
     if shares["channel"] >= 0.4:
         v_ov, h_ov = hv.get("V", 0), hv.get("H", 0)
@@ -920,8 +923,9 @@ def cong_classify(f):
         ev.append("face %s" % faces.most_common(1)[0][0])
         return done("PIN-FACE", face=faces.most_common(1)[0][0])
     # No macro, channel or pin face holds the overflow, so it is in open standard-cell area -- which is exactly what over-packed placement
-    # leaves behind, and what the packed evidence above can explain (cl19: GRT 1294 with 852 hot bins; rows x2 -71 %).
-    if packed_cells:
+    # leaves behind, and what the packed evidence above can explain (cl19: GRT 1294 with 852 hot bins; rows x2 -71 %).  Not when the
+    # macros hold it: `over` with free layers to spare on a die-wide spread skipped OVER-MACRO above and is DIE-WIDE, packed or not.
+    if packed_cells and not over:
         ev.append("no macro, channel or pin face holds the overflow and the cells are packed: local density, not track capacity")
         return done("LOCAL-DENSITY", also="DIE-WIDE" if diewide else None)
     if diewide:
