@@ -1,6 +1,8 @@
 import json
+import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -53,7 +55,7 @@ def test_every_hook_is_an_optional_step(tmp_path):
 
 
 def test_a_mandatory_step_chained_into_a_hook_keeps_the_whole_file(tmp_path):
-    """gen_phys / clk_rebal_adapt splice mandatory work into an optional hook; the guard would sit above it"""
+    """a tool splices mandatory work into an optional hook (gen_phys.install_htree); the guard would sit above it"""
     k = _kit(tmp_path)
     f = k / "subtree_balance.tcl"
     f.write_text("# STAGE1-MANDATORY TOOL-SINKLAT: CLK-REBAL rebalance\n" + f.read_text())
@@ -91,20 +93,17 @@ def test_legacy_kits_without_the_marker_are_covered(tmp_path):
 
 
 def test_the_stock_balancer_is_still_an_optional_step(tmp_path):
-    """the shipped subtree_balance.tcl handles sinklat_* cells in EVERY kit: that token alone keeps nothing"""
-    k = _kit(tmp_path, "ot_s__t1")
+    """the shipped subtree_balance.tcl handles sinklat_* cells in EVERY kit, and a TOOL-SINKLAT kit (OT_SINKLAT_FILE) loses
+    nothing when it is skipped: the delay chain is sink_latency.tcl at POST_CTS (no stage-1 hook), and the sinklat clause
+    only stops the balancer from undoing it -- moot when the balancer does not run"""
     stock = Path(__file__).resolve().parents[1] / "die_plan" / "subtree_balance.tcl"
     assert 'string match "sinklat_*"' in stock.read_text()                 # the premise of this test
-    shutil.copyfile(stock, k / "subtree_balance.tcl")
-    r = F.apply(k)
-    assert "subtree_balance.tcl" in r["applied"] and r["kept"] == []
-    # only a kit whose config turns the rebalance on keeps it (clk_rebal_adapt writes OT_SINKLAT_FILE)
-    k2 = _kit(tmp_path, "ot_s2__t1")
-    shutil.copyfile(stock, k2 / "subtree_balance.tcl")
-    (k2 / "config.mk").write_text("export DESIGN_NAME = ot_s2__t1\nexport OT_SINKLAT_FILE = /work/sink_latency.txt\n")
-    r2 = F.apply(k2)
-    assert r2["kept"] == ["subtree_balance.tcl: CLK-REBAL sink-latency rebalance (TOOL-SINKLAT) (config OT_SINKLAT_FILE)"]
-    assert "subtree_balance.tcl" not in r2["applied"]
+    for name, cfg in (("ot_s__t1", ""), ("ot_s2__t1", "export OT_SINKLAT_FILE = /work/sink_latency.txt\n")):
+        k = _kit(tmp_path, name)
+        shutil.copyfile(stock, k / "subtree_balance.tcl")
+        (k / "config.mk").write_text("export DESIGN_NAME = %s\n%s" % (name, cfg))
+        r = F.apply(k)
+        assert "subtree_balance.tcl" in r["applied"] and r["kept"] == [] and r["foreign_guards"] == []
 
 
 def test_a_kept_hook_loses_its_stale_guard_whatever_this_run_would_do(tmp_path):
@@ -121,24 +120,40 @@ def test_a_kept_hook_loses_its_stale_guard_whatever_this_run_would_do(tmp_path):
     assert F.BEGIN not in f.read_text() and "FULL_subtree_balance" in f.read_text()
 
 
-def test_reading_ot_s1_is_not_a_foreign_guard(tmp_path):
-    """only a self-SKIP counts: the negated test runs the script ONLY in stage 1, and a mode read is not a skip"""
+def test_every_unaccounted_read_of_ot_s1_is_named(tmp_path):
+    """any read can be a skip (and a stage-1 BRANCH that returns early is one for whatever follows it), so the rule is
+    'accounted for by a shipped source', not 'looks like a guard'"""
     k = _kit(tmp_path)
-    (k / "s1_only_probe.tcl").write_text('if {![info exists ::env(OT_S1)]} {\n  return\n}\not_probe\n')
-    (k / "s1_only_spaced.tcl").write_text('if {! [info exists ::env(OT_S1)]} {\n  puts x\n  return\n}\not_probe\n')
-    (k / "s1_only_eq.tcl").write_text('if {[info exists ::env(OT_S1)] == 0} {\n  return\n}\not_probe\n')
-    (k / "s1_only_value.tcl").write_text('if {$::env(OT_S1) eq ""} {\n  return\n}\not_probe\n')
-    (k / "mode_read.tcl").write_text(     # reads the variable, then leaves a few lines later for its own reasons
-        'set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]\nputs "iters $iters"\not_route $iters\nreturn\n')
-    (k / "mode_proc.tcl").write_text(
-        'proc ot_mode {} {\n  if {[info exists ::env(OT_S1)]} {\n    set m fast\n  } else {\n    set m full\n  }\n  return $m\n}\n')
-    (k / "mode_else_return.tcl").write_text(   # the leave is in the ELSE branch: this block does not skip the script
-        'if {[info exists ::env(OT_S1)]} {\n  set m fast\n} else {\n  set m full\n  return\n}\not_work $m\n')
-    (k / "mode_nested_proc.tcl").write_text(   # the leave belongs to a proc defined in the block
-        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  set mode fast\n  proc h {} { return 1 }\n}\n')
-    (k / "s1_branch.tcl").write_text(          # a stage-1 BRANCH: it does work and returns, it does not skip
-        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  ot_stage1_variant\n  return\n}\not_stage2_variant\n')
+    (k / "mode_read.tcl").write_text('set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]\not_route $iters\n')
+    (k / "s1_branch.tcl").write_text('if {[info exists ::env(OT_S1)]} {\n  ot_stage1_variant\n  return\n}\not_stage2\n')
+    r = F.apply(k, dry=True)
+    assert r["foreign_guards"] == ["mode_read.tcl: set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]",
+                                   "s1_branch.tcl: if {[info exists ::env(OT_S1)]} {"]
+
+
+def test_what_is_not_a_read_or_not_flow_code_is_not_named(tmp_path):
+    k = _kit(tmp_path)
+    (k / "route.sh").write_text("export OT_STAGE2_CLOSE=0 OT_S1=1 OT_STAGE=1\nbash run_kit.sh $K route\n")   # exports it
+    (k / "run_kit_kv.sh").write_text('[ -z "$OT_S1" ] || echo stage1\n')        # the launcher itself
+    (k / "test_x.py").write_text('assert "OT_S1" in rk\n')                       # not executed by the flow
+    (k / "notes.json").write_text('{"OT_S1": 1}\n')                              # data
+    (k / "run" / "x.tcl").write_text('if {[info exists ::env(OT_S1)]} { return }\n')   # flow output dir
     assert F.apply(k, dry=True)["foreign_guards"] == []
+
+
+def test_the_shipped_hooks_are_accounted_for(tmp_path):
+    """every shipped file that reads OT_S1, copied into a kit as gen_phys does, is clean -- before and after apply"""
+    k = _kit(tmp_path, "ot_ship__t1")
+    tools = Path(__file__).resolve().parents[1]
+    names = list(F.HOOKS) + ["pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl"]
+    shipped = [tools / "die_plan" / n for n in names] + [tools / "grt_nonport_hold.tcl"]
+    for p in shipped:
+        if p.is_file():
+            shutil.copyfile(p, k / p.name)
+    assert F.apply(k, dry=True)["foreign_guards"] == []
+    r = F.apply(k)
+    assert r["applied"] and r["foreign_guards"] == []
+    assert F.foreign_guards(k) == []                                       # this tool's own guards are accounted for
 
 
 def test_a_guard_in_an_elseif_branch_is_named(tmp_path):
@@ -195,32 +210,34 @@ def test_a_mandatory_step_in_pg_macro_reach_loses_the_guard_too(tmp_path):
 
 
 def test_a_fix_step_that_guards_itself_is_named(tmp_path):
-    """RESEAT-GUARD-BUG 12-15: the guard hand-copied into channel_reseat_*.tcl, which no stage profile sanctions"""
+    """RESEAT-GUARD-BUG 12-15: the guard hand-copied into channel_reseat_*.tcl, which no shipped source carries"""
     k = _kit(tmp_path)
     (k / "channel_reseat_io_cor.tcl").write_text(
         'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
         '  puts "STAGE1-FAST skip channel_reseat_io_cor.tcl t=[clock seconds]"\n  return\n}\n'
         "ot_channel_reseat io_cor\n")
-    (k / "channel_reseat_hub_Ei.tcl").write_text(       # the one-line form of the same copy
-        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }\n'
-        "ot_channel_reseat hub_Ei\n")
-    (k / "channel_reseat_q7.tcl").write_text(          # written with the value test alone
-        'if {$::env(OT_S1) ne ""} {\n  puts "skip q7"\n  return\n}\not_channel_reseat q7\n')
-    # sanctioned stage-1 gates and a script that only READS OT_S1 are not findings
-    (k / "core_final_repair.tcl").write_text('if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  return\n}\n')
     (k / "face_flops_release.tcl").write_text("ot_face_flops_release\n")
-    (k / "grt_pre.tcl").write_text('set n [expr {[info exists ::env(OT_S1)] ? 999 : 5}]\nputs $n\n')
     r = F.apply(k, dry=True)
-    assert r["foreign_guards"] == [
-        'channel_reseat_hub_Ei.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }',
-        'channel_reseat_io_cor.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {',
-        'channel_reseat_q7.tcl: if {$::env(OT_S1) ne ""} {']
+    assert r["foreign_guards"] == ['channel_reseat_io_cor.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {']
     assert not (k / F.RECEIPT).exists()                             # --dry-run writes nothing
     assert F.main(["apply", str(k)]) == 3
-    assert json.loads((k / F.RECEIPT).read_text())["foreign_guards"] == r["foreign_guards"]
+    assert json.loads((k / F.RECEIPT).read_text().splitlines()[-1])["foreign_guards"] == r["foreign_guards"]
     assert "FOREIGN GUARD" in (k / "STAGE1_ADVISORY.log").read_text()
     assert F.apply(_kit(tmp_path, "ot_clean__t1"))["foreign_guards"] == []
     assert F.main(["apply", str(tmp_path / "ot_clean__t1")]) == 0
+
+
+def test_a_line_pasted_into_a_sanctioned_gate_is_named(tmp_path):
+    """review finding 3: a sanctioned NAME is no licence -- the shipped gate's lines are, nothing else"""
+    k = _kit(tmp_path)
+    gate = (Path(__file__).resolve().parents[1] / "die_plan" / "core_final_repair.tcl").read_text()
+    (k / "core_final_repair.tcl").write_text(gate)
+    assert F.foreign_guards(k) == []
+    (k / "core_final_repair.tcl").write_text("if {$::env(OT_S1) ne {}} { return }\n" + gate)
+    assert F.foreign_guards(k) == ["core_final_repair.tcl: if {$::env(OT_S1) ne {}} { return }"]
+    # the shipped gate's own lines, but a fix chained in below them: skipped with the gate in stage 1
+    (k / "core_final_repair.tcl").write_text(gate + "\nsource /work/channel_reseat_io_cor.tcl\n")
+    assert F.foreign_guards(k) == ["core_final_repair.tcl: runs channel_reseat_io_cor.tcl, which its own shipped stage-1 gate skips"]
 
 
 def test_the_receipt_appends_and_is_never_a_kit_input(tmp_path):
@@ -272,3 +289,146 @@ def test_a_mandatory_step_still_runs_in_tcl_with_ot_s1_set(tmp_path):
     assert "FULL_subtree_balance" in out and "STAGE1-FAST skip" not in out
     out = run("source %s\n" % (k / "tap_balance.tcl"))
     assert "STAGE1-FAST skip tap_balance.tcl group=balance" in out and "FULL_" not in out
+
+
+# ---------------------------------------------------------------- review repros (RESEAT-GUARD-BUG, PR #18 review 12-15)
+SPELLINGS = {   # every way of reading OT_S1 the review tried; each one must be named
+    "canonical": 'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  puts "skip"\n  return\n}\n',
+    "one-line": 'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts skip; return }\n',
+    "unbraced return": 'if {[info exists ::env(OT_S1)]} return\n',
+    "value ne empty": 'if {$::env(OT_S1) ne ""} {\n  return\n}\n',
+    "value truthy": 'if {$::env(OT_S1)} {\n  return\n}\n',
+    "value == 1": 'if {$::env(OT_S1) == 1} {\n  return\n}\n',
+    "value ne {}": 'if {$::env(OT_S1) ne {}} {\n  return\n}\n',
+    "global env": 'global env\nif {[info exists env(OT_S1)] && $env(OT_S1) ne ""} {\n  return\n}\n',
+    "env without ::": 'if {[info exists env(OT_S1)]} {\n  return\n}\n',
+    "catch": 'if {![catch {set ::env(OT_S1)}]} {\n  return\n}\n',
+    "expr wrapper": 'if {[expr {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""}]} {\n  return\n}\n',
+    "backslash wrap": 'if {[info exists ::env(OT_S1)] \\\n    && $::env(OT_S1) ne ""} {\n  return\n}\n',
+    "return -code": 'if {[info exists ::env(OT_S1)]} {\n  return -code return\n}\n',
+    "exit 0": 'if {[info exists ::env(OT_S1)]} {\n  exit 0\n}\n',
+    "error": 'if {[info exists ::env(OT_S1)]} {\n  error "skipped in stage 1"\n}\n',
+    "alias variable": 'set s1 [info exists ::env(OT_S1)]\nif {$s1} {\n  return\n}\n',
+    "alias value": 'set s1 $::env(OT_S1)\nif {$s1 ne ""} { return }\n',
+    "helper proc": 'proc s1 {} { return [info exists ::env(OT_S1)] }\nif {[s1]} { return }\n',
+    "inverted wrap": 'if {![info exists ::env(OT_S1)]} {\n  reseat\n}\n',
+    "inverted ||": 'if {![info exists ::env(OT_S1)] || $::env(OT_S1) eq ""} {\n  reseat\n}\n',
+    "if/else": 'if {[info exists ::env(OT_S1)]} {\n  puts skip\n} else {\n  reseat\n}\n',
+    "utl::info body": 'if {[info exists ::env(OT_S1)]} {\n  utl::info FLW 1 "skip"\n  return\n}\n',
+    "lappend body": 'if {[info exists ::env(OT_S1)]} {\n  lappend ::skipped reseat\n  return\n}\n',
+    "long body": 'if {[info exists ::env(OT_S1)]} {\n' + '  puts x\n' * 9 + '  return\n}\n',
+    "${} form": 'if {${::env(OT_S1)} ne ""} {\n  return\n}\n',
+    "array names": 'if {[array names ::env OT_S1] ne ""} {\n  return\n}\n',
+    "then": 'if {[info exists ::env(OT_S1)]} then {\n  return\n}\n',
+    "switch": 'switch -- [info exists ::env(OT_S1)] 1 { return }\n',
+    "expr short-circuit": 'expr {[info exists ::env(OT_S1)] && [return]}\n',
+    "inside a proc": 'proc do_reseat {} {\n  if {[info exists ::env(OT_S1)]} {\n    return\n  }\n  reseat\n}\ndo_reseat\n',
+    "trailing comment": 'if {[info exists ::env(OT_S1)]} { ;# stage 1\n  return\n}\n',
+    "space in brackets": 'if {[info exists ::env(OT_S1) ]} {\n  return\n}\n',
+    "string length": 'if {[info exists ::env(OT_S1)] && [string length $::env(OT_S1)]} {\n  return\n}\n',
+    "nested if": 'if {[info exists ::env(OT_S1)]} {\n  if {$::env(OT_S1) ne ""} {\n    return\n  }\n}\n',
+    "negated + else": 'if {![info exists ::env(OT_S1)]} {\n  reseat\n} else {\n  return\n}\n',
+    "brace on next line": 'if {[info exists ::env(OT_S1)]} \\\n{\n  return\n}\n',
+    "crlf": 'if {[info exists ::env(OT_S1)]} {\r\n  return\r\n}\r\n',
+    "tabs": '\tif {[info exists ::env(OT_S1)]} {\n\t\treturn\n\t}\n',
+    "getenv helper": 'if {[ot_getenv OT_S1 ""] ne ""} {\n  return\n}\n',
+    "while": 'while {[info exists ::env(OT_S1)]} {\n  return\n}\n',
+    "quoted name": 'if {[info exists "::env(OT_S1)"]} {\n  return\n}\n',
+    "return -level": 'if {[info exists ::env(OT_S1)]} {\n  return -level 0 -code return\n}\n',
+}
+
+
+@pytest.mark.parametrize("name", sorted(SPELLINGS))
+def test_every_spelling_of_a_skip_is_named(tmp_path, name):
+    k = _kit(tmp_path)
+    (k / "channel_reseat_x.tcl").write_text(SPELLINGS[name] + "reseat\n")
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["channel_reseat_x.tcl"]
+
+
+def test_a_guard_outside_a_top_level_tcl_is_named(tmp_path):
+    """sub-directories, shell, python, config.mk and upper-case suffixes are flow code too"""
+    k = _kit(tmp_path)
+    (k / "eco").mkdir()
+    (k / "eco" / "channel_reseat_x.tcl").write_text(SPELLINGS["canonical"])
+    (k / "reseat.sh").write_text('[ -n "$OT_S1" ] && exit 0\nreseat\n')
+    (k / "reseat.py").write_text('import os, sys\nif os.environ.get("OT_S1"): sys.exit(0)\n')
+    (k / "RESEAT.TCL").write_text(SPELLINGS["canonical"])
+    (k / "config.mk").write_text("export DESIGN_NAME = x\nifneq ($(OT_S1),)\nexport PRE_DETAIL_PLACE_TCL =\nendif\n")
+    assert sorted(g.split(":", 1)[0] for g in F.foreign_guards(k)) == [
+        "RESEAT.TCL", "config.mk", "eco/channel_reseat_x.tcl", "reseat.py", "reseat.sh"]
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_review_holes_in_apply(tmp_path):
+    """H1-H5 of the review: what apply does, and what tclsh then really runs under OT_S1"""
+    def tcl(k, name):
+        r = subprocess.run(["tclsh"], input="set ::env(OT_S1) 1\nsource %s\n" % (k / name), capture_output=True, text=True)
+        return r.stdout + r.stderr
+    bare = SPELLINGS["canonical"]
+    # H1 a bare guard pasted above a marked step in a hook file: named (the launcher refuses the kit)
+    k = _kit(tmp_path, "h1")
+    (k / "subtree_balance.tcl").write_text(bare + "# STAGE1-MANDATORY TOOL-SINKLAT\nputs MANDATORY_RAN\n")
+    assert [g.split(":", 1)[0] for g in F.apply(k)["foreign_guards"]] == ["subtree_balance.tcl"]
+    # H2 a marked hook that only an optional hook runs: the caller is kept too, and the marked code runs
+    k = _kit(tmp_path, "h2")
+    (k / "subtree_balance.tcl").write_text("# STAGE1-MANDATORY TOOL-SINKLAT\nputs MANDATORY_RAN\n")
+    (k / "tapbal_grt.tcl").write_text("puts tb\nsource [file join [file dirname [info script]] subtree_balance.tcl]\n")
+    r = F.apply(k)
+    assert "tapbal_grt.tcl: runs subtree_balance.tcl, which carries a mandatory step" in r["kept"]
+    assert "MANDATORY_RAN" in tcl(k, "tapbal_grt.tcl")
+    # H3 a fix step chained into an optional hook by a tool that never heard of the marker
+    k = _kit(tmp_path, "h3")
+    (k / "rst_tree.tcl").write_text("puts rst\nsource [file join [file dirname [info script]] channel_reseat_a.tcl]\n")
+    (k / "channel_reseat_a.tcl").write_text("puts RESEAT_RAN\n")
+    r = F.apply(k)
+    assert r["kept"] == ["rst_tree.tcl: runs channel_reseat_a.tcl, which no shipped copy of it runs (chained in)"]
+    assert "RESEAT_RAN" in tcl(k, "rst_tree.tcl")
+    # H4 the marker in lower case
+    k = _kit(tmp_path, "h4")
+    (k / "tap_balance.tcl").write_text("# stage1-mandatory reseat\nputs MANDATORY_RAN\n")
+    assert F.apply(k)["kept"] == ["tap_balance.tcl: reseat"] and "MANDATORY_RAN" in tcl(k, "tap_balance.tcl")
+    # H5 a guard that lost its END line above a marked step: never claimed removed, and named
+    k = _kit(tmp_path, "h5")
+    (k / "tap_balance.tcl").write_text(F.guard("tap_balance.tcl", "").replace(F.END + "\n", "") + "# STAGE1-MANDATORY X\nputs M\n")
+    r = F.apply(k)
+    assert r["kept"] == ["tap_balance.tcl: X; its guard has no END line and could NOT be removed"]
+    assert r["foreign_guards"] == ["tap_balance.tcl: a # STAGE1-FAST-BEGIN block without its # STAGE1-FAST-END line"]
+
+
+def test_check_refuses_and_records(tmp_path):
+    k = _kit(tmp_path)
+    assert F.main(["check", str(k)]) == 0 and not (k / F.RECEIPT).exists()
+    (k / "channel_reseat_a.tcl").write_text(SPELLINGS["canonical"] + "reseat\n")
+    assert F.main(["check", str(k)]) == 3
+    rec = json.loads((k / F.RECEIPT).read_text().splitlines()[-1])
+    assert rec["check"] == "refused" and rec["foreign_guards"][0].startswith("channel_reseat_a.tcl:")
+
+
+@pytest.mark.parametrize("ok, foreign, launched", [("", True, False), ("1", True, True), ("", False, True)])
+def test_the_launch_refusal(tmp_path, ok, foreign, launched):
+    """review finding 1: a foreign guard is not just named -- the kit is not launched (exit 10, FAIL_PREFLOOR)"""
+    k = _kit(tmp_path)
+    if foreign:
+        (k / "channel_reseat_a.tcl").write_text(SPELLINGS["canonical"] + "reseat\n")
+    s1f = Path(F.__file__).resolve()
+    script = F.LAUNCH_CHECK.format(s1f='"%s"' % s1f, kit='"%s"' % k) + "; echo LAUNCHED"
+    env = dict(os.environ, OT_S1_FOREIGN_OK=ok)
+    r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env)
+    assert ("LAUNCHED" in r.stdout) == launched
+    if not launched:
+        assert r.returncode == 10 and "STAGE1-FOREIGN-GUARD" in (k / "FAIL_PREFLOOR").read_text()
+    elif foreign:
+        assert "launched anyway (OT_S1_FOREIGN_OK=1)" in (k / "STAGE1_ADVISORY.log").read_text()
+
+
+def test_the_receipt_and_advisory_never_resynthesise_a_kit(tmp_path):
+    """review finding 7: kit_resume.manifest of a kit without .kw_inputs.json, two launches of a column kit"""
+    k = _kit(tmp_path, "col_h1_r1__t1")
+    (k.parent / "run_kit.sh").write_text("#!/bin/bash\n# stage1.early\n")   # the runner beside the kit, as gen_phys writes it
+    F.apply(k)
+    m1 = KR.manifest(str(k), with_checkpoint=False)
+    time.sleep(1.1)
+    F.apply(k)                                    # writes the receipt and the kept line again
+    m2 = KR.manifest(str(k), with_checkpoint=False)
+    assert F.RECEIPT not in m2["files"] and "STAGE1_ADVISORY.log" not in m2["files"]
+    assert KR.changed_items(m2, m1) == []

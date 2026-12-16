@@ -54,6 +54,9 @@ RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND
 IMAGE_FILES = ("orfs_image", "orfs_image.json")    # compared by image tag (image_scope), never as kit inputs
 NORM_EXT = (".tcl", ".py", ".sh", ".mk", ".sdc")  # files whose whole-line comments / blank lines carry no behaviour
 SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json", ".resume_from", ".no_route_reuse", "fail_prev", "flow_resume.jsonl", VPW_CLOCK_RECORD}   # + FLOW-RESUME 12-06 controller files (never kit inputs)
+# stage1_fast.py writes its receipt and advisory lines at EVERY launch; a kit without .kw_inputs.json would otherwise take
+# them for synth inputs and resynthesise on each relaunch (RESEAT-GUARD-BUG review 12-15)
+SKIP_TOP |= {"stage1_fast.jsonl", "STAGE1_ADVISORY.log"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.

@@ -86,6 +86,27 @@ def test_plan_stops_the_old_unit_inside_the_new_job(tmp_path):
     assert "OT_STAGE=1 bash" in inner and inner.endswith("exit $rc")
 
 
+def test_both_launchers_refuse_a_foreign_guard_before_the_build(tmp_path):
+    """RESEAT-GUARD-BUG review finding 1: `apply ... || true` alone only NAMED a self-skipping fix step; the launch
+    refusal (stage1_fast.LAUNCH_CHECK) runs first in the stage-1 resume job and in every runner gen_phys writes"""
+    import gen_phys
+    import stage1_fast as S1F
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    inner = R.plan(k)[1][-1]
+    assert " check " in inner and inner.index(" check ") < inner.index(" apply ") < inner.index("OT_STAGE=1 bash")
+    assert "STAGE1-FOREIGN-GUARD" in inner and "exit 10" in inner
+    rk = gen_phys.RUN_KIT
+    line = S1F.LAUNCH_CHECK.format(s1f='"$S1F"', kit='"$K"')
+    assert line in rk and rk.index(line) < rk.index('"$S1F" apply "$K"') < rk.index('docker run --rm --name "$NAME"')
+    # gated on the container getting OT_S1, never on OT_S1_FAST (turning the speed-up off must not turn the check off)
+    gate = rk[rk.rindex("\n", 0, rk.index(line)) + 1:rk.index(line)]
+    assert gate == 'if [ -n "$S1" ] && [ -f "$S1F" ]; then ' and "OT_S1_FAST" not in gate
+    # KWRS-tagged, so kit_resume.runner_norm sees the old and new runner as the same physical runner
+    import kit_resume as KR
+    assert line not in KR.runner_norm(rk)
+
+
 def test_main_dry_writes_runner_and_resume_from(tmp_path, capsys):
     import gen_phys
     k = tmp_path / "out" / "kit"

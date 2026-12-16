@@ -2,6 +2,7 @@
 """stage1_fast.py -- STAGE1-SPEED 12-07: remove from a kit's stage-1 path the steps that change neither routability nor the stage-1 record.
 Works on a kit that is already RUNNING (hooks are read when the flow reaches them): nothing is stopped, restarted or re-bound.
 
+    python3 -I stage1_fast.py check KIT                          foreign-guard findings, rc 3 when there are any (LAUNCH_CHECK refuses)
     python3 -I stage1_fast.py apply KIT [--balance auto|skip|keep] [--dry-run]
     python3 -I stage1_fast.py host [--apply] [--match REGEX]     every running dpkit-* container of THIS host (read-only without --apply)
     python3 -I stage1_fast.py off KIT                            full flow again (guards stay, inert)
@@ -22,11 +23,11 @@ Never removed (RESEAT-GUARD-BUG 12-15): a step that changes the design -- placem
 ECO, any fix.  Skipping one does not move work to stage 2, it makes the run report an UNCHANGED BASELINE as a fix
 result.  Three rules keep that from recurring:
   1. every HOOKS entry declares a group from OPTIONAL_GROUPS, so a fix step cannot be added to the table silently;
-  2. a hook file that another tool chained a mandatory step into (# STAGE1-MANDATORY <tag>) keeps its whole code;
-  3. apply names every FOREIGN GUARD -- a kit script outside SANCTIONED that skips itself under OT_S1 (a guard copied
-     out of this tool into a fix step) -- in the advisory log, in KIT/stage1_fast.jsonl and with exit code 3.
-KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply: guarded, kept (a mandatory step is
-chained into that hook), foreign_guards.
+  2. a hook file that another tool chained a mandatory step into (# STAGE1-MANDATORY <tag>) keeps its whole code, and
+     so does every optional hook that runs it;
+  3. a FOREIGN GUARD -- kit flow code reading OT_S1 in a line no shipped source carries -- refuses the launch
+     (`check`, LAUNCH_CHECK in the launchers: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10).
+KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards.
 """
 import argparse
 import json
@@ -79,29 +80,29 @@ KEEP_BALANCE_RE = re.compile(r"^(dp_)?(col_h|ot_s81_spine)")
 STAGE_DB = {"place": ("3_5_place_dp.odb", "3_place.odb"), "cts": ("4_cts.odb", "4_1_cts.odb"), "grt": ("5_1_grt.odb",), "route": ("5_2_route.odb", "5_route.odb")}
 # A tool that chains MANDATORY work into one of the optional hooks above writes this marker into the file; the guard
 # goes at the TOP of the file, so without it the chained step is skipped too (gen_phys.install_htree puts the arm-D
-# clock trunk and its 4_cts.sdc write at the end of tapbal_grt.tcl; clk_rebal_adapt.py puts the TOOL-SINKLAT hunk into
-# subtree_balance.tcl).  A marked file keeps its full code and is named in the receipt.
-MANDATORY_MARK = "STAGE1-MANDATORY"
+# clock trunk and its 4_cts.sdc write at the end of tapbal_grt.tcl).  A marked file keeps its full code, and so does
+# every optional hook that sources it (tapbal_grt.tcl runs tap_balance / subtree_balance again) and every optional hook
+# that sources a file none of its shipped copies does (extra_runs: a tool that never heard of the marker).
+MANDATORY_MARK = re.compile(r"STAGE1-MANDATORY\b(.*)$", re.I)
 # markers a kit generated before the marker protocol carries instead, read only when the file has no mark: the column
 # pre-GRT FF hold hook and the arm-D clock trunk (gen_phys.install_htree has written that comment since 12-04).  Each
 # string must be one NO stock hook contains -- a token the stock file already carries would keep every kit's hook.
 LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT", "CLK-ARMD-ADOPT")}
-# A mandatory step the kit CONFIG turns on, for the hook that carries it: the stock subtree_balance.tcl already handles
-# sinklat_* cells, so only a kit whose config.mk names the sink-latency file is a CLK-REBAL kit whose rebalance is the
-# point of the run (clk_rebal_adapt.py; it also writes the mark, this covers the kits adapted before it did).
-KEEP_FOR_CONFIG = {"subtree_balance.tcl": ("OT_SINKLAT_FILE", "CLK-REBAL sink-latency rebalance (TOOL-SINKLAT)")}
-# Scripts whose own OT_S1 self-skip is sanctioned: the optional hooks (this tool writes them), the repeat PG macro-reach
-# check, and the post-GRT timing repairs / hold adapter that ARE stage 2 under the owner's stage rule and ship with the
-# gate (tools/die_plan/core_*_repair.tcl, tools/grt_nonport_hold.tcl; stage1_resume.gate_core_hooks adds it to old kits).
-SANCTIONED = frozenset(HOOKS) | {"pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl", "grt_nonport_hold.tcl"}
-OT_S1_TEST = re.compile(r"\[info exists ::env\(OT_S1\)\]|\$::env\(OT_S1\)[ \t]*ne[ \t]*\"\"")
-NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(OT_S1\)\][ \t]*(==[ \t]*0|eq[ \t]*\"?0)"
-                     r"|\$::env\(OT_S1\)[ \t]*eq[ \t]*\"\"")      # the inverse: that script runs ONLY in stage 1
-IF = re.compile(r"[ \t]*(\}[ \t]*)?(else)?if\b")                            # only an `if` can skip the script
-LEAVE = re.compile(r"(return|exit)\b[^;{}]*$")                              # a statement that leaves the script
-SAYS = re.compile(r"(#|puts\b|set\b)")                                      # a statement that only announces or sets a stub
-COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before the scan
-LEAVE_WINDOW = 8                                                            # lines after the test that may carry the leave
+# THE FOREIGN-GUARD RULE (RESEAT-GUARD-BUG 12-15).  Inside a stage-1 build every script that READS OT_S1 can skip
+# itself, and a skip guard can be spelled in more ways than any pattern lists (unbraced return, `global env`, catch,
+# helper procs, alias variables, error, switch, ...).  So the rule is not "looks like a guard" but "is accounted for":
+# every line of kit flow code that reads OT_S1 must be a line the SHIPPED source of that file carries (the tools tree
+# this tool runs from, indexed by file name), or a guard this tool wrote itself into one of its own hooks.  Anything
+# else -- a hand-written fix script, a line pasted into a shipped hook, a copy of this tool's block -- is a finding.
+# Calibrated on the 134 generated kits on the hub (12-15): none has an unaccounted line, so none is refused.  OT_STAGE
+# is not a finding: the flow container never receives it (gen_phys RUN_KIT passes OT_S1 only).
+OT_S1_TOKEN = re.compile(r"OT_S1(?![A-Za-z0-9_])")
+OT_S1_SET = re.compile(r"OT_S1=|set\s+::env\(OT_S1\)\s|environ\[[\"']OT_S1[\"']\]\s*=")    # exporting it is not reading it
+CODE_SUFFIXES = {".tcl", ".sh", ".bash", ".py", ".mk", ".sdc"}          # what the flow executes; data files are not scanned
+SCAN_SKIP_DIRS = {"run", "__pycache__", ".git", "fail_prev", "resume_src", "stale_reports"}
+# the launchers themselves: they set OT_S1 for the container and choose the stage profile's steps, outside the flow
+LAUNCHERS = re.compile(r"^(run_kit\w*|kwrs_\w*)\.sh$")
+SOURCE_ROOTS = ("tools", "physical/common_flow", "physical/die_plan")    # relative to the checkout this file sits in
 
 
 def done_stages(kit):
@@ -127,88 +128,131 @@ def guard(name, stub, group=""):
 def mandatory_steps(name, text):
     """-> the mandatory steps another tool chained into this optional hook file (so the file is left alone).
 
-    A tool that splices such a step in writes a '# STAGE1-MANDATORY <tag>' line (MANDATORY_MARK); a kit generated before
-    the protocol carries only the step's own per-file marker (LEGACY_MANDATORY), which is read when no tag is there."""
-    out = [ln.split(MANDATORY_MARK, 1)[1].strip(" :#-") or "(untagged)" for ln in text.splitlines() if MANDATORY_MARK in ln]
+    A tool that splices such a step in writes a '# STAGE1-MANDATORY <tag>' line (any case); a kit generated before the
+    protocol carries only the step's own per-file marker (LEGACY_MANDATORY), which is read when no tag is there."""
+    out = [m.group(1).strip(" :#-") or "(untagged)" for m in map(MANDATORY_MARK.search, text.splitlines()) if m]
     return out or [m for m in LEGACY_MANDATORY.get(name, ()) if m in text]
 
 
-def foreign_guards(kit):
-    """-> ["<file>: <line>", ...] for every kit script that skips ITSELF under OT_S1 without a sanctioned reason.
-
-    RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
-    generated channel_reseat_*.tcl fix steps, which are not hooks of any stage profile.  Routing focus runs every kit
-    with OT_S1 set, so each of those fixes returned on its first line and the run reported the UNCHANGED baseline as a
-    fix result.  The flow is about to source these scripts, so name every one of them: a step that fixes the design is
-    never optional in stage 1, and only SANCTIONED scripts may skip themselves."""
-    out = []
-    for f in sorted(Path(kit).glob("*.tcl")):
-        if f.name in SANCTIONED:
-            continue
-        try:
-            text = f.read_text(errors="replace")
-        except OSError:
-            continue
-        if not OT_S1_TEST.search(text):
-            continue
-        if BEGIN in text:
-            # only the files above carry this tool's markers: in any other script the block itself is the copy
-            out.append("%s: carries a copy of this tool's own %s block" % (f.name, BEGIN))
-            continue
-        lines = text.splitlines()
-        for i, ln in enumerate(lines):
-            if OT_S1_TEST.search(ln) and not NEGATED.search(ln) and _self_skip(lines, i):
-                out.append("%s: %s" % (f.name, ln.strip()))
-                break
-    return out
-
-
-def _self_skip(lines, i):
-    """True when the OT_S1 test on line i is an `if` whose OWN block does nothing but say so and leave.
-
-    Two things keep this off the many scripts that just READ OT_S1: the block is the `if`'s own (its end -- `}`,
-    `} else {`, `} elseif ...` -- stops the scan), and its body may hold only comments, puts, set and the leave.  A
-    block that calls anything else is a stage-1 BRANCH that does work and returns, not a step skipping itself."""
-    first = COMMENT.sub("", lines[i])
-    if not IF.match(first):
-        return False
-    k = i                                                # a condition wrapped over lines: join it back together
-    while (not first.rstrip().endswith("{") and first.count("{") > first.count("}")
-           and k + 1 < len(lines) and k - i < 3):
-        k += 1
-        first += " " + COMMENT.sub("", lines[k]).strip()
-    open_at = first.rfind("{")
-    if open_at < 0:
-        return False
-    tail = first[open_at + 1:].strip()
-    if tail.endswith("}"):                               # one line: if {...} { ...; return }
-        return _skip_body(tail[:-1].split(";"))
-    body = [tail] if tail else []
-    for ln in lines[k + 1:k + 1 + LEAVE_WINDOW]:
-        text = COMMENT.sub("", ln)
-        if text.lstrip().startswith("}"):
-            break                                        # `}`, `} else {`, `} elseif ...`: this block ends here
-        body += text.split(";")
-    return _skip_body(body)
-
-
-def _skip_body(statements):
-    """True when the statements say something and leave, and do nothing else (the shape of a skip stub)"""
-    left = False
-    for s in statements:
-        s = s.strip()
-        if not s or s == "}":
-            continue
-        if LEAVE.match(s):
-            left = True
-        elif not SAYS.match(s):
-            return False                                 # real work: a branch, not a skip
-    return left
+GUARD_BLOCK = re.compile(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)))
 
 
 def strip_guard(text):
-    """this tool's guard block removed (the same region kit_resume.py normalises away)"""
-    return re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
+    """this tool's guard block removed (the same region kit_resume.py normalises away); a BEGIN without END stays"""
+    return GUARD_BLOCK.sub("", text)
+
+
+_SOURCES = {}     # file name -> [paths in SOURCE_ROOTS]
+_SHIPPED = {}     # file name -> {OT_S1-reading lines of every shipped copy}
+
+
+def shipped_lines(name):
+    """the OT_S1-reading lines the shipped sources called `name` carry (every copy under SOURCE_ROOTS, tests excluded)"""
+    if not _SOURCES:
+        root = Path(__file__).resolve().parents[2]
+        for r in SOURCE_ROOTS:
+            for dp, dirs, files in os.walk(root / r):
+                dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git")]
+                for f in files:
+                    if not f.startswith("test_"):
+                        _SOURCES.setdefault(f, []).append(os.path.join(dp, f))
+        _SOURCES.setdefault("", [])
+    if name not in _SHIPPED:
+        lines = set()
+        for p in _SOURCES.get(name, ()):
+            try:
+                lines.update(reads(Path(p).read_text(errors="replace")))
+            except OSError:
+                pass
+        _SHIPPED[name] = lines
+    return _SHIPPED[name]
+
+
+def reads(text):
+    """the stripped lines of `text` that READ OT_S1 (a line that only exports it for a child process does not)"""
+    return [ln.strip() for ln in text.splitlines() if OT_S1_TOKEN.search(OT_S1_SET.sub("", ln))]
+
+
+def foreign_guards(kit):
+    """-> ["<file>: <line>", ...]: kit flow code that reads OT_S1 in a line no shipped source of that file carries.
+
+    RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
+    channel_reseat_*.tcl fix steps.  Routing focus runs every kit with OT_S1 set, so each of those fixes returned on its
+    first line and the run reported the UNCHANGED baseline as a fix result.  Any read of OT_S1 can be a skip, so every
+    read must be accounted for (THE FOREIGN-GUARD RULE above).  Scans the whole kit (sub-directories too; not run/),
+    every code file the flow can execute, sanctioned hook names included: a line pasted into a shipped hook is a finding
+    exactly like a hand-written script."""
+    kit, out = Path(kit), []
+    for dp, dirs, files in os.walk(kit):
+        dirs[:] = sorted(d for d in dirs if d not in SCAN_SKIP_DIRS)
+        for fn in sorted(files):
+            p = Path(dp) / fn
+            rel = p.relative_to(kit).as_posix()
+            if not (p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk") or fn.startswith("test_") or LAUNCHERS.match(fn):
+                continue
+            try:
+                if p.stat().st_size > 4_000_000:
+                    continue
+                text = p.read_text(errors="replace")
+            except OSError:
+                continue
+            if "OT_S1" not in text:
+                continue
+            own = fn in HOOKS or fn == "pg_macro_reach.tcl"            # where this tool writes its own guard (a nested
+            #                                                            copy of a kit carries it in the same files)
+            if BEGIN in text and not own:
+                out.append("%s: carries a copy of this tool's own %s block" % (rel, BEGIN))
+                continue
+            body = strip_guard(text) if own else text
+            if BEGIN in body:
+                out.append("%s: a %s block without its %s line" % (rel, BEGIN, END))
+                continue
+            known = shipped_lines(fn)
+            extra = [ln for ln in reads(body) if ln not in known]
+            if extra:
+                out.append("%s: %s" % (rel, extra[0]))
+            elif not own and fn.endswith(".tcl") and extra_runs(fn, body):
+                # a shipped STAGE-2 gate (core_final_repair.tcl ...) skips itself in stage 1 by design; a fix chained into
+                # it is skipped with it.  (A chained optional hook is kept instead -- apply does that.)
+                out.append("%s: runs %s, which its own shipped stage-1 gate skips" % (rel, ", ".join(extra_runs(fn, body))))
+    return out
+
+
+SOURCED = re.compile(r"[\w.-]+\.tcl")
+_SHIPPED_RUNS = {}
+
+
+def runs(text):
+    """the .tcl files a Tcl text sources (names on non-comment lines that `source`)"""
+    out = set()
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s and not s.startswith("#") and re.search(r"\bsource\b", s):
+            out.update(SOURCED.findall(s))
+    return out
+
+
+def extra_runs(name, text):
+    """-> files a kit copy of an optional hook runs that NO shipped copy of it runs: work another tool chained in.
+
+    A tool that does not know the STAGE1-MANDATORY protocol (or predates it) can still chain a fix step into a hook by a
+    `source` line; the guard at the top of the hook would skip that step too.  Such a hook is kept, as if marked."""
+    if name not in _SHIPPED_RUNS:
+        shipped_lines(name)                              # builds the name index
+        shipped = set()
+        for p in _SOURCES.get(name, ()):
+            try:
+                shipped |= runs(Path(p).read_text(errors="replace"))
+            except OSError:
+                pass
+        _SHIPPED_RUNS[name] = shipped
+    return sorted(runs(strip_guard(text)) - _SHIPPED_RUNS[name] - {name})
+
+
+def sources(text, name):
+    """does this Tcl text run `name` (named on a line that is not a full-line comment)?"""
+    pat = re.compile(r"(?<![\w.])%s(?![\w])" % re.escape(name))
+    return any(pat.search(ln) for ln in text.splitlines() if not ln.lstrip().startswith("#"))
 
 
 def write_new(path, text):
@@ -243,16 +287,6 @@ def keep_balance(kit, mode):
     return any(KEEP_BALANCE_RE.match(n) for n in names)
 
 
-def config_mandatory(kit, name):
-    """-> [reason] when the kit CONFIG turns on a mandatory step that lives in this hook (KEEP_FOR_CONFIG)"""
-    var_reason = KEEP_FOR_CONFIG.get(name)
-    if not var_reason:
-        return []
-    var, reason = var_reason
-    on = re.search(r"(?m)^(?:override\s+)?export\s+%s\s*[:?]?=\s*\S" % re.escape(var), (Path(kit) / "config.mk").read_text())
-    return ["%s (config %s)" % (reason, var)] if on else []
-
-
 def keep_affinity(kit):
     """leaf_affinity stays in stage 1 only when asked for by name, or when rck_am_cohort.tcl (which errors without it) is on"""
     return bool(re.search(r"(?m)^(?:override\s+)?export\s+(OT_LEAF_AFFINITY|OT_S81_RCK_AM_COHORT)\s*[:?]?=\s*1\s*$", (Path(kit) / "config.mk").read_text()))
@@ -275,25 +309,51 @@ def apply(kit, balance="auto", dry=False):
         # a stage-2/3 run sets no OT_S1, so no guard of this profile can fire in it and nothing is scanned
         return dict(kit=str(kit), step=current_step(kit), applied=[], kept=[], foreign_guards=[], note="stage 2/3 kit: unchanged")
     done, keep, applied, kept = done_stages(kit), keep_balance(kit, balance), [], []
+    texts = {n: (kit / n).read_text() for n in HOOKS if (kit / n).is_file()}
+    # a mandatory step chained into an optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81 12-07: the
+    # column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass).  Read BEFORE
+    # every short-circuit below: a tool may chain the step in after an earlier apply guarded the file (the launcher
+    # applies at every launch, and a kit is patched or cp -al copied between launches), and that guard then has to come
+    # back out whatever this run would have done with the file.
+    marks = {}
+    for name, text in texts.items():
+        m = mandatory_steps(name, text)
+        if not m:
+            chained = extra_runs(name, text)
+            m = ["runs %s, which no shipped copy of it runs (chained in)" % ", ".join(chained)] if chained else []
+        if name == "tapbal_grt.tcl" and not m and is_column(kit):
+            m = ["column pre-GRT FF hold hook (SIGN-S81)"]
+        if m:
+            marks[name] = m
+    grew = True
+    while grew:        # ... and so does every optional hook that RUNS a kept one: its guard would stop that run too
+        grew = False
+        for name, text in texts.items():
+            calls = sorted(k for k in marks if k != name and sources(strip_guard(text), k))
+            if name not in marks and calls:
+                marks[name] = ["runs %s, which carries a mandatory step" % ", ".join(calls)]
+                grew = True
+
+    def unguard(f, text, m, where):
+        """take this tool's guard out of a kept file; say so only when it really came out"""
+        if BEGIN not in text:
+            return
+        new = strip_guard(text)
+        if BEGIN in new:                           # BEGIN without END: nothing can be cut safely (a foreign-guard finding)
+            m.append("its guard has no END line and could NOT be removed")
+            return
+        if not dry:
+            rewrite(f, new)
+        m.append(("stale guard %s it removed" if not dry else "stale guard %s it, removed on apply") % where)
+
     for name, (until, stub, group) in HOOKS.items():
-        f = kit / name
-        if not f.is_file():
+        if name not in texts:
             continue
-        text = f.read_text()
-        # a mandatory step chained into this optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81
-        # 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass).
-        # Read BEFORE every short-circuit below: a tool may chain the step in after an earlier apply guarded the file
-        # (the launcher applies at every launch, and a kit is patched or cp -al copied between launches), and that
-        # guard then has to come back out whatever this run would have done with the file.
-        marks = mandatory_steps(name, text) or config_mandatory(kit, name)
-        if name == "tapbal_grt.tcl" and not marks and is_column(kit):
-            marks = ["column pre-GRT FF hold hook (SIGN-S81)"]
-        if marks:
-            if BEGIN in text:
-                if not dry:
-                    rewrite(f, strip_guard(text))
-                marks.append("stale guard above it removed" if not dry else "stale guard above it, removed on apply")
-            kept.append("%s: %s" % (name, "; ".join(marks)))
+        f, text = kit / name, texts[name]
+        if name in marks:
+            m = list(marks[name])
+            unguard(f, text, m, "above")
+            kept.append("%s: %s" % (name, "; ".join(m)))
             continue
         if until in done or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)) or BEGIN in text:
             continue      # nothing to ADD (the stage is past, the pass is kept, or the guard is already there)
@@ -303,14 +363,11 @@ def apply(kit, balance="auto", dry=False):
     f = kit / "pg_macro_reach.tcl"
     if "place" not in done and f.is_file():
         text = f.read_text()
-        marks = mandatory_steps("pg_macro_reach.tcl", text)
-        if marks:
-            if BEGIN in text:                      # as in the loop above: the guard inside the proc comes back out
-                if not dry:
-                    rewrite(f, strip_guard(text))
-                marks.append("stale guard in it removed" if not dry else "stale guard in it, removed on apply")
-            kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks))
-        m = None if marks else re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
+        marks_pg = mandatory_steps("pg_macro_reach.tcl", text)
+        if marks_pg:
+            unguard(f, text, marks_pg, "in")      # as in the loop above: the guard inside the proc comes back out
+            kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks_pg))
+        m = None if marks_pg else re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
         if m and BEGIN not in text:
             ins = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && [info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
                    '    puts "STAGE1-FAST skip OT_PG_MACRO_REACH place (checked at floorplan)"; return\n  }\n%s\n' % (BEGIN, FLAG, END))
@@ -325,7 +382,7 @@ def apply(kit, balance="auto", dry=False):
         if not dry:
             os.replace(ax, str(ax) + DEFERRED)
         applied.append("abstract_exact (deferred)")
-    foreign = foreign_guards(kit)
+    foreign = foreign_guards(kit)          # also names a kept hook whose guard could not be removed (BEGIN without END)
     if applied and not dry:
         write_new(kit / FLAG, "stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     if (applied or kept or foreign) and not dry:
@@ -339,8 +396,8 @@ def apply(kit, balance="auto", dry=False):
             for k in kept:
                 fh.write("STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k)
             for g in foreign:
-                fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
-                         "its result is the unchanged baseline, not a fix): %s\n" % g)
+                fh.write("STAGE1-FAST FOREIGN GUARD (kit code reads OT_S1 in a line no shipped source carries: it can skip "
+                         "a step in stage 1, and the launcher refuses the kit): %s\n" % g)
         rec = kit / RECEIPT
         write_new(rec, (rec.read_text() if rec.is_file() else "")      # appended through a temp file: a cp -al source keeps its own
                   + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
@@ -384,9 +441,33 @@ def abstract(kit, image):
     return subprocess.call(["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/work" % kit, image, "bash", "-c", inner])
 
 
+def check(kit):
+    """-> the foreign-guard findings of a kit, recorded in its receipt when there are any (the launcher refuses on them)"""
+    kit = Path(kit).resolve()
+    found = foreign_guards(kit)
+    if found:
+        rec = kit / RECEIPT
+        write_new(rec, (rec.read_text() if rec.is_file() else "")
+                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit), check="refused",
+                                    foreign_guards=found)) + "\n")
+    return found
+
+
+# THE LAUNCH REFUSAL, for a launcher that runs a stage-1 build (gen_phys RUN_KIT carries the same lines for the kits it
+# writes; stage1_resume.plan uses this one).  rc 3 = findings: the kit is NOT launched, because the run would report an
+# unchanged baseline as the result of a step that never ran.  OT_S1_FOREIGN_OK=1 launches anyway, on the record.
+# Any other rc (no python, an unreadable kit) launches as before: the check must never be the thing that stops a kit.
+LAUNCH_CHECK = ('python3 -I {s1f} check {kit}; S1C=$?; if [ $S1C = 3 ]; then if [ "${{OT_S1_FOREIGN_OK:-0}}" = 1 ]; then '
+                'echo "STAGE1-FAST FOREIGN GUARD launched anyway (OT_S1_FOREIGN_OK=1)" | tee -a {kit}/STAGE1_ADVISORY.log; else '
+                'echo "FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: kit code reads OT_S1 in a line no shipped source carries, so a step can '
+                'skip itself and the run would report the unchanged baseline as its result (stage1_fast.jsonl names the lines; '
+                'OT_S1_FOREIGN_OK=1 launches anyway)" | tee -a {kit}/FAIL_PREFLOOR; exit 10; fi; fi')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check").add_argument("kit")
     a = sub.add_parser("apply")
     a.add_argument("kit")
     h = sub.add_parser("host")
@@ -402,6 +483,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.cmd == "off":
         off(args.kit)
+    elif args.cmd == "check":
+        found = check(args.kit)
+        for g in found:
+            print("STAGE1-FAST FOREIGN GUARD %s" % g)
+        return 3 if found else 0
     elif args.cmd == "abstract":
         return abstract(args.kit, args.image)
     elif args.cmd == "apply":
@@ -409,7 +495,7 @@ def main(argv=None):
         print("STAGE1-FAST " + json.dumps(r))
         for g in r.get("foreign_guards") or ():
             print("STAGE1-FAST FOREIGN GUARD %s" % g)
-        return 3 if r.get("foreign_guards") else 0      # the launcher ignores the rc; a lane or a host sweep does not
+        return 3 if r.get("foreign_guards") else 0      # the launcher refuses through `check` (LAUNCH_CHECK), not this rc
     else:
         rc = 0
         for name, kit in running_kits():
