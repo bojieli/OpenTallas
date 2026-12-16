@@ -169317,3 +169317,4 @@ intel3: ok
 - **For COORD (fleet/export owner):** check rtx-pro `rtx-pull --hub intel2` against epyc10: ssh reach / host key / path. Once epyc10 pulls resume, the next drain marks these units done. The next rtx-pro snapshot then carries their INDEX rows, and the count-hub tally (:05/:35) counts them with no lane step.
   - Expected for pv387d6579: stage1 yes, routed export with router DRC 0 and short scan 0. The old-db deck rows do not apply.
 - Tally: not re-run (no input changed). STAGE1-TALLY still shows pv387d6579 stage1 no (COLUMN-FLAT-BUILD), pv858fb2ba no (S81-COL-RECORD-MDRC-FAIL), pve3ab90e7 no (WAITS-FAMILY-ROUTE).
+- OPS-LANE 22:27 PST trend: epyc10 scratch2 171225 MB (floor 50 GB), epyc14 scratch2 91777 MB (floor 150 GB). ALARM epyc14 below 90 GB;
