@@ -177283,3 +177283,79 @@ Candidate plan (NOT installed): `epyc7:~/kvclandclip-1216/plan_row_KV-AREA-C5.an
   RECOMMENDATION: one full `detailed_route` of this same column, both arms, comparing DRT violation count and runtime -- that converts "no pin lost access" into "the column still routes". It is a multi-hour job per arm on a 3.1 M-instance column; **say go and I will launch it the same way** (read-only kit, ot-run, lane-posted). I have not launched it, because you approved a trial to price item 1 and this one answered that question; a full route is a bigger spend than the approval covered.
   **ITEMS 2 AND 3** remain approved and uncoded. With item 1 now priced, I can take them next; both are bounded and both were proven +0 on the gate's own deck. I will trace and report the live file path and sha before editing anything, per the plan-file rule.
   **ARTIFACTS.** epyc7 `/srv/opentallas-scratch2/claude/s81core2-viatest/trial/`: `inject_{base,cuts}.json`, `pa_{base,cuts}.log`, `pa_{base,cuts}.tcl`, `{base,cuts}.odb` (1.02 GB each -- say the word and I delete them; everything else in the lane dir is small and the odb pair is reproducible in 25 s from the read-only kit).
+## 2026-12-16 ~15:40 PST -- PLACED, after proving the type matching is exact
+COORD cleared `pinfix_kvflips` on KV-PV's NO for `kv3_pv_v2` / `kv3_pv_v2n`, with one condition that was not a
+formality: **prove the matching is `==` on the full type name, or anchored, before writing.** `kv3_pv_v2e` and
+`kv3_pv_v2ne` ARE two of KV-PV's thirteen and are launching now; `kv3_pv_v2` and `kv3_pv_v2n` are not theirs at all.
+Four names differing by one or two characters, two lanes, opposite answers.
+### The collision set is real, enumerated from the plan [EXTRACTED]
+Types of the C5 plan whose name CONTAINS `kv3_pv_v2`: **`kv3_pv_v2`, `kv3_pv_v2e`, `kv3_pv_v2n`, `kv3_pv_v2ne`** --
+all four. Types containing `kv3_io_cor`: **`kv3_io_cor`, `kv3_io_cor_v1`** -- the one I am repairing is the longer of
+a prefix pair too.
+### Proof 1 -- the code, every matching site in the write path
+| site | comparison | exact? |
+|---|---|---|
+| `--bands` -> `apply` type lookup (l.287/295) | `(raw["partition_types"]).get(tn)` | dict key, **exact** |
+| band lookup (l.254/291) | `(lc["bands"]).get(bn)` | dict key, **exact** |
+| `_source` (l.160) | `s.get("name") == bn` | **`==`** |
+| `point_group` edge clock | `e.get("port") != "fclk_in_" + bn` | **`==`** on the whole port name |
+| `point_group` boundary bus | `b.get("name") in ("fclk_in_"+bn, "cland_fstart_in_"+bn)` | exact membership |
+| `gate` band keys | `(r["type"], r["band"])` tuple keys | **exact** |
+**One real hazard found and closed.** `--types` was an **unanchored `re.search`** (old l.168), and in `apply` mode
+with no `--bands` that selection becomes the write set. My two placements were both selected with `--bands`, so they
+never went through it -- but leaving a reachable prefix collision in a tool that edits a 53 MB plan of record, after
+being warned, is the failure mode itself. Pushed as a second commit on PR #109:
+- `--types` is now comma-separated **EXACT names, compared with `==` only**, and an unknown name is an **error**,
+  not an empty selection -- a typo must not read as "nothing to do".
+- `--types-regex` is the pattern form and uses **`re.fullmatch`**, anchored at both ends, never `re.search`.
+  `kv3_pv_v2` selects `kv3_pv_v2` alone; `kv3_pv_v2.*` is how you ask for the family.
+- `apply` **refuses to let a pattern decide what gets written** unless `--allow-regex-select` is passed, and prints
+  the resolved list either way. `--bands` with an unknown type fails before anything is written.
+- The receipt now records the selection verbatim (`bands` / `types` / `types_regex` / `allow_regex_select` /
+  `resolved_types` / the matching rule), so what was selected and by which rule is bound to the output bytes.
+Verified in the PUSHED branch from GitHub: `band_pin_refresh.py` 570 lines, **zero `re.search(` call sites**,
+`rx.fullmatch` present. Seven new tests put all four colliding names plus both io_cor names in one plan, each with
+the same stale pin so a wrong match shows up as a changed type; `apply --types-regex 'kv3_pv_v2.*'` is refused with
+the four names printed and writes nothing. **37 tests pass**, 61 across the neighbouring suites.
+### Proof 2 -- the plan bytes, which is the proof that actually matters
+Per-type canonical sha over all 93 types, C5 against the placed plan: [EXTRACTED]
+```
+C5 -> placement 1 changed types: ['kv3_io_cor_v1']
+   placement 1 -> 2 changed:     ['kv3_pv_v2', 'kv3_pv_v2n']
+C5 -> placement 2 changed types: ['kv3_io_cor_v1', 'kv3_pv_v2', 'kv3_pv_v2n']       3 of 93
+   kv3_io_cor    identical      kv3_pv_v2    CHANGED
+   kv3_io_cor_v1 CHANGED        kv3_pv_v2e   identical   <- KV-PV's, launching now
+                                kv3_pv_v2n   CHANGED
+                                kv3_pv_v2ne  identical   <- KV-PV's, launching now
+```
+All eleven other P9 types (`v1 v1n v3 v3e v3ne v4 v4n v6 v6n v7 v12`, and `v1e`, `v5n`) are byte-identical too.
+**24 differing leaves in total**, and the field list is three fields and nothing else:
+`collector_local_sources[].pin_xy_um`, `collector_local_sources[].xy_um`, `clock.edge_clocks[].tap_um`.
+(24, not 30, because for `v2` / `v2n` the move is purely in x: the y coordinate 0.0 -> 0 is not a difference.)
+### The placement
+Chained, so COORD's "in that order" is literal and the lineage is a receipt chain rather than two forks:
+| | plan | sha256 | bytes |
+|---|---|---|---|
+| base | `plan_row_KV-AREA-C5.json` | `8357b39a47656d5b` | 53,439,825 |
+| **placement 1** | `place/plan_row_KV-AREA-C5.pinfix1_iocorv1.json` | **`412911c18ead9881`** | 53,439,834 |
+| **placement 2** | `place/plan_row_KV-AREA-C5.pinfix2_kvflips.json` | **`e23e3ab4ec7c975d`** | 53,439,820 |
+Both on `epyc13:` and `epyc7:/srv/opentallas-scratch2/claude/KV-STALEPIN/place/`, each with its `.receipt.json`
+binding `plan_in`, `plan_in_sha256`, `out`, `out_sha256`, the tool's own sha256, the selection and every
+before/after. **Both reproduced byte-identically on the two hosts in independent runs**, and placement 2 chained on
+placement 1 came out byte-identical to the earlier one-shot five-band composition straight from C5 -- so the order
+of application makes no difference and no state leaked between steps.
+Gate verdicts, all three directions: [EXTRACTED]
+```
+gate placement1 --base C5            PASS  findings=0  agree=2007  pre_existing=522
+gate placement2 --base placement1    PASS  findings=0  agree=2009  pre_existing=520
+gate placement2 --base C5            PASS  findings=0  agree=2009  pre_existing=520
+audit placement2                     AGREE 2009  NO-WINDOW 95  STALE-PIN 520   flips 5 -> 0
+```
+**All five KV flip bands are gone: flips 0.** KV stale pins 525 -> 520, and the 520 that remain are the
+pin-sound-number-stale and untouched-type populations, reported PRE-EXISTING in every gate run and failed in none.
+### What was NOT done, deliberately
+**The plan of record was not overwritten.** `plan_row_KV-AREA-C5.json` `8357b39a47656d5b` is untouched: KV-PV-REBUILD's
+in-flight binds pin that exact sha (run-item 07ece47 `bind_plan` requires an exact plan-sha match), and rewriting the
+file under them would break every bind now running. The placements are receipted candidates in the lane's own
+directory, chained to C5 by sha, for whoever adopts them into a kit. That is the placement a lane can make without
+taking the fleet down with it; adopting one into the live plan is a COORD/ADOPT decision, not mine.
