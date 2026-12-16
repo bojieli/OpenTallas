@@ -956,7 +956,8 @@ def recent_write_refusal(t, minutes=None, timeout=None):
             d = os.path.dirname(rec[1:])
             if d.rstrip("/") == t.rstrip("/") or is_lane_root(d):
                 continue                     # t's own marker: keep_marker_refusal's (it ran first); a lane dir's: ot_sweep only (COORD 12-16)
-            km = _marker_reason(d, _read_marker(rec[1:]), now, where=" below, on %s" % d)
+            raw = _read_marker(rec[1:])
+            km = _marker_reason(d, raw, now, where=" below, on %s" % d) if raw and raw[2] else None      # explicit markers only (COORD 12-16)
             if km:
                 ev.update(result="keep-marker", secs=round(time.time() - t0, 1))
                 return km
@@ -1123,7 +1124,8 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
-    DISK-EPYC10 12-16 on the target, any dir above it strictly below the lane dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
+    DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
+    dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
@@ -1140,26 +1142,45 @@ KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more t
 KEEP_DISK_FLOOR_GB = float(os.environ.get("OT_GUARD_KEEP_FLOOR_GB", "20"))
 
 
+# COORD 12-16 (PR #37, KEEP-MARKER-AUDIT): almost every marker on the fleet is a keep_renew AUTO marker ("[FLEET keep_renew: new lane-root entry ...]"
+# on every new entry of a lane, renewed while anything is written), so a tree-wide hold for those would hold everything written in the last day
+# against every cleaner.  Only an EXPLICIT marker -- one whose text, once the epoch and keep_renew's own "[renewed by ...]" tags are removed, states
+# something a lane or COORD wrote -- holds the dirs below it (ancestor rule) and above it (descendant rule).  A bare epoch, a renewed-only marker and a
+# fleet-made marker hold only their own dir, exactly as before this change.
+_RENEW_TAG = re.compile(r"\[renewed by FLEET keep_renew\]")
+_AUTO_TAG = re.compile(r"\[FLEET (?:keep_renew:|R41 renewed expired marker)")
+
+
+def marker_is_explicit(line):
+    """True when the marker's first line carries lane / COORD text, False for a bare epoch, keep_renew renew tags only, or a fleet auto marker"""
+    words = line.split()
+    rest = " ".join(words[1:]) if words else ""
+    if _AUTO_TAG.search(rest):
+        return False
+    return bool(_RENEW_TAG.sub("", rest).strip())
+
+
 def _read_marker(mk):
-    """-> (until or None for "no first-line epoch", mtime) of a regular marker file, or None (absent, not a regular file, unreadable, garbage)"""
+    """-> (until or None for "no first-line epoch", mtime, explicit) of a regular marker file, or None (absent, not a regular file, unreadable, garbage)"""
     try:
         st = os.lstat(mk)
         if not stat_isreg(st.st_mode):
             return None
-        first = open(mk).readline().split()
+        line = open(mk).readline()
+        first = line.split()
         until = float(first[0]) if first else None
     except (OSError, ValueError):
         return None
     if until is not None and math.isnan(until):
         return None                          # "nan": garbage, like any other unparsable first word (it would make the verdict raise); "inf" -> the cap
-    return until, st.st_mtime
+    return until, st.st_mtime, marker_is_explicit(line)
 
 
 def _marker_reason(d, raw, now, max_s=None, where=""):
     """the R34-1209 verdict on the marker of dir d: expiry, the KEEP_MAX_S cap from the file's mtime and the KEEP_DISK_FLOOR_GB floor"""
     if raw is None:
         return None
-    until, mtime = raw
+    until, mtime = raw[0], raw[1]
     cap_s = KEEP_MAX_S if max_s is None else max_s
     cap = mtime + cap_s
     until = min(mtime + KEEP_MAX_S if until is None else until, cap)      # no epoch on the first line: 48 h from mtime, whatever the cap
@@ -1228,7 +1249,7 @@ def is_lane_root(d):
 
 def ancestor_keep_refusal(t, now=None):
     """-> reason when a dir strictly above t and strictly below the lane dir (/srv/<scratch>/claude/<lane>) holds a valid marker.
-    COORD 12-16 (PR #37): the lane dir's own marker is NOT propagated.  keep_renew renews lane markers, so a lane marker would freeze a whole lane's space
+    Only EXPLICIT markers propagate (marker_is_explicit, COORD 12-16).  COORD 12-16 (PR #37): the lane dir's own marker is NOT propagated.  keep_renew renews lane markers, so a lane marker would freeze a whole lane's space
     for every cleaner; it keeps only its ot_sweep meaning (skip the lane, 7 days).  Entry-level and deeper markers propagate.
     A valid marker file is held by its own dir like any other file (a per-file bulk pass must not delete the marker first and then the tree it
     held); a hold is released by removing the marker by hand or by expiry.  The parent dir is read fresh, higher dirs through the per-directory cache.
@@ -1238,6 +1259,8 @@ def ancestor_keep_refusal(t, now=None):
     for n in range(len(parts) - 1, max(_lane_root_n(parts), 4), -1):
         d = "/".join(parts[:n])
         raw = _read_marker(os.path.join(d, KEEP_MARK)) if n == len(parts) - 1 else _cached_marker(d)
+        if not raw or not raw[2]:
+            continue                         # absent, or not explicit (bare / renewed-only / fleet auto marker): holds only its own dir
         r = _marker_reason(d, raw, now, where=" on %s" % d)
         if r:
             return r

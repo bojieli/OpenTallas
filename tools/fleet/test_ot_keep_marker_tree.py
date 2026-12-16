@@ -251,3 +251,44 @@ def test_scan_timeout_with_recent_rule_off_names_the_marker_scan(monkeypatch, tm
     monkeypatch.setattr(G.subprocess, "run", slow)
     why = refuse(rec) or ""
     assert "keep-marker scan did not finish" in why and "recent-write" not in why
+
+
+AUTO_NEW = "[FLEET keep_renew: new lane-root entry < 24 h, auto marker]"
+AUTO_CRIT = "[FLEET keep_renew: critical lane entry written < 24 h, no marker]"
+RENEWED = "[renewed by FLEET keep_renew]"
+
+
+def _mark_text(d, text):
+    (d / G.KEEP_MARK).write_text("%d %s\n" % (time.time() + 3600, text))
+
+
+def test_auto_and_bare_markers_hold_only_their_own_dir(monkeypatch, tmp_path):
+    """COORD 12-16 (KEEP-MARKER-AUDIT): keep_renew auto markers sit on every new entry; they must not hold trees against every cleaner"""
+    _env(monkeypatch)
+    texts = (AUTO_NEW, AUTO_NEW + " " + RENEWED, AUTO_CRIT + " " + RENEWED, "", RENEWED + " " + RENEWED,
+             "[FLEET R41 renewed expired marker] " + RENEWED)
+    for i, text in enumerate(texts):
+        G._KEEP_CACHE.clear()
+        lane, rec = _tree(tmp_path / ("t%d" % i))
+        _mark_text(rec, text)
+        _mark_text(rec / "sub", text)
+        assert "keep marker" in (refuse(rec) or ""), text                  # the exact target: as before this PR
+        assert refuse(rec / "6_final.odb") is None, text                    # not below it
+        assert refuse(rec / "sub" / "log.txt") is None, text
+        assert refuse(lane / "rec") is None, text                           # not above it
+
+
+def test_lane_written_marker_still_propagates_after_renewal(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark_text(rec, "COORD 12-16: landing re-check after PR #31 " + RENEWED + " " + RENEWED)
+    assert "keep marker" in (refuse(rec / "6_final.odb") or "")
+    assert "keep marker" in (refuse(lane / "rec") or "")
+
+
+def test_marker_tags_match_keep_renew():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "keep_renew.py")).read()
+    for tag in ("[renewed by FLEET keep_renew]", "[FLEET keep_renew: new lane-root entry", "[FLEET keep_renew: critical lane entry"):
+        assert tag in src, tag
+    assert not G.marker_is_explicit("1797000000 " + AUTO_NEW + " " + RENEWED)
+    assert G.marker_is_explicit("1797000000 keep core11 " + RENEWED)
