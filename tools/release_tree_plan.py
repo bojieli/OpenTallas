@@ -450,7 +450,10 @@ SCAN_ROOTS = '/srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-s
 # be given room without moving the counter's refresh.
 SCAN_WALK_S = int(os.environ.get('OT_SCAN_WALK_S') or 900)
 SCAN_READ_S = int(os.environ.get('OT_SCAN_READ_S') or 180)    # host-side cap on reading the records; a cut read -> OT_READ_RC=124 -> PARTIAL
-SCAN_SSH_S = int(os.environ.get('OT_SCAN_SSH_S') or (SCAN_WALK_S + SCAN_READ_S))   # + reading the records; count_hourly gives the whole refresh 25 min
+# The ssh budget must EXCEED walk + read, never equal it: the walk's own host-side cap is `timeout -k 10 900`, so a walk that
+# uses all of it would leave the read exactly 0 s of ssh budget and scan_host would raise TimeoutExpired again.  The 60 s is
+# ssh setup plus the stdout transfer of the record list.  (This is a deliberate +60 s on the old 1080 s default.)
+SCAN_SSH_S = int(os.environ.get('OT_SCAN_SSH_S') or (SCAN_WALK_S + SCAN_READ_S + 60))   # + reading the records; count_hourly gives the whole refresh 25 min
 # Directories never holding a sign-off record, by exact name.  epyc4 census 11-07: rtl, tools, arch and uarch of repo copies are
 # about 29 of 53 M directory entries; 0 of the 57,620 + 44,946 records in the 11-06 21:30 and 11-07 01:53 caches sit below any of
 # these names.  Not 'specs': physical/die_plan/s81/cores/legacy/specs/*/views holds records.  Check before adding a name.
