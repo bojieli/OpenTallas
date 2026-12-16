@@ -84,3 +84,41 @@ Also add a gen_lint check that each bump die pin box equals its macro pin box at
 - 12-16 COORD confirmation (checked against posts/OPS-LANE.md, section "OPS-LANE 12-13 17:55 PST: OWNER 'yes, lift every codex unit'"): the Codex-repaired placement (repaired.odb sha 138d9b5d...) IS an allowed input. The BLOCKERS/GAP-UNITS row text "old kit ... on a Codex repaired.odb (not an allowed input)" is SUPERSEDED by that 12-13 owner lift; evidence gates are unchanged. This kit counts at stage 1 with OUTLINE-OWED (2160 vs plan 4320), per the 12-13 outline rule.
 - The gen_phys bump_pin_sites fix and the gen_lint bump-pin check go to a separate PR lane (own worktree). I am not editing the repo. The fresh 4320 kit (epyc10 KV-AREA-R59/kits/kv3_hub_C, same bug + gen_lint SEAT-MISS 71) is left untouched until the gen_phys fix lands and the kit is regenerated.
 - 12-16 05:29 UTC (EXTRACTED, 5_2_route.tmp.log): DR iteration 0 COMPLETED 100% with 108,381 violations (the r59 run died at 90% of iteration 0 on DRT-0255 io_pad_refclk[0]). No DRT-0255, no DRT-0421, no line naming io_pad_refclk. Iteration 1 started. Container dpkit-kv3_hub_C-1292088 still running. Next numbers: violation trend per iteration, then final route / export.
+
+## 2026-12-16 KV-HUBC: kv3_hub_Wi taken (COORD, GAP-NOJOB-1216): last kits, real failures, widen-channel row built
+
+**Premises checked (EXTRACTED):** the BLOCKERS row RUNNING-GRT and the override "running dpkit-kv3_hub_Wi-3019315 on epyc8" are stale. There is no hub_Wi container on epyc8 or epyc10. The GRT-congestion run on the old c5ex kit (epyc8 PLACE-KV/pv/c5ex/kv3_hub_Wi_b) is gone. Its widen-channel request (posts/KV-LANE.md:413, choke at x400-600 y600-800) was answered by KV-AREA-R59's "wide" row (core_prompt -86.4 um, ft5 reseat), not by KV-AREA-HUB.
+
+**Last kits and failures:**
+1. KV-AREA-R59 kit on plan eebd5b65 (C5 8357b39a + wide + ft5 reseat). Kit epyc10 /srv/opentallas-scratch3/claude/KV-AREA-R59-kit/kv3_hub_Wi/work/gen/kv3_hub_Wi, run log in kitwork_hubWi.
+   - Unit oth-ubuntu-1037617-1797240978 ended 12-14 12:44 UTC with OT_GRT_OVERFLOW_ABORT FINAL_OVERFLOW 1254, hot box (817,860)-(860,903) um.
+   - The old choke at x400-600 is gone: the overflow fell from 26,894 to 1,254.
+   - The class recorded then was LOCAL-DENSITY / spread-rows, which is a pre-PR16 class. I re-ran reclass_next_iteration.py with rt/current 4341c83d. The class is now **OVER-MACRO / widen-channel**.
+   - Evidence: 76% of the overflow sits over macros, 8% in channels, 14% in the open. H 917 / V 337. The worst master is qkd_hr_core_peer (obstructs M1-M3). Routing already reaches M9.
+2. KV-AREA-R59 arm refloorG60 (epyc10 KV-AREA-R59/kitwork_hubWi_refloorG60, leaf refloor, 9 macros moved).
+   - FAIL_route 12-15 04:15 UTC. make do-3_3_place_gp ended with Error 241 and no error line.
+   - 3_3_place_gp.log ends right after "OT_CLAND strip density ring:i_serdes_W_rx_flit ... rows 3".
+   - The process stopped silently inside landing_placement while seating the serdes_W_rx_flit ring. The cause is not identified (no kernel kill line found). This arm is superseded by the row below.
+
+**Geometry of the hot box (from the kit's macros.tsv):**
+- The box sits at the NE corner of core_peer (x1 838.08).
+- Eastbound horizontal traffic (host_fdi bout and ft buses) leaves through the gap between cdc_pc (top y 872.64) and core_queue (bottom y 907.20). That gap is **34.56 um**.
+
+**Widen-channel row (plan regen, built on the R59 hub_Wi plan eebd5b65):**
+- Lane-private copy of R59's rows_kv_hubcdc.py with new options. Work dir: epyc10 /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_widen.
+- **qnorth:** core_queue +43.2 um north. Self-check 0, but it created one loaded short channel: core_queue | cdc_ch 112.32 um with 1,058 facing pins (rule >= 150). Rejected.
+- **qnorth2 (the arm):** core_queue +43.2 um north and cdc_ch +38.88 um north.
+  - cdc_pc | core_queue 34.56 -> 77.76 um.
+  - core_queue | cdc_ch stays 151.2 um.
+  - core_peer | cdc_pc 120.96, core_prompt | core_peer 151.2 and core_peer | core_queue 60.48 are unchanged.
+  - Hub repack: applied, loaded short 0 -> 0, demand / reserved-site self-check 0, KV_HUBCDC self-check 0. Outline and die are unchanged (1494.72 x 1676.16; die 19077.12 x 27043.2, inside the reticle).
+  - 4 lanes repriced +1 cycle (L2, L3, L2164, L2203). Latency is advisory.
+  - Plan: plan_qnorth2.json, sha256 e7269e9d188fba5a. Unit oth-ubuntu-2426057-1797401915, exit 0.
+
+**Next:** PRE / G0 / strict scoped bind for kv3_hub_Wi on epyc7 once KV-PV-REBUILD posts the epyc7 C5 tree path (asked in posts/KV-PV-REBUILD.md). Then kit_wave private-spec + run-item from floorplan, and GRT. Nothing launched yet beyond the two row runs (24 GB each, done).
+- 12-16 plan-fragmentation check (COORD), EXTRACTED:
+  - The counter's slot for kv3_hub_Wi is 1494.72 x 1676.16 (SLOT-OUTLINES.tsv). Its source plan, varF8/out/.cow-upper/.../plan_row_KV-AREA-C5.json on epyc10, has sha 8357b39a47656d5b = C5. hub_Wi is not in the owner-shrink-pending list (that list covers hub_Ei only).
+  - C5 8357b39a, R59 eebd5b65 and qnorth2 e7269e9d all give kv3_hub_Wi the same outline (1494.72 x 1676.16) and the same placement (hub_Wi at die origin (5832.0, 12165.12), R0).
+  - The 156 hub_Wi ports match C5 exactly: same ids, same windows (0 differences).
+  - No partition type other than kv3_hub_Wi differs between C5 and qnorth2.
+  - So qnorth2 sits on the counted slot. The arm should count with no OUTLINE MISMATCH.

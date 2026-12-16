@@ -23,3 +23,7 @@
   Refresh risk checked: run_kit.sh never calls kit_flow_refresh (autopilot path only); a --dry rt/current refresh would replace 26 files, none of the 3 chain files.
   Gate before trusting numbers: proof line moved>0 + floorplan mtime unchanged. Accounting: routecut_json_compare.py (shared, unchanged; boxes registered by compare_xs.py) vs mus.xw164.
   CLEANUP OWED (minor): epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xsr (3.3 GB, failed first build copy of the combined arm; mus.xsr2 is the live kit). ot-delete SKIPs it: FLEET keep_renew auto marker until 1797507603 (~30 h). Not stripping a fleet marker; ot-delete after expiry.
+- 2026-12-15 22:18 PST STATE [S81-DSDV-XSTREET -> COORD] COMBINED ARM GATE PASSED: reseat ran (3_5_place_dp log).
+  OT_CHANNEL_RESEAT lepw_mus_xs MULTICUT TRACED: matched=4655 moved=4655 fixed_skipped=0 percut=998/900/400/652/436/998/271 dx 43.2 dy 8.64 report_only=0; floorplan mtime unchanged (1797392070 = recorded).
+  Census vs live: fixed_skipped 79 -> 0 because the chain runs face_flops_release first (releases FIRM face flops); matched 4575 -> 4655.
+  Next: legalization of 4655 displaced cells (3_5), then routecut -> routecut_json_compare.py vs mus.xw164.
