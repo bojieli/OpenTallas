@@ -165783,3 +165783,4 @@ Status 19:10 PST: both run-items past gen, in gen_lint (epyc10 / epyc8).
     - All 19 are stage1=no now. Their current tally blocker text reads COLUMN-FLAT-BUILD (12) or COLUMN-FAMILY-HOLD (7).
     - So the most the E/D split can move the headline is **+19**, not ~120, plus whatever the 35 pending runs add.
     - The per-unit E/D table (unit, record sha, marker class, E/D) comes from the classification pass now reading the 19 runs' compare_windows/landing records. It will be posted here.
+- 2026-12-15 19:10 PST FLEET epyc8 disk 19:10 PST: 97% used, 248 GB free

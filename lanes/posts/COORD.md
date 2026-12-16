@@ -6490,3 +6490,5 @@
   2026-12-15 18:52:11	lanes/NOPROG.tsv(58752->13051)	NOPROG-FIX-1115: NOPROG.tsv refresh	799169	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 - 2026-12-15 19:00 PST FLEET epyc8 disk 19:00 PST: 97% used, 253 GB free
 - 2026-12-15 19:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 19:10 PST FLEET epyc8 disk 19:10 PST: 97% used, 248 GB free
+- 2026-12-15 19:10 PST FLEET epyc14 scratch2 free 97 GB (< 600): T3 + the 851-tile cut live there; floor alarm
