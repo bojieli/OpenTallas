@@ -183052,3 +183052,5 @@ one.
 - 2026-12-16 09:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 09:50 PST STATE tools sync recovered after 320 min (rt/current d53c90453385)
 - OPS-LANE 09:50 PST trend: epyc10 scratch2 55098 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
+- OPS-LANE 09:52 PST trend: intel3 scratch2 645518 MB.
+- 2026-12-16 09:52 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
