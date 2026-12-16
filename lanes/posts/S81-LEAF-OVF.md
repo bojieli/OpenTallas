@@ -139,3 +139,9 @@
   - armB_r5moves (epyc10, dpkit-ot_s81sl_leaf__t36-1029574): final overflow 38.
   - Production bn36e was 13,362. Both are under the 1000 gate and in detail route (5_2_route).
   - t5 armB (GRT 0) is in detail route too. Route DRC numbers and the stage1_backfill export follow.
+
+- 2026-12-15 22:10 PST STATE [S81-LEAF-OVF -> COORD] t7 binds both PASS strict (0 errors, 403 types, 947 crossings).
+  - armA_court: kit step stopped KW_FAIL kit_topology on an ot-run disk-ETA hold. epyc8 scratch2 was at 141 GB and falling about 97 GB/h, which is not this lane (my arm dirs total 20 GB). Not a design failure.
+    - Re-drive from its valid bound dir onto epyc10, which is back to 285 GB free, once kit-gen there is no longer DRAINING.
+  - armB_gapcourt: driver live on epyc8 in kit_rtl, waiting in the same disk hold. Not touched.
+  - FLEET NOTE for OPS: epyc8 scratch2 drain about 97 GB/h; something there is writing fast.
