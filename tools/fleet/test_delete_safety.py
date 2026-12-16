@@ -198,18 +198,37 @@ def test_fleet_merge_keeps_silent_hosts_forever(tmp_path):
     assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
 
 
-def test_fleet_merge_writes_a_dot_lane_dir_only_for_dot_lanes(tmp_path):
-    now = 1000000
-    (tmp_path / "hub.txt").write_text("# host hub %d docker=ok 0\n" % now + "\n".join([
-        "/srv/opentallas-scratch2/claude/MERGED-DRC", "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/j1",
-        "/srv/opentallas-scratch2/claude/MERGED-DRC/rec/j1/6_final.odb", "/srv/opentallas-scratch3/claude/MERGED-DRC",
-        "/srv/opentallas-scratch2/claude/QC-WAVE", "/srv/opentallas-scratch2/claude/MERGED-DRC-2"]) + "\n")
-    lines = F.merge(str(tmp_path), now=now)[0].split("\n")
-    assert "/srv/opentallas-scratch2/claude/MERGED-DRC/." in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC" not in lines
-    assert "/srv/opentallas-scratch3/claude/MERGED-DRC/." in lines
-    assert "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/j1" in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC/rec/j1/6_final.odb" in lines
-    assert "/srv/opentallas-scratch2/claude/QC-WAVE" in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC-2" in lines    # other lanes: whole tree
-    assert F.lane_dot("/srv/opentallas-scratch2/claude/MERGED-DRC/out") == "/srv/opentallas-scratch2/claude/MERGED-DRC/out"
+def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes():
+    assert F.DOT_LANES == ("MERGED-DRC",) and repr(F.DOT_LANES) in F.EXPORT_PY
+    # unique lane names: the export reads this machine's real /proc, where real clients may name the real lanes
+    src = F.EXPORT_PY.replace("DOT = %r" % (F.DOT_LANES,), "DOT = ('ZZT-DOT',)")
+    L = "/srv/opentallas-scratch2/claude/ZZT-DOT"
+    sleep = [sys.executable, "-c", "import time; time.sleep(60)"]
+
+    def export(*argvs):
+        procs = [subprocess.Popen(sleep + a) for a in argvs]
+        try:
+            for p in procs:                                                           # every client visible in /proc before the export reads it
+                for _ in range(100):
+                    try:
+                        if b"ZZT-" in open("/proc/%d/cmdline" % p.pid, "rb").read():
+                            break
+                    except OSError:
+                        pass
+                    time.sleep(0.05)
+            return subprocess.run([sys.executable, "-I", "-"], input=src, capture_output=True, text=True, timeout=300).stdout.split("\n")
+        finally:
+            for p in procs:
+                p.kill()
+    lines = export(["ot-run", "--dir", L, "--", "rec", "--odb", L + "/rec/j1/6_final.odb", "--out", L + "/out/drc/j1"],
+                   ["ot-run", "--dir", "/srv/opentallas-scratch3/claude/ZZT-DOT/"],
+                   ["ot-run", "--dir", "/srv/opentallas-scratch2/claude/ZZT-OTHER", "/srv/opentallas-scratch2/claude/ZZT-DOT-2"])
+    assert L + "/." in lines and L not in lines                                       # ot-run client: the lane dir only
+    assert "/srv/opentallas-scratch3/claude/ZZT-DOT/." in lines
+    assert L + "/out/drc/j1" in lines and L + "/rec/j1/6_final.odb" in lines            # its own job paths, as before
+    assert "/srv/opentallas-scratch2/claude/ZZT-OTHER" in lines and "/srv/opentallas-scratch2/claude/ZZT-DOT-2" in lines    # other lanes: whole tree
+    lines = export(["ot-fleet-hold", L])                                               # a deliberate hold of the lane dir stays a whole-tree hold
+    assert L in lines and L + "/." not in lines
 
 
 def test_dot_lane_dir_keeps_the_lane_and_named_jobs_frees_idle_children(monkeypatch, tmp_path):
