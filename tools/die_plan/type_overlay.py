@@ -6,7 +6,7 @@ a regenerated kit for every type.  The bound RTL (bind root, sidecars) of the di
 the type's physical kit is regenerated from the bound plan + this overlay and launched through the full flow.
 
     python3 -I tools/die_plan/type_overlay.py diff  BASE_PLAN NEW_PLAN --type T --out OVERLAY.json
-    python3 -I tools/die_plan/type_overlay.py check BASE_PLAN OVERLAY.json [--g0-full]
+    python3 -I tools/die_plan/type_overlay.py check BASE_PLAN OVERLAY.json [--g0-full] [--asbuilt ASBUILT.json]
     python3 -I tools/die_plan/type_overlay.py apply BASE_PLAN OVERLAY.json --out OVERLAID_PLAN.json
     python3 -I tools/die_plan/gen.py phys BASE_PLAN --types T --type-overlay OVERLAY.json --kit-rtl T=... --out DIR
 
@@ -36,6 +36,10 @@ relay SITES).  bind.py / gen_rtl.py read hard_cores[].origin_um in one place (th
 wavefront tap nearest the core centre) and reset_tree.for_type reads core boxes as obstacles; `rtl_projection` therefore
 re-derives the type's reset tree (structure with coordinates stripped, plus every gate-tap choice), clock tap names and
 core tap names for the base and the overlaid plan and REJECTS the overlay unless they are identical: EQ by construction.
+BIND-OWNED (1216): an overlay that changes kit_topology.native_contract(type) (stations the strict bind places, i.e.
+asbuilt.internal_stations_types OUT buses, clock landing, straps, leaf reset rules) is not an overlay: exit 3,
+"TYPE_OVERLAY NEEDS RE-BIND".  Pass --asbuilt (the die's manifest) so the bind's own selection is known; without it the
+plan's inline asbuilt (if any) is used.
 CORE-SHAPE FREEZE (COORD 11-11): cores move/rotate only, no outline changes.  Outline, buses/ports, partitions, die ports, lanes, latency, clock/reset declarations, other types: always REJECTED.
 """
 import argparse
@@ -82,6 +86,29 @@ class OverlayError(Exception):
     def __init__(self, errors):
         self.errors = [errors] if isinstance(errors, str) else list(errors)
         super().__init__("type overlay rejected:\n  " + "\n  ".join(self.errors[:30]))
+
+
+class NeedsRebind(OverlayError):
+    """The overlay moves an element the strict bind places (kit_topology.native_contract of the type differs): not an overlay."""
+
+
+def bind_owned_errors(base, new, tn, plan_path=None, asbuilt=None):
+    """[] when the type's native bind contract (kit_topology.native_contract, the very fingerprint prepare_stations compares
+    against the full native plan, hence what bind_matches / KIT_TOPOLOGY_CONTEXT enforce) is identical for the bound plan and
+    the overlaid plan; else one line naming what moved.  Raises on a context the contract cannot be computed in (the caller
+    records the check as skipped)."""
+    import kit_topology as KT
+    a = KT.native_contract(base, asbuilt, plan_path)["types"][tn]
+    b = KT.native_contract(new, asbuilt, plan_path)["types"][tn]
+    if a == b:
+        return []
+    t0, t1 = base["partition_types"][tn], new["partition_types"][tn]
+    moved = [f"internal_stations[{i}] conn={r0.get('conn')!r}" for i, (r0, r1) in enumerate(zip(
+        t0.get("internal_stations") or [], t1.get("internal_stations") or [])) if r0 != r1]
+    return ["NEEDS RE-BIND: the overlay changes what the strict bind places for type " + tn
+            + (" (" + ", ".join(moved) + ")" if moved else "") + "; kit_topology native contract "
+            + a[:12] + " -> " + b[:12] + " (kit_topology would refuse it as 'selected topology differs from full native plan'); "
+            "re-bind the die instead of overlaying"]
 
 
 def load_json(path):
@@ -761,7 +788,7 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
     return errs
 
 
-def apply_validated(raw, ov, g0_full=False, plan_path=None):
+def apply_validated(raw, ov, g0_full=False, plan_path=None, asbuilt=None):
     """(overlaid plan, receipt).  The single entry point of gen_phys --type-overlay and the CLI."""
     new = apply_overlay(raw, ov)
     tn = ov["type"]
@@ -769,6 +796,13 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
     errs = validate_overlay(raw, new, tn, g0_full, plan_path, skipped, drift, inherited)
     if errs:
         raise OverlayError(errs)
+    try:
+        owned = bind_owned_errors(raw, new, tn, plan_path, asbuilt)
+    except Exception as exc:
+        owned = []
+        _skip(skipped, "bind_owned", f"{type(exc).__name__}: {exc}")
+    if owned:
+        raise NeedsRebind(owned)
     changed = {k: sorted(ov[k]) for k in ("hard_cores", "contents", "internal_stations", "type_positions") if ov.get(k)}
     if "ft_polarity_sites" in ov:
         changed["ft_polarity_sites"] = sorted(row[0] for row in ov["ft_polarity_sites"]["sites"])
@@ -778,7 +812,7 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
         changed["place_regions"] = sorted(r.get("name", "?") for r in ov["place_regions"])
     rec = {"format": FORMAT, "type": tn, "base_plan_sha256": plan_sha(raw), "overlaid_plan_sha256": plan_sha(new),
            "changed": changed, "checks": [c for c in ("allowlist", "schema(type-scoped)", "rtl_projection", "collector_reach",
-                                                  "seam_hop", "g0_full" if g0_full else "g0_subset")
+                                                  "seam_hop", "bind_owned", "g0_full" if g0_full else "g0_subset")
                                           if c not in {x["check"] for x in skipped}],
            "skipped_checks": skipped, "g0_metric_drift": drift}
     if inherited:               # absent on a clean plan: its receipt stays byte-identical
@@ -869,6 +903,7 @@ def main(argv=None):
         c.add_argument("base")
         c.add_argument("overlay")
         c.add_argument("--g0-full", action="store_true")
+        c.add_argument("--asbuilt", help="the die's asbuilt manifest (the bind's own context: which stations the strict bind owns)")
         if n == "apply":
             c.add_argument("--out", required=True)
             c.add_argument("--prepared-receipt", help="record kit-wave reuse of this validated application")
@@ -888,15 +923,18 @@ def main(argv=None):
             # Match gen's plan-addressed reset cap during the checked preparation.
             import cbc_rules
             with cbc_rules.bound_reset_hop_cap(cbc_rules.plan_reset_hop_cap(a.base)):
-                new, rec = apply_validated(base, ov, a.g0_full, plan_path=a.base)
+                new, rec = apply_validated(base, ov, a.g0_full, plan_path=a.base, asbuilt=a.asbuilt)
         else:
-            new, rec = apply_validated(base, ov, a.g0_full, plan_path=a.base)
+            new, rec = apply_validated(base, ov, a.g0_full, plan_path=a.base, asbuilt=a.asbuilt)
         if a.cmd == "apply":
             Path(a.out).write_text(json.dumps(new, indent=1) + "\n")
             if prepare and _write_preparation(prepare, before, a.base, a.overlay, a.out, rec):
                 print("TYPE_OVERLAY PREPARED")
         print("TYPE_OVERLAY OK", json.dumps(rec))
         return 0
+    except NeedsRebind as e:
+        print("TYPE_OVERLAY NEEDS RE-BIND\n  " + "\n  ".join(e.errors))
+        return 3
     except OverlayError as e:
         print(e)
         return 2

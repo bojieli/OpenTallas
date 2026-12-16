@@ -617,3 +617,33 @@ def test_pg_halo_diff_path_guards(plan):
     del gone["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"]
     with pytest.raises(TO.OverlayError, match="removed"):
         TO.overlay_from_plans(new, gone, "mid")
+
+
+# BIND-OWNED-1216: stations the strict bind places (asbuilt.internal_stations_types, OUT bus) are in kit_topology's native
+# contract; moving one is a re-bind, not an overlay.  A KIT-owned station (type not selected) still overlays.
+def _station_plan(plan, tmp_path, owned):
+    plan["partition_types"]["mid"]["internal_stations"] = [dict(conn="bus:cfg_o", from_um=[10.0, 10.0], to_um=[100.0, 10.0],
+                                                                regs_um=[[40.0, 10.0], [70.0, 10.0]])]
+    ab = tmp_path / "asbuilt.json"
+    ab.write_text(json.dumps({"internal_stations_types": ["mid"] if owned else []}))
+    return str(ab)
+
+
+STN_OV = {"format": TO.FORMAT, "type": "mid", "internal_stations": {"0": {"regs_um": [[50.0, 12.0], [80.0, 12.0]]}}}
+
+
+def test_bind_owned_station_move_needs_rebind(plan, capsys, tmp_path):
+    ab = _station_plan(plan, tmp_path, True)
+    with pytest.raises(TO.NeedsRebind, match="NEEDS RE-BIND.*internal_stations\\[0\\] conn='bus:cfg_o'"):
+        TO.apply_validated(plan, STN_OV, asbuilt=ab)
+    p, o = tmp_path / "p.json", tmp_path / "o.json"
+    p.write_text(json.dumps(plan))
+    o.write_text(json.dumps(STN_OV))
+    assert TO.main(["check", str(p), str(o), "--asbuilt", ab]) == 3
+    assert "TYPE_OVERLAY NEEDS RE-BIND" in capsys.readouterr().out
+
+
+def test_kit_owned_station_move_still_overlays(plan, tmp_path):
+    ab = _station_plan(plan, tmp_path, False)
+    new, rec = TO.apply_validated(plan, STN_OV, asbuilt=ab)
+    assert "bind_owned" in rec["checks"] and new["partition_types"]["mid"]["internal_stations"][0]["regs_um"][0] == [50.0, 12.0]
