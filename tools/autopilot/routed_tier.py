@@ -646,7 +646,7 @@ def column_deck_classes(lanes):
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
     held, marked, runs, incomplete = {}, {}, defaultdict(set), []
-    first_incomplete, mark_at, last_open = defaultdict(dict), defaultdict(list), {}   # row indexes (file order = time order)
+    pending, mark_at, last_open = defaultdict(dict), defaultdict(list), {}   # row indexes (file order = time order)
     for i, f in enumerate(sidecar(lanes / "COLUMN-DECK.tsv", 2)):
         f = [f[0].strip().lower()] + f[1:]
         if not HEX64.match(f[0]):
@@ -660,20 +660,22 @@ def column_deck_classes(lanes):
         elif cls == "MARK":
             marked.setdefault(f[0], why)
             runs[f[0]].add(_deck_run(note))
-            mark_at[f[0]].append((i, _deck_run(note)))
+            # a MARK that completes a pending INCOMPLETE row of the same deck run is dated by it and CONSUMES it (review of #39): a later
+            # genuine re-run with the same marker counts is dated by itself
+            mark_at[f[0]].append(pending[f[0]].pop(_deck_run(note), i))
         elif cls == "INCOMPLETE":
-            first_incomplete[f[0]].setdefault(_deck_run(note), i)
+            pending[f[0]].setdefault(_deck_run(note), i)     # the earliest incomplete row since the last mark of the same run
             incomplete.append((f[0], _deck_run(note), why))
     for sha, run, why in incomplete:
         if run not in runs[sha]:
             held.setdefault(sha, why)
     # follow-up to PR 29 (review row d): the provisional OPEN carve-out (COORD R36 12-10) is unchanged for unmarked databases and for rows
     # older than the mark.  A provisional OPEN row NEWER than the newest mark holds: a later landing run found an open pin against the
-    # mark's clean landing.  A MARK row that only completes an INCOMPLETE row of the same deck run is dated by that INCOMPLETE row (it
-    # restates the older run); any other MARK row is dated by itself, so a fresh clean landing written after the OPEN row clears it.
+    # mark's clean landing.  A MARK row that completes a pending INCOMPLETE row of the same deck run is dated by that INCOMPLETE row (it
+    # restates the older run) and consumes it; any other MARK row is dated by itself, so a fresh clean landing written after the OPEN row clears it.
     # File order is time order: COLUMN-DECK.tsv is append-only and coord-commit.sh replays a concurrent append on top of upstream.
     for sha in marked:
-        newest = max(min(i, first_incomplete[sha].get(run, i)) for i, run in mark_at[sha])
+        newest = max(mark_at[sha])
         if sha in last_open and last_open[sha] > newest:
             held.setdefault(sha, "provisional landing OPEN row newer than the spacing-only deck mark")
     return held, {k: v for k, v in marked.items() if k not in held}

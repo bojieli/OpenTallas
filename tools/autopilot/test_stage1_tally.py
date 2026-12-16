@@ -741,7 +741,11 @@ def test_a_newer_provisional_open_row_after_a_mark_holds(tmp_path):
             # code review of #39: a MARK that only completes an INCOMPLETE row of the same deck run is that older run: a newer OPEN holds
             ([(a, "FAIL", SPACING_NO_LANDING), (a, "OPEN", prov), (a, "FAIL", SPACING)], "", "held"),
             # ... while a fresh clean landing written after the OPEN row (same deck markers, new MARK row) clears it again
-            ([(a, "FAIL", SPACING), (a, "OPEN", prov), (a, "FAIL", SPACING + " rerun")], "", "marked")):
+            ([(a, "FAIL", SPACING), (a, "OPEN", prov), (a, "FAIL", SPACING + " rerun")], "", "marked"),
+            # review of #39 round 2: the incomplete row dates only the mark that completes it; a later genuine re-run with the same marker
+            # counts is dated by itself and clears the hold
+            ([(a, "FAIL", SPACING_NO_LANDING), (a, "FAIL", SPACING), (a, "OPEN", prov), (a, "FAIL", SPACING + " rerun")], "", "marked"),
+            ([(a, "FAIL", SPACING_NO_LANDING), (a, "FAIL", SPACING), (a, "OPEN", prov)], "", "held")):
         (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text(wd and wd + "\twrong core build\n")
         held, marked = _deck(tmp_path, rows)
         assert ("held" if a in held else "marked" if a in marked else "none") == want, rows
