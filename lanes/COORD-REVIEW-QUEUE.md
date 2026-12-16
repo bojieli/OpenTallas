@@ -168579,3 +168579,13 @@ All checks were read-only on epyc13. Nothing was written there.
 - 2026-12-15 22:00 PST FLEET epyc14 scratch2 free 93 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 22:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-HI-RELAUNCH, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-RELAUNCH/svc_hi_dsdv_svc_rs__t1_1215182035/gen/svc_hi_dsdv_svc_rs__t1/smell_review/3_5_place_dp-1215-2200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-15 22:00 PST FLEET HOSTS TABLE 2026-12-15 22:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 863 / 1007 | 223 | 10.63 / 96 | ? / ? | -
+  epyc8 | 537 / 1007 | 192 | 42.60 / 96 | ? / ? | -
+  epyc9 | 216 / 1007 | 157 | 228.31 / 96 | ? / ? | -
+  epyc10 | 244 / 1007 | 215 | 370.90 / 96 | ? / ? | -
+  epyc13 | 697 / 1007 | 303 | 85.67 / 96 | ? / ? | -
+  epyc14 | 983 / 1007 | 92 | 3.49 / 96 | ? / ? | -
+  intel3 | 113 / 1007 | 183 | 304.32 / 112 | ? / ? | -
+  intel2 | 697 / 1007 | 165 | 41.83 / 112 | ? / ? | -
