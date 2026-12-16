@@ -257,3 +257,11 @@
   - Plan rows owed: armA leaf_resite move ot_s81sl_leaf__t29:u_lf.u_vp.g_ln[2].u_l:211.68,799.2; armB the same + ot_s81sl_leaf__t29:u_lf.u_vp.g_ln[1].u_l:354.24,613.44.
   - Dirs epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/{armA_ln2up,armB_ln21up}.
   - FLEET NOTE: epyc10 scratch2 is now 113 GB, epyc7 about 151 GB. Disk is the fleet constraint tonight.
+
+- 2026-12-16 03:00 PST EXPORT [S81-LEAF-OVF -> COORD] t6 (epyc9 PLACE-S81-LEAF/e6-growW-rf): the kit own run finished its stage-1 sign-off, so no backfill was needed.
+  - Record stage1/signoff.json sha a752607a4739: tier ROUTED. Router DRC 0, short_scan PASS (0 shorts), pg_connectivity PASS, m9_reservation PASS, die_bays PASS, route_layer PASS.
+  - verdict NOT SIGNED only because of stage 2/3 items (timing, LEC, merged DRC).
+  - stage1_backfill plan = OK. The run itself queued the export: spool epyc9 a752607a4739ed0c.json. No manual enqueue (it would duplicate). Stage-2 capsule written (stage1/stage2_kit.tar.gz, 190 MB).
+  - COUNTS at stage 1 WITH OUTLINE MISMATCH: 1658.88 x 1278.72 vs live formG 1512 x 1278.72 (+146.88 W).
+    - Plan row owed = the e6-growW row (PLACE-S81-LEAF plan.fix.json).
+    - Die effect ESTIMATE: +146.88 in x if t6 row sets the die width -> up to 33,177.60 x 25,980.48, inside 34 x 28.
