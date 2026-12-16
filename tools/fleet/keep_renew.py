@@ -50,6 +50,43 @@ def renew(m, txt):
     open(tmp, "w").write(("%d %s %s\n" % (new, rest[:200], RENEW_TAG)) if rest else ("%d %s\n" % (new, RENEW_TAG)))
     os.replace(tmp, m)
 
+# FLEET 12-16 (merged-DRC queue roots): MERGED-DRC*/out and MERGED-DRC-2/mdrc are queue roots that always have a live run writing, so an entry marker on one was
+# renewed for ever (and, once it carried lane text, held every finished run's mgd/ below it).  keep_renew no longer renews or adds a marker on a queue
+# root: it marks the RUN dirs (children of the root, or of root/drc) individually, only while the run is live.  A run is finished when its
+# record.json says PASS / FAIL / ERROR; a missing / unreadable / other record is live (fail closed: marked).
+MDRC_ROOT_ENTRIES = ("out", "mdrc")
+FINAL_VERDICTS = ("PASS", "FAIL", "ERROR")
+
+def is_mdrc_root(lane, e):
+    return lane.startswith("MERGED-DRC") and e in MDRC_ROOT_ENTRIES
+
+def run_finished(d):
+    try:
+        rec = json.load(open(os.path.join(d, "record.json")))
+        return isinstance(rec, dict) and rec.get("verdict") in FINAL_VERDICTS
+    except (OSError, ValueError):
+        return False
+
+def mdrc_runs(root):
+    sub = os.path.join(root, "drc")
+    base = sub if os.path.isdir(sub) and not os.path.islink(sub) else root
+    try: names = sorted(os.listdir(base))
+    except OSError: return []
+    return [os.path.join(base, n) for n in names if os.path.isdir(os.path.join(base, n)) and not os.path.islink(os.path.join(base, n)) and not (base == root and n == "drc")]
+
+def entry_is_new(d):
+    """True when something INSIDE the entry dir (not the dir's own times) was written in the last 24 h.  The dir's own mtime moves when a marker is
+    removed or rewritten there (COORD 12-16: a removed marker made the entry look new and keep_renew re-marked it at once); a really new entry has
+    new content, and a copied-in tree carries a copy ctime."""
+    try:
+        for f in os.listdir(d):
+            if f.startswith(".ot-keep-until"): continue
+            try:
+                if now - written_at(os.lstat(os.path.join(d, f))) < 24 * 3600: return True
+            except OSError: pass
+    except OSError: pass
+    return False
+
 def has_valid(d):
     m = os.path.join(d, ".ot-keep-until")
     return os.path.isfile(m) and classify(m)[0] in ("ok", "ahead>48h(capped by mtime)", "expiring<%gh" % WARN_H)
@@ -118,7 +155,14 @@ def recently_written(d, may_cache=True):
 for lane in sorted(os.listdir(ROOT)):
     lp = os.path.join(ROOT, lane)
     if not os.path.isdir(lp) or os.path.islink(lp): continue
-    cands = [lp] + [os.path.join(lp, e) for e in sorted(os.listdir(lp)) if os.path.isdir(os.path.join(lp, e)) and not os.path.islink(os.path.join(lp, e)) and (lane + "/" + e) not in SKIP_ENTRIES]
+    cands = [lp]
+    live_runs = set()
+    for e in sorted(os.listdir(lp)):
+        ep = os.path.join(lp, e)
+        if not os.path.isdir(ep) or os.path.islink(ep) or (lane + "/" + e) in SKIP_ENTRIES: continue
+        if is_mdrc_root(lane, e):
+            lv = [r for r in mdrc_runs(ep) if not run_finished(r)]; live_runs.update(lv); cands += lv      # the root gets no marker; a finished run none
+        else: cands.append(ep)
     lane_ok = has_valid(lp)
     for d in cands:
         m = os.path.join(d, ".ot-keep-until")
@@ -131,11 +175,17 @@ for lane in sorted(os.listdir(ROOT)):
                         d == lp or recently_written(d, may_cache=marker_left_s(m) > CACHE_S) is not False):
                     try: renew(m, txt); fixed += 1
                     except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
-        elif d != lp and not lane_ok and lane not in INFRA and NEWDIR and (now - max(os.stat(d).st_mtime, os.stat(d).st_ctime)) < 24 * 3600:
+        elif d != lp and not lane_ok and lane not in INFRA and d not in live_runs and NEWDIR and entry_is_new(d):
             rows.append((host, os.path.relpath(d, ROOT), "NEWDIR-NO-MARKER"))
             if APPLY:
                 try:
                     open(m, "w").write("%d [FLEET keep_renew: new lane-root entry < 24 h, auto marker]\n" % int(now + 30 * 3600)); added += 1
+                except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
+        elif d in live_runs and recently_written(d) is not False:      # a live merged-DRC run (no final record): marked while it is written ("cannot tell" = marked)
+            rows.append((host, os.path.relpath(d, ROOT), "MDRC-RUN-NO-MARKER"))
+            if APPLY:
+                try:
+                    open(m, "w").write("%d [FLEET keep_renew: live merged-DRC run, auto marker]\n" % new); added += 1
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
         elif d != lp and lane in CRIT and not lane_ok and recently_written(d) is True:
             rows.append((host, os.path.relpath(d, ROOT), "CRIT-NO-MARKER"))
