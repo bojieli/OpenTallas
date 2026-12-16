@@ -1576,3 +1576,4 @@
 2026-12-15 20:50 run 1215205055-558fec44	S81	col_h9_r0_p1__t1__pv697f40c9	stage1 no signed no	stage1 yes signed no	new record / database 83bc475c5f82
 2026-12-15 20:50 run 1215205055-558fec44	S81	col_h9_r0_p5__t1__pv5c8f2166	stage1 no signed no	stage1 yes signed no	new record / database ba02a68a535b
 2026-12-15 21:11 run 1215211139-19c4161b	QC	qfd_dv_s8_crh_rp1	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database a6f9421e0a6d
+2026-12-15 21:21 run 1215212118-bd2d2eab	KV	kv3_pv_v6e	stage1 no signed no	stage1 yes signed no	new record / database a3f5cc6b8cf6

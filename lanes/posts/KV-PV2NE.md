@@ -33,3 +33,16 @@
     Reading: the pile is not generic to the pv family. v2ne has 2296 NDR pairs where its siblings have 6-196, under the same CTS_ARGS and tap settings, so it comes from this kit's own CTS tree (136 taps, 51,915 clock nets).
     Detector: epyc10 / epyc7 / epyc8:/srv/opentallas-scratch2/claude/KV-PV2NE/probe/census.tcl (read_db + count only).
   INCIDENT (mine, fixed): one census input path did not exist on epyc7 (my list mixed hosts), and docker -v created an empty root-owned directory at epyc7:KV-PVPC/sibF8e8/kv3_pv_v5ne/.../base/4_cts.odb. Removed with ot-delete (manifest 2026-12-16/042521-ot-delete-...4_cts.odb.jsonl.gz). No other path was created (the 7 other missing paths checked: none exist).
+- 2026-12-15 21:20 PST KV-PV2NE RUN 2 RESULT + answer for the #35 lane
+  RUN 2 stopped the same way as run 1: OT_GRT_OVERFLOW_ABORT FINAL_OVERFLOW on the CLOCK-ONLY table (7123 >= 1000), rc 143 -> 21, before phase 2 routed a single signal net. GRT-0229 stayed gone (2nd time).
+  WHY MY IN-KIT FIX DID NOT APPLY: the admission-bundle flow refresh at stage start (flow_refresh.jsonl 04:26:25 UTC, bundle 2bc822a9a7b929f7c88f) replaced K/failfast_rules.py with main's copy. That copy has no clock-first handling. So a kit-local watchdog patch does not survive a resume; only a fix on main / rt (PR #35) will.
+  ANSWER (clock-pass overflow vs layer assignment): it does NOT clear after layer assignment. The layer-assignment (3D) step is where it appears. The 2D clock routes are almost clean:
+    run 1: 2D clock report 6 edges (total 6), but the GRT-0096 3D table after layer assignment = 2762 (M5 1331, M7 1422; max 4 H / 8 V).
+    run 2: 2D report 38 edges (total 38), 3D table = 7123 (M5 5385, M7 1703, M6 30, M8 5; max 4 H / 9 V).
+    NDR dropped by GRT (GRT-0273): 413 nets in run 1, 305 in run 2.
+  So the clock-only 3D overflow is a vertical layer-assignment shortfall on M5/M7 for the clock (NDR) nets, not 2D congestion. Under a FINAL gate on the clock table (#35's labelled gate), v2ne would stop at 7123.
+  Reading for the fix: run 2's bounded multi-pass spread (67,570 cells moved) made the clock 3D overflow worse than run 1's (7123 vs 2762), though both clear GRT-0229. Candidate next arms, to be measured, not yet launched:
+    (a) M9 grant for v2ne (owner-authorized for failed types; adds vertical capacity where M5/M7 are short; class V-STARVED already names it);
+    (b) the run-1 spread (single pass, peak 5);
+    (c) a relaxed FINAL gate on the clock-only table, so the signal pass runs and gives the real overflow.
+  HOLD: no relaunch until #35 lands on rt/current. With today's main watchdog every resume of this kit stops on the clock-only table. Kit state: CTS checkpoint intact, both spread versions kept in KV-PV2NE/.

@@ -1,4 +1,4 @@
-# 2026-12-15 21:13 tools/autopilot/stage1_tally.py
+# 2026-12-15 21:21 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -791,7 +791,7 @@ KV	kv3_pv_v5e	type	no		no					route	UNCENSUSED/HELD	KV-PV
 KV	kv3_pv_v5n	type	no		no					grt	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v5ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v6	type	no		no					place	DEAD-AGAIN-0137UTC-LATCH-TABLE-KV-LANE	KV-PV																		
-KV	kv3_pv_v6e	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v6e	type	yes	EVIDENCE	no		67162aa550f2d693110bf2088baf6a9982751d9a90c30938556bcfcf7d9db999	a3f5cc6b8cf6be3d539ac4969a507407429d104089714e57d4e62529d691a553	36.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 36							
 KV	kv3_pv_v6n	type	yes	EVIDENCE	no		dd8074e63b67b9e13a7e247d0ec983486e86580ce52ba91fc436823ea6215a87	999661e59eef2733ba8a29d1200f01772d32c8c6a1e6dc30fb2b223fd18731cf	75.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 75							
 KV	kv3_pv_v6ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v7	type	yes	EVIDENCE	no		0c9ae633ca785d25326494fd601cac0e7a610b97aa124eb1ff2b7f053e982160	7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	37.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 37							

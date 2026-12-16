@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-15 21:12 PST
+# AUTOLOOP dry list 2026-12-15 21:22 PST
 # SETUP rows 88 measured (+57 left out: setup not measured 57) | HELD-REDESIGN 84, NOT-AUTO 3, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 2, S81 1; held for redesign: KV 30, S81 54
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -88,5 +88,5 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t7	cts	-369.9	intel3	s81_leaf	S81-LEAF-ERR (lan
 HELD-REDESIGN	S81	dsdv_slice_c3x_C__t1	cts	-704.5	intel2	s81_dsdv	S81-DSDV (lane silent)	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-DSDV/seed/dsdv_slice_c3x_C__t1/gen/dsdv_slice_c3x_C__t1
 HELD-REDESIGN	S81	ot_s81sl_leaf__t29	cts	-843.3	epyc9	s81_leaf	S81-LEAF-ERR (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf1/F/kit
 HELD-REDESIGN	S81	ot_s81sl_leaf__t8	cts	-866.8	intel3	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/leaf2/mergeIK/kit
-HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t5_att	cts	-2590.7	epyc13	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/t5att-dens35-1214/gen/svc_hi_dsdv_svc_rs__t5_att
+HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t5_att	cts	-2590.7	epyc13	s81_svc	S81-SVC (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 1_2_yosys /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/t5att_s13/gen/svc_hi_dsdv_svc_rs__t5_att	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/t5att-dens35-1214/gen/svc_hi_dsdv_svc_rs__t5_att
 HELD-REDESIGN	KV	kv3_hub_Eo	place	-1318.9	epyc10	kv	KV-AREA (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-AREA-R59/kitwork_kv3_hub_Eo/gen/kv3_hub_Eo

@@ -110,3 +110,12 @@ ACTION:
 - Check, PR #20 die_bays.tcl + the kit io.tcl on that floorplan: rc 0, 3756/3756 die_clock rows reserved, 0 skipped. Lists are read only at kit gen; counted hd_tile dbs are untouched. No kit face patch.
 - Needs DIE-ASSEMBLY: confirm the new position is free over the roster hd_tile db it places die clock cells into. I could not reach the counted a406e9d44d81 db (intel1 / AGIdock only).
 - KV runs (epyc10, both containers up): cl23f6a148 in 3_5 detail place (the GRT-0183 line in 5_1_grt.log is the old 12-14 log; the new GRT has not run yet); r8b421e514 in 4_1 CTS.
+
+## KV-PC-STUCK 2026-12-15 ~22:00 PST - PR #20 r4 items done, head 6cce03b8ca4
+- (1) arst_n and start_i are no longer in the die-clock landing exclusion; a die clock spot on either fails the stage. Clock taps (clk, clk_t<N>, core taps, fclk_in_*) are still excluded.
+- (2) New test test_a_clock_tap_pin_still_pushes_a_bay_away: a clock-tap-named pin still pushes the lattice bay away (fails when ot_add is moved after the tap continue). The arst_n/start_i cases fail without the exclusion.
+- die_bays 59/59 pass.
+- Six-kit re-run (/tmp/kvpc-r3/run4.log): hd_host_e, hd_mesh_e, hd_spn_eshim_rx, hd_turn_a and hd_turn_b PASS. hd_tile fails only on strap_row0[16] with the OLD list. No spot sits on arst_n or start_i.
+- Re-site status: PR #45 (hd_tile.tsv row 7 off strap_row0[16]; checked PASS 3756/3756 with PR #20) is OPEN and MERGEABLE, not merged. Merge #45 before or together with #20.
+- hd_tile rebuild: no hd_tile container on any of the 8 hosts; GAP-UNITS has no open hd_tile row (TALLY stage1 yes). I cannot see whether a HEAD lane plans one.
+- KV runs: both in 4_1 CTS on epyc10, containers up.
