@@ -88,28 +88,26 @@ def report_dir(kit, log):
     return kit.joinpath("run", "reports", *rel[2:-1])
 
 
-STDCELL_LEF = re.compile(r"(^|/)(asap7sc\w*|sky130_fd_sc\w*|Nangate\w*|gf180mcu_fd_sc\w*|\w*tech\w*)[^/]*\.lef\)?$", re.I)
-VAR_ONLY = re.compile(r"^\$[({][A-Za-z_]\w*[)}]$")      # $(MACRO_LEFS): cannot be resolved here, so it may hold macros
+_FF = None
+
+
+def _ff():
+    """the repository's own failfast_rules (the kit-side macro evidence lives there; --rules may name an older copy without it)"""
+    global _FF
+    if _FF is None:
+        _FF = load_rules(DEFAULT)
+    return _FF
 
 
 def config_lefs(kit):
-    """ADDITIONAL_LEFS tokens of config.mk that may be macro LEFs (continued lines, `override`, $(wildcard ...lef), bare $(VAR) read;
-    standard-cell and tech LEFs left out by name wherever they live -- a platform fakeram LEF is a macro)"""
+    """ADDITIONAL_LEFS tokens of config.mk that may be macro LEFs (failfast_rules.config_macro_lefs)"""
     cfg = kit / "config.mk"
-    if not cfg.is_file():
-        return []
-    text = re.sub(r"\\\n", " ", cfg.read_text(errors="replace"))
-    out = []
-    for m in re.finditer(r"(?m)^\s*(?:override\s+)?(?:export\s+)?ADDITIONAL_LEFS\s*[?:+]?=(.*)$", text):
-        for t in re.findall(r"\$\(wildcard\s+[^)]*\)|\S+", m[1]):
-            if (re.search(r"\.lef\)?$", t) and not STDCELL_LEF.search(t)) or VAR_ONLY.match(t):
-                out.append(t)
-    return out
+    return _ff().config_macro_lefs(cfg.read_text(errors="replace")) if cfg.is_file() else []
 
 
 def macros_expected(kit):
     """why the kit has hard macros: macros/*.lef, or possible macro LEFs in config.mk ADDITIONAL_LEFS; empty = none in sight"""
-    return ["macros/" + p.name for p in sorted(kit.glob("macros/*.lef"))[:3]] + ["config.mk ADDITIONAL_LEFS " + t for t in config_lefs(kit)[:3]]
+    return _ff().kit_macro_evidence(str(kit))
 
 
 def kit_path(kit, t):
