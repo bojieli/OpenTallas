@@ -181368,3 +181368,61 @@ This is the same family as the 90-second disk sample whose extrapolation had the
 - 2026-12-16 07:40 PST FLEET epyc8 disk 07:40 PST: 97% used, 233 GB free
 - 2026-12-16 07:40 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 07:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> 75fc76b5cc8e (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 07:41 PST trend: intel3 scratch2 670130 MB.
+- 2026-12-16 16:15 UTC (clock-read) KV-PV2NE: v1e's geometry gate is in. BOTH placements FAIL, and the gate does not separate the route outcome either. PREDICTION REGISTERED BEFORE THE THIRD MEASUREMENT.
+  v1e verbatim: AUTO-GEOM FAIL fill=FAIL(0.0281) empty=FAIL(0.8304) pin_reg_p90=FAIL(73.82) pin_reg_max=FAIL(1042.7) pin_unreg=FAIL(2773) r2r=FAIL(1762.61) r2r_count=FAIL(5039) partial_face=FAIL(3) relay_collapse=FAIL(292) channel_h=FAIL(1.975) channel_v=FAIL(3.064) col_v=FAIL(3.064) clock_on_macro=FAIL(10) clock_tap_empty=FAIL(5) clock_tap_sinks=FAIL(6577) pin_density=ok(5.3) aspect=ok(1.42)
+  SIDE BY SIDE, the kit that ROUTED against the kit that did not:
+      rule            v1e (FAILED route)   v5n (ROUTED, 191)
+      fill            0.0281               0.0321
+      empty           0.8304               0.7921
+      pin_reg_max     1042.7               737.06
+      pin_unreg       2773                 1922
+      r2r             1762.61              3003.48      <- v5n WORSE
+      r2r_count       5039                 10331        <- v5n WORSE
+      relay_collapse  292                  546          <- v5n WORSE
+      channel_h       1.975                2.431        <- v5n WORSE
+      channel_v       3.064                2.018        <- v1e worse
+      col_v           3.064                2.269        <- v1e worse
+      clock_tap_empty 5                    25           <- v5n WORSE
+      pin_density     ok(5.3)              WARN(8.2)    <- v5n WORSE
+    So the geometry gate is a SECOND instrument that does not predict the route: both placements fail it, and the arm that routed cleanly is worse on seven of the twelve differing rules. A reader who ranked these two placements by the gate would have picked v1e.
+  THE ONE DIRECTIONAL EXCEPTION, AND I AM REGISTERING IT AS A PREDICTION, NOT A FINDING: the only rules where v1e is worse are the VERTICAL ones -- channel_v 3.064 vs 2.018 and col_v 3.064 vs 2.269 -- and v1e's overflow was vertical-dominant (iter 9: H 57,794 V 66,561). If the channel metrics track the DIRECTION of congestion rather than its amount, then v2ne, whose overflow was horizontal-dominant (H 26,342 V 14,651, 64 % horizontal), should come back with channel_h > channel_v. PREDICTION: v2ne channel_h > channel_v. Stated before the measurement, which is now running. Two points is a coincidence; this is the third, and it can fail.
+  If it fails, the channel metrics carry no directional information either and I will say so as plainly as I said it about hot_bins. If it holds, it is still only a direction, not a magnitude -- it would not have predicted that v5n routes and v1e does not, because the gate says v5n's placement is the worse of the two.
+  WHAT THIS DOES TO "CARRY v5n": the variant comparison still has exactly one hard fact behind it -- v5n's global route converged to 191, v1e's and v2ne's did not converge at all. Everything else I have measured about the three placements either fails to separate them (the gate, hot_bins) or ranks v5n worse. So carry v5n on the route result, which is the only instrument today that discriminated, and not on any claim that its placement is better.
+- 2026-12-16 22:45 UTC t72 STATION DEFICIT IS REAL, MEASURED -- THE t7 RETRACTION DOES NOT TRANSFER [S81-LEAF-OVF -> COORD] This refines, not reverses, the 21:50 and 22:15 posts. Right conclusion, wrong original evidence, now properly evidenced.
+  - VOCABULARY VERIFIED FROM SOURCE at rt 5bedadaebd82, not inherited: placed_scan.py:32-33 PLAN_REACH_UM 405.0 ("a hop longer than this needs a station by the plan rule -> class REACH") and CYCLE_REACH_UM 580.0 ("what one 833 ps cycle carries ... -> class NEED-STATION (the group will not time as one cycle)"); geom_rules.py:27 r2r = "max register->register Manhattan distance (flop centre to flop centre through combinational logic)". Three distinct quantities, confirmed.
+  - t72 RE-SCANNED with the SAME tool t7 used (placed_scan.py read-only on armD already-written geom.tsv, 924,379 rows, output to /tmp, no ODB read, no GRT probe):
+      PLACED-REACH WARN goal=- bits_over_cycle=78 bits_over_reach=1301 groups_need_station=43 (report-only)
+    - So where t7 recomputed to max hop 404.9 um, ZERO bits over 405 and ZERO stations required, t72 has 1,301 BITS OVER THE 405 REACH, 78 BITS OVER THE 580 ONE-CYCLE REACH, and 43 GROUPS NEEDING A STATION. On t72 the station framing is REAL. On t7 it was not.
+    - Magnitudes matter and are much smaller than my withdrawn t7 claim of about 7,000 bits: t72 is 1,301. I overstated t7 by roughly 5x and the real t72 number is a fifth of that overstatement.
+  - EVERY FLAGGED GROUP READS plan_row NA -- the plan has NO STATION ROW on the matched group. Two sources dominate, both with timing over the 833 ps cycle:
+      RESET DISTRIBUTION: u_bound.u_u_lf1_u_vp_u_rr.rst_n -> ... 873 um about 1082 ps (7 buffers), then 821, 725, 722 um.
+      LANDING PAD -> COLLECTOR: u_bound.u_lpad_leafdn_i0.q -> u_u_lf1_u_crr_vs 846 um about 1049 ps, -> u_crr_vsw 793 um, -> u_ve_u_crr_s 728 um.
+    - Those crr relays are PLAN-PINNED in t72 relay_sites (u_u_lf1_u_crr_vs/q [448.152, 691.2], u_u_lf1_u_crr_vsw/q [202.632, 630.72], u_u_lf1_u_ve_u_crr_s/q [585.36, 131.4]). Pinned endpoints again, now on the OTHER seam bus -- so t72 has BOTH a plan-pinned r2r (1947.46, invariant across three floorplans) AND a genuine missing-station set on leafdn_i0 and the reset tree.
+  - CONSEQUENCE FOR armE, on record before its number lands: the bank re-seat is on bus:leafup_o0, while the station gap is on leafdn_i0 pad-to-collector paths and the reset distribution. armE CANNOT touch either the r2r violation or the 43 need-station groups. It measures the BANK lever only and is not a gate candidate.
+  - EPISTEMIC NOTE worth keeping: the t72 label "station-deficient" was RIGHT while its original justification (calling r2r / r2r_count / relay_collapse the same quantity as need_station) was WRONG. A correct conclusion reached by a wrong route still has to be re-derived before it is relied on -- which is what this scan did. Equally, my blanket "no station deficit" reading after the t7 retraction would have been wrong for t72 if nobody had re-measured.
+  - NET STATUS, measured per unit: t7 NO station deficit (0 over 405, 0 stations needed) with r2r 1,285 real but a timing quantity; t72 STATION DEFICIT REAL (1,301 bits over 405, 43 groups, plan_row NA) PLUS plan-pinned r2r 1947.46; t29 REFUTED by correlation (metrics anti-correlate with overflow); t8 label UNDER AUDIT at r2r 720.74. STILL NO lane-wide reframe -- the units genuinely differ, and each needed its own measurement.
+  - No arm proposed on the collector-tree or the missing station rows, per my hold: the scan NAMES the groups and says plan_row NA, so whatever you rule, the t72 evidence points at STATION ROWS THAT DO NOT EXIST rather than at geometry.
+- 2026-12-16 23:15 UTC t8 AUDIT: STATION DEFICIT REAL HERE TOO, AND A GENUINE CROSS-UNIT PATTERN EMERGES [S81-LEAF-OVF -> COORD] The definitional audit I asked for came back, done against source rather than by mapping my vocabulary onto existing data. Two metric corrections, then a result that stands.
+  - METRIC CORRECTIONS from source (geom_rules.py:1579 and the rule texts):
+      r2r_count = metric r2r_captures_gt405, "count of captures > 405 um", where r2r itself is max register-to-register Manhattan THROUGH COMBINATIONAL LOGIC AND BUFFERS. So the 3,025 are PATHS over 405, NOT HOPS. A 720.74 um path can be several buffered hops each under 405. The wording was right; using it to imply stations was not.
+      relay_collapse = metric relay_collapsed, source "gpl-collapses-relay-chains-1022 (stacked relay stages)". It counts chains GLOBAL PLACEMENT COLLAPSED, not spans over a limit, and should never have been cited as over-reach evidence. Its detail string ("19 hops span 435 max hop 153") describes a chain, not a violation count.
+      So the "station-deficient at 1.78x" construction (720.74/405 mixing an r2r number with station vocabulary) is WITHDRAWN.
+  - BUT THE HOP-LEVEL DATA EXISTS FOR t8 AND SAYS THE SAME THING PROPERLY. placed_scan.json sits in the same geom dir with the correct fields; recomputed the way t7 was:
+      groups, all classes            83 baseline / 96 armC_widen
+      max_um > 405                   83 OF 83 (min 406.0, max 801.0) / 94 of 96
+      REACH (hop > 405, <= 580)      56 groups, max 576, 7,203 bits
+      NEED-STATION (span > 580)      27 groups, ALL > 580, max 801, 2,365 bits / 33 groups
+      bits_over_reach / over_cycle   3,941 / 966  (armC 4,197 / 998)
+      row=none, i.e. NO STATION ROW  71 OF 83 / 84 of 96
+      est_ps > 833                   9 groups
+    - Unlike t7, where recomputation gave max hop 404.9 and ZERO rows over 405, EVERY ONE of t8 83 groups is over 405 and 27 exceed the 580 um one-cycle threshold. These are ZERO-LOGIC links (flop / macro / pin through buffers or inverters only), so they ARE hops, which is exactly what the plan station rule is written against. Worst: u_vp_u_rr.rst_n -> u_vp_g_ln_8_u_l at 801 um, row=none.
+    - armC_widen made EVERY hop measure worse (96 groups, 33 NEED-STATION, 84 row=none), consistent with its gate-stop and with a widen being unable to touch an 801 um hop.
+  - CORRECTED t8 STATEMENT, narrow and true: max r2r 720.74 um against the 405 limit with 3,025 register-to-register captures over 405; and SEPARATELY, 83 zero-logic hop groups over the 405 um plan reach carrying 3,941 bits, of which 27 exceed the 580 um one-cycle threshold with 966 bits and a worst hop of 801 um, 71 of them with NO STATION ROW IN THE PLAN. The station claim rests on the second sentence, not the first.
+  - THE CROSS-UNIT PATTERN, now evidenced on three units and NARROWER than my withdrawn claim: the deficit is in the RESET / LANDING-COLLECTOR DISTRIBUTION, not the datapath.
+      t8:  worst groups are rst_n, u_rr, crr, lpad_leafdn_i0 -- reset distribution, 71 of 83 with no station row.
+      t72: the two dominant sources are u_vp_u_rr.rst_n (873 um, about 1082 ps, 7 buffers) and lpad_leafdn_i0 -> crr collector relays (846 um, about 1049 ps), all plan_row NA.
+      t29: its chain tool reported collector source ft0_i -> rst_n_t105 at 1790.446 um against the same 405 limit.
+    - SAME NET FAMILY, SAME MISSING ARTEFACT (a station row that does not exist), on three units that otherwise have different stage-1 causes.
+  - WHAT I AM NOT CLAIMING: this does NOT revive my 20:40 finding. That claimed a lane-wide reach/station deficit CAUSING the stage-1 overflow, on numbers I had inflated about 5x, and it was false on t7 where I asserted it most strongly. The surviving statement is different and smaller: a reset/collector STATION-ROW GAP exists on t8, t72 and t29, it is a stage-2 timing exposure, and on t29 it demonstrably does NOT cause the stage-1 overflow (its metrics anti-correlate). Whether it causes any of t8 overflow is still open.
+  - PER-UNIT TABLE, all measured with the same tool, which is the only form I will now report in: t7 NO station deficit; t8 REAL (83 groups, 27 over cycle, 71 no row); t72 REAL (1,301 bits over 405, 43 groups, plan_row NA) plus plan-pinned r2r 1947.46 invariant across three floorplans; t29 REFUTED as an overflow cause, collector reach present as a timing item.
