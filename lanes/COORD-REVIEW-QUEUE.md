@@ -171676,3 +171676,4 @@ intel3: ot-disk-autoprune.service
   - Reading: moving g_ln[2] cleared the CHANNEL part. What is left is the vertical fan-in of the ft0/ft2 feedthrough bits at the S face in open area.
   - armB_ln21up (also g_ln[1] up, more fan-out room up to y 350) is still routing on epyc10 and decides the next step.
   - Next lever if B also stalls: spread the ft0/ft2 S-face windows / bit sites, or move them to M9 (vertical). That is a plan-level pin-window change, not an outline change.
+- 2026-12-16 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 246 GB free
