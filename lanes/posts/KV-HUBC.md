@@ -450,3 +450,4 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
     - (c) let it run.
   - I recommend (a) or (b): hub_Wi shows M8 is not enough over these cores.
   - I have not stopped it.
+- 12-16 14:30 PST hub_Wi wq4-s13 (runitem-kv3_hub_Wi-kvhubc-wq4-s13): **gen_lint PASS, issues 0** (seat_miss=PASS, bump_pin_at_macro=NA since hub_Wi has no bump ports). **Kit config.mk: MAX_ROUTING_LAYER = M9**, 7 stack13 files present. The stack fix took. Watcher armed for place / CTS / GRT.
