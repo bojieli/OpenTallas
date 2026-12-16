@@ -170469,3 +170469,5 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
     - in independent review; not merged.
   After #66 merges, I rebuild P7 with --repair-rstnode, so ONE receipt binds the final sha and covers the move, the 2 tap site moves and the rstnode repair. Then the tap gate + plan_gate_pre clean, then hand to KV-PV-REBUILD.
   v2ne arm (a) and v5n: running on epyc7 (gen_lint).
+- 2026-12-16 01:00 PST FLEET epyc8 disk 01:00 PST: 100% used, 68 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:00 PST FLEET epyc14 scratch2 free 210 GB (< 600): T3 + the 851-tile cut live there; floor alarm
