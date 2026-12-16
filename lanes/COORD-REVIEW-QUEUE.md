@@ -171483,3 +171483,5 @@ Owner: not recorded (no lane post mentions it). It is a read-only "what keeps a 
   NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv4108910d__a16539c0 def stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
   NO-PROGRESS intel3 mgd deck_pin stage 7.3 h job 7.4 h: no new meaningful log line for 7.3 h; last: /out/beol.lydrc: OK
   NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 6.4 h job 8.3 h: no new meaningful log line for 6.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-16 02:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current cdbc1cca968a != hub 5bedadaebd82 ; intel3: rt/current a982369ddf52 != hub 5bedadaebd82. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-16 02:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current cdbc1cca968a != hub 85fc3b6a4f17 ; intel3: rt/current a982369ddf52 != hub 85fc3b6a4f17
