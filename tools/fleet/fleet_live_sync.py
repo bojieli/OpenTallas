@@ -11,7 +11,7 @@
   3. the shared-input list (ot_input_holder.build of kit_wave.json) -> ~/.local/state/ot-input-holder/paths.d/wave.txt on every host.
   4. pull each host's deletion-time liveness log into hub-coord/delete-liveness/<host>.jsonl (one place to ask "who deleted X, and what did it see").
 usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-push]      Stdlib only; never deletes anything."""
-import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, time
+import argparse, concurrent.futures as cf, fcntl, json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
@@ -118,6 +118,22 @@ def answered(host_dir, h, since):
         return False
 
 
+# DISK-RECLAIM-R2 12-15 (COORD): a bare lane dir in the list protects EVERY entry beneath it (ot_delete_guard.live_dir_above is ancestor-based).
+# MERGED-DRC's queue passes `ot-run --dir <lane dir>` on every job, so all of out/ and rec/ (1.5 TB on intel3) stayed refused for as long as
+# one job anywhere was queued.  Its clients also name their own per-job paths (--odb rec/<job>/..., --out out/drc/<job>, --cores, --core-cache),
+# which keep protecting the in-flight jobs.  For these lanes the bare dir is written as "<lane dir>/.": the lane dir itself is still refused
+# (ot_delete_guard.names_path matches it followed by "/"), its idle children are not.  Same convention as the legacy protected list.
+# Only lanes listed here: a lane whose clients name nothing but the lane dir keeps the whole-tree protection.
+DOT_LANES = tuple(x for x in os.environ.get("OT_FLEET_DOT_LANES", "MERGED-DRC").split(",") if x)
+LANE_DIR = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/([^/]+)$")
+
+
+def lane_dot(p, lanes=None):
+    """a bare lane dir of a DOT_LANES lane -> "<lane dir>/."; any other path unchanged"""
+    m = LANE_DIR.match(p)
+    return p + "/." if m and m.group(1) in (DOT_LANES if lanes is None else lanes) else p
+
+
 def merge(host_dir, now=None):
     """-> (text, {host: age_s}) from every <host>.txt in host_dir, however old (silence is not "nothing live")"""
     now = now or time.time()
@@ -131,7 +147,7 @@ def merge(host_dir, now=None):
         except (OSError, IndexError, ValueError):
             continue
         ages[f[:-4]] = int(now - t)
-        paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/"))
+        paths.update(lane_dot(x.strip()) for x in lines[1:] if x.startswith("/srv/"))
     head = "# built %d\n# hosts %s\n" % (now, " ".join("%s:%ds" % kv for kv in sorted(ages.items())))
     return head + "\n".join(sorted(paths)) + "\n", ages
 

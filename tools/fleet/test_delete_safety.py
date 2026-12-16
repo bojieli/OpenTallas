@@ -198,6 +198,40 @@ def test_fleet_merge_keeps_silent_hosts_forever(tmp_path):
     assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
 
 
+def test_fleet_merge_writes_a_dot_lane_dir_only_for_dot_lanes(tmp_path):
+    now = 1000000
+    (tmp_path / "hub.txt").write_text("# host hub %d docker=ok 0\n" % now + "\n".join([
+        "/srv/opentallas-scratch2/claude/MERGED-DRC", "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/j1",
+        "/srv/opentallas-scratch2/claude/MERGED-DRC/rec/j1/6_final.odb", "/srv/opentallas-scratch3/claude/MERGED-DRC",
+        "/srv/opentallas-scratch2/claude/QC-WAVE", "/srv/opentallas-scratch2/claude/MERGED-DRC-2"]) + "\n")
+    lines = F.merge(str(tmp_path), now=now)[0].split("\n")
+    assert "/srv/opentallas-scratch2/claude/MERGED-DRC/." in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC" not in lines
+    assert "/srv/opentallas-scratch3/claude/MERGED-DRC/." in lines
+    assert "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/j1" in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC/rec/j1/6_final.odb" in lines
+    assert "/srv/opentallas-scratch2/claude/QC-WAVE" in lines and "/srv/opentallas-scratch2/claude/MERGED-DRC-2" in lines    # other lanes: whole tree
+    assert F.lane_dot("/srv/opentallas-scratch2/claude/MERGED-DRC/out") == "/srv/opentallas-scratch2/claude/MERGED-DRC/out"
+
+
+def test_dot_lane_dir_keeps_the_lane_and_named_jobs_frees_idle_children(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane = tmp_path / "srv" / "s" / "claude" / "MERGED-DRC"
+    busy, idle = lane / "out" / "drc" / "j1", lane / "out" / "drc" / "j2"
+    inp = lane / "rec" / "j1"
+    for d in (busy / "mgd", idle / "mgd", inp):
+        d.mkdir(parents=True)
+    fl = tmp_path / "fleet_live.txt"
+    monkeypatch.setenv("OT_GUARD_FLEET_LIVE", str(fl))
+    monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
+    fl.write_text("# built %d\n%s\n%s\n%s\n" % (time.time(), lane, busy, inp / "6_final.odb"))
+    assert "another host" in G.refuse(str(idle / "mgd"), ptext="")                    # bare lane dir: every child refused
+    fl.write_text("# built %d\n%s/.\n%s\n%s\n" % (time.time(), lane, busy, inp / "6_final.odb"))
+    assert "another host" in G.refuse(str(lane), ptext="")                            # the lane dir itself stays refused
+    assert "another host" in G.refuse(str(busy / "mgd"), ptext="")                    # a job's named --out keeps its tree
+    assert "another host" in G.refuse(str(inp), ptext="")                             # a job's named input keeps its rec dir
+    assert "another host" in G.refuse(str(lane / "out"), ptext="")                    # ... and every dir above it
+    assert G.refuse(str(idle / "mgd"), ptext="") is None                              # an idle job's tree goes
+
+
 def test_no_answer_keeps_previous_and_partial_answer_only_adds(tmp_path):
     f = tmp_path / "h.txt"
     f.write_text("# host h 100 docker=ok 1\n/srv/opentallas-scratch2/claude/L/mount\n")
