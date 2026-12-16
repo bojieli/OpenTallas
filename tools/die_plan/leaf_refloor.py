@@ -23,6 +23,8 @@ or over the SW margins (mode compact).  W_new / H_new = max(old outline, far edg
 Growth is therefore on the E and N sides: pins on the W and S faces keep their coordinates, pins on the E / N faces follow the
 face (see rows: the die plan must move the E / N neighbours; that is rigid_refloor.py's price)."""
 import argparse, json, math, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import leaf_refloor_fixed as LF
 
 LATTICE = 4.32                       # placement lattice (leaf_grow.LATTICE / hub_repack.G)
 
@@ -228,15 +230,12 @@ def apply_kit(sol, K, dry=False, log=None):
       S81-LEAF-REP apply.py), ft_bit_sites.tcl (sites on the E / N face line follow the face)."""
     log = log if log is not None else []
     W0, H0 = sol["outline_old_um"]; W, H = sol["outline_um"]; dW, dH = W - W0, H - H0
-    rd = lambda f: open(os.path.join(K, f)).read()
+    pending = {}
+    rd = lambda f: pending[f] if f in pending else open(os.path.join(K, f)).read()     # noqa: E731
+    exists = lambda f: f in pending or os.path.exists(os.path.join(K, f))               # noqa: E731
 
     def wr(f, s):
-        if dry:
-            return
-        p = os.path.join(K, f)
-        if not os.path.exists(p + ".orig"):
-            open(p + ".orig", "w").write(open(p).read())
-        open(p, "w").write(s)
+        pending[f] = s
     # config.mk
     s = rd("config.mk")
     m = re.search(r"^export DIE_AREA = 0 0 ([\d.]+) ([\d.]+)", s, re.M); c = re.search(r"^export CORE_AREA = ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", s, re.M)
@@ -296,83 +295,26 @@ def apply_kit(sol, K, dry=False, log=None):
             return "%s{%s %s}" % (q.group(1), tcl_fix(x), tcl_fix(y))
         fs = re.sub(r"(dict set ff_bit_sites \{[^}]*\} )\{([\d.]+) ([\d.]+)\}", ft, fs)
         log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt))
-        # a fixed record that now stands under a macro (a cut / move) is re-derived to the nearest free site, or the step refuses
-        fs, nre, stuck = ft_resolve(fs, macro_boxes(sol), W, H)
-        log.append("ft_bit_sites.tcl: %d fixed site(s) under a moved macro re-derived" % nre)
-        if stuck:
-            raise RuntimeError("leaf_refloor kit: %d fixed ft site(s) under a macro with no free site: %s" % (len(stuck), stuck[:10]))
-        wr("ft_bit_sites.tcl", fs)
+    # fixed records (ft_bit_sites / istations / vpw_bank_sites) under a moved macro: relocate rigid groups, or refuse the whole step
+    bad = LF.kit_relocate(sol, W, H, rd, exists, wr, log)
+    if bad:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %d problem(s): %s" % (len(bad), bad[:10]))
+    if not dry:
+        for f, txt in pending.items():       # validate everything first, write only now
+            pth = os.path.join(K, f)
+            if not os.path.exists(pth + ".orig") and os.path.exists(pth):
+                open(pth + ".orig", "w").write(open(pth).read())
+            open(pth, "w").write(txt)
     return mv
 
 
-FT_RE = r"(dict set ff_bit_sites (\{[^}]*\}) )\{([\d.]+) ([\d.]+)\}"
-
-
-def macro_boxes(sol):
-    """new footprints (x0, y0, x1, y1) of every core of a solution"""
-    return [(c["nx"], c["ny"], c["nx"] + c["w"], c["ny"] + c["h"]) for c in sol["cores"]]
-
-
-def _inside(x, y, boxes):
-    for b in boxes:
-        if b[0] + 1e-6 < x < b[2] - 1e-6 and b[1] + 1e-6 < y < b[3] - 1e-6:
-            return b
-    return None
-
-
-def ft_under_macros(text, boxes):
-    """[(name, x, y)] of every ff_bit_sites record whose site lies inside a macro footprint (the post-refloor check)"""
-    return [(m.group(2), float(m.group(3)), float(m.group(4))) for m in re.finditer(FT_RE, text)
-            if _inside(float(m.group(3)), float(m.group(4)), boxes)]
-
-
-def ft_resolve(text, boxes, W, H, sx=0.054, sy=0.27, halo=0.54):
-    """move every ff_bit_sites record inside a macro footprint to the nearest site outside all footprints (push out through the
-    closest edge, snapped to the site grid, then step clear of occupied sites).  -> (text, n moved, [(name, x, y) with no free site])"""
-    taken = {(round(float(m.group(3)), 3), round(float(m.group(4)), 3)) for m in re.finditer(FT_RE, text)}
-    stuck = []
-    cnt = [0]
-
-    def fix(q):
-        x, y = float(q.group(3)), float(q.group(4))
-        if not _inside(x, y, boxes):
-            return q.group(0)
-        px, py = x, y
-        for _ in range(40):
-            b = _inside(px, py, boxes)
-            if b is None:
-                break
-            ex = [(px - b[0] + halo, -1, 0), (b[2] - px + halo, 1, 0), (py - b[1] + halo, 0, -1), (b[3] - py + halo, 0, 1)]
-            d, ix, iy = min(ex, key=lambda e: e[0])
-            if ix:
-                px = math.floor((b[0] - halo) / sx) * sx if ix < 0 else math.ceil((b[2] + halo) / sx) * sx
-            else:
-                py = math.floor((b[1] - halo) / sy) * sy if iy < 0 else math.ceil((b[3] + halo) / sy) * sy
-        else:
-            px = None
-        if px is not None:
-            for _ in range(200):
-                if _inside(px, py, boxes) is None and (round(px, 3), round(py, 3)) not in taken:
-                    break
-                py += sy
-            else:
-                px = None
-        if px is None or not (0 < px < W and 0 < py < H) or _inside(px, py, boxes):
-            stuck.append((q.group(2), x, y))
-            return q.group(0)
-        taken.add((round(px, 3), round(py, 3)))
-        cnt[0] += 1
-        return "%s{%s %s}" % (q.group(1), tcl_fix(px), tcl_fix(py))
-    return re.sub(FT_RE, fix, text), cnt[0], stuck
-
-
 def cmd_kitcheck(a):
-    """kitcheck SOLUTION KIT: exit 1 when a fixed ft site of the kit lies inside a macro footprint of the solution"""
-    sol = json.load(open(a.solution)); f = os.path.join(a.kit, "ft_bit_sites.tcl")
-    bad = ft_under_macros(open(f).read(), macro_boxes(sol)) if os.path.exists(f) else []
-    print("LEAF_REFLOOR_KITCHECK", "FAIL" if bad else "PASS", len(bad), bad[:10])
-    return 1 if bad else 0
-
+    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations / vpw_bank_sites cell box) overlaps a MOVED macro's new footprint"""
+    sol = json.load(open(a.solution))
+    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "vpw_bank_sites.tsv") if os.path.exists(os.path.join(a.kit, f))}
+    r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
+    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "max_hop_um", r["max_hop_um"], r["examples"])
+    return 1 if r["stranded"] else 0
 
 
 def tcl_split(s):

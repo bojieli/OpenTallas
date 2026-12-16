@@ -111,49 +111,113 @@ class T(unittest.TestCase):
             self.assertEqual(c["bands"]["w"]["rect_um"], [10.0, 10.0, 20.0, 20.0])
             self.assertAlmostEqual(c["bands"]["u"]["rect_um"][1], 350.0 + s["dH"], places=3)
 
-    def _ft_kit(self, K, s, extra=()):
-        W0, H0 = s["outline_old_um"]
+    # ---- fixed records under moved macros (S81-LEAF-OVF 12-16) -------------------------------------------------------------
+    @staticmethod
+    def _sol():
+        """a solution as the cut tools write it: x, y, w, h, dx, dy only (no nx / ny); core B moves +100 in y onto the records"""
+        return {"outline_old_um": [600.0, 400.0], "outline_um": [600.0, 400.0], "cores": [
+            {"inst": "u_lf.u_vn.u_a", "x": 300.0, "y": 100.0, "w": 100.0, "h": 100.0, "dx": 0.0, "dy": 0.0},
+            {"inst": "u_lf.u_vq", "x": 100.0, "y": 100.0, "w": 100.0, "h": 100.0, "dx": 0.0, "dy": 100.0}]}
+
+    def _kit(self, K):
+        """records standing in the OLD free room that core vq (100..200 x 100..200 -> 200..300 in y) now covers"""
+        ft = "dict set ff_bit_site_cells {ft0} {1.404 0.27}\n"
+        for st in (1, 2, 3):                       # stage 2 sits under the moved core, stages 1 and 3 are clear
+            for b in range(4):
+                ft += "dict set ff_bit_sites {ft0,%d,%d} {%.3f %.3f}\n" % (st, b, 140.0 + 1.5 * b, {1: 380.0, 2: 250.0, 3: 390.0}[st])
+        (K / "ft_bit_sites.tcl").write_text(ft)
+        (K / "vpw_bank_sites.tsv").write_text("inst\tx_um\ty_um\tbank_distance_um\n" + "".join(
+            "u.g_r\\[0\\].c%d$_DFF_\t%.3f\t250.0\t2.1\n" % (i, 120.0 + 2.8 * i) for i in range(6))
+            + "u.g_r\\[1\\].c0$_DFF_\t500.0\t50.0\t2.1\n")
+        ist = "# istations\nproc is_exact_bank {a} {}\n"
+        ist += "is_exact_bank {xb0} 3 {{150.0 250.0} {152.0 250.0} {154.0 250.0}} 1.404 0.27 ist:x 0\n"
+        ist += "is_packed_exact_banks {pk0} 2 2 {{{140.0 380.0} {141.0 380.0} {142.0 380.0}} {{140.0 250.0} {141.0 250.0} {142.0 250.0}}} 1.404 0.27 ist:y 0\n"
+        ist += "is_soft_cs_banks {{{g_x_s_0_u} {*g_x_s_0_u_*} {{160.0 250.0} {161.0 250.0}} 1.08 0.27} {{g_x_s_1_u} {*g_x_s_1_u_*} {{160.0 390.0} {161.0 390.0}} 1.08 0.27}}\n"
+        ist += "rs_place_all [dict create {n.q[0]} {170.0 250.0} {n.q[0]__rs1} {500.0 50.0}]\n"
+        (K / "istations.tcl").write_text(ist)
         (K / "config.mk").write_text("export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 395.68\n")
-        (K / "macro_place.tcl").write_text("".join("place_macro -macro_name {u_bound.u_u_lf1_%s} -location {%.4f %.4f} -orientation R0 -exact\n" % (
-            c["inst"].replace("u_lf.", "").replace(".", "_").replace("[", "_").replace("]", ""), c["x"], c["y"]) for c in s["cores"]))
+        (K / "macro_place.tcl").write_text(
+            "place_macro -macro_name {u_bound.u_u_lf1_u_vn_u_a} -location {300.0000 100.0000} -orientation R0 -exact\n"
+            "place_macro -macro_name {u_bound.u_u_lf1_u_vq} -location {100.0000 100.0000} -orientation R0 -exact\n")
         (K / "io.tcl").write_text("")
-        # fixed sites standing in the OLD footprint of every moved core, and a clear one
-        pts = [(c["x"] + c["w"] / 2, c["y"] + c["h"] / 2) for c in s["cores"] if c["dx"] or c["dy"]]
-        pts += list(extra)
-        (K / "ft_bit_sites.tcl").write_text("".join("dict set ff_bit_sites {f%d} {%.4f %.4f}\n" % (i, x, y) for i, (x, y) in enumerate(pts)))
-        return len(pts)
 
-    def test_kit_fixed_sites_not_stranded_under_moved_macro(self):
+    def _stranded(self, K, sol):
+        r = []
+        for f in ("kitcheck",):
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            r.append(R.main([f, str(p), str(K)]))
+        return r[0]
+
+    def test_kit_relocates_fixed_records_rigidly_without_nx(self):
         import re
-        _, _, s = sol(80)
-        self.assertTrue(any(c["dx"] or c["dy"] for c in s["cores"]))
+        sol = self._sol()
         with tempfile.TemporaryDirectory() as t:
-            K = Path(t)
-            # a site in the NEW footprint of a moved core (it stands in free room of the old floorplan)
-            c = next(c for c in s["cores"] if c["dx"] or c["dy"])
-            n = self._ft_kit(K, s, extra=[(c["nx"] + c["w"] / 2, c["ny"] + c["h"] / 2)])
-            R.apply_kit(s, str(K), False, [])
-            txt = (K / "ft_bit_sites.tcl").read_text()
-            sites = [(float(a), float(b)) for a, b in re.findall(r"\{([\d.]+) ([\d.]+)\}\n", txt)]
-            self.assertEqual(len(sites), n)
-            for x, y in sites:
-                for q in s["cores"]:
-                    self.assertFalse(q["nx"] + 1e-6 < x < q["nx"] + q["w"] - 1e-6 and q["ny"] + 1e-6 < y < q["ny"] + q["h"] - 1e-6, (x, y, q["inst"]))
-            self.assertEqual(len(set(sites)), len(sites))
-            p = K / "sol.json"; json.dump(s, open(p, "w"))
-            self.assertEqual(R.main(["kitcheck", str(p), str(K)]), 0)
+            K = Path(t); self._kit(K)
+            self.assertEqual(self._stranded(K, sol), 1)              # the unmoved kit has stranded records
+            log = []
+            R.apply_kit(sol, str(K), False, log)                      # no KeyError 'nx'
+            self.assertEqual(self._stranded(K, sol), 0)
+            ft = dict(re.findall(r"ff_bit_sites \{(ft0,\d,\d)\} \{([\d. ]+)\}", (K / "ft_bit_sites.tcl").read_text()))
+            xy = {k: tuple(map(float, v.split())) for k, v in ft.items()}
+            for b in range(1, 4):                                     # the bits of stage 2 moved together: spacing kept
+                self.assertAlmostEqual(xy["ft0,2,%d" % b][0] - xy["ft0,2,0"][0], 1.5 * b, 3)
+                self.assertAlmostEqual(xy["ft0,2,%d" % b][1], xy["ft0,2,0"][1], 3)
+            for b in range(4):                                        # hop to the next stage within 405 um (per bit)
+                for s1, s2 in ((1, 2), (2, 3)):
+                    a, c = xy["ft0,%d,%d" % (s1, b)], xy["ft0,%d,%d" % (s2, b)]
+                    self.assertLessEqual(abs(a[0] - c[0]) + abs(a[1] - c[1]), 405.0)
+            self.assertEqual(xy["ft0,1,0"], (140.0, 380.0))           # clear records are untouched
+            self.assertTrue(any("relocated" in l for l in log))
+            self.assertTrue((K / "istations.tcl.orig").exists())
 
-    def test_kitcheck_flags_site_under_macro_and_refuses_when_boxed_in(self):
-        _, _, s = sol(80)
-        c = s["cores"][0]
+    def test_kit_cell_box_not_site_point(self):
+        """a site whose point is outside the macro but whose cell box reaches into it is stranded too"""
+        sol = self._sol()                                             # vq now covers y 200..300, x 100..200
         with tempfile.TemporaryDirectory() as t:
-            K = Path(t)
-            (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_sites {a} {%.4f %.4f}\n" % (c["nx"] + 1, c["ny"] + 1))
-            p = K / "sol.json"; json.dump(s, open(p, "w"))
-            self.assertEqual(R.main(["kitcheck", str(p), str(K)]), 1)
-        box = [(0.0, 0.0, 600.0, 400.0)]
-        _, n, stuck = R.ft_resolve("dict set ff_bit_sites {a} {10.0 10.0}\n", box, 600.0, 400.0)
-        self.assertEqual((n, len(stuck)), (0, 1))
+            K = Path(t); self._kit(K)
+            (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_site_cells {ft0} {4.0 0.27}\ndict set ff_bit_sites {ft0,1,0} {197.0 250.0}\n")
+            self.assertEqual(self._stranded(K, sol), 1)
+            (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_site_cells {ft0} {4.0 0.27}\ndict set ff_bit_sites {ft0,1,0} {195.0 250.0}\n")
+            (K / "vpw_bank_sites.tsv").write_text("inst\tx_um\ty_um\tbank_distance_um\n")
+            (K / "istations.tcl").write_text("")
+            self.assertEqual(self._stranded(K, sol), 1)
+            R.apply_kit(sol, str(K), False, [])
+            self.assertEqual(self._stranded(K, sol), 0)
+
+    def test_kit_refusal_writes_nothing(self):
+        """a record that cannot be cleared refuses BEFORE any file is rewritten (no half-applied kit)"""
+        sol = self._sol()
+        sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 0.0, "w": 600.0, "h": 400.0, "dx": 0.0, "dy": 0.0})   # no free room anywhere
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K)
+            before = {f.name: f.read_text() for f in K.iterdir()}
+            with self.assertRaises(RuntimeError) as cm:
+                R.apply_kit(sol, str(K), False, [])
+            self.assertIn("nothing written", str(cm.exception))
+            self.assertEqual({f.name: f.read_text() for f in K.iterdir()}, before)
+
+    def test_kit_hop_limit_refuses(self):
+        """the only clear spot would stretch the stage hop past max(limit, current hop): refused, not stretched"""
+        import leaf_refloor_fixed as LF
+        sol = self._sol()
+        sol["cores"][1]["h"] = 100.0                                                 # vq covers y 200..300 after its move
+        sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 300.0, "w": 600.0, "h": 100.0, "dx": 0.0, "dy": 0.0})   # roof: nothing above
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K)
+            (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_site_cells {ft0} {1.404 0.27}\n" + "".join(
+                "dict set ff_bit_sites {ft0,%d,0} {%s}\n" % (st, xy) for st, xy in ((1, "150.0 380.0"), (2, "150.0 250.0"), (3, "150.0 390.0"))))
+            (K / "vpw_bank_sites.tsv").write_text("inst\tx_um\ty_um\tbank_distance_um\n")
+            (K / "istations.tcl").write_text("")
+            old = LF.HOP_MAX
+            try:
+                LF.HOP_MAX = 10.0
+                with self.assertRaises(RuntimeError) as cm:
+                    R.apply_kit(sol, str(K), False, [])
+                self.assertIn("hop", str(cm.exception))
+            finally:
+                LF.HOP_MAX = old
+            R.apply_kit(sol, str(K), False, [])                                      # with the real 405 um limit it is fine
+            self.assertEqual(self._stranded(K, sol), 0)
 
 
 if __name__ == "__main__":
