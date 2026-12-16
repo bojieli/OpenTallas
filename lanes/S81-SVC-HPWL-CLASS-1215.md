@@ -680,3 +680,15 @@ It will route from floorplan once arms A/B/C pick the recipe, as with t5 / t7.
   without a content baseline`, then RESYNTH-GUARD, exit 12; kept as armD_resume_refused), so it is a fresh
   inputs-only kit on epyc7. It is QUEUED behind ot-run disk admission
   (`205 GB free - 264 GB running/queued die reservations`); no override, per COORD.
+
+### 7j. Arms A vs B at 3_4, and B's DPL at the hang threshold
+| | GPL exit (gate) | buffers kept in GPL | 3_4 buffers | total | 3_5 DPL |
+|---|---|---|---|---|---|
+| baseline w__t1 | 8.1127e7, 1.570 STOP | 0 | -- | -- | -- |
+| A: SPARSE EXIT | 6.5435e7, 1.107 OK | 290,931 (non-virtual pass, kept) | 242,614 in 146,022 nets | ~533,500 | pending |
+| B: timing-driven off | 5.3543e7, 1.003 OK | 0 | 358,532 in 62,338 nets | 358,532 | whole-core diamond search, **silent 43 min at 07:01 UTC**; openroad busy (CPU 1:04:37 at ~109 %, RSS 22 GB), not deadlocked |
+B beats A on both HPWL and buffers. Neither removes enough buffering for the whole-core DPL to finish quickly. Arm D
+(B + SLEW_MARGIN 0) is admitted on epyc7; arm C (A + {200 200} bound) tests whether a bounded window fails fast.
+VID1 (svc_lo t1, stack13) is routing on epyc7 with the arm-B GPL recipe (unit oth-ubuntu-1368382), fresh from synth
+because intel3 was over 2x threads / below the disk floor. No live config.mk edits (COORD): a SLEW_MARGIN VID1 is a
+separate arm, if D proves it.

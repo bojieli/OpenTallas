@@ -4849,3 +4849,6 @@ intel3 0 -> 228 GB free (2,690 bulky MERGED-DRC files, 245 GB, via ot-delete; no
 - OPS-LANE 22:57 PST trend: epyc10 scratch2 152941 MB (floor 50 GB), epyc14 scratch2 87806 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 22:58 PST trend: intel3 scratch2 83412 MB.
 - OPS-LANE 23:00 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [intel3: 1797404090 SIGTERM pid 4125403 klayout 8555MiB;1797404100 SIGTERM pid 4125403 klayout 8555MiB;1797404110 SIGTERM pid 4125403 klayout 8555MiB;1797404121 SIGTERM pid 4125403 klayout 8555MiB;1797404131 SIGTERM pid 4125403 klayout 8555MiB;1797404141 SIGTERM pid 4125403 klayout 8555MiB;0;]
+- OPS-LANE 23:02 PST trend: epyc10 scratch2 151331 MB (floor 50 GB), epyc14 scratch2 87803 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 23:03 PST trend: intel3 scratch2 80215 MB.
+- OPS-LANE 23:05 PST epyc13 canary 256 MB dsync: 8.305377961 s
