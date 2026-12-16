@@ -317,3 +317,21 @@ def test_malformed_withdrawal_rows_are_reported_and_withdraw_when_a_sha_is_reada
     p.write_text('\n'.join(rows[:5]) + '\n')                               # the bad rows are fixed: the report for p is cleared
     CL.read_lift(str(p))
     assert not [k for k in CL.MALFORMED if k[0] == str(p)]
+
+
+def test_a_closed_stderr_never_breaks_the_reader(tmp_path, monkeypatch):
+    import codex_lift as CL, io
+    db = 'ab' * 32
+    p = tmp_path / 'L.tsv'
+    p.write_text('%s\tu\tOWNER lift\nnot-a-sha\tu\tWITHDRAWN by COORD\n' % db)
+    closed = io.StringIO()
+    closed.close()                                                          # write() -> ValueError
+    monkeypatch.setattr(CL.sys, 'stderr', closed)
+    assert db in CL.read_lift(str(p)) and (str(p), 2) in CL.MALFORMED
+
+    class Broken:
+        def write(self, _s):
+            raise BrokenPipeError(32, 'Broken pipe')
+    monkeypatch.setattr(CL.sys, 'stderr', Broken())
+    p.write_text('%s\tu\tOWNER lift\nnot-a-sha-2\tu\tWITHDRAWN\n' % db)
+    assert db in CL.read_lift(str(p)) and (str(p), 2) in CL.MALFORMED

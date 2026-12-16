@@ -112,7 +112,10 @@ def _malformed(p, n, ln, why):
     key = (p, n, ln.rstrip("\n"))
     if key not in _LOGGED:
         _LOGGED.add(key)
-        sys.stderr.write("CODEX-LIFT malformed withdrawal row %s:%d (%s): %s\n" % (p, n, why, ln.rstrip("\n")[:200]))
+        try:       # a closed stderr / broken pipe never breaks the reader (the drain, the hook); MALFORMED still holds the report
+            sys.stderr.write("CODEX-LIFT malformed withdrawal row %s:%d (%s): %s\n" % (p, n, why, ln.rstrip("\n")[:200]))
+        except (OSError, ValueError):
+            pass
 
 
 def hub_lift_path():
