@@ -478,6 +478,21 @@ def pairs_dump(kit, base, so, out, smax=150):
     return ok, {"rc": rc, "spef": bool(spefs)}
 
 
+def out_not_under_kit(kit, out):
+    """-> the refusal line when the step tree `out` is not inside `kit`, else ''.  The clock step dumps launch/capture pairs in a container
+    that mounts ONLY the kit (pairs_dump), so a routed database outside the kit cannot be read there.  With --out outside the kit the first
+    clock step still works (the base is the kit's own routed database) and every later one refuses, once a kept pad / setup round has moved
+    the base into --out: the lever silently stops being available after the first improvement, and the refusal names a condition rather than
+    the two paths (SIGN-QC-HEAD-R2 12-16, hd_lep0N_w: 4 clock steps lost this way).  The tool's own default, <kit>/s2close, always passes."""
+    try:
+        Path(out).resolve().relative_to(Path(kit).resolve())
+    except ValueError:
+        return ("--out %s is not under --kit %s: the clock step mounts only the kit, so every clock step after the first kept round would "
+                "refuse to read the routed database. Use --out %s (the default) or a directory under the kit."
+                % (Path(out).resolve(), Path(kit).resolve(), Path(kit).resolve() / "s2close"))
+    return ""
+
+
 def mem_available_gb(path="/proc/meminfo"):
     try:
         for ln in open(path):
@@ -1039,7 +1054,10 @@ def run(a):
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
     steps_allowed = a.steps.split(",")
+    if (why := out_not_under_kit(kit, out)):         # kitless only (the parser refused it for an explicit --kit): advisory, the layout is the documented one
+        print("S2CLOSE ADVISORY clock lever limited: %s" % why, flush=True)
     rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
+           "out_under_kit": not why,
            "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image}
 
     def finish(code, verdict):
@@ -1290,6 +1308,10 @@ def main(argv=None):
         HEI_ALLOW_CONGESTION = max(0, a.hei_allow_congestion)
         if not a.kitless and not (a.kit and a.base):
             ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
+        if not a.kitless and a.kit and a.out:           # refuse an invocation that cannot run the clock lever to its end
+            why = out_not_under_kit(a.kit, a.out)
+            if why:
+                ap.error(why)
         return run(a)
     if a.cmd == "remeasure":
         res = remeasure_checkpoints(a.s2close, a.sign_image)
