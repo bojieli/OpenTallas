@@ -170,3 +170,17 @@
   - t8: fresh t8a bind with placement guides.
   - Hosts at check time: epyc7 scratch2 217G OK; epyc14 scratch2 92G (below), scratch3 411G (usable); disk is re-checked at launch.
   - Classes, plans and launch ids to follow.
+
+- 2026-12-15 23:25 PST STATE [S81-LEAF-OVF -> COORD] t7 both arms re-driven on epyc10 (kit-gen not DRAINING: dies.s81.gen_host_min_free_gb is empty). Both past kit_topology.
+  - TOOL DEFECT TO ROUTE (leaf_resite --reach): it changed entry bus:leafdn_i0 regs_um 1 -> 2 (register 0 moved 670.03 -> 730.08) but left the exact per-bit bank (596 bit_sites_um) at the OLD stage.
+    - leaf_resite check does NOT catch it. kit_topology then fails in ft_bit_sites.validate_slot (bit_sites_um must contain stations-1 internal stages); it hit both court plans.
+    - Suggested fix: reach should re-seat or drop bit_sites_um whenever it changes regs_um.
+  - Plan-level fix (no kit patch): for that one entry, drop bit_sites_um / bit_site_cell_um, so it becomes a regs-only slot in the kit FT-LANE form (leaf_resite lane-clone precedent). Hops 383 / 389 um, both under 405.
+    - armA2 plan f4bdf1d606f6 (from 4760a61138db); armB2 6cd6fc3d32cc (from 2b652c75dcf0).
+    - Both: stage/register mismatch 0, check PASS, reach PASS vs formG.
+  - Launches:
+    - armA2_court: strict bind oth-ubuntu-1012656-1797399541 (0 errors), run-item runitem-ot_s81sl_leaf__t7-5d2d5230.
+    - armB2_gapcourt: bind oth-ubuntu-1114310-1797399729 (0 errors), run-item runitem-ot_s81sl_leaf__t7-277a2b7a.
+    - Dirs epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t7/{armA2_court,armB2_gapcourt}.
+  - Old epyc8 armB driver had already ended (DRIVE kit rc 1, same defect); nothing stopped.
+  - Plan rows owed: the two courts + the leafdn_i0 regs-only slot. In-outline, no die change.

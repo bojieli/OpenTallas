@@ -218,3 +218,54 @@ All checks were read-only on epyc13. Nothing was written there.
 - **Verdict:** not legitimately routed, so a real stage-1 defect. The Codex lift would not change that: evidence gates stay.
   - I did no marker rename, no enqueue and no backfill. The tally is unchanged: STAGE1-TALLY says stage1 no, "COLUMN-FLAT-BUILD (waits its own flat route record)".
 - **For COORD:** please reclass the row from ROUTED-DB-NO-EXPORT-RECORD to NOT-ROUTED-SHORT, with owner S81-COL-LANE for a flat route or reroute of this unit. It should not come back as an export gap.
+
+## 2026-12-15 22:30 PST EXPORT-NOW: S81-RECORD-BOUND (c)2: three unexported newer routed dbs
+
+### col_h9_r1__t1__clf32cde8d__pv387d6579: live db ec409be1 exported, waiting on rtx-pro
+- Record epyc10:.../CODEX-VISUAL-1212/drive/h9r1/387d6579/fix/col_h9_r1__t1__clf32cde8d__pv387d6579/stage1_bf_20261212_164943/signoff.json, **tier ROUTED**, odb ec409be14dba (current).
+- Checks: short scan PASS 0, 3352 block-pin shapes, macro-pin opens 0, PG PASS, router DRC 0. 9-layer (tech_top 9).
+- The db sha is in CODEX-DNC-LIFT.tsv:325. The kit-dir Codex DO_NOT_COUNT is still present, but the 21:01:40 drain exported it anyway: the ledger unit carries `codex_lift`, so the lift-by-sha path is live.
+- The old HOLD/deck rows (COLUMN-DECK, MDRC) cite the old db d04d72d950cd only. Nothing cites ec409be1. Under PR #29 a merged-deck FAIL would be a mark anyway.
+- **What COLUMN-FLAT-BUILD needs:** a tiers row for this unit's own exported record, i.e. an AGIdock INDEX row present in the rtx-pro archive-index snapshot. Today tiers only holds the held old export d04d72.
+- **Status:** ledger unit col_h9_r1__t1__clf32cde8d__pv387d6579__ax_ec409be14d is **meta** since 21:01 and is in pending_rtx.json (22 pending). rtx-pro has pulled other units since (21:11, 22:00) but not this one yet. The tally runs once it is done; see below.
+
+### col_h9_r2__t1__cl774acf45__pv858fb2ba (epyc7 rb1g, 632f7afb) and pve3ab90e7 (epyc7 = epyc8 rb1g, f7a1bd49): not exported, by COORD ruling
+- Both have clean stage-1 ROUTED records: shorts 0, PG PASS, DRC 0, 1920 / 1914 block-pin shapes. Both are 9-layer.
+- Both kit dirs carry the lane marker DO_NOT_COUNT "S81-DIE-BIND-LANE private diagnostic for S81-COL-LANE, never export" (12-13 14:53 / 15:00). This is not a Codex marker, so the owner lift does not apply.
+- Per S81-DIE-BIND-LANE.md:414 they are "COL3-PDN fixed, otherwise as delivered": false clk[0] LEF (no clock_pin_reconcile row), no pad hook.
+- **COORD 12-15 ruling:** do not lift. They are diagnostic arms with a known defect, and the CFG7 clock-open hold would apply anyway. They go to a fixed-tool 13-layer rebuild under S81-NOMOVER (sibling pv11b6518d). Markers left untouched. No enqueue.
+
+### Why pv387d6579 does not count yet: epyc10 pulls are slow and intermittent (CORRECTED 22:45 per COORD)
+- CORRECTION: my earlier text here claimed "rtx-pro has not pulled from epyc10 since 12-14 08:23 (~38 h)". That was **wrong**.
+  - I inferred it from the hub's ~/.local/state/ot-auto-export/rtx_done.jsonl.* files, which do not record every rtx-pro completion.
+  - COORD read rtx-pro's own ~/bin/ot-auto-export/rtx.log: epyc10 pulls completed tonight. kv3_pv_v4e, v7e and v3n done 22:05; v5 21:40; v6e 21:00.
+- Actual cause (COORD, from rtx.log): epyc10 is CPU-saturated (load ~200), and its ssh intermittently times out during the banner exchange. Some pulls fail on a cycle and are retried.
+  - Separately, three old s81 dsfd_node_LL* units fail every cycle with "This does not look like a tar archive" (investigated below).
+- At 22:26, ledger unit col_h9_r1__t1__clf32cde8d__pv387d6579__ax_ec409be14d is still meta. It should complete on a later cycle with no lane step.
+  - The next rtx-pro archive-index snapshot then carries its INDEX row, and the count-hub tally (:05/:35) judges it.
+  - Expected: stage1 yes. It is a routed export with router DRC 0 and short scan 0, and the old-db deck rows do not apply.
+- Tally: not re-run (no input changed). STAGE1-TALLY still shows pv387d6579 stage1 no (COLUMN-FLAT-BUILD), pv858fb2ba no (S81-COL-RECORD-MDRC-FAIL), pve3ab90e7 no (WAITS-FAMILY-ROUTE).
+
+## 2026-12-15 22:55 PST EXPORT-NOW: why the 3 dsfd_node_LL* rtx pulls fail every cycle ("This does not look like a tar archive")
+All checks were read-only on epyc10 and the hub. Nothing was changed.
+- **Units:** dsfd_node_LLfd__ax_08a0b4869b, dsfd_node_LLfu__ax_486a264b03, dsfd_node_LLd__ax_d68ed7431a. They are s81 kind c, exported 11-26 via the drain scan from epyc10:/srv/opentallas-scratch2/claude/LEC-R2/archived_n6_1126/dsfd_node_LL*/. The ledger state has been meta since 11-26.
+- **Cause: the source is gone, so the build-host tar emits nothing.**
+  - On epyc10, the whole `native/` tree of each unit is gone, including `.../native/results/asap7/opentallas_dsfd_node_LL*_..._n6_13d6772ae/base/` and its 6_final.odb/def/spef/v/sdc. `find` finds no 6_final.odb anywhere under archived_n6_1126.
+  - Also, `kit/signoff_exactlibs/signoff.json` no longer exists. What remains: the ff/tt .lib, kit/lec_routed/lec.json, a top-level 6_final.v, collision_free/ and lec/.
+  - rtx-pull with small-first defers the bulk files (.odb .def .spef .v .lib ...). The missing signoff.json is substituted (probe state 'diagnostic').
+  - That leaves **6_final.sdc**, which is not a bulk suffix, in the stream group for the deleted base dir. host_tar then runs `tar chf - -C <deleted base dir> 6_final.sdc`.
+  - Reproduced read-only (stream piped into `tar tf -`):
+    - epyc10 side: "tar: .../base: Cannot open: No such file or directory / Error is not recoverable".
+    - Receiver side: "tar: This does not look like a tar archive", rc 2. That is the rtx.log error.
+- **The record was also demoted.** kit/signoff_exactlibs/SIGNOFF-DIAGNOSTIC-REF.json (11-27 05:48) says: original signoff.json preserved as diagnostic_signoff.json, reason "Historical n6 diagnostic capture held for native open logical power terminals" (record 2237431c07ab, odb 08a0b4869b85).
+  - So it is a diagnostic record with a PG defect, not a sign-off of record.
+  - The kit's .keep says "FLEET-OPS-R6 11-29: signed-off record 2237431c07ab927f has no archive INDEX row (AGIdock full); do not delete until it has one". The native/ databases were deleted anyway, so the full record can never be pulled again.
+- **Why it repeats every cycle instead of being set aside:** after a stream failure, rtx-pull calls source_missing(host, files), and mark_lost() should write the key to pending_lost.txt on rtx-pro so it is never retried.
+  - source_missing returns [] ("unknown is not lost") when the ssh probe does not answer within 60 s. On epyc10, ssh times out intermittently during the banner exchange (load ~200), so the likely reason is that the probe keeps timing out.
+  - The other possibility is that the copy running on rtx-pro (~/bin/ot-auto-export) predates FLEET-LOAD 12-06 source_missing/mark_lost.
+  - COORD can check on rtx-pro whether pending_lost.txt has these 3 keys, and grep rtx.log for "source gone".
+- **For COORD:**
+  - These 3 units cannot complete: no database exists, and the record is a diagnostic with "native open logical power terminals".
+  - Set them aside: add their unit keys to pending_lost.txt on rtx-pro (the tool's own lost list), or mark the ledger units lost/err on the hub, rather than let them retry against an overloaded epyc10.
+  - The diagnostic and PG-open reason means they should not count either way.
+  - Optional tool fix (PR lane): make source_missing's verdict sticky after N stream failures with the same "Cannot open" stderr, instead of depending on one probe answering. The `tar -C` stderr already proves the directory is gone.
