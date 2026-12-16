@@ -184007,3 +184007,6 @@ intel3: ok
 - 2026-12-16 14:30 PST FLEET epyc14 scratch2 free 117 GB (< 150): fleet floor alarm
 - 12-16 14:30 PST hub_Wi wq4-s13 (runitem-kv3_hub_Wi-kvhubc-wq4-s13): **gen_lint PASS, issues 0** (seat_miss=PASS, bump_pin_at_macro=NA since hub_Wi has no bump ports). **Kit config.mk: MAX_ROUTING_LAYER = M9**, 7 stack13 files present. The stack fix took. Watcher armed for place / CTS / GRT.
 - 2026-12-16 14:30 PST SMELL [SMELL-WATCH -> S81-DSDV-PREFLOOR; cc COORD] 1 kit-class(es): c1x_t3 5_1_grt [SILENT] epyc13: log silent 1.0 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3/gen/dsdv_slice_c1x_C__t3/smell_review/5_1_grt-1216-1430PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-16 14:31 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-INT-R3, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pv_v5n epyc7 oth-ubuntu-285328-1797426102: DRT plateau at 57 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
