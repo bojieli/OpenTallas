@@ -101,6 +101,21 @@ def _readable_rect(r):
             and all(isinstance(v, (int, float)) for v in r))
 
 
+# a band record that CLAIMS to have been re-anchored carries the provenance of whatever did it.  A finding on such a
+# record is the strongest line this check can emit -- the record says it was repaired and it is not -- so they are
+# marked and counted apart from records that make no claim.  Generic on purpose: any repair that leaves provenance
+# behind is checked against its own claim, no repair tool is named here.
+CLAIM_KEYS = ("band_anchor", "band_anchored_from_um", "band_anchor_repair", "band_anchor_sources")
+
+
+def _claims_repair(*records):
+    return any(isinstance(r, dict) and any(k in r for k in CLAIM_KEYS) for r in records)
+
+
+def _claim_tag(*records):
+    return "-CLAIMED" if _claims_repair(*records) else ""
+
+
 def check_anchor(raw):
     """(lines, examined): one line per hardened landing band that cannot be read or does not agree"""
     out = []
@@ -150,7 +165,8 @@ def check_anchor(raw):
                 if g > ABUT_TOL_UM:
                     why.append(f"does not abut (gap {g:.3f} um)")
                 out.append(
-                    f"FINDING BAND-SEAT-ANCHOR {tn} {bus}: band {rw:.3f}x{rh:.3f} um at {list(rect)} "
+                    f"FINDING BAND-SEAT-ANCHOR{_claim_tag(b, source_band(lc, bus))} {tn} {bus}: "
+                    f"band {rw:.3f}x{rh:.3f} um at {list(rect)} "
                     f"vs its ring child {inst} {fw:.3f}x{fh:.3f} um at "
                     f"[{fp[0]:.3f}, {fp[1]:.3f}, {fp[2]:.3f}, {fp[3]:.3f}] -- " + "; ".join(why)
                     + (f"; the band records halo_repair={b['halo_repair']!r}"
@@ -180,7 +196,8 @@ def check_anchor(raw):
                 if sg > ABUT_TOL_UM:
                     swhy.append(f"does not abut (gap {sg:.3f} um)")
                 out.append(
-                    f"FINDING BAND-SEAT-ANCHOR-COPY {tn} {bus}: the collector_local_sources copy of "
+                    f"FINDING BAND-SEAT-ANCHOR-COPY{_claim_tag(b, sb)} {tn} {bus}: "
+                    f"the collector_local_sources copy of "
                     f"this band is {sw:.3f}x{sh:.3f} um at {list(srect)} against the same ring child "
                     f"{inst} at [{fp[0]:.3f}, {fp[1]:.3f}, {fp[2]:.3f}, {fp[3]:.3f}] -- "
                     + "; ".join(swhy))
@@ -191,7 +208,8 @@ def check_anchor(raw):
                             f"({b.get('max_pin_to_band_hop_um')} vs "
                             f"{sb.get('max_pin_to_band_hop_um')})")
                 out.append(
-                    f"FINDING BAND-SEAT-ANCHOR-SPLIT {tn} {bus}: the two copies of this band record "
+                    f"FINDING BAND-SEAT-ANCHOR-SPLIT{_claim_tag(b, sb)} {tn} {bus}: "
+                    f"the two copies of this band record "
                     f"different boxes -- bands[{bus}] {list(rect)} vs collector_local_sources "
                     f"{list(srect)}{hops}; whichever a tool reads decides the answer it gets")
     if examined == 0:
@@ -216,21 +234,27 @@ def findings(raw, plan_path=None, tree=None, **_kw):
     """
     lines, examined = check_anchor(raw)
     out = []
+    claimed = 0
     for ln in lines:
         head, rest = ln.split(" ", 1)
         name, rest = (rest.split(" ", 1) + [""])[:2] if " " in rest else (rest, "")
         tier = ("unreadable" if head == "FAIL" else
                 "split" if name.endswith("-SPLIT") else
                 "copy" if name.endswith("-COPY") else "anchor")
+        if name.endswith("-CLAIMED"):
+            tier += " on-a-record-that-claims-repair"
+            claimed += 1
         out.append(f"WARN ADV-BAND-SEAT-ANCHOR {tier} {rest}".rstrip())
     if out:
         n = {k: sum(x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k} ")
-                    or x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k}:") for x in out)
+                    or x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k}:")
+                    or x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {k} on-a-record") for x in out)
              for k in ("unreadable", "anchor", "copy", "split")}
         out.append(f"WARN ADV-BAND-SEAT-ANCHOR summary: {examined} hardened landing band(s) "
                    f"examined; {n['anchor']} not anchored to their ring child, {n['copy']} whose "
                    f"collector_local_sources copy is not anchored, {n['split']} whose two copies "
-                   f"disagree with each other, {n['unreadable']} unreadable or zero-area. These are "
-                   f"SEPARATE, OVERLAPPING COUNTS: do not add them, and do not add any of them to an "
-                   f"over-reach count")
+                   f"disagree with each other, {n['unreadable']} unreadable or zero-area; "
+                   f"{claimed} of those finding(s) are on records that CLAIM to have been "
+                   f"re-anchored. These are SEPARATE, OVERLAPPING COUNTS: do not add them, and do "
+                   f"not add any of them to an over-reach count")
     return out

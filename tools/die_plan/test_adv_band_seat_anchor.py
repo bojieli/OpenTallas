@@ -205,3 +205,28 @@ def test_rotated_orientation_swaps_the_footprint():
     out = A.findings(p, "p.json")
     assert any("i_slg_Q_N_krsp" in x and "219.024x43.200 um" in x
                for x in out if x.startswith("WARN ADV-BAND-SEAT-ANCHOR anchor"))
+
+
+def test_a_record_that_claims_repair_and_is_not_is_marked():
+    """The strongest line this check can emit: the record says it was re-anchored and it is not.
+
+    Generic on purpose -- any repair leaving provenance behind (band_anchor, band_anchored_from_um,
+    band_anchor_repair, band_anchor_sources) is checked against its own claim, and those findings
+    are counted apart from the pre-existing population so an adoption reader can tell a repair that
+    did not take from a defect that was always there.
+    """
+    p = copy.deepcopy(plan())
+    b = p["partition_types"]["kv3_hg"]["clock"]["landing_contract"]["bands"]["ft2_i"]
+    b["band_anchor"] = "some repair 12-16: re-anchored to its ring child"
+    b["band_anchored_from_um"] = [1.0, 2.0, 3.0, 4.0]
+    out = A.findings(p, "p.json")
+    assert any("on-a-record-that-claims-repair" in x and "ft2_i" in x for x in out)
+    assert "1 of those finding(s) are on records that CLAIM to have been re-anchored" in out[-1]
+    # and the tier it belongs to is still counted in that tier, not moved out of it
+    assert "1 not anchored to their ring child" in out[-1]
+
+
+def test_an_unclaimed_finding_is_not_marked():
+    out = A.findings(plan(), "p.json")
+    assert not any("claims-repair" in x for x in out)
+    assert "0 of those finding(s) are on records that CLAIM to have been re-anchored" in out[-1]
