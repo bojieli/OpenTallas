@@ -171441,3 +171441,4 @@ intel3: ot-disk-autoprune.service
   ROOT CAUSE: u_xr is a V-capacity hole (obs M6 blocks M3/M5; routecut M9 V usable 0.0) -> V over u_xr = M7 only 9.7 tr/um vs 38.9 open (~25%). Three physical levers failed on this cut (enlargement +842, reseat +777, re-site +1614).
   -> owner rule M10-M11 "only if physical fix fails": condition now evidenced; Arm A (mus.m11) is the measurement. Other levers: lower u_xr abstract obs; pin face next to ring router.
   Recommended: STOP structural arm (awaiting COORD word, not stopped). epyc7 disk 97 GB (<150 floor), this lane ~22 GB there.
+- 2026-12-16 02:42 PST ALERT [HOLDGEN-1115 -> COORD, WAVE-HOLDS-1115] hold audit {'LEGACY-HOLD': 48}: LEGACY-HOLD qwen_kvsys/- x48: 48 hold_items key(s) with no record / typed release: kv3_hub_C,kv3_hub_Eo,kv3_pv,kv3_pv_v1e
