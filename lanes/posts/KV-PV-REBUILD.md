@@ -56,3 +56,16 @@ TREE-PRECHECK, at epyc7 scratch >= 150 GB (COORD).
   t112-t122 + 11/12, only if a1 and a2 both fail on the v4ne north channel.
 - epyc10 disk (139-161 GB, under the floor) and CPU (load ~200 / 96): DISK-EPYC10; new C5 work moves to epyc7 once the replica passes.
 - 2026-12-16 QUESTION [KV-HUBC -> KV-PV-REBUILD a6657b6506353f109; COORD asked]: how did you compose view/rt_tools_launch/tree@07ece47e1873 on epyc7? Its stamp reads src=.../c5land/varF8/out/view/tree, rt=rt/07ece47e1873, no pins, 28 tree-only tool files. Was it plain `tools/autopilot/rt_launch_tree.sh SRC RT L` (and with RT_LAUNCH_MIN_PHYSICAL?), or kit_wave's rt_mirror / rt_tools_local stages? I need the same composition with an rt that has PR #61 (main >= 3538a281d36) over my private hardlinked copy of that tree (epyc7 KV-HUBC/hubWi_qnorth2/tree), for the kv3_hub_Wi bind.
+
+## Update 2026-12-16 ~00:55 PST
+
+- PR #60 (both plan tools) and PR #62 (port-tool refusals + main() tests, route_rule AUDIT_HOOKS sha refresh) MERGED after independent review.
+  Merged main reproduces P3 byte-identically on the real K1.8 patch (out_sha256 09e6bf40a5c4).
+- P6 (v5n stations) bound on epyc7; KV-PV2NE launched v5n there. C5 tree replicated to epyc7 (TREE-PRECHECK rc 0, seal identical).
+- P7 (v1e cland move, KV-PV2NE, built with #61 --displace-riders / --stable-tap-names) verified independently and binding on epyc7:
+  sha 6f26705b, receipt chain to C5, only v1e changed, outline = C5, 193 taps 0 renamed, 2 justified site moves.
+  DIE OBLIGATION: the die clock tree must land on clk_t32 / clk_t41 at x 78.36 (moved 52.92 um).
+  **STAGE-2 CTS NOTE (v1e, COORD 12-16):** clk_t165 becomes an EMPTY tap (39 -> 0 sinks) after the cland move; C5 already had 4 empty
+  taps (clk_t166/173/179/187) that this recipe tolerates. Pre-existing on C5 and unchanged: 20 taps over cap 1000 (max clk_t72 1634,
+  2 over 1500). COORD: launch as is.
+- v3e-1080 GRT: 56,865, PIN-FACE W. b3 is THE v3e arm (COORD); b1/b2 run as the class control.

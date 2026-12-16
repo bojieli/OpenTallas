@@ -273,3 +273,18 @@
   Housekeeping: a stray sibling-symlink dir I created at KV-PV-REBUILD/plan_P7_c5_v1e_cland (moved to my own dir). ot-delete skipped it (< 15 min old); I will delete it after the window.
   COORD doc nit noted for a later PR: --max-hop-um help says "every hop", but the collector check uses the fixed 405 rule.
   v2ne arm (a): running on epyc7 (gen_lint passed gen; watcher waiting for place).
+- 2026-12-16 10:30 UTC KV-PV2NE status
+  v1e: P7 passed KV-PV-REBUILD's own independent checks (merged-main 3b5f8918). The full strict bind is RUNNING on epyc7 (unit oth-ubuntu-2109400-1797410449, bind_P7_c5_v1e_cland/out, ~40-60 min). COORD: launch the v1e kit AS IS once the bind is confirmed.
+    STAGE-2 CTS NOTE (v1e), carried with the die obligation:
+      - Tap loads under the frozen explicit taps (cap 1000 / radius 340): the overloads are pre-existing in C5 and unchanged (20 taps over 1000, max clk_t72 1634, 2 over 1500).
+      - The move changed only 7 west-strip taps (t24/27/32/41/43/165/169), none over the cap (t43 now exactly 1000).
+      - One new empty tap, clk_t165 (39 -> 0 sinks). C5 already tolerates 4 empty taps.
+      - Die obligation: die clock landings on clk_t32 / clk_t41 follow their new sites at x 78.36.
+  PR #65 (rows_kv_hubrepack --stable-tap-names, for KV-HUBC hub_Wi):
+    - code review done; fixes + COORD decisions pushed (be9e89c352d);
+    - finalize step: the receipt binds the FINAL bytes;
+    - tap_rebind FAILs a stale receipt (TAPREBIND-RECEIPT);
+    - designed band moves "band:NAME" in KV_HUBREPACK_TARGETS.
+    KV-HUBC told. Stopped for independent review; not merged.
+  The stray symlink dir I made in KV-PV-REBUILD/plan_P7_c5_v1e_cland: removed with ot-delete after the window.
+  v2ne arm (a) and v5n: running on epyc7.

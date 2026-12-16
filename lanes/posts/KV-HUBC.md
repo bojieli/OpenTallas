@@ -226,3 +226,10 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - Nothing was bound or launched. The hub_C detail route on epyc13 is still running.
 - 12-16 08:40 UTC hub_C detail route (EXTRACTED, 5_2_route.tmp.log, epyc13 dpkit-kv3_hub_C-1292088, up 6 h): DR violations by iteration: it0 108,381 -> it1 39,914 -> it2 34,575 -> it3 22,851. Iteration 4 is running. No DRT-0255 and no refclk line. Converging.
 - hub_Wi: COORD option 2. I am waiting for KV-PV2NE's rows_kv_hubrepack --stable-tap-names + site-move receipt PR and its rt sync. Then I will rerun from C5 through the legalizer with that flag: R59 wide (ft5 reseat + core_prompt -86.4/-8.64 + bands) and then qnorth4. Then TAPREBIND vs C5, PRE, G0 and the bind on the 3538a281d360+ launch tree.
+- 12-16 08:35 UTC geometry record (EXTRACTED). plan_qnorth4.json (0bf7c5ae, rows-tool form, no remap) on launch tree tree@07ece47e1873, base C5:
+  - PRE PASS: findings 0, new 0, inherited 0; slow classes ran.
+  - G0 PASS: 0 errors, 5441 warnings. The qnorth2 band overlap (landing_band_core i_serdes_W_rx_flit) is gone.
+  - Unit oth-ubuntu-1338228-1797409701. This is not the bind plan: that plan is the PR #65 legaliser rerun with --stable-tap-names.
+- PR #65 receipt binding (KV-PV2NE): the receipt binds the raw file sha256.
+  - My lane wrapper (KV_HUBCDC_STABLE=1) now passes --stable-tap-names, refuses wrapper tap/band edits after the legaliser, never rewrites PLAN_OUT, and fails on sha != receipt out_sha256.
+  - Open: R59's wide row needs 3 landing bands shifted -25.92 um, and the legaliser has no band-move input. I asked KV-PV2NE: band moves in KV_HUBREPACK_TARGETS, or a pre-shift in the input plan.

@@ -46,3 +46,5 @@
   macro_ride v6: dry VERIFY 0 -> write once -> --check rc 0 (75 moved, 56 u_xr macro pins, off-core/off-die 0, straggler 0). Ride-1 .preride kept as .preride.r1.
   Floorplan redone (input changed). Stage-2 note: u_xr clock tap clk_c1 is a frozen die pin -> +69 um tap-to-pin wire.
   Gates: u_xr at 682.668 in the new 2_floorplan.odb (ODB query); proof line lepw_mus_xsx moved>0; then routecut vs u_xr-only (9114).
+- 2026-12-16 00:42 PST STATE [S81-DSDV-XSTREET] STRUCTURAL ARM GEOMETRY GATE PASSED (ODB query of the fresh 2_floorplan.odb): u_xr (682.668, 354.396) LOCKED; die 1512 x 1226.88; macro_place.tcl sourced, MPL-0013 skip.
+  Synth NOT re-run (1_synth.log still 03:18): same netlist as the other three arms; floorplan redone 08:32. vs u_xr-only, the only difference is the u_xr move.
