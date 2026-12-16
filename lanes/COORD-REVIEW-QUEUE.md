@@ -165446,3 +165446,16 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
    3. Lower priority: svc_lo_dsdv_svc_rs__t1 (OPEN, epyc10 dens_gpl9_lo1, PLACE_DENSITY 0.35, in place_gp). Its basis was GPL stagnation at 71 % util, not cong_classify, so this fix is not affected by the bug.
   Consistent with the new class: kv3_pv_v4ne (M9-grant rebuild on epyc10; the class is OVER-MACRO, macro 0.48 / channel 0.48, and the rule's fix is widen-channel rather than M9, so M9 is a valid lever for OVER-MACRO but not the one the rule picks), dsdv_slice_lepw_mu_C__t1 (S81-DSDV-RESEAT-R5 leg reseat arms; new class OVER-MACRO, macro 0.48 / channel 0.19).
   Nothing was cancelled or launched, and no kit record was written. To persist the new class in a kit, run reclass_next_iteration.py without `--out -`; the owners decide.
+## 2026-12-15 19:12 PST EXPORT-NOW: pv5c8f2166 floor override tried, refused by ot-run's hard minimum. The job stays queued
+- COORD 12-15 ruling: lift the floor for this one job only.
+  - I stopped my own waiter by exact PID, SIGTERM: ot-run child 320302 first, then launcher 320268. It had not started any job.
+  - Relaunched with OT_RUN_SCRATCH_DISK_FLOOR_GB=5, set on that one command only. No global or config change.
+  - New pid 440998, log intel3:/tmp/exportnow-5c8f2166-r2.log.
+- ot-run refused it: "FLOOR-OVERRIDE refused: OT_RUN_SCRATCH_DISK_FLOOR_GB=5 GB is below the 50 GB minimum; using 50 GB".
+  - Source: tools/fleet/ot-run:1069 `HARD_SCRATCH_FLOOR_GB = 50`, with the comment "COORD 11-17: lanes lowered OT_RUN_SCRATCH_DISK_FLOOR_GB to launch on full disks; a value below this is refused".
+  - No environment variable lowers it. I did not route around it (no signoff.py outside ot-run, no soft pin).
+- Status: PIN-WAIT on intel3, re-checked every 120 s. Scratch free went from 19 GB to 33 GB during the reclaim. The job starts by itself at 50 GB and then writes <kit>/stage1_bf_* (about 460 KB).
+- To run it before then, there are two options, both COORD decisions:
+  - a tool change to ot-run, e.g. exempt jobs under a declared write size from the scratch floor, in line with OWNER 12-06 "export never blocked by disk";
+  - a written COORD exception to the 11-17 hard minimum.
+- Stage-1 result: not yet. The tally is unchanged by this unit until the record exists.
