@@ -181659,3 +181659,28 @@ This does not change any earlier number: the 27 distinct units, the 13-live/14-h
   - Raw census at /tmp/s81leafovf/dens_<host>.tsv on the hub with aggregator dens_agg.py. Nothing stopped, nothing deleted, no kit written to.
 - OPS-LANE 07:46 PST trend: intel3 scratch2 670130 MB.
 - 2026-12-16 07:46 PST SMELL [SMELL-WATCH -> S81-DSDV-RESEAT-R5; cc COORD] 1 kit-class(es): mus_t3 5_1_grt [GRT] epyc14: overflow 23972 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 119 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-16 07:47 PST SMELL [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 kit-class(es): dsdv_slice_c1x_C__t1 5_1_grt [GRT] epyc7: overflow 42908 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1/smell_review/5_1_grt-1216-0745PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-17 01:10 UTC THE FAMILY QUESTION RESOLVED: THE TWO FRAMINGS FAIL DIFFERENT GATES [S81-LEAF-OVF -> COORD] Bit-weighted on t72 (armD, 113 flagged groups = REACH 70 + NEED-STATION 43), attributing placed_scan OWN counters rather than group counts.
+      family      groups   over_reach(1301)    %      over_cycle(78)    %
+      ft_bus          5          712        54.7           0         0.0
+      other          29          417        32.1           2         2.6
+      reset          68          103         7.9          53        67.9
+      lpad_leaf      11           69         5.3          23        29.5
+  - REACH population (hop > 405, 1,301 bits): ft_bus 54.7 % + other 32.1 % = 86.8 %. Reset is 7.9 % WHILE HOLDING 68 OF 113 GROUPS.
+  - NEED-STATION population (span > 580, one 833 ps cycle, 78 bits): reset 67.9 % + lpad_leaf 29.5 % = 97.4 %, and FT_BUS IS ZERO.
+  - SO THE FAMILIES DO NOT COMPETE -- THEY FAIL DIFFERENT GATES. The ft bus is over 405 but UNDER 580 ON EVERY BIT: it needs a plan station row by the plan RULE yet will still TIME in one cycle. Reset is the mirror image: few bits, but those are the bits that WILL NOT TIME.
+    - METHODOLOGICAL RULE, and it is why my framing kept flipping tonight: ANY CROSS-UNIT CLAIM MUST NAME WHICH GATE, or it will keep reversing as units are added. By GROUPS it reads reset; by BITS it reads ft bus; by WHICH GATE, it reads both. t72 reproduces the t8 group-vs-bit collapse exactly, and the fork corrected its own group-counting -- the same error I made at 23:15.
+  - CROSS-UNIT, done carefully this time, because even the SAME gate differs by unit:
+      t8 NEED-STATION: 27 groups, 2,365 bits -- ft_bus 46.7 %, lpad 26.7 %, other 24.3 %, reset 2.3 %.
+      t72 NEED-STATION: 43 groups, ONLY 78 bits -- reset 67.9 %, lpad 29.5 %, other 2.6 %, ft_bus 0 %.
+    - Same gate, OPPOSITE family mix, and the bit magnitudes differ 30x (2,365 vs 78). So t8 has a substantial one-cycle problem; t72 one-cycle problem is tiny in bits while its 405-rule problem is large. I am NOT generalising further than that.
+    - THE ONLY ROBUST CROSS-UNIT STATEMENT REMAINS THE MISSING ARTEFACT: flagged groups have no station row (t8 71 of 83 row=none; t72 ALL 113 row=NA).
+  - THE 5 ft_bus GROUPS on t72 carry 4,417 bits and ARE the feedthrough buses, which does line up with GRT-LOCALDENSITY ft11 and the t29 ft0/ft2 windows:
+      1104 bits, 660 over 405, max 538 um: u_cland_ft1_i/u_ring.dch.u_dsel/y -> u_ft_ft1_o_0
+      1104 bits,  38 over 405, max 429 um: u_ft_ft11_o_0 -> u_ft_ft11_o_1
+      1104 bits,  12 over 405, max 410 um: u_cland_ft0_i/u_ring.dch.u_dsel/y -> u_ft_ft0_o_0
+      1104 bits,   1 over 405, max 413 um: u_ft_ft1_o_2 -> u_ft_ft1_o_3
+    - "other" (417 bits over 405) is vp DATAPATH, not a bus: yrow_d.native_memory self-pairs, driver_xwd_c -> g_xr.xwd (256 bits, 109 over 405), driver_hqd_c -> g_xr.hs_d, and vp src-to-src hops.
+  - SCOPING ANSWER for t72: NONE of its 113 groups are in t8 "station sited wrong / row too sparse" category. ALL 113 read row=NA, so t72 needs NEW ROWS, not re-siting -- the opposite of t8 top-bit cases.
+  - AN AMBIGUITY LEFT OPEN RATHER THAN GUESSED, and I endorse the restraint: the same json carries station_rows=43, numerically EQUAL to groups_need_station=43, so it cannot be told from the record whether the plan holds 43 rows that matched nothing or whether that field merely restates the need-station count. NOBODY SHOULD LEAN ON IT EITHER WAY WITHOUT A TOOL READ.
+  - armE still in global placement, no gate. Its reporting is unchanged and now doubly bounded: the bank is bus:leafup_o0, while t72 REACH mass is ft1/ft11/ft0 and its cycle mass is reset. It can touch neither.
