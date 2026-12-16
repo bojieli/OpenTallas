@@ -497,9 +497,9 @@ def test_derivedname_crash_is_a_clean_refusal(tmp_path, monkeypatch, capsys):
 
 
 # ---------------------------------------------------------------------------------------------------- the whole chain (PR #66 review)
-def test_repair_keeps_site_moves_bound_to_the_final_sha(tmp_path, monkeypatch):
-    """--stable-tap-names + --displace-riders + --repair-rstnode in one run: the repair rewrites the plan after the tap freeze,
-    and tap_rebind still reads the name-kept site moves from the receipt that binds the FINAL bytes (the P7r case)."""
+def chain_stubs(monkeypatch, repair_edit=None):
+    """schema / derived_drop / landing_remap stand-ins for a full --stable-tap-names --displace-riders --repair-rstnode run;
+    repair_edit(new) is what the rstnode repair does to the plan besides fixing the names"""
     sch = stub_schema(False)
     sch.tap_grid = lambda P, tn: ([(r.get("name"), r["xy"][0], r["xy"][1]) for r in P.types[tn]["clock"]["taps"]
                                    if r.get("kind") != "core"] or list(BEFORE))
@@ -514,15 +514,28 @@ def test_repair_keeps_site_moves_bound_to_the_final_sha(tmp_path, monkeypatch):
 
     def remap_plan(old, new, *a, **k):
         new["_repaired"] = True
+        if repair_edit:
+            repair_edit(new)
         return {"rstnodes": [], "rstnode_unresolved": []}
     lr.remap_plan = remap_plan
     monkeypatch.setitem(sys.modules, "derived_drop", dd)
     monkeypatch.setitem(sys.modules, "landing_remap", lr)
+
+
+def run_chain(tmp_path):
     pin = tmp_path / "plan.json"
     pin.write_text(json.dumps(frozen_plan()))
     out = tmp_path / "out.json"
     rc = M.main([str(pin), str(out), "--type", "T", "--move", "A=0,-27", "--why", "t", "--stable-tap-names",
                  "--displace-riders", "5.4,0", "--repair-rstnode"])
+    return rc, out
+
+
+def test_repair_keeps_site_moves_bound_to_the_final_sha(tmp_path, monkeypatch):
+    """--stable-tap-names + --displace-riders + --repair-rstnode in one run: the repair rewrites the plan after the tap freeze,
+    and tap_rebind still reads the name-kept site moves from the receipt that binds the FINAL bytes (the P7r case)."""
+    chain_stubs(monkeypatch)
+    rc, out = run_chain(tmp_path)
     assert rc == 0
     final = out.read_bytes()
     assert json.loads(final).get("_repaired")
@@ -535,20 +548,48 @@ def test_repair_keeps_site_moves_bound_to_the_final_sha(tmp_path, monkeypatch):
     chain = TRB.receipt_chain(str(out))
     assert chain, "receipt chain empty"
     assert TRB.chain_site_moves(chain).get("T")
+    assert rcpt["report"]["tap_check"]["after_repair"] == "unchanged"
+
+
+def test_repair_that_moves_a_tap_refuses(tmp_path, monkeypatch, capsys):
+    """the receipt's tap_check must describe the final bytes: a repair that moves a judged tap refuses, nothing written"""
+    def move_a_tap(new):
+        tap = next(r for r in new["partition_types"]["T"]["clock"]["taps"] if r.get("kind") != "core")
+        tap["xy"] = [tap["xy"][0] + 50.0, tap["xy"][1]]
+    chain_stubs(monkeypatch, move_a_tap)
+    rc, out = run_chain(tmp_path)
+    assert rc == 2 and not out.exists() and not (tmp_path / "out.json.receipt.json").exists()
+    assert "rstnode repair changed taps" in capsys.readouterr().err
 
 
 def test_tree_is_exported_as_ot_repo_root(tmp_path, monkeypatch):
-    """--tree reaches every helper, also code that reads $OT_REPO_ROOT itself rather than taking the tree argument"""
+    """--tree reaches derived_drop and the rstnode repair, also code that reads $OT_REPO_ROOT itself; the caller's value
+    comes back afterwards"""
     seen = []
     m = types.ModuleType("derived_drop")
 
     def findings(raw, plan_path, tree=None, classes=(), **k):
-        seen.append((tree, os.environ.get("OT_REPO_ROOT")))
-        return []
+        seen.append(("dd", tree, os.environ.get("OT_REPO_ROOT")))
+        return [] if (raw.get("_repaired") or not k.get("base")) else ["FAIL DERIVEDNAME T: stale"]
     m.findings = findings
+    lr = types.ModuleType("landing_remap")
+
+    def remap_plan(old, new, root, *a, **k):
+        seen.append(("lr", root, os.environ.get("OT_REPO_ROOT")))
+        new["_repaired"] = True
+        return {"rstnodes": [], "rstnode_unresolved": []}
+    lr.remap_plan = remap_plan
     monkeypatch.setitem(sys.modules, "derived_drop", m)
+    monkeypatch.setitem(sys.modules, "landing_remap", lr)
     monkeypatch.setenv("OT_REPO_ROOT", "/elsewhere")
     tree = tmp_path / "tree"
     tree.mkdir()
-    rc, _pin, _out = run_main(tmp_path, monkeypatch, ["--tree", str(tree)])
-    assert rc == 0 and seen and all(t == str(tree.resolve()) and e == str(tree.resolve()) for t, e in seen)
+    rc, _pin, _out = run_main(tmp_path, monkeypatch, ["--tree", str(tree), "--repair-rstnode"])
+    t = str(tree.resolve())
+    assert rc == 0 and {s[0] for s in seen} == {"dd", "lr"} and all(s[1] == t and s[2] == t for s in seen)
+    assert os.environ["OT_REPO_ROOT"] == "/elsewhere"
+
+
+def test_tree_must_exist(tmp_path, monkeypatch, capsys):
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tree", str(tmp_path / "typo")])
+    assert rc == 2 and not out.exists() and "not a directory" in capsys.readouterr().err

@@ -623,7 +623,9 @@ def main(argv=None):
                                         "rebind refuses (the remap is recorded in the receipt; applying it to name-keyed records is "
                                         "the caller's job: tap_offset_cover stale removal, fwdclk_repoint)")
     ap.add_argument("--dry", action="store_true", help="check and print the report; write nothing")
-    ap.add_argument("--tree", help="DERIVEDNAME: tree plan-relative inputs resolve under (default $OT_REPO_ROOT, else this checkout)")
+    ap.add_argument("--tree", help="repository tree plan-relative inputs resolve under, for every check here (TAP-NAME CHECK, "
+                                   "DERIVEDNAME, the rstnode repair); exported as $OT_REPO_ROOT for this run "
+                                   "(default $OT_REPO_ROOT, else this checkout); must be an existing directory")
     ap.add_argument("--sidecar", help="DERIVEDNAME: the landing sidecar plan_gate_pre passes (judges RESETCHAIN here too)")
     ap.add_argument("--repair-rstnode", action="store_true",
                     help="on a DERIVEDNAME FAIL, run landing_remap's rstnode pass on the output (receipted) and judge again")
@@ -637,9 +639,26 @@ def main(argv=None):
     ap.add_argument("--stable-tap-names", action="store_true",
                     help="freeze the pre-move tap names / sites as tap_mode explicit; covered taps keep their name and shift (receipted)")
     a = ap.parse_args(argv)
-    if a.tree:              # one tree for every helper: derived_drop / landing_remap code that reads $OT_REPO_ROOT itself sees --tree too
-        a.tree = str(Path(a.tree).resolve())
-        os.environ["OT_REPO_ROOT"] = a.tree
+    if not a.tree:
+        return _main(a)
+    if not Path(a.tree).is_dir():
+        print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: --tree {a.tree} is not a directory", file=sys.stderr)
+        return 2
+    # one tree for every helper: taps / derived_drop / landing_remap code that reads $OT_REPO_ROOT itself sees --tree too;
+    # the previous value comes back afterwards, so an in-process caller keeps its own
+    a.tree = str(Path(a.tree).resolve())
+    old = os.environ.get("OT_REPO_ROOT")
+    os.environ["OT_REPO_ROOT"] = a.tree
+    try:
+        return _main(a)
+    finally:
+        if old is None:
+            os.environ.pop("OT_REPO_ROOT", None)
+        else:
+            os.environ["OT_REPO_ROOT"] = old
+
+
+def _main(a):
     out = Path(a.out)
     if out.exists() and not a.dry:
         print(f"REFUSED: {out} exists (never clobbers)", file=sys.stderr)
@@ -741,6 +760,21 @@ def main(argv=None):
     rep["derivedname"] = dnrec
     print(f"DERIVEDNAME {a.type}: {len(dnrec['lines'])} line(s), {len(bad)} refusing"
           + (f"; rstnode repair: {len((dnrec['repair'].get('rstnodes') or []))} type record(s)" if "repair" in dnrec else ""))
+    if "repair" in dnrec:
+        # the repair rewrites the plan after the TAP-NAME CHECK: the receipt's tap_check / tap_freeze must still describe the
+        # final bytes, so a repair that moves, adds or drops any tap refuses
+        try:
+            tr2 = tap_rebinds(ta, tap_positions(new, a.plan_in, a.type), a.tap_tol_um)
+        except Exception as e:  # noqa: BLE001 - a re-check that cannot run refuses, never passes silently
+            print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: TAP-NAME CHECK after the rstnode repair could not run ({e!r})",
+                  file=sys.stderr)
+            return 2
+        if tr2["rebound"] or tr2["added"] or tr2["removed"]:
+            print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: the rstnode repair changed taps the TAP-NAME CHECK had judged: "
+                  f"moved {[r[0] for r in tr2['rebound']][:12]}, added {tr2['added'][:12]}, removed {tr2['removed'][:12]}",
+                  file=sys.stderr)
+            return 2
+        rep["tap_check"]["after_repair"] = "unchanged"
     if bad:
         hint = ("" if a.repair_rstnode else "\n  (the moved type re-solves its reset tree: re-run with --repair-rstnode to rebuild the "
                 "landing chains over the re-solved tree -- landing_remap.py --resets rstnode -- or change the move)")
