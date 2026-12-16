@@ -6793,3 +6793,5 @@
 - 2026-12-16 08:30 PST FLEET epyc8 disk 08:30 PST: 97% used, 223 GB free
 - 2026-12-16 08:30 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 08:37 PST FLEET bigproc intel2 08:37 PST: BIG pid 4076806 ppid 4076799 PSS 24.3 GB cgroup /user.slice/user-1000.slice/session-11382960.scope cmd: /usr/lib/git-core/git pack-objects --delta-base-offset --honor-pack-keep .git/objects/pack/.tmp-4076799-pack --keep-true-parents --non-empty --all --reflog --indexed-obje | parent: /usr/bin/git -C /srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas repack -A -d (outside ot-run; reported only, nothing stopped)
+- 2026-12-16 08:40 PST FLEET epyc8 disk 08:40 PST: 98% used, 219 GB free
+- 2026-12-16 08:40 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
