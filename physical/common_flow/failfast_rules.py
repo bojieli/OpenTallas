@@ -936,8 +936,9 @@ def cong_classify(f):
     return done("OPEN-HOTSPOT")
 
 
-def cong_features(work, decision=None):
-    """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out)"""
+def cong_features(work, decision=None, macros_path=None):
+    """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out).  decision["log"] may be an
+    absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv."""
     f = {}
     if decision:
         f["total"] = decision.get("overflow")
@@ -952,9 +953,9 @@ def cong_features(work, decision=None):
     if m:
         f["drt_end_iter"] = int(m[-1])
     lg, rp = _dirs(work)
-    if lg:
-        stop_log = decision.get("log") if decision else None
-        logs = ([os.path.join(lg, stop_log)] if stop_log else
+    stop_log = decision.get("log") if decision else None
+    if lg or (stop_log and os.path.isabs(stop_log)):
+        logs = ([os.path.join(lg or "", stop_log)] if stop_log else
                 sorted(glob.glob(os.path.join(lg, "5_1_grt*.log")), key=os.path.getmtime))
         # An iteration stop has no completed layer assignment for the stopped pass.
         # Its log can already contain a final table from a clock-only routing pass.
@@ -970,7 +971,12 @@ def cong_features(work, decision=None):
                     layers = {}
                 elif m:
                     layers[m[1]] = int(m[4])
-        for p in sorted(glob.glob(os.path.join(lg, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
+        # the detailed-route logs of the same run as the stop log (an absolute stop log may sit outside run/logs/asap7/*/base, or next to
+        # the reports: run/reports/<p>/<d>/<v> -> run/logs/<p>/<d>/<v>)
+        route_dir = lg
+        if stop_log and os.path.isabs(stop_log):
+            route_dir = os.path.dirname(stop_log).replace(os.sep + os.path.join("run", "reports") + os.sep, os.sep + os.path.join("run", "logs") + os.sep)
+        for p in sorted(glob.glob(os.path.join(route_dir, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
             done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
             if done_:
                 f["drt0"], f["drt_last"], f["drt_iters"] = done_[0], done_[-1], len(done_)
@@ -983,13 +989,15 @@ def cong_features(work, decision=None):
         text = "".join(_read_lines(report))
         f["bins"], f["hv"], f["markers"] = cong_markers(text)
         f["capped"] = f["markers"] >= REPORT_MARKER_CAP
-    for p in sorted(glob.glob(os.path.join(rp or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:
+    # pack_check of the same run as the report used (a report handed over by reclass_next_iteration.py may sit outside asap7/*/base)
+    pack_dir = os.path.dirname(report) if report and decision and decision.get("report") else rp
+    for p in sorted(glob.glob(os.path.join(pack_dir or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:
         try:
             f["pack"] = json.load(open(p))
         except (OSError, ValueError):
             pass
     macros = []
-    for i, ln in enumerate(_read_lines(os.path.join(work, "review", "macros.tsv"))):
+    for i, ln in enumerate(_read_lines(macros_path or os.path.join(work, "review", "macros.tsv"))):
         t = ln.rstrip("\n").split("\t")
         if i and len(t) >= 6:
             try:
