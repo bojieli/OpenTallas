@@ -33,15 +33,21 @@ def test_killed_signoff_names_only_a_kill(tmp_path):
     (tmp_path / "c").mkdir()
     (tmp_path / "c" / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "checks": {"short_scan": {"verdict": "PASS"}}}))
     assert S2.killed_signoff(tmp_path / "c") == ""
-    e = tmp_path / "eco_missing"                                                    # no record and no error line: killed
+    e = tmp_path / "eco_missing"                                                    # no record, the process killed: a kill
     e.mkdir()
     (e / "so.log").write_text("SIGNOFF starting\n")
-    assert "killed" in S2.killed_signoff(e / "so_out")
+    assert "killed" in S2.killed_signoff(e / "so_out", rc=137)
+    assert "killed" in S2.killed_signoff(e / "so_out", rc=-9)                       # subprocess reports the signal as -9
+    assert S2.killed_signoff(e / "so_out") == ""                                    # exit status unknown: never a kill
+    r = tmp_path / "refused"                                                        # signoff.py's own refusal, no error line it knows
+    r.mkdir()
+    (r / "so.log").write_text("signoff: no SDC\n")
+    assert S2.killed_signoff(r / "so_out", rc=1) == ""
     f = tmp_path / "eco_err"                                                        # no record but an error of its own
     f.mkdir()                                                                       # (the cl4590432d ModuleNotFoundError case)
     (f / "so.log").write_text("Traceback\nModuleNotFoundError: No module named 'netlist_alias_check'\n")
-    assert S2.killed_signoff(f / "so_out") == ""
-    assert S2.killed_signoff(tmp_path / "nothing" / "so_out") == ""               # no record, no log: unknown, not retried
+    assert S2.killed_signoff(f / "so_out", rc=137) == ""
+    assert S2.killed_signoff(tmp_path / "nothing" / "so_out", rc=1) == ""         # no record, not killed: not retried
 
 
 def test_killed_eco_signoff_is_remeasured_in_a_new_dir_and_the_eco_is_kept(tmp_path):
@@ -120,7 +126,54 @@ def test_truncated_record_is_a_kill_when_the_log_has_no_error(tmp_path):
     (e / "so_out").mkdir(parents=True)
     (e / "so_out" / "signoff.json").write_text('{"verdict": "NOT SIG')               # cut short by the kill
     (e / "so.log").write_text("SIGNOFF running\n")
-    assert "unreadable" in S2.killed_signoff(e / "so_out")
+    assert "unreadable" in S2.killed_signoff(e / "so_out", rc=137)
+    assert S2.killed_signoff(e / "so_out", rc=0) == ""
+
+
+def test_runner_exit_status_decides_a_missing_record(tmp_path):
+    eco_dir = tmp_path / "eco"
+    _eco_db(eco_dir)
+    (eco_dir / "so.log").write_text("signoff: no SDC\n")
+    called = []
+    run = lambda *a, **k: called.append(1) or 0                                    # noqa: E731
+    res = {"why": "final sign-off wrote no signoff.json (so.log)", "final_signoff_rc": 2}
+    assert S2.remeasure_killed(tmp_path / "kit", "dp_u", "img", res, eco_dir, eco_dir / "so_out", run=run, wait=lambda g: 0) == \
+        (eco_dir / "so_out", None, []) and called == []                            # a refusal is never retried as infrastructure
+
+
+def test_eco_once_passes_the_sign_image(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(S2, "sh", lambda cmd, log, **kw: seen.append(list(map(str, cmd))) or 0)
+    (tmp_path / "o").mkdir()
+    S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_u", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv", sign_image="img:x")
+    assert seen[0][seen[0].index("--sign-image") + 1] == "img:x"
+    S2.eco_once(tmp_path / "kit", tmp_path / "b", "dp_u", tmp_path / "so", tmp_path / "o", 8, tmp_path / "p.tsv")
+    assert "--sign-image" not in seen[1]                                            # default: the runner's own default
+
+
+def test_remeasure_checkpoints_measures_each_kept_eco_into_a_new_dir(tmp_path):
+    eco_dir = tmp_path / "i1_pads" / "eco"
+    base = _eco_db(eco_dir)
+    _killed_record(eco_dir / "so_out")
+    f = tmp_path / "S2CLOSE.json"
+    rec = {"name": "dp_u", "kit": str(tmp_path / "kit"), "verdict": "NOT CLOSED",
+           "infra_checkpoints": [{"step": "pads", "iter": 1, "db": str(base / "6_final.odb"), "why": "short_scan NOT RUN (rc 137)"},
+                                 {"step": "pads", "iter": 2, "db": str(tmp_path / "gone" / "6_final.odb"), "why": "x"}]}
+    f.write_text(json.dumps(rec))
+    calls = []
+
+    def run(cmd, log, **kw):
+        out = Path(cmd[cmd.index("--out") + 1])
+        calls.append((Path(cmd[cmd.index("--base") + 1]), out))
+        out.mkdir(parents=True)
+        (out / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "checks": {"short_scan": {"verdict": "PASS"}}}))
+        return 0
+
+    res = S2.remeasure_checkpoints(f, "img", run=run, wait=lambda g: 0, judge=JUDGE)
+    assert calls == [(base, eco_dir / "so_out_retry1")]
+    assert res[0]["result"] == "SIGNED" and res[1]["result"].startswith("NO DATABASE")
+    assert json.loads(f.read_text()) == rec                                         # the run's record is never rewritten
+    assert json.loads((tmp_path / "INFRA_REMEASURE.json").read_text())["results"][0]["signoff"] == str(eco_dir / "so_out_retry1")
 
 
 def test_remeasure_only_when_the_runner_left_only_the_measurement_open():
