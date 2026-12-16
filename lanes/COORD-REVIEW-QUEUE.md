@@ -169919,3 +169919,5 @@ intel3: ok
   - Detail route DRC 26,080 -> 3,778 -> 2,144 -> 190 -> 8 -> 3 -> 3 -> 0 (iteration 7). Router DRC 0, antenna 0.
   - 5_2_route.odb written 07:27 UTC. Was GRT 2624 FAIL in production.
   - Finish + stage-1 sign-off (short scan + PG) running in dpkit-ot_s81sl_leaf__t5-582250. Then the sanctioned export: stage1_backfill plan/run, and the spool by hand because the run has OT_AUTO_EXPORT=0.
+- 2026-12-15 23:30 PST FLEET epyc8 disk 23:30 PST: 99% used, 118 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 23:30 PST FLEET epyc14 scratch2 free 85 GB (< 600): T3 + the 851-tile cut live there; floor alarm
