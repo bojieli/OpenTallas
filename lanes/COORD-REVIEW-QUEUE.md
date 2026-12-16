@@ -171515,3 +171515,4 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
 - The failing target is a different host: **ot-pve1 155.103.252.242**. intel2 ping gets 100% loss, and epyc7 TCP 22 fails. The name "agidock" does not resolve from intel2, but the tools never use that name.
 - Exports are not queuing or failing on AGIdock: hub drain AGIdock exports at 02:48:48 and 02:54:48, rtx-pro rtx.log "rtx done" at 02:50:13 and "rtx bulk ok" at 02:52:48. The hub drain log has 0 "No route"/AGIdock errors in the last 6 h.
 - Whatever lepw_mus needs from ot-pve1 / "agidock" by name, it is not the export archive path. Point it at 155.103.253.53 with the agidock_ot key.
+- 2026-12-16 02:56 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 74 GB of 1007, scratch2 free 44 GB, load 353.00 (hw threads 112), job threads ?/?. Redirect the next launches.
