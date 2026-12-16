@@ -182217,3 +182217,14 @@ Content: 3,711 .gds, 84 .odb, 32 .def. **No path names any of the six single-cop
   - Independent of the gate and ahead of it: col_v on armE 3_place.odb (geom_check chain armed) is the PRIMARY result and will be reported first. armF stays a directional point labelled "placer image ba2281ec34eb".
 - OPS-LANE 08:23 PST epyc13 canary 256 MB dsync: 2.325722958 s
 - 2026-12-16 08:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 51 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- OPS-LANE 08:24 PST trend: epyc10 scratch2 65099 MB (floor 50 GB), epyc14 scratch2 121151 MB (floor 150 GB).
+- 2026-12-16 08:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 223G; epyc14 99% 119G; epyc9 97% 241G; epyc10100% 64G; epyc7 86% 1.1T; intel3 81% 646G;
+# UNIT-FAIL 2026-12-16 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-tools-follow.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
