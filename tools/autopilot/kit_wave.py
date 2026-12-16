@@ -10313,12 +10313,13 @@ def bind_pin_skew_note(miss):
         print(f"KW_BIND_PIN_SKEW pin refused: {key} (newest rt calls a pinned generator API the bind's file lacks); whole bind rt instead", flush=True)
 
 
-def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
+def bind_pins(stamp, new_rt, bind_rt, bind_sha="", plan=None, hosts=()):
     """BIND-PIN-1124 (COORD flow review 12:55 #1: kit tool fixes never reached kits whose bind ran on an older rt; KV cl4ea, QC C1j, S81 c8 rt
     69de / 52c1, KV-PV-FANOUT dly_spread): the kit runs the NEWEST rt, with only the generator files the bind stamped (bind_tool.json, the
     toolskew set) pinned at the bind's content.  -> {"rt": bind rt dir, "sha", "files": {name: sha256}} for the generators whose hash differs
     from new_rt and that bind_rt holds at exactly the stamped hash; None when nothing differs, the bind rt lacks a stamped file, or
-    OT_BIND_PIN=0 (the old rule: the whole kit runs the bind's rt)."""
+    OT_BIND_PIN=0 (the old rule: the whole kit runs the bind's rt).  FORMG-GEN-PIN 12-16: PLAN (+ HOSTS to read it on) = the row's plan; an API
+    gap whose call is guarded by a plan key the plan never names (PIN_GAP_GUARDS) does not refuse the pin and is listed in "waived_gaps"."""
     if os.environ.get("OT_BIND_PIN", "1") == "0" or not new_rt or not bind_rt:
         return None
     old = (stamp or {}).get("generators") or {}
@@ -10328,11 +10329,14 @@ def bind_pins(stamp, new_rt, bind_rt, bind_sha=""):
     have = rt_generator_hashes(bind_rt)
     if any(have.get(n) != old[n] for n in want):
         return None
-    miss = pin_api_gaps(new_rt, bind_rt, want)
+    miss, waived = guarded_gaps(pin_api_gaps(new_rt, bind_rt, want), plan, hosts)
     if miss:
         bind_pin_skew_note(miss)
         return None
-    return {"rt": str(bind_rt).rstrip("/"), "sha": str(bind_sha or os.path.basename(str(bind_rt).rstrip("/"))), "files": {n: old[n] for n in sorted(want)}}
+    out = {"rt": str(bind_rt).rstrip("/"), "sha": str(bind_sha or os.path.basename(str(bind_rt).rstrip("/"))), "files": {n: old[n] for n in sorted(want)}}
+    if waived:
+        out["waived_gaps"] = waived
+    return out
 
 
 # CARRY-FWD-1125 (COORD 05:4x, KV-SENDER-SKEW hub 1c659a509b1): a kit whose BIND-PIN was refused falls back to the bind's WHOLE rt (e.g. 327b4daf3eda),
@@ -10480,6 +10484,53 @@ def _pin_api_gaps(new_rt, bind_rt, names):
                 if a not in defs and not a.startswith("__"):
                     gaps.append(f"{f.name}: {mod}.{a}")
     return sorted(set(gaps))
+
+
+# FORMG-GEN-PIN 12-16 (option a'): pin_api_gaps is a static scan and cannot see a call's guard.  rt/current's bind.py calls
+# reset_port_relays.apply_lane_trees only under `if t.get("reset", {}).get("lane_trees")` (KV-RESET 12-06), so for a plan with no lane_trees
+# that call never runs, and the S81 formG (ac15acf1d7e8) and QC (171a54152144) BIND-PIN overlays were refused for nothing: every S81 formG and
+# QC gen fell back to the whole 12-03 / 12-06 rt (no stack13, ~12 days of gen fixes).  A gap listed here is waived ONLY when the row's plan is
+# read and never names the guarding key; a plan that names it, or one that cannot be read, keeps the refusal (fail closed).
+PIN_GAP_GUARDS = {"bind.py: reset_port_relays.apply_lane_trees": "lane_trees"}
+PLAN_KEY_MEMO = {}             # (plan, key) -> True (absent) / False (present) / None (unread); per process (= per tick)
+
+
+def plan_lacks_key(plan, key, hosts=()):
+    """True only when PLAN was read and '"KEY"' appears nowhere in it (raw text: no JSON parse of a 300 MB plan; any occurrence, at any depth,
+    counts as present).  Read locally, else with grep on the first of HOSTS that answers.  False = present, None = could not read."""
+    if not plan:
+        return None
+    mk = (str(plan), key)
+    if mk in PLAN_KEY_MEMO:
+        return PLAN_KEY_MEMO[mk]
+    needle = f'"{key}"'
+    got = None
+    try:
+        import mmap
+        with open(plan, "rb") as fh:
+            with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+                got = mm.find(needle.encode()) < 0
+    except (OSError, ValueError):
+        for h in dict.fromkeys(x for x in hosts if x and x not in ("localhost", "-")):
+            try:
+                p = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h,
+                            f"grep -qF {shlex.quote(needle)} {shlex.quote(str(plan))}"], capture_output=True, text=True, timeout=120)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if p.returncode in (0, 1):
+                got = p.returncode == 1
+                break
+    PLAN_KEY_MEMO[mk] = got
+    return got
+
+
+def guarded_gaps(gaps, plan=None, hosts=()):
+    """-> (gaps still refusing, gaps waived) under PIN_GAP_GUARDS for this plan"""
+    keep, waived = [], []
+    for g in gaps:
+        k = PIN_GAP_GUARDS.get(g)
+        (waived if k and plan_lacks_key(plan, k, hosts) is True else keep).append(g)
+    return keep, waived
 
 
 def pins_tag(pins):
@@ -10657,7 +10708,8 @@ def resolve_tree_inputs(cfg, die, item, sp, tree, host=None, bind_out=None, rt=N
         rec["rt_from"] = f"wave rt {str(sp.get('tools_sha') or '')[:12]} (fits the bind stamp)"
         return {"update": upd, "record": rec}
     hit = rt_for_stamp(stamp, rt_root)
-    pins = bind_pins(stamp, sp["tools_rt"], hit[0], hit[1]) if hit else None
+    pins = bind_pins(stamp, sp["tools_rt"], hit[0], hit[1], plan=upd.get("plan") or plan or spec_plan_path(sp) or None,
+                     hosts=[host, sp.get("gen_host")]) if hit else None
     if pins:                                             # BIND-PIN-1124: newest rt + the bind's own generator files
         upd["gen_pins"] = pins
         rec["rt_from"] = (f"wave rt {str(sp.get('tools_sha') or '')[:12]} + {len(pins['files'])} generator(s) pinned from the bind's rt "
@@ -10735,9 +10787,9 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         scoped_bind = bind_out or (kit_rtl.get("bind_out") if kit_rtl.get("mode") == "bind" else None)
         default_bind = (cfg["dies"][die].get("kit_rtl") or {}).get("bind_out")
         if not rt and not other_tree and scoped_bind and scoped_bind != default_bind:
-            sp.update(rt_tools_fields(cfg, die, bind_out=scoped_bind))
+            sp.update(rt_tools_fields(cfg, die, bind_out=scoped_bind, **rt_plan_kw(cfg, die, sp)))
         else:
-            sp.update(rt_tools_fields(cfg, die))
+            sp.update(rt_tools_fields(cfg, die, **rt_plan_kw(cfg, die, sp)))
     ti = None
     if other_tree:                                       # FLOW-PRIVSPEC-R1 (item 7a): plan / bind / rt of --tree come from the tree, not the live wave
         ti = resolve_tree_inputs(cfg, die, item, sp, tree, host=host, bind_out=bind_out, rt=rt, plan=plan, probe=probe, rt_root=rt_root, fork_of=fork_of)
@@ -14550,7 +14602,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 _pins = None
                 if rc2 == 0 and hit:                     # BIND-PIN-1124: newest rt + the generators of the rt that fits the bind (that rt's own files)
                     try:
-                        _pins = bind_pins({"generators": rt_generator_hashes(hit[-1][0])}, sp["tools_rt"], hit[-1][0], hit[-1][1])
+                        _pins = bind_pins({"generators": rt_generator_hashes(hit[-1][0])}, sp["tools_rt"], hit[-1][0], hit[-1][1],
+                                          plan=plan, hosts=[G])
                     except Exception:
                         _pins = None
                 if _pins:
@@ -18083,8 +18136,21 @@ def row_input_issue(cfg, rec):
     return "" if spec.get("grt_arm") else flow_input_issue(cfg, spec)
 
 
-def rt_tools_fields(cfg, die, root=None, bind_out=None):
-    """{tools_rt, tools_sha} for a launch on die, {} when the die opted out or this scheduler is not an rt snapshot"""
+def spec_plan_path(sp):
+    """the absolute plan of a spec (a relative plan is under its src), '' when it has none"""
+    p = str((sp or {}).get("plan") or "")
+    return p if not p or p.startswith("/") else os.path.join(str(sp.get("src") or ""), p)
+
+
+def rt_plan_kw(cfg, die, sp):
+    """{} when the row runs the die's plan (bind_rt_follow reads that by default), else {"plan": the row's plan} for rt_tools_fields"""
+    p = spec_plan_path(sp)
+    return {"plan": p} if p and p != str(((cfg.get("dies") or {}).get(die) or {}).get("plan") or "") else {}
+
+
+def rt_tools_fields(cfg, die, root=None, bind_out=None, plan=None):
+    """{tools_rt, tools_sha} for a launch on die, {} when the die opted out or this scheduler is not an rt snapshot.  plan: the row's plan
+    (FORMG-GEN-PIN 12-16, guarded pin gaps; default the die's plan)"""
     if opt(cfg, die, "tools_from_rt") is False:
         return {}
     rt, full = scheduler_rt(root)
@@ -18093,9 +18159,9 @@ def rt_tools_fields(cfg, die, root=None, bind_out=None):
         # SHARED-CODE 11-28 (tick 1404 s, launch_safe 166 calls x 1.8 s in tool_skew_refuse): bind_rt_follow reads the bind's tool stamp + rt
         # manifests (~1.8 s) and is a function of (die config, scheduler rt) only; memoized for the tick on cfg like _tool_skew.  Copies out.
         memo = cfg.setdefault("_rt_tools_fields", {}) if isinstance(cfg, dict) else {}
-        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)), bind_out)
+        mk = (die, full, _stable_json((cfg.get("dies") or {}).get(die)), bind_out, plan)
         if mk not in memo:
-            memo[mk] = bind_rt_follow(cfg, die, f, bind_out=bind_out) if bind_out else bind_rt_follow(cfg, die, f)
+            memo[mk] = bind_rt_follow(cfg, die, f, bind_out=bind_out, plan=plan) if (bind_out or plan) else bind_rt_follow(cfg, die, f)
         f = dict(memo[mk])
     return f
 
@@ -18155,9 +18221,12 @@ def rt_fit_for_stamp(stamp, rt_root, cur_dir):
     return None
 
 
-def bind_rt_follow(cfg, die, f, bind_out=None):
-    """f = {tools_rt, tools_sha} of the scheduler rt -> the same, or the rt snapshot the die's bind of record was made on when the scheduler's generators differ from it"""
+def bind_rt_follow(cfg, die, f, bind_out=None, plan=None):
+    """f = {tools_rt, tools_sha} of the scheduler rt -> the same, or the rt snapshot the die's bind of record was made on when the scheduler's generators differ from it.
+    plan: the row's plan (default the die's plan of record): read for the guarded pin gaps (PIN_GAP_GUARDS)"""
     d = (cfg.get("dies") or {}).get(die) or {}
+    plan = plan or d.get("plan")
+    hosts = list(d.get("gen_hosts") or []) + [d.get("gen_host")]
     kr = d.get("kit_rtl") or {}
     bind_out = bind_out or (kr.get("bind_out") if isinstance(kr, dict) and kr.get("mode") == "bind" else None)
     if not bind_out or d.get("gen_tools_pin") or not f.get("tools_rt"):
@@ -18172,7 +18241,7 @@ def bind_rt_follow(cfg, die, f, bind_out=None):
         if key not in BIND_RT_FIT:
             BIND_RT_FIT[key] = rt_fit_for_stamp(stamp, os.path.dirname(f["tools_rt"].rstrip("/")), f["tools_rt"])
         hit = BIND_RT_FIT[key]
-        pins = bind_pins(stamp, f["tools_rt"], hit[0], hit[1]) if hit else None
+        pins = bind_pins(stamp, f["tools_rt"], hit[0], hit[1], plan=plan, hosts=hosts) if hit else None
     except Exception:                                  # a lookup never stops a launch
         return f
     if pins:                                           # BIND-PIN-1124: the newest rt, the bind's generator files pinned
@@ -19854,9 +19923,9 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         bind_out = kit_rtl.get("bind_out") if kit_rtl.get("mode") == "bind" else None
         default_bind = (cfg["dies"][die].get("kit_rtl") or {}).get("bind_out")
         if bind_out and (latest or bind_out != default_bind):
-            sp.update(rt_tools_fields(cfg, die, bind_out=bind_out))
+            sp.update(rt_tools_fields(cfg, die, bind_out=bind_out, **rt_plan_kw(cfg, die, sp)))
         else:
-            sp.update(rt_tools_fields(cfg, die))
+            sp.update(rt_tools_fields(cfg, die, **rt_plan_kw(cfg, die, sp)))
     sp["item_disk_gb"] = item_disk_gb(cfg, die, r["item"], r.get("replicas"))
     sp["host_fall_gb_h"] = dict(cfg.get("_disk_fall") or {})
     _ret = spec_retired(cfg, sp)
