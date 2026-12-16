@@ -4991,6 +4991,11 @@ RULES = [
      "(GEN_LINT bump_pin_at_macro; re-GEN on a source with BUMP-AT-PLACED)"),
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL src_skew",
      "kit source older than the queue lint (GEN_LINT src_skew): bump the wave src to the hub commit and re-GEN"),
+    # VIA FIDELITY (S81-COLMERGE-R2 12-16): the generated view omits a cut layer its own core has at a pin stack, so the
+    # parent router cannot keep cut spacing to a via it cannot see (447 V4.S.1-2-3 markers in 18 of 18 failing S81 columns)
+    ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL abstract_via_obs",
+     "generated view omits a cut layer its core has at a pin (GEN_LINT abstract_via_obs): re-form the abstract with --cuts "
+     "from the core's AE_CUTS_ODB export; see abstract_exact_receipt.json / abstract_exact_cuts.log in the kit"),
     # KW-PROV-1 11-03: no routed abstract passed the plan-pin check and the plan has no contract for a child
     # KW-FIX-45 11-12 (COORD 23:55, 8 KV rows): prov_view.py crashed on FileNotFoundError for a pins table of the plan's
     # dkv98/vF tree that was a dangling symlink on the gen host (epyc8, epyc2).  A missing staged input is the host's, not
