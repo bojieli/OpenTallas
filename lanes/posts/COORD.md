@@ -6573,3 +6573,5 @@
 - 2026-12-15 22:42 PST FLEET hourly rt/current promotion: dbc0623cbbca -> dc47c7c90243 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-15 22:46 PST FLEET epyc8 scratch2 free 154 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - 2026-12-15 22:47 PST FLEET load table: 2026-12-16T06:47:38Z | intel2 22.69/112 765GB MemAvailable, disk 96% used | epyc7 51.45/96 771GB MemAvailable, disk 98% used | epyc8 52.66/96 467GB MemAvailable, disk 98% used | epyc9 216.18/96 277GB MemAvailable, disk 99% used | epyc10 135.63/96 400GB MemAvailable, disk 98% used | epyc13 27.60/96 737GB MemAvailable, disk 97% used | epyc14 2.83/96 983GB MemAvailable, disk 99% used | intel3 355.65/112 44GB MemAvailable, disk 98% used
+- 2026-12-15 22:50 PST FLEET epyc8 disk 22:50 PST: 98% used, 156 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 22:50 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
