@@ -1436,12 +1436,25 @@ _PLACE_MACRO = re.compile(r"place_macro\s+-macro_name\s+(\S+)\s+-location\s+\{\s
 
 
 def _report_plan(kd, plan_dir):
-    """the plan a report row compares against: the run's plan when given, else the kit's own kit_plan.json."""
-    if isinstance(plan_dir, _MacroPlan) and plan_dir.path:
-        return plan_dir
-    if plan_dir and not isinstance(plan_dir, _MacroPlan):
-        return _MacroPlan(kd, plan_dir)
-    return _MacroPlan(kd, Path(kd) / KIT_PLAN_FILE, directory=False)
+    """the plan a report row compares against: the run's plan (a _MacroPlan, a plan dir holding die_plan.json, or a plan
+    file) when it has this kit's type, else the kit's own kit_plan.json."""
+    kd = Path(kd)
+    if isinstance(plan_dir, _MacroPlan):
+        source = plan_dir
+    elif plan_dir:
+        source = _MacroPlan(kd, plan_dir, directory=not Path(plan_dir).is_file())
+    else:
+        source = None
+    if source is not None and source.path and source.type_entry:
+        return source
+    return _MacroPlan(kd, kd / KIT_PLAN_FILE, directory=False)
+
+
+def _is_kit_plan(kd, source):
+    try:
+        return source.path is not None and source.path.resolve() == (Path(kd) / KIT_PLAN_FILE).resolve()
+    except OSError:
+        return False
 
 
 def _macro_moves(kd):
@@ -1464,18 +1477,21 @@ def plan_fidelity(kd, plan_dir=None, envelope_um=PLAN_ENVELOPE_UM):
         return [], dict(applies=False, reason="no static macro placement")
     err = []
     info = dict(applies=True, report_only=True, envelope_um=envelope_um)
+    source = _report_plan(kd, plan_dir)
+    info["plan"] = str(source.path) if source.path else None
     kp = kd / KIT_PLAN_FILE
-    if kp.is_file():
+    # only when the kit is judged against its own copy: kit_wave's gen preflight (--plan-dir) runs before it refreshes
+    # kit_plan.json, so a regenerated kit dir still holds the previous copy at that point
+    if _is_kit_plan(kd, source) and kp.is_file():
         newer = mp.stat().st_mtime - kp.stat().st_mtime
         info["macro_place_newer_than_kit_plan_s"] = round(newer, 1)
         if newer > PLAN_MTIME_SLACK_S:
             err.append(f"{mp.name} rewritten {newer / 3600:.1f} h after {KIT_PLAN_FILE} was copied: the kit plan may "
                        "not describe this placement")
-    source = _report_plan(kd, plan_dir)
-    info["plan"] = str(source.path) if source.path else None
     sites = [(m.group(1).strip("{}").replace("\\[", "[").replace("\\]", "]"), float(m.group(2)), float(m.group(3)))
              for m in _PLACE_MACRO.finditer(mp.read_text(errors="replace"))]
-    entries = _plan_contents(kd, source) if sites else None
+    # gen_phys.type_macros places a hard_cores entry at its own site and skips a contents entry of the same inst
+    entries = _plan_contents(kd, source, prefer_hard=True) if sites else None
     if not sites or entries is None:
         info["reason"] = "no place_macro-by-instance sites" if not sites else "no plan contents for this kit type"
         info["applies"] = bool(err)
@@ -1498,8 +1514,9 @@ def plan_fidelity(kd, plan_dir=None, envelope_um=PLAN_ENVELOPE_UM):
         if max(abs(dx), abs(dy)) > envelope_um + 1e-6:
             off.append((max(abs(dx), abs(dy)), name, x, y, ex, ey, basis))
     for d, name, x, y, ex, ey, basis in off:
+        why = "no macro_moves.json row" if basis == "plan" else "its macro_moves.json row does not explain it"
         err.append(f"place_macro {name} at ({x:g}, {y:g}) is {d:.3f} um off its {basis} site ({ex:.4f}, {ey:.4f}): "
-                   f"beyond the {envelope_um:g} um generator envelope, no macro_moves.json row")
+                   f"beyond the {envelope_um:g} um generator envelope, {why}")
     info.update(sites=len(sites), compared=compared, off_plan=len(off),
                 max_off_um=round(max((o[0] for o in off), default=0.0), 4))
     if unknown:

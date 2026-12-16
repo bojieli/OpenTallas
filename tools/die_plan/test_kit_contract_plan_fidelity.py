@@ -171,3 +171,43 @@ def test_island_macro_clear_resolves_by_instance_masters_through_the_plan(pkit):
     (pkit / "island_ft.json").write_text(json.dumps(dict(arcs=[dict(rect_um=[45.0, 65.0, 55.0, 75.0])])))
     over = _rows(pkit, plan=plan)["island_macro_clear"]
     assert over["verdict"] == "FAIL" and "over island rect [45.0, 65.0, 55.0, 75.0]" in over["errors"][0]
+
+
+def test_hard_core_site_wins_over_contents_entry(pkit):
+    """gen_phys.type_macros places a hard_cores inst at its hard_cores site and skips the same inst's contents entry."""
+    doc = _plan(origin=(40.0, 0.0))                         # stale contents origin
+    doc["partition_types"]["t"]["hard_cores"] = [dict(inst="u_m", module="m", outline_um=[20.0, 20.0],
+                                                      origin_um=[40.0, 60.0], track_offset_um=[0.0, 0.0])]
+    (pkit / "kit_plan.json").write_text(json.dumps(doc))
+    t = (pkit / "kit_plan.json").stat().st_mtime - 3600
+    os.utime(pkit / "macro_place.tcl", (t, t))
+    assert _rows(pkit)["plan_fidelity"]["verdict"] == "PASS"
+
+
+def test_mtime_only_against_the_kits_own_plan(pkit, tmp_path):
+    """kit_wave's gen preflight (--plan-dir) runs before kit_plan.json is refreshed: no mtime finding then."""
+    t = (pkit / "kit_plan.json").stat().st_mtime + 7200
+    os.utime(pkit / "macro_place.tcl", (t, t))
+    pd = tmp_path / "pd"
+    pd.mkdir()
+    (pd / "die_plan.json").write_text(json.dumps(_plan()))
+    row = _rows(pkit, plan_dir=pd)["plan_fidelity"]
+    assert row["verdict"] == "PASS" and "macro_place_newer_than_kit_plan_s" not in row["info"]
+    assert _rows(pkit)["plan_fidelity"]["verdict"] == "FAIL"
+
+
+def test_run_plan_without_this_type_falls_back_to_kit_plan(pkit, tmp_path):
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps(dict(partition_types=dict(zz=dict(outline_um=[1.0, 1.0])))))
+    (pkit / "kit_plan.json").write_text(json.dumps(_plan(outline=(80.0, 100.0))))
+    r = _rows(pkit, plan=other)
+    assert r["plan_frame"]["verdict"] == "FAIL" and r["plan_frame"]["info"]["plan"] == str(pkit / "kit_plan.json")
+    # a plain plan file handed straight to the row is read as a file, not as a dir holding die_plan.json
+    assert KC.plan_frame(pkit, pkit / "kit_plan.json")[0]
+
+
+def test_moves_row_basis_message(pkit):
+    _move_site(pkit, 40, 0)
+    (pkit / "macro_moves.json").write_text(json.dumps(dict(u_m=dict(x=40.0, y=20.0, orient="R0"))))
+    e = _rows(pkit)["plan_fidelity"]["errors"][0]
+    assert "off its macro_moves.json site (40.0000, 20.0000)" in e and "no macro_moves.json row" not in e
