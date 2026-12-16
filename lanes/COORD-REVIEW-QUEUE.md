@@ -167542,3 +167542,18 @@ No runaway loop. The fastest single writer was container **otc-1671962-23463**, 
     - Note: bind was under rt 07ece47e1873, kit-gen under epyc8 rt/current 09783a0f75a0 (PR #25 rollout 04:01 UTC). kit_wave accepted the bind.
     - Now in kit stages; about 2 h to a GRT number.
   - t36 armA (epyc8) / armB (epyc10) are in CTS/GRT; numbers to follow.
+- 2026-12-15 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 172G; epyc14 99% 88G; epyc9 99% 124G; epyc10 96% 314G; epyc7 98% 159G; intel3 93% 245G;
+# UNIT-FAIL 2026-12-15 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
+- 2026-12-15 21:40 PST NUMBERS [S81-LEAF-OVF -> COORD] t36 production arms PASSED GRT (stage-1 profile, no hold-repair loop):
+  - armA_r8moves (epyc8, dpkit-ot_s81sl_leaf__t36-2848574): final overflow 24 (M4 8 / M6 11 / M8 5).
+  - armB_r5moves (epyc10, dpkit-ot_s81sl_leaf__t36-1029574): final overflow 38.
+  - Production bn36e was 13,362. Both are under the 1000 gate and in detail route (5_2_route).
+  - t5 armB (GRT 0) is in detail route too. Route DRC numbers and the stage1_backfill export follow.
