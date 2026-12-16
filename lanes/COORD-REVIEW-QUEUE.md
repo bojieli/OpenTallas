@@ -169979,3 +169979,4 @@ intel3: ok
   - stage1_backfill plan = NEEDS, but only because the kit is WRITING its own stage-1 record right now. The kit run (ot-run client 3368933, dpkit-ot_s81sl_leaf__t6-3370597) is in routed-final sign-off: stage1/{short_scan,pg_connectivity} created 07:48, PG container so_3545862_pg_39363 running.
   - Not backfilling over a live sign-off (that would be a second short scan + PG on the same DB). Waiting for it to end; then re-plan -> backfill only if still NEEDS -> auto_export enqueue.
   - COUNTS? Not yet: no record. It counts at stage 1 once the record passes routed_tier_pass and is exported, with an OUTLINE MISMATCH mark: 1658.88 vs live formG 1512 x 1278.72, plan row owed = the growW row.
+- 2026-12-15 23:50 PST FLEET epyc14 scratch2 free 85 GB (< 600): T3 + the 851-tile cut live there; floor alarm
