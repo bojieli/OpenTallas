@@ -164612,3 +164612,99 @@ intel3: ot-disk-autoprune.service
 - 2026-12-15 16:00 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - OPS-LANE 16:01 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 16:02 PST trend: epyc10 scratch2 333914 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
+# REVIEW R71 (Sonnet 5, independent, read-only except this file) - 2026-12-15 ~15:45-16:05 PST
+Read-only throughout except this file. Read REVIEW-R70-1215.md first, then lanes/posts/*.md (1215-dated +
+mtime-recent), STAGE1-SUMMARY.txt, PUBLISHED-COUNT.txt, GAP-AUDIT/GAP-UNITS.tsv, BLOCKERS.tsv,
+COUNT-CHANGES.tsv, MILESTONES.md, FAIRSHARE-STATUS.md, OWNER-RULES-1206.md, MERGED-DRC-2.md (+ its 13:45
+checkpoint backup, diffed), lanes/MDRC-COLUMN-FIRSTRUN-1214.tsv, NOPROG-WATCHDOG.md, S81-LANE.md,
+S81-SVC-DSDV-LANE.md, KV-LANE.md; direct `df -h`/`ps aux`/`find -newermt`/`stat` RE-MEASURED on
+intel3/epyc9/epyc14 (each reached directly, not just via intel2's own monitor text); `git status --porcelain`
+on ~/coord tool files; `ps aux | grep codex` on intel2.
+Labels: EXTRACTED = read from a named file/post. RE-MEASURED = a command run directly tonight
+(~15:45-16:05 PST). ESTIMATE = arithmetic/inference. Severity: H = can change a count, lose data, waste
+material capacity, or miss Dec 31; M = wastes capacity or hides state; L = hygiene.
+## 1. intel3 disk: reclaim-then-refill, not a fix - currently 0 bytes free, 90+ minutes and counting
+This needs to be stated plainly against the brief's framing: intel3 is **not** "still healthy." Direct, live
+`df -h` on intel3 just now (~15:56 PST) shows **0 bytes free**, exactly the R70 crisis state. The 13:35 PST
+reclaim to 126,534 MB was real (`OPS-LANE.md` trend log, matches the brief's "126GB" exactly), but it only
+lasted about 50 minutes before resuming its fall (124,984 MB at 13:40, then a steady slide through 94,480 MB
+at 14:10, 58,447 MB at 14:15, 19,132 MB at 14:20, and 0 MB from 14:25-14:30 PST onward) and has not recovered
+since - every 5-minute sample from 14:25 through the most recent at 15:51 PST reads 0 MB, and my own live check
+a few minutes after that still reads 0. `FLEET-OPS-R.md`'s 14:31 PST `DISK-RATE` entry shows MERGED-DRC writing
+90 GB/h into intel3 at the moment it bottomed out, continuing the pattern `DISK-RATE`/`AUTO-CLEAN` logs have
+shown all night (`MERGED-DRC` as the dominant, un-pruned writer on this host every single cycle back to
+2026-12-14). `ot-disk-autoprune.service` is still listed under "FAILED UNITS" in the periodic AUTO-CLEAN
+reports. Whatever freed the 126 GB at 13:35 bought less than an hour before the same underlying write-rate
+problem refilled it completely - this is now a confirmed **recurring failure mode** (reclaim, then refill in
+under an hour), not a one-off event that got fixed. Owner: **OPS-LANE/FLEET-OPS-R5** - the fix needs to either
+throttle/admission-gate MERGED-DRC's intel3 writes (the existing `disk_rate.py` ALERT already does this for
+*new* admissions but does nothing about already-running writers) or move MERGED-DRC's scratch target off
+intel3 entirely; another point-in-time delete will refill again within the hour at the current write rate.
+## 2. KV-PV-TRIM's 7 kits - 4th straight review cycle, identical stuck state, zero lane engagement
+No change at all from R70's finding, RE-MEASURED independently tonight (`ps aux` directly on epyc7, epyc9,
+epyc14): **dead, 0 processes**: `trim_pv_v2` (epyc14), `t2_pv_v3n` (epyc7) - neither name appears in any
+process list on any host I checked. **Still running**, same start times as R70 recorded (meaning: still the
+same relaunch, not a new one): `t2_pv_v8` (epyc7, since 02:02 PST), `trim_pv_v2n` (epyc7), `trim_pv_v6n`
+(epyc9), `t2_pv_v1b` (epyc14, since 02:25 PST), `t2_pv_v5ne` (epyc14, wrap.sh 02:30 PST / run.sh 02:49 PST).
+None of the five running ones have produced `stats_before.txt`, the original stuck point from R68.
+`NOPROG-WATCHDOG.md` is still the only mechanism touching these: it fired the identical 12-hour no-progress
+notice again today at 06:15, 06:30 and 07:00 PST for three of the five running kits, each time ending with
+"Not cancelled (lane-own kit, COORD 11-22): cancel it yourself ... or post KEEP ... <why>." Nobody from
+KV-PV-TRIM or KV-LANE has done either, for any of the seven, across R68/R69/R70/R71 (30+ hours now). This is
+unowned, wasted capacity: five live docker containers across three hosts holding `--mem 40`-class admission
+slots with no human decision pending on them. Owner: **KV-PV-TRIM/KV-LANE** (4th review cycle asking) -
+recommend COORD force a decision this cycle (cancel all 7 and restart clean, or an explicit KEEP with a named
+blocker) rather than let NOPROG-WATCHDOG keep re-firing the same notice indefinitely.
+## 3. epyc9 disk - real fix, holding (good news)
+RE-MEASURED live (`df -h` on epyc9 just now): 398 GB free (7.3T size, 6.5T used, 95% used). `FLEET-OPS-R.md`'s
+own hourly `FLEET HOSTS TABLE` shows the actual trajectory: 21 GB free at 13:06 PST (R70's crisis reading) ->
+**421 GB** at 14:06 PST (the jump - closely matching the brief's "~427 GB") -> 415 GB at 15:07 PST -> 398 GB
+now. That is a normal, slow decline from a genuinely-freed baseline (roughly 5-6 GB/hour), nowhere close to the
+50 GB alert floor that triggered R68-R70's concern. One clean hour-plus of confirmation; no further action
+needed unless the decline rate accelerates again.
+## 4. The "two wrong premises were caught and correctly not acted on" claim - no hub record found
+I looked hard for this and came up empty. Searched every post under `~/coord/lanes/posts/*.md` (not just
+ones touched since R70) for "byte-identical" in a disk-cleanup context, "drift guard", "premise", "wrongly
+delet*", "false premise", "turned out to be", and "actually one of the most active" - the only hits are
+unrelated historical uses of "byte-identical" from November RTL/LEC contexts and old November `DISK-RECLAIM.md`
+entries, none from tonight's window. `lanes/PATCHED-COPY-DRIFT.tsv` (the file the drift-guard mechanism itself
+would write to) still does not exist, same as R70 found. So while the intel3/epyc9 disk *numbers* that moved
+are corroborated by the automated trend logs (see #1 and #3), there is **no accountable written record** of
+who did the cleanup, by what method, with what manifest, or what the two corrected premises actually were.
+Separately, I directly RE-MEASURED the one specific candidate I could identify for the "abandoned directory"
+premise - `kw43-wave-1109n` on intel3, the exact directory R70 called an "apparently dead/orphaned lane" eating
+923 GB. Its top-level directory mtime is **2026-12-08 14:20 UTC** (one week stale, predating even R68), and a
+`find -newermt "2026-12-15 13:00"` under it returns **zero files**. That is direct evidence continuing to
+support R70's "dead" read, not a correction of it. If the brief's "actually one of the most active" directory
+refers to something else, I was not able to identify it from anything posted to the hub. Owner: **COORD /
+OPS-LANE/FLEET-OPS-R5** - please post the actual writeup of what was done around 13:30-14:06 PST (what was
+deleted/archived on intel3 and epyc9, with the manifest/checksums referenced), both so the claimed
+premise-corrections can be checked by the next review and so #1's "it refilled within the hour" doesn't
+get re-litigated as a mystery next cycle.
+## 5. S81 die size - 6th cycle, still three unreconciled numbers
+Unchanged from R70. `S81-LANE.md`'s 12-14 growth table (EXTRACTED) is the most complete version on file: base
+`34,240.32 x 25,980.48 um`, with a summed-upper-bound projection to about `34,572.96 x 26,300.16 um`
+(`34.573 x 26.300 mm`, or `26,447.04 um`/`26.447 mm` in y if the withdrawn `t13` row returns) if every
+non-withdrawn growth row lands in a different column/row - explicitly an ESTIMATE, explicitly dependent on
+S81-T9-BIND composing the rows into one plan. S81-LANE proposed S81-T9-BIND as the single die-plan owner and
+asked COORD to confirm; no confirmation found since. `S81-SVC-DSDV-LANE.md` remains completely unchanged from
+R70: `33.031 x 25.980 mm`, "ESTIMATE until a bind," same two pending deltas. Owner: **COORD** (6th cycle
+asking) - confirm S81-T9-BIND as the plan-of-record owner (or name someone else), and have that lane explicitly
+reconcile against S81-SVC-DSDV-LANE's figure, which nobody has touched in at least two review cycles.
+## 6. S81 merged-DRC backlog - checkpoint is real, but the 35 remaining sat untouched for 2+ hours
+Confirmed accurate: `MERGED-DRC-2.md`'s 13:45 PST checkpoint (posted by FLEET-OPS-R5, "STOPPING HERE per
+COORD") and its backing file `lanes/MDRC-COLUMN-FIRSTRUN-1214.tsv` (RE-MEASURED just now, file mtime 13:43)
+both show exactly 19 DONE (18 full clean FAIL verdicts + 1 partial/annotated FAIL), 2 SKIPPED, **35 PENDING of
+56** - matching the brief's numbers precisely. Root cause documented in the same post: the automated
+`merged_drc_queue.py` cron is not installed anywhere, and even if it were, it can't select this population
+(these signoff.json records are "blind," so the gate's own filter silently drops them) - this needs a separate
+tooling fix (`MDRC-GATE-FIX`, mentioned as "in progress" by a parallel lane) to scale past manual staging. As
+of this review (~15:56 PST, over two hours after the checkpoint), no other hub post references
+`MDRC-COLUMN-FIRSTRUN-1214.tsv` at all, and the tracking file itself still shows exactly 35 PENDING - nobody has
+picked this up. The 27-master core-library cache that was pre-staged on both epyc7 and epyc10 specifically so
+the next lane could start immediately is sitting unused. Given every unit checked so far (19 of 19 non-skipped)
+has come back FAIL with the same small set of recognized defect classes (consistent with COORD's "~9 reused
+macro LEF-abstract defects" finding), this is low-risk, high-value, ready-to-run work. Owner: needs a lane
+assigned now - **S81-LANE** or a fresh **MDRC-COLUMN-2** pickup lane, reusing FLEET-OPS-R5's staged cores and
+method verbatim (the checkpoint post documents the exact recipe).
+- 2026-12-15 16:02 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
