@@ -309,7 +309,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STARTSETTLE", "ASBUILT", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -518,7 +518,10 @@ def check_bind_assets(raw, tree, plan, types=None):
             for issue in plan_file_inputs.missing(raw, plan, Path(tree), guide_types=set(), bin_types=types)]
 
 
-def check_inputs(tree, plan, sidecar=None, asbuilt=None, want_list=False, require_asbuilt=False):
+def check_inputs(tree, plan, sidecar=None, asbuilt=None, want_list=False, require_asbuilt=False, waive_asbuilt=False):
+    """INPUT.  PRE-UNRESOLVED-FAIL-1216 (KV-HUBC 12-16: a plan placed outside its source tree printed PASS while its sidecar, RTL roots,
+    bind models and netlist were never checked): a plan whose as-built cannot be resolved (--asbuilt, its own asbuilt section,
+    resolve_asbuilt's plan-dir / tree search) is FAIL INPUT-NO-ASBUILT; only an explicit --skip ASBUILT (waive_asbuilt) makes it a WARN."""
     out = []
     listing = []
     for what, p in (("plan", plan), ("sidecar", sidecar)):
@@ -529,10 +532,14 @@ def check_inputs(tree, plan, sidecar=None, asbuilt=None, want_list=False, requir
     if asbuilt:
         ab, mdir = _load(asbuilt), Path(asbuilt).resolve().parent
     else:
-        ab, mdir = raw.get("asbuilt"), Path(plan).resolve().parent
+        ab, how = resolve_asbuilt(plan, raw, tree)
+        mdir = Path(how).resolve().parent if ab is not None and how and Path(how).is_file() else Path(plan).resolve().parent
     if not isinstance(ab, dict):
-        lvl = "FAIL" if require_asbuilt else "WARN"
-        return out + [f"{lvl} INPUT-NO-ASBUILT {plan} has no `asbuilt` section and no --asbuilt manifest: no bind inputs to check"]
+        lvl = "FAIL" if require_asbuilt else UNRESOLVED_INPUT_LEVEL if not waive_asbuilt else "WARN"
+        return out + [f"{lvl} INPUT-NO-ASBUILT {plan} has no as-built (no `asbuilt` section, no --asbuilt manifest, no asbuilt_run*.json "
+                      f"under the plan dir or {tree}/physical/die_plan/*): its sidecar, RTL roots, bind models and netlist are not "
+                      f"checked (a plan placed outside its source tree loses its plan-relative inputs); pass --asbuilt AB.json, or "
+                      f"--skip ASBUILT to run without them"]
     base, paths = manifest_paths(ab, mdir, tree)
     if not base.is_dir():
         out.append(f"FAIL INPUT-MISSING base {base}")
@@ -2031,6 +2038,9 @@ def pre_mode(elab_dir, skip=()):
 
 
 START_SETTLE_LEVEL = "FAIL"   # START-SETTLE-1124 (COORD r703) report-only -> FAIL by COORD FABLE-RC-QC ruling 11-27 (P-STALE-TABLE: QC root_settle 64 < bound 1734)
+# PRE-UNRESOLVED-FAIL-1216: a check whose inputs cannot be resolved (no as-built, no landing sidecar, no TAPREBIND base) FAILs; only an
+# explicit --skip (ASBUILT / STARTSETTLE / TAPREBIND) runs without them.  A module-level level, so gate_levels_sig voids old PRE records.
+UNRESOLVED_INPUT_LEVEL = "FAIL"
 
 
 def start_settle_bound(sidecar_doc, max_release):
@@ -2084,11 +2094,20 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     """START-SETTLE-1124: the die START is ot_dp_landing_root #(SETTLE = count_aligned.root_settle_cycles) and every child
     origin leaves reset at its wavefront release, so SETTLE must be >= the collector ready bound at the plan's actual max
     release (raw release + 21 ring training + chain depths), and the sidecar boot_budget must carry that release.
-    Always START_SETTLE_LEVEL (FAIL since 11-27; a pass returns one named PASS line with its numbers).  No sidecar / no collector: WARN, not run."""
+    Always START_SETTLE_LEVEL (FAIL since 11-27; a pass returns one named PASS line with its numbers).  A non-wavefront plan: n/a.
+    PRE-UNRESOLVED-FAIL-1216: no landing sidecar, or one the check cannot read: FAIL START-SETTLE-UNCHECKED (--skip STARTSETTLE to
+    run without it), never a silent pass."""
     lvl = START_SETTLE_LEVEL
+    raw0 = _load(plan) if Path(plan).is_file() else None
+    if max_release is None and isinstance(raw0, dict) and (raw0.get("reset") or {}).get("release") != "wavefront":
+        return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
+    if not asbuilt:
+        _ab, _how = resolve_asbuilt(plan, raw0 or {}, tree)
+        asbuilt = _how if _ab is not None and _how and Path(_how).is_file() else None
     sc = startsettle_sidecar(tree, sidecar, asbuilt)
     if not sc:
-        return ["WARN START-SETTLE check not run: no landing sidecar (--sidecar or as-built clock_landing_table)"]
+        return ["FAIL START-SETTLE-UNCHECKED no landing sidecar (--sidecar or as-built clock_landing_table): the START settle bound is "
+                "not checked; pass --sidecar / --asbuilt, or --skip STARTSETTLE to run without it"]
     try:
         doc = json.loads(Path(sc).read_text())
         if max_release is None:
@@ -2108,9 +2127,10 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
         have = int(((doc.get("count_aligned") or {}).get("root_settle_cycles")) or 64)
         bud = ((doc.get("collector") or {}).get("boot_budget") or {})
     except Exception as e:  # noqa: BLE001
-        return [f"WARN START-SETTLE check not run: {type(e).__name__}: {str(e)[:200]}"]
+        return [f"FAIL START-SETTLE-UNCHECKED not run: {type(e).__name__}: {str(e)[:200]} (--skip STARTSETTLE to run without it)"]
     if need is None:
-        return [f"WARN START-SETTLE check not run: sidecar {sc} has no collector boot_budget local_registered_depths"]
+        return [f"FAIL START-SETTLE-UNCHECKED sidecar {sc} has no collector boot_budget local_registered_depths: the START settle bound "
+                f"is not checked (--skip STARTSETTLE to run without it)"]
     out = []
     if have < need:
         out.append(f"{lvl} START-SETTLE root_settle_cycles {have} < ready bound {need} (max release {max_release} + ring train + chain "
@@ -2242,7 +2262,9 @@ def check_taprebind(plan, remap_base_path=None):
                 Path(remap_base_path).resolve() == Path(b).resolve() for b, _ in bases):
             bases.append((str(Path(remap_base_path).absolute()), "remap base"))
         if not bases:
-            return ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
+            return [f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan}: no base (no override receipt, no remap base: "
+                    f"--remap-base / --baseline-plan / $OT_PLAN_REMAP_BASE / <plan dir>/bind_of_record): tap names not compared; "
+                    f"pass a base, or --skip TAPREBIND (PRE-UNRESOLVED-FAIL-1216)"]
         remaps = TRB.chain_remaps(chain)
     except (OSError, ValueError) as e:                       # an unreadable receipt / base: not checked = FAIL (TAPREBIND-UNLOADABLE-1216)
         return [f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan}: receipt chain / base not readable ({TRB.describe_error(e)}) "
@@ -3403,7 +3425,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += check_schema(tree, plan, compose_tree)
     _pt.mark("INPUT")
     if "INPUT" not in skip:
-        findings += check_inputs(tree, plan, sidecar, asbuilt, want_list, require_asbuilt)
+        findings += check_inputs(tree, plan, sidecar, asbuilt, want_list, require_asbuilt, waive_asbuilt="ASBUILT" in skip)
     _pt.mark(None)
     _stop = input_stop(findings)                       # PRE-INPUT-STOP-1124: missing inputs stop PRE here, in seconds
     if _stop:

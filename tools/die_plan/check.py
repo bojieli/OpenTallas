@@ -3251,7 +3251,12 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
     summ["g0c"] = g0c_summary(P, R)
     summ["xdie_counts"] = {c: sum(1 for i in R.items if i["check"] == c and i.get("g0c")) for c in G0C_CHECKS}
     import census_cov
-    summ["census"] = census_cov.coverage(P, plan_dir or ".", R)
+    try:
+        summ["census"] = census_cov.coverage(P, plan_dir or ".", R)
+    except OSError as ex:       # G0-MISSING-INPUT-1216 (KV-HUBC: census_rows_v32.tsv.gz, plan placed outside its tree): an ERROR, not a crash
+        R.err("census", f"census input not found: {getattr(ex, 'filename', None) or ex} ({type(ex).__name__}; census rows / map paths are "
+              f"relative to the plan dir {plan_dir}: a plan placed outside its tree cannot be judged; run G0 on the plan in its tree)")
+        summ["census"] = dict(declared=True, missing_input=str(getattr(ex, "filename", None) or ex))
     if clock_builds:
         summ["clock_mesh"] = check_clock_mesh(R, clock_builds)
     # C-START-TAP-PORT-MISSING (P-FALSE-GREEN, COORD safety fix): every START stage tap port must exist on the die clock; BLOCKING
@@ -3367,6 +3372,24 @@ def main(argv=None):
     raw = S.load(a.plan)
     out = Path(a.out) if a.out else Path(a.plan).resolve().parent
     out.mkdir(parents=True, exist_ok=True)
+    try:
+        return _main_run(a, raw, out)
+    except OSError as ex:
+        # G0-MISSING-INPUT-1216 (KV-HUBC 12-16: a plan placed outside its source tree crashed G0 on a missing plan-relative input with
+        # no verdict): any input G0 cannot open is a FAIL verdict with the path, written to g0_report.json like every verdict
+        miss = str(getattr(ex, "filename", None) or ex)
+        msg = (f"input not found: {miss} ({type(ex).__name__}: {str(ex)[:160]}); plan-relative inputs resolve against the plan dir "
+               f"{Path(a.plan).resolve().parent}: a plan placed outside its tree cannot be judged")
+        rep = dict(schema="opentallas.die_plan.g0.v1", plan=str(Path(a.plan).resolve()), plan_sha256=_file_sha(a.plan),
+                   verdict="FAIL", pending_view=0, mode="G0C" if a.completeness else "G0", errors=1, warnings=0,
+                   summary={"missing_input": miss}, findings=[dict(level="ERROR", check="input_missing", msg=msg)])
+        (out / "g0_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+        print(f"ERROR [input_missing] {msg}")
+        print(f"{rep['mode']} FAIL: 1 errors (missing input {miss}); report {out / 'g0_report.json'}")
+        return 1
+
+
+def _main_run(a, raw, out):
     R, summ = run(raw, png=(out / "die_plan.png") if a.png else None, plan_dir=Path(a.plan).resolve().parent, pre=a.pre,
                   groups=a.groups, landing=a.landing, r8_strap_pads=a.r8_strap_pads,
                   evidence=a.cells_evidence, core_conns=a.core_conns,

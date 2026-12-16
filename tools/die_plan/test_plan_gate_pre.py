@@ -90,7 +90,8 @@ def chk(*a, **k):
     # the toy plans here ("die": "x") are not loadable by schema.Plan, which TAPREBIND would report as FAIL TAPREBIND-UNCHECKED
     # (test_tap_rebind.py covers that class); the classes these tests judge do not solve taps
     sk = k.get("skip") or ()
-    k["skip"] = ((sk,) if isinstance(sk, str) else tuple(sk)) + ("TAPREBIND",)
+    # and they carry no as-built: PRE-UNRESOLVED-FAIL-1216 makes that FAIL INPUT-NO-ASBUILT unless --skip ASBUILT (tested below)
+    k["skip"] = ((sk,) if isinstance(sk, str) else tuple(sk)) + ("TAPREBIND", "ASBUILT")
     fs = [x.replace("WARN REPORT-ONLY ", "FAIL ", 1) if x.startswith("WARN REPORT-ONLY ") else x for x in G.check(*a, **k)]
     return [x for x in fs if x.startswith("FAIL")]
 
@@ -121,7 +122,7 @@ def test_schema_tree_skew_vs_compose_tree(tmp_path):
 def test_schema_json_stale_is_a_warning_only(tmp_path):
     tree = mk_tree(tmp_path / "t")
     (tree / "tools/die_plan/die_plan.schema.json").write_text("{}\n")
-    fs = G.check(tree, plan(tmp_path))
+    fs = G.check(tree, plan(tmp_path), skip=("ASBUILT", "TAPREBIND"))
     assert fs and fs[0].startswith("WARN SCHEMA-JSON-STALE") and kinds(fs) == []
 
 
@@ -210,8 +211,11 @@ def test_input_relative_base_and_override_manifest(tmp_path):
 
 def test_input_no_asbuilt_warn_or_fail(tmp_path):
     tree = mk_tree(tmp_path / "t")
-    assert kinds(chk(tree, plan(tmp_path))) == []
-    assert kinds(chk(tree, plan(tmp_path), require_asbuilt=True)) == ["INPUT-NO-ASBUILT"]
+    assert kinds(chk(tree, plan(tmp_path))) == []                                  # --skip ASBUILT: run without it (WARN)
+    assert kinds(chk(tree, plan(tmp_path), require_asbuilt=True)) == ["INPUT-NO-ASBUILT"]   # --require-asbuilt beats the skip
+    # PRE-UNRESOLVED-FAIL-1216: without the explicit skip, an unresolvable as-built is a FAIL, never a silent PASS
+    fs = G.check(tree, plan(tmp_path), skip=("TAPREBIND",))
+    assert [x.split()[1] for x in fs if x.startswith("FAIL")] == ["INPUT-NO-ASBUILT"]
 
 
 def test_rows_need_proof_unless_equal_to_baseline(tmp_path):
@@ -258,11 +262,11 @@ def test_cli_exit_codes_and_mkproof(tmp_path):
     tree = mk_tree(tmp_path / "t")
     p = plan(tmp_path, {"band_fixed_um": 3})
     me = Path(G.__file__)
-    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p)],
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--skip", "ASBUILT", "--skip", "TAPREBIND"],
                        capture_output=True, text=True)
     assert r.returncode == 1 and "PLAN-GATE-PRE FAIL" in r.stdout and "SCHEMA-UNKNOWN-KEY" in r.stdout
     ok = plan(tmp_path, name="ok.json")
-    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(ok)],
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(ok), "--skip", "ASBUILT", "--skip", "TAPREBIND"],
                        capture_output=True, text=True)
     assert r.returncode == 0 and "PLAN-GATE-PRE PASS" in r.stdout
     r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(tmp_path / "none.json")],
@@ -328,7 +332,7 @@ def test_geom_edges_other_types_and_hard_types_do_not_count(tmp_path):
 def test_geom_other_cores_warn_unless_strict_or_new_vs_baseline(tmp_path):
     tree = mk_tree(tmp_path / "t")
     p = geom_plan(tmp_path, [HEAD, RING], st=[{"conn": "c", "regs_um": [[168.0, 532.0], [605, 1300]]}])
-    fs = G.check(tree, p)
+    fs = G.check(tree, p, skip=("ASBUILT", "TAPREBIND"))
     assert [x.split()[1] for x in fs if x.startswith("FAIL")] == ["GEOM-STATION-IN-CORE"]       # the ring core only
     assert any(x.startswith("WARN GEOM-INHERITED 1 ") for x in fs)
     assert len(chk(tree, p, strict_cores=True)) == 2
@@ -344,9 +348,9 @@ def test_cli_strict_cores_flag(tmp_path):
     tree = mk_tree(tmp_path / "t")
     p = geom_plan(tmp_path, [HEAD], st=[{"conn": "c", "regs_um": [[168.0, 532.0]]}])
     me = Path(G.__file__)
-    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--skip", "ASBUILT", "--skip", "TAPREBIND"], capture_output=True, text=True)
     assert r.returncode == 0 and "GEOM-INHERITED" in r.stdout
-    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--strict-cores"],
+    r = subprocess.run([sys.executable, "-I", str(me), "check", "--tree", str(tree), "--plan", str(p), "--strict-cores", "--skip", "ASBUILT", "--skip", "TAPREBIND"],
                        capture_output=True, text=True)
     assert r.returncode == 1 and "GEOM-STATION-IN-CORE" in r.stdout
 

@@ -261,10 +261,15 @@ def test_malformed_receipt_and_relative_paths_do_not_crash(tmp_path, monkeypatch
     assert G.check_taprebind("plan.json", "root.json")[-1].startswith("LIST TAPREBIND-BASE ")
 
 
-def test_no_base_is_listed_not_failed(tmp_path, monkeypatch):
+def test_no_base_fails_unless_demoted(tmp_path, monkeypatch):
+    """PRE-UNRESOLVED-FAIL-1216 (KV-HUBC: a plan outside its tree has no bind_of_record): no base = not compared = FAIL"""
     plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS))
     _sites(monkeypatch)
-    assert G.check_taprebind(str(plan), None) == ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    f = _fails(G.check_taprebind(str(plan), None))
+    assert len(f) == 1 and f[0].startswith("FAIL TAPREBIND-UNCHECKED plan ") and "no base" in f[0]
+    monkeypatch.setenv("OT_PRE_TAPREBIND_UNCHECKED", "warn")
+    assert _fails(G.check_taprebind(str(plan), None)) == []
 
 
 def test_plan_remap_schema():
