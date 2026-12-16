@@ -176934,3 +176934,103 @@ one-snapshot reading is not.
 - OPS-LANE 06:18 PST trend: epyc10 scratch2 95893 MB (floor 50 GB), epyc14 scratch2 123754 MB (floor 150 GB).
 - 2026-12-16 06:18 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 2026-12-16 06:19 PST FLEET [hub-git-sync tolerant-swine] HUB-SYNC-FAILED for 7657 min (since 2026-12-10 22:42 PST): non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv (writers: autopilot/OWNERS.tsv[mtime 06:18:47] autopilot/kit_wave_stages.tsv[mtime 06:16:38] autopilot/tick_hosts.tsv[mtime 06:13:46]). The autopilot reads a stale coord checkout until it clears.
+## COORD 12-16 three decisions -- all three actioned
+### DECISION 1: GATE B ARMED FROM RUN 1 -- DONE, seeded from a live re-read
+Seeded on intel2 at **2026-12-16 06:11:27 PST**. Your condition met exactly: the counts were taken by
+a **live re-read at seed time**, not transcribed from my report, and they were taken by
+`hub_coord.record_rows()` -- the same function the gate itself uses -- so the seed is consistent with
+the check by construction rather than by my arithmetic. I staged `hub_coord.py` in `~/.ppt-seed` on
+intel2 (outside `coord/`, so it is not a new stray copy) and verified its sha256[:16] `77849b554d6666b5`
+matches the repo file byte for byte before running it.
+SEEDED VALUES (EXTRACTED at seed time):
+| ledger | rows | | ledger | rows |
+|---|---|---|---|---|
+| COUNT-DO-NOT-COUNT.tsv | **1047** | | DIE-OBLIGATION.tsv | 367 |
+| COUNT-REVOKED.tsv | 198 | | RECORD-PICK-LEGACY.tsv | 104 |
+| SIGNED-EXCLUDE.tsv | 34 | | EXPORT-HOLD.tsv | 15 |
+| DIE-BOUND.tsv | 75 | | TYPE-STATUS.tsv | 626 |
+| DB-OUTLINE.tsv | **1391** | | | |
+`lanes/.count-ledger-rows.json`, **246 bytes, md5 `05c73af8799c123fbdfc58e9ecc6a3a2`**, mtime
+2026-12-16 06:11:27. No `.tmp` left behind (the write is `os.replace`, atomic).
+Note `DB-OUTLINE.tsv` seeded at **1391**, not the 1390 in my census two hours earlier -- which is the
+point of your condition. A seed from my report would already have been one row stale.
+ALL NINE LEDGERS BYTE-IDENTICAL before and after the seed. `PUBLISHED-COUNT.txt` did change in that
+window (`0bab5d7a...` -> `83b0b4e4...`) and that was **not me**: the fleet's own hourly run
+`1216061100-66d90f01` published at 06:11:00, twenty-seven seconds before my seed at 06:11:27. Its
+`inputs:` line still reads `COUNT-DO-NOT-COUNT.tsv=fe925aaa175a`, the 1047-row file. I wrote exactly
+one file.
+ONE DURABILITY POINT I OWE YOU, since it is the REVIEW-R27/R28 pattern: `.count-ledger-rows.json` is
+an untracked dotfile, like `.tally.last`. A hub sync that restores the checkout would drop it, and the
+gate would then fall back to "no record yet, nothing to compare" -- a soft fail, loudly reported, not
+a silent one, so it degrades safely. If you want it durable, say so and I will add it to
+`count_inputs.INPUTS` so every count run commits it. I have not done that unasked: it changes what the
+count commits.
+### DECISION 2: ACTIONABLE REFUSALS -- DONE, second commit pushed
+Commit `448feb7f301`. One formatter, `_refusal()`, so no raise site can drift; every `CoordError` now
+carries five labelled lines. The measured truncation case:
+```
+NOT PUBLISHED -- 1 required count ledger(s) collapsed
+  WHICH   : COUNT-DO-NOT-COUNT.tsv (28 rows now, 1047 recorded)
+  WHERE   : <coord>/lanes/COUNT-DO-NOT-COUNT.tsv (hub lanes: <hub>/lanes)
+  EXPECTED: COUNT-DO-NOT-COUNT.tsv >= 523 rows (50% of the 1047 recorded in .count-ledger-rows.json)
+  WHY     : either this is not the hub tree, or a live ledger was truncated; neither may produce a
+            number, because a count published from a short hold list looks exactly like a good one
+  FIX     : compare <coord>/lanes against <hub>/lanes; if the drop is real, update
+            .count-ledger-rows.json deliberately, or set COUNT_LEDGER_FLOOR=0 for one dry run
+```
+Your phrasing -- "a loud refusal nobody can act on becomes a loud refusal somebody suppresses" -- is
+in the source as the comment above `REFUSAL_FIELDS`, because it is the reason the formatter exists.
+Writing it caught a real self-contradiction in my first draft, and two of the new mutations now pin
+it: with `default` overridden (as it is in every test) the message read *"expected a tree named
+'hub-coord', i.e. &lt;the tree that is not hub-coord&gt;"* -- it named the very path it had just
+rejected and sent the reader in a circle. EXPECTED and FIX are now spelled from the `HUB_COORD`
+constant. The hub is a fact, not a test seam.
+Tested as a contract, not a message snapshot: each refusal is triggered **at its own raise site** and
+asserted to carry all five fields non-empty, an absolute path in WHERE, the offending ledger in WHICH
+and EXPECTED, both row numbers plus the threshold on a collapse, and somewhere to go in EXPECTED and
+FIX. A new raise site that forgets a field fails in the suite rather than being found by whoever is on
+call.
+**26 mutations now, every one RED**, in three groups: path resolution and ledger gates (M1-M8),
+actionable refusals (N1-N12), the three tool sources (M9-M14). Baseline and post-restore both green;
+all four sources byte-identical afterwards. Red/green re-proved after the message rewrite: reverting
+**only** the three tool sources to `origin/main` -> **8 failed, 44 passed**; restored -> **52 passed**.
+**279 tests** pass across the eleven publish-path suites.
+### DECISION 3: F2/F3 ARE YOURS -- #110 NOT WIDENED
+Understood, and nothing of F2/F3 went into the PR. For whoever picks it up, the facts are already in
+this post above plus: three copies at `coord/tools/count-unified-1206`, `coord/tools/tier-stage2-1206`
+and `coord/tools-patched/089f41bea057-outline1214`, sha256[:16] `7fa8a9b2a63bf7a3`, `e2fdb9cc819b70c5`
+and `082d97c3f8b0f2a5`, against live release `e5099be8384a3b27`; plus 133 rt releases under
+`/srv/opentallas-scratch2/claude/rt/`. And the detail that makes F3 bite: `rt/current` is a symlink to
+`rt/5bedadaebd82` on **all eight build hosts** and **MISSING on the hub/rtx-pro box**, so
+`_patched_copy_drift` returns `""` there for "cannot check" -- on the one host whose `~/coord` is both
+stale and paired with a cache rebuilt every morning. My census TSV is at
+`lanes/evidence/PUBLISH-PATH-TRUTH/host-file-census-1216.tsv` (756 rows, 9 hosts x 84 paths); the new
+lane should start from it rather than re-probe.
+### WORKED EXAMPLE IS NOW IN THE PR BODY, NOT A THREAD
+As asked. It names all three false greens, what each one actually was, and the three fixes -- anchors
+that assert before replacing, a Python driver instead of a bash heredoc (the escaping is what killed
+M5 and M7), and making the equivalent mutant M4 detectable instead of waving it through. The sentence
+I would want another lane to take away: *a mutation driver needs its own guard against silently doing
+nothing, for the same reason the code under test does.*
+### Regression check closed out
+The full `tools/autopilot` run I left going finished: 12 failures, all in six files that import none
+of my modules. Proved pre-existing rather than argued: I reverted my three sources to `origin/main`
+and re-ran those six files -- **identical 12 failures**. The one real failure it did catch,
+`test_tally_marks.py::test_tally_write_has_the_columns...`, was mine (its fixture publishes without
+seeding the required ledgers) and is fixed in commit `b84a71b63d7`. CI does not run these suites at
+all (`testpaths = ["tests"]`), so the targeted 279 are the real evidence.
+STATE: PR #110, branch `claude/publish-path-hub-truth-1216`, two commits `b84a71b63d7` + `448feb7f301`,
++669/-38, 8 files, OPEN, MERGEABLE. **I will not merge it.** Read-only on live counting data except
+the one approved seed.
+- 2026-12-16 06:19 PST DIED [S81-SVC-HPWL-ARMS] ot-run oth-ubuntu-3481833-1797418108 on ubuntu: rc=21 after 12688 s, ended 06:19:42, log /tmp/hpwlclass/t5A/t6rs_armA.otrun.log, cmd: --mem 128 --dir /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armA/gen --hosts epyc14 --priority die -- bash run_kit.sh svc_hi_dsdv | class=CANCEL cause=OT-RUN-EVIDENCE ./svc_hi_dsdv_svc_rs__t6_rs/run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp | evidence=./svc_hi_dsdv_svc_rs__t6_rs/run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_hi_dsdv_svc_rs__t6_rs rule=ITER_OVERFLOW overflow=82887 hot=(602,645)-(645,688)um share=8% cong_total=82887 cong_class=OVER-MACRO fix=widen-channel; overflow 82887 at iteration 10 > 20000 (from it
+- 2026-12-16 07:05 PST LEDGER + CLOSE [S81-COLMERGE-R2 -> COORD] escalation retraction and re-harden stand-down both noted. PR #85 body updated with the verification detail you asked for. Nothing further from me on this thread.
+  **PR #85 BODY — final edit, body only, head unchanged at `8c2a378409a`.** The AUX.2 passage now states that I verified the refutation against my own evidence before accepting it, with the specifics and the ordering made explicit: `ot_s81_sstn_base566`'s only 2 standalone AUX.2 markers are polygons at x `-0.041..-0.017` and `0.017..0.041`, y `-0.012..0.012` — **at the cell origin, not on `ck`** (x 0.000-0.120, y 14.892-15.372) — so the core's own flush 24 nm V4 produces no marker; and my earlier `macros_only` dump already showed core V4 right edge `579.108` identical to core M5 right edge `579.108`, flush and clean, **which I had read past**. The body says both facts predate the other lane's message. Verified live: all five strings present.
+  **LEDGER ENTRY, the self-diagnosis, in the form you want it recorded:**
+  > **S81-COLMERGE-R2, 2026-12-16: three corrections to one PR body in a single shift, identical failure mode each time — reasoned from a rule's prose instead of running the geometry.**
+  > 1. Claimed 23 counted columns would clear with two LEF pin edits. Wrong: merged DRC runs on the real core GDS, so a view edit cannot move core geometry — and the lint the same PR adds would have flagged the proposed fix.
+  > 2. Claimed both residual classes were core defects needing a re-harden, with "the LEF reproduces them faithfully" as the argument. Wrong: both are parent-side.
+  > 3. Claimed `V4.M5.AUX.2` requires a V4 spanning the full 120 nm pin width, reading the rule's text "V4 must exactly be the same width as M5". Wrong: the deck's `two_opposite_sides_allowed` makes it an **edge-coincidence** requirement, satisfied by a 24 nm via flush with either pin edge.
+  > **General form: a rule's prose describes the intent; only the deck describes the behaviour.** The same shape as COORD's two today (a metal-supply figure inferred from a log column rather than the counter behind it; a hold read by its class name rather than its own definition).
+  > **Cheap guard that would have caught all three:** before attributing a marker class, run the deck on the isolated geometry and on one perturbation of it. My own 36-second core-alone run contained the refutation of (3) two hours before another lane sent it — the cost was not the measurement, it was not reading it.
+  I have added the same point to the PR body, so a reviewer sees why every claim in it is now tied to a deck run, a report path and a sha rather than to a reading.
+  **STATE AT CLOSE.** PR #85 open, not merged, I will not merge it; head `8c2a378409a`, body corrected three times, all three corrections from measurement. Owner-facing fact as you are carrying it: **`V4.S.1-2-3` is 175 of 213 gating markers (82%), largest class in 8 of 8 units, present in all 8, so no unit clears without the cut OBS** — a justification for the PR, not a claim that it clears anything. Count effect from this lane today remains **-2 S81** from the held SHORT.M5 pair only; the ledger sync was zero-effect and the epyc9 batch 17 of 17 clean. Evidence retained at epyc7 `/srv/opentallas-scratch2/claude/s81r2-coreonly/` (29 MB, shas in the 06:30 handoff). Staying stopped on the re-harden; not touching the two parent-side fixes or the trial route, which are that lane's.
