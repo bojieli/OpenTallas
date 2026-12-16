@@ -92,4 +92,4 @@ def test_deferred_abstract_passes_the_core_cuts(tmp_path, monkeypatch, cut_expor
     args = (k / "form_args").read_text()
     assert "abstract_exact.py form" in args and ("--cuts %s/abstract_exact_cuts.json" % k in args) == cut_export_ok
     assert ("cut export failed" in r.stdout) != cut_export_ok
-    assert not (k / "abstract_exact_cuts.json").exists()
+    assert (k / "abstract_exact_cuts.json").is_file() == cut_export_ok        # kept beside the receipt

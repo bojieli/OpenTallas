@@ -108,11 +108,50 @@ def test_routing_layers_need_nothing_but_the_cuts_still_land(tmp_path):
     assert cut_obs(o)["V4"] == {AT_PIN, NEAR_PIN, AT_EDGE}
 
 
-def test_unreadable_cuts_refuse_the_form(tmp_path):
-    b, d, _ = files(tmp_path)
+def test_unreadable_or_malformed_cuts_refuse_the_form(tmp_path):
+    b, d, c = files(tmp_path)
     o, r = tmp_path / "o.lef", tmp_path / "r.json"
     assert AE.form(b, d, o, r, cuts=str(tmp_path / "missing.json")) == 2
     assert json.loads(r.read_text())["verdict"] == "REFUSED" and not o.exists()
+    for bad in ([[1, 2, 3, 4]], {"V4": [[1, 2, 3]]}, {"V4": [[1.5, 2, 3, 4]]}):
+        c.write_text(json.dumps(bad))
+        assert AE.form(b, d, o, r, cuts=str(c)) == 2 and not o.exists()
+
+
+def test_cuts_only_keeps_the_view_in_place(tmp_path):
+    """NOTHING-TO-DO + cuts adds the cut OBS to the existing out (stage1_fast: a newer $L than its .blanket), never to base"""
+    b, d, c = files(tmp_path, base=EXACT)
+    o, r = tmp_path / "o.lef", tmp_path / "r.json"
+    o.write_text(EXACT.replace("RECT  1 10 30 10.024", "RECT  1 10 31 10.024"))
+    assert AE.form(b, d, o, r, cuts=str(c)) == 0
+    assert "RECT  1 10 31 10.024" in o.read_text() and cut_obs(o)["V5"] == {AT_CLOCK}
+
+
+def test_failed_cut_obs_refuses_the_formed_view(tmp_path, monkeypatch):
+    b, d, c = files(tmp_path)
+    o, r = tmp_path / "o.lef", tmp_path / "r.json"
+
+    def boom(*a):
+        raise ValueError("no OBS")
+    monkeypatch.setattr(AE, "add_cut_obs", boom)
+    assert AE.form(b, d, o, r, cuts=str(c)) == 2
+    assert "no OBS" in json.loads(r.read_text())["cut_obs_error"]
+
+
+def test_receipt_lists_pins_whose_own_via_is_now_cut_obs(tmp_path):
+    b, d, c = files(tmp_path)
+    o, r = tmp_path / "o.lef", tmp_path / "r.json"
+    assert AE.form(b, d, o, r, cuts=str(c)) == 0
+    assert json.loads(r.read_text())["pins_under_cut_obs"] == {"a": 1, "ck": 1}
+
+
+def test_cli_with_the_cut_env_set_is_still_the_cli(tmp_path):
+    import subprocess
+    b, d, c = files(tmp_path)
+    env = dict(AE_CUTS_ODB="/nonexistent.odb", PATH="/usr/bin:/bin")
+    p = subprocess.run([sys.executable, "-I", AE.__file__, "form", "--base", str(b), "--detail", str(d), "--out", str(tmp_path / "o.lef"),
+                        "--cuts", str(c)], env=env, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
 
 
 def test_a_view_without_obs_gets_an_obs_section(tmp_path):
@@ -159,8 +198,8 @@ VIA45 = types.SimpleNamespace(getBoxes=lambda: [_Box("M4", (-20, -12, 20, 12)), 
                                                 _Box("M5", (-12, -20, 12, 20))])
 
 
-def _fake_odb(shapes, swires=()):
-    """a block with one net: routed via shapes (via, x, y) and special-wire via boxes (via, x, y)"""
+def _fake_odb(shapes, swires=(), origin=(0, 0)):
+    """a block with one net: routed via shapes (via, x, y) and special-wire via boxes (via, x, y, as an odb.Point-like)"""
     class Itr:
         def begin(self, w):
             self.paths = [list(shapes)]
@@ -179,9 +218,11 @@ def _fake_odb(shapes, swires=()):
                                              getViaXY=lambda: (x, y))
             return True
     sw = types.SimpleNamespace(getWires=lambda: [types.SimpleNamespace(isVia=lambda: True, getTechVia=lambda: v, getBlockVia=lambda: None,
-                                                                       getViaXY=lambda x=x, y=y: (x, y)) for v, x, y in swires])
+                                                                       getViaXY=lambda x=x, y=y: types.SimpleNamespace(x=lambda: x, y=lambda: y))
+                                                 for v, x, y in swires])
     net = types.SimpleNamespace(getSWires=lambda: [sw], getWire=lambda: object())
-    blk = types.SimpleNamespace(getDbUnitsPerMicron=lambda: 1000, getNets=lambda: [net])
+    die = types.SimpleNamespace(xMin=lambda: origin[0], yMin=lambda: origin[1])
+    blk = types.SimpleNamespace(getDbUnitsPerMicron=lambda: 1000, getNets=lambda: [net], getDieArea=lambda: die)
     odb = types.SimpleNamespace(dbWirePathItr=Itr, dbWirePath=types.SimpleNamespace, dbWirePathShape=types.SimpleNamespace)
     return odb, blk
 
@@ -191,13 +232,20 @@ def test_cut_export_reads_routed_and_special_vias():
     assert AE.odb_cuts(odb, blk) == {"V4": [[988, 68, 1012, 92], [4988, 4988, 5012, 5012]]}
 
 
+def test_cut_export_is_in_the_view_frame():
+    """a die that does not start at (0, 0): cuts stay in raw block coordinates, the frame write_abstract_lef writes the pins in
+    (OpenROAD 26Q3, DIEAREA ( 1000 2000 ): pin at 1.988 2 in the LEF, via cut at 1988 2068 in the export)"""
+    odb, blk = _fake_odb([(VIA45, 2000, 2080)], [(VIA45, 3000, 3000)], origin=(1000, 2000))
+    assert AE.odb_cuts(odb, blk) == {"V4": [[1988, 2068, 2012, 2092], [2988, 2988, 3012, 3012]]}
+
+
 def _run_kit_abstract_block(tmp_path, cut_export_ok):
     """the run_kit.sh post-route abstract step, unescaped by bash exactly as the kit container sees it, run with stub tools"""
     import subprocess
     import gen_phys
     rk = gen_phys.RUN_KIT
     i = rk.rfind("\n", 0, rk.index("[ -f /work/abstract_exact.py ] && { [ $GOAL = route ]")) + 1
-    end = "rm -f /work/abstract_exact_cuts.json; fi;"
+    end = "(blanket view kept)\\\" | tee -a /work/abstract_exact.log; fi; done; fi;"
     block = rk[i:rk.index(end, i) + len(end)]
     inner = subprocess.run(["bash", "-c", 'GOAL=route; inner="%s"; printf "%%s" "$inner"' % block], capture_output=True, text=True,
                            check=True).stdout
@@ -222,7 +270,7 @@ def test_run_kit_hands_the_core_cuts_to_the_form(tmp_path):
     k, out = _run_kit_abstract_block(tmp_path, True)
     args = (k / "form_args").read_text()
     assert "abstract_exact.py form" in args and "--cuts %s/abstract_exact_cuts.json" % k in args
-    assert "ABSTRACT_EXACT rc 0" in out and not (k / "abstract_exact_cuts.json").exists()
+    assert "ABSTRACT_EXACT rc 0" in out and (k / "abstract_exact_cuts.json").is_file()      # kept beside the receipt
 
 
 def test_run_kit_says_when_the_cut_export_fails(tmp_path):

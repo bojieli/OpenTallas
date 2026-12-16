@@ -400,6 +400,38 @@ PG_USES = ("POWER", "GROUND")
 
 def non_pg_pin_rects(lines):
     """{layer: [nm rect]} of every pin shape whose USE is not POWER/GROUND (signal and clock pins; no USE = signal)"""
+    out = {}
+    for shapes in non_pg_pins(lines).values():
+        for L, r in shapes:
+            out.setdefault(L, []).append(r)
+    return out
+
+
+def pins_under_cut_obs(path):
+    """{pin: n cut OBS rects on its shapes}: non-PG pins whose own pin-access via is now a cut OBS.  The parent must then reach
+    them with a via >= cut spacing from it (the real core via is there either way); listed so a pin left without a landing
+    (a short stub with the via in its middle) is visible in the receipt, never a silent DRT-0073."""
+    lines = Path(path).read_text().splitlines()
+    idx = {L: K.RectIndex(sorted(rs)) for L, rs in existing_cut_obs(lines).items()}
+    out = {}
+    for pin, shapes in non_pg_pins(lines).items():
+        n = 0
+        for cl, metals in CUT_METALS.items():
+            if cl not in idx:
+                continue
+            hit = set()
+            for L, r in shapes:
+                if L in metals:
+                    hit.update(i for i in idx[cl].near(r) if idx[cl].rects[i][0] < r[2] and idx[cl].rects[i][2] > r[0]
+                               and idx[cl].rects[i][1] < r[3] and idx[cl].rects[i][3] > r[1])
+            n += len(hit)
+        if n:
+            out[pin] = n
+    return out
+
+
+def non_pg_pins(lines):
+    """{pin: [(layer, nm rect)]} of every pin whose USE is not POWER/GROUND"""
     out, pin, use, lay, held = {}, None, "SIGNAL", None, []
     for ln in lines:
         t = ln.split()
@@ -421,8 +453,7 @@ def non_pg_pin_rects(lines):
                 held.append((lay, tuple(_nm(v) for v in m.groups())))
         elif t[0] == "END" and len(t) > 1 and t[1] == pin:
             if use not in PG_USES:
-                for L, r in held:
-                    out.setdefault(L, []).append(r)
+                out.setdefault(pin, []).extend(held)
             pin = None
     return out
 
@@ -504,12 +535,14 @@ def add_cut_obs(src, dst, cuts):
 
 def odb_cuts(odb, blk, layers=tuple(CUT_METALS)):
     """{cut layer: sorted [[x0, y0, x1, y1] nm]} of every via cut of every net of the block (routed wires and special wires), in
-    the block's own coordinates.  write_abstract_lef drops exactly these."""
+    raw block coordinates: the frame write_abstract_lef writes the view in (checked on OpenROAD 26Q3: a DIEAREA ( 1000 2000 ) core
+    keeps its pin at 1.988 2 in the LEF, SIZE = the die's upper right).  write_abstract_lef drops exactly these cuts."""
     if blk.getDbUnitsPerMicron() != 1000:
         raise ValueError("cut export expects 1000 database units per micron")
     got = {}
 
-    def vias(via, x, y):
+    def vias(via, p):
+        x, y = (p.x(), p.y()) if hasattr(p, "x") else p        # tuple on OpenROAD 26Q3, odb.Point on others
         for b in via.getBoxes():
             L = b.getTechLayer()
             if L is not None and L.getName() in layers:
@@ -521,7 +554,7 @@ def odb_cuts(odb, blk, layers=tuple(CUT_METALS)):
                 if s.isVia():
                     v = s.getTechVia() or s.getBlockVia()
                     if v is not None:
-                        vias(v, *s.getViaXY())
+                        vias(v, s.getViaXY())
         w = n.getWire()
         if w is None:
             continue
@@ -532,7 +565,7 @@ def odb_cuts(odb, blk, layers=tuple(CUT_METALS)):
                 if s.isVia():
                     v = s.getTechVia() or s.getVia()
                     if v is not None:
-                        vias(v, *s.getViaXY())
+                        vias(v, s.getViaXY())
     return {L: sorted(list(r) for r in rs) for L, rs in sorted(got.items())}
 
 
@@ -564,6 +597,10 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
     if cuts:
         try:
             cut_rects = json.loads(Path(cuts).read_text())
+            if not isinstance(cut_rects, dict) or not all(
+                    isinstance(rs, list) and all(isinstance(r, list) and len(r) == 4 and all(isinstance(v, int) for v in r) for r in rs)
+                    for rs in cut_rects.values()):
+                raise ValueError("expected {cut layer: [[x0, y0, x1, y1] int nm, ...]}")
         except (OSError, ValueError) as e:
             if receipt:
                 Path(receipt).write_text(json.dumps(dict(schema="opentallas.abstract_exact.v4", verdict="REFUSED",
@@ -586,9 +623,15 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
         rec["verdict"] = "NOTHING-TO-DO"
         rc = 1
         if cut_rects is not None:       # the routing layers need nothing, the cut layers still do
-            rec["cut_obs_added"] = add_cut_obs(base, out, cut_rects)
-            rec.update(verdict="CUTS-ONLY", out_sha256=A._sha(str(out)))
-            rc = 0
+            src = out if out.is_file() else base         # the view in place (a caller's newer out is never replaced by base)
+            try:
+                rec["cut_obs_added"] = add_cut_obs(src, out, cut_rects)
+                rec["pins_under_cut_obs"] = pins_under_cut_obs(out)
+                rec.update(verdict="CUTS-ONLY", cut_obs_source=str(src), out_sha256=A._sha(str(out)))
+                rc = 0
+            except (OSError, ValueError) as e:         # out untouched (add_cut_obs replaces it only when written)
+                rec["cut_obs_error"] = repr(e)
+                print("ABSTRACT_EXACT cut OBS not added: %r" % e, file=sys.stderr)
         if receipt:
             Path(receipt).write_text(json.dumps(rec, indent=1))
         return rc
@@ -663,7 +706,12 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=No
         crc = 2
     if cut_rects is not None:       # last: selected on the final pin shapes (stack, merged wires, EOL repairs included)
         _stage("cut OBS")
-        rec["cut_obs_added"] = add_cut_obs(out, out, cut_rects)
+        try:
+            rec["cut_obs_added"] = add_cut_obs(out, out, cut_rects)
+            rec["pins_under_cut_obs"] = pins_under_cut_obs(out)
+        except (OSError, ValueError) as e:     # a view without its cut OBS is not the formed view: refused (blanket kept)
+            rec["cut_obs_error"] = repr(e)
+            crc = 2
     acc = A.access_report(Path(out).read_text().split("\n"))
     rec.update(check_ok=crc == 0, obs_after=coverage(out, STALE_LAYERS), lef_bytes_before=base.stat().st_size,
                lef_bytes_after=out.stat().st_size, obs_rects_before=sum(1 for ln in open(base) if _RECT.match(ln)),
@@ -776,4 +824,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(cuts_main() if os.environ.get("AE_CUTS_ODB") else main())
+    # the cut export runs as `openroad -python abstract_exact.py` (no arguments); any CLI use is the normal tool
+    sys.exit(cuts_main() if len(sys.argv) <= 1 and os.environ.get("AE_CUTS_ODB") else main())

@@ -183,12 +183,12 @@ def abstract(kit, image):
     kit = Path(kit).resolve()
     off(kit)
     inner = ('source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; O6=$(ls /work/run/results/asap7/*/base/6_final.odb | tail -1); AC=; '
-             'if AE_CUTS_ODB=$O6 AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python -no_init -exit /work/abstract_exact.py > /work/abstract_exact_cuts.log 2>&1; '
+             'if [ -n "$O6" ] && AE_CUTS_ODB=$O6 AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python -no_init -exit /work/abstract_exact.py > /work/abstract_exact_cuts.log 2>&1; '
              'then AC="--cuts /work/abstract_exact_cuts.json"; else echo "ABSTRACT_EXACT cut export failed: the views get no cut OBS (/work/abstract_exact_cuts.log)"; fi; '
              'for L in /work/run/results/asap7/*/base/*.lef; do printf "read_db %s\\nwrite_abstract_lef -bloat_factor 0 %s\\n" $O6 /work/abstract_exact_b0.lef > /work/abstract_exact.tcl; '
              'openroad -no_init -exit /work/abstract_exact.tcl > /work/abstract_exact.log 2>&1 && { [ -f $L.blanket ] || cp $L $L.blanket; } && '
              '{ python3 -I /work/abstract_exact.py form --base $L.blanket --detail /work/abstract_exact_b0.lef --out $L --receipt /work/abstract_exact_receipt.json $AC >> /work/abstract_exact.log 2>&1; ar=$?; '
-             '[ $ar != 2 ] || cp $L.blanket $L; echo "ABSTRACT_EXACT rc $ar $L"; rm -f /work/abstract_exact_b0.lef; }; done; rm -f /work/abstract_exact_cuts.json')
+             '[ $ar != 2 ] || cp $L.blanket $L; echo "ABSTRACT_EXACT rc $ar $L"; rm -f /work/abstract_exact_b0.lef; }; done')
     return subprocess.call(["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/work" % kit, image, "bash", "-c", inner])
 
 
