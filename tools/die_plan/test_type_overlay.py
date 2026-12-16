@@ -603,3 +603,17 @@ def test_pg_halo_overlay_keeps_other_fields_and_sha_exact(plan):
     new = TO.apply_overlay(plan, _halo_ov(1.0))
     new["partition_types"]["mid"]["hard_cores"][0]["module"] = "other"      # a non-overlay field changed beside the halo
     assert any("outside the allowlist" in e for e in TO.validate_overlay(plan, new, "mid"))
+
+
+def test_pg_halo_diff_path_guards(plan):
+    new = TO.apply_overlay(plan, _halo_ov(1.0))
+    bad = copy.deepcopy(new)
+    bad["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"] = 500
+    assert any("pg_halo_um" in e and "[0, 10]" in e for e in TO.validate_overlay(plan, bad, "mid"))
+    bad = copy.deepcopy(plan)                                 # a hard-core key on a content row stays outside the allowlist
+    bad["partition_types"]["sink"]["contents"][0]["pg_halo_um"] = 1.0
+    assert any("outside the allowlist" in e for e in TO.validate_overlay(plan, bad, "sink"))
+    gone = copy.deepcopy(new)
+    del gone["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"]
+    with pytest.raises(TO.OverlayError, match="removed"):
+        TO.overlay_from_plans(new, gone, "mid")

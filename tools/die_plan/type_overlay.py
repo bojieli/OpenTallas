@@ -17,6 +17,8 @@ Overlay file (format type-overlay-1), every key but "format"/"type" optional:
      "internal_stations": {"<index>": {"conn": "<guard, optional>", "regs_um": [[x, y], ...],
                                        "bit_sites_um": [[[x, y], ...], ...], "leaf_um": [x, y]}}}
 
+A nonzero pg_halo_um on a core whose type has core_pg_connect false is inert; the PG-HALO-APPLIED advisory (adv_pg_halo_applied)
+reports that, the overlay does not.
 The optional "ft_polarity_sites" key takes {"group": "<existing native group>", "sites": [[bit, x, y], ...]}.
 It requires the base plan digest and preserves every bound bit selector and its order.
 
@@ -447,7 +449,7 @@ def overlay_from_plans(base, new, tn):
             kind, i, k = path[2], path[3], path[4]
             if kind == "hard_cores" and k in HC_KEYS:
                 if k not in new["partition_types"][tn]["hard_cores"][i]:
-                    errs.append(f"hard_cores[{i}].{k} removed (set it to 0 instead)")
+                    errs.append(f"hard_cores[{i}].{k} removed" + (" (set it to 0 instead)" if k in SCALAR_HC_KEYS else ""))
                     continue
                 hc.setdefault(t["hard_cores"][i]["inst"], {})[k] = new["partition_types"][tn]["hard_cores"][i][k]
                 ok = True
@@ -673,8 +675,15 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
             ft_indices.add(path[3])
         elif not (_is_note(path, tn) or pos_key(path, tn) or _is_place_regions(path, tn) or _is_relay_site(path, tn)
                   or (len(path) >= 5 and path[:2] == ("partition_types", tn) and isinstance(path[3], int)
-                      and path[4] in HC_KEYS + CONTENT_KEYS + STATION_KEYS)):
+                      and path[4] in {"hard_cores": HC_KEYS, "contents": CONTENT_KEYS,
+                                      "internal_stations": STATION_KEYS}.get(path[2], ()))):
             errs.append(f"changed outside the allowlist: {'.'.join(map(str, path))}")
+    for hc in new["partition_types"][tn].get("hard_cores") or []:       # the overlay's range rule, for a plan-diff too
+        for k in SCALAR_HC_KEYS:
+            v = hc.get(k)
+            if k in hc and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)
+                            or not 0 <= v <= PG_HALO_MAX_UM):
+                errs.append(f"hard_core {hc.get('inst')!r}: {k} {v!r} must be a number in [0, {PG_HALO_MAX_UM:g}] um")
     if ft_indices and not errs:
         try:
             _ft_site_delta(base, new, tn, ft_indices)
