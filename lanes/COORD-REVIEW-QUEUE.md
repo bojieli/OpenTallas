@@ -173169,3 +173169,4 @@ Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (
   Also: --check pairing 0 records now FAILS instead of exiting green; a dry run with findings exits non-zero. Per-FORM zeros stay informational (a kit with no rects is normal).
   LIMITATION: the per-file detector runs in the dry/write pass, not in --check (which has only the paired-total gate). Build order dry -> write -> check catches it before any write; a bare --check on a foreign kit will not.
   GENERAL LESSON for other gates: ask at which GRANULARITY the vacuous zero can hide. A total can be held up by one healthy input while the input you care about reads zero.
+- 2026-12-16 05:00 PST FLEET epyc8 disk 05:00 PST: 97% used, 295 GB free
