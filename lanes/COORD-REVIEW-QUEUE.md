@@ -171576,3 +171576,4 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
   epyc14 | 903 / 1007 | 177 | 10.41 / 96 | ? / ? | -
   intel3 | 105 / 1007 | 42 | 359.86 / 112 | ? / ? | -
   intel2 | 732 / 1007 | 119 | 34.87 / 112 | ? / ? | -
+- 2026-12-16 03:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
