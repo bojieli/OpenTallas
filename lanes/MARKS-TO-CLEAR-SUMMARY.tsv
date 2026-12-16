@@ -28,10 +28,10 @@ S81	pin-moved	5	re-route
 S81	gate-unverifiable	2	re-sign-off
 S81	not-equivalent	1	re-route
 S81	slot-not-checked	1	check-only
-KV	layout-to-replace	37	re-route
+KV	layout-to-replace	51	re-route
 KV	router-DRC>0	18	ECO
+KV	die-obligation	6	ECO
 KV	keepout	6	ECO
-KV	die-obligation	5	ECO
 KV	old-stack	5	re-route
 KV	signed-source-unverified	3	re-sign-off
 KV	slot-not-checked	3	check-only
