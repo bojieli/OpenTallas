@@ -12,7 +12,7 @@ the type's physical kit is regenerated from the bound plan + this overlay and la
 
 Overlay file (format type-overlay-1), every key but "format"/"type" optional:
     {"format": "type-overlay-1", "type": "T", "base_plan_sha256": "<canonical sha of the bound plan>",
-     "hard_cores": {"<inst>": {"origin_um": [x, y], "orient": "MX", "track_offset_um": [dx, dy]}},
+     "hard_cores": {"<inst>": {"origin_um": [x, y], "orient": "MX", "track_offset_um": [dx, dy], "pg_halo_um": 1.296}},
      "contents":   {"<inst>": {"origin_um": [x, y], "orient": "R0"}},
      "internal_stations": {"<index>": {"conn": "<guard, optional>", "regs_um": [[x, y], ...],
                                        "bit_sites_um": [[[x, y], ...], ...], "leaf_um": [x, y]}}}
@@ -21,7 +21,8 @@ The optional "ft_polarity_sites" key takes {"group": "<existing native group>", 
 It requires the base plan digest and preserves every bound bit selector and its order.
 
 What a positions-only delta may touch (and nothing else; every other key is REJECTED):
-    partition_types[T].hard_cores[*].{origin_um, orient, track_offset_um}
+    partition_types[T].hard_cores[*].{origin_um, orient, track_offset_um, pg_halo_um}   (pg_halo_um: number in [0, 10] um,
+      gen_phys PG-EDGE-HALO-1 only; the macro must be an existing hard core of the type)
     partition_types[T].contents[*].{origin_um, orient}
     partition_types[T].relay_sites[key] coordinates of existing keys (key "relay_sites": {key: [x, y]})
     partition_types[T].internal_stations[i].{regs_um, bit_sites_um, leaf_um}   (same number of stations and banks)
@@ -61,7 +62,11 @@ POS_PATHS = re.compile(r"^(clock\.tap_um|reset\.tap_um|clock\.edge_clocks\.\d+\.
                        r"|clock\.landing_contract\.collector_tree\.relays\.\d+\.xy|count_straps\.\d+\.sites_um|ft_slots\.\d+\.regs_um"
                        r"|ft_slots\.\d+\.bit_sites_um)$")      # S81-GEOM-OPUS 11-18: ft bit sites ride with their regs
 POS_LEAF = ("tap_um", "xy", "sites_um", "regs_um", "bit_sites_um")
-HC_KEYS = ("origin_um", "orient", "track_offset_um")
+HC_KEYS = ("origin_um", "orient", "track_offset_um", "pg_halo_um")
+# pg_halo_um (PG-EDGE-HALO-1) is read only by gen_phys.core_pg_halos (pdn.tcl pdngen -halo) plus schema validation and
+# advisory checks; bind, gen_rtl, reset_tree and rtl_projection never read it, so it is overlay-safe.  Scalar, not [x, y].
+SCALAR_HC_KEYS = ("pg_halo_um",)
+PG_HALO_MAX_UM = 10.0
 CONTENT_KEYS = ("origin_um", "orient")
 STATION_KEYS = ("regs_um", "bit_sites_um", "leaf_um")
 EPS = 1e-6
@@ -217,9 +222,14 @@ def apply_overlay(raw, ov):
                         if v not in S.ORIENTS:
                             errs.append(f"{kind} {inst!r}: orient {v!r} not in {list(S.ORIENTS)}")
                             continue
+                    elif k in SCALAR_HC_KEYS:
+                        if (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)
+                                or not 0 <= v <= PG_HALO_MAX_UM):
+                            errs.append(f"{kind} {inst!r}: {k} {v!r} must be a number in [0, {PG_HALO_MAX_UM:g}] um")
+                            continue
                     elif not _xy(v, f"{kind} {inst!r}.{k}", errs):
                         continue
-                    row[k] = list(v) if k != "orient" else v
+                    row[k] = v if k == "orient" or k in SCALAR_HC_KEYS else list(v)
                 ow = row.get("outline_um")
                 org = row.get("origin_um")
                 if ow and org and "origin_um" in e:
@@ -436,6 +446,9 @@ def overlay_from_plans(base, new, tn):
             t = base["partition_types"][tn]
             kind, i, k = path[2], path[3], path[4]
             if kind == "hard_cores" and k in HC_KEYS:
+                if k not in new["partition_types"][tn]["hard_cores"][i]:
+                    errs.append(f"hard_cores[{i}].{k} removed (set it to 0 instead)")
+                    continue
                 hc.setdefault(t["hard_cores"][i]["inst"], {})[k] = new["partition_types"][tn]["hard_cores"][i][k]
                 ok = True
             elif kind == "contents" and k in CONTENT_KEYS:

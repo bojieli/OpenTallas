@@ -14,7 +14,7 @@ files change (macro_place.tcl, pins/taps/stations as the moved sites dictate) an
 and overlaid plan sha256.
 
 ## Why it is EQ by construction
-Allowlist (anything else is rejected): hard_cores[*].{origin_um,orient,track_offset_um}, contents[*].{origin_um,orient},
+Allowlist (anything else is rejected): hard_cores[*].{origin_um,orient,track_offset_um,pg_halo_um (0..10 um, gen_phys PG-EDGE-HALO-1 only)}, contents[*].{origin_um,orient},
 internal_stations[i].{regs_um,bit_sites_um,leaf_um} with the same station count. Rejected: ports, buses, lanes, latency,
 die, partitions, clock/reset declarations, any outline (type or core), module/params/pins/bind, other types.
 bind.py/gen_rtl.py read core positions in exactly one place (CORE_SPLIT reset gate: nearest wavefront tap to the core
