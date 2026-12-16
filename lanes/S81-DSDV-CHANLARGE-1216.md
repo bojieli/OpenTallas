@@ -1,0 +1,163 @@
+# S81-DSDV-CHANLARGE — channel enlargement on s81 `dsdv_slice_lepw_mu_C__t1` (FLEET-OPS-R5, 2026-12-16)
+
+Lane scope: routecut **cut 2** only (the macro-street pinch). Cut 1 is `u_xr`'s port wiring and belongs to
+S81-DSDV-RESEAT-R5 / a core-level `xrt1` change. Paired lanes: reseat `a9edd58f24aa6537d`, x-street `aa8122b115846ad98`.
+
+## Mechanism (verified, not inferred)
+
+The 2.1 um street **is the macro y pitch**. Every SRAM/ROM of this type is a `contents` row of the die plan with an
+explicit `origin_um` (written by `physical/die_plan/s81/csite_1105/delta_c_macro_sites_1105.py`); `gen.py phys` turns
+those rows into `K/macro_place.tcl` (`place_macro … -exact`), which `config.mk` reads as `MACRO_PLACEMENT_TCL` at step
+`2_2_floorplan_macro`. The bank column at x=77.76 is 15 SRAMs of 94.824 x 41.064 on a 43.2 um pitch, so the street is
+43.2 − 41.064 = **2.136 um**. Widening it means re-pitching the column, nothing else.
+
+**The kit is the authority, not any plan file.** `kit_wave_live_plan.py s81` reports the live plan as NOT-GIT-TRACKED
+(`/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json`,
+gen_host epyc8), and the baseline kit does not match even that: `u_stream1` is at (380.16, 1062.732) in the live plan
+and at (432.0, 449.292) in the kit. All tooling here reads `macro_place.tcl` + `review/macros.tsv`.
+
+Quantum: every origin is `8.64 n + 0.012` in y. 8.64 um is both the M7 PG strap pitch and exactly 32 ASAP7 rows (0.27),
+so all offsets are whole multiples of 8.64 and every macro stays on its row and PG lattice.
+
+## Baseline
+
+`epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-PUSH-C/lepw_mu/dsdv_slice_lepw_mu_C__t1` — M9, PLACE_DENSITY 0.2:
+`ROUTECUT … FAIL (overflow H 1305 V 934, usage 19.3%, max layer M9, 2 cuts)`.
+Do **not** use the 12-15 report (`H 3372 V 3310, 6 cuts`) as this unit's baseline: it comes from the M8-capped wave
+attempt below, and M8 removes the only V layer over the SRAMs.
+
+## Arms — all live, all gated, all `ot-run --mem 64 --threads 16`, full flow from synth, `OT_ROUTECUT=report`
+
+Every arm widens the **same three column-1 streets** the baseline cut 2 spans (vertical cut x=80 over y 735-870, i.e.
+the streets at y 758.196 / 801.396 / 844.596) by lifting the 9 macros above them. Orientation and core shapes unchanged,
+no macro changes column, `u_xr` untouched — so the reseat lane's cut-1 hotspot box (x 425-455, y 100-230) stays valid.
+
+| arm | dir (`…/claude/S81-DSDV-CHANLARGE/`) | host | street | die size | state |
+|---|---|---|---|---|---|
+| A | `arm_A` | epyc10 | 2.136 → **10.776** um | 1512 x 1226.88 (no growth) | **RUNNING** |
+| B | `arm_B` | epyc9 | → **19.416** um | 1512 x 1226.88 (no growth) | **RUNNING** |
+| C | `arm_C` | epyc7 | → 28.056 um | 1512 x 1252.80 (+25.92 north) | **CANCELLED** — see below |
+| E | `arm_D` | epyc8 | → 36.696 um | 1512 x 1278.72 (+51.84 north) | **CANCELLED** — see below |
+
+### Why the two growth arms were cancelled
+
+`macro_ride.py` v3's unconditional DIE_AREA bounds check caught what v1 and v2 had passed:
+`BAD ('OFF-DIE', 'grt_pre_nonport.tcl', 20, (159.328, 1295.968), 'die 0 0 1512.0 1252.8')` — `clk_t102` again, in a
+file the face pass did not cover. A whole-kit grep for one unshifted tap row (y=1209.632) then found more stragglers:
+`rtl/reset_tree.tcl` and `rtl/bound_reset.json` (SECOND copies under `rtl/`, distinct from the top-level files already
+shifted), `plan_pins.json`, parts of `kit_plan.json` outside the type's block, plus review/preflight snapshots. Third
+consecutive round of "another file".
+
+Correction (x-street lane, measured on its running kit): the `rtl/` copies are NOT flow inputs. `face_flops.tcl:1240`
+sources only the top-level `/work/reset_tree.tcl`, and no tcl / config.mk / run_kit.sh line references
+`rtl/reset_tree.tcl` or `rtl/bound_reset.json`; they are bind-time provenance copies, and `bound_native_reset.json` is
+read only by `kit_preflight.py`. So those two stragglers were stale-but-harmless. The cancellation rests on the next
+point alone.
+
+Decisive: **`grt_pre_nonport.tcl` is REGENERATED during the run** — 377 bytes on disk as `.prepads`, 2292 bytes written
+at 03:14 with the unshifted tap list inlined. A kit input regenerated mid-flight cannot be fixed by patching the kit
+before launch.
+
+**General lesson: `leaf_refloor.apply_kit`-style face patching assumes a FRESHLY GENERATED kit, where all ~189
+coordinate-bearing files are consistent by construction. On a pre-generated kit copy the face patch cannot be certified
+complete. The right way to build a growth arm is to grow the PLAN and re-run `gen.py phys`.**
+
+Stopped with `ot-run --cancel <exact --dir path>` (a substring selector is refused). Both dirs are left on disk
+untouched with their `.orig` / `.preride` / `.prefacefix` backups, so the growth work is recoverable. Dropping them also
+clears the owed-plan-row debt, since A and B change no outline.
+
+The surviving bracket is still generous: cut 2 is 168 bits vs 150 tracks on a 2.136 um street and the whole cut line is
+372 tracks short at ~68-70 tracks per um of street (calibrated from the sibling's own report: 424 tracks on 6.2 um, 449
+on 7.0 um), so spread over the three streets the line spans the deficit implies roughly **+1.8 um per street**. Arm A
+gives +8.64 and arm B +17.28 — about 5x and 10x the implied need.
+
+### One clean finding from that dig
+
+`clock_taps.tcl` carries **no** tap coordinates: it resolves every tap through `findBTerm` / `getLocation`, i.e. from
+the ODB, which comes from `io.tcl`'s `place_pin`. On a growth arm the io.tcl pin shift is therefore the single source of
+truth for tap POSITIONS and the clock tree follows automatically — one fewer file to patch, and the clock-tap
+inconsistency most to be feared never existed.
+
+Geometry proven to land, from arm C's real `run/results/asap7/*/base/2_2_floorplan_macro.tcl`: streets
+b0m5→b0m6, b0m6→b0m7, b0m7→b1m0 all **28.056 um**, every other street still 2.136, column top 1224.756 (core top
+1248.48). Not a baseline reproduction.
+
+## Five things that would have invalidated results
+
+1. **Cross-column re-balance strands FIRM records.** The first design re-balanced the 24 bank SRAMs 15/9 → 12/12 to get
+   19.416 um on every street without growth. `macro_ride.py` and an independent scan refused it: 55 coordinates
+   stranded, including 2 FIRM reset taps (tap102/tap163) and 5 `reset_tree` nodes. Riding them by their macro's delta is
+   meaningless once a macro changes column (a reset relay would move ~500 um, past `reset_tree.py`'s 300 um hop
+   contract). Re-balance dropped; all arms are pure upward sweeps.
+2. **The PUSH-C baseline was already reseat-wired.** Every arm inherited
+   `export PRE_DETAIL_PLACE_TCL = /work/pre_dpl_reseat_chain.tcl` plus both tcl files, and the inherited
+   `channel_reseat_lepw_mu_C__t1.tcl` still carries the **active** guard
+   `if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip …"; return }`. Under the stage-1
+   profile that is a silent skip reported as a result; unset, it runs a step the reseat lane measured as harmful
+   (2239 → 2438 / 2696). Fixed on all four by rewriting `pre_dpl_reseat_chain.tcl` to source only
+   `face_flops_release.tcl`. `config.mk` deliberately untouched (it is an ORFS prerequisite; editing it mid-flight can
+   force a resynth). All four were still in synth at the time.
+3. **A face-anchored record must take the FACE delta, never its macro's.** `macro_ride.py` v1 rode an `istations.tcl`
+   site at y=1226.88 (exactly the pre-growth die top) by its macro's +103.68 to y=1330.56 on a 1278.72 die, and
+   `--check` still passed. Reported with a reproducer; fixed in v2 (`--prev-die`, plus an unconditional DIE_AREA bounds
+   check on every moved record) and v3 (per-file `moved-from-face` reporting). Current sha `c20674c08c6c3beb`.
+4. **Three coordinate formats defeat brace regexes**, each producing a confident false zero:
+   `reset_taps.tcl`'s `{<index> <x> <y>}` (259 FIRM taps), `reset_tree.tcl`'s `rtr_place <key> <pat> <x> <y> <tag>`
+   (1111 sites), and `istations.tcl`'s **bare tokens** after brace patterns (`is_place_alt {p} {p} {p} <x> <y> <tag>`).
+   The third one made my own face pass report "istations.tcl: 0 records" while 66 face anchors sat unmoved.
+5. **Stale `FAIL_route` travels with a copied kit.** The baseline's own `FAIL_route` (12-14 09:06) landed in all four
+   arms and a first watcher read it as this run's verdict. Renamed `FAIL_route.baseline_1214` (preserved, not deleted);
+   watchers now ignore markers older than this run's synth start. **Any lane that copied from `PUSH-C/lepw_mu` should
+   check this.**
+
+## Outline growth — what follows the north face (arms C and E)
+
+Per `leaf_refloor.apply_kit`'s FACE_STRIP = 120 um rule, applied across 13 files: `io.tcl` (6437 pins on the face plus
+35 interior `clk_t*` pins), `reset_taps.tcl` 32, `reset_tree.tcl` 49, `pdn.tcl` 48, `m9stack.tcl` 32 (a real flow input —
+`grt_pre_nonport.tcl` sources it; die PG via-stack pads at the tap points), `landing_placement.tcl` 5,
+`landing_contract.json` 76, `bound_native_reset.json` 196, `budget.json` 98, `stack13_kit.json` 48,
+`kit_plan.json[dsdv_slice_lepw_mu_C__t1]` 89 + `outline_um`, and `istations.tcl` 66 (the exact old-face line only).
+`kit_plan.json` is written copy-then-rename, never truncated in place: it is read-only and may share its inode.
+
+Flagged judgement calls, not hidden: of the 35 interior pins moved, 26 are two clean face-parallel rows
+(`clk_t101..t114` at y=1218.208, `clk_t18..t29` at y=1209.632); the other 6 are scattered interior taps inside the
+120 um strip (`clk_t168` 1114.976, `clk_t221` 1135.008, `clk_t84` 1136.352, `clk_t87`/`clk_t94` 1156.512, `clk_t78`
+1176.608). Only `clk_t102` (159.328, 1218.208) actually had to move — arm C's column top buries it otherwise. E/W spine
+pins are excluded by x, so no east/west contract pin moved. In `istations.tcl` the four rows at y=1130.26 / 1144.72 /
+1207.66 / 1209.74 (61 records each) are deliberately left alone: they sit on no face line and are irregularly spaced.
+
+## u_xr pin census — correcting an error of mine
+
+I twice reported "all ~7600 u_xr pins on one face at x=440.748". **Wrong** — I read the wrong columns of
+`review/macro_pins.tsv` (header is name/pin/layer/x0/y0/x1/y1) and generalised from three rows. Correct census:
+
+| face | pins | layers | buses |
+|---|---|---|---|
+| West | 2072 | M4 1035 / M6 1037 | sw_d 1282, e_d 480, c_d 160, sw_a 50 — already span y 75.756..226.928 of the 69.276..233.436 face |
+| East | 2156 | M4/M6 | dl_e 1075, ci_b 1076 |
+| North | 1679 | M3/M5 | dl_w 1075, dl_vb 275, cfg_d 160, is_d 160 |
+| South | 1693 | M3/M5 | lo_d 1307, p_d 162 |
+
+What survives: cut 1's supply is M6+M8 only (1975 tracks / 110 um = 17.95 = 9.1 + 8.6 from routecut's own table, the
+macro OBS killing M2/M4 over it), and cell nudging cannot reach it. The reseat lane measured the rest: the west face is
+full, so a west-face spread buys ~16 um (~11%) against the ~23% the cut needs. Cut 1 needs a core-level `xrt1` change.
+
+## Open / handover
+
+- **Outstanding deliverable:** per-arm routecut H/V and GRT overflow. Launches 03:00-03:20; routecut lands after place,
+  GRT ~6 h after launch. Watcher script: `.s81-scratch/chanlarge_watch.sh` in the lane worktree.
+- **Combined kit:** the reseat lane agreed this lane hosts it, then found it has no cut-1 piece yet and asked not to be
+  waited on. They will hand over a tested `xrt1` view (LEF+GDS+lib, pin metal checked) if one is built; drop it onto
+  arm B's geometry then.
+- **Wave-level item, left untouched:**
+  `epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice_lepw_mu_C__t1_1215115847`
+  — M8-capped, routecut 12-15 15:47 `FAIL H 3372 V 3310, 6 cuts`, GRT reached 2D overflow 310,990 (H 148,077 V 162,913)
+  at congestion iteration 9/10 and `5_1_grt.log` has not been written since 12-15 18:48. Sibling attempt `_1215073859`
+  in the same dir.
+
+## Tooling (scratch, not committed)
+
+In `/home/ubuntu/OpenTallas/.claude/worktrees/review-pr3/.s81-scratch/` — `chanlarge.py` (makes an arm: `KIT A|B|C|E
+--apply`, writes `*.orig`, refuses on overlap / off-lattice / ceiling), `riderscan.py` (independent rider census),
+`facefix_istations.py` (the bare-token face fix), `chanlarge_watch.sh`, `gate_all.sh`.
+Shared gate: `macro_ride.py` from S81-DSDV-XSTREET, copied to `…/S81-DSDV-CHANLARGE/tools/`.

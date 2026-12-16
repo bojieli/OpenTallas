@@ -167854,3 +167854,6 @@ Open gaps (not caused by the lapse):
 - counted S81 view `kit-ops-6/s81views/ot_s81_cfg7_seq_bfp` is not on epyc7;
 - the other die-hbm view_detail counted views (hbm ot_*, kv qkd_hr_ingest_eng) are on neither epyc7 nor epyc8.
 R72's missing-copy list should say whether they live on another host.
+- 2026-12-15 20:40 PST AUTO-EXPORT s81/col_h9_r0_p5__t1__pv5c8f2166 (spool intel3:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/padB/5c8f2166/stage1_bf_20261216_030055/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p5__t1__pv5c8f2166__ax_ba02a68a53 (full record rtx-pro, metadata+display AGIdock), ODB sha ba02a68a535b, record 8b1c350d69a6, TT None FF None, INDEX rows on both
+- 2026-12-15 20:40 PST FLEET epyc8 disk 20:40 PST: 99% used, 137 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 20:40 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm

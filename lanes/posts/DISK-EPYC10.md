@@ -1,0 +1,173 @@
+# DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
+
+## df
+- Start (03:58 UTC): 88 GB free. Fell to a low of 67 GB at about 04:07 (-3 GB/min, measured over 90 s).
+- After the COORD stop of the S81-COLMERGE-R2 epyc10 batch: 76-96 GB (other sessions were also deleting).
+- End (04:21 UTC): **316 GB free** (96% used). Target was 250 GB, so the KV-PV-REBUILD C5 arms can launch.
+
+## Top writers (files modified in the last 3.5 h: about 255 GB total)
+| lane dir | GB written, last 3.5 h | rate measured 04:05 | note |
+|---|---|---|---|
+| MERGED-DRC-2/mdrc10 | 134.9 | 0.5 GB/min | S81-COLMERGE-R2, about 18 merged-deck runs at 4-5 GB of mgd/ each; batch stopped by COORD |
+| KV-PV-STRAP (v2e, v3ne, v4e, v5ne) | 39.1 | flat | about 10 GB per kit; short_scan containers so_* |
+| KV-LANE/hubWo_route | 10.7 | 2 GB/min (one-shot) | see below |
+| S81-LEAF-OVF (t72, t5, t36) | 9.4 | <0.1 GB/min | |
+| S81-DSDV-REBUILD/mus.wide, S81-DSDV-XSTREET/mus.xw164 | 4.3, 3.8 | flat | |
+| S81-DSDV-CHANLARGE/arm_A | 1.4 | 0.56 GB/min burst | |
+
+No runaway loop. The fastest single writer was container **otc-1671962-23463**, an openroad fill-refill `write_db` to
+`/srv/opentallas-scratch2/claude/KV-LANE/hubWo_route/work/gen/kv3_hub_Wo/s2close/i0_setup/eco/ins/route/hei_routed.odb.1`
+(7.2 GB at 04:05 from a 3.85 GB input; whole job dir 56 GB). It is a one-shot write, not an iterating dump. Not stopped.
+
+## Deleted (ot-delete only, guards on; manifests in epyc10:~/.local/state/delete-manifests/2026-12-16/)
+1. **Merged-DRC terminal runs, 35.3 GB, 325 files.** Only the .gds/.odb under mgd/ (merged GDS, macros_only.gds, witness_parent.odb) of 11 idle runs whose record.json verdict is FAIL/ERROR:
+   - mdrc10/out/drc/s81__col_h9_r1__t1__cl49d7a23e__{pv0bdbc3f3,pv36da905c,pv58f6356d,pv6c1e320a,pv88891f20,pva2370bfd,pvac06e607}* (FAIL)
+   - s81__col_h9_r0_p2__t1__cl9f71e63d__{pv2744f675,pvabc9823e}* (FAIL), s81__col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97__d6a45e7b_retry (FAIL), s81__col_h9_r2__pve3ab90e7__f7a1bd49_base (ERROR)
+   - Kept: record.json, views, logs, net_ownership.json, net_witness.json and all json. The stopped non-terminal runs were NOT touched.
+   - The guard blocked these until the batch stop cleared mdrc10 from the fleet live list.
+2. **Stage-ODB intermediates, 144.4 GB, 352 files**, by stage_odb_cap rules: 5_3_fillcell after 5_route; 5_route and 6_1_fill after 6_final+6_final.v; 2_[1-4], 3_[1-5], 4_1_cts after their boundary ODB. Only files with nlink=1. Skipped: kits with .keep_stage_odbs, and paths under KV-AREA/hgiland/c5land/varF8, KV-PV-REBUILD, frozen or keep dirs. 6_final, 5_2_route and the boundary ODBs were never candidates. By lane:
+   kw43-wave-1109n/runs 58.7 (152 files) | CODEX-VISUAL-1212/r8 23.5 | AUTO-CLOSE/snap 21.6 | KV-DISPATCH/s14c 15.3 | FLEET-TRIAGE/shm-moved-1207 5.9 | KV-PC/mv 4.0 | S81-DSDV-PUSH/reseat_t5 3.8 | KV-SIGNOFF-LANE/sysc_regen2 2.6 | CODEX-S81-WALL-1212/t22 1.4 | KV-AREA-R59/deadwork_aad524cf_old 1.4 | KV-PV3E-F8/sibR59c 1.3 | CODEX-VISUAL-1212/r3 1.3 | smaller: S81-LANE/q6c, ONE-CLK, S81-DSDV-PUSH/splice_t3, PC-REBUILD/..r8422a4b86_rb1 (one 0.4 GB intermediate stage ODB, not 6_final and not one of the counted r87bd89c1f/r8c6505067 kits), QC-INT-R2-COLLX, HEAD-LEP0N, CODEX-AK, KV-ECTLK-EX, CODEX3-SPINE.
+   - The guard refused 172 more files (166 under live processes, 6 named by remote clients). 2 failed with EACCES (REP-KV/runs/hgcol_o{2,4}/…/2_4_floorplan_pdn.odb, docker-owned) and were left in place.
+   - Full list: epyc10:/tmp/disk_epyc10_stage_deleted.txt and /tmp/disk_epyc10_stage_del.log, /tmp/disk_epyc10_mdrc_del.log.
+
+## Not touched (protected or live)
+- PC-REBUILD rb1 kits (r87bd89c1f 67 GB, r8c6505067 47 GB): .ot-keep-until, counted DBs.
+- COL-CREDIT/cfg7 (181 GB): .ot-keep-until.
+- KV-OVF/hg view_A and view_B2 (69 GB each): written 03:56-03:59, live binds.
+- S81-STREET-STRUCT/c1x5_a1 (1.1 GB, no container): keep marker until +48 h. c1x7_a1 was already gone.
+- S81-DSDV-CHANLARGE arm_C/arm_D: not on epyc10 (only arm_A, live).
+
+## PROTECT (COORD 12-16, landing re-check after PR #31): do NOT reclaim rec/ or core/ for these merged-DRC databases
+Deleting mgd/ outputs is still fine. rec/<name> (staged 6_final.odb) and the core/ dirs these runs map to (core_odb_map.json) are NOT. Any session clearing mdrc10 first-run output: leave rec/ and core/ alone.
+- epyc10 MERGED-DRC-2/mdrc10: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, cf7e74eb
+- epyc7 MERGED-DRC-2/mdrc: 4df8d492, f17e6104, bcdb0eb0, 7ed57fef, e138c410, 3411d51b
+- Nothing in rec/ or core/ was deleted by DISK-EPYC10: my mdrc10 deletes were mgd/ .gds/.odb only. All 13 rec dirs exist (about 1 GB each).
+- 48 h .ot-keep-until markers (until epoch about 1797568183) are written on all 13 rec/<name> dirs and on the 17 epyc10 + 16 epyc7 core/<x> dirs those runs use. The entry dirs mdrc10 and mdrc already carry FLEET keep_renew markers.
+- GUARD GAP: .ot-keep-until is checked only on the exact delete target. `ot-delete --dry rec/<name>` SKIPs, but `ot-delete --dry rec/<name>/6_final.odb` and `core/<x>/6_final.odb` say WOULD-DELETE. A delete of the parent rec/ is refused only by the 15-min recent-write rule. Only a `.keep` file (ancestor and nested walk, no expiry) closes this. Not added: COORDs call.
+
+## PROTECT (COORD 12-16, landing re-check after PR #31): do NOT reclaim rec/ or core/ for these merged-DRC databases
+Deleting mgd/ outputs is still fine. rec/<name> (staged 6_final.odb) and the core/ dirs these runs map to (core_odb_map.json) are NOT. Any session clearing mdrc10 first-run output: leave rec/ and core/ alone.
+- epyc10 MERGED-DRC-2/mdrc10: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, cf7e74eb
+- epyc7 MERGED-DRC-2/mdrc: 4df8d492, f17e6104, bcdb0eb0, 7ed57fef, e138c410, 3411d51b
+- Nothing in rec/ or core/ was deleted by DISK-EPYC10: my mdrc10 deletes were mgd/ .gds/.odb only. All 13 rec dirs exist (about 1 GB each).
+- 48 h .ot-keep-until markers (until epoch about 1797568183) are written on all 13 rec/<name> dirs and on the 17 epyc10 + 16 epyc7 core/<x> dirs those runs use. The entry dirs mdrc10 and mdrc already carry FLEET keep_renew markers.
+- GUARD GAP: .ot-keep-until is checked only on the exact delete target. `ot-delete --dry rec/<name>` SKIPs, but `ot-delete --dry rec/<name>/6_final.odb` and `core/<x>/6_final.odb` say WOULD-DELETE. A delete of the parent rec/ is refused only by the 15-min recent-write rule. Only a `.keep` file (ancestor and nested walk, no expiry) closes this. Not added: the coordinator decides.
+
+## .keep files (COORD 12-16): owner lane S81-COLMERGE-R2. Remove after the PR #31 landing re-check for this DB is recorded
+46 dirs: the 13 rec/<name> dirs plus the core/ dirs their core_odb_map.json uses (17 on epyc10 = civil-redfish, 16 on epyc7 = loved-redfish). Each has `.keep` and a `KEEP-README.txt` that names the owner, the removal condition, and which DBs use the dir. A shared core dir stays until the re-check is recorded for every DB listed. The 48 h .ot-keep-until markers are also in place.
+To remove: `rm <dir>/.keep <dir>/KEEP-README.txt` (and `.ot-keep-until`).
+
+**WARNING: these .keep files do NOT protect anything from ot-delete or ot-sweep under the current guard (see the defect below). Only ot-autoclean reads .keep, and even it can expire them (--keep-expire-h / --c-old-keep-h).**
+
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_bf_front_roots__cf4bae45/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_cfifo_crs4__be76a1e3/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfd__576f0b77/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfu__5230e052/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_NNfd__7446189f/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_NNfu__3eeff6b0/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_qbank_N__7aed6bb4/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_qbank_S__21dc0752/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_rstg__4491a8aa/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_cfg7_seq__470743d7/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_cfg7_seq_bfp__ba6f142a/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_sstn_base566__f13e2df9/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_sstn_payload536__4508bc7c/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_bf16_half__3f6755b8/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_bf_col3_c__92287216/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r0_p2__t1__cl9f71e63d__pv2744f675__a9b783df/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e__7365be64/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv58f6356d__570a8a26/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv6c1e320a__23b88411/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pva2370bfd__c733c0d7/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pvac06e607__cf7e74eb/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_bf_front_roots__cf4bae45/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_LLfd__576f0b77/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_LLfu__5230e052/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_NNfd__7446189f/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_NNfu__3eeff6b0/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_qbank_N__7aed6bb4/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_qbank_S__21dc0752/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_rstg__4491a8aa/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_cfg7_seq__470743d7/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_cfg7_seq_bfp__ba6f142a/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_sstn_base566__f13e2df9/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_sstn_payload536__4508bc7c/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_bf16_half__3f6755b8/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_bf_col3_c__92287216/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv47efee8f__bcdb0eb0/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv62bca836__4df8d492/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv7466df46__7ed57fef/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv9c5966b7__f17e6104/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pva7e46565__e138c410/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pvadbd1880__3411d51b/.keep
+
+## GUARD DEFECT (for a PR): keep markers do not protect files or subtrees under a kept dir
+Code: rt/current/tools/fleet/ot_delete_guard.py.
+- `refuse()` (line ~1099) runs only `_refuse_running_only()` unless `OT_GUARD_LEGACY=1` (OWNER 12-06 "NO hold-back rule").
+- `_refuse_running_only()` (line ~1276) checks `keep_marker_refusal(t)` on the EXACT target only: `os.path.join(t, ".ot-keep-until")`. No ancestor walk.
+- `keep_refusal()` (the `.keep` ancestor + nested walk, line 652) is called only from `_refuse()` (legacy path, line 1316). In default mode `.keep` is ignored entirely.
+- So for a single-file target, the parent dir's `.ot-keep-until` or `.keep` is never seen. ot-delete's file mode (FLOW-OPS-1000) goes through the same `refuse()`.
+
+Exact repro on epyc10 (16 Dec, about 04:35 UTC), with `.ot-keep-until` (valid, 48 h) AND `.keep` written in both dirs:
+```
+R=/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9
+ot-delete --dry $R
+#  SKIP ...: keep marker .ot-keep-until (owner's result dir, until 1797568183, max 48 h)
+ot-delete --dry $R/6_final.odb
+#  WOULD-DELETE .../rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9/6_final.odb
+ot-delete --dry /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfd__576f0b77/6_final.odb
+#  WOULD-DELETE .../core/dsfd_node_LLfd__576f0b77/6_final.odb
+ot-delete --dry /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec
+#  SKIP ...: written in the last 15 min   <- only the transient recent-write rule; no keep reason once 15 min pass
+```
+Expected: the file deletes and the parent `rec/` delete are refused with a keep reason. Suggested fix: in `_refuse_running_only`, check `keep_marker_refusal` on every ancestor of the target up to the lane-entry dir, plus a nested-marker check for directory targets (as `nested_keep` does), keeping the 48 h cap and the disk floor. The other option is to re-enable `keep_refusal` (.keep) in the default path; the owner's 12-06 rule removed it on purpose, so that needs an owner decision.
+
+## FLEET HOLD (COORD 12-16): real protection for the 46 rec/core dirs above. Started 2026-12-16 04:32 UTC, lifetime 48 h
+Mechanism: `ot-fleet-hold --dir <each dir> --lane S81-COLMERGE-R2 -- sleep 172800` (setsid, detached). The process holds an open fd on every dir, so `_refuse_running_only` refuses the dir, every file below it, and its ancestors (rec/, core/, the mdrc entry). Its command line also feeds fleet_live_sync, so the hold is visible from other hosts too.
+| host | PID | dirs | log | pid file |
+|---|---|---|---|---|
+| epyc10 (civil-redfish) | **3142418** | 24 (7 rec + 17 core in MERGED-DRC-2/mdrc10) | ~/.local/state/disk-epyc10-hold/hold-20261216T043222Z.log | ~/.local/state/disk-epyc10-hold/pid |
+| epyc7 (loved-redfish) | **2061504** | 22 (6 rec + 16 core in MERGED-DRC-2/mdrc) | ~/.local/state/disk-epyc10-hold/hold-20261216T043227Z.log | ~/.local/state/disk-epyc10-hold/pid |
+Expires by itself at about 2026-12-18 04:32 UTC. Release early: `ssh epyc10 kill 3142418` / `ssh epyc7 kill 2061504`. Killing the sleep child also ends it. Re-check that the PID is still the ot-fleet-hold process before you kill it.
+Verified 04:33 UTC with `ot-delete --dry`:
+- REFUSED: mdrc10 rec/..6c7c9ef9/6_final.odb, rec/..a9b783df/6_final.odb, core/dsfd_node_LLfd__576f0b77/6_final.odb, core/ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970/6_final.odb, mdrc10/rec, mdrc10/core.
+- REFUSED on epyc7: mdrc rec/..4df8d492/6_final.odb, rec/..3411d51b/6_final.odb, core/dsfd_node_LLfd__576f0b77/6_final.odb, mdrc/rec.
+- Still allowed (as intended): mgd/ outputs, e.g. mdrc10/out/drc/..d6a45e7b_retry/mgd/core_dsfd_node_LLfd.gds.
+Note: while the hold runs, a whole-entry delete of mdrc10 or mdrc is also refused, because they are ancestors of held dirs.
+The .keep files and READMEs stay as documentation. The .ot-keep-until ancestor-walk fix is being routed to a PR lane by COORD.
+
+## intel2 hub disk (COORD 12-16), measured read-only at about 04:40 UTC. NOTHING deleted on intel2
+df: `/` 468G, 29G free (94%) | `/srv/opentallas-scratch2` 3520G, 187G free (95%).
+
+### `/` (416G used): /home/ubuntu 378G, /var 25G (containerd 13G, logs 10G)
+| path | GB | what | safe? |
+|---|---|---|---|
+| ~/skyhum-work | 224 | NOT OpenTallas: a separate project (skyhum: a2o 60, v2 59, conus 42, eval 26, speech, ffmpeg; dated 11-16..11-20). Live: bash waiter loops (pids 3870221/3870222) in speech/ waiting to run yt_page_meta.py ids_m2 | **OWNER decision**. By far the biggest item on `/`. Not ours to touch |
+| ~/wt/kv-density-fam-m9grant | 48 | lane worktree, last commit 12-15 00:22 (physical 32G, results 15G) | lane-owned, active; ask that lane |
+| ~/.local/state/delete-manifests | 38 | ot-delete audit records. Only 11-21..11-23 are packed; 11-24..12-14 (about 35G) never rotated | **COORD decision**: run the sanctioned `delete_manifest.py rotate 24` (lossless zstd pack, sha256-verified before each unlink, about 4x per its doc, so roughly 25G back). Not run: it unlinks outside ot-delete and is CPU-heavy on the hub |
+| ~/scratch-root/coord-retained-1201 | 19 | see below | **COORD decision**: safe by content |
+| ~/.local/state/ot-predelete | 5 | pre-delete staging | not examined further |
+| ~/tmp | 12 | s81int, okpvr5, s81crc scratch (3G each) | lane-owned, not examined |
+
+### coord-retained-1201 (log line truncated it to "coord-retained-12")
+- Path: /home/ubuntu/scratch-root/coord-retained-1201/s81-xtap-cohort/{RETAINED.txt, verify.rsync.txt (empty), wt/}. Owner: ubuntu/COORD. Created 2026-12-01 16:14. wt/ last touched 11-26.
+- RETAINED.txt: "Original path /srv/opentallas-scratch2/claude/s81-xtap-cohort/wt. Verified retained idle 11-14 main clone, latest operating data in adjacent paths unchanged." The original path no longer exists.
+- Contents: a full (non-alternates) clone of hub:OpenTallas on `main` @ 22c217df540 (2026-11-14 "Merge claude/head-bind-1-1114 ... MERGE-QUEUE"). .git is 19G (22 packs 17G + 1.36G loose + 270M tmp_pack/tmp_obj garbage); worktree 198M.
+- **Nothing references it**: no objects/info/alternates file on intel2 (/ and scratch2; 16 found) points into it. The alternates targets are /home/ubuntu/OpenTallas/.git/objects (10), /srv/opentallas-scratch2/git/OpenTallas.git/objects (3), claude/mq1/repo (3), and claude/moved/home__ubuntu__OpenTallas (1). It has no git worktrees, no open files or processes, no mention in ~/coord (excluding .git), no cron or systemd entry.
+- **No unique history**: all 13,168 ref tips exist in the owner checkout /home/ubuntu/OpenTallas. Clean worktree, no stash.
+- Verdict: safe to free 19G by content. It is a deliberately retained COORD copy, so it needs COORD's go. If approved: `ot-delete /home/ubuntu/scratch-root/coord-retained-1201` (I have not run it, not even --dry).
+
+### /srv/opentallas-scratch2 on intel2: top writers, files over 10M modified in the last 4 h
+| GB | path | note |
+|---|---|---|
+| 28.0 | claude/moved/home__ubuntu__OpenTallas (= /home/ubuntu/OpenTallas realpath) | one new 21.5G pack: objects/pack/pack-f11d6c8f…pack (a repack of the owner checkout). HANDS OFF (owner checkout objects; hub queue repo alternates depend on it) |
+| 10.6 | git/OpenTallas.git/objects | hub bare repo. HANDS OFF |
+| 10.5 | claude/S81-SERDES-1207/serdes__t3_spread | lane job |
+| 7.1 | claude/KV-HG-REBUILD/sibF5d | lane job |
+| 4.8 | claude/F3-S81-LEAF/s75-sparse-1210 | lane job |
+No runaway writer. A 21.5G repack pack next to the existing packs suggests the old packs may now be redundant. That is a git-maintenance question for the owner (rule: no gc --prune on the hub). I did not touch it.
