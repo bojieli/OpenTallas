@@ -179820,3 +179820,4 @@ it was in my very first reading of t6 this afternoon, and I read it as a note ab
 prohibition on division.  That makes it the fifth warning today that was correct, specific, and discounted because it
 looked administrative (with the stale-driver advisory, KW_RESUME_AUTO_DISCARD, ENV-PROVENANCE naming the real build
 path, and SEAL-LATPKG).  A warning that reads like paperwork is still a measurement.
+- 2026-12-16 06:55 PST FLEET load table: 2026-12-16T14:55:07Z | intel2 23.88/112 839GB MemAvailable, disk 98% used | epyc7 76.77/96 620GB MemAvailable, disk 85% used | epyc8 67.48/96 488GB MemAvailable, disk 97% used | epyc9 136.81/96 191GB MemAvailable, disk 96% used | epyc10 106.76/96 98GB MemAvailable, disk 99% used | epyc13 65.90/96 630GB MemAvailable, disk 98% used | epyc14 6.81/96 893GB MemAvailable, disk 99% used | intel3 1.15/112 993GB MemAvailable, disk 82% used
