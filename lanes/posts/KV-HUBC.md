@@ -233,3 +233,35 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - PR #65 receipt binding (KV-PV2NE): the receipt binds the raw file sha256.
   - My lane wrapper (KV_HUBCDC_STABLE=1) now passes --stable-tap-names, refuses wrapper tap/band edits after the legaliser, never rewrites PLAN_OUT, and fails on sha != receipt out_sha256.
   - Open: R59's wide row needs 3 landing bands shifted -25.92 um, and the legaliser has no band-move input. I asked KV-PV2NE: band moves in KV_HUBREPACK_TARGETS, or a pre-shift in the input plan.
+
+## 2026-12-16 09:15 UTC KV-HUBC: kv3_hub_Wi wideq4 via the hub legaliser --stable-tap-names (rt 2974fe01fe45, PR #65): legaliser, TAPREBIND, PRE and G0 all pass; bind running
+
+All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe45 (rt_launch_tree.sh over my private, read-only C5 copy; 28 tree-only tool files, no pins).
+
+- **Pre-step (R59 reseat_ft5_s5.py on C5):** TAPREBIND of the reseated input vs C5: rebound 0, vanished 0. Hard gate passed.
+- **Legaliser, 1st try: refused,** writing nothing:
+  - `band i_hsl_WS_N_soo rect [123.12,...] overlaps hard core host__qkd_hr_core_prompt` and the same for `band monitor_0`.
+  - Cause: R59's -25.92 was measured after their legaliser had already nudged these bands. In C5, soo is its own record at x 149.04-166.32.
+- **Legaliser, 2nd try: applied, clean.**
+  - Band moves: i_hsl_WS_N_sdo -25.92, i_hsl_WS_N_soo -62.64 (lands just west of sdo), monitor_0 -34.56.
+  - Core moves: core_prompt (-86.4,-8.64), core_queue (0,+21.6), cdc_ch (0,+17.28), cdc_pc (0,-4.32).
+  - Results: 4 cores moved; 8 buried ft_slots regs re-sited; slivers 3/3 -> 3/2; outline and die unchanged; 124 reset refs re-selected and 1 tree republished, 0 reverted.
+  - Lanes repriced: 1 (L2203 +1 cycle). Link stations added: 5. Self-check 0. Loaded short 0 -> 0, owner-minimum table empty. KV_HUBCDC self-check 0.
+  - STABLE-TAP-NAMES: 212 taps frozen, 16 site moves receipted.
+  - **plan_hubWi_wq4.json sha256 73c3286df575bb20; receipt out_sha256 is the same, so the binding holds.**
+- **TAPREBIND vs C5: RC 0.** rebound 0, vanished 0, remapped 0.
+  - TAPREBIND-SITEMOVE, all name kept and receipted. Die clock landings must follow the new sites:
+    - clk_t45 and clk_t189: 86.45 um each.
+    - clk_t75: 26.46 um.
+    - clk_t200 21.87, clk_t178 21.06, clk_t179 20.25, clk_t177 18.36, clk_t180 18.36, clk_t28 17.55 um.
+    - clk_t9 10.69 um.
+    - clk_t51 5.94, clk_t35 4.59, clk_t80 4.59, clk_t62 4.32, clk_t49 1.89 um.
+    - clk_t17 0.05 um.
+  - **This is the die obligation list.**
+- **PRE (DERIVEDNAME gated, tools from the rt launch tree): PASS.** PRE-DIFF vs C5: new 0, changed 0, inherited 0, gone 0. Its TAPREBIND base was the receipt-chain root (the reseated input).
+  - Per KV-PV-REBUILD / COORD I am also re-running PRE with --remap-base C5 and OT_PLAN_REMAP_BASE=C5. Result to follow.
+- **G0: PASS.** 0 errors, 5441 warnings (same count as C5's G0 earlier).
+- Reset site 28: the legaliser re-selected reset refs and republished 1 tree, with collector_reach clean (the row refuses anything new or worse). No separate limit used.
+- **Scoped strict bind: launched.** Steps: elab --strict, r8-prepass, then bind --strict --all-gaps --types kv3_hub_Wi with --parent-plan-sha256 = C5 and OT_PLAN_REMAP_BASE = C5.
+  - ot-run --mem 200 --threads 16 on epyc7. At launch: epyc7 admitted 369 GB, MemAvailable 673 GB, scratch2 219 GB free.
+  - Out dir: wq4/bind. Unit id and result to follow.

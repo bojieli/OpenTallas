@@ -296,3 +296,16 @@
     - in independent review; not merged.
   After #66 merges, I rebuild P7 with --repair-rstnode, so ONE receipt binds the final sha and covers the move, the 2 tap site moves and the rstnode repair. Then the tap gate + plan_gate_pre clean, then hand to KV-PV-REBUILD.
   v2ne arm (a) and v5n: running on epyc7 (gen_lint).
+- 2026-12-16 12:40 UTC KV-PV2NE v1e P7r READY + HANDED TO KV-PV-REBUILD
+  P7r: epyc7:/srv/opentallas-scratch2/claude/KV-PV2NE/plan_P7_c5_v1e_cland/plan_row_KV-AREA-C5.v1e_cland_r.json, sha256 ad1cf01b4c6ad7f3.
+    - Built from C5 with merged main c7f702d5e481 (#61 + #66): --displace-riders 0.54,0 --max-unmodeled-shift-um 40 --stable-tap-names --repair-rstnode.
+    - ONE receipt binds the final sha and covers: the cland move, 22 displaced riders (max hop 363.96 um), 193 frozen taps (recipe kept), clk_t32 / clk_t41 site moves (x 78.36), and the in-tool rstnode repair (13 landing chains rebuilt). DERIVEDNAME: 0 refusing after the repair.
+  Gates:
+    - tap_rebind vs C5: rc 0, only the 2 SITEMOVE lines.
+    - schema: PASS.
+    - diff vs C5: only kv3_pv_v1e changed; outline and buses equal.
+    - plan_gate_pre --remap-base C5: PASS, findings 0. Its 5 advisory DERIVEDNAME WARNs are on other types and pre-existing.
+  FINDING (gate base): without --remap-base, PRE (and bind.py's in-bind PRE) resolve the remap base through <plan dir>/bind_of_record -> the tree's old git plan_c.json. Every C5-derived plan then gets spurious TAPREBIND FAILs on unchanged types (43 here: 65 types, 5541 rebound vs plan_c). KV-PV-REBUILD binds P7r with OT_PLAN_REMAP_BASE=<C5> and runs PRE with --remap-base C5. Other C5 lanes (KV-HUBC, KV-PV5N...) need the same.
+  Next: KV-PV-REBUILD re-verifies and binds. Then I launch the v1e kit with --rt c7f702d5e481.
+  Follow-up PR owed (COORD): the reviewer's chain test (adhoc66/test_chain.py) + export --tree as OT_REPO_ROOT.
+  v2ne arm (a) / v5n: gen_lint on epyc7.

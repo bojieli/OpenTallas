@@ -295,3 +295,17 @@ STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, sign
 - If the -53.46 is internal, COORD should switch the credited LLd record to da1572354c21. That is a record pick, not a count change. Owner: whoever keeps RECORD-PICK. I made no edit.
 - LLfd (FF +11.15) and LLfu (FF +9.07) are clean on timing.
 - Side note: S81-PAD-CENSUS.tsv:212 lists the credited LLd db 932488f00d60 as "no-short_scan".
+
+## 2026-12-16 EXPORT-NOW: "~21 counted S81 column DBs only on epyc8": all already archived on AGIdock and sha-verified. 0 copies needed
+- **Inputs named by COORD do not exist.** No `e8_on_e14.sh` and no `VIEW-REBUILD-net1454-sweep.tsv` on the hub (~/coord), epyc14 or epyc8 (find, maxdepth 5). The only VIEW-REBUILD files are posts/VIEW-REBUILD.md, posts/VIEW-REBUILD-cfg7-6e0fd4d7-parents.tsv (no host column) and posts/VIEW-REBUILD-gapped-kits.txt.
+- **So I built the set from the counter's own data (read-only):**
+  - STAGE1-TALLY gives 205 counted (stage1=yes) S81 col_* parents. All 205 have an export-ledger entry.
+  - **33** of them have source host **epyc8** (ledger state done, INDEX status RTX-FULL-AGI-META).
+- **AGIdock check:** each of the 33 unit dirs /archive/opentallas-signed-1114/s81/<unit>__ax_<sha10>/ holds a 6_final.odb (1.5-1.8 GB) and the export record signoff.json.
+  - I hashed every 6_final.odb on AGIdock (nice/ionice, read-only): **33/33 MATCH** the tally's counted odb_sha256.
+- **Result: archived count needed = 0.** Every epyc8-sourced counted column parent already has its DB and record on AGIdock, verified against the tally today. Losing epyc8 copies would not lose any counted DB.
+- Why the sweep may have said "only on epyc8":
+  - With small-first exports, a failed rtx bulk copy is logged only in rtx-pro's rtx.log ("FAILED (record kept, row counted)"). The INDEX still says RTX-FULL.
+  - So "no rtx copy" can be true on rtx-pro for some units, but the AGIdock copy, where the owner rule 12-06 puts bulk, is present for all 33.
+  - If the sweep lane has a specific list of ~21, send it and I will check those names against this table.
+- Nothing launched, copied or edited.
