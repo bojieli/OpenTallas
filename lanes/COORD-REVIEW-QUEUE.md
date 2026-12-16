@@ -182997,3 +182997,4 @@ same conclusion, now on a matched pair).
 - 2026-12-16 09:39 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbn_q00__cl622f65d2: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type 
 - 2026-12-16 09:40 PST FLEET epyc8 disk 09:40 PST: 98% used, 155 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 09:40 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
+- 2026-12-16 09:40 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 47 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
