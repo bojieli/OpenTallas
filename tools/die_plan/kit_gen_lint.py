@@ -9,6 +9,9 @@ finding only at synth, place or CTS:
   clock_export_form  a forwarded clock output with a create_generated_clock must use the fwd_buffer export form; the
                      legacy tie text (output BTerm joined onto the source tap net) stops TritonCTS with CTS-0114
   macro_tcl          a kit whose sources instantiate a staged LEF macro must stage MACRO_PLACEMENT_TCL (static sites)
+  cfg7_net1454_obs   (CFG7-NET1454 12-16, S81-NOMOVER pv291547b4 SHORT.M5) a staged ot_s81_cfg7_seq_bfp abstract obstructs M5 over
+                     the signed child's own net1454 segment; a kit routed on an uncovered view can short the parent clock onto it,
+                     and merged DRC finds it hours in.  Kits that do not bind the master are NA.
   bump_pin_at_macro  (BUMP-AT-PLACED 12-15, KV-HUBC kv3_hub_C) every bump die pin io.tcl places (budget.json bump_ports)
                      coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
                      place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
@@ -329,6 +332,44 @@ def kv_site_counts(kd):
     return {k: len(re.findall(r"\{[^{}]*\}", v)) for k, v in re.findall(r"(\S+) \{((?:\{[^{}]*\}\s*)*)\}", m.group(1))}
 
 
+def cfg7_net1454_lefs(kd):
+    """the staged ot_s81_cfg7_seq_bfp abstracts of a kit: macros/<file>.lef named by kit_plan.json for that master, plus any
+    macros/*<master>*.lef.  Empty list = the kit does not bind the master (NA)."""
+    import clock_pin_access as CPA
+    master = CPA.NET1454["master"]
+    names = {p.name for p in sorted((Path(kd) / "macros").glob("*%s*.lef" % master))}
+    plan = Path(kd) / "kit_plan.json"
+    if plan.is_file():
+        try:
+            P = json.loads(plan.read_text())
+        except ValueError:
+            P = {}
+        for t in (P.get("partition_types") or {}).values():
+            for c in (t.get("hard_cores") or []) + (t.get("contents") or []):
+                if c.get("module") == master and c.get("lef"):
+                    names.add(Path(c["lef"]).name)
+    return [p for p in (Path(kd) / "macros" / n for n in sorted(names)) if p.is_file()]
+
+
+def cfg7_net1454_obs(kd):
+    """CFG7-NET1454 12-16 (S81-NOMOVER: pv291547b4 shorted M5 on net1454, three more col_h9_r2 routes started on the same view):
+    a staged ot_s81_cfg7_seq_bfp abstract must obstruct M5 over the signed child's own net1454 segment.  Without it nothing stops
+    the parent clock route from landing on that metal, and the short is only found at merged DRC, hours in.  Kits that do not bind
+    the master are NA."""
+    import clock_pin_access as CPA
+    errs = []
+    lefs = cfg7_net1454_lefs(kd)
+    for f in lefs:
+        covered = CPA.net1454_covered(f.read_text(errors="replace"))
+        if covered is False:
+            errs.append("macros/%s: no %s OBS over the cfg7 net1454 window (x %.3f, y %.3f .. %.3f um); the counted view 020d5e14 "
+                        "carries RECT %s. Regenerate the kit with the gen_phys cfg7 OBS step "
+                        "(clock_pin_access.stage_kit_cfg7_obs), do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["layer"], CPA.NET1454["x_nm"] / 1000, CPA.NET1454["y0_nm"] / 1000,
+                           CPA.NET1454["y1_nm"] / 1000, CPA.NET1454["rect_um"]))
+    return errs, bool(lefs)
+
+
 def macro_site_count(kd, measured):
     sites = kv_site_counts(kd)
     if sites is None:
@@ -617,6 +658,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("clock_export_form", lambda: clock_export_form(kd))
     put("macro_tcl", lambda: macro_tcl(kd))
     put("bump_pin_at_macro", lambda: bump_pin_at_macro(kd))
+    put("cfg7_net1454_obs", lambda: cfg7_net1454_obs(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
     cfg = _cfg(kd)

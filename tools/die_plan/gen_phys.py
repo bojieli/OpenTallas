@@ -9341,9 +9341,18 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             import core_m6_clear as _CM6
             _CM6.stage_kit(kd)
         _cpr = P.types[tn].get("clock_pin_reconcile")      # {master: signed-child pin shapes json}: drop LEF ports the signed child lacks
+        import clock_pin_access as _CPA
         if _cpr:
-            import clock_pin_access as _CPA
             _CPA.stage_kit(kd, {m: _CR.resolve(f, base) for m, f in _cpr.items()})
+        # S81-NOMOVER 12-16 (pv291547b4 SHORT.M5 on net1454; three col_h9_r2 routes started on the same view): clock_pin_reconcile
+        # above emits that OBS only for a port it removes or cuts back, and only where the plan carries the key.  The staged cfg7 view
+        # usually has no false port left by now -- view_lef.repair_cfg7_clock_port (called above, in stage_kit_macros) deletes it, and
+        # published copies such as 6e0fd4d7 / c480e4ed never had one -- so Rule A is a no-op and the child's own net1454 M5 stays
+        # unobstructed.  This step is unconditional and idempotent: receipt clock_pin_access.json, key net1454_obs.
+        _cfg7_src = {mod: _CR.resolve(lf, base) for _i, mod, lf, _lb, *_r in macros
+                     if lf and mod == _CPA.NET1454["master"]}
+        for _row in _CPA.stage_kit_cfg7_obs(kd, {m: kd / "macros" / f.name for m, f in _cfg7_src.items()}, _cfg7_src):
+            print("OT_CFG7_NET1454_OBS type %s: %s" % (tn, json.dumps(_row)))
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
