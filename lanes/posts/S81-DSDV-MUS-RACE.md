@@ -225,3 +225,7 @@ READING: y and x levers are complementary (the x-street arm carries these y move
   residual worst cut on both is the V pinch over u_xr, which is the reseat-lever class (mus_b1/b2 on epyc9).
   Arm B is unlikely to reach GRT < 1000 on a routecut of 19706 (nrw13: routecut 21708 -> GRT refused at 40137),
   but that is an expectation, not a measurement; the watcher records the real GRT number.
+
+ARM m11 (epyc13) global route reported 12-16 08:12 UTC:
+    [WARNING GRT-0115] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
+    ODB_PRESENT

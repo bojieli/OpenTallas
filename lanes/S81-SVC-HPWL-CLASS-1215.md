@@ -707,3 +707,14 @@ separate arm, if D proves it.
   recipe applied with stack13 re-asserted.
 - Arm E (B + SLEW_MARGIN 0 + {200 200}) launched on epyc7 at 07:37 (oth-ubuntu-3063227). Arm C's 3_4 matches A
   (242,614 buffers / 146,022 nets), so A vs C isolates the DPL bound. Arm A is in whole-core 3_5.
+
+### 7l. Arm D at 3_4: SLEW_MARGIN 0 read, buffers -38.6 % vs B
+Proof: `repair_design -verbose -cap_margin 20 -slew_margin 0`. GPL is identical to B (5.3543e7 um, 1.003 x).
+| | B (slew margin 50) | D (slew margin 0) | change |
+|---|---|---|---|
+| RSZ-0038 buffers | 358,532 | 220,255 | -38.6 % |
+| nets repaired | 62,338 | 51,112 | -18 % |
+| RSZ-0034 slew | 65,126 | 51,030 | -22 % |
+| RSZ-0036 cap | 22,979 | 27,097 | +18 % |
+| RSZ-0039 resized | 46,414 | 32,895 | -29 % |
+Stage-2 cost: slew fixed to 320 ps instead of 160 ps, so slew-limited paths are slower and must be re-closed at stage 2.
