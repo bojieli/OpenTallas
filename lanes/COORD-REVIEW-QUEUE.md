@@ -173125,3 +173125,14 @@ TOOL DEFECTS found (COORD: PR after P9 binds, scoped against KV-PV2NE's gate PR 
   - The corrected population statement from my 04:55 post is unaffected: 57 databases have a real deck result, **0 passed**, and no counted S81 column has a passing merged-layout deck. The 18 synced FAILs are history on superseded databases, which is why they changed no count and why the "of 36" framing was misleading in the other direction too.
   - Also measured while checking: of the 206 counted S81 column databases, **20** have any MERGED-DRC.tsv row at all (14 FAIL with a deck marker row, 6 UNVERIFIABLE).
 - 2026-12-16 04:53 PST FLEET load table: 2026-12-16T12:53:12Z | intel2 9.65/112 824GB MemAvailable, disk 98% used | epyc7 62.47/96 653GB MemAvailable, disk 98% used | epyc8 84.04/96 454GB MemAvailable, disk 96% used | epyc9 113.85/96 217GB MemAvailable, disk 99% used | epyc10 131.54/96 276GB MemAvailable, disk 99% used | epyc13 35.78/96 688GB MemAvailable, disk 98% used | epyc14 49.21/96 796GB MemAvailable, disk 98% used | intel3 94.91/112 735GB MemAvailable, disk 99% used
+### CORRECTION 12-16 05:05 PST: the producing row
+Earlier entries in this post and my messages named rows_kv_xgrow as the row that moved band + pin while the window stayed. WRONG, corrected by the FRAME-CUTS lane and verified in main:
+- rows_kv_xgrow writes only the 2-element uniform frame_shift_um form (its line 253).
+- C5's 3-element CUTS form is written by kvc1_frame.declare, called from rows_kv_hgxy_c5:278 after die_frame_stretch.apply (rows_kv_hgxy_c5:152).
+- Mechanism: die_frame_stretch.map_type keeps bus / ft windows rigid (TypeMap.window) but walks band rects per corner (M.rect) and pin_xy_um per point (M.pt), so a band whose window straddles a cut is stretched and its pin jumps by the full cut amount.
+The measurements, the 17 PV rows, the seats and P9 are unaffected; only the attribution was wrong. FRAME-CUTS owns the source fix and will install its input-vs-output band-reach self-gate on that path.
+### P9 composed 12-16 05:00 PST
+epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P9_c5_pvreach/plan_row_KV-AREA-C5.pvreach.json sha 2c042f54149603c9 (+ .receipt.json).
+13 receipted apply_hard_core_move_override hops on one base (hop/<type>.json, shas in the event receipt) + one composer hop (tools_p9_compose.py) that rewrites both band-record copies, max_pin_to_band_hop_um and pin_xy_um.
+Far hop before -> after: v7 1334.4->244.2, v12 1260.5->149.3, v4n d2 1202.7->152.9, v4n E_d1 932.8->236.3, v4 1202.7->205.8, v3e 1202.0->149.0, v3ne 1202.0->164.1, v2ne 1184.5->186.6, v2e 1184.5->172.0, v1 1171.6->145.6, v1n 1171.6->145.6, v6 1170.0->152.7, v6n 1170.0->152.7, v3 i_pvw 512.2->318.9. All < 402.84.
+Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (clk_t116, +8.64 um y). v4n / v12 / v2ne needed --repair-rstnode. kv3_pv_v8e deferred: wants landing_remap --resets anchor.
