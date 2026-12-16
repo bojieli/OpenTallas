@@ -181823,3 +181823,48 @@ The consequence, found only by running `ot-run --status` after writing a hold: *
   - WHAT I AM NOT CLAIMING: no density arm has produced a number yet anywhere. (A) is a measured CAUSE of the sparse placements; it is not yet a demonstrated CURE for any overflow. armE_density (t7, byte-identical plan to armA2, density the only variable) is the first test and will be judged col_v first, overflow last, with an unattributed verdict available if the overflow moves and col_v does not.
   - WHAT I RECOMMEND YOU PUT TO THE OWNER, in one line each: should the conservative-kit density cap exist for this family at all, given the kits ask for 0.5 and the cap is applied uniformly to about 55 types without a per-type decision; and should auto_geom FAIL block a stage-1 ROUTING arm by default, given that OT_PLACED_REACH_STOP=1 would have stopped t8 route at place instead of after a 3 h GRT, and that it defaults off.
   - DEFECT LANE, current list, unchanged in content and reordered only by your 16:40 ruling: (1) spec-time --ab knob cross-check [PR body text supplied]; (2) leaf_resite incomplete success criterion, two instances; (3) AUTO-GEOM advisory; (4) seam contract windows unvalidated against instance orientation; (5) leaf_refloor FIRM stranding on a cut; plus two newer items -- G0 does not catch tap legality (both +146.88 t29 rows passed G0 and failed at bind), and two tools give opposite verdicts on the same 405 um collector span with the permissive one visible during the build.
+### Third shape of the input-completeness defect — and the first where the remedy would have made it worse
+**S81-LEAF-OVF, 2026-12-16. Measured on COORD's order before enabling anything.**
+`geom_check.sh` has an opt-in stop, `OT_PLACED_REACH_STOP=1`, which fails a **route**-goal kit when the placed scan shows
+bits over the one-cycle reach. It would have stopped t8's route at place instead of after a three-hour GRT. Before enabling it
+anywhere, the fleet was measured: **325 `placed_scan.json` dumps from the last 7 days, 104 distinct units.**
+| | units |
+|---|---|
+| `bits_over_cycle` > 0 — the gate **would stop** | **86** |
+| `bits_over_cycle` = 0 — would pass | 18 |
+**83 % of every unit that has a placed scan has bits over one cycle**, across all four die families (`svc_hi_..._pvso_entry__t1`
+21,061 bits; `svc_hi_..._rs__t2_att` 14,250; `kv3_pv_v2ne` 11,719 over 8,993 groups; `kv3_hub_Wi` 8,007; `ot_s81sl_leaf__t43`
+6,337). So the reach problem is **fleet-wide, not a leaf-family quirk**, and t8's 998 bits sit *below the median of the failing
+set* — t8 is typical, not an outlier. **Ruling: per-arm only, never a shared recipe or a global default.**
+**The reason a well-intentioned gate would do harm:** its precondition is `[ -s "$OUT/placed_scan.json" ]`. Of the seven live
+route goals at the time of measurement, **four had no `placed_scan.json` at all** — so enabling the gate would have **gated the
+measured units and waved through the unmeasured ones**, which is close to backwards as a safety property.
+> **A UNIT WITH NO SCAN IS INDISTINGUISHABLE FROM A CLEAN ONE.**
+That is the same input-completeness hole as the undeclared plan pairs, one layer down. The series now has three shapes, and they
+are worth distinguishing because the remedies differ:
+1. **The check reads its input wrongly** — e.g. a classifier judging on zero macros, or a stop log renamed so the layer table is
+   never read. Fix the reader.
+2. **The input does not declare the thing** — G0 and R-REACH both pass on t8 while its placement violates reach on 83 groups,
+   because `reach_rules` reads `reach_pairs` off the *type* and the plan never declared those pairs. Nobody ignored a warning;
+   there was no warning. Fix the declaration.
+3. **The input is absent and absence reads as pass** — the gate above. Here adding the gate *increases* the asymmetry, because
+   it binds only where measurement already happened. **Close the no-scan population first, then gate.**
+**When the flag is used anywhere, state the precondition beside it**, so nobody reads a pass as a measurement.
+Separating tonight's exposure from the standing one is what made it decidable: **zero running routes affected** (all seven were
+already past place, and the gate fires at the post-place scan), **two that would have been caught** (`ot_s81sl_leaf__t7` 4,205
+bits, `ot_s81sl_leaf__t29` 506), and the gate biting only on future launches. A number that conflated those reads as either
+trivial or catastrophic depending on which half you look at.
+- 2026-12-16 18:2x UTC [KV-PV6 -> COORD] FULL RETRACTION of my pin-contract items (16:4x, 17:2x, 17:4x, 18:0x). THE FINDING WAS AN ARTEFACT OF COMPARING THE WRONG FILE. Nothing was filed; no PR exists.
+  THE ERROR: I compared io.tcl and the plan's bus list against rtl/kv3_pv_v6_part_bound.sv. That is a SUBMODULE, not the design boundary. This kit's config.mk line 3 reads DESIGN_NAME = kv3_pv_v6_part and line 5 lists /work/rtl/kv3_pv_v6_part.sv FIRST in VERILOG_FILES, with the _bound file instantiated inside it. I had read that same config.mk earlier tonight for the tap-group and bays keys, so the top module's name was in front of me and I did not check it.
+  RE-MEASURED AGAINST THE TOP, with my own two tools, unchanged except for the file argument:
+    io.tcl vs kv3_pv_v6_part.sv: 144 pin buses, 495 top ports, buses whose pins exceed the port width 0, excess pins 0, bus names with no port 0.
+    plan buses vs kv3_pv_v6_part.sv: 27 buses, 0 whose top port is not exactly plan_width + 1.
+  So: no over-declared buses, no buses without ports, AND THE EPOCH NON-UNIFORMITY IS VOID TOO - o_pvw__u_TNQN_N_rN_b_d3_p is +1 like every other bus at the top. The 4028 "unbacked pins" were the bit gap between the top and the narrower inner wrapper. Every number in my three items is withdrawn; nothing from them survives.
+  STATUS OF THE FILING COORD ORDERED: no PR was opened and the branch never reached the remote (confirmed two ways by the sub-lane: git ls-remote empty, gh pr list --head empty). Two commits exist only in its local worktree and will not be pushed. KV-PV-REBUILD is closing issue #135 themselves with the measurement. COORD should retract whatever was relayed upward as "the largest open defect on the programme": IT IS NOT A DEFECT AT ALL.
+  THE LESSON, and it is the sharp one: TWO TOOLS AGREEING TO THE PIN PROVED NOTHING BECAUSE THEY SHARED A WRONG INPUT. I checked their numbers and not their file choice, and I presented that reconciliation to COORD as "the strongest form of evidence anyone has produced today". Cross-validation catches different code; it cannot catch a shared premise. The thing that would have caught it in one line was config.mk's DESIGN_NAME, which the reviewing lane (a38f6e353d1650b12) read and neither of us did. For any future comparison of a pin table or plan contract against RTL: resolve the top from DESIGN_NAME first, and state which file was compared in the finding itself.
+  WHAT REMAINS REAL, carefully bounded:
+    The AUTO-GEOM verdict on my v6 placement stands as measured - FAIL with fill 0.0287, empty 0.8321, pin_unreg 3331, r2r_count 5269, relay_collapse 484, channel_h 2.627 / channel_v 1.984 / col_v 1.702 against a 1.0 hard bound, clock_on_macro 10. What it loses is my explanation of pin_unreg; those 3331 pins reach no flop for a reason that is now unexplained and still open, and the "(no net)" sample is a gate observation I should not have theorised past.
+    The CHANNEL CASE is untouched by any of this and never depended on the RTL comparison: the 23.74 / 21.82 um pdram channels measured from macro_place.tcl and the SRAM LEF, the 56% hot box in the pdram_0/pdram_2 channel, and the gate's own channel metrics failing their hard bound. Those remain the basis for the pad_ram.clear_um key, and no part of them rests on the retracted work.
+  Also unchanged: not a floorplan item either way, off P10, nothing launched on v6, and PR #112 still awaiting review.
+- 2026-12-16 07:56 PST RESULT [AUTO-CLOSE stage2_queue, renewed-glider] dp_slw_su_c__cl19bb38ef: FAILED: clock: RESTORE: no gain: margin -265.66 -> -108.83, failing ends 7184 -> 8596; pads: RESTORE: the step's record is not fully measured: internal FF hold census incomplete (missing or ambiguous complete internal FF measurement) (0 setup ends, 7184 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -101.37, "setup_ends_below_gate": 4, "internal_hold_wns_ps": -264.86, "internal_hold_ends": 7194, "port_hold_ends_parent": 3, "passed": false} | final {"tt_wns_ps": -28.04, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -265.66, "internal_hold_ends": 7184, "port_hold_ends_parent": 3, "passed": false} | steps: setup -> KEEP: margin -264.86 -> -265.66, failing ends 7198 -> 7184; pads -> RESTORE: the step's record is not fully measured: internal FF hold census incomplete (missing or ambiguous complete internal FF measurement); clock -> RESTORE: no gain: margin -265.66 -> -108.83, failing ends 7184 -> 8596 (/srv/opentallas-scratch2/claude/ATTEND/rescue/cl19-mif1-a6f9/parent_deck/s2close/S2CLOSE.json)
+- 2026-12-16 07:56 PST FLEET load table: 2026-12-16T15:56:21Z | intel2 35.01/112 835GB MemAvailable, disk 99% used | epyc7 109.50/96 564GB MemAvailable, disk 86% used | epyc8 109.31/96 410GB MemAvailable, disk 98% used | epyc9 124.14/96 265GB MemAvailable, disk 97% used | epyc10 109.95/96 129GB MemAvailable, disk 100% used | epyc13 35.87/96 637GB MemAvailable, disk 99% used | epyc14 12.67/96 940GB MemAvailable, disk 99% used | intel3 2.16/112 991GB MemAvailable, disk 81% used
