@@ -307,9 +307,10 @@ _SWEEP = {}          # odb sha256 -> real marker count of the newest OK SIGNED-D
 
 def set_sweep(lanes):
     """R56 C1 (OPS-LANE 12-12): load lanes/evidence/SIGNED-DRC-SWEEP2/results.tsv (unit, sha, status, real, ...); only status OK rows count.
-    R58 item 4 (OPS-LANE 12-13): also lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same first four columns): the S81 sign-off lane results bound to the counted sha."""
+    R58 item 4 (OPS-LANE 12-13): also lanes/evidence/S81-DRC-SWEEP-RESULTS.tsv (same first four columns): the S81 sign-off lane results bound to the counted sha.
+    FAM-RECORD-DRC 12-16: also results-s81-other-lane.tsv (the S81 lane mirror of results.tsv, 47 rows the tally never read) and S81-FAM-RECORD-DRC-RESULTS.tsv."""
     _SWEEP.clear()
-    for rel in (("SIGNED-DRC-SWEEP2", "results.tsv"), ("S81-DRC-SWEEP-RESULTS.tsv",)):
+    for rel in (("SIGNED-DRC-SWEEP2", "results.tsv"), ("SIGNED-DRC-SWEEP2", "results-s81-other-lane.tsv"), ("S81-DRC-SWEEP-RESULTS.tsv",), ("S81-FAM-RECORD-DRC-RESULTS.tsv",)):
         f = Path(lanes).joinpath("evidence", *rel)
         try:
             for l in f.read_text().split("\n"):

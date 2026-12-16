@@ -385,3 +385,11 @@ def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_pat
     assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
     assert M.set_dbgone(tmp_path) == 1 and "u_gone" in M._GONE
     M._SWEEP.clear(); M._GONE.clear()
+
+
+def test_set_sweep_reads_the_s81_lane_mirror_and_fam_record_results(tmp_path):      # FAM-RECORD-DRC 12-16
+    ev = tmp_path / "evidence"; (ev / "SIGNED-DRC-SWEEP2").mkdir(parents=True)
+    (ev / "SIGNED-DRC-SWEEP2" / "results-s81-other-lane.tsv").write_text("# mirror\nu1\t" + "e" * 64 + "\tOK\t0\t5\n")
+    (ev / "S81-FAM-RECORD-DRC-RESULTS.tsv").write_text("u2\t" + "f" * 64 + "\tOK\t3\t9\nu3\t" + "1" * 64 + "\tFAILED\t0\n")
+    assert M.set_sweep(tmp_path) == 2 and M._SWEEP["e" * 64] == 0 and M._SWEEP["f" * 64] == 3 and "1" * 64 not in M._SWEEP
+    M._SWEEP.clear()
