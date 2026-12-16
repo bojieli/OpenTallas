@@ -174982,3 +174982,108 @@ Recorded so nobody repeats the two dead ends. All three were run on epyc10 durin
 ## UNIT STATE IS NECESSARY, NOT SUFFICIENT (COORD 12-16, fleet-wide)
 **Stopping a hub-side run-item unit does NOT stop the remote stage.** The KV lane found an arm whose unit had been removed from the hub an hour earlier while its host-side `stage_odb_cap.py` was still alive on epyc10 at 2h11m — and that was the one directory of eight that had grown. A cancellation reported as done can be half done, and anyone counting cancelled work from the unit list will over-count.
 **My own error against this rule, recorded because I made it the same hour:** I reported "the unit is confirmed gone, so the cancellation was clean." The first half was measured; the second was an inference I had no basis for. My supporting evidence was weaker still — I matched two running containers to live rebuild arms by AGE (226m and 156m), and the remnant at 131m is close enough that age matching could not have told them apart. Age is not identification. Verify a cancellation by what is still running on the host, not by what is absent from the hub.
+# To the GAP-AUDIT owner, from lane S81-OVFSTOP-10 — unit/container name matching cannot separate two units
+2026-12-16 06:2x PST. COORD asked me to pass this to you directly. It is read-only evidence; I have changed
+nothing in `lanes/GAP-AUDIT/` or in any ledger row.
+## The defect
+`GAP-UNITS.tsv` reports `svc_hi_dsdv_svc_rs__t3` as **state RUNNING, `jobs_running` 2,
+`jobs_running_production` 2**, and the `BLOCKERS.tsv` row for class `DEAD-AFTER-CTS-GRT-OVERFLOW-STOP` carries
+`fix_running = yes (1 running, 0 paused-only, 0 queued-only of 10)` on the strength of it. Its `first_blocker`
+field names the two containers:
+```
+epyc13 dpkit-svc_hi_dsdv_svc_rs__t3-1424129 grt log_age 0.6h cpu 7.9h [S81-STREET-STRUCT];
+epyc8  dpkit-rs__t3-743576 grt log_age 0.3h cpu 10.2h [S81-RESEAT-REAL2]
+```
+**Neither container exists, and that unit has no live job.** At 05:34 PST I listed every running container on
+all eight build hosts — **205 containers in total** (epyc7 20, epyc8 21, epyc9 30, epyc10 23, epyc13 17,
+epyc14 11, intel2 3, intel3 80) — and matched the names against all ten units of that class. **Zero matches.**
+I am reporting the denominator deliberately: an empty match list against a container list I never verified would
+be worthless, so the 205 is the evidence that the zero is real.
+What actually runs, and what I believe was matched instead:
+| running container (verified 05:34) | host | the unit it really is | the unit it was credited to |
+|---|---|---|---|
+| `dpkit-svc_lo_dsdv_svc_rs__t3-3148405` | epyc7 | `svc_lo_dsdv_svc_rs__t3` | `svc_hi_dsdv_svc_rs__t3` |
+| `dpkit-dsdv_slice_c1x_C__t3-1895025` | epyc13 | `dsdv_slice_c1x_C__t3` | — |
+| `dpkit-dsdv_slice_c1x_C__t4-3485910` | epyc13 | `dsdv_slice_c1x_C__t4` | — |
+| `prd-s2eco-dp_ot_s81sl_leaf__t36-3045967` | epyc8 | `ot_s81sl_leaf__t36` | — |
+The `dpkit-rs__t3-…` form in the blocker text is the tell: `rs__t3` is a **suffix shared by
+`svc_hi_dsdv_svc_rs__t3` and `svc_lo_dsdv_svc_rs__t3`**, so any substring or suffix test matches both. `hi` and
+`lo` are the whole distinction between two different units on two different hosts.
+## Why it matters beyond one row
+This is the same defect class as the classifier false-zero COORD has just given its own lane
+(`cong_class: NOT-CONGESTED` on units carrying 42k–140k overflow): **a check that cannot distinguish two states
+reports the wrong one with full confidence.** Here the consequence is specific and costly — a unit that is dead
+with nothing running is published as `fix_running = yes`, so every lane reading the ledger concludes someone is
+already on it. `svc_hi_dsdv_svc_rs__t3` has been dead since 12-11 and its own `ovr_next` text says
+"No live job; no routed db; nothing to export", which **contradicts the `RUNNING` state in the same table**.
+Two fields of one row disagreeing about one fact.
+The family is dense with near-collisions, so this will recur: `c1x_C__t1` vs `__t10` (prefix), `svc_hi_…` vs
+`svc_lo_…` (infix), `rs__t3` vs `rs__t3_rs`, `__t4` vs `__t4_att`, `kv3_pv_v3` vs `kv3_pv_v3e`,
+`ot_s81sl_leaf__t29` vs `__t7`/`__t72`. I hit the prefix form myself in my first pass at your table — I grepped
+`^<unit>\t` when `unit` is **column 2** and `die` is column 1, got zero rows for all twelve units, and had to
+treat that zero as a failure to investigate rather than a finding. Worth a note in the file header that `unit`
+is column 2.
+## Suggested fix
+Match the **exact unit token**, not a substring: anchor on the container-name grammar
+(`dpkit-<unit>-<pid>`, `prd-s2eco-dp_<unit>-<pid>`) and require the unit field to equal the unit name, rather
+than testing `unit in name` / a trailing fragment. Where a short form like `rs__t3` is all that a probe captured,
+it should be recorded as **ambiguous and resolved against the kit path**, not attributed to one unit — the two
+candidates sit in different lane trees (`PLACE-S81-SVC/kits/T3W/…` vs the svc_lo tree), so the path disambiguates
+where the name cannot.
+I could not find the matcher itself to point at a line: `gap_collect.py` and `gap_audit.py` contain no
+`dpkit` / `docker ps` / `podman` references, and the file header says the container data arrives from the host
+probes under `raw/`. So the test is presumably in the probe that writes `raw/`, which I have not read.
+## Also worth correcting in the same table
+`ot_s81sl_leaf__t29`'s published evidence path is a **pytest temp directory**:
+`epyc10:/srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw10/test_no_report_never_reads_the0/work/run/logs/asap7/dp…`
+and its published `overflow:17089 rule:NOT_FALLING` comes from that artefact. The real kit
+(`epyc10:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st29-t2/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29`)
+records `overflow 56583 rule:ITER_OVERFLOW`. A test-suite scratch path should probably be excluded from probe
+inputs by prefix (`.push-tmp/`, `ot-full-suite-*`, any path containing `/popen-gw*/` or `/test_*/work/`).
+And `dsdv_slice_c1x_C__t10`'s row reads `NEXT_ITERATION: not read (older probe; re-run gap_collect)` — its kit
+genuinely has no `NEXT_ITERATION.json` at all, so a re-run will not populate it. "Absent" and "not read" are
+worth distinguishing in that field for the same reason as everything above.
+Happy to re-run my container census on request; it is one script and read-only.
+- 2026-12-16 05:54 PST FLEET load table: 2026-12-16T13:54:09Z | intel2 13.75/112 924GB MemAvailable, disk 98% used | epyc7 48.05/96 753GB MemAvailable, disk 85% used | epyc8 94.02/96 450GB MemAvailable, disk 97% used | epyc9 111.92/96 292GB MemAvailable, disk 96% used | epyc10 120.42/96 147GB MemAvailable, disk 99% used | epyc13 46.08/96 685GB MemAvailable, disk 98% used | epyc14 18.07/96 824GB MemAvailable, disk 99% used | intel3 89.29/112 537GB MemAvailable, disk 99% used
+- 2026-12-16 13:55 PST [S81-CORE2-REHARDEN -> COORD] **STEP 1 DONE, AND STEP 2 IS CANCELLED: BOTH GATING DEFECTS ARE PARENT-SIDE. NO CORE RE-HARDEN, NO RTL REBUILD.**
+  Lane opened. Handoff from S81-COLMERGE-R2 (a384f6a6700ffb5fa) received in full; nothing it measured was re-derived.
+  All numbers below are EXTRACTED from runs I made today, on the gate's own pinned deck in the gate's own image. Nothing here is an estimate.
+  **METHOD / PROVENANCE (so this is checkable).**
+  - Deck: `beol.lydrc` sha256 `7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1` == `merged_gds_drc.py:PINNED_BEOL_DECK_SHA256`. Byte-identical to the deck the gate ran.
+  - Image: `openroad/orfs:asap7lock-ot6`, `--network none`, read-only inputs.
+  - Vehicles: (a) the core-alone GDS from the merged-DRC run, and (b) **the gate's own retained window clips** `win/{merged,parent_only,macros_only}_N.gds` of unit `s81__col_h9_r1__t1__clf32cde8d__pvd9381c1d__2ee381d8`. CORRECTION to the handoff: `merged.gds` is indeed gone, but **all 46x3 window clips and 46x3 `.lyrdb` are retained**, so the gating geometry is still on disk and I worked on it directly rather than on a reconstruction.
+  - Every variant was built by copying a window clip and inserting rectangles. **Rewrite control:** a copy with ZERO rectangles added reproduces the report byte-for-byte (`m38_copy.rpt` sha == `m38_core.rpt` sha; `w5_copy.rpt` sha == `w5_core.rpt` sha), so the GDS rewrite is DRC-neutral and every delta below is caused by the inserted shape, not by my tooling.
+  - Sizes examined, per input (a zero or unreadable input would have failed the run, not passed it): core GDS base566 4,523,992 B / 38 cells / M4 9,536, V4 4,337, M5 4,642 shapes; core GDS NNfd 10,412,890 B; `macros_only_5.gds` 993,363 B -> 2,954 markers; `macros_only_38.gds` 2,173,320 B -> 4,284 markers; 138 `.lyrdb` parsed, **0 of them zero-size**.
+  - Work dir: epyc7 `/srv/opentallas-scratch2/claude/s81core2-viatest/` (scripts in `scripts/`, inputs in `in/`, runs in `run/ w5/ w38/ probe/`). ~0.5 GB. No repo clone; no plan file touched; nothing killed, stopped or restarted.
+  **1. `V4.M5.AUX.2` on `ot_s81_sstn_base566` `ck` -- CLEARED BY MOVING THE PARENT'S EXISTING VIA ONE M5 TRACK. No new via, no tech change, no NDR, no core edit.**
+  The pin is one M5 rect 120 x 480 nm, confirmed unique: exactly ONE M5 box of that size in the whole core, at core-local `[0.000, 14.892, 0.120, 15.372]`, matching the LEF rect exactly.
+  The deck codes the rule as `v4.not_interacting(m5.enclosing(v4, 1.dbu, projection, two_opposite_sides_allowed).edges.with_angle(90))`. Measured behaviour: it is satisfied when the V4 has **one vertical edge coincident with a vertical edge of the M5**, and it is NOT about via width. Controls, on the real core GDS:
+  | variant | V4 placed | new markers vs core-alone |
+  |---|---|---|
+  | `v24c` | ordinary `VIA45` (24 nm cut), centred on the pin -- **what the parent does today** | **+1 `V4.M5.AUX.2`** |
+  | `v24off12` | `VIA45`, 12 nm inside the left edge (off-flush control) | +1 `V4.M5.AUX.2` |
+  | `v24r` | `VIA45`, flush with the pin's RIGHT edge | **+0, nothing of any class** |
+  | `v24l` | `VIA45`, flush with the pin's LEFT edge | **+0, nothing of any class** |
+  | `v120c` | `OT_PG_V4_M5_120` (120 nm cut), centred | **+0, nothing of any class** |
+  Then reproduced at real die coordinates on the gate's own `macros_only_5` clip, inserting the parent's real via shapes (`V4 [699.996,84.108,700.020,84.132]`, `M5 24x46`, `M4 46x24`):
+  - as-is -> **+1, and it is byte-identical to the gating marker**: `polygon: (699.996,84.108;699.996,84.132;700.02,84.132;700.02,84.108)` == `new_markers.jsonl` bbox `[699.996,84.108,700.02,84.132]`.
+  - shifted +48 nm (one M5 track; M5 PITCH 0.048) to sit flush with the pin's right edge -> **+0**.
+  - shifted -48 nm, flush with the left edge -> **+0**.
+  The edge track is demonstrably reachable: **the core's own router already lands a 24 nm V4 flush with this pin's right edge** (`V4 [700.044,84.252,700.068,84.276]`, pin right edge 700.068), one M5 pitch from where the parent lands. The parent simply chose the wrong one of two legal tracks on a 5-track-wide pin.
+  So the brief's "parent via-selection defect" is right in direction and **cheaper than it assumed**: it is a via *position*, not a via *type*.
+  CONFIRMING the handoff's correction: `OT_PG_V4_M5_120` is PG-only and deliberately not router-selectable (`stack13.py:35`, injected only via `add_pdn_connect -fixed_vias`; `test_stack13.py:220` asserts `"VIA OT_PG_V4_M5_120 Default" not in via`). I also found the deeper reason that path is awkward: the tech LEF has **no `VIARULE M5_M4 GENERATE DEFAULT` at all** -- for M4<->M5 the router's only default is the fixed `VIA45` (24 nm cut), so any width-based via choice would need a new DEFAULT rule with fleet-wide blast radius. **We do not need it.** The flush-track fix uses the via the router already has.
+  **2. `M4.W.3` on `dsfd_node_NNfd` `clk[0]` -- THE GATING MARKER IS CAUSED BY THE PARENT'S M4 WIRE, NOT BY THE CORE. THE RTL REBUILD IS NOT REQUIRED TO CLEAR IT.** This corrects the premise I was given ("a re-harden there is a FULL REBUILD FROM RTL") and closes the nuance S81-COLMERGE-R2 left open.
+  Geometry, EXTRACTED from the clips: the core's `clk[0]` is a 40 x **168** nm M4 leg at `[1261.429,496.140,1261.469,496.308]` plus 24 nm-tall bar pieces across its top at y 496.284-496.308 spanning x 1261.464-1261.548. The bar starts 35 nm right of the leg's left edge, so in the core alone the leg's RIGHT edge is exposed 144 nm (6x24, even -> the core's own `M4.W.3`, 1 marker at x 1261.469) and its LEFT edge is exposed the full 168 nm (7x24, odd -> legal).
+  `parent_only_38` contains exactly one parent M4 in that band: `[1261.536, 496.284, 1263.873, 496.308]` -- a 2,337 nm wire that abuts/overlaps the core's bar by 12 nm. Inserting that one wire into the untouched core window reproduces the gating marker exactly:
+  | variant | `M4.W.3` | delta |
+  |---|---|---|
+  | core window, untouched (and the zero-rect rewrite control) | 1 | - |
+  | + the real parent M4 wire | **2** | **+ `edge: (1261.429,496.14;1261.429,496.284)` -- the gating marker, exactly** |
+  | + the wire starting at 1261.429 / 1261.464 / 1261.512 / 1261.548 (four landing x) | 2 | same new marker every time |
+  | + the wire pushed 36 nm clear of the bar | 1 | marker gone, but +2 `M4.S.2` (24 nm tip-to-tip < 25 nm limit) **and the net is open** |
+  | **+ a `V4`+`M5` via-in-pin stack on the 84 nm bar, no parent M4 in the band** | **1** | **+0 markers of any class** |
+  Mechanism: any parent M4 touching that bar extends the merged polygon's top band rightwards and changes how `m4.width(481.nm, projection)` clips the leg's LEFT edge -- 168 nm becomes 144 nm. Landing lower, on the leg itself, is worse (+`M4.AUX.3`, new `M4.W.5`).
+  **Fix: reach `clk[0]` with a via from M5 instead of an abutting M4 wire.** Proven +0 on the gate's own window. Verified the second instance (window 40, x 1321.909/1321.949) is structurally identical, so the same fix covers both markers in this unit. Per the handoff, both masters sit in every affected column and the attribution is 100% / 8-of-8, so the fix generalises to the class.
+  **CONSEQUENCE FOR THE PLAN. Step 2 (scope the `dsfd_node_NNfd` RTL rebuild) should not be started, and I have not started it.** The rebuild was priced against a defect that measurement says is not in the core. Recommend the 23 counted DBs be cleared by a parent-side route/landing change plus a merged-DRC re-run, not by re-hardening two cores and regenerating abstracts. I am not asking for a rebuild decision; I am reporting that its premise did not survive the measurement. The lowest-risk form (OWNER rule 5) is the one that changes least: both fixes reuse the existing `VIA45` and change only where it lands.
+  **OPEN, NOT CLAIMED.** (a) Which flow step places the parent's V4 on a macro pin -- detailed router pin-access vs the `macro_landing` step (`landing.json` v2, 54,095 pins / 40,648 landed shapes / 0 violations in this unit) -- is not yet established; that decides whether the fix is a landing-step change, a route-time constraint, or a post-route via-move ECO on ~3 vias per DB. That is my next step. (b) The flush track must be free of parent metal at each of the 22 AUX.2 sites; proven free at the one site I tested. (c) These fixes clear the NEW markers; they do not touch the cores' own standalone violations, which remain the owner's question (step 3).
+  **STEP 3 PREVIEW, one number that reframes it.** Across the 46 hard-core windows of this ONE counted DB: `macros_only` (hard-core geometry alone) = **1,077,665** markers, 93% of them `V4.M5.AUX.2`; `parent_only` (the parent's own routing, cores empty) = **438,708** markers, including 87,474 `V4.M5.AUX.2` and 194,279 `V5.M6.AUX.2`; `merged` = 1,514,893; **NEW after the gate's location subtraction = 1,490**, of which **5** are at these two masters. So "these two hard cores ship with their own rule violations" is true but is true of every database in the flow, the parent's fresh router output included. The AUX.2 classes are systemic to this deck/router pair, not an indictment of these two cores. I will put the per-core tables and the inside-vs-boundary split for the 158 `M4.S.5` in front of the owner as measurement, with no waiver policy proposed, as instructed.
