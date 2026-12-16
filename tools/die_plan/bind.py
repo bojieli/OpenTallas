@@ -9428,6 +9428,13 @@ def _prev_bind_plan(a):
     """REMAP-BASE-1122: the plan of OUT/provenance_bind.json (a seeded / re-used out dir), else None (plan_gate_pre then falls back to
     <plan dir>/bind_of_record/provenance_bind.json itself)"""
     try:
+        import plan_gate_pre as _G
+        croot, _how, cerr = _G.chain_remap_base(a.plan)
+        if croot or cerr:                # REMAP-BASE-CHAIN-1216: a plan with a receipt chain: G.check applies the documented order itself
+            return None                  # (flag / env, then the verified chain root) and fails closed on a broken chain
+    except Exception:  # noqa: BLE001 - the checker resolves (and fails closed on) a broken chain itself
+        pass
+    try:
         prev = json.loads((Path(a.out) / "provenance_bind.json").read_text())["provenance"]["plan"]
         return prev if prev and Path(prev).is_file() else None
     except (OSError, ValueError, KeyError, TypeError):
@@ -9439,12 +9446,16 @@ def _landremap_prev(a, G):
     (a seeded / re-used out dir), else of <plan dir>/bind_of_record/provenance_bind.json (a fresh out dir in a tree that carries
     its previous bind of record), when PREV still exists and differs from a.plan; [] otherwise."""
     prev = None
-    for f in (Path(a.out) / "provenance_bind.json", Path(a.plan).parent / "bind_of_record" / "provenance_bind.json"):
+    croot, _chow, cerr = G.chain_remap_base(a.plan) if hasattr(G, "chain_remap_base") else (None, "", None)
+    if cerr:
+        return [f"FAIL REMAP-BASE-CHAIN {a.plan}: {cerr}"]
+    for f in (() if croot else (Path(a.out) / "provenance_bind.json", Path(a.plan).parent / "bind_of_record" / "provenance_bind.json")):
         try:
             prev = json.loads(f.read_text())["provenance"]["plan"]
             break
         except (OSError, ValueError, KeyError, TypeError):
             continue
+    prev = croot or prev
     if not prev:
         return []
     try:

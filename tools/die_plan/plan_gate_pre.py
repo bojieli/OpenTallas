@@ -137,7 +137,8 @@ STNPRICE (STN-REPRICE 11-24, report-only): one LIST line counting lanes whose so
   stations are re-priced in the same op set by `stn_reprice.py wrap -- ROW.py PLAN_IN PLAN_OUT` (law-table guard: WARN, --strict refuses unless a regenerated
   table is supplied).
 REMAP-BASE-1122 (FLOW-OPS-R2, COORD): LANDREMAP and ISTCYC compare against the remap base, resolved without the lane naming
-  it: --remap-base, else --baseline-plan, else $OT_PLAN_REMAP_BASE, else the plan recorded in <plan dir>/bind_of_record/
+  it: --remap-base, else --baseline-plan, else $OT_PLAN_REMAP_BASE, else (REMAP-BASE-CHAIN-1216) the sha-verified root of the plan's
+  tap_rebind receipt chain (a missing / mismatched root is a FAIL, never a fallback), else the plan recorded in <plan dir>/bind_of_record/
   provenance_bind.json (the tree's last bind).  publish_gate passes the die's live plan (kit_wave.json), ot_build passes its
   --remap-base / the same fallback, private-spec the wave plan it forks from.  The base used is printed as a WARN-free LIST line.
 
@@ -2660,9 +2661,42 @@ def _tap_ref_names(ck):
     return out
 
 
+def chain_remap_base(plan):
+    """REMAP-BASE-CHAIN-1216: (root, how, err) for a plan that carries a tap_rebind receipt chain (the receipts of
+    apply_hard_core_move_override / rows_kv_hubrepack).  root = the chain's root plan (the plan the override was derived from), accepted
+    only when it is a file whose sha256 is the plan_in_sha256 its receipt recorded.  (None, "", None) when the plan has no receipt
+    chain; (None, "", ERR) when it has one but the root is missing or does not match its recorded sha (fail closed: no fallback)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import tap_rebind as TRB
+    try:
+        chain = TRB.receipt_chain(plan)
+        if not chain:
+            bad = TRB.receipt_mismatch(plan)         # a receipt exists but does not bind the plan's bytes: edited after its receipt
+            return (None, "", f"plan modified after receipt: {bad}") if bad else (None, "", None)
+        rc = chain[-1][1]
+        root = rc.get("plan_in")
+        if not isinstance(root, str) or not root or not Path(root).is_file():
+            return None, "", f"receipt chain root {root!r} (plan_in of {chain[-1][0]}) is missing"
+        want, got = rc.get("plan_in_sha256"), TRB._sha(root)
+        if want != got:
+            return None, "", (f"receipt chain root {root} sha256 {got[:12]} != the {str(want)[:12]} recorded in {chain[-1][0]} "
+                              f"(the root was rewritten after the receipt)")
+        return str(root), f"override receipt chain root, sha256 {got[:12]} verified ({len(chain)} hop{'s' * (len(chain) != 1)})", None
+    except (OSError, ValueError, AttributeError) as e:
+        return None, "", f"receipt chain of {plan} unreadable ({e})"
+
+
 def remap_base(plan, explicit=None, baseline=None):
-    """(path, how) of the LANDREMAP / ISTCYC base (REMAP-BASE-1122); (None, why) when none resolves or it is the plan itself"""
+    """(path, how) of the LANDREMAP / ISTCYC base (REMAP-BASE-1122); (None, why) when none resolves or it is the plan itself.
+    Order: --remap-base, --baseline-plan, $OT_PLAN_REMAP_BASE, the plan's receipt-chain root (REMAP-BASE-CHAIN-1216, sha-verified),
+    <plan dir>/bind_of_record.  A receipt chain whose root is missing / sha-mismatched is (None, "FAIL ...") - never bind_of_record."""
     cands = [(explicit, "--remap-base"), (baseline, "--baseline-plan"), (os.environ.get("OT_PLAN_REMAP_BASE"), "$OT_PLAN_REMAP_BASE")]
+    if not any(c for c, _ in cands):
+        croot, chow, cerr = chain_remap_base(plan)
+        if cerr:
+            return None, f"FAIL REMAP-BASE-CHAIN {plan}: {cerr}; pass --remap-base / $OT_PLAN_REMAP_BASE, or restore the root plan"
+        if croot:
+            cands.append((croot, chow))
     try:
         prov = json.loads((Path(plan).parent / "bind_of_record" / "provenance_bind.json").read_text())["provenance"]["plan"]
         cands.append((prov, "bind_of_record/provenance_bind.json"))
@@ -3437,6 +3471,8 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt = PreTimer()
     _pt.mark("REMAPBASE")
     rb, rb_how = remap_base(plan, remap, baseline) if not {"LANDREMAP", "ISTCYC"} <= {s.upper() for s in skip} else (None, "")
+    if rb_how.startswith("FAIL "):
+        findings.append(rb_how)
     skip = {s.upper() for s in skip}
     _pt.mark("TREEPRE")
     if "TREEPRE" not in skip and os.environ.get("OT_TREE_PRECHECK_RAN") != "1" and (os.environ.get("OT_TREE_PRECHECK") == "on" or "PYTEST_CURRENT_TEST" not in os.environ
