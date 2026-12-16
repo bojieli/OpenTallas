@@ -94,8 +94,9 @@ KEEP_FOR_CONFIG = {"subtree_balance.tcl": ("OT_SINKLAT_FILE", "CLK-REBAL sink-la
 # check, and the post-GRT timing repairs / hold adapter that ARE stage 2 under the owner's stage rule and ship with the
 # gate (tools/die_plan/core_*_repair.tcl, tools/grt_nonport_hold.tcl; stage1_resume.gate_core_hooks adds it to old kits).
 SANCTIONED = frozenset(HOOKS) | {"pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl", "grt_nonport_hold.tcl"}
-OT_S1_TEST = re.compile(r"\[info exists ::env\(OT_S1\)\]")
-NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(OT_S1\)\][ \t]*(==[ \t]*0|eq[ \t]*\"?0)")
+OT_S1_TEST = re.compile(r"\[info exists ::env\(OT_S1\)\]|\$::env\(OT_S1\)[ \t]*ne[ \t]*\"\"")
+NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(OT_S1\)\][ \t]*(==[ \t]*0|eq[ \t]*\"?0)"
+                     r"|\$::env\(OT_S1\)[ \t]*eq[ \t]*\"\"")      # the inverse: that script runs ONLY in stage 1
 IF = re.compile(r"[ \t]*(\}[ \t]*)?(else)?if\b")                            # only an `if` can skip the script
 LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)\b[^;{}]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
 COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before LEAVE
@@ -150,8 +151,7 @@ def foreign_guards(kit):
         if not OT_S1_TEST.search(text):
             continue
         # this tool's own guards are marked; anything else that tests OT_S1 and then leaves is a foreign skip
-        body = re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
-        lines = body.splitlines()
+        lines = strip_guard(text).splitlines()
         for i, ln in enumerate(lines):
             if OT_S1_TEST.search(ln) and not NEGATED.search(ln) and _self_skip(lines, i):
                 out.append("%s: %s" % (f.name, ln.strip()))

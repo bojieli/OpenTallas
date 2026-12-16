@@ -127,6 +127,7 @@ def test_reading_ot_s1_is_not_a_foreign_guard(tmp_path):
     (k / "s1_only_probe.tcl").write_text('if {![info exists ::env(OT_S1)]} {\n  return\n}\not_probe\n')
     (k / "s1_only_spaced.tcl").write_text('if {! [info exists ::env(OT_S1)]} {\n  puts x\n  return\n}\not_probe\n')
     (k / "s1_only_eq.tcl").write_text('if {[info exists ::env(OT_S1)] == 0} {\n  return\n}\not_probe\n')
+    (k / "s1_only_value.tcl").write_text('if {$::env(OT_S1) eq ""} {\n  return\n}\not_probe\n')
     (k / "mode_read.tcl").write_text(     # reads the variable, then leaves a few lines later for its own reasons
         'set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]\nputs "iters $iters"\not_route $iters\nreturn\n')
     (k / "mode_proc.tcl").write_text(
@@ -144,6 +145,8 @@ def test_a_fix_step_that_guards_itself_is_named(tmp_path):
     (k / "channel_reseat_hub_Ei.tcl").write_text(       # the one-line form of the same copy
         'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }\n'
         "ot_channel_reseat hub_Ei\n")
+    (k / "channel_reseat_q7.tcl").write_text(          # written with the value test alone
+        'if {$::env(OT_S1) ne ""} {\n  puts "skip q7"\n  return\n}\not_channel_reseat q7\n')
     # sanctioned stage-1 gates and a script that only READS OT_S1 are not findings
     (k / "core_final_repair.tcl").write_text('if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  return\n}\n')
     (k / "face_flops_release.tcl").write_text("ot_face_flops_release\n")
@@ -151,7 +154,8 @@ def test_a_fix_step_that_guards_itself_is_named(tmp_path):
     r = F.apply(k, dry=True)
     assert r["foreign_guards"] == [
         'channel_reseat_hub_Ei.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }',
-        'channel_reseat_io_cor.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {']
+        'channel_reseat_io_cor.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {',
+        'channel_reseat_q7.tcl: if {$::env(OT_S1) ne ""} {']
     assert not (k / F.RECEIPT).exists()                             # --dry-run writes nothing
     assert F.main(["apply", str(k)]) == 3
     assert json.loads((k / F.RECEIPT).read_text())["foreign_guards"] == r["foreign_guards"]
