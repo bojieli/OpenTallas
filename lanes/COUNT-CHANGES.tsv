@@ -1600,3 +1600,5 @@
 2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v3ne	stage1 no signed no	stage1 yes signed no	new record / database b292c0e790b3
 2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v5ne	stage1 no signed no	stage1 yes signed no	new record / database 2bb0d3530d5c
 2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v8	stage1 no signed no	stage1 yes signed no	new record / database a680015b3b2d
+2026-12-15 23:40 run 1215234100-f4de675f	KV	kv3_pv	stage1 no signed no	stage1 yes signed no	new record / database 0454f39f5e4f
+2026-12-15 23:40 run 1215234100-f4de675f	KV	kv3_pv_v12	stage1 no signed no	stage1 yes signed no	new record / database 2f0f815a31e2
