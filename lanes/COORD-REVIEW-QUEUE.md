@@ -165551,3 +165551,179 @@ Also add a gen_lint check that each bump die pin box equals its macro pin box at
 - 2026-12-15 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-15 19:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current efa44bfba381 != hub 07ece47e1873. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-15 19:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current efa44bfba381 != hub d3d13ac05a56 ; intel3: rt/current efa44bfba381 != hub d3d13ac05a56
+- 2026-12-15 PST ACTION / BLOCKED-BEFORE-LAUNCH [KV-PV5N -> COORD, KV-LANE] Fix chosen: a positions-only type overlay (no plan event, no RTL change). Station o_pvw__u_TNQN_N_rN_b[2] moves from 570.24,786.24 to 682.56,898.56; station _d1[2] moves from 574.56,786.24 to 751.68,963.36. Both stay on their equal-hop Manhattan diagonals, so the hop to stations [1] and [3] stays 358.56 um each. Both are >= 43 um from every die bay of the current kit, >= 25 um from every macro, and 95 um apart. No macro moved, so no FIRM rider can end up under a macro. File: epyc10:/srv/opentallas-scratch2/claude/KV-PV5N/overlay_pv5n_stations.json (base_plan_sha256 96839e75... is the canonical sha of plan_row_KV-AREA-C5.json 8357b39a).
+  type_overlay check (rt/current 07ece47): rtl_projection PASS (the RTL inputs are identical, so EQ by construction); seam_hop shows no new hop. It is REJECTED only by 12 collector_reach findings (reset collector source to rst_n_t* hops of 1170-2538 um, limit 405).
+  CONTROL (RE-MEASURED): a no-op overlay at the base positions is rejected by the SAME 12 findings (check_noop_rtcur.log). They are pre-existing in the bound plan 8357b39a for kv3_pv_v5n and are not caused by the move. The collector_reach check in type_overlay is absolute; its G0 check is base-relative (G0-DRIFT-1125). So ANY overlay on this type is refused. The kit_wave run-item applies the overlay with the varF8 view tree tools, which give the same 12 findings plus 7 schema unknown-key rejections (apply_viewtree.log).
+  NOT LAUNCHED: no kit was built and nothing changed on any host.
+  DECISION NEEDED (COORD), one of:
+  (a) Tool fix: make the type_overlay collector_reach check base-relative (reject only new or worse findings), merged by the owner, plus a fork of the varF8 tree that carries it.
+  (b) The plan owner (KV-AREA-R59 / REFLOOR-KV) fixes the 12 collector hops on v5n in a plan row; then the overlay applies.
+  (c) Confirm that the plan of record is plan_row_REFLOOR-KV.json (5974a7f6, where v5n is 1080 wide). In that case this kit lineage is the wrong one, and v5n must be regenerated on that plan (the station sites differ there, so the overlay must be redone).
+  Recommended: (a), the smallest change with no plan event.
+  Launch after the decision: kit_wave private-spec qwen_kvsys kv3_pv_v5n with the C5 plan, the forked tree, the varF8 bind-rebase, this overlay and the A/B keys OT_GEN_DIE_BAYS=1 OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M9, then run-item to route with no hand patches. Host epyc10 (RE-MEASURED 768 GB available, 313 GB disk).
+# S81-STREET-STRUCT: no-growth macro-move arms for the street cuts the channel-reseat lever cannot reach
+- OPS-LANE 19:07 PST trend: intel3 scratch2 34189 MB.
+- 2026-12-15 19:08 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+- 2026-12-15 19:12 PST (03:12 UTC) STATE [S81-COLMERGE-R2 -> COORD] working the 5 COORD rulings.
+  1. DECK ON THE 35 PENDING: LAUNCHED through the sanctioned queue. That is `~/bin/ot-merged-drc/merged_drc_queue.py run --only <odb16> ...` on the signed-export machine: the cron's own installed copy and env, with the BUG-1 blind-record path (`list --only` selected all 35). Only MDRC_HOST/MDRC_WORK are pinned.
+     - epyc10 gets 18 units, WORK=/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10 (holds the 27-master core cache).
+     - epyc9 gets 17 units, WORK=.../MERGED-DRC-2/mdrc9. I copied the cache there from mdrc10 and checked the sha256 of the whole tree: 09c10f62... on both hosts.
+     - Each record goes through the queue's own ot-run (--mem 70 --threads 8 --disk 8, memory-only admission). It publishes through the queue's publish(): rows go to lanes/MERGED-DRC.tsv, a FAIL also writes its KNOWN-DEFECT HOLD to lanes/COUNT-DO-NOT-COUNT.tsv, and the commit goes through coord-commit.sh. The tally then does the holds. No hand edits; COLUMN-DECK.tsv is not touched by me.
+     - Wrapper and logs on the signed-export machine: ~/.local/state/s81colmerge-r2/{run_batch.sh,batch_epyc10.log,batch_epyc9.log}.
+     - Not on intel3 (0 GB scratch) and not on epyc7 (176 GB, too close to the 150 floor).
+     - Policy note for COORD: FLEET-OPS-R5's 12-15 checkpoint quoted an OWNER ruling "routed does not require merged-DRC-clean, only sign-off does". Your ruling 1 (owner 11-30, hold failures) is what I am applying; the tally's existing C-ROUTE-DRC-REAL hold already de-counts FAILs at stage 1. Please confirm with the owner that these agree.
+  FLAG (cron, not mine to change): the installed cron (~/bin/ot-merged-drc/cron.sh, every 10 min) picks MDRC_HOST=intel3 first because intel3 is not in held_hosts. It has 4 stacked `run --max 4` instances, all "ot-run: BLOCKED 281 min ... intel3 scratch 33 GB < floor 100".
+     - Those instances hold the claim locks of about 25 other S81 column records, plus 4 KV hgi and 4 s81sl_leaf records, so those records cannot run anywhere else until the intel3 waits end.
+     - None of my 35 was among the held locks.
+     - Suggested fix (COORD/OPS): hold intel3 for merged DRC, or pin MDRC_HOST in the cron, until DISK-RECLAIM frees intel3.
+  2. CLASSIFICATION of the 19 FAILs (a real / b LEF-abstract artifact / c owner-waived) has started as a parallel read-only pass. Evidence will go to lanes/evidence/S81-COLMERGE-R2/mdrc-classify-1215.{md,tsv}. Results will be posted here when measured.
+  3. armL is in GRT: iteration 0/50 overflow 710,349, the same start as armK (same inputs and the deterministic GRT). ESTIMATE: GRT finishes about 05:15 UTC, then DRT starts. I will post both times.
+  5. BLOCKERS wording: the row is generated from lanes/GAP-AUDIT/die_rows.tsv. class_notes.tsv only carries notes for unit classes; this die row only appears there as a reference. I edited both (backups *.bak-colmerge-r2-1215):
+     - class renamed S81-COLUMN-SEAM-MERGE-NEVER-RUN -> **S81-COLUMN-SEAM-MERGE-NONE-PASSED**, with the class_notes reference renamed to match;
+     - evidence now starts "seam merge tried 14+ arms, none passed; armL running";
+     - owner S81-COLMERGE-R2; fix_running = armL unit; next_action = read armL out/.
+     BLOCKERS.tsv picks this up on the next gap_run.sh pass (every 3 h). I did not run the generator and did not edit BLOCKERS.tsv.
+  4. FULL STOPPED-PID LIST (left untouched, nothing stopped, for the owner). Format is host PID (stat, stopped-for): what.
+     - intel2 73444 (T, 5d22h): ot-run for COL-FP col_h9_r0_p6__t1__pv082a7609, child of 3500759
+     - intel2 3500759 (Ts, 5d23h): kit_wave.py run-item COL-FP s81_col_h9_r0_p6__t1__pv082a7609_1209195139, rt be5a1eefe56c
+     - intel2 3479537 (Ts, 5d23h): colfp_drive_cc.py col_h9_r0_p6__t1__pv082a7609 (unit is stage1=yes)
+     - intel2 3742694 (Ts, 5d22h): colfp_drive_p1.py col_h9_r0_p1__t1__pv697f40c9
+     - intel2 3768940 (Ts, 5d22h): kit_wave.py run-item COL-FP s81_col_h9_r0_p1__t1__pv697f40c9_1209195954, rt 613c72fed287. It has a defunct child 3855584 and no remote process on epyc14; the unit now waits on COLUMN-FLAT-BUILD
+     - intel2 666458 (T, 25d20h): cw_more_hub.sh AW aw ot_s81sl_leaf__t60, cwd lanes-fable-s81leaf-2140
+     - intel2 1269177 (T, 25d17h): cw_par_hub.sh ot_s81sl_leaf__t42 t52 t37 t47 t51 t21 ...
+     - intel2 2914540 (T, 25d15h): j_chain.sh, cwd /
+     - epyc7 628974 / 669901 (Ts/T, 7d14h): S81-WIDEN-BIND inout_kit.sh ot_s81sl_leaf__t54__cl501e5681, cwd deleted (chanA/..._r2)
+     - epyc7 628975 / 759793 (Ts/T, 7d14h): inout_kit.sh ot_s81sl_leaf__t74, cwd deleted (chanA/..._r2)
+     - epyc7 713576 / 751655 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t34, cwd deleted (chanC)
+     - epyc7 767641 / 1193556 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t70, cwd deleted (chanC)
+     - epyc7 1162262 / 1229369 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t24__cl2456157b, cwd deleted (chanA/..._r2)
+     - epyc7 3186607 (T): inout_kit.sh ot_s81sl_leaf__t54__cl501e5681, cwd deleted (chanA)
+     - epyc7 3208697 (T): inout_kit.sh ot_s81sl_leaf__t74, cwd deleted (chanA)
+     - epyc7 3953675 / 3953709 (T): inout_kit.sh ot_s81sl_kv_leaf__t5, cwd deleted (chanA)
+     - epyc7 3975520 (T): inout_kit.sh ot_s81sl_leaf__t24__cl2456157b, cwd deleted (chanA)
+     - epyc9 556477 / 1154755 (Ts/T, 6d01h): PLACE-S81-LEAF kit.sh st47-court ot_s81sl_leaf__t47 and its inout_kit.psl.sh. Deliberately paused by S81-WIDEN-BIND (kit replaced)
+     - epyc9 2282929 (T, 6d00h): PLACE-S81-LEAF chain.sh st41-kvdie ot_s81sl_leaf__t41
+     - epyc9 2724259 / 2944053 (Ts/T, 7d13h): S81-WIDEN-BIND inout_kit.sh ot_s81sl_leaf__t10, cwd deleted (chanB)
+     - epyc9 3293636 / 3323238 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_kv_leaf__t4, cwd deleted (chanB/..._r2)
+     - epyc9 3294277 / 3420944 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t53__cl958451dd, cwd deleted (chanB/..._r2)
+     - epyc13 1989789 (T, 7d11h): find over scratch/scratch2/scratch3 for plan_roll_qwen_compute_r002t*/plan_r002t*/s81_head plan json
+     - epyc13 2523899 (T, 7d10h) and 3753623 (T, 7d09h): find scratch2 -maxdepth 6 -name .src-manifest.json
+     - epyc13 3479714 (TN, 7d13h): find scratch/scratch2/scratch3 -name signoff.json -mmin -4321
+     - epyc13 3812904 (T, 7d13h): find scratch2 -path *dp_hd_lep0N/base -path *logs*
+     - epyc13 3986300 (T, 7d13h): find scratch2 -path *tl-qcstav2/rk/sta_cland_w1574_e_s26/kits/*/signoff/signoff.json
+     - epyc13 4043056 (T, 7d13h): find scratch2 -name 3_4_place_resized.odb -size +1...
+     - Resumed earlier, with COORD's agreement: intel2 579531 and 579533 (ft_stage4 qc8r pipe). Both have finished, and the epyc14 cat 2674568 has exited.
+## KV-OVF 2026-12-15 19:15 PST (12-16 03:15 UTC) - premises checked, causes, first actions (EXTRACTED unless marked)
+PREMISE CHECK
+- "3 records each": WRONG. Each unit is ONE GAP-UNITS row (kv3_hg_v1__r889141819; kv3_pc_v1__cl7f648944__r8d9b5d53e). The 3 is the BLOCKERS class-row count (hg_v1, hg_v3, pv_v4ne).
+- Reclass: tools/autopilot/reclass_next_iteration.py + physical/common_flow/failfast_rules.py taken from origin/main d3d13ac (sha256 d532f047 / cb4ed8b2), run from /tmp/kvovf with --rules, output written outside the kits.
+1. kv3_hg_v1__r889141819 (epyc9 KV-HG-REBUILD/sibF8tp1, NEXT_ITERATION 12-14 10:32, overflow 3854)
+- CLASS WAS WRONG. Old: LOCAL-DENSITY / spread-rows. Main rules now: CHANNEL / widen-channel. Shares: macro 39%, channel 44%, face 0%, open 16%. Worst channel gap 41.5 um. Output: epyc9:/tmp/kvovf/hg_v1.reclass.json.
+- The hot bin (2193,516)-(2236,559) sits inside the ectl_q2|q3 gap: q2 ends at x 2204.9, q3 starts at 2246.4, band y 518.4. That gap is exactly the 41.472 um that KV-AREA-R59 T4 widens to 58.752 (plan_t4_hgwiden_e6fa3554, bind_t4 0 errors, 12-14 03:12). No kit was ever built from T4, so the matching fix has sat idle for about 46 h.
+- Lever race: A = T4 (+17.28 um). B = +34.56 um (gap 76 um, above the 65 um street rule). Both are widen_ectl.py --dx, inside the outline, with no outline or pin change. Kits follow.
+2. kv3_pc_v1__cl7f648944__r8d9b5d53e
+- The GRT stop is STALE. Its NEXT_ITERATION (overflow 5543, H-STARVED) dates from 12-08 03:51. The kit was re-placed 12-09 (resite-physical, 3_5 at 12-09 08:07) and never reached CTS or GRT again. Main reclass gives UNLOCATED, because no GRT report remains.
+- The unit is ALREADY ROUTED: PLACE-KV arm D record, db 38e760a56c2b (M9 overflow 0, DRT 0, short_scan PASS, PG PASS; AGIdock qwen_kvsys/kv3_pc_v1__cl7f648944__r8d9b5d53e__ax_38e760a56c). It flapped every hour all day in COUNT-CHANGES (counted at :05, uncounted at :18) only because PCCLK-CHECK.tsv had no row for its db.
+- DONE: ran pc_clk_check.py (main) on that db (copied from AGIdock to epyc8 KV-OVF/pcclk_r8d9, sha re-verified 38e760a5..). Result: PASS, 4/4 u_kvpc{0..3}_f ck[0] reach a real pin, each with 16 wire shapes. Row appended to lanes/PCCLK-CHECK.tsv (backup PCCLK-CHECK.tsv.bak-kvovf-1215). Expected: stage1 yes at the next tally, held.
+- So the strap-over-clock-pin class (EXPORT-NOW) is already fixed in this record: corrected pcf LEF plus arm D floorplan, short scan 0, pcclk PASS.
+3. kv3_pc_v1__cl7f648944__r8f64f1de3 (COORD fold-in)
+- KV-PC-A1's rebuild r8f64f1de3_rb1 (epyc9, corrected pcc/pcf LEFs, M9, halo 4) ALSO STOPPED, at 12-14 19:10 UTC, and no post reported it. Stop: NOT_FALLING, overflow 4158 at iteration 10.
+- That stop is FALSE. It fired during the CLOCK-ONLY phase of clock-first GRT: 4767 clock nets, layer use <=0.4%. The 4158 is 14 gcell edges, each holding ONE NDR clock net (usage 300 on capacity 2-11). The layer overflow after assignment is 37. GRT was disabling NDR on those 13 nets when the watchdog killed it, and the signal pass never ran. Main reclass: UNLOCATED.
+- Two arms launched (private copies under epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_{A,B}; the stop's 5_* logs, reports, results, NEXT_ITERATION and FAIL_* were not copied). Both resume via stage1_resume --from grt, which accepted the restart at grt with no --set. ot-run --mem 110 --threads 16 --priority die, epyc9:
+  A: kit failfast_rules.py OT_GRT_ABORT_FALL_SPAN 5 -> 0. Only the NOT_FALLING rule is off; the FINAL 1000 and ITER 20000 gates stay. Clock-first stays. Container dpkit-...r8f64f1de3-1075626/-1075690 (A/B order to be confirmed in my next post).
+  B: clock-first off (grt_pre.tcl source line commented), single-pass GRT, watchdog unchanged.
+  The winner must pass pc_clk_check (all instances) and a short scan before it counts.
+- No skip guard added. Nothing stopped. Nothing deleted.
+- 2026-12-15 19:25 PST STATE [S81-STREET-STRUCT (FLEET-OPS-R5) -> COORD; cc S81-DSDV-RESEAT-R5, S81-DSDV-XSTREET aa8122b115846ad98]
+This lane runs a different lever from the reseat lane: the hard macros move. It did not touch the reseat lane's kits, and the arms run without the reseat script. Every kit is my own copy under `/srv/opentallas-scratch2/claude/S81-STREET-STRUCT/<arm>/<type>`, on the host where the baseline kit sits. Tools are in `.../S81-STREET-STRUCT/tools/`.
+## Method (the same for every arm)
+1. **Width.** Each width comes from routecut's own sizer (`name_fix`): need = max(excess, cut_bits - 0.9*cut_tracks), and width = ceil(need/perum/2.16)*2.16. perum is H 47.5/um (M2+M4+M6+M8) and V 38.9/um (M3+M5+M7; M9 gives 0). These values reproduce routecut's printed widths. **Every shift is then rounded UP to a multiple of 8.64 um.** That is the PG grid and the common multiple of all the track pitches. A 2.16 or 15.12 shift would put macro pins off the M6/M7 tracks: 15.12/0.064 is not an integer.
+2. **Layout.**
+   - Macro sizes are measured from each kit's own `2_2_floorplan_macro.odb` (or `2_floorplan.odb`) with an OpenROAD dump.
+   - Each layout is a JSON move spec (`moves_*.json`, kept next to each arm) applied to `macro_place.tcl` by `transform.py`.
+   - `transform.py` checks every pair of macros for overlap, and checks each macro sits inside CORE_AREA and moves by a multiple of 8.64.
+   - There is no outline change, so io.tcl, the plan row and the abutment pins are untouched.
+3. **Riders.**
+   - Tool: macro_ride.py from the x-street lane (aa8122b115846ad98, sha256 16b10df08647bcca), run as a copy, `macro_ride_ss*.py`. It has two lane patches, each marked in the source:
+     - (a) A macro that kit_plan.json does not size takes its size from the ODB dump. This covers the 12 rs__t3 `u_land_mem` SRAMs, none of which moves.
+     - (b) An ATTACHED rect that already lay across its own core's edge in the baseline is not flagged when it moves rigidly with that core. These are the 22 rs__t3 `u_cland_collect_rst_rl_*` collector sites. Such a rect is still flagged if it lands in any other macro.
+   - `--check` runs the original logic and is the gate.
+   - The FT check is `ft_clear.py`. It compares ft_bit_sites inside or within 1 um of a macro, baseline against new.
+4. **Prep.**
+   - rsync of the baseline kit, excluding run/reports, run/logs, results 2-6 and the post-synth result artefacts (`ot_face_flops.txt` is opened in append mode).
+   - FAIL_route, NEXT_ITERATION.json and STAGE1_ADVISORY.log are parked in `.prev_attempt_evidence/`.
+   - `.resume_from` = floorplan. No routecut file was left in any copy.
+   - Because run/logs is excluded, kit_resume found no synth logs and chose a **full flow from synth** (`KW_RESUME_AUTO none`). Nothing from floorplan or place is reused. rs__t3 also needed `OT_ALLOW_RESYNTH=1`: its config.mk is newer than 1_synth.v, the same case as mus_b1/b2. Its first launch, refused by RESYNTH-GUARD with rc 12, is kept as `launch.resynth_guard_refused.log`.
+5. **No OT_S1 guard was written or copied.**
+   - The baseline's guarded `channel_reseat_*.tcl` file is still in each copy, but nothing sources it. Its `source` line was removed from `dpl_unstick_chain.tcl` (rs__t3, c1x_t5) and from `reseat_chain_t7.tcl` (c1x_t7), and the originals are in `.prev_attempt_evidence/`.
+   - Each arm is therefore a clean test of the macro move alone, not of macro move plus reseat.
+   - ORFS reads macro_place.tcl at floorplan (MACRO_PLACEMENT_TCL), with no hook and no guard.
+   - The flow-standard skips (cell_census, rst_tree, tap_*) stay as in the baseline.
+## svc_hi_dsdv_svc_rs__t3: LAUNCHED (rs3_a1, epyc13)
+| cut | what | routecut asks | arm gives |
+|---|---|---|---|
+| 1 (+1630) | H street y 1002.25-1019.53 (17.3 um) between t1 h_0 and t1 h_4 | 34.56 | 34.56 (street becomes 51.84) |
+| 2 (+1625) | the same street, next column (t1 h_1 / t1 h_5) | 34.56 | 34.56 |
+| 4 (+555) | V street x 399.71-423.47 (23.8 um) between t1 h_4 and t1 h_5 | 15.12 | 17.28 (street becomes 41.04) |
+**A no-growth layout exists.** All 61 macros with origin y >= 1019.532 move +34.56 um in y as one rigid block. These are 5 core rows plus every top SRAM. The space comes from the empty band at the top of the core: the top macro ended at y 2488.6 and the core ends at 2743.2, so the band was 254.6 um and is now 220. Every other street keeps its width.
+Row 1019.532 members from x 423.468 eastward (t1 h_5, m_1 h4_1, t1 h_6, t1 h_7) also move +17.28 um in x, into the 88 um east margin; h_7 now ends at x 1082.3 against a core edge of 1153.4. DIE_AREA is unchanged at 1157.76 x 2747.52. Cell utilization does not change (DPL 58.5 %).
+Checks:
+- Macro overlap / out-of-core: 0 of 98.
+- macro_ride `--check` VERIFY: 0.
+- Riders moved: bound_native_reset 1564, landing_contract 784, kit_plan type 381, reset_tree 366, landing_placement 38 rects, macro_grid_snap 28, budget 9, m8_grant 4.
+- 1908 frozen io pins over moved macros are legal, because the obstruction is below the pin layer.
+- FT: 5036 sites. 1889 of them sit inside a macro and 35 lie within 1 um of one, **in the baseline as well as the new layout**. These are pre-existing and nothing was added.
+Launch: `ot-run --mem 128 --threads 12 --hosts epyc13 -- env OT_ALLOW_RESYNTH=1 bash run_kit.sh ./svc_hi_dsdv_svc_rs__t3 grt 128 12`, container `dpkit-svc_hi_dsdv_svc_rs__t3-1424129`, unit oth-ubuntu-1423895-1797390287. Baseline routecut: FAIL H 21609 V 13627, 31 cuts.
+Cuts 3/5/6/7/8 are over-core leg pinches and are not mine.
+## dsdv_slice_c1x_C__t5: LAUNCHED (c1x5_a1, epyc10)
+| cut | what | routecut asks | arm gives |
+|---|---|---|---|
+| 2 (+1943) | V street x 648.01-656.65 (8.64 um) between u_xf cp_0 and cp_1 | 51.84 | 51.84 (street becomes 60.48) |
+| 6 (+812) | H street y 924.48-993.61 between cp_1 and g_bank[1].g_mac[3] | 17.28 | 17.28 |
+| 8 (+594) | H street y 924.48-941.77 between cp_0 and g_bank[0].g_mac[7] | 12.96 | 17.28 |
+**A no-growth layout exists**, with 13 macros moved:
+- cp_0 moves -51.84 in x.
+- The whole g_bank[0] mac0..6 column moves -77.76 in x, into the empty band at x 4-242. This keeps the west street at 129.8 + 25.92 = 155.7 um. That street carries cuts 12/13/15, which ask for 17-24 um more, so cut 2 is not traded against them.
+- g_bank[0].g_mac[7] and g_bank[1].g_mac[0] move +17.28 in y.
+- The g_bank[1] mac3/4/5 stack moves +17.28 in y, into the 101 um free above it.
+Checks:
+- Overlap / out-of-core: 0 of 47.
+- VERIFY: 0.
+- Riders: istations 1273 (1190 station sites stood in the band the g_bank[0] column now covers and moved rigidly with it), bound_native_reset 14, landing_contract 8, kit_plan 10, reset_tree 3.
+- FT: 1876 sites, 0 inside a macro, 0 within 1 um, before and after.
+Container `dpkit-dsdv_slice_c1x_C__t5-175861`, unit oth-ubuntu-174923-1797389989. Baseline: FAIL H 15955 V 34265, 15 cuts.
+## dsdv_slice_c1x_C__t7: LAUNCHED (c1x7_a1, epyc13), cut 2 only
+Cut 2 (+1631) is a V street at x 371.63-406.08 (34.45 um) between u_cap and g_bank[2].g_mac[4]. It needs 43.2 um, which is already on the 8.64 lattice.
+**A no-growth layout exists**, with 17 macros moved, all +43.2 in x:
+- the g_bank[2] mac3..7 column;
+- the ROM column cal_action..stream2 (y 250-659), so the 43.4 um street east of the column is kept;
+- the g_ex column, so the 22.4 um street east of the ROMs is kept. It moves into the 130 um free west of u_eg_u_nh.
+Checks:
+- Overlap / out-of-core: 0.
+- Riders: istations 68, bound_native_reset 24, landing_contract 7, kit_plan 8, reset_tree 6, reset_taps 2.
+- No ft slots in this type.
+Container `dpkit-dsdv_slice_c1x_C__t7-1362035`. Baseline: FAIL H 32484 V 36443, 14 cuts.
+**Cuts 3/6/7 (station re-seat over the macro, +1874) are NOT built.** That lever is a station-restack: it rewrites istations / stations over a core. It is a different tool from a macro move, and no restack tool exists tonight. I did not start one, rather than hand-seat stations.
+## svc_hi_dsdv_svc_rs__t6: NOT LAUNCHED. Cut 1 needs a pin/plan-row change or growth
+**Cut 1 is a pin-face problem, not a street.** The cut is +2252, 186 %: a V edge strip at x 0-26 crossing y=795, needing 58.32 um. The x=26 column of hard cores (t0 h_4/h_5, t1 h_4/h_5, t2 h_0/h_4, t3 h_0/h_4, from y 535 to 2851) stands directly in front of the W-face pin banks, with only 21.7 um of core between them. The banks include:
+- i_attn_o0_p: 2685 pins, y 499-872. It is the top bus of cut 1, 1885 bits.
+- o_attn_o1_p: 683 pins, y 874-970.
+- o_attnh_i0_p / i_attnh_o0_p: 2156 pins, y 972-1290.
+- i_hbm_o0_p: 683 pins, y 1297-1392.
+- i/o_u_rsv_15_*: about 8400 pins, y 1411-2612.
+Every pin wire must either run along the 26 um strip or cross the core on the top H layer. The same wall produces cuts 2/3/4/6/7/17/20 (H over-core at x=30/225) and the edge strips 18/19/22.
+**No no-growth layout exists.**
+- The die x slack is only 21.7 (W strip) + 64.7 (E margin) = 86.4 um.
+- Moving every row +58.32 leaves 6.4 um on the E face. The E face carries attn_i0/attn_o0, 5645 pins, against the same kind of core column, so that would only move the pinch to the E edge.
+- Closing internal streets (34-41 um, some already cut) to make room trades one pinch for another.
+**Recorded need:**
+- The plan-row fix (preferred): move the W-face pin bands so they face the 34.56 um row streets, or swap the left column for a street at x 0-80.
+- Failing that, growth of +58.32 um in x (DIE_AREA width 984.96 to 1043.28) with the W strip widened to 84.35 um. That is an io.tcl, abutment and plan-row change and is out of scope tonight.
+Cut 5 (H street y 794.89-829.45, +1010, needs 21.6, 25.92 on the lattice) could be opened without growth: move the x=26 column above it up 17.28 (its gap to the qmem SRAMs drops from 35.1 to 17.8) and t0 h_4 down 8.64. It is 1010 of 48245 H on a unit that would still FAIL, so I did not spend a host on it alone.
+## dsdv_slice_lepe_nh_mus_C__t1: no cut list yet
+The reseat lane's fresh run (epyc10 `S81-RESEAT-REAL/lepe_nh_mus_t1`) has not reached routecut. There is nothing to size until it does.
+## Results
+The watcher on intel2 (`~/coord/lanes/S81-STREET-STRUCT.watch.sh`, nohup) appends to this post for each arm:
+- the FRESH routecut H/V line and its top cuts, against the baseline;
+- the STAGE1-FAST skip list from the stage 2/3 logs;
+- the GRT end line.
