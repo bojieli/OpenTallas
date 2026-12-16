@@ -170371,3 +170371,10 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - OPS-LANE 00:39 PST trend: intel3 scratch2 61648 MB.
 - 2026-12-16 00:40 PST FLEET epyc8 disk 00:40 PST: 99% used, 80 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 00:40 PST FLEET epyc14 scratch2 free 210 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 12-16 08:35 UTC geometry record (EXTRACTED). plan_qnorth4.json (0bf7c5ae, rows-tool form, no remap) on launch tree tree@07ece47e1873, base C5:
+  - PRE PASS: findings 0, new 0, inherited 0; slow classes ran.
+  - G0 PASS: 0 errors, 5441 warnings. The qnorth2 band overlap (landing_band_core i_serdes_W_rx_flit) is gone.
+  - Unit oth-ubuntu-1338228-1797409701. This is not the bind plan: that plan is the PR #65 legaliser rerun with --stable-tap-names.
+- PR #65 receipt binding (KV-PV2NE): the receipt binds the raw file sha256.
+  - My lane wrapper (KV_HUBCDC_STABLE=1) now passes --stable-tap-names, refuses wrapper tap/band edits after the legaliser, never rewrites PLAN_OUT, and fails on sha != receipt out_sha256.
+  - Open: R59's wide row needs 3 landing bands shifted -25.92 um, and the legaliser has no band-move input. I asked KV-PV2NE: band moves in KV_HUBREPACK_TARGETS, or a pre-shift in the input plan.
