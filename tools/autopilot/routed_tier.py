@@ -516,7 +516,8 @@ def drop_diebay_unread(result, gates, passed):
 # whose net never reaches ..."): merged_drc_record used to leave a landing open out of a deck FAIL's `why`, so a spacing-only note says
 # nothing about opens (dry run 12-15: 13 of 15 such databases had 1-3 landing opens in their landing.json).  Without it: held.
 DECK_MARK_CLASS = re.compile(r"^(?:[MV]\d+\.[SW](?:\.[\w-]+)?|V\d+\.M\d+\.(?:AUX|EN|ENC)(?:\.[\w-]+)?)$")
-_DECK_ELECTRICAL = (re.compile(r"short", re.I), re.compile(r"\bopens?\b|\bopen pins?\b", re.I))
+_DECK_ELECTRICAL = (re.compile(r"\bshorts?\b", re.I), re.compile(r"\bopens?\b|\bopen pins?\b", re.I))     # SHORT.M5, "open pin x", ...
+_DECK_ZERO = re.compile(r"\b(?:0|no) (?:open pins?|opens?|shorts?)\b", re.I)                        # "0 open pins", "no shorts": stated clean
 _DECK_COUNTED_ELECTRICAL = (re.compile(r"(\d+) parent shapes? on a macro pin"), re.compile(r"(\d+) macro pins? whose net never reaches"),
                             re.compile(r"(\d+) wrong-net"))
 
@@ -544,6 +545,7 @@ def deck_electrical(note):
         for n in rx.findall(note):
             if int(n) > 0:
                 return rx.pattern.replace("(\\d+) ", "%s " % n).replace("?", "")
+    note = _DECK_ZERO.sub("", note)
     for rx in _DECK_ELECTRICAL:
         m = rx.search(note)
         if m:
@@ -627,12 +629,16 @@ def drop_deck_failed(result, failed, marked=None):
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
-    elif marked and sha in marked and not result.get("excluded"):
+    elif marked and sha in marked:
+        # whatever an earlier gate said (excluded or not), the sign-off is held and the mark is carried
         result["deck_mark"] = marked[sha]
+        if result.get("tier_basis") == "SIGNOFF":         # nest() lifted routed / timing on the sign-off alone: that basis is gone
+            result.update(routed=bool(result.get("routed_evidence")), routed_timing=bool(result.get("routed_timing_evidence")),
+                          tier_basis="EVIDENCE" if result.get("routed_evidence") else "")
         result.update(routed_drc=False, routed_drc_evidence=False, signed_off=False)
         if result.get("routed"):
             result["tier"] = "+".join(["ROUTED"] + (["TIMING"] if result.get("routed_timing") else []))
-        elif result.get("tier") == SO:
+        else:
             result["tier"] = NONE
 
 

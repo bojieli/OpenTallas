@@ -296,8 +296,12 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
             # DECK-MARK 12-15: a spacing-only merged-deck FAIL on the cited database is a stage-1 mark and a sign-off hold (OWNER 11-30)
             deck_mark = best.get("deck_mark", "") if basis else ""
+            # the sign-off is held only when no signed record of the unit stands on another, unmarked database (a marked record's
+            # signed_off is cleared by routed_tier.drop_deck_failed, so it is never in signed_by_name)
+            clean_signed = any((c.get("odb_sha256") or "") != (best.get("odb_sha256") or "") and not c.get("deck_mark")
+                               for n in u["names"] for c in signed_by_name.get((die, n), ()))
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
-                            signed="yes" if u["signed"] and not deck_mark else "no",
+                            signed="yes" if u["signed"] and (not deck_mark or clean_signed) else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov

@@ -370,10 +370,13 @@ def fold_landing(rec):
     land = rec.get("landing") or {}
     bad, opens = land.get("violations"), land.get("opens")
     rec["deck"] = {"UNVERIFIABLE": "NOT-RUN"}.get(verdict, verdict)
-    said = "landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
-        bad or 0, opens or 0)
+    # a clean landing is stated only when both counts were measured against real pin metal: no "opens" key (v1 report) or no real pin
+    # checked (no core pin metal given) is "not measured", never "0 opens" (the stage-1 tally reads the stated counts)
+    measured = "violations" in land and "opens" in land and (land.get("real_pins_checked") is None or land.get("real_pins_checked", 0) > 0)
+    said = ("landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
+        bad or 0, opens or 0)) if measured or bad or opens else "landing check: open pins not measured (no real pin metal checked)"
     if land:
-        rec["landing_verdict"] = "+".join(k for k, n in (("SHORT", bad), ("OPEN", opens)) if n) or "PASS"
+        rec["landing_verdict"] = "+".join(k for k, n in (("SHORT", bad), ("OPEN", opens)) if n) or ("PASS" if measured else "NOT-MEASURED")
     if (bad or opens) and verdict in ("PASS", "NA", "UNVERIFIABLE"):
         deck_said = {"PASS": "merged deck PASS", "NA": "merged deck not needed (NA)", "UNVERIFIABLE": "merged deck not run"}[verdict]
         rec.update(deck_why=rec.get("why"))

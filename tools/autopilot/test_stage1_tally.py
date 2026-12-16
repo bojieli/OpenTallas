@@ -732,6 +732,38 @@ def test_landing_open_short_or_any_open_still_holds_stage1(tmp_path):
         assert r["routed"] is False and "C-ROUTE-DRC-REAL" in r["reason"] and "deck_mark" not in r
 
 
+def test_review_fixes_on_the_deck_mark(tmp_path, monkeypatch):
+    """code review of PR 29: a stated zero is not electrical; the mark undoes nest()'s sign-off lift and applies to excluded records;
+    a unit signed on another, clean database keeps its sign-off"""
+    assert T.deck_row_class("FAIL", "{'V4.S.1-2-3': 21}; 0 open pins; no shorts; 0 wrong-net; " + CLEAN_LANDING)[0] == "MARK"
+    assert T.deck_row_class("FAIL", "{'V4.S.1-2-3': 21}; shortest path")[0] == "MARK"
+    a = "a" * 64
+    held, marked = _deck(tmp_path, [(a, "FAIL", SPACING)])
+    lifted = dict(die="s81", element="col_a", record="r" * 64, odb_sha256=a, source="INDEX", routed=True, routed_drc=True, routed_timing=True,
+                  routed_evidence=True, routed_drc_evidence=False, routed_timing_evidence=False, tier_basis="SIGNOFF", signed_off=True, tier=T.SO)
+    T.drop_deck_failed(lifted, held, marked)
+    assert (lifted["routed"], lifted["routed_timing"], lifted["signed_off"], lifted["tier"], lifted["tier_basis"]) == (True, False, False, "ROUTED", "EVIDENCE")
+    excluded = dict(lifted, routed=False, routed_timing=False, routed_evidence=False, excluded=True, signed_off=True, tier=T.SO, deck_mark="")
+    T.drop_deck_failed(excluded, held, marked)
+    assert (excluded["signed_off"], excluded["tier"]) == (False, T.NONE) and excluded["deck_mark"]
+    marked_rec = dict(die="s81", element="col_a", record="m" * 64, odb_sha256=a, source="INDEX", routed_evidence=True, routed_timing_evidence=True,
+                      signed_off=False, deck_mark=marked[a], generated="2026-12-15")
+    clean_signed = dict(die="s81", element="col_a", record="c" * 64, odb_sha256="b" * 64, source="INDEX", routed_evidence=True, signed_off=True,
+                        generated="2026-12-01")
+    monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
+    row = S.tally([marked_rec, clean_signed], {})[0]
+    assert row["odb_sha256"] == a and row["deck_mark"] and row["signed"] == "yes"          # cites the marked database, signed on the clean one
+    assert S.tally([marked_rec], {})[0]["signed"] == "no"
+
+
+def test_landing_fail_index_hold_resolves(tmp_path):
+    import merged_drc_gate as G
+    o = "e" * 64
+    (tmp_path / "MERGED-DRC.tsv").write_text("\t".join([o, "r" * 64, "-", "S81", "col_a", "LANDING-FAIL", "x", "2026-12-15"]) + "\n")
+    (tmp_path / "DNC.tsv").write_text("INDEX:S81/col_a/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: col_a: landing\t2026-12-15\n")
+    assert o in G.index_held_by_key(tmp_path / "DNC.tsv", tmp_path / "MERGED-DRC.tsv")["INDEX:S81/col_a/"]
+
+
 def test_landing_fail_is_a_decisive_non_pass_and_still_holds(tmp_path):
     """deck not run + landing open (merged_drc_record LANDING-FAIL) is recorded apart from FAIL but supersedes an earlier PASS and writes
     the same C-MERGED-DRC hold row"""

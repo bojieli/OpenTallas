@@ -17,7 +17,6 @@ import re
 GENERATED = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g|ot_s81_pma_|ot_qkvd_ucie_)"
 SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
 VERDICTS = "lanes/MERGED-DRC.tsv"
-DECISIVE = ("PASS", "FAIL", "LANDING-FAIL")     # LANDING-FAIL: landing short / open with the deck not failed (merged_drc_record.done)
 
 
 def mgd_hard_macros(record):
@@ -92,7 +91,7 @@ def latest_verdicts(rows):
     ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
     last = {}
     for f in rows:
-        if f[5] in DECISIVE and f[0]:
+        if f[5] in ("PASS", "FAIL", "LANDING-FAIL") and f[0]:
             last[f[0]] = f
     return last
 
@@ -217,7 +216,7 @@ def logic_released(reason, verdicts_path):
         with open(verdicts_path) as fh:
             for line in fh:
                 f = line.rstrip("\n").split("\t")
-                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL") and any(
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL", "LANDING-FAIL") and any(
                         f[0].startswith(k) or f[1].startswith(k) for k in keys):
                     last = f
     except OSError:
@@ -264,7 +263,7 @@ def index_held_by_key(dnc_path, verdicts_path):
     out = {k: set() for k in keys}
     for odb, f in latest_verdicts(rows).items():
         k = hold_key(f[2], f[3], f[4])
-        if f[5] == "FAIL" and k in out:
+        if f[5] in ("FAIL", "LANDING-FAIL") and k in out:      # DECK-MARK 12-15: a landing short / open is measured too
             out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
     return out
 

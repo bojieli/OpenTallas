@@ -136,6 +136,9 @@ def test_a_deck_fail_states_its_landing_result_clean_or_not():
                                    "the real pin metal" % opens
     rec = dict(verdict="PASS", why=None, landing={"violations": 2, "opens": 0})
     assert M.fold_landing(rec) == "LANDING-FAIL" and (rec["deck"], rec["landing_verdict"]) == ("PASS", "SHORT")
+    for land in ({"violations": 0, "opens": 0, "real_pins_checked": 0}, {"violations": 0}):     # opens never measured: never "0 opens"
+        rec = dict(verdict="FAIL", why=why, landing=land)
+        assert M.fold_landing(rec) == "FAIL" and rec["landing_verdict"] == "NOT-MEASURED" and "macro pins whose net" not in rec["why"]
     rec = dict(verdict="FAIL", why=why)                                   # no landing run: nothing stated, nothing invented
     assert M.fold_landing(rec) == "FAIL" and rec["why"] == why and "landing_verdict" not in rec
 
