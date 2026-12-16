@@ -177136,3 +177136,6 @@ Deleting it would have invalidated three types' measured evidence and one runnin
   confirmed it from the snapshot's newest internal source file). It is **13 days stale, not 7**. The 12-09 that
   COORD and I both used earlier was the rt directory's mtime on one host - when the snapshot LANDED there, not
   when it was cut. A directory mtime is not a cut date, and on a tree that gets rsynced it never will be.
+## STANDING RULE: NO RECLAIM WITHOUT A READER CHECK (COORD 12-16)
+**Liveness instruments find WRITERS. They never find READERS.** Recent mtime, open descriptors, processes with cwd inside, and container mounts all describe who is writing. None of them sees a ledger row, a blocker row, a post or a receipt that CITES a file by path. A clean liveness result is **necessary and not sufficient**.
+Before deleting any lane directory: **grep the hub's ledgers, posts and evidence tables for its PATH** — not its name. The name only tells you the lane exists. `LEAF-REFUSED` was 7 days quiet, 0 descriptors, 0 cwd, unmounted, and carried 257 path citations including three types' measured timing evidence in `CLASS-OWNERS.tsv` and one lane marked RUNNING. It was authorised for deletion and the reader check is the only thing that stopped it.
