@@ -14,6 +14,7 @@ name; it never edits a plan in place.
   rows   SOLUTION.json                                      the leaf_grow / leaf_resite command lines that carry it into a plan
   kit    SOLUTION.json KITDIR [--dry]                       carry it into a PRIVATE kit copy (probe form, see apply_kit)
   check  SOLUTION.json [--gap G]                            re-measure every pair gap / margin of the solution (exit 1 on a miss)
+  kitcheck SOLUTION.json KITDIR                             re-check a refloored kit's final bytes (exit 1 == the printed FAIL)
 
 Model.  Boxes (x, y, w, h) from plan hard_cores (origin_um, outline_um; the orientations used by S81 leaves keep w x h).
 Every pair gets ONE separation axis from its current geometry (the axis with the larger current signed gap, plus a bias that
@@ -314,13 +315,49 @@ def apply_kit(sol, K, dry=False, log=None):
     return mv
 
 
+KIT_FILES = ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl", "landing_placement.tcl")
+KITCHECK_GATES = ("input_errors", "stranded")        # the ONLY keys of a scan result that decide the verdict
+# record_overlaps / outside_core / max_hop_um are advisory: real kits carry pre-existing record overlaps and out-of-core cells
+# (relocate_groups scores them against their own before-counts), so a non-zero value there is not by itself a defect.
+# landing_placement.tcl rectangles are not judged here at all -- see LF.scan for why the final kit cannot distinguish a band that
+# rode correctly from one left stranded, and why that gate lives in apply_kit instead.
+
+
+def kitcheck_verdict(r):
+    """(fail?, [(gate, value)]) -- the ONE decision behind both the printed label and the exit code of kitcheck."""
+    bad = [(k, r.get(k)) for k in KITCHECK_GATES if r.get(k)]
+    return bool(bad), bad
+
+
+def kitcheck_label(r):
+    """the label line's verdict, which therefore always names every gate that is set"""
+    fail, bad = kitcheck_verdict(r)
+    return "LEAF_REFLOOR_KITCHECK %s%s" % ("FAIL" if fail else "PASS", (" [%s]" % ", ".join(
+        "%s=%s" % (k, len(v) if isinstance(v, (list, dict)) else v) for k, v in bad)) if bad else "")
+
+
 def cmd_kitcheck(a):
-    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint"""
+    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint,
+    or when an input the verdict rests on was missing, unreadable or empty.  The printed label is derived from the same
+    kitcheck_verdict() call as the exit code, so the two can never disagree."""
     sol = json.load(open(a.solution))
-    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl", "landing_placement.tcl") if os.path.exists(os.path.join(a.kit, f))}
+    texts, errs = {}, []
+    for f in KIT_FILES:
+        p = os.path.join(a.kit, f)
+        if not os.path.exists(p):
+            continue
+        try:
+            with open(p) as fh:
+                texts[f] = fh.read()
+        except OSError as e:
+            errs.append("%s: unreadable (%s)" % (f, e))
     r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
-    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "landing_rects", r["landing_rects"], "record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
-    return 1 if (r["stranded"] or r["landing_rects"]) else 0
+    r["input_errors"] = errs + list(r.get("input_errors") or [])
+    print(kitcheck_label(r), "stranded", r["stranded"], r["by_file"], "| read", r["sizes"],
+          "| advisory record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
+    for e in r["input_errors"]:
+        print("  input:", e)
+    return 1 if kitcheck_verdict(r)[0] else 0
 
 
 def tcl_split(s):

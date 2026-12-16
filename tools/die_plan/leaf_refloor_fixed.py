@@ -517,12 +517,85 @@ def kit_relocate(sol, W, H, rd, exists, wr, log, rd0=None):
     return []
 
 
+RECT4 = re.compile(r"\s\{(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\}")
+MP_TOL = 1.0                             # um: macro_place.tcl locations are snapped, never off by a micron
+
+
+def landing_rect_count(text):
+    """how many rectangles a landing_placement.tcl text holds.  The SIZE of that input -- scan reads it and does not judge it; see scan."""
+    return sum(1 for _ in RECT4.finditer(text or ""))
+
+
+def unapplied_macros(sol, mp_text):
+    """moved cores whose macro_place.tcl location is still the PRE-move one: the kit was never rewritten, so nothing in it can be
+    stranded and a clean scan would mean nothing.  -> list of instance names (empty when macro_place.tcl is absent: no claim to make)"""
+    if not mp_text:
+        return []
+    loc = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in MP_RE.finditer(mp_text)}
+    out = []
+    for c in sol.get("cores", []):
+        dx, dy = c.get("dx", 0.0), c.get("dy", 0.0)
+        if not (dx or dy):
+            continue
+        cand = [n for n in loc if n.endswith("_" + mp_tail(c["inst"])) or n.endswith("." + mp_tail(c["inst"]))]
+        if len(cand) != 1:
+            continue                      # cores_of reports the match failure itself
+        x, y = loc[cand[0]]
+        if abs(x - (c["x"] + dx)) > MP_TOL or abs(y - (c["y"] + dy)) > MP_TOL:
+            if abs(x - c["x"]) <= MP_TOL and abs(y - c["y"]) <= MP_TOL:
+                out.append(c["inst"])
+    return out
+
+
 def scan(sol, W, H, texts):
-    """the post-refloor check: texts {file: text} (config.mk gives the core).  -> dict(stranded, by_file, rec_overlaps, outside_core, max_hop_um, examples)"""
+    """the post-refloor check on a kit's FINAL bytes: texts {file: text} (config.mk gives the core).
+    -> dict(stranded, by_file, rec_overlaps, outside_core, max_hop_um, examples, sizes, input_errors)
+
+    What it CAN judge: a fixed record (ft_bit_sites / istations cell box) standing under a MOVED macro's new footprint.  A record is a
+    point plus a cell size, so "under a macro" follows from the final coordinates alone.
+
+    What it CANNOT judge, and so does NOT: landing_placement.tcl rectangles.  The old-box test that used to stand here rebuilt each
+    rect's old position as (final rect - the core delta) and then asked whether the FINAL rect overlaps a moved macro's new box but not
+    that old box.  A band that rode correctly has exactly that signature: a rect inside a moved macro's box + 3 um must overlap the
+    macro's NEW footprint, and -- once the delta exceeds the band's own reach into the box -- must not overlap the OLD one.  So every
+    correctly riding band was flagged (10 such flags on the refloored armH and armW kits, all false).  Nothing in the final kit tells
+    "rode with its macro" from "left behind under it": the pre-move rect is unrecoverable, because kit_landing.move() is not invertible
+    (which of its four branches a rect took depends on the pre-move coordinates), and landing_placement.tcl.orig is not a sound stand-in
+    (apply_kit writes it only on the FIRST apply, so after a second apply it pairs post-B bytes against pre-A bytes).  The landing-rect
+    gate therefore lives where it can be right: inside apply_kit / kit_landing, which hold both the old and the new rect and refuse
+    atomically before anything is written.  Here only the rect COUNT is reported, as the size of an input read but not judged.
+
+    Sizes and input_errors exist because a scan that read nothing prints the same clean numbers as a scan that found nothing wrong."""
     groups = []
-    if "ft_bit_sites.tcl" in texts: groups += parse_ft(texts["ft_bit_sites.tcl"])
-    if "istations.tcl" in texts: groups += parse_ist(texts["istations.tcl"])[0]
-    E = Engine(sol, core_area(texts.get("config.mk"), W, H), groups, cores_of(sol, texts.get("macro_place.tcl"), None, MARGIN))
+    sizes = {"files_read": sorted(texts), "ft_groups": 0, "ist_groups": 0, "record_cells": 0, "macros": 0, "moved_macros": 0,
+             "landing_rects_read": landing_rect_count(texts["landing_placement.tcl"]) if "landing_placement.tcl" in texts else None,
+             "macro_src": "macro_place.tcl" if texts.get("macro_place.tcl") else "solution", "core_src": "config.mk" if texts.get("config.mk") else "outline"}
+    errs = []
+    if "ft_bit_sites.tcl" in texts:
+        g = parse_ft(texts["ft_bit_sites.tcl"]); sizes["ft_groups"] = len(g); groups += g
+    if "istations.tcl" in texts:
+        g = parse_ist(texts["istations.tcl"])[0]; sizes["ist_groups"] = len(g); groups += g
+    sizes["record_cells"] = sum(len(g.pts) for g in groups)
+    empty = dict(stranded=0, by_file={}, rec_overlaps=0, outside_core=0, examples=[], max_hop_um=0.0, sizes=sizes)
+    if not sizes["record_cells"]:
+        errs.append("no fixed record read from %s: nothing to check, which is not the same as nothing wrong"
+                    % (", ".join(f for f in ("ft_bit_sites.tcl", "istations.tcl") if f in texts) or "a kit holding neither ft_bit_sites.tcl nor istations.tcl"))
+    if "landing_placement.tcl" in texts and not sizes["landing_rects_read"]:
+        errs.append("landing_placement.tcl holds no rectangle: the reader read nothing")
+    try:
+        cores = cores_of(sol, texts.get("macro_place.tcl"), None, MARGIN)
+    except ValueError as e:
+        return dict(empty, input_errors=errs + ["macro_place.tcl: %s" % e])
+    sizes["macros"] = len(cores); sizes["moved_macros"] = sum(1 for _, _, mv in cores if mv)
+    stale = unapplied_macros(sol, texts.get("macro_place.tcl"))
+    if stale:
+        errs.append("%d moved core(s) still at their PRE-move location in macro_place.tcl (%s): the kit was not rewritten, so a clean "
+                    "scan would prove nothing" % (len(stale), stale[:6]))
+    if sol.get("cores") and not sizes["moved_macros"]:
+        errs.append("the solution moves no macro: the stranded test has nothing to test against")
+    if errs:
+        return dict(empty, input_errors=errs)
+    E = Engine(sol, core_area(texts.get("config.mk"), W, H), groups, cores)
     by, ex = {}, []
     for g in groups:
         for i in E.stranded(g):
@@ -532,11 +605,5 @@ def scan(sol, W, H, texts):
     mh = max((E.hop(g, g.pts) for g in groups if g.chain is not None), default=0.0)
     ro = sum(E.overlaps_of(g) for g in groups) // 2
     out = sum(1 for g in groups for p in g.pts if not E.in_core(cell_box(p, g.cell)))
-    lr = 0
-    if texts.get("landing_placement.tcl"):
-        cs = cores_of(sol, texts.get("macro_place.tcl"), None, (0.0, 0.0))
-        for q in re.finditer(r"\s\{(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\}", texts["landing_placement.tcl"]):
-            a = [float(v) for v in q.groups()]
-            if any(mv and ov(a, new) and not ov(a, old) for old, new, mv in cs):
-                lr += 1
-    return dict(stranded=sum(by.values()), by_file=by, rec_overlaps=ro, outside_core=out, landing_rects=lr, examples=ex, max_hop_um=round(mh, 2))
+    return dict(stranded=sum(by.values()), by_file=by, rec_overlaps=ro, outside_core=out, examples=ex, max_hop_um=round(mh, 2),
+                sizes=sizes, input_errors=[])

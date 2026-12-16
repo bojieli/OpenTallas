@@ -364,6 +364,121 @@ class T(unittest.TestCase):
             self.assertIn("landing rect", str(cm.exception))
             self.assertEqual({f.name: f.read_text() for f in K.iterdir()}, before)
 
+    # ---- the kitcheck gate: label and exit code are one decision (LEAF-REFLOOR-GATE 12-16) -----------------------------------
+    def _refloored_kit(self, K, band="{110.00000 110.00000 120.00000 120.00000}"):
+        """a kit put through the REAL apply_kit, with a landing band that rides inside a moved macro's box + 3 um.
+        -> the solution path.  (band at 110..120: inside vq's old box + 3, so it rides +100 in y with vq and, at the new position,
+        overlaps vq's NEW footprint while no longer touching its OLD one -- the shape of every false flag on armH / armW.)"""
+        sol = self._sol()
+        self._kit(K); self._mp(K, sol)
+        (K / "landing_placement.tcl").write_text("set cland_groups {\n  {u_cland_writer_start_ft1_o_0 %s ring:ft0_i}\n}\n" % band)
+        R.apply_kit(sol, str(K), False, [])              # the real generator emits the bytes the gate then reads
+        p = K / "sol.json"; json.dump(sol, open(p, "w"))
+        return p
+
+    @staticmethod
+    def _run(argv):
+        """-> (exit code, stdout) of the real CLI"""
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = R.main(argv)
+        return rc, buf.getvalue()
+
+    def test_kitcheck_passes_a_correctly_refloored_kit_whose_band_rode_with_its_macro(self):
+        """a band that rode correctly with its macro is not a defect: on the kit apply_kit really wrote, kitcheck must print PASS and
+        exit 0.  Before this fix the old-box test flagged it (landing_rects), so the gate printed PASS and exited 1."""
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); p = self._refloored_kit(K)
+            lp = (K / "landing_placement.tcl").read_text()
+            self.assertIn("{110.00000 210.00000 120.00000 220.00000}", lp)          # it did ride +100 with vq
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertIn("PASS", out, out)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("landing_rects ", out)                                  # the old-box test is gone, not merely silenced
+            self.assertIn("landing_rects_read", out)                                 # its input is still counted
+
+    def test_kitcheck_label_and_exit_code_can_never_disagree(self):
+        """the gate's two outputs come from one decision.  Over every combination of the scan result's fields, and end to end on real
+        emitted kits on both sides of the verdict, the printed label and the exit code agree."""
+        import itertools
+        keys = ("stranded", "rec_overlaps", "outside_core", "max_hop_um", "input_errors")
+        for vals in itertools.product((0, 3), repeat=len(keys)):
+            r = dict(zip(keys, vals), by_file={}, examples=[], sizes={})
+            r["input_errors"] = ["x"] * r["input_errors"]
+            fail, bad = R.kitcheck_verdict(r)
+            lab = R.kitcheck_label(r)
+            self.assertEqual("FAIL" in lab, fail, (r, lab))
+            self.assertEqual("PASS" in lab, not fail, (r, lab))
+            self.assertEqual(fail, bool(r["stranded"] or r["input_errors"]), (r, lab))   # advisory keys never gate
+            for k, _ in bad:
+                self.assertIn(k, lab, (r, lab))                                          # the label names every gate it failed on
+        with tempfile.TemporaryDirectory() as t:                                         # end to end, verdict PASS
+            K = Path(t); rc, out = self._run(["kitcheck", str(self._refloored_kit(K)), str(K)])
+            self.assertEqual(("FAIL" in out, "PASS" in out), (rc == 1, rc == 0), out)
+            self.assertEqual(rc, 0, out)
+        with tempfile.TemporaryDirectory() as t:                                         # end to end, verdict FAIL (kit not applied)
+            K = Path(t); sol = self._sol(); self._kit(K)
+            (K / "macro_place.tcl").unlink()
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(("FAIL" in out, "PASS" in out), (rc == 1, rc == 0), out)
+            self.assertEqual(rc, 1, out)
+
+    def test_kitcheck_fails_when_macro_place_was_never_rewritten(self):
+        """a kit whose macro_place.tcl still holds the PRE-move locations has nothing stranded by construction.  Reporting PASS there
+        is the 'nothing to check looks like nothing wrong' failure, so the gate fails on the input instead."""
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); sol = self._sol(); self._kit(K); self._mp(K, sol)       # _mp writes the cores at their PRE-move positions
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 1, out)
+            self.assertIn("FAIL", out); self.assertIn("input_errors", out); self.assertIn("not rewritten", out)
+            R.apply_kit(sol, str(K), False, [])                                  # once really applied, the same kit passes
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 0, out); self.assertIn("PASS", out)
+
+    def test_kitcheck_fails_on_empty_or_unreadable_inputs_and_reports_their_size(self):
+        """per input, not per run: the gate prints how much it read and fails when an input it rests on yielded nothing"""
+        import leaf_refloor_fixed as LF
+        sol = self._sol()
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K); self._mp(K, sol)
+            R.apply_kit(sol, str(K), False, [])
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 0, out)
+            n = sum(len(g.pts) for g in LF.parse_ft((K / "ft_bit_sites.tcl").read_text())
+                    + LF.parse_ist((K / "istations.tcl").read_text())[0])          # the real parsers, not a hand-counted number
+            self.assertGreater(n, 0)
+            self.assertIn("'record_cells': %d" % n, out)                           # the size of what it examined, not just a verdict
+            self.assertIn("'moved_macros': 1", out)
+            (K / "ft_bit_sites.tcl").write_text("")                               # both record files now hold nothing
+            (K / "istations.tcl").write_text("")
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 1, out); self.assertIn("FAIL", out); self.assertIn("nothing to check", out)
+        with tempfile.TemporaryDirectory() as t:                                  # a landing file whose rects the reader cannot see
+            K = Path(t); self._kit(K); self._mp(K, sol)
+            R.apply_kit(sol, str(K), False, [])
+            (K / "landing_placement.tcl").write_text("set cland_groups {\n}\n")
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 1, out); self.assertIn("no rectangle", out)
+        self.assertEqual(LF.landing_rect_count(""), 0)
+        self.assertEqual(LF.landing_rect_count(" {1 2 3 4} {5 6 7 8}"), 2)
+
+    def test_kitcheck_reports_a_macro_match_failure_as_a_verdict_not_a_traceback(self):
+        """cores_of raises when a core matches no macro: the gate must turn that into a printed FAIL, not an uncaught exception that
+        prints no label at all"""
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); sol = self._sol(); self._kit(K); self._mp(K, sol)
+            R.apply_kit(sol, str(K), False, [])
+            sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 0.0, "w": 10.0, "h": 10.0, "dx": 0.0, "dy": 0.0})
+            p = K / "sol.json"; json.dump(sol, open(p, "w"))
+            rc, out = self._run(["kitcheck", str(p), str(K)])
+            self.assertEqual(rc, 1, out)
+            self.assertIn("FAIL", out); self.assertIn("macro_place.tcl", out)
+
     def test_kit_macro_not_unique_in_macro_place_refuses(self):
         sol = self._sol()
         with tempfile.TemporaryDirectory() as t:
