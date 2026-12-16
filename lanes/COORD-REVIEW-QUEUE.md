@@ -184103,3 +184103,4 @@ intel3: ok
 - 2026-12-16 15:10 PST FLEET epyc8 disk 15:10 PST: 100% used, 13 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 15:10 PST FLEET epyc14 scratch2 free 116 GB (< 150): fleet floor alarm
 - 2026-12-16 15:11 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v5 (spool epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen/kv3_pv_v5/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v5__ax_67fa05fa56 (full record rtx-pro, metadata+display AGIdock), ODB sha 67fa05fa5680, record 024f0cecb8bb, TT None FF None, INDEX rows on both
+- 2026-12-16 15:12 PST DONE 15:12 hourly: 641 any / 506 current (+0 / +0 vs 14:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
