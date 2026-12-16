@@ -183337,3 +183337,5 @@ FAILED [AUTOPILOT 348a4e7386da] 2026-12-16 11:05:34 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 11:16 PST trend: epyc10 scratch2 48671 MB (floor 50 GB), epyc14 scratch2 121716 MB (floor 150 GB).
 - 2026-12-16 11:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-16 11:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 6 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_kvs_ctl
+- OPS-LANE 11:17 PST trend: intel3 scratch2 646981 MB.
+- 2026-12-16 11:18 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_gunit_l2
