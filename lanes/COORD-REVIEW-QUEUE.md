@@ -183998,3 +183998,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-16 14:26 PST FLEET ALERT epyc8 scratch2 free 6 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 14:27 PST epyc13 canary 256 MB dsync: 2.189394327 s
