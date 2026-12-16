@@ -494,3 +494,61 @@ def test_derivedname_crash_is_a_clean_refusal(tmp_path, monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "derived_drop", m)
     rc, _pin, out = run_main(tmp_path, monkeypatch)
     assert rc == 2 and not out.exists() and "could not be checked" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------------------------------------------- the whole chain (PR #66 review)
+def test_repair_keeps_site_moves_bound_to_the_final_sha(tmp_path, monkeypatch):
+    """--stable-tap-names + --displace-riders + --repair-rstnode in one run: the repair rewrites the plan after the tap freeze,
+    and tap_rebind still reads the name-kept site moves from the receipt that binds the FINAL bytes (the P7r case)."""
+    sch = stub_schema(False)
+    sch.tap_grid = lambda P, tn: ([(r.get("name"), r["xy"][0], r["xy"][1]) for r in P.types[tn]["clock"]["taps"]
+                                   if r.get("kind") != "core"] or list(BEFORE))
+    sch.type_tap_clear = lambda t: 8.64
+    monkeypatch.setitem(sys.modules, "schema", sch)
+    real = M.freeze_taps
+    monkeypatch.setattr(M, "freeze_taps", lambda *a, **k: real(*a, **{**k, "validate": False}))
+    dd = types.ModuleType("derived_drop")
+    dd.findings = lambda raw, pp, tree=None, classes=(), **k: ([] if (raw.get("_repaired") or not k.get("base"))
+                                                               else ["FAIL DERIVEDNAME T: stale"])
+    lr = types.ModuleType("landing_remap")
+
+    def remap_plan(old, new, *a, **k):
+        new["_repaired"] = True
+        return {"rstnodes": [], "rstnode_unresolved": []}
+    lr.remap_plan = remap_plan
+    monkeypatch.setitem(sys.modules, "derived_drop", dd)
+    monkeypatch.setitem(sys.modules, "landing_remap", lr)
+    pin = tmp_path / "plan.json"
+    pin.write_text(json.dumps(frozen_plan()))
+    out = tmp_path / "out.json"
+    rc = M.main([str(pin), str(out), "--type", "T", "--move", "A=0,-27", "--why", "t", "--stable-tap-names",
+                 "--displace-riders", "5.4,0", "--repair-rstnode"])
+    assert rc == 0
+    final = out.read_bytes()
+    assert json.loads(final).get("_repaired")
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["out_sha256"] == hashlib.sha256(final).hexdigest()
+    assert rcpt["report"]["derivedname"]["refused"] is False and "repair" in rcpt["report"]["derivedname"]
+    spec_ = importlib.util.spec_from_file_location("trb_chain", HERE / "tap_rebind.py")
+    TRB = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(TRB)
+    chain = TRB.receipt_chain(str(out))
+    assert chain, "receipt chain empty"
+    assert TRB.chain_site_moves(chain).get("T")
+
+
+def test_tree_is_exported_as_ot_repo_root(tmp_path, monkeypatch):
+    """--tree reaches every helper, also code that reads $OT_REPO_ROOT itself rather than taking the tree argument"""
+    seen = []
+    m = types.ModuleType("derived_drop")
+
+    def findings(raw, plan_path, tree=None, classes=(), **k):
+        seen.append((tree, os.environ.get("OT_REPO_ROOT")))
+        return []
+    m.findings = findings
+    monkeypatch.setitem(sys.modules, "derived_drop", m)
+    monkeypatch.setenv("OT_REPO_ROOT", "/elsewhere")
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    rc, _pin, _out = run_main(tmp_path, monkeypatch, ["--tree", str(tree)])
+    assert rc == 0 and seen and all(t == str(tree.resolve()) and e == str(tree.resolve()) for t, e in seen)

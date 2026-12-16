@@ -629,12 +629,17 @@ def main(argv=None):
                     help="on a DERIVEDNAME FAIL, run landing_remap's rstnode pass on the output (receipted) and judge again")
     ap.add_argument("--displace-riders", type=parse_offset, default=None, metavar="DX,DY",
                     help="shift rider-class points the NEW footprint covers by k x (DX, DY) to the nearest legal spot (receipted)")
-    ap.add_argument("--max-hop-um", type=float, default=405.0, help="REACH limit for every hop touching a displaced rider")
+    ap.add_argument("--max-hop-um", type=float, default=405.0,
+                    help="REACH limit for the hops this tool models around a displaced rider (station / raw-branch / collector "
+                         "relay neighbours); the collector tree itself is judged by collector_reach at its fixed 405 um rule")
     ap.add_argument("--max-unmodeled-shift-um", type=float, default=0.0,
                     help="largest shift of a displaced rider whose hops are not modelled (relay_sites, raw-branch end stages); 0 = refuse")
     ap.add_argument("--stable-tap-names", action="store_true",
                     help="freeze the pre-move tap names / sites as tap_mode explicit; covered taps keep their name and shift (receipted)")
     a = ap.parse_args(argv)
+    if a.tree:              # one tree for every helper: derived_drop / landing_remap code that reads $OT_REPO_ROOT itself sees --tree too
+        a.tree = str(Path(a.tree).resolve())
+        os.environ["OT_REPO_ROOT"] = a.tree
     out = Path(a.out)
     if out.exists() and not a.dry:
         print(f"REFUSED: {out} exists (never clobbers)", file=sys.stderr)
