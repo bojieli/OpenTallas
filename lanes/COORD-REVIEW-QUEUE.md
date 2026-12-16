@@ -172108,3 +172108,4 @@ hg_v3 T4 REBUILD (COORD go, not on epyc10):
   - Owed plan row NOT filed, given the result: leaf_resite move t72:u_lf.u_ve.u_m:0,86.4 t72:u_lf.u_vs:0,86.4.
   - Refused levers on record: gap court 64.8 (lane hop 450 > 405); lifting u_ve.u_s with the rest (668-bit S bus leafup_o0 stage-0 block at x 667.8-996.2 / y 31.6-417.4 lands under it, no legal spot within 200 um); lane column east +43.2 (lane_on_band). A 45 um court plan (647266a01e99c3cf) passes and is untried on disk.
   - t8 armA_m9live still running: 2D overflow 69,573 -> 47,473 -> 33,372 at iteration 6/10, still falling.
+- 2026-12-16 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 313 GB free
