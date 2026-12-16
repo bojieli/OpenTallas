@@ -504,7 +504,11 @@ def _append(path, header, lines):
 
 
 PUBLISH_INPUTS = ("RECORD-PICK-LEGACY.tsv", "COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
-                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv")   # R50-20: the strict-DRC total reads the marks and the export holds
+                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "DIE-OBLIGATION.tsv", "EXPORT-HOLD.tsv",   # R50-20: the strict-DRC total reads the marks and the export holds
+                  # PUBLISH-PATH-TRUTH 12-16: COORD asked for the ledger-row baseline to be committed so a reader can tell WHICH baseline a
+                  # number was gated on.  Committing it records the file; hashing it here records WHICH VERSION this particular run gated on,
+                  # in the run's own header, which is what the question actually asks.  `absent` until the first publish seeds it.
+                  hub_coord.FLOOR_FILE)
 
 
 def input_hashes(items, cache_path, lanes):

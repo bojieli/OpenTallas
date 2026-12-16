@@ -211,6 +211,55 @@ def test_missing_ledger_still_refuses_with_the_floor_disabled(tmp_path, monkeypa
         hub_coord.check_ledgers(hub)
 
 
+# --------------------------------- the baseline is a recorded input (COORD 12-16, decision 3)
+
+def test_floor_file_is_committed_with_the_other_count_inputs():
+    """COORD 12-16: a gate whose reference can be dropped by a routine hub sync restore is a gate that
+    quietly disarms.  "No record yet, nothing to compare" is a loud soft fail, but it is still a path
+    on which the collapse check stops existing without anyone choosing that -- so the baseline is
+    committed with the ledgers it guards."""
+    import count_inputs
+    assert "lanes/" + hub_coord.FLOOR_FILE in count_inputs.INPUTS, \
+        "the ledger-row baseline is not committed with the count inputs: %s" % (count_inputs.INPUTS,)
+
+
+def test_floor_file_is_hashed_into_the_published_header():
+    """committing records THAT a baseline exists; hashing it into the run's own inputs line records
+    WHICH baseline this number was gated on, which is the question a later reader actually asks"""
+    import stage1_tally
+    assert hub_coord.FLOOR_FILE in stage1_tally.PUBLISH_INPUTS, \
+        "the ledger-row baseline is not in the published inputs line: %s" % (stage1_tally.PUBLISH_INPUTS,)
+
+
+@pytest.mark.parametrize("module,attr", [("count_inputs", "INPUTS"), ("stage1_tally", "PUBLISH_INPUTS")])
+def test_floor_file_name_is_never_spelled_twice(module, attr):
+    """the name comes from hub_coord.FLOOR_FILE, never a copied string literal: a second spelling is
+    how the writer and the reader of a ledger drift apart one rename later"""
+    src = (HERE / (module + ".py")).read_text()
+    assert '"%s"' % hub_coord.FLOOR_FILE not in src and "'%s'" % hub_coord.FLOOR_FILE not in src, \
+        "%s hard-codes %r instead of using hub_coord.FLOOR_FILE" % (module, hub_coord.FLOOR_FILE)
+    assert "hub_coord.FLOOR_FILE" in src, "%s does not take the name from the constant" % module
+
+
+def test_the_committed_baseline_is_the_one_the_run_checked(tmp_path, monkeypatch):
+    """ordering contract: check_ledgers reads the baseline, record_rows rewrites it afterwards, so the
+    copy a run gates on is the copy that was on disk when the run started -- not the one it leaves"""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    lanes = hub / "lanes"
+    _fill(lanes, rows=1000)
+    hub_coord.record_rows(hub)
+    gated_on = (lanes / hub_coord.FLOOR_FILE).read_bytes()
+    _fill(lanes, rows=1200, skip=())                           # ledgers grow between runs
+    for n in hub_coord.REQUIRED_LEDGERS:
+        (lanes / n).write_text("".join("r%d\n" % i for i in range(1200)))
+    assert hub_coord.check_ledgers(hub) == []                  # checked against the OLD baseline
+    assert (lanes / hub_coord.FLOOR_FILE).read_bytes() == gated_on, "check_ledgers must not rewrite it"
+    hub_coord.record_rows(hub)                                 # only now does the baseline move
+    assert (lanes / hub_coord.FLOOR_FILE).read_bytes() != gated_on
+    assert json.loads((lanes / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"] == 1200
+
+
 # ------------------------------------------------- actionable refusals (COORD 12-16, decision 2)
 
 def _trigger(kind, tmp_path, monkeypatch):
