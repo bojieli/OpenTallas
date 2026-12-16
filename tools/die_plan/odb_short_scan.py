@@ -455,6 +455,46 @@ def die_pad_hits(S, pads, layers=("M8", "M9", "M10", "M11")):
     return got
 
 
+def die_pads_bad(dp):
+    """DIE-PADS-UNCHECKED 12-16 (issue #115): -> why this die_pads record is not a clean pad result, or None.
+
+    Clean requires that the scan LOOKED: checked, pad sites found, and shapes examined -- then no hits.  pg_hits == 0 on its own never
+    means clean, because an all-zero record is what "nothing to check" also produces.  shapes_checked is compared to 0 rather than tested
+    for truth: a record from a scanner predating the field has it ABSENT and probably did look, so absent is not zero."""
+    if dp is None:
+        return None                     # no pad record at all is not a pad failure; the caller decides whether one was required
+    if dp.get("pg_hits") or dp.get("tap_hits"):
+        return "foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp.get("pg_hits") or 0, dp.get("tap_hits") or 0)
+    if dp.get("checked") is False:
+        return "the pad scan examined no pad site (%s)" % (dp.get("reason") or "unchecked")
+    if not dp.get("pg_pads") or not dp.get("tap_pads"):
+        return "no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads"))
+    if dp.get("shapes_checked") == 0:
+        return "no upper-layer shape was examined: the pad scan looked nowhere"
+    return None
+
+
+def die_pads_record(S):
+    """DIE-PADS-UNCHECKED 12-16 (issue #115): the die_pads record for a scanned block, which SAYS WHETHER IT LOOKED.
+
+    Until 12-16 an all-zero record was written whenever the block yielded no pad site, and it was byte-indistinguishable from a real clean
+    scan to any reader looking at pg_hits -- "nothing to check" read as "nothing wrong".  That matters because the pad scan is the acceptance
+    test for die-bay reservation rebuilds, and reserving bays changes what die_pads_of() returns: exactly the case that produced the zeros.
+    `checked` is False when nothing was examined, and `reason` then distinguishes the two ways that happens.  A reader must require
+    checked AND pg_pads AND tap_pads AND shapes_checked before reading pg_hits == 0 as clean."""
+    pads = getattr(S, "die_pads", None)
+    got = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0,
+                                                  pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
+    got["checked"] = bool(pads)
+    if not pads:
+        got["reason"] = ("die pad collection did not run (OT_DIE_PADS was not 1 when this block was scanned): no pad site was examined"
+                         if pads is None else
+                         "this block yielded no die PG or tap pad site: no pad site was examined")
+    got["tap_unpadded_terms"] = sorted(set(getattr(S, "die_pads_unpadded", None) or ()))
+    got["tap_edge_terms"] = sorted(set(getattr(S, "die_pads_edge", None) or ()))
+    return got
+
+
 def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
@@ -1055,10 +1095,7 @@ def main(argv):
     if a.macro_only:
         rep["mode"] = "macro-only"
     if a.die_pads:
-        pads = getattr(S, "die_pads", None)
-        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
-        stats["die_pads"]["tap_unpadded_terms"] = sorted(set(getattr(S, "die_pads_unpadded", None) or ()))
-        stats["die_pads"]["tap_edge_terms"] = sorted(set(getattr(S, "die_pads_edge", None) or ()))
+        stats["die_pads"] = die_pads_record(S)
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     pin_line, pin_bad = pin_count_verdict(stats, expected_pins(a.expect_pins, a.pins_json)) if "block_pins" in stats else (None, None)
     if pin_line:
@@ -1093,7 +1130,12 @@ def main(argv):
     if dp is not None:
         print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads, %d upper-layer shapes checked, %d of the tap net itself excluded; foreign metal inside: %d / %d"
               % (name, dp["pg_pads"], dp["tap_pads"], dp["shapes_checked"], dp["own_net_excluded"], dp["pg_hits"], dp["tap_hits"]), flush=True)
-    pad_bad = dp is not None and (dp["pg_hits"] or dp["tap_hits"] or not dp["pg_pads"] or not dp["tap_pads"])
+        if not dp.get("checked"):
+            print("ODB_SHORT_SCAN DIE-PADS-UNCHECKED %s: %s; this is NOT a clean pad result"
+                  % (name, dp.get("reason") or "no pad site was examined"), flush=True)
+    # A pad record is clean only when it looked: sites AND shapes examined, then no hits.  shapes_checked joins the gate because pads
+    # with zero upper-layer shapes examined is also "looked nowhere" (issue #115); pg_hits == 0 alone never means clean.
+    pad_bad = die_pads_bad(dp)
     return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or pad_bad) else 0
 
 
