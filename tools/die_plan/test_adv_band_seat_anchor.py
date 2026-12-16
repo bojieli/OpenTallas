@@ -86,6 +86,31 @@ def test_plan_with_no_hardened_children_fails_on_zero():
     assert any("no hardened landing band could be examined" in x for x in out)
 
 
+def test_both_families_conventions_pass():
+    """Two conventions exist and the check must assume neither.
+
+    KV-PV-REBUILD measured the C5 base on records neither lane had touched: of 200 hardened PV
+    bands, 170 are rect == origin_um + outline_um EXACTLY, with the 0.012 um track offset
+    excluded; of 134 hardened hg bands, 39 are that same exact form and 65 are a same-size strip
+    abutting the footprint (macro width or height plus the 0.528-0.552 um track gap), the side
+    varying with the entry face. A checker that demanded rect == footprint would flag the 65 sound
+    abutting hg records; one that demanded abutment would flag the 170 sound exact PV ones.
+    Same-size-and-within-1-um-of-touching accepts both: an exact record overlaps its footprint, so
+    its gap is 0.
+    """
+    pv = {"outline_um": [1000.0, 1000.0],
+          "hard_cores": [{"inst": "cl_i_vport_E_N_vo_d1", "orient": "R0",
+                          "origin_um": [100.0, 200.0], "outline_um": [50.0, 80.0],
+                          "track_offset_um": [0.012, 0.012]}],
+          "clock": {"landing_contract": {"bands": {
+              "i_vport_E_N_vo_d1": {"width": 48, "rect_um": [100.0, 200.0, 150.0, 280.0]}}}}}
+    out = A.findings({"partition_types": {"kv3_pv_v4n": pv}}, "p.json")
+    assert out == [], out                                   # exact form: gap 0, nothing flagged
+    # and the abutting form, from the same plan, is accepted by the same test
+    out = A.findings(plan(), "p.json")
+    assert not any("i_slg_Q_N_krsp" in x or "u_ctl_qo" in x for x in out)
+
+
 def test_registered_report_only():
     import plan_advisory
     assert ("BAND-SEAT-ANCHOR", "adv_band_seat_anchor") in plan_advisory.CHECKS

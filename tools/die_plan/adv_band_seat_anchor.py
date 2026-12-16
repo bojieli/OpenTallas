@@ -23,6 +23,20 @@ Unlike the pin-to-band hop, this test has no tolerance to argue about: the band 
 two records of one object, so same size (to SIZE_TOL_UM) and abutting (to ABUT_TOL_UM) is the whole
 of it.  Both tolerances come from the 1.08 um placement grid, and every sound record passes while
 every broken one misses by 160 um or more.
+
+TWO CONVENTIONS, AND THIS TEST ASSUMES NEITHER (KV-PV-REBUILD measured the C5 base, 12-16): of 200
+hardened PV bands 170 record the rect as `origin_um + outline_um` EXACTLY, with the 0.012 um track
+offset excluded; of 134 hardened hg bands 39 are that same exact form and 65 are the abutting
+strip.  A check that demanded `rect == footprint` would flag the 65 sound abutting records, and one
+that demanded abutment would flag the 170 sound exact ones.  Same size and within ABUT_TOL_UM of
+touching accepts both, because an exact record overlaps its footprint and so has gap 0.
+
+Note the abutment is EMERGENT, not written: `hard_ring_seat.py:439` is the only place a band ever
+gets its `hard_core` field, and `hard_ring_seat.seat()` places the MACRO at "least shift from the
+band centre on the lattice", leaving `rect_um` untouched.  No function writes a band beside a
+macro, so a drifted record cannot be repaired by re-deriving the rect from a generator -- and
+re-seating the macro instead is not a repair either, because `_seat_pass` appends a name-keyed
+`clock.taps` row (`core_tap_row`) and name-keyed records follow tap names.
 """
 
 SIZE_TOL_UM = 0.5
