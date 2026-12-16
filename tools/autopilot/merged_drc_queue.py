@@ -363,7 +363,7 @@ def tool_src(name):
 
 def tool_files():
     """repo-relative (under tools/) files of one runner copy: the queue, its gate and every tool run_one ships"""
-    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + [
+    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py", "fleet/ot-fleet-hold"] + [
         "../physical/common_flow/%s/%s" % (t.split(".")[0], t) if t.startswith("stack1") else "die_plan/" + t for t in TOOLS]
 
 

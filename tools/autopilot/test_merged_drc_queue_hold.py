@@ -49,6 +49,10 @@ def test_a_failed_staging_still_releases_the_hold(monkeypatch):
     assert released == ["H"]
 
 
+def test_runner_copy_fetches_the_hold_tool():
+    assert "fleet/ot-fleet-hold" in Q.tool_files()                                # the cron copy (~/bin/ot-merged-drc) has no rt/current next to it
+
+
 def test_stage_hold_names_every_staged_path_and_waits_for_the_host_list(monkeypatch):
     seen = []
     answers = iter(["", "", "held\n"])
