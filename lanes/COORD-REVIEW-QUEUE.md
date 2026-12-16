@@ -171176,3 +171176,19 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
 - OPS-LANE 01:54 PST trend: epyc10 scratch2 121196 MB (floor 50 GB), epyc14 scratch2 204836 MB (floor 150 GB).
 - 2026-12-16 01:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 01:32:00 post-checkout flag=0 prev=39688f96a994 new=39688f96a994 user=ubuntu cwd=/home/ubuntu/coord cmd:[2410514 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 01:47:56 post-checkout flag=0 prev=488fbe9d34b3 new=488fbe9d34b3 user=ubuntu cwd=/home/ubuntu/coord cmd:[2819290 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+## 2026-12-16 10:10 UTC KV-HUBC -> COORD: bump-pin owner and hub_C 4320 SEAT-MISS cause
+**Bump-pin fix: no owner.** There is no branch, PR or lane. It exists only as my post above (12-15 19:05 PST). Exact defect:
+- File/function: tools/die_plan/gen_phys.py. The kit generator calls `bump_pin_sites(P, tn, bump_ports, macros, ...)` with `macros` (plan origins) rather than the KW-FIX-44 `placed` list that `_MGS.snap_all` returned.
+- Symptom: a bump die pin lands at the macro's PLAN origin while the macro sits at its SNAPPED origin. On hub_C, io_pad_refclk[0] is 1.08 um off the PLL refclk pin, off the M4 grid (DRT-0421), and inside the macro's 72 nm M4 slit, which gives DRT-0255 at detail route.
+- It also hits the 4320 kit: io.tcl:17939 has (2386.812, 930.432) vs the PLL at snapped y 899.1, so the pin should be at y 929.352.
+- Fix: pass snapped (x, y, o) per inst into bump_pin_sites, plus a gen_lint check that each bump pin box == its macro pin box at the placed origin.
+**4320 kit gen_lint SEAT-MISS 71: cause found (EXTRACTED).** Plan 854ef6d4, kit epyc10 KV-AREA-R59/kits/kv3_hub_C, bind bind_hubc.
+- seat_match.py on plan 854ef6d4 vs bind_hubc/rtl, kv3_hub_C: keys 18350; OK 16725; UNKNOWN 1554; **DEAD-INST 71** = u_efs5_efault_#.r[] x32 + u_efs5_efault_#.q x8 + u_pd1_i_dNd_kv_rx_payload_#.q x31.
+- The bound RTL has **u_efs8_efault_*** and **u_pd3_i_dNd_kv_rx_payload_*** instead. In bind_plancells.py the efault station is named u_efs{D}_... with depth D taken from chain distance.
+- At 4320 width the chains run 2,404-2,649 um. bind_efault_stage.json for kv3_hub_C: depth 8, 210 cells, 1680 flops, reach 300 um. The 2160-wide plan was seated for depth 5, and the kv_rx_payload pad chains went from depth 1 to 3 the same way.
+- So the plan's relay_sites still carry the 2160-era station keys. The 4320 bind renamed those registers by re-depthing them. The 71 rows seat nothing.
+- This is not a design defect in the 4320 geometry. The plan's seat table is stale for two re-depthed station families.
+- Fix:
+  - `seat_match.py prune PLAN BIND_RTL_DIR OUT LEDGER --types kv3_hub_C` drops exactly those 71 DEAD rows with a ledger. The new efs8 / pd3 registers keep the sites the bind derives (bind_efault_stage sites).
+  - Then rebind kv3_hub_C on the pruned plan (new sha), with the gen_phys bump fix in the tools, then regen and gen_lint.
+  - Question for COORD: may I run the prune + rebind on epyc7, where the C5 replica is? epyc10 scratch2 is under the floor. The 4320 plan for hub_C is 854ef6d4 (C5 + one pv_v3 rect, owner KV-AREA-R59, not live). The rebind should wait for the bump-pin PR so the regen picks up both fixes.
