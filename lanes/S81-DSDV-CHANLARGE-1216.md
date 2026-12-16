@@ -726,6 +726,33 @@ strip roughly in proportion, the cause is not approach width but the face's own 
 reaches. **That is the first falsifiable prediction this investigation has produced, and it is testable on their unit
 before this lane's arms finish.**
 
+### FINALS, 12-16 -- both arms REFUSED; the saturation result holds on final data
+
+Final `5_1_grt.log` (not `.tmp`), and final `congestion.rpt`. Record counts checked first: A H 5,429 / V 1,093,
+B H 5,860 / V 1,216 -- both under the cap on both axes, so the (c) shares below are valid. face_band `ac107b0efc443eeb`.
+
+| | **arm A** (10.776 um) | **arm B** (19.416 um) | B vs A |
+|---|---|---|---|
+| **(a) GRT final-table Total Congestion** | **11,278** | **12,704** | **+12.6%** |
+| run outcome | `OT_GRT_RESID_REFUSE` / `GRT-0116` | `OT_GRT_RESID_REFUSE` / `GRT-0116` | both refused |
+| (c) total H / V | 9,885 / 1,393 | 11,096 / 1,608 | +12.3% / +15.4% |
+| (c) WEST face H | 3,100 over 1,663 (**31.4%**) | 3,441 over 1,762 (**31.0%**) | share flat |
+| (c) NORTH face V | 213 (15.3%) | 277 (17.2%) | |
+| (c) street above u_xr H | 88 (**0.9%**) | 96 (**0.9%**) | |
+
+On this unit (a) and (b) are the same number per run (`OT_GRT_RESID_REFUSE total overflow` = final-table total).
+
+**Gate is (a) below 1000: A is ~11x over, B ~13x over. Neither arm counts and neither unblocks a sibling.**
+
+**What the finals establish.** The wider arm is worse on every absolute, the west-face share is flat at ~31%, and
+the widened street carries 0.9% of die H in both. Ten congestion-removal iterations cut arm A's (c) H by 36% while the
+west-face share rose (30.9% -> 31.4%): removal cleared everything except the face. Same sign as the mid-run snapshot
+and as routecut (A 974 < B 1052). The residual sits on u_xr's west face, cut 1, outside this lane's charter.
+**Recommendation: stop widening this street. The next lever must act in x at u_xr's west face (port wiring / pin
+access), which belongs to the cut-1 owner, not to CHANLARGE.**
+
+**Not established:** whether either arm beat the un-widened design -- no valid (a) baseline exists for this unit.
+
 ### ARM A vs ARM B -- THE LEVER SATURATES
 
 Like-for-like: both `congestion-5.rpt` (same `-congestion_report_iter_step 5`, so the same iteration snapshot), same
