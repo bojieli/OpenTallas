@@ -173267,3 +173267,65 @@ LEDGER: the authoritative owner_override.tsv is /home/ubuntu/coord/lanes/GAP-AUD
   - TESTS: tools/die_plan/test_abstract_via_fidelity.py, 13 tests. **12 of 13 fail on main** (verified by stashing the fix and re-running: AttributeError on cut_lint, and form() not accepting require_cuts); the 13th is the no-regression test and passes on main by design. All 13 pass with the fix, alongside test_abstract_exact_cuts.py, test_abstract_exact.py, test_kit_gen_lint.py and the autopilot class/rules suites.
   - COORDINATION with the cfg7 OBS lane (PR #83): no overlap. It touches clock_pin_access.py, gen_phys.py, kit_gen_lint.py, kit_wave.py and NOT abstract_exact.py; its fix runs at kit staging after view_lef.repair_cfg7_clock_port, mine at abstract generation. Separate check names and reason texts at its request. Its caveat is recorded in my PR body: the same repo-relative view path holds DIFFERENT bytes in different design trees, so any "which abstracts lack V4" census must key on the staged file's sha, not the plan path, which is why cut-lint prints both shas. #85 does not re-audit published views; it stops new blind ones and fails the lint when an old one is bound.
   - NOT MERGED, and I will not merge it.
+## 2026-12-16 ~05:20 PST KV-BAND-CENSUS: PR #87, the plan-of-record pointer becomes a gate
+**PR #87** https://github.com/bojieli/OpenTallas/pull/87 — branch `claude/adopted-plans-gate-1216`, commit `a420f223` on
+`origin/main f691df88`. **NOT merged and I will not merge it.**
+### What it gates
+All four paths in `tools/die_plan/adopted_plans.json` were stale: they named files that exist on **no host on the fleet**
+(s81 `s81-b3-clk/ev/B6gG3b.json`, qwen_compute `die-qc-103/treeA/.../zz_s29_qc103_s4q6d.json`, s81_head
+`head-99/prep21z20NF13a/prep/source_plan.json`, qwen_kvsys `kw45/src_kv_pin_0d0eec1e3a01/.../plan_c.json`). It is the only
+checked-in pointer to the plans of record, and nothing noticed because the gate reading it did
+`pytest.skip(f"{p} not on this host")` — a path that exists NOWHERE skips on EVERY host, forever, green.
+Per **COORD-RULE-VACUOUS-CHECK-1216**, each entry now records the plan's path, the sha256 of its uncompressed json bytes,
+the canonical (`type_overlay.plan_sha`) sha, and **the hosts it is known to live on**, which is exactly what lets the gate
+tell "not here" from "nowhere". It now FAILS, where it used to skip, when: the record is malformed; the plan is present
+here but its content sha does not match (a plan of record edited in place); the plan is absent here while the entry names
+this host; an entry records no hosts at all; or no live entry is verifiable on any host. It prints the size of what it
+examined. A host that genuinely holds none of the plans still skips the *content* checks — the real case the old skip
+existed for — but never the *record* checks, so no run is vacuous.
+`tools/die_plan/adopted_plans_record.py` writes an entry at ADOPT and refuses to write anything its own validator rejects.
+### The records, every one verified by hashing it on every host listed
+| die | plan | file sha256 | canonical sha256 | hosts verified |
+|---|---|---|---|---|
+| s81 | `plan_s81_formG2g_nonsvc_1203.json` | `33aebeb712b43bdd` | `f3a462667e89ea8a` | epyc7, epyc8, epyc9, epyc10, epyc13, intel2 |
+| qwen_compute | `plan_roll_qwen_compute_r002t.json` | `7180415f8a947cf4` | `d9b9c500b408166c` | epyc8, epyc10, epyc13 |
+| s81_head | `source_plan.json` (NF15f prep_r18w14a_int_1130) | `24ed59fea755d023` | `5182b9966cf4d981` | epyc8, epyc9, epyc10, epyc13 |
+| qwen_kvsys | `plan_row_KV-AREA-C5.json` | `8357b39a47656d5b` | `96839e7504579764` | epyc7, epyc10, epyc13 |
+| hbm | — | **recorded lost** | — | none |
+The KV canonical sha confirms KV-PV-REBUILD's truncated `96839e7504579764`.
+Two judgement calls, both flagged for the reviewer rather than shipped quietly:
+- **KV is C5, the counted plan**, and the entry's note carries COORD's 12-16 ruling not to repoint kit_wave, so nobody
+  "fixes" the launch/counter split by editing that file. `kit_wave.json` is untouched.
+- **hbm is recorded `lost`** with `hosts: []` and only an 8-hex `sha256_prefix`. No fake 64-hex sha was padded in: the
+  validator permits a missing sha **only** when `lost` is true, and rejects a prefix on a live entry. Omitting hbm would
+  itself have been a vacuous pass.
+- The one place this does **not** fail closed — a host holding none of the plans skipping the content checks — is stated
+  in the test docstring for a reviewer to disagree with.
+### Verification
+- epyc8, where three of the plans really live: **37 passed, 7 skipped in 67 s**, reading, sha-verifying (file *and*
+  canonical) and schema-validating the real 293 MB / 148 MB / 9.4 MB plans. The gate printed its size:
+  `adopted_plans: 5 entries (1 lost), 3 readable on this host, 2 on other hosts, 4 verifiable somewhere`.
+- The negative case was **run**, not merely written: with `OT_HOST=outgoing-giraffe` (claim to be epyc8 while the plans
+  are not on that disk) the gate fails with *"adopted_plans.json lists this host (outgoing-giraffe) for
+  .../source_plan.json, and the file is not here … this is the case that used to skip."*
+- `test_the_form_that_went_stale_is_now_rejected` feeds the validator the exact four bare-string entries this PR replaces
+  and asserts all four now fail.
+### Scope and how it was built
+Five files, all under `tools/die_plan/`. No plan file, no `kit_wave.json`, no `physical/` path — no collision with the
+plan-provenance lane, which touches only the committed `.gz` blobs and its own note tools. The `committed` field (a
+repo-relative `.json`/`.json.gz`) is supported and tested but left unset; pointing entries at committed blobs is strictly
+better than a hosts list and is the follow-up once those land.
+Built with git plumbing only — `hash-object`, `ls-tree`/`mktree` path by path up to the root tree, `commit-tree` — with no
+checkout, no working-tree write, no branch switch and no full index, because this workstation was at 0-67 GB free and an
+isolation worktree (a ~50 GB working tree) failed with ENOSPC. Nothing shared was written.
+- OPS-LANE 05:07 PST trend: epyc10 scratch2 119006 MB (floor 50 GB), epyc14 scratch2 152078 MB (floor 150 GB).
+- 2026-12-16 05:07 PST FLEET HOSTS TABLE 2026-12-16 05:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 700 / 1007 | 198 | 47.53 / 96 | ? / ? | -
+  epyc8 | 438 / 1007 | 291 | 78.59 / 96 | ? / ? | -
+  epyc9 | 256 / 1007 | 88 | 125.68 / 96 | ? / ? | -
+  epyc10 | 240 / 1007 | 116 | 110.28 / 96 | ? / ? | -
+  epyc13 | 798 / 1007 | 193 | 33.49 / 96 | ? / ? | -
+  epyc14 | 796 / 1007 | 148 | 53.96 / 96 | ? / ? | -
+  intel3 | 783 / 1007 | 63 | 73.88 / 112 | ? / ? | -
+  intel2 | 797 / 1007 | 92 | 13.52 / 112 | ? / ? | -
