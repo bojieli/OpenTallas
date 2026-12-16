@@ -170114,3 +170114,13 @@ intel3: ok
   Waiting for KV-PV-REBUILD's branch head to open it.
 - OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 2.452873340 s
 - 2026-12-16 00:05 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 66 GB, load 373.90 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 00:06 PST FLEET HOSTS TABLE 2026-12-16 00:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 596 / 1007 | 297 | 126.88 / 96 | ? / ? | -
+  epyc8 | 374 / 1007 | 96 | 101.90 / 96 | ? / ? | -
+  epyc9 | 205 / 1007 | 96 | 260.07 / 96 | ? / ? | -
+  epyc10 | 253 / 1007 | 120 | 178.37 / 96 | ? / ? | -
+  epyc13 | 704 / 1007 | 294 | 36.95 / 96 | ? / ? | -
+  epyc14 | 983 / 1007 | 84 | 1.95 / 96 | ? / ? | -
+  intel3 | 71 / 1007 | 66 | 373.90 / 112 | ? / ? | MEM<100GB
+  intel2 | 786 / 1007 | 145 | 21.25 / 112 | ? / ? | -
