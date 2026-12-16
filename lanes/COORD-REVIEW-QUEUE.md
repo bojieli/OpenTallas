@@ -183065,3 +183065,6 @@ one.
   2026-12-16 09:16:15 post-checkout flag=0 prev=b47c72e58166 new=b47c72e58166 user=ubuntu cwd=/home/ubuntu/coord cmd:[2382163 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 09:32:00 post-checkout flag=0 prev=4ef14ed82b55 new=4ef14ed82b55 user=ubuntu cwd=/home/ubuntu/coord cmd:[2805062 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - OPS-LANE 09:55 PST trend: epyc10 scratch2 55047 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
+- 2026-12-16 09:57 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_ctl__cla4f6f12f FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_ctl__cla4f6f12f/attempt_8/gen/sle_ctl__cla4f6f12f
+- OPS-LANE 09:57 PST trend: intel3 scratch2 645518 MB.
+- 2026-12-16 09:57 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.97 avg60=3.47; load 21.74
