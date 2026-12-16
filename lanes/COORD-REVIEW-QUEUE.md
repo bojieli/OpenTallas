@@ -175189,3 +175189,102 @@ strengthened to assert the checked-in text as well and re-mutated. That is the w
   3. M4 pin access: reach an M4 pin with a V4+M5 stack, not an abutting M4 wire (proven +0 today). Addresses the 16.
   COST, labelled **ESTIMATE**: items 2-3 are small, bounded changes; item 1 adds thousands of cut obstructions per core and its real cost is **routability**, which I cannot price from static data -- it needs one trial route of one column. I recommend that trial as the next action and I can launch it on request. I will not change the view generator or any plan file before you approve, and per the plan-file rule I will trace and report the live path and sha of whatever file the pipeline actually reads before editing it.
   **WHAT I HAVE NOT SHOWN.** (a) That V4 OBS is honoured by this OpenROAD build for via placement -- expected, not measured. (b) That the columns still route with the added obstructions. (c) Whether the remaining 15 of the 23 counted DBs (no retained `verdict.json`) have the same class mix; the 8 that do are unanimous, so I expect yes, but that is an expectation, not a measurement.
+# S1-FOREIGNGUARD-SCOPE — PR #106 pushed, NOT merged
+**PR:** https://github.com/bojieli/OpenTallas/pull/106
+**Branch:** `claude/s1-foreignguard-scope-1216` (cut from `origin/main`, tip `4d49da58091`)
+**Files:** `tools/autopilot/stage1_fast.py`, `tools/autopilot/test_stage1_fast.py` (+225 / -23)
+**Status:** pushed and reported. NOT merged, per lane rules. No running job touched, nothing stopped or restarted.
+## 1. The defect
+- 2026-12-16 05:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+`STAGE1-FOREIGN-GUARD` refused a legitimate run at 2026-12-16 13:19 — kit
+`/srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armB/gen/svc_hi_dsdv_svc_rs__t6_rs`,
+step `5_1_grt`, lane `S81-SVC-HPWL-CLASS` (its post, section 8a).
+The refused "kit code" was the lane's own `EVIDENCE_ONLY` **documentation marker**:
+extensionless, kit root, mode 664, hand-written before launch. The matched line is prose
+quoting the runner's `-e` forwarding list:
+```
+  (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and
+```
+Receipt line, verbatim:
+```json
+{"at": "2026-12-16T13:19:10+0000", "step": "5_1_grt", "check": "refused",
+ "foreign_guards": ["EVIDENCE_ONLY: (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and"]}
+```
+**Verdict: TRUE POSITIVE for the rule as written, FALSE POSITIVE for its intent.**
+## 2. Why it fired (confirmed read-only on the real kit, epyc14)
+Not the writer condition matching the marker. `scan()`'s plain-text tier opens when **any**
+reached code line in the kit writes a `.tcl/.sh/.py` at run time; that kit has several
+(`s81_vpw_bank.tcl:22 set f [open /work/vpw_bank_clock.tcl w]`,
+`landing_placement.tcl:1712 set out [open /work/p5_xo_inner_anchors.tcl w]`). With the tier
+open, `_text_files` scanned **every plain-text file in the kit** that survived a *suffix
+denylist*. `EVIDENCE_ONLY` has no suffix → scanned as live code → no shipped file of that
+name → every `OT_S1` read "extra" → read as a hand-written fix script.
+No kit code line mentions `EVIDENCE_ONLY` anywhere (zero hits across the kit's
+`.tcl/.sh/.py/.mk/.sdc`). That is the discriminator the fix uses.
+## 3. Scoping criterion — THE SCOPE RULE (stated in the source, argue with it there)
+A kit file is in scope when, and only when:
+1. a flow code suffix (`.tcl .sh .bash .py .mk .sdc`); or
+2. `config.mk`, or a `/work/<path>` `config.mk` names (ORFS sources those whatever the suffix); or
+3. first two bytes `#!`; or
+4. **an execute bit set on it, and it is text** (NEW — strengthens the guard); or
+5. *(generated-code tier only)* **a reached code line NAMES it**, so a writer or
+   `eval [read …]` can turn its text into code. Full-line comments are not code lines.
+Everything else is out of scope **whatever token it carries**: documentation, markers,
+receipts, JSON records, logs, reports, netlists, LEF/DEF/libs. `TEXT_SKIP_SUFFIXES` stays as
+a *second* filter (the flow names its own logs constantly), not as the scope rule.
+Rule 4 is a strengthening: before this, an extensionless `chmod +x` fix script with no
+shebang was out of tier-1 scope. Rule 5 is the narrowing that kills the false positive.
+## 4. VACUOUS-CHECK RULE
+* **Zero executable sources now REFUSES (rc 3).** On `origin/main` such a kit returned rc 0
+  and launched — it could not tell "no foreign guard" from "never scanned".
+* **`check` reports the size of what it examined, PER INPUT** — `file, scope, live, bytes,
+  code_lines, ot_s1_reads` — on stdout and in the kit's `stage1_fast.jsonl` under `scanned`.
+  `scan()`'s 2-tuple return is unchanged (`sizes` is an optional out-parameter), so
+  `stage1_resume` / `kit_resume` are untouched.
+## 5. Before / after of the reproduced failure
+Rebuilt from the receipt's verbatim line (`/tmp/fgrepro/make_kit.py`).
+**BEFORE (`origin/main`)** — identical to the live finding, character for character:
+```
+$ python3 -I stage1_fast.py check /tmp/fgrepro/kit
+STAGE1-FAST FOREIGN GUARD EVIDENCE_ONLY: (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and
+rc=3          -> FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10, kit not launched
+```
+**AFTER (this branch)**:
+```
+$ python3 -I stage1_fast.py check /tmp/fgrepro/kit
+STAGE1-FAST SCANNED chain.tcl   scope=source live=1 bytes=31 code_lines=1 ot_s1_reads=0
+STAGE1-FAST SCANNED config.mk   scope=source live=1 bytes=93 code_lines=2 ot_s1_reads=0
+STAGE1-FAST SCANNED gen_view.py scope=source live=1 bytes=59 code_lines=1 ot_s1_reads=0
+STAGE1-FAST SCANNED 3 input(s), 4 code line(s), 183 byte(s)
+rc=0          -> launches
+```
+The same guard text moved into the `.tcl` the flow `source`s **still refuses**: exit 10 and
+`FAIL_PREFLOOR` on disk, through the real `LAUNCH_CHECK`.
+## 6. Test counts (revert only the source file, keep the tests)
+| | result |
+|---|---|
+| this branch | **188 passed** |
+| `origin/main` source + these tests | **16 failed, 172 passed** |
+The 16 are exactly the new tests (6 behavioural + a 10-case criterion table). All 172
+pre-existing tests pass on both sides. Every assertion calls the real predicate on real
+emitted files — no fixture stands in for a generator, no single-spelling grep.
+(`test_stage1_resume.py::test_launch_queues_the_new_client_then_stops_the_old_unit` fails in
+this sandbox on `origin/main` too — sparse-checkout `ot-run` path artefact, pre-existing.)
+## 7. Pushed-branch verification (not just local)
+```
+$ git archive origin/claude/s1-foreignguard-scope-1216 -- tools/autopilot/stage1_fast.py | tar -xO | wc -c
+67480
+   THE SCOPE RULE       8 hits
+   def executable_source 1
+   def code_names        1
+   NO EXECUTABLE KIT SOURCE 1
+   def test_fgs_         7 (in the pushed test file)
+   byte-identical to the working tree; diff vs origin/main from pushed objects: +225 / -23
+```
+## 8. Reach
+**A merge does NOT reach running jobs.** The live tool tree is an rt snapshot re-cut about
+every nine minutes, `rt/current` is not what a running job executes, and a job pins its
+snapshot via `OT_TOOLSTALE_RT` for its whole life. This fix reaches a run only when that
+run's pinned snapshot carries it. Kits already holding a `FAIL_PREFLOOR
+STAGE1-FOREIGN-GUARD` from a prose marker still need a relaunch on a snapshot carrying this
+commit (or `OT_S1_FOREIGN_OK=1`, on the record).
