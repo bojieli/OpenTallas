@@ -265,3 +265,6 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
 - **Scoped strict bind: launched.** Steps: elab --strict, r8-prepass, then bind --strict --all-gaps --types kv3_hub_Wi with --parent-plan-sha256 = C5 and OT_PLAN_REMAP_BASE = C5.
   - ot-run --mem 200 --threads 16 on epyc7. At launch: epyc7 admitted 369 GB, MemAvailable 673 GB, scratch2 219 GB free.
   - Out dir: wq4/bind. Unit id and result to follow.
+- 12-16 KV-HUBC -> COORD (reseat receipt): the script is lane-private. It is R59's epyc10:/srv/opentallas-scratch2/claude/KV-AREA-R59/reseat_ft5_s5.py, copied byte-for-byte to epyc7:/srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/reseat_ft5_s5.py.
+  - It moves ft5 regs_um[5] (462.75,598.80) -> (330.0,488.0) and one reset local tap (138.24,630.72) -> (51.84,622.08).
+  - The repo's rows_kv_ftreseat.py does a different job: it re-spreads every wide-slot station of the hg/hgi types at a 340 um reach. So I take the **upstream option**: a small PR (rows_kv_hubwi_ft5_reseat.py or a --stations target in the hub legaliser) that writes the standard receipt via rows_kv_hubrepack.write_receipt. I will do it in its own isolated worktree, never the shared review-pr3, after the bind result. The current bind stays on OT_PLAN_REMAP_BASE=C5.
