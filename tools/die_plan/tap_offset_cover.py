@@ -166,12 +166,53 @@ def rekey(braw, raw, plan_path, base_path, types, shifts, exact_um=1.0):
     return rep, extra
 
 
-def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results=None, extra_known=None):
+REBIND_TOL_UM = 0.1
+
+
+def rebind_warnings(tn, sites, base, tab, miss, tol=REBIND_TOL_UM):
+    """TAPOFF-REBIND (KV-PV-REBUILD 12-15, kv3_pv_v4ne): a per-port row is keyed by tap NAME.  When a plan edit renumbers the taps, a
+    name that existed in the BASE at another site is a different physical tap: a row fill ADDS for it is estimated for a name whose
+    old records (export sources, landings) mean another tap, and a row that is KEPT for it was measured at the old site.  Both are
+    listed (WARN, the fill still runs); plan_gate_pre TAPREBIND is the gate.  -> (dict(added=[...], kept=[...]) or None, [lines])"""
+    moved = {}
+    for p, (x, y) in sites.items():
+        if p in base:
+            bx, by = base[p]
+            d = ((x - bx) ** 2 + (y - by) ** 2) ** 0.5
+            if d > tol:
+                moved[p] = ((bx, by), (x, y), round(d, 3))
+    if not moved:
+        return None, []
+    added = [p for p in miss if p in moved]
+    kept = [p for p in moved if p in tab and p not in miss]
+    fmt = lambda ps: "; ".join(f"{p} ({moved[p][0][0]:g},{moved[p][0][1]:g})->({moved[p][1][0]:g},{moved[p][1][1]:g}) {moved[p][2]:g} um"
+                               for p in ps[:6]) + (" ..." if len(ps) > 6 else "")  # noqa: E731
+    lines = []
+    if added:
+        lines.append(f"WARN TAPOFF-REBIND {tn}: fill adds a row for {len(added)} tap name(s) the base had at another site: {fmt(added)}; "
+                     "their name-keyed records may mean the old tap (record a tap_remap, re-key them; plan_gate_pre TAPREBIND)")
+    if kept:
+        lines.append(f"WARN TAPOFF-REBIND {tn}: {len(kept)} kept row(s) are keyed by a tap name now at another site: {fmt(kept)}; "
+                     "the row was measured for the old tap (re-key: tap_offset_cover rekey / re-measure)")
+    return dict(added=added, kept=kept, moved={p: [list(v[0]), list(v[1]), v[2]] for p, v in moved.items()}), lines
+
+
+def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results=None, extra_known=None, base=None, rebind_out=None):
     """extend raw's per_port_ps tables in place -> [report row dict].  extra_known {type: [(x, y, TT, FF)]}: further sited rows (the old rows of a
-    frame-shifted type, see rekey) that join the listed ones as the points the missing ports are estimated from."""
+    frame-shifted type, see rekey) that join the listed ones as the points the missing ports are estimated from.
+    base (braw, base_path): the plan this one was derived from; a row added or kept for a tap name the base had at another site is a
+    WARN TAPOFF-REBIND line (printed; rebind_out {type: dict(added, kept, moved)} when given)."""
     P = S.Plan(raw, Path(plan_path)) if plan_path else S.Plan(raw)
     rep = []
     nwin = 0
+    bsites = {}
+    if base is not None:
+        try:
+            import tap_rebind as TRB
+            tns = [tn for _f, tn, _t in tables(raw, form) if not types or re.search(types, tn)]
+            bsites = TRB.base_sites(raw, base[0], base[1], tns)
+        except Exception as e:  # noqa: BLE001 - a warning that cannot be computed is said, never a fill failure
+            print(f"WARN TAPOFF-REBIND not checked ({type(e).__name__}: {str(e)[:160]})")
     for fm, tn, tab in tables(raw, form):
         if types and not re.search(types, tn):
             continue
@@ -179,6 +220,12 @@ def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results
         if port_results is not None:
             port_results[tn] = sites, core, why
         miss = [p for p in sites if p not in tab]
+        if tn in bsites and not why:
+            rb, lines = rebind_warnings(tn, sites, bsites[tn], tab, miss)
+            for x in lines:
+                print(x)
+            if rb and rebind_out is not None:
+                rebind_out[tn] = rb
         stale = [] if why else [p for p in tab if p not in sites and p not in core]
         if not miss and not stale:
             continue
@@ -297,6 +344,8 @@ def main(argv=None):
     f.add_argument("--census-out", help="also run the completed plan census and write its TSV")
     f.add_argument("--types")
     f.add_argument("--form", choices=("all", "offset", "window"), default="all")
+    f.add_argument("--base", help="TAPOFF-REBIND: the plan PLAN was derived from (default: the root of PLAN's override receipt chain); "
+                                  "a row added or kept for a tap name the base had at another site is a WARN line")
     f.add_argument("--fwdclk-whatif", action="append", default=[],
                    help="fwdclk_repoint agg json(s): the FWDCLK-REPICK report is two-sided where it covers a ring")
     a = ap.parse_args(argv)
@@ -306,7 +355,10 @@ def main(argv=None):
     # Fill changes only per-port timing values. The geometry and relative inputs
     # are identical for sibling plans, so census can reuse their resolved ports.
     port_results = {} if a.census_out and Path(a.plan).resolve().parent == Path(a.out).resolve().parent else None
-    rep = fill(raw, a.plan, a.max_tol, a.types, a.form, port_results)
+    import tap_rebind as TRB
+    bpath = a.base or TRB.chain_root(TRB.receipt_chain(a.plan))
+    rep = fill(raw, a.plan, a.max_tol, a.types, a.form, port_results,
+               base=(json.loads(Path(bpath).read_text()), bpath) if bpath else None)
     Path(a.out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     if a.report:
         Path(a.report).write_text(_tsv(rep, FCOLS))

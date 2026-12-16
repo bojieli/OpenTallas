@@ -193,6 +193,16 @@ TAPNAME-1122 (FLOW-OPS-R2, COORD): for every clock.tap_mode "density" type with 
   type (k >= base + added), or to a misnamed added tap, is FAIL TAPNAME-RETAP: the reset tree / consumer sites still carry
   old tap indices; re-run the tap package (retap.py) on the solved base.
 
+TAPREBIND-1216 (KV-PV-REBUILD 12-15, COORD; kv3_pv_v4ne vports -97.2 um: clk_t112..clk_t121 renamed onto sites up to 1847 um away, PRE
+  passed findings=0): taps are NAMED BY ENUMERATION, so a plan edit that moves hard cores can re-derive them and silently rebind every
+  name-keyed record (tap_offset / tap_window rows, forwarded-clock export sources, die clock landings).  Every type whose record differs
+  from the base is tap-solved on both plans (schema.tap_grid): a name whose site moved > 0.1 um, or a base name that vanished, is FAIL
+  TAPREBIND unless it rode its moved hard core or an explicit remap covers it (plan tap_remap, or the override receipt chain; the
+  target must be the tap nearest the old site).  Bases: the root of the plan's sha-verified override receipt chain (PLAN.receipt.json
+  -> plan_in ...) and the remap base (REMAP-BASE-1122) when it is another plan; each is compared.  retap.py repoint records its
+  re-keyed names in tap_remap.
+  Outline-changed types: WARN TAPREBIND-RESHAPED.  tap_rebind.py (doc there).  --skip TAPREBIND.
+
 ANCHORDRY-1123 (RESET-ANCHOR-TAPGUARD-1123, COORD; S81 J9 slice C c1x_C t1/t10/t7, iq_C t1, lepe_nh_mus_C t1): a type's
   clock.reset_tree_anchor names relays at the depth the bind will keep (resolve() re-picks only at the anchored depth).  For every
   START / local-reset reference path the anchored depth is compared with the depth the remap base (REMAP-BASE-1122) anchors at
@@ -297,7 +307,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "TAPREBIND", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -2215,6 +2225,38 @@ def check_tapoff(plan, max_list=6):
     return out + warn
 
 
+def check_taprebind(plan, remap_base_path=None):
+    """TAPREBIND-1216 lines (tap_rebind.findings).  Bases: the root of the plan's override receipt chain (the plan the override was
+    derived from) AND the remap base (the plan of record) when it is another plan, so an unreceipted edit before a receipted override
+    is still judged; the receipts' remaps count against both."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import tap_rebind as TRB
+    try:
+        chain = TRB.receipt_chain(plan)
+        bases = []
+        if chain:
+            bases.append((str(Path(TRB.chain_root(chain)).absolute()), "override receipt chain"))
+        if remap_base_path and Path(remap_base_path).is_file() and not any(
+                Path(remap_base_path).resolve() == Path(b).resolve() for b, _ in bases):
+            bases.append((str(Path(remap_base_path).absolute()), "remap base"))
+        if not bases:
+            return ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
+        remaps = TRB.chain_remaps(chain)
+    except (OSError, ValueError) as e:                       # an unreadable receipt / base: TAPOFF-UNCHECKED's level
+        return [f"WARN TAPREBIND-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+    out = []
+    for base, how in bases:
+        try:
+            out += TRB.findings(plan, base, types=_SCOPE, receipt_remaps=remaps,
+                                solve=lambda raw, path, tns: TRB.solve_sites(raw, path, tns, mapper=fork_map))
+        except (OSError, ValueError) as e:
+            out.append(f"WARN TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
+        except Exception as e:  # noqa: BLE001 - a checker crash is a finding, never a silent pass
+            out.append(f"FAIL TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
+        out.append(f"LIST TAPREBIND-BASE {base} ({how})")
+    return out
+
+
 def _monleg_src(raw, max_list, ML):
     """MONLEG-REACH-SRC (S81-MONLEG 11-25, COORD ruling 4, report-only WARN): collector_local_sources whose status points
     (status_pins_xy_um / xy_um, plus the ring-flop band centre) are over 405 um from the relay of their node.  KV A5t7: 79
@@ -3410,6 +3452,11 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     _pt.mark("TAPOFF")
     if "TAPOFF" not in skip:                             # TAPOFF-1123: appended taps with no tap_offset row, seconds
         findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
+    _pt.mark("TAPREBIND")
+    if "TAPREBIND" not in skip:                          # TAPREBIND-1216: tap names rebound to other sites vs the base, seconds
+        _tp, _tb = str(Path(plan).absolute()), (rb if rb else remap_base(plan, remap, baseline)[0])
+        _tb = str(Path(_tb).absolute()) if _tb else None   # absolute: _in_tree chdirs to --tree
+        findings += _in_tree(tree, lambda: check_taprebind(_tp, _tb))
     _pt.mark("FTSITE")
     if "FTSITE" not in skip:                             # FTSITE-1124: off-core / colliding explicit FT bit sites, WARN only
         findings += check_ftsite(plan)
