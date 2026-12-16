@@ -168934,3 +168934,4 @@ The entries below close the loop on the findings in R70, R71 and both R72 texts.
   - Now at preflight_route (22:02 PST). Export, short scan, PG and tally follow when it routes.
   armL: GRT iteration 28/50 at 06:02 UTC, overflow 13,978, max 1, tracking armK's curve. ESTIMATE: GRT ends about 07:30 UTC.
 - 2026-12-15 22:03 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v5 (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5/kit/stage1_bf_20261216_030805/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v5__ax_1e61f4da86 (full record rtx-pro, metadata+display AGIdock), ODB sha 1e61f4da8622, record 154ea002c7e8, TT None FF None, INDEX rows on both
+- OPS-LANE 22:03 PST trend: intel3 scratch2 180417 MB.
