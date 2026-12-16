@@ -402,3 +402,4 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
     - No input-holder entry names it.
   - COORD to rule: remove the marker (ot-delete of the single file) and then the tree, or let OPS do it.
   - epyc13 scratch2 is at 140 GB free. The hub_C deferred launcher is still waiting (needs >= 160 GB). If it stays under 160 GB past 12:40 UTC I will ask for epyc7.
+  - CORRECTION 11:42 UTC: an input-holder entry also names it: epyc13 ~/.local/state/ot-input-holder/paths.d/kvlane.txt:1 `/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1	hub_C kit (CTS running)` (stale: nothing runs there). It is KV-LANE's file, which I did not edit; the delete needs that line dropped as well as the marker ruling.
