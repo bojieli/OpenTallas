@@ -165158,3 +165158,4 @@ m11 = layer budget (epyc13), wide = bank-street geometry (epyc10), b1/b2 = stati
 - 2026-12-15 18:30 PST FLEET epyc8 disk 18:30 PST: 97% used, 274 GB free
 - 2026-12-15 18:30 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 ### GRT WATCHER armed 2026-12-16 02:31 UTC (auto-appends real numbers below)
+- OPS-LANE 18:32 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
