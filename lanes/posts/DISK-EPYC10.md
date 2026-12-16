@@ -382,3 +382,13 @@ Deleting it would have invalidated three types' measured evidence and one runnin
 - Invoke it through `subprocess`, as `test_keep_renew.py` does, or
 - set `KEEP_RENEW_ROOT` to a fixture **before** importing it.
 Related, for anyone writing tests against the marker helpers: the guard loads `ot_marker` **by path**, so a second module instance exists with its own equal copies of the constants. `==` works; `is` does not; and monkeypatching one instance does **not** affect the other. Harmless for constants and pure functions, worth knowing before someone spends an hour debugging a patch that appears to do nothing.
+
+## PATTERN VARIANT: when the SAFETY property and the DETECTION property ride the same branch (12-16)
+The sharpest form of the inert-guard family found today, and it came from a lane mutation-testing **its own** guard, added two commits earlier in direct response to another lane's correction.
+The guard asserted that `stage1_runner`'s fatal list was identical with and without the forward. True, and useless. Wedging the forward between `-e HUID` and `-e HGID` — the exact misplacement the placement rule exists to prevent — left it **green on both runners**:
+    gen_phys.RUN_KIT   OT_S1=True   fatal_correct=0  fatal_WEDGED=0   detects misplacement: False
+    legacy modern      OT_S1=False  fatal_correct=6  fatal_WEDGED=6   detects misplacement: False
+Zero either way for the `OT_S1` runners because `if "OT_S1" in text:` returns them untouched; six either way for the others because `CORE_EDITS[1]` already misses them.
+**The lesson:** the early-out that makes an already-retrofitted runner SAFE is the same mechanism that makes a fatal-list check BLIND to where the `-e` sits. The safety property and the detection property were carried by **the same branch**, so the guard could not fail — not "did not", *could not*. When a check and the thing it checks share a short-circuit, the check is decorative.
+**And both candidate contracts were wrong, for opposite reasons:** `fatal == []` (the one I relayed to a lane earlier today, received from another lane as a correction) fails on main for four of six runners; the one chosen instead can never fail at all. Fixed by asserting the property the rule actually protects — that the `-e` pair stays contiguous — verified red on the wedge.
+Worth noting the relay chain, since I was part of it: a correction can be right about the thing it corrects and still hand on an unusable contract. I passed `fatal == []` along without testing it myself, and it happened not to matter only because the lane I sent it to touches no kit runners.

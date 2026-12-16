@@ -519,6 +519,31 @@ improvement and is nowhere near counting. The ~8 retired siblings this family wa
 any result tonight. Report the absolute figure beside every percentage; a percentage against a gate three orders of
 magnitude away flatters the work.
 
+### face_band.py `b5e951a14beec303` -- GEOMETRY PROVENANCE IN THE OUTPUT, 12-16
+
+Supersedes `5b7e58711aa58449`. Every run now names which u_xr origin produced its face numbers AND whether that origin
+was supplied or defaulted:
+- default -> `u_xr geometry: TOOL DEFAULT ... -- this is the S81 PLAN OF RECORD, NOT necessarily this kit. Rebuilt dsdv
+  kits inherit Nov-12 placement (c1x_t6 measured at x 449.388, one 8.64 um quantum off; c1x_t4 agrees -- it is
+  per-unit). VERIFY: grep 'u_sl_u_xr}' <kit>/macro_place.tcl`
+- supplied -> `u_xr geometry: SUPPLIED ... (caller asserts this came from the kit's own macro_place.tcl)`
+
+**Why a printed line and not a check:** a band one 8.64 um quantum off the real face is NOT empty. It returns a
+plausible non-zero, so `certify_empty`, the gcell counts and the `--die` assertion all pass. No emptiness test can
+catch a geometry that is merely *wrong*; only naming the source can. Third instance today of "put it where the reader
+already is" -- after the metric label and the conftest remedy.
+
+Band math proven unchanged again by diffing the predecessor before publishing: exactly one line differs (the `--macro`
+argparse default, now referencing a named `MACRO_DEFAULT` constant holding the identical value); everything else is
+additions. Verified at `b5e951a14beec303` on all eight hosts plus the hub publication copy.
+
+**Evidence standard, stated honestly against the 12-16 mutate-guard rule:** face_band's guards were verified by INPUT
+mutation -- no `--die` on an empty band -> rc 2; a deliberately wrong `--die` -> rc 2 with a cause-specific message;
+correct `--die` -> rc 0; unreadable, empty, malformed, inside-out and wrong-arity inputs each -> their own failure.
+Those are real runs, not simulations. They are NOT source mutation, and **face_band has no automated test suite at
+all** -- a real gap, named rather than papered over. For a CLI whose guards are input-conditioned, input mutation is
+the closest equivalent, but the distinction should be stated rather than claimed away.
+
 ### THREE overflow metrics, not two, 12-16
 
 The earlier entry in this record named two. There are three, and every cross-metric comparison so far has been a defect:
@@ -654,6 +679,52 @@ u_xr `440.748,69.276,207.36,164.16` (from `macro_place.tcl`, NOT the plan):
 | BOX street-above-u_xr | 325 over 266 | 2.1% | 127 over 73 | 2.5% |
 
 Hottest bins are ALL at/over u_xr: a vertical stripe at x=440 spanning y 100-220 (H 1631, 1621, 1352, 1224, 979, 739).
+
+### GEOMETRY OF BOTH ARMS PROVEN, 12-16 -- and WHY the lever saturates
+
+Prompted by the PREFLOOR lane's finding that `face_band`'s default `--macro` describes the **plan of record** and that
+rebuilt dsdv kits can sit a quantum off it (`c1x_t6` kit at x 449.388 vs plan 440.748; `c1x_t4` agrees -- per-unit).
+COORD had read arm A's origin from its own `macro_place.tcl` but had **assumed** arm B matched, which was the gap,
+since a channel-widening arm is precisely the kind that moves macros.
+
+Checked, from each kit's own file: **u_xr is at `440.7480 69.2760` in BOTH arms.** The band was correctly placed in
+each, so the A-vs-B west-face comparison is like-for-like -- now measured, not assumed. (Both also agree with the plan
+of record, so this lane is not affected by the stale-kit class; that is luck again, not diligence.)
+
+The `macro_place.tcl` md5s DO differ (A `3157e3e6...`, B `1523eb2c...`), so a placement diff was run:
+**9 of 47 macros moved between the arms, every one with dx = 0 and dy a whole multiple of the 8.64 um quantum**
+(+25.92 x7, +8.64 x1, +17.28 x1), and **no macro other than u_xr lies anywhere near the west band** (x 400-480, y<=300).
+Nothing moved into or out of the measured region.
+
+**This explains the saturation mechanistically rather than just reporting it.** The arms widen streets by shifting rows
+VERTICALLY -- pure dy, no dx anywhere. The dominant overflow is HORIZONTAL, against a VERTICAL face at a fixed x. The
+lever's axis is orthogonal to the congestion it is meant to relieve, which is why doubling the width changes neither
+the total nor the distribution. That is a stronger statement than "it saturates": it predicts that no further width on
+this axis will help, and that the fix must act in x.
+
+#### CORROBORATED ON A SECOND UNIT, different macro, same signature
+
+The PREFLOOR lane measured the same shape on `c1x_t4` against a different hard core
+(`u_xf_g_cp_1_u_e`, master `ot_s81dv_eng_finish`, 181.44 x 190.08 at 604.812,293.760 MX):
+
+| region | share of die H |
+|---|---|
+| first 45 um INSIDE the west face | **73.0%** |
+| the 35 um of open space immediately WEST of that face | 20.1% |
+| deeper inside the macro | **0.0%** |
+
+Horizontal traffic crossing a vertical face, concentrated at the west edge and falling to zero deeper in -- the same
+signature as this lane's arm A (hottest bins all "at/over u_xr", piled at x=440 across y 100-220, 30.9% of die H).
+**Two units, two different macros, one signature.** On this lane's arms the signature is additionally proven
+UNRESPONSIVE to y-axis widening, which is the part that makes it a mechanism rather than a coincidence.
+
+That lane has redesigned its Arm 2 run 2 on this finding: it was about to move the macro in Y at the 8.64 quantum --
+"the natural thing to reach for, because y is where the packer's quantum is most obviously legal" -- which would have
+reproduced this lane's null result on a second unit and been reported as a second independent saturation. It now moves
+in X, with the prediction stated BEFORE launch: if an x move of N quanta does not reduce the H overflow in that 45 um
+strip roughly in proportion, the cause is not approach width but the face's own pin access, which no placement move
+reaches. **That is the first falsifiable prediction this investigation has produced, and it is testable on their unit
+before this lane's arms finish.**
 
 ### ARM A vs ARM B -- THE LEVER SATURATES
 

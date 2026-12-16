@@ -382,3 +382,37 @@ with #92 (different files, mine reports and theirs repairs).
 
 **Verdict: design right, discipline better than mine in two places (`_corroborate`'s separate-files rule, and removing a
 post-write assertion that survived every mutation). Blocked only on the second copy.**
+
+---
+
+## 2026-12-16 ~07:05 PST update: #92 reads both copies, and kv3_hgi_v5 answered
+
+**PR #92 extended (commits `975bd541947`, `a457faa22f0`; 14 tests).** The gate now reads the second copy of every band
+record. On the C5 plan of record: **418 examined; 69 not anchored; 201 whose `collector_local_sources` copy is not
+anchored; 202 whose two copies disagree with each other; 0 unreadable; 203 recording a different
+`max_pin_to_band_hop_um` between the copies.** Four tiers, separate and overlapping (60 bands are in all three finding
+tiers at once), and the summary says in terms not to add them.
+
+**Why it had to change: my own gate was the acceptance evidence for a repair it was structurally blind to.** 137 of the
+418 have a perfectly sound primary beside a second copy pointing at geometry its macro does not have; they passed #92
+before and would have passed forever. Findings on records that carry repair provenance are now tagged
+`on-a-record-that-claims-repair` and counted apart — generically, so no repair tool is named and the next one is
+checked against its own claim too. **`pin_xy_um` is sound on every drifted hg band and must not be rewritten**; that
+now sits in capitals in the module header.
+
+**kv3_hgi_v5 — the plan row agrees with the two UNCOUNTED builds and disagrees with the COUNTED one, on all three
+cores.** Full package: `evidence/kvareabands-1216/KV3-HGI-V5-COUNT-QUESTION.md`. The counted build is internally
+consistent (its own `macro_place.tcl` places all three `-exact` where its DEF has them), so the plan row and the
+counted database are each self-consistent and describe different geometry. That is a count question, now COORD's.
+Side-finding that settled a separate ruling: a kit's `macro_place.tcl` is **not** an echo of the current plan — it is a
+build-time snapshot that can contradict the plan now, which is what makes it a real corroborating witness.
+
+**A third defect class, visible only from here.** `ft17_i` and `ft23_i` in kv3_hgi_v5 are *sound* bands whose
+`hard_cores` row disagrees with the counted DEF. Neither #92 nor #116 can see it: both compare a band to its plan row,
+and neither compares the plan row to silicon.
+
+**Handover accepted, with a correction.** The 9 over-reach rows from PR #116 are this lane's class, reported not
+refused. But they are **not** additions to §2's 57: those 57 are runs traced bit-by-bit to the first sequential cell in
+a counted database, while the 9 are plan-side far-corner hops to a macro box. The netlist is the direct evidence —
+for kv3_hg's `u_ctl_qo` not one of its 573 bits has a flop outside the macro, placed path ≤ 305.20 um. **57 and 9 must
+not be summed.**
