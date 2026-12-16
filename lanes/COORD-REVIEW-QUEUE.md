@@ -171349,3 +171349,4 @@ Kits: epyc13|epyc14:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/<tag>/gen/
  t4        epyc13 oth-ubuntu-3485671-1797415872 (src vl3s C1)
  c3x_t1    epyc13 oth-ubuntu-3544095-1797416053 (src S81-DSDV/seed, not the Codex DO_NOT_COUNT copy)
 df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_mus base took 7.5 h). GRT overflow will be posted per unit as it lands.
+- 2026-12-16 02:15 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 4_1_cts [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-CHANLARGE/arm_B/dsdv_slice_lepw_mu_C__t1/smell_review/4_1_cts-1216-0215PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
