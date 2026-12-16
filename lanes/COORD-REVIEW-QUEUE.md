@@ -171373,3 +171373,4 @@ df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_
   - The file is now COMPLETE at its final size, 2,816,566,750 B, byte-identical to the source: epyc10 bind artifact of Dec 10 03:28, mtime preserved, hardlinked 23x on epyc10. No step writes it any more; nothing loops.
   - Disk on epyc13 for both moves, all one-time: t29 armA about 17 GB + t8 armA about 18 GB = about 35 GB (279 -> about 244 GB). A second tar (pid 3454288) is the t8 copy.
     - Then sha256 manifests on both sides, then launch. Nothing is paused; no job was involved.
+- 2026-12-16 02:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on epyc7 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
