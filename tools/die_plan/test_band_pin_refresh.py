@@ -278,8 +278,15 @@ def test_each_input_fails_on_its_own_name(tmp_path, capsys):
 
 def test_audit_of_nothing_fails_rather_than_reporting_clean(tmp_path, capsys):
     good = _write(tmp_path / "p.json", _plan())
-    assert B.main(["audit", good, "--no-tree", "--types", "^zzz$"]) == 2
-    assert "no landing band matched" in capsys.readouterr().err
+    assert B.main(["audit", good, "--no-tree", "--types", "zzz"]) == 2
+    assert "name no partition type" in capsys.readouterr().err
+    assert B.main(["audit", good, "--no-tree", "--types-regex", "zzz"]) == 2
+    assert "fullmatches no partition type" in capsys.readouterr().err
+    # a type that exists but carries no landing band
+    raw = _plan()
+    raw["partition_types"]["bare"] = {"outline_um": [10.0, 10.0], "buses": [], "clock": {}}
+    assert B.main(["audit", _write(tmp_path / "q.json", raw), "--no-tree", "--types", "bare"]) == 2
+    assert "refusing to report a clean audit of nothing" in capsys.readouterr().err
 
 
 def test_apply_with_nothing_stale_fails_rather_than_writing_a_no_op(tmp_path, capsys):
@@ -372,3 +379,98 @@ def test_bands_selector_rejects_a_malformed_name(tmp_path, capsys):
     src = _write(tmp_path / "p.json", _plan(pin=[2144.7134, 0.0]))
     assert B.main(["apply", src, "--no-tree", "--out", str(tmp_path / "o.json"), "--bands", "nope"]) == 2
     assert "is not type/band" in capsys.readouterr().err
+
+
+# ------------------------------------------------- the prefix-collision namespace
+#
+# kv3_pv_v2, kv3_pv_v2e, kv3_pv_v2n and kv3_pv_v2ne are four real types of the KV plan owned by two different
+# lanes, and kv3_io_cor is a prefix of kv3_io_cor_v1.  A selection that matches by prefix, substring or
+# unanchored regex on "kv3_pv_v2" silently takes all four.
+
+COLLIDE = ["kv3_io_cor", "kv3_io_cor_v1", "kv3_pv_v2", "kv3_pv_v2e", "kv3_pv_v2n", "kv3_pv_v2ne"]
+
+
+def _collide_plan():
+    """every colliding name, each with the same stale pin, so a wrong match shows up as a changed type"""
+    raw = _plan(pin=[2144.7134, 0.0])
+    one = raw["partition_types"].pop("kv3_pv_v3")
+    for n in COLLIDE:
+        raw["partition_types"][n] = copy.deepcopy(one)
+    return raw
+
+
+def test_exact_names_take_only_themselves():
+    raw = _collide_plan()
+    assert B.select_types(raw, ["kv3_pv_v2"]) == ["kv3_pv_v2"]
+    assert B.select_types(raw, ["kv3_io_cor"]) == ["kv3_io_cor"]
+    assert B.select_types(raw, ["kv3_pv_v2", "kv3_pv_v2ne"]) == ["kv3_pv_v2", "kv3_pv_v2ne"]
+    assert B.select_types(raw, None) == sorted(COLLIDE)
+    rows = _rows(raw, types=["kv3_pv_v2"])
+    assert {r["type"] for r in rows} == {"kv3_pv_v2"}
+
+
+def test_a_regex_is_fullmatched_not_searched():
+    raw = _collide_plan()
+    assert B.select_types(raw, None, "kv3_pv_v2") == ["kv3_pv_v2"]          # re.search would give all four
+    assert B.select_types(raw, None, "kv3_pv_v2.*") == ["kv3_pv_v2", "kv3_pv_v2e", "kv3_pv_v2n", "kv3_pv_v2ne"]
+    assert B.select_types(raw, None, "kv3_io_cor") == ["kv3_io_cor"]
+    with pytest.raises(B.InputError, match="fullmatches no partition type"):
+        B.select_types(raw, None, "kv3_pv_v9")
+
+
+def test_an_unknown_exact_name_is_an_error_not_an_empty_selection():
+    raw = _collide_plan()
+    with pytest.raises(B.InputError, match="name no partition type"):
+        B.select_types(raw, ["kv3_pv_v2x"])
+    with pytest.raises(B.InputError, match="name no partition type"):
+        B.select_types(raw, ["kv3_pv_v2", "kv3_pv_v2x"])
+
+
+def test_apply_writes_only_the_named_type_of_a_colliding_family(tmp_path, capsys):
+    """the placement proof, in miniature: name kv3_pv_v2 and the other five types stay byte-identical"""
+    src = _write(tmp_path / "p.json", _collide_plan())
+    out = str(tmp_path / "o.json")
+    assert B.main(["apply", src, "--no-tree", "--out", out,
+                   "--bands", "kv3_pv_v2/i_vport_W_N_vo_d2"]) == 0
+    capsys.readouterr()
+    a, b = json.loads(open(src).read()), json.loads(open(out).read())
+    changed = [t for t in sorted(a["partition_types"])
+               if json.dumps(a["partition_types"][t], sort_keys=True)
+               != json.dumps(b["partition_types"][t], sort_keys=True)]
+    assert changed == ["kv3_pv_v2"]
+    rec = json.loads(open(out + ".receipt.json").read())
+    assert rec["selection"]["bands"] == "kv3_pv_v2/i_vport_W_N_vo_d2"
+    assert "re.fullmatch, never re.search" in rec["selection"]["matching"]
+
+
+def test_a_pattern_may_not_decide_a_write_unless_the_list_is_accepted(tmp_path, capsys):
+    src = _write(tmp_path / "p.json", _collide_plan())
+    out = str(tmp_path / "o.json")
+    assert B.main(["apply", src, "--no-tree", "--out", out, "--types-regex", "kv3_pv_v2.*"]) == 2
+    err = capsys.readouterr().err
+    assert "a pattern must not decide what gets written" in err and "kv3_pv_v2ne" in err
+    assert not os.path.exists(out)
+
+    assert B.main(["apply", src, "--no-tree", "--out", out, "--types-regex", "kv3_pv_v2.*",
+                   "--allow-regex-select"]) == 0
+    capsys.readouterr()
+    a, b = json.loads(open(src).read()), json.loads(open(out).read())
+    changed = [t for t in sorted(a["partition_types"])
+               if json.dumps(a["partition_types"][t], sort_keys=True)
+               != json.dumps(b["partition_types"][t], sort_keys=True)]
+    assert changed == ["kv3_pv_v2", "kv3_pv_v2e", "kv3_pv_v2n", "kv3_pv_v2ne"]
+    assert json.loads(open(out + ".receipt.json").read())["selection"]["resolved_types"] == changed
+
+
+def test_types_and_types_regex_together_is_an_error(tmp_path, capsys):
+    src = _write(tmp_path / "p.json", _collide_plan())
+    assert B.main(["audit", src, "--no-tree", "--types", "kv3_pv_v2", "--types-regex", "kv3_pv_v2"]) == 2
+    assert "not both" in capsys.readouterr().err
+
+
+def test_bands_with_an_unknown_type_fails_before_anything_is_written(tmp_path, capsys):
+    src = _write(tmp_path / "p.json", _collide_plan())
+    out = str(tmp_path / "o.json")
+    assert B.main(["apply", src, "--no-tree", "--out", out, "--bands", "kv3_pv_v2x/i_vport_W_N_vo_d2"]) == 2
+    assert "name no partition type" in capsys.readouterr().err
+    assert not os.path.exists(out)

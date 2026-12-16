@@ -160,12 +160,41 @@ def _source(t, bn):
                  if isinstance(s, dict) and s.get("name") == bn), None)
 
 
-def band_rows(raw, C, types=r".", tol=TOL_UM):
-    """One row per landing band of every matching partition type: where the pin is recorded against where the
-    port window says it is, plus the two reach relations that make a stale pin dangerous."""
+def select_types(raw, names=None, pattern=None):
+    """Resolve a type selection to EXACT full names.
+
+    TYPE NAMES COLLIDE BY PREFIX IN THIS PLAN: `kv3_pv_v2`, `kv3_pv_v2e`, `kv3_pv_v2n` and `kv3_pv_v2ne` are four
+    different types owned by two different lanes, and `kv3_io_cor` is a prefix of `kv3_io_cor_v1`.  A substring or
+    unanchored-regex selection on "kv3_pv_v2" silently takes all four.  So `names` is matched with `==` only, and
+    `pattern` with `re.fullmatch`, never `re.search`.  A name that is not a type in this plan is an error, not an
+    empty selection: a typo must not read as "nothing to do"."""
+    have = set(raw.get("partition_types") or {})
+    if names:
+        want = [n.strip() for n in names if n.strip()]
+        miss = sorted({n for n in want if n not in have})
+        if miss:
+            raise InputError(f"types: {miss} name no partition type in this plan; the closest names present are "
+                             f"{sorted(h for h in have for m in miss if h.startswith(m[:8]))[:8]} -- refusing a "
+                             f"selection that would silently match nothing")
+        return sorted({n for n in want})                      # exact equality, nothing else
+    if pattern is not None:
+        rx = re.compile(pattern)
+        sel = sorted(t for t in have if rx.fullmatch(t))      # anchored both ends, never re.search
+        if not sel:
+            raise InputError(f"types-regex: {pattern!r} fullmatches no partition type in this plan")
+        return sel
+    return sorted(have)
+
+
+def band_rows(raw, C, types=None, tol=TOL_UM):
+    """One row per landing band of every selected partition type: where the pin is recorded against where the
+    port window says it is, plus the two reach relations that make a stale pin dangerous.
+
+    `types` is a list of EXACT type names (None = every type).  No substring, no prefix, no unanchored regex."""
+    pick = None if types is None else set(types)
     out = []
     for tn in sorted(raw.get("partition_types") or {}):
-        if not re.search(types, tn):
+        if pick is not None and tn not in pick:
             continue
         t = raw["partition_types"][tn]
         if not isinstance(t, dict):
@@ -354,8 +383,13 @@ def write_tsv(path, rows):
             fh.write("\t".join("" if r[c] is None else str(r[c]) for c in cols) + "\n")
 
 
-def receipt(args, sha_in, out_sha, sel, changed, refused):
+def receipt(args, sha_in, out_sha, sel, changed, refused, picked=None):
     return dict(schema=SCHEMA, tool=os.path.basename(__file__),
+                selection=dict(bands=args.bands, types=args.types, types_regex=args.types_regex,
+                               allow_regex_select=bool(args.allow_regex_select),
+                               resolved_types=picked,
+                               matching="exact: type and band names are compared with == / dict lookup; "
+                                        "--types-regex uses re.fullmatch, never re.search"),
                 tool_sha256=hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest(),
                 plan_in=os.path.abspath(args.plan), plan_in_sha256=sha_in,
                 out=os.path.abspath(args.out), out_sha256=out_sha,
@@ -377,9 +411,17 @@ def main(argv=None):
     ap.add_argument("--out", help="apply mode: the plan to write")
     ap.add_argument("--base", help="gate mode: the plan this event started from")
     ap.add_argument("--tsv")
-    ap.add_argument("--types", default=".")
-    ap.add_argument("--bands", help="apply mode: comma-separated type/band; default every STALE-PIN band "
-                                    "matching --types")
+    ap.add_argument("--types", help="comma-separated EXACT partition type names (matched with ==, never by "
+                                    "prefix or substring; an unknown name is an error). Default: every type.")
+    ap.add_argument("--types-regex", help="instead of --types: a regex applied with re.fullmatch, anchored at "
+                                          "both ends. 'kv3_pv_v2' selects kv3_pv_v2 alone, NOT v2e / v2n / v2ne; "
+                                          "write 'kv3_pv_v2.*' if you mean the family.")
+    ap.add_argument("--allow-regex-select", action="store_true",
+                    help="apply mode: permit --types-regex to choose what gets WRITTEN. Off by default: four KV "
+                         "types differ by one or two characters and belong to two lanes, so a pattern must not "
+                         "decide a write without the resolved list being seen.")
+    ap.add_argument("--bands", help="apply mode: comma-separated type/band, matched with == on the full type and "
+                                    "band name; default every STALE-PIN band of the selected types")
     ap.add_argument("--tol", type=float, default=TOL_UM)
     ap.add_argument("--rewrite-hop", action="store_true",
                     help="also rewrite max_pin_to_band_hop_um from the window, on both band copies (off by "
@@ -438,10 +480,21 @@ def main(argv=None):
               f"findings={len(find)} agree={ok} pre_existing={len(pre)}")
         return 1 if find else 0
 
-    rows = band_rows(raw, C, a.types, a.tol)
+    if a.types and a.types_regex:
+        print("FAIL INPUT types: give --types (exact names) or --types-regex, not both", file=sys.stderr)
+        return 2
+    try:
+        picked = select_types(raw, a.types.split(",") if a.types else None, a.types_regex)
+    except InputError as e:
+        print(f"FAIL INPUT {e}", file=sys.stderr)
+        return 2
+    if a.types or a.types_regex:
+        print(f"types selected ({'exact names' if a.types else 'fullmatch ' + repr(a.types_regex)}): "
+              f"{len(picked)} -- {picked if len(picked) <= 12 else picked[:12] + ['...']}")
+    rows = band_rows(raw, C, picked, a.tol)
     if not rows:
-        print(f"FAIL INPUT plan: no landing band matched --types {a.types!r} -- refusing to report a clean "
-              f"audit of nothing", file=sys.stderr)
+        print(f"FAIL INPUT plan: no landing band in the {len(picked)} selected type(s) -- refusing to report a "
+              f"clean audit of nothing", file=sys.stderr)
         return 2
     v = {}
     for r in rows:
@@ -470,7 +523,17 @@ def main(argv=None):
                 return 2
             tn, bn = s.split("/", 1)
             sel.append((tn.strip(), bn.strip()))
+        bad = sorted({tn for tn, _ in sel if tn not in (raw.get("partition_types") or {})})
+        if bad:
+            print(f"FAIL INPUT bands: {bad} name no partition type in this plan (exact match only)",
+                  file=sys.stderr)
+            return 2
     else:
+        if a.types_regex and not a.allow_regex_select:
+            print(f"FAIL INPUT types-regex: a pattern must not decide what gets written. It fullmatched "
+                  f"{len(picked)} type(s): {picked}. Re-run with --types naming them exactly, with --bands, or "
+                  f"with --allow-regex-select if that list is what you mean.", file=sys.stderr)
+            return 2
         sel = [(r["type"], r["band"]) for r in rows if r["verdict"] == "STALE-PIN"]
     if not sel:
         print("FAIL INPUT plan: no STALE-PIN band selected -- refusing to write a plan that changes nothing",
@@ -493,7 +556,7 @@ def main(argv=None):
     open(a.out, "wb").write(blob)
     out_sha = hashlib.sha256(open(a.out, "rb").read()).hexdigest()
     open(a.out + ".receipt.json", "w").write(
-        json.dumps(receipt(a, sha_in, out_sha, sel, changed, refused), indent=1) + "\n")
+        json.dumps(receipt(a, sha_in, out_sha, sel, changed, refused, picked), indent=1) + "\n")
     for r in changed:
         print(f"  FIXED {r['type']}/{r['band']}: {r['pin_before']} -> {r['pin_after']} "
               f"({r['delta_um']} um, {len(r['fields'])} field(s))")
