@@ -170279,3 +170279,4 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
   2. The override with --stable-tap-names (--displace-riders only if the tool asks for it).
   3. TAPREBIND vs C5, PRE, G0, then the scoped strict bind, each result posted.
 - The hand-remap plans (plan_qnorth4r) are dropped. The no-remap PRE/G0 on plan_qnorth4 (rows-tool form) is still running for the geometry record only.
+- 2026-12-16 00:30 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 3_3_place_gp [SILENT] epyc10: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 113 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
