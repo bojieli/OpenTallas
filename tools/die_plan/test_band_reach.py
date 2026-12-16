@@ -1,4 +1,10 @@
-"""BANDREACH 12-16 (KV-PV2NE, COORD): a landing ring band's far hop to its REAL port window, and a stale recorded entry pin."""
+"""BANDREACH 12-16 (KV-PV2NE, COORD): a landing ring band's far hop to its REAL port window, and a stale recorded entry pin.
+
+The fixtures are deliberately LOADABLE plans (schema / die / partitions / partition_types / ports / lanes), so that
+clock_landing_plan's window fills really run.  An earlier draft used toy plans without a `die`: both fills raised, every
+assertion still passed because it only looked at FAIL lines, and the gate's promote_crashes would have turned the resulting
+WARN *-UNCHECKED into a FAIL on the very plans asserted to be clean.
+"""
 import json
 import sys
 from pathlib import Path
@@ -9,84 +15,136 @@ import band_reach as BR  # noqa: E402
 import pre_diff as PD  # noqa: E402
 
 W, H = 2000.0, 1000.0
+BLOCK = {BR.BLOCK_ENV: "1"}
 
 
-def _plan(rect, window=(100.0, 200.0), face="S", recorded=None, bits=1056, rects=None, band="i_b"):
-    """one type, one bus with a type-local window (so no _fill_* pass is needed), one band"""
+def _plan(rect, window=(100.0, 200.0), face="S", recorded=None, bits=1056, rects=None, band="i_b", ports=()):
+    """one type with a type-local bus window and one band; `ports` only for the port-fill form"""
     b = dict(rect_um=rect, max_pin_to_band_hop_um=12.5)
     if rects:
         b["rects_um"] = rects
     src = [dict(name=band, pin_xy_um=list(recorded))] if recorded else []
-    return dict(partitions=[dict(name="p", type="t")],
+    buses = [dict(name=band, width=bits, face=face, window_um=list(window))] if window else []
+    return dict(schema="x", die=dict(name="d", outline_um=[4000.0, 2000.0], reach_um=405.0),
+                partitions=[dict(name="p", type="t", origin_um=[0.0, 0.0], orient="R0")],
                 partition_types=dict(t=dict(
-                    outline_um=[W, H],
-                    buses=[dict(name=band, width=bits, face=face, window_um=list(window))],
-                    clock=dict(landing_contract=dict(bands={band: b}, collector_local_sources=src)))))
+                    outline_um=[W, H], buses=buses,
+                    clock=dict(landing_contract=dict(bands={band: b}, collector_local_sources=src)))),
+                ports=list(ports), lanes=[])
 
 
-def _run(tmp_path, plan, name="p.json"):
+def _run(tmp_path, plan, name="p.json", env=None, all_types=False):
     f = tmp_path / name
     f.write_text(json.dumps(plan))
-    return BR.findings(str(f))
+    return BR.findings(str(f), all_types=all_types, env=env if env is not None else {})
 
 
+def _fails(out):
+    return [x for x in out if x.startswith("FAIL") or x.startswith("WARN")]
+
+
+# ----------------------------------------------------------------- the fills really run on these fixtures
+def test_the_window_fills_run_and_report_no_limit(tmp_path):
+    out = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0]))
+    assert [x for x in out if "UNCHECKED" in x] == []
+    assert [x for x in out if x.startswith("LIST BANDREACH-LIMIT")] == []
+    assert any("1 band(s) measured" in x for x in out)
+
+
+def test_the_real_port_window_form_is_measured(tmp_path):
+    """the KV form this class exists for: the bus declares its geometry only on the die port, not on the type"""
+    port = dict(id="pt1", face="S", window_um=[100.0, 200.0],
+                src=dict(part="__die__", bus="i_b"), dst=dict(part="p", bus="i_b"))
+    # no type-local window at all: only _fill_port_windows can supply it
+    plan = _plan([500.0, 0.0, 600.0, 10.0], window=None, ports=[port])
+    out = _run(tmp_path, plan)
+    assert [x for x in out if x.startswith("LIST BANDREACH-LIMIT")] == []
+    # the die port is on S, so the part sees the OPPOSITE face: window 100-200 on N, pin (150, 1000)
+    hop = [x for x in out if x.startswith("LIST BANDREACH-HOP")]
+    assert len(hop) == 1 and "pin 150,1000" in hop[0]
+    assert any(x.startswith("WARN BANDREACH t/i_b") and "N-face port window" in x for x in out)
+
+
+def test_a_fill_that_cannot_run_is_a_limit_not_an_unchecked(tmp_path):
+    """promote_crashes turns any WARN naming an exception into FAIL <CLASS>-UNCHECKED and the whole PRE into exit 1"""
+    plan = _plan([140.0, 0.0, 160.0, 30.0])
+    plan.pop("die")                                   # schema.Plan cannot load it, so both fills raise
+    out = _run(tmp_path, plan)
+    assert [x for x in out if "UNCHECKED" in x] == []
+    assert len([x for x in out if x.startswith("LIST BANDREACH-LIMIT")]) == 2
+    assert all("did not run" in x for x in out if x.startswith("LIST BANDREACH-LIMIT"))
+
+
+# ----------------------------------------------------------------- the measurement
 def test_far_hop_is_to_the_far_corner():
-    # S-face window 100-200 -> pin (150, 0).  x corners 140/160: max |dx| = 10; y corners 0/30: max |dy| = 30
     assert BR.far_hop([140.0, 0.0, 160.0, 30.0], [150.0, 0.0]) == 40.0
-    # the FAR corner, not the near one: a band starting beyond the pin still measures to its far edge
     assert BR.far_hop([500.0, 0.0, 600.0, 10.0], [150.0, 0.0]) == 460.0
 
 
 def test_a_band_in_reach_has_no_finding(tmp_path):
-    out = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0]))
-    assert [x for x in out if x.startswith("FAIL")] == []
-    assert any(x.startswith("LIST BANDREACH-SUMMARY 1 band(s) measured, 0 over 402.84 um") for x in out)
+    assert _fails(_run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0]))) == []
 
 
-def test_a_band_over_reach_fails_with_the_type_and_band_as_subject(tmp_path):
-    out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]))                # far hop 460
-    fails = [x for x in out if x.startswith("FAIL BANDREACH ")]
-    assert len(fails) == 1
-    assert PD.subject(fails[0]) == ("BANDREACH", "t/i_b")                  # PRE-DIFF subject: type/band, unique per band
-    assert "far hop 460 um" in fails[0] and "> 402.84 um by 57.2" in fails[0] and "1056 bits" in fails[0]
-    assert "max_pin_to_band_hop_um 12.5" in fails[0]                       # the under-reporting record, as context
-
-
-def test_the_hop_is_in_the_text_so_pre_diff_sees_a_worse_hop_as_changed(tmp_path):
-    a = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "a.json") if x.startswith("FAIL BANDREACH ")][0]
-    b = [x for x in _run(tmp_path, _plan([500.0, 0.0, 700.0, 10.0]), "b.json") if x.startswith("FAIL BANDREACH ")][0]
-    assert a != b and PD.subject(a) == PD.subject(b)    # same class + subject, other text -> CHANGED, blocks
-    c = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "c.json") if x.startswith("FAIL BANDREACH ")][0]
-    assert a == c                                       # an unchanged hop is byte-identical -> INHERITED, never blocks
+def test_a_band_over_reach_is_reported_with_type_and_band_as_subject(tmp_path):
+    out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]))
+    f = [x for x in out if x.startswith("WARN BANDREACH ")]
+    assert len(f) == 1 and PD.subject(f[0]) == ("BANDREACH", "t/i_b") and "1056 bits" in f[0]
+    hop = [x for x in out if x.startswith("LIST BANDREACH-HOP")]
+    assert len(hop) == 1 and "far hop 460 um" in hop[0] and "by 57.2" in hop[0] and "records 12.5" in hop[0]
 
 
 def test_many_rect_band_takes_the_worst_rect(tmp_path):
     out = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], rects=[[140.0, 0.0, 160.0, 30.0], [500.0, 0.0, 600.0, 10.0]]))
-    assert any("far hop 460 um" in x for x in out if x.startswith("FAIL BANDREACH "))
+    assert any("far hop 460 um" in x for x in out)
 
 
+def test_monitor_bands_and_rectless_bands_are_skipped(tmp_path):
+    assert _fails(_run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], band="monitor_0"), "m.json")) == []
+    p = _plan([500.0, 0.0, 600.0, 10.0])
+    p["partition_types"]["t"]["clock"]["landing_contract"]["bands"]["i_b"].pop("rect_um")
+    assert _fails(_run(tmp_path, p, "r.json")) == []
+
+
+def test_unused_types_are_skipped_unless_all_types(tmp_path):
+    p = _plan([500.0, 0.0, 600.0, 10.0])
+    p["partitions"] = [dict(name="p", type="other", origin_um=[0.0, 0.0], orient="R0")]
+    p["partition_types"]["other"] = dict(outline_um=[W, H])
+    assert _fails(_run(tmp_path, p, "u.json")) == []
+    assert any(x.startswith("WARN BANDREACH t/i_b") for x in _run(tmp_path, p, "u.json", all_types=True))
+
+
+def test_a_bus_with_no_window_is_counted_not_guessed(tmp_path):
+    out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], window=None))
+    assert _fails(out) == []
+    assert any("1 band(s) have no type-local port window" in x for x in out)
+
+
+# ----------------------------------------------------------------- the pin sub-class
 def test_stale_on_face_pin_is_its_own_finding(tmp_path):
-    # recorded pin on the S face (y 0) but outside the 100-200 window: stale
     out = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], recorded=(60.0, 0.0)))
-    pin = [x for x in out if x.startswith("FAIL BANDREACH-PIN ")]
+    pin = [x for x in out if x.startswith("WARN BANDREACH-PIN ")]
     assert len(pin) == 1 and PD.subject(pin[0]) == ("BANDREACH-PIN", "t/i_b")
-    assert "outside the port window 100-200" in pin[0]
-    assert [x for x in out if x.startswith("FAIL BANDREACH ")] == []        # the hop itself is fine: separate findings
+    assert "on the S face but outside it" in pin[0]
+    assert [x for x in out if x.startswith("WARN BANDREACH t/")] == []        # separate findings
+
+
+def test_a_pin_on_another_face_is_stale_not_interior(tmp_path):
+    """the worst case: the band changed face and collector_local_sources kept the old pin"""
+    out = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], recorded=(150.0, H)))
+    pin = [x for x in out if x.startswith("WARN BANDREACH-PIN ")]
+    assert len(pin) == 1 and "on another face entirely" in pin[0]
 
 
 def test_an_in_window_pin_and_an_interior_pin_do_not_fail(tmp_path):
-    inside = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], recorded=(150.0, 0.0)), "in.json")
-    assert [x for x in inside if x.startswith("FAIL")] == []
-    # interior pins are LEGAL: filtering on stale pins alone under-counted 4 of 17 PV bands (KV-PV-REBUILD)
+    assert _fails(_run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], recorded=(150.0, 0.0)), "in.json")) == []
     interior = _run(tmp_path, _plan([140.0, 0.0, 160.0, 30.0], recorded=(150.0, 400.0)), "int.json")
-    assert [x for x in interior if x.startswith("FAIL")] == []
-    assert any("1 interior pin(s)" in x for x in interior)
+    assert _fails(interior) == [] and any("1 interior pin(s)" in x for x in interior)
 
 
 def test_an_interior_pin_does_not_hide_an_over_reach_band(tmp_path):
     out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], recorded=(150.0, 400.0)))
-    assert any(x.startswith("FAIL BANDREACH t/i_b") for x in out)
-    assert [x for x in out if x.startswith("FAIL BANDREACH-PIN ")] == []
+    assert any(x.startswith("WARN BANDREACH t/i_b") for x in out)
+    assert [x for x in out if x.startswith("WARN BANDREACH-PIN ")] == []
 
 
 def test_pin_class_on_each_face():
@@ -95,54 +153,72 @@ def test_pin_class_on_each_face():
     assert BR.pin_class([60.0, 0.0], "S", (W, H), (100.0, 200.0)) == "onface_STALE"
     assert BR.pin_class([150.0, H], "N", (W, H), (100.0, 200.0)) == "onface_inside"
     assert BR.pin_class([0.0, 150.0], "W", (W, H), (100.0, 200.0)) == "onface_inside"
-    assert BR.pin_class([W, 150.0], "E", (W, H), (100.0, 200.0)) == "onface_inside"
     assert BR.pin_class([W, 650.0], "E", (W, H), (100.0, 200.0)) == "onface_STALE"
+    assert BR.pin_class([150.0, H], "S", (W, H), (100.0, 200.0)) == "offface_STALE"
+    assert BR.pin_class([0.0, 150.0], "S", (W, H), (100.0, 200.0)) == "offface_STALE"
     assert BR.pin_class([500.0, 400.0], "S", (W, H), (100.0, 200.0)) == "interior"
 
 
-def test_monitor_bands_and_rectless_bands_are_skipped(tmp_path):
-    p = _plan([500.0, 0.0, 600.0, 10.0], band="monitor_0")
-    assert [x for x in _run(tmp_path, p, "m.json") if x.startswith("FAIL")] == []
-    p2 = _plan([500.0, 0.0, 600.0, 10.0])
-    p2["partition_types"]["t"]["clock"]["landing_contract"]["bands"]["i_b"].pop("rect_um")
-    assert [x for x in _run(tmp_path, p2, "r.json") if x.startswith("FAIL")] == []
+# ----------------------------------------------------------------- severity and PRE-DIFF
+def test_warn_by_default_and_fail_under_the_env(tmp_path):
+    """form_replay runs --tier block WITHOUT --base, so blocking by default would fail every C5-lineage replay"""
+    warn = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "w.json")
+    assert any(x.startswith("WARN BANDREACH t/i_b") for x in warn)
+    assert [x for x in warn if x.startswith("FAIL")] == []
+    assert any("report only" in x and BR.BLOCK_ENV in x for x in warn)
+    block = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "b.json", env=BLOCK)
+    assert any(x.startswith("FAIL BANDREACH t/i_b") for x in block)
 
 
-def test_unused_types_are_skipped_unless_all_types(tmp_path):
-    p = _plan([500.0, 0.0, 600.0, 10.0])
-    p["partitions"] = [dict(name="p", type="other")]
-    f = tmp_path / "u.json"
-    f.write_text(json.dumps(p))
-    assert [x for x in BR.findings(str(f)) if x.startswith("FAIL")] == []
-    assert any(x.startswith("FAIL BANDREACH t/i_b") for x in BR.findings(str(f), all_types=True))
+def test_an_improved_hop_does_not_change_the_line(tmp_path):
+    """PRE-DIFF blocks on CHANGED, so a hop that merely improved must not alter the finding text"""
+    worse = _run(tmp_path, _plan([500.0, 0.0, 700.0, 10.0]), "worse.json", env=BLOCK)
+    better = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "better.json", env=BLOCK)
+    fw = [x for x in worse if x.startswith("FAIL BANDREACH t/")]
+    fb = [x for x in better if x.startswith("FAIL BANDREACH t/")]
+    assert fw == fb                                        # identical: PRE-DIFF inherits, never blocks an improvement
+    assert [x for x in worse if x.startswith("LIST BANDREACH-HOP")] != \
+           [x for x in better if x.startswith("LIST BANDREACH-HOP")]      # the magnitude is still reported
+
+
+def test_pre_diff_inherits_a_base_band_and_blocks_a_new_one(tmp_path):
+    """C5 itself carries 213 over-reach bands, so a lane building on it must inherit them"""
+    base = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "base.json", env=BLOCK) if x.startswith("FAIL")]
+    same = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "same.json", env=BLOCK) if x.startswith("FAIL")]
+    better = [x for x in _run(tmp_path, _plan([500.0, 0.0, 550.0, 10.0]), "bet.json", env=BLOCK) if x.startswith("FAIL")]
+    fresh = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], band="i_c"), "new.json", env=BLOCK)
+             if x.startswith("FAIL")]
+    for rows, what in ((same, "an unchanged band"), (better, "an improved hop")):
+        d = PD.diff(rows, base)
+        assert d["inherited"] and not d["new"] and not d["changed"], what
+    d3 = PD.diff(fresh, base)
+    assert d3["new"] and not d3["inherited"]
 
 
 def test_the_plan_file_is_not_mutated(tmp_path):
     f = tmp_path / "p.json"
     f.write_text(json.dumps(_plan([500.0, 0.0, 600.0, 10.0])))
     before = f.read_bytes()
-    BR.findings(str(f))
+    BR.findings(str(f), env={})
     assert f.read_bytes() == before
 
 
-def test_gate_wiring_registers_the_class_and_blocks():
+# ----------------------------------------------------------------- wiring and CLI
+def test_gate_wiring_registers_the_class():
     import gate_policy as GP
     import plan_gate_pre as PGP
     assert "BANDREACH" in PGP.CLASSES
-    assert GP.token_class("BANDREACH") is None          # not report-only: it BLOCKS
-    assert GP.token_class("BANDREACH-PIN") is None      # the sub-token belongs to the same blocking class
+    assert GP.token_class("BANDREACH") is None          # not report-only: under the env its FAILs are real
+    assert GP.token_class("BANDREACH-PIN") is None
     assert GP.demote(["FAIL BANDREACH t/i_b: x"]) == ["FAIL BANDREACH t/i_b: x"]
 
 
-def test_pre_diff_inherits_a_base_hop_and_blocks_a_worse_one(tmp_path):
-    """the load-bearing claim: C5 itself carries 213 over-reach bands, so a lane building on it must inherit them"""
-    base = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "base.json") if x.startswith("FAIL")]
-    same = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "row_same.json") if x.startswith("FAIL")]
-    worse = [x for x in _run(tmp_path, _plan([500.0, 0.0, 700.0, 10.0]), "row_worse.json") if x.startswith("FAIL")]
-    fresh = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], band="i_c"), "row_new.json") if x.startswith("FAIL")]
-    d = PD.diff(same, base)
-    assert d["inherited"] and not d["new"] and not d["changed"]        # unchanged: listed, never a failure
-    d2 = PD.diff(worse, base)
-    assert d2["changed"] and not d2["inherited"]                       # a grown hop blocks
-    d3 = PD.diff(fresh, base)
-    assert d3["new"] and not d3["inherited"]                           # a band the base does not have blocks
+def test_cli_tsv_argument_handling(tmp_path, capsys):
+    f = tmp_path / "p.json"
+    f.write_text(json.dumps(_plan([500.0, 0.0, 600.0, 10.0])))
+    out = tmp_path / "o.tsv"
+    assert BR.main([str(f), "--tsv", str(out)]) == 0
+    head = out.read_text().splitlines()
+    assert head[0].split("\t") == BR.TSV_KEYS and len(head) == 2
+    assert BR.main([str(f), "--tsv"]) == 2              # a path-less --tsv is refused, not an IndexError
+    assert BR.main(["--tsv", str(out)]) == 2            # and the tsv path is not mistaken for a plan

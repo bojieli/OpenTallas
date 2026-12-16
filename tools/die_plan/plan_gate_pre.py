@@ -45,15 +45,20 @@ INOUTLINE (FP-CONVERGE-S81 11-25, COORD): WARN INOUTLINE by default, FAIL INOUTL
   reach/sink sites, added taps, landing bands, landing-contract collector root / outs / relays / local sources / pins) lies > 1 um outside outline_um.
   With --base only NEW or CHANGED lines block (PRE-DIFF).  Replaces the WARN ADV-IN-OUTLINE / ADV-FT-OUTSIDE lines in this gate.
 
-BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): BLOCKING.  FAIL BANDREACH <type>/<band> when a soft clock-landing ring band's far
-  hop to its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
-  405 - 2.16 = 402.84 um, and FAIL BANDREACH-PIN <type>/<band> when the recorded collector_local_sources pin_xy_um sits on the
-  band's own face but OUTSIDE its port window (stale: the reason the recorded hop looks fine).  Nothing else in the gate path
-  measured this: PRE, collector_reach (which judges the collector tree's edges, not band-to-entry-pin) and
-  apply_hard_core_move_override --max-hop-um all passed kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat
-  479.7 um from its real window, 76.9 over -- a defect C5 itself carries.  Keyed `<type>/<band>` with the hop in the text, so
-  PRE-DIFF inherits a hop the --base already has and fails only one that is new or has grown; the canonical row gate always
-  passes --base.  C5 8357b39a's own count, for scale: 2529 bands measured, 213 over reach in 64 types, 225 stale pins.
+BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): WARN BANDREACH <type>/<band> when a soft clock-landing ring band's far hop to
+  its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
+  405 - 2.16 = 402.84 um, and WARN BANDREACH-PIN <type>/<band> when the recorded collector_local_sources pin_xy_um is not inside
+  the band's own port window -- on the right face outside it, or on another face entirely (the band changed face and the source
+  kept the old pin).  An INTERIOR recorded pin is legal and is only counted.  Both become FAIL under $OT_PRE_BANDREACH_BLOCK=1
+  (the INOUTLINE pattern): C5 8357b39a itself carries 213 over-reach bands in 64 types and 225 stale pins of 2529 bands, and
+  form_replay.py runs `check --tier block` with --baseline-plan but no --base, so blocking by default would fail every
+  C5-lineage form replay on findings this class only reports.  Set it for a path that passes --base (the canonical row gate
+  always does), where PRE-DIFF inherits the pre-existing lines.  Nothing else in the gate path measured this: PRE,
+  collector_reach (which judges the collector tree's edges, not band-to-entry-pin) and apply_hard_core_move_override
+  --max-hop-um all passed kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window,
+  76.9 over.  The measured hop is deliberately NOT in the finding text (PRE-DIFF fails any text change, so an IMPROVED hop would
+  have blocked): it is in the LIST BANDREACH-HOP lines and --tsv, which PRE-DIFF does not judge.  Band AREA is not measured
+  here -- KV-BAND-CENSUS showed the macro-free shortfall is the band's own ring child covering it, foreign cover 0 um2.
 
 SITE-OFF-OUTLINE (COORD K10 11-25): FAIL ADV-SITE-OFF-OUTLINE <type>, always blocking: a station site / bit site, relay site, CLAND seat
   (collector local source, reset tap), port pin or clock tap outside outline_um (adv_site_in_macro.off_outline_findings).  The
@@ -2804,9 +2809,11 @@ def check_softreach(plan, bind_dir):
 
 def check_bandreach(plan):
     """BANDREACH (KV-PV2NE 12-16, COORD): a soft clock-landing ring band whose far hop to its REAL port window is over
-    402.84 um, and a stale collector_local_sources pin_xy_um (band_reach.py has the rule and the evidence).  Reads the plan
-    only, seconds.  Why it is its own class: plan_gate_pre, collector_reach and apply_hard_core_move_override --max-hop-um
-    all passed kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window."""
+    402.84 um, and a recorded collector_local_sources pin_xy_um outside that window (band_reach.py has the rule and the
+    evidence).  Reads the plan only, ~10 s on the 53 MB C5 plan.  WARN unless $OT_PRE_BANDREACH_BLOCK=1; see the module
+    doc for why it is not blocking by default (form_replay runs --tier block without --base, and C5 carries 213 of these).
+    Why it is its own class: plan_gate_pre, collector_reach and apply_hard_core_move_override --max-hop-um all passed
+    kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import band_reach as BR
     try:
