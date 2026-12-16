@@ -21,6 +21,7 @@ File lookup: $OT_CODEX_DNC_LIFT if set (only that file), else ~/coord/lanes/CODE
 """
 import os
 import re
+import sys
 
 LIFT_NAME = "CODEX-DNC-LIFT.tsv"
 CODEX_MARKER_RE = r"\A\s*Codex private canary, never export\b"
@@ -67,6 +68,11 @@ def read_lift_file(p):
             if len(c) > 2 and re.match(r"\s*WITHDRAWN\b", c[2], re.I):      # checked before the strict sha test: a withdrawal is never dropped
                 if re.fullmatch(r"[0-9a-f]{12,64}", s):
                     withdrawn.append(s)
+                else:
+                    _malformed(p, n, ln, "column 1 %r is not a sha256 or a 12+ hex prefix" % c[0][:80])
+                continue
+            if (len(c) < 3 and re.search(r"\bWITHDRAWN\b", ln, re.I)) or (len(c) > 1 and re.match(r"\s*WITHDRAWN\b", c[1], re.I)):
+                _malformed(p, n, ln, "WITHDRAWN is not at the start of the 3rd tab-separated column (sha<TAB>unit<TAB>WITHDRAWN ...)")
                 continue
             if re.fullmatch(_SHA_RE, s) and s not in out:
                 out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
@@ -75,6 +81,17 @@ def read_lift_file(p):
         for k in [k for k in out if k.startswith(w)]:
             del out[k]
     return out
+
+
+MALFORMED = {}       # (file, line) -> reason: withdrawal rows that withdraw nothing (logged once per process on stderr)
+
+
+def _malformed(p, n, ln, why):
+    """a row that looks like a withdrawal but cannot be applied: never silently ignored (COORD 12-16).  The lift it meant to withdraw stays in
+    force, so the row is reported on stderr (drain journal / probe stderr / signoff log) and kept in MALFORMED for callers."""
+    if (p, n) not in MALFORMED:
+        MALFORMED[(p, n)] = why
+        sys.stderr.write("CODEX-LIFT malformed withdrawal row %s:%d ignored (%s): %s\n" % (p, n, why, ln.rstrip("\n")[:200]))
 
 
 def hub_lift_path():

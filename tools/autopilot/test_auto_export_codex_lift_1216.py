@@ -290,3 +290,23 @@ def test_drain_reads_only_the_hub_file_and_refuses_when_it_is_missing(tmp_path, 
     assert 'unreadable' in AE.codex_lift_export_err(dict(u), db)
     s = AE.probe_script()
     assert 'CODEX_LIFT_HUB = False' in s and db not in s              # no hub file: no rows sent, host copies left alone
+
+
+def test_malformed_withdrawal_rows_are_logged_not_silently_ignored(tmp_path, capsys):
+    import codex_lift as CL
+    db = 'ab' * 32
+    p = tmp_path / 'L.tsv'
+    p.write_text('%s\tu\tOWNER lift\n' % db
+                 + '%s\tu\tWITHDRAWN short prefix\n' % db[:8]                 # line 2: prefix < 12 hex
+                 + 'not-a-sha\tu\tWITHDRAWN by COORD\n'                     # line 3: non-hex column 1
+                 + '%s u WITHDRAWN space separated\n' % db                  # line 4: spaces, not tabs
+                 + '%s\tWITHDRAWN by COORD\n' % db                          # line 5: unit column missing
+                 + '%s\tu\tprevious hold WITHDRAWN, OWNER lift\n' % ('cd' * 32))   # line 6: prose in a lift row: not a withdrawal, not logged
+    CL.MALFORMED.clear()
+    rows = CL.read_lift(str(p))
+    assert db in rows and 'cd' * 32 in rows                                # nothing malformed withdraws anything
+    assert sorted(n for _f, n in CL.MALFORMED) == [2, 3, 4, 5]
+    err = capsys.readouterr().err
+    assert err.count('CODEX-LIFT malformed withdrawal row') == 4 and ':3 ' in err
+    CL.read_lift(str(p))
+    assert capsys.readouterr().err == ''                                   # once per process, not every read
