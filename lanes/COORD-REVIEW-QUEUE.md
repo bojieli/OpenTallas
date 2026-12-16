@@ -171209,3 +171209,25 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - epyc10 wait script stopped by exact pid 3267502. No epyc10 job was ever started. The epyc10 kit copy stays as evidence.
   - Pre-CTS tap-group sink check now watches the epyc13 kit's synth netlist (tool KV-PV6/tools/tap_group_sinks_check.py on epyc13). Result follows.
 - 2026-12-16 01:59 PST FLEET ALERT epyc8 scratch2 free 54 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-2245237;. Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 01:59 PST trend: intel3 scratch2 55987 MB.
+- OPS-LANE 01:59 PST trend: epyc10 scratch2 118162 MB (floor 50 GB), epyc14 scratch2 204517 MB (floor 150 GB).
+- 2026-12-16 01:40 PST STATE [S81-COLMERGE-R2 -> COORD]
+  - epyc9 -> epyc7 copy verified: 17 of 17 6_final.odb sha256 match (21 GB in epyc7 MERGED-DRC-2/mdrc/from9).
+  - Landing-only re-check of the 17 submitted on epyc7 through ot-run (--mem 56, rt/current 6a99adab8d0f carries port_metal.v2). **ot-run is HOLDING it**: "disk-ETA: 151 GB free falling 109 GB/h ... < floor 50 GB within 1 h". It re-places every 120 s and starts by itself once the fall rate allows. I am not overriding.
+  - epyc7's fall is 109 GB/h, which is not from this lane: my 21 GB copy is done. Worth a look by DISK/OPS.
+  - pv637e5d47 (epyc7): grt rc 0, detailed route started 23:29 PST. The net1454 gate runs after 6_final, before export.
+  - armL (epyc10): DRT still running (container up 7 h). The latest log is in an iteration at 80% with 59,272 violations, 24 GB RSS.
+## 2026-12-16 10:40 UTC KV-HUBC: plan 854ef6d4 handover; PR #73 review fixes; hub_C prune + rebind running
+- **HANDOVER (COORD 12-16):** KV-HUBC now owns kv3_hub_C plan 854ef6d41cfe842b (C5 + one pv_v3 rect), taking it over from KV-AREA-R59, which is not live.
+  - Working copy on epyc7: KV-HUBC/hubWi_qnorth2/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_hubC_854ef6d4.json. Its sha matches the epyc10 original.
+- **PR #73: review fixes pushed, head cd775488e96.**
+  - (1) PLAN_OUT now uses the compact separators form. On epyc7 the ft5 spec on C5 reproduces wq4_in **byte for byte**, sha c844bb6b45def69a; a fixture test checks the same.
+  - (2) A target inside a hard-core footprint refuses the row. Footprints cover hard_cores and placed contents/physical_parts, and swap width/height for R90/R270/MXR90/MYR90; tested.
+  - 6 tests pass. Not merged.
+- **Bump-pin fix:** COORD correction noted. It is PR #26 on main; rt 6a99adab8d0f carries bump_macros in gen_phys and bump_pin_at_macro in kit_gen_lint. No hold on the regen.
+- **hub_C prune + rebind: running on epyc7 (ot-run --mem 200, rt 6a99adab8d0f launch tree).**
+  - seat_match.py prune of plan_hubC_854ef6d4 against the bind_hubc RTL (copied from epyc10), --types kv3_hub_C. Output: plan_hubC_seatprune.json plus a ledger.
+  - A receipt bound to the pruned bytes is written last (schema opentallas.seat_match_prune.v1: plan_in / plan_in_sha256 / out / out_sha256 / ledger).
+  - Then: seat_match recheck, elab --strict, r8-prepass, bind --strict --all-gaps --types kv3_hub_C with --parent-plan-sha256 854ef6d4 and OT_PLAN_REMAP_BASE = C5.
+  - The regen follows with rt >= 6a99adab. I will confirm that the kit_wave spec names the pruned plan by sha, that gen_lint bump_pin_at_macro passes, and that io_pad_refclk[0] lands at y 929.352.
+- **Disk:** epyc7 scratch2 was at 152 GB free at launch, at the 150 GB floor. The hub_Wi kit (run-item) is writing there too. The hub_C regen needs room, so I will check df before it and ask OPS for headroom if it is under the floor.
