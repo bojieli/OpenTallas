@@ -1256,3 +1256,61 @@ itself at `OT_SCAN_READ_S`, so a torn-down ssh can no longer leave an unbounded 
 orphan census is also the measurement that says my earlier epyc10 timings were inflated by contention I did
 not know about — including my own two probes, which I have now stopped and whose remote halves are in the
 list above.
+
+---
+
+## 15. Correction to §11.3 within the hour: the "unambiguous success" did not last either
+
+Re-checked the two `kit_wave.py run-item` processes a few minutes after reporting them as progressing:
+
+```
+pid 3500759 EXITED
+pid 3768940 EXITED
+```
+
+They woke, computed for a short while (`+1.91 s` and `+1.03 s` CPU in the 45 s settle window) and then
+terminated. **EXTRACTED. So nothing among the 39 resumed into sustained work**: 18 exited instantly, these 2
+exited within minutes, 8 returned to a `sleep 120` poll loop, 2 epyc13 `find` scans are still running, and 3
+PLACE-S81-LEAF chains for `ot_s81sl_leaf__t47` / `t41` remain awake in `do_wait` (556477 `Ss`, 2282929 `S`,
+1154755 `S`, all still alive).
+
+I did not establish *why* they exited and I am not guessing. **The §11.4 conclusion stands and strengthens:
+the leaf and column families need a relaunch by their lanes, not a resume.** The resume was still the right
+action — it was the only way to find this out, and leaving 39 processes frozen under an owner rule that
+withdrew pausing was not an option — but it bought far less than the census suggested it might.
+
+## 15A. COORD ruling: `ft_priosync_loop.sh` STAYS RUNNING — recorded as a known no-op, not a thing to fix
+
+It writes only `never_pause` and `priority`, never `off`; it has pushed nothing in 200 log lines; and
+`never_pause` may still be read elsewhere. Stopping a 4.4-day process for no measured benefit is the wrong
+trade on a fleet whose rule is resume-never-restart. **Status: known no-op. Do not open it again without a
+measured reason.**
+
+## 15B. HOW TO READ THE 2,400 s FIGURE — restated at COORD's instruction, because §14 changes it
+
+§10.1 reports that the pre-fix epyc10 scan **still raised `TimeoutExpired` with the budget raised to 2,400 s**,
+and concludes that a bigger number was never the fix. That conclusion holds — 1,080 s failed three times
+unaided, at 04:53:00, 05:53:00 and 06:53:00, before any probe of mine existed. **But the 2,400 s number itself
+is contaminated and must not be quoted as a clean measurement of epyc10's scan cost.** §14 is why: while that
+reproduction ran, epyc10 was also carrying up to four ORPHANED uncapped readers from previous timed-out ingest
+scans, plus the hourly ingest's own scan, plus **the remote halves of my own two probes** — which I did not
+know were accumulating until I went looking, and which appear by pid and age in the §14 census. The honest
+statement is: **the old scan did not fit in 2,400 s under the contention that the failure itself was
+creating.** A clean single-run figure for epyc10 has not been measured and I am not going to invent one; the
+07:35 run's `scan ok epyc10 ... <wall> s of budget 1560 s` line will be the first measurement taken with the
+host clear.
+
+## 16. One incidental defect, named not chased (not my lane)
+
+Seen repeatedly in the hub journal while looking for the run-items' exit, EXTRACTED:
+
+> `hub-git-sync coord: FAILED since 2026-12-10 22:42 PST: non-log local edits (COMMIT them; never git
+> checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and
+> synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv
+> lanes/GAP-AUDIT/owner_override.tsv`
+
+**The hub checkout sync has been failing for six days** on four uncommitted files, all of which are being
+actively rewritten (mtimes 06:36-07:18 today). It runs as `autopilot.service`'s `ExecStartPre`, so every
+autopilot tick reports it and continues. Whoever owns `autopilot/OWNERS.tsv`, `kit_wave_stages.tsv`,
+`tick_hosts.tsv` and `lanes/GAP-AUDIT/owner_override.tsv` needs to commit them; the message itself says never
+to checkout/restore/stash that tree, so nobody else can clear it.
