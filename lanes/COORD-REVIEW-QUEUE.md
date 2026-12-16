@@ -168412,3 +168412,5 @@ READING: y and x levers are complementary (the x-street arm carries these y move
     - Note: C5 kv3_pv_v2ne is 2160 x 1520.64, so the arm (a) kit is the counted outline (no OUTLINE-OWED mark). It is a fresh build (gen, place, CTS). Its CTS tree is new, so the GRT-0229 column detector will be rerun on its 4_cts before GRT.
     - kit_m9_cap_check runs on the generated kit before place.
   Run 2 kit on epyc10 is untouched (FAIL_route kept).
+- 2026-12-15 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 198 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 21:40 PST FLEET epyc14 scratch2 free 95 GB (< 600): T3 + the 851-tile cut live there; floor alarm
