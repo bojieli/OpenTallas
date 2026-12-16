@@ -295,8 +295,8 @@ def apply_kit(sol, K, dry=False, log=None):
             return "%s{%s %s}" % (q.group(1), tcl_fix(x), tcl_fix(y))
         fs = re.sub(r"(dict set ff_bit_sites \{[^}]*\} )\{([\d.]+) ([\d.]+)\}", ft, fs)
         log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt))
-    # fixed records (ft_bit_sites / istations / vpw_bank_sites) under a moved macro: relocate rigid groups, or refuse the whole step
-    bad = LF.kit_relocate(sol, W, H, rd, exists, wr, log)
+    # fixed records (ft_bit_sites / istations) under a moved macro: relocate rigid groups, or refuse the whole step
+    bad = LF.kit_relocate(sol, W, H, rd, exists, wr, log, rd0=lambda f: open(os.path.join(K, f)).read())
     if bad:
         raise RuntimeError("leaf_refloor kit refused, nothing written: %d problem(s): %s" % (len(bad), bad[:10]))
     if not dry:
@@ -309,11 +309,11 @@ def apply_kit(sol, K, dry=False, log=None):
 
 
 def cmd_kitcheck(a):
-    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations / vpw_bank_sites cell box) overlaps a MOVED macro's new footprint"""
+    """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint"""
     sol = json.load(open(a.solution))
-    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "vpw_bank_sites.tsv") if os.path.exists(os.path.join(a.kit, f))}
+    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk") if os.path.exists(os.path.join(a.kit, f))}
     r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
-    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "max_hop_um", r["max_hop_um"], r["examples"])
+    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
     return 1 if r["stranded"] else 0
 
 

@@ -219,6 +219,82 @@ class T(unittest.TestCase):
             R.apply_kit(sol, str(K), False, [])                                      # with the real 405 um limit it is fine
             self.assertEqual(self._stranded(K, sol), 0)
 
+    def _plain(self, K, ft, ist="", cfg=None):
+        (K / "ft_bit_sites.tcl").write_text(ft)
+        (K / "istations.tcl").write_text(ist)
+        (K / "config.mk").write_text(cfg or "export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 395.68\n")
+        (K / "macro_place.tcl").write_text(
+            "place_macro -macro_name {u_bound.u_u_lf1_u_vn_u_a} -location {300.0000 100.0000} -orientation R0 -exact\n"
+            "place_macro -macro_name {u_bound.u_u_lf1_u_vq} -location {100.0000 100.0000} -orientation R0 -exact\n")
+        (K / "io.tcl").write_text("")
+
+    def test_kit_relocated_record_never_stacks_on_another_record(self):
+        """a record group pushed out of a macro must not land on another record (any file), moved or not"""
+        import leaf_refloor_fixed as LF
+        sol = self._sol()                                        # vq covers x 100..200, y 200..300 after its move
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            # exact bank stranded under vq; the nearest clear row above (y 300.0) is held by a packed bank of another file section
+            ist = "is_packed_exact_banks {pk0} 2 1 {{{150.0 300.0} {151.5 300.0} {153.0 300.0}}} 1.404 0.27 ist:y 0\n"
+            ist += "is_exact_bank {xb0} 3 {{150.0 250.0} {151.5 250.0} {153.0 250.0}} 1.404 0.27 ist:x 0\n"
+            self._plain(K, "dict set ff_bit_site_cells {ft0} {1.404 0.27}\ndict set ff_bit_sites {ft0,1,0} {150.0 301.0}\n", ist)
+            R.apply_kit(sol, str(K), False, [])
+            g = LF.parse_ft((K / "ft_bit_sites.tcl").read_text()) + LF.parse_ist((K / "istations.tcl").read_text())[0]
+            E = LF.Engine(sol, (4.32, 4.32, 595.68, 395.68), g)
+            self.assertEqual(len(E.overlap_pairs()), 0)
+            self.assertEqual([x for x in g if E.stranded(x)], [])
+
+    def test_kit_stays_inside_core_area(self):
+        """the die box is not the limit: a relocated cell stays inside CORE_AREA"""
+        sol = self._sol()
+        sol["cores"] += [{"inst": "u_lf.u_vs", "x": 0.0, "y": 200.0, "w": 100.0, "h": 100.0, "dx": 0.0, "dy": 0.0},
+                         {"inst": "u_lf.u_vsw", "x": 200.0, "y": 200.0, "w": 400.0, "h": 100.0, "dx": 0.0, "dy": 0.0}]      # flanks: only up / down is free
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            # vq covers y 200..300; CORE_AREA stops at y 300.2, so the only clear rows are below the macro
+            self._plain(K, "dict set ff_bit_site_cells {ft0} {1.404 0.27}\ndict set ff_bit_sites {ft0,1,0} {150.0 250.0}\n", "",
+                        "export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 300.2\n")
+            R.apply_kit(sol, str(K), False, [])
+            import re
+            x, y = map(float, re.search(r"\{ft0,1,0\} \{([\d.]+) ([\d.]+)\}", (K / "ft_bit_sites.tcl").read_text()).groups())
+            self.assertLessEqual(y + 0.27, 300.2 + 1e-6)
+            self.assertLess(y, 200.0)
+
+    def test_kit_vpw_bank_sites_untouched(self):
+        sol = self._sol()
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K)
+            v = "inst\tx_um\ty_um\tbank_distance_um\nu.g_r\\[0\\].c0$_DFF_\t150.0\t250.0\t2.1\n"
+            (K / "vpw_bank_sites.tsv").write_text(v)
+            R.apply_kit(sol, str(K), False, [])
+            self.assertEqual((K / "vpw_bank_sites.tsv").read_text(), v)
+            self.assertFalse((K / "vpw_bank_sites.tsv.orig").exists())
+
+    def test_kit_exact_bank_chain_hop_enforced(self):
+        """exact banks u_ist_x_<k> form a chain: moving stage 1 far from stage 0 / 2 is refused (hop limit lowered to make it small)"""
+        import leaf_refloor_fixed as LF
+        sol = self._sol()
+        sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 300.0, "w": 600.0, "h": 100.0, "dx": 0.0, "dy": 0.0})    # roof
+        sol["cores"][1]["h"] = 100.0
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            ist = "".join("is_exact_bank {u_ist_x_%d} 2 {{%s} {%s}} 1.404 0.27 ist:x 0\n" % (k, xy, xy.replace(".0 ", ".5 ", 1))
+                          for k, xy in ((0, "150.0 380.0"), (1, "150.0 250.0"), (2, "150.0 390.0")))
+            self._plain(K, "", ist)
+            old = LF.HOP_MAX
+            try:
+                LF.HOP_MAX = 10.0
+                with self.assertRaises(RuntimeError) as cm:
+                    R.apply_kit(sol, str(K), False, [])
+                self.assertIn("hop", str(cm.exception))
+            finally:
+                LF.HOP_MAX = old
+            R.apply_kit(sol, str(K), False, [])
+            g = LF.parse_ist((K / "istations.tcl").read_text())[0]
+            self.assertEqual(sorted((x.chain, x.order) for x in g), [(("xb", "u_ist_x"), k) for k in (0, 1, 2)])
+            E = LF.Engine(sol, (4.32, 4.32, 595.68, 395.68), g)
+            self.assertLessEqual(max(E.hop(x, x.pts) for x in g), 405.0)
+
 
 if __name__ == "__main__":
     unittest.main()

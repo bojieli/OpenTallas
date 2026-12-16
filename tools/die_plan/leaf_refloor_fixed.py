@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """leaf_refloor_fixed.py -- fixed-coordinate kit records under moved macros (S81-LEAF-OVF 12-16).
 
-A leaf_refloor solution moves macros; the kit's fixed-coordinate records (ft_bit_sites.tcl, istations.tcl, vpw_bank_sites.tsv)
+A leaf_refloor solution moves macros; the kit's fixed-coordinate records (ft_bit_sites.tcl, istations.tcl)
 stay where the old floorplan put them, so some now stand under a moved macro.  This module finds them (whole CELL box against the
 moved macro's new footprint, not the site point) and relocates each record GROUP rigidly (the bits of one stage / one bank keep
-their relative positions) to the nearest clear spot, then checks the hop to the neighbouring stage (<= HOP_MAX um, or no worse than
-before).  Everything is computed in memory first; the caller writes nothing unless `relocate` returns no refusal.
+their relative positions) to the nearest spot that is inside CORE_AREA, clear of every macro AND of every other record (cell boxes of
+both files, moved or not), then checks the hop to the neighbouring stage (<= HOP_MAX um, or no worse than before).
+vpw_bank_sites.tsv is not touched: s81_vpw_bank.tcl writes it during place and nothing in the kit reads it.  Everything is computed in memory first; the caller writes nothing unless `relocate` returns no refusal.
 
 Group = the unit that moves together:  ft_bit_sites (slot, stage);  istations is_exact_bank (inst) / is_packed_exact_banks (inst, stage)
-/ is_soft_cs_banks (bank id);  vpw_bank_sites.tsv (instance row = name up to the last '.').
+/ is_soft_cs_banks (bank id) / rs_place_all (one relay).
 Solutions need only x, y, w, h, dx, dy per core (nx / ny are not used).
 """
 import math, re
@@ -56,6 +57,7 @@ class Grp:
         self.file, self.key, self.pts, self.cell, self.chain, self.order = file, key, [list(p) for p in pts], cell, chain, order
         self.ids = ids                       # bit ids (ft) so the hop is measured per bit
         self.orig = [list(p) for p in pts]
+        self.uid, self.idxs, self.plen = None, None, None
 
     def moved(self):
         return self.pts != self.orig
@@ -110,33 +112,8 @@ def write_ft(text, groups):
     return FT_RE.sub(lambda m: "%s{%s %s}" % (m.group(1), fmt(new[m.group(2).strip("{}")][0]), fmt(new[m.group(2).strip("{}")][1])), text)
 
 
-def parse_vpw(text):
-    """group = a run of consecutive rows on one y with x step <= 4 um (one bank row of the generated sites)"""
-    groups, cur = [], None
-    lines = text.split("\n")
-    for i, ln in enumerate(lines[1:], 1):
-        f = ln.split("\t")
-        if len(f) < 3:
-            continue
-        x, y = float(f[1]), float(f[2])
-        if cur is None or y != cur.pts[-1][1] or not (0 <= x - cur.pts[-1][0] <= 4.0):
-            cur = Grp("vpw_bank_sites.tsv", ("vpw", len(groups), f[0].rsplit(".", 1)[0][-40:]), [], DEF_CELL, ids=[])
-            groups.append(cur)
-        cur.pts.append([x, y]); cur.orig.append([x, y]); cur.ids.append(i)
-    return groups
-
-
-def write_vpw(text, groups):
-    lines = text.split("\n")
-    for g in groups:
-        for i, p in zip(g.ids, g.pts):
-            f = lines[i].split("\t")
-            f[1], f[2] = fmt(p[0]), fmt(p[1])
-            lines[i] = "\t".join(f)
-    return "\n".join(lines)
-
-
 RS_ITEM = re.compile(r"\{([^{}]+)\} \{(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)\}")
+XB_ID = re.compile(r"^(.*)_(\d+)$")
 SOFT_ID = re.compile(r"^(.*_s)_(\d+)(_u.*)$")
 
 
@@ -144,7 +121,9 @@ def _ist_groups(line, ln):
     """-> [(group, substring holding its pairs)] of one istations.tcl call line, in order of appearance"""
     if line.startswith("is_exact_bank "):
         e = tcl_split(line)
-        return [(Grp("istations.tcl", ("xb", e[1], ln), [[float(a), float(b)] for a, b in PAIR.findall(e[3])], (float(e[4]), float(e[5]))), e[3])]
+        m = XB_ID.match(e[1])          # u_ist_<name>_<k>: the k-th stage of its chain (the hop is checked to k-1 / k+1)
+        return [(Grp("istations.tcl", ("xb", e[1], ln), [[float(a), float(b)] for a, b in PAIR.findall(e[3])], (float(e[4]), float(e[5])),
+                     chain=("xb", m.group(1)) if m else None, order=int(m.group(2)) if m else None), e[3])]
     if line.startswith("is_packed_exact_banks "):
         e = tcl_split(line)
         fw, fh = float(e[5]), float(e[6])
@@ -204,193 +183,300 @@ def snap_dn(v, s):
     return math.floor(v / s + 1e-9) * s
 
 
+BK = 8.0                                                      # record index bucket (um)
+CORE_RE = re.compile(r"^export CORE_AREA = (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)", re.M)
+
+
+def core_area(config_text, W, H):
+    m = CORE_RE.search(config_text or "")
+    return tuple(float(v) for v in m.groups()) if m else (0.0, 0.0, W, H)
+
+
 class Engine:
-    def __init__(self, sol, W, H, groups):
-        self.cores, self.W, self.H, self.groups = cores_of(sol), W, H, groups
-        self.occ = set()
-        for g in groups:
-            for p in g.pts:
-                self.occ.add((round(p[0] / SX), round(p[1] / SY)))
+    def __init__(self, sol, core, groups):
+        self.cores, self.core, self.groups = cores_of(sol), core, groups
+        self.grid, self.baseline, self.why = {}, set(), {}
+        for u, g in enumerate(groups):
+            g.uid, g.idxs, g.plen = u, list(range(len(g.pts))), len(g.pts)
+            for i, p in enumerate(g.pts):
+                self._add(u, i, cell_box(p, g.cell))
         self.chains = {}
         for g in groups:
             if g.chain is not None:
                 self.chains.setdefault(g.chain, {})[g.order] = g
 
-    # hop of a group at points `pts` to the neighbouring stages (per bit when ids are known, else centroid), max over neighbours
-    def hop(self, g, pts):
-        if g.chain is None:
-            return 0.0
+    # record index: bucket -> {(group, index): cell box}
+    def _bk(self, b):
+        for bx in range(int(b[0] // BK), int(b[2] // BK) + 1):
+            for by in range(int(b[1] // BK), int(b[3] // BK) + 1):
+                yield (bx, by)
+
+    def _add(self, u, i, b):
+        for k in self._bk(b):
+            self.grid.setdefault(k, {})[(u, i)] = b
+
+    def _del(self, u, i, b):
+        for k in self._bk(b):
+            self.grid.get(k, {}).pop((u, i), None)
+
+    def rec_hits(self, b, skip_u=None, skip_idx=()):
+        out = {}
+        for k in self._bk(b):
+            for key, ob in self.grid.get(k, {}).items():
+                if key in out or (key[0] == skip_u and key[1] in skip_idx):
+                    continue
+                if ov(b, ob):
+                    out[key] = ob
+        return out
+
+    def in_core(self, b):
+        c = self.core
+        return b[0] >= c[0] - 1e-6 and b[1] >= c[1] - 1e-6 and b[2] <= c[2] + 1e-6 and b[3] <= c[3] + 1e-6
+
+    def pair_hop(self, g, pts, n, npts):
+        """worst Manhattan hop between a group (at pts) and a chain neighbour (at npts): per bit when both carry bit ids or the same
+        bit table, else centroid to centroid"""
         worst = 0.0
-        for o in (g.order - 1, g.order + 1):
-            n = self.chains[g.chain].get(o)
-            if n is None:
-                continue
-            if g.ids and n.ids:
-                nb = dict(zip([bitkey(i) for i in n.ids], n.pts))
-                for i, p in zip(g.ids, pts):
-                    q = nb.get(bitkey(i))
-                    if q is not None:
-                        worst = max(worst, abs(p[0] - q[0]) + abs(p[1] - q[1]))
-            else:
-                cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
-                nx = sum(p[0] for p in n.pts) / len(n.pts); ny = sum(p[1] for p in n.pts) / len(n.pts)
-                worst = max(worst, abs(cx - nx) + abs(cy - ny))
+        if g.ids and n.ids:
+            nb = dict(zip([bitkey(i) for i in n.ids], npts))
+            for i, p in zip(g.ids, pts):
+                q = nb.get(bitkey(i))
+                if q is not None:
+                    worst = max(worst, abs(p[0] - q[0]) + abs(p[1] - q[1]))
+        elif g.plen == len(npts):
+            for i, p in zip(g.idxs, pts):
+                q = npts[i]
+                worst = max(worst, abs(p[0] - q[0]) + abs(p[1] - q[1]))
+        else:
+            cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+            nx = sum(p[0] for p in npts) / len(npts); ny = sum(p[1] for p in npts) / len(npts)
+            worst = abs(cx - nx) + abs(cy - ny)
         return worst
+
+    def neighbours(self, g):
+        if g.chain is None:
+            return []
+        return [n for n in (self.chains[g.chain].get(g.order - 1), self.chains[g.chain].get(g.order + 1)) if n is not None]
+
+    def hop(self, g, pts, orig=False):
+        return max([self.pair_hop(g, pts, n, n.orig if orig else n.pts) for n in self.neighbours(g)] or [0.0])
+
+    # record overlaps that were not there before the refloor (baseline = the unmodified kit)
+    def cid(self, u, i):
+        return (self.groups[u].file, str(self.groups[u].key), i)
+
+    def bad_cells(self, g):
+        """indexes of cells of g that are stranded under a moved macro or overlap another record in a pair the unmodified kit did not have"""
+        out = []
+        for k, p in enumerate(g.pts):
+            b = cell_box(p, g.cell)
+            if stranded_cell(b, self.cores):
+                out.append(k); continue
+            for (u, j) in self.rec_hits(b, g.uid, {g.idxs[k]}):
+                if u == g.uid:
+                    continue
+                if tuple(sorted((self.cid(g.uid, g.idxs[k]), self.cid(u, j)))) not in self.baseline:
+                    out.append(k); break
+        return out
+
+    def overlap_pairs(self):
+        out = set()
+        for g in self.groups:
+            for k, p in enumerate(g.pts):
+                for (u, j) in self.rec_hits(cell_box(p, g.cell), g.uid, {g.idxs[k]}):
+                    if u != g.uid:
+                        out.add(tuple(sorted((self.cid(g.uid, g.idxs[k]), self.cid(u, j)))))
+        return out
 
     def stranded(self, g, pts=None):
         return [i for i, p in enumerate(pts or g.pts) if stranded_cell(cell_box(p, g.cell), self.cores)]
 
-    def feasible(self, g, d, hop0, strict=True):
+    def feasible(self, g, d, hop0):
         pts = [[p[0] + d[0], p[1] + d[1]] for p in g.pts]
-        keys = set()
-        own = {(round(q[0] / SX), round(q[1] / SY)) for q in g.pts} if strict else ()
+        own = set(g.idxs)
         for p in pts:
-            if not (0 <= p[0] and p[0] + g.cell[0] <= self.W and 0 <= p[1] and p[1] + g.cell[1] <= self.H):
+            b = cell_box(p, g.cell)
+            why = "core" if not self.in_core(b) else "macro" if blocked_cell(b, self.cores) else "record" if self.rec_hits(b, g.uid, own) else None
+            if why:
+                self.why[why] = self.why.get(why, 0) + 1
                 return None
-            if blocked_cell(cell_box(p, g.cell), self.cores):
+        h = 0.0
+        for n in self.neighbours(g):
+            hn = self.pair_hop(g, pts, n, n.pts)
+            if hn > max(HOP_MAX, hop0.get(id(n), 0.0)) + 1e-6:
+                self.why["hop"] = self.why.get("hop", 0) + 1
                 return None
-            k = (round(p[0] / SX), round(p[1] / SY))
-            if strict and k in self.occ and k not in own:
-                return None
-            keys.add(k)
-        h = self.hop(g, pts)
-        if h > max(HOP_MAX, hop0) + 1e-6:
-            return None
+            h = max(h, hn)
         return pts, h
 
     def candidates(self, g, d0):
-        """single-step pushes that clear every blocked cell of the group (shifted by d0) from one core, snapped outward"""
-        out = set()
-        by = {}
+        """single-step pushes that clear the group (shifted by d0) from one obstacle: a macro, or the cells of one other record group"""
+        obst = {}
+        own = set(g.idxs)
         for p in g.pts:
             b = cell_box((p[0] + d0[0], p[1] + d0[1]), g.cell)
             for _, new, _ in self.cores:
                 if ov(b, new):
-                    by.setdefault(new, []).append(b)
-        for new, bs in by.items():
-            out.add((d0[0] + snap_dn(min(new[0] - b[2] - HALO for b in bs), SX), d0[1]))
-            out.add((d0[0] + snap_up(max(new[2] - b[0] + HALO for b in bs), SX), d0[1]))
-            out.add((d0[0], d0[1] + snap_dn(min(new[1] - b[3] - HALO for b in bs), SY)))
-            out.add((d0[0], d0[1] + snap_up(max(new[3] - b[1] + HALO for b in bs), SY)))
+                    o = obst.setdefault(("m", new), [new, []]); o[1].append(b)
+            for (u, i), ob in self.rec_hits(b, g.uid, own).items():
+                o = obst.setdefault(("r", u), [list(ob), []])
+                o[0] = [min(o[0][0], ob[0]), min(o[0][1], ob[1]), max(o[0][2], ob[2]), max(o[0][3], ob[3])]
+                o[1].append(b)
+        out = set()
+        for ob, bs in obst.values():
+            out.add((d0[0] + snap_dn(ob[0] - max(b[2] for b in bs), SX), d0[1]))
+            out.add((d0[0] + snap_up(ob[2] - min(b[0] for b in bs), SX), d0[1]))
+            out.add((d0[0], d0[1] + snap_dn(ob[1] - max(b[3] for b in bs), SY)))
+            out.add((d0[0], d0[1] + snap_up(ob[3] - min(b[1] for b in bs), SY)))
         return out
 
-    def relocate(self, g, relaxed=False):
-        """nearest rigid delta (BFS of pushes, depth 3) with every cell clear, unoccupied, in the die and the hop kept -> bool"""
-        hop0 = self.hop(g, g.pts)
+    def commit(self, g, pts):
+        for k, i in enumerate(g.idxs):
+            self._del(g.uid, i, cell_box(g.pts[k], g.cell))
+        g.pts = [[round(a, 4), round(b, 4)] for a, b in pts]
+        for k, i in enumerate(g.idxs):
+            self._add(g.uid, i, cell_box(g.pts[k], g.cell))
+
+    def relocate(self, g, depth=8):
+        """nearest rigid delta (BFS of pushes) with every cell clear of macros and of every other record, inside the core, hop kept"""
+        hop0 = {id(n): self.pair_hop(g, g.orig, n, n.orig) for n in self.neighbours(g)}
+        self.why = {}
         seen = {(0.0, 0.0)}; front = [(0.0, 0.0)]
-        for _ in range(3):
+        for _ in range(depth):
             cand = set()
             for d in front:
                 cand |= self.candidates(g, d)
             cand -= seen
             seen |= cand
             for d in sorted(cand, key=lambda d: abs(d[0]) + abs(d[1])):
-                r = self.feasible(g, d, hop0) or (self.feasible(g, d, hop0, False) if relaxed else None)
+                r = self.feasible(g, d, hop0)
                 if r:
-                    for p in g.pts:
-                        self.occ.discard((round(p[0] / SX), round(p[1] / SY)))
-                    g.pts = [[round(a, 4), round(b, 4)] for a, b in r[0]]
-                    for p in g.pts:
-                        self.occ.add((round(p[0] / SX), round(p[1] / SY)))
+                    self.commit(g, r[0])
                     return True
-            front = sorted(cand, key=lambda d: abs(d[0]) + abs(d[1]))[:12]
+            front = sorted(cand, key=lambda d: abs(d[0]) + abs(d[1]))[:48]
         return False
 
+    def relocate_runs(self, g):
+        """a group no rigid delta clears as a whole: split it into runs of consecutive stranded bits and move each stranded run
+        rigidly (its bits stay together; the hop to the neighbouring stage is still checked per bit)"""
+        bad = set(self.bad_cells(g))
+        runs, cur = [], []
+        for i in range(len(g.pts)):
+            if i in bad and (not cur or cur[-1] == i - 1):
+                cur.append(i)
+            elif i in bad:
+                runs.append(cur); cur = [i]
+            elif cur:
+                runs.append(cur); cur = []
+        if cur:
+            runs.append(cur)
+        saved = [list(p) for p in g.pts]
+        for r in runs:
+            sub = Grp(g.file, g.key, [g.pts[i] for i in r], g.cell, chain=g.chain, order=g.order, ids=[g.ids[i] for i in r] if g.ids else None)
+            sub.uid, sub.idxs, sub.plen = g.uid, [g.idxs[i] for i in r], g.plen
+            sub.orig = [list(g.orig[i]) for i in r]
+            if not self.relocate(sub):
+                for i, q in enumerate(g.pts):                 # undo the runs moved so far
+                    self._del(g.uid, g.idxs[i], cell_box(q, g.cell))
+                g.pts = saved
+                for i, q in enumerate(g.pts):
+                    self._add(g.uid, g.idxs[i], cell_box(q, g.cell))
+                return False
+            for i, q in zip(r, sub.pts):
+                g.pts[i] = q
+        return True
 
-def _relocate_runs(self, g):
-    """a group no rigid delta clears as a whole: split it into runs of consecutive stranded / clear bits and move each stranded run
-    rigidly (its bits stay together; the hop to the neighbouring stage is still checked per bit)"""
-    bad = {i for i in self.stranded(g)}
-    runs, cur = [], []
-    for i in range(len(g.pts)):
-        if (i in bad) and (not cur or cur[-1] == i - 1):
-            cur.append(i)
-        elif i in bad:
-            runs.append(cur); cur = [i]
-        elif cur:
-            runs.append(cur); cur = []
-    if cur:
-        runs.append(cur)
-    saved = [list(p) for p in g.pts]
-    for r in runs:
-        sub = Grp(g.file, g.key, [g.pts[i] for i in r], g.cell, chain=g.chain, order=g.order, ids=[g.ids[i] for i in r] if g.ids else None)
-        if not (self.relocate(sub) or self.relocate(sub, relaxed=True)):
-            for p in saved:
-                pass
-            for i, q in enumerate(saved):                      # undo this group's runs, occupancy included
-                for p in g.pts:
-                    self.occ.discard((round(p[0] / SX), round(p[1] / SY)))
-            g.pts = saved
-            for p in g.pts:
-                self.occ.add((round(p[0] / SX), round(p[1] / SY)))
-            return False
-        for i, q in zip(r, sub.pts):
-            g.pts[i] = q
-    return True
+    def overlaps_of(self, g):
+        """cells of g that overlap a cell of ANOTHER group"""
+        n = 0
+        for i, p in enumerate(g.pts):
+            n += len([1 for (u, j) in self.rec_hits(cell_box(p, g.cell), g.uid, {g.idxs[i]}) if u != g.uid])
+        return n
 
 
-Engine.relocate_runs = _relocate_runs
-
-
-def relocate_groups(sol, W, H, groups):
-    """relocate every group with a stranded cell.  -> dict(moved=[...], refused=[...], stranded_after=n, max_hop=um, max_shift=um)"""
-    E = Engine(sol, W, H, groups)
+def relocate_groups(sol, core, groups, baseline=None):
+    """relocate every group with a stranded cell or a new record overlap.
+    -> dict(moved, refused, stranded_after, new_overlaps, outside_core, hops, max_hop_um, max_shift_um)"""
+    E = Engine(sol, core, groups)
+    E.baseline = baseline if baseline is not None else E.overlap_pairs()
     moved, refused = [], []
     for g in groups:
-        if not E.stranded(g):
+        bad = E.bad_cells(g)
+        if not bad:
             continue
-        if E.relocate(g) or E.relocate(g, relaxed=True) or E.relocate_runs(g):    # a clear site not shared with another record first, else a shared one (the kit legaliser seats it); last, each run of consecutive stranded bits as its own rigid block
+        if E.relocate(g) or E.relocate_runs(g):
             moved.append(g)
         else:
-            refused.append("%s %s: %d of %d cell(s) under a moved macro, no clear rigid spot keeping the hop <= %g um" % (
-                g.file, g.key, len(E.stranded(g)), len(g.pts), HOP_MAX))
-    # final verification over EVERY group (a neighbour moved later can stretch an earlier hop)
+            refused.append("%s %s: %d of %d cell(s) stranded under a moved macro or overlapping another record, no clear rigid spot (inside the core, "
+                           "clear of macros and other records) keeping the hop <= %g um (rejected candidates: %s)" % (g.file, g.key, len(bad), len(g.pts), HOP_MAX, E.why))
     strand = sum(len(E.stranded(g)) for g in groups)
-    mh = 0.0
+    # whole chains of every moved group, pair by pair, against the original pair hop
+    chk = {id(g): g for g in moved}
     for g in moved:
-        h = E.hop(g, g.pts)
-        mh = max(mh, h)
-        if h > HOP_MAX + 1e-6 and h > E.hop(g, g.orig) + 1e-6:
-            refused.append("%s %s: hop %.1f um > %g after the move" % (g.file, g.key, h, HOP_MAX))
+        for n in E.neighbours(g):
+            chk[id(n)] = n
+    hops, mh = [], 0.0
+    for g in chk.values():
+        hs = [(E.pair_hop(g, g.pts, n, n.pts), E.pair_hop(g, g.orig, n, n.orig)) for n in E.neighbours(g)]
+        h, h0 = max([x[0] for x in hs] or [0.0]), max([x[1] for x in hs] or [0.0])
+        if g.moved():
+            hops.append((g.file, str(g.key), round(h, 1), round(h0, 1)))
+            mh = max(mh, h)
+        for hn, h0n in hs:
+            if hn > HOP_MAX + 1e-6 and hn > h0n + 1e-6:
+                refused.append("%s %s: hop %.1f um > %g (was %.1f) after the move" % (g.file, g.key, hn, HOP_MAX, h0n))
+                break
+    new_ov = len(E.overlap_pairs() - E.baseline)
+    outside = sum(1 for g in groups for p in g.pts if not E.in_core(cell_box(p, g.cell)))
+    outside0 = sum(1 for g in groups for p in g.orig if not E.in_core(cell_box(p, g.cell)))
     shift = max((abs(p[0] - o[0]) + abs(p[1] - o[1]) for g in moved for p, o in zip(g.pts, g.orig)), default=0.0)
-    return dict(moved=moved, refused=refused, stranded_after=strand, max_hop_um=round(mh, 2), max_shift_um=round(shift, 2))
+    return dict(moved=moved, refused=refused, stranded_after=strand, new_overlaps=new_ov, outside_core=outside, outside_core_before=outside0,
+                hops=sorted(hops, key=lambda h: -h[2]), max_hop_um=round(mh, 2), max_shift_um=round(shift, 2))
 
 
-def kit_relocate(sol, W, H, rd, exists, wr, log):
-    """read the three record files through rd, relocate, write through wr (the caller defers the real write).  -> refusal list"""
-    files = {}
-    groups = []
+def kit_relocate(sol, W, H, rd, exists, wr, log, rd0=None):
+    """read ft_bit_sites.tcl and istations.tcl through rd, relocate, write through wr (the caller defers the real write).  -> refusal list"""
+    files, groups, per = {}, [], None
     if exists("ft_bit_sites.tcl"):
         t = rd("ft_bit_sites.tcl"); g = parse_ft(t); files["ft"] = (t, g); groups += g
-    if exists("vpw_bank_sites.tsv"):
-        t = rd("vpw_bank_sites.tsv"); g = parse_vpw(t); files["vpw"] = (t, g); groups += g
-    per = None
     if exists("istations.tcl"):
         t = rd("istations.tcl"); g, per = parse_ist(t); files["ist"] = (t, g); groups += g
-    r = relocate_groups(sol, W, H, groups)
+    core = core_area(rd("config.mk") if exists("config.mk") else "", W, H)
+    base = None
+    if rd0 is not None:           # record overlaps the unmodified kit already had are not new
+        g0 = []
+        if exists("ft_bit_sites.tcl"): g0 += parse_ft(rd0("ft_bit_sites.tcl"))
+        if exists("istations.tcl"): g0 += parse_ist(rd0("istations.tcl"))[0]
+        base = Engine(sol, core, g0).overlap_pairs()
+    r = relocate_groups(sol, core, groups, base)
     cnt = {}
     for g in r["moved"]:
         cnt[g.file] = cnt.get(g.file, 0) + 1
-    log.append("fixed records under moved macros: %d group(s) relocated %s, stranded after %d, max hop %.1f um, max shift %.1f um, %d refused"
-               % (len(r["moved"]), cnt, r["stranded_after"], r["max_hop_um"], r["max_shift_um"], len(r["refused"])))
-    if r["refused"] or r["stranded_after"]:
-        return r["refused"] + (["%d cell(s) still stranded" % r["stranded_after"]] if r["stranded_after"] else [])
+    log.append("fixed records under moved macros: %d group(s) relocated %s, stranded after %d, new record overlaps %d, cells outside the core %d (was %d), "
+               "max moved hop %.1f um, max shift %.1f um, %d refused" % (len(r["moved"]), cnt, r["stranded_after"], r["new_overlaps"], r["outside_core"],
+                                                                         r["outside_core_before"], r["max_hop_um"], r["max_shift_um"], len(r["refused"])))
+    bad = list(r["refused"])
+    if r["stranded_after"]:
+        bad.append("%d cell(s) still stranded" % r["stranded_after"])
+    if r["new_overlaps"]:
+        bad.append("%d moved cell(s) overlap another record" % r["new_overlaps"])
+    if r["outside_core"] > r["outside_core_before"]:
+        bad.append("%d cell(s) outside the core" % (r["outside_core"] - r["outside_core_before"]))
+    if bad:
+        return bad
     if "ft" in files and any(g.moved() for g in files["ft"][1]):
         wr("ft_bit_sites.tcl", write_ft(files["ft"][0], files["ft"][1]))
-    if "vpw" in files and any(g.moved() for g in files["vpw"][1]):
-        wr("vpw_bank_sites.tsv", write_vpw(files["vpw"][0], files["vpw"][1]))
     if "ist" in files and any(g.moved() for g in files["ist"][1]):
         wr("istations.tcl", write_ist(files["ist"][0], per))
     return []
 
 
 def scan(sol, W, H, texts):
-    """the post-refloor check: texts {file: text}.  -> dict(stranded=n, by_file={file: n}, examples=[...])"""
+    """the post-refloor check: texts {file: text} (config.mk gives the core).  -> dict(stranded, by_file, rec_overlaps, outside_core, max_hop_um, examples)"""
     groups = []
     if "ft_bit_sites.tcl" in texts: groups += parse_ft(texts["ft_bit_sites.tcl"])
-    if "vpw_bank_sites.tsv" in texts: groups += parse_vpw(texts["vpw_bank_sites.tsv"])
     if "istations.tcl" in texts: groups += parse_ist(texts["istations.tcl"])[0]
-    E = Engine(sol, W, H, groups)
+    E = Engine(sol, core_area(texts.get("config.mk"), W, H), groups)
     by, ex = {}, []
     for g in groups:
         for i in E.stranded(g):
@@ -398,4 +484,6 @@ def scan(sol, W, H, texts):
             if len(ex) < 5:
                 ex.append((g.file, str(g.key), g.pts[i]))
     mh = max((E.hop(g, g.pts) for g in groups if g.chain is not None), default=0.0)
-    return dict(stranded=sum(by.values()), by_file=by, examples=ex, max_hop_um=round(mh, 2))
+    ro = sum(E.overlaps_of(g) for g in groups) // 2
+    out = sum(1 for g in groups for p in g.pts if not E.in_core(cell_box(p, g.cell)))
+    return dict(stranded=sum(by.values()), by_file=by, rec_overlaps=ro, outside_core=out, examples=ex, max_hop_um=round(mh, 2))
