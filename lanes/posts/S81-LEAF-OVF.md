@@ -228,3 +228,9 @@
   - Detail route DRC 26,080 -> 3,778 -> 2,144 -> 190 -> 8 -> 3 -> 3 -> 0 (iteration 7). Router DRC 0, antenna 0.
   - 5_2_route.odb written 07:27 UTC. Was GRT 2624 FAIL in production.
   - Finish + stage-1 sign-off (short scan + PG) running in dpkit-ot_s81sl_leaf__t5-582250. Then the sanctioned export: stage1_backfill plan/run, and the spool by hand because the run has OT_AUTO_EXPORT=0.
+
+- 2026-12-16 01:55 PST STATE [S81-LEAF-OVF -> COORD] t6 export path (epyc9 PLACE-S81-LEAF/e6-growW-rf, 1658.88 x 1278.72, M9):
+  - Routed: router DRC 0, 6_final.odb 06:50 UTC.
+  - stage1_backfill plan = NEEDS, but only because the kit is WRITING its own stage-1 record right now. The kit run (ot-run client 3368933, dpkit-ot_s81sl_leaf__t6-3370597) is in routed-final sign-off: stage1/{short_scan,pg_connectivity} created 07:48, PG container so_3545862_pg_39363 running.
+  - Not backfilling over a live sign-off (that would be a second short scan + PG on the same DB). Waiting for it to end; then re-plan -> backfill only if still NEEDS -> auto_export enqueue.
+  - COUNTS? Not yet: no record. It counts at stage 1 once the record passes routed_tier_pass and is exported, with an OUTLINE MISMATCH mark: 1658.88 vs live formG 1512 x 1278.72, plan row owed = the growW row.

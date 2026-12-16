@@ -146,3 +146,17 @@
   - PR #58 is MERGED (general tool fix), not open as my 07:20 post said.
   - v5n P6 is redirected to epyc7 (scratch >= 150 GB) after the C5 tree replica lands there; KV-PV-REBUILD owns it. It is no longer "epyc10 at >= 180 GB".
   - Both of my C5 launches (v2ne arm (a) on P5, v5n on P6) go to epyc7 once KV-PV-REBUILD announces TREE-PRECHECK plus the bind replicas there.
+- 2026-12-16 07:55 UTC KV-PV2NE v2ne ARM (a) LAUNCHED on epyc7 (C5 counted outline + type M9 grant)
+  private-spec qwen_kvsys kv3_pv_v2ne:
+    --plan KV-PV-REBUILD/plan_P5_c5_v2ne_m9/plan_row_KV-AREA-C5.v2ne_m9grant.json (38cd25ec)
+    --bind-out KV-PV-REBUILD/bind_P5_c5_v2ne_m9/out
+    --tree C5 view/tree (epyc7 replica, TREE-PRECHECK rc 0)
+    --rt 07ece47e1873 --host epyc7 --goal route
+    --ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1
+  Spec: hub private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v2ne_1215234601. Work: epyc7 .../private/KV-PV2NE/kv3_pv_v2ne_1215234537. Unit: runitem-kv3_pv_v2ne-67d58b51 (intel2).
+  epyc7 at launch: 721 GB MemAvailable, 316 GB scratch.
+  Planned checks:
+    - after gen: kit_m9_cap_check;
+    - before place: macro channels measured directly (geometry preflights cannot measure pv kits yet);
+    - on 4_cts, before GRT: the NDR-column census for the GRT-0229 class.
+  Counts at stage 1 without an outline mark (C5 outline).

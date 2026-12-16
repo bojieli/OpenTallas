@@ -692,3 +692,18 @@ B beats A on both HPWL and buffers. Neither removes enough buffering for the who
 VID1 (svc_lo t1, stack13) is routing on epyc7 with the arm-B GPL recipe (unit oth-ubuntu-1368382), fresh from synth
 because intel3 was over 2x threads / below the disk floor. No live config.mk edits (COORD): a SLEW_MARGIN VID1 is a
 separate arm, if D proves it.
+
+### 7k. Geom runs cancelled; stack13 + arm-B place regenerations launched (07:38-07:47 UTC, epyc7)
+- `geom` runs through placement (goal_table: "stops after AUTO-GEOM"), not just floorplan as I first said, so the
+  three geom runs would have spent hours on the stretched recipe for M8 kits being rebuilt anyway. COORD approved
+  cancelling them. Each was cancelled with `ot-run --cancel <exact place dir> --reason design` (rs__t3 / t5 on the hub,
+  t7 on epyc8; containers gone). The run-item / kwp units are all inactive.
+- **t7's generated kit was already stack13**: OT_GEN_STACK13 acted there (generated through its private row-plan bind,
+  as far as I can tell; the generator was not confirmed). rs__t3 and t5 came out M8 from the formG tree's pinned
+  12-03 generator. t7 is not re-patched.
+- All three launched on epyc7 behind the >= 200 GB gate, goal place, each with every check passed:
+  rs__t3 (patched; 360 pads; oth-ubuntu-3147930), t5 (patched; 345 pads; oth-ubuntu-3267908), t7 (already
+  stack13; 335 pads; oth-ubuntu-3415023). kit_m9_cap_check OK and m9_reservation_check PASS on rt f661d15d74f1; arm-B
+  recipe applied with stack13 re-asserted.
+- Arm E (B + SLEW_MARGIN 0 + {200 200}) launched on epyc7 at 07:37 (oth-ubuntu-3063227). Arm C's 3_4 matches A
+  (242,614 buffers / 146,022 nets), so A vs C isolates the DPL bound. Arm A is in whole-core 3_5.
