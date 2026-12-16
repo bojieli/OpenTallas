@@ -322,6 +322,7 @@ def test_a_resumed_kit_must_already_be_a_stack13_kit(tmp_path):
     rc, txt = run(KW.stack13_resume_cmd(str(k), str(tmp_path / "pruned.json")))
     assert rc == 0 and "STACK13_RESUME_UNKNOWN" in txt
     (k / "stack13_kit.json").write_text("{}")
+    (k / "stack13_postgen.json").write_text(json.dumps({"verdict": "PATCHED", "reason": "x"}, indent=1))     # the post-gen step passed
     for p in (None, str(asks)):
         rc, txt = run(KW.stack13_resume_cmd(str(k), p))
         assert rc == 0 and "STACK13_RESUME_OK" in txt
@@ -342,3 +343,56 @@ def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
     assert "stack13_resume_cmd(K_, _pl)" in blk and 'res.get("stack13_plan")' in blk
     assert 'if "STACK13_RESUME_MISSING" in (_txt or ""):' in blk and 'return fail("stack13_resume", f"INFRA:' in blk     # no answer is not a stack13 refusal
     assert 'res["stack13_plan"] = str(plan)' in src[guard:guard + 1500]
+
+
+def _resume(k, plan=None):
+    return bash([])(KW.stack13_resume_cmd(str(k), plan))
+
+
+def test_a_resume_needs_a_passing_receipt_not_just_the_record(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)                                          # the generator applied stack13: stack13_kit.json present
+    rc, txt = _resume(k)
+    assert rc == 3 and "STACK13_RESUME_INVALID" in txt and "verdict PRESENT or PATCHED" in txt     # no post-gen receipt at all
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M8"))
+    ok, line = step(SP_ON, k, plan(tmp_path), r)                          # (a) the post-gen checks FAIL; the record stays
+    assert not ok and (k / "stack13_kit.json").is_file()
+    assert json.loads((k / "stack13_postgen.json").read_text())["verdict"] == "FAIL"
+    for p in (None, str(plan(tmp_path, stack_layers=13)), str(plan(tmp_path))):
+        rc, txt = _resume(k, p)
+        assert rc == 3 and "STACK13_RESUME_INVALID" in txt, (p, txt)       # refused whatever the plan says
+
+
+def test_a_resume_of_a_run_killed_between_the_record_and_the_checks_is_refused(tmp_path):
+    k = m8_kit(tmp_path)
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), run_sh=runner(tmp_path))
+    assert ok and "PATCHED" in line
+    rc, txt = _resume(k)
+    assert rc == 0 and "STACK13_RESUME_OK" in txt                        # a PATCHED kit resumes
+    (k / ".stack13_postgen_backup").mkdir()                                # (b) killed after stack13.patch wrote the record, before the checks
+    rc, txt = _resume(k)
+    assert rc == 3 and "STACK13_RESUME_INVALID backup dir" in txt
+    (k / ".stack13_postgen_backup").rmdir()
+    (k / "stack13_postgen.json").unlink()                                  # (b') killed before any receipt was written
+    rc, txt = _resume(k)
+    assert rc == 3 and "STACK13_RESUME_INVALID" in txt
+
+
+def test_a_present_receipt_resumes_and_a_core_kit_needs_only_the_record(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    ok, line = step(SP_ON, k, plan(tmp_path), r, run_sh=runner(tmp_path))
+    assert ok and "PRESENT" in line
+    assert _resume(k)[0] == 0
+    c = m8_kit(tmp_path / "core")
+    (c / "stack13_kit.json").write_text("{}")
+    rc, txt = bash([])(KW.stack13_resume_cmd(str(c), receipt=False))
+    assert rc == 0 and "STACK13_RESUME_OK" in txt
+
+
+def test_run_item_refuses_an_invalid_resumed_kit():
+    src = Path(KW.__file__).read_text()
+    res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
+    blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
+    assert blk.index('if "STACK13_RESUME_INVALID" in (_txt or ""):') < blk.index('if "STACK13_RESUME_MISSING" in (_txt or ""):')
+    assert "stack13_resume_cmd(kit, receipt=False)" in src

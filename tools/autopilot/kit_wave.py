@@ -2016,7 +2016,7 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
     if mode == "plan" and probe_cmd(stack13_plan_probe_cmd(plan))[0] == 1:
         return True, ""
     if core:
-        rc, txt = probe_cmd(stack13_resume_cmd(kit))
+        rc, txt = probe_cmd(stack13_resume_cmd(kit, receipt=False))
         if rc == 0 and "STACK13_RESUME_OK" in (txt or ""):
             return True, f"STACK13_POSTGEN PRESENT {kit}: core kit carries stack13_kit.json"
         if mode == "plan":
@@ -2030,15 +2030,28 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 
 
-def stack13_resume_cmd(kit, plan=None):
-    """shell: STACK13_RESUME_OK when KIT carries stack13_kit.json; else STACK13_RESUME_MISSING + exit 3.  With PLAN (the row's stack13 is
-    decided by the plan; stack13_plan_wants_cmd: grep, then the die layer_budget read as JSON): a kit without the record is OK when the plan
-    does not ask (STACK13_RESUME_NOTREQ), and an unreadable plan is a loud STACK13_RESUME_UNKNOWN that does not refuse (a resume of a row
-    that never asked must not stop on a plan file pruned since its gen)"""
-    k = shlex.quote(str(kit).rstrip("/") + "/stack13_kit.json")
+def stack13_resume_cmd(kit, plan=None, receipt=True):
+    """shell for a resumed kit.  STACK13_RESUME_OK only for a VALID stack13 kit: stack13_kit.json, AND (receipt=True) the post-gen receipt
+    stack13_postgen.json with verdict PRESENT or PATCHED, AND no .stack13_postgen_backup (COORD review of #40: a gen-applied kit that FAILED
+    the post-gen checks keeps stack13_kit.json, and a run killed after stack13.patch wrote it but before the checks leaves it plus the backup;
+    either must never route).  A kit with the record but not valid: STACK13_RESUME_INVALID + exit 3, whatever the plan says.  No record:
+    STACK13_RESUME_MISSING + exit 3; with PLAN (the row's stack13 is decided by the plan; stack13_plan_wants_cmd: grep, then the die
+    layer_budget read as JSON) it is OK when the plan does not ask (STACK13_RESUME_NOTREQ), and an unreadable plan is a loud
+    STACK13_RESUME_UNKNOWN that does not refuse (a resume of a row that never asked must not stop on a plan file pruned since its gen).
+    receipt=False (a core kit: no post-gen step runs on it): the record alone."""
+    kd = str(kit).rstrip("/")
+    k = shlex.quote(kd + "/stack13_kit.json")
+    if receipt:
+        rcp, bak = shlex.quote(kd + "/stack13_postgen.json"), shlex.quote(kd + "/.stack13_postgen_backup")
+        valid = (f"if [ -e {bak} ]; then echo STACK13_RESUME_INVALID backup dir left by an interrupted post-gen step; exit 3; fi; "
+                 f"if ! grep -qE '\"verdict\": \"(PRESENT|PATCHED)\"' {rcp} 2>/dev/null; then "
+                 f"echo STACK13_RESUME_INVALID no stack13_postgen.json with verdict PRESENT or PATCHED; exit 3; fi; ")
+    else:
+        valid = ""
+    head = f"if test -f {k}; then {valid}echo STACK13_RESUME_OK; exit 0; fi; "
     if plan is None:
-        return f"test -f {k} && echo STACK13_RESUME_OK || {{ echo STACK13_RESUME_MISSING; exit 3; }}"
-    return (f"if test -f {k}; then echo STACK13_RESUME_OK; exit 0; fi; ( {stack13_plan_wants_cmd(plan)} ); r=$?; "
+        return head + "echo STACK13_RESUME_MISSING; exit 3"
+    return (head + f"( {stack13_plan_wants_cmd(plan)} ); r=$?; "
             "if [ $r = 1 ]; then echo STACK13_RESUME_NOTREQ; exit 0; fi; "
             f"if [ $r = 0 ]; then echo STACK13_RESUME_MISSING; exit 3; fi; echo STACK13_RESUME_UNKNOWN plan {shlex.quote(str(plan))} unreadable; exit 0")
 
@@ -13649,6 +13662,10 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl)), idempotent=True) if K_.startswith("/")
                      else (3, "no kit path"))
         _why = "OT_GEN_STACK13=1" if _s13mode == "env" else "plan stack_layers = 13"
+        if "STACK13_RESUME_INVALID" in (_txt or ""):
+            _inv = (re.findall(r"STACK13_RESUME_INVALID[^\n]*", _txt) or [""])[-1]
+            return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): the resumed kit {res.get('kit')} carries stack13_kit.json but is not a valid "
+                        f"stack13 kit ({_inv}): it failed or never finished the post-gen checks; regenerate it", res.get("kit") or "")
         if "STACK13_RESUME_MISSING" in (_txt or ""):
             return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): stack13 is requested ({_why}) and the resumed kit {res.get('kit')} has no "
                         "stack13_kit.json (made before STACK13-POSTGEN, or the step failed): regenerate it, or run stack13_postgen.py on it and resynthesise",
