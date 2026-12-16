@@ -207,39 +207,79 @@ def test_routability_revert_rows_are_not_the_converged_minimum():
     assert abs(7.9675e7 / 6.011110e7 - 1.325) < 2e-3          # what the latch read on the same rows
 
 
+ROW = lambda i, o, h: "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |      " % (i, o, h)
+REVERT_LINE = "[INFO GPL-0087] Routability end iteration: increase inflation and revert back to snapshot."
+REPAIR_LINE = "[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false."
+
+
+def _latched(text, conv=G.HPWL_CONV_OVERFLOW):
+    """the 11-19 reading, kept here as the reference the new one is compared against"""
+    segs, ok = [[]], conv is None
+    for line in text.splitlines():
+        if G.REPAIR.search(line):
+            segs.append([])
+            ok = True
+            continue
+        m = G.ROW_OVF_HPWL.match(line)
+        if m:
+            ok = ok or float(m.group(1)) <= conv
+            if ok:
+                segs[-1].append(float(m.group(2)))
+    return [s for s in segs if s]
+
+
+def _product(segs, exit_hpwl):
+    r = 1.0
+    for k, s in enumerate(segs):
+        r *= max((exit_hpwl if k == len(segs) - 1 else s[-1]) / min(s), 1.0)
+    return r
+
+
+def test_pre_repair_blowup_above_conv_is_still_caught():
+    """The filter must move only the DENOMINATOR.  A segment that has a converged row keeps its own last row as its end
+    value, because that row is where the netlist changed: a kit with -keep_resize_below_overflow 0.35-0.4 leaves its
+    pre-repair rows in the 0.30-0.40 band, and dropping them from the numerator too would read a 2.4 x blow-up as 1.0
+    and pass the t47-class defect this gate exists for."""
+    log = "\n".join([ROW(0, 0.28, 1.00e7), ROW(100, 0.33, 1.80e7), ROW(200, 0.38, 2.40e7), REPAIR_LINE,
+                     ROW(300, 0.25, 2.50e7), ROW(400, 0.19, 2.55e7)]) + "\n"
+    assert G.hpwl_segments(log) == [[1.00e7, 2.40e7], [2.50e7, 2.55e7]]
+    r, parts = G.hpwl_growth(log, 2.55e7)
+    assert abs(parts[0] - 2.4) < 1e-9 and abs(r - 2.448) < 1e-9
+    assert G.hpwl_gate(log, 2.55e7)[0] == "STOP"
+    assert abs(_product(_latched(log), 2.55e7) - r) < 1e-9        # the same reading the latch gave
+    # the 1.80e7 row above conv is still out of the minimum: only the end row comes back
+    assert 1.80e7 not in G.hpwl_segments(log)[0]
+
+
 def test_new_reading_never_reports_more_growth_than_the_latch():
-    """The per-row filter only drops rows, so a segment minimum can only rise and the ratio can only fall: no kit that
-    passes the gate today is newly stopped by it.  Checked on the shapes above plus a revert sweep."""
-    row = lambda i, o, h: "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |      " % (i, o, h)
-    revert = "[INFO GPL-0087] Routability end iteration: increase inflation and revert back to snapshot."
-    rep = "[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false."
+    """Each segment's numerator is the row the latch used and its denominator can only be higher, so no kit that passes
+    the gate today is newly stopped.  The shape that breaks a naive filter (a revert plus a 0.30-0.40 pre-repair row,
+    the shape of a -keep_resize_below_overflow 0.4 routability kit) is checked explicitly, then a seeded sweep of
+    20,000 logs mixing rows, reverts and repairs."""
+    tricky = "\n".join([ROW(0, 0.29, 5.0e7), ROW(100, 0.20, 6.5e7), REVERT_LINE, ROW(200, 0.70, 5.2e7),
+                        ROW(300, 0.35, 6.0e7), REPAIR_LINE, ROW(400, 0.25, 6.2e7), ROW(500, 0.19, 6.6e7)]) + "\n"
+    assert G.hpwl_gate(tricky, 6.70e7)[0] == "OK"                 # a naive per-row filter read 1.405 and stopped it
+    assert abs(G.hpwl_growth(tricky, 6.70e7)[0] - _product(_latched(tricky), 6.70e7)) < 1e-9
+    assert 5.2e7 not in G.hpwl_segments(tricky)[0]                # the revert row stays out of the minimum
 
-    def latched(text, conv=G.HPWL_CONV_OVERFLOW):
-        segs, ok = [[]], conv is None
-        for line in text.splitlines():
-            if G.REPAIR.search(line):
-                segs.append([])
-                ok = True
-                continue
-            m = G.ROW_OVF_HPWL.match(line)
-            if m:
-                ok = ok or float(m.group(1)) <= conv
-                if ok:
-                    segs[-1].append(float(m.group(2)))
-        return [s for s in segs if s]
-
-    def product(segs, exit_hpwl):
-        if not segs:
-            return 1.0
-        r = 1.0
-        for k, s in enumerate(segs):
-            r *= max((exit_hpwl if k == len(segs) - 1 else s[-1]) / min(s), 1.0)
-        return r
-
-    for lo in (0.28, 0.45, 0.70):
-        for hi in (4.0e6, 6.0e6, 9.0e6):
-            text = "\n".join([row(0, 0.90, 5.0e6), row(100, 0.25, 6.0e6), revert, row(200, lo, hi),
-                              rep, row(300, 0.33, 7.0e6), row(380, 0.19, 8.0e6)]) + "\n"
-            new = product(G.hpwl_segments(text), 8.05e6)
-            old = product(latched(text), 8.05e6)
-            assert new <= old + 1e-12, (lo, hi, new, old)
+    import random
+    rnd = random.Random(7)
+    checked = 0
+    for _ in range(20000):
+        lines = []
+        for i in range(rnd.randint(2, 10)):
+            p = rnd.random()
+            if p < 0.12:
+                lines.append(REVERT_LINE)
+            elif p < 0.22:
+                lines.append(REPAIR_LINE)
+            else:
+                lines.append(ROW(i * 10, round(rnd.uniform(0.15, 0.95), 4), round(rnd.uniform(3e6, 9e6))))
+        text = "\n".join(lines) + "\n"
+        exit_hpwl = rnd.uniform(3e6, 1.2e7)
+        new, old = G.hpwl_segments(text), _latched(text)
+        if not new and not old:
+            continue
+        checked += 1
+        assert _product(new, exit_hpwl) <= _product(old, exit_hpwl) + 1e-9, text
+    assert checked > 14000                                        # the rest have no row either reading can judge

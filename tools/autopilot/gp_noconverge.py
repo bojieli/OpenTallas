@@ -127,18 +127,28 @@ def hpwl_segments(text, conv=HPWL_CONV_OVERFLOW):
     Only CONVERGED rows are kept (see HPWL_CONV_OVERFLOW): before the first non-virtual repair a row counts when its OWN
     overflow is <= conv, so a routability revert row (overflow back at 0.6-0.74) never becomes the converged minimum;
     from that repair on every row counts, buffers and settle included.  conv=None keeps every row (the reading before
-    11-19).  Dropping a row can only raise a segment's minimum, so this reading never reports more growth than the
-    11-19 latch did: it can turn a STOP into a PASS, never a PASS into a STOP."""
-    segs, repaired = [[]], False
+    11-19).
+
+    A segment that has a converged row always ends on its own LAST row, converged or not, because that row is where the
+    netlist changed and hpwl_growth reads it as the segment's end value.  Without it the filter would move the numerator
+    as well as the denominator: a run that blew up while overflow sat above conv before the repair would read 1.0 (a
+    kit with -keep_resize_below_overflow 0.35-0.4 leaves its pre-repair rows in the 0.30-0.40 band), and a kit the
+    11-19 latch passed could newly stop.  With it, each segment's numerator is the one the latch used and its
+    denominator can only be higher, so the reading never reports more growth than the latch did: it can turn a STOP
+    into a PASS, never a PASS into a STOP."""
+    segs, repaired, last = [[]], False, None
     for line in (text or "").splitlines():
         if REPAIR.search(line):
+            if segs[-1] and last is not None and segs[-1][-1] != last:
+                segs[-1].append(last)                          # the segment ends where the netlist changed
             segs.append([])
-            repaired = True
+            repaired, last = True, None
             continue
         m = ROW_OVF_HPWL.match(line)
         if m:
+            last = float(m.group(2))
             if repaired or conv is None or float(m.group(1)) <= conv:
-                segs[-1].append(float(m.group(2)))
+                segs[-1].append(last)
     return [s for s in segs if s]
 
 
