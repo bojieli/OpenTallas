@@ -168,7 +168,130 @@ def test_force_0_skips_the_check_like_ot_routecut_0(tmp_path):
 
 
 def test_gen_phys_forwards_the_force_into_the_container():
-    """an in-kit config.mk edit is not an option (it is a synth-stage resume input), so the knob must cross docker run"""
+    """an in-kit config.mk edit is not an option (it is a synth-stage resume input), so the knob must cross docker run.
+    gen_phys.py emits a second docker run (RUN_DIE / run_die.sh) whose -e list looks similar: it composes a die from
+    already-routed partition kits, runs no ORFS make and no CTS, so it never reaches this gate -- hence LEC_MATCH_DOCKER,
+    which selects the kit runner's line only."""
     line, = [x for x in (REPO / "tools/die_plan/gen_phys.py").read_text().splitlines()
-             if x.lstrip().startswith("-e HUID=$(id -u)") and "LEC_MATCH_DOCKER" in x]   # the kit runner's docker run
+             if x.lstrip().startswith("-e HUID=$(id -u)") and "LEC_MATCH_DOCKER" in x]
     assert FORWARD in line
+
+
+# ----- the gate's reach: which runners can receive the override, DISCOVERED and never hardcoded
+#
+# Exactly one thing sources routecut.tcl: grt183_make.sh, which patches the container's disposable cts.tcl copy (proved
+# below).  A kit therefore executes this gate when it CARRIES routecut.tcl (staged by core_flow.stage_grt183) AND its
+# runner routes make through that wrapper.  Staging alone is not evidence: gen_core_kit_legacy.py's --legacy-flow kit
+# gets neither file, so its runner can never reach the gate.  Both halves are enumerated here from the tree, so a sixth
+# runner or generator added later fails this test instead of silently joining the gap.
+WRAP_LINE = "bash /work/grt183_make.sh"          # the runner-side discriminator
+STAGES = ("core_flow.apply(", "core_flow.stage_grt183(")    # the generator-side one (the only copiers of ROUTECUT_FILES)
+# files that carry a marker but are not a live kit runner / generator -- each with the reason it cannot reach the gate.
+# By rule (not by list) test_*.py files are skipped as well: a harness names these markers to drive or assert on them
+# (tools/die_plan/test_grt183_kit.py, this file), and none of them generates or launches a production kit.
+EXEMPT = {
+    "events/leaf_drt73_1113/route_proof.sh": "frozen evidence of a finished 11-13 run: never regenerated, never relaunched",
+    "tools/die_plan/core_flow.py": "the staging library itself; it emits no runner and starts no container",
+}
+
+
+def _tree(suffixes, markers):
+    """every source file under the repo carrying any of `markers` -> {relative path: text}; harnesses excluded by rule"""
+    out = {}
+    for dp, dn, fn in os.walk(REPO):
+        dn[:] = [d for d in dn if d != ".git"]
+        for f in fn:
+            if not f.endswith(suffixes) or f.startswith("test_"):
+                continue
+            p = Path(dp) / f
+            try:
+                s = p.read_text(encoding="utf-8", errors="ignore")
+            except OSError:                       # a scratch file vanishing under the walk is not a finding
+                continue
+            if any(m in s for m in markers):
+                out[p.relative_to(REPO).as_posix()] = s
+    return out
+
+
+def _gap(found):
+    """the found files that are neither exempt nor able to receive the override (themselves or via a sibling runner)"""
+    gap = []
+    for rel, text in sorted(found.items()):
+        if rel in EXEMPT or FORWARD in text:
+            continue
+        sibs = (REPO / rel).parent.glob("run_kit*.sh")
+        if not any(FORWARD in s.read_text(encoding="utf-8", errors="ignore") for s in sibs):
+            gap.append(rel)
+    return gap
+
+
+def test_every_kit_runner_that_reaches_the_gate_can_receive_the_force():
+    runners = _tree((".py", ".sh"), (WRAP_LINE,))
+    assert len(runners) - len(set(runners) & set(EXEMPT)) >= 5, (
+        "found %d live kit runners: the marker %r no longer discovers them, so this check proves nothing"
+        % (len(runners) - len(set(runners) & set(EXEMPT)), WRAP_LINE))
+    assert _gap(runners) == [], (
+        "kit runners that source routecut.tcl but cannot receive OT_ROUTECUT_FORCE: %s -- add %s to the docker run, or "
+        "name the file in EXEMPT with the reason it cannot reach the gate" % (_gap(runners), FORWARD))
+
+
+def test_every_generator_that_stages_routecut_can_receive_the_force():
+    gens = _tree((".py",), STAGES)
+    assert len(gens) - len(set(gens) & set(EXEMPT)) >= 5, "stage_grt183 callers are no longer discovered by %s" % (STAGES,)
+    assert _gap(gens) == [], (
+        "generators that stage routecut.tcl into a kit whose runner cannot receive OT_ROUTECUT_FORCE: %s" % _gap(gens))
+
+
+def test_the_wrapper_sources_a_staged_routecut_and_leaves_a_kit_without_one_alone(tmp_path):
+    """the staged-vs-sourced distinction the two checks above rest on, run for real"""
+    w, s = tmp_path / "work", tmp_path / "scripts"
+    for d in (w, s):
+        d.mkdir()
+    cts = "proc x {} {\n  load_design 3_place.odb\n}\n"
+    (s / "global_route.tcl").write_text("  source_step_tcl PRE GLOBAL_ROUTE\n")
+    (w / "config.mk").write_text("")
+    e = dict(os.environ, OT_GRT183_WORK=str(w), OT_GRT183_SCRIPTS=str(s))
+    wrapper = [str(HERE / "grt183_make.sh"), "true"]        # the wrapper patches, then execs its command
+
+    (s / "cts.tcl").write_text(cts)
+    (w / "routecut.tcl").write_bytes((HERE / "routecut.tcl").read_bytes())
+    p = subprocess.run(wrapper, env=e, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "source %s/routecut.tcl ;# OT_ROUTECUT" % w in (s / "cts.tcl").read_text()
+
+    (s / "cts.tcl").write_text(cts)
+    (w / "routecut.tcl").unlink()                          # a kit that was never staged the file (e.g. --legacy-flow)
+    p = subprocess.run(wrapper, env=e, capture_output=True, text=True, timeout=120)
+    assert p.returncode == 0 and "OT_ROUTECUT" not in (s / "cts.tcl").read_text()
+
+
+def test_the_forward_does_not_disturb_the_stage1_retrofit():
+    """stage1_resume.py retrofits a pre-12-06 runner by exact-string edits, two of which anchor on the -e list
+    (EDITS[1] on the gen_phys form, CORE_EDITS[1] on `-e HUID=... -e HGID=... -w ... "$IMAGE"`).  Inserting inside
+    either pair would silently break the retrofit, which is why the forward goes BEFORE -e HUID everywhere.
+
+    What is asserted is invariance, not an anchor count and not an empty fatal list.  Measured on this tree: already
+    retrofitted runners (gen_phys.RUN_KIT, run_kit_kv.sh) are returned untouched by stage1_runner's `if "OT_S1" in
+    text:` early-out and report no fatal edits, while the S81-legacy / QC / HBM runners already report fatal edits on
+    main -- they are not the template CORE_EDITS targets.  So the only honest contract is that this change moves
+    nothing either way."""
+    sys.path.insert(0, str(REPO / "tools/autopilot"))
+    import stage1_resume as R  # noqa: PLC0415
+
+    runners = {k: v for k, v in _tree((".py", ".sh"), (WRAP_LINE,)).items() if k not in EXEMPT}
+    assert len(runners) >= 4, "no live kit runner discovered: this check proves nothing"
+    for rel, text in sorted(runners.items()):
+        if FORWARD not in text:                       # forwarded by a sibling run_kit*.sh, checked under its own path
+            continue
+        bare = text.replace(FORWARD + " ", "")
+        assert FORWARD not in bare, rel               # the removal must really undo the insertion
+        assert R.stage1_runner(text)[2] == R.stage1_runner(bare)[2], rel
+
+
+def test_stage_grt183_is_what_puts_the_gate_in_a_kit(tmp_path):
+    sys.path.insert(0, str(REPO / "tools/die_plan"))
+    import core_flow                                        # noqa: PLC0415
+    core_flow.stage_grt183(tmp_path)
+    for f in core_flow.ROUTECUT_FILES + ("grt183_make.sh",):
+        assert (tmp_path / f).is_file(), f
+    assert (tmp_path / "routecut.tcl").read_bytes() == (HERE / "routecut.tcl").read_bytes()
