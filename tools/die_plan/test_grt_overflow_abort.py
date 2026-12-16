@@ -222,3 +222,22 @@ def test_autopilot_class_and_record(tmp_path):
     j = {"ran_on": "epyc8", "path": "/srv/k", "id": "j1"}
     assert AP.record_next_iteration(j, line, out) and not AP.record_next_iteration(j, line, out)
     assert "leaf__t1\tepyc8\t2627" in out.read_text()
+
+
+# ------------------------------------------------------------------ S1-RESID-CEILING 12-16
+def test_config_mk_settles_the_residual_ceiling_above_the_driver_env():
+    """Every kit runner passes `-e OT_GRT_RESID_MAX=...` as a generic stage-1 DEFAULT.  The environment used to beat config.mk, so that
+    default silently overrode a lane's deliberate per-kit waiver value -- upward.  config.mk is the kit's own recorded decision and wins."""
+    f5 = "export OT_GRT_ABORT_FINAL_OVF = 4000\nexport OT_GRT_RESID_MAX = 2000\n"      # F5 pv4cfde03b, the measured case
+    assert R.config_values({}, f5)["OT_GRT_RESID_MAX"] == 2000
+    assert R.config_values({"OT_GRT_RESID_MAX": "5000"}, f5)["OT_GRT_RESID_MAX"] == 2000   # was 3999 before this change
+    assert R.config_values({"OT_GRT_RESID_MAX": "999"}, f5)["OT_GRT_RESID_MAX"] == 2000    # and a 999 driver may not lower it either
+    # a lane that leaves config.mk silent still steers through the environment on purpose: QC-PLACE cl622 arm A passed 1999 that way
+    qc = "export OT_GRT_ABORT_FINAL_OVF = 2000\n"
+    assert R.config_values({"OT_GRT_RESID_MAX": "1999"}, qc)["OT_GRT_RESID_MAX"] == 1999
+    assert R.config_values({"OT_GRT_RESID_MAX": "5000"}, qc)["OT_GRT_RESID_MAX"] == 1999   # still clamped by FINAL_OVF - 1
+    # config.mk may also turn the residual continue OFF, and a driver default may not turn it back on
+    assert R.config_values({"OT_GRT_RESID_MAX": "5000"}, "export OT_GRT_RESID_MAX = 0\n")["OT_GRT_RESID_MAX"] == 0
+    # every other key keeps env-over-config: lanes set those from the process env deliberately
+    assert R.config_values({"OT_GRT_ABORT_FINAL_OVF": "4000"}, "export OT_GRT_ABORT_FINAL_OVF = 2000\n")["OT_GRT_ABORT_FINAL_OVF"] == 4000
+    assert "OT_GRT_RESID_MAX" in R.CONFIG_WINS and "OT_GRT_ABORT_FINAL_OVF" not in R.CONFIG_WINS
