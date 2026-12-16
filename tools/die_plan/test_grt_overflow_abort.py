@@ -111,9 +111,10 @@ CLOCK_PASS = [it(0, 10148), it(1, 4191), it(2, 2407), it(3, 2663), it(4, 4750), 
 def test_scan_skips_the_clock_only_pass():
     assert R.ovf_scan([GCF_ON, "global_route -allow_congestion"] + CLOCK_PASS) == ([], None)
     assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 82691), it(1, 27951)], detail=True) == \
-        ([(0, 82691), (1, 27951)], 0, True)          # signal pass running: the last table is still the clock pass's own
-    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(1500)], detail=True) == ([], 1500, True)
-    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(10, 174), total(174)], detail=True) == ([], 174, False)
+        ([(0, 82691), (1, 27951)], 0, True, False)          # signal pass running: the last table is still the clock pass's own
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(1500)], detail=True) == ([], 1500, True, False)
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(10, 174), total(174)], detail=True) == ([], 174, False, False)
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS, detail=True) == ([], None, False, True)
     assert R.ovf_scan(CLOCK_PASS)[0][-1] == (10, 4158)                                  # no markers: read as before
 
 
@@ -137,16 +138,31 @@ def test_clock_first_diverging_signal_pass_still_stops(tmp_path):
 
 
 def test_clock_first_clock_pass_judged_on_its_own_final_table(tmp_path):
-    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(1500), GCF_SIG, it(0, 500)])
+    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(1500), GCF_SIG, it(0, 500)],
+            reports={"congestion_clock_first.rpt": rpt([(1500, 300.0, 300.0)]), "congestion-0.rpt": rpt([(500, 10.0, 10.0)])})
     line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
     assert "rule=FINAL_OVERFLOW" in line and "overflow=1500" in line and "clock-only pass" in line
+    rec = json.loads((k / "NEXT_ITERATION.json").read_text())
+    assert rec["pass"] == "clock" and rec["hotspot"]["box_um"] == [258.0, 258.0, 301.0, 301.0]    # the clock pass's report, not iteration 0's
+    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(1500)], reports={"congestion-0.rpt": rpt([(500, 10.0, 10.0)])})
+    assert "clock-only pass" in R.ovf_judge(str(k2), 0.0, env={}, settle_s=0)
+    assert json.loads((k2 / "NEXT_ITERATION.json").read_text())["hotspot"] is None                 # unlocated rather than borrowed
+
+
+def test_clock_first_open_clock_pass_skips_iteration_reports(tmp_path):
+    reps = {"congestion-5.rpt": rpt([(2679, 10.0, 10.0)]), "congestion-10.rpt": rpt([(25000, 10.0, 10.0)])}
+    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS, reports=reps)
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0) is None
+    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, "[INFO GRT-0102] Start extra iteration 10/10"], reports=reps)
+    assert "overflow=25000" in R.ovf_judge(str(k2), 0.0, env={}, settle_s=0)                      # signal pass: the fallback reads them
 
 
 def test_non_clock_first_log_unchanged(tmp_path):
     k = kit(tmp_path, ["global_route -congestion_iterations 10"] + CLOCK_PASS)
     rec_line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
     assert "rule=NOT_FALLING" in rec_line and "overflow=4158" in rec_line
-    assert json.loads((k / "NEXT_ITERATION.json").read_text())["rule"] == "NOT_FALLING"
+    rec = json.loads((k / "NEXT_ITERATION.json").read_text())
+    assert rec["rule"] == "NOT_FALLING" and rec["pass"] == "signal"
 
 
 def _wrapper_kit(tmp_path, log):
