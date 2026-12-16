@@ -169,6 +169,7 @@ ALL			-	2026-12-10 19:04	dead	COORD	no heartbeat, no recent post, no running uni
 ALLFIX-S81-LEDGER-1124	S81		-	2026-11-24 19:24	dead	COORD	no heartbeat, no recent post, no running unit or container
 ARMD-DIE			-	2026-12-04 20:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 ARMD-PUBLISH			-	2026-12-04 23:01	dead	COORD	no heartbeat, no recent post, no running unit or container
+ATTEND			-	2026-12-10 21:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 AUTO-ADVANCE			-	2026-12-03 20:23	dead	COORD	no heartbeat, no recent post, no running unit or container
 AUTO-CLOSE2			-	2026-12-11 19:37	dead	COORD	no heartbeat, no recent post, no running unit or container
 AUTO-EXPORT-1118			-	2026-11-18 08:18	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1625,6 +1626,9 @@ PLANVIS-1900			-	2026-11-29 19:25	dead	COORD	no heartbeat, no recent post, no ru
 PLATEAU-ACT			-	2026-12-15 03:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 PLATEAU-ECO			-	2026-12-13 12:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 POST-ROUTE-2200			-	2026-11-20 21:55	dead	COORD	no heartbeat, no recent post, no running unit or container
+PR-REVIEW-A-1216			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+PR-REVIEW-B-1216			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+PR-REVIEW-C-1216			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR-REVIEWS-1215			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 PR45-REVIEW			-	2026-12-15 21:17	idle	COORD	no unit or container running, last post 2026-12-15 21:17 (under 24 h): wake or replace if work is expected
 PRE-BIND-SPEED			-	2026-11-25 20:05	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1634,7 +1638,6 @@ PRECHECK-DERIVED-DROP			-	2026-11-23 22:36	dead	COORD	no heartbeat, no recent po
 PRECHECK-LEDGER-R3			-	2026-11-24 05:47	dead	COORD	no heartbeat, no recent post, no running unit or container
 PRECHECK-R2			-	2026-11-23 04:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PRECHECK-R3			-	2026-11-25 23:03	dead	COORD	no heartbeat, no recent post, no running unit or container
-PROGRESS-WATCH			-	2026-12-16 00:16	idle	COORD	no unit or container running, last post 2026-12-16 00:16 (under 24 h): wake or replace if work is expected
 PROP-BITORDER			-	2026-11-29 03:19	dead	COORD	no heartbeat, no recent post, no running unit or container
 PROP-CLKLAND-R2			-	2026-11-29 22:26	dead	COORD	no heartbeat, no recent post, no running unit or container
 PROP-CLKLAND			-	2026-11-29 23:03	dead	COORD	no heartbeat, no recent post, no running unit or container
