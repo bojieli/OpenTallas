@@ -269,3 +269,29 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
   - Set them aside: add their unit keys to pending_lost.txt on rtx-pro (the tool's own lost list), or mark the ledger units lost/err on the hub, rather than let them retry against an overloaded epyc10.
   - The diagnostic and PG-open reason means they should not count either way.
   - Optional tool fix (PR lane): make source_missing's verdict sticky after N stream failures with the same "Cannot open" stderr, instead of depending on one probe answering. The `tar -C` stderr already proves the directory is gone.
+
+## 2026-12-16 EXPORT-NOW: R74 check, dsfd_node_LLd/LLfd/LLfu: what the counter credits (read-only, no ledger edits)
+
+**Result: no unit is counted on the demoted diagnostic record.** The R74 premise does not hold.
+- The demoted records (SIGNOFF-DIAGNOSTIC-REF.json 11-27, epyc10 LEC-R2/archived_n6_1126, native/ db deleted) are all tier **NOT-ROUTED** in tiers.tsv ("hashless record") and are not credited:
+  - LLd 0e654ef057c9 / odb d68ed7431adf
+  - LLfd 2237431c07ab / odb 08a0b4869b85
+  - LLfu 62ff9b48a574 / odb 486a264b03a4
+
+STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, signed_record = record):
+
+| unit | record | odb sha256 | source (spool) | AGIdock / rtx copy |
+|---|---|---|---|---|
+| dsfd_node_LLd | 4b00224bb4ca | 932488f00d60 | epyc7 S81-REGDROP/lld_native_kits/dsfd_node_LLd_rn_pg1126/dsfd_node_LLd_rn/signoff/signoff.json, R-MINIMAL SIGNED 11-27 01:47 | s81/dsfd_node_LLd__ax_932488f00d: full 6_final.odb (sha256 re-hashed today = 932488f00d60...), def.zst, spef.zst, v, libs, signoff.json. INDEX status RTX-FULL-AGI-META |
+| dsfd_node_LLfd | 0673fecd0116 | f9cb03b476b4 | epyc7 S81-INT-R3-SEAM/work/genout3/dsfd_node_LLfd_rn/signoff/signoff.json, SIGNED 11-27 19:29 | s81/dsfd_node_LLfd__ax_f9cb03b476: full copy, sha re-hashed = f9cb03b476b4..., RTX-FULL-AGI-META |
+| dsfd_node_LLfu | 58632840934a | db095894cb86 | epyc7 S81-INT-R3-SEAM/work/genout_fu/dsfd_node_LLfu_rn/signoff/signoff.json, SIGNED 11-27 19:42 | s81/dsfd_node_LLfu__ax_db095894cb: full copy, sha re-hashed = db095894cb86..., RTX-FULL-AGI-META |
+
+- None of the three counted signoff.json files has a diagnostic key or reasons. DRC 0, antenna 0 and PG PASS in each. The databases are safe in the archive even though the epyc10 diagnostic copies are gone.
+
+**One real question on LLd (not the R74 one).** The credited LLd record 4b00224bb4ca has `hold_ff` verdict **PASS with WNS -53.46 ps, TNS -5159.69 ps**, and `io_hold_parent NOT RUN`.
+- tiers.tsv carries ff_ps -53.46 with signed_off True.
+- The count rule wants internal FF >= 0. From the record alone I cannot tell whether the -53.46 is internal or masked IO-only hold.
+- A second signed LLd record exists in tiers: **da1572354c21 / odb 625a3c960387** (epyc13 S81-NNCORE/lld/x4/kit/signoff_min, TT 38.95, **FF +5.38, LEC EQUIVALENT**).
+- If the -53.46 is internal, COORD should switch the credited LLd record to da1572354c21. That is a record pick, not a count change. Owner: whoever keeps RECORD-PICK. I made no edit.
+- LLfd (FF +11.15) and LLfu (FF +9.07) are clean on timing.
+- Side note: S81-PAD-CENSUS.tsv:212 lists the credited LLd db 932488f00d60 as "no-short_scan".
