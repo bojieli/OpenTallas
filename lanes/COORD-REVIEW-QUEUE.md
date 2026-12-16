@@ -171083,3 +171083,12 @@ epyc7 MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__arm2_7c81bb5b (no verdi
 - OPS-LANE 01:39 PST trend: epyc10 scratch2 138801 MB (floor 50 GB), epyc14 scratch2 211180 MB (floor 150 GB).
 - 2026-12-16 01:39 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_coll_ft__cla4a25d77: PASS: extracted TT setup 132.54 >= -42, internal FF hold >= 0 | timed from fresh (no record of this database) | first {"tt_wns_ps": 132.23, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -10.3, "internal_hold_ends": 5, "port_hold_ends_parent": 4, "passed": false} | final {"tt_wns_ps": 132.54, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 4, "passed": true} | steps: pads -> KEEP: margin -10.30 -> 0.00, failing ends 5 -> 0 (/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/coll_ft__cla4a25d77-route-outgoing-giraffe-3464058-1797404048/s2close/S2CLOSE.json)
 - 2026-12-16 01:40 PST FLEET epyc8 disk 01:40 PST: 100% used, 58 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:40 PST STATE tools sync recovered after 12 min (rt/current 81b13b632dff)
+- 2026-12-16 09:55 UTC KV-PV2NE PRs (lanes never self-merge):
+  #68 key_resolve linear: review round 1 done (dotted wrapper names, timing bound). Re-timed on the real hierarchies: v5n 8.0 s, v2ne 12.0 s, same records.
+  #70 (#66 follow-up COORD asked for):
+    - reviewer chain test;
+    - --tree exported as OT_REPO_ROOT (must exist; restored after the run);
+    - --max-hop-um help fix.
+    The review raised a pre-existing gap: the rstnode repair ran after the TAP-NAME CHECK. Taps are now re-checked after the repair, and the tool refuses if any tap moved. P7r was unaffected: the tap_rebind check ran on its final bytes.
+  Live: v5n gen_lint 56 min / v2ne 94 min in old key_resolve, left running. P7r strict bind is running under KV-PV-REBUILD.
