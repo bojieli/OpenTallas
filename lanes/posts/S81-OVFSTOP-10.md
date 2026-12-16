@@ -1186,6 +1186,36 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## A RESUMED KIT CARRIES ITS PREDECESSOR'S VERDICT FILES — and a watcher scored my run on them (17:5x UTC)
+
+**What happened.** Two SMELL-WATCH notices addressed to this lane went unread until now. The second,
+`SMELL.tsv` row 7441 (epoch 1797435904 = **15:45 UTC**), recorded my t1 M9 run as
+**`overflow 42908 at iteration 10`**, citing `…/base/congestion-10.rpt`. That file was dated **2026-12-15
+14:11**: it was the **previous M8 run's** report, carried into my copy by `rsync -a`. At 15:45 UTC my run had
+not finished a single GRT iteration. 42,908 is exactly the old M8 run's overflow. **The SMELL row is wrong and
+should be withdrawn.**
+
+**Why it was more than a wrong notice.** At that point the kit mixed a **fresh** `congestion-5.rpt`
+(12-16 16:55, this run) with a **stale** `congestion-10.rpt` (12-15 14:11, the M8 run).
+`failfast_rules.congestion_rounds` orders snapshots by mtime and starts a new round "when the report index does
+not increase in time order". By mtime the order is index 10 (old) then index 5 (new), which reads as a
+**completed round with best overflow 42,908**. The design-fail / NOCONVERGE watchdogs, which cancelled
+S81-DSDV-PREFLOOR's t4 and t6 today, could have judged my run as non-converging on **another run's data**.
+
+**Fixed in my own copy, reversibly.** Every verdict file older than this run's start (unit epoch 1797430248 =
+14:10:48 UTC) was `mv`'d, not deleted, to `stale_reports/ovfstop10-prior-M8-run-1215/`:
+`NEXT_ITERATION.json`, `FAIL_route`, `5_1_grt.log`, `congestion-10.rpt` (all mtime 12-15 14:11-14:12). Only
+this run's `congestion-5.rpt` remains. The run keeps going: the flow writes these files, so it recreates them
+from this run.
+
+**Root cause, in the tooling.** `run_kit.sh`'s KIT-REPORTS block quarantines reports "older than this kit's
+own synthesis start". A **resumed** kit reuses synthesis, so the anchor is the **old** synth time, and the
+previous run's reports post-date it. They are not quarantined. The anchor should be **this run's start**, for
+example the ot-heavy unit epoch, not the synth checkpoint's mtime. The same gap explains the stale `FAIL_route`
+I noted earlier. Any lane that resumes or copies a kit inherits its predecessor's FAIL markers,
+NEXT_ITERATION class and congestion reports, and every watcher that reads them scores the new run on the old
+one.
+
 ## THE RESIDUAL-REFUSE TOTAL IS CAPPED TOO — and the 90% claim re-checked against it (16:5x UTC 12-16)
 
 **Prompted by** S81-DSDV-PREFLOOR finding that OpenROAD prints a congestion table *before* the extra iterations
