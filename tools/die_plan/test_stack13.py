@@ -224,9 +224,28 @@ def test_stock_m5_pdn_uses_the_nondefault_full_width_v4_bar(tmp_path):
 SHA = "ab" * 32
 
 
-def pad_scan(k, **pads):
+PORTS = [dict(name="clk_t0", x=20.0, y=30.0, layer="M7"), dict(name="clk_t1", x=40.0, y=50.0, layer="M7"),
+         dict(name="arst_n", x=60.0, y=70.0, layer="M7"), dict(name="d_in[3]", x=0.0, y=10.0, layer="M5")]
+
+
+def ported_kit(tmp_path, log=True):
+    """the col_h9_r0_p5 shape (TAP-PORTS 12-16): the plan taps hold a track-snapped copy of clk_t0 (20.00 / 30.02) and a die-edge
+    tap at x 17.28 that is no port, so the kit list has 5 entries for 3 tap ports"""
+    k = make_kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export DIE_AREA = 0 0 100 100\n")
+    (k / "plan_pins.json").write_text(json.dumps({"pins": PORTS}))
+    S.patch(k, [(20.0, 30.02), (17.28, 50.0)])
+    d = k / "run/logs/asap7/x/base"
+    d.mkdir(parents=True)
     n = len(json.loads((k / "stack13_kit.json").read_text())["taps"])
-    dp = dict(dict(pg_pads=97314, tap_pads=n, shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    if log:
+        (d / "2_4_floorplan_pdn.log").write_text("STACK13 keepout: 120 PG stack sites and %d clock tap pads on M8 M9\n" % n)
+    (d / "5_2_route.log").write_text("routed\n")
+    return k
+
+
+def pad_scan(k, **pads):
+    dp = dict(dict(pg_pads=97314, tap_pads=3, shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
     return dict(verdict="PASS", shorts=0, odb_sha256=SHA, tech_top=13, die_pads=dp, wire_layers={"M8": 10, "M9": 4})
 
 
@@ -235,7 +254,7 @@ def guard(k, scan, sha=SHA):
 
 
 def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     assert SO.m9_reservation_check(k)["verdict"] == "FAIL"              # the file check alone still refuses: no evidence
     rec = guard(k, pad_scan(k))
     c = rec["checks"]["m9_reservation"]
@@ -245,23 +264,23 @@ def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
 
 def test_preflight_does_not_refuse_a_launch_for_the_missing_floorplan_log_alone(tmp_path):
     import kit_preflight as KP
-    assert KP.layer_reservation(routed_kit(tmp_path, log=False)) == []
+    assert KP.layer_reservation(ported_kit(tmp_path, log=False)) == []
     (tmp_path / "b").mkdir()
-    k = routed_kit(tmp_path / "b")
+    k = ported_kit(tmp_path / "b")
     (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("pdngen done\n")
     assert KP.layer_reservation(k)                                       # a log that says nothing still refuses
 
 
 @pytest.mark.parametrize("bad", [dict(pg_hits=1), dict(tap_hits=2)])
 def test_missing_floorplan_log_with_wiring_on_a_keepout_fails(tmp_path, bad):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     rec = guard(k, pad_scan(k, **bad))
     assert rec["verdict"] == "NOT SIGNED" and "foreign signal metal" in rec["checks"]["m9_reservation"]["reason"]
 
 
 @pytest.mark.parametrize("how", ["no_scan", "no_pad_map", "other_db", "no_db_sha", "tap_count", "no_tech_top", "plain_tech", "scan_failed"])
 def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, how):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     scan, sha = pad_scan(k), SHA
     if how == "no_scan":
         scan = None
@@ -284,8 +303,42 @@ def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, 
 
 
 def test_floorplan_log_present_passes_as_before(tmp_path):
-    k = routed_kit(tmp_path)
+    k = ported_kit(tmp_path)
     rec = guard(k, pad_scan(k))
     c = rec["checks"]["m9_reservation"]
     assert rec["verdict"] == "SIGNED OFF" and c["verdict"] == "PASS" and c["evidence"] == "2_4_floorplan_pdn.log", c
     assert guard(k, pad_scan(k, tap_hits=1))["verdict"] == "NOT SIGNED"      # the log never outvotes the database
+
+
+# TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): kit list 256 entries = 157 sites; the database has the unit's 130 tap ports.
+def test_a_double_listed_kit_tap_list_is_judged_on_the_units_tap_ports(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    c = SO.m9_reservation_check(k)
+    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(ports=3, listed=5, listed_distinct=4, listed_not_port=1), c
+    rec = guard(k, pad_scan(k))                                         # the database: 3 tap pads, one per port
+    assert rec["verdict"] == "SIGNED OFF" and rec["checks"]["m9_reservation"]["verdict"] == "PASS", rec["checks"]
+    rec = guard(k, pad_scan(k, tap_pads=5))                             # the kit-list count is not what the database must show
+    assert rec["verdict"] == "NOT SIGNED" and "3 tap ports" in rec["checks"]["m9_reservation"]["reason"]
+
+
+def test_a_genuinely_missing_tap_port_still_fails(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    rec = guard(k, pad_scan(k, tap_pads=2))                             # one port of plan_pins.json has no pin pad in the database
+    assert rec["verdict"] == "NOT SIGNED" and "shows 2 clock / reset tap pads, the unit has 3 tap ports" in rec["checks"]["m9_reservation"]["reason"]
+
+
+@pytest.mark.parametrize("drop", ["plan_pins.json", "DIE_AREA"])
+def test_uncountable_tap_ports_keep_the_fail(tmp_path, drop):
+    k = ported_kit(tmp_path, log=False)
+    if drop == "plan_pins.json":
+        (k / "plan_pins.json").unlink()
+    else:
+        (k / "config.mk").write_text((k / "config.mk").read_text().replace("export DIE_AREA = 0 0 100 100\n", ""))
+    rec = guard(k, pad_scan(k))
+    assert rec["verdict"] == "NOT SIGNED" and "cannot be counted" in rec["checks"]["m9_reservation"]["reason"], drop
+
+
+def test_the_port_rule_is_the_database_scan_rule():
+    import odb_short_scan as OSS
+    assert SO.TAP_PORT_CLOCK_RE.pattern == OSS.CLOCK_TAP_RE.pattern
+    assert (SO.TAP_PORT_RESET_RE.pattern, SO.TAP_PORT_RESET_RE.flags) == (OSS.RESET_TAP_RE.pattern, OSS.RESET_TAP_RE.flags)
