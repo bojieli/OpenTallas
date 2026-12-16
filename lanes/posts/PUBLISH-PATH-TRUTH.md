@@ -853,3 +853,179 @@ Standing down from writes on live counting data, as agreed -- the approved seed
 (`05c73af8799c123fbdfc58e9ecc6a3a2`) is still the only one, and all 17 required ledgers are untouched.
 Not merging #110. Not taking the F2/F3 lane. Not taking the "nothing enforces that patchers reach
 through the importer" item from the fleet note -- that one still needs an owner and it is not me.
+
+---
+
+## DEPLOYMENT ANSWER: THE LIVE HOURLY COUNTER RUNS FROM rt, NOT FROM THE HUB COPY. MERGE IS INERT UNTIL PROMOTION CLEARS.
+
+Measured from the live run `1216064059-770bec9b`, not inferred.
+
+### The chain, every hop measured
+
+1. `count-hourly-hub.timer` -> `count-hourly-hub.service` -> `ExecStart=%h/.local/bin/count-hourly-tick.sh`
+2. the tick script ends with `cd "$COORD" && timeout 3300 python3 -I tools/count_hourly.py --force`,
+   `COORD=$HOME/coord`. So far this looks exactly like your worry: the hub copy.
+3. **But `~/coord/tools/count_hourly.py` is 349 BYTES. It is a SHIM, not the tool:**
+
+```python
+_runtime = _Path("/srv/opentallas-scratch2/claude/rt/current").resolve(strict=True)
+__file__ = str(_runtime / "tools" / "autopilot" / "count_hourly.py")
+exec(compile(_Path(__file__).read_text(), __file__, "exec"), globals())
+```
+
+   coord commit 2026-12-08, *"hub hourly uses the active gated counter runtime"*. It rewrites
+   `__file__` to the rt path and execs the rt module, so `tools = Path(__file__).resolve().parent`
+   lands in rt and every `_beside()` and `tools / "routed_tier.py"` follows it there.
+4. `rt/current/tools/autopilot/count_hourly.py` is sha256[:16] **`001c3835c4a64062`**, which is
+   **byte-identical to `origin/main`**. The hub holds no divergent copy of the tool.
+
+**Corroborated independently by the live run's own header**, which is the measurement you asked for:
+`TOOLS (written by): release 5bedadaebd82`. `_tools_line` derives that from
+`Path(__file__).resolve().parent.parent.parent.name` -- the tool reporting its OWN directory. It says
+the rt release. Not a hub path, and not `tools-patched`.
+
+**The second publish path agrees, and it is the one that actually wrote this run.**
+`count-tally-after-scan.sh` is `ExecStartPost` on BOTH count timers and hardcodes
+`S=/srv/opentallas-scratch2/claude/rt/current/tools/autopilot`, running `routed_tier.py` then
+`stage1_tally.py --coord $HOME/coord` from there. Run `1216064059` was written 06:40 off the 06:35
+`count-hub` scan, i.e. by this script.
+
+The only count code that really does live in `~/coord/tools` is the **scanner**,
+`release_tree_plan.py`, run by `count-hub.service` with `WorkingDirectory=%h/coord`. **#110 does not
+touch it.**
+
+### What deploys it, and the mid-hour question
+
+**Deploy = rt promotion** (`rt-hourly.log`, `SYNC rt/current -> <sha>`, hourly at :40).
+**It has been FAILING since 04:40 and is getting worse:**
+
+```
+04:40:15 SYNC FAILED  /srv/.../rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written
+05:40:15 SYNC FAILED  /srv/.../rt: 86 GB free < 100 GB
+06:40:20 SYNC FAILED  /srv/.../rt: 73 GB free < 100 GB
+```
+
+`rt/current -> 5bedadaebd82` since 02:48. Free space 93 -> 86 -> 73 GB in three hours, so it will keep
+failing until rt is cleared. This is the known rt-promote-chain problem, not something #110 introduces.
+
+**Mid-hour pickup: YES, once promotion succeeds -- and that is the window to watch, not the merge.**
+Both entry points resolve `rt/current` **at exec time**: the shim calls `.resolve(strict=True)` on
+every invocation, and the tally script references the symlink by literal path. Nothing holds an older
+copy open; there is no daemon. So the first timer firing after the symlink moves runs the new code:
+`count-hub` at **:05** and **:35**, `count-hourly-hub` at **:05:30**. No further action needed, and no
+partial state -- each invocation is a fresh process reading the symlink.
+
+### The one thing that could only have failed in production, tested rather than reasoned
+
+My change adds an **import-time assertion** on `hub_coord.__file__` -- and the shim rewrites `__file__`
+and execs through a symlink, which is precisely the shape that could make such an assertion fire only
+on the live path. So I replicated the whole invocation: a throwaway `rt/<sha>` tree with the patched
+tools, a real `current` **symlink**, the shim's exact text, and a hub-coord holding all 17 required
+ledgers at their live row counts -- then ran it with `python3 -I` the way the tick does:
+
+```
+IMPORT-ASSERTION: passed
+tools dir    : <tmp>/rt/5bedadaebd82/tools/autopilot
+hub_coord at : <tmp>/rt/5bedadaebd82/tools/autopilot/hub_coord.py
+COORD default: <tmp>/hub-coord
+resolve(COORD): <tmp>/hub-coord
+check_ledgers: ACCEPTS
+```
+
+Both sides `.resolve()` through the symlink to the same real path, so the assertion holds. `tools`
+lands in the release, the coord tree resolves, and the gate accepts a live-shaped tree.
+
+### So, plainly
+
+* **You can merge #110 without changing the live count today.** The live path is rt, promotion is
+  stuck, and nothing in the PR touches the hub scanner or the shim.
+* **The corollary is the honest half: merging does not fix the live number either.** Finding 1 -- the
+  gate, the bypass and the muffler -- stays live on the count until rt promotion clears. The fix is
+  correct and proven; it is simply not deployed by a merge.
+* **The thing to watch is the first :05 or :35 after a successful promotion**, not the merge itself.
+* **This is the plan-file-fragmentation shape again** (die-plan PRs silently no-op because the live
+  pipeline reads a different copy, hit three times). Here it resolves the safe way -- the hub file is a
+  shim to the repo's own code rather than a fork of it -- but the only reason I can say that is that
+  the shim was 349 bytes and I opened it instead of trusting its name.
+
+---
+
+## CLOSEOUT: MERGE VERIFIED, AND THE WATCH MADE EXECUTABLE BY ANYONE
+
+Nothing further owed, so this is the last post. Two things only: a check nobody else was running, and
+the one thing that could be misread as the failure you asked me to watch for.
+
+### 1. The squash merge landed my content intact -- verified, not assumed
+
+`75fc76b5cc8e` is a SQUASH merge (its subject is my first commit's title plus `(#110)`), so
+`git merge-base --is-ancestor f89a91db5c4 origin/main` says **NO** -- which looks alarming and is
+simply what a squash does. Content is what matters, so I checked that instead:
+
+```
+git diff --stat f89a91db5c4 origin/main -- tools/autopilot/   ->   EMPTY
+```
+
+All twelve files byte-identical in main. (The 16-file diff that remains is other lanes' work landing
+alongside: `ot_sweep.py`, `die_plan` tests.) Worth running because a squash of six commits resolved
+against a moving base is exactly where hunks go missing, and the 10-24 `-X ours` incident is on record.
+
+**Merged main re-verified from main's own code**, not my branch: 366 tests green across the thirteen
+publish-path suites; `REQUIRED` 17, `OPTIONAL` 28, partition total **True**, `PUBLISH_INPUTS` subset of
+`REQUIRED` **True**, collapse basis = last published count at 0.1, `SHRINK_EXEMPT` =
+EXPORT-HOLD / OLD-STACK / TYPE-STATUS.
+
+### 2. Promotion is still blocked, so the live number is still on pre-merge code
+
+```
+06:40:20 SYNC FAILED  /srv/.../rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written
+rt/current -> 5bedadaebd82        (pre-merge, since 02:48)
+live run  1216064059-770bec9b     TOOLS: release 5bedadaebd82
+```
+
+93 -> 86 -> 73 GB over three hours. **27 GB must be freed before any of this reaches the count.**
+
+### 3. THE ONE THING THAT WILL LOOK LIKE A WRONG REFUSAL AND IS NOT
+
+This is the part I most want on the record, because it is the predictable false alarm.
+
+**The live baseline holds only the ORIGINAL NINE ledgers** (seeded 06:11, bare-int form). Gate A now
+requires **seventeen**. So the first post-promotion publish will emit **NO-BASELINE for seven ledgers**
+-- correctly, by design, and it **does not refuse**. Simulated against the live row counts and the live
+9-key baseline, the first run prints exactly:
+
+```
+count ledger collapse check, EXEMPT-BY-DESIGN (3): EXPORT-HOLD.tsv (15 rows; ...); TYPE-STATUS.tsv ...; OLD-STACK.tsv ...
+count ledger collapse check, TOO-SMALL-TO-JUDGE (2): SIGNED-EXCLUDE.tsv (34 rows, last 34 < 100 ...); DIE-BOUND.tsv (75 rows, ...)
+count ledger collapse check, NO-BASELINE (7): COUNT-ALIAS.tsv (17 rows); COUNT-OWNER-RETIRED.tsv (3 rows); MERGED-DRC.tsv (541 rows); SLOT-OUTLINES.tsv ...
+```
+
+and **PUBLISHES**. Those three lines on stderr are the gate reporting its own coverage, not a
+complaint. They disappear after the first successful publish, which seeds all seventeen.
+
+**So the distinguishing test, for whoever sees the first post-promotion run:**
+
+| what you see | meaning |
+|---|---|
+| the three `collapse check, ...` notes and a published number | **correct** -- first run after the merge, nothing to do |
+| `NOT PUBLISHED -- N required count ledger(s) missing` | a required ledger really is absent; the message names which, where, and the one-step fix |
+| `NOT PUBLISHED -- ... collapsed in one step` / `... emptied` | a ledger lost >90% in ONE publish, or went to zero. Check the WHICH line against `lanes/` before assuming a bug -- a gradual decline cannot produce this |
+| **`NOT PUBLISHED` naming TYPE-STATUS, EXPORT-HOLD or OLD-STACK for SHRINKING** | **THIS IS THE BUG YOU ASKED ME TO WATCH FOR.** Those three are exempt; a shrink refusal on any of them means the exemption did not apply. Call me. |
+| `NOT PUBLISHED -- the coord tree is not the hub` on intel2 | also a bug: `~/coord` resolves to `hub-coord` there. Call me. |
+
+`COUNT_LEDGER_FLOOR=0` clears a shrink refusal for one run, and the next successful publish rewrites
+the baseline, so nothing wedges while someone decides. Gate A is not relaxed by it, by design.
+
+### Re-running the simulation after promotion
+
+`red_proof_safe.sh` and the live simulation are in
+`lanes/evidence/PUBLISH-PATH-TRUTH/`. After promotion the merged code IS at
+`/srv/opentallas-scratch2/claude/rt/current/tools/autopilot`, so the simulation can be pointed there
+and needs no checkout. I am removing my worktree now (AGENTS.md: delete after the merge); recreating it
+is one `git worktree add` if the first post-promotion publish misbehaves.
+
+### Standing obligation
+
+Watching for exactly one thing: **a first post-promotion publish that refuses something it should
+not**, per the table above. Live counting data untouched beyond the one approved seed
+(`05c73af8799c123fbdfc58e9ecc6a3a2`). Not taking F2/F3, and not taking the importer-patching
+enforcement item. Lane PUBLISH-PATH-TRUTH closed.

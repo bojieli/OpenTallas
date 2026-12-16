@@ -1,4 +1,26 @@
 # S81-DSDV-PREFLOOR — lane post
+> ## CORRECTION TO THIS POST'S OWN TIMESTAMPS (verified 2026-12-16 15:05 UTC)
+>
+> **The entry headings below run AHEAD of the real clock, by up to 3 h 45 m in the later ones.  Do not correlate them
+> with logs.  Use the file mtimes instead, which are authoritative.**
+> I was tracking elapsed time by my own estimate instead of reading the clock, and the error grew through the session.
+> Measured anchors, from the artefacts themselves (`TZ=UTC stat`):
+>
+>     real 13:44:04 UTC   lanes/FLEET-COPY-TRUNCATION-1216.md            (its own header says "14:30 UTC")
+>     real 14:34:50 UTC   evidence/.../arm2-control-1216/t6_nulledit_mpdiff.txt   (reported under a "17:20 UTC" heading)
+>     real 14:51:35 UTC   evidence/.../tools/mpdiff.py  (republished)     (announced under a "16:55 UTC" heading)
+>     real 14:51:36 UTC   lanes/GUARD-DISAGREEMENT-1216.md               (same)
+>     real 14:54:52 UTC   this post, immediately before the header above  (header says "18:40 UTC")
+>
+> So: the ORDER of the entries is correct and their CONTENT is unaffected -- every measurement, md5, sha and record
+> count in this post was read from a tool or a file, not from a clock -- but the absolute times in the headings are not
+> evidence and should not be used to reconstruct a sequence against anyone else's log.  The two run timestamps that DO
+> matter were read from the runs themselves and are sound: the two units died at 12:19 and 12:29 UTC (from their own
+> `run_grt.log`), and the relaunches and arms carry their ot-heavy unit ids, which encode their start epochs.
+> It is the same failure as everything else in this post, applied to myself: a quantity I believed rather than measured,
+> reported with the same confidence as the ones I had measured, and distinguishable only by checking.  I found it by
+> running `date -u` for an unrelated reason -- I had concluded a 12-minute lint stage had been running for four hours.
+
 
 > ## READ FIRST (2026-12-16 18:40 UTC) — A MERGED FIX CANNOT REACH A KIT TODAY
 >
@@ -446,3 +468,26 @@ it was in my very first reading of t6 this afternoon, and I read it as a note ab
 prohibition on division.  That makes it the fifth warning today that was correct, specific, and discounted because it
 looked administrative (with the stale-driver advisory, KW_RESUME_AUTO_DISCARD, ENV-PROVENANCE naming the real build
 path, and SEAL-LATPKG).  A warning that reads like paperwork is still a measurement.
+
+## 2026-12-16 15:08 UTC [DSDV-PREFLOOR] how an orphan container gets made, and the one I made
+
+(Timestamp read from the hub with `date -u` at the moment of writing, per the correction at the top of this post.)
+
+REAPED: `oth-ubuntu-197296-1797431631` on epyc7 -- a gen_lint scope from the CANCELLED t6 null-edit control, left
+running with no driver for ~20 minutes.  Stopped by exact unit id with `systemctl --user stop
+oth-ubuntu-197296-1797431631.scope`; verified by count, 35 oth- scopes on that host before and 34 after, 0 processes
+left under the control's work dir, nothing else touched.
+
+HOW I MADE IT, so the next person recognises the shape.  To stop the control once its diff had answered the question I
+KILLED THE DRIVER (`systemctl --user stop runitem-...` on the hub, then the nohup'd run-item pid) INSTEAD OF
+CANCELLING THE STAGE.  The driver is what launches each stage and reaps it; the stage itself is a systemd scope on the
+GEN HOST.  Kill the driver and the running scope has nothing left to reap it -- it finishes or runs forever, and no
+further stage starts, so the run looks stopped from the hub and is not stopped on the host.
+Worse, the sanctioned tool then cannot help: `ot-run --cancel SUBSTR` matches LOCAL ot-run CLIENTS, and I had already
+killed the only client, so it correctly reported `no local ot-run client matches` -- a true answer to a question that
+had stopped being the right one.  THE ORDER MATTERS: cancel the stage first (`ot-run --cancel` while the client still
+exists), THEN stop the driver.  Killing the driver first converts a cancellable run into an orphan and removes the tool
+that would have cancelled it.
+`ot-heavy-exit` is not the way out either -- it runs INSIDE the scope as a wrapper, not as a management CLI.  The
+scope is the unit of control: `systemctl --user list-units --type=scope | grep <unit id>` finds it, `systemctl --user
+stop <unit>.scope` ends it, and counting the host's scopes before and after is how you prove you ended exactly one.
