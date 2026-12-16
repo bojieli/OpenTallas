@@ -6724,3 +6724,4 @@
 - 2026-12-16 05:30 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
 - 2026-12-16 05:40 PST FLEET epyc8 disk 05:40 PST: 97% used, 271 GB free
 - 2026-12-16 05:40 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
+- 2026-12-16 05:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> c55b044823ac (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
