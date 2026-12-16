@@ -3,6 +3,8 @@
 No selector, age, keep, lease, listing or signed rule.  This sweep deletes every entry one level below each lane dir of the scratch claude roots
 (and the lane dir itself once empty) unless ot_delete_guard.refuse (running-only) says a live process / container uses it.
 Infrastructure dirs (the runtime snapshots the units run from, hub coordination, job spool, archive spool) are not job folders and are skipped.
+OPS-LANE 12-14 (COORD B1), until now only in the ~/tools-patched/fleet-sweepguard-1214 fork every host's ot-sweep.service drop-in points at: a live
+.ot-keep-until at or up to 4 levels below an entry (no free-disk floor, marker_below) and a lane post under 24 h old (hub only) also refuse.
 Dry unless --apply.  usage: ot_sweep.py [--roots R1,R2] [--max-seconds N] [--log F] [--apply]"""
 import argparse, glob, json, os, shutil, subprocess, sys, time
 
@@ -57,6 +59,37 @@ def _cls(why):
     return "other"
 
 
+def _marker_live(mp, now):
+    """OPS-LANE 12-14 (COORD B1): an unexpired .ot-keep-until is read as written (first line epoch, at most 48 h past the file mtime), with NO
+    free-disk floor: the guard's 150 GB floor "voids markers on a nearly full disk, which is when the sweep runs hardest"."""
+    try:
+        exp = int(open(mp).readline().split()[0])
+        return min(exp, int(os.path.getmtime(mp)) + 48 * 3600) > now
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def marker_below(cp, now, depth=4):
+    """True when cp itself or a dir at most `depth` levels below it carries a live .ot-keep-until (a lane that marked its inputs
+    one level down, e.g. S81-T9-BIND/{q6d,tools,work,rows}, must not lose the parent entry)."""
+    base = cp.rstrip("/").count("/")
+    for d, dirs, files in os.walk(cp, followlinks=False):
+        if ".ot-keep-until" in files and _marker_live(os.path.join(d, ".ot-keep-until"), now):
+            return True
+        if d.count("/") - base >= depth:
+            dirs[:] = []
+    return False
+
+
+def lane_post_recent(lane, hours=24):
+    """hub only (the posts dir exists): a lane with a post written in the last `hours` is not swept"""
+    pp = os.path.expanduser("~/coord/lanes/posts/%s.md" % lane)
+    try:
+        return time.time() - os.path.getmtime(pp) < hours * 3600
+    except OSError:
+        return False
+
+
 def roots_default():
     seen, out = set(), []
     for r in sorted(glob.glob("/srv/opentallas-scratch*/claude")):
@@ -83,6 +116,10 @@ def run(a):
             if G.keep_marker_refusal(lp, max_s=LANE_KEEP_MAX_S):
                 why_n["lane keep marker"] = why_n.get("lane keep marker", 0) + 1
                 continue
+            # OPS-LANE 12-14 (COORD B1): on the hub a lane that posted in the last 24 h is working; its entries are not swept at all
+            if a.apply and lane_post_recent(lane):
+                why_n["lane post < 24 h"] = why_n.get("lane post < 24 h", 0) + 1
+                continue
             for c in sorted(os.listdir(lp)):
                 if time.time() - t0 > a.max_seconds:
                     break
@@ -90,6 +127,13 @@ def run(a):
                 if lane == "warm" and c == "OpenTallas.git":
                     continue
                 cp = os.path.join(lp, c)
+                # OPS-LANE 12-14 (COORD B1): runs BEFORE G.refuse and with no free-disk floor -- the guard's descendant-marker rule (DISK-EPYC10 12-16)
+                # reads explicit markers only and skips the whole walk under the floor, so on a full host it protects nothing.  In the 12-16
+                # 12:03:03-12:12:35 applied pass on epyc10 this counter alone stood at 503 entries (the guard's own rule: 1).
+                if marker_below(cp, time.time()):
+                    tot["refused"] += 1
+                    why_n["keep marker (no floor)"] = why_n.get("keep marker (no floor)", 0) + 1
+                    continue
                 why = G.refuse(cp)
                 if why:
                     tot["refused"] += 1
