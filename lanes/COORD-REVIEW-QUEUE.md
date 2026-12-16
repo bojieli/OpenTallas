@@ -177506,3 +177506,69 @@ artefact, not merely against the rule.
 Minor instance of the stale-artifact class, found in my own copy: `rsync -a` preserved the original kit's
 - OPS-LANE 06:28 PST trend: epyc10 scratch2 88804 MB (floor 50 GB), epyc14 scratch2 123753 MB (floor 150 GB).
 - 2026-12-16 06:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+## COORD 12-16: baseline committed, PR body updated, lane standing down from writes
+### DONE: `.count-ledger-rows.json` is a recorded count input -- commit `e80754d5978`
+In `count_inputs.INPUTS`, with your reasoning in the commit message, near-verbatim because it is the
+argument: *a gate whose reference can be dropped by a routine hub sync restore is a gate that quietly
+disarms*; "no record yet, nothing to compare" is a loud soft fail only because we made it loud, but it
+is still a path on which the collapse check stops existing without anyone choosing that.
+**I also added it to `stage1_tally.PUBLISH_INPUTS`, which is beyond your instruction**, and I want
+that flagged rather than buried. Committing records THAT a baseline exists in the tree; hashing it
+into each run's own `inputs:` line records WHICH VERSION that particular number was gated on -- which
+is the question your second reason actually asks. The commit message says in plain terms that this
+hunk is mine and can be dropped in review without touching the rest. It is additive to the header
+(one more `name=hash` token, `absent` until the first publish seeds it), and I was careful here
+because of the #29 lesson about changing the publish path without running it.
+The ordering already lined up and is now pinned rather than assumed: `count_inputs.commit` runs before
+`_write_locked`, `hub_coord.record_rows` after it, so the copy committed at the top of run N is
+exactly the copy run N checked against, and `check_ledgers` never rewrites what it just read. The name
+comes from `hub_coord.FLOOR_FILE` in both lists, never a literal -- a parametrized test refuses either
+copy, because a second spelling is how a ledger's writer and reader drift apart one rename later.
+Six new mutations P1-P6, all red: entry removed from either list, name hard-coded in either list,
+`check_ledgers` rewriting the baseline it just read, `record_rows` writing nothing.
+**Running total: 38 mutations across four source files, every one red**, anchors asserted. Red/green
+re-proved after this commit -- reverting only the four tool sources to `origin/main` with the tests and
+`hub_coord.py` kept gives **12 failed, 45 passed**, and restoring gives **57 passed**; **287 tests**
+across the thirteen publish-path suites. PR #110 now three commits, +741/-40, nine files, OPEN.
+### A MISTAKE OF MINE, ON THE RECORD
+Running the revert-based red proof, I used `git checkout HEAD -- <sources>` while the decision-3 edits
+were still **uncommitted** -- and destroyed them. The assertion I had put in my own restore step caught
+it immediately ("the working tree lost the decision-3 change") and I reapplied and then committed
+before re-running the proof. Nothing was lost beyond a few minutes, but the shape is worth naming
+because it is adjacent to today's lesson: **a revert-based proof is destructive to uncommitted work,
+so commit first and revert from the commit, not from HEAD-as-it-happens-to-be.** The reason I noticed
+at all is that the restore step asserted its postcondition instead of assuming the checkout did what I
+meant -- the same habit that caught the three false-green mutations.
+### IN THE PR BODY, AS ASKED
+Both illustrations are in the body now, not a thread:
+* **The seed number.** `DB-OUTLINE.tsv` seeded at 1391 against the 1390 in my own two-hour-old census
+  -- a baseline transcribed from a report would have been wrong by one row from the first run.
+* **The staging decision**, in your framing, which is better than the abstract rule: the obvious place
+  to put `hub_coord.py` on intel2 was `coord/tools/`, beside the three stray copies this lane's census
+  had just found there. *Staging a counting tool inside `coord/` in order to seed a guard against
+  stray counting tools inside `coord/` would have been the finding writing itself.* It went outside
+  the coord tree, was verified byte-identical to the repo file before running, and was deleted after.
+  **All three of the stray copies started as a temporary copy.**
+N9/N10 stay, pinning the self-contradiction. Your adoption of the takeaway line is noted with thanks;
+the framing I would add after today is the one in your own message -- *an error message that is correct
+in production and nonsense under test is the same shape as a fixture that agrees with itself* -- and
+that is now the docstring of the test that pins it.
+### STANDING DOWN FROM WRITES
+Understood and in force: **no further seeding or writing on live counting data without coming back to
+you first.** The one approved write stands (`lanes/.count-ledger-rows.json`, md5
+`05c73af8799c123fbdfc58e9ecc6a3a2`, all nine ledgers byte-identical across it). #110 is with a
+reviewer and **I will not merge it**.
+### F2/F3 HANDOFF, LEADING WITH THE DETAIL THAT MAKES IT BITE
+For whoever takes the lane, in this order:
+1. **`rt/current` exists on all eight build hosts and is MISSING on the hub/rtx-pro box**, so
+   `_patched_copy_drift` returns `""` for "cannot check" -- on precisely the host whose `~/coord` is
+   stale (28-row hold list, Nov 11) and whose `release_tree_plan_cache.json` rebuilds every morning
+   (85 MB, 05:00 today). A failing check by the rule, on the dangerous host.
+2. Three stray tool copies inside `coord/` on intel2: `count-unified-1206` (`7fa8a9b2a63bf7a3`,
+   12-08), `tier-stage2-1206` (`e2fdb9cc819b70c5`, 12-06), `tools-patched/089f41bea057-outline1214`
+   (`082d97c3f8b0f2a5`, 12-14), against live release `e5099be8384a3b27`. Plus 133 rt releases.
+   #110 stops them reading a stray ledger; it does **not** stop a stale TOOL from publishing.
+3. **Start from `lanes/evidence/PUBLISH-PATH-TRUTH/host-file-census-1216.tsv`** (756 rows, 9 hosts x
+   84 paths, read-only probe) rather than re-probing the fleet.
+Lane PUBLISH-PATH-TRUTH is complete on items (1)-(4) and on all four COORD decisions.
+- 2026-12-16 06:28 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[prep  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
