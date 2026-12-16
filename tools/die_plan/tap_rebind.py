@@ -24,8 +24,9 @@ plans (the base seen in the candidate's declared frame, frame_shift.shifted_base
     apply_rename, tap_offset_cover rekey/fill).
 A type whose outline changed against the (frame-shifted) base is a reshape: the reshape tools (rigid_refloor / rows_kv_xgrow /
 rows_kv_hgstrip tap_renames) rename the name-keyed records themselves, so its rebinds are WARN TAPREBIND-RESHAPED
-($OT_PRE_TAPREBIND_RESHAPED_BLOCK=1: FAIL).  A type whose tap grid does not solve on either side is WARN TAPREBIND-UNCHECKED (the solve
-failure is TAPOFF's finding).  Seconds per changed type."""
+($OT_PRE_TAPREBIND_RESHAPED_BLOCK=1: FAIL).  A plan or base that cannot be loaded (or whose tap solver
+cannot even import) is FAIL TAPREBIND-UNCHECKED naming the missing module ($OT_PRE_TAPREBIND_UNCHECKED=warn or --skip TAPREBIND to
+proceed); a type whose tap grid solve refuses is WARN TAPREBIND-UNCHECKED (the solve failure is TAPOFF's finding).  Seconds per changed type."""
 import argparse
 import hashlib
 import json
@@ -263,6 +264,40 @@ def _frame_dx(raw, braw, tn):
         return 0.0
 
 
+UNCHECKED_ENV = "OT_PRE_TAPREBIND_UNCHECKED"
+
+
+def unchecked_level(env=None):
+    """TAPREBIND-UNLOADABLE-1216 (KV-PV-REBUILD: tools mis-staged, ModuleNotFoundError goal_table, PRE printed WARN ... not loadable
+    and exited 0): a plan / base the check cannot load or solve is FAIL TAPREBIND-UNCHECKED (non-zero); $OT_PRE_TAPREBIND_UNCHECKED=warn
+    demotes it to WARN (or --skip TAPREBIND)."""
+    env = os.environ if env is None else env
+    return "WARN" if str(env.get(UNCHECKED_ENV, "")).lower() == "warn" else "FAIL"
+
+
+def describe_error(e):
+    """'ModuleNotFoundError: missing module goal_table (No module named ...)' for import failures, else 'Type: message'"""
+    if isinstance(e, ModuleNotFoundError) and getattr(e, "name", None):
+        return (f"{type(e).__name__}: missing module {e.name!r} ({str(e)[:120]}); the tools this check runs from are mis-staged "
+                f"(run PRE from a tree whose tools carry it)")
+    if isinstance(e, ImportError):
+        return (f"{type(e).__name__}: {str(e)[:160]}; a staged module lacks a name another imports (tool version skew: stage one "
+                f"consistent tools tree)")
+    return f"{type(e).__name__}: {str(e)[:160]}"
+
+
+def load_level(e, side, env=None):
+    """level of a load failure: an import failure anywhere, or ANY failure to load the candidate PLAN, is unchecked_level (FAIL by
+    default); a BASE that the current schema rejects for another reason (an older plan of record) is WARN: the candidate cannot fix
+    its base, and its own load errors are SCHEMA's findings"""
+    return unchecked_level(env) if (isinstance(e, ImportError) or side == "plan") else "WARN"
+
+
+def _import_why(why):
+    """a type_ports why string that is an import failure (the solver could not even run)"""
+    return isinstance(why, str) and why.startswith(("ModuleNotFoundError", "ImportError"))
+
+
 def solve_sites(raw, plan_path, tns, mapper=None):
     """{type: (sites, core, why)} via tap_offset_cover.type_ports (the TAPOFF solver)"""
     import tap_reach as TR
@@ -273,15 +308,22 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
     """FAIL / WARN / LIST lines.  solve(raw, plan_path, tns) -> {type: (sites, core, why)} (injectable; default the TAPOFF solver).
     receipt_remaps: precomputed chain_remaps (default: read PLAN's receipt chain)."""
     env = os.environ if env is None else env
-    raw = json.loads(Path(plan).read_text())
-    braw0 = json.loads(Path(base).read_text())
+    loaded = {}
+    for side, p_ in (("plan", plan), ("base", base)):
+        try:
+            loaded[side] = json.loads(Path(p_).read_text())
+        except (OSError, ValueError) as e:
+            return [f"{unchecked_level(env)} TAPREBIND-UNCHECKED {side} {p_} not readable ({describe_error(e)}); tap names not "
+                    f"compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
+    raw, braw0 = loaded["plan"], loaded["base"]
     try:
         import frame_shift as FS
         braw = FS.shifted_base(braw0, raw, base)
     except Exception as e:  # noqa: BLE001 - an undefined second cut row: the frame-shifted types cannot be compared, say so
         braw = braw0
         noshift = _shift_declared(raw, braw0)
-        shift_note = [f"WARN TAPREBIND-UNCHECKED frame_shift base not applied ({type(e).__name__}: {str(e)[:120]}); frame-shifted "
+        lvl = unchecked_level(env) if isinstance(e, ImportError) else "WARN"
+        shift_note = [f"{lvl} TAPREBIND-UNCHECKED frame_shift base not applied ({describe_error(e)}); frame-shifted "
                       f"types not compared: {', '.join(sorted(noshift)[:6])}"] if noshift else []
     else:
         shift_note, noshift = [], set()
@@ -294,9 +336,9 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
     for side, r_, p_ in (("plan", raw, plan), ("base", braw, base)):
         try:
             sides[side] = solve(r_, p_, tns)
-        except Exception as e:  # noqa: BLE001 - a plan schema.Plan cannot load is SCHEMA's finding (as TAPOFF-UNCHECKED)
-            return shift_note + [f"WARN TAPREBIND-UNCHECKED {side} {p_} not loadable ({type(e).__name__}: {str(e)[:160]}); "
-                                 f"tap names not compared"]
+        except Exception as e:  # noqa: BLE001 - not loadable: FAIL (never a silent pass), $OT_PRE_TAPREBIND_UNCHECKED=warn demotes
+            return shift_note + [f"{load_level(e, side, env)} TAPREBIND-UNCHECKED {side} {p_} not loadable ({describe_error(e)}); "
+                                 f"tap names not compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
     new_sites, old_sites = sides["plan"], sides["base"]
     remaps = plan_remaps(raw)
     for tn, m in (receipt_remaps if receipt_remaps is not None else chain_remaps(receipt_chain(plan))).items():
@@ -309,8 +351,13 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
         ns, _nc, nwhy = new_sites.get(tn) or ({}, set(), "not solved")
         os_, _oc, owhy = old_sites.get(tn) or ({}, set(), "not solved")
         if nwhy or owhy:
-            warn.append(f"WARN TAPREBIND-UNCHECKED {tn}: tap grid not solved ({'plan: ' + nwhy if nwhy else 'base: ' + owhy}); "
-                        f"tap names not compared")
+            why = ('plan: ' + nwhy if (nwhy and (_import_why(nwhy) or not _import_why(owhy))) else 'base: ' + owhy)
+            if _import_why(nwhy) or _import_why(owhy):   # the solver could not run at all: as not loadable
+                (out if unchecked_level(env) == "FAIL" else warn).append(
+                    f"{unchecked_level(env)} TAPREBIND-UNCHECKED {tn}: tap grid not solved ({why}); tools mis-staged? tap names not "
+                    f"compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)")
+            else:                                        # a solver refusal of this type: the bind / TAPOFF report it themselves
+                warn.append(f"WARN TAPREBIND-UNCHECKED {tn}: tap grid not solved ({why}); tap names not compared")
             continue
         pt, bt = raw["partition_types"][tn], braw["partition_types"][tn]
         res = judge(tn, os_, ns, core_moves(pt, bt), remaps.get(tn) or {}, tol, frame_dx=_frame_dx(raw, braw0, tn))

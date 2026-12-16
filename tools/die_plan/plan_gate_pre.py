@@ -201,7 +201,8 @@ TAPREBIND-1216 (KV-PV-REBUILD 12-15, COORD; kv3_pv_v4ne vports -97.2 um: clk_t11
   target must be the tap nearest the old site).  Bases: the root of the plan's sha-verified override receipt chain (PLAN.receipt.json
   -> plan_in ...) and the remap base (REMAP-BASE-1122) when it is another plan; each is compared.  retap.py repoint records its
   re-keyed names in tap_remap.
-  Outline-changed types: WARN TAPREBIND-RESHAPED.  tap_rebind.py (doc there).  --skip TAPREBIND.
+  Outline-changed types: WARN TAPREBIND-RESHAPED.  A plan / base the check cannot load (e.g. mis-staged tools: ModuleNotFoundError) is
+  FAIL TAPREBIND-UNCHECKED naming the module ($OT_PRE_TAPREBIND_UNCHECKED=warn demotes).  tap_rebind.py (doc there).  --skip TAPREBIND.
 
 ANCHORDRY-1123 (RESET-ANCHOR-TAPGUARD-1123, COORD; S81 J9 slice C c1x_C t1/t10/t7, iq_C t1, lepe_nh_mus_C t1): a type's
   clock.reset_tree_anchor names relays at the depth the bind will keep (resolve() re-picks only at the anchored depth).  For every
@@ -2242,17 +2243,19 @@ def check_taprebind(plan, remap_base_path=None):
         if not bases:
             return ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
         remaps = TRB.chain_remaps(chain)
-    except (OSError, ValueError) as e:                       # an unreadable receipt / base: TAPOFF-UNCHECKED's level
-        return [f"WARN TAPREBIND-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+    except (OSError, ValueError) as e:                       # an unreadable receipt / base: not checked = FAIL (TAPREBIND-UNLOADABLE-1216)
+        return [f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan}: receipt chain / base not readable ({TRB.describe_error(e)}) "
+                f"({TRB.UNCHECKED_ENV}=warn or --skip TAPREBIND)"]
     out = []
     for base, how in bases:
         try:
             out += TRB.findings(plan, base, types=_SCOPE, receipt_remaps=remaps,
                                 solve=lambda raw, path, tns: TRB.solve_sites(raw, path, tns, mapper=fork_map))
-        except (OSError, ValueError) as e:
-            out.append(f"WARN TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
-        except Exception as e:  # noqa: BLE001 - a checker crash is a finding, never a silent pass
-            out.append(f"FAIL TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
+        except (OSError, ValueError, ImportError) as e:      # load / import failures: FAIL unless $OT_PRE_TAPREBIND_UNCHECKED=warn
+            out.append(f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan} vs base {base}: {TRB.describe_error(e)} "
+                       f"({TRB.UNCHECKED_ENV}=warn or --skip TAPREBIND)")
+        except Exception as e:  # noqa: BLE001 - a checker crash is a finding, never a silent pass; no env demotes it
+            out.append(f"FAIL TAPREBIND-UNCHECKED plan {plan} vs base {base}: checker crash {TRB.describe_error(e)} (--skip TAPREBIND)")
         out.append(f"LIST TAPREBIND-BASE {base} ({how})")
     return out
 
@@ -3720,10 +3723,17 @@ def parse_types(spec, names):
     return out
 
 
+# whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
+SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base"))
+
+
 def scope_lines(lines, scope, names):
     """drop a finding line whose subject types are ALL outside scope; a line naming no type (whole-plan) or one in scope stays"""
     out = []
     for x in lines:
+        if x.startswith(SCOPE_KEEP):
+            out.append(x)
+            continue
         toks = set(re.findall(r"[A-Za-z0-9_]+", x)) & names
         if toks and not (toks & scope):
             continue
