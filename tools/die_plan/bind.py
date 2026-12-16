@@ -9429,9 +9429,9 @@ def _prev_bind_plan(a):
     <plan dir>/bind_of_record/provenance_bind.json itself)"""
     try:
         import plan_gate_pre as _G
-        croot = _G.chain_remap_base(a.plan)[0]            # REMAP-BASE-CHAIN-1216: a receipt chain's root beats any previous bind
-        if croot:
-            return croot
+        croot, _how, cerr = _G.chain_remap_base(a.plan)
+        if croot or cerr:                # REMAP-BASE-CHAIN-1216: a plan with a receipt chain: G.check applies the documented order itself
+            return None                  # (flag / env, then the verified chain root) and fails closed on a broken chain
     except Exception:  # noqa: BLE001 - the checker resolves (and fails closed on) a broken chain itself
         pass
     try:

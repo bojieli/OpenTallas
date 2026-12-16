@@ -2671,7 +2671,8 @@ def chain_remap_base(plan):
     try:
         chain = TRB.receipt_chain(plan)
         if not chain:
-            return None, "", None
+            bad = TRB.receipt_mismatch(plan)         # a receipt exists but does not bind the plan's bytes: edited after its receipt
+            return (None, "", f"plan modified after receipt: {bad}") if bad else (None, "", None)
         rc = chain[-1][1]
         root = rc.get("plan_in")
         if not isinstance(root, str) or not root or not Path(root).is_file():
