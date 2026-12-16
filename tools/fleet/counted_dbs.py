@@ -18,7 +18,7 @@ def counted_rows(tally):
 
 
 def build(tally, out, enabled, now=None):
-    """enabled: 0/False off, 1/True refuse, 2 warn"""
+    """enabled is informational: the guard refuses whatever the header says"""
     rows = counted_rows(tally)
     if not rows:
         raise SystemExit("counted_dbs: no counted rows in %s: refusing to write an empty list" % tally)
@@ -37,7 +37,12 @@ if __name__ == "__main__":
     ap.add_argument("--tally", default=os.path.expanduser("~/coord/lanes/STAGE1-TALLY.tsv"))
     ap.add_argument("--out", default=os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt"))
     ap.add_argument("--enable", action="store_true", help="REFUSE mode (enabled 1)")
-    ap.add_argument("--warn", action="store_true", help="WARN mode (enabled 2): alert line, the delete proceeds")
+    ap.add_argument("--warm", nargs="+", metavar="DIR", help="hash every *.odb under DIR into the guard sha cache (run on each host, cron) and exit")
     a = ap.parse_args()
-    mode = 1 if a.enable else (2 if a.warn else 0)
+    if a.warm:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import ot_delete_guard
+        print("counted_dbs: hashed %d new databases" % ot_delete_guard.warm_odb_cache(a.warm))
+        raise SystemExit(0)
+    mode = 1                      # the guard always refuses; the header value is informational only (WARN / off were removed: they let counted databases be deleted)
     print("counted_dbs: %d counted databases, enabled=%d -> %s" % (build(a.tally, a.out, mode), mode, a.out))

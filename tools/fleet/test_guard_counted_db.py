@@ -35,26 +35,40 @@ def test_small_or_non_odb_files_are_not_hashed(tmp_path):
     assert g.counted_db_refusal(str(t), counted={sha: "u"}, exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log")) is None
 
 
-def test_tally_list_unreadable_allows_and_alerts(tmp_path, monkeypatch):
+def test_tally_list_unreadable_refuses_and_alerts(tmp_path, monkeypatch):
     t, sha = tree(tmp_path)
     monkeypatch.setattr(g, "COUNTED_LIST", str(tmp_path / "no_such_counted_dbs.txt"))
     al = tmp_path / "alerts.log"
-    assert g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al)) is None
-    line = al.read_text()
-    assert "FAIL-OPEN" in line and "counted_dbs.txt" in line
-    # the same alert is not repeated inside 30 minutes
+    why = g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
+    assert why and "fail closed" in why and "5_2_route.odb" in why
+    assert "FAIL-CLOSED" in al.read_text() and "counted_dbs.txt" in al.read_text()
     g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
-    assert len(al.read_text().splitlines()) == 1
+    assert len(al.read_text().splitlines()) == 1             # the alert is not repeated inside 30 minutes
 
 
-def test_stale_list_allows_and_alerts(tmp_path, monkeypatch):
+def test_unreadable_list_does_not_block_trees_without_odb(tmp_path, monkeypatch):
+    t = tmp_path / "claude" / "LANE" / "a"
+    t.mkdir(parents=True)
+    (t / "notes.txt").write_text("x")
+    monkeypatch.setattr(g, "COUNTED_LIST", str(tmp_path / "missing.txt"))
+    assert g.counted_db_refusal(str(t), exported=set(), alert_path=str(tmp_path / "a.log")) is None
+
+
+def test_stale_list_refuses(tmp_path, monkeypatch):
     t, sha = tree(tmp_path)
     lst = tmp_path / "counted_dbs.txt"
     cd.build(str(_tally(tmp_path, sha)), str(lst), True, now=time.time() - 100 * 3600)
     monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
     al = tmp_path / "alerts.log"
-    assert g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al)) is None
-    assert "older than" in al.read_text()
+    why = g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
+    assert why and "older than" in why
+
+
+def test_missing_archive_index_refuses(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
+    monkeypatch.setattr(g, "EXPORTED_LIST", str(tmp_path / "no_exported.txt"))
+    why = g.counted_db_refusal(str(t), counted={sha: "u"}, cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log"))
+    assert why and "archive index" in why
 
 
 def _tally(tmp, sha, stage1="yes"):
@@ -63,19 +77,44 @@ def _tally(tmp, sha, stage1="yes"):
     return p
 
 
-def test_builder_and_switch(tmp_path, monkeypatch):
+def test_header_values_off_and_warn_no_longer_weaken(tmp_path, monkeypatch):
     t, sha = tree(tmp_path)
     tal = _tally(tmp_path, sha)
     assert cd.counted_rows(str(tal)) == {sha: ("unit_a", "S81")}      # the stage1 == no row is not counted
     lst = tmp_path / "counted_dbs.txt"
-    assert cd.build(str(tal), str(lst), False) == 1
     monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
     kw = dict(exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log"))
-    assert g.counted_db_refusal(str(t), **kw) is None                  # '# enabled 0': the 12-06 rule is unchanged
-    cd.build(str(tal), str(lst), True)
-    assert "unit_a" in g.counted_db_refusal(str(t), **kw)              # enabled: refused
+    for mode in (0, 1, 2):
+        assert cd.build(str(tal), str(lst), mode) == 1
+        assert "unit_a" in g.counted_db_refusal(str(t), **kw)
+    assert g.counted_db_refusal(str(t), exported={sha}, cache_path=kw["cache_path"], alert_path=kw["alert_path"]) is None
+
+
+def test_env_override_is_gone(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
     monkeypatch.setenv("OT_GUARD_COUNTED_DB", "0")
-    assert g.counted_db_refusal(str(t), **kw) is None                  # env switch off
+    assert g.counted_db_refusal(str(t), counted={sha: "u"}, exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log"))
+
+
+def test_single_odb_file_target_refused(tmp_path):
+    t, sha = tree(tmp_path)
+    f = t / "results" / "5_2_route.odb"
+    kw = dict(cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log"))
+    assert "unit_a" in g.counted_db_refusal(str(f), counted={sha: "unit_a"}, exported=set(), **kw)
+    assert g.counted_db_refusal(str(f), counted={sha: "unit_a"}, exported={sha}, **kw) is None
+
+
+def test_hash_bound_fails_closed_and_warm_cache_clears_it(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
+    cp = str(tmp_path / "c.json")
+    kw = dict(counted={"0" * 64: "other"}, exported=set(), cache_path=cp, alert_path=str(tmp_path / "a.log"))
+    monkeypatch.setattr(g, "COUNTED_HASH_MAX_BYTES", 1000)
+    why = g.counted_db_refusal(str(t), **kw)
+    assert why and "hash bound" in why
+    monkeypatch.setattr(g, "COUNTED_HASH_MAX_BYTES", 1 << 40)
+    assert g.warm_odb_cache([str(t)], cache_path=cp) == 1
+    monkeypatch.setattr(g, "COUNTED_HASH_MAX_BYTES", 1000)
+    assert g.counted_db_refusal(str(t), **kw) is None                  # cached: no on-demand hashing needed
 
 
 def test_builder_refuses_an_empty_tally(tmp_path):
@@ -87,20 +126,3 @@ def test_builder_refuses_an_empty_tally(tmp_path):
         assert "no counted rows" in str(e)
     else:
         raise AssertionError("empty tally must not write a list")
-
-
-def test_warn_mode_alerts_and_does_not_refuse(tmp_path, monkeypatch):
-    t, sha = tree(tmp_path)
-    tal = _tally(tmp_path, sha)
-    lst = tmp_path / "counted_dbs.txt"
-    cd.build(str(tal), str(lst), 2)
-    monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
-    al = tmp_path / "a.log"
-    kw = dict(exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
-    assert g.counted_db_refusal(str(t), **kw) is None                  # WARN: the delete proceeds
-    line = al.read_text()
-    assert "WARN" in line and "unit_a" in line and sha[:12] in line and "5_2_route.odb" in line
-    assert g.counted_db_refusal(str(t), exported={sha}, cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "b.log")) is None
-    assert not os.path.exists(tmp_path / "b.log")                      # archived: no alert
-    cd.build(str(tal), str(lst), 1)
-    assert "unit_a" in g.counted_db_refusal(str(t), **kw)              # REFUSE stays available behind its own switch

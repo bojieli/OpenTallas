@@ -13,6 +13,7 @@ def _env(monkeypatch, mounts="", recent=0):
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
     monkeypatch.delenv("OT_GUARD_FLEET_LIVE", raising=False)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: mounts)
+    monkeypatch.setattr(G, "counted_db_refusal", lambda t, *a, **k: None)      # fail-closed on a missing list; the rule has its own tests
 
 
 def _dir(tmp_path, name="x"):
