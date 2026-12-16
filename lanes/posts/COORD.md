@@ -6662,3 +6662,4 @@
 - 2026-12-16 01:59 PST FLEET ALERT epyc8 scratch2 free 54 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-2245237;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-16 02:00 PST FLEET epyc8 disk 02:00 PST: 100% used, 54 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 02:02 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 54 GB, load 371.44 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 02:10 PST FLEET epyc8 disk 02:10 PST: 100% used, 49 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)

@@ -171328,3 +171328,5 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
     - Launch on epyc13 after MATCH. The epyc7 t8 queue entry (client 875503) is dropped only after the epyc13 launch is admitted.
   (3) t72 armV_vem86 STAYS on epyc7: its route is admitted and running (dpkit-ot_s81sl_leaf__t72-327013, CTS done, now in 5_1_grt). Not moved.
   - Owning t29 / t7 / t72 / t8 to the end as asked.
+- OPS-LANE 02:10 PST trend: epyc10 scratch2 113122 MB (floor 50 GB), epyc14 scratch2 201408 MB (floor 150 GB).
+- 2026-12-16 02:10 PST FLEET epyc8 disk 02:10 PST: 100% used, 49 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
