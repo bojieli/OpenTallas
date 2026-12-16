@@ -102,3 +102,21 @@ Arm A cleared synth in ~15 min (base run took ~35) and reached floorplan. The fl
 lists M10 and M11 with real parasitics (M10 5.45e-03 / 1.04e-01, M11 5.74e-03 / 9.28e-02; M12/M13 at
 6.11e-05 are the thick die layers and stay unused), make_tracks.tcl sourced with no error. So the
 two added signal layers are genuinely present and routable -- the arm is testing what it claims to.
+
+### 02:55 UTC  ARM B STOPPED BEFORE PLACE -- rider strand MEASURED (COORD prediction confirmed)
+COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed riders that sat in the old
+10.776 um streets; my 47-macro check compared macros to macros only and could not see them.
+- Stopped dpkit-dsdv_slice_lepw_mus_C__t1-3455360 at 02:43:12 UTC by exact name, in early floorplan.
+  1_synth.odb (02:41:16) intact and reused; no floorplan/place odb was written; no 5_1_grt artifact
+  exists, so the hub watcher cannot pick up a pre-fix result. Stop left FAIL_route (exit 137), cleared at relaunch.
+- Measured with a check-only tool (/tmp/mus-wide-tool/rider_check.py on epyc10; JSON parsed, not grepped,
+  because the records keep each [x, y] across lines). Old-vs-old self-check = 0 (no false positives).
+    reset_taps.tcl 2 | reset_tree.tcl 7 | istations.tcl 48 | io.tcl 3 | pdn.tcl 4 |
+    bound_native_reset.json 30 | landing_contract.json 11 | budget.json 7 | stack13_kit.json 4  => 116 refs
+  Distinct stranded points: (395.424,746.656) and (232.800,759.840) under g_bank[1].g_mac[2]/[1];
+  (237.600,756.012) under g_bank[1].g_mac[1]; (548.128,924.256)/(548.136,924.240) under g_bank[0].g_mac[4];
+  48 istations seats near x 420-436 / y ~1082 under g_bank[2].g_mac[5].
+- One more than the prediction: io.tcl line 15191 clk_t88 (395.424, 746.656) is a THIRD stranded interior
+  M7 die-spine tap, besides clk_t91 and clk_c5 (= budget taps[88] / stack13 taps[88]).
+- Fix: rider-ride tool requested from the x-street lane (aa8122b115846ad98) instead of writing a second one.
+  Relaunch will be `echo floorplan > .resume_from` after 0 macro overlaps AND 0 riders inside any macro.
