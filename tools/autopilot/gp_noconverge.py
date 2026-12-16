@@ -57,6 +57,13 @@ HPWL_RATIO = 1.3
 # first.  Before that the table shows the compressed start (S81 leaf t27: HPWL flat at 4.33e6 um from iteration 0 to overflow 0.41, then 6.0e6 um
 # at 0.19), and exit / that minimum is the normal spread of a sparse macro-heavy block, not a divergence: two t27 kits 300 flops apart read
 # 1.275 (pass) and 1.39 (stop), t24 1.36 / 1.47, t37 1.38-1.40, kv_leaf t3 1.32, all of it before the repair.
+# FLEET-OPS-R5 12-15 (S81-SVC-HPWL census): the latch re-arms at a routability revert.  A routability-driven run reverts
+# to its snapshot at every routability iteration (GPL-0087, 9-36 times on the S81 svc_lo and leaf kits), and each revert
+# prints a table row at overflow 0.59-0.74 -- the restored snapshot, a pile of overlapping cells, not a placement.  The
+# 11-19 latch ("from the first converged row ON") let those rows define the converged minimum: svc_lo w__t1 divided by the
+# iteration-2890 row at overflow 0.7365 (5.168e7) instead of a converged one, and svc_lo t3 / t5 / t7 read 1.31-1.33
+# against a true 1.15-1.21, so four marginal kits were stopped on the measurement.  See hpwl_segments for the rule, and
+# why it can only ever read at or below the 11-19 latch.
 HPWL_CONV_OVERFLOW = 0.30
 ROW_OVF_HPWL = re.compile(r"^\s*\d+ \|\s+([0-9.]+) \|\s+([0-9.]+(?:e[+-]?\d+)?) \|", re.I)
 
@@ -106,6 +113,17 @@ def gate(text, overflow=NOCONV_OVERFLOW):
 
 
 REPAIR = re.compile(r"GPL-0100\]?\s+Timing-driven iteration \d+/\d+, virtual: false")
+# a routability iteration that throws the placement away and restarts it from the GPL-0038 snapshot
+GPL_REVERT = re.compile(r"GPL-0087\].*revert back to snapshot|GPL-0089\].*Reverting to minimal observed")
+# a per-GROUP table row: the trailing Group field names a placement region, and the row carries THAT region's overflow
+# beside the whole design's HPWL, so its overflow must never be read as the run's.  kv3_hub_Wo prints both for iteration 0:
+#         0 |   0.4453 |  1.267256e+07 |   +0.00% |  2.97e-14 |
+#         0 |   0.9811 |  1.267256e+07 |   +0.00% |  2.07e-14 |  (ot_region_seq_xs_grp)
+# 16 of 356 fleet logs print them (kv3_hub_Wo: 127 of 181 rows, 24 of them at a group overflow <= 0.30 while the design sat
+# at 0.63-0.70; all 44 of its iterations that print both rows print the same HPWL in each).  A group row never decides
+# convergence for the new reading.  Anchored on the "(name)" form OpenROAD prints: any other sixth field (a future column)
+# is an ordinary row, so an unknown table shape is read as 11-19 read it instead of being skipped.
+ROW_GROUP = re.compile(r"^\s*\d+ \|[^|]*\|[^|]*\|[^|]*\|[^|]*\|\s*\(\S+\)\s*$")
 
 
 def hpwl_min(text):
@@ -114,23 +132,80 @@ def hpwl_min(text):
     return min(vals) if vals else None
 
 
-def hpwl_segments(text, conv=HPWL_CONV_OVERFLOW):
-    """[[HPWL rows], ...] of one global-place log, one list per netlist: a non-virtual timing-driven repair (GPL-0100
-    virtual: false) inserts buffers, so the rows after it measure another netlist than the rows before it.
-    Only CONVERGED rows are kept (see HPWL_CONV_OVERFLOW): the rows from the first one at overflow <= conv on, and every
-    row after the first non-virtual repair.  conv=None keeps every row (the reading before 11-19)."""
-    segs, ok = [[]], conv is None
+def _segment_rows(text, conv=HPWL_CONV_OVERFLOW):
+    """[(new, old), ...] per netlist segment (a non-virtual repair, GPL-0100 virtual: false, starts the next one: its buffers
+    make the rows after it measure another netlist).  `old` = the rows the 11-19 latch kept: every row from the first one at
+    overflow <= conv, or from the first repair, to the end of the log -- including per-group rows, exactly as 11-19 read
+    them.  `new` = the rows this reading keeps, a subset of `old`:
+      * a per-group row (ROW_GROUP) never counts and never decides convergence;
+      * a routability revert (GPL_REVERT) RE-ARMS the latch, but only when the current segment already holds a row that
+        converged on its own overflow.  That row is the baseline the restored-snapshot rows would otherwise undercut
+        (w__t1, the four marginal svc_lo kits).  With no such baseline yet -- a run that has not converged, or whose only
+        licence is a repair -- the revert changes nothing and 11-19 stands: there is nothing to protect, and the rows after
+        the revert are the only evidence of what the placement did;
+      * the next row at overflow <= conv in that segment, or the next repair, arms it again.
+    conv=None: no filter, every row in both."""
+    segs = [([], [])]
+    on = conv is None
+    new_ok = old_ok = on
+    own = False               # the current segment holds a non-group row kept on its OWN overflow
     for line in (text or "").splitlines():
+        if GPL_REVERT.search(line):
+            if own and not on:
+                new_ok = False
+            continue
         if REPAIR.search(line):
-            segs.append([])
-            ok = True
+            segs.append(([], []))
+            new_ok = old_ok = True
+            own = False
             continue
         m = ROW_OVF_HPWL.match(line)
-        if m:
-            ok = ok or float(m.group(1)) <= conv
-            if ok:
-                segs[-1].append(float(m.group(2)))
-    return [s for s in segs if s]
+        if not m:
+            continue
+        ovf, h = float(m.group(1)), float(m.group(2))
+        grp = bool(ROW_GROUP.match(line))
+        conv_row = not on and ovf <= conv
+        if conv_row:
+            old_ok = True
+            if not grp:
+                new_ok = True
+        if old_ok:
+            segs[-1][1].append(h)
+        if new_ok and not grp:
+            segs[-1][0].append(h)
+            own = own or conv_row
+    return segs
+
+
+def hpwl_segments_info(text, conv=HPWL_CONV_OVERFLOW):
+    """(segments, fallbacks): hpwl_segments, plus how many segments were read on the 11-19 rows because the new reading
+    kept nothing in them (a table of per-group rows only, for one)."""
+    out, fallbacks = [], 0
+    for new, old in _segment_rows(text, conv):
+        if not old:
+            continue                                   # 11-19 had no row here either: the same segments as the latch
+        if not new:
+            out.append(list(old))                      # nothing the new reading trusts: read it as 11-19 did
+            fallbacks += 1
+            continue
+        s = list(new)
+        if s[-1] != old[-1]:
+            s.append(old[-1])                          # the segment ends where 11-19 ended it: the row before the next repair
+        out.append(s)
+    return out, fallbacks
+
+
+def hpwl_segments(text, conv=HPWL_CONV_OVERFLOW):
+    """[[HPWL rows], ...] of one global-place log, one list per netlist segment (see _segment_rows for which rows count).
+
+    It can only ever read at or below the 11-19 latch, by construction, for any exit HPWL:
+      * a segment is present exactly when 11-19 had it (a segment the new reading empties is read on the 11-19 rows), so
+        the exit always lands on the same netlist and is never handed to an earlier one;
+      * each segment ends on the row 11-19 ended it on (its last row before the next repair), so the numerator of every
+        non-final segment is unchanged -- a blow-up above conv before a repair still counts;
+      * its rows are a subset of the 11-19 rows, so its minimum -- the denominator -- can only be higher.
+    So it turns a STOP into a PASS only where a restored-snapshot row had been the minimum, and never a PASS into a STOP."""
+    return hpwl_segments_info(text, conv)[0]
 
 
 def hpwl_growth(text, exit_hpwl):
@@ -155,13 +230,16 @@ def hpwl_gate(text, exit_hpwl, ratio=HPWL_RATIO):
         return "OK", "no HPWL table or no exit HPWL: not judged"
     r, parts = hpwl_growth(text, exit_hpwl)
     seg = " x ".join(f"{q:.3f}" for q in parts)
+    fb = hpwl_segments_info(text)[1]
+    rule = (f"rows from overflow <= {HPWL_CONV_OVERFLOW:g} or the first repair on, re-armed after a routability revert, "
+            f"group rows not counted, repair steps not counted"
+            + (f"; {fb} segment(s) read on the 11-19 rows (no converged non-group row in them)" if fb else ""))
     if r > ratio:
         return "STOP", (f"{HPWL_CLASS}: global placement left at HPWL {exit_hpwl:.4e} um = {r:.2f} x its converged minimum "
-                        f"(limit {ratio:g}; per netlist segment {seg}, rows from overflow <= {HPWL_CONV_OVERFLOW:g} or the first "
-                        f"repair on, repair steps not counted; run minimum {lo:.4e} um); the placement diverged after it had converged")
+                        f"(limit {ratio:g}; per netlist segment {seg}, {rule}; run minimum {lo:.4e} um); "
+                        f"the placement diverged after it had converged")
     return "OK", (f"exit HPWL {exit_hpwl:.4e} um = {r:.3f} x its converged minimum (limit {ratio:g}; per netlist segment "
-                  f"{seg or 'none converged'}, rows from overflow <= {HPWL_CONV_OVERFLOW:g} or the first repair on, repair steps "
-                  f"not counted; run minimum {lo:.4e} um)")
+                  f"{seg or 'none converged'}, {rule}; run minimum {lo:.4e} um)")
 
 
 def hpwl_gate_main(log, exit_hpwl, ratio, marker=None):
