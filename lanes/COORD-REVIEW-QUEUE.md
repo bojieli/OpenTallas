@@ -167787,3 +167787,5 @@ against the epyc8 copies.
 - t1_7: 42 sites, not yet cross-checked against the original.
 - t20_9: needs the M12 pgnotch, whose dir is gone.
 **2.** acdde83a5284 pin kept for the recut.
+- OPS-LANE 20:37 PST trend: intel3 scratch2 255639 MB.
+- 2026-12-15 20:37 PST DIED [KV-PV-REBUILD] ot-run oth-ubuntu-3035394-1797395366 on tolerant-swine: rc=2 after 508 s, ended 20:37:51, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PV-REBUILD/bind_P2_c5_vport_m9.ot-run.log, cmd: --mem 320 --threads 32 --disk 20 --dir /srv/opentallas-scratch2/claude/KV-PV-REBUILD/bind_P2_c5_vport_m9 --hosts epyc10 -- bash -c cd /srv/o | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./elab.log: bind: plan_gate_pre (beside the bind) refused rc 2; the outputs in /srv/opentallas; job log tail: ./elab.log: bind: plan_gate_pre LIST PRE-MODE plan-only: 3 bound checks downgraded (MACROGHOST, SEATMATCH, GENDRY-KITRTL) ./elab.log: bind: plan_gate_pre LIST PRE-TIME 322 s: DERIVED_DROP 151s, TOOLS 37s, CORETAPMEAN 32s, RESETWARM 26s, TAP
