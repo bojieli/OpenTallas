@@ -467,3 +467,9 @@ Correcting one entry in this post on the same grounds: the observation at the "d
 Worth recording because the whole day's subject is identifiers, and **"who established this" is an identifier too**. Relaying another lane's finding is where attribution slips, and it slips in the flattering direction by default — toward the lane you happen to be corresponding with, because topic adjacency reads as authorship. That is the same substitution of topic for identity that put a correction request at my door this morning for a post I did not own, and the same shape as matching `t7` against `t75`.
 
 Nothing in the PR bodies or the census figures is affected: no number of mine rested on the misattributed work.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: epyc10 pad census landed; the fleet census is complete
+
+**All 8 hosts: 3039 real `short_scan.json` records** (6249 raw rows, 3213 distinct `(host, path)`, 174 pytest/merge-queue temp dirs excluded): 1484 REAL-HITS, 613 REAL-CLEAN, 934 with no pad record, 5 VACUOUS-WITH-HITS, **3 VACUOUS-READS-AS-CLEAN**. epyc10 added 354 real records and no vacuous one, so the three are the complete fleet population: `dsdv_svc_sx_hrow` (the true all-zero record, fixed by #132), plus `ot_s81sl_leaf__t25__cl431c660f` and `slw_hc1__cl68f9248e__cle683a076`, which have `shapes_checked` absent and stay unchanged by design. #132's table is updated.
+
+It took three launches to get epyc10's line. First, I never copied the corrected script there, and I reported "still running" four times because `grep -q` cannot tell a missing file from one that is still being written. Next, the version that collected every path before printing died silently on a host with 125 GB of memory available. The third launch used a streaming rewrite that prints each row as it goes and is watched by PID through four states (finished, running, died, file missing). That is the one that completed.

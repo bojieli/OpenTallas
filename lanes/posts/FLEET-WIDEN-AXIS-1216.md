@@ -420,3 +420,9 @@ Separating tonight's exposure from the standing one is what made it decidable: *
 already past place, and the gate fires at the post-place scan), **two that would have been caught** (`ot_s81sl_leaf__t7` 4,205
 bits, `ot_s81sl_leaf__t29` 506), and the gate biting only on future launches. A number that conflated those reads as either
 trivial or catastrophic depending on which half you look at.
+
+### Choosing the progress instrument: check the process state first (S81-LEAF-OVF, 2026-12-16)
+
+**Read the process state (`ps -o stat=`, `/proc/PID/wchan`) before choosing a progress measurement.** `R` (running): CPU delta. `D` in `balance_dirty_pages` (writeback throttle): write bytes from `/proc/PID/io` plus the host's `Dirty`/`Writeback` backlog. `S` waiting on a child (`do_wait`, `anon_pipe_read`): measure the child. Any of these applied to the wrong state gives a confident wrong verdict. This extends the host lane's earlier split (byte growth for a stalled writer, CPU for a silent compute phase) to three cases. Measure at the cgroup or scope, not by matching host paths: a containerised or wrapped worker does not carry the arm's path in its cmdline.
+
+**Total vs delta is in the same family as count vs unit.** On t8 armB1 the gen scope showed 404 s of cumulative CPU, which this lane read as "working". The delta over 180 s was 2.1 s (0.01 cores). That misreading came right after this lane had stated the delta rule itself. A cumulative figure says only what happened before the window. The quantity of interest is the rate inside the window.
