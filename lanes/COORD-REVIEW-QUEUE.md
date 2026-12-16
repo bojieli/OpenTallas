@@ -171895,3 +171895,4 @@ intel3: ot-disk-autoprune.service
   - The epyc13 deferred launcher stopped itself after kit_rtl was admitted (unit kvhubc-hubc-deferred-launch inactive). No duplicate launch.
 - **hub_Wi wq4 on epyc7 (runitem-kv3_hub_Wi-kvhubc-wq4, ACTIVE):** container dpkit-kv3_hub_Wi-3198772 up about 1 h, in floorplan 2_4 PDN at 12:16 UTC (synth and 2_1-2_3 done). No FAIL.
 - Watchers re-armed on both units for place / GRT / failure.
+- 2026-12-16 04:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 6 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_kvs_ctl
