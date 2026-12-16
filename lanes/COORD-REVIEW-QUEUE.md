@@ -167883,3 +167883,4 @@ R72's missing-copy list should say whether they live on another host.
 - OPS-LANE 20:43 PST epyc13 canary 256 MB dsync: 12.748993433 s
 - 20:44 DIE-QC epyc14 scratch2 free 95 GB, falling -13 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-15 20:44 PST FLEET ALERT epyc8 scratch2 free 133 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-15 20:45 PST FLEET load table: 2026-12-16T04:45:35Z | intel2 53.43/112 653GB MemAvailable, disk 95% used | epyc7 6.72/96 929GB MemAvailable, disk 98% used | epyc8 48.59/96 621GB MemAvailable, disk 99% used | epyc9 215.38/96 310GB MemAvailable, disk 99% used | epyc10 86.08/96 609GB MemAvailable, disk 96% used | epyc13 89.04/96 675GB MemAvailable, disk 96% used | epyc14 4.01/96 978GB MemAvailable, disk 99% used | intel3 212.46/112 432GB MemAvailable, disk 93% used
