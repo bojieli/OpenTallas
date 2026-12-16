@@ -169952,3 +169952,18 @@ intel3: ok
   [redirect] S81-DSDV-REBUILD -> S81-LANE (stood down; chain S81-DSDV-REBUILD > S81-LANE)
 - 2026-12-15 23:46 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-HI-RELAUNCH, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_pvso_entry__t1 3_5_place_dp [SILENT] epyc8: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 108 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-16 07:55 UTC KV-PV2NE v2ne ARM (a) LAUNCHED on epyc7 (C5 counted outline + type M9 grant)
+  private-spec qwen_kvsys kv3_pv_v2ne:
+    --plan KV-PV-REBUILD/plan_P5_c5_v2ne_m9/plan_row_KV-AREA-C5.v2ne_m9grant.json (38cd25ec)
+    --bind-out KV-PV-REBUILD/bind_P5_c5_v2ne_m9/out
+    --tree C5 view/tree (epyc7 replica, TREE-PRECHECK rc 0)
+    --rt 07ece47e1873 --host epyc7 --goal route
+    --ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1
+  Spec: hub private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v2ne_1215234601. Work: epyc7 .../private/KV-PV2NE/kv3_pv_v2ne_1215234537. Unit: runitem-kv3_pv_v2ne-67d58b51 (intel2).
+  epyc7 at launch: 721 GB MemAvailable, 316 GB scratch.
+  Planned checks:
+    - after gen: kit_m9_cap_check;
+    - before place: macro channels measured directly (geometry preflights cannot measure pv kits yet);
+    - on 4_cts, before GRT: the NDR-column census for the GRT-0229 class.
+  Counts at stage 1 without an outline mark (C5 outline).
+- 2026-12-15 23:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 6 flagged of 158 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 1, 'YOUNG': 85, 'NO-DATA': 23, 'KEEP': 34, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3806 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3842 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.5 h] REPORT-ONLY: lane-own kit (A; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 17.0 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc13 dsdv_slice_lepw_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 15475 at round 10 > 1000] 
