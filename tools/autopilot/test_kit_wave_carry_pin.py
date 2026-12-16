@@ -44,7 +44,7 @@ def test_bind_rt_follow_whole_rt_carries(tmp_path, monkeypatch):
     monkeypatch.setattr(KW, "load_bind_stamp", lambda c, d, b: {"generators": {"reset_tree.py": "x"}})
     monkeypatch.setattr(KW, "stamp_diff", lambda st, g: ["reset_tree.py"])
     monkeypatch.setattr(KW, "rt_fit_for_stamp", lambda st, root, rt: (old, "rtold"))
-    monkeypatch.setattr(KW, "bind_pins", lambda *a: None)                         # BIND-PIN refused (api gap) -> whole bind rt
+    monkeypatch.setattr(KW, "bind_pins", lambda *a, **k: None)                       # BIND-PIN refused (api gap) -> whole bind rt
     KW.BIND_RT_FIT.clear()
     f = KW.bind_rt_follow(cfg, "d", {"tools_rt": new, "tools_sha": "rtnew"})
     assert f["tools_rt"] == old and f["gen_pins"]["files"] == {"bind_stream.py": hashlib.sha256(NEW.encode()).hexdigest()}
