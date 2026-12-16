@@ -170830,3 +170830,4 @@ Renewer: (b) 7/7 and (c) 49/49 keep_renew; (a) 139 keep_renew / 8 lane.
 - epyc10: 16 entries released (12 in pause 1, 4 in pause 2): 131G -> 169G, then 111G -> 129G. SKIPPED: SIGN-QC-HEAD/cbf-q01-f3f45-selected-1210/kit (COUNTED cbf_q01_s2) and SIGN-HQ-DRC/hdctl_arma (COUNTED hd_ctl), which the audit's name match had missed; LAYERS2/replay5700 (held until the delete_manifest FIFO fix: 12 named pipes inside hang the manifest step).
 - Lesson: removing a marker bumps the entry dir mtime, and keep_renew then re-marks it as a "new lane-root entry < 24 h" within 10 min, before the guard's 15-min recent-write window opens. A release needs keep_renew paused for about 35 min.
 - The audit's "counted" column is a lower bound (name-matched only). The release step hashes every 6_final.odb.
+- 2026-12-16 01:10 PST FLEET epyc8 disk 01:10 PST: 100% used, 69 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
