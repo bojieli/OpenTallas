@@ -167,11 +167,11 @@ def test_hpwl_growth_counts_only_converged_rows_t27():
     v, why = G.hpwl_gate(log, 6.0639e6)
     assert v == "OK" and "converged minimum" in why and "run minimum 4.3179e+06" in why
     assert G.hpwl_gate(log, 8.2e6)[0] == "STOP"                           # 1.1645 x (8.2 / 6.064) = 1.57 after the repair
-    # a row that bounces back over 0.30 before any repair no longer counts (FLEET-OPS-R5 12-15), but the growth across it
-    # still does: the 0.45 row was never the minimum, so the reading is the same 1.4 the latch gave
+    # a row that bounces back over 0.30 after convergence still counts (370: 0.2707 here; t37 0.3872 after its repair).
+    # FLEET-OPS-R5 12-15: only a routability REVERT re-arms the latch, and there is none here, so this is exactly 11-19
     bounce = "\n".join([row(0, 0.80, 4.0e6), row(100, 0.29, 5.0e6), row(110, 0.45, 5.2e6), row(120, 0.20, 7.0e6)]) + "\n"
     assert abs(G.hpwl_growth(bounce, 7.0e6)[0] - 1.4) < 1e-9 and G.hpwl_gate(bounce, 7.0e6)[0] == "STOP"
-    assert G.hpwl_segments(bounce) == [[5.0e6, 7.0e6]]
+    assert G.hpwl_segments(bounce) == [[5.0e6, 5.2e6, 7.0e6]]
 
 
 def test_routability_revert_rows_are_not_the_converged_minimum():
@@ -236,78 +236,67 @@ def _product(segs, exit_hpwl):
 
 
 def test_pre_repair_blowup_above_conv_is_still_caught():
-    """The filter must move only the DENOMINATOR.  A segment that has a converged row keeps its own last row as its end
-    value, because that row is where the netlist changed: a kit with -keep_resize_below_overflow 0.35-0.4 leaves its
-    pre-repair rows in the 0.30-0.40 band, and dropping them from the numerator too would read a 2.4 x blow-up as 1.0
-    and pass the t47-class defect this gate exists for."""
+    """A kit with -keep_resize_below_overflow 0.35-0.4 leaves its pre-repair rows in the 0.30-0.40 band.  A blow-up there
+    is the t47-class defect this gate exists for and must still stop: with no revert this is exactly 11-19, and each
+    segment ends on the row 11-19 ended it on."""
     log = "\n".join([ROW(0, 0.28, 1.00e7), ROW(100, 0.33, 1.80e7), ROW(200, 0.38, 2.40e7), REPAIR_LINE,
                      ROW(300, 0.25, 2.50e7), ROW(400, 0.19, 2.55e7)]) + "\n"
-    assert G.hpwl_segments(log) == [[1.00e7, 2.40e7], [2.50e7, 2.55e7]]
+    assert G.hpwl_segments(log) == [[1.00e7, 1.80e7, 2.40e7], [2.50e7, 2.55e7]]
     r, parts = G.hpwl_growth(log, 2.55e7)
     assert abs(parts[0] - 2.4) < 1e-9 and abs(r - 2.448) < 1e-9
     assert G.hpwl_gate(log, 2.55e7)[0] == "STOP"
     assert abs(_product(_latched(log), 2.55e7) - r) < 1e-9        # the same reading the latch gave
-    # the 1.80e7 row above conv is still out of the minimum: only the end row comes back
-    assert 1.80e7 not in G.hpwl_segments(log)[0]
+
+
+def _sweep_log(rnd, n):
+    lines = []
+    for i in range(n):
+        p = rnd.random()
+        if p < 0.12:
+            lines.append(REVERT_LINE)
+        elif p < 0.22:
+            lines.append(REPAIR_LINE)
+        elif p < 0.30:
+            lines.append("%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |  (grp_a)"
+                         % (i * 10, round(rnd.uniform(0.05, 0.95), 4), round(rnd.uniform(3e6, 9e6))))
+        else:
+            lines.append(ROW(i * 10, round(rnd.uniform(0.05, 0.95), 4), round(rnd.uniform(3e6, 9e6))))
+    return "\n".join(lines) + "\n"
 
 
 def test_new_reading_never_reports_more_growth_than_the_latch():
-    """Each segment's numerator is the row the latch used and its denominator can only be higher, so no kit that passes
-    the gate today is newly stopped.  The shape that breaks a naive filter (a revert plus a 0.30-0.40 pre-repair row,
-    the shape of a -keep_resize_below_overflow 0.4 routability kit) is checked explicitly, then a seeded sweep of
-    20,000 logs mixing rows, reverts and repairs."""
+    """By construction (hpwl_segments): the same segments as 11-19, each ending on the 11-19 end row, over a subset of the
+    11-19 rows.  So the reading is at or below the latch for ANY exit HPWL -- no assumption about the exit, about how a
+    log ends, or about group rows.  Swept over 20,000 seeded logs mixing rows, group rows, reverts and repairs in any
+    order, with the exit drawn independently of the rows."""
     tricky = "\n".join([ROW(0, 0.29, 5.0e7), ROW(100, 0.20, 6.5e7), REVERT_LINE, ROW(200, 0.70, 5.2e7),
                         ROW(300, 0.35, 6.0e7), REPAIR_LINE, ROW(400, 0.25, 6.2e7), ROW(500, 0.19, 6.6e7)]) + "\n"
-    assert G.hpwl_gate(tricky, 6.70e7)[0] == "OK"                 # a naive per-row filter read 1.405 and stopped it
+    assert G.hpwl_gate(tricky, 6.70e7)[0] == "OK"                 # a per-row filter read 1.405 and stopped it
     assert abs(G.hpwl_growth(tricky, 6.70e7)[0] - _product(_latched(tricky), 6.70e7)) < 1e-9
     assert 5.2e7 not in G.hpwl_segments(tricky)[0]                # the revert row stays out of the minimum
 
-    # The sweep's exit HPWL is tied to the log's final row, because that is the only shape the flow produces: the hook
-    # measures the database after global placement, which is the state the final table row reports.  Over 1,244 real
-    # gated runs on epyc7 / epyc9 / epyc10 / epyc13 the measured exit was 0.974 - 1.013 x the final row (median
-    # 0.999978, 1,218 of them within 1 %).  An exit far from the final row -- say half of it -- is not a log this gate
-    # can be handed, and comparing two segmentations against one is meaningless there: whichever reading ends up with
-    # the exit in a shorter segment wins, on a number the flow cannot produce.
-    # Every global-place log ENDS on table rows -- the Nesterov loop prints its last row, then GPL-1012 and the step
-    # time -- so the last segment always holds rows, and the exit the hook measures on the database is that last row:
-    # over 1,244 real gated runs on epyc7 / epyc9 / epyc10 / epyc13 the measured exit was 0.974 - 1.013 x the final row
-    # (median 0.999978, 1,218 within 1 %).  The sweep generates that shape and the property is exact on it.
     import random
     rnd = random.Random(7)
     checked = 0
     for _ in range(20000):
-        lines, rows = [], []
-        for i in range(rnd.randint(2, 10)):
-            p = rnd.random()
-            if p < 0.12:
-                lines.append(REVERT_LINE)
-            elif p < 0.22:
-                lines.append(REPAIR_LINE)
-            else:
-                h = round(rnd.uniform(3e6, 9e6))
-                rows.append(h)
-                lines.append(ROW(i * 10, round(rnd.uniform(0.15, 0.95), 4), h))
-        h = round(rnd.uniform(3e6, 9e6))                          # a log always ends on a row
-        rows.append(h)
-        lines.append(ROW(990, round(rnd.uniform(0.15, 0.95), 4), h))
-        text = "\n".join(lines) + "\n"
-        exit_hpwl = rows[-1] * rnd.uniform(0.974, 1.013)
+        text = _sweep_log(rnd, rnd.randint(2, 12))
+        exit_hpwl = rnd.uniform(1e6, 1.5e7)
         new, old = G.hpwl_segments(text), _latched(text)
-        if not new and not old:
+        assert len(new) == len(old), text                        # the same segments, always
+        if not old:
             continue
         checked += 1
         assert _product(new, exit_hpwl) <= _product(old, exit_hpwl) + 1e-9, text
-    assert checked > 13000                                        # the rest have no row either reading can judge
+    assert checked > 12000
 
 
 def test_a_revert_after_the_repair_re_arms_the_converged_test():
-    """A non-virtual repair switches the per-row test off, but a routability revert AFTER it must switch the test back
-    on, or the revert rows count for the rest of the run.  On 18 of 356 fleet logs the first repair comes before the
-    first revert, so this is the ordering, not a corner: hc_qkd_ectlk_q0__216x172_8 (ECTLK-REHARDEN/k19/q0) repairs at
-    log line 135 and reverts at 203 / 235 / 268, 8 reverts in all.  86 rows follow its first revert, 74 of them above
-    overflow 0.30; the lowest of those is iteration 430 at overflow 0.5135, HPWL 188976.5, while the lowest genuinely
-    converged row is iteration 1150 at overflow 0.1135, HPWL 192034.1.  Exit 192095.4 reads 1.0165 against the revert
-    row and 1.0003 against the converged one."""
+    """A revert re-arms the latch once the segment holds a row converged on its own overflow, also after a repair.  On 18
+    of 356 fleet logs the first repair comes before the first revert: hc_qkd_ectlk_q0__216x172_8 (ECTLK-REHARDEN/k19/q0)
+    repairs at log line 135 and reverts at 203 / 235 / 268, 8 reverts in all.  86 rows follow its first revert, 74 of them
+    above overflow 0.30; the lowest of those is iteration 430 at overflow 0.5135, HPWL 188976.5, while the lowest genuinely
+    converged row is iteration 1150 at overflow 0.1135, HPWL 192034.1.  Exit 192095.4 reads 1.0165 against the revert row
+    and 1.0003 against the converged one."""
     log = "\n".join([ROW(0, 0.90, 2.1e5), REPAIR_LINE, ROW(120, 0.2800, 1.930000e5), REVERT_LINE,
                      ROW(430, 0.5135, 1.889765e5), ROW(1150, 0.1135, 1.920341e5),
                      ROW(1159, 0.0995, 1.920954e5)]) + "\n"
@@ -322,9 +311,8 @@ def test_per_group_rows_never_define_the_converged_minimum():
     """GPL prints one row per placement region when a kit has groups: the Group field names the region and the row
     carries THAT region's overflow beside the whole design's HPWL.  kv3_hub_Wo (AUTO-CLOSE/snap) prints both for
     iteration 0 -- overall 0.4453 and group (ot_region_seq_xs_grp) 0.9811, the same 1.267256e+07 um -- and 127 of its
-    181 rows are group rows, 24 of them at a group overflow <= 0.30 while the design sat at 0.63-0.70.  Reading a group
-    overflow as the run's would admit an unconverged row; the HPWL is identical in both, so dropping them loses nothing.
-    16 of 356 fleet logs print them (kv3_hub_Wo, hd_host_e, dsdv_slice_*, bk_sel__t2, serdes__t14)."""
+    181 rows are group rows, 24 of them at a group overflow <= 0.30 while the design sat at 0.63-0.70.  16 of 356 fleet
+    logs print them (kv3_hub_Wo, hd_host_e, dsdv_slice_*, bk_sel__t2, serdes__t14)."""
     grp = lambda i, o, h, g: "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |  (%s)" % (i, o, h, g)
     log = "\n".join([ROW(0, 0.4453, 1.267256e7), grp(0, 0.9811, 1.267256e7, "ot_region_seq_xs_grp"),
                      ROW(260, 0.6279, 1.712020e7), grp(260, 0.2995, 1.712020e7, "ot_region_seq_xs_grp"),
@@ -335,15 +323,61 @@ def test_per_group_rows_never_define_the_converged_minimum():
     assert abs(1.9e7 / 1.712020e7 - 1.1098) < 1e-3                 # what the group row would have read
 
 
-def test_a_log_that_ends_on_a_repair_keeps_the_exit_on_the_last_netlist():
-    """A log cut off right after a non-virtual repair has no row for the netlist the exit belongs to.  Dropping that
-    empty segment would hand the exit to the previous netlist and measure two netlists as one growth figure, which is
-    the one way this reading could exceed the 11-19 latch; it keeps the newest row as that segment's baseline instead.
-    ORFS does not produce this shape (the repair is always followed by the settle rows), so it is checked, not swept."""
+def test_a_log_that_ends_on_a_repair_reads_as_11_19():
+    """A log cut off right after a non-virtual repair: the segment set is the latch's, so the exit is never handed to an
+    earlier netlist than 11-19 handed it to."""
     log = "\n".join([ROW(0, 0.25, 5.0e6), ROW(100, 0.20, 9.0e6), REPAIR_LINE]) + "\n"
-    assert G.hpwl_segments(log) == [[5.0e6, 9.0e6], [9.0e6]]
-    r, parts = G.hpwl_growth(log, 9.0e6)
-    assert len(parts) == 2 and abs(parts[0] - 1.8) < 1e-9 and parts[1] == 1.0 and abs(r - 1.8) < 1e-9
-    # with no converged row anywhere there is still nothing to judge (the 11-19 rule, unchanged)
+    assert G.hpwl_segments(log) == _latched(log) == [[5.0e6, 9.0e6]]
+    assert G.hpwl_growth(log, 9.0e6) == (1.8, [1.8])
     none_conv = "\n".join([ROW(0, 0.90, 5.0e6), ROW(100, 0.80, 9.0e6), REPAIR_LINE]) + "\n"
     assert G.hpwl_segments(none_conv) == [] and G.hpwl_growth(none_conv, 9.0e6) == (1.0, [])
+
+
+# PR #19 independent review (12-16): each of these is a diverged placement the second version of this reading let through.
+GRP = lambda i, o, h, g="grp_a": "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |  (%s)" % (i, o, h, g)
+
+
+def test_review_a_a_table_of_group_rows_only_is_still_judged():
+    """A table of per-group rows only (kv3_hub_Wo has iterations like this).  The new reading trusts none of them, so the
+    segment is read on the 11-19 rows -- said in the verdict -- instead of being skipped: 3.0 x stays a STOP."""
+    log = "\n".join([GRP(0, 0.9, 1e7), GRP(100, 0.25, 1e7), GRP(200, 0.2, 2e7), GRP(300, 0.09, 3e7)]) + "\n"
+    assert G.hpwl_segments_info(log) == ([[1e7, 2e7, 3e7]], 1)
+    v, why = G.hpwl_gate(log, 3e7)
+    assert v == "STOP" and "3.00 x" in why and "1 segment(s) read on the 11-19 rows" in why
+
+
+def test_review_b_a_repair_directly_followed_by_a_revert_keeps_its_growth():
+    """Repair, then a revert with no row between, then a blow-up above 0.30, then a second repair.  The segment opened by
+    the repair holds no row converged on its own overflow when the revert arrives, so there is no baseline to protect and
+    the revert does not re-arm: 1e7 -> 3e7 counts, as in 11-19 (3.05 x, was read 1.016)."""
+    log = "\n".join([ROW(0, 0.9, 1e7), ROW(50, 0.28, 1e7), REPAIR_LINE, REVERT_LINE, ROW(100, 0.7, 1e7), ROW(200, 0.5, 2e7),
+                     ROW(300, 0.38, 3e7), REPAIR_LINE, ROW(400, 0.2, 3.05e7), ROW(500, 0.09, 3.1e7)]) + "\n"
+    r = G.hpwl_growth(log, 3.1e7)[0]
+    assert G.hpwl_gate(log, 3.1e7)[0] == "STOP" and abs(r - 3.0 * 3.1 / 3.05) < 1e-9 and abs(r - 3.049) < 1e-3
+    assert abs(r - _product(_latched(log), 3.1e7)) < 1e-9
+
+
+def test_review_c_a_bounce_with_no_revert_still_counts():
+    """No revert, no repair: a row back above 0.30 with a LOWER HPWL than the converged rows.  Only a revert re-arms the
+    latch, so this is exactly 11-19 (1.429 x STOP, was read 1.000)."""
+    log = "\n".join([ROW(0, 0.9, 6e6), ROW(100, 0.29, 5e6), ROW(110, 0.45, 3.5e6), ROW(120, 0.09, 5e6)]) + "\n"
+    assert G.hpwl_segments(log) == _latched(log) == [[5e6, 3.5e6, 5e6]]
+    assert G.hpwl_gate(log, 5e6)[0] == "STOP" and abs(G.hpwl_growth(log, 5e6)[0] - 5 / 3.5) < 1e-9
+
+
+def test_review_d_a_repair_licence_is_not_re_armed_by_a_revert():
+    """Nothing converged before the repair (0.45), then a revert, then a divergence above 0.30.  The repair is the only
+    convergence licence and the segment has no row of its own yet, so the revert does not re-arm (3.0 x STOP, was 1.034)."""
+    log = "\n".join([ROW(0, 0.9, 1e7), ROW(50, 0.45, 1e7), REPAIR_LINE, REVERT_LINE, ROW(100, 0.7, 1.0e7),
+                     ROW(200, 0.45, 2.5e7), ROW(300, 0.29, 2.9e7), ROW(400, 0.09, 3e7)]) + "\n"
+    assert G.hpwl_gate(log, 3e7)[0] == "STOP" and abs(G.hpwl_growth(log, 3e7)[0] - 3.0) < 1e-9
+
+
+def test_review_e_an_unknown_sixth_column_is_not_a_group():
+    """A table with an extra non-group sixth field (a future OpenROAD column).  ROW_GROUP is anchored on the "(name)" form
+    OpenROAD prints, so these are ordinary rows and the 3.0 x blow-up stops (was read 1.000: every row was skipped)."""
+    log = "\n".join("%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |  0.12 |" % t
+                    for t in [(0, 0.9, 1e7), (100, 0.25, 1e7), (200, 0.09, 3e7)]) + "\n"
+    assert not any(G.ROW_GROUP.match(line) for line in log.splitlines())
+    assert G.ROW_GROUP.match(GRP(0, 0.5, 1e7, "ot_region_seq_xs_grp"))
+    assert G.hpwl_gate(log, 3e7)[0] == "STOP" and abs(G.hpwl_growth(log, 3e7)[0] - 3.0) < 1e-9
