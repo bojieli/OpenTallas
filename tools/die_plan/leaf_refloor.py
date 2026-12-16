@@ -281,7 +281,13 @@ def apply_kit(sol, K, dry=False, log=None):
         return "%s{%.4f %.4f}" % (q.group(1), x, y)
     io = re.sub(r"(place_pin -pin_name (\{[^}]*\}|\S+) -layer (\w+) -location )\{([\d.]+) ([\d.]+)\}", pin, io)
     log.append("io.tcl pins: %d E-face (+x), %d N-face (+y), %d core clock taps ride with their core" % (cnt["E"], cnt["N"], cnt["T"])); wr("io.tcl", io)
-    kit_istations(K, mv, rd, wr, log); kit_landing(K, sol, rd, wr, log)
+    kit_istations(K, mv, rd, wr, log)
+    try:                       # macro boxes as the kit places them (snapped): old = the file on disk, new = the rewritten text; no silent fallback
+        lcores = LF.cores_of(sol, rd("macro_place.tcl"), open(os.path.join(K, "macro_place.tcl")).read(), (0.0, 0.0))
+        mcores = LF.cores_of(sol, rd("macro_place.tcl"), open(os.path.join(K, "macro_place.tcl")).read(), LF.MARGIN)
+    except ValueError as e:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %s" % e)
+    kit_landing(K, sol, rd, wr, log, lcores, mcores)
     # ft_bit_sites.tcl: sites on the E / N face line follow the face
     if os.path.exists(os.path.join(K, "ft_bit_sites.tcl")):
         fs = rd("ft_bit_sites.tcl"); cnt = [0, 0]
@@ -311,10 +317,10 @@ def apply_kit(sol, K, dry=False, log=None):
 def cmd_kitcheck(a):
     """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint"""
     sol = json.load(open(a.solution))
-    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl") if os.path.exists(os.path.join(a.kit, f))}
+    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl", "landing_placement.tcl") if os.path.exists(os.path.join(a.kit, f))}
     r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
-    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
-    return 1 if r["stranded"] else 0
+    print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "landing_rects", r["landing_rects"], "record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
+    return 1 if (r["stranded"] or r["landing_rects"]) else 0
 
 
 def tcl_split(s):
@@ -373,28 +379,45 @@ def kit_istations(K, mvkit, rd, wr, log):
 FACE_STRIP = 120.0       # kit records within this of the E / N face are face-anchored (landing bands, reset taps) and follow it
 
 
-def kit_landing(K, sol, rd, wr, log):
+def kit_landing(K, sol, rd, wr, log, lcores=None, mcores=None):
     """landing_placement.tcl rectangles that stand beside a moved core (original box + 3 um) ride with it"""
     if not os.path.exists(os.path.join(K, "landing_placement.tcl")):
         return
     W0, H0 = sol["outline_old_um"]; dW = sol["outline_um"][0] - W0; dH = sol["outline_um"][1] - H0
     s = rd("landing_placement.tcl"); boxes = [(c["x"] - 3, c["y"] - 3, c["x"] + c["w"] + 3, c["y"] + c["h"] + 3, c["dx"], c["dy"]) for c in sol["cores"] if c["dx"] or c["dy"]]
-    n = [0, 0]
+    n = [0, 0, 0, 0]; strand = []
+    lcores = lcores if lcores is not None else LF.cores_of(sol)
+    mcores = mcores if mcores is not None else lcores
 
-    def rect(q):
-        a = [float(q.group(i)) for i in (2, 3, 4, 5)]
+    def move(a):
+        """-> (new rect, kind): inside a moved core's box + 3 um: rides with it; E / N face strip: follows the face; W / S face strip: stays; else rides with the nearest macro"""
         for x0, y0, x1, y1, dx, dy in boxes:
             if a[0] >= x0 and a[2] <= x1 and a[1] >= y0 and a[3] <= y1:
-                n[0] += 1
-                return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy)
+                return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy], 0
         fx = dW if (dW and a[2] >= W0 - FACE_STRIP) else 0.0
         fy = dH if (dH and a[3] >= H0 - FACE_STRIP) else 0.0
         if fx or fy:
-            n[1] += 1
-            return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy)
-        return q.group(0)
+            return [a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy], 1
+        if (a[0] < FACE_STRIP or a[1] < FACE_STRIP) and not LF.rect_stranded(a, a, mcores):        # W / S face strip: the face does not move, its bands (pin rings, face blockages) stay
+            return list(a), 3
+        dx, dy = LF.ride_of(a, lcores)
+        return [a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy], 2
+
+    def check(new, old, what):
+        if LF.rect_stranded(new, old, mcores):
+            strand.append("%s %s" % (what, [round(v, 3) for v in new]))
+
+    def rect(q):
+        a = [float(q.group(i)) for i in (2, 3, 4, 5)]
+        b, kind = move(a)
+        check(b, a, "landing_placement.tcl")
+        if b == a:
+            return q.group(0)
+        n[kind] += 1                                  # (a rect that stays never gets here)
+        return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), b[0], b[1], b[2], b[3])
     s = re.sub(r"(\s)\{([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\}", rect, s)
-    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it, %d in the E / N face strip follow the face" % (n[0], n[1])); wr("landing_placement.tcl", s)
+    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it, %d in the E / N face strip follow the face, %d ride with their nearest macro"
+               % (n[0], n[1], n[2])); wr("landing_placement.tcl", s)
     # landing_contract.json bands (rect_um) and reset_taps.tcl N / E face points follow the face too
     if os.path.exists(os.path.join(K, "landing_contract.json")):
         c = json.loads(rd("landing_contract.json")); k = [0]
@@ -403,15 +426,18 @@ def kit_landing(K, sol, rd, wr, log):
             if isinstance(o, dict):
                 for key, v in o.items():
                     if key == "rect_um" and isinstance(v, list) and len(v) == 4:
-                        fx = dW if (dW and v[2] >= W0 - FACE_STRIP) else 0.0; fy = dH if (dH and v[3] >= H0 - FACE_STRIP) else 0.0
-                        if fx or fy:
-                            o[key] = [round(v[0] + fx, 4), round(v[1] + fy, 4), round(v[2] + fx, 4), round(v[3] + fy, 4)]; k[0] += 1
+                        b, kind = move([float(t) for t in v])
+                        check(b, [float(t) for t in v], "landing_contract.json")
+                        if b != [float(t) for t in v]:
+                            o[key] = [round(t, 4) for t in b]; k[0] += 1
                     else:
                         walk(v)
             elif isinstance(o, list):
                 for v in o:
                     walk(v)
-        walk(c); wr("landing_contract.json", json.dumps(c, indent=1)); log.append("landing_contract.json: %d band rect(s) follow the face" % k[0])
+        walk(c); wr("landing_contract.json", json.dumps(c, indent=1)); log.append("landing_contract.json: %d band rect(s) ride / follow the face" % k[0])
+    if strand:
+        raise RuntimeError("leaf_refloor kit refused, nothing written: %d landing rect(s) still overlap a moved macro: %s" % (len(strand), strand[:8]))
     if os.path.exists(os.path.join(K, "reset_taps.tcl")):
         t = rd("reset_taps.tcl"); m = [0]
 

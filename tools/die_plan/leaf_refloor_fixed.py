@@ -78,7 +78,7 @@ def cores_of(sol, mp_new=None, mp_old=None, margin=(0.0, 0.0)):
     (location + the solution's w x h); a core with no unique macro there falls back to the solution's x + dx.  The new box grows by `margin`."""
     new_loc = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in MP_RE.finditer(mp_new or "")}
     old_loc = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in MP_RE.finditer(mp_old or "")}
-    out = []
+    out, bad = [], []
     for c in sol["cores"]:
         dx, dy = c.get("dx", 0.0), c.get("dy", 0.0)
         old = (c["x"], c["y"]); new = (c["x"] + dx, c["y"] + dy)
@@ -87,9 +87,31 @@ def cores_of(sol, mp_new=None, mp_old=None, margin=(0.0, 0.0)):
         if len(cand) == 1:
             new = new_loc[cand[0]]
             old = old_loc.get(cand[0], (new[0] - dx, new[1] - dy))
+        elif mp_new is not None:                 # macro_place.tcl given: no silent fallback to the solution's geometry
+            bad.append("%s -> %s" % (c["inst"], cand or "no macro"))
         out.append(((old[0], old[1], old[0] + c["w"], old[1] + c["h"]),
                     (new[0] - margin[0], new[1] - margin[1], new[0] + c["w"] + margin[0], new[1] + c["h"] + margin[1]), bool(dx or dy)))
+    if bad:
+        raise ValueError("%d core(s) do not match exactly one macro in macro_place.tcl: %s" % (len(bad), bad[:8]))
     return out
+
+
+def ride_of(a, cores):
+    """(dx, dy) of the macro nearest to rect a = [x0, y0, x1, y1] (old boxes): a landing band rides with the macro it stands by"""
+    best = None
+    for old, new, mv in cores:
+        d = max(old[0] - a[2], a[0] - old[2], 0.0) + max(old[1] - a[3], a[1] - old[3], 0.0)
+        if best is None or d < best[0]:
+            best = (d, new[0] - old[0], new[1] - old[1])
+    return (best[1], best[2]) if best else (0.0, 0.0)
+
+
+def rect_stranded(a_new, a_old, cores):
+    """the moved rect overlaps a MOVED macro's new box (cores carry the margin) that its old position did not overlap (old boxes = new - d)"""
+    for old, new, mv in cores:
+        if mv and ov(a_new, new) and not ov(a_old, old):
+            return True
+    return False
 
 
 def ov(a, b, e=1e-6):
@@ -461,8 +483,11 @@ def kit_relocate(sol, W, H, rd, exists, wr, log, rd0=None):
         t = rd("istations.tcl"); g, per = parse_ist(t); files["ist"] = (t, g); groups += g
     core = core_area(rd("config.mk") if exists("config.mk") else "", W, H)
     # macro boxes from the rewritten macro_place.tcl (the snapped positions the kit places) plus one site of margin
-    cores = cores_of(sol, rd("macro_place.tcl") if exists("macro_place.tcl") else None,
-                     rd0("macro_place.tcl") if rd0 is not None and exists("macro_place.tcl") else None, MARGIN)
+    try:
+        cores = cores_of(sol, rd("macro_place.tcl") if exists("macro_place.tcl") else None,
+                         rd0("macro_place.tcl") if rd0 is not None and exists("macro_place.tcl") else None, MARGIN)
+    except ValueError as e:
+        return [str(e)]
     base = None
     if rd0 is not None:           # record overlaps the unmodified kit already had are not new
         g0 = []
@@ -507,4 +532,11 @@ def scan(sol, W, H, texts):
     mh = max((E.hop(g, g.pts) for g in groups if g.chain is not None), default=0.0)
     ro = sum(E.overlaps_of(g) for g in groups) // 2
     out = sum(1 for g in groups for p in g.pts if not E.in_core(cell_box(p, g.cell)))
-    return dict(stranded=sum(by.values()), by_file=by, rec_overlaps=ro, outside_core=out, examples=ex, max_hop_um=round(mh, 2))
+    lr = 0
+    if texts.get("landing_placement.tcl"):
+        cs = cores_of(sol, texts.get("macro_place.tcl"), None, (0.0, 0.0))
+        for q in re.finditer(r"\s\{(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\}", texts["landing_placement.tcl"]):
+            a = [float(v) for v in q.groups()]
+            if any(mv and ov(a, new) and not ov(a, old) for old, new, mv in cs):
+                lr += 1
+    return dict(stranded=sum(by.values()), by_file=by, rec_overlaps=ro, outside_core=out, landing_rects=lr, examples=ex, max_hop_um=round(mh, 2))

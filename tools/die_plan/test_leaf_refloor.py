@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tests for leaf_refloor.py (LEAF-REFLOOR 12-05): solver legality, monotone push, lattice, locks, kit transform."""
-import json, os, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import leaf_refloor as R
@@ -141,6 +141,13 @@ class T(unittest.TestCase):
             "place_macro -macro_name {u_bound.u_u_lf1_u_vq} -location {100.0000 100.0000} -orientation R0 -exact\n")
         (K / "io.tcl").write_text("")
 
+    @staticmethod
+    def _mp(K, sol):
+        """macro_place.tcl listing every core of the solution at its solution position"""
+        (K / "macro_place.tcl").write_text("".join(
+            "place_macro -macro_name {u_bound.u_u_lf1_%s} -location {%.4f %.4f} -orientation R0 -exact\n" % (
+                re.sub(r"^u_lf_", "", c["inst"].replace("].", "_").replace("[", "_").replace("]", "").replace(".", "_")), c["x"], c["y"]) for c in sol["cores"]))
+
     def _stranded(self, K, sol, pre=False):
         """pre: the kit's macro_place.tcl is not rewritten yet, so score against the solution's own geometry"""
         if pre:
@@ -197,6 +204,7 @@ class T(unittest.TestCase):
         sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 0.0, "w": 600.0, "h": 400.0, "dx": 0.0, "dy": 0.0})   # no free room anywhere
         with tempfile.TemporaryDirectory() as t:
             K = Path(t); self._kit(K)
+            self._mp(K, sol)
             before = {f.name: f.read_text() for f in K.iterdir()}
             with self.assertRaises(RuntimeError) as cm:
                 R.apply_kit(sol, str(K), False, [])
@@ -215,6 +223,7 @@ class T(unittest.TestCase):
                 "dict set ff_bit_sites {ft0,%d,0} {%s}\n" % (st, xy) for st, xy in ((1, "150.0 380.0"), (2, "150.0 250.0"), (3, "150.0 390.0"))))
             (K / "vpw_bank_sites.tsv").write_text("inst\tx_um\ty_um\tbank_distance_um\n")
             (K / "istations.tcl").write_text("")
+            self._mp(K, sol)
             old = LF.HOP_MAX
             try:
                 LF.HOP_MAX = 10.0
@@ -261,6 +270,7 @@ class T(unittest.TestCase):
             # vq covers y 200..300; CORE_AREA stops at y 300.2, so the only clear rows are below the macro
             self._plain(K, "dict set ff_bit_site_cells {ft0} {1.404 0.27}\ndict set ff_bit_sites {ft0,1,0} {150.0 250.0}\n", "",
                         "export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 300.2\n")
+            self._mp(K, sol)
             R.apply_kit(sol, str(K), False, [])
             import re
             x, y = map(float, re.search(r"\{ft0,1,0\} \{([\d.]+) ([\d.]+)\}", (K / "ft_bit_sites.tcl").read_text()).groups())
@@ -288,6 +298,7 @@ class T(unittest.TestCase):
             ist = "".join("is_exact_bank {u_ist_x_%d} 2 {{%s} {%s}} 1.404 0.27 ist:x 0\n" % (k, xy, xy.replace(".0 ", ".5 ", 1))
                           for k, xy in ((0, "150.0 380.0"), (1, "150.0 250.0"), (2, "150.0 390.0")))
             self._plain(K, "", ist)
+            self._mp(K, sol)
             old = LF.HOP_MAX
             try:
                 LF.HOP_MAX = 10.0
@@ -327,6 +338,40 @@ class T(unittest.TestCase):
                     inside = (x0 - 0.054 < x + 1.404 and x < x0 + 100.0 + 0.054 and y0 - 0.27 < y + 0.27 and y < y0 + 100.0 + 0.27)
                     self.assertFalse(inside, (grp.key, x, y))
             self.assertEqual(R.main(["kitcheck", str(K / "sol.json") if (K / "sol.json").exists() else (json.dump(sol, open(K / "sol.json", "w")) or str(K / "sol.json")), str(K)]), 0)
+
+    def test_kit_landing_band_rides_with_nearest_macro(self):
+        """a reserved landing band that stands by a moved macro (but not inside its box + 3 um) rides with it, else it ends up under the macro"""
+        sol = self._sol()
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K); self._mp(K, sol)
+            (K / "landing_placement.tcl").write_text("set cland_groups {\n  {u_cland_a {150.00000 205.00000 155.00000 210.00000} ring:ft0_i}\n  {u_cland_b {500.00000 50.00000 505.00000 55.00000} ring:x}\n}\n")
+            R.apply_kit(sol, str(K), False, [])
+            txt = (K / "landing_placement.tcl").read_text()
+            self.assertIn("{150.00000 305.00000 155.00000 310.00000}", txt)      # rode +100 with vq
+            self.assertIn("{500.00000 50.00000 505.00000 55.00000}", txt)        # the band by an unmoved macro stays
+            json.dump(sol, open(K / "sol.json", "w"))
+            self.assertEqual(R.main(["kitcheck", str(K / "sol.json"), str(K)]), 0)
+
+    def test_kit_landing_band_left_under_moved_macro_refuses(self):
+        sol = self._sol()
+        sol["cores"].append({"inst": "u_lf.u_vs", "x": 156.0, "y": 205.0, "w": 4.0, "h": 5.0, "dx": 0.0, "dy": 0.0})   # unmoved neighbour: the band rides with it
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K); self._mp(K, sol)
+            (K / "landing_placement.tcl").write_text("set cland_groups {\n  {u_cland_a {150.00000 205.00000 155.00000 210.00000} ring:ft0_i}\n}\n")
+            before = {f.name: f.read_text() for f in K.iterdir()}
+            with self.assertRaises(RuntimeError) as cm:
+                R.apply_kit(sol, str(K), False, [])
+            self.assertIn("landing rect", str(cm.exception))
+            self.assertEqual({f.name: f.read_text() for f in K.iterdir()}, before)
+
+    def test_kit_macro_not_unique_in_macro_place_refuses(self):
+        sol = self._sol()
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t); self._kit(K)
+            sol["cores"].append({"inst": "u_lf.u_vs", "x": 0.0, "y": 0.0, "w": 10.0, "h": 10.0, "dx": 0.0, "dy": 0.0})   # unmoved core with no macro_place entry
+            with self.assertRaises(RuntimeError) as cm:
+                R.apply_kit(sol, str(K), False, [])
+            self.assertIn("macro_place.tcl", str(cm.exception))
 
 
 if __name__ == "__main__":
