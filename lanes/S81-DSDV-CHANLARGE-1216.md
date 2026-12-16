@@ -124,6 +124,23 @@ unit; what remains is the core-level xrt1 change, and the taller view should be 
 Geometry verified in arm A's own `2_2_floorplan_macro.tcl`: 10.776 x3, column top 1172.916. Arm A's geometry is the
 smaller change and is sufficient for the combined kit.
 
+### Silent post-CTS phase and the noprog watchdog (12-16 ~11:00 UTC)
+
+Both arms stall at the same line of `cts_post.tcl` ("STAGE1-FAST skip tap_balance.tcl"): arm A's log quiet since
+08:20:41, arm B's since 09:05:40. Both are alive. Arm A's openroad (container `dpkit-dsdv_slice_lepw_mu_C__t1-178467`)
+is in state R at ~1 core, 11 GB of 64. In the reference run the next steps are instant skips, then OT_RST_REMOVAL
+iterations and a DPL re-legalisation, so this is the kit's single-threaded post-CTS phase with a buffered log, not an
+arm fault. Not restarted. COORD: the noprog watchdog may pause a busy job once its log has been silent 12 h
+(SILENT_BUSY_MAX_H); if either arm is still silent near 10 h, add its dir to `lanes/NOPROG-KEEP.tsv` via
+`coord-commit.sh` (precedent: hub commit 10500b99eff). A check fires at 15:15 UTC (~10 h after the earliest plausible
+silence start); entries will be `/claude/S81-DSDV-CHANLARGE/arm_A/` and `/claude/S81-DSDV-CHANLARGE/arm_B/`.
+
+When each GRT lands, `.s81-scratch/face_band.py` reads real GRT overflow in a 10 um band at u_xr's west face (x 440.7,
+y 105-230: cut 1) and north face (y 233.4, x 465-580: cut 2), the worst single column/row, and the hottest 20 um bins,
+to compare against routecut. `congestion-N.rpt` is CAPPED (the M8 wave attempt's held exactly 20000 records against
+~291k logged overflow); the tool flags truncation, and the die total is cross-checked against the GRT log before any
+share is quoted.
+
 ## Five things that would have invalidated results
 
 1. **Cross-column re-balance strands FIRM records.** The first design re-balanced the 24 bank SRAMs 15/9 → 12/12 to get

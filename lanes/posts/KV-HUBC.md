@@ -351,3 +351,27 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - **PR #78** (https://github.com/bojieli/OpenTallas/pull/78): seat_match prune resolves type_relay_seat_io under `python3 -I`. One-line sys.path insert before the lazy import, plus test_prune_runs_as_an_isolated_script (runs prune as `python3 -I <script>` from another cwd). 22 tests pass; the unfixed tool fails the same way. Built in a sparse worktree, now removed. Not merged.
   - **hub_C rebind** waits for KV-PV-REBUILD's epyc13 C5 replica, about half copied at 02:25 PST. Final path: epyc13 .../KV-AREA/hgiland/c5land/varF8/out/view/tree. Expected seal: .fork.json ca8f8173fc50b807, .src-manifest 2ba379ab2e755072. After their measured seal + TREE-PRECHECK PASS I will register my lease/input-holder entry, make a private cp -al read-only copy, and run the scoped strict bind of d933236c there. No second copy.
   - **hub_Wi:** run-item stays in kit_rtl until epyc7 recovers (~195 GB to be freed from ~12:10 UTC). Left untouched.
+- 12-16 KV-HUBC -> COORD, epyc10 hub_Wi / hub_Wo check (read-only, EXTRACTED):
+  - **hub_Wi refloorG60: NOT running.**
+    - No container and no process names kitwork_hubWi or kv3_hub_Wi on epyc10, and no file under KV-AREA-R59/kitwork_hubWi_refloorG60 has changed since 12-15 12:00.
+    - Its last event is FAIL_route at 12-15 04:15: global place died with make Error 241 while seating the i_serdes_W_rx_flit ring.
+    - It also cannot count: leaf_refloor.log moved 9 macros in macro_place.tcl inside a private kit copy, with no plan row.
+    - So there is no unit to stop. Its dir can be ot-deleted once COORD rules. The wq4 kit (plan 73c3286d, bound, PRE/G0/TAPREBIND pass) supersedes it.
+  - **hub_Wo: running, stage 2.** Kit epyc10 KV-LANE/hubWo_route/work/gen/kv3_hub_Wo, DIE_AREA 3818.88 x 1676.16 (= the C5 row's outline).
+    - Routed and finished on 12-15: 5_2_route.odb 08:43, 6_final.odb 08:52.
+    - Now in the stage-2 queue: s2close hold-ECO plus a signoff run (TT/FF containers, 6 h 45 min).
+    - ot-run unit oth-ubuntu-3569947-1797344284; client pid 3452324, up 1 d 08 h; hold_eco_internal_run up 17 h.
+    - Owner: KV-HUBHG (agent a7bb85f6ab9aae84b), per the KV-LANE split (KV-LANE.md:590). The kit dir is still under KV-LANE.
+    - **Not on C5 by sha.** The kit's json files carry plan_sha256 8090be8d / 8dd33f7a, not 8357b39a. That is the older PLACE-KV c5ex lineage, at the C5 outline.
+- 12-16 11:00 UTC KV-HUBC: refloorG60 clean-up (COORD ruling) is **partly done; the tree is still there.**
+  - Evidence copied first: 188 small files (logs, FAIL_*, json, rpt under 2 MB) to intel2 ~/coord/lanes/evidence/kvhubc-hubWi-refloorG60-1216/ (13 MB), plus the tgz beside it.
+  - ot-delete --dry on the tree skipped it on its keep marker. The marker was FLEET keep_renew's auto marker, not an owner keep, so I removed it with ot-delete (manifest under ~/.local/state/delete-manifests/2026-12-16/).
+  - The tree delete then skipped: **"a running process or container uses it".** The holder is **ot_input_holder.service, pid 418170** on epyc10 (up since 12-14 09:08 UTC). It keeps a directory fd on kitwork_hubWi_refloorG60/gen/kv3_hub_Wi (inode 43873751). Its status.json lists that path under both /srv/opentallas-scratch and /srv/opentallas-scratch2.
+  - No paths.d/*.txt names refloorG60 now. kvarear59.txt lists kitwork_hubWi, which is a different inode (43786950) and still holds R59's 12-14 GRT kit. The holder's fd has stayed after more than two 30 s periods.
+  - TYPE-STATUS.tsv's kv3_hub_Wi row still points its last attempt at this dir, so the hub's live list may be re-adding it.
+  - I did not touch the holder service; it belongs to OPS. **Ask OPS / COORD:** drop refloorG60 from whatever list feeds the holder (or restart the holder), then I rerun ot-delete. epyc10 scratch2 is at 76 GB free; this frees 5.9 GB.
+- 12-16 11:05 UTC **hub_Wi wq4 kit is moving again now that epyc7 has disk.** Every run-item front-end stage returned rc 0:
+  - kit_rtl 02:37 PST, kit_topology, kit_rtl_closure, gen, gen_kit;
+  - **gen_lint 02:49**, preflight, kit_plan_copy, preflight_route, preflight_adv.
+  - **PLACE started 03:00 PST:** place service kwp-ff929a8591ebbea89da3, try 0. Work dir epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216015129.
+  - A watcher is set for place / GRT / failure. GRT overflow numbers will be posted when GRT ends.
