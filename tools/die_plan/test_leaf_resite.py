@@ -489,5 +489,38 @@ class LaneMoverFixes(unittest.TestCase):
         self.assertNotIn("without hi and ho station rows", r["result"], r)
         self.assertEqual(r.get("cloned_rows"), 2, r)
 
+    def _bus_station(self, nreg, nbits=4):
+        regs = [[100.0 + 16.0 * j, 50.0] for j in range(nreg)]
+        sites = [[[round(100.0 + 16.0 * j + 1.08 * b, 3), 50.0] for b in range(nbits)] for j in range(nreg)]
+        return dict(bits=nbits, conn="bus:ft2", from_um=[84.0, 50.0], to_um=[100.0 + 16.0 * nreg, 50.0], regs_um=regs, bit_sites_um=sites,
+                    bit_site_cell_um=[1.08, 0.27])
+
+    def test_reach_added_register_leaves_bit_sites_check_fails_then_resync(self):
+        """reach_fix class 4 adds a register: the per-bit stage sites must follow, and `check` must catch a station left behind"""
+        base = tiny()
+        base["internal_stations"].append(self._bus_station(2))
+        t = copy.deepcopy(base)
+        e = t["internal_stations"][-1]
+        e["regs_um"].append([e["regs_um"][-1][0] + 16.0, 50.0])      # what add_station_regs does: regs_um only
+        c = R.check_type("t", t, base)
+        self.assertFalse(c["pass"])
+        self.assertTrue(any(x.startswith("station_bits") for x in c["fail"]), c["fail"])
+        self.assertEqual(R.sync_station_bits(t), [(len(t["internal_stations"]) - 1, 2, 3)])
+        self.assertEqual(len(e["bit_sites_um"]), 3)
+        for j, blk in enumerate(e["bit_sites_um"]):
+            self.assertEqual(len(blk), e["bits"])
+            self.assertAlmostEqual(sum(p[0] for p in blk) / len(blk), e["regs_um"][j][0], 3)
+        c = R.check_type("t", t, base)
+        self.assertFalse([x for x in c["fail"] if x.startswith("station_bits")], c["fail"])
+
+    def test_resync_noop_when_consistent_and_stage_removal(self):
+        t = tiny()
+        t["internal_stations"].append(self._bus_station(3))
+        self.assertEqual(R.sync_station_bits(t), [])
+        t["internal_stations"][-1]["regs_um"].pop()
+        self.assertEqual(len(R.sync_station_bits(t)), 1)
+        self.assertEqual(R.station_bit_errors(t), {})
+
+
 if __name__ == "__main__":
     unittest.main()
