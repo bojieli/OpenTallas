@@ -50,8 +50,28 @@ def test_a_write_at_any_depth_keeps_the_renewal(tmp_path):
 
 def test_walk_budget_spent_keeps_the_marker(tmp_path):
     m = _entry(tmp_path, "idle", 30, 2)
-    assert _run(tmp_path, "--apply", KEEP_RENEW_WALK_BUDGET_S="0")["renewed"] == 1     # cannot tell: renewed, never dropped
-    assert int(m.read_text().split()[0]) > time.time() + 46 * 3600
+    out = _run(tmp_path, "--apply", KEEP_RENEW_WALK_BUDGET_S="0")
+    assert out["renewed"] == 1 and int(m.read_text().split()[0]) > time.time() + 46 * 3600     # cannot tell: renewed, never dropped
+    m.write_text("%d lane hold\n" % (time.time() + 2 * 3600))
+    assert _run(tmp_path, "--apply", KEEP_RENEW_ENTRY_BUDGET_S="0")["renewed"] == 1        # the per-entry cap answers the same
+
+
+def test_a_new_sub_directory_counts_as_a_write(tmp_path):
+    m = _entry(tmp_path, "mk", 30, 2)
+    (m.parent / "step7").mkdir()                                                  # written now, holds no file yet
+    assert _run(tmp_path, "--apply")["renewed"] == 1
+
+
+def test_lane_marker_is_renewed_only_while_the_lane_is_written(tmp_path):
+    _entry(tmp_path, "old", 30, 72)                                               # entry marker still far from expiry
+    lm = tmp_path / "LANE" / ".ot-keep-until"
+    lm.write_text("%d lane lease\n" % (time.time() + 3600))
+    t = time.time() - 30 * 3600
+    os.utime(tmp_path / "LANE" / "old", (t, t))
+    before = lm.read_text()
+    assert _run(tmp_path, "--apply")["renewed"] == 0 and lm.read_text() == before     # idle lane: the lease runs out
+    (tmp_path / "LANE" / "old" / "new.log").write_text("w")
+    assert _run(tmp_path, "--apply")["renewed"] == 1 and lm.read_text() != before
 
 
 def test_dry_run_changes_nothing(tmp_path):

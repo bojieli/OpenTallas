@@ -42,24 +42,32 @@ def has_valid(d):
     m = os.path.join(d, ".ot-keep-until")
     return os.path.isfile(m) and classify(m)[0] in ("ok", "ahead>48h(capped by mtime)", "expiring<%gh" % WARN_H)
 
-WALK_BUDGET_S = float(os.environ.get("KEEP_RENEW_WALK_BUDGET_S", "150"))          # whole run: keep_renew_all.sh kills a host's run at 280 s, and a killed run renews nothing
+# keep_renew_all.sh kills a host's run at 280 s, and a killed run renews nothing after the kill point: one entry may walk ENTRY_BUDGET_S, the run
+# WALK_BUDGET_S in all.  Past either the answer is "cannot tell" (None): an existing marker is renewed (never dropped on a slow scan), no new one is added.
+WALK_BUDGET_S = float(os.environ.get("KEEP_RENEW_WALK_BUDGET_S", "200"))
+ENTRY_BUDGET_S = float(os.environ.get("KEEP_RENEW_ENTRY_BUDGET_S", "30"))
 walk_spent = [0.0]
 
 def recently_written(d):
-    """any file at any depth written in the last RECENT_H hours.  The marker itself is not work: renew() rewrites it, and counting it made every
-    marked entry "written" again at each renewal, so it was held for ever.  The whole tree is read now (it was the first 300 files of each dir,
-    3 levels deep, which the marker's own write hid): with the marker out, a job writing only deeper would otherwise lose its renewal.  Once the
-    run's walk budget is spent the answer is "written" (cannot tell: keep it)."""
+    """True when a file or a sub-directory at any depth was written in the last RECENT_H hours, False when none was, None when the walk ran out of
+    budget.  The marker itself is not work: renew() rewrites it (and so touches d's own mtime), and counting it made every marked entry "written"
+    again at each renewal, so it was held for ever.  The whole tree is read (it was the first 300 files of each dir, 3 levels deep, which the
+    marker's own write hid): with the marker out, a job writing only deeper must still keep its renewal."""
     t0 = time.time()
+    left = lambda: min(ENTRY_BUDGET_S, WALK_BUDGET_S - walk_spent[0]) - (time.time() - t0)
     try:
+        if left() <= 0: return None
         for dp, dns, fns in os.walk(d):
-            for f in fns:
+            try:
+                if dp != d and now - os.lstat(dp).st_mtime < RECENT_H * 3600: return True
+            except OSError: pass
+            for i, f in enumerate(fns):
                 if f.startswith(".ot-keep-until"): continue
                 try:
                     if now - os.lstat(os.path.join(dp, f)).st_mtime < RECENT_H * 3600: return True
                 except OSError: pass
-            if walk_spent[0] + time.time() - t0 > WALK_BUDGET_S: return True
-    except OSError: pass
+                if i % 1000 == 999 and left() <= 0: return None
+            if left() <= 0: return None
     finally:
         walk_spent[0] += time.time() - t0
     return False
@@ -75,7 +83,8 @@ for lane in sorted(os.listdir(ROOT)):
             c, txt = classify(m)
             if c != "ok":
                 rows.append((host, os.path.relpath(m, ROOT), c))
-                if APPLY and c in ("expired", "wrong-format", "expiring<%gh" % WARN_H, "unreadable") and (d == lp or recently_written(d)):
+                # the lane marker too (it was renewed unconditionally, so a lane lease never ended); None = cannot tell = renew
+                if APPLY and c in ("expired", "wrong-format", "expiring<%gh" % WARN_H, "unreadable") and recently_written(d) is not False:
                     try: renew(m, txt); fixed += 1
                     except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
         elif d != lp and not lane_ok and lane not in INFRA and NEWDIR and (now - max(os.stat(d).st_mtime, os.stat(d).st_ctime)) < 24 * 3600:
@@ -84,7 +93,7 @@ for lane in sorted(os.listdir(ROOT)):
                 try:
                     open(m, "w").write("%d [FLEET keep_renew: new lane-root entry < 24 h, auto marker]\n" % int(now + 30 * 3600)); added += 1
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
-        elif d != lp and lane in CRIT and not lane_ok and recently_written(d):
+        elif d != lp and lane in CRIT and not lane_ok and recently_written(d) is True:
             rows.append((host, os.path.relpath(d, ROOT), "CRIT-NO-MARKER"))
             if APPLY:
                 try:
