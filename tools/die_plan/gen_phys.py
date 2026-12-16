@@ -11361,13 +11361,13 @@ def postplace_stop_ps(env=None):
     return r if r < 0 else None
 
 
-def gpl_sparse_overflow(die=None, tn=None):
+def gpl_sparse_overflow(die=None, tn=None, env=None):
     """SPARSE EXIT (FABLE-FIX-S81-STRIP 11-16): the gen environment's OT_GPL_SPARSE_OVERFLOW (0 = off, else a number in
     (0, 1)) -> the Nesterov exit overflow of a sparse kit (face_flops.tcl OT_GPL_GUARD rule 3), else 0.25 on the S81 die
     and off elsewhere.  S81 strip leaves (movable util < 1 %): the phase from overflow 0.25 to the 0.10 default moved the
     median cell 98 um on t75 and left t47 / t75 / t8fix at 1.8-2.4 x the HPWL the run had reached; exit at 0.25 is
     1.026 x with 2.0 um average detailed-placement displacement.  Not measured on the other dies."""
-    v = os.environ.get("OT_GPL_SPARSE_OVERFLOW", "").strip()
+    v = (os.environ if env is None else env).get("OT_GPL_SPARSE_OVERFLOW", "").strip()
     if v:
         try:
             r = float(v)
@@ -11382,33 +11382,47 @@ def gpl_sparse_overflow(die=None, tn=None):
     # not every S81 type.  Archived signed slice_station kits (5 types with and without it, same cores): place WNS -128 ps mean with the
     # exit (-110 vs +117 on t8, 38 vs 128 on t42, 23 vs 129 on t40), wire +5 %, CTS WNS -19 ps; 5 of 13 with it have negative place WNS
     # against 1 of 32 without.  An explicit OT_GPL_SPARSE_OVERFLOW above still applies to any die and type.  tn=None keeps the die rule.
-    # S81-SVC-HPWL-CLASS 12-16 (COORD): the svc_lo dsdv service types (GPL_SVC_LO_RE) take the exit too.  Their movable utilisation
-    # (6.8-7.4 %) sits above the 5 % sparse default, so routability-driven GPL ran, reverted (GPL-0087/0089) and left HPWL 1.4-11 x the
-    # converged minimum; with the class sparse threshold (gpl_sparse_util_cfg) and no exit, the late Nesterov phase (overflow 0.25 -> 0.20)
-    # cost t5 +27 % and diverged on t1 VID1 (HPWL 6.35e7 at overflow 0.246 -> 2.56e8, PLACE-HPWL 4.04 x).  With the exit, w__t1 arm A
-    # legalised (DPL 2 h 10 min, max displacement 112.5 um) and went on to CTS.
+    # S81-SVC-HPWL-CLASS 12-16 (COORD): the svc_lo dsdv service types (GPL_SVC_LO_RE) take the exit too, but only OPT-IN
+    # (SVC_LO_RECIPE_FLAG; see gpl_svc_lo_recipe_on).  Their movable utilisation (6.8-7.4 %) sits above the 5 % sparse default, so
+    # routability-driven GPL ran, reverted (GPL-0087/0089) and left HPWL 1.4-11 x the converged minimum; with the class sparse threshold
+    # (gpl_sparse_util_cfg) and no exit, the late Nesterov phase (overflow 0.25 -> 0.20) cost t5 +27 % and diverged on t1 VID1
+    # (HPWL 6.35e7 at overflow 0.246 -> 2.56e8, PLACE-HPWL 4.04 x).  With the exit, w__t1 arm A legalised (DPL 2 h 10 min, max
+    # displacement 112.5 um) and went on to CTS.
     if str(die or "") != "s81":
         return None
-    if tn is not None and not (str(tn).startswith("ot_s81sl_leaf") or GPL_SVC_LO_RE.match(str(tn))):
+    if tn is not None and not (str(tn).startswith("ot_s81sl_leaf")
+                               or (GPL_SVC_LO_RE.match(str(tn)) and gpl_svc_lo_recipe_on(env))):
         return None
     return 0.25
 
 
-def gpl_svc_lo_recipe(die=None, tn=None, env=None, gpl_plain=False):
-    """True when the svc_lo class recipe is what the kit runs: die s81, a GPL_SVC_LO_RE type, neither OT_GPL_SPARSE_UTIL nor
-    OT_GPL_SPARSE_OVERFLOW set in the gen env (an explicit value, 0 included, replaces the class default) and not a --gpl-plain kit (no
-    timing-driven GPL to keep).  Only then do config.mk and the 3_3 log name the recipe (OT_GPL_RECIPE)."""
+# S81-SVC-HPWL-CLASS 12-16: the svc_lo class recipe is OPT-IN, off by default (AGENTS.md: "sits behind an opt-in parameter, off by
+# default, until its exact gate passes").  Its gate is one matched unit built with it reaching routed export + DRC 0 + timing pass; the
+# measured evidence stops at CTS (w__t1 arm A legalised and entered CTS).  Unset / off -> every kit is byte-identical to before.
+SVC_LO_RECIPE_FLAG = "OT_GPL_SVC_LO_RECIPE"
+
+
+def gpl_svc_lo_recipe_on(env=None):
+    """True when the gen env opts this kit into the svc_lo class recipe (OT_GPL_SVC_LO_RECIPE=1)."""
     env = os.environ if env is None else env
-    return bool(str(die or "") == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and not gpl_plain
-                and not str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() and not os.environ.get("OT_GPL_SPARSE_OVERFLOW", "").strip())
+    return str(env.get(SVC_LO_RECIPE_FLAG, "")).strip().lower() in ("1", "true", "on", "yes")
 
 
-def gpl_sparse_overflow_cfg(die=None, tn=None, gpl_plain=False):
+def gpl_svc_lo_recipe(die=None, tn=None, env=None, gpl_plain=False):
+    """True when the svc_lo class recipe is what the kit runs: opted in (gpl_svc_lo_recipe_on), die s81, a GPL_SVC_LO_RE type, neither
+    OT_GPL_SPARSE_UTIL nor OT_GPL_SPARSE_OVERFLOW set in the gen env (an explicit value, 0 included, replaces the class default) and not a
+    --gpl-plain kit (no timing-driven GPL to keep).  Only then do config.mk and the 3_3 log name the recipe (OT_GPL_RECIPE)."""
+    env = os.environ if env is None else env
+    return bool(str(die or "") == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and not gpl_plain and gpl_svc_lo_recipe_on(env)
+                and not str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() and not str(env.get("OT_GPL_SPARSE_OVERFLOW", "")).strip())
+
+
+def gpl_sparse_overflow_cfg(die=None, tn=None, gpl_plain=False, env=None):
     """config.mk lines of the sparse exit (none when it is off)."""
-    v = gpl_sparse_overflow(die, tn)
+    v = gpl_sparse_overflow(die, tn, env)
     if not v:
         return []
-    if gpl_svc_lo_recipe(die, tn, gpl_plain=gpl_plain):
+    if gpl_svc_lo_recipe(die, tn, env, gpl_plain):
         return [f"# SVC-LO CLASS RECIPE (S81-SVC-HPWL-CLASS 12-16): sparse rule at {SVC_LO_SPARSE_UTIL} + SPARSE EXIT {v:g}: global placement stops",
                 "# before the late Nesterov phase that diverged on t1 VID1 (PLACE-HPWL 4.04 x); timing-driven GPL kept",
                 f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"]
@@ -11430,11 +11444,12 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None, gpl_plain=False):
     utilisation; the GPL-0305 plain retry stays). An explicit OT_GPL_SPARSE_UTIL is exported for every type: n > 0 sets the sparse
     threshold and 0 disables it. Other dies and types keep their existing default when the env is unset or blank.
     S81-SVC-HPWL-CLASS 12-16 (COORD): die s81 svc_lo dsdv service types (GPL_SVC_LO_RE, movable util 6.8-7.4 %) export
-    SVC_LO_SPARSE_UTIL (0.10) by default: under the 5 % face_flops default their routability-driven GPL reverted (GPL-0087/0089) and
-    left HPWL 1.4-11 x the converged minimum.  The class also takes the sparse exit (gpl_sparse_overflow)."""
+    SVC_LO_SPARSE_UTIL (0.10) when the kit OPTS IN with OT_GPL_SVC_LO_RECIPE=1 (gpl_svc_lo_recipe_on): under the 5 % face_flops default
+    their routability-driven GPL reverted (GPL-0087/0089) and left HPWL 1.4-11 x the converged minimum.  Opted in, the class also takes
+    the sparse exit (gpl_sparse_overflow).  Unset / off -> no line, kit byte-identical."""
     env = os.environ if env is None else env
     leaf = die == "s81" and GPL_ROUTE_LEAF_RE.match(str(tn or ""))
-    svc = die == "s81" and GPL_SVC_LO_RE.match(str(tn or ""))
+    svc = die == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and gpl_svc_lo_recipe_on(env)
     given = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip()
     v = given or ("0" if leaf else SVC_LO_SPARSE_UTIL if svc else "")
     if not v:
