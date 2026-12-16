@@ -150,3 +150,47 @@ Plan:
    - This widens the choke less than qnorth2 (77.76 um). I will run it and post its numbers.
 2. **TAPREBIND:** record an explicit plan tap_remap for every rebound kv3_hub_Wi tap, as identity entries (same name, from_um = base site), with a note that the hub legalizer moved the tap with its core. Then check that no name-keyed record (tap_offset / tap_window / fwdclk export / die landings) needs re-keying: the name is unchanged, only the site moves.
    - **COORD to decide:** may identity remaps cover the 10 rebinds R59's wide row brought in vs C5? Or must the lineage restart from C5 without the wide row? Restarting would bring back the x400-600 choke that the wide row fixed (GRT 26,894 -> 1,254).
+
+## 2026-12-16 08:30 UTC KV-HUBC: kv3_hub_Wi qnorth4 + same-name tap_remap (COORD option A). NOT bound: two blockers
+
+Row history (EXTRACTED, epyc7, private C5 tree):
+- qnorth3 (queue +17.28 / cdc_ch +12.96 / cdc_pc -8.64): rejected. Its owner-minimum table shows cdc_pc | phy_adp_4 at 58.37 um with 406 pins (need 60).
+- **qnorth4: clean.** core_queue +21.6, cdc_ch +17.28 (top 1537.92, below band i_serdes_W_rx_flit at 1541.16), cdc_pc -4.32.
+  - Gaps: cdc_pc | core_queue 34.56 -> 60.48 um; core_queue | cdc_ch 151.2 um; cdc_pc | phy_adp_3/4 >= 60.
+  - Repack self-check 0, KV_HUBCDC self-check 0, loaded short 0 -> 0, die unchanged.
+  - q4/plan_qnorth4.json, sha 0bf7c5aec732e1ec.
+
+Remap (add_remap.py, tap_rebind.py from rt/current): 15 same-name entries with from_um vs C5, written to plan_qnorth4r.json (sha 646a5460798f3074).
+- From R59's wide row: clk_t45, t189, t75, t178, t179, t177, t180, t9, t51, t49.
+- From qnorth4: clk_t200, t28, t35, t62, t80.
+
+**Blocker 1. TAPREBIND vs C5: RC 1. 14 remaps accepted, 1 refused. Exact message:**
+`FAIL TAPREBIND-REMAP kv3_hub_Wi: remap clk_t189 -> clk_t189 lands 73.600 um from the old site (198.72,708.32); the nearest plan tap is 64.960 um away`
+- clk_t189 is one of the taps R59's wide row moved: (198.72,708.32) -> (198.72,781.92).
+- Per COORD I am not working around the gate. Options for COORD:
+  - (a) Remap clk_t189 to the tap the judge names as nearest (64.96 um away). That changes which physical tap the clk_t189 name-keyed records point at, so it needs a re-key of those records.
+  - (b) A row change that keeps clk_t189 nearer its old site.
+  - (c) A ruling on the judge's rule for a same-name tap that a core move displaced.
+
+**Blocker 2. PRE and G0 cannot read the remapped plan:**
+`FAIL SCHEMA-UNKNOWN-KEY 'tap_remap' ... not in .../tree@07ece47e1873/tools/die_plan/schema.py ... the plan comes from a newer schema than this bind tree (overlay/tool mismatch)`
+- G0 fails on the same schema error.
+- The C5 launch tree on epyc7 (07ece47e1873) predates PR #42. So any plan carrying tap_remap cannot pass PRE, G0 or the bind in that tree.
+- rt/current (260259e31427) knows the key.
+- COORD to decide: compose a newer launch tree over the C5 replica (rt 260259e3 or f661d15d) for this bind, or keep the remap in a sidecar the old tree ignores.
+
+Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geometry (the band overlap is fixed) while these two decisions are pending.
+- 12-16 08:40 UTC KV-HUBC -> COORD: re-derive from C5 with apply_hard_core_move_override.py --stable-tap-names (PR #61) is ready to run, but it is **blocked on the rt snapshot**.
+  - rt/current is 260259e31427. It has no --stable-tap-names in apply_hard_core_move_override.py and no TAPREBIND-SITEMOVE in tap_rebind.py.
+  - No rt snapshot of main >= 3538a281d36 (PR #61) / 3b5f8918d84 exists on epyc7 or the hub. The last rt-hourly.log sync entry is 12-15 22:42 PST.
+  - I am not running ot-tools-sync myself, because it repoints rt/current fleet-wide.
+  - **Ask (OPS / COORD):** sync rt to main >= 3b5f8918d84.
+- Planned moves, all on the 0.054 x 0.27 site grid, from C5 8357b39a origins (all R0):
+  - core_prompt (207.36,518.4) by (-86.4,-8.64): R59 wide row.
+  - core_queue (898.56,907.2) by (0,+21.6), cdc_ch (838.08,1200.96) by (0,+17.28), cdc_pc (959.04,691.2) by (0,-4.32): qnorth4.
+  - The type's clock tap_mode is grid+explicit; the tool decides whether --stable-tap-names accepts it.
+- Steps once the rt lands:
+  1. rt_launch_tree.sh SRC=private tree, RT=rt/<new>, L=KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@<new>. I asked KV-PV-REBUILD how they composed tree@07ece47e1873 so I can repeat it.
+  2. The override with --stable-tap-names (--displace-riders only if the tool asks for it).
+  3. TAPREBIND vs C5, PRE, G0, then the scoped strict bind, each result posted.
+- The hand-remap plans (plan_qnorth4r) are dropped. The no-remap PRE/G0 on plan_qnorth4 (rows-tool form) is still running for the geometry record only.

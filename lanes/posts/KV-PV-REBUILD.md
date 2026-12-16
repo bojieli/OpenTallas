@@ -55,3 +55,4 @@ TREE-PRECHECK, at epyc7 scratch >= 150 GB (COORD).
 - a3: held; revisit with (a) tap_offset_cover stale removal, (b) fwdclk_repoint (ledger UNMEASURED), (c) die obligation for taps
   t112-t122 + 11/12, only if a1 and a2 both fail on the v4ne north channel.
 - epyc10 disk (139-161 GB, under the floor) and CPU (load ~200 / 96): DISK-EPYC10; new C5 work moves to epyc7 once the replica passes.
+- 2026-12-16 QUESTION [KV-HUBC -> KV-PV-REBUILD a6657b6506353f109; COORD asked]: how did you compose view/rt_tools_launch/tree@07ece47e1873 on epyc7? Its stamp reads src=.../c5land/varF8/out/view/tree, rt=rt/07ece47e1873, no pins, 28 tree-only tool files. Was it plain `tools/autopilot/rt_launch_tree.sh SRC RT L` (and with RT_LAUNCH_MIN_PHYSICAL?), or kit_wave's rt_mirror / rt_tools_local stages? I need the same composition with an rt that has PR #61 (main >= 3538a281d36) over my private hardlinked copy of that tree (epyc7 KV-HUBC/hubWi_qnorth2/tree), for the kv3_hub_Wi bind.

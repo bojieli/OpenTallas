@@ -249,3 +249,27 @@
   After merge: build the v1e plan, run the tap_rebind gate (expect site moves listed, 0 FAIL), schema, then hand over to KV-PV-REBUILD as P7 on epyc7.
   v2ne arm (a): past gen. kit_m9_cap_check ok (MAX_ROUTING_LAYER M9, stack13); grant record has the M9 extra grant (6574 tracks). gen_lint running on epyc7.
   v5n: waits for the P6 bind on epyc7.
+- 2026-12-16 08:45 UTC KV-PV2NE: v5n LAUNCHED; v1e P7 plan BUILT, gated, handed to KV-PV-REBUILD
+  v5n (C5 + station move, P6 bind):
+    - private-spec --plan KV-PV-REBUILD/plan_P6_c5_v5n_stations/plan_row_KV-AREA-C5.v5n_stations.json (ef740e0f) --bind-out bind_P6_c5_v5n_stations/out --tree C5 view/tree --rt 07ece47e1873 --host epyc7, plus the OT_GEN_STACK13 / STACK13_MAX=M9 / DIE_BAYS --ab flags.
+    - Spec: private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v5n_1216002645. Unit: runitem-kv3_pv_v5n-9b9d29ca.
+    - epyc7 at launch: 656 GB mem, 256 GB scratch.
+    - The strap trim goes on the kit once routed geometry exists.
+  v1e P7 plan (PR #61 merged as main 3538a281d360):
+    - File: epyc7:/srv/opentallas-scratch2/claude/KV-PV2NE/plan_P7_c5_v1e_cland/plan_row_KV-AREA-C5.v1e_cland.json, sha256 6f26705b91135f5c, receipt beside it, 333 sibling links.
+    - Built with: --move cl_i_slg_E_N_rsp_d1=0,302.4 --displace-riders 0.54,0 --max-unmodeled-shift-um 40 --stable-tap-names.
+    - BEFORE cland (25.92, 17.28)-(69.55, 235.01) -> AFTER (25.92, 319.68)-(69.55, 537.41). 22 riders displaced to x 70.1-70.6 (collector relays, 3 mirrored reset sites, 4 relay sites shifted 33-38 um, 2 branch stages, 3 station regs).
+    - RESET REACH:
+      - max touching hop 363.96 um (< 405);
+      - collector_reach.type_findings: no new or grown finding;
+      - the cland's S-face bus hop goes ~17 -> ~320 um (stage-2 timing only).
+    - GATES:
+      - tap_rebind check vs C5: rc 0, rebound 0, vanished 0, remapped 0. Only 2 LIST TAPREBIND-SITEMOVE lines: clk_t32 / clk_t41 (25.44, y) -> (78.36, y), 52.92 um, a die clock obligation.
+      - schema validate: PASS, 0 errors.
+      - Diff vs C5: only kv3_pv_v1e changed (clock, hard_cores, internal_stations, relay_sites, reset).
+      - Outline 2160 x 1520.64, buses, ports, lanes and partitions are equal to C5.
+    - Taps: frozen as tap_mode explicit, tap_recipe density, tap_max_sinks kept.
+    - Handed to KV-PV-REBUILD for the full strict bind P7 on epyc7. The v1e kit launches on epyc7 after the bind.
+  Housekeeping: a stray sibling-symlink dir I created at KV-PV-REBUILD/plan_P7_c5_v1e_cland (moved to my own dir). ot-delete skipped it (< 15 min old); I will delete it after the window.
+  COORD doc nit noted for a later PR: --max-hop-um help says "every hop", but the collector check uses the fixed 405 rule.
+  v2ne arm (a): running on epyc7 (gen_lint passed gen; watcher waiting for place).
