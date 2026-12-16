@@ -171565,3 +171565,4 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
 - 2026-12-16 03:04 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_running' with no hold naming it
 - OPS-LANE 03:05 PST trend: intel3 scratch2 44094 MB.
 - 2026-12-16 03:05 PST HOST-REPORT 2026-12-16 03:05 | tolera L34.65/112 units0 free120G | loved- L87.36/96 units35 free245G | outgoi L82.15/96 units27 free27G | renewe L153.82/96 units49 free165G | civil- L58.41/96 units31 free87G | mighty L31.94/96 units19 free157G | exact- L10.34/96 units9 free179G | helped L363.18/112 units89 free44G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- OPS-LANE 03:05 PST trend: epyc10 scratch2 119879 MB (floor 50 GB), epyc14 scratch2 182967 MB (floor 150 GB).
