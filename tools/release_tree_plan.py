@@ -999,7 +999,7 @@ def prov(p, d, load):
     return {}
 '''
 SCAN_PY = r'''
-import json, os, sys, time
+import json, os, stat as _stat, sys, time
 ''' + PROV_PY + inspect.getsource(merged_drc_gate.mgd_hard_macros) + inspect.getsource(merged_drc_gate.mgd_needed) + r'''
 out = []
 walk_rc, seen, read_rc, cand = None, set(), 0, []
@@ -1033,6 +1033,14 @@ for p in _paths:
         if (st.st_dev, st.st_ino, os.path.basename(p)) in seen: continue
         seen.add((st.st_dev, st.st_ino, os.path.basename(p)))
         f = os.stat(p)
+        # SIGNED-INGEST 12-16: NEVER OPEN A NON-REGULAR FILE.  open() on a FIFO blocks for ever waiting for a
+        # writer (wchan wait_for_partner), and no time budget can cut it: the read deadline is tested between
+        # iterations and the process never returns from the call.  Measured on epyc10: walk 369 s and complete,
+        # then the read blocked 1839 s on a FIFO named signoff.json with 1.27 s of CPU and 0 bytes of output,
+        # which is why four scans in a row died at exactly their budget (1080, 1080, 1080, 1560 s).  `find
+        # -size -8M` cannot filter it because find reports size 0 for a FIFO.  os.stat is already called here
+        # and, unlike open, never blocks, so the mode test is free.
+        if not _stat.S_ISREG(f.st_mode): continue
         if f.st_size > 8 << 20: continue
         cand.append((f.st_mtime, p))
     except Exception: continue
@@ -1053,7 +1061,11 @@ for _i, (_mt, p) in enumerate(cand):
     if mgd_needed(d):   # OWNER 11-30: a new block with hard-core macros counts only with a full merged-layout DRC PASS
         import hashlib
         r['mgd_need'] = hashlib.sha256(open(p, 'rb').read()).hexdigest()
-    r.update(prov(p, d, lambda f: json.load(open(f))))
+    # SIGNED-INGEST 12-16: prov() probes PROVENANCE.json / AUTOPILOT.json up to six levels up and
+    # resign() loads a named lec.json, so those opens need the same non-regular guard.  os.path.isfile
+    # is True only for a regular file, follows symlinks, and never blocks; prov() and resign() both
+    # already treat a non-dict / None result as 'no provenance here'.
+    r.update(prov(p, d, lambda f: json.load(open(f)) if os.path.isfile(f) else None))
     # SIGNOFF-SPRINT-19 11-01: an INTERNAL_CORE face_guard (endpoint census, signoff 9242a82) names no pins file, so the
     # record was never pin-fetched ('pins not readable', HEAD kp4_dchn e13a).  Key it on <record>/../pins.json: the
     # fetch reads the routed DEF of the PROVENANCE routed_db first anyway, then the kit pins / signed LEF as before.
