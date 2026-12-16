@@ -165149,3 +165149,9 @@ Only OT_LAYER_PROBE=1 works for such kits. Worth fixing (test each path separate
 NEXT: both arms report their first global-route overflow line in ~6-8 h (synth -> floorplan ->
 place -> CTS -> GRT; the base run took 7.5 h). First to overflow < 1000 wins and releases the
 ~8 retired dsdv_slice siblings. I will report each arm's real number as it lands.
+- OPS-LANE 18:28 PST trend: epyc10 scratch2 327619 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
+### 02:35 UTC COORDINATION NOTE
+Sibling lane S81-DSDV-RESEAT-R5 launched mus_b1 + mus_b2 on epyc9 at ~02:25-02:30 UTC (after my checks, which
+found no live mus process anywhere). Those are the station-RESEAT lever (routecut remedy 2: re-seat the
+stations over the macro). No duplication: 4 arms now race mus on 3 distinct levers --
+m11 = layer budget (epyc13), wide = bank-street geometry (epyc10), b1/b2 = station reseat (epyc9).
