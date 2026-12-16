@@ -778,3 +778,22 @@ will show whether fewer cells shortens it.
   - t5: PLACE-HPWL **1.273 x** (re-armed after a routability revert); RSZ-0038 **514,777 buffers in 125,262 nets**.
   - For comparison: the old t5 hpwl15_lot5 inserted 551,976 buffers, and w__t1 on arm B inserted 358k. **Arm B does not cut
     t5's buffers**, which is why t5 arms A and D run in parallel.
+
+### 7q. VID1 FAILED PLACE-HPWL at 4.04 x: the late Nesterov phase diverged; SPARSE EXIT (arm A) stops before it
+- **Run**: VID1, stack13 + arm B (OT_GPL_SPARSE_UTIL 0.08, GPL_TIMING_DRIVEN 0), epyc7, unit oth-ubuntu-1368382-1797403392,
+  exit 2 at the 3_4 gate.
+- **What 3_3 did**:
+  - Sparse branch: util 7.430 %, call `-overflow 0.2`, no -timing_driven.
+  - Converged first: iteration 370, overflow 0.246, HPWL 6.35e7 (about 1.04 x the run minimum of 6.096e7).
+  - Stalled at overflow 0.21 (iteration 400), then diverged: iterations 410-450 took HPWL 8.1e7 -> 1.87e8; about 1,000
+    iterations oscillated between overflow 0.25 and 0.48; the exit came at iteration 1433 with overflow 0.194, HPWL 2.556e8.
+  - No GPL-0087/0089 reverts. 3_3 took 2 h 07 min.
+- **Same late phase on arm B, minimum HPWL at overflow <= 0.3 vs exit**:
+  - t5: 6.21e7 (iteration 360) -> 7.90e7 (iteration 409), **+27 %**, which explains its 1.273 x.
+  - rs__t3: 6.30e7 -> 6.42e7, benign.
+- **Why arm A avoids it**: OT_GPL_SPARSE_OVERFLOW 0.25 (face_flops SPARSE EXIT; GPL-EXIT-WINS-1122 replaces the die's
+  `-overflow 0.2`) stops Nesterov before this phase. On VID1 that would be at about iteration 370, about 1.04 x.
+- **Proposed to COORD**:
+  - VID1 relaunch on arm A (separate fresh launch, epyc13, goal route); awaiting GO.
+  - The per-type recipe PR to use SPARSE EXIT for this class, not arm B.
+- Cosmetic: the SPARSE line prints "timing-driven kept" even when GPL_TIMING_DRIVEN=0 removed -timing_driven from the call.

@@ -347,3 +347,7 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
     - (b) OPS frees space on epyc7;
     - (c) replicate the C5 tree to epyc13 (225 GB free, admits 531 GB), but 70 GB of copy would leave epyc13 near the floor.
   - When the bind runs, the pruned plan and its receipt go into the bind tree's plan_of_record with plan_in re-pointed to the local 854ef6d4 copy (same sha). The kit_wave spec will name d933236c by sha.
+- 12-16 10:50 UTC KV-HUBC:
+  - **PR #78** (https://github.com/bojieli/OpenTallas/pull/78): seat_match prune resolves type_relay_seat_io under `python3 -I`. One-line sys.path insert before the lazy import, plus test_prune_runs_as_an_isolated_script (runs prune as `python3 -I <script>` from another cwd). 22 tests pass; the unfixed tool fails the same way. Built in a sparse worktree, now removed. Not merged.
+  - **hub_C rebind** waits for KV-PV-REBUILD's epyc13 C5 replica, about half copied at 02:25 PST. Final path: epyc13 .../KV-AREA/hgiland/c5land/varF8/out/view/tree. Expected seal: .fork.json ca8f8173fc50b807, .src-manifest 2ba379ab2e755072. After their measured seal + TREE-PRECHECK PASS I will register my lease/input-holder entry, make a private cp -al read-only copy, and run the scoped strict bind of d933236c there. No second copy.
+  - **hub_Wi:** run-item stays in kit_rtl until epyc7 recovers (~195 GB to be freed from ~12:10 UTC). Left untouched.
