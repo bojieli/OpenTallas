@@ -166552,3 +166552,14 @@ measurement, not just by the outline-unchanged argument. My moved count agrees e
 No --write was re-run (the transform is not idempotent); --check and the scan are read-only, kit untouched.
 - 2026-12-15 19:36 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC-2 on epyc9 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 ### PLACE/FAIL WATCHER armed 2026-12-16 03:36 UTC (reports terminal states before grt)
+- OPS-LANE 19:37 PST epyc13 canary 256 MB dsync: 306.288670524 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 19:37 PST trend: intel3 scratch2 231181 MB.
+### 03:45 UTC  ARM B on macro_ride.py v3 (sha256 c20674c08c6c3beb) -- gate now self-evidencing
+v3 prints the bounds result unconditionally, so it no longer has to be re-derived by hand. Arm B --check (read-only):
+  BOUNDS: 197 moved record(s) checked against DIE_AREA 0 0 1512.0 1226.88; off-die 0; moved-from-face 0
+  VERIFY: records inside a macro they do not belong to: 0; new macro overlap/out-of-core: 0   (rc 0)
+This matches the hand-derived scan at 03:20 exactly, which is now redundant and kept only as the independent control.
+CLARIFYING THE 197, so no later comparison is misled: 197 is ARM B ONLY (26 macros moved, this kit).
+The x-street combined arm (S81-DSDV-XSTREET/mus.xw164) moves 37 macros and 882 records. The two arms share only the
+42434 PAIRED-record count, because they share kit lineage and file set; the MOVED counts differ and should.
+No --write was re-run on any version; v2 and v3 were --check only.
