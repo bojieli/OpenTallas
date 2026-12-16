@@ -971,8 +971,11 @@ def cong_features(work, decision=None, macros_path=None):
                     layers = {}
                 elif m:
                     layers[m[1]] = int(m[4])
-        # the detailed-route logs of the same run as the stop log (an absolute stop log may sit outside run/logs/asap7/*/base)
-        route_dir = os.path.dirname(stop_log) if stop_log and os.path.isabs(stop_log) else lg
+        # the detailed-route logs of the same run as the stop log (an absolute stop log may sit outside run/logs/asap7/*/base, or next to
+        # the reports: run/reports/<p>/<d>/<v> -> run/logs/<p>/<d>/<v>)
+        route_dir = lg
+        if stop_log and os.path.isabs(stop_log):
+            route_dir = os.path.dirname(stop_log).replace(os.sep + os.path.join("run", "reports") + os.sep, os.sep + os.path.join("run", "logs") + os.sep)
         for p in sorted(glob.glob(os.path.join(route_dir, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
             done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
             if done_:
@@ -986,7 +989,9 @@ def cong_features(work, decision=None, macros_path=None):
         text = "".join(_read_lines(report))
         f["bins"], f["hv"], f["markers"] = cong_markers(text)
         f["capped"] = f["markers"] >= REPORT_MARKER_CAP
-    for p in sorted(glob.glob(os.path.join(rp or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:
+    # pack_check of the same run as the report used (a report handed over by reclass_next_iteration.py may sit outside asap7/*/base)
+    pack_dir = os.path.dirname(report) if report and decision and decision.get("report") else rp
+    for p in sorted(glob.glob(os.path.join(pack_dir or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:
         try:
             f["pack"] = json.load(open(p))
         except (OSError, ValueError):

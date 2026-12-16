@@ -213,7 +213,7 @@ def test_classifier_error_writes_unlocated_and_exits_3(tmp_path):
     bad = tmp_path / "rules.py"
     bad.write_text(Path(RC.DEFAULT).read_text() + "\ndef cong_classify(f):\n    raise ValueError('odd input')\n")
     p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--rules", str(bad)], capture_output=True, text=True)
-    assert p.returncode == 3 and "classifier error" in p.stderr
+    assert p.returncode == 3 and "reclass error" in p.stderr
     assert json.loads((k / "NEXT_ITERATION.reclass.json").read_text())["now"]["cong_class"] == "UNLOCATED"
 
 
@@ -228,3 +228,73 @@ def test_cli_option_equals_form(tmp_path):
     k = kit(tmp_path)
     p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--out=-"], capture_output=True, text=True)
     assert p.returncode == 0 and json.loads(p.stdout)["now"]["cong_class"] == "H-STARVED" and not (k / "NEXT_ITERATION.reclass.json").exists()
+
+
+@pytest.mark.parametrize("tok", ["/OpenROAD-flow-scripts/flow/platforms/asap7/lef/fakeram_512x128.lef", "$(MACRO_LEFS)"])
+def test_platform_macro_lef_or_unresolved_variable_counts(tmp_path, tok):
+    k = kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export ADDITIONAL_LEFS += %s\n" % tok)
+    with pytest.raises(RC.ReclassInputError, match="macros unknown"):
+        RC.reclass(k, out_path="-")
+
+
+def test_unreadable_rules_or_record_writes_unlocated(tmp_path):
+    k = kit(tmp_path)
+    (k / "NEXT_ITERATION.reclass.json").write_text('{"now": {"cong_class": "H-STARVED"}}')
+    p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--rules", str(tmp_path / "missing.py")], capture_output=True, text=True)
+    assert p.returncode == 3 and json.loads((k / "NEXT_ITERATION.reclass.json").read_text())["now"]["cong_class"] == "UNLOCATED"
+    (k / "NEXT_ITERATION.json").write_text("{trunc")
+    with pytest.raises(RC.ReclassError):
+        RC.reclass(k)
+    assert json.loads((k / "NEXT_ITERATION.reclass.json").read_text())["now"]["cong_class"] == "UNLOCATED"
+
+
+def test_unwritable_out_keeps_the_refusal_reason(tmp_path):
+    k = kit(tmp_path, log=None)
+    p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--out", str(tmp_path / "nodir/x.json")], capture_output=True, text=True)
+    assert p.returncode == 2 and "GRT log not found" in p.stderr and "could not be written" in p.stderr
+
+
+def test_macro_lef_from_additional_lefs_gives_blocked_layers(tmp_path):
+    k = kit(tmp_path)
+    rows = add_macros(k, tsv=False)
+    (k / "lefs").mkdir()
+    (k / "macros/blk.lef").rename(k / "lefs/blk.lef")          # the LEF lives outside macros/, named in config.mk as /work/...
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export ADDITIONAL_LEFS = /work/lefs/blk.lef\n")
+    (tmp_path / "dumped.tsv").write_text(rows)
+    out = RC.reclass(k, macros=str(tmp_path / "dumped.tsv"), out_path="-")
+    assert out["now"]["cong_class"] == "OVER-MACRO" and "obstructs M1,M2,M3,M4,M5" in out["now"]["evidence"], out["now"]
+
+
+def test_macro_master_without_a_lef_refuses(tmp_path):
+    k = kit(tmp_path)
+    rows = add_macros(k)
+    (k / "review/macros.tsv").write_text(rows.replace("\tblk\t", "\tghost\t"))
+    with pytest.raises(RC.ReclassInputError, match="no LEF for macro masters ghost"):
+        RC.reclass(k, out_path="-")
+
+
+def test_newer_empty_report_is_not_used(tmp_path):
+    k = kit(tmp_path)
+    rp = k / "run/reports/asap7/dp_t29/base"
+    log = k / "run/logs/asap7/dp_t29/base/5_1_grt.log"
+    t = time.time()
+    os.utime(log, (t - 1000, t - 1000))
+    os.utime(rp / "congestion.rpt", (t - 1100, t - 1100))
+    (rp / "congestion-1.rpt").write_text("")                              # a later clock-only pass
+    out = RC.reclass(k, out_path="-")
+    assert out["inputs"]["report"].endswith("/congestion.rpt") and out["now"]["cong_class"] == "H-STARVED"
+
+
+def test_route_and_pack_features_follow_the_found_log_and_report(tmp_path):
+    R = RC.load_rules(RC.DEFAULT)
+    k = kit(tmp_path, log="5_1_grt.tmp.log", logdir="run/reports/asap7/dp_t29/v2")      # log only next to the v2 reports
+    (k / "run/logs/asap7/dp_t29/v2").mkdir(parents=True)
+    (k / "run/logs/asap7/dp_t29/v2/5_2_route.log").write_text("Completing 100% with 900000 violations\n")
+    base = k / "run/reports/asap7/dp_t29/base"
+    base.mkdir(parents=True)
+    (base / "pack_check_1.json").write_text('{"verdict": "PACKED"}')                    # another run's verdict
+    ni = json.loads((k / "NEXT_ITERATION.json").read_text())
+    dec, used = RC.resolve(k, ni, R)
+    f = R.cong_features(str(k), dec)
+    assert f["drt0"] == 900000 and "pack" not in f and used["report"].endswith("v2/congestion.rpt")
