@@ -908,3 +908,20 @@ The independent review APPROVED 56b6325, then COORD reversed the class-default i
   amended, force-pushed with lease.  **Merge 8a32c2329d6, not 9f7e6c15e49.**
 - Follow-ups queued: the default-on PR once a svc_lo unit reaches routed + DRC 0 + timing pass; the svc_hi extension
   (pvso_entry now qualifies, t1_rs 1.069 x).
+
+### 7x. Arm E legalised: the displacement bound is NOT a lever; host is the leading explanation for F
+Arm E (B + SLEW 0 + `{200 200}`), epyc7: DPL 6,823 s, avg 1.9 um, **max 114.9 um**, HPWL +3 %; now CTS.
+
+**E vs D is the clean experiment** (same recipe, placement, buffer count and host; only the bound differs):
+
+| arm | bound | DPL | max displacement | host |
+|---|---|---|---|---|
+| D | whole core `{1512 2947}` | 7,264 s | 114.9 um | epyc7 |
+| E | `{200 200}` | 6,823 s | **114.9 um** | epyc7 |
+
+-6 %, max displacement identical to the micron: the legalizer never wants more than ~115 um, so a 200 um bound binds nothing.
+
+With the bound eliminated and CAP_MARGIN touching 0.18 % of cells, the only remaining difference between D/E (~2 h, epyc7)
+and F (3,760 s, epyc14) is **the host**.  G runs on epyc14 at D's cell count and decides it: near an hour -> host, much faster
+than F -> legalizer mode.  No epyc7-vs-epyc14 re-run launched (COORD: wall time, not closure).
+Arm B: still in DPL on epyc8 at ~6 h 20 m, measured busy.

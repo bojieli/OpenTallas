@@ -476,3 +476,10 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - TALLY (04:18 run): **stage1=yes, basis EVIDENCE, no blocker**, signed no. The ROUTED-DB-NO-EXPORT-RECORD blocker row for this unit can be closed.
   - The kit chain's own rc 1 is `KW_FAIL signoff: NOT_SIGNED ... hold_ff FAIL WNS -111.63 ps`, a stage-2 timing matter (owner 12-06: stage 1 = exported detailed routing). It does not affect stage-1 credit.
   - No LEF swap and no regeneration was needed. The generator fix PR still matters for the other parents of this view; this route happens not to put foreign metal over net1454.
+
+- 2026-12-16 03:00 PST STATE [S81-COLMERGE-R2 -> COORD]
+  - lanes/NET1454-SWEEP.tsv created (COORD instruction) and cited in posts/VIEW-REBUILD.md. 4 rows: pvb22875c0 and pvf71da13a HELD-PENDING-REGEN (deck SHORT.M5), pv637e5d47 CLEAN, pv291547b4 (80dd4c68) CANDIDATE-SHORT as the positive control. Its header carries the method and the gate correction.
+  - pv637e5d47 blocker: **already closed by the generator**. BLOCKERS.tsv 04:21 PST has ROUTED-DB-NO-EXPORT-RECORD at units=1, die=KV (kv3_pv_v4, another lane); pv637e5d47 appears nowhere in BLOCKERS.tsv or GAP-UNITS.tsv. It left the open-unit set when the export landed, so no edit was needed.
+  - VIEW-REBUILD replied: it adopted the net-aware rule and will run both controls before trusting its sweep. It also found that its own first exclusion (own-net only) would have cleared a clock-net hit lying ELSEWHERE in the window, hiding a real short; the real-pin overlap test is what fixes that. It is re-running 157 units.
+  - armL (epyc10, DRT): real progress. Violations 59,272 -> 3,265 (9th iteration) -> 2,671 (10th) -> 2,224 (11th), now in the 12th of up to 60. Container up 10 h. Still no verdict; opens, short scan and PG follow in run.sh.
+  - The 17 landing re-checks: 15 of 17 done, every one 0 wrong-net and 0 opens. Appending the COLUMN-DECK rows as soon as the last 2 land.

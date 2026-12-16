@@ -1,0 +1,20 @@
+# NET1454-SWEEP 2026-12-16 (S81-COLMERGE-R2, created on COORD instruction; cited from posts/VIEW-REBUILD.md).
+# Class: ot_s81_cfg7_seq_bfp carries a spurious second clk[0] M5 PORT (master-local RECT 4.464 29.365 15.96 30.899) over its
+# internal net net1454.  cfg7_demote.py strips it at kit generation, but the generated LEF has NO M5 OBS in its place, so a
+# parent route may put foreign metal over net1454 with no abstract to stop it (STACK-TOOLS 12-12, S81-NOMOVER 12-16).
+# The rebuilt counted view epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp (LEF sha 020d5e143a7ad9d5)
+# DOES carry that M5 OBS.  A generator fix PR is in progress (VIEW-REBUILD).
+# METHOD, both steps required (epyc7 /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/):
+#   1. net1454_check.py  -- every parent M5 shape (wire, via box, special wire, DEF RECT patch) inside the window, per instance.
+#   2. net1454_refine.py -- NET-AWARE judgement.  The window CONTAINS the real clk[0] pin (master-local M5 15.108 30 15.156 30.48),
+#      so a correct clock connection is a hit in every routed parent: step 1 alone flags 100% of units.  A hit is the intended
+#      connection only when its net IS that instance's own clk[0] net AND it lies on the placed real-pin rect; anything else in
+#      the window is a candidate short.  Controls: 80dd4c68 keeps rd_out[4]/rd_out[5] as candidate shorts (positive);
+#      pv637e5d47 clears (negative).
+# A CLEAN verdict says only that THIS route puts no foreign metal over net1454.  The LEF gap remains until the generator fix lands.
+# status: CANDIDATE-SHORT (window hit on a foreign net, not confirmed against core GDS) | CONFIRMED-SHORT | CLEAN | HELD-PENDING-REGEN
+unit	odb_sha256	source_run	evidence	status	note
+col_h9_r0_p5__t1__pvb22875c0	91398b3a0b23	epyc9 merged-deck run 2026-12-16, S81-COLMERGE-R2 batch; record MERGED-DRC-2/mdrc9/out/drc/s81__col_h9_r0_p5__t1__pvb22875c0__91398b3a/record.json	deck FAIL 36 markers incl SHORT.M5 2; landing re-check on rt/current port_metal.v2 clean, 0 wrong-net 0 opens	HELD-PENDING-REGEN	SHORT.M5 is not a spacing/width/enclosure class, so it cannot be a stage-1 mark per routed_tier.DECK_MARK_CLASS; held. net1454_refine not yet run on this ODB.
+col_h9_r0_p5__t1__pvf71da13a	2378a1d667a5	epyc9 merged-deck run 2026-12-16, S81-COLMERGE-R2 batch; record MERGED-DRC-2/mdrc9/out/drc/s81__col_h9_r0_p5__t1__pvf71da13a__2378a1d6/record.json	deck FAIL 27 markers incl SHORT.M5 1, SHORT.V4 1, M4.S.3 4; landing re-check clean, 0 wrong-net 0 opens	HELD-PENDING-REGEN	as above; regenerate with the rebuilt view LEF 020d5e14 or after the generator fix, then re-run the deck.
+col_h9_r1__t1__cl49d7a23e__pv637e5d47	e4001e521fd7	epyc7 kw43-wave kit COL-FP col_h9_r1__t1__cl49d7a23e__pv637e5d47_1215215214, S81-COLMERGE-R2 reroute 2026-12-16	net1454_check 1 hit; net1454_refine: intended clk[0] connection, net u_bound_u_u_s8_clk_0__cbp1_tree on its own clk[0] pin; router DRC 0, short scan 0, PG PASS	CLEAN	exported, INDEX RTX-FULL-AGI-META; stage1=yes at the 04:18 tally. Negative control for the refine step.
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	80dd4c68dd83	epyc7 merged-deck first-run batch 2026-12-15, FLEET-OPS-R5 MDRC-COLUMN-FIRSTRUN-1214	net1454_check 8 hits; refine keeps rd_out[5] x4 and rd_out[4] x3 as candidate shorts and clears clk_0__cb2_tree; the merged-deck FAIL names a real SHORT.M5 over net1454	CANDIDATE-SHORT	POSITIVE CONTROL for the method. Classified E (electrical) by S81-COLMERGE-R2 12-15; stays held.

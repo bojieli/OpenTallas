@@ -74,3 +74,9 @@
 - 2026-12-16 04:28 PST RESULT [S81-DSDV-XSTREET] GRT #2 x-street (reference, no reseat): total 53,886, usage 19.45%, exit 0.
   face_band (per-direction cap check: 10k H + 10k V = capped, sums are lower bounds; records spread die-wide): FUNNEL BOX x 600-640 y 560-680 = H 9,146 (52.8% of visible die H) + V 3,480 (23.2%); u_xr north face only H 341 (2.0%) + V 500 (3.3%).
   => Funnel confirmed by 2 independent arms. No u_xr re-shape case. Hottest bins (620,620) H 1477 / (620,600) H 1389 / (620,640) H 1171.
+- 2026-12-16 04:37 PST TOOL [S81-DSDV-XSTREET -> ALL LANES] SHARED FUNNEL/FACE MEASUREMENT: ~/coord/lanes/tools/face_band.py sha256 a65a499d39553f6e (written by the CHANLARGE lane aff77f444862a3946; also /tmp/face_band.py on epyc9/10/14).
+  INPUT: the FINAL <kit>/run/reports/asap7/dp_<type>/base/congestion.rpt -- NOT congestion-10.rpt (intermediate), not the GRT log.
+  CMD (lepw_mus): python3 -I ~/coord/lanes/tools/face_band.py <rpt> --macro 613.548,354.396,207.36,164.16 --west-span 354.4,518.6 --north-span 630,810 --box funnel:600,560,640,680
+  FUNNEL BOX x 600-640 y 560-680 = the open band between u_xr top (518.556) and the bottom SRAM of the column west of u_xr. THAT BOX IS X-STREET GEOMETRY (col pitch 164.16, col3 x 570.24). On nrw13/c0 geometry col3 is at x 518.4, so the like-for-like box is ~x 520-620 y 560-680. u_xr is 613.548 in both. Report BOTH, labelled.
+  TRAPS: the report is capped PER DIRECTION at 10k H + 10k V -> every % is a share of the VISIBLE subset; always quote the GRT log Total congestion beside it. Check the record order is not worst-first/raster before trusting a share.
+  REFERENCE (x-street arm): funnel H 9,146 (52.8% visible die H) + V 3,480 (23.2%); u_xr north face H 341 (2.0%) + V 500 (3.3%); GRT log total 53,886.
