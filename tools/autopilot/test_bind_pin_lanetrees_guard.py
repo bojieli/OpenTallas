@@ -17,7 +17,7 @@ import kit_wave as KW  # noqa: E402
 GAP = "bind.py: reset_port_relays.apply_lane_trees"
 RPR_OLD = "class PortRelayError(Exception):\n    pass\n\ndef apply(text, rows):\n    return text, {}\n"
 RPR_NEW = RPR_OLD + "\ndef apply_lane_trees(text, rows):\n    return text, {}\n"
-BIND_NEW = ("def emit(t, f):\n    lane_trees = t.get('reset', {}).get('lane_trees')\n    if lane_trees:\n        import reset_port_relays\n"
+BIND_NEW = ('def emit(t, f):\n    lane_trees = t.get("reset", {}).get("lane_trees")\n    if lane_trees:\n        import reset_port_relays\n'
             "        reset_port_relays.apply_lane_trees(f, lane_trees)\n    import reset_port_relays\n    reset_port_relays.apply(f, [])\n")
 BIND_OLD = "def emit(t, f):\n    import reset_port_relays\n    reset_port_relays.apply(f, [])\n"
 
@@ -102,10 +102,14 @@ def test_bind_rt_follow_reads_the_die_plan(tmp_path, monkeypatch):
     p = plan(tmp_path, {"t": {"reset": {}}})
     cfg = {"dies": {"s81": {"plan": p, "gen_host": "epyc8", "kit_rtl": {"mode": "bind", "bind_out": "/b"}}}}
     monkeypatch.setattr(KW, "load_bind_stamp", lambda c, d, b: stamp)
+    asked = []
+    monkeypatch.setattr(KW.HH, "run", lambda argv, **kw: asked.append(argv[-2]) or SimpleNamespace(
+        returncode=0 if "lane_trees" in Path(argv[-1].split()[-1]).read_text() else 1, stdout="", stderr=""))   # the gen host copy = the local one
     monkeypatch.setattr(KW, "rt_fit_for_stamp", lambda st, root, cur: (old, "ac15acf1d7e8"))
     KW.BIND_RT_FIT.clear()
     f = KW.bind_rt_follow(cfg, "s81", {"tools_rt": new, "tools_sha": "ffee479587ad"})
     assert f["tools_rt"] == new and f["gen_pins"]["sha"] == "ac15acf1d7e8" and f["gen_pins"]["waived_gaps"] == [GAP]
+    assert asked == ["epyc8"]                                                                       # the gen host copy was asked too
     KW.BIND_RT_FIT.clear()
     KW.PLAN_KEY_MEMO.clear()
     (tmp_path / "x").mkdir()
@@ -132,3 +136,56 @@ def test_spec_plan_path():
 def test_shell_probe_matches_python(tmp_path):
     p = plan(tmp_path, {"t": {"reset": {"lane_trees": []}}})
     assert subprocess.run(["bash", "-c", "grep -qF '\"lane_trees\"' " + p]).returncode == 0
+
+
+def test_a_hub_copy_and_a_gen_host_copy_must_both_lack_the_key(tmp_path, monkeypatch):
+    new, old, stamp = rts(tmp_path)
+    p = plan(tmp_path, {"t": {}})                                        # the hub copy: no lane_trees
+    monkeypatch.setattr(KW.HH, "run", lambda argv, **kw: SimpleNamespace(returncode=0, stdout="", stderr=""))   # gen host copy: has them
+    assert KW.plan_lacks_key(p, "lane_trees", ["epyc8"]) is False
+    assert KW.bind_pins(stamp, new, old, "x", plan=p, hosts=["epyc8"]) is None
+
+
+def test_unread_is_not_memoized_and_a_rewrite_is_read_again(tmp_path):
+    import os
+    later = str(tmp_path / "later.json")
+    assert KW.plan_lacks_key(later, "lane_trees") is None
+    Path(later).write_text('{"t": {}}')
+    assert KW.plan_lacks_key(later, "lane_trees") is True
+    Path(later).write_text('{"t": {"reset": {"lane_trees": [1]}}}')
+    os.utime(later, ns=(1, 1))
+    assert KW.plan_lacks_key(later, "lane_trees") is False
+
+
+@pytest.mark.parametrize("bind", [
+    BIND_NEW + "\ndef other(t, f):\n    import reset_port_relays\n    reset_port_relays.apply_lane_trees(f, [])\n",      # an unguarded call
+    BIND_NEW.replace('t.get("reset", {}).get("lane_trees")', 'sidecar.get("lane_trees")'),                          # another source
+    BIND_NEW.replace("        reset_port_relays.apply_lane_trees(f, lane_trees)\n",
+                     "        pass\n    reset_port_relays.apply_lane_trees(f, lane_trees)\n")])                     # outside the block
+def test_the_waiver_needs_the_guard_in_the_new_rt(tmp_path, bind):
+    new = rt(tmp_path / "new", RPR_NEW, bind)
+    old = rt(tmp_path / "old", RPR_OLD, BIND_OLD)
+    stamp = {"generators": KW.rt_generator_hashes(old)}
+    assert not KW.bind_guard_holds(new)
+    assert KW.bind_pins(stamp, new, old, "x", plan=plan(tmp_path, {"t": {}})) is None
+
+
+def test_the_real_bind_py_shape_passes_the_guard_check():
+    assert KW.bind_guard_holds(Path(KW.__file__).resolve().parents[2])
+
+
+def test_the_waiver_is_reproved_on_the_gen_host_before_any_gen_step():
+    src = Path(KW.__file__).read_text()
+    i = src.index('    _wv = sorted({PIN_GAP_GUARDS[g] for g in ((sp.get("gen_pins") or {}).get("waived_gaps") or ()) if g in PIN_GAP_GUARDS})')
+    assert src.index('    tsrc = sp_launch_path(sp) if sp.get("tools_rt") else src') < i
+    assert 'return fail("pin", f"KW_BIND_PIN_WAIVER_INVALID' in src[i:i + 2500]
+    assert i < src.index('rc, txt = run("gen", otrun(sp["gen_mem_gb"], 2, W, gen, gh, action="gen"))', i)
+    assert i < src.index('run("kit_topology"', i)
+
+
+def test_private_spec_and_tree_and_publish_read_the_kit_plan():
+    src = Path(KW.__file__).read_text()
+    assert '_pkw = {"plan": os.path.abspath(plan)} if plan else rt_plan_kw(cfg, die, sp)' in src
+    assert "plan=(plans[0] if plans else None)" in src
+    pg = (Path(KW.__file__).parent / "publish_gate.py").read_text()
+    assert "KW.rt_tools_fields(cfg, die, **KW.rt_plan_kw(cfg, die, sp))" in pg

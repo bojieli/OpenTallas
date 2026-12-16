@@ -10329,7 +10329,7 @@ def bind_pins(stamp, new_rt, bind_rt, bind_sha="", plan=None, hosts=()):
     have = rt_generator_hashes(bind_rt)
     if any(have.get(n) != old[n] for n in want):
         return None
-    miss, waived = guarded_gaps(pin_api_gaps(new_rt, bind_rt, want), plan, hosts)
+    miss, waived = guarded_gaps(pin_api_gaps(new_rt, bind_rt, want), plan, hosts, new_rt=new_rt)
     if miss:
         bind_pin_skew_note(miss)
         return None
@@ -10497,39 +10497,84 @@ PLAN_KEY_MEMO = {}             # (plan, key) -> True (absent) / False (present) 
 
 def plan_lacks_key(plan, key, hosts=()):
     """True only when PLAN was read and '"KEY"' appears nowhere in it (raw text: no JSON parse of a 300 MB plan; any occurrence, at any depth,
-    counts as present).  Read locally, else with grep on the first of HOSTS that answers.  False = present, None = could not read."""
+    counts as present).  Every copy that can be read is asked: the local one (mmap) AND the one on the first of HOSTS that answers (grep -qF,
+    30 s); a same-path copy that differs between hub and gen host (plan-file fragmentation) can only make it False.  False = present in some
+    copy, None = no copy could be read (never memoized).  Memo key = (plan, key, local stat), so a plan rewritten in place is read again."""
     if not plan:
         return None
-    mk = (str(plan), key)
+    try:
+        stt = os.stat(plan)
+        lst = (stt.st_mtime_ns, stt.st_size)
+    except OSError:
+        lst = None
+    mk = (str(plan), key, lst)
     if mk in PLAN_KEY_MEMO:
         return PLAN_KEY_MEMO[mk]
     needle = f'"{key}"'
-    got = None
-    try:
-        import mmap
-        with open(plan, "rb") as fh:
-            with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-                got = mm.find(needle.encode()) < 0
-    except (OSError, ValueError):
-        for h in dict.fromkeys(x for x in hosts if x and x not in ("localhost", "-")):
-            try:
-                p = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h,
-                            f"grep -qF {shlex.quote(needle)} {shlex.quote(str(plan))}"], capture_output=True, text=True, timeout=120)
-            except (OSError, subprocess.SubprocessError):
-                continue
-            if p.returncode in (0, 1):
-                got = p.returncode == 1
-                break
-    PLAN_KEY_MEMO[mk] = got
+    answers = []
+    if lst is not None:
+        try:
+            import mmap
+            with open(plan, "rb") as fh:
+                if lst[1] == 0:
+                    answers.append(True)
+                else:
+                    with mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+                        answers.append(mm.find(needle.encode()) < 0)
+        except (OSError, ValueError):
+            pass
+    for h in dict.fromkeys(x for x in hosts if x and x not in ("localhost", "-")):
+        try:
+            p = HH.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=8", h,
+                        f"grep -qF {shlex.quote(needle)} {shlex.quote(str(plan))}"], capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if p.returncode in (0, 1):
+            answers.append(p.returncode == 1)
+            break
+    got = (all(answers) if answers else None)
+    if got is not None:
+        PLAN_KEY_MEMO[mk] = got
     return got
 
 
-def guarded_gaps(gaps, plan=None, hosts=()):
-    """-> (gaps still refusing, gaps waived) under PIN_GAP_GUARDS for this plan"""
+LANE_TREES_GUARD = re.compile(r'lane_trees = t\.get\("reset", \{\}\)\.get\("lane_trees"\)\n(\s+)if lane_trees:\n')
+
+
+def bind_guard_holds(new_rt):
+    """FORMG-GEN-PIN: the waiver of 'bind.py: reset_port_relays.apply_lane_trees' rests on rt/current's bind.py calling it ONLY inside
+    `lane_trees = t.get("reset", {}).get("lane_trees")` / `if lane_trees:`.  True when NEW_RT's bind.py still has exactly that shape: as many
+    guards as apply_lane_trees( calls, each call inside the block that follows a guard (deeper indent, before the block ends)."""
+    try:
+        src = (Path(new_rt) / "tools" / "die_plan" / "bind.py").read_text(errors="replace")
+    except OSError:
+        return False
+    calls = [m.start() for m in re.finditer(r"apply_lane_trees\(", _code_only(src))]
+    guards = list(LANE_TREES_GUARD.finditer(src))
+    if not calls or len(calls) != len(guards):
+        return False
+    for g in guards:
+        ind = len(g.group(1))
+        end = len(src)
+        for m in re.finditer(r"(?m)^([ \t]*)\S", src[g.end():]):
+            if len(m.group(1)) <= ind:
+                end = g.end() + m.start()
+                break
+        if not any(g.end() <= c < end for c in calls):
+            return False
+    return True
+
+
+def guarded_gaps(gaps, plan=None, hosts=(), new_rt=None):
+    """-> (gaps still refusing, gaps waived) under PIN_GAP_GUARDS for this plan; NEW_RT given: the guard must still hold in its bind.py"""
     keep, waived = [], []
     for g in gaps:
         k = PIN_GAP_GUARDS.get(g)
-        (waived if k and plan_lacks_key(plan, k, hosts) is True else keep).append(g)
+        ok = bool(k) and (new_rt is None or bind_guard_holds(new_rt)) and plan_lacks_key(plan, k, hosts) is True
+        (waived if ok else keep).append(g)
+    if waived:
+        print(f"KW_BIND_PIN_WAIVED {', '.join(waived)}: the plan {plan} names no {', '.join(sorted({PIN_GAP_GUARDS[g] for g in waived}))} "
+              "(the call is guarded by it); pin kept", flush=True)
     return keep, waived
 
 
@@ -10708,7 +10753,7 @@ def resolve_tree_inputs(cfg, die, item, sp, tree, host=None, bind_out=None, rt=N
         rec["rt_from"] = f"wave rt {str(sp.get('tools_sha') or '')[:12]} (fits the bind stamp)"
         return {"update": upd, "record": rec}
     hit = rt_for_stamp(stamp, rt_root)
-    pins = bind_pins(stamp, sp["tools_rt"], hit[0], hit[1], plan=upd.get("plan") or plan or spec_plan_path(sp) or None,
+    pins = bind_pins(stamp, sp["tools_rt"], hit[0], hit[1], plan=(plans[0] if plans else None),     # the TREE's plan (never the wave tree's)
                      hosts=[host, sp.get("gen_host")]) if hit else None
     if pins:                                             # BIND-PIN-1124: newest rt + the bind's own generator files
         upd["gen_pins"] = pins
@@ -10787,9 +10832,10 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         scoped_bind = bind_out or (kit_rtl.get("bind_out") if kit_rtl.get("mode") == "bind" else None)
         default_bind = (cfg["dies"][die].get("kit_rtl") or {}).get("bind_out")
         if not rt and not other_tree and scoped_bind and scoped_bind != default_bind:
-            sp.update(rt_tools_fields(cfg, die, bind_out=scoped_bind, **rt_plan_kw(cfg, die, sp)))
+            _pkw = {"plan": os.path.abspath(plan)} if plan else rt_plan_kw(cfg, die, sp)    # FORMG-GEN-PIN: the plan this kit will run
+            sp.update(rt_tools_fields(cfg, die, bind_out=scoped_bind, **_pkw))
         else:
-            sp.update(rt_tools_fields(cfg, die, **rt_plan_kw(cfg, die, sp)))
+            sp.update(rt_tools_fields(cfg, die, **({"plan": os.path.abspath(plan)} if plan else rt_plan_kw(cfg, die, sp))))
     ti = None
     if other_tree:                                       # FLOW-PRIVSPEC-R1 (item 7a): plan / bind / rt of --tree come from the tree, not the live wave
         ti = resolve_tree_inputs(cfg, die, item, sp, tree, host=host, bind_out=bind_out, rt=rt, plan=plan, probe=probe, rt_root=rt_root, fork_of=fork_of)
@@ -13955,6 +14001,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     # die tree.  Design roots (--rtl-root, --src-tree, the kit-RTL closure source, the manifest) stay on the die tree src.
     tsrc = sp_launch_path(sp) if sp.get("tools_rt") else src
     gh = [G]
+    _wv = sorted({PIN_GAP_GUARDS[g] for g in ((sp.get("gen_pins") or {}).get("waived_gaps") or ()) if g in PIN_GAP_GUARDS})
+    if _wv:
+        # FORMG-GEN-PIN 12-16: a pin kept by a guarded-gap waiver is re-proved on the GEN host, on the plan (and type overlay) this attempt
+        # reads, before any bind / kit-RTL / gen step: whichever plan the scheduler read (wave plan, item plan, an arm sibling's), the
+        # waiver stands only if these copies never name the guarding key.  Otherwise the attempt stops here, never with a half-pinned tool set.
+        _wf = [x for x in (plan if str(plan).startswith("/") else os.path.join(src, str(plan)), sp.get("type_overlay")) if x]
+        _wc = "; ".join(f"grep -qF {q(chr(34) + k + chr(34))} {q(f)}; echo PIN_WAIVER {k} $?" for k in _wv for f in _wf)
+        _rc, _wt = run("pin_waiver_check", remote(_wc), idempotent=True)
+        _bad = [ln for ln in (_wt or "").splitlines() if ln.startswith("PIN_WAIVER ") and not ln.endswith(" 1")]
+        if _rc or _bad or len([ln for ln in (_wt or "").splitlines() if ln.startswith("PIN_WAIVER ")]) != len(_wv) * len(_wf):
+            return fail("pin", f"KW_BIND_PIN_WAIVER_INVALID: the pin {sp['gen_pins'].get('sha')} was kept by waiving "
+                               f"{', '.join(sp['gen_pins']['waived_gaps'])}, but on {G} {', '.join(_wf)} name(s) {', '.join(_wv)} or could not be read "
+                               f"({'; '.join(_bad) or 'rc ' + str(_rc)}): drop the pin (whole bind rt) or rebind on rt {sp.get('tools_sha')}")
     if sp.get("future_lec"):                             # KW-FIX-44 11-10: before any queue wait, not at lec_tools_copy
         why = ensure_future_lec(out, sp["future_lec"])
         if why:
