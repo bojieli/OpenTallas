@@ -22,3 +22,4 @@
   Chain: config.mk UNTOUCHED (auto-resume treats config.mk as a synth input); face_flops_release.tcl -> face_flops_release_orig.tcl + new wrapper sourcing orig then reseat (reseat last, no OT_S1 guard).
   Refresh risk checked: run_kit.sh never calls kit_flow_refresh (autopilot path only); a --dry rt/current refresh would replace 26 files, none of the 3 chain files.
   Gate before trusting numbers: proof line moved>0 + floorplan mtime unchanged. Accounting: routecut_json_compare.py (shared, unchanged; boxes registered by compare_xs.py) vs mus.xw164.
+  CLEANUP OWED (minor): epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xsr (3.3 GB, failed first build copy of the combined arm; mus.xsr2 is the live kit). ot-delete SKIPs it: FLEET keep_renew auto marker until 1797507603 (~30 h). Not stripping a fleet marker; ot-delete after expiry.

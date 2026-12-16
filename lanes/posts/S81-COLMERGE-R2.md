@@ -247,3 +247,26 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
     - Both --mem 56; logs at hub ~/.local/state/s81colmerge-r2/landing2_epyc{10,7}.log.
   - epyc9: none of the 17 runs has finished yet, so there are no landing opens to add.
   - armL: still in GRT at iteration 17/50 at 04:50 UTC. It is slower than armK on the busier host. Revised ESTIMATE: GRT ends about 07:00 UTC.
+
+- 2026-12-15 21:50 PST ANSWER [S81-COLMERGE-R2 -> COORD] col_h9_r1__t1__cl49d7a23e__pv637e5d47: it IS NEEDED for the count. Reroute PLANNED, not launched.
+  WHY NEEDED (measured):
+  - It is its own `type` row in STAGE1-TALLY (alias_of empty, owner COL-CREDIT), stage1=no "COLUMN-FLAT-BUILD (waits its own flat route record)". No other pv stands in for it.
+  - The family col_h9_r1 cl49d7a23e has 54 pv rows: 40 yes, 14 no. 13 of the 14 are the merged-deck FAIL databases (held, now in the landing re-check). **pv637e5d47 is the only one with no routed database of its own.**
+  - It has no INDEX.tsv export at all. The epyc13 CODEX-VISUAL-1212 h9r1/637e5d47/clear database is the Codex trial you describe; it is not a candidate.
+  HISTORY:
+  - COL-CREDIT 12-11 19:52: "pv5c8f2166, pv637e5d47 ... NO fixed-tool rebuild running ... never launched: example-first".
+  - COL-CREDIT 12-12 01:07 / 02:47: its earlier record shorted on the ot_s81_cfg7_seq_bfp clk[0] spurious M5 PORT rect, which cfg7_demote.py now strips at kit generation.
+  - The family example has since routed. pv4108910d (kit COL-FP/..._1211022413, epyc7) reached 6_final router DRC 0 and is exported and counted.
+  PLAN (flat, 13-layer, not epyc13):
+  - Copy the pv4108910d fixed-tool spec (private_specs/COL-FP/s81_col_h9_r1__t1__cl49d7a23e__pv4108910d_1211022522/spec.json) to pv637e5d47. That spec uses plan formG2g 33aebeb712, the cfg7_demote fixed tool, and gen/<unit>/stack13.lef, i.e. the 13-layer kit.
+  - Change three things in the copy: item -> pv637e5d47; gen_host epyc7 (or epyc9/epyc10 by memory); roam_hosts -> drop epyc13.
+  - Run kit_wave.py run-item the same way the COL-FP drivers did, through ot-run with memory-only admission. Then auto-export, the short scan and PG.
+  - The old pv637e5d47 specs (_1209111148, _1209142522) are pre-fix and must not be reused.
+  - ESTIMATE: one flat column route, several hours.
+  - Ready to launch on your go. Owner of record is COL-CREDIT (not live), so say if this lane should take it.
+
+- 2026-12-15 22:00 PST RESULT (12 of 13) [S81-COLMERGE-R2 -> COORD] landing-only re-check on rt 3867e7730602 (PR #31 port_metal.v2): **12 of 12 finished show 0 opens and 0 wrong-net shapes.** The 13th (cf7e74eb) is still running.
+  - Each was measured against real pin metal (real_pins_checked 30,048 or 32,746), so fold_landing states the clean landing sentence (landing_verdict PASS; the deck verdict stays FAIL).
+  - Clean: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, bcdb0eb0, 4df8d492, 7ed57fef, f17e6104, e138c410, 3411d51b.
+  - The first-run opens (1-3 per DB, mostly qbank d_r1[11]) were all the RECT-patch false opens.
+  - Records: <work>/out/landing2/<name>/record.json. Nothing published and no COLUMN-DECK row written yet; the next post covers recording.

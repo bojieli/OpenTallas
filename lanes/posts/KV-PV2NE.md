@@ -66,3 +66,28 @@
     - Note: C5 kv3_pv_v2ne is 2160 x 1520.64, so the arm (a) kit is the counted outline (no OUTLINE-OWED mark). It is a fresh build (gen, place, CTS). Its CTS tree is new, so the GRT-0229 column detector will be rerun on its 4_cts before GRT.
     - kit_m9_cap_check runs on the generated kit before place.
   Run 2 kit on epyc10 is untouched (FAIL_route kept).
+- 2026-12-16 06:40 UTC KV-PV2NE HOURLY ROWS (COORD push; read-only diagnosis, nothing launched)
+  (1) kv3_pv_v5n, DEAD-AFTER-GRT-FAIL-route, epyc8 KV-PVPC/sibF8e8/kv3_pv_v5n/work/gen/kv3_pv_v5n (2160 x 1520.64, M2-M9):
+    STOP: not a GRT stop. GRT finished: clock-first done in 6818 s, 5_1_grt.odb written, no OT_GRT_STOP, so no NEXT_ITERATION and nothing for cong_classify / #35 / #38 / #47 to re-judge. The run died inside DRT, iteration 10, with an empty FAIL_route; the log ends mid-iteration (12-14 05:43).
+    DRT history: 125889 -> 20222 -> 11264 -> 2191 -> 1750 -> 1550 -> 1447 -> 1419 -> 1417 -> 1415. Plateaued from iteration 7. This is DRT non-convergence (flow_resume DRT_NONCONV: iteration >= 8 and >= 500 violations), a design verdict.
+    MARKER CLASS (5_route_drc.rpt-5, 1550 markers):
+      - 1322 (85%) in one ~150 x 100 um window, x 550-700, y 750-850. That window sits on the N face of the join macro u_pv_u_g0_j (448.0,604.8)-(620.8,777.6).
+        - Types: Short M3 261, Short M2 221, EOL M4/M3, spacing M3/M5.
+        - Nets: u_ist_o_pvw__u_TNQN_N_rN_b_2 / _d#_# internal-station cells, plus placement buffers.
+      - Window probe on 5_1_grt.odb: 10172 cells, cell-area util only 0.10, but 3733 place# buffers, 1618 wire# repeaters, 1116 ist cells, 1068 LOCKED.
+      - So the pile-up is pin access and wiring at the join N face and the ist station, not cell density.
+      - PG: only 148 markers touch VSS/VDD. The KV-PV-STRAP class (M5 VSS Metal Spacing at the cland N/S edges, y ~1500 and y ~0-50) is about 60 of them. It is secondary: a strap trim alone leaves about 1350.
+    CHEAPEST ARM (proposal):
+      - (i) Strap trim for the ~60 edge markers, same as v6e/v8. Cheap, but alone it does not converge.
+      - (ii) The real fix is moving the ist station off the join N face. That is exactly what KV-PV5N's C5 overlay does (overlay_pv5n_stations.json, internal_stations 10, 11).
+        - KV-PV5N's run-item launched 04:18 UTC and died 04:21 at kit_topology: "KIT_TOPOLOGY_CONTEXT: selected topology differs from full native plan" (KV-PV5N/v5n_c5_ov1/spec/kit_topology.log).
+        - So v5n has a mover, but it is blocked on the overlay-vs-native-plan topology check. The cheapest unblock is in that tool or overlay, owned by KV-PV5N.
+      - (iii) If KV-PV5N is idle: copy the sibF8e8 kit to epyc7 and add a keepout band above the u_pv_u_g0_j N face (x 540-700, ~15 um). This needs a re-place, so it is a place-stage resume, not a cheap one.
+  (2) kv3_pv_v6, DEAD-AFTER-PLACE-SCRIPT-OR-TOOL-ERROR, epyc10 KV-LANE/pv6_dlyoff/kv3_pv_v6:
+    ERROR: cts.tcl, 6 "OT_TAP_GROUP_FIXED group has no sinks: u_pd3_i_astk_E_..._response_data_p_2" (pv6_place_make.log; OT_CLOCK_TAPS GROUPS 0 groups).
+    CAUSE: a KIT ISSUE, not a tool bug. config.mk lines 129-130 are hand-set:
+      OT_TAP_GROUP_RE = (u_pd3_..._p_2)_(?:51[2-9]|...|63[0-9])_pvg2_p3_67_sg0[/.]q
+      OT_TAP_GROUP_FIXED = ...p_2:clk_t109
+    In this netlist the registers are named ..._p_2_512_pvg2_p3_67_sg0.r[0] (".r", not ".q"; 352 + 160 such bits on pvg2_p3_67). The regex matches nothing, and clock_taps.tcl fails closed exactly as designed.
+    The kit also carries DO_NOT_COUNT ("Codex private canary, never export"). It is a hand-run make (run_pv6.sh), so even a fixed run could not count.
+    FIX: do not repair this canary. Launch v6 through kit_wave private-spec without the two canary knobs. If the fixed-tap group is still wanted, change [/.]q to [/.]r. No tool change is needed.
