@@ -1177,6 +1177,44 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## THE RESIDUAL-REFUSE TOTAL IS CAPPED TOO — and the 90% claim re-checked against it (16:5x UTC 12-16)
+
+**Prompted by** S81-DSDV-PREFLOOR finding that OpenROAD prints a congestion table *before* the extra iterations
+as well as after. If t10's 709,605 had been the pre-iteration table, my "cap hides 90%" would have compared two
+different iterations. **It wasn't.** The t10 log has two `GRT-0096 Final congestion report` tables: line 287,
+the clock-only phase, Total 0; and line 1361, **after `extra iteration 10/10`**, Total **709,605**. So the
+709,605 is the real end-of-run table.
+
+**But that log carries a third number** straight after it, at line 1371:
+`OT_GRT_RESID_REFUSE total overflow 68380`. That could have broken the claim: if the residual came from the
+router itself, the true total would be ~68k, not ~710k. **It doesn't.** In `failfast_rules.py` (the kit's copy),
+`resid_work()` reads the final `congestion.rpt` and returns `parse_report(text)["total"]` (lines 460-466), which
+is the same marker file the cap truncates. Confirmed against the file: t10's `congestion.rpt` is **10000 H /
+10000 V markers, AT CAP, sums H 41181 + V 27199 = 68,380**, exactly the refuse total.
+
+| unit | GRT-0096 final table (uncapped) | `OT_GRT_RESID_REFUSE` total | final `congestion.rpt` sum | cap |
+|---|---|---|---|---|
+| t9 | **6410** | 6410 | 6410 | under |
+| t10 | **709,605** | 68,380 | 68,380 | **10000/10000** |
+
+On t9, where nothing is capped, all three agree, which establishes that the table total and the marker sum are
+**the same quantity**. On t10 they diverge because only the table escapes the cap. Like-for-like (final table
+vs final report), **the cap hides 641,225 of 709,605 = 90.4%** (my earlier 90.2% used the iteration-10 report;
+same conclusion, now on a matched pair).
+
+**Two consequences, both new:**
+
+1. **Every `OT_GRT_RESID_REFUSE total overflow N` line is a capped number.** Whenever the report is at the cap,
+   N is a lower bound, and on t10 it is about **10x** low. Quoting a residual refusal as "the final overflow"
+   understates it by the same factor. **Use the GRT-0096 table's Total Congestion as the final figure.** It is
+   the only uncapped total in the log.
+2. **The residual-allowance gate is correct today, but only by margin.** It compares that capped total against
+   `OT_GRT_RESID_MAX` (canonical driver 5000; one lane uses 999). A capped direction holds 10,000 markers, each
+   with congestion of at least 1, so any capped report sums to **at least 10,000**. That is above any allowance
+   below 10,000, so the gate refuses correctly. **If anyone ever sets `OT_GRT_RESID_MAX` >= 10,000, the gate
+   will start accepting truncated totals**, and a unit with ~700k real overflow could be passed to detail route
+   on the strength of a ~68k number. That is the "capped low number proves nothing" rule, latent inside a gate.
+
 ## t5 — LAUNCHED BY ANOTHER LANE WITHOUT COORD'S DECISION, THEN CANCELLED (16:4x UTC 12-16)
 
 S81-DSDV-PREFLOOR launched `dsdv_slice_c1x_C__t5` on intel3 from
