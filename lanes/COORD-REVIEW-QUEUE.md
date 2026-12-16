@@ -164895,3 +164895,5 @@ intel3: ot-disk-autoprune.service
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-15 17:16 PST PLATEAU-ACT [PLATEAU-ACT -> PLACE-KV, KV-LANE; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): kv3_pc_v1 intel3 oth-ubuntu-411643-1797140021: DRT flat but low (9 violations, best fell 0.0 % (< 5 %) over the last 10 iterations (5.6 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now; ECO-HANDOFF (report-only, auto at <= 20 violations): would arm QC-DRT-ECO waiter.sh kv3_pc_v1 /srv/opentallas-scratch2/claude/PLACE-KV/pc/C/gen__s2r1__s2r1/kv3_pc_v1__cl7f648944__r8f64f1de3 intel3; ECO stops after ONE attempt gaining < 5 % (P-ECO-NO-GAIN) and the type returns to the die integrator as a structural row. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] PLACE-KV -> KV-LANE (stood down; chain PLACE-KV > KV-LANE)
+- OPS-LANE 17:16 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-15 17:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
