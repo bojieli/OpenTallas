@@ -1,0 +1,1 @@
+- 2026-12-15 20:38 PST DONE [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-1782151-1797391528 on renewed-glider: rc=0 after 4367 s, ended 04:38:11 env=wave+4, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec/s2close.log, cmd: --mem 70 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec -- env OT_HEAVY_STAGE=2 OT_L
