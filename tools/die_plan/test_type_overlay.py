@@ -133,8 +133,9 @@ def test_rtl_projection_change_rejected(plan, monkeypatch):
 
 def test_collector_reach_and_seam_hop_on_the_type(plan, monkeypatch):
     import collector_reach as CR
+    # the finding exists only on the overlaid plan (u_hc moved to B): new, rejected
     monkeypatch.setattr(CR, "type_findings", lambda tn, t, reach=CR.REACH_UM: [dict(
-        type=tn, kind="edge", src="rst_n_t3", dst="rst_n_t1", hop_um=410.0)])
+        type=tn, kind="edge", src="rst_n_t3", dst="rst_n_t1", hop_um=410.0)] if t["hard_cores"][0]["origin_um"] == B else [])
     with pytest.raises(TO.OverlayError, match="collector_reach"):
         TO.apply_validated(plan, OV)
     monkeypatch.undo()
@@ -145,6 +146,123 @@ def test_collector_reach_and_seam_hop_on_the_type(plan, monkeypatch):
     if base_rows:
         with pytest.raises(TO.OverlayError, match="seam_hop"):
             TO.apply_validated(plan, OV)
+
+
+# BASE-RELATIVE-1215 (KV-PV5N): a real collector tree on `mid` (outline 864 x 864, limit 405).  One relay rst_n_t1 under the
+# root at (432, 432); source src_a at (100, SRC_Y) reports to rst_n_t1.  With the relay at R0 = (100, 432) the source hop
+# is 432 - SRC_Y and the edge t1 -> root is 332.
+R0 = [100.0, 432.0]
+RELAY = "clock.landing_contract.collector_tree.relays.0.xy"
+
+
+def _collector(plan, src_y):
+    plan["partition_types"]["mid"]["clock"]["landing_contract"] = {
+        "collector_tree": {"root": [432.0, 432.0], "relays": [{"q": "rst_n_t1", "d": "rst_root_n", "xy": list(R0)}]},
+        "collector_local_sources": [{"name": "src_a", "node": "rst_n_t1", "xy_um": [100.0, src_y]}]}
+    return plan
+
+
+def _move_relay(xy):
+    return {"format": TO.FORMAT, "type": "mid", "type_positions": {RELAY: xy}}
+
+
+def test_collector_reach_inherited_from_plan_passes_and_is_reported(plan, capsys):
+    """(a) the bound plan already has the over-reach source hop (432 um > 405): an identical overlay passes, loudly"""
+    _collector(plan, 0.0)
+    import collector_reach as CR
+    assert [r["hop_um"] for r in CR.type_findings("mid", plan["partition_types"]["mid"])] == [432.0]
+    _new, rec = TO.apply_validated(plan, _move_relay(R0))
+    assert rec["inherited_findings"] == [{"check": "collector_reach", "finding": "source src_a->rst_n_t1 432.000um exceeds 405",
+                                          "base": "source src_a->rst_n_t1 432.000um exceeds 405"}]
+    assert "collector_reach INHERITED from plan, not introduced by this overlay" in capsys.readouterr().err
+    assert "collector_reach" in rec["checks"] and rec["checks_inherited"] == {"collector_reach": 1}
+    # a better (still over) hop is inherited too, with the bound plan's value in the report
+    _new, rec = TO.apply_validated(plan, _move_relay([100.0, 420.0]))
+    assert [(x["finding"], x["base"]) for x in rec["inherited_findings"]] == [
+        ("source src_a->rst_n_t1 420.000um exceeds 405", "source src_a->rst_n_t1 432.000um exceeds 405")]
+
+
+def test_collector_reach_worse_than_plan_is_rejected(plan):
+    """(b) the overlay lengthens the pre-existing over-reach hop (432 -> 452 um): rejected, by any amount"""
+    _collector(plan, 0.0)
+    with pytest.raises(TO.OverlayError, match=r"source src_a->rst_n_t1 452\.000um exceeds 405 \(worse than the bound plan's 432\.000um\)"):
+        TO.apply_validated(plan, _move_relay([80.0, 432.0]))
+    with pytest.raises(TO.OverlayError, match=r"432\.010um exceeds 405 \(worse"):
+        TO.apply_validated(plan, _move_relay([99.99, 432.0]))
+
+
+def test_collector_reach_new_violation_is_rejected_even_with_inherited_ones(plan):
+    """(c) the plan's pre-existing hop gets better, but the overlay adds a NEW over-reach edge t1 -> root (464 um)"""
+    _collector(plan, 0.0)
+    with pytest.raises(TO.OverlayError) as ei:
+        TO.apply_validated(plan, _move_relay([100.0, 300.0]))
+    assert ei.value.errors == ["collector_reach: edge rst_n_t1->rst_root_n 464.000um exceeds 405 [new]"]
+
+
+def test_collector_reach_clean_plan_unchanged(plan):
+    """(d) clean plan: a legal move passes with the same receipt keys as before; an over-reach move fails as before"""
+    _collector(plan, 400.0)
+    import collector_reach as CR
+    assert CR.type_findings("mid", plan["partition_types"]["mid"]) == []
+    _new, rec = TO.apply_validated(plan, _move_relay([108.64, 432.0]))
+    assert "inherited_findings" not in rec and "collector_reach" in rec["checks"]
+    assert set(rec) == {"format", "type", "base_plan_sha256", "overlaid_plan_sha256", "changed", "checks",
+                        "skipped_checks", "g0_metric_drift"}
+    with pytest.raises(TO.OverlayError, match=r"collector_reach: edge rst_n_t1->rst_root_n 764\.000um exceeds 405 \[new\]"):
+        TO.apply_validated(plan, _move_relay([100.0, 0.0]))
+
+
+def test_schema_errors_stay_absolute(plan):
+    """schema is NOT base-relative: a structural error stops S.validate before its semantic checks, so inheriting it would
+    hide them, and gen re-validates the overlaid plan anyway.  A pre-existing error still rejects (untagged); a new one is [new]"""
+    mid = plan["partition_types"]["mid"]
+    mid["contents"].append(copy.deepcopy(mid["contents"][0]))
+    with pytest.raises(TO.OverlayError) as ei:
+        TO.apply_validated(plan, OV)
+    assert any("duplicate content" in e and not e.endswith("[new]") for e in ei.value.errors)
+    new = TO.apply_overlay(plan, {**OV, "place_regions": [{"name": "x", "inst_re": "a", "kind": "hard"}]})
+    errs = TO.validate_overlay(plan, new, "mid")
+    assert any(e.startswith("schema: ") and e.endswith(" [new]") for e in errs)
+
+
+def test_collector_reach_children_are_matched_per_child_not_by_size(plan):
+    """collector_children carry no name (src "?"): a child that newly over-reaches must not inherit ANOTHER child's
+    pre-existing, longer finding.  Child A at 500 um (over), child B at 300 um (under) on rst_n_t1; the overlay swaps
+    them (A 320, B 480): B is new and rejected although 480 < 500."""
+    # root (100, 350); relay rst_n_t1 at R0 = (100, 432), edge 82 um; child A pin 500 um below it, child B 300 um above
+    plan["partition_types"]["mid"]["clock"]["landing_contract"] = {
+        "collector_tree": {"root": [100.0, 350.0], "relays": [{"q": "rst_n_t1", "d": "rst_root_n", "xy": list(R0)}]},
+        "collector_children": [{"index": 0, "node": "rst_n_t1", "status_pins_xy_um": [[100.0, -68.0]]},
+                               {"index": 1, "node": "rst_n_t1", "status_pins_xy_um": [[100.0, 732.0]]}]}
+    import collector_reach as CR
+    assert [(r["src"], r["sid"], r["hop_um"]) for r in CR.type_findings("mid", plan["partition_types"]["mid"])] == [
+        ("?", "child[0]", 500.0)]
+    # relay to (100, 252): edge 98, child A 320 (fixed), child B 480 (new)
+    with pytest.raises(TO.OverlayError) as ei:
+        TO.apply_validated(plan, _move_relay([100.0, 252.0]))
+    assert ei.value.errors == ["collector_reach: source ?->rst_n_t1 480.000um exceeds 405 [new]"]
+
+
+def test_collector_reach_without_sid_falls_back_to_absolute(plan, monkeypatch, capsys):
+    """an older collector_reach.py (findings without sid) cannot tell children apart: absolute check, with a WARN"""
+    _collector(plan, 0.0)
+    import collector_reach as CR
+    real = CR.type_findings
+    monkeypatch.setattr(CR, "type_findings", lambda tn, t, reach=CR.REACH_UM: [
+        {k: v for k, v in r.items() if k != "sid"} for r in real(tn, t, reach)])
+    with pytest.raises(TO.OverlayError, match=r"432\.000um exceeds 405 \[new\]"):
+        TO.apply_validated(plan, _move_relay(R0))
+    assert "carry no sid" in capsys.readouterr().err
+
+
+def test_base_relative_pairs_by_key_count_and_metric():
+    k, m = (lambda f: f[0]), (lambda f: f[1])
+    rej, inh = TO.base_relative([("a", 5.0), ("a", 3.0)], [("a", 5.0), ("a", 3.0)], k, m)
+    assert rej == [] and len(inh) == 2
+    rej, inh = TO.base_relative([("a", 5.0), ("a", 3.0)], [("a", 4.0), ("a", 4.0)], k, m)     # second pair worse
+    assert rej == [(("a", 4.0), ("a", 3.0))] and inh == [(("a", 4.0), ("a", 5.0))]
+    rej, _ = TO.base_relative([("a", 5.0)], [("a", 1.0), ("a", 1.0), ("b", 0.0)], k, m)       # count and key new
+    assert sorted(rej) == [(("a", 1.0), None), (("b", 0.0), None)]
 
 
 def test_scope_errors_typed_drops_other_types_rows_the_old_scope_kept(plan):
