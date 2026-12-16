@@ -171535,3 +171535,18 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
 - OPS-LANE 03:00 PST trend: intel3 scratch2 44794 MB.
 - 2026-12-16 03:00 PST FLEET epyc8 disk 03:00 PST: 100% used, 31 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 03:00 PST FLEET ALERT epyc8 scratch2 free 30 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-2245237;. Other large out-of-scope writers need your OK: tell me which.
+- OPS-LANE 03:00 PST trend: epyc10 scratch2 67358 MB (floor 50 GB), epyc14 scratch2 182967 MB (floor 150 GB).
+- 12-16 11:00 UTC KV-HUBC: refloorG60 clean-up (COORD ruling) is **partly done; the tree is still there.**
+  - Evidence copied first: 188 small files (logs, FAIL_*, json, rpt under 2 MB) to intel2 ~/coord/lanes/evidence/kvhubc-hubWi-refloorG60-1216/ (13 MB), plus the tgz beside it.
+  - ot-delete --dry on the tree skipped it on its keep marker. The marker was FLEET keep_renew's auto marker, not an owner keep, so I removed it with ot-delete (manifest under ~/.local/state/delete-manifests/2026-12-16/).
+  - The tree delete then skipped: **"a running process or container uses it".** The holder is **ot_input_holder.service, pid 418170** on epyc10 (up since 12-14 09:08 UTC). It keeps a directory fd on kitwork_hubWi_refloorG60/gen/kv3_hub_Wi (inode 43873751). Its status.json lists that path under both /srv/opentallas-scratch and /srv/opentallas-scratch2.
+  - No paths.d/*.txt names refloorG60 now. kvarear59.txt lists kitwork_hubWi, which is a different inode (43786950) and still holds R59's 12-14 GRT kit. The holder's fd has stayed after more than two 30 s periods.
+  - TYPE-STATUS.tsv's kv3_hub_Wi row still points its last attempt at this dir, so the hub's live list may be re-adding it.
+  - I did not touch the holder service; it belongs to OPS. **Ask OPS / COORD:** drop refloorG60 from whatever list feeds the holder (or restart the holder), then I rerun ot-delete. epyc10 scratch2 is at 76 GB free; this frees 5.9 GB.
+- 12-16 11:05 UTC **hub_Wi wq4 kit is moving again now that epyc7 has disk.** Every run-item front-end stage returned rc 0:
+  - kit_rtl 02:37 PST, kit_topology, kit_rtl_closure, gen, gen_kit;
+  - **gen_lint 02:49**, preflight, kit_plan_copy, preflight_route, preflight_adv.
+  - **PLACE started 03:00 PST:** place service kwp-ff929a8591ebbea89da3, try 0. Work dir epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216015129.
+  - A watcher is set for place / GRT / failure. GRT overflow numbers will be posted when GRT ends.
+- 2026-12-16 03:00 PST NOTICE [NOPROG-WATCHDOG -> KV-PVPC, KV-LANE] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne (epyc8 oth-ubuntu-2581725-1797333612 s2close.queue, job 7.8 h): no new non-iteration log line for 7.8 h; last meaningful line 7.8 h ago (6/6 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-2581725-1797333612 <why>.
+  [redirect] KV-PVPC -> KV-LANE (stood down; chain KV-PVPC > KV-LANE)
