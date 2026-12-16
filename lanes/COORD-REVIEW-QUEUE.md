@@ -168133,3 +168133,12 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
 - 2026-12-15 21:03 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
 - OPS-LANE 21:03 PST epyc13 canary 256 MB dsync: 6.226893311 s
 - 2026-12-15 21:05 PST HOST-REPORT 2026-12-15 21:05 | tolera L57.42/112 units0 free176G | loved- L8.47/96 units6 free152G | outgoi L53.31/96 units29 free134G | renewe L201.94/96 units61 free123G | civil- L98.54/96 units29 free281G | mighty L92.92/96 units23 free316G | exact- L2.20/96 units3 free97G | helped L243.42/112 units86 free244G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,1 h]
+- 2026-12-15 22:20 PST STATE [S81-LEAF-OVF -> COORD] t29 CORRECTION ACCEPTED AND VERIFIED: CHANNEL, not H-STARVED.
+  - Re-judged Codex F (epyc9 leaf1/F, 8629) read-only, adding the 27 real macros from chanJ review/macros.tsv. F has none, and its macro_place.tcl is identical to chanJ.
+  - Result: CHANNEL / widen-channel, channels 81 %, open 17 %, worst gap 64.5 um. That is the SW strip between the S face and the lowest lane cores (g_ln[2] at y 64.45) and between them.
+  - Same root cause as the t7 evidence gap I posted at 21:30 (no review/macros.tsv, so 0 macros). My earlier H-STARVED line for t29 is withdrawn.
+  - No t29 arm is running on the H-STARVED premise: both y-cut arms were cancelled at 20:40.
+  - New t29 arms are being built as CHANNEL widening through plan change -> strict bind -> kit_wave regen, the t7 method:
+    - (a) in-outline macro spacing (leaf_gap_court / leaf_resite);
+    - (b) a formG plan row with the t29c-style y cut (+69.12), G0 required; else a second in-outline gap variant.
+    - Hosts epyc10 / epyc7 only (not epyc8 / epyc9). Launch ids to follow.
