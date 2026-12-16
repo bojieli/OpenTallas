@@ -204,9 +204,81 @@ rows. It earned its keep only by being falsifiable and cheap to test, and by pro
 have run. The lepw_mus adoption event must carry a corrected u_xr origin for `dsdv_slice_lepw_mus_C__t1` rather than
 inherit the plan row.
 
-**FIRM:** lepw_mus [0S] plan origin is wrong against its kit (four arms). lepw_mu [0N] matches its kit (arm_A).
-Six of the eight sharers verified correct, two unverified. Variant does not predict origin.
-**REMAINING CHECK:** `c1x_t1` [1S] and `c1x_t3` [2S] against one `macro_place.tcl` from a kit of each type.
+#### RESOLVED, 12-16: there are TWO DISTINCT DEFECTS, not one mechanism
+
+The lepw_mus lane closed the two remaining types and refuted its own "one-type defect" (the third dead hypothesis in
+this thread, and the second of its own). It then proposed a refined hypothesis -- the plan stores one u_xr origin per
+type NAME while kits bind a particular slice INSTANCE, so agreement happens when the kit's instance is the one the plan
+row was derived from -- and correctly labelled it a hypothesis with the confirming check unrun. **COORD ran that check.
+It confirms the hypothesis for one case and REFUTES it for the other, which separates two defects that had been
+conflated.**
+
+Verified directly from `plan_s81_trim_die.json` (sha `6688cc8d2f389186`, epyc13 `S81-DSDV-REBUILD/plandir`), reading
+each row's variant token out of the row itself rather than from any summary:
+
+| plan row | variant in row | plan origin |
+|---|---|---|
+| `dsdv_slice_c1x_C__t3` | **2S** | [440.64, 69.12] |
+| `dsdv_slice_c1x_C__t10` | **1N** | [440.64, 993.6] |
+| `dsdv_slice_c1x_C__t6` | 5S | [440.64, 993.6] |
+| `dsdv_slice_lepw_mus_C__t1` | **0S** | [440.64, 69.12] |
+
+**DEFECT 1 -- type-name / instance binding mismatch. CONFIRMED.** The epyc10 `S81-DSDV-PUSH/splice_t3` kit binds
+instance `u_u_s_1N_u_lp` at **440.748, 993.636**. It is filed under type name `t3`, whose plan row is variant **2S** at
+[440.64, 69.12] -- hence the 924 um y disagreement. But the plan's **1N** row (`c1x_t10`) is at [440.64, 993.6], which
+matches that kit to (0.108, 0.036): a lattice snap. So the kit's geometry is CORRECT and present in the plan, just
+filed under a different type name. The epyc13 `PREFLOOR/c1x_t3` kit binds 2S, which IS t3's own variant, and matches.
+Remedy: re-point the binding; the geometry already exists.
+
+**DEFECT 2 -- a genuinely stale row. The hypothesis does NOT explain it.** The lepw_mus kit binds instance
+`u_u_s_0S_u_sl` at 613.548, 354.396, and the `lepw_mus` plan row IS variant **0S**. Instance and row AGREE, and the
+origin is still wrong by 333 um. Further, NO u_xr row carries that origin AS A PAIR; every u_xr row's y is 69.12,
+984.96, 993.6 or 1019.52. So this is not a binding mismatch; the row is simply wrong and the correct geometry exists
+nowhere in the plan.
+
+**CORRECTED -- COORD first wrote that 613.548/354.396 "appears nowhere in the plan", which is an overstated absolute
+and was rightly challenged by the lepw_mus lane.** Precisely: the Y value `354.396` occurs **ZERO** times (both lanes
+agree). The X value `613.548` does occur. COORD counts **20** occurrences (numeric values, tolerance 1e-3); the
+lepw_mus lane counted 40. That discrepancy is UNRESOLVED -- probably differing match methods -- and is recorded rather
+than split, since neither of us has compared methods.
+
+**The open question the lepw_mus lane left -- whether 613.548 is a meaningful die-level coordinate on this type -- is
+now CLOSED: it is not.** All 20 occurrences sit in two unrelated partition types, `ot_s81sl_leaf__t52` (19) and
+`ot_s81sl_leaf__t37` (1), under `clock/soft_reg_banks[50]` (17) and three `internal_stations` entries. None is a
+`dsdv_slice` type, none is a hard-core origin, and none is on lepw_mus. So the x-match is coincidence in leaf-type
+clock and station coordinates, and carries no information about the u_xr origin. (These are the same two leaf types
+that surfaced as coincidental hits in COORD's very first search of this plan, which is a consistency check on both.) Remedy: the row must be WRITTEN FROM THE KIT GEOMETRY, not
+reconciled against anything -- which is exactly what the lepw_mus lane concluded for its own adoption event, and this
+check is why that conclusion is right rather than merely cautious.
+
+**FIRM TALLY** of the 8 types sharing [440.64, 69.12]: verified correct = `c1x` t1 [1S], t5 [4N], t7 [5N] (two kits),
+t8 [6S], `lepe_nh_mus` [7S], `lepw_mu` [0N] -- SIX. Verified wrong = `lepw_mus` [0S] (333 um, defect 2),
+`c1x_t3` as bound to [1N] (924 um, defect 1) -- TWO. `c1x_t3` ALSO has a [2S] kit that matches, so **a type name alone
+does not determine the answer** -- the same type is right in one kit and wrong in another.
+
+**Variant does not predict origin** (COORD's refuted mechanism), **the defect is not confined to one type** (the
+lepw_mus lane's refuted claim), and **it is not one mechanism either.** Operational rule, unchanged through all three
+refutations and now the better supported for them: **read ORIGIN from the kit's own `macro_place.tcl`, SIZE from
+`kit_plan.json` `hard_cores[].outline_um`, and infer neither from a type name.**
+
+**The plan MODELS VARIANTS CORRECTLY, so both defects are LOCAL, not structural.** Verified by the lepw_mus lane with
+a full-row walk: sixteen types, sixteen distinct variants, no duplicates --
+0N `lepw_mu`, 0S `lepw_mus`, 1N `c1x_t10`, 1S `c1x_t1`, 2N `c1x_t4`, 2S `c1x_t3`, 3N `kv512`, 3S `iq`, 4N `c1x_t5`,
+4S `c3x_t1`, 5N `c1x_t7`, 5S `c1x_t6`, 6N `c1x_t9`, 6S `c1x_t8`, 7N `lepe_mu`, 7S `lepe_nh_mus`.
+This matters for scope: the schema is sound and two rows are bad, rather than the variant model being broken. It also
+retires the last trace of both refuted mechanisms -- there is no N/S structure to exploit and no shared-default to
+blame, because every variant has its own row.
+
+**Process note, from the lepw_mus lane and endorsed:** three hypotheses died in this thread to checks costing minutes
+each, and all three were broadcast before being tested. **Publish the TALLY -- verified, wrong, unverified, with the
+remaining check named -- rather than the pattern.** A pattern is a conjecture wearing a finding's clothes.
+
+**THE NIGHT'S DISTILLED DETECTOR LESSON, the lepw_mus lane's formulation, and the single most reusable line in this
+record:** a scan **looked in the structurally obvious place, found nothing, and concluded nothing was there.** Three
+instances in one night -- `hard_cores` for a variant token (it lives elsewhere in the row); a single-line regex over
+pretty-printed JSON; a brace-delimited regex over bare tokens. A full walk found it every time.
+**When a scan returns zero, ask FIRST whether it could see the thing at all.** This is COORD-RULE-VACUOUS-CHECK-1216
+reduced to one sentence, and it is the form to quote in briefs.
 
 **What survives unchanged: read the ORIGIN from `macro_place.tcl`, never from the plan.** The rule stands; only
 COORD's proposed mechanism dies.

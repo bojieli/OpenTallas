@@ -216,11 +216,31 @@ fix. Until then the 13 records stay as they are, flagged by #92, and the counted
 ### 7. Repair (a): not started, with its input measured
 
 COORD approved added register stages on the genuinely long soft legs (owner rule 3; lower rate and multicycle accepted; latency
-advisory). **Not started.** What a tool for it needs is now measured and in the evidence dir: the 57 real bands with their
-traced pin-to-first-flop length per bit (`DB-RING-1216.tsv`, `chain2_*.log`, `TRACE-SUMMARY-1216.txt`). Per OWNER 11-28 this
-should be a tool that seats the stages, not hand-seated relays, and per KV-PV-REBUILD's sizing rule any growth it needs must be
-taken from a measured placer need, never from `adv_land_cap`'s or `cland_band_fit`'s estimate (their one calibration point
-under-estimated the placer by 19%).
+advisory). **Not started, and parked by COORD** pending the owner's stage-1-routing-first instruction of 12-13. What a tool for
+it needs is measured and in the evidence dir: the 57 real bands with their traced pin-to-first-flop length per bit
+(`DB-RING-1216.tsv`, `chain2_*.log`, `TRACE-SUMMARY-1216.txt`). Per OWNER 11-28 it should be a tool that seats the stages, not
+hand-seated relays, and per KV-PV-REBUILD's sizing rule any growth must come from a measured placer need, never from
+`adv_land_cap`'s or `cland_band_fit`'s estimate (19% under on their one calibration point).
+
+**Checked before parking, because it decides whether (a) is work at all: the 57 are NOT covered by a multicycle declaration.**
+If those legs already ran at a lower rate there would be no defect. kv3_hg's counted SDC (`6_final.sdc`, 2,671,615 bytes) has
+**`set_multicycle_path` 0 in the whole file**, `set_clock_groups` 0, one `set_false_path`, 26 `set_max_delay` / 26
+`set_min_delay`, and **no exception of any kind naming any of the four real legs**. So the 1,012-1,332 um runs are single-cycle
+paths as built: real setup defects, not accepted lower-rate legs. The owner's lower-rate/multicycle permission is a route to
+the fix, not a description of the present state. (`agidock_sdc.sh` in the evidence dir re-runs the check on any record.)
+
+**Why parking is nonetheless right, and the rule that pulls the other way.** A single-cycle setup violation is a stage-2
+finding, and owner rule 1 says nothing from a later stage gates an earlier one; consistent with that, all 10 records are
+`stage1=yes / signed=no`, so none has been through stage 2 and this is exactly the class stage 2 would raise. It therefore
+blocks no stage-1 unit and decounts nothing. Against that, OWNER 12-08 01:55 says bad physical design is fixed IMMEDIATELY
+"regardless of whether or not it can close routing", explicitly including blocks that already routed — and a 1,332 um
+single-cycle data run is what that rule is aimed at. The reading taken here is that 12-13 governs what to *launch* and 12-08 is
+satisfied by the defect being measured, recorded and owned. That is a judgement between two live owner rules, not a clean
+"no defect".
+
+**Recommended disposition for the 10 counted records (COORD's call, not taken here):** carry the 12-08 "layout to be replaced"
+mark rather than leaving them silently clean — the mechanism the owner already approved for this shape, where a counted record
+stays counted until its fixed replacement records. The tally has not been touched by this lane.
 
 ### 8. PR #92 — ADV-BAND-SEAT-ANCHOR
 
