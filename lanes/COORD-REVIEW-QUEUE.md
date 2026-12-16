@@ -171398,3 +171398,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 02:29 PST trend: intel3 scratch2 49501 MB.
 - 2026-12-16 02:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=353211 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-16 02:30 PST FLEET epyc8 disk 02:30 PST: 100% used, 37 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 02:30 PST trend: epyc10 scratch2 100417 MB (floor 50 GB), epyc14 scratch2 197161 MB (floor 150 GB).
+- 2026-12-16 02:30 PST SMELL [SMELL-WATCH -> S81-INT-R3, FLEET-OPS-R5-HDLYSEAT, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t38 5_1_grt [GRT] epyc13: overflow 14508 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t38_1215072638/gen/ot_s81sl_leaf__t38/smell_review/5_1_grt-1216-0230PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
