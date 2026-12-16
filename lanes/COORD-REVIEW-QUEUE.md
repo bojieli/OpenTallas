@@ -181909,3 +181909,27 @@ trivial or catastrophic depending on which half you look at.
   epyc14 | 939 / 1007 | 118 | 11.51 / 96 | ? / ? | -
   intel3 | 979 / 1007 | 651 | 8.15 / 112 | ? / ? | -
   intel2 | 817 / 1007 | 63 | 30.00 / 112 | ? / ? | -
+### STAGE-CAP: a zero-byte stage ODB is DESIGNED, not damage — but a name-based check still misreads it
+Recorded because another lane was about to file the zero-byte files as evidence of interrupted runs, and
+because the hazard that survives is real.
+`run_kit.sh` lines 55-59 (STAGE-CAP, COORD 11-17, FLEET-OPS-R): *"Keeps 1_synth, the step boundaries
+(**2_floorplan 3_place 4_cts 5_1_grt = diagnosis anchors**) and the latest final; **drops the other
+intermediates once the successor stage is written** (stage_odb_cap.py)."* It runs as a background watcher on
+every kit; `OT_KEEP_STAGE_ODBS=1` or `K/.keep_stage_odbs` opts out, and `stage_odb_cap.log` dates each drop.
+Two measurements of mine, which show both states of the same mechanism:
+- **t15 arm (mid-life):** every non-boundary intermediate at **0 bytes** beside full-sized anchors —
+  `3_5_place_dp.odb` 0 b against `3_place.odb` **320,486,967 b** — on a kit whose placement was real enough to
+  produce a complete AUTO-GEOM verdict.
+- **my t1 kit (further along):** the intermediates are **gone entirely**; only `1_synth.odb`, `2_floorplan.odb`,
+  `3_place.odb`, `4_cts.odb` remain.
+**Zero-byte is the transient state, absent is the settled one, and both are the cap.**
+**The hazard that survives, and it bit a real sweep:** a check that identifies a checkpoint **by name** reads a
+zero-byte `3_5_place_dp.odb` as a present placement. That lane's sweep searched `3_5_place_dp.odb` *first* and
+only fell back to `3_*place*.odb` — so wherever the intermediate still existed at zero bytes it handed the
+geometry checker an **empty file** and recorded the kit as unmeasurable, while `3_place.odb`, the anchor the
+pipeline guarantees, sat beside it. Its 48 "no-placement" and 20 "tool-error" kits are now being re-tested for
+a non-empty `3_place.odb`, which may mean its zero-PASS headline rests on a larger denominator than reported.
+**Rule: test a checkpoint by path AND size, never by existence of a name.** The sibling of "identify by path,
+not by name" is **"identify by size, not by presence"** — an empty file and a missing one are different states,
+and a name test collapses them into "it's there".
+- 2026-12-16 08:00 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] 1 kit-class(es): kv3_pc_v1__cl7f648944 s2close.queue [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_A/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/smell_review/s2close.queue-1216-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
