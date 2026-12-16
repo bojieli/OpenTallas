@@ -165234,3 +165234,4 @@ COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed rid
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 24.4 h job 24.4 h: no new meaningful log line for 24.4 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 24.0 h job 24.0 h: no new meaningful log line for 24.0 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 12.2 h job 12.2 h: no new meaningful log line for 12.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+- 2026-12-15 18:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc7: rt/current efa44bfba381 != hub d3d13ac05a56 ; intel3: rt/current efa44bfba381 != hub d3d13ac05a56. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
