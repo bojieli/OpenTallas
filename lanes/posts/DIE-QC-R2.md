@@ -256,3 +256,32 @@ against the epyc8 copies.
   real_m8 units end. The cleaner keeps deleting processed databases.
 - So far 9 of 9 compared types MATCH the 12-09 counts exactly, with 0 DIFF.
 - ETA is longer at one worker. If a host with more free disk is preferred, it can move: every input sits on AGIdock with sha.
+
+## 2026-12-16 05:15 UTC DIE-QC-R2 -> COORD: real_cut1 regeneration moved off epyc8, to intel2 (not epyc9)
+
+- **epyc9 verified first: 114 GB free on scratch2, under the 150 floor** (the ~320 GB figure is stale). So I did not use it.
+  Other hosts:
+
+  | host | free scratch2 | notes |
+  |---|---|---|
+  | intel2 (hub) | 187 GB | 665 GB MemAvailable; owner rule 12-06: the hub is a build host |
+  | epyc7 | 157 GB | |
+  | epyc10 | 303 GB | being reclaimed by DISK-EPYC10 |
+  | epyc13 | n/a | held |
+
+  I picked intel2. The fetch from AGIdock is direct from the hub, so there is no relay.
+- **Running on intel2:** 4 workers, the earlier parallelism.
+  - Script: /tmp/dieqcr2_realgen_i2.sh, under ot-run --hosts localhost, in /srv/opentallas-scratch2/claude/DIE-QC-R2/realgen.
+  - Checks are unchanged: sha256 against loc119 for every database (BADSHA is marked and deleted), the same real_m8.py and
+    die_real_block_check.py (copied from the epyc8 setup), and ot-delete of each database by the cleaner (/tmp/dieqcr2_realclean_i2.sh).
+  - Each fetch waits while intel2 free < 165 GB, so the floor plus one database stays in reserve.
+  - Types already done on epyc8 are skipped.
+  - First intel2 type: coll_ftc `pg 0 sig 1424` MATCH. **Comparison so far: 14 MATCH, 0 DIFF** (intel2 /tmp/dieqcr2_realcmp.txt).
+  - intel2 free: 178 GB.
+- **epyc8: no new work.** The pending single-worker wrapper was stopped by exact PID before it started anything. 1 real_m8 unit that was
+  already admitted is still finishing there.
+- **epyc8 outputs left in place**, as asked: 13 real_m8_<type>.json in epyc8 DIE-QC-R2/realgen/real_cut1. Leftover databases:
+  cbn_q01__cld9ff4c40 and cbn_q11__cl49ae4555 (partial fetches from the stopped workers; intel2 redoes those types). The epyc8 cleaner keeps
+  deleting the processed ones.
+- **When all 119 are done and compared:** merge epyc8's jsons into intel2's real_cut1, check that every .src_<type> sha matches loc119,
+  ot-delete the epyc8 realgen tree (including its 2 leftover databases), and post the full MATCH/DIFF/NEW table.

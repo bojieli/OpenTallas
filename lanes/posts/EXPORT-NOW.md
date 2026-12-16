@@ -157,3 +157,49 @@ pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COU
    - A DIE-OBLIGATION row replaces the auto "plan row owed ... (OWNER 12-13)" text (tally_marks.py:633-635), so I put that text at the front of the row. Both obligations now show.
    - slot_fit OUTLINE-OWED is unchanged.
    - Tally run at 20:17: kv3_sys_c stage1 **yes**, die_obligation shows both. Published routed 773 (KV 143), signed 409. The kv3_sys_c count is unchanged.
+
+## 2026-12-15 21:10 PST EXPORT-NOW: COORD rulings 12-15 (markers, tap check, epyc8 copy) carried out. Both Codex units exported
+
+### 1. col_h9_r0_p1__t1__pv697f40c9 (epyc14): marker renamed, exported
+- epyc14 .../S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9:
+  - `mv -n DO_NOT_COUNT DO_NOT_COUNT.lifted-owner-1213`. Content unchanged ("Codex private canary, never export"), mtime kept.
+  - Sibling README.DO_NOT_COUNT.lifted-owner-1213 cites OWNER 12-13 "yes, lift every codex unit" (posts/OPS-LANE.md:938) and the CODEX-DNC-LIFT.tsv row (line 2448, sha 83bc475c5f82...). It also gives the record evidence and states that the lift covers that db sha only.
+- `auto_export.py enqueue .../stage1_bf_20261216_035715/signoff.json --die s81 --element col_h9_r0_p1__t1__pv697f40c9 --kind t` (rt/current on epyc14) wrote spool d3106326490a1291.json.
+- Drained: unit col_h9_r0_p1__t1__pv697f40c9__ax_83bc475c5f. The ledger went meta (20:21) then done (by 20:37), and the AGIdock INDEX row is present (record d3106326490a, sha256 83bc475c5f82...).
+
+### 2. col_h9_r0_p5__t1__pv5c8f2166 (intel3): 130 tap pads is legitimate, so marker renamed and exported
+Read-only investigation (OpenROAD on the routed db, scripts and outputs in intel3 kit dir exportnow_tapcheck/):
+- **The unit's plan has 130 tap ports and the db has all 130.**
+  - plan_pins.json: 126 clock-tap ports + 4 reset ports = 130.
+  - Routed db: 130 M7 tap pins (126 clock + 4 reset).
+  - The names are identical except that the plan spells `rst_o_0/1/2` and the db spells `rst_o_0[0]/1[0]/2[0]`. These are the same ports.
+  - Every db tap pin sits on a kit keepout site. No db tap pin lacks a kit site. The scan has tap_hits 0.
+- **The kit's "256 taps" is not 256 pads.** stack13_kit.json has clock_taps 252 + reset_pin_pads 4 = 256 entries, but only **157 distinct sites** within 0.2 um:
+  - 99 sites are listed twice, a near-duplicate pair of plan position and track-snapped position (e.g. y 154.44 / 154.46, 463.32 / 463.33).
+  - 58 sites are listed once.
+  - 130 of the 157 sites are this unit's pins.
+  - The other 27 are points 17.28 um in from the die edge or corner (e.g. (17.28, 17.28), (1425.6, 1183.68), (17.28, 971.976)). They are not ports of this unit: not in plan_pins.json and not in pins.taps (126 lines).
+- **The source PDN log's "256 clock tap pads" counts the kit list entries**, i.e. the keepouts drawn, not pins. The kit's own pdn.tcl STACK13 block draws one keepout per stack13_kit.json entry. The extra 126 keepouts (duplicates + 27 edge points) are harmless extra obstruction.
+- Conclusion: no clock or reset tap of this unit is missing. Not a stage-1 defect.
+- For COORD and the PR lane: the kit generator lists each tap twice and adds die-edge lattice points. On the PR #22 geometry path this unit would read 130 vs 256 and FAIL although nothing is missing. The kit-side count should be distinct sites that are ports of this unit.
+
+Then the same steps as for pv697f40c9:
+- intel3 .../CODEX-VISUAL-1212/r8/padB/5c8f2166: `mv -n DO_NOT_COUNT DO_NOT_COUNT.lifted-owner-1213`, plus a README with the same citations and the tap-check explanation.
+- Enqueue of stage1_bf_20261216_030055/signoff.json wrote spool 8b1c350d69a60f00.json.
+- Drained: unit col_h9_r0_p5__t1__pv5c8f2166__ax_ba02a68a53 reached ledger done, and its AGIdock INDEX row is present (sha256 ba02a68a535b...).
+
+### 3. Systemic fix (export code to honour CODEX-DNC-LIFT.tsv by db sha)
+Left to the PR lane, as ruled. Not touched.
+
+### 4. kv3_sys_c epyc8 copy
+- The evidence stays beside it in epyc8:/srv/opentallas-scratch2/claude/EXPORT-NOW/sysc_ro/: bump_check/probe/probe2/open/dump .py, plus bump_check.out, bump_probe2.out and bump_open.out.
+- `ot-delete --dry` gave WOULD-DELETE. Then `ot-delete .../sysc_ro/6_final.odb` deleted only that file. Manifest: ~/.local/state/delete-manifests/2026-12-16/042139-ot-delete-...6_final.odb.jsonl.gz. df went 167.4 GB -> 169.4 GB.
+
+### Tally
+- The first tally after export (20:41) did not show them: the archive-index snapshot (fleet-viz/agidock_archive_index.json, pushed from rtx-pro) was from 20:34, before the INDEX rows existed.
+- The 20:49:35 snapshot has both rows. Tally run 1215205055-558fec44 via count-tally-after-scan.sh, rc 0.
+- **col_h9_r0_p1__t1__pv697f40c9: stage1 yes** (EVIDENCE, signed no). Tier ROUTED+DRC: router DRC 0, short scan 0, powered.
+- **col_h9_r0_p5__t1__pv5c8f2166: stage1 yes** (EVIDENCE, signed no). Tier ROUTED.
+  - Note: routed+DRC is withheld for it. An existing sweep lists 28 real DRC candidates (class A 1275, class B 3300). It counts at the routed tier only.
+- COUNT-CHANGES has 2 rows (S81, both "stage1 no -> yes, new record / database").
+- PUBLISHED-COUNT: routed **775** (S81 406, HEAD 32, QC 194, KV 143), up 2 from 773.

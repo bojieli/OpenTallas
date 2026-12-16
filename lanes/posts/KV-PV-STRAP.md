@@ -47,3 +47,31 @@ Method, per unit:
 4. `stage1_backfill.py run <view>` (rt/current) for short scan, PG and the record.
 
 The kit and its database are only read. Results follow in post2.
+
+## 2026-12-15 ~20:50 PST KV-PV-STRAP post2: all 5 units (plus v8, v6e, v5ne) STAGE1 ROUTED, shorts 0, PG PASS; auto-export queued
+
+### Method
+- Private copy only. For each short site from the unit's own failing record, the VSS M5 strap is recreated to start at site top + 51 nm, and the VIA56 under the old strap start is destroyed.
+- Engine: trim_fast.tcl, the pg_strap_trim TRIM_TCL logic with a y-band prefilter and multi-site handling. Every trim took 1.5-2.5 min with 0 unmatched sites. The 24 h+ STATS_TCL census was not run.
+- Then a private kit view (symlinks to the kit, trimmed 6_final.odb, regenerated DEF), and `stage1_backfill.py run <view>` on rt/current 07ece47e1873 through ot-run, which runs short scan, PG and the remaining stage-1 checks. Router DRC counts are the router's own counts from 5_2_route.json (INFO, ROUTER-DRC-OPEN, unchanged).
+- Kits and their databases were read only. The epyc14 units (below the disk floor) were relayed to epyc10 and v8/v6e to epyc9, each with a sha256 match of the source odb.
+
+| unit | owner before -> now | cause | action | result (record) |
+|---|---|---|---|---|
+| kv3_pv_v2e | KV-REC-B (plan-only, silent since 12-14) -> KV-PV-STRAP | 8 VSS M5 strap-start slivers over cland N-face pins (y 1500.924 x5, 1418.844 x3) | epyc14 db f27a7cc0 relayed to epyc10; trim 8 straps + 8 VIA56 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 36, odb fb1910d6309c9cc9, epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v2e/kit/stage1_bf_20261216_033702/signoff.json, spool 54d257e3474f44ed |
+| kv3_pv_v3n | KV-PV-TRIM (t2_pv_v3n never trimmed) -> KV-PV-STRAP | 14 slivers (66.684 x9, 1500.924 x5) | epyc7, db e28ab84a; trim 14+14 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 57, odb 0e8e51be34e72c7e, epyc7:.../KV-PV-STRAP/kv3_pv_v3n/kit/stage1_bf_20261216_030839/signoff.json, spool 9ae874c990e1ee4f |
+| kv3_pv_v3ne | KV-PV-TRIM / KV-REC-B (both silent) -> KV-PV-STRAP | 16 slivers (1500.924 x8, 66.684 x8) | epyc14 KV-REC-B/v3ne_rec db 0782d953 relayed to epyc10; trim 16+16 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 54, odb b292c0e790b399c9, epyc10:.../KV-PV-STRAP/kv3_pv_v3ne/kit/stage1_bf_20261216_034457/signoff.json, spool 54c7847013f5f421 |
+| kv3_pv_v5 | KV-PV-TRIM (t2_pv_v5 stuck in census; stopped) -> KV-PV-STRAP | 13 slivers (1500.924 x10, 66.684 x3) | epyc7, db 16ea27b0; trim 13+13 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 57, odb 1e61f4da8622c5ad, epyc7:.../KV-PV-STRAP/kv3_pv_v5/kit/stage1_bf_20261216_030805/signoff.json, spool 154ea002c7e856c0 |
+| kv3_pv_v4e | none -> KV-PV-STRAP | 30 slivers (66.684 x18, 1328.124 x7, 1500.924 x5) | epyc10, db ef6686a9; trim 30+30 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 90, odb d5cedea3b555a528, epyc10:.../KV-PV-STRAP/kv3_pv_v4e/kit/stage1_bf_20261216_031234/signoff.json, spool 9a277808c9888581 |
+| kv3_pv_v8 (extra, COORD) | KV-PV-TRIM (stopped) | 7 slivers | epyc7 db 9cdaa736 relayed to epyc9; trim 7+7 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 39, odb a680015b3b2de9bd, epyc9:.../KV-PV-STRAP/kv3_pv_v8/kit/stage1_bf_20261216_033919/signoff.json, spool 1e6bab9150ecf032 |
+| kv3_pv_v6e (extra) | KV-PV-TRIM (stopped) | 7 slivers | epyc7 db 654b47f0 relayed to epyc9; trim 7+7 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 36, odb a3f5cc6b8cf6be3d, epyc9:.../KV-PV-STRAP/kv3_pv_v6e/kit/stage1_bf_20261216_035618/signoff.json |
+| kv3_pv_v5ne (extra) | KV-PV-TRIM (stopped) | 8 slivers | epyc14 db 5d642e30 relayed to epyc10 (s2close excluded); trim 8+8 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 54, odb 2bb0d3530d5c8487, epyc10:.../KV-PV-STRAP/kv3_pv_v5ne/kit/stage1_bf_20261216_035639/signoff.json, spool 4496b4536d489f3c |
+
+Notes:
+- The records keep stage1_backfill's default: auto-export enqueued from the record. The view kits carry the original failing record as stage1_prior, so backfill_of is set.
+- Not done: drt::check_drc after-minus-before, and the DEF COMPONENTS/SPECIALNETS diff gates that KV-PV-TRIM used. The edit is limited to N VSS M5 boxes and N VIA56 per unit (trim.log STRAPCAND/VIACAND lines in each unit dir).
+- Parked per COORD: kv3_pv_v1 pre-route band trim and reroute (KV-PV1 owns v1). kv3_pv_v7e (KV-LANE handoff 12-14) is the same class and is not done. It can run through the same pipeline on request.
+- Disk: private copies use about 6 GB per unit (trim.odb plus DEF). Relay copies (about 4 GB each) are on epyc10 (v2e, v3ne, v5ne) and epyc9 (v8 17 GB incl. kit, v6e). .ot-keep-until is +10 d. Delete through ot-delete after export.
+
+### Family fix status
+The plan overrides (post1) are written and receipted but NOT adopted. Next step is COORD's: choose pv-only or alltypes, then run a pilot build via kit_wave private-spec --plan <override> + run-item to prove 0 strap shorts at route. M6 rows are not moved by the halo (measured). If a pilot still shows M6-face markers (the KV-PV1 v1 case), the follow-up is a gen_phys code change: extend FACE_CUT to N/S faces for the die-wide M6 rows.
