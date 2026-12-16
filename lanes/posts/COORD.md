@@ -6562,3 +6562,4 @@
 - 2026-12-15 22:20 PST FLEET epyc14 scratch2 free 91 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 
 - 2026-12-15 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 169G; epyc14 99% 91G; epyc9 98% 150G; epyc10 98% 168G; epyc7 98% 206G; intel3 96% 139G;
+- 2026-12-15 22:29 PST FLEET watch: intel3 MemAvailable 3.8% (line 10%, level 2). Top 3 by memory: 20 GB /otc-3734885-14347 paused=false oth-ubuntu-2516034-1797394111;13 GB /otc-2724842-18900 paused=false oth-ubuntu-2273639-1797393506;13 GB /otc-2652175-27280 paused=false oth-ubuntu-2276057-1797393511; No action by me.
