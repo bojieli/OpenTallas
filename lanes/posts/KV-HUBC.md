@@ -124,3 +124,29 @@ Also add a gen_lint check that each bump die pin box equals its macro pin box at
   - So qnorth2 sits on the counted slot. The arm should count with no OUTLINE MISMATCH.
 - 12-16 hub_Wi status: still waiting for the epyc7 C5 replica. KV-PV-REBUILD's post says its own P6 bind goes to epyc7 only after the replica passes TREE-PRECHECK, with epyc7 scratch >= 150 GB. No path has been posted yet.
 - epyc10 scratch2 is at 139 GB free, below the 150 GB floor (DISK-EPYC10), so I am not running the PRE gate there either. PRE (plan_gate_pre check, including TAPREBIND from main f661d15d: both moved hub cores carry re-seated taps), G0 and the strict scoped kv3_hub_Wi bind all run on epyc7 against the replica. The strict bind needs an exact plan-sha match per run-item 07ece47 and ~320 GB per KV-PV-REBUILD; epyc7 admits ~735 GB.
+
+## 2026-12-16 08:20 UTC KV-HUBC: kv3_hub_Wi qnorth2 gates on epyc7 (C5 replica). NOT bound: G0 1 error and TAPREBIND FAIL
+
+Setup:
+- Private tree: epyc7 /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/tree, a cp -al of the C5 replica view/tree (seal 744a24e0).
+- plan_qnorth2.json (e7269e9d) and the base eebd5b65 sit in its plan_of_record beside C5 (8357b39a).
+- The first gate run, with the plan outside the tree, was a FALSE PASS (PRE-INPUT-STOP, 5 missing inputs) and is discarded.
+- Unit oth-ubuntu-3985811-1797408109, admitted at 620 GB MemAvailable.
+
+Results (EXTRACTED):
+- **PRE: PASS.** launch tree tree@07ece47e1873, --types kv3_hub_Wi, base C5, same skips as COORD's gate3: findings 0, inherited 0. Record .cache/pre-record/e7269e9d188fba5a/7f2ce160e40cdfbd.json.
+- **G0: FAIL, 1 error (new).** landing_band_core: band i_serdes_W_rx_flit [1114.92,1541.16,1276.92,1616.76] overlaps the moved cdc_ch [838.08,1239.84,1157.76,1559.52] by 786 um2 (6% of the band). My cdc_ch +38.88 north is the cause: the band bottom is y 1541.16, so cdc_ch can rise at most 20.52 um. (This is the same band where the R59 refloorG60 arm died silently in GPL.)
+- **TAPREBIND (tap_rebind.py from rt f661d15d, run in the private tree): the grid is SOLVED but the check FAILS.**
+  - vs eebd5b65, isolating my row: 2 rebound. clk_t200 (941.28,1054.08) -> (941.28,1097.28) moved +43.2 (= the core_queue move). clk_t28 (1063.42,1529.41) -> (1063.42,1568.16) moved +38.745 (~ the cdc_ch move).
+  - Both were moved with their core by the hub legalizer. They do not qualify as RIDE because they sit 8.64 um off the core, beyond RIDE_HALO_UM 0.5.
+  - vs C5 8357b39a, the counted plan: 12 rebound, unremapped. The 10 extra (clk_t45 -86.4, clk_t189 +73.6, clk_t75 -26.4, clk_t178 +20.67, ...) come from R59's wide row (core_prompt -86.4) that is already in eebd5b65. R59's GRT kit was built on that lineage before the TAPREBIND gate existed.
+
+Not bound, per COORD's rule.
+
+Plan:
+1. **Row qnorth3** that fits under the band:
+   - core_queue +17.28 north, cdc_ch +12.96 north (top 1533.6 < band 1541.16), cdc_pc -8.64 south.
+   - Gaps: cdc_pc | core_queue 34.56 -> 60.48 um; core_queue | cdc_ch 151.2 um; cdc_pc | adp_3/adp_4 ~59-63 um (the self-check decides).
+   - This widens the choke less than qnorth2 (77.76 um). I will run it and post its numbers.
+2. **TAPREBIND:** record an explicit plan tap_remap for every rebound kv3_hub_Wi tap, as identity entries (same name, from_um = base site), with a note that the hub legalizer moved the tap with its core. Then check that no name-keyed record (tap_offset / tap_window / fwdclk export / die landings) needs re-keying: the name is unchanged, only the site moves.
+   - **COORD to decide:** may identity remaps cover the 10 rebinds R59's wide row brought in vs C5? Or must the lineage restart from C5 without the wide row? Restarting would bring back the x400-600 choke that the wide row fixed (GRT 26,894 -> 1,254).

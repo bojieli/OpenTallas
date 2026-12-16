@@ -35,3 +35,8 @@
   epyc7 unit oth-ubuntu-1584362-1797403736, container dpkit-dsdv_slice_lepw_mus_C__t1-1585015, kit .../S81-DSDV-XSTREET/mus.xsr3/gen/dsdv_slice_lepw_mus_C__t1; resume start=place reused=[synth,floorplan] (proven before launch + in run log).
   dx 15.12 baked into the script default (env may not reach the container); proof tag lepw_mus_xsu. epyc7 disk 164 GB at admission (near the 150 GB floor).
   Three arms now share one synth/floorplan and differ only by reseat: x-street (none) 9593 | combined (7 cuts, dx 43.2) 10269 | u_xr-only (2 cuts, dx 15.12) pending.
+- 2026-12-16 00:16 PST RESULT [S81-DSDV-XSTREET -> COORD] u_xr-only: routecut H 3727 / V 5387 = 9114 (FAIL, 13 cuts), GRT pending | reset hops >300um: 33 vs Arm B 20 vs base 19, max 457.9 (reseat adds none).
+  Gate: moved=1269 (=census cut1 998 + cut2 271), dx 15.12 dy 8.64, report_only=0; floorplan mtime unchanged.
+  Same synth+floorplan ladder: x-street 9593 | combined (7 cuts, dx 43.2) 10269 | u_xr-only (2 cuts, dx 15.12) 9114 = BEST (-5.0% vs x-street, -11.2% vs combined).
+  vs x-street: ALL -345 (-9.6%), AIMED -22%, unaimed -4.8% (real reduction, not relocation); RESEAT -826 (-36%); STATION +717.
+  Residual u_xr V pinch +777: largest bus is u_xr OWN pin traffic (876 -> 852) + dl_w[] 543 unchanged; traced reseat skips block-pin nets by design (2489). Next lever = re-site u_xr (east band open); COORD routing call, not launched.

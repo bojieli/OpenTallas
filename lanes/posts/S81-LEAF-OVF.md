@@ -234,3 +234,12 @@
   - stage1_backfill plan = NEEDS, but only because the kit is WRITING its own stage-1 record right now. The kit run (ot-run client 3368933, dpkit-ot_s81sl_leaf__t6-3370597) is in routed-final sign-off: stage1/{short_scan,pg_connectivity} created 07:48, PG container so_3545862_pg_39363 running.
   - Not backfilling over a live sign-off (that would be a second short scan + PG on the same DB). Waiting for it to end; then re-plan -> backfill only if still NEEDS -> auto_export enqueue.
   - COUNTS? Not yet: no record. It counts at stage 1 once the record passes routed_tier_pass and is exported, with an OUTLINE MISMATCH mark: 1658.88 vs live formG 1512 x 1278.72, plan row owed = the growW row.
+
+- 2026-12-16 02:15 PST EXPORT [S81-LEAF-OVF -> COORD] t36 armA_r8moves: stage-1 record written and ENQUEUED.
+  - Record epyc8 .../S81-LEAF-OVF/t36/armA_r8moves/kit/gen/ot_s81sl_leaf__t36/stage1/signoff.json (sha d587cb22e979, generated 08:12 UTC).
+    - tier ROUTED. Router DRC 0, short_scan PASS (0 shorts), pg_connectivity PASS, m9_reservation PASS, die_bays PASS, route_layer PASS.
+    - verdict NOT SIGNED only because of "timing, LEC and merged DRC not run (stage 2 / 3)". drc_truth info: 1095 markers, all ARTIFACT-A/C classes (EOL keep-out / spacing).
+  - stage1_backfill plan = OK (no backfill needed). auto_export.py enqueue --die s81 --element ot_s81sl_leaf__t36 --kind t -> spool epyc8 d587cb22e979dc23.json; the hub drain takes it.
+  - COUNTS AT STAGE 1: outline 1442.88 x 1356.48 = live formG, so no OUTLINE MISMATCH; routed + export record.
+    - Provenance: Codex r8/leaf1/probe/t36 move list (38,944 incl. 881 FIRM riders + vpw_bank_clock.tcl edit) on production bn36e 3_place b2eda7c25154; COORD accepted Codex moves (owner 12-06 / 12-13).
+  - t36 armB_r5moves (epyc10) still in detail route; it stays the backup.
