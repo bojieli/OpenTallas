@@ -165189,3 +165189,4 @@ two added signal layers are genuinely present and routable -- the arm is testing
 - OPS-LANE 18:39 PST trend: epyc10 scratch2 326491 MB (floor 50 GB), epyc14 scratch2 100450 MB (floor 150 GB).
 - 2026-12-15 18:40 PST FLEET epyc8 disk 18:40 PST: 97% used, 269 GB free
 - 2026-12-15 18:40 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 18:40 PST DISK-RATE intel3 /srv/opentallas-scratch2: free 0 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on intel3 (written last hour): ATTEND 0 GB/h; AUTO-CLOSE 0 GB/h; CHANNEL-AUDIT 0 GB/h; CODEX-VISUAL-1212 0 GB/h; COL-CREDIT 0 GB/h AUTO-RETIRE rc 3: ; deleted 0,  ALERT top writer lane ATTEND (/srv/opentallas-scratch2/claude/ATTEND, 0 GB written in the last hour): no new admission under it on intel3 until space recovers; running units untouched (cron disk_rate.py; read-only)
