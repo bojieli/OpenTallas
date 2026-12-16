@@ -180873,3 +180873,5 @@ orphan census is also the measurement that says my earlier epyc10 timings were i
 not know about — including my own two probes, which I have now stopped and whose remote halves are in the
 list above.
 - 2026-12-16 07:20 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
+- OPS-LANE 07:21 PST trend: intel3 scratch2 670130 MB.
+- 2026-12-16 07:21 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-1773991-1797391403 on mighty-parakeet: rc=3 after 43095 s, ended 15:21:32, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w/s2close.log, cmd: --mem 48 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w -- env OT_HEAVY_STAGE=2 OT_LANE=SIGN-Q | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./s2close.log: S2CLOSE 3 FAILED: clock: pair dump failed (/srv/opentallas-scratch2/claude/SIGN | evidence=./s2close.log: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/07ece47e1873/tools/die_plan/hold_eco_internal_run.py --base /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-VIEWFIX/hd_lep0N_w_1207041211/gen/hd_le
