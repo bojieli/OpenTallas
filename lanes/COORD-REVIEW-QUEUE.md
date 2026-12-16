@@ -165549,3 +165549,5 @@ Also add a gen_lint check that each bump die pin box equals its macro pin box at
   A rebuild on a healthy host would only reproduce PLACE-HPWL. Next step: S81-SVC-DSDV-LANE, after the X3 example, or with a recipe like hpwl15_lot5 if that arm passes.
   Nothing was stopped and no live job was touched. No OT_S1 skip guard was added. No Codex dir was reused, and the shared worktree was not edited.
 - 2026-12-15 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-15 19:07 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current efa44bfba381 != hub 07ece47e1873. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-15 19:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current efa44bfba381 != hub d3d13ac05a56 ; intel3: rt/current efa44bfba381 != hub d3d13ac05a56
