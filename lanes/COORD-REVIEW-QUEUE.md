@@ -180701,3 +180701,4 @@ The attempt contains a review **request** and no verdict: `visual_request.json` 
 - OPS-LANE 07:18 PST trend: epyc10 scratch2 78835 MB (floor 50 GB), epyc14 scratch2 123735 MB (floor 150 GB).
 - 2026-12-16 07:19 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 87 GB of 1007, scratch2 free 76 GB, load 99.77 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-16 07:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-16 07:20 PST FLEET epyc8 disk 07:20 PST: 97% used, 237 GB free
