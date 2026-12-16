@@ -170807,3 +170807,13 @@ STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, sign
 - OPS-LANE 01:09 PST trend: epyc10 scratch2 135276 MB (floor 50 GB), epyc14 scratch2 213884 MB (floor 150 GB).
 - 2026-12-16 01:09 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 59 GB, load 376.99 (hw threads 112), job threads ?/?. Redirect the next launches.
 - OPS-LANE 01:09 PST trend: intel3 scratch2 60947 MB.
+- 2026-12-16 01:09 PST FLEET HOSTS TABLE 2026-12-16 01:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 675 / 1007 | 242 | 132.81 / 96 | ? / ? | -
+  epyc8 | 408 / 1007 | 68 | 129.01 / 96 | ? / ? | -
+  epyc9 | 159 / 1007 | 108 | 218.66 / 96 | ? / ? | -
+  epyc10 | 77 / 1007 | 133 | 185.52 / 96 | ? / ? | MEM<100GB
+  epyc13 | 822 / 1007 | 288 | 8.16 / 96 | ? / ? | -
+  epyc14 | 983 / 1007 | 208 | 2.38 / 96 | ? / ? | -
+  intel3 | 96 / 1007 | 59 | 376.99 / 112 | ? / ? | MEM<100GB
+  intel2 | 754 / 1007 | 137 | 37.48 / 112 | ? / ? | -
