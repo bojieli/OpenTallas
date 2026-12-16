@@ -166233,3 +166233,13 @@ The kit and its database are only read. Results follow in post2.
   - The 35 deck runs are being staged and admitted through the queue's ot-run (no-publish drivers, see 19:25), on epyc10 and epyc9 at about 3 admissions per 10 min, because the queue serializes pushes. A merged-deck run takes hours.
   - Verdicts: records land in <WORK>/out/drc/<name>/record.json. Driver logs on the signed-export machine: ~/.local/state/s81colmerge-r2/nopub_epyc{10,9}.log. Each finished unit logs "NOT PUBLISHED (COORD R72 hold): <name> <verdict>".
   - armL: GRT iteration 3/50 at 03:24 UTC, overflow 212,665, the same trajectory as armK. ESTIMATE: GRT ends and DRT starts about 05:15 UTC. Not yet observed.
+- 2026-12-15 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 236G; epyc14 99% 97G; epyc9 96% 305G; epyc10 97% 223G; epyc7 98% 161G; intel3 94% 228G;
+# UNIT-FAIL 2026-12-15 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
