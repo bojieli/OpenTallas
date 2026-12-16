@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """FLEET R41 keep-marker audit + renew.  usage: keep_renew.py [--apply] [--hours 6]
 For every <root>/claude/<lane>/<entry>/.ot-keep-until and <lane>/.ot-keep-until: classify against now (expired / <6h / wrong format / ok); with --apply rewrite
-the first line to now+47h (text kept).  Also: for the CRITICAL lanes, an entry written in the last 48 h with no valid marker (and no lane marker) gets one (apply)."""
+the first line to now+47h (text kept) when the entry was written in the last RECENT_H hours.  Also: for the CRITICAL lanes, an entry written in the last
+RECENT_H hours with no valid marker (and no lane marker) gets one (apply)."""
 import os, sys, time, json
 APPLY = "--apply" in sys.argv
 WARN_H = 6.0
 NEWDIR = "--newdir" in sys.argv or APPLY
 INFRA = {"epyc8-retired-1210","epyc14-retired-1210","rt","rt-data","hub-coord","autopilot","ot-jobs","ot-job-failed-logs","_ot_autoclean_ctl","signed-keep","fleet-ops-r",".push-tmp","lost+found","warm"}
-ROOT = "/srv/opentallas-scratch2/claude"
+ROOT = os.environ.get("KEEP_RENEW_ROOT", "/srv/opentallas-scratch2/claude")      # env: tests only
+# DISK-RECLAIM-R2 12-15 (OWNER: "shorten retention window"): an entry keeps its marker renewed only while a file in it was written in the last
+# RECENT_H hours (was 48, and the marker's own rewrite counted as a write, see recently_written).  Measured on epyc14 12-15 (99 GB free, 150 GB
+# admission floor): 14 entries / 150 GB pass every other guard and hold no file written in the last 24 h at any depth; their markers lapse at
+# their current expiry (<= 47 h) and the sweep can take them.  Anything with a file written in the last 24 h is renewed as before.
+RECENT_H = 24
 SKIP_ENTRIES = {"AUTO-CLOSE2/he_replay", "AUTO-CLOSE2/he_replay10", "AUTO-CLOSE/qc1c", "AUTO-CLOSE/hdctl_b", "CHANNEL-AUDIT-REPAIR/wt", "DIE-LEVEL-ROWS/t4src", "DIE-LEVEL-ROWS/clip4", "DIE-LEVEL-ROWS/clip16", "DIE-LEVEL-ROWS/fetch"}  # FLEET 12-11: owner-retired dirs (AUTO-CLOSE2) that are being deleted: never re-mark
 CRIT = ["DIE-S1-OTHERS","DIE-QC","QC-TILES","explorer-store-r1","EXPLORER-PACKS","HEAD-CTL","LAYERS2","AUTO-CLOSE","COLMERGE-PREP","CHANNEL-AUDIT","QC-REPIN","QC-CL622","COL-CREDIT","PLACE-KV","PLACE-S81-LEAF","PLACE-S81-SVC","HEAD-FIX","PC-REBUILD","SIGN-QC-HEAD","S81-COLMERGE","QC-TOOLS"]
 now = time.time(); new = int(now + 47 * 3600)
@@ -36,15 +42,26 @@ def has_valid(d):
     m = os.path.join(d, ".ot-keep-until")
     return os.path.isfile(m) and classify(m)[0] in ("ok", "ahead>48h(capped by mtime)", "expiring<%gh" % WARN_H)
 
+WALK_BUDGET_S = float(os.environ.get("KEEP_RENEW_WALK_BUDGET_S", "150"))          # whole run: keep_renew_all.sh kills a host's run at 280 s, and a killed run renews nothing
+walk_spent = [0.0]
+
 def recently_written(d):
+    """any file at any depth written in the last RECENT_H hours.  The marker itself is not work: renew() rewrites it, and counting it made every
+    marked entry "written" again at each renewal, so it was held for ever.  The whole tree is read now (it was the first 300 files of each dir,
+    3 levels deep, which the marker's own write hid): with the marker out, a job writing only deeper would otherwise lose its renewal.  Once the
+    run's walk budget is spent the answer is "written" (cannot tell: keep it)."""
+    t0 = time.time()
     try:
         for dp, dns, fns in os.walk(d):
-            for f in fns[:300]:
+            for f in fns:
+                if f.startswith(".ot-keep-until"): continue
                 try:
-                    if now - os.lstat(os.path.join(dp, f)).st_mtime < 48 * 3600: return True
+                    if now - os.lstat(os.path.join(dp, f)).st_mtime < RECENT_H * 3600: return True
                 except OSError: pass
-            if dp.count(os.sep) - d.count(os.sep) >= 3: dns[:] = []
+            if walk_spent[0] + time.time() - t0 > WALK_BUDGET_S: return True
     except OSError: pass
+    finally:
+        walk_spent[0] += time.time() - t0
     return False
 
 for lane in sorted(os.listdir(ROOT)):
@@ -71,6 +88,6 @@ for lane in sorted(os.listdir(ROOT)):
             rows.append((host, os.path.relpath(d, ROOT), "CRIT-NO-MARKER"))
             if APPLY:
                 try:
-                    open(m, "w").write("%d [FLEET keep_renew: critical lane entry written < 48 h, no marker]\n" % new); added += 1
+                    open(m, "w").write("%d [FLEET keep_renew: critical lane entry written < %d h, no marker]\n" % (new, RECENT_H)); added += 1
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
 json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "rows": rows}, sys.stdout)
