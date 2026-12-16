@@ -166,3 +166,11 @@ CLARIFYING THE 197, so no later comparison is misled: 197 is ARM B ONLY (26 macr
 The x-street combined arm (S81-DSDV-XSTREET/mus.xw164) moves 37 macros and 882 records. The two arms share only the
 42434 PAIRED-record count, because they share kit lineage and file set; the MOVED counts differ and should.
 No --write was re-run on any version; v2 and v3 were --check only.
+
+### 03:55 UTC  ARM B on macro_ride.py v4 (sha256 918a1ea175746b59) -- CORE bound added, still clean
+v4 bounds moved records by CORE_AREA when they started inside it (die-only checks would pass a rider pushed into
+the 4.32 um rowless margin). Arm B --check, read-only:
+  BOUNDS: 197 moved (CORE_AREA 4.32 4.32 1507.68 1222.56 if started in it, else DIE_AREA); off-core 0; off-die 0; moved-from-face 0
+  FORMATS parsed: rect 392, {idx x y} triplet 312, tcl bare x y 69766, json 14398
+  VERIFY 0 / 0, check_rc 0. No --write re-run (v2, v3, v4 all --check only).
+v4 also makes proportional (street-map) placements a hard failure; the 03:00 write used none (rigid rides only).

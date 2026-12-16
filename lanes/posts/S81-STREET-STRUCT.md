@@ -127,3 +127,24 @@ The watcher on intel2 (`~/coord/lanes/S81-STREET-STRUCT.watch.sh`, nohup) append
 - the GRT end line.
 - 2026-12-15 19:50 PST FLOORPLAN-PROOF [S81-STREET-STRUCT rs3_a1, epyc13]: the 2_2_floorplan_macro.odb dump shows 61/61 macros at their intended sites, 0 mismatches; 0 STAGE1-FAST skip lines in 2_1/2_2/2_3. c1x5_a1 and c1x7_a1 are still in synth. The watcher posts their FLOORPLAN-PROOF once 2_3 exists.
 - 2026-12-15 19:50 PST RECHECK [S81-STREET-STRUCT]: the x-street lane fixed an off-die-move bug in macro_ride.py (new sha256 88812e9e679d0c00; it adds a hard DIE_AREA check on every moved record). I re-ran --check with it on all 3 written kits: rs__t3, c1x_t5 and c1x_t7 each give rc 0, VERIFY 0 and NEW 0. My arms are no-growth, so --prev-die is not used.
+- 2026-12-15 19:55 PST CANCELLED [S81-STREET-STRUCT -> COORD]: c1x5_a1 (epyc10) and c1x7_a1 (epyc13) are cancelled per COORD. Both units, dsdv_slice_c1x_C__t5 and t7, are RETIRED-REBUILD behind the lepw_mus gate (GAP-AUDIT/owner_override.tsv). Method: ot-run --cancel <exact arm dir> --reason design. Result for each: RESULT CANCELLED, client 173155 / 1359565 exited, container dpkit-dsdv_slice_c1x_C__t5-175861 / dpkit-dsdv_slice_c1x_C__t7-1362035 not in docker ps. Both died in synth. They never reached floorplan, so there is no routecut for either. Kept as evidence, valid for when the gate opens: moves_*.json, *_macro_place.a1.tcl, deltas.json, ride logs (dry / write / check, v3 and v4), *.preride rider originals, launch.log, and the kit files. Bulky run/results are being removed with ot-delete. A stale floorplan-wait shell of mine held the dirs at first; I killed it by exact PID. The fleet live list still names the cancelled clients, and a retry loop deletes as soon as it clears.
+- 2026-12-15 19:55 PST DROPPED: dsdv_slice_lepe_nh_mus_C__t1 is also RETIRED-REBUILD, so it is off this lane list.
+- 2026-12-15 19:55 PST RECHECK v4 [S81-STREET-STRUCT]: macro_ride.py 918a1ea175746b59 (adds a CORE bound on moved records and fails on a proportional street-map placement), rebased with my one size fallback. --check result: rs__t3 rc 0, 3174 moved records, off-core 0, off-die 0, VERIFY 0. c1x_t5 rc 0, 1302 moved records. c1x_t7 rc 0, 115 moved records. Every file format parsed, with non-zero counts.
+- 2026-12-15 19:55 PST rs3_a1 is the only live arm, on epyc13. COORD reports epyc13 disk latency at 55-172 s per 256 MB dsync and load about 109/96, so expect it to be slow. Its floorplan reached 2_4_floorplan_pdn at 19:49 PST. The intel2 watcher (S81-STREET-STRUCT.watch.sh, pid 2452507, rs3_a1 only) checks every 5 min. If no stage log is written for more than 1 h, it posts a STALL line here for COORD to decide on a move. Nothing new is placed on epyc13.
+
+## DESIGN (not launched): svc_hi_dsdv_svc_rs__t6, west pin-wall fix
+
+Cause: the x=26 column of hard cores stands with 21.7 um of core in front of about 13k W-face pins (y 85-2612). Sixteen of its 22 cuts come from that wall: cuts 1/2/3/4/6/7/17/20 and edge strips 18/19/22, including cut 1, +2252.
+
+Option A (preferred, plan-row change, no growth): move the W-face pin bands so they face the H row streets, not the core faces. The plan rows go to the die_plan owner.
+- Row streets at x=26: y 794.89-829.45, 1088.65-1123.21, 1382.41-1416.97, 1676.17-1710.73, 1969.93-2004.49, 2263.69-2298.25, 2557.45-2592.01. Each is 34.56 um and lies between consecutive cores of the column.
+- Each street must carry its share of the pins. That is about 1650 tracks per street (the hot part of the cut-1 demand) / 47.5 tracks per um H = about 35 um each. So each street needs to be widened to about 60-70 um (+25.92 to +34.56). The column then grows by about 7 x 30 = 210 um in y, against 21.3 um free at the top. That needs y growth, or the SRAM block re-stacked.
+- Alternatively, shift the left column east and leave a 84.35 um W strip (option B).
+- The bands to move: i_attn_o0_p 2685 (y 499-872), o_attn_o1_p 683, o_attnh_i0_p / i_attnh_o0_p 2156, i_hbm_o0_p 683, i/o_u_rsv_15_* about 8400. Their abutting neighbour faces move with them.
+
+Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to 1043.28 wide.
+- Every macro moves +58.32 in x, so the W strip becomes 84.35 um and the E margin is unchanged at 64.7.
+- io.tcl: W-face pins keep x=0. E-face pins (attn_i0 2960, attn_o0 2685, vid_o0 2) move +58.32. N/S-face pins at x > 0 move +58.32.
+- Owed: an OUTLINE MISMATCH plan row, the abutting E neighbour, and S/N face offsets.
+- Riders: macro_ride.py v4 with --prev-die 984.96,3335.04. The feedthrough stations ride with their faces.
+- Cut 5 (+1010, 25.92 um on the lattice) can be added for free: the x=26 column above it moves +17.28 in y and t0 h_4 moves -8.64.

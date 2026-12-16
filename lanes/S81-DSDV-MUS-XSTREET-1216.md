@@ -135,3 +135,39 @@ Reason (S81-DSDV-MUS-RACE lane): --check printed no off-die count, so a passing 
 never ran -- the same defect shape as the OT_S1 self-skip and the silent reset-relay shortfall. A gate must report that it ran.
 Per-arm moved counts are NOT comparable: same kit lineage gives the same 42434 paired records, but Arm B moves 26 macros / 197
 records and the combined x-street arm moves 37 macros / 882 records.
+
+## macro_ride.py v4 (sha256 918a1ea175746b59, COORD-accepted) -- supersedes c20674c08c6c3beb / 88812e9e679d0c00 / 16b10df08647bcca
+FACE RULE (COORD accepted the narrow form):
+  - a record EXACTLY on the old face line takes the face delta (needs --prev-die);
+  - a macro's own pins (inside its old footprint) always ride their macro;
+  - a pushed rider tries rigid rides first, each required to land free AND in bounds; only if none does, and it lies within the
+    120 um FACE_STRIP of a moved face, does it take the face delta as a fallback;
+  - strip records no moved macro pushed are NEVER moved, only warned.
+  Evidence for not applying "any record within 120 um takes the face delta": CHANLARGE arm_D's strip holds 4 x 61 irregular,
+  non-face-anchored rows (y 1130.26 / 1144.72 / 1207.66 / 1209.74) that a blanket rule would have moved.
+BOUNDS: origin-aware.  A record that started inside the PRE-growth core must land inside the CURRENT core; a face/margin record
+  inside the CURRENT die.  (A flat core bound would fail the correct face ride: 1278.72 = new die top > 1274.4 core top.)
+PROPORTIONAL placement is a hard VERIFY failure unless --allow-proportional (never needed on a real kit, 0 uses on mus.xw164).
+FORMATS: both passes print parsed counts per form; an unseen format reads as a visible zero, not a clean pass.
+  mus.xw164: {x0 y0 x1 y1} 392, {idx x y} 312, bare x y 69766, json 14398.
+--prev-die must be passed to the dry run, --write AND --check on grown kits.
+TWO BUGS IN v4 CAUGHT BY TESTING before release, both from judging an ORIGIN against the GROWN core:
+  (a) no --prev-die: old-face records looked interior, got silent proportional guesses with VERIFY 0 (legal-looking, wrong);
+  (b) --prev-die: the correct face ride was falsely failed.
+Matrix: arm_D no flag -> 3 loud PROPORTIONAL-ONLY; --prev-die -> FACE-RIDER 1 (=1278.72, = CHANLARGE hand fix) + 2 synthetic
+strip riders via face fallback, VERIFY 0; --write/--check rc 0.  mus.xw164 rc 0.  Negative control rc 1 (77 BAD).
+CLEANUP RULE (COORD): ot-delete only for scratch trees, own fresh scratch included; wait out the 15-minute window.
+
+## v5 (sha 2bf699ea7b098edc): warn-only STRAGGLER check + geometry confirmed in ODB
+STRAGGLER: for each rewritten file, a same-named copy elsewhere in the kit that still matches the ORIGINAL is named (e.g.
+rtl/reset_tree.tcl).  The step rewrites top-level files only; confirm the flow never sources the copy.  Limit: matches by FILENAME;
+renamed copies (rtl/bound_reset.json vs bound_native_reset.json) need a whole-kit grep for an unshifted coordinate.
+mus.xw164: rtl/reset_tree.tcl is un-ridden but NOT consumed: face_flops.tcl:1240 sources /work/reset_tree.tcl (top level);
+nothing references the rtl/ copies (bind-time provenance).  bound_native_reset.json is read only by kit_preflight.py.
+GEOMETRY CONFIRMED in 2_floorplan.odb (read-only openroad query, not the log): SRAM columns x 77.76/241.92/406.08/570.24
+(pitch 164.16), u_eg_u_gg + u_eg_u_nk 695.628, u_xf_u_f 997.932 (+38.88), u_cap/u_xr unmoved, die 1512 x 1226.88, LOCKED.
+Log: macro_place.tcl sourced, rtl_macro_placer skipped (MPL-0013, all macros fixed) -- nothing overrode it.
+GROWTH-ARM LESSON (CHANLARGE, arms C/D cancelled): face-patching a PRE-GENERATED kit cannot be certified complete.
+grt_pre_nonport.tcl was REGENERATED mid-run (377 B -> 2292 B) with the unshifted tap list inlined, out of reach of any
+pre-launch patch.  Build a growth arm by growing the PLAN and re-running gen.py phys.  No-growth arms are safe: io.tcl pins are
+frozen, and clock_taps.tcl resolves tap positions from the ODB (findBTerm), so runtime-inlined tap lists stay consistent.

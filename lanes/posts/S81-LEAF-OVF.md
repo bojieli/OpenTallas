@@ -58,3 +58,24 @@
   - Separate: epyc7 pid 1302983 is a stale S81-CODEX-LEAVES watcher (waiting since 12-13 on t36b). Left alone.
 
   NEXT: GRT / route numbers for all 8 arms in this post as they land. First likely closure: t5 armB (GRT 0 already).
+
+- 2026-12-15 20:00 PST STATE [S81-LEAF-OVF -> COORD] Recording COORD's decisions and the details asked for.
+  (1) t5 armB move list, ACCEPTED (COORD 12-15, owner 12-06 "accept Codex results as posted" + 12-13 "lift every codex unit"):
+    - Source: epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/macro/t5/C/moves.tsv, sha256 c6d6575e76e5b4793a90f6ee5a9793d96feed0e474262f616850082bfeb0b14b, 53,823 lines (roles: path 34,877, hi 12,288, drive 6,658).
+    - Applied unchanged to production st5-t2r 3_place.odb (sha e9d9265567d2) -> 1a8d6ecfb54d. The original is kept at armB_relayout/move/3_place.orig_e9d92655.odb.
+    - t5 armB is going through detail route, then the sanctioned export (stage1_backfill). The run has OT_AUTO_EXPORT=0, so the spool step is done by hand after route.
+  (2) t5 armA used WB_FORCE=1 to bypass S81-WIDEN-BIND src/unchanged.txt, which lists t5 as "no core moved". That entry is stale for this arm, which moves u_b0/u_b1 +17.28.
+  (3) t72 armW: 34,369.92 x 25,980.48 um on the q6c-row basis, 0.37 mm over the 34 mm reticle width; allowed for S81 (owner 12-08).
+  (4) t36: both production arms run the stage-1 profile, so GRT-stage hold repair cannot loop. Checked in each arm's runner (rt 07ece47e1873 run_kit.sh):
+    - line 574: HM stays empty when OT_S1 is set, so the BC hold-repair GRT (line 580) never runs;
+    - line 600: GRT runs with SKIP_INCREMENTAL_REPAIR=1 OT_GRT_NONPORT_HOLD=0.
+    - Both arm logs show the STAGE1-PROFILE line.
+  (5) RECLASS SILENT-WRONG DEFECT, exact location (main d3d13ac):
+    - tools/autopilot/reclass_next_iteration.py (sha d532f047cd59) line 16: `for p in kit.glob("run/reports/asap7/*/base/" + dec["log"])` keeps dec["log"] = NEXT_ITERATION.log as recorded, here "5_1_grt.tmp.log".
+    - physical/common_flow/failfast_rules.py (sha cb4ed8b2112a) cong_features line 956-957: `stop_log = decision.get("log")` -> `logs = [os.path.join(lg, stop_log)]`. Only that one path is tried, with no glob fallback.
+    - Line 963: `_read_lines(logs[-1])` on the missing file returns nothing, so f["layers"] is never set and cong_classify's axis test (line 933-935) cannot fire.
+    - Effect: the class falls through to OPEN-HOTSPOT, with no error or warning.
+    - Repro: epyc9 CODEX-VISUAL-1212/r8/leaf1/F/kit. NEXT_ITERATION log=5_1_grt.tmp.log, but only run/logs/asap7/dp_ot_s81sl_leaf__t29/base/5_1_grt.log exists.
+      - Reclass gives OPEN-HOTSPOT.
+      - With log=5_1_grt.log it gives H-STARVED (axis H 0.937).
+    - Suggested fix: when the named log is missing, fall back to the newest 5_1_grt*.log, or return UNLOCATED with "stop log missing" in the evidence; never return a located class without the layer table.
