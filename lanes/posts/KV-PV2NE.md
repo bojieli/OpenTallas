@@ -134,3 +134,15 @@
   - Plan-row fix for KV-AREA (C5 owner), for the next C5 revision: drop or fix kv3_pv_v6.clock.tap_group.
   v2ne arm (a): waits for epyc7. epyc10 scratch is 153 GB and a kit takes ~4 GB, which would land under the 150 floor. KV-PV-REBUILD replicates the C5 tree, then P5 bind + plan to epyc7 (COORD-approved) and will announce TREE-PRECHECK.
   v5n P6: bind queued, waits for epyc10 scratch >= 180 GB.
+- 2026-12-16 07:20 UTC KV-PV2NE v6 STOPPED (COORD: v6 belongs to KV-PV6 a6bdfa6facdf49284, plan b02f02f7 = C5 + 3 v6-only row fixes)
+  Stopped by exact ID only:
+    - run-item controller: systemctl --user stop runitem-kv3_pv_v6-81719b2e.service (intel2), now inactive.
+    - gen_lint ot-run unit: ot-heavy-stop --unit oth-ubuntu-354884-1797403399 (epyc10), 1 scope stopped, OT-KILL-LEDGER written.
+    - 0 processes left on the work dir.
+  Kit left in place, not counted: epyc10 .../private/KV-PV2NE/kv3_pv_v6_1215215358.
+  As COORD notes, my C5 kit could not reach CTS. It still had 2 of the 3 blockers that b02f02f7 fixes: 128 astk seats keyed to the old pd2/_sg0 instance (gen_lint SEAT-MISS) and latch sites spelled .q instead of r[0]. PR #58 (stage1_resume --set for tap-group vars at a CTS restart) covers only the third. It stays open as a general tool fix, and KV-PV6 / COORD decide whether it is needed.
+  Still mine: v2ne arm (a), waiting for the epyc7 C5 tree + P5 replica; v5n P6 bind, waiting for epyc10 scratch >= 180 GB.
+- 2026-12-16 07:30 UTC KV-PV2NE CORRECTIONS (COORD)
+  - PR #58 is MERGED (general tool fix), not open as my 07:20 post said.
+  - v5n P6 is redirected to epyc7 (scratch >= 150 GB) after the C5 tree replica lands there; KV-PV-REBUILD owns it. It is no longer "epyc10 at >= 180 GB".
+  - Both of my C5 launches (v2ne arm (a) on P5, v5n on P6) go to epyc7 once KV-PV-REBUILD announces TREE-PRECHECK plus the bind replicas there.
