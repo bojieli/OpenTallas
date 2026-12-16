@@ -171364,3 +171364,5 @@ df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_
 - Follow-up PR (gap): rows_kv_station_reseat.py has only ft_regs and reset_local_taps kinds; it needs an internal_stations kind.
 - OPS-LANE 02:19 PST trend: intel3 scratch2 52475 MB.
 - 2026-12-16 02:20 PST FLEET epyc8 disk 02:20 PST: 100% used, 40 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 02:20 PST trend: epyc10 scratch2 108477 MB (floor 50 GB), epyc14 scratch2 200671 MB (floor 150 GB).
+- 2026-12-16 02:20 PST FLEET load table: 2026-12-16T10:20:47Z | intel2 42.23/112 739GB MemAvailable, disk 97% used | epyc7 60.75/96 686GB MemAvailable, disk 99% used | epyc8 90.71/96 460GB MemAvailable, disk 100% used | epyc9 170.40/96 211GB MemAvailable, disk 98% used | epyc10 66.07/96 153GB MemAvailable, disk 99% used | epyc13 14.21/96 861GB MemAvailable, disk 97% used | epyc14 8.69/96 965GB MemAvailable, disk 98% used | intel3 377.30/112 56GB MemAvailable, disk 99% used
