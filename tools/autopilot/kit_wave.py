@@ -11260,6 +11260,105 @@ def set_reviewed_station_landing(sp, source):
     sp["gen_args"] = args
 
 
+# PLAN-RECONCILE 12-15: the wave plan (kit_wave.json dies.<die>.plan) and the counter's outline (lanes/SLOT-OUTLINES.tsv, read by
+# routed_tier.load_outlines) can disagree (KV: REFLOOR vs C5, 62 of 93 types).  private-spec without --plan silently took the wave plan
+# and made four 1080-wide KV kits that the counter marks OUTLINE MISMATCH against its 2160 outline.  private_outline_guard refuses that
+# in seconds; the counter's own loader and verdict (routed_tier.load_outlines / outline_verdict) judge the plan outline, so they can't drift.
+PROBE_PLAN_OUTLINE = r"""
+import json, sys
+a = json.loads(sys.argv[1])
+try:
+    t = json.load(open(a["plan"])).get("partition_types") or {}
+    o = next((t[k].get("outline_um") for k in a["keys"] if isinstance(t.get(k), dict)), None)
+    print("AP_JSON " + json.dumps({"outline_um": o}))
+except Exception as e:
+    print("AP_JSON " + json.dumps({"error": f"{type(e).__name__}: {e}"[:300]}))
+"""
+PROBE_COUNTER_OUTLINES = r"""
+import json, os, sys
+a = json.loads(sys.argv[1])
+out = {}
+for n in a["files"]:
+    p = os.path.join(os.path.expanduser("~/coord/lanes"), n)
+    out[n] = open(p, errors="replace").read() if os.path.isfile(p) else None
+print("AP_JSON " + json.dumps({"files": out}))
+"""
+
+
+def outline_keys(item):
+    """the type names routed_tier.slot_of tries for a unit, in its order"""
+    return list(dict.fromkeys((item, item[:-5] if item.endswith("#core") else item, item.split("#")[0])))
+
+
+def counter_outlines(hub, rpy, lanes=None):
+    """-> the plan side of the counter's outlines (routed_tier.load_outlines(databases=False)) or None when unreadable.  Read from
+    ~/coord/lanes here (the hub), else the same two files fetched from the hub's ~/coord/lanes and loaded by the same function."""
+    import routed_tier as RT
+    lanes = Path(lanes) if lanes else Path.home() / "coord" / "lanes"
+    if (lanes / "SLOT-OUTLINES.tsv").is_file():
+        return RT.load_outlines(lanes, databases=False)
+    got = rpy(hub, PROBE_COUNTER_OUTLINES, {"files": list(RT.OUTLINE_FILES)}, timeout=120)
+    files = (got or {}).get("files") if isinstance(got, dict) else None
+    if not files or not files.get("SLOT-OUTLINES.tsv"):
+        return None
+    with tempfile.TemporaryDirectory() as td:
+        for n, txt in files.items():
+            if n in RT.OUTLINE_FILES and txt is not None:
+                (Path(td) / n).write_text(txt)
+        return RT.load_outlines(td, databases=False)
+
+
+def plan_outline(sp, item, rpy):
+    """-> ((w, h), "") the plan's partition_types.<type>.outline_um, or (None, why) when unreadable (read here, else on the gen host)"""
+    plan, keys = str(sp.get("plan") or ""), outline_keys(item)
+    if not plan:
+        return None, "the spec names no plan"
+    if os.path.isfile(plan):
+        try:
+            t = json.loads(Path(plan).read_text()).get("partition_types") or {}
+            got = {"outline_um": next((t[k].get("outline_um") for k in keys if isinstance(t.get(k), dict)), None)}
+        except (OSError, ValueError, AttributeError) as e:
+            got = {"error": f"{type(e).__name__}: {e}"[:300]}
+    else:
+        got = rpy(sp.get("gen_host"), PROBE_PLAN_OUTLINE, {"plan": plan, "keys": keys}, timeout=300)
+    if not isinstance(got, dict) or got.get("error"):
+        return None, f"plan {plan} unreadable on {sp.get('gen_host') or 'this host'}: {(got or {}).get('error') if isinstance(got, dict) else got}"[:400]
+    o = got.get("outline_um")
+    try:
+        return (float(o[0]), float(o[1])), ""
+    except (TypeError, ValueError, IndexError):
+        return None, f"plan {plan} has no partition_types.{item}.outline_um"
+
+
+def private_outline_guard(sp, die, item, plan_given, ack_why, hub, rpy, outlines_fn=None, plan_outline_fn=None):
+    """PLAN-RECONCILE 12-15: with no --plan, the plan private-spec picked (the wave plan, or the --tree's) must give `item` the outline the
+    counter counts (routed_tier.outline_verdict, the OUTLINE MISMATCH mark, on lanes/SLOT-OUTLINES.tsv + OUTLINE-AGREED.tsv).
+    -> ("", "") ok, an explicit --plan, a non-type kit, or no counter slot for the type; ("REFUSE", why); ("ACK", why) refused but
+    acknowledged by --allow-off-outline WHY (spec written, warned); ("UNKNOWN", why) not checkable (warned, spec written)."""
+    if plan_given or (sp.get("kind") or "type") != "type":
+        return "", ""
+    import routed_tier as RT
+    outlines = (outlines_fn or (lambda: counter_outlines(hub, rpy)))()
+    if outlines is None:
+        return "UNKNOWN", f"counter outline table (lanes/SLOT-OUTLINES.tsv) not readable here or on {hub}: plan outline not checked"
+    counted = RT.slot_of(outlines[0], die, item)
+    if not counted:
+        return "", ""
+    wh, why = (plan_outline_fn or (lambda: plan_outline(sp, item, rpy)))()
+    if wh is None:
+        return "UNKNOWN", f"{why}: outline not checked against the counter's {counted[0]:g}x{counted[1]:g}"
+    verdict = RT.outline_verdict(outlines, die, item, None, scan_um=wh)
+    if not verdict:
+        return "", ""
+    why = (f"OUTLINE: no --plan, so the plan is {sp.get('plan')}, which gives {item} {wh[0]:g}x{wh[1]:g}; the counter's outline "
+           f"(lanes/SLOT-OUTLINES.tsv via routed_tier.load_outlines) is {counted[0]:g}x{counted[1]:g}, so the kit would count as "
+           f"OUTLINE {verdict}")
+    if ack_why:
+        return "ACK", f"{why}.  Building off-outline on purpose (--allow-off-outline: {ack_why})"
+    return "REFUSE", (f"{why}.  Pass --plan <a plan whose {item} outline is {counted[0]:g}x{counted[1]:g}>, or --allow-off-outline WHY "
+                      f"to build this off-outline kit on purpose")
+
+
 def private_bind_stale(sp, item, rpy):
     """KIT-TOPO-STALE-1122 (COORD, FAM-S81-SLICE-R6 / FAM-KV-IOPC-R4): the wave bind_preflight probe (PROBE_BIND: kit_topology.bind_matches
     + kit_relay_depth on the bound module, the exact kit_topology / kit_rtl calls) for ONE private spec, on its gen host, before the spec
@@ -11543,6 +11642,15 @@ def private_spec_cmd(a):
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
         print(f"private-spec: {e}", file=sys.stderr)
         return 2
+    _ov, _ow = private_outline_guard(sp, a.die, a.item, bool(a.plan), getattr(a, "allow_off_outline", "") or "", hub, AP.rpy)   # PLAN-RECONCILE 12-15
+    if _ov == "REFUSE":
+        print(f"private-spec: REFUSED {a.die}/{a.item}: {_ow}", file=sys.stderr)
+        return 3
+    if _ov == "ACK":
+        print(f"private-spec: WARN {a.die}/{a.item}: {_ow}", file=sys.stderr)
+        sp.setdefault("private", {})["off_outline"] = {"why": a.allow_off_outline, "verdict": _ow}
+    elif _ov == "UNKNOWN":
+        print(f"private-spec: WARN {a.die}/{a.item}: {_ow} (spec written)", file=sys.stderr)
     if getattr(a, "pin_flow_refresh", False):            # CONFOUND-CTL 11-27
         if not a.rt:
             print("private-spec: --pin-flow-refresh needs a declared tools runtime (--rt SHA)", file=sys.stderr)
@@ -26722,7 +26830,9 @@ def main(argv=None):
                                                          "auto/route/finish = continue through the wave stage chain to sign-off + routed LEC)")
     ps_ = sub.add_parser("private-spec", help="FLOW-PROC-A: a private kit spec = the item's wave spec now (env, gen args, flow_tag); only plan / tree / overlay differ")
     ps_.add_argument("die"); ps_.add_argument("item")
-    ps_.add_argument("--plan", help="private plan of record (default: the wave plan)")
+    ps_.add_argument("--plan", help="private plan of record (default: the wave plan; refused when its outline of the type is not the counter's, lanes/SLOT-OUTLINES.tsv)")
+    ps_.add_argument("--allow-off-outline", default="", metavar="WHY", help="PLAN-RECONCILE 12-15: without --plan, build on the wave plan although its "
+                     "outline of the type differs from the counter's (lanes/SLOT-OUTLINES.tsv); the kit will count as OUTLINE MISMATCH. Recorded in the spec")
     ps_.add_argument("--prep-dir", help="P-SNAPSHOT-SIDECAR-GAP: the prep dir --plan was made in (default: the wave plan's dir); the plan is bundled with its wave_prepare.json, sidecar, published/ and relative inputs")
     ps_.add_argument("--no-plan-bundle", action="store_true", help="use --plan exactly where it is (no bundling with its prep dir)")
     ps_.add_argument("--tree", help="private source tree (default: the die src); env / kit_rtl paths under the die tree follow it")

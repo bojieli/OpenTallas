@@ -437,12 +437,19 @@ def drop_unswept(result, rec, swept):
 SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}
 
 
-def load_outlines(lanes):
+OUTLINE_FILES = ("SLOT-OUTLINES.tsv", "OUTLINE-AGREED.tsv")     # the plan side of load_outlines (kit_wave private-spec reads only these)
+
+
+def load_outlines(lanes, databases=True):
     """-> (slots {(die, unit): (w, h)}, databases {sha256: (w, h)}, agreed [(die, unit prefix, w, h)])
     lanes/SLOT-OUTLINES.tsv die unit w h plan; lanes/DB-OUTLINE.tsv sha256 w h source; a pin sweep result's stats.die_um;
-    lanes/OUTLINE-AGREED.tsv die unit_prefix w h why (an agreed other outline: counted, listed as layout to be replaced)."""
+    lanes/OUTLINE-AGREED.tsv die unit_prefix w h why (an agreed other outline: counted, listed as layout to be replaced).
+    databases=False: the plan side only (OUTLINE_FILES; databases {}), for a caller judging a plan outline, not a built database."""
     lanes = Path(lanes)
     slots = {(f[0], f[1]): (float(f[2]), float(f[3])) for f in sidecar(lanes / "SLOT-OUTLINES.tsv", 4)}
+    agreed = [(f[0], f[1], float(f[2]), float(f[3])) for f in sidecar(lanes / "OUTLINE-AGREED.tsv", 4)]
+    if not databases:
+        return slots, {}, agreed
     dbs = {}
     for p in (lanes / PIN_SWEEP).glob("*.json"):
         try:
@@ -454,7 +461,6 @@ def load_outlines(lanes):
     for f in sidecar(lanes / "DB-OUTLINE.tsv", 3):
         if HEX64.match(f[0]):
             dbs[f[0]] = (float(f[1]), float(f[2]))
-    agreed = [(f[0], f[1], float(f[2]), float(f[3])) for f in sidecar(lanes / "OUTLINE-AGREED.tsv", 4)]
     return slots, dbs, agreed
 
 
