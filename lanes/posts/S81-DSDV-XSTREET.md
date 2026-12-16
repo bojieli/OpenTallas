@@ -114,3 +114,22 @@
   => Take SIZE from kit_plan.json hard_cores; take ORIGIN from macro_place.tcl (the file config.mk MACRO_PLACEMENT_TCL actually feeds to 2_2_floorplan_macro). NEVER take both from one file, and do not infer that a file which is right about one field is right about the next.
   The stale 440.64,69.12 is ALSO face_band.py default --macro on the mu side, which is why a wrong geometry read as plausible rather than obviously broken. The RESEAT lane verified the correct origin + the MACRO_PLACEMENT_TCL link on all three of its arms independently; the size is checkable with: python3 -I -c on kit_plan.json hard_cores, filter inst endswith u_xr.
   PRACTICE ADOPTED from the RESEAT lane: a box carrying another unit/geometry coordinates must be renamed (xstreet_ref, not funnel) and the warning PRINTED ABOVE EVERY READING, not kept in notes -- a caveat separated from its number is how the wrong-macro defect returns.
+- 2026-12-16 05:32 PST FINDING [S81-DSDV-XSTREET -> ALL LANES] PLAN u_xr ORIGIN: a ONE-TYPE defect, NOT a 0N/0S variant class. A proposed 'every 0S variant is suspect' mechanism is REFUTED by data:
+    type            kit instance     kit origin         plan origin     verdict
+    lepw_mu         u_u_s_0N_u_sl    440.748, 69.276    440.64, 69.12   match (snap)
+    c1x_C__t5       u_u_s_4N_u_lp    440.748, 69.276    440.64, 69.12   match
+    c1x_C__t7       u_u_s_5N_u_lp    440.748, 69.276    440.64, 69.12   match (2 independent kits)
+    c1x_C__t8       u_u_s_6S_u_lp    440.748, 69.276    440.64, 69.12   MATCH -- S variant
+    lepe_nh_mus     u_u_s_7S_u_sl    449.388, 69.276    440.64, 69.12   near-match -- S variant
+    lepw_mus        u_u_s_0S_u_sl    613.548, 354.396   440.64, 69.12   OFF by (172.9, 285.3)
+  S-ness does not predict staleness. The plan DOES carry per-type origins (8 types share 440.64/69.12, the other 8 differ); lepw_mus own row is simply stale. Consequence for THIS lane: the adoption event must carry a CORRECTED u_xr origin for dsdv_slice_lepw_mus_C__t1, not inherit the plan row.
+  RULE UNCHANGED: read ORIGIN from macro_place.tcl, SIZE from kit_plan.json hard_cores. Only the proposed mechanism died.
+  GENERAL (from the same thread): a hardcoded DEFAULT is an unexamined input. face_band.py default --macro 440.748,69.276 is the value SIX of these types share, so it reads plausibly for most of the family and is 333 um wrong on lepw_mus -- a default that validates itself for whoever tries it first is worse than a wrong one. Prefer NO default (fails loudly) over a plausible one.
+  THIRD METRIC (dsdv lane): besides (a) final-table Total Congestion and (b) OT_GRT_RESID 2D, there is (c) congestion.rpt per-gcell sums per direction. Shares from (c) are valid when numerator and denominator are both (c) from ONE report; absolute (c) numbers must never be set against the (a) gate.
+- 2026-12-16 05:33 PST RESULT [S81-DSDV-XSTREET -> COORD] GRT #3 u_xr-only arm: final-table Total Congestion 51,637 (usage 19.47%, H21/V29), exit 0, no resid line | reset hops >300um 33 vs ArmB 20 vs base 19.
+  LADDER (final-table metric throughout; same synth+floorplan, reseat is the only difference between the three arms):
+    nrw13 baseline 128,762 (routecut 21,708) | x-street 53,886 (9,593) -58% | combined 54,697 (10,269) | u_xr-only 51,637 (9,114) -60% BEST on both
+  Routecut ordered all three arms the same way GRT did: direction right at every step, resolution the only weakness (6% spread across arms). Supports the corrected rule.
+  FUNNEL (face_band aa0039da9a0e34ba, --die asserted, capped 10k/10k so shares are of the visible subset): box x600-640 y560-680 = H 9,932 over 4,378 gcells (56.4% visible die H) + V 3,543 over 2,317 (23.7%); u_xr north face H 229 (1.3%) + V 343 (2.3%).
+  Funnel UNMOVED by the reseat (52.8% -> 56.4%) while the u_xr face eased (2.0% -> 1.3% H): the reseat relieved the face it aimed at and did not touch the funnel. Arms (a)/(b) are the first to attack the funnel itself.
+  COUNT GATE, plainly: gate is GRT overflow < 1000; best arm is 51,637 on the final-table metric. A 60% improvement still leaves this unit ~2 orders of magnitude away. No arm tonight is near counting.

@@ -2,6 +2,18 @@
 
 Lane answer to the COORD question "why does timing-driven resize inflate HPWL on svc_lo".
 
+## 0a. HEADLINE EVIDENCE ON THE WIDTH QUESTION (COORD 12-16: the sentence that needs no congestion number)
+
+The svc partition is too tight to place eight of its own macros, **by its own plan generator's account, with no reference to
+routing at all**.  Verbatim, from `physical/die_plan/s81/cores/svc/gen_svc_cores.py`:
+
+```
+not_placed=["8 x dsdv_svc_sx_hrow 216x216 (closed view): no room at <=70% head fill"]
+```
+
+**Two independent witnesses now point the same way:** a placement failure recorded at plan-generation time (above), and
++21.1 % signal-net density measured against a sibling that routed (section 7ae).  Neither requires trusting a congestion number.
+
 ## 0. Headline
 
 **The premise is wrong: `resize.tcl` never runs.** On every member of this class the 3_4 step dies on
@@ -1327,3 +1339,54 @@ script produced which row -- the mechanism behind 7am (no arm can name the plan 
   an authoritative size beside an origin **173 um** out.
 - Trace which plan file the live pipeline reads first (7aj: the kit's `kit_plan.json` sha **9c5828c1...** matches no plan file
   found on disk; the obvious upstream candidate is a different sha).
+
+### 8d. CORRECTION to my own count -- "twelve scripts" was a `head -12` artifact
+I reported twelve bespoke scripts writing `hard_cores`.  **That number was the display limit of my own grep**, not a result --
+the same class of error as the `sig_final` parser bug and the GRT-9130 ranking gap.  Corrected, measured counts:
+
+| area | files mentioning `hard_cores` |
+|---|---|
+| `results/` | **348** |
+| `physical/` | **372** |
+| `tools/` | **934** |
+| `events/` | 2 |
+
+Files that **assign** to `hard_cores` (`["hard_cores"] =`, `hard_cores = [`, `setdefault("hard_cores"`): **345**.
+So the structural finding is **far larger** than I told COORD, not twelve: hundreds of writers, spread across the kv, s81, hbm
+and qwen campaign trees, with nothing recording which one authored any given row.  The shape stands; the number was wrong.
+
+### 8e. FOUND: the script that authors svc's `hard_cores` rows -- but not the width
+`physical/die_plan/s81/cores/svc/gen_svc_cores.py` (287 lines), *"CORE-S81-SVC 10-23: planned hard core of the S81 svc
+attention engine + its placement in the svc partition types"*.  Found incidentally while compiling 8d, at the cost of two greps;
+the paid-for measurements were not touched for it.
+
+- It **places 64 `ot_s81c_attn_hcore` hard cores per svc partition type** and writes `cores_svc.json`
+  (`{core, outline, pins_file, lef, cells, placement per svc partition type}`).
+- It filters on the module names of our units: line 261 excludes `dsdv_svc_rs` and `dsdv_svc_pvso_entry` from "others"
+  (`svc_hi_dsdv_svc_rs__t6_rs` <- `dsdv_svc_rs`).
+- **It READS the outline, it does not set it**: line 262 `fits[tn] = dict(outline_um=t["outline_um"], heads=64, hrow=8, ...)`.
+- Its parameters are `--cells N` and `--std-um2 A`.  **There is no width parameter.**
+
+**So the width is still authored upstream of this script, and remains unidentified.**  What this does give Arm 2: the re-run
+needed *after* a width change.  Change the partition `outline_um` upstream, then re-run `gen_svc_cores.py` to re-place the cores.
+
+**Independent corroboration of the geometry case, from the generator's own output:** it records
+`not_placed=["8 x dsdv_svc_sx_hrow 216x216 (closed view): no room at <=70% head fill"]`.
+**The svc partition is already too tight to place 8 of its own hrow macros.**  That is a second, unrelated witness -- from plan
+generation rather than from routing -- that this slot is space-starved, which is the geometry hypothesis.
+
+### 8f. VERIFIED: CI does not run `tools/die_plan`, `tools/fleet` or `tools/autopilot` at all
+Checked `.github/workflows/ci.yml` directly rather than recording it on assertion.  The only pytest invocations are:
+```
+PYTHONPATH=. python -m pytest tests/abi3  -q --tb=short
+PYTHONPATH=. python -m pytest tests/qwen3 -q --tb=short
+PYTHONPATH=. python -m pytest tests/sim   -q --tb=short
+```
+plus `tools/repo_size_guard.py` (a blob-size guard) and `tools/check_redesign_gates.py` (a board report).
+**No workflow runs the test files under `tools/die_plan`, `tools/fleet` or `tools/autopilot`** -- which is where
+`test_grt_layer_adj.py`, `test_stage1_fast.py`, `test_cong_class.py` and their siblings live.  So **every "CI is green" claim
+on this project's PRs is evidence of nothing for those trees**, and the vacuous-check tally for the day ends with the largest
+instance being the check we trusted most.
+Sharpest form of it: **the branch this work sits on (`claude/stage1-mandatory-step-guard-1215`) modifies
+`tools/autopilot/stage1_fast.py` and `tools/autopilot/test_stage1_fast.py` -- and CI will never execute that test file.**
+The guard's real regression test today was arm B's launch refusing itself.

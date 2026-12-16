@@ -146,10 +146,74 @@ database verbatim; the plan's do not reach it at all.
 `kit_plan.json` `hard_cores[].outline_um`, which agrees (207.36 x 164.16).** Do not derive a band or box geometry
 from the plan's origin.
 
-#### Diagnosis: the plan carries the 0N origin for BOTH the 0N and 0S variants
+#### RETRACTED: the "0N/0S variant confusion" mechanism is REFUTED
 
-Not "a value that diverged for lepw_mus" (COORD's and the reseat lane's first reading) but an N/S VARIANT CONFUSION,
-which is predictive rather than one-off. Verified on the kit side across four arms and two types:
+COORD proposed, and briefly published here, that the plan carries the 0N origin for both variants and that therefore
+"every 0S variant's plan origin is suspect". **That is wrong.** Refuted by the lepw_mus lane within the hour, by
+reading each kit's own `macro_place.tcl` against the plan (`plan_s81_trim_die.json` sha `6688cc8d2f38`, epyc13):
+
+| type | kit instance | kit origin | plan origin | verdict |
+|---|---|---|---|---|
+| `lepw_mu` | `u_u_s_0N_u_sl` | 440.748, 69.276 | 440.64, 69.12 | match (snap) |
+| `c1x_C__t5` | `u_u_s_4N_u_lp` | 440.748, 69.276 | 440.64, 69.12 | match (snap) |
+| `c1x_C__t7` | `u_u_s_5N_u_lp` | 440.748, 69.276 | 440.64, 69.12 | match (snap) |
+| `c1x_C__t8` | `u_u_s_6S_u_lp` | 440.748, 69.276 | 440.64, 69.12 | **MATCH -- and it is an S variant** |
+| `lepe_nh_mus` | `u_u_s_7S_u_sl` | 449.388, 69.276 | 440.64, 69.12 | **near-match -- S variant** |
+| `lepw_mus` | `u_u_s_0S_u_sl` | 613.548, 354.396 | 440.64, 69.12 | OFF by (172.9, 285.3) |
+
+Two S variants (6S, 7S) have correct plan origins, so S-ness does not predict staleness. `c1x_t7` was confirmed on TWO
+independent kits (epyc13 `S81-DSDV-PUSH/reseat_t7`, epyc8 `F2-DSDV-FABLE/xo_t7`); `c1x_t8` on epyc7
+`S81-SVC-DSDV-LANE/t8rebuild`; `c1x_t5` on epyc10 `S81-DSDV-PUSH/reseat_t5`; `lepe_nh_mus` on epyc8 `S81-DSDV-PREFLOOR`.
+
+COORD's supporting claim was also wrong in a second way: `[440.64, 69.12]` is NOT "the north origin". The reseat lane
+resolved the variant for all 16 u_xr-bearing types out of the plan itself (the variant IS recorded there, so this
+needed no further `macro_place.tcl` reads):
+
+| origin_um | types sharing it (variant in brackets) |
+|---|---|
+| `[440.64, 69.12]` | lepw_mu [0N], **lepw_mus [0S]**, c1x_t1 [1S], c1x_t3 [2S], c1x_t5 [4N], c1x_t7 [5N], c1x_t8 [6S], lepe_nh_mus [7S] |
+| `[440.64, 993.6]` | c1x_t10 [1N], c1x_t6 [5S] |
+| distinct, one type each | c1x_t4 [2N] 432.0/993.6; c1x_t9 [6N] 475.2/69.12; c3x_t1 [4S] 570.24/984.96; iq_t1 [3S] 483.84/993.6; kv512_t1 [3N] 440.64/1019.52; lepe_mu_t1 [7N] 466.56/993.6 |
+
+`[440.64, 69.12]` spans 0N, 0S, 1S, 2S, 4N, 5N, 6S and 7S -- both variants -- and `[440.64, 993.6]` is shared by 1N
+and 5S, again both. Variant does not predict origin. Worse, the prediction would have told the owners of `c1x_t5` (4N)
+and `c1x_t7` (5N) that they were fine. COORD's diagnosis fit the only two types testable at the time: a sample of two.
+
+**AND COORD'S RETRACTION OVERCLAIMED TOO, caught by the reseat lane.** The first draft of this section called it "a
+one-type defect, not a variant-class one". That is not established. Of the 8 types sharing `[440.64, 69.12]`, only TWO
+have been checked against their own kits by anyone: `lepw_mu` (correct) and `lepw_mus` (wrong). The lepw_mus lane
+additionally verified `c1x_t5`, `c1x_t7`, `c1x_t8` and `lepe_nh_mus` -- four more correct -- leaving `c1x_t1` [1S] and
+`c1x_t3` [2S] UNVERIFIED against any kit. Calling it a one-type defect infers the remainder's correctness from the
+pattern, which is the same move that produced the refuted mechanism. **Status: six of eight verified correct, one
+wrong, two unverified.**
+
+The reseat lane also, honestly, partly RESURRECTED its own refuted placeholder hypothesis rather than letting it stay
+buried: 8 of 16 types sharing one value while six carry distinct per-type values is consistent with a common default
+landing where a real value was never recorded. It had refuted that on the grounds that origins vary per type -- true,
+but it under-weighted the 8-way sharing. **Neither the placeholder story nor the N/S story survives as stated;
+the explanation is UNRESOLVED.** What is firm is listed below.
+
+**A detector lesson from the sweep, which is this record's own rule again.** The reseat lane's first variant pass
+matched only `u_s_0N_` / `u_s_0S_` and returned "-" for 15 of 17 types -- a detector that found NEITHER token, about to
+be read as "neither variant". The index varies (`u_s_1S_u_lp_u_xr`, `u_s_4N_`, `u_s_7S_`); widened to
+`u_s_(\d[NS])_`, every type resolved. A detector that matches nothing and a population that has nothing are
+indistinguishable unless the detector reports what it examined.
+
+Had the prediction stood it would have sent lanes checking the wrong attribute and made them distrust CORRECT plan
+rows. It earned its keep only by being falsifiable and cheap to test, and by prompting a sweep nobody would otherwise
+have run. The lepw_mus adoption event must carry a corrected u_xr origin for `dsdv_slice_lepw_mus_C__t1` rather than
+inherit the plan row.
+
+**FIRM:** lepw_mus [0S] plan origin is wrong against its kit (four arms). lepw_mu [0N] matches its kit (arm_A).
+Six of the eight sharers verified correct, two unverified. Variant does not predict origin.
+**REMAINING CHECK:** `c1x_t1` [1S] and `c1x_t3` [2S] against one `macro_place.tcl` from a kit of each type.
+
+**What survives unchanged: read the ORIGIN from `macro_place.tcl`, never from the plan.** The rule stands; only
+COORD's proposed mechanism dies.
+
+#### Superseded: the evidence COORD drew the refuted mechanism from
+
+Still accurate as data, but it supports only "lepw_mus's row is stale", not any variant rule:
 
 | type | kit instance (`macro_place.tcl`) | kit origin | plan origin (`hard_cores`, type-indexed) | delta |
 |---|---|---|---|---|
@@ -214,12 +278,73 @@ only inside the 51.5 um overlap its own x-street move created. The funnel is x-s
 lepw_mu/lepw_mus feature. Derive a box from the type's own final congestion report, never by translating another
 type's box.
 
+**4. "THE SUITE IS GREEN" AND "THE SUITE COVERS MY CHANGE" LOOK IDENTICAL FROM OUTSIDE.** Found by the plan-pin lane
+against its own work on PR #93. `test_fit_phy_pg_domains.py` PASSED its first run with no changes at all, which reads
+as "the conversion is safe". It was not: that file only ever tested the pure `fit_domain` function and never reached
+`main()`, which is the only place the note is written -- a green file with ZERO coverage of the line just edited. Same
+family as `fit_phy_pg_domains:136` from the round before, where membership was checked and the property was not: here
+the MODULE was covered and the LINE was not. A passing suite is evidence about the lines it executes and about nothing
+else. It now drives `main()` with `run()` stubbed and asserts the stamp, the preserved counts, the chained prior, the
+input hash, and that a no-op run still writes no note.
+
+Also recorded from that lane, as a gap rather than a pass: `qc_s1_reach.py` has NO end-to-end test and #93 does not add
+one (its `main()` needs numpy, schema, die_hop_scan, placement_obstacles, legal_sites, ft_nudge and a full valid die
+plan). Every variable the stamp reads was verified against source and the exact expression was run directly with real
+ledger shapes. That is argument plus a direct exercise, **not** coverage, and it is listed in the PR body as a gap.
+
+### THE COUNT GATE, stated plainly, 12-16
+
+**The gate is GRT overflow below 1000.** The lepw_mus lane's best arm (u_xr-only) sits at **51,637** after a 60%
+improvement. That is roughly TWO ORDERS OF MAGNITUDE short. Its three arms, final-table metric (a):
+
+| arm | routecut | GRT (a) |
+|---|---|---|
+| nrw13 baseline | 21,708 | 128,762 |
+| x-street | 9,593 | 53,886 (-58%) |
+| combined | 10,269 | 54,697 |
+| **u_xr-only** | **9,114** | **51,637 (-60%)** |
+
+Routecut ordered all three arms EXACTLY as GRT did, which further supports the corrected rule: routecut's weakness is
+resolution, not direction. A 6% routecut spread still should not call a winner, but the two measures agree on which
+end is which.
+
+The funnel was UNTOUCHED by the reseat (52.8% -> 56.4% of visible horizontal overflow) while the u_xr face eased
+slightly (2.0% -> 1.3%) -- the expected signature of relieving the face it aimed at and leaving the funnel alone.
+
+**Consequence for this lane, and it must not be dressed up:** a -56.5% routecut reduction on arm A is a real structural
+improvement and is nowhere near counting. The ~8 retired siblings this family was meant to unblock are NOT unblocked by
+any result tonight. Report the absolute figure beside every percentage; a percentage against a gate three orders of
+magnitude away flatters the work.
+
+### THREE overflow metrics, not two, 12-16
+
+The earlier entry in this record named two. There are three, and every cross-metric comparison so far has been a defect:
+
+- **(a) final-table "Total Congestion"** -- the `GRT-0096` per-layer table in `5_1_grt.log`.
+- **(b) `OT_GRT_RESID` / `OT_GRT_RESID_REFUSE`** -- a 2D figure that appears ONLY when a run refuses. Its ABSENCE is
+  evidence of nothing.
+- **(c) per-gcell sums per direction** -- what `congestion.rpt` carries and what `face_band.py` reports (band sum H/V
+  over N gcells, and the "% of die H/V" shares).
+
+Known mis-comparisons: the lepw_mus lane compared its arms' (a) against a baseline's (b) and wrongly declared its
+x-street arm a regression; the dsdv lane measured t4/t6 absolute (c) figures against an (a) gate. **A share stays
+valid when numerator and denominator are both (c) from ONE report** -- which is why `face_band`'s percentages are sound
+while its absolute sums must never be set against an (a) gate or an (a) baseline.
+
+**Quote the metric letter or name beside every overflow number.** This lane's routecut figures are a fourth thing
+again (routecut's own overflow H/V), comparable only to other routecut runs.
+
 ### Runtime path, 12-16
 
 `~/coord/lanes/tools/` EXISTS ONLY ON intel2. It is a PUBLICATION point, not a runtime path: invoking the hub path
 from a fleet host exits 2 (file not found), which after a multi-hour wait yields no reading at all. For fleet-host
-use the runtime path is `/tmp/face_band.py`. `face_band.py` sha256 `aa0039da9a0e34ba` is verified present at that
-path on ALL EIGHT hosts (epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel2, intel3) plus the hub publication copy.
+use the runtime path is `/tmp/face_band.py`. `face_band.py` sha256 **`5b7e58711aa58449`** (superseding `aa0039da9a0e34ba`) is verified present
+at that path on ALL EIGHT hosts (epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel2, intel3) plus the hub publication
+copy and the hub's own `/tmp`. **The band math is byte-identical between the two versions -- PROVEN by diffing
+`aa0039da9a0e34ba` (still on the hub at publish time) against `5b7e58711aa58449`: the entire change is one comment
+block and one `print` adding the metric label. No computational path is touched, so readings taken either side of this
+bump ARE comparable.** That is deliberately a different claim from the epyc14 case below, where the old file no longer
+existed and the band-math question is therefore recorded as unknown rather than answered.
 Readings taken on epyc14 before ~12:35 today came from the previous version (`a65a499d39553f6e`) and must not be
 mixed with later ones; whether the band math differs between those two versions is UNKNOWN, not "unchanged" -- the
 older file no longer exists anywhere reachable to diff.
