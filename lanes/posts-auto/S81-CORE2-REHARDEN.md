@@ -1,0 +1,1 @@
+- 2026-12-16 06:21 PST DONE [S81-CORE2-REHARDEN] ot-run oth-ubuntu-2898583-1797430352 on loved-redfish: rc=0 after 539 s, ended 14:21:29, log /srv/opentallas-scratch2/claude/s81core2-viatest/trial.out, cmd: --mem 200 --threads 32 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/s81core2-viatest -- bash /srv/opentallas-scratch2/claude/s81core2

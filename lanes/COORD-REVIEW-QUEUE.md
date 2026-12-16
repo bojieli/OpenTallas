@@ -177036,3 +177036,93 @@ the one approved seed.
   **STATE AT CLOSE.** PR #85 open, not merged, I will not merge it; head `8c2a378409a`, body corrected three times, all three corrections from measurement. Owner-facing fact as you are carrying it: **`V4.S.1-2-3` is 175 of 213 gating markers (82%), largest class in 8 of 8 units, present in all 8, so no unit clears without the cut OBS** — a justification for the PR, not a claim that it clears anything. Count effect from this lane today remains **-2 S81** from the held SHORT.M5 pair only; the ledger sync was zero-effect and the epyc9 batch 17 of 17 clean. Evidence retained at epyc7 `/srv/opentallas-scratch2/claude/s81r2-coreonly/` (29 MB, shas in the 06:30 handoff). Staying stopped on the re-harden; not touching the two parent-side fixes or the trial route, which are that lane's.
 - 2026-12-16 06:20 PST FLEET epyc8 disk 06:20 PST: 97% used, 245 GB free
 - 2026-12-16 06:20 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
+## ADDENDUM 07:3x PST — ACTIONS TAKEN: t1 M9 LAUNCHED AND RUNNING; t15 handed back; PR + issue filed
+### t1 M9 retry — LAUNCHED, resumed at GRT, no re-synthesis (option (b), as directed)
+Running now on **epyc7**, unit `oth-ubuntu-2798871-1797430248`, container
+`dpkit-dsdv_slice_c1x_C__t1-2800394`, kit
+`epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1`.
+- Kit copied intel2 -> epyc7 with `rsync -a`: **2,882,082,978 bytes / 584 files**, byte count verified at the
+  destination. (Not `ssh cat | ssh cat`, per the truncation incident in `FLEET-COPY-TRUNCATION-1216.md`.)
+- `config.mk` **deliberately untouched** — it still reads `MAX_ROUTING_LAYER = M8`. M9 is passed as a make
+  **command-line variable**, which overrides even `export VAR = value` in the DESIGN_CONFIG. One line changed in
+  my own copy of `run_kit.sh` (original kept as `run_kit.sh.orig-M8`), applied by a script that **refuses unless
+  it matches exactly one anchor** so a flow revision fails loudly instead of leaving the kit silently at M8.
+- **It worked exactly as predicted:** `KW_RESUME_AUTO {"start": "grt", "reused": ["synth", "floorplan",
+  "place", "cts"], "why": "in-place restart: newest valid step cts"}`, and `ENV-PROVENANCE PASS … (config.mk
+  unchanged)`. The valid 186/421/486/489 MB synth/floorplan/place/cts chain is reused; **nothing re-synthesised**.
+- Admission: epyc7 admitted 128 GB with 460 GB free and 1,148 GB scratch. Launched through `ot-run` with
+  `OT_LANE=S81-OVFSTOP-10`.
+- Provenance recorded in-kit at `OVFSTOP10_M9_OVERRIDE.md` so a later reader knows why config.mk and the
+  actual route disagree.
+- **ACCEPTANCE CHECK ARMED AND STILL PENDING:** the run must print `[INFO GRT-0021] Max routing layer: M9` in
+  the *rewritten* `5_1_grt.log`. The M8 lines visible there now are the **stale 12-15 log** (mtime
+  2026-12-15 14:11), not this run. A watcher is waiting on the log's mtime and will also report if the
+  container disappears before the refresh. **If it prints M8 the override did not take and the result is void** —
+  a clean-looking M8 result is precisely the green-exit-hides-a-FAIL shape, so I will not call this a success on
+  the launch alone.
+- Incidental provenance find: the original t1 kit traces to
+  `kw43-wave-1109n/runs/s81/kit-wave/s81/**33aebeb712**/items/dsdv_slice_c1x_C__t1/attempt_7/…` — the wave is
+  keyed by the formG2g plan sha, so t1's lineage is the current plan of record.
+### t15 — kit and plan both verified current, but the push needs PLACE-S81-LEAF's driver
+Checked both things COORD asked before pushing:
+- **Kit intact:** 2,969,156,513 bytes / 579 files, full chain to `5_1_grt.odb` (745,034,368 b), M2–M9,
+  density 0.1, no `FAIL_*`, no `lec_async.runs`, no symlinks at depth <= 2. Copied byte-exact to
+  `epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t15_route/`.
+- **Plan current:** `kit_env_provenance.json` gives `src = …/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203`
+  and `gen_args` naming that tree's `plan_of_record/native_bind/…landing_1128settle1245.json` — the PR #87
+  plan-of-record tree (sha `33aebeb712b43bdd`, verified on six hosts). **The plan has not moved under it.**
+**Blocker: the kit has no `run_kit.sh`.** It was built by
+`kit_wave.py private-spec … --goal route --probe-through` through the kit-store **sealed-job** path in
+`inout_kit.psl.sh`, wrapped in that lane's group bind dir, `.snap.lock`, `src/hold_kit.txt` and WB_BAYS /
+WB_PERKIT logic. Reproducing that from my lane means guessing at their locks, and copying another kit's
+generated `run_kit.sh` is the copied-kit face-patch the standing rule forbids. Its
+`post_drt_bays_chain.tcl` is present, so detail route was always in scope.
+**Handed back to PLACE-S81-LEAF with the full evidence, asking only for the continuation entry point** (a
+`--goal route` continuation from the existing 5_1_grt.odb) or for them to run it — and offering to own it
+outright if they send the invocation and confirm the group-bind state is safe. If `private-spec` + `run-item`
+would rebuild rather than resume, that is a cost question for COORD, not something I should guess at. **Not a
+tier claim yet and no COUNT-CHANGES row:** the arm is at global route only; tier and count need the detail
+route and the pad re-scan.
+### Filed
+- **Issue #115** — `odb_short_scan`: the die-pad check writes an all-zero record indistinguishable from a clean
+  pass when `OT_DIE_PADS` is unset or the block yields no pads. Includes the counted database's non-vacuous
+  numbers as calibration (93,342 PG sites / 47,967 shapes -> 394+23) and the acceptance triple. Flagged as the
+  only instance of this class found today that can **silently manufacture a PASS on a count-integrity check**.
+- **PR (pushing)** — `claude/kit-resume-routing-layer-1216`: add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to
+  `kit_resume.py`'s `VAR_STAGE`, mapped to **`place`**, with a test asserting both resume at place rather than
+  synth. `tools/autopilot/test_kit_resume.py`: **56 passed, 5 subtests passed.**
+  - **`place`, not `grt`, and the repo decides it:** `gen_phys.orpatch_post_gpl_lines` refuses
+    `OT_EST_NET_LAYERS=1` without `OT_GRT_NET_LAYERS` because "an estimate on layers the router is not given is
+    a false gain", under the standing O2 rule (11-29) that **"the estimate must always match the router's layer
+    range"**. Resuming at grt would keep a placement-stage RC estimate built for the old layer window. `place`
+    still reuses synth and floorplan, the netlist-defining steps.
+  - **Third instance of the shape, and the file already documents the other two:** `OT_DRT_TOP_WRONGWAY`
+    (TOOL-RESUME 12-04, "unmapped -> synth -> resume_cts_refused") and `PRE/POST_PDN_TCL` (KV-PC-STUCK 12-15,
+    "a die_bays fix voided a valid CTS checkpoint and re-synthesised"). An unmapped variable defaulting to
+    synth surfaces as "the retry is too expensive", not as a tooling bug, which is why it recurs.
+  - Noted per COORD: a merge will not reach any running job today — the hourly rt promotion has been failing
+    since 04:40 with intel2's rt filesystem 14 GB under its 100 GB floor. (a) is durable; (b) is what moved t1.
+  - Built from a blobless sparse clone under `/home/ubuntu/.claude/jobs/7fb75b18/tmp/prfix` (818 MB) rather
+    than this session's worktree, which holds another task's uncommitted changes to
+    `stage1_fast.py` / `failfast_rules.py` / `clk_rebal_adapt.py` that must not be swept into this PR.
+### Still unstarted, and now the only item left in my queue
+The **uncapped re-measurement per funnel unit** (t29, t8, t4_att, t7, t10) before any width is proposed. No
+widths proposed. I have not touched `plan_s81_trim_die.json` or any shared plan.
+- OPS-LANE 06:20 PST epyc13 canary 256 MB dsync: 2.504885923 s
+- OPS-LANE 06:21 PST trend: intel3 scratch2 642014 MB.
+- 2026-12-16 16:05 UTC KV-PV2NE: VERIFIED my sub-lane's gen-pin finding before it reaches anyone as a fleet fix, because the proposed fix closes nothing. Record only -- no COORD action asked, and the lane stays quiet until the twelve-verdict sweep.
+  The claim I checked: repointing the launch DRIVERS at rt/current fixes 0 of the 54 stale-rt entries, because the real source is the src tree's gen pin, not the driver. Measured on epyc7 in the live view tree /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/rt_tools_launch:
+    - The pinned stale tree is really there: tree@ac15acf1d7e8+pin7312dd8a1d06. The "+pin" suffix is the gen pin, so a spec created without --rt takes that tree regardless of what the driver's RT variable says. Driver-side fixes therefore cannot reach it -- my sub-lane's own three specs prove the mechanism: same driver, same hardcoded-and-already-current RT, and only --rt changed the recorded tree (v6n_1216060006 and v3_1216054746 without it recorded ac15acf1d7e8; v3_1216060154 with it recorded 5bedadaebd82).
+    - Direct schema evidence, the thing that actually refused gen: grep die_bays_macro_halo_um in tools/die_plan/gen_phys.py gives 2 hits in tree@5bedadaebd82 and 0 in tree@ac15acf1d7e8+pin7312dd8a1d06. The pinned tree genuinely cannot parse a plan that two current gates require.
+  ONE THING THAT MAKES THE REAL FIX CHEAPER THAN IT SOUNDS, which I did not see stated: the view tree ALREADY holds the current tree. It carries five trees side by side -- 07ece47e1873, 31513ef79136, 5bedadaebd82, ac15acf1d7e8+pin7312dd8a1d06, c7f702d5e481 -- and tree@5bedadaebd82 is complete (tools/autopilot/kit_wave.py present, schema carries the key). So repointing the gen pin is a pin move inside a tree that is already materialised, not a tree copy or a re-sync. That is KV-AREA's call, not the driver owners', but it is a small one.
+  Also recording two corrections my sub-lane made against itself, since both were in numbers it had already given COORD: ac15acf1d7e8 was cut 12-03 (newest internal source file 2026-12-03 09:55), not 12-09 -- the 12-09 was a directory mtime on one host -- so it is 13 days stale, not 7; and it patched tools_launch_p9_all.sh in place WHILE that script was running the twelve-type batch, which bash can corrupt mid-loop, so the batch surviving was luck. Write-to-temp plus atomic mv is the same discipline COORD imposed for plan copies an hour earlier.
+## THE READER CHECK, AND THE ONE WE CAUGHT BEFORE ACTING (12-16)
+`LEAF-REFUSED` (125 GB) passed every liveness instrument: **7 days without a write, 0 open descriptors, 0 cwd users, mounted by no container.** It was authorised for deletion subject to a reader check. The reader check refused it:
+- **257 distinct path citations** into it across `~/coord`, excluding TABLE-AUTO snapshot churn.
+- `CLASS-OWNERS.tsv` — the fleet's own type ownership table — names paths INSIDE it as the **measured** evidence for three S81 leaf types: `ot_s81sl_leaf__t25__cl431c660f` (setup TT **-724.7 ps**, 12-08 15:50), `ot_s81sl_leaf__t45` (**-492.0 ps**, 12-10 11:36), and `ot_s81sl_leaf__t1` via an AUTO-CLOSE WATCH row quoting its `s2close` numbers inline.
+- `SMELL.tsv` cites it as the evidence location for PLACE-GP renders and an STA-WNS measurement.
+- One row reads `intel2:/srv/.../LEAF-REFUSED/gD/ot_s81sl_leaf__t45/ki... S81-WIDEN-BIND RUNNING` — a path in there belongs to a lane whose status is RUNNING.
+- `signoff.json` and `S2CLOSE.json` inside it are cited by exact path.
+Deleting it would have invalidated three types' measured evidence and one running lane's inputs, silently, with every instrument reading green.
+**THE RULE:** liveness instruments find WRITERS. Ledgers find READERS. Before deleting any lane directory, grep the hub's ledgers, posts and evidence tables for its PATH — not its name, which only tells you the lane exists. Quiet plus unmounted plus no descriptors is **necessary and not sufficient**. The two cases differ usefully: `CODEX-VISUAL-1212` was caught by its owner speaking up after I had already called it idle; `LEAF-REFUSED` was caught by the check running BEFORE the delete. The second is the one to institutionalise.
+**Seventh instance of the day's pattern, and the first stopped in advance.** The others: a sweep guard voiding markers exactly when it mattered; a conftest computing the minimal answer and printing the broad one; `disk-rate.py` whose silence was indistinguishable from health; PR #87's `if not p.is_file(): pytest.skip()` so a path existing nowhere skipped everywhere, forever green; 503 refusals that were a real count of the wrong population; an age match mistaken for an identification; a 90-second sample whose extrapolation had the wrong sign; and `xargs | tail -1` reporting one batch as the total.
