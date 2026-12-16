@@ -1365,3 +1365,74 @@ it revealed that the queue's inputs cannot name their core builds. **Until the c
 repaired, running the merged-DRC queue harder produces more UNVERIFIABLE, not more sign-off.** That is a
 finding for whoever owns core records and the column/leaf families, not for this lane, and it is the second
 time today the same root defect has surfaced from a different direction.
+
+---
+
+## 18. 08:01 PST — THE FIX DID NOT CLEAR epyc10. FOURTH FAILURE, AT THE NEW BUDGET. I AM NOT CALLING THIS FIXED.
+
+```
+08:01:00 SCAN FAILED epyc10 1560 s of budget 1560 s TimeoutExpired Command '['ssh', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', 'epyc10', 'R=$(for r in /srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-scratch3 /home/ubu
+08:01:21 scanned 68031 records, store has 2842 identities, new inside 96 h: 0
+```
+
+**EXTRACTED. `1560 s of budget 1560 s` — it failed at exactly the new ceiling, on a host I had just cleared of
+every orphaned reader.** Four for four now: 04:53:00 and 05:53:00 and 06:53:00 at 1,080 s, and 08:01:00 at
+1,560 s.
+
+**I am not claiming the fix works, and my §4.3 "after" row was premature.** What the fix demonstrably did
+deliver is the diagnosis: the log line that names the cost beside the budget, which is how this is even
+legible. What it did not deliver is a successful epyc10 scan.
+
+### 18.1 The one genuinely new measurement: every other host is fast, and epyc10 is not merely the biggest
+
+The per-host timing I added, first production run (EXTRACTED, all against the same 1,560 s budget):
+
+| host | records | wall | note |
+|---|---|---|---|
+| intel3 | 2,227 | **7 s** | |
+| epyc14 | 2,401 | **16 s** | |
+| epyc9 | 3,921 | **46 s** | |
+| epyc7 | 5,806 | **50 s** | |
+| intel2 | 8,809 | **56 s** | |
+| epyc13 | 14,602 | **66 s** | |
+| epyc8 | 30,265 | **402 s** | the second-largest host |
+| **epyc10** | — | **1,560 s, FAILED** | 42,791 candidate paths |
+| total of the seven | **68,031** | | |
+
+**Seven hosts, 68,031 records, the slowest of them 402 s.** epyc8 carries 30,265 records and finishes in
+402 s; epyc10 carries **42,791 candidate paths** — 1.41x epyc8 — and does not finish in 1,560 s, which is
+3.9x epyc8's time. **So epyc10 is not slow in proportion to its size; it is slow out of proportion to it.**
+That is a new question this lane has not answered and I am not going to guess at it: 1.41x the work taking
+more than 3.9x the time points at the host or the tree shape, not at the record count.
+
+### 18.2 Where the budget went — arithmetic, labelled ESTIMATE, and why my +60 s slack was too thin
+
+With `OT_SCAN_READ_S=600` the host-side caps are: walk `timeout -k 10 900` (so up to **910 s** before SIGKILL),
+then the post-walk passes bounded at **600 s** (stat pass at most half, read pass the remainder). Worst case
+the host consumes **1,510 s**, leaving **50 s** of the 1,560 s ssh budget for connection setup *and* for
+transferring a JSON array of tens of thousands of records — epyc8's equivalent payload is megabytes.
+**ESTIMATE: 50 s is not enough, and the `+60` I chose in `f15fb4d9fb60` was sized against ssh setup alone
+without pricing the stdout transfer.** That is the same mistake in miniature as the one I caught in §10.2:
+I bounded the phases I was thinking about and left the one I was not.
+
+**But I will not patch on that arithmetic alone, because "a bigger number was never the fix" applies to me
+too.** The two numbers that decide it are not measured: how long epyc10's walk actually takes with the host
+clear, and whether the read pass was cut (my `OT_READ_CUT in the stat pass` / read-cut line goes to **stderr**,
+and `scan_host` reads only stdout — on `TimeoutExpired` that stderr is inside the exception and is lost, which
+is itself a gap in my own instrumentation). A diagnostic run that captures both is launched; until it
+reports, the honest status is below.
+
+### 18.3 Status, stated plainly
+
+- **epyc10 records still cannot enter the signed store.** Any unit signing there is invisible to the counter.
+  That was true at 04:53 and it is true now.
+- **It did not block anything today**: `scanned 68031 records, store has 2842 identities, new inside 96 h: 0`
+  — there was nothing new to ingest this hour from any host, which is why the count has not moved since 06:05
+  and is unrelated to epyc10.
+- **The three commits are not wrong and should not be reverted.** The read cap, the PARTIAL semantics, the
+  newest-first order, the per-host timing and the pins-backfill logging all work and are all verified on
+  epyc14 (2,401 records, 16 s, not PARTIAL) and now on six more hosts in production. The remote reader also
+  self-terminates now, so §14's orphan accumulation cannot recur — that much is settled.
+- **What is NOT settled is epyc10.** It needs either a budget sized from a real measurement of its walk, or
+  the §4.5 skip protocol I deferred, or an answer to §18.1's disproportion. **It is not fixed and I am
+  flagging it rather than letting a green-looking commit stand in for a result.**
