@@ -168933,3 +168933,4 @@ The entries below close the loop on the findings in R70, R71 and both R72 texts.
   - At launch epyc7 had 848 GB MemAvailable and 225 GB disk. run-item driver on the hub, PID 1678313, log ~/.local/state/s81colmerge-r2/ri_pv637e5d47.log.
   - Now at preflight_route (22:02 PST). Export, short scan, PG and tally follow when it routes.
   armL: GRT iteration 28/50 at 06:02 UTC, overflow 13,978, max 1, tracking armK's curve. ESTIMATE: GRT ends about 07:30 UTC.
+- 2026-12-15 22:03 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v5 (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5/kit/stage1_bf_20261216_030805/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v5__ax_1e61f4da86 (full record rtx-pro, metadata+display AGIdock), ODB sha 1e61f4da8622, record 154ea002c7e8, TT None FF None, INDEX rows on both
