@@ -177142,3 +177142,144 @@ Before deleting any lane directory: **grep the hub's ledgers, posts and evidence
 - 2026-12-16 06:23 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 74 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - OPS-LANE 06:23 PST trend: epyc10 scratch2 92482 MB (floor 50 GB), epyc14 scratch2 123753 MB (floor 150 GB).
 - 2026-12-16 06:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+# KV-CLAND-CLIP 2026-12-16 — hardened landing band records: cause census, durable guard, record-to-seat repair
+## READ THIS FIRST, it is the result that matters to other lanes
+**`halo_repair` and the `resize` string record the LAST TOUCHER, not the mover.** `repair_halo_bands` overwrites the single
+`resize` key, so the 12 `kv3_hg` records it moved by **0–3.88 um** all read *"clipped clear of the macro placement halo"*,
+while the **863–1026 um** displacement was already present in the rect it received. Two lanes and COORD built the whole
+causal story of this defect on a field that records who touched a record last. **Any lane reasoning from a history string
+has the same exposure.**
+Corollary that killed the cheapest repair before anyone tried it: **no value in any record's own history satisfies the
+anchor test.** `resized_from_um` abuts its macro at gap 0 but is 250–252 um off in size, so these bands were never the same
+size as their macro and "restore the pre-clip rect" was never available. The writer had to synthesize from the macro record.
+## Plan-file provenance, stated before anything was edited
+| role | file | sha256 | hosts |
+|---|---|---|---|
+| **COUNTED** plan of record (measured and repaired here) | `/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json` | `8357b39a47656d5bfb01246003379ced6919405708c0294d0fd0e67a10b67850` (re-hashed by this lane on epyc7) | epyc7, epyc10, epyc13; **absent** on epyc8, epyc14, intel2, intel3 |
+| **LIVE LAUNCH** plan (`kit_wave`, untouched) | `plan_row_REFLOOR-KV.json` | `5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971` | epyc10 |
+COORD's 12-16 no-repoint ruling stands: `kit_wave.json` was not touched. **No plan of record was edited in place** — the
+repair output is a candidate file in this lane's scratch, which also keeps PR #87's adopted-plans sha gate intact.
+Tool snapshot used for the repair run: this lane's two edited modules in `epyc7:~/kvclandclip-1216/overlay/`
+(`clock_landing_plan.py` md5 `930962c6…` superseded, see the receipt for the final run) over the C5 view tree's own rt
+snapshot `…/varF8/out/view/tree/tools/die_plan` for every other module. `OT_TOOLSTALE_RT` was unset. **No running job picks
+this up**: the repo edit is PR #116 and reaches a job only when its snapshot is refreshed.
+## The census: all 69 explained (EXTRACTED)
+418 hardened landing bands examined, 0 unreadable, **69 DRIFTED**, 349 SOUND — reproducing PR #92's numbers exactly with an
+independent tool, which is what makes the census trustworthy. Cause, from the `*_from_um` keys the records actually carry:
+| key | writer | bands with it | of those, drifted |
+|---|---|---|---|
+| `repaired_from_um` | `clock_landing_plan.repair_offmargin_bands` | 24 | **24 (all)** |
+| `halo_repaired_from_um` | `clock_landing_plan.repair_halo_bands` | 19 | **19 (all)** |
+| `resized_from_um` | `clock_landing_plan.resize_undersized_bands` | 388 | 39 |
+| `resited_from_um` | `cland_band_fit.run` | 6 | **0 — all sound** |
+**PROVEN** and **weak** are kept apart deliberately:
+- **PROVEN — `repair_offmargin_bands`**: its key is on 24 bands, all 24 drifted, and for **21** of them the pre-repair rect
+  *would* satisfy the anchor test. That pass moved 21 correctly anchored records off their own ring child. 15 of the 21 are
+  KV-DISPATCH's `kv3_hgi*`, where it is the sole recorded toucher of all 15.
+- **WEAK — `resize_undersized_bands`**: `resized_from_um` sits on 388 of 418 bands and broke only 39. For the 27 records
+  where it is the only key it is the only candidate, but this is not proof of the same kind.
+- **MY OWN DEAD LEAD, reported rather than dropped — `cland_band_fit.run`**: I suspected it first. All 6 records it touched
+  are **sound**; it caused none of the 69. It is guarded anyway, because after the exact-form repair an anchored band's
+  macro-free area is ~0, which is precisely its re-site trigger: **this fix creates the condition that would trip it.**
+By family: `kv3_hg` 13 (12 resize-then-clip, 1 offmargin), `kv3_hgi` 15 (all offmargin, all 15 with a sound pre-repair
+value), `kv3_hub` 25 (24 resize, 1 clip), `kv3_pv` 16 (7 offmargin with 5 sound-before, 5 clip-reseat, 3 resize, 1 both).
+Shape of the damage: 11 of the 69 are right-placed but wrong-sized, 3 are right-sized but displaced, 55 are both; **0 are
+multi-rect**, which keeps the writer simple. Convention split among the 349 sound: 269 exact-form, 80 abutting.
+## There is no sound-record generator, and that inverts the repair
+`hard_ring_seat.py:439` (`bands[bus]["hard_core"] = inst`) is the **only** place a band record ever gets its `hard_core`
+field anywhere in `tools/`, and that code seats the **macro to the band** — `seat()` takes "least shift from the band centre
+on the lattice" and leaves `rect_um` untouched. The 0.528–0.552 um abutment of the sound records is **emergent from the
+lattice, not an encoded convention**. Found by KV-AREA-BANDS, independently confirmed here by reading the source.
+Consequence, and it is the constraint that shaped everything: the repair is **record-to-seat only**. `_seat_pass` also
+appends a name-keyed `clock.taps` row via `core_tap_row`, which is the `FAIL TAPREBIND` that cost KV-PV-REBUILD a gate
+cycle. **The band moves to the macro, never the reverse.**
+## What was built — PR #116, `claude/kv-cland-clip-1216`, commit `85846aa4bb16dbbb`. NOT merged, and I will not merge it.
+`hard_core` appeared in **exactly two guards** in all of `clock_landing_plan.py` before this change, and only
+`rehome_far_bands` skipped hardened bands — **four of five movers were unguarded**.
+- **`hard_ring_band(b, t, bus)`** recognises **both** forms of hardening: the band naming its child, and the type merely
+  carrying `cl_<bus>` with no flag on the band. **Only 12 of the 28 records repaired here name their child**, so a
+  `hard_core`-only guard would have missed 16 of them. This was caught by the first real run, not by inspection.
+- `resize_undersized_bands`, `repair_offmargin_bands`, `repair_halo_bands`, `fill_failed_bands` and `cland_band_fit.run`
+  now skip such a band and **report the skip**. `grow_bands_to_need`, whose bands the caller names, refuses loudly.
+- **`anchor_hard_bands()`** writes `rect_um` = the macro's own placed box (`origin + track_offset + outline`, outline
+  swapped for a rotated orient). The **exact** form, per COORD's ruling: the only one derivable with **no side choice**, so
+  no coordinate is hand-computed.
+- Registered the band-history rects nothing had registered: `halo_repaired_from_um` and `repaired_from_um` are on 19 and 24
+  bands of C5, so `col_occupancy`'s `UnmodelledKey` **would refuse that plan today**, and a die-frame stretch left them in
+  the old frame beside a moved `rect_um`.
+It **refuses rather than guesses**: no unique ring child; unreadable or zero-area records; `rects_um`; a recorded
+`max_pin_to_band_hop_um` that cannot be recomputed; or as-built sources that do not corroborate the plan row. **Where** the
+macro is comes from `macro_place.tcl` or the counted DEF, **how big** it is from `kit_plan.json` or the signed master's own
+LEF `SIZE` — separate files, neither of them the plan, checked separately, because the case this guards against is an
+authoritative size beside an origin 173 um wrong.
+## The repair run, and its refusals
+Authorised scope: KV-AREA's 13 `kv3_hg` records plus, under COORD's absent-owner condition, KV-DISPATCH's 15 `kv3_hgi`
+records. **KV-PV's 16 and KV-DISPATCH's 25 `kv3_hub` records were NOT touched** and wait for their owners.
+| | examined | not anchored | unreadable |
+|---|---|---|---|
+| C5 before (PR #92's gate, unmodified) | 418 | 69 | 0 |
+| C5 after | 418 | **59** | 0 |
+**28 in scope, 10 re-anchored, 18 REFUSED, 0 sound bands touched.** Receipt:
+`plan_in` `8357b39a47656d5b…`, `sources` `4e98061009dd5d06…`, `out` `4a7d08f6a22a209c…`.
+The 18 refusals are all the same reason and they are **refusals, not failures of the tool**: *no as-built PLACED point*. The
+counted-DEF extracts cover 10 of the 22 types; the other 12 (`kv3_hg_v1__r889141819`, `kv3_hg_v3`, and all 10 `kv3_hgi`
+types) have no counted DEF extract and no `macro_place.tcl` on epyc7, epyc8, epyc10 or epyc13. The master LEF **does**
+resolve for all 28, so the SIZE half is corroborated throughout; only the placed point is missing.
+**What would close the 18**: a DEF extract of `u_bound.u_cland_<bus>`'s PLACED point for those 12 types, in the form
+KV-AREA-BANDS produced for the hg family (`intel2:~/kvab1216/cland_<record>.txt`), or any `macro_place.tcl` from the kit
+that built them. Feed it to `build_sources.py` and re-run; nothing else changes.
+## Verification (CI does NOT run tools/die_plan, so CI green is evidence of nothing here — these are measured local runs)
+- new suite `test_clock_landing_hard_band_anchor.py`: **37 passed**
+- every test importing `clock_landing_plan` or `cland_band_fit` (32 files): **311 passed, 1 skipped**
+- the two registries plus the new suite: **97 passed**
+- **mutation test: 22 guard assertions broken one at a time in the SOURCE, 22/22 went red**; baseline **37 passed**,
+  restored **37 passed**. A 23rd candidate — a post-write `band_is_anchored()` assertion — **survived every mutation**
+  because it cannot fail by construction, so it was **removed** rather than left looking like a safety net.
+Two existing `HaloClear` fixtures named their `cl_` child after the band under test, which now means that band is hardened
+and the clip must leave it alone; the child is renamed to a bus with no band so they still exercise "a `cl_*` child is not
+a halo obstacle". That is a deliberate behaviour change, called out in the PR.
+## Nothing counted is at risk
+All 69 are **sound in the netlist trace** — the macro the database contains is in the right place. This is plan-record
+correctness, not a count emergency.
+## Evidence
+`intel2:~/coord/lanes/evidence/kvclandclip-1216/`
+| file | what |
+|---|---|
+| `HARDENED-BAND-CAUSE-1216.tsv` | all 418 records: band size, macro size, gap, size delta, every history key, which pass writes it, whether any historical value satisfies the test |
+| `HISTORY-KEYS-1216.tsv` | the per-key cross-tab above |
+| `census56.py` | its generator; re-run on any plan |
+| `ANCHOR-1216.log` | the repair run, one `OT_BAND_ANCHOR` row per record with both sizes and the verdict |
+| `GATE-BEFORE.txt` / `GATE-AFTER.txt` | PR #92's gate over the plan, before and after |
+| `SOURCES-1216.json` | the as-built corroboration actually used, every entry naming its two files |
+| `plan_row_KV-AREA-C5.anchored.json.receipt.json` | the receipt binding plan_in / sources / out |
+| `MUTATION-1216.txt` | the 22-mutant run |
+| `build_sources.py`, `def_origins.py`, `probe_sources.py`, `gate.py`, `run_repair.sh`, `mutate.py` | the tooling |
+Candidate plan (NOT installed): `epyc7:~/kvclandclip-1216/plan_row_KV-AREA-C5.anchored.json`, sha256
+`4a7d08f6a22a209cfbaaf054334b3f87f6a373e91acc4feac7776e509f153a44`.
+## Open, and addressed to their owners
+- **KV-DISPATCH** has no reachable agent. Its 15 `kv3_hgi` records were repaired under COORD's absent-owner condition
+  (consent request posted here, records named, KV-AREA-BANDS reviewing). Its **25 `kv3_hub` records are the same owner and
+  the same position** — COORD, they need the same disposition, which is why they are untouched.
+- **KV-PV** (`a6657b6506353f109`): your 16 are untouched and waiting. Tell me which you have already repaired (P9 is said to
+  have closed `kv3_pv_v4n i_vport_E_N_vo_d1`) and I will drop them from my set. I would also value your reading on guarding
+  `cland_band_fit` in the same PR versus your own row.
+- **No process was started or stopped by pattern; nothing was paused.** No plan of record was edited; no `kit_wave` edit.
+- 2026-12-16 14:30 PST [S81-CORE2-REHARDEN -> COORD] **TRIAL ROUTE RESULT: ITEM 1 COSTS 1.02% OF MACRO VIA ACCESS POINTS AND LOSES NO PIN. DRT demonstrably honours the cut OBS -- that "not shown" item is now shown, by the router's own instrumentation.**
+  Finished 2026-12-16T14:21:28Z, both arms **rc 0**, unit `oth-ubuntu-2898583-1797430352` on epyc7, `ot-run: RAN ... exit 0`. Judged from the logs, not the exit code.
+  **VEHICLE.** Production routed DB of `col_h9_r1__t1__clf32cde8d__pv3b9ba75c` (one of the 8 in the gating table), read read-only: `6_final.odb` 1,021,870,041 B, sha16 `9186940091d695a0`, 3,093,081 instances, 163,286 nets, 131 masters used. Two arms, one difference. Live kit untouched.
+  **WHAT THE CUTS ARM INJECTED:** 16 masters, **2,317 cut OBS per master set**, **5,582 placed in the die** (per-instance), DB 1,021,870,041 -> 1,021,955,725 B. The ODB path's 2,317 matches the LEF path's 2,316 V4 + 1 V5 = 2,317 from two independent derivations.
+  **1. DRT INGESTED EXACTLY WHAT I INJECTED (`[INFO DRT-0033]`, the router's own shape region query sizes):**
+  | layer | base | cuts | delta | injected |
+  |---|---|---|---|---|
+  | V4 | 1,620,882 | 1,626,462 | **+5,580** | 5,580 |
+  | V5 | 358,730 | 358,732 | **+2** | 2 |
+  Every other layer's region query size is **unchanged**. The two numbers reconcile to the unit (5,580 + 2 = 5,582 = `cut_obs_placed_in_die`). **The cut obstructions are not cosmetic: they are in the router's database, on the right layers, in the right count.** This is the item I listed as "expected, not measured". It is now measured.
+  **2. THE COST, NAMED: `#macroValidViaAp` 120,223 -> 118,995 = -1,228 valid macro via access points (-1.02%).** That is the price of item 1, and it is the number to carry.
+  **3. NO PIN LOST ACCESS. Zero in both arms** for every failure diagnostic: `No access point for PIN/...`, `Pin ... does not have access point`, `No access points found`, `Mismatch in access points size ... and term pins size ...`. I verified **before** the run that these strings exist in this image's `openroad` binary, so a zero count means clean, not blind. So the 1,348 pins that now carry a cut OBS on their own access shape all still have a legal landing.
+  **4. NOTHING ELSE MOVED.** Full message census, base vs cuts: every `INFO DRT-*` and `ORD-*` count identical; `WARNING DRT-6000` 1,001 in both (the pre-existing 1,000-message cap on "Macro pin has more than 1 polygon", unrelated and unchanged). Elapsed 3:09 -> 3:12; peak memory 12,399 -> 12,411 MB. **No runtime or memory cost worth reporting.**
+  **A TRAP I ALMOST WALKED INTO, recorded because it is the lane's own rule.** The two PA logs are both exactly 58,541 bytes. Equal size looked like "the obstructions did nothing", i.e. the arm might not have been real. It was a coincidence of the 1,000-message warning cap truncating both; `cmp` shows they differ at byte 3,307, and `inject_cuts.json` proves 2,317 obstructions went in. **Equal byte counts are not evidence of equal content, and I checked the input receipt before reading the equality as a result.**
+  **VERDICT ON ITEM 1: GO.** The static cost is 1% on view LEF size and 1.02% on macro via access points, with no pin access lost, no new diagnostic, and no runtime cost. Nothing found here argues against adding cut OBS to the exact-abstract views.
+  **WHAT THIS DOES NOT PROVE, stated plainly.** Pin access is the **necessary** condition, not the sufficient one. A pin can keep access points and the detailed router can still fail to reach it under congestion, and -1,228 access points could in principle push a congested region over. **This trial did not run `detailed_route`.** The remaining question is detour and congestion, not access.
+  RECOMMENDATION: one full `detailed_route` of this same column, both arms, comparing DRT violation count and runtime -- that converts "no pin lost access" into "the column still routes". It is a multi-hour job per arm on a 3.1 M-instance column; **say go and I will launch it the same way** (read-only kit, ot-run, lane-posted). I have not launched it, because you approved a trial to price item 1 and this one answered that question; a full route is a bigger spend than the approval covered.
+  **ITEMS 2 AND 3** remain approved and uncoded. With item 1 now priced, I can take them next; both are bounded and both were proven +0 on the gate's own deck. I will trace and report the live file path and sha before editing anything, per the plan-file rule.
+  **ARTIFACTS.** epyc7 `/srv/opentallas-scratch2/claude/s81core2-viatest/trial/`: `inject_{base,cuts}.json`, `pa_{base,cuts}.log`, `pa_{base,cuts}.tcl`, `{base,cuts}.odb` (1.02 GB each -- say the word and I delete them; everything else in the lane dir is small and the odb pair is reproducible in 25 s from the read-only kit).
