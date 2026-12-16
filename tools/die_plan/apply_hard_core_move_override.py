@@ -66,15 +66,30 @@ def inside(p, r, halo=0.0):
     return r[0] - halo < p[0] < r[2] + halo and r[1] - halo < p[1] < r[3] + halo
 
 
+# schema keys whose two-number lists are NOT (x, y) points: [lo, hi] windows / spans, [w, h] sizes, integer pairs and offsets.
+# Their subtrees are skipped by the rider scan, so a range or a size is never shifted as if it were a point.
+NOT_POINT = frozenset(("in_window_um", "out_window_um", "window_um", "span_um", "ivx", "ivy", "outline_um", "die_outline_um",
+                       "old", "new", "bit_site_cell_um", "cell_wh_um", "bits", "counts", "buffer_corridor_stages",
+                       "track_offset_um"))
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def pairs(o, path="", out=None):
-    """every [x, y] numeric pair in a JSON tree -> [(path, (x, y), the list object itself)] (the list is mutable in place)"""
+    """every (x, y) point in a JSON tree -> [(path, (x, y), the list object itself, index of x in it)] (mutable in place).
+    A point is a numeric [x, y] pair or a named [name, x, y] row (clock.view_taps); keys in NOT_POINT are skipped."""
     out = [] if out is None else out
     if isinstance(o, dict):
         for k, v in o.items():
-            pairs(v, f"{path}.{k}" if path else str(k), out)
+            if k not in NOT_POINT:
+                pairs(v, f"{path}.{k}" if path else str(k), out)
     elif isinstance(o, list):
-        if len(o) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in o):
-            out.append((path, (float(o[0]), float(o[1])), o))
+        if len(o) == 2 and all(_num(v) for v in o):
+            out.append((path, (float(o[0]), float(o[1])), o, 0))
+        elif len(o) == 3 and isinstance(o[0], str) and _num(o[1]) and _num(o[2]):
+            out.append((path, (float(o[1]), float(o[2])), o, 1))
         else:
             for i, v in enumerate(o):
                 pairs(v, f"{path}[{i}]", out)
@@ -125,18 +140,19 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge):
     pts = pairs(rec)
     olds = {inst: rect(cores[by[inst][0]]) for inst in moves}
     rode = []
-    for p, xy, ref in pts:
+    for p, xy, ref, i0 in pts:
         own = [inst for inst in moves if inside(xy, olds[inst], 0.0)]
         if len(own) > 1:
             rep["refusals"].append(f"plan point {p} = {xy} lies inside the old footprints of several moved cores {own}")
             continue
         if own:
             dx, dy = moves[own[0]]
-            ref[0], ref[1] = round(xy[0] + dx, 6), round(xy[1] + dy, 6)
-            rode.append({"core": own[0], "path": p, "from": list(xy), "to": [ref[0], ref[1]]})
-    rode_paths = {r["path"] for r in rode}
-    for p, _xy, ref in pts:
-        xy = (float(ref[0]), float(ref[1]))
+            ref[i0], ref[i0 + 1] = round(xy[0] + dx, 6), round(xy[1] + dy, 6)
+            rode.append({"core": own[0], "path": p, "from": list(xy), "to": [ref[i0], ref[i0 + 1]]})
+    rode_by = {r["path"]: r["core"] for r in rode}
+    rode_paths = set(rode_by)
+    for p, _xy, ref, i0 in pts:
+        xy = (float(ref[i0]), float(ref[i0 + 1]))
         for inst in moves:
             if p in rode_paths:
                 continue
@@ -146,8 +162,12 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge):
                 rep["riders_left_behind"].append({"core": inst, "path": p, "xy": list(xy)})
         if p in rode_paths:
             for o, r in final.items():
+                if o == rode_by[p]:
+                    continue
                 if o not in moves and inside(xy, r, 0.0):
                     rep["refusals"].append(f"ridden point {p} = {xy} lands inside unmoved hard core {o}")
+                elif o in moves and inside(xy, r, halo):
+                    rep["refusals"].append(f"ridden point {p} = {xy} lands inside the new footprint of moved core {o} (+{halo} um halo)")
     rep["riders_moved"] = rode
     rep["points_scanned"] = len(pts)
     if rep["refusals"]:
@@ -205,7 +225,7 @@ def main(argv=None):
     ap.add_argument("--note", default="")
     ap.add_argument("--why", required=True)
     ap.add_argument("--tap-tol-um", type=float, default=0.1, help="TAP-NAME CHECK: a tap name rebinds when it moves more than this")
-    ap.add_argument("--tap-remap", help="JSON {old tap name: new tap name} covering EVERY rebinding / removed name; without it a "
+    ap.add_argument("--tap-remap", help="path of a JSON file {old tap name: new tap name} covering EVERY rebinding / removed name; without it a "
                                         "rebind refuses (the remap is recorded in the receipt; applying it to name-keyed records is "
                                         "the caller's job: tap_offset_cover stale removal, fwdclk_repoint)")
     ap.add_argument("--dry", action="store_true", help="check and print the report; write nothing")
@@ -255,6 +275,11 @@ def main(argv=None):
             print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: TAP-NAME CHECK: {len(need)} tap name(s) rebind or vanish "
                   f"({', '.join(need[:12])}); name-keyed records would point at other taps. Supply --tap-remap covering "
                   f"{', '.join(missing[:12])}", file=sys.stderr)
+            return 2
+        bad = sorted(n for n in need if remap[n] not in ta)
+        if bad:
+            print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: --tap-remap maps {', '.join(bad[:12])} to tap names that do not exist "
+                  f"after the move", file=sys.stderr)
             return 2
         rep["tap_check"]["remap"] = remap
     if a.dry:

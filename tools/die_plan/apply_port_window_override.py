@@ -64,7 +64,9 @@ def ends(p):
     return tuple(sorted(x for x in ((p.get("src") or {}).get("part"), (p.get("dst") or {}).get("part")) if x))
 
 
-def apply_patch(plan, patch, drop_segments=False):
+def apply_patch(plan, patch, drop_segments=False, resolve=None):
+    """resolve: optional port -> die-frame [lo, hi] for ports without an explicit window_um (geometry from the type bus
+    declaration, schema.Plan._resolve_port); an unpatched port on the cut whose window cannot be resolved refuses."""
     ports = plan["ports"]
     idx = {}
     for i, p in enumerate(ports):
@@ -108,9 +110,18 @@ def apply_patch(plan, patch, drop_segments=False):
         errs.append("link order along the cut changes (new windows are not in the old order)")
     pids = {r["id"] for r in rows}
     for q in ports:
-        if q["id"] in pids or ends(q) != pair or not q.get("window_um"):
+        if q["id"] in pids or ends(q) != pair:
             continue
-        q0, q1 = (float(v) for v in q["window_um"])
+        qw = q.get("window_um")
+        if not qw and resolve is not None:
+            try:
+                qw = resolve(q)
+            except Exception:
+                qw = None
+        if not qw:
+            errs.append(f"unpatched port {q['id']} on the same cut has no resolvable window_um; overlap cannot be checked")
+            continue
+        q0, q1 = (float(v) for v in qw)
         for r in rows:
             if r["new"][0] < q1 - TOL and q0 < r["new"][1] - TOL:
                 errs.append(f"{r['id']}: new window {r['new']} overlaps unpatched port {q['id']} {q['window_um']} on the same cut")
@@ -176,7 +187,20 @@ def main(argv=None):
     plan = json.load(open(a.plan_in))
     patch = json.load(open(a.patch))
     try:
-        new, rep = apply_patch(plan, patch, a.drop_segments)
+        here = str(Path(__file__).resolve().parent)
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import schema as S
+    except ImportError as e:
+        print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: schema.py not importable beside this tool: {e}", file=sys.stderr)
+        return 2
+
+    def resolve(q):
+        if not hasattr(resolve, "P"):
+            resolve.P = S.Plan(plan, a.plan_in)
+        return resolve.P._resolve_port(q).get("window_um")
+    try:
+        new, rep = apply_patch(plan, patch, a.drop_segments, resolve)
     except ValueError as e:
         print(f"APPLY-PORT-WINDOW-OVERRIDE {e}", file=sys.stderr)
         return 2
@@ -187,15 +211,7 @@ def main(argv=None):
     if bad or len(d) > 3 * len(patch):
         print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: unexpected differences {bad[:10]} ({len(d)} total)", file=sys.stderr)
         return 2
-    try:
-        here = str(Path(__file__).resolve().parent)
-        if here not in sys.path:
-            sys.path.insert(0, here)
-        import schema as S
-        errs = S.validate(new) or []
-    except ImportError as e:
-        print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: schema.py not importable beside this tool: {e}", file=sys.stderr)
-        return 2
+    errs = S.validate(new) or []
     if errs:
         print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: {len(errs)} schema errors: {[str(e)[:160] for e in errs[:5]]}", file=sys.stderr)
         return 2
