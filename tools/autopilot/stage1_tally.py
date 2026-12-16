@@ -13,7 +13,13 @@ Everything else is listed with its furthest stage and owner (lanes/TYPE-STATUS.t
 Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt, lanes/EQUIVALENCE-PENDING.tsv and lanes/REPLICATION.tsv.
 Columns layout_replace / db_verified / equivalence: tally_marks.py (marks only; they add or remove no credit).  Reads only otherwise.
 
-    python3 stage1_tally.py --tiers routed_tier.tsv --cache release_tree_plan_cache.json --coord ~/coord
+    python3 stage1_tally.py --tiers routed_tier.tsv
+
+PUBLISH-PATH-TRUTH 12-16: do NOT pass --coord ~/coord.  Every ledger AND every output resolves under
+<coord>/lanes, and ~/coord is a symlink to the live hub only on intel2 -- on the hub/rtx-pro box it is
+a stale real directory whose hold list had 28 rows against 1047 live, and on the epycs it does not
+exist.  With no --coord the tools resolve the one absolute hub path (hub_coord.HUB_COORD) and refuse
+to publish anywhere else; set COUNT_COORD for a test or a deliberate dry run.
 """
 import csv
 HEX64_RE = __import__("re").compile(r"^[0-9a-f]{64}$")
@@ -32,6 +38,7 @@ DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvs
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import count_alias  # noqa: E402
 import count_inputs  # noqa: E402
+import hub_coord  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
 import tally_marks  # noqa: E402
@@ -790,21 +797,30 @@ def held_note(lanes):
 
 
 def write(items, cache_path, coord, stamp=None):
-    """one writer at a time; a run on an older counter scan than the published one writes nothing"""
-    lanes = Path(coord) / "lanes"
+    """one writer at a time; a run on an older counter scan than the published one writes nothing.
+
+    PUBLISH-PATH-TRUTH 12-16: the ledger gates live HERE, not only in main(), because
+    routed_tier.py --rate-row is a second entry point into the publish path and calls write()
+    directly.  A missing or collapsed required ledger raises instead of publishing a number."""
+    lanes = hub_coord.lanes(coord)
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / ".tally.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        for said in hub_coord.check_ledgers(coord):    # raises CoordError: no number is produced
+            print("stage1_tally: %s" % said, file=sys.stderr)
         ok, said = count_inputs.commit(coord)          # REVIEW-R28: never publish from a row a restore could drop
         if not ok:
             print("stage1_tally: NOT PUBLISHED, count inputs not committed: %s" % said, file=sys.stderr)
             return []
-        return _write_locked(items, cache_path, coord, stamp)
+        rows = _write_locked(items, cache_path, coord, stamp)
+        if rows:
+            hub_coord.record_rows(coord)               # the row counts this publish was produced from
+        return rows
 
 
 def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
-    lanes = Path(coord) / "lanes"
+    lanes = hub_coord.lanes(coord)
     cache = json.loads(Path(cache_path).read_text())
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
@@ -876,13 +892,17 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tiers", required=True, help="routed_tier.py --write-tsv output")
-    ap.add_argument("--cache", default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
-    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    # PUBLISH-PATH-TRUTH 12-16: default=None on both, or an unpassed flag silently outranks the env
+    # var (hub_coord.resolve / hub_coord.cache_path hold the precedence and the fail-closed gate).
+    ap.add_argument("--cache", default=None, help="counter cache (default: $%s, else $HOME/.local/state/fleet-viz/release_tree_plan_cache.json)" % hub_coord.CACHE_ENV)
+    ap.add_argument("--coord", default=None, help="coord tree to read ledgers from and write outputs to (default: $%s, else the hub %s)" % (hub_coord.COORD_ENV, hub_coord.HUB_COORD))
     a = ap.parse_args(argv)
     csv.field_size_limit(10 ** 9)
+    coord = hub_coord.resolve(a.coord)                 # raises CoordError off the hub unless asked
+    cache = hub_coord.cache_path(a.cache, default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
     with open(a.tiers) as fh:
         items = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
-    rows = write(items, a.cache, a.coord)
+    rows = write(items, cache, coord)
     print(summary_text(rows, time.strftime("%Y-%m-%d %H:%M")), end="")
     return 0
 
