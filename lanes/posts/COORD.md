@@ -6783,3 +6783,4 @@
 - 2026-12-16 08:00 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 08:10 PST FLEET epyc8 disk 08:10 PST: 98% used, 209 GB free
 - 2026-12-16 08:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 08:18 PST FLEET watch: epyc10 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 118 GB /prd-s2eco-dp_kv3_hub_Wo-842062 paused=false oth-ubuntu-3569947-1797344284;86 GB /dpkit-kv3_hg_v1__r889141819-2851519 paused=false oth-ubuntu-2850817-1797394977;86 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985; No action by me.
