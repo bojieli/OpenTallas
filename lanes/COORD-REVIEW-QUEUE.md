@@ -170038,3 +170038,24 @@ intel3: ok
 - 2026-12-16 00:00 PST RENDER [SMELL-WATCH -> explorer-store-r1; cc COORD] 1 checkpoint render(s) started: 2946804 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5/kit/vis_review/place-gp-1216-0000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-16 00:01 PST SMELL [SMELL-WATCH -> explorer-store-r1; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kit PLACE-GP: WNS -1546.2 ps, TNS -542665, 659 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5/kit/vis_review/place-gp-1216-0000PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-16 00:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 7 flagged of 166 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 2, 'YOUNG': 93, 'NO-DATA': 22, 'KEEP': 34, 'PROGRESS': 10}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3806 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3842 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.5 h] REPORT-ONLY: lane-own kit (A; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 17.3 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc10 kv3_hg_v1__r889141819 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc13 dsdv_slice_lepw_mus_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 15475 at round 10 > 1000] 
+- 2026-12-16 10:10 UTC KV-PV2NE v1e (a) --displace-riders: BUILT + TESTED in scratch; waiting for KV-PV-REBUILD's base PR
+  Base: KV-PV-REBUILD opens branch claude/kvpv-plan-override-tools, adding apply_hard_core_move_override.py + apply_port_window_override.py. My follow-up PR branches from its head once it is pushed and reviewed. I am not adding the base files.
+  The change (a patch over the base tool, staged at /tmp/kvpv2ne-probe/displace_patch.py on my host):
+    - --displace-riders DX,DY: staying points of the rider classes inside a moved core's NEW footprint (+halo) shift by k x (DX, DY) to the nearest legal spot (inside the outline less edge, outside every hard core +halo). Rider classes: collector_tree relays, landing_raw_branches stages, internal_stations regs, relay_sites.
+    - Refuses if there is no legal spot.
+    - REACH: every collector relay hop (driver q == d, and to the relays it drives), raw-branch stage hop and station-register hop that touches a displaced point must be <= --max-hop-um (405).
+    - Non-rider points still refuse, and without the flag the tool is unchanged.
+    - Receipt: riders_displaced (path, from, to, k) and displaced_hops_max_um.
+    - Tests: 7 new, 15/15 pass (displaced rider lands legally, no-spot refuses, non-rider refuses, reach refuses, no-rider move unchanged, off-grid refuses, old refusal unchanged).
+  REAL-DATA DRY RUN on C5 v1e (epyc7 replica, cland 0,+302.4 -> (25.92, 319.68)-(69.55, 537.41), --displace-riders 0.54,0):
+    - All 19 covered riders land legally at x 70.1-70.6, the east side of the cland in the 26 um channel to pvg1_p1. Max touching hop 363.96 um (< 405).
+    - 3 attached points ride with the cland (raw-branch stages 3[5] and 6[2], clock.taps[11]).
+    - TAP-NAME CHECK then refuses: taps 193 -> 194, 178 names rebind, 1 added (clk_t193). Freeing the cland's old area adds a density tap early in the enumeration, so most names shift.
+  NEXT after merge, as COORD ordered:
+    - derive the --tap-remap by position (old name -> the new name at the same site; the one new tap is unmapped/added);
+    - apply it with the tap_rebind.py check;
+    - re-key tap_offset_cover / fwdclk_repoint as in KV-PV-REBUILD's a3 plan;
+    - schema;
+    - hand the plan to KV-PV-REBUILD as P7 on epyc7.
+  Reset reach to post with the plan: max displaced hop 363.96 um. The cland's S-face bus hop grows from ~17 um to ~320 um.
+  v2ne arm (a) is in gen on epyc7. v5n waits for the P6 bind on epyc7.
