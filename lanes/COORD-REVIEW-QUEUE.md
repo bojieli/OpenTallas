@@ -165089,3 +165089,63 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 18:27 PST epyc13 canary 256 MB dsync: 2.264485298 s
 - 2026-12-15 18:27 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=324274 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-15 18:28 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+# S81-DSDV-MUS-RACE (FLEET-OPS lane, 2026-12-16)
+## 2026-12-16 02:30 UTC  TWO ARMS LAUNCHED, REAL NUMBERS CORRECTED
+### Task 1 -- ot_s81sl_leaf__t6: ALREADY RUNNING, NOT DUPLICATED
+A sibling lane launched it at 02:01:58 UTC before I arrived. Verified, did not duplicate.
+- epyc9 container dpkit-ot_s81sl_leaf__t6-3370597, resumed AT ROUTE reusing synth/floorplan/place/cts/grt
+  (KW_RESUME_AUTO "start": "route"), 16 threads, admitted 626 GB.
+- 02:26 UTC: detail route 30% done, 18510 in-progress violations, 39.5 GB RSS.
+- Correction to the brief's figures: the GRT log does NOT show 7604 -> 256. Real 5_1_grt.log:
+  extra-iteration 0 opened at 2D overflow 16075 (H 14232 V 1843) and closed at 27 (H 2 V 25) after 10
+  iterations; FINAL LAYER overflow total 256 (M6 138, M8 93, M5 11, M3 6, M7 6, M9 2, M2/M4 0), usage
+  <= 23% per layer. Die 1658.88 x 1278.72. So 256 is the layer-assignment residue, not a 2D figure.
+- GAP-UNITS row for t6 already reads RUNNING/route with this exact container: not stale.
+### Task 2 -- dsdv_slice_lepw_mus_C__t1: diagnosis corrected, 2 arms racing
+Independently verified; the brief's numbers and cause were both off.
+- REAL failure: mus.nrw13 (epyc13) GRT ran 3 h 28 m and REFUSED --
+  "OT_GRT_RESID_REFUSE total overflow 40137 is above the residual rule (FLOW-GRT-RESID)"
+  (5_1_grt.log:1381, 12-12 11:28 UTC). Overflow is 40137, not 17210-19768. No 5_1_grt.odb exists;
+  furthest stage is 4_cts.odb. Peak memory 30 GB. No live process anywhere: confirmed.
+- NOT scattered. 93% of the 20000 reported congestion violations fall in ONE contiguous blob,
+  x 400-800 / y 500-800 um (top bins: 500,700=4217; 600,700=3510; 500,600=3496; 600,600=2768;
+  600,500=2423). Congestion report is capped at 10000 H + 10000 V.
+- ROOT CAUSE, from the tool itself (routecut, epyc7 S81-DSDV-EXEC/mus 4_1_cts.log 12-15 03:31):
+  "FAIL (overflow H 4511 V 10253, usage 21.6%, max layer M9, 9 cuts)" and "this type cannot route as
+  placed". The 9 cuts are the u_s memory-bank streets. SRAM ot_sram_1r1w_128x256_m1_r2c2 is
+  94.824 x 41.064 um on a 51.84 um row pitch => street 10.776 um, carrying 1042-1149 bits against
+  1018 tracks. V overflow is 2.3x H. Overall routing usage 19.74% and macro area 29.1% of the slot:
+  this is a local pinch, NOT an area shortage, so plain growth is the wrong lever.
+ARM A  mus.m11  epyc13  dpkit-dsdv_slice_lepw_mus_C__t1-555835  (started 02:14 UTC, 64 GB / 16 thr)
+  MAX_ROUTING_LAYER M9 -> M11, + -allow_congestion. Full rebuild from synth.
+  Preconditions verified: make_tracks.tcl ALREADY defines M10/M11 tracks at 0.124 um pitch, and
+  pdn.tcl uses only M1,M2,M5,M6,M7 so M8-M11 carry no PG straps. M12/M13 untouched.
+  Admitted through the OWNER 12-08 gate (ot_m12_hold.py) as a MEASUREMENT: LAYER_PROBE file in the
+  kit + OT_LAYER_PROBE=1. I did NOT add a row to M10-M11-EXCEPTIONS.tsv -- that row decides what
+  COUNTS and is COORD/owner's call. This arm is evidence only until such a row exists.
+ARM B  mus.wide  epyc10  dpkit-dsdv_slice_lepw_mus_C__t1-3455360  (started 02:25 UTC, 64 GB / 16 thr)
+  Pure physical fix, stays on M9, fully countable if it lands. macro_place.tcl only:
+  the 6 u_mem rows re-pitched 51.84 -> 81.216 um (street 10.776 -> 40.152 um, 3.73x) by reclaiming
+  the 114.456 um of DEAD SPACE between the two half-arrays; the 6 u_em rows lifted 43.2 um into the
+  67.452 um of dead space above them (u_mem/u_em clearance 19.416 -> 28.056 um).
+  Verified before launch: 47/47 macros, 0 pairwise overlaps, 0 out-of-core, highest macro top
+  1202.628 vs core top 1222.560. Baseline passes the same checker (validates the size mapping).
+### WHY I DID NOT GROW THE OUTLINE (needs a COORD/owner decision)
+Growth is owner-authorised in general but is NOT a lane-local edit for THIS unit:
+io.tcl holds 15100 absolute place_pin lines and states "15100 signal pins from die_plan s81;
+neighbours use the same coordinates (abutment)". Many sit on the top edge at y=1226.784. Growing the
+slot in Y would strand those pins and break abutment with the neighbouring partitions, landing the
+kit as OUTLINE MISMATCH -- the same trap already recorded for svc_hi_dsdv_svc_rs__t2_att
+(running 1512x1857.6 vs plan 1512x1736.64). A real outline change must be regenerated by
+tools/die_plan/gen.py from a new plan row. ASK: do you want that plan row raised for this unit?
+Also note the array is vertically saturated in its own x-band: u_cap (336.96 x 414.72) occupies
+y 207.372-622.092 directly beneath it and the u_em rows sit above, leaving 395.832 um total free Y,
+which is why Arm B redistributes dead space rather than adding any.
+### TOOL BUG FOUND (ot_m12_hold.py)
+The remote LAYER_PROBE check can never fire for a kit whose dir has no nested gen/*/ level: it runs
+  ls PATH/LAYER_PROBE PATH/gen/*/LAYER_PROBE >/dev/null 2>&1 && echo "#OT_PROBE"
+and ls exits non-zero when EITHER argument is missing, so a correctly-marked kit is still HELD.
+Only OT_LAYER_PROBE=1 works for such kits. Worth fixing (test each path separately).
+NEXT: both arms report their first global-route overflow line in ~6-8 h (synth -> floorplan ->
+place -> CTS -> GRT; the base run took 7.5 h). First to overflow < 1000 wins and releases the
+~8 retired dsdv_slice siblings. I will report each arm's real number as it lands.
