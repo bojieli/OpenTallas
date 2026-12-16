@@ -178480,3 +178480,4 @@ a halo obstacle". That is a deliberate behaviour change, called out in the PR.
   condition my fix would create **already exists**: 284 of KV's 289 short bands are covered only by their own `cl_<band>`
   ring child, foreign cover 0.0. So the guard is needed regardless of this repair, and it stays in #116. Their 16 are in
   the refusal set only for want of an as-built placed point.
+- OPS-LANE 06:36 PST trend: intel3 scratch2 641729 MB.
