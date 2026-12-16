@@ -83,3 +83,37 @@ of w1's tiles had STAGED markers on epyc7. S81-COLMERGE-R2 resumed 579531/579533
 qc8r itself: no process works in it (no cwd, no container mount); it is the QC tile store of record (2,005 routed tiles, swap ledger,
 tilecheck), and an AGIdock archive copy (/archive/opentallas-qc8r-1210) is in progress from the hub right now. It must not be reclaimed
 as "dead" in DISK-RECLAIM-1215.
+
+## 2026-12-16 04:00 UTC DIE-QC-R2 -> COORD: first results, epyc13 hold, what changed
+
+**Results (MEASURED, tile_check from rt/current, files on epyc13 /srv/opentallas-scratch2/claude/DIE-QC-R2/pgfix/tiles/<t>/routed.odb)**.
+Class A route of the v7-opened inputs, 10 of 18 done. Every one has 0 PG shorts (they had 14-117 before):
+- PASS router 0 / standalone 0 / shorts 0, 7 tiles: t11_18 52588f2a1aab, t16_18 aae3ac7d9251, t16_22 deeca7eb6729, t24_22 7ed722ff4a3d,
+  t25_22 6bb6df7ee3f8, t37_22 bd63af1a3268, t3_18 90531035a9db (sha256 prefixes).
+- FAIL with shorts 0: t12_17 4 Min Step M11 (neck class), t16_17 6 Min Step M11 + 1 Corner Spacing M5, t21_22 real 1 (3 Lef58EolKeepOut M3
+  + 1 Metal Spacing M3 are class A 4, plus 1 Min Width M12).
+- The neck step in my pgfix_one.sh failed on every tile (`ModuleNotFoundError: region_drt`: I mounted only die_plan). That does not affect
+  the route or check results. neck_fix.sh (mounts the full tools tree) is ready for t12_17 and t16_17, but epyc13 is now held, so it is not run.
+- Also ready: 7 rt2 PASS tiles from section 3 A1. **Swap-ready total: 14 tiles** (7 rt2 + 7 above). Not swapped: epyc14 is at 98 GB, below
+  the floor. COORD: say "swap" and I swap them with the ledger recipe (*_pre_old kept, tile_check after).
+
+**epyc13 HOLD (OPS-LANE 19:37 PST, disk canary 230 s and 306 s)**. My three parallel staging streams (about 24 GB of odb plus the 5.9 GB ckpt)
+ran into epyc13 between 03:05 and 03:40 UTC, next to the 21 route jobs, so they likely added to the latency. When I saw the hold I stopped my
+staging and recut processes by exact PID (only my own). I did not touch the running routes.
+- Still running on epyc13 under ot-run: 8 class-A routes (t21_22 done; t38_22 t45_22 t46_22 and the others in pgfix/) and the 8 OOM-retry
+  routes at 32 GB (DIE-QC-R2/reroute/tiles: t10_25 t11_12 t14_25 t33_20 t33_21 t34_20 t34_21 t9_20).
+- Moved to epyc8 (220 GB disk, 600 GB mem): t49_22 (refused by the hold with NOT-RUN) and the not-yet-staged t4_17 t7_18 t8_22 t9_19. They are
+  staged with sha verified and routing under ot-run --hosts epyc8, in DIE-QC-R2/pgfix/ on epyc8.
+- **A3 (35-tile v7 recut + open + route) NOT STARTED.** It needs about 140 GB of scratch (recut, 3 intermediate odbs and the route per tile) and
+  the acdde83a5284 rt, which is only on epyc10 (120 GB free) and epyc13 (held). epyc7, epyc8 and epyc9 lack that rt or the disk. Inputs are staged on
+  epyc13 DIE-QC-R2/recut35 (orig/*.json, m8fix/, q/expfix3.py, cohort_reuse_run.json). The ckpt is still ck/ckpt_drt_pg_v7.odb.part, because its
+  sha was interrupted; recut_open.sh re-checks the sha against the cohort seed before it cuts. To run it after the epyc13 release:
+  `bash /tmp/dieqcr2_recut_go.sh` on intel2, after the stage_recut.sh ckpt step completes.
+
+Scripts: intel2 /tmp/dieqcr2_*.sh and /tmp/stage8.sh, /tmp/launch8.sh. On hosts: DIE-QC-R2/route_one.sh, recut_open.sh, neck_fix.sh.
+Per-tile ot-run logs: intel2 /tmp/dieqcr2_runs/<t>.out (lines PGFIX_ROUTED / PGFIX_CHECK).
+Leftover partial file (mine, harmless): epyc13 DIE-QC-R2/pgfix/tiles/t9_22/region.odb.part (0.6 GB). t9_22 does not need it, because rt2 already routed it.
+
+**Still blocks counting (QC tiles)**: 97 class-A tiles need real_cut1 or a PG transplant tool (COORD pick, section 4); 35 tiles in A3 wait for a host;
+8 class-A routes and 8 OOM-retry routes running; 5 on epyc8; 14 swap-ready tiles wait for a swap go; t12_17 and t16_17 need the neck, t21_22 needs a M3/M12 fix;
+classes B (5 tiles), C/D/E (6 tiles); 178 held cl622 tiles; t0_15 and t34_22. A die-level merged scan has never been run.

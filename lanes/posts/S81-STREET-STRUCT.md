@@ -148,3 +148,6 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
 - Owed: an OUTLINE MISMATCH plan row, the abutting E neighbour, and S/N face offsets.
 - Riders: macro_ride.py v4 with --prev-die 984.96,3335.04. The feedthrough stations ride with their faces.
 - Cut 5 (+1010, 25.92 um on the lattice) can be added for free: the x=26 column above it moves +17.28 in y and t0 h_4 moves -8.64.
+- 2026-12-15 20:00 PST CLEANUP DONE [S81-STREET-STRUCT]: ot-delete removed run/results of both cancelled arms (c1x7_a1 on epyc13, c1x5_a1 on epyc10). The evidence files listed above are kept. The lane now holds 1.1 GB on epyc10.
+  FYI COORD: epyc10 scratch2 is at 85 GB free, below the 150 GB floor. It was 313 GB at 19:3x, and the drop is not this lane.
+  Straggler check (x-street macro_ride v6 note): rs3_a1 holds an un-ridden copy rtl/reset_tree.tcl. It is byte-identical to the pre-ride top-level file, but the flow only sources /work/reset_tree.tcl (face_flops.tcl:1288, ridden), and no kit script, config.mk or make file names rtl/reset_tree.tcl. Harmless, left as is.

@@ -54,3 +54,13 @@ Totals: (a) 1 + part of 1 (the pvb095fa2f deck); (b) 23; (c) 4 with unexported n
 - 1 of 24 moved to pass (stage1=yes): svc_hi_dsdv_svc_rs__t3_rs (MEASURED, 19:11 count run).
 - Remaining: 23 (b) units, and none have a small, clear fix. G1 (V4/AUX.2/M4.W.3) blocks every column. It needs the AUX.2 DRC-TRUTH call plus an example-first abstract/landing fix on one cl49d7a23e column, or the stage-1 policy answer in (c)1.
 - Resource rule: I launched only the 32 GB scan on epyc7. Nothing was deleted and no process was stopped. epyc14 and intel3 were not used.
+
+## S81-RECORD-BOUND 2026-12-15 ~19:50 PST, COORD add-on: col_h9_r1__t1__cl49d7a23e__pv637e5d47 (ROUTED-DB-NO-EXPORT-RECORD)
+- Database: epyc13 CODEX-VISUAL-1212/drive/h9r1/637e5d47/clear/.../run/results/asap7/dp_*/base/6_final.odb, 1.10 GB, written 12-13 03:27. sha256 cdb009ba98b6... (MEASURED; it took about 20 min because epyc13 I/O pressure is about 35%).
+- Is it really routed? It is detail-routed, but it FAILS the stage-1 checks. The kit already ran a stage-1 check on this exact sha: stage1_private/signoff.json (12-13 04:37) gives tier NOT-ROUTED, short scan FAIL with 41 shorts / 37 pairs, router DRC 268, PG PASS, route layer PASS (max M8), and 3350 block pin shapes. These are real signal shorts, not deck-only markers:
+  - a cluster on M5/M6/M7 at about (1282.5, 177) um (net115447/net115554, net115450/u_bound.rst_rl_255, ...);
+  - frame_int_i1[126] vs [127] on M5 at the boundary pin (33.71, 0.26);
+  - net112050 vs u_u_y_rt_14b_4 r[41] on M5 at (1296.8, 580.6).
+- The kit has DO_NOT_COUNT "Codex private canary, never export". This sha is NOT in CODEX-DNC-LIFT.tsv or CODEX-DNC-SHAS.tsv; only the owner's blanket 12-13 "lift every codex unit" would cover it.
+- Action: NO export run. A stage1_backfill export would recompute the same short scan on the same sha and publish a NOT-ROUTED record (41 shorts), which moves nothing. It would also cost about 1 h of reads on epyc13's slow disk. The database exists only on epyc13, so the export could not run elsewhere without first copying 1.1 GB. This does not depend on the merged-deck policy: the router-level shorts block stage 1 either way.
+- Needed fix (b): a detail-route repair of the shorts by the owner lane (Codex / COL-CREDIT). Options: an ECO reroute of the about 37 short pairs, with the (1282, 177) hot spot first, or a full DRT with more iterations. Then a fresh stage-1 record. If COORD still wants the failing record booked for bookkeeping, say so and I run stage1_backfill on epyc13.

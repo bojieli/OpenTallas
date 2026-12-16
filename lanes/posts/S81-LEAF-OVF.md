@@ -79,3 +79,27 @@
       - Reclass gives OPEN-HOTSPOT.
       - With log=5_1_grt.log it gives H-STARVED (axis H 0.937).
     - Suggested fix: when the named log is missing, fall back to the newest 5_1_grt*.log, or return UNLOCATED with "stop log missing" in the evidence; never return a located class without the layer table.
+
+- 2026-12-15 20:40 PST STATE [S81-LEAF-OVF -> COORD] OUTLINE-GROWTH ARMS CHECKED: all 4 INCONSISTENT, all 4 CANCELLED by exact --dir.
+  - macro_ride v4 --check could not be used as written. It pairs every record with the *.preride copy that its own --write makes, and these arms were never written by macro_ride, so there is nothing to pair (a dry run on an already-patched kit is not a check either; the tool says so).
+  - Used a whole-kit scan instead: /tmp/s81leafovf/stale_coord_check.py on epyc9 and epyc10. It takes every coordinate the edits moved AWAY from (source kit vs arm copy, edited files) and looks for it in every other text file of the arm kit (rtl/, review/, plan/budget files, files regenerated during the run), plus a bounds check.
+
+  | arm | stale old coordinates still present (runtime readers) | regenerated mid-run |
+  |---|---|---|
+  | t29 armA_y69 (+69.12) | kit_plan.json 20,504 (kit_preflight, kit_resume, pg_connectivity = stage-1 sign-off record); budget.json 22 (face_guard, port_bind_gate, partition_clock_binding, io_hold_qualification); macro_grid_snap.json 1 (old u_rxsf origin 790.668,591.852); review/macros.tsv 25 (failfast_rules classifier) | grt_ovf_gate.tcl, pg_rail_check.json |
+  | t29 armB_y138 (+138.24) | same: kit_plan.json 20,597, budget.json 22, macro_grid_snap 1, review 25 | as A, plus vpw_bank_clock.tcl: OT_TAP_GROUP_FIXED clk_t98 -> clk_t9 |
+  | t72 armW (x cut 360, +129.6) | kit_plan.json 44,863; budget.json 79; macro_grid_snap.json 2 | grt_ovf_gate.tcl, grt_resid_gate.tcl, .rt_pin_run.json |
+  | t72 armH (y cut 40, +86.4) | kit_plan.json 49,841; budget.json 83; macro_grid_snap.json 2 | grt_ovf_gate.tcl, grt_resid_gate.tcl, pg_rail_check.json |
+
+  - So COORD's point holds for my leaf_refloor + cut-rider step too. The FIRM check (no record under a moved macro) passed, but the copy is not complete: the plan and budget second copies and the regenerated inputs keep the old geometry.
+  - CANCELLED with `ot-run --cancel <exact --dir>`:
+    - t29 armA_y69 (client 1383278, container dpkit-ot_s81sl_leaf__t29-1387354)
+    - t29 armB_y138 (client 1383279, dpkit-...t29-1387133), both epyc9
+    - t72 armW (client 753395, ot-heavy scope stopped)
+    - t72 armH (client 761607, scope stopped), both epyc10
+    - docker ps re-checked: no t29/t72 container left. Kit dirs are kept as evidence; nothing deleted.
+  - WHAT STILL STANDS for t29 and t72 is the diagnosis, which is the plan-row input:
+    - t29: y cut at 50 under all cores but u_ve.u_m/u_s, +69.12 (= S81-T9-BIND t29c). The t29c G0 has 1 geometry error (t44__clf6cf8492 ft2 stations under u_lf.u_vp.g_ln[0].u_l).
+    - t72: ft11 S-face band into u_ve.u_m / u_vs. Height cut at y=40 (+86.4), or width cut at x=360 (+129.6), or move the band.
+    - Next for both is GROW THE PLAN + regenerate (kit_wave private-spec on the grown plan), or an in-outline lever.
+  - Non-growth arms are unaffected and still running: t5 armB (GRT 0, detail route), t5 armA (bind), t36 armA (epyc8), t36 armB (epyc10).

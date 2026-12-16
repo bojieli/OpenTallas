@@ -215,3 +215,7 @@ Commit 1 `f791106a68a` brings `intel2:~/bin/keep_renew.py` and `keep_renew_all.s
 - `intel3:/tmp/dr2-{targets.tsv,keep.tsv,dry.out,apply.out,apply.log,batch*.txt,retry1.txt}`. Tools: `/tmp/dr2-{reclaim.py,batch.sh,retry.sh}`.
 - `lanes/DISK-RECLAIM-R2-deleted.tsv`: path, bytes, job, out|rec for each deleted file.
 - PR #24 `claude/fleet-live-lane-dot-1215` (Task A generator), PR #23 `claude/keep-renew-intree-1215` (Task B). Neither is merged.
+
+## COORD review round 1 (12-16), fixed, back for review
+- PR #23 9dc5a081343: max(mtime,ctime) (repro23 head renewed=1); lane-level marker unconditional again; 1 h idle cache (never in a marker last hour); body fixed (200 s/run + 30 s/entry). epyc14 re-measured with ctime: still 14 entries / 150.2 GB.
+- PR #24 2ac5d0b1eac+33336a6b9be: merged_drc_queue holds rec/<job>, core-exact/<job>, out/drc/<job>, core, tool with ot-fleet-hold from before the first push to run end (waits for the build host list); ot-fleet-hold shipped via tool-files; exact ot-run client match; test names in body now exist.
