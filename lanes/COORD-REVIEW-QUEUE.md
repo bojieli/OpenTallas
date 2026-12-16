@@ -183479,3 +183479,4 @@ intel3: ok
   intel3 | 968 / 1007 | 633 | 5.57 / 112 | ? / ? | -
   intel2 | 937 / 1007 | 242 | 10.15 / 112 | ? / ? | -
 - OPS-LANE 12:05 PST epyc13 canary 256 MB dsync: 2.182227050 s
+- 2026-12-16 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
