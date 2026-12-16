@@ -166704,3 +166704,26 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
 - Riders: macro_ride.py v4 with --prev-die 984.96,3335.04. The feedthrough stations ride with their faces.
 - Cut 5 (+1010, 25.92 um on the lattice) can be added for free: the x=26 column above it moves +17.28 in y and t0 h_4 moves -8.64.
 - 2026-12-15 19:52 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=27.40 avg60=29.93; load 90.60
+- OPS-LANE 19:52 PST trend: intel3 scratch2 232957 MB.
+### 04:10 UTC  ARM B: flow reads the RIDDEN data (checked, not assumed) + one measured side effect
+v5 (sha256 2bf699ea7b098edc) --check: same clean result (197 moved; off-core 0, off-die 0, face 0; VERIFY 0; rc 0).
+STALE COPY: rtl/reset_tree.tcl is byte-identical to reset_tree.tcl.preride (un-ridden). It is NOT read by the flow:
+  face_flops.tcl:1240 sources /work/reset_tree.tcl (kit root = the ridden file); no script references rtl/reset_tree.
+  Example: relay rst_rl_96 is 237.600,756.012 (under g_bank[1].g_mac[1]) in preride and 237.600,785.388 in the ridden
+  file, i.e. in the new street (bank row ends 778.932, next row starts 819.084).
+  v5 is documented to warn on un-ridden copies but printed NO warning for this one; reported to the x-street lane.
+SIDE EFFECT, measured: OT_RESET_TREE hop check (advisory, writes no FAIL_ marker):
+  base mus.nrw13 and Arm A: max hop 457.9 um, 19 hops > 300 um: FAIL   (pre-existing)
+  Arm B (ridden):           max hop 457.9 um, 20 hops > 300 um: FAIL   (+1 hop over 300 um from the ride)
+  Max hop unchanged. Stage 1 is routing-only, so this is a stage-2 timing note, not a stage-1 blocker.
+- 2026-12-15 19:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 19:52 PST: 192 running jobs, PROGRESSING 184, PLATEAU 3, SLOW 2, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 50.1 h job 50.1 h: no new meaningful log line for 50.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 42.7 h job 42.7 h: no new meaningful log line for 42.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 13.2 h job 13.2 h: no new meaningful log line for 13.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+## KV-PC-STUCK 2026-12-15 19:53 PST - cl23f6a148 floorplan re-run: the bay is off clk_t159 (EXTRACTED)
+- 2_4_floorplan_pdn.log (new run): `OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=913 clear_um=1.0`; bays=341, the same count as before (none lost); window_without_free_site=12 and lattice_points_without_room=66, both unchanged.
+- The bay that covered clk_t159 (965.898,1149.66)-(969.138,1150.47) is now at (965.898,1147.77)-(969.138,1148.58). That is 1.21 um below the pin, which spans y 1149.792-1150.56.
+- The run is now in place (3_1).
+- Both containers are up on epyc10: dpkit-kv3_pc_v1__cl23f6a148-583386 (unit oth-ubuntu-583189-1797390655) and dpkit-kv3_pc__cl254f2e73__r8b421e514-1151391 (unit oth-ubuntu-1150647-1797391648).
+- Next numbers to read: cl23 5_1_grt.log, where GRT-0183 is gone or not and the final overflow (ETA ~21:30 PST from the 12-14 stage times); then route DRC, short scan, PG and PCCLK pc_clk_check.py on 6_final.odb. Same for r8b421e514, about 30 min later.
+- 2026-12-15 19:55 PST KV-PV2NE GRT CLOCK PHASE PASSED: there is no GRT-0229 this time. The clock-first phase routed all 51,915 clock nets in 8 min 35 s with 4 H / 8 V max overflow per edge and 2,762 total overflow (mostly M5 1,331 and M7 1,422). The earlier attempt aborted at 3,647 > 3,400 on one edge. GRT turned NDR off on 413 clock nets to ease congestion (GRT-0273, list in 5_1_grt.clock_ndr_loss.tsv). That is a stage-2 clock-quality item, not a routing blocker. Phase 2 (signal nets) is running now in container dpkit-kv3_pv_v2ne-547400 on epyc10. Tool change is PR #28 (ndr_column_spread legalize mode; open, not merged by this lane). Next post: the signal GRT overflow, then detailed-route DRC / export.
