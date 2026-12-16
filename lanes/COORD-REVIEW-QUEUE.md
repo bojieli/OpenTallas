@@ -182526,3 +182526,7 @@ Source is byte-identical to main (cmp). test_staged_klayout_tech_has_no_unparsab
 - 2026-12-16 08:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 08:51 PST FLEET epyc8 scratch2 free 214 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
 - OPS-LANE 08:51 PST trend: intel3 scratch2 649368 MB.
+- 2026-12-16 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 08:52 PST: 127 running jobs, PROGRESSING 115, PLATEAU 0, SLOW 9, NO-PROGRESS 3, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 26.2 h job 26.2 h: no new meaningful log line for 26.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 13.7 h job 13.7 h: no new meaningful log line for 13.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 12.4 h job 14.3 h: no new meaningful log line for 12.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
