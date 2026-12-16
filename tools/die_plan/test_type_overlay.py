@@ -563,3 +563,57 @@ def test_relay_sites_move_existing_seats_only(plan):
     for bad, match in (({"u_new": [1.0, 1.0]}, "no such seat"), ({"u_a.r[0]": [1e9, 1.0]}, "outside the type outline")):
         with pytest.raises(TO.OverlayError, match=match):
             TO.apply_overlay(plan, dict(ov, relay_sites=bad))
+
+
+# PG-HALO-OVERLAY 12-16: hard_cores[].pg_halo_um is a gen_phys-only input (pdn.tcl -halo), so it rides in an overlay.
+def _halo_ov(v):
+    return {"format": TO.FORMAT, "type": "mid", "hard_cores": {"u_hc": {"pg_halo_um": v}}}
+
+
+def test_pg_halo_overlay_accepted_and_reaches_pdn(plan, tmp_path):
+    ov = _halo_ov(1.296)
+    new = TO.apply_overlay(plan, ov)
+    assert new["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"] == 1.296
+    assert TO.overlay_from_plans(plan, new, "mid")["hard_cores"] == {"u_hc": {"pg_halo_um": 1.296}}
+    assert TO.validate_overlay(plan, new, "mid") == []
+    a, b = kit(plan, tmp_path / "a"), kit(plan, tmp_path / "b", type_overlay=ov)
+    assert "-halo {1.296}" in b["mid/pdn.tcl"].decode() and "-halo {1.296}" not in a["mid/pdn.tcl"].decode()
+
+
+@pytest.mark.parametrize("v", [-0.1, 10.5, float("nan"), float("inf"), "1.296", True, None, [1.0]])
+def test_pg_halo_overlay_bad_value_refused(plan, v):
+    with pytest.raises(TO.OverlayError, match="pg_halo_um"):
+        TO.apply_overlay(plan, _halo_ov(v))
+
+
+def test_pg_halo_overlay_unknown_macro_refused(plan):
+    ov = {"format": TO.FORMAT, "type": "mid", "hard_cores": {"u_nobody": {"pg_halo_um": 1.0}}}
+    with pytest.raises(TO.OverlayError, match="not a hard_cores instance"):
+        TO.apply_overlay(plan, ov)
+
+
+def test_pg_halo_overlay_keeps_other_fields_and_sha_exact(plan):
+    with pytest.raises(TO.OverlayError, match="outline_um"):
+        TO.apply_overlay(plan, {"format": TO.FORMAT, "type": "mid",
+                                "hard_cores": {"u_hc": {"pg_halo_um": 1.0, "outline_um": [30.0, 10.0]}}})
+    with pytest.raises(TO.OverlayError, match="module"):
+        TO.apply_overlay(plan, {"format": TO.FORMAT, "type": "mid", "hard_cores": {"u_hc": {"pg_halo_um": 1.0, "module": "x"}}})
+    with pytest.raises(TO.OverlayError, match="another bound plan"):
+        TO.apply_overlay(plan, {**_halo_ov(1.0), "base_plan_sha256": "00"})
+    new = TO.apply_overlay(plan, _halo_ov(1.0))
+    new["partition_types"]["mid"]["hard_cores"][0]["module"] = "other"      # a non-overlay field changed beside the halo
+    assert any("outside the allowlist" in e for e in TO.validate_overlay(plan, new, "mid"))
+
+
+def test_pg_halo_diff_path_guards(plan):
+    new = TO.apply_overlay(plan, _halo_ov(1.0))
+    bad = copy.deepcopy(new)
+    bad["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"] = 500
+    assert any("pg_halo_um" in e and "[0, 10]" in e for e in TO.validate_overlay(plan, bad, "mid"))
+    bad = copy.deepcopy(plan)                                 # a hard-core key on a content row stays outside the allowlist
+    bad["partition_types"]["sink"]["contents"][0]["pg_halo_um"] = 1.0
+    assert any("outside the allowlist" in e for e in TO.validate_overlay(plan, bad, "sink"))
+    gone = copy.deepcopy(new)
+    del gone["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"]
+    with pytest.raises(TO.OverlayError, match="removed"):
+        TO.overlay_from_plans(new, gone, "mid")
