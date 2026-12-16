@@ -24,12 +24,15 @@ two records of one object, so same size (to SIZE_TOL_UM) and abutting (to ABUT_T
 of it.  Both tolerances come from the 1.08 um placement grid, and every sound record passes while
 every broken one misses by 160 um or more.
 
-TWO CONVENTIONS, AND THIS TEST ASSUMES NEITHER (KV-PV-REBUILD measured the C5 base, 12-16): of 200
-hardened PV bands 170 record the rect as `origin_um + outline_um` EXACTLY, with the 0.012 um track
-offset excluded; of 134 hardened hg bands 39 are that same exact form and 65 are the abutting
-strip.  A check that demanded `rect == footprint` would flag the 65 sound abutting records, and one
-that demanded abutment would flag the 170 sound exact ones.  Same size and within ABUT_TOL_UM of
-touching accepts both, because an exact record overlaps its footprint and so has gap 0.
+ONE WRITER, ONE LATTICE -- so the test must not demand either resulting form (the framing and the
+census are KV-PV-REBUILD's, 12-16, measured on the C5 base).  Of 200 hardened PV bands 170 record
+the rect as `origin_um + outline_um` EXACTLY, with the 0.012 um track offset excluded; of 134
+hardened hg bands 39 are that exact form and 65 are the abutting strip, in six recurring offsets
+that are each a macro width or height plus the 0.528-0.552 um track gap.  These are not two
+conventions: they are the one rule below meeting different macro widths.  A check that demanded
+`rect == footprint` would flag the 65 sound abutting records, and one that demanded abutment would
+flag the 170 sound exact ones.  Same size and within ABUT_TOL_UM of touching accepts both, because
+an exact record overlaps its footprint and so has gap 0.
 
 DRIFT AND REACH ARE INDEPENDENT CLASSES AND THIS CHECK COUNTS ONLY DRIFT.  A band can name a site
 60 um from its own macro and still land well inside the clock's reach, and a band 1,200 um out of
