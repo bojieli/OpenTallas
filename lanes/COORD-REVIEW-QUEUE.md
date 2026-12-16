@@ -182045,3 +182045,5 @@ Nothing in the PR bodies or the census figures is affected: no number of mine re
 - OPS-LANE 08:09 PST trend: epyc10 scratch2 66740 MB (floor 50 GB), epyc14 scratch2 121151 MB (floor 150 GB).
 - 2026-12-16 08:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 60 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 08:10 PST FLEET epyc8 disk 08:10 PST: 98% used, 209 GB free
+- OPS-LANE 08:11 PST trend: intel3 scratch2 662762 MB.
+- 2026-12-16 08:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
