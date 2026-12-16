@@ -195,21 +195,47 @@ EXEMPT = {
 }
 
 
+def _git(*args):
+    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, timeout=300)
+
+
+def _text(rel):
+    """a candidate's content: the working tree when it is checked out, else the committed blob.
+
+    Most worktrees in this repo are cone-limited sparse checkouts (97 test files already carry a
+    "not in this sparse checkout" guard), so a working-tree-only walk would silently stop discovering
+    runners exactly where it matters.  Reading the committed blob for a sparse-absent path keeps the
+    enumeration complete, while a checked-out path is still read from disk so an UNCOMMITTED gap is
+    caught rather than hidden behind HEAD."""
+    p = REPO / rel
+    if p.is_file():
+        return p.read_text(encoding="utf-8", errors="ignore")
+    r = _git("show", "HEAD:" + rel)
+    return r.stdout if r.returncode == 0 else ""
+
+
 def _tree(suffixes, markers):
-    """every source file under the repo carrying any of `markers` -> {relative path: text}; harnesses excluded by rule"""
-    out = {}
+    """every source file in the repo carrying any of `markers` -> {relative path: text}; harnesses excluded by rule.
+
+    Candidates come from the commit (git grep, so sparse-absent files are still seen) UNION the working
+    tree (so a brand-new untracked runner is seen too), then are re-filtered on resolved content."""
+    cand = set()
+    for m in markers:
+        r = _git("grep", "-l", "-F", "--", m, "HEAD", "--", *("*" + s for s in suffixes))
+        assert r.returncode in (0, 1), "git grep failed: %s" % (r.stderr.strip() or r.returncode)
+        cand |= {ln.split(":", 1)[1] for ln in r.stdout.splitlines() if ln.startswith("HEAD:")}
     for dp, dn, fn in os.walk(REPO):
         dn[:] = [d for d in dn if d != ".git"]
         for f in fn:
-            if not f.endswith(suffixes) or f.startswith("test_"):
-                continue
-            p = Path(dp) / f
-            try:
-                s = p.read_text(encoding="utf-8", errors="ignore")
-            except OSError:                       # a scratch file vanishing under the walk is not a finding
-                continue
-            if any(m in s for m in markers):
-                out[p.relative_to(REPO).as_posix()] = s
+            if f.endswith(suffixes):
+                cand.add((Path(dp) / f).relative_to(REPO).as_posix())
+    out = {}
+    for rel in cand:
+        if Path(rel).name.startswith("test_"):
+            continue
+        s = _text(rel)
+        if any(m in s for m in markers):
+            out[rel] = s
     return out
 
 
@@ -219,8 +245,9 @@ def _gap(found):
     for rel, text in sorted(found.items()):
         if rel in EXEMPT or FORWARD in text:
             continue
-        sibs = (REPO / rel).parent.glob("run_kit*.sh")
-        if not any(FORWARD in s.read_text(encoding="utf-8", errors="ignore") for s in sibs):
+        sibs = [x for x in _git("ls-tree", "--name-only", "HEAD", str(Path(rel).parent) + "/").stdout.splitlines()
+                if Path(x).name.startswith("run_kit") and x.endswith(".sh")]
+        if not any(FORWARD in _text(s) for s in sibs):
             gap.append(rel)
     return gap
 
