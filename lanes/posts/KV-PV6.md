@@ -16,3 +16,16 @@
   - PR #42 TAPREBIND gate (rt f661d15d74f1, b02f02f7 vs base 8357b39a, kv3_pv_v6): rebound 0, vanished 0, exit 0 (unit oth-ubuntu-2801471-1797405618; log epyc10 KV-PV6/taprebind_rs2.log).
   - Bind on b02f02f7 running (oth-ubuntu-2703748-1797405446). GEN HELD: epyc10 scratch2 is at 139 GB, under the 150 GB floor (epyc7 136, epyc8 126, epyc9 124; no C5 tree there). Waiting for COORD on disk.
 - 2026-12-16 07:3x UTC [KV-PV6] Rebind on plan b02f02f7: PASS, 0 errors (unit oth-ubuntu-2703748-1797405446). Provenance is stamped b02f02f75b0a0625, with no 31d47963 left in the bind outputs. Gen waits for epyc10 scratch2 >= 165 GB (136 GB now; disk-lane release ~07:30-07:40 UTC), then starts automatically (COORD 07:21).
+- 2026-12-16 10:0x UTC [KV-PV6] kv3_pv_v6 kit on plan b02f02f7 generated: run-item DRY-PASS. gen_lint rc 0 (seat_miss cleared), kit_preflight rc 0. Kit epyc10 KV-PV6/gen_rs/work/gen/kv3_pv_v6 (389 MB, fresh dir, no stale run/).
+  Checked in the kit (EXTRACTED):
+  - config.mk: OT_TAP_GROUP_RE pd3/_67 q|r, OT_TAP_GROUP_FIXED ...p_2:clk_t82, MAX_ROUTING_LAYER M9, post_pdn_bays_chain, DIE_BAYS_MACRO_HALO_UM 4.0 (bayspad: bays=1 pads=1).
+  - dly_latch_sites.tsv launch is u_bound.u_pd4_ram_pdram_3_107_sg0.r\[0\]$_DFF_P_.
+  - istations seat is ..._p3_67_sg2.
+  ROUTE LAUNCH ARMED, not started: epyc10 scratch2 is 118 GB free, MemAvailable 91 GB. epyc10 KV-PV6/launch_route.sh (pid 3267502) waits for >= 170 GB free, then runs ot-run --mem 64 --threads 16 --priority die --disk 12 --hosts epyc10 --dir KIT -- run_kit.sh KIT route 64 16 (stage-1 default profile, no extra env). ot-run then admits on memory. Unit id posted when it starts. Tap-group sink check (tap_group_sinks_check.py) runs on the kit's own synth netlist before CTS.
+- 2026-12-16 09:58 UTC [KV-PV6] ROUTE LAUNCHED on epyc13 (COORD: epyc13 hold lifted; epyc10 stuck at 118-135 GB).
+  - Kit: epyc10 KV-PV6/gen_rs/work/gen copied (tar, 275 MB) to the same path on epyc13. Tree checksum identical on both hosts: 2dd18a68c0541f57. rt: the spec rt 4b7c77b174e9 and rt/current 6a99adab8d0f are both present on epyc13. Image openroad/orfs:asap7lock-ot6 0ccf995aeaef is present.
+  - Unit oth-ubuntu-3246123-1797415095. ot-run --mem 64 --threads 16 --priority die --disk 12 --hosts epyc13 --dir KIT -- run_kit.sh KIT route 64 16. At launch: 288 GB disk, 845 GB MemAvailable, admitted after 0 s.
+  - Stage-1 profile. KIT_PREFLIGHT PASS issues 0.
+  - ADVISORY: ENV-PROVENANCE says no kit_env_provenance.json (the dry_gen stop does not write it; KV-PV6-FRESH's kit lacks it too). Stage 1 treats it as an advisory, not a stop.
+  - epyc10 wait script stopped by exact pid 3267502. No epyc10 job was ever started. The epyc10 kit copy stays as evidence.
+  - Pre-CTS tap-group sink check now watches the epyc13 kit's synth netlist (tool KV-PV6/tools/tap_group_sinks_check.py on epyc13). Result follows.
