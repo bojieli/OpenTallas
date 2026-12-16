@@ -6716,3 +6716,5 @@
 - 2026-12-16 05:00 PST FLEET epyc8 disk 05:00 PST: 97% used, 295 GB free
 - 2026-12-16 05:10 PST FLEET epyc8 disk 05:10 PST: 97% used, 291 GB free
 - 2026-12-16 05:10 PST FLEET epyc14 scratch2 free 149 GB (< 150): fleet floor alarm
+- 2026-12-16 05:20 PST FLEET epyc8 disk 05:20 PST: 97% used, 289 GB free
+- 2026-12-16 05:20 PST FLEET epyc14 scratch2 free 145 GB (< 150): fleet floor alarm
