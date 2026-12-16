@@ -179951,3 +179951,20 @@ types with `stage1=no` and no `odb_sha256` cannot be closed by any scan and were
     than this session's worktree, which holds another task's uncommitted changes to
     `stage1_fast.py` / `failfast_rules.py` / `clk_rebal_adapt.py` that must not be swept into this PR.
 - 2026-12-16 06:57 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 2 kits; FOLD 0; placed scans OK 2, FAILED 0; legs>405 in 2 of 2 (worst slw_st_a_v2__cl9f076a5c 6630: u_cland_b_tw_data_i -> u_bin_b_tw_data_i/q 578.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+## PRINTING THE RIGHT WARNING IS NECESSARY AND NOT SUFFICIENT
+**`face_band` now REFUSES to print a share off a truncated direction** (sha `ac107b0efc443eeb`, all eight hosts + hub).
+It prints the absolute sum, which is a genuine lower bound, labelled `SHARE WITHHELD`. Per direction: a report capped
+in H still prints V's shares normally.
+**Why a refusal and not a better warning.** The tool was *already* printing, in the reader's path, correctly, and in
+imperative form: `!! TRUNCATED in H: ... Those sums are lower bounds; compare against the GRT log's own overflow total
+before quoting any share.` A lane read that on its first reading of the afternoon, took it for a note about precision,
+and **quoted shares for five hours.** It then audited itself and withdrew three published figures. It reports this was
+the **fifth** warning in its day with that shape — alongside a stale-driver advisory, `KW_RESUME_AUTO_DISCARD`,
+`ENV-PROVENANCE` naming the real build path, and `SEAL-LATPKG`.
+So: for a hazard the reader must *notice* — "which origin produced this number?" — printing the source is the right
+remedy, because there is a correct value and the reader needs to see which one is in play. For a **prohibition** —
+"this number is not a bound in either direction" — printing is not enough. **The difference is between telling the
+reader a number is unsafe and not handing them an unsafe number.** Where a quantity cannot be made safe, withhold it.
+That lane supplied the argument and explicitly did not ask for the change, noting a refusal might be too blunt for a
+diagnostic tool. It is the right call here because the withheld quantity has no valid use, while the absolute it is
+derived from is still printed and still sound.
