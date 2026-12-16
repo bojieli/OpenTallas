@@ -736,3 +736,18 @@ So the earlier "DPL hang" reading (t5 hpwl15_lot5, cancelled at 41 min) was a sl
 displacement actually needed, 112.5 um, sits inside C's {200 200}: the bound constrains nothing here, which matches C
 not being faster. B is the outlier (fewer buffers than A but 3 h 22 m+ in DPL); B vs D (same placement, -38.6 % buffers)
 will show whether fewer cells shortens it.
+
+### 7o. Watchdog audit + exemption; t5 relaunched on arm A (COORD 12-16)
+- Only one deployed rule can stop a silent, CPU-busy 3_5: **ot-noprog-watchdog**. A computing job is spared while it has been quiet
+  < 12 h (SILENT_BUSY_MAX_H). The same tool's DRT-PLATEAU, DESIGN-FAIL and UNSIGNABLE rules come later in the flow; hub_C's
+  01:47 cancel was DRT-PLATEAU.
+- The others leave it alone or only report: watchdog.py (PLACE in CPU_STEPS, busy = REPORT); stall_watch, progress_watch,
+  noprog_stage and SMELL-WATCH (report only); PLATEAU-V2 (not live).
+- ot_sweep: our roots carry live lane .ot-keep-until markers on every host.
+- The t5 hpwl15_lot5 41-min cancel was this lane's own (COORD decision 3), not a watchdog.
+- Exemption via config only (hub 10500b99eff): `S81-SVC-HPWL-ARMS/` and `S81-SVC-STACK13/` in lanes/NOPROG-KEEP.tsv and
+  autopilot/WATCHDOG.skip.
+- **t5 relaunch**: epyc13 unit oth-ubuntu-3496764-1797415899, dir S81-SVC-HPWL-ARMS/t5_armA/gen, goal route.
+  - Recipe: stack13 t5 inputs + arm A (OT_GPL_SPARSE_UTIL 0.10, OT_GPL_SPARSE_OVERFLOW 0.25, timing-driven kept, whole-core DPL).
+  - Checks: rt cdbc1cca968a; kit_m9_cap_check OK; m9_reservation_check PASS (stack 13).
+- For comparison, t5_s13place (arm B) PLACE-HPWL = 1.273 x.
