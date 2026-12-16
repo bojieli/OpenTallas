@@ -169736,3 +169736,4 @@ GRT numbers (EXTRACTED):
 - OPS-LANE 23:08 PST trend: intel3 scratch2 77540 MB.
 - 2026-12-15 23:09 PST 22:05 hourly: signed any plan 640 | current 504 (was 640/504 at 21:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 105t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - 2026-12-15 23:09 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_running' with no hold naming it
+- 2026-12-15 23:10 PST FLEET epyc8 disk 23:10 PST: 99% used, 140 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
