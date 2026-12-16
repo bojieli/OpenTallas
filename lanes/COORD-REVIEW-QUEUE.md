@@ -169933,3 +169933,4 @@ intel3: ok
 - OPS-LANE 23:38 PST trend: intel3 scratch2 68388 MB.
 - 2026-12-15 23:40 PST FLEET epyc8 disk 23:40 PST: 99% used, 116 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 23:40 PST FLEET epyc14 scratch2 free 85 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 23:40 PST WATCH [S81-SERDES2 timer] padeco2-t2 unit=inactive |padeco2-t12 unit=inactive |t3-route |t14-pmagap 0 |t14-stg 0 |t15a212-record 0 0 |t3-redo unit=inactive stage= fail=0 ||
