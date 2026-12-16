@@ -113,6 +113,9 @@ def measure(plan_path, all_types=False):
     import clock_landing_plan as C
 
     raw = json.loads(Path(plan_path).read_text())   # our own copy: the window fills may mutate it freely
+    # the census merge key is (die, type, band); adv_land_reach reads the die the same way for its DIE_CAL lookup.
+    # A plan without one gets "", never a guess from the path.
+    die = str((raw.get("die") or {}).get("name") or "") if isinstance(raw.get("die"), dict) else ""
     used = {p.get("type") for p in (raw.get("partitions") or [])}
     notes = []
     try:
@@ -147,7 +150,7 @@ def measure(plan_path, all_types=False):
             recorded = (srcs.get(bn) or {}).get("pin_xy_um")
             bits = next((x.get("width") for x in (t.get("buses") or []) if x.get("name") == bn), geom.get("width"))
             rows.append(dict(
-                type=tn, band=bn, bits=bits, face=geom["face"], window=[round(v, 3) for v in geom["window_um"]],
+                die=die, type=tn, band=bn, bits=bits, face=geom["face"], window=[round(v, 3) for v in geom["window_um"]],
                 pin=[round(v, 3) for v in pin], rect=worst, rects=len(rects),
                 far_hop=round(far_hop(worst, pin), 1), limit_um=REACH, recorded_hop=b.get("max_pin_to_band_hop_um"),
                 recorded_pin=recorded,
@@ -183,11 +186,12 @@ def lines(rows, notes=(), env=None):
                    f"{round(r['far_hop'] - REACH, 1):g}; window {r['window'][0]:g}-{r['window'][1]:g}; "
                    f"pin {r['pin'][0]:g},{r['pin'][1]:g}; the plan records "
                    f"{'none' if r['recorded_hop'] is None else r['recorded_hop']}")
-    if rows or notes:
-        out.append(f"LIST BANDREACH-SUMMARY {len(rows)} band(s) measured, {len(over)} over {REACH:g} um in "
-                   f"{len({r['type'] for r in over})} type(s), {len(stale)} stale pin(s), "
-                   f"{sum(1 for r in rows if r['pin_class'] == 'interior')} interior pin(s) (legal, counted only)"
-                   + (f"; {lvl} blocks" if lvl == "FAIL" else f"; report only (${BLOCK_ENV}=1 makes them FAIL)"))
+    # ALWAYS emitted, even with nothing measured: a check that examined nothing must not read like a clean one
+    # (COORD's vacuous-check rule).  A LIST line, so PRE-DIFF never judges the count itself.
+    out.append(f"LIST BANDREACH-SUMMARY {len(rows)} band(s) measured, {len(over)} over {REACH:g} um in "
+               f"{len({r['type'] for r in over})} type(s), {len(stale)} stale pin(s), "
+               f"{sum(1 for r in rows if r['pin_class'] == 'interior')} interior pin(s) (legal, counted only)"
+               + (f"; {lvl} blocks" if lvl == "FAIL" else f"; report only (${BLOCK_ENV}=1 makes them FAIL)"))
     out += [f"LIST BANDREACH-LIMIT {n}" for n in notes]
     return out
 
@@ -198,8 +202,8 @@ def findings(plan_path, all_types=False, env=None):
     return lines(rows, notes, env=env)
 
 
-TSV_KEYS = ["type", "band", "bits", "face", "window", "pin", "rect", "rects", "far_hop", "limit_um", "recorded_hop",
-            "recorded_pin", "pin_class", "hard_core", "used"]
+TSV_KEYS = ["die", "type", "band", "bits", "face", "window", "pin", "rect", "rects", "far_hop", "limit_um",
+            "recorded_hop", "recorded_pin", "pin_class", "hard_core", "used"]
 
 
 def main(argv=None):

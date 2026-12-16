@@ -222,3 +222,24 @@ def test_cli_tsv_argument_handling(tmp_path, capsys):
     assert head[0].split("\t") == BR.TSV_KEYS and len(head) == 2
     assert BR.main([str(f), "--tsv"]) == 2              # a path-less --tsv is refused, not an IndexError
     assert BR.main(["--tsv", str(out)]) == 2            # and the tsv path is not mistaken for a plan
+
+
+def test_the_summary_is_always_emitted_even_with_nothing_measured(tmp_path):
+    """COORD's vacuous-check rule: a run that examined nothing must not read like a clean run"""
+    empty = _plan([140.0, 0.0, 160.0, 30.0])
+    empty["partition_types"]["t"]["clock"]["landing_contract"]["bands"] = {}
+    out = _run(tmp_path, empty, "e.json")
+    assert any(x.startswith("LIST BANDREACH-SUMMARY 0 band(s) measured") for x in out)
+    assert _fails(out) == []
+
+
+def test_the_die_name_is_carried_for_the_census_merge_key(tmp_path):
+    f = tmp_path / "d.json"
+    f.write_text(json.dumps(_plan([500.0, 0.0, 600.0, 10.0])))
+    rows, _notes = BR.measure(str(f))
+    assert [r["die"] for r in rows] == ["d"]
+    p = _plan([500.0, 0.0, 600.0, 10.0])
+    p["die"] = {"outline_um": [4000.0, 2000.0], "reach_um": 405.0}       # no name: blank, never a guess from the path
+    f2 = tmp_path / "d2.json"
+    f2.write_text(json.dumps(p))
+    assert [r["die"] for r in BR.measure(str(f2))[0]] == [""]
