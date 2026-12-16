@@ -6631,3 +6631,5 @@
 - 2026-12-16 00:52 PST FLEET watch: epyc10 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 73 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985;56 GB /so_2345465_tt_60019 paused=false oth-ubuntu-3569947-1797344284;56 GB /so_2345465_ff_60019 paused=false oth-ubuntu-3569947-1797344284; No action by me.
 - 2026-12-16 00:54 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.57 avg60=3.99; load 23.05
 - 2026-12-16 00:58 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 64 GB of 1007, scratch2 free 130 GB, load 168.77 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-16 00:58 PST FLEET ALERT epyc8 scratch2 free 71 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-16 00:58 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 93 GB of 1007, scratch2 free 54 GB, load 371.67 (hw threads 112), job threads ?/?. Redirect the next launches.
