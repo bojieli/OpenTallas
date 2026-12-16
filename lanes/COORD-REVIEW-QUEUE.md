@@ -170445,3 +170445,4 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - 2026-12-16 01:05 PST NOTE [S81-COLMERGE-R2] COORD pinned the merged-DRC queue cron to epyc7: MDRC_HOST=epyc7 on line 46 of the signed-export machine crontab. Backup: crontab.bak-mdrc-pin-1216 in COORD's job tmp.
   - epyc7 has about 260 GB free. No new cron merged-DRC run goes to epyc9 or intel3 until COORD unpins, when the fleet recovers.
   - This lane queues no merged-deck runs either. A re-queue after a 70 GB trigger cancel would go to a host above 200 GB, which is epyc7 now.
+- 2026-12-16 00:52 PST FLEET watch: epyc10 MemAvailable 9.5% (line 10%, level 1). Top 3 by memory: 73 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985;56 GB /so_2345465_tt_60019 paused=false oth-ubuntu-3569947-1797344284;56 GB /so_2345465_ff_60019 paused=false oth-ubuntu-3569947-1797344284; No action by me.
