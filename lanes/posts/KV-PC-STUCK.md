@@ -1,0 +1,40 @@
+## KV-PC-STUCK 2026-12-15 ~19:25 PST - cause + action on the two KV pc blockers (COORD hourly push)
+
+### 1. kv3_pc_v1__cl23f6a148 (BLOCKERS DEAD-AFTER-GRT-NO-ERROR-LINE)
+PREMISE CORRECTIONS:
+- The cited unit oth-ubuntu-903732-1797240608 (ppr.log, "exit 0") is the PPR review job, not the route. The route was oth-ubuntu-904187-1797228851. Its ssh client dropped at 08:12 (status 255, "may still be running"). The container ran on and died in 5_1_grt.
+- There IS an error line. It is in run/logs/.../5_1_grt.log, not in the ot-run log: `[ERROR GRT-0183] Net clk_t159: the 3D maze router ran out of legal paths (heap underflow)`. Nothing killed it: no signals/stops entry and no OOM. This was the flow's own error exit after 10 congestion iterations stuck at 1 edge "capacity:0 usage:300" on clk_t159 (congestion_clock_first-*.rpt).
+- This IS the 12-14 arm-D rebuild (fixlef LEFs + 15 site drops). It is not an older kit.
+ROOT CAUSE (EXTRACTED, read-only ODB probe of 4_cts.odb, epyc10 unit oth-ubuntu-149214-1797389927):
+- clk_t159 is an interior die-spine tap pin: M7 at 968.144-968.176 x 1149.792-1150.56 (io.tcl "interior: die spine tap").
+- die_bays.tcl put a die clock bay right on it: placement blockage 965.79-969.246 x 1149.66-1150.47, plus routing obstructions M1..M9 over 965.898-969.138. That leaves the pin's gcell with zero capacity.
+- die_bays.tcl treats fixed cells, PG, macros, landing bands and seats as obstacles, but never the block's own pins.
+- In this kit 1 of 209 interior pins sits under a bay (3 are within 1 um).
+- This is not a congestion or placement class. A plain resume repeats it.
+FIX (PR #20 https://github.com/bojieli/OpenTallas/pull/20, branch claude/die-bays-pin-keepout-1215, NOT merged; review please):
+- (a) die_bays.tcl: every interior pin shape is a bay obstacle with DIE_BAYS_PIN_CLEAR_UM of clearance (default 1.0 um). Edge pins are unchanged. Setting it to 0 gives the old flow.
+- (b) kit_resume.py: POST_PDN_TCL/PRE_PDN_TCL are floorplan inputs. They were unlisted and counted as synth, so a die_bays edit voided the CTS checkpoint.
+- (c) kit_resume.py: `.resume_from floorplan` now restarts on the kept synthesis when only floorplan-or-later inputs changed. Before, auto_plan returned None and a plain make restart would have repeated the bad GRT.
+- Tests: die_bays 48 pass, kit_resume 90 pass; new tests are bad-first.
+ACTION:
+- Installed the PR versions of die_bays.tcl and kit_resume.py in the kit. Originals are in KV-PC/kv3_pc_v1__cl23f6a148/kit_orig_kvpcstuck/.
+- Wrote .resume_from = floorplan. The plan is start floorplan, reused [synth] (KW_RESUME_AUTO "on the kept synthesis; inputs newer than floorplan: die_bays.tcl").
+- Same LEFs, site drops and env as the KV-PC launch. No OT_S1 guard.
+RESUMED: epyc10 unit oth-ubuntu-583189-1797390655:
+`OT_LANE=KV-PC-STUCK OT_RUN_NO_SPILL=1 OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 ot-run --priority die --hosts epyc10 --mem 64 --threads 16 --disk 40 --dir $K -- bash run_kit.sh $K route 64 16`
+- Log: KV-PC/kv3_pc_v1__cl23f6a148/otrun_route_kvpcstuck_1215.out.
+- Host at launch: MemAvailable 748 GB, scratch2 287 GB free.
+- Once routed: short scan + PG + the PCCLK pcc/pcf check (pc_clk_check.py) before anything counts.
+
+### 2. kv3_pc__cl254f2e73__r8b421e514 (BLOCKERS NEVER-STARTED-WAITS-FAMILY-ROUTE)
+PREMISE CORRECTIONS:
+- The LINT row is not a gate. "hard core qkd_kvs_pcc_h_head_p (bound view) has no cell count: flat part unjudged" is a LINT-ADVISORY prelint row: kit_wave KW-FIX-4, "never blocks a launch except a missing planned core view". gap_audit cites it only because it is the item's last row in autopilot/kit_wave_stages.tsv.
+- The real reason it never started is the KV-PC hold in kit_wave.json dies.qwen_kvsys.hold_items, set 12-09 on all 24 PC units: "waits for corrected pcc/pcf views ... (LEF before synthesis) and the die clock site drop row rows_kv_pcdrop.py".
+- The unit is not "never started" historically. It routed 12-07 (DRC 7, record 40c20c1961a6) on the views with the false clock-pin rects, and KV-PC stopped the wave rebuild of 12-08.
+- The cell-count advisory is metadata only: the plan hard_cores carry no "cells" for the bound pc/pcf views. I did not edit the plan of record (another lane owns it).
+ACTION:
+- The arm-D gate (pc_v3 shows the recipe works) is met: pc_v3 arm-D is ROUTED (epyc9 stage1/signoff.json) and PCCLK PASS 4/4.
+- Built a private kit the sanctioned way: kit_wave.py private-spec with the varF8 plan 8357b39a47656d5b, the varF8 tree, --bind-out varF8 bind-rebase, --host epyc10, --rt 4b7c77b174e9, and ab OT_GEN_DIE_BAYS/STACK13/STACK13_MAX=M9 (same env as KV-PC cl23 / pc_v3). dry_gen=true, so it stops before synthesis. Then run-item.
+- Spec: ~/coord/autopilot/private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc__cl254f2e73__r8b421e514_1215192153. The first spec (host civil-redfish) gave NOT-RUN SETUP: the image id table knows only the name epyc10.
+- Site drops (rows_kv_pcdrop.py rt 07ece47e1873, access 2.0 um, read-only on the varF8 plan): 5 reserved_sites dropped (kvpc0_f W, kvpc3_f W, 3 x kvpc3 W), self-check 0. Kept 197 sites and 126 islands. Files in epyc10 KV-PC-STUCK/rowdrop_r8b4/.
+- Next: bind fixlef pcc 77bab846 / pcf c26dd00c in macros/ before synth (head views pcc_h_head_p / pcf_h_head_p stay as generated; KV-PC 12-08 measured them clean), apply the drops, install the PR #20 die_bays.tcl, then the route launch on epyc10.
