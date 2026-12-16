@@ -173025,3 +173025,73 @@ Context: S81 has **206** counted `col_*` units, **0 signed** `[X cmd: python ove
   - Where "36" likely comes from: 39 databases carry a COLUMN-DECK FAIL row in the marker form (27 markable + 7 held + 5 shorts), and 36 of those were finished before tonight's last 3. It undercounts by missing the 18 MERGED-DRC-only FAILs, and the "of 36" framing hides that the denominator is not the 206 counted columns but a 57-database sample.
   - ROOT CAUSE, unchanged and measured 12-15: the dominant class is the macro LEF abstracts, not the routes. No V4 geometry at all in any of the 17 macro abstracts these columns use (the core GDS has a V4 at every pin-access stack), plus two pin-shape defects. One generator fix plus a re-route clears every gating marker in 14 of the first 19 units. The 18 unsynced MERGED-DRC FAILs should also be synced into COLUMN-DECK so the tally sees them; that is a separate ledger job and I have not done it.
 - 2026-12-16 04:50 PST FLEET epyc8 disk 04:50 PST: 96% used, 299 GB free
+## 2026-12-16 ~05:05 PST KV-BAND-CENSUS addendum (COORD decisions recorded; still read-only)
+COORD accepted the census and asked for two named lists to be posted, plus a sizing caveat from KV-PV-REBUILD. Recorded here.
+### A. The four COUNTED KV records built from REFLOOR geometry (two of them SIGNED)
+Method: STAGE1-TALLY `odb_sha256` -> `DB-OUTLINE.tsv` DEF DIEAREA, compared with the type's `outline_um` in each plan.
+COORD has ruled **do not repoint kit_wave**; these are recorded as a plan-identity fact, not a repair request.
+| unit | owner | signed | DB DIEAREA | REFLOOR | C5 |
+|---|---|---|---|---|---|
+| `kv3_hub_Eo` | KV-DISPATCH | no | 1278.72 x 1676.16 | **1278.72 x 1676.16** | 3818.88 x 1676.16 |
+| `kv3_io_ft` | (none) | **yes** | 1200.96 x 1036.8 | **1200.96 x 1036.8** | 3741.12 x 1036.8 |
+| `kv3_io_ft_v1` | (none) | **yes** | 1278.72 x 1036.8 | **1278.72 x 1036.8** | 3818.88 x 1036.8 |
+| `kv3_sys_c` | KV-DISPATCH | no | 2160.0 x 1036.8 | **2160.0 x 1036.8** | 4320.0 x 1036.8 |
+For contrast: 21 counted records match **C5 only** (hg, hg_v1p3 x3, hg_v1p6, hgi, hgi_v1 x2, hgi_v2 x2, hgi_v3..v8, hub_Ei,
+io_cor, io_cor_v1, pv_v12e, pve), 19 have the same outline in both plans (hroot, 14 pc_v1, phy, phy_v1, sys_SD, sys_SD_v1), and
+**0 match neither**.
+### B. The 27 COUNTED KV records that cannot be attributed to either plan (count-integrity gap)
+These are `stage1=yes`, `kind=type` KV units whose `odb_sha256` has **no row in `DB-OUTLINE.tsv`**, so there is no recorded DEF
+DIEAREA to compare against either plan. Their geometry provenance is unknown from hub evidence. COORD classes this as a
+count-integrity gap, not a plan problem.
+| owner | units |
+|---|---|
+| KV-AREA (5) | `kv3_hg_v1__r88f4bfb40`, `kv3_hg_v1__r8dffc461a`, `kv3_hg_v1p2`, `kv3_hg_v1p4`, `kv3_hg_v1p5` |
+| KV-DISPATCH (1) | `kv3_hub_Wo` |
+| KV-PC (5) | `kv3_pc__cl5a95b461__r85c02c25c`, `kv3_pc_v1__cl4ea58a5c__r877307f5d`, `kv3_pc_v1__cl7f648944__r8b2213035`, `kv3_pc_v1__cl7f648944__r8e7d31598`, `kv3_pc_v3` |
+| KV-PV (16) | `kv3_pv`, `kv3_pv_v12`, `kv3_pv_v2`, `kv3_pv_v2e`, `kv3_pv_v2n`, `kv3_pv_v3n`, `kv3_pv_v3ne`, `kv3_pv_v4e`, `kv3_pv_v5`, `kv3_pv_v5ne`, `kv3_pv_v6e`, `kv3_pv_v6n`, `kv3_pv_v7`, `kv3_pv_v7e`, `kv3_pv_v8`, `kv3_pv_v8e` |
+None of these 27 is signed off. 11 of them are also on the over-reach list (`kv3_pv_v7`, `v12`, `v3ne`, `v2e`, `v6n`, `v8e`,
+`kv3_pc_v3`, `kv3_hg_v1__r88f4bfb40`, `r8dffc461a`, `kv3_hg_v1p2`, `v1p4`, `v1p5`).
+### C. Sizing caveat on this census's area columns (KV-PV-REBUILD, via COORD): size from a MEASURED placer need, never a model
+Three different quantities exist for the same band, and two of them are models:
+| source | kv3_pv_v3 `i_vport_W_N_vo_d2` | nature |
+|---|---|---|
+| the placer, `3_3_place_gp.log` | "16703 cells, reserve need **5558.0 um2**, band area 5490.2" | **MEASURED** |
+| `adv_land_cap.band_fills` raw demand | 4,674.1 um2 | model, **19% under** |
+| x1.189 calibrated (this census's `need_over_area_cal`, `fill_cal`) | 4,674.1 x 1.189 = **5,557.5 um2** | model calibrated to that one measurement |
+| `cland_band_fit.model_reserve` 1.25 x (7.25 x bits + 125) | a third quantity again | model, KV envelope |
+So the x1.189 column reproduces the measured need on its single calibration point to 0.5 um2, and that is the only point it has.
+**Anyone growing a band from `need_um2`, `reserve_model_um2` or `need_125_um2` will under-size it and the kit will fail at place
+as kv3_pv_v3 did.** Every modelled column in `BAND-CENSUS-1216.tsv` is an estimate; a header note now says so in the file.
+Also, per KV-PV-REBUILD: the placer's per-cell reserve is max(cell width, drive-family width) horizontally and
+height/0.4 x spread vertically (`landing_placement.tcl cland_put_column:163`), and the drive-family width applies only when
+`OT_CLAND_FIT_RESERVE` is `resize` or the pinslot fit is set (:282). Two runs of the same band can therefore legitimately print
+different needs, so **a measured need must be recorded with that switch's value beside it**. The 5,558.0 above was measured with
+`resize`.
+### D. Agreement reached between the three measuring lanes
+No disagreement is left on the hop class. KV-PV-REBUILD's sweep gives 1,016-1,049 bands, mine 1,012-1,049, across tolerances
+0.001-2.0 um; KV-PV2NE's 662 answers "disagrees with its own pin" and 1,039 (at 0.11 um) answers "is not the defined quantity".
+All three of us, and COORD, agree it must not become a gate check; `FRAME-CUTS` (a9262e5cf635ef892) owns the source fix and has
+both the PV before/after and the hg clustering.
+## 12-16 04:50 PST: band reach repair, and the sizing rule
+RULE (COORD 12-16, propagated to KV-BAND-CENSUS and KV-AREA-BANDS): SIZE A BAND FROM A MEASURED PLACER NEED, NEVER FROM A MODEL.
+- Measured, kv3_pv_v3 i_vport_W_N_vo_d2, 3_3_place_gp.log of c5_v3_face_p3: "16703 cells, reserve need 5558.0 um2, band area 5490.2 um2 (ratio 1.01)".
+- adv_land_cap.band_fills estimated that demand at 4674.1 um2: 19% UNDER the measured need. cland_band_fit bounds with a third quantity, model_reserve(w) = 7.25*bits + 125 um2.
+- The placer's per-cell reserve is max(cell width, drive-family width) horizontally and height/0.4 x spread vertically (landing_placement.tcl cland_put_column:163); the family width applies only when OT_CLAND_FIT_RESERVE is "resize" or the pinslot fit is set (:282). Record that switch beside any measured need. The v3 run was already "resize", so 5558 included it.
+- P8 therefore needs no resize (R75 review challenge): it grew the band 5490.2 -> 6956.4 um2 = 1.2516x the measured 5558, which holds even at the review's +11.5%.
+CENSUS (file: intel2:~/coord/lanes/evidence/kvpvrebuild-bandreach-1216/, scripts + bandreach_C5.tsv 2529 rows + hopmismatch_C5.tsv 1029 rows with a tolerance table).
+Reproduce the PV set: awk -F'\t' 'NR>1 && $2 ~ /^kv3_pv/ && ($12+0) > 402.84' bandreach_C5.tsv  -> 17 rows.
+- 213 bands over the 402.84 um reach in 64 types on C5; 17 of them PV. Disposition: P8 1 band, P9 14 bands across 13 TYPES, kv3_pv_v1e 1 (KV-PV2NE), kv3_pv_v8e 1 deferred (needs landing_remap --resets anchor).
+- Recorded-hop provenance class: 1029 bands disagree with the field's own definition (far corner Manhattan from the port-window centre, clock_landing_plan._storage_band). Three-way at 0.5 um: 1500 definition / 392 own-pin / 637 neither. Stable 1016-1049 from tol 0.001 to 1.0. NOT a gate check: KV-PV2NE built one, measured it, found it fails sound bands, dropped it from PR #80.
+- Zero-free-area class does not survive the cover split (KV-BAND-CENSUS): 284 of KV's 289 short bands are covered only by their own cl_<band> ring child; foreign cover 0.0. No free-area repair lane is warranted, and I cancelled the v1e free-area seat objective I had offered.
+TOOL DEFECTS found (COORD: PR after P9 binds, scoped against KV-PV2NE's gate PR #80):
+- apply_hard_core_move_override moves hard_cores[].origin_um but leaves bands[].rect_um, the collector_local_sources band copy, max_pin_to_band_hop_um and the stale pin_xy_um: measured on kv3_pv_v3e, so a move alone leaves the plan disagreeing with its own macro.
+- rows_kv_pvbands.move_type skips every band in the type's cl_* set, so it cannot repair a hard-macro ring at all.
+- Moving a landing macro re-solves the reset tree and renumbers relays under the landing chains -> DERIVEDNAME refusal; --repair-rstnode clears it for v4n/v12/v2ne, v8e wants --resets anchor which the tool does not offer.
+- OPS-LANE 04:50 PST trend: intel3 scratch2 43679 MB.
+- 2026-12-16 14:15 UTC EXPORT CONFIRMED [S81-LEAF-OVF -> COORD] All three exported leaves reached state "done" in the hub ledger, and their host spool files are gone, which is the documented final drain step (auto_export step 4: append the INDEX row, post AUTO-EXPORT, remove the spool file). So the export is not merely queued, it is complete:
+    - ot_s81sl_leaf__t36 -- epyc8 S81-LEAF-OVF/t36/armA_r8moves .../6_final.odb -- done
+    - ot_s81sl_leaf__t5  -- epyc10 S81-LEAF-OVF/t5/armB_relayout .../6_final.odb -- done
+    - ot_s81sl_leaf__t6  -- epyc9 PLACE-S81-LEAF/e6-growW-rf .../6_final.odb -- done
+  - Spool checked on epyc8 / epyc10 / epyc9: 0 files left for any of the three.
+  - So the lane count stands at 3 leaves routed with router DRC 0 and exported: t5 and t36 at the live outline, t6 with its OUTLINE MISMATCH and owed growW row.
+  - Still open and owned here: t29 (two plan-level growth rows in G0), t7 (arms C and D binding on epyc13), t72 (two new arms being built, blocking on AUTO-GEOM this time), t8 (live, GRT iteration 6/10 at 33,372 and falling).
