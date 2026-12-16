@@ -16,7 +16,7 @@ ROOT = os.environ.get("KEEP_RENEW_ROOT", "/srv/opentallas-scratch2/claude")     
 RECENT_H = 24
 SKIP_ENTRIES = {"AUTO-CLOSE2/he_replay", "AUTO-CLOSE2/he_replay10", "AUTO-CLOSE/qc1c", "AUTO-CLOSE/hdctl_b", "CHANNEL-AUDIT-REPAIR/wt", "DIE-LEVEL-ROWS/t4src", "DIE-LEVEL-ROWS/clip4", "DIE-LEVEL-ROWS/clip16", "DIE-LEVEL-ROWS/fetch"}  # FLEET 12-11: owner-retired dirs (AUTO-CLOSE2) that are being deleted: never re-mark
 CRIT = ["DIE-S1-OTHERS","DIE-QC","QC-TILES","explorer-store-r1","EXPLORER-PACKS","HEAD-CTL","LAYERS2","AUTO-CLOSE","COLMERGE-PREP","CHANNEL-AUDIT","QC-REPIN","QC-CL622","COL-CREDIT","PLACE-KV","PLACE-S81-LEAF","PLACE-S81-SVC","HEAD-FIX","PC-REBUILD","SIGN-QC-HEAD","S81-COLMERGE","QC-TOOLS"]
-now = time.time(); new = int(now + 47 * 3600)
+now = float(os.environ.get("KEEP_RENEW_NOW") or time.time()); new = int(now + 47 * 3600)      # env: tests only (a ctime cannot be set back)
 host = os.uname().nodename
 rows = []; fixed = 0; added = 0
 
@@ -48,28 +48,59 @@ WALK_BUDGET_S = float(os.environ.get("KEEP_RENEW_WALK_BUDGET_S", "200"))
 ENTRY_BUDGET_S = float(os.environ.get("KEEP_RENEW_ENTRY_BUDGET_S", "30"))
 walk_spent = [0.0]
 
-def recently_written(d):
-    """True when a file or a sub-directory at any depth was written in the last RECENT_H hours, False when none was, None when the walk ran out of
-    budget.  The marker itself is not work: renew() rewrites it (and so touches d's own mtime), and counting it made every marked entry "written"
-    again at each renewal, so it was held for ever.  The whole tree is read (it was the first 300 files of each dir, 3 levels deep, which the
-    marker's own write hid): with the marker out, a job writing only deeper must still keep its renewal."""
+# COORD review 12-16: a full walk of a big idle entry every 10 min spent the run's budget, and every entry after it read "cannot tell" (= renewed).
+# An entry found idle is remembered for CACHE_S.  The renewal of an existing marker never uses that in the marker's last CACHE_S (a fresh walk always
+# comes before it can lapse), and a change of the entry dir itself (an entry added or removed at the top) drops it.
+CACHE_S = float(os.environ.get("KEEP_RENEW_CACHE_S", "3600"))
+CACHE_F = os.environ.get("KEEP_RENEW_STATE", os.path.expanduser("~/.local/state/keep-renew/idle.json"))
+try:
+    idle_cache = json.load(open(CACHE_F))
+except (OSError, ValueError):
+    idle_cache = {}
+
+def written_at(st):
+    # COORD review 12-16: mtime alone missed a tree landed by cp -a / rsync -a / tar x (old mtimes, ctime = the copy)
+    return max(st.st_mtime, st.st_ctime)
+
+def top_stamp(d):
+    try:
+        st = os.lstat(d)
+        return [st.st_mtime_ns, st.st_ino]
+    except OSError:
+        return None
+
+def marker_left_s(m):
+    try:
+        return min(int(open(m).readline().split()[0]), os.stat(m).st_mtime + 172800) - now
+    except (OSError, ValueError, IndexError):
+        return 0
+
+def recently_written(d, may_cache=True):
+    """True when a file or a sub-directory at any depth was written (mtime or ctime) in the last RECENT_H hours, False when none was, None when the
+    walk ran out of budget.  The marker itself is not work: renew() rewrites it (and so touches d's own times), and counting it made every marked
+    entry "written" again at each renewal, so it was held for ever.  The whole tree is read (it was the first 300 files of each dir, 3 levels
+    deep, which the marker's own write hid); the walk stops at the first recent file."""
+    c = idle_cache.get(d)
+    if may_cache and c and now - c[0] < CACHE_S and c[1] == top_stamp(d):
+        return False
     t0 = time.time()
     left = lambda: min(ENTRY_BUDGET_S, WALK_BUDGET_S - walk_spent[0]) - (time.time() - t0)
     try:
         if left() <= 0: return None
         for dp, dns, fns in os.walk(d):
             try:
-                if dp != d and now - os.lstat(dp).st_mtime < RECENT_H * 3600: return True
+                if dp != d and now - written_at(os.lstat(dp)) < RECENT_H * 3600: return True
             except OSError: pass
             for i, f in enumerate(fns):
                 if f.startswith(".ot-keep-until"): continue
                 try:
-                    if now - os.lstat(os.path.join(dp, f)).st_mtime < RECENT_H * 3600: return True
+                    if now - written_at(os.lstat(os.path.join(dp, f))) < RECENT_H * 3600: return True
                 except OSError: pass
                 if i % 1000 == 999 and left() <= 0: return None
             if left() <= 0: return None
     finally:
         walk_spent[0] += time.time() - t0
+    idle_cache[d] = [now, top_stamp(d)]
     return False
 
 for lane in sorted(os.listdir(ROOT)):
@@ -83,8 +114,9 @@ for lane in sorted(os.listdir(ROOT)):
             c, txt = classify(m)
             if c != "ok":
                 rows.append((host, os.path.relpath(m, ROOT), c))
-                # the lane marker too (it was renewed unconditionally, so a lane lease never ended); None = cannot tell = renew
-                if APPLY and c in ("expired", "wrong-format", "expiring<%gh" % WARN_H, "unreadable") and recently_written(d) is not False:
+                # the lane marker stays renewed unconditionally (COORD 12-16, until the owner rules otherwise); None = cannot tell = renew
+                if APPLY and c in ("expired", "wrong-format", "expiring<%gh" % WARN_H, "unreadable") and (
+                        d == lp or recently_written(d, may_cache=marker_left_s(m) > CACHE_S) is not False):
                     try: renew(m, txt); fixed += 1
                     except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
         elif d != lp and not lane_ok and lane not in INFRA and NEWDIR and (now - max(os.stat(d).st_mtime, os.stat(d).st_ctime)) < 24 * 3600:
@@ -99,4 +131,12 @@ for lane in sorted(os.listdir(ROOT)):
                 try:
                     open(m, "w").write("%d [FLEET keep_renew: critical lane entry written < %d h, no marker]\n" % (new, RECENT_H)); added += 1
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
+if APPLY:
+    try:
+        os.makedirs(os.path.dirname(CACHE_F), exist_ok=True)
+        with open(CACHE_F + ".tmp", "w") as f:
+            json.dump({k: v for k, v in idle_cache.items() if now - v[0] < CACHE_S}, f)
+        os.replace(CACHE_F + ".tmp", CACHE_F)
+    except OSError:
+        pass
 json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "rows": rows}, sys.stdout)
