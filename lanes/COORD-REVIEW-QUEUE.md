@@ -170125,3 +170125,4 @@ intel3: ok
   intel3 | 71 / 1007 | 66 | 373.90 / 112 | ? / ? | MEM<100GB
   intel2 | 786 / 1007 | 145 | 21.25 / 112 | ? / ? | -
 - 2026-12-16 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 00:07 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 11 kits; FOLD 0; placed scans OK 11, FAILED 0; legs>405 in 7 of 11 (worst cbn_q00__cl622f65d2 14448: u_lpad_nb_i00.r -> u_lpad_nb_i00.r 392.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
