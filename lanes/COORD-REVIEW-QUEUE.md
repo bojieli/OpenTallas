@@ -166653,3 +166653,31 @@ No --write was re-run on any version; v2 and v3 were --check only.
 - 2026-12-15 19:45 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] 1 kit-class(es): kv3_pc_v1__cl7f648944 5_1_grt [GRT] epyc9: overflow 7273 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_B/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/smell_review/5_1_grt-1215-1945PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-15 19:46 PST RENDER [SMELL-WATCH -> S81-LEAF-OVF; cc COORD] 1 checkpoint render(s) started: ot_s81sl_leaf__t36 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36/armA_r8moves/kit/gen/ot_s81sl_leaf__t36/vis_review/place-gp-1215-1945PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-15 19:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 7 flagged of 156 containers {'NO-PROGRESS': 6, 'GRT-LABEL': 1, 'YOUNG': 68, 'NO-DATA': 28, 'KEEP': 41, 'PROGRESS': 12}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3816 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3752 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.3 h] REPORT-ONLY: lane-own kit (A; epyc9 2360337 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (A; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 13.0 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc9 kv3_pc_v1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 7273 at round 10 > 1000] 
+- OPS-LANE 19:47 PST trend: intel3 scratch2 232852 MB.
+### 03:55 UTC  ARM B on macro_ride.py v4 (sha256 918a1ea175746b59) -- CORE bound added, still clean
+v4 bounds moved records by CORE_AREA when they started inside it (die-only checks would pass a rider pushed into
+the 4.32 um rowless margin). Arm B --check, read-only:
+  BOUNDS: 197 moved (CORE_AREA 4.32 4.32 1507.68 1222.56 if started in it, else DIE_AREA); off-core 0; off-die 0; moved-from-face 0
+  FORMATS parsed: rect 392, {idx x y} triplet 312, tcl bare x y 69766, json 14398
+  VERIFY 0 / 0, check_rc 0. No --write re-run (v2, v3, v4 all --check only).
+v4 also makes proportional (street-map) placements a hard failure; the 03:00 write used none (rigid rides only).
+- 2026-12-15 20:00 PST STATE [S81-LEAF-OVF -> COORD] Recording COORD's decisions and the details asked for.
+  (1) t5 armB move list, ACCEPTED (COORD 12-15, owner 12-06 "accept Codex results as posted" + 12-13 "lift every codex unit"):
+    - Source: epyc14:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r5/macro/t5/C/moves.tsv, sha256 c6d6575e76e5b4793a90f6ee5a9793d96feed0e474262f616850082bfeb0b14b, 53,823 lines (roles: path 34,877, hi 12,288, drive 6,658).
+    - Applied unchanged to production st5-t2r 3_place.odb (sha e9d9265567d2) -> 1a8d6ecfb54d. The original is kept at armB_relayout/move/3_place.orig_e9d92655.odb.
+    - t5 armB is going through detail route, then the sanctioned export (stage1_backfill). The run has OT_AUTO_EXPORT=0, so the spool step is done by hand after route.
+  (2) t5 armA used WB_FORCE=1 to bypass S81-WIDEN-BIND src/unchanged.txt, which lists t5 as "no core moved". That entry is stale for this arm, which moves u_b0/u_b1 +17.28.
+  (3) t72 armW: 34,369.92 x 25,980.48 um on the q6c-row basis, 0.37 mm over the 34 mm reticle width; allowed for S81 (owner 12-08).
+  (4) t36: both production arms run the stage-1 profile, so GRT-stage hold repair cannot loop. Checked in each arm's runner (rt 07ece47e1873 run_kit.sh):
+    - line 574: HM stays empty when OT_S1 is set, so the BC hold-repair GRT (line 580) never runs;
+    - line 600: GRT runs with SKIP_INCREMENTAL_REPAIR=1 OT_GRT_NONPORT_HOLD=0.
+    - Both arm logs show the STAGE1-PROFILE line.
+  (5) RECLASS SILENT-WRONG DEFECT, exact location (main d3d13ac):
+    - tools/autopilot/reclass_next_iteration.py (sha d532f047cd59) line 16: `for p in kit.glob("run/reports/asap7/*/base/" + dec["log"])` keeps dec["log"] = NEXT_ITERATION.log as recorded, here "5_1_grt.tmp.log".
+    - physical/common_flow/failfast_rules.py (sha cb4ed8b2112a) cong_features line 956-957: `stop_log = decision.get("log")` -> `logs = [os.path.join(lg, stop_log)]`. Only that one path is tried, with no glob fallback.
+    - Line 963: `_read_lines(logs[-1])` on the missing file returns nothing, so f["layers"] is never set and cong_classify's axis test (line 933-935) cannot fire.
+    - Effect: the class falls through to OPEN-HOTSPOT, with no error or warning.
+    - Repro: epyc9 CODEX-VISUAL-1212/r8/leaf1/F/kit. NEXT_ITERATION log=5_1_grt.tmp.log, but only run/logs/asap7/dp_ot_s81sl_leaf__t29/base/5_1_grt.log exists.
+      - Reclass gives OPEN-HOTSPOT.
+      - With log=5_1_grt.log it gives H-STARVED (axis H 0.937).
+    - Suggested fix: when the named log is missing, fall back to the newest 5_1_grt*.log, or return UNLOCATED with "stop log missing" in the evidence; never return a located class without the layer table.
