@@ -666,7 +666,9 @@ def ovf_judge(work, t0=0.0, env=None, route=False, settle_s=20, now=None):
 #   OVER-MACRO     wires crossing hard macros that obstruct the lower layers (KV pv pair blocks M1-M5, hg heads leave M8): M9 over the block
 #                  (die reservation first; OWNER "1 yes") clears it (svc t4 157035 -> 617, hg x4+M9 4, pv x3y+M9 0); widening alone stalls.
 #   LOCAL-DENSITY  packed standard-cell clusters saturate M2-M4, GRT barely sees it (cl19: GRT 1294, DRT 482850): rows x2 -71 %, x and y x2
-#                  -80 %, padding worse.  Fix = seat comb / row pitch, lower density.
+#                  -80 %, padding worse.  Fix = seat comb / row pitch, lower density.  The packed evidence (pack_check on the placed database,
+#                  or detail-route violations far above the global-route overflow) says the cells are too tight, never where the overflow is,
+#                  so it is combined with the report shares and not read on its own (CONG-CLASS-PACKED 12-15, cong_classify).
 #   CHANNEL        overflow in a gap between macros (or macro and edge): widen that gap (ectlk_q2 +60 um routed).
 #   PIN-FACE       overflow in the strip of a pin-bearing die face: spread / re-layer the face pins, lengthen the face.
 #   DIE-WIDE       overflow in open area over a quarter of the die or more: grow the outline (S81 lepw x3.16 0; x2+M9 0).
@@ -843,13 +845,24 @@ def cong_classify(f):
     axis, ash = cong_axis(layers)
     if layers:
         out["axis"], out["axis_share"] = axis, ash
-    if packed or (drt0 is not None and drt0 >= CONG_DRT0_MASS and drt0 >= CONG_DRT_GRT_RATIO * total):
-        if not packed:
-            ev.append("detail route opens at %d times the global route overflow: packed cells, not track capacity" % (drt0 // max(1, total)))
-        return done("LOCAL-DENSITY")
+    # CONG-CLASS-PACKED 12-15.  pack_check reads the PLACED database (net-box demand per 5.7 um bin) and the detail / global ratio reads the
+    # router's own violations: both say the cells are too tight to route, NEITHER says where the overflow is.  Until 12-15 this test returned
+    # LOCAL-DENSITY here, above the spatial block, so every PACKED kit was labelled LOCAL-DENSITY whatever its congestion report said and the
+    # shares were never computed: kv3_pv_v3e is 74.7 % pin face (81 % of 67455 in the 30 um west strip, 8496 west pins against 1075 east) and
+    # kv3_pv_v4ne is 96.5 % macros and inter-macro channels, and pack_check's own worst windows for v3e sat in the die interior, nowhere near
+    # the overflow.  The flag is evidence, not a verdict: packed cells explain overflow left in open standard-cell area (below), while a macro,
+    # a channel or a pin face explains its own overflow whether the cells are packed or not.
+    ratio_packed = not packed and drt0 is not None and drt0 >= CONG_DRT0_MASS and drt0 >= CONG_DRT_GRT_RATIO * total
+    if ratio_packed:
+        ev.append("detail route opens at %d times the global route overflow: packed cells, not track capacity" % (drt0 // max(1, total)))
+    packed_cells = packed or ratio_packed
+    if packed_cells:
+        out["packed_cells"] = True
     bins, die, macros = f.get("bins") or {}, f.get("die"), f.get("macros") or []
     if not bins or not die:
         ev.append("no congestion report or die size")
+        if packed_cells:       # no report to locate the overflow in: the packed cells are the only evidence there is
+            return done("LOCAL-DENSITY")
         if axis:
             ev.append("%d%% of the overflow on %s layers" % (100 * ash, "vertical (M3 M5 M7)" if axis == "V" else "horizontal (M2 M4 M6 M8)"))
             return done("V-STARVED" if axis == "V" else "H-STARVED")
@@ -906,6 +919,11 @@ def cong_classify(f):
     if shares["face"] >= 0.4:
         ev.append("face %s" % faces.most_common(1)[0][0])
         return done("PIN-FACE", face=faces.most_common(1)[0][0])
+    # No macro, channel or pin face holds the overflow, so it is in open standard-cell area -- which is exactly what over-packed placement
+    # leaves behind, and what the packed evidence above can explain (cl19: GRT 1294 with 852 hot bins; rows x2 -71 %).
+    if packed_cells:
+        ev.append("no macro, channel or pin face holds the overflow and the cells are packed: local density, not track capacity")
+        return done("LOCAL-DENSITY", also="DIE-WIDE" if diewide else None)
     if diewide:
         return done("DIE-WIDE", also="M9" if top <= 8 else None)
     if axis:
