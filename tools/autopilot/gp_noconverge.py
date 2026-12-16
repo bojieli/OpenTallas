@@ -57,6 +57,13 @@ HPWL_RATIO = 1.3
 # first.  Before that the table shows the compressed start (S81 leaf t27: HPWL flat at 4.33e6 um from iteration 0 to overflow 0.41, then 6.0e6 um
 # at 0.19), and exit / that minimum is the normal spread of a sparse macro-heavy block, not a divergence: two t27 kits 300 flops apart read
 # 1.275 (pass) and 1.39 (stop), t24 1.36 / 1.47, t37 1.38-1.40, kv_leaf t3 1.32, all of it before the repair.
+# FLEET-OPS-R5 12-15 (S81-SVC-HPWL census): before the first repair the test is now per row, not a latch.  A
+# routability-driven run reverts to its snapshot at every routability iteration (GPL-0087, 9-36 times on the S81 svc_lo
+# and leaf kits), and each revert prints a table row at overflow 0.59-0.74 -- a pile of overlapping cells, not a
+# placement.  The latch ("from the first converged row ON") let those rows define the converged minimum: svc_lo
+# w__t1 divided by the iteration-2890 row at overflow 0.7365 (5.168e7) instead of a converged one, and svc_lo t3 / t5 /
+# t7 read 1.31-1.33 against a true 1.15-1.21, so four marginal kits were stopped on the measurement.  After a repair
+# every row still counts (its buffers and the settle after them are the netlist the run ends on, t37 at 0.3872).
 HPWL_CONV_OVERFLOW = 0.30
 ROW_OVF_HPWL = re.compile(r"^\s*\d+ \|\s+([0-9.]+) \|\s+([0-9.]+(?:e[+-]?\d+)?) \|", re.I)
 
@@ -117,18 +124,20 @@ def hpwl_min(text):
 def hpwl_segments(text, conv=HPWL_CONV_OVERFLOW):
     """[[HPWL rows], ...] of one global-place log, one list per netlist: a non-virtual timing-driven repair (GPL-0100
     virtual: false) inserts buffers, so the rows after it measure another netlist than the rows before it.
-    Only CONVERGED rows are kept (see HPWL_CONV_OVERFLOW): the rows from the first one at overflow <= conv on, and every
-    row after the first non-virtual repair.  conv=None keeps every row (the reading before 11-19)."""
-    segs, ok = [[]], conv is None
+    Only CONVERGED rows are kept (see HPWL_CONV_OVERFLOW): before the first non-virtual repair a row counts when its OWN
+    overflow is <= conv, so a routability revert row (overflow back at 0.6-0.74) never becomes the converged minimum;
+    from that repair on every row counts, buffers and settle included.  conv=None keeps every row (the reading before
+    11-19).  Dropping a row can only raise a segment's minimum, so this reading never reports more growth than the
+    11-19 latch did: it can turn a STOP into a PASS, never a PASS into a STOP."""
+    segs, repaired = [[]], False
     for line in (text or "").splitlines():
         if REPAIR.search(line):
             segs.append([])
-            ok = True
+            repaired = True
             continue
         m = ROW_OVF_HPWL.match(line)
         if m:
-            ok = ok or float(m.group(1)) <= conv
-            if ok:
+            if repaired or conv is None or float(m.group(1)) <= conv:
                 segs[-1].append(float(m.group(2)))
     return [s for s in segs if s]
 
@@ -157,11 +166,11 @@ def hpwl_gate(text, exit_hpwl, ratio=HPWL_RATIO):
     seg = " x ".join(f"{q:.3f}" for q in parts)
     if r > ratio:
         return "STOP", (f"{HPWL_CLASS}: global placement left at HPWL {exit_hpwl:.4e} um = {r:.2f} x its converged minimum "
-                        f"(limit {ratio:g}; per netlist segment {seg}, rows from overflow <= {HPWL_CONV_OVERFLOW:g} or the first "
-                        f"repair on, repair steps not counted; run minimum {lo:.4e} um); the placement diverged after it had converged")
+                        f"(limit {ratio:g}; per netlist segment {seg}, rows at overflow <= {HPWL_CONV_OVERFLOW:g} and every row "
+                        f"from the first repair on, repair steps not counted; run minimum {lo:.4e} um); the placement diverged after it had converged")
     return "OK", (f"exit HPWL {exit_hpwl:.4e} um = {r:.3f} x its converged minimum (limit {ratio:g}; per netlist segment "
-                  f"{seg or 'none converged'}, rows from overflow <= {HPWL_CONV_OVERFLOW:g} or the first repair on, repair steps "
-                  f"not counted; run minimum {lo:.4e} um)")
+                  f"{seg or 'none converged'}, rows at overflow <= {HPWL_CONV_OVERFLOW:g} and every row from the first repair on, "
+                  f"repair steps not counted; run minimum {lo:.4e} um)")
 
 
 def hpwl_gate_main(log, exit_hpwl, ratio, marker=None):

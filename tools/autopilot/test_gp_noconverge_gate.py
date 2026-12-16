@@ -167,6 +167,79 @@ def test_hpwl_growth_counts_only_converged_rows_t27():
     v, why = G.hpwl_gate(log, 6.0639e6)
     assert v == "OK" and "converged minimum" in why and "run minimum 4.3179e+06" in why
     assert G.hpwl_gate(log, 8.2e6)[0] == "STOP"                           # 1.1645 x (8.2 / 6.064) = 1.57 after the repair
-    # a row that bounces back over 0.30 after convergence still counts (370: 0.2707 here; t37 0.3872 after its repair)
+    # a row that bounces back over 0.30 before any repair no longer counts (FLEET-OPS-R5 12-15), but the growth across it
+    # still does: the 0.45 row was never the minimum, so the reading is the same 1.4 the latch gave
     bounce = "\n".join([row(0, 0.80, 4.0e6), row(100, 0.29, 5.0e6), row(110, 0.45, 5.2e6), row(120, 0.20, 7.0e6)]) + "\n"
     assert abs(G.hpwl_growth(bounce, 7.0e6)[0] - 1.4) < 1e-9 and G.hpwl_gate(bounce, 7.0e6)[0] == "STOP"
+    assert G.hpwl_segments(bounce) == [[5.0e6, 7.0e6]]
+
+
+def test_routability_revert_rows_are_not_the_converged_minimum():
+    """FLEET-OPS-R5 12-15 (S81-SVC-HPWL census).  A routability-driven run reverts to its snapshot at every routability
+    iteration (GPL-0087) and prints the restored, overlapping placement as a table row at overflow 0.59-0.74.  The 11-19
+    latch counted those rows once any earlier row had converged, so they could become the "converged minimum":
+
+      svc_lo_dsdv_svc_rs_w__t1 (epyc10 w_t1_cp2, 12-15 06:49, 25 routability iterations) divided its 8.1127e7 um exit by
+      the iteration-2890 revert row, 5.168317e7 um at overflow 0.7365 -> 1.570 (STOP).  Its lowest CONVERGED row is
+      iteration 650, 5.219314e7 um at overflow 0.2966 -> 1.554: still a STOP, and now on a real placement.
+
+      The same latch stopped four marginal svc_lo kits on rows at overflow 0.6-0.7: t3 dens_lot3c 1.310 -> 1.145,
+      t7 dens_lot7 and dens_gpl_lo7 1.330 -> 1.161, t5 dens_lot5_v2 1.330 -> 1.210, all inside the 1.3 limit."""
+    row = lambda i, o, h: "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |      " % (i, o, h)
+    revert = "[INFO GPL-0087] Routability end iteration: increase inflation and revert back to snapshot."
+    log = "\n".join([row(0, 0.9139, 4.968805e7),            # compressed start, above conv: never counted
+                     row(650, 0.2966, 5.219314e7),          # the lowest converged row
+                     revert,
+                     row(2890, 0.7365, 5.168317e7),         # restored snapshot: lower HPWL, not a placement
+                     row(3130, 0.2945, 6.343449e7),
+                     row(3182, 0.1982, 8.112602e7)]) + "\n"
+    assert G.hpwl_segments(log) == [[5.219314e7, 6.343449e7, 8.112602e7]]
+    r, parts = G.hpwl_growth(log, 8.1127e7)
+    assert len(parts) == 1 and abs(r - 8.1127e7 / 5.219314e7) < 1e-9 and abs(r - 1.554) < 1e-3
+    v, why = G.hpwl_gate(log, 8.1127e7)
+    assert v == "STOP" and "1.55 x" in why and "run minimum 4.9688e+07" in why
+    # svc_lo t5 dens_lot5_v2 (epyc13, 15 reverts): the latch divided its 7.9675e7 um exit by iteration 1510, overflow
+    # 0.6948, 6.011110e7 um -> 1.325 (STOP); its lowest converged row is iteration 1000, overflow 0.2990, 6.583577e7 um
+    # -> 1.210 (OK).  Rows quoted from that run's table.
+    marginal = "\n".join([row(0, 0.9008, 5.839551e7), row(1000, 0.2990, 6.583577e7), revert,
+                          row(1510, 0.6948, 6.011110e7), row(1859, 0.1993, 7.967217e7)]) + "\n"
+    assert G.hpwl_gate(marginal, 7.9675e7)[0] == "OK" and abs(G.hpwl_growth(marginal, 7.9675e7)[0] - 1.210) < 2e-3
+    assert abs(7.9675e7 / 6.011110e7 - 1.325) < 2e-3          # what the latch read on the same rows
+
+
+def test_new_reading_never_reports_more_growth_than_the_latch():
+    """The per-row filter only drops rows, so a segment minimum can only rise and the ratio can only fall: no kit that
+    passes the gate today is newly stopped by it.  Checked on the shapes above plus a revert sweep."""
+    row = lambda i, o, h: "%9d |   %.4f |  %.6e |   +0.00%% |  1.0e-08 |      " % (i, o, h)
+    revert = "[INFO GPL-0087] Routability end iteration: increase inflation and revert back to snapshot."
+    rep = "[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false."
+
+    def latched(text, conv=G.HPWL_CONV_OVERFLOW):
+        segs, ok = [[]], conv is None
+        for line in text.splitlines():
+            if G.REPAIR.search(line):
+                segs.append([])
+                ok = True
+                continue
+            m = G.ROW_OVF_HPWL.match(line)
+            if m:
+                ok = ok or float(m.group(1)) <= conv
+                if ok:
+                    segs[-1].append(float(m.group(2)))
+        return [s for s in segs if s]
+
+    def product(segs, exit_hpwl):
+        if not segs:
+            return 1.0
+        r = 1.0
+        for k, s in enumerate(segs):
+            r *= max((exit_hpwl if k == len(segs) - 1 else s[-1]) / min(s), 1.0)
+        return r
+
+    for lo in (0.28, 0.45, 0.70):
+        for hi in (4.0e6, 6.0e6, 9.0e6):
+            text = "\n".join([row(0, 0.90, 5.0e6), row(100, 0.25, 6.0e6), revert, row(200, lo, hi),
+                              rep, row(300, 0.33, 7.0e6), row(380, 0.19, 8.0e6)]) + "\n"
+            new = product(G.hpwl_segments(text), 8.05e6)
+            old = product(latched(text), 8.05e6)
+            assert new <= old + 1e-12, (lo, hi, new, old)
