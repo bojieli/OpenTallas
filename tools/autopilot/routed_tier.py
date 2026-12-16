@@ -639,7 +639,9 @@ def _deck_run(note):
 def column_deck_classes(lanes):
     """lanes/COLUMN-DECK.tsv (MDRC-CORES / merged_drc_record rows) -> (held {db sha256: why}, marked {db sha256: why}).  Any holding row
     of a database holds it; a database is marked only when it has a MARK row and no holding row.  An INCOMPLETE row (the same spacing-only
-    deck result written before its landing was stated) holds unless a MARK row of the database carries the identical marker counts."""
+    deck result written before its landing was stated) holds unless a MARK row of the database carries the identical marker counts.  A
+    provisional pinned landing-only OPEN row (not withdrawn) written AFTER a MARK row of the database holds it (rows are append-only, so
+    file order is time order)."""
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
     held, marked, runs, incomplete = {}, {}, defaultdict(set), []
@@ -649,7 +651,12 @@ def column_deck_classes(lanes):
             continue
         note = "\t".join(f[2:])                              # a tab inside the note keeps its later columns in the note
         cls, why = deck_row_class(f[1], note, f[0] in withdrawn)
-        if cls == "HOLD":
+        if cls is None and f[0] in marked and f[0] not in withdrawn and str(f[1]).strip() == "OPEN":
+            # follow-up to PR 29 (review row d): the provisional pinned landing-only OPEN carve-out (COORD R36 12-10) covers the rows it was
+            # written for; a NEWER landing run that finds an open pin on a database already marked spacing-only is evidence against the
+            # mark's clean landing, so it holds.  An older provisional row (before the mark) keeps the carve-out unchanged.
+            held.setdefault(f[0], "provisional landing OPEN row newer than the spacing-only deck mark")
+        elif cls == "HOLD":
             held.setdefault(f[0], why)
         elif cls == "MARK":
             marked.setdefault(f[0], why)

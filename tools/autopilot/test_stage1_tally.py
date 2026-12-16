@@ -723,6 +723,29 @@ def test_anything_not_in_the_allow_list_holds():
     assert T.deck_row_class("FAIL", SPACING, withdrawn=True)[0] == "HOLD"
 
 
+def test_a_newer_provisional_open_row_after_a_mark_holds(tmp_path):
+    """PR 29 review row (d): a provisional pinned landing-only OPEN row newer than a spacing-only MARK row holds the database; the same row
+    older than the mark, a withdrawn one, or one on another database keeps the 12-10 carve-out unchanged"""
+    a, b = "a" * 64, "b" * 64
+    prov = "MDRC-CORES 12-16 FULL-PINNED landing only (pv1, family F1; counted builds): 2 open pins on cfg7_seq"
+    pinned = "MDRC-CORES 12-16 PINNED-BUILDS landing only, supersedes the earlier landing row (pv1)"
+    for rows, wd, want in (
+            ([(a, "FAIL", SPACING), (a, "OPEN", prov)], "", "held"),
+            ([(a, "FAIL", SPACING), (a, "OPEN", pinned)], "", "held"),
+            ([(a, "FAIL", SPACING_NO_LANDING), (a, "FAIL", SPACING), (a, "OPEN", prov)], "", "held"),
+            ([(a, "OPEN", prov), (a, "FAIL", SPACING)], "", "marked"),                      # older than the mark: carve-out unchanged
+            ([(a, "FAIL", SPACING), (a, "OPEN", prov)], a, "held"),                         # withdrawn: the FAIL itself holds, as before
+            ([(a, "FAIL", SPACING), (b, "OPEN", prov)], "", "marked"),                      # another database's row
+            ([(a, "OPEN", prov)], "", "none")):                                             # no mark: carve-out unchanged
+        (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text(wd and wd + "\twrong core build\n")
+        held, marked = _deck(tmp_path, rows)
+        assert ("held" if a in held else "marked" if a in marked else "none") == want, rows
+        assert b not in held
+    (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text("")
+    held, _ = _deck(tmp_path, [(a, "FAIL", SPACING), (a, "OPEN", prov)])
+    assert held[a] == "provisional landing OPEN row newer than the spacing-only deck mark"
+
+
 def test_raw_row_shapes_hold(tmp_path):
     """re-review (adv29r2): a tab inside the note, unknown verdict spellings and an upper-case sha never slip past the hold"""
     a = "a" * 64
