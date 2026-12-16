@@ -164947,3 +164947,5 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 17:48 PST trend: epyc10 scratch2 333913 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
 - 2026-12-15 17:48 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
 - 2026-12-15 17:50 PST FLEET epyc8 disk 17:50 PST: 97% used, 282 GB free
+- 2026-12-15 17:50 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 17:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.37 avg60=17.32; load 3.31
