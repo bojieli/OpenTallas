@@ -73,10 +73,53 @@ def test_remedy_says_add_not_set_so_an_existing_cone_is_not_replaced(tmp_path):
     assert "sparse-checkout set " not in err                # `set` would silently drop the lane's existing paths
 
 
-def test_remedy_no_longer_advises_the_broad_tree_it_exists_to_prevent(tmp_path):
-    """The regression this file is here for: `tools physical rtl` as the INSTRUCTION, not as the warning."""
+def test_remedy_never_advises_replacing_the_cone_with_the_broad_tree(tmp_path):
+    """The original defect: `tools physical rtl` as a wholesale REPLACEMENT cone."""
     err = guard_error(tmp_path)
     assert "add tools physical rtl" not in err
     assert "set --cone tools physical rtl" not in err
-    head = err.split("rather than widening it to")[0]       # the actionable half, before the caveat
-    assert "physical rtl" not in head
+
+
+def test_full_suite_requirement_is_in_the_raised_text_not_only_the_docstring(tmp_path):
+    """The blocker on the first revision: naming only REQUIRED_DIRS left a full-suite lane still red.
+
+    A lane that hits this error does not read the module docstring -- the raised text is all that reaches it -- so
+    the run-time directories must be named HERE even though the guard cannot detect their absence.
+    """
+    mod = load_conftest(tmp_path)
+    err = guard_error(tmp_path)
+    assert mod.FULL_SUITE_DIRS, "FULL_SUITE_DIRS is empty: the suite advice would name nothing"
+    for d in mod.FULL_SUITE_DIRS:
+        assert d in err, d
+    assert "physical/die_plan" in err and "rtl/common" in err     # the two that dominate the 45 failures
+
+
+def test_the_two_answers_are_distinguishable_not_merged_into_one_cone(tmp_path):
+    """A lane running ONE test and a lane running the SUITE need different cones; the message gives both."""
+    mod = load_conftest(tmp_path)
+    err = guard_error(tmp_path)
+    this_run, _, full = err.partition("For the FULL")
+    assert full, "the message does not separate the full-suite answer"
+    assert "For THIS test run" in this_run
+    # the immediate answer offers only what the guard measured; the suite extras live on the other side
+    for d in mod.FULL_SUITE_DIRS:
+        assert d not in this_run, d
+    for d in mod.REQUIRED_DIRS:
+        assert d in this_run, d
+
+
+def test_suite_advice_is_dropped_when_those_dirs_are_already_present(tmp_path):
+    """No noise: a lane that already has the wide cone and is only missing a REQUIRED_DIR is not told to re-add."""
+    mod = load_conftest(tmp_path)
+    for d in mod.FULL_SUITE_DIRS:
+        (tmp_path / d).mkdir(parents=True, exist_ok=True)
+    err = guard_error(tmp_path, present=mod.FULL_SUITE_DIRS)
+    assert err is not None and "For the FULL" not in err
+    assert "physical/die_plan" not in err
+
+
+def test_the_suite_command_includes_both_sets_so_one_paste_fixes_both(tmp_path):
+    mod = load_conftest(tmp_path)
+    err = guard_error(tmp_path)
+    want = " ".join(list(mod.REQUIRED_DIRS) + list(mod.FULL_SUITE_DIRS))
+    assert "sparse-checkout add %s" % want in err
