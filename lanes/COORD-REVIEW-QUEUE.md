@@ -184071,3 +184071,4 @@ intel3: ok
 - OPS-LANE 14:59 PST trend: epyc10 scratch2 24870 MB (floor 50 GB), epyc14 scratch2 118711 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-16 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 15:00 PST FLEET epyc14 scratch2 free 116 GB (< 150): fleet floor alarm
+- 2026-12-16 15:00 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): glue FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/glue/attempt_11/gen/glue
