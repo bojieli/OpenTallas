@@ -177572,3 +177572,101 @@ For whoever takes the lane, in this order:
    84 paths, read-only probe) rather than re-probing the fleet.
 Lane PUBLISH-PATH-TRUTH is complete on items (1)-(4) and on all four COORD decisions.
 - 2026-12-16 06:28 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[prep  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+### PLAN-GATE-PRE on placement 2, full-class, as promised [EXTRACTED]
+Same method as placement 1: compose dir `gatedir2` symlinking all 334 plan-of-record siblings so `pins/` and
+`cores/` resolve, `OT_PRE_INPUT_STOP=0`, `--no-base-cache`. 283 s.
+```
+PLAN-GATE-PRE FAIL tree=. plan=.../gatedir2/plan_row_KV-AREA-C5.pinfix2_kvflips.json
+               findings=1 classes=GENDRY advisories=870 base=.../plan_row_KV-AREA-C5.json
+               inherited=97 gone=0
+FAIL GENDRY-SKIPPED 3 changed type(s) were NOT generated, so nothing is proven for them:
+     kv3_io_cor_v1, kv3_pv_v2, kv3_pv_v2n
+     (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)
+```
+Identical in shape to placement 1 and scaled to three types: **one finding, and it is the proof class saying it
+could not run, not a defect in the plan.** Every other class passes; 97 inherited from the base, 0 gone. GENDRY
+clears itself inside the bind that an adopter runs anyway (section below).
+---
+## ADOPTION PROCEDURE (COORD asked for this to be inherited, not re-derived)
+I am NOT adopting. This is what adoption needs, written so the next lane does not have to work it out.
+### 0. The shas, and which kind goes where
+| | file sha256 | canonical sha256 |
+|---|---|---|
+| C5 plan of record | `8357b39a47656d5bfb01246003379ced6919405708c0294d0fd0e67a10b67850` | `96839e7504579764ca73f43015c74284a647decc8e978822353bb390b66ee30c` |
+| placement 1 `pinfix1_iocorv1` | `412911c18ead9881acdafd3f80c1a239e21f3e937b12179895d2f946809c5dac` | **the same** |
+| placement 2 `pinfix2_kvflips` | `e23e3ab4ec7c975dff66265482dbafc6ca6b85b19a67e563a7f8a6f32c9a5491` | **the same** |
+- `type_overlay.base_plan_sha256` takes the **canonical** sha (sort_keys, compact) -- KV-PV-REBUILD finding 6. For
+  C5 that is `96839e75…`, NOT the `8357b39a…` everybody quotes. **For both placements the two shas coincide**,
+  because this tool writes the canonical form; quoting either is safe for them and only for them.
+- `run-item 07ece47` `bind_plan` requires an **exact plan-sha match**, so each placement needs **its own strict
+  bind**. Older run-items (`efa44bf`) did not check, so a bind taken on one of those may silently be against another
+  plan -- do not use one.
+### 1. A text diff of the placement against C5 is meaningless; use the parsed comparison
+C5's file is **not** in canonical form: it is unsorted at the top level and carries a trailing newline
+(53,439,825 bytes = 53,439,824 canonical + 1, and it ends `]}\n` where the sorted form ends `"}}`). The placements
+are canonical and carry **no** trailing newline. So the two files differ throughout by key order and by one newline,
+and only a **parsed / per-type-canonical** comparison says anything. That is how the 3-changed-types and 24-leaf
+numbers above were obtained, and it is how an adopter should re-check them:
+```
+per-type canonical sha over all 93 types   ->  3 changed: kv3_io_cor_v1, kv3_pv_v2, kv3_pv_v2n
+leaf walk of the parsed trees              ->  24 differing leaves, in exactly three fields:
+      collector_local_sources[].pin_xy_um, collector_local_sources[].xy_um, clock.edge_clocks[].tap_um
+```
+**KNOWN FIDELITY GAP, on record:** the tool does not preserve the input's trailing newline. Re-cutting either
+placement with a fixed tool would change its bytes by exactly that one byte and therefore its sha. I am NOT fixing
+it now, because both placements have already been reported and ledgered under the shas above and silently moving
+them would be worse than the gap. Filed as a follow-up on PR #109.
+### 2. What this event does NOT touch -- which is most of the adopter's worry
+**No geometry moves.** The leaf diff is three fields and nothing else: no `rect_um`, no `rects_um`, no
+`outline_um`, no `hard_cores[].origin_um`, no tap table, no `max_pin_to_band_hop_um`. Consequences:
+- **No counted stage-1 record's layout is invalidated**, and this event owes no "layout to be replaced" mark. The
+  five bands' rects are where they were.
+- **The reach / hop class is unchanged**: `max_pin_to_band_hop_um` is byte-identical on every band of every type,
+  so no reach gate, count or census verdict moves.
+- **The only built-artifact consequence is stage 2**: `clock.edge_clocks[fclk_in_<bus>].tap_um` moved for 5 bands in
+  3 types, so a CTS run for those three types targets the corrected ring write-clock entry. At stage 1 nothing
+  changes, and per owner rule 1 stage 2 never gates stage 1 anyway.
+### 3. Quiescence -- what must be true before, and what breaks if it is not
+**Do not replace the file at the plan-of-record path while binds are live.** KV-PV-REBUILD has **thirteen in-flight
+binds pinning `8357b39a47656d5b` exactly**. Overwriting
+`.../varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json` would make every one
+of them fail its plan-sha match -- and on an older run-item, silently bind against a plan nobody chose. One of those
+arms is the first to reach place today.
+Required before adoption:
+1. No running `bind_plan` or kit stage pinning the plan sha being replaced. Check by unit, never by pattern
+   (COORD 12-07 17:35: a pattern-based dedup stopped 99 live routes).
+2. Adopt **beside**, not **over**: keep C5 at its path and add the placement as its own file, then move the
+   pointers (step 4). Replacing bytes in place is what the plan-file-fragmentation lesson is about, and it is also
+   what breaks the pinned binds.
+3. The adopting kit dir needs a live process or a queued `ot-run` client with its `--dir` in the cmdline before it
+   is left alone, or the retire sweep deletes it within minutes (owner rule 16; arm A of the columns lost its
+   placed db that way).
+### 4. Pointers -- there is more than one, and that is the whole fragmentation hazard
+A die-plan change that only edits the file the counter reads, or only the one the launcher reads, silently no-ops.
+For KV these are known to disagree today:
+- the **launcher**: `kit_wave.json` still points at REFLOOR for the pv types (KV-PV-REBUILD finding 2);
+- the **counter**: SLOT-OUTLINES / `stage1_tally` read the C5 plan of record;
+- the checked-in pointer `tools/die_plan/adopted_plans.json` is **stale for all four dies** -- its four scratch
+  paths exist on no host (KV-BAND-CENSUS).
+So: after moving a pointer, prove it moved with `tools/autopilot/kit_wave_live_plan.py --all` and read back the
+path and sha it reports. Do not assume.
+### 5. Gates to re-run, in order, and what each costs
+| gate | command | cost | expected |
+|---|---|---|---|
+| PINWINDOW | `band_pin_refresh.py gate NEW --tree T --base OLD` | seconds | `PASS findings=0`, the pre-existing count unchanged |
+| per-type proof | parsed per-type canonical sha, OLD vs NEW | ~1 min | only the intended types changed |
+| PLAN-GATE-PRE | `OT_PRE_INPUT_STOP=0 plan_gate_pre.py check --tree . --plan NEW --base OLD --no-base-cache --json J` from a compose dir symlinking the plan-of-record siblings | ~5 min | `findings=1 classes=GENDRY` until the bind exists, then 0 |
+| strict bind | the run-item's own `bind_plan` on the new plan sha | **40-60 min, ~320 GB** | needed per plan; also clears GENDRY via `--elab-dir` |
+| **kit read-back** | diff `landing_contract.json` out of the built `stage2_kit.tar.gz` against the plan | minutes | **the only check that proves the change reached the KIT and not just the plan** |
+The last row is not optional. KV-AREA-BANDS measured the kit's band rect byte-identical to the stale C5 rect on all
+73 over-reach bands in the 7 records that still carry a stage2 kit -- the kit saw a moved rect and never re-checked.
+A plan edit that passes every plan gate and never reaches a kit is the failure this class is full of.
+### 6. Rollback
+Trivial and total: the placements are additive files. Point the pointer back at
+`plan_row_KV-AREA-C5.json` `8357b39a47656d5b` and nothing of C5 has been altered -- which is the reason for adopting
+beside rather than over.
+### 7. What adoption buys
+KV flip bands 5 -> 0; stale recorded pins 525 -> 520; `kv3_io_cor_v1`'s three ft pins brought inside the outline
+before the owner's 12-12 shrink to 1,278.72 um makes them an INOUTLINE finding; and `rows_kv_pvbands --types
+kv3_io_cor_v1` stops being a loaded gun. It buys nothing at stage 1 today, because the class is latent -- which is
+why it can wait for the thirteen to finish.
