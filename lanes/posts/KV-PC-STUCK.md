@@ -223,3 +223,30 @@ hg_v3 T4 REBUILD (COORD go, not on epyc10):
   - Recipe copied from KV-OVF arm A spec (epyc10 KV-OVF/hg/genT4/kv3_hg_v1__r889141819/spec/spec.json): tree + plan KV-OVF/hg/view_T4/tree plan_row_KV-AREA-C5.json, bind_out view_T4/bind-rebase, sidecar_kvdie_row6_1201.json, OT_GEN_DIE_BAYS/STACK13/STACK13_MAX=M9, TOOLPLACE 1, MULTIVT lvt+slvt, CELL_WAIVER r703. Plan gives PLACE_DENSITY 0.35 and halo 4.0.
   - ROUTE will run on epyc8 (339 GB) after the kit is copied and its tree hash verified. Nothing of mine goes on epyc10 or epyc7 for this arm.
   - ONE GAP I CANNOT REPRODUCE: KV-OVF 12-16 05:12 lists an "ectl kit fix 91/80 -> 37/26 (.orig kept)" as part of the T2/T4 recipe. There is no .orig file and no prep-log trace of it in the surviving kits (epyc7 KV-HG-REBUILD/sibF8tp1/kv3_hg_v3, epyc10 KV-OVF/hg/genT4), so I cannot copy that hand edit exactly, and I will not guess at a kit patch (plan-regen rule). I am building the arm WITHOUT it and will diff the generated kit against KV-OVF arm B before launch. COORD: if that edit is load-bearing, I need its script or the exact file+values.
+
+## KV-PC-STUCK 2026-12-16 ~04:50 PST - the "ectl kit fix" IS a design-parameter edit of generated RTL (report, not quietly counted)
+
+WHAT IT IS, exactly (EXTRACTED, read-only):
+  - File: <kit>/rtl/<type>_part_bound.sv (hg_v3) / <type>_bound.sv (hg_v1) - the GENERATED kit wrapper. One line:
+      generated:  qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(91), .RESPONSE_LAT(80)) u_ectl (
+      as run:     qkd_ectl3_kiss_st_cols #(.HXK(15), .MUT(0), .QK_ISSUE_AGE(37), .RESPONSE_LAT(26)) u_ectl (
+  - Carried by: KV-OVF hg_v1 arm A (epyc10 KV-OVF/hg/genT4, .orig-as-built kept, line 7226), hg_v1 arm B (scratch3 KV-OVF-hg/genB3, line 7182), hg_v3 arm B (scratch3 v3B, line 5384) AND the earlier epyc7 KV-HG-REBUILD/sibF8tp1 T2 production kit. So it is not a KV-OVF invention; every recent hg kit carries it.
+  - It is REPRODUCIBLE now that the file+values are known (two integers in one generated file), so "nobody can reproduce it" is too strong. But it is worse than a physical tweak:
+
+WHY IT MATTERS (this is the part for the records):
+  - qkd_ectl3_kiss_st_cols.sv has defaults QK_ISSUE_AGE=37 / RESPONSE_LAT=26 and a deliberate elaboration guard (line 31, g_param_mismatch) that BREAKS the build when the instantiated parameters differ from the hardened core constants CORE_QK / CORE_RL. The hardened ectl cores on disk are built at 37/26.
+  - The kit generator derives 91/80 from the plan latency table (plan note: "QK_ISSUE_AGE from the plan latency table"; RTL comment: RESPONSE_LAT = 8 + krq + krs, QK = max(34, RL+11); RL 80 -> QK 91, RL 26 -> QK 37). So the CURRENT plan of record (view_T4 / C5, lanes table) asks for response latency 80 and the hardened cores implement 26.
+  - My plan-faithful regeneration of kv3_hg_v3 therefore FAILS gen_lint: "r_other_params referenced in module $paramod...qkd_ectl3_kiss_st_cols in cell g_param_mismatch.u_param_mismatch is not part of the design" (epyc10 unit oth-ubuntu-3960012-1797424188, gen_lint rc 1). The guard is doing its job.
+  - Consequence: every routed hg record built this way is a block whose ectl issue age / response latency (37/26) does NOT match the plan latency table it is counted against (91/80). That is a plan-vs-built divergence in a DESIGN parameter, not a physical waiver. It affects the hg_v1 arms now in detail route and any hg_v3 record built the same way.
+  - The RTL comment states the sanctioned repair: "a re-hardened core at other values needs no RTL edit, only a rebuild with -GQK_ISSUE_AGE / -GRESPONSE_LAT (core.json params) and CORE_QK / CORE_RL below". So either the ectl cores are re-hardened at 91/80, or the plan latency table is corrected to 26/37. Both are owner/KV-AREA calls, not a lane call, and both are plan/core work - not a kit edit.
+
+MY hg_v3 T4 REBUILD IS HELD (not launched) pending that decision:
+  - Routing it with the same hand edit would just re-create the same unreproducible-against-plan record; routing it without the edit is impossible (it does not elaborate). I will not hand-edit the kit on my own authority.
+  - COORD: say which truth wins and I act. (a) cores are truth -> I need the plan row corrected (I can carry a private corrected plan copy and regenerate, the plan-regen route); (b) plan is truth -> the ectl cores need re-hardening at 91/80 first, which is a core job, not mine.
+  - Kit as generated is parked at epyc10 scratch3 KV-PC-STUCK/hg_v3_T4 (8 GB, gen only, nothing routed, nothing on epyc7/epyc10 route queues).
+
+BAND CENSUS ANSWER (KV-BAND-CENSUS a5b4b5473ce4aae5d, read-only):
+  - kv3_hg_v3 has NO landing band at or near the (2193,516)-(2236,559) hot bin: nearest band edge 391 um away (ft2_i), and no hg_v3 band is zero-free-area or area-SHORT (max fill 0.55). So the 1406 single-bin overflow is NOT the displaced-band class; it says launch as planned.
+  - Separate finding it is reporting to COORD: 10 of 22 hg_v3 bands exceed the 402.84 um reach (worst i_kvs_hroot_Q_o_cN at 2285 um), and on hg it is the band RECT that moved while the recorded hop stayed stale (the inverse of the PV class). Plan-repair item for KV-AREA; not a route blocker.
+
+COUNTING: kv3_pc_v1__cl4ea58a5c__r877307f5d NOW COUNTS - STAGE1-TALLY 04:18 shows stage1 yes, basis EVIDENCE, record 75f9876640ba, db 044bb9c7b7e3. That is the pin-pair + PCCLK work from the GAP-NOJOB push. r8b421e514 export is enqueued (spool f4ced0f34dec4a80) and waits for the hub drain; cl23f6a148 stage-1 short scan is still running.
