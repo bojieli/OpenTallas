@@ -53,7 +53,8 @@ def fake_openroad(tmp_path, monkeypatch, body):
     """OPENROAD_EXE -> a script that logs its arguments and the dump Tcl it was handed, then runs `body`"""
     exe = tmp_path / "bin/openroad"
     exe.parent.mkdir()
-    exe.write_text("#!/bin/sh\necho \"$@\" >> %s/calls\n/bin/cat \"$4\" >> %s/tcl\n%s\n" % (tmp_path, tmp_path, body))
+    exe.write_text("#!/bin/sh\necho \"$@\" >> %s/calls\n/bin/cat \"$4\" >> %s/tcl\necho \"$OT_CONG_MACRO_ODB\" > %s/odb\n%s\n"
+                   % (tmp_path, tmp_path, tmp_path, body))
     exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
     monkeypatch.setenv("OPENROAD_EXE", str(exe))
     monkeypatch.delenv("OT_CONG_MACRO_DUMP", raising=False)
@@ -77,7 +78,8 @@ def test_macro_lefs_without_macros_tsv_read_the_placed_odb_and_classify_over_mac
     args = calls.read_text().split()
     assert args[:3] == ["-no_init", "-no_splash", "-exit"]
     tcl = (tmp_path / "tcl").read_text()
-    assert "read_db {%s}" % (k / "run/results/asap7" / DESIGN / "base/3_place.odb") in tcl and "isBlock" in tcl
+    assert "read_db $::env(OT_CONG_MACRO_ODB)" in tcl and "isBlock" in tcl
+    assert (tmp_path / "odb").read_text().strip() == str(k / "run/results/asap7" / DESIGN / "base/3_place.odb")
     assert "write_db" not in tcl and not os.path.exists(args[3])      # read only; the Tcl is removed
     f = R.cong_features(str(k))
     assert f["macros_source"].endswith("3_place.odb (2 block instances)") and "macros_unknown" not in f
@@ -87,7 +89,7 @@ def test_macro_lefs_without_macros_tsv_and_no_openroad_are_unlocated_never_zero_
     k = kit(tmp_path)
     c = R.cong_work(str(k))
     assert c["class"] == "UNLOCATED" and c["fix"] == "none" and c["gen_env"] == {} and c["reason"] == "macros unknown"
-    assert "macros unknown: no " in c["evidence"] and "macros/pair.lef" in c["evidence"] and "no OpenROAD" in c["evidence"]
+    assert "macros.tsv does not exist" in c["evidence"] and "macros/pair.lef" in c["evidence"] and "no OpenROAD" in c["evidence"]
     assert "shares" not in c and "macro_area_frac" not in c
     # the record the wave and the owning lane read, and the stop line
     line = R.ovf_judge(str(k), 0.0, env={}, route=True)
@@ -107,6 +109,7 @@ def test_platform_macro_lef_in_additional_lefs_counts_as_macros(tmp_path):
 @pytest.mark.parametrize("body, why", [
     ("exec /bin/sleep 5", "took over 1 s"),
     ("printf 'OT_MACRO\\tu0\\tpair\\t100\\t100\\t400\\t900\\nOT_MACRO_COUNT 2\\n'", "could not read the macros"),   # a short dump
+    ("printf 'OT_MACRO_COUNT \\n'", "could not read the macros"),                                               # a cut count line
     ("echo '[ERROR ODB-0001] cannot read'; exit 1", "could not read the macros"),
 ])
 def test_failed_odb_read_is_unlocated(tmp_path, monkeypatch, body, why):
@@ -154,9 +157,46 @@ def test_kit_without_any_macro_is_unchanged_and_never_reads_the_odb(tmp_path, mo
     assert c["class"] == "H-STARVED" and not calls.exists()      # nothing in sight says there are macros: the zero is the kit's own
 
 
-def test_macros_unknown_does_not_touch_classes_that_never_read_macros(tmp_path):
+def test_macros_unknown_does_not_touch_classes_that_never_read_macros(tmp_path, monkeypatch):
+    calls = fake_openroad(tmp_path, monkeypatch, "exit 1")
     k = kit(tmp_path)
-    # below 1000 overflow: NOT-CONGESTED as before
+    # below 1000 overflow: NOT-CONGESTED as before, and the placed database is never read
     (k / ("run/logs/asap7/%s/base/5_1_grt.log" % DESIGN)).write_text(
         "[INFO GRT-0096] Final congestion report:\nM6   100  50  50.00%   0 /  0 / 500\nTotal        1000       500     50.00%    0 /  0 / 500\n")
-    assert R.cong_work(str(k))["class"] == "NOT-CONGESTED"
+    assert R.cong_work(str(k))["class"] == "NOT-CONGESTED" and not calls.exists()
+
+
+def test_no_report_never_reads_the_odb(tmp_path, monkeypatch):
+    calls = fake_openroad(tmp_path, monkeypatch, "exit 1")
+    k = kit(tmp_path)
+    (k / ("run/reports/asap7/%s/base/congestion.rpt" % DESIGN)).unlink()
+    assert R.cong_work(str(k))["class"] == "H-STARVED" and not calls.exists()      # layers only, as before: no spatial class
+
+
+def test_header_only_macros_tsv_with_macro_lefs_is_not_zero_macros(tmp_path):
+    k = kit(tmp_path)
+    (k / "review/macros.tsv").write_text(MACROS_TSV.splitlines()[0] + "\n")      # a dump cut after its header
+    c = R.cong_work(str(k))
+    assert c["class"] == "UNLOCATED" and c["reason"] == "macros unknown" and "holds no macro row" in c["evidence"]
+
+
+def test_odb_of_the_judged_run_dir_only(tmp_path, monkeypatch):
+    fake_openroad(tmp_path, monkeypatch, "echo OT_MACRO_COUNT 0")
+    k = kit(tmp_path)
+    other = k / "run/results/asap7/aaa_old_design/base"
+    other.mkdir(parents=True)
+    (other / "3_place.odb").write_bytes(b"odb")
+    R.cong_work(str(k))
+    assert (tmp_path / "odb").read_text().strip() == str(k / "run/results/asap7" / DESIGN / "base/3_place.odb")
+
+
+def test_platform_macro_lef_gives_blocked_layers(tmp_path, monkeypatch):
+    # fakeram from the platform (ADDITIONAL_LEFS $(PLATFORM_DIR)): its OBS layers are read too, so the free layers over it are known
+    plat = tmp_path / "platform"
+    (plat / "lef").mkdir(parents=True)
+    (plat / "lef/fakeram.lef").write_text(PAIR_LEF)
+    monkeypatch.setenv("PLATFORM_DIR", str(plat))
+    fake_openroad(tmp_path, monkeypatch, "printf '%s'" % ODB_DUMP.replace("\t", "\\t").replace("\n", "\\n"))
+    k = kit(tmp_path, macro_lefs=False, config_extra="export ADDITIONAL_LEFS = $(PLATFORM_DIR)/lef/fakeram.lef\n")
+    c = R.cong_work(str(k))
+    assert c["class"] == "OVER-MACRO" and c["free_layers_over_macro"] == ["M6", "M7", "M8"]

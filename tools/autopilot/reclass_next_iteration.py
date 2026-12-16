@@ -16,7 +16,7 @@ failure: a classifier error, an unreadable rules file or record, a record that c
   - macros: review/macros.tsv, or --macros FILE (same columns; post_place_review.tcl writes it from the kit's ODB).  Without either the
     kit must show no macro at all (no macros/*.lef, no non-standard-cell LEF or bare $(VAR) in config.mk ADDITIONAL_LEFS); otherwise
     the macros are unknown and it refuses.  Every macro master needs its LEF (macros/*.lef or a readable ADDITIONAL_LEFS file)."""
-import importlib.util, json, re, sys
+import importlib.util, json, sys
 from pathlib import Path
 DEFAULT = Path(__file__).resolve().parents[2] / "physical/common_flow/failfast_rules.py"
 SCHEMA = "opentallas.next_iteration_reclass.v1"
@@ -91,23 +91,26 @@ def report_dir(kit, log):
 _FF = None
 
 
-def _ff():
-    """the repository's own failfast_rules (the kit-side macro evidence lives there; --rules may name an older copy without it)"""
+def _ff(R=None):
+    """the rules module holding the kit-side macro evidence (failfast_rules.kit_macro_evidence): the --rules module when it has it, else the
+    repository's own copy (an older --rules file predates it)"""
     global _FF
+    if R is not None and hasattr(R, "kit_macro_evidence"):
+        return R
     if _FF is None:
         _FF = load_rules(DEFAULT)
     return _FF
 
 
-def config_lefs(kit):
+def config_lefs(kit, R=None):
     """ADDITIONAL_LEFS tokens of config.mk that may be macro LEFs (failfast_rules.config_macro_lefs)"""
     cfg = kit / "config.mk"
-    return _ff().config_macro_lefs(cfg.read_text(errors="replace")) if cfg.is_file() else []
+    return _ff(R).config_macro_lefs(cfg.read_text(errors="replace")) if cfg.is_file() else []
 
 
-def macros_expected(kit):
+def macros_expected(kit, R=None):
     """why the kit has hard macros: macros/*.lef, or possible macro LEFs in config.mk ADDITIONAL_LEFS; empty = none in sight"""
-    return _ff().kit_macro_evidence(str(kit))
+    return _ff(R).kit_macro_evidence(str(kit))
 
 
 def kit_path(kit, t):
@@ -119,7 +122,7 @@ def kit_path(kit, t):
 
 def blocked_layers(kit, R, masters, blocked):
     """fill `blocked` ({master: [layers]}) from the ADDITIONAL_LEFS files the kit can read; -> masters still without LEF data"""
-    for t in config_lefs(kit):
+    for t in config_lefs(kit, R):
         p = kit_path(kit, t)
         if p is not None and p.is_file():
             for k, v in R.lef_blocked_layers(p.read_text(errors="replace")).items():
@@ -164,7 +167,7 @@ def resolve(kit, ni, R, macros=None):
     elif macros:
         raise ReclassInputError("--macros %s does not exist" % macros)
     else:
-        why = macros_expected(kit)
+        why = macros_expected(kit, R)
         if why:
             raise ReclassInputError("macros unknown: %s has no review/macros.tsv but the kit has macros (%s); dump them from the kit ODB with "
                                     "tools/autopilot/post_place_review.tcl (PPR_OUT=<dir>) and pass --macros <dir>/macros.tsv" % (kit, "; ".join(why)))
@@ -192,8 +195,8 @@ def reclass(kit, rules=DEFAULT, out_path=None, macros=None):
         f = R.cong_features(str(kit), dec, **kw)
         if dec.get("iteration") is None and not f.get("layers"):
             raise ReclassInputError("the classifier read no layer table from %s (rules %s)" % (dec["log"], rules))
-        if not f.get("macros") and macros_expected(kit):
-            raise ReclassInputError("macros unknown: %s holds no macro rows but the kit has macros (%s)" % (used["macros"], "; ".join(macros_expected(kit))))
+        if not f.get("macros") and macros_expected(kit, R):
+            raise ReclassInputError("macros unknown: %s holds no macro rows but the kit has macros (%s)" % (used["macros"], "; ".join(macros_expected(kit, R))))
         if f.get("macros"):
             f["blocked"] = dict(f.get("blocked") or {})
             missing = blocked_layers(kit, R, {m[4] for m in f["macros"]}, f["blocked"])

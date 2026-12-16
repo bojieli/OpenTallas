@@ -1042,16 +1042,23 @@ def cong_features(work, decision=None, macros_path=None):
                 macros.append((float(t[2]), float(t[3]), float(t[4]), float(t[5]), t[1]))
             except ValueError:
                 pass
-    if os.path.isfile(mp):
+    have_file = os.path.isfile(mp)
+    if macros:
         f["macros_source"] = mp
     else:
-        # CONG-MACROS-UNKNOWN 12-16: no macros file is not "no macros".  A kit with macro LEFs reads its macros from its own placed
-        # database; when that cannot be read the spatial classes are not computed (cong_classify: UNLOCATED, "macros unknown").
+        # CONG-MACROS-UNKNOWN 12-16: no macro rows is not "no macros".  A kit with macro LEFs and no macros file (or a file without a
+        # single macro row: a dump cut after its header) reads its macros from its own placed database -- only when a spatial class
+        # will be computed (overflow at or above 1000 with a report and a die size), so a quiet kit never starts OpenROAD; when the
+        # database cannot be read the spatial classes are not computed (cong_classify: UNLOCATED, "macros unknown").
         why = kit_macro_evidence(work, cfg)
-        if why:
+        if not why:
+            if have_file:
+                f["macros_source"] = mp
+        elif int(f.get("total") or 0) >= 1000 and f.get("bins") and f.get("die"):
             got, src = odb_macros(work)
             if got is None:
-                f["macros_unknown"] = "macros unknown: no %s and the kit has macros (%s); %s" % (mp, "; ".join(why), src)
+                f["macros_unknown"] = "macros unknown: %s %s and the kit has macros (%s); %s" % (
+                    mp, "holds no macro row" if have_file else "does not exist", "; ".join(why), src)
             else:
                 macros, f["macros_source"] = got, src
     if macros:
@@ -1059,6 +1066,11 @@ def cong_features(work, decision=None, macros_path=None):
         bl = {}
         for p in glob.glob(os.path.join(work, "macros", "*.lef")):
             bl.update(lef_blocked_layers("".join(_read_lines(p))))
+        for t in config_macro_lefs(cfg):      # a platform macro LEF (fakeram) named in ADDITIONAL_LEFS; macros/*.lef win
+            lp = _kit_file(work, t)
+            if lp:
+                for k, v in lef_blocked_layers("".join(_read_lines(lp))).items():
+                    bl.setdefault(k, v)
         f["blocked"] = bl
     if f.get("die"):
         W, H = f["die"]
@@ -1082,11 +1094,11 @@ def cong_features(work, decision=None, macros_path=None):
 # or a placed ODB the macros are unknown.  'export OT_CONG_MACRO_DUMP = 0' (env) = never start OpenROAD (macros unknown).
 STDCELL_LEF = re.compile(r"(^|/)(asap7sc\w*|sky130_fd_sc\w*|Nangate\w*|gf180mcu_fd_sc\w*|\w*tech\w*)[^/]*\.lef\)?$", re.I)
 VAR_ONLY = re.compile(r"^\$[({][A-Za-z_]\w*[)}]$")      # $(MACRO_LEFS): cannot be resolved here, so it may hold macros
-CONG_MACRO_DUMP_S = 45      # inside the watcher's 120 s judge budget (grt183_make.sh ff_check)
+CONG_MACRO_DUMP_S = 45      # inside the watcher's 120 s judge budget (grt183_make.sh ff_check); read once per stop, before the GRT is stopped
 PLACED_ODBS = ("3_place.odb", "3_5_place_dp.odb", "3_4_place_resized.odb", "3_3_place_gp.odb", "4_1_cts.odb", "4_cts.odb",
                "2_floorplan.odb")      # macros are fixed from floorplan on; the first one present is read
 OPENROAD_BIN = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
-MACRO_DUMP_TCL = """read_db {%s}
+MACRO_DUMP_TCL = """read_db $::env(OT_CONG_MACRO_ODB)
 set b [ord::get_db_block]
 set u [expr {double([$b getDbUnitsPerMicron])}]
 set n 0
@@ -1120,6 +1132,16 @@ def kit_macro_evidence(work, config_text=None):
     return ["macros/" + os.path.basename(p) for p in lefs[:3]] + ["config.mk ADDITIONAL_LEFS " + t for t in config_macro_lefs(config_text)[:3]]
 
 
+def _kit_file(work, token):
+    """a config.mk LEF path as a readable file: /work/... is the kit; $(VAR) / ${VAR} from the environment (PLATFORM_DIR in the flow)"""
+    t = re.sub(r"\$[({]([A-Za-z_]\w*)[)}]", lambda m: os.environ.get(m[1], "\0"), token)
+    if "\0" in t or "$" in t:
+        return None
+    if t.startswith("/work/"):
+        t = os.path.join(work, t[len("/work/"):])
+    return t if os.path.isfile(t) else None
+
+
 def _openroad():
     for p in (os.environ.get("OPENROAD_EXE"), OPENROAD_BIN, *(os.path.join(d, "openroad") for d in os.environ.get("PATH", "").split(os.pathsep) if d)):
         if p and os.path.isfile(p) and os.access(p, os.X_OK):
@@ -1127,18 +1149,30 @@ def _openroad():
     return None
 
 
+def _die_with_parent():
+    """child side: SIGKILL when the judge dies (the watcher's `timeout 120` must not leave an OpenROAD holding a design behind)"""
+    try:
+        import ctypes
+        ctypes.CDLL(None, use_errno=True).prctl(1, 9)       # PR_SET_PDEATHSIG, SIGKILL
+    except Exception:       # noqa: BLE001  (not Linux: the dump's own timeout still applies)
+        pass
+
+
 def odb_macros(work, timeout=None):
     """-> ([(x0, y0, x1, y1, master)], source) from the block instances of the kit's placed ODB, or (None, why not).  Read only."""
     if os.environ.get("OT_CONG_MACRO_DUMP", "1").strip() == "0":
         return None, "OT_CONG_MACRO_DUMP = 0: the placed database is not read"
+    # the results dir of the run being judged: the design of _dirs(work)'s log / report dir (run/results/asap7/<design>/base)
+    lg, rp = _dirs(work)
+    run_dir = lg or rp
+    res = os.path.join(work, "run", "results", "asap7", os.path.basename(os.path.dirname(run_dir)), "base") if run_dir else None
     odb = None
     for name in PLACED_ODBS:
-        hits = sorted(glob.glob(os.path.join(work, "run", "results", "*", "*", "*", name)))
-        if hits:
-            odb = hits[0]
+        if res and os.path.isfile(os.path.join(res, name)):
+            odb = os.path.join(res, name)
             break
     if not odb:
-        return None, "no placed database (%s) under run/results" % ", ".join(PLACED_ODBS)
+        return None, "no placed database (%s) in %s" % (", ".join(PLACED_ODBS), res or "run/results/asap7/*/base")
     exe = _openroad()
     if not exe:
         return None, "no OpenROAD here to read %s (OPENROAD_EXE, %s, PATH)" % (odb, OPENROAD_BIN)
@@ -1147,10 +1181,11 @@ def odb_macros(work, timeout=None):
     tcl = None
     try:
         with tempfile.NamedTemporaryFile("w", suffix=".tcl", prefix="ot_cong_macros_", delete=False) as t:
-            t.write(MACRO_DUMP_TCL % odb)
+            t.write(MACRO_DUMP_TCL)
             tcl = t.name
         p = subprocess.run([exe, "-no_init", "-no_splash", "-exit", tcl], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, timeout=CONG_MACRO_DUMP_S if timeout is None else timeout)
+                           stderr=subprocess.STDOUT, timeout=CONG_MACRO_DUMP_S if timeout is None else timeout,
+                           env=dict(os.environ, OT_CONG_MACRO_ODB=odb), preexec_fn=_die_with_parent)
         out = p.stdout.decode(errors="replace")
     except subprocess.TimeoutExpired:
         return None, "reading %s took over %d s" % (odb, CONG_MACRO_DUMP_S if timeout is None else timeout)
@@ -1170,8 +1205,9 @@ def odb_macros(work, timeout=None):
                 macros.append((float(t[3]), float(t[4]), float(t[5]), float(t[6]), t[2]))
             except ValueError:
                 pass
-        elif ln.startswith("OT_MACRO_COUNT "):
-            count = int(ln.split()[1]) if ln.split()[1].isdigit() else None
+        elif ln.startswith("OT_MACRO_COUNT"):
+            w = ln.split()
+            count = int(w[1]) if len(w) == 2 and w[1].isdigit() else None
     if count is None or count != len(macros):
         return None, "could not read the macros of %s (exit %s): %s" % (odb, p.returncode, " | ".join(out.strip().splitlines()[-3:])[:300])
     return macros, "%s (%d block instances)" % (odb, count)
