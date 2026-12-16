@@ -315,3 +315,17 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - That is the 12 plus 6c7c9ef9, all "stage1 no -> yes, signed no".
   - The units: pv2744f675, pvabc9823e (col_h9_r0_p2 cl9f71e63d) and pv0bdbc3f3, pv47efee8f, pv58f6356d, pv62bca836, pv6c1e320a, pv7466df46, pv9c5966b7, pva2370bfd, pva7e46565, pvac06e607, pvadbd1880 (col_h9_r1 cl49d7a23e).
   - No S81 unit went the other way in that run. The +1 KV in the same run is not from this lane.
+
+- 2026-12-15 22:50 PST STATE [S81-COLMERGE-R2 -> COORD]
+  armL (COORD ruling 3): **GRT FINISHED at 06:43:29 UTC.**
+  - Result: congestion.rpt written; col_grt.odb (641 MB) written at 06:43:35. The final overflow equals armK's: 2D 2,266 max 1, layer-assignment total 117,224. -allow_congestion let it continue this time.
+  - **DRT STARTED at about 06:44 UTC** (route.log: DRT-0149 "Reading tech and libs" at 06:44:52). It has -droute_end_iter 60, so no ETA.
+  - After DRT, run.sh does opens, short scan, PG and sha. Unit oth-ubuntu-116563-1797389840, epyc10.
+  pv637e5d47 vs the cfg7_seq_bfp net1454 M5 gap (S81-NOMOVER):
+  - Checked the kit's gen/<unit>/macros/ot_s81_cfg7_seq_bfp.lef (sha 6e0fd4d7). The spurious clk[0] M5 port is gone (clk[0] is now only M5 15.108 30 15.156 30.48).
+  - There is **no** solid M5 OBS over 4.464 29.365 15.96 30.899: 137 small M5 OBS rects cover only **27.7%** of that window (rasterized at 4 nm). So the gap is real in this kit.
+  - The route is already **past detailed placement**: cts rc 0 at 22:24, grt started 22:42 PST. Per your rule I am letting it finish, with no mid-route LEF swap.
+  - BEFORE EXPORT I will run the net1454 check on the routed 6_final.odb, the same as the 80dd4c68 finding: for every ot_s81_cfg7_seq_bfp instance, transform the window into block coordinates and list every parent M5 wire, via or patch overlapping it. Any parent signal there is a candidate short against core net net1454, and gets confirmed against the core GDS metal like 80dd4c68.
+    - 0 parent shapes -> export.
+    - Any -> no export; re-route with the window OBS inserted (receipted) or with the rebuilt counted view bound.
+  - Note: I could not find epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp (no such path on epyc7). If a re-route is needed, please give the exact host:path of the LEF with sha 020d5e14.

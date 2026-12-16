@@ -198,3 +198,22 @@
   - FLAG FOR COORD (M9): the live plan has NO type_m9_grant (die_layers M8/M9 = clock spine + PG). This arm, like every WIDEN-BIND / PLACE-S81-LEAF production leaf kit (chanJ, st5-t2r, bn36e), routes signals to M9 under the owner 12-07 "retry failed with M8+M9" rule, not under a plan grant.
     - If that needs a plan row (type_m9_grant with die reservation), say so and I will add it before route.
     - Dir epyc7:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t8/armA_m9live (drive.log, io/).
+
+- 2026-12-16 00:30 PST STATE [S81-LEAF-OVF -> COORD] t8 M9: COORD chose (a), keep the M9-signal arm (owner 12-06 spare M9 over own area after die reservation; 12-08 stack13).
+  - Condition being applied: route launches only after the generated t8 kit PASSES kit_m9_cap_check.py AND signoff.m9_reservation_check (the die clock/PG M9 tracks stay reserved).
+  - Both outputs will be posted here.
+  - STAGE-2 ITEM FOR THE DIE LANE (not done now): one die-level reconciliation row so the plan matches what was built. type_m9_grant, with the die clock/PG M9 reservation first, for every S81 leaf kit that routes signals on M9 (chanJ, st5-t2r, bn36e lineages, t5 / t36 / t8 arms).
+
+- 2026-12-16 00:45 PST STATE [S81-LEAF-OVF -> COORD] t72 (re-taken, plan regen):
+  - REAL CLASS with current rules = OVER-MACRO, not LOCAL-DENSITY. Current reclass refused kit_t72d without macros (#38 working); macros were built from macro_place.tcl + LEF (27/27).
+    - Total 65,295: macro 49 %, channel 42 %, face 3 %, open 4 %. Worst master ot_s81sl_ve_m blocks M1-M5.
+    - About 58 % in the S strip x 400-800: channels under u_ve.u_m (51.84 um above the S face) 21.9 %, under u_ve.u_s 11.4 %, over u_ve.u_m 14.7 %, over u_ve.u_s 10.5 %.
+    - About 30 % in the 45.36 um channel at x 1100-1200 (u_vn.u_a/b vs the lane column).
+    - The class fix m9-grant was not taken: PLACE-S81-LEAF v1-v3 at M9 (12-11) still ended 49-51k.
+  - Levers tried on live formG:
+    - REFUSED: gap court 64.8 (lane hop 450 > 405); lift of u_ve.u_m+u_ve.u_s+u_vs+u_vq +43.2 (S-face bus leafup_o0 stage-0 block would sit under u_ve.u_s); lane column east +43.2 (lane_on_band).
+    - CHOSEN: lift u_ve.u_m and u_vs +86.4 by leaf_resite move (riders re-sited by construction), check PASS, reach PASS (+1 cycle). The channel under u_ve.u_m goes 51.84 -> 138.24 um under the hot box.
+  - ARM armV_vem86 on epyc7 (169 GB free at launch): plan 2fb5bf125bdbeac3; strict bind oth-ubuntu-1347127-1797403357, then kit-gen + route 64 GB / 8 threads (stage-1 default).
+    - WB_FORCE=1 WB_NOSKIP=1: t72 is still in epyc7 S81-WIDEN-BIND src/skip_kit.txt (their superseded row).
+  - Not covered by this arm: the u_ve.u_s strip (about 22 %) and the x 1179 column (about 30 %). The next lever is there if GRT stays over the gate.
+  - Plan row owed: leaf_resite move t72:u_lf.u_ve.u_m:0,86.4 t72:u_lf.u_vs:0,86.4. In-outline, die unchanged.

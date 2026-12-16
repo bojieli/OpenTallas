@@ -27,3 +27,7 @@
   OT_CHANNEL_RESEAT lepw_mus_xs MULTICUT TRACED: matched=4655 moved=4655 fixed_skipped=0 percut=998/900/400/652/436/998/271 dx 43.2 dy 8.64 report_only=0; floorplan mtime unchanged (1797392070 = recorded).
   Census vs live: fixed_skipped 79 -> 0 because the chain runs face_flops_release first (releases FIRM face flops); matched 4575 -> 4655.
   Next: legalization of 4655 displaced cells (3_5), then routecut -> routecut_json_compare.py vs mus.xw164.
+- 2026-12-15 22:43 PST RESULT [S81-DSDV-XSTREET -> COORD] COMBINED ARM ROUTECUT: x-street + reseat H 3728 / V 6541 = 10269 (FAIL, 15 cuts) vs x-street 9593 (+7%).
+  routecut_json_compare (base = x-street): AIMED 2748 -> 2441 (-11.2%); unaimed 854 -> 1243 (+45.6%); RESEAT 2323 -> 2018 (-13%); STATION 973 -> 1606 (+65%); ALL 3602 -> 3684 (+82).
+  Verdict: at b2 (dx 43.2) the reseat RELOCATES congestion on this geometry: legs pushed west off the x=570.24 column land in the 69.3 um col2/col3 street (new x=500 cuts +242/+232; y=780 street +229 -> +351; col3 V +176 -> +307). u_xr V eased +842 -> +708.
+  Best enlargement result remains x-street alone (9593). Suggested (not launched): u_xr-only reseat (script cuts 1+7), drop col-3 cuts, optional dx 15.12.

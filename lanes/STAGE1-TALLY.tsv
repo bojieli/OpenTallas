@@ -1,4 +1,4 @@
-# 2026-12-15 22:32 tools/autopilot/stage1_tally.py
+# 2026-12-15 22:43 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -157,7 +157,7 @@ S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	type	yes	EVIDENCE	no		27581b5d8f67339a
 S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	type	yes	EVIDENCE	no		bd67f1b4e6c1884c9136632a4494da39100e539e4f075d578a3a78d55aa3bf14	4e1ccc2d0987a28ab4d1330701011bc002d564809a0b74414344fc7312ef015a	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 262 pg / 30 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 4e1ccc2d0987); label only, count unchanged									
 S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	type	yes	EVIDENCE	no		4ee8b4b6159678b31a7b29d4cf632ebc9e27918858598de6fdeac9a1e1c9f5df	2ee381d808e0c025c72d409c97229dc32ea0f61966d4732c8e1246bd358774c8	0.0			COL-CREDIT				PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 271 pg / 26 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 2ee381d808e0); label only, count unchanged									
 S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	type	yes	EVIDENCE	no		3691f086ee029e2a90514bc062bfa7fea856f26a5f38f95c4f55bcd71797ec80	9f0ac1ebe6007bc2dc248d48520dd373b2b9aa9109a3e02ed939de8d4e1797c7	0.0			COL-CREDIT				PENDING	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued; merged deck not run									open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)				
-S81	col_h9_r2__t1__cl774acf45__pv11b6518d	type	no		no					signoff	WAITS-FAMILY-ROUTE	COL-CREDIT																		
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	type	no		no					floorplan	WAITS-FAMILY-ROUTE	COL-CREDIT																		
 S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	type	no		no					route	S81-COL-RECORD-MDRC-FAIL	COL-CREDIT																		
 S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	type	no		no					route	WAITS-FAMILY-ROUTE	COL-CREDIT																		
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	type	yes	EVIDENCE	no		c5995f8773f45618ce5708c6581571a957a55bdd0f7984c73b157a4236c40250	e154bb54a9435e884f9a4f025510a91e785de77d0d4e845466678171e6d4a875	0.0			COL-CREDIT		PD-LINT HIGH: NARROW-CHANNEL		PENDING	merged deck not run				DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 135 pg / 10 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb e154bb54a943); label only, count unchanged					open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)				
@@ -742,7 +742,7 @@ KV	kv3_io_cor_v1	type	yes	EVIDENCE	no		052953373333658f32b12d04dc463c5ddc8d61fcb
 KV	kv3_io_ft	type	yes	EVIDENCE	yes		bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	e53bf6b2a66aa12ddf79921fae4e3a3bc68f6cee729db15441ba5f35ce101247	0.0					KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)		EQUIVALENT													bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	
 KV	kv3_io_ft_v1	type	yes	EVIDENCE	yes		4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad	f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4	0.0					KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)		PENDING													4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad	
 KV	kv3_pc__cl254f2e73__r872e39b5a	type	no		no					signoff	WAITS-FAMILY-ROUTE	KV-PC																		
-KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PC																		
+KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc__cl5a95b461__r85c02c25c	type	yes	EVIDENCE	no		d6f47d4b13f6988ddca34342a5fc968aa22ef10c14307472218979c7fad10940	40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	1.0			KV-PC				PENDING							router DRC 1							
 KV	kv3_pc__cl5a95b461__r882954158	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc_v1__cl23f6a148	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PC																		
@@ -778,12 +778,12 @@ KV	kv3_pv_v2	type	yes	EVIDENCE	no		54b52d0481795d45627045d6f404939053cb936b3df89
 KV	kv3_pv_v2e	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v2n	type	yes	EVIDENCE	no		e0555f14635ab573c57e37b8e83388770e8210993e08892a64eca23bdda7a3a7	8e630de200039aeb93a71d9cc9f8c0b9b486866bd3325707e73728d4f8ccb9db	75.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 75							
 KV	kv3_pv_v2ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v3	type	no		no					place	UNCENSUSED/HELD	KV-PV																		
+KV	kv3_pv_v3	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v3e	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v3n	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v3n	type	yes	EVIDENCE	no		9ae874c990e1ee4f831809d280fd165c55185abd983eaabf7a070b9da6e6dd75	0e8e51be34e72c7eacdecd63dfc1ae4b3ce81861ecbdadbf11d094bcd64f949a	57.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 57							
 KV	kv3_pv_v3ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v4	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v4e	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v4e	type	yes	EVIDENCE	no		9a277808c9888581855f92e7ac0f5984af7763733f94f61203b7c70c7cb9ead1	d5cedea3b555a5284901df9b769fc0c078d1986811df223e29504d24ba1107a5	90.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 90							
 KV	kv3_pv_v4n	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v4ne	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v5	type	yes	EVIDENCE	no		154ea002c7e856c05803b451213bcc528ec415bfc088fd5e0931fe351f283afa	1e61f4da8622c5ad2a67ee54dbdee6d679a36fbb84ad3a12c823b839ab8ce1a7	57.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 57							
@@ -795,7 +795,7 @@ KV	kv3_pv_v6e	type	yes	EVIDENCE	no		67162aa550f2d693110bf2088baf6a9982751d9a90c3
 KV	kv3_pv_v6n	type	yes	EVIDENCE	no		dd8074e63b67b9e13a7e247d0ec983486e86580ce52ba91fc436823ea6215a87	999661e59eef2733ba8a29d1200f01772d32c8c6a1e6dc30fb2b223fd18731cf	75.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 75							
 KV	kv3_pv_v6ne	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
 KV	kv3_pv_v7	type	yes	EVIDENCE	no		0c9ae633ca785d25326494fd601cac0e7a610b97aa124eb1ff2b7f053e982160	7649176604ab87ce33c26c0cee78a9181567e7496ad2a9adab03f0f4360b3d84	37.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 37							
-KV	kv3_pv_v7e	type	no		no					route	UNCENSUSED/HELD	KV-PV																		
+KV	kv3_pv_v7e	type	yes	EVIDENCE	no		49273290528add5a0f7d6f45c286f54c5325891acf0aeebf4f2220c6055aa0b9	a6029367288a2116895d6a275db33fc7bc4f74c7cea15a470ce9159d369d58c4	54.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 54							
 KV	kv3_pv_v8	type	no		no					route	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v8e	type	yes	EVIDENCE	no		4c4cbbad956d4cb6d539f6f2546ac1158dcb4bd90da11833bdb77adf41410d71	02fa937a0b6bcd705feaaf2ff524e1a9da36d9aa275656d9ac38e1259585a8c3	0.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)		PENDING														
 KV	kv3_pve	type	yes	EVIDENCE	no		f2aec595decb74c0c3b0d7feef669eecb6fdd1261885b8900a863f607edd6e32	66feaea5eff4fc4426918e99173b8979bd6a2938cfccd7ee374ee1af9879d6b0	0.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)		PENDING														

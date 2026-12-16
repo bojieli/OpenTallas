@@ -662,3 +662,21 @@ construction. See the PR for the five shapes and the A/B.
 | B (epyc8)  | `OT_GPL_SPARSE movable util 6.800 % < 8.000 %: routability-driven GPL off`; call `global_placement -density 0.5 -pad_left 0 -pad_right 0 -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -overflow 0.2` (no -routability_driven, no -timing_driven) | SPARSE UTIL + GPL_TIMING_DRIVEN=0 read (same plain call as lo_rs__t6_td0) |
 | C (epyc9)  | identical to A | SPARSE UTIL + SPARSE EXIT read; the DPL bound is checked at 3_5 (`detailed_placement ... -max_displacement {200 200}`, DPL-0005) |
 (B reads 6.800 % against A/C's 6.608 % on the same kit inputs. I have not checked why; both are under the 8 % threshold, so all three entered the sparse branch.)
+
+### 7h. VID1 stack13 floorplan: keepout check PASS; route held for the arm recipe
+`STACK13 keepout: 239424 PG stack sites and 321 clock tap pads on M8 M9` in 2_4_floorplan_pdn.log;
+rt/current `m9_reservation_check` PASS (stack 13, evidence 2_4_floorplan_pdn.log), `kit_m9_cap_check` OK.
+The route is held: VID1 is svc_lo t1, the worst member of the class, and its kit still carries the default GPL recipe.
+It will route from floorplan once arms A/B/C pick the recipe, as with t5 / t7.
+
+### 7i. Arm B 3_4 and arm D
+- Arm B: PLACE-HPWL gate OK, **1.003 x** (exit 5.3543e7 um vs baseline 8.1127e7: the stretch is gone). 3_4
+  repair_design `-cap_margin 20 -slew_margin 50`: RSZ-0034 65,126 slew, RSZ-0036 22,979 cap, RSZ-0035 81 fanout ->
+  **RSZ-0038 358,532 buffers in 62,338 nets**. 3_5 DPL started 06:18:54 UTC, whole-core diamond window (+/-28000 sites
+  x 10914 rows), movable 189,763 um2, DPL utilisation 74.1 %.
+- Arm D = arm B + SLEW_MARGIN 0 (COORD 12-16; stage-1 arm). **Stage-2 cost:** the 3_4 and post-GRT repair_design fix
+  slew to the 320 ps limit instead of 160 ps (50 % margin), so slew-limited paths get slower and must be re-closed at
+  stage 2. Reusing B's checkpoints was refused (`KW_RESUME_AUTO_DISCARD ... inputs newer than synth and changed or
+  without a content baseline`, then RESYNTH-GUARD, exit 12; kept as armD_resume_refused), so it is a fresh
+  inputs-only kit on epyc7. It is QUEUED behind ot-run disk admission
+  (`205 GB free - 264 GB running/queued die reservations`); no override, per COORD.
