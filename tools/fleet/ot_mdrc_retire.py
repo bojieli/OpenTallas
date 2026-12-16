@@ -130,14 +130,19 @@ def save_cache(path, cache):
 
 
 def classify_out_drc(job_dir, recorded):
-    """-> (decision, reason).  decision is "delete-candidate" or "keep"."""
+    """-> (decision, reason).  decision is "delete-candidate" or "keep".
+
+    A "keep" reason must be CONSTANT per cause, never per job: run() buckets the pass's kept dirs by reason, so a sha in the string
+    would give the hourly summary one single-count key per job (a few hundred of them) instead of one count per cause, which is the
+    only number an operator reads off it.  ot_wave_retire.classify() returns a constant reason for the same reason.  A
+    "delete-candidate" reason may name the sha: it goes to the per-path log line, not into that histogram."""
     if recorded is None:
         return "keep", "merged_drc_recorded.txt missing, unreadable or stale (fail closed)"
     sha = record_odb_sha(job_dir)
     if sha is None:
         return "keep", "record.json missing, unreadable or has no odb_sha256"
     if sha not in recorded:
-        return "keep", "odb %s not (yet) in lanes/MERGED-DRC.tsv" % sha[:12]
+        return "keep", "odb not (yet) in lanes/MERGED-DRC.tsv"
     return "delete-candidate", "odb %s has a row in lanes/MERGED-DRC.tsv" % sha[:12]
 
 
@@ -153,7 +158,7 @@ def classify_rec(job_dir, exported, cache):
     except OSError as e:
         return "keep", "odb unreadable: %s" % (e.strerror or e)
     if sha not in exported:
-        return "keep", "odb %s not in exported_records.txt" % sha[:12]
+        return "keep", "odb not in exported_records.txt"
     return "delete-candidate", "odb %s already exported/archived" % sha[:12]
 
 

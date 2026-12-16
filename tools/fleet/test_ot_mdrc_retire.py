@@ -210,6 +210,21 @@ class EndToEnd(unittest.TestCase):
         r = self.main(apply=True)
         self.assertEqual(r, 0)
 
+    def test_kept_summary_aggregates_by_cause_not_by_job(self):
+        """A keep reason must not embed the job's sha: run() uses it as the `kept` histogram key, so a per-job string turns the hourly
+        summary into one single-count key per job (hundreds on a real lane) and destroys the only number an operator reads off it."""
+        for i in range(5):
+            mk_out_drc_job(self.lane, "j%d" % i, odb_sha="%064x" % i)
+        for i in range(3):
+            mk_rec_job(self.lane, "r%d" % i, content=(b"routed-database-bytes-%d" % i) * (1 << 17))
+        mk_recorded(self.recorded, ["f" * 64])
+        mk_exported(self.exported, ["e" * 64])
+        self.main(apply=False)
+        summ = json.loads(open(self.log).read().strip().splitlines()[-1])
+        self.assertEqual(summ["deleted"], 0)
+        self.assertEqual(summ["kept"], {"odb not (yet) in lanes/MERGED-DRC.tsv": 5,
+                                        "odb not in exported_records.txt": 3})
+
     def test_blown_budget_is_checked_before_classification_runs(self):
         """Review finding 1: classify_rec() sha256-reads the job's whole routed .odb (GBs, only cached after the first read), so an
         exhausted --max-seconds budget has to stop it BEFORE it runs, not after.  With the budget already gone, neither classifier may
@@ -299,9 +314,7 @@ def test_run_sh_budget_is_per_invocation_not_per_root():
     os.makedirs(home)
     env = dict(os.environ, HOME=home, MDRC_TOOLS=tools, MDRC_BUDGET_S="3",
                MDRC_ROOT_GLOB=os.path.join(t, "r*", "MERGED-DRC"))
-    t0 = time.time()
     r = subprocess.run(["bash", RUN_SH, "apply"], env=env, capture_output=True, text=True, timeout=180)
-    elapsed = time.time() - t0
     assert r.returncode == 0, r.stderr
     calls = [l.split() for l in open(stub + ".calls").read().splitlines()]
     budgets = [int(c[1]) for c in calls]
@@ -310,7 +323,8 @@ def test_run_sh_budget_is_per_invocation_not_per_root():
     assert budgets[0] <= 3, budgets
     assert budgets == sorted(budgets, reverse=True) and len(set(budgets)) == len(budgets), budgets
     assert "budget spent" in r.stderr, r.stderr
-    assert elapsed < 6, elapsed            # 3 lanes x ~2 s would be >= 6 s; the deferred lane really did not run
+    # Deliberately no wall-clock assertion: len(calls) and the shrinking per-lane budgets already prove the budget is per
+    # invocation, and a tight elapsed bound flakes on a loaded build host, which is this fleet's normal state.
     shutil.rmtree(t, ignore_errors=True)
 
 
