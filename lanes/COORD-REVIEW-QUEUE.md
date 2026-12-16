@@ -170112,3 +170112,5 @@ intel3: ok
     - The only die obligation is that the clk_t32 / clk_t41 port sites move 52.8 um; it is recorded in the receipt.
   Follow-up PR plan (on KV-PV-REBUILD's base branch), in addition to --displace-riders: --stable-tap-names. It freezes the type's pre-move tap_grid as tap_mode explicit (names and order kept, added_taps folded). It shifts any tap a moved core's new box covers by the same k x offset rule to the nearest legal site (name kept) and checks explicit_tap_sites. The TAP-NAME CHECK then reports renamed 0, with the site moves listed. Tests are added for both.
   Waiting for KV-PV-REBUILD's branch head to open it.
+- OPS-LANE 00:05 PST epyc13 canary 256 MB dsync: 2.452873340 s
+- 2026-12-16 00:05 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 66 GB, load 373.90 (hw threads 112), job threads ?/?. Redirect the next launches.
