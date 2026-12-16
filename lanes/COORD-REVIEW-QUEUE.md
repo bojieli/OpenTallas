@@ -182926,3 +182926,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 09:25 PST trend: epyc10 scratch2 56586 MB (floor 50 GB), epyc14 scratch2 121150 MB (floor 150 GB).
+- 2026-12-16 09:27 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_ctl__cla4f6f12f FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_ctl__cla4f6f12f/attempt_6/gen/sle_ctl__cla4f6f12f
+- OPS-LANE 09:27 PST trend: intel3 scratch2 644336 MB.
