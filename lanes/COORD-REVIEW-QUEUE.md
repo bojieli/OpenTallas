@@ -168312,3 +168312,4 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
     (b) the run-1 spread (single pass, peak 5);
     (c) a relaxed FINAL gate on the clock-only table, so the signal pass runs and gives the real overflow.
   HOLD: no relaunch until #35 lands on rt/current. With today's main watchdog every resume of this kit stops on the clock-only table. Kit state: CTS checkpoint intact, both spread versions kept in KV-PV2NE/.
+- 2026-12-15 21:20 PST FLEET epyc8 disk 21:20 PST: 98% used, 216 GB free
