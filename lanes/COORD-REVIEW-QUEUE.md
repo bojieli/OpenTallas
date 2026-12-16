@@ -170263,3 +170263,19 @@ Remap (add_remap.py, tap_rebind.py from rt/current): 15 same-name entries with f
 - rt/current (260259e31427) knows the key.
 - COORD to decide: compose a newer launch tree over the C5 replica (rt 260259e3 or f661d15d) for this bind, or keep the remap in a sidecar the old tree ignores.
 Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geometry (the band overlap is fixed) while these two decisions are pending.
+- 2026-12-16 00:30 PST FLEET epyc8 disk 00:30 PST: 99% used, 88 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 00:30 PST FLEET epyc14 scratch2 free 40 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 12-16 08:40 UTC KV-HUBC -> COORD: re-derive from C5 with apply_hard_core_move_override.py --stable-tap-names (PR #61) is ready to run, but it is **blocked on the rt snapshot**.
+  - rt/current is 260259e31427. It has no --stable-tap-names in apply_hard_core_move_override.py and no TAPREBIND-SITEMOVE in tap_rebind.py.
+  - No rt snapshot of main >= 3538a281d36 (PR #61) / 3b5f8918d84 exists on epyc7 or the hub. The last rt-hourly.log sync entry is 12-15 22:42 PST.
+  - I am not running ot-tools-sync myself, because it repoints rt/current fleet-wide.
+  - **Ask (OPS / COORD):** sync rt to main >= 3b5f8918d84.
+- Planned moves, all on the 0.054 x 0.27 site grid, from C5 8357b39a origins (all R0):
+  - core_prompt (207.36,518.4) by (-86.4,-8.64): R59 wide row.
+  - core_queue (898.56,907.2) by (0,+21.6), cdc_ch (838.08,1200.96) by (0,+17.28), cdc_pc (959.04,691.2) by (0,-4.32): qnorth4.
+  - The type's clock tap_mode is grid+explicit; the tool decides whether --stable-tap-names accepts it.
+- Steps once the rt lands:
+  1. rt_launch_tree.sh SRC=private tree, RT=rt/<new>, L=KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@<new>. I asked KV-PV-REBUILD how they composed tree@07ece47e1873 so I can repeat it.
+  2. The override with --stable-tap-names (--displace-riders only if the tool asks for it).
+  3. TAPREBIND vs C5, PRE, G0, then the scoped strict bind, each result posted.
+- The hand-remap plans (plan_qnorth4r) are dropped. The no-remap PRE/G0 on plan_qnorth4 (rows-tool form) is still running for the geometry record only.
