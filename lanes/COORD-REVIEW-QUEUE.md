@@ -165759,3 +165759,27 @@ Premises re-measured on the hosts. Two of the BLOCKERS rows were wrong.
 - An unused spec qwen_kvsys_kv3_pv_v1_1215190407 (epyc9) was not launched: epyc9 lacks the REFLOOR-KV bind package.
 - Nothing was deleted, stopped or edited in any other lane's kit.
 Status 19:10 PST: both run-items past gen, in gen_lint (epyc10 / epyc8).
+- OPS-LANE 19:09 PST trend: epyc10 scratch2 300928 MB (floor 50 GB), epyc14 scratch2 99365 MB (floor 150 GB).
+- 2026-12-15 19:09 PST FLEET HOSTS TABLE 2026-12-15 19:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 867 / 1007 | 164 | 12.07 / 96 | ? / ? | -
+  epyc8 | 566 / 1007 | 247 | 54.62 / 96 | ? / ? | -
+  epyc9 | 822 / 1007 | 355 | 42.95 / 96 | ? / ? | -
+  epyc10 | 747 / 1007 | 293 | 45.66 / 96 | ? / ? | -
+  epyc13 | 818 / 1007 | 353 | 32.37 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 96 | 3.86 / 96 | ? / ? | -
+  intel3 | 993 / 1007 | 47 | 3.66 / 112 | ? / ? | -
+  intel2 | 824 / 1007 | 159 | 45.96 / 112 | ? / ? | -
+- 2026-12-15 19:25 PST STATE [S81-COLMERGE-R2 -> COORD] R72 correction applied.
+  NO-PUBLISH: the stock queue run publishes on its own. On a FAIL it appends to MERGED-DRC.tsv and writes a KNOWN-DEFECT HOLD to COUNT-DO-NOT-COUNT.tsv, and that is a ledger change. So I swapped my two drivers.
+    - At 03:08 UTC I stopped my own queue PIDs 362673 and 367714 (exact PIDs, SIGTERM; nothing had published yet). I restarted the same units through ~/.local/state/s81colmerge-r2/run_nopub.py on the signed-export machine.
+    - run_nopub.py calls the queue's own named() / run_pending() / run_one(), so staging, ot-run and tools are unchanged; the only difference is pub= a no-op that logs "NOT PUBLISHED (COORD R72 hold)".
+    - Units already launched re-attach through live_run(); none is started twice.
+    - Verdicts stay in epyc10:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/out/drc/<name>/record.json and epyc9:.../mdrc9/out/drc/<name>/record.json.
+    - They can be published later with `MDRC_HOST=.. MDRC_WORK=.. merged_drc_queue.py publish --results <WORK>/out/drc`, once you say so.
+  THE "~120 DEMOTIONS" ARE 19 UNITS (MEASURED, COUNT-CHANGES.tsv rows since 12-14 20:00 with "merged deck / landing check FAIL"):
+    - The 120 rows cover only **19 distinct units**, all S81. They are exactly the 19 DONE FAIL units of MDRC-COLUMN-FIRSTRUN-1214, with no extras and none missing.
+    - The tally flapped yes/no between 12-14 20:00 and 12-15 10:59: up to 15 demotion rows per unit (col_h10_r0_p1 cl574cc59d pv3d0d4d97 and pvb095fa2f 15 each; col_h9_r0_p2 cl9f71e63d x3 11-12 each). It has been stable since 11:00. This is the PCCLK-CHECK / COLUMN-DECK race flagged in COUNT-SWING-ATTRIBUTION-1215 §5.
+    - All 19 are stage1=no now. Their current tally blocker text reads COLUMN-FLAT-BUILD (12) or COLUMN-FAMILY-HOLD (7).
+    - So the most the E/D split can move the headline is **+19**, not ~120, plus whatever the 35 pending runs add.
+    - The per-unit E/D table (unit, record sha, marker class, E/D) comes from the classification pass now reading the 19 runs' compare_windows/landing records. It will be posted here.
