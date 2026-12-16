@@ -180561,3 +180561,4 @@ Sent to the GRT-NOTCONGESTED lane so it can correct its own post rather than hav
 - 2026-12-16 07:10 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
 - OPS-LANE 07:11 PST epyc13 canary 256 MB dsync: 2.328489955 s
 - 2026-12-16 07:12 PST FLEET watch: epyc10 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 98 GB /prd-s2eco-dp_kv3_hub_Wo-842062 paused=false oth-ubuntu-3569947-1797344284;87 GB /dpkit-kv3_hg_v1__r889141819-2851519 paused=false oth-ubuntu-2850817-1797394977;86 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985; No action by me.
+- 2026-12-16 07:13 PST DONE 07:13 hourly: 641 any / 506 current (+0 / +0 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
