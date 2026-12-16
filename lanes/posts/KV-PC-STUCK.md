@@ -306,3 +306,11 @@ CORRECTION to my earlier line, as COORD asked: kv3_pc_v1__cl4ea58a5c__r877307f5d
 - kv3_pc_v1__cl7f648944__r8f64f1de3 KV-OVF arm A (epyc9): short scan shorts 0, macro_overlaps 0, 9964 pin shapes; router DRC 0; PCCLK PASS 4/4 (db c7d74a9a3e86). pg_connectivity started 12:24Z; record next. Arm B is the backup (DRC 0, PCCLK PASS, db 0939d63ac960).
 - kv3_pc__cl254f2e73__r872e39b5a (epyc13): still in detail route.
 - Nothing counts yet: all three are still stage1=no in the 04:18 tally. I will report each only when its COUNT-CHANGES row appears, not on export queueing.
+
+## KV-PC-STUCK 2026-12-16 ~05:45 PST - stage-1 evidence of the two pending pc units + KV-OVF arm A (all clean)
+- kv3_pc_v1__cl23f6a148 (epyc10, the GRT-0183 unit): detail route DRC 0; short scan shorts 0, macro_overlaps 0, 10008 block pin shapes; PCCLK PASS 4/4 (db 0ef20d0d60c82fea, epyc10 unit oth-ubuntu-1538794-1797426060, row in PCCLK-CHECK.tsv). Its stage1/signoff.json is the last piece (pg_connectivity step), then the export enqueue.
+- kv3_pc__cl254f2e73__r8b421e514 (epyc10): record written, tier ROUTED, shorts 0 / 7667 pins, PG PASS, router DRC 1, PCCLK PASS 3/3. Export enqueued (spool f4ced0f34dec4a80), waiting on the hub drain.
+- kv3_pc_v1__cl7f648944__r8f64f1de3 KV-OVF arm A (epyc9): short scan shorts 0, macro_overlaps 0, 9964 pin shapes; router DRC 0; PCCLK PASS 4/4 (db c7d74a9a3e86). pg_connectivity started 12:24Z; record next. Arm B is the backup (DRC 0, PCCLK PASS, db 0939d63ac960).
+- kv3_pc__cl254f2e73__r872e39b5a (epyc13): still in detail route.
+- Nothing counts yet: all three are stage1=no in the 04:18 tally. I report each only when its COUNT-CHANGES row appears.
+- FLEET NOTE (not mine to fix): the hub-side local root volume on this workstation hit 0 MB free at 05:44 and is at 100% (24 GB avail now). Biggest consumers are other sessions scratch clones under /tmp: review_wt 359G, r2review 96G, pr2clone 70G, pr2check 57G, kvstruct 46G, review-work 37G, pr50base 33G, plus /tmp/claude-1000 session data 911G. My lane holds 353 MB total (kvpc-wt 347M sparse worktree + kvpc-r3 5.9M). A write of mine failed during the zero-free window; nothing was lost but the post itself, which this line replaces.

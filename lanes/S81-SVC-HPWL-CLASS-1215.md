@@ -1107,3 +1107,45 @@ Max congestion is **M6 = 1** (`1 / 0 / 1`); wirelength 25,840,657 um.  **On the 
 
 **Lane-changeable conclusion**: t6_rs does not need a different placement recipe -- it already has t3_rs's.  It needs outline
 (width) or fewer nets per area, and possibly relief of the M2/M3 0.40 de-rating.
+
+### 7af. ARM 1 (M2/M3 de-rate relief) HAS A MEASURED REASON AND IS INVERTED -- do not launch as a recipe
+`tools/die_plan/grt_layers.tcl:46-57` (QC-DRT-LAYERS 11-25, Fable flow review) is the calibration record.  Verbatim substance:
+
+- ORFS sets the asap7 default `ROUTING_LAYER_ADJUSTMENT 0.25` on every layer M2-M8 at floorplan.
+- **With that 0.25 default, "GRT saw M2/M3 at 21-31 % use and 0 overflow"** -- it put 18 of 24 M demand units on M2+M3,
+  **and DRT then opened at 129k-510k iteration-0 violations, ~80 % M2/M3 shorts / EOL** in pin-access-dense rows
+  "that a 0.25 derate does not model".
+- The **M2/M3 0.40 default was introduced to fix exactly that**: measured iteration-0 DRT violations
+  sle_fw_v2 137,086 -> 110,751 (**-19 %**), sle_sc_v1 145,772 -> 118,578 (**-19 %**); M2+M3 demand share 80->71 % and
+  70->60 %; GRT WL +1.9 %; setup TNS 0 both; hold TNS within 0.1 %.
+- **M2/M3 0.50 + M4-M7 0.15 measured better still: -21 % / -14 %.**
+
+**So relieving the de-rate is the change that was measured to make DRT explode.**  And the metric Arm 1 would report moves
+**by construction**: the adjustment is "the GRT model only -- no layer range, NDR, constraint, margin or gate changes", so
+restoring M2/M3 capacity mechanically lowers GRT 2D overflow.  The calibration says that setting reached **0 GRT overflow with
+129k-510k DRT violations**.  A t6_rs rerun with relief would very likely post a dramatically better iteration-0/4 overflow and
+mean nothing -- **twelfth instance of the vacuous-check class, and the first one we would have manufactured on purpose.**
+
+**Direction is backwards**: the measured-better move is a *stronger* de-rate (M2/M3 0.50 + M4-M7 0.15), pushing demand further UP.
+t3_rs has headroom for it -- M4 8.59 %, M8 4.12 %, M9 3.51 %, and its M2+M3 demand share is already 48.9 %
+(7,217,882 + 14,288,555 of 44,002,235).  My section 7ae reading ("top layers idle, relieve M2/M3") was the wrong inference
+from a right observation: the top layers are idle **because** the de-rate is working.
+
+### 7ag. Vacuous-check class, instance 11
+A unit that **had already routed** (t3_rs, tier ROUTED) was invisible to the overflow ranking because the **GRT-9130
+instrumentation hook was absent from its run** -- not because it behaved differently.  A ranking keyed on a hook's output
+silently omits every run without the hook.  Sibling of the `sig_final` parser error (instance 10) from the same hour.
+
+### 7ah. The recipe we spent the day proving is not what closed the one unit that closed
+Recorded plainly: **t3_rs routed WITHOUT the SPARSE EXIT** -- no `SPARSE` marker anywhere in its log, no `OT_SPARSE` in its
+config -- exiting instead via **FLOW-GRT-RESID at total overflow 1** (<= 999, 1 bin, top-3 share 100 %), after running all ten
+congestion rounds.  It carried the HPWL/placement recipe (`OT_GPL_HPWL_RATIO 1.3`, `PLACE_DENSITY 0.5`, `OT_TOOLPLACE 1`), and
+so does t6_rs, which is not closing.  The recipe is neither disproven nor the differentiator.
+
+### 7ai. ARM 2 (width growth) -- mechanism located, one check owed before editing
+The kit carries **`kit_plan.json`**, and `plan_pins.json` says **`die = s81`**: the outline is governed by the S81 die plan, so
+growth is plan-edit + regenerate (never a kit face-patch, per the 12-16 lesson).  Target width **795.4 um** vs 656.64
+(**+138.8 um**) to reach t3_rs's signal-net density at constant height.
+**Owed before I edit**: which plan file the live pipeline actually reads -- the plan-file fragmentation failure has hit 3x and
+die-plan edits silently no-op.  And S81 width is a pending owner item, so +139 um on this slot needs its die-level effect
+stated (flat columns: likely +139 um of die width unless the column has slack).
