@@ -6648,3 +6648,4 @@
 - 2026-12-16 01:30 PST FLEET epyc8 disk 01:30 PST: 100% used, 61 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 01:30 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 59 GB, load 375.95 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-16 01:38 PST FLEET watch: epyc10 MemAvailable 7.6% (line 10%, level 1). Top 3 by memory: 73 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985;68 GB /dpkit-kv3_hg_v3-3884137 paused=false oth-ubuntu-3883674-1797397249;68 GB /dpkit-kv3_hg_v1__r889141819-2851519 paused=false oth-ubuntu-2850817-1797394977; No action by me.
+- 2026-12-16 01:40 PST FLEET epyc8 disk 01:40 PST: 100% used, 58 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
