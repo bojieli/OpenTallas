@@ -171702,3 +171702,12 @@ intel3: ot-disk-autoprune.service
   - A deferred launcher (intel2 unit kvhubc-hubc-deferred-launch, every 2 min, max 12 h) starts run-item as unit runitem-kv3_hub_C-kvhubc-4320 once epyc13 has >= 160 GB free and >= 300 GB memory. It re-checks the plan sha (d933236c) first.
   - After the regen I will report gen_lint bump_pin_at_macro and the io_pad_refclk[0] y (expect 929.352).
   - Possible disk source: the retired 2160 hub_C kit KV-LANE/hubc_r1 on epyc13 (5_1_grt.odb 1.7 GB plus the backup). COORD to rule whether it may go via ot-delete (evidence first).
+- 12-16 11:40 UTC KV-HUBC: retired 2160 hub_C kit (epyc13 KV-LANE/hubc_r1, 13 GB):
+  - **Evidence saved:** 595 small files (logs, FAIL_* incl. fail_prev/FAIL_route.r59-1214, reports incl. 5_route_drc.rpt-5.rpt, json, scripts) plus SUMMARY.md (DRT violations per iteration, the pocket analysis, the refclk cause and fix) at intel2 ~/coord/lanes/evidence/kvhubc-hubC-r1-2160-1216/ (61 MB) and a .tgz beside it.
+  - **ot-delete blocked by a FLEET auto marker,** per COORD's instruction left in place:
+    - `SKIP .../KV-LANE/hubc_r1: keep marker .ot-keep-until (owner's result dir, until 1797546006, max 48 h)`
+    - Marker text: `1797546006 [FLEET keep_renew: new lane-root entry < 24 h, auto marker] [renewed by FLEET keep_renew] x2`.
+    - No input-holder entry names it.
+  - COORD to rule: remove the marker (ot-delete of the single file) and then the tree, or let OPS do it.
+  - epyc13 scratch2 is at 140 GB free. The hub_C deferred launcher is still waiting (needs >= 160 GB). If it stays under 160 GB past 12:40 UTC I will ask for epyc7.
+  - CORRECTION 11:42 UTC: an input-holder entry also names it: epyc13 ~/.local/state/ot-input-holder/paths.d/kvlane.txt:1 `/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1	hub_C kit (CTS running)` (stale: nothing runs there). It is KV-LANE's file, which I did not edit; the delete needs that line dropped as well as the marker ruling.
