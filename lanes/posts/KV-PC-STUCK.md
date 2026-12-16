@@ -93,3 +93,12 @@ ACTION:
 - New test test_a_die_clock_spot_on_an_interior_pin_fails_loudly_and_a_relay_over_an_m7_pin_does_not. It fails with the check disabled. die_bays 50/50 pass.
 - PR body updated.
 - Live kits are unaffected: cl23f6a148 and r8b421e514 have no DIE_BAYS_SPOTS/EXTRA in config.mk (relay_input_rows=0); bays=341 in both. r8b4 PDN: PIN_KEEPOUT 831 shapes.
+
+## KV-PC-STUCK 2026-12-15 ~21:30 PST - PR #20 review r3 fixed, commit 285b1346bf3
+- The spot-on-pin failure now excludes the kit's own die spine tap pins. Names come from io.tcl lines '# interior: die spine tap' (clock taps, core taps, reset IN tap, edge clocks); without io.tcl the fallback names are clk / clk_t<N>. Tap pins stay bay obstacles.
+- Intended landing, EXTRACTED: on hd_tile, 18 of the 21 clk_t*/clk spot hits are positions in die_spots/s81_head/hd_tile.moves.tsv that DIE-ASSEMBLY re-sited TO (list "re-sited off PG M3+, taps, macros and landing rects", die plan 24ed59fea755). None was re-sited away from a tap pin.
+- Six-kit re-run (the reviewer's harness, each kit's own io.tcl fetched from epyc9 HEAD-FIX; /tmp/kvpc-r3/run.log): hd_host_e, hd_mesh_e, hd_spn_eshim_rx, hd_turn_a and hd_turn_b PASS (rc 0). hd_tile FAILS only on pin:strap_row0[16] (561.870 4.320 563.490 4.590), a genuine signal pin. The result is the same with and without io.tcl.
+- die_clock rows equal the list minus landing skips, as on main.
+- Tests: die_bays 54/54. New test test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing (4 cases) fails when io.tcl tap names are ignored.
+- PR body updated.
+- Open item for DIE-ASSEMBLY: hd_tile die clock spot at (561.870, 4.320) lies on the interior ID strap pin strap_row0[16]. A new hd_tile kit with PR #20 fails loudly until that spot is re-sited or the pin moved. Main reserves it silently over the pin.

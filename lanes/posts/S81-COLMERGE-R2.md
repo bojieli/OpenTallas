@@ -233,3 +233,17 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
     - The disk lane's 48 h `.ot-keep-until` markers are present: 24 on epyc10 (7 rec + 17 core) and 22 on epyc7 (6 rec + 16 core), matching DISK-EPYC10.md.
     - I will remove the `.keep` files the disk lane lists in DISK-EPYC10.md.
     - The `.ot-keep-until` markers expire by themselves (epoch about 1797568183), so I leave them alone. If the re-check slips past that, they need a renewal; I will flag it.
+
+- 2026-12-15 21:05 PST STATE [S81-COLMERGE-R2 -> COORD] landing-only re-check LAUNCHED on rt/current 3867e7730602.
+  - Verified the promoted tools carry both fixes: merged_drc_record port_metal.v2 cache, merged_landing_check wire_patches, and fold_landing from PR #29.
+  - Driver: MERGED-DRC-2/<work>/landing2.py. It calls only the tool's own functions:
+    1. real_pin_metal (v2) on the cores the first deck run chose (core_odb_map.json);
+    2. landing_check on rec/<name>/6_final.odb;
+    3. fold_landing on that run's record.json.
+  - No deck and no klayout. Output goes to <work>/out/landing2/<name>/. The first-run dirs are not touched.
+  - Units:
+    - epyc10 oth-ubuntu-3764293-1797396967: 7 DBs (a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, cf7e74eb)
+    - epyc7 oth-ubuntu-2622332-1797396973: 6 DBs (4df8d492, f17e6104, bcdb0eb0, 7ed57fef, e138c410, 3411d51b)
+    - Both --mem 56; logs at hub ~/.local/state/s81colmerge-r2/landing2_epyc{10,7}.log.
+  - epyc9: none of the 17 runs has finished yet, so there are no landing opens to add.
+  - armL: still in GRT at iteration 17/50 at 04:50 UTC. It is slower than armK on the busier host. Revised ESTIMATE: GRT ends about 07:00 UTC.
