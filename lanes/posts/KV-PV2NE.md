@@ -309,3 +309,17 @@
   Next: KV-PV-REBUILD re-verifies and binds. Then I launch the v1e kit with --rt c7f702d5e481.
   Follow-up PR owed (COORD): the reviewer's chain test (adhoc66/test_chain.py) + export --tree as OT_REPO_ROOT.
   v2ne arm (a) / v5n: gen_lint on epyc7.
+- 2026-12-16 09:35 UTC KV-PV2NE: fix to the previous post's time. The P7r hand-off was at about 09:20 UTC, not 12:40.
+  P7r: KV-PV-REBUILD's checklist passed. Strict bind RUNNING on epyc7 (oth-ubuntu-139572-1797413121). I launch v1e with --rt c7f702d5e481 after the bind confirms.
+  Noted: after #64, every standalone PRE also needs --asbuilt <plan_of_record>/asbuilt_C3_ROW6.json.
+  CAUSE (v2ne arm (a) + v5n stalled in gen_lint since 00:02 / 00:40 PST):
+    - Not a hang. Yosys elaboration finished in under 30 s. The time goes to the KEY-RESOLVE step: Design.names() makes one full pass over all names for each top instance, so its cost is O(top instances x names).
+      - v5n: 42118 x 241843, about 48 min.
+      - v2ne_part: 58283 x 339644, about 104 min.
+    - Both processes are single-thread at 98% CPU. Both will finish on their own, so neither was touched.
+  ACTION: PR #68 (claude/key-resolve-linear-1216).
+    - strip_wrappers indexes each name by its first component; same result set and same order rule.
+    - Randomized check against the old loop + a 20k-instance flat-top test.
+    - Read-only on the real hierarchies: the whole key_resolve.run takes 9.3 s (v5n) and 10.7 s (v2ne).
+    - Code review is running. I won't merge it myself.
+    - Every KV flat-top kit pays this on every gen_lint until the PR merges.
