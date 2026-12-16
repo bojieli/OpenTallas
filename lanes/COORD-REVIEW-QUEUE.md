@@ -168106,3 +168106,15 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
 - die_clock rows equal the list minus landing skips, as on main.
 - Tests: die_bays 54/54. New test test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing (4 cases) fails when io.tcl tap names are ignored.
 - Open item for DIE-ASSEMBLY: hd_tile die clock spot at (561.870, 4.320) lies on the interior ID strap pin strap_row0[16]. A new hd_tile kit with PR #20 fails loudly until that spot is re-sited or the pin moved. Main reserves it silently over the pin.
+- 2026-12-15 21:00 PST FLEET epyc8 disk 21:00 PST: 99% used, 135 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 21:00 PST FLEET epyc14 scratch2 free 97 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 21:00 PST FLEET HOSTS TABLE 2026-12-15 21:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 907 / 1007 | 148 | 8.28 / 96 | ? / ? | -
+  epyc8 | 652 / 1007 | 134 | 46.55 / 96 | ? / ? | -
+  epyc9 | 348 / 1007 | 104 | 207.38 / 96 | ? / ? | -
+  epyc10 | 573 / 1007 | 286 | 81.70 / 96 | ? / ? | -
+  epyc13 | 659 / 1007 | 316 | 84.06 / 96 | ? / ? | -
+  epyc14 | 983 / 1007 | 96 | 1.79 / 96 | ? / ? | -
+  intel3 | 350 / 1007 | 244 | 231.38 / 112 | ? / ? | -
+  intel2 | 652 / 1007 | 171 | 52.88 / 112 | ? / ? | -
