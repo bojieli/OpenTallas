@@ -76,17 +76,45 @@ def _subdirs(base):
     except OSError: return []
     return [os.path.join(base, n) for n in names if os.path.isdir(os.path.join(base, n)) and not os.path.islink(os.path.join(base, n))]
 
+def held_by_process(d):
+    """True when a process has d (or a path below it) as its cwd or on its command line, or when that cannot be told (no /proc, nothing readable)"""
+    try: pids = [x for x in os.listdir("/proc") if x.isdigit()]
+    except OSError: return True
+    seen = 0
+    for pid in pids:
+        try:
+            cwd = os.readlink("/proc/%s/cwd" % pid)
+            seen += 1
+            if cwd == d or cwd.startswith(d + "/"): return True
+            if d in open("/proc/%s/cmdline" % pid, "rb").read().decode("utf-8", "replace"): return True
+        except OSError: pass
+    return seen == 0
+
+def undecided_live(d):
+    """an undecided run (no PASS / FAIL / ERROR verdict) is live while a process holds it or a file in it was written in the last RECENT_H hours;
+    a scan that cannot tell (None) reads as live (fail closed)"""
+    return held_by_process(d) or recently_written(d) is not False
+
 def mdrc_evidence(root):
-    """-> {dir: kind} of every dir under a queue root that keeps an explicit marker: rec/, PASS runs, runs without a final FAIL / ERROR verdict"""
+    """-> {dir: kind} of every dir under a queue root that keeps an explicit marker: every rec/ at any depth, PASS runs, and live undecided runs.
+    A stale undecided run is left out (its marker lapses within the 48 h cap)."""
     out = {}
+    for dp, dns, fns in os.walk(root):
+        depth = dp[len(root):].count("/")
+        keep = []
+        for n in dns:
+            p = os.path.join(dp, n)
+            if os.path.islink(p): continue
+            if n == "rec": out[p] = "rec"; continue                  # protected whole; not walked
+            if depth < 5 and n not in ("drc", "mgd"): keep.append(n)      # runs are handled below; their bulk is not walked here
+        dns[:] = keep
     for base in (root, os.path.join(root, "out")):
-        rec = os.path.join(base, "rec")
-        if os.path.isdir(rec) and not os.path.islink(rec): out[rec] = "rec"
         drc = os.path.join(base, "drc")
         if os.path.isdir(drc) and not os.path.islink(drc):
             for r in _subdirs(drc):
                 v = run_verdict(r)
-                if v not in RECLAIMABLE: out[r] = "PASS run" if v == "PASS" else "live or unfinished run"
+                if v == "PASS": out[r] = "PASS run"
+                elif v not in RECLAIMABLE and undecided_live(r): out[r] = "live or undecided run"
     return out
 
 def entry_is_new(d):

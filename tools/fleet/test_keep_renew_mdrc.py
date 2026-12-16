@@ -16,6 +16,7 @@ LAYOUTS = {
     "mdrc9": ("MERGED-DRC", "mdrc9", "drc", "rec"),
 }
 MK = ".ot-keep-until"
+FRESH = ("live", "bad", "pend")                                    # undecided runs written 1 h ago; the others 30 h ago
 
 
 def _tree(root, layout, verdicts):
@@ -27,7 +28,7 @@ def _tree(root, layout, verdicts):
         (d / "mgd").mkdir(parents=True)
         f = d / "mgd" / "big.gds"
         f.write_text("x")
-        _at(f, 30)
+        _at(f, 1 if name in FRESH else 30)
         if v == "garbage":
             (d / "record.json").write_text("{not json")
         elif v:
@@ -112,3 +113,47 @@ def test_removed_marker_does_not_make_an_old_entry_new_again(tmp_path):
     h.write_text("x")
     _at(h, 2)
     assert _run(tmp_path, "--apply")["added"] == 1
+
+
+def _stale_marker(path, text="merged-DRC evidence (keep_renew, live or undecided run)"):
+    path.write_text("%d %s\n" % (NOW - 3600, text))
+
+
+def test_undecided_run_renewed_only_while_live(tmp_path):
+    base, rec, runs = _tree(tmp_path, "epyc7", {"stale": None, "fresh": None})
+    # "stale" is not in FRESH: its file is 30 h old, no record.json
+    runs["fresh"] = runs["fresh"]
+    for n in ("stale", "fresh"):
+        _stale_marker(runs[n] / MK)
+    f = runs["fresh"] / "mgd" / "big.gds"
+    _at(f, 1)
+    before = (runs["stale"] / MK).read_text()
+    _run(tmp_path, "--apply")
+    assert int((runs["fresh"] / MK).read_text().split()[0]) > NOW + 46 * 3600     # written 1 h ago: renewed
+    assert (runs["stale"] / MK).read_text() == before                              # idle 30 h, no holder: left to lapse
+
+
+def test_stale_undecided_run_is_not_given_a_new_marker(tmp_path):
+    base, rec, runs = _tree(tmp_path, "intel3", {"stale": None, "garb": "garbage"})
+    _run(tmp_path, "--apply")
+    assert not (runs["stale"] / MK).exists() and not (runs["garb"] / MK).exists()
+
+
+def test_undeterminable_undecided_run_is_renewed(tmp_path):
+    base, rec, runs = _tree(tmp_path, "intel3", {"stale": "garbage"})
+    _stale_marker(runs["stale"] / MK)
+    _run(tmp_path, "--apply", KEEP_RENEW_WALK_BUDGET_S="0")                          # the scan cannot finish: cannot tell = live
+    assert int((runs["stale"] / MK).read_text().split()[0]) > NOW + 46 * 3600
+
+
+def test_rec_dirs_at_any_depth_are_protected(monkeypatch, tmp_path):
+    claude = tmp_path / "srv" / "scratch2" / "claude"
+    base, rec, runs = _tree(claude, "epyc7", {"f": "FAIL"})
+    deep = base / "from9" / "rec"
+    deep.mkdir(parents=True)
+    (deep / "r.json").write_text("x")
+    _run(claude, "--apply")
+    assert (deep / MK).exists() and (rec / MK).exists()
+    _guard(monkeypatch, tmp_path)
+    assert "keep marker" in (T.refuse(deep / "r.json") or "")
+    assert T.refuse(runs["f"] / "mgd" / "big.gds") is None
