@@ -1490,3 +1490,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-15 13:50 PST HOST-UP intel3 after 7 min
 - 2026-12-15 21:42 PST HOST-DOWN epyc10 since 12-16 05:41 UTC: Connection to 185.8.107.162 port 22 timed out
 - 2026-12-15 21:42 PST HOST-DOWN epyc10 since 12-16 05:41 UTC: Connection to 185.8.107.162 port 22 timed out
+- 2026-12-15 21:46 PST HOST-UP epyc10 after 5 min
