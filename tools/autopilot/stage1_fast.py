@@ -24,8 +24,9 @@ result.  Three rules keep that from recurring:
   1. every HOOKS entry declares a group from OPTIONAL_GROUPS, so a fix step cannot be added to the table silently;
   2. a hook file that another tool chained a mandatory step into (# STAGE1-MANDATORY <tag>) keeps its whole code;
   3. apply names every FOREIGN GUARD -- a kit script outside SANCTIONED that skips itself under OT_S1 (a guard copied
-     out of this tool into a fix step) -- in the advisory log, in KIT/stage1_fast.json and with exit code 3.
-KIT/stage1_fast.json is the receipt of what did NOT run: guarded, kept (mandatory chained in), foreign_guards.
+     out of this tool into a fix step) -- in the advisory log, in KIT/stage1_fast.jsonl and with exit code 3.
+KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply: guarded, kept (a mandatory step is
+chained into that hook), foreign_guards.
 """
 import argparse
 import json
@@ -38,7 +39,7 @@ from pathlib import Path
 
 BEGIN, END = "# STAGE1-FAST-BEGIN", "# STAGE1-FAST-END"
 FLAG = "stage1_fast.on"
-RECEIPT = "stage1_fast.json"
+RECEIPT = "stage1_fast.jsonl"     # one record per apply; .jsonl so kit_resume's AUTO_SKIP_RE never takes it for a kit input
 DEFERRED = ".s1deferred"
 ON = ('[file exists [file join [file dirname [file normalize [info script]]] ' + FLAG + ']] && '
       '[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""')
@@ -81,17 +82,24 @@ STAGE_DB = {"place": ("3_5_place_dp.odb", "3_place.odb"), "cts": ("4_cts.odb", "
 # clock trunk and its 4_cts.sdc write at the end of tapbal_grt.tcl; clk_rebal_adapt.py puts the TOOL-SINKLAT hunk into
 # subtree_balance.tcl).  A marked file keeps its full code and is named in the receipt.
 MANDATORY_MARK = "STAGE1-MANDATORY"
-# markers the kits generated before the marker protocol carry instead: the column pre-GRT FF hold hook, the arm-D clock
-# trunk (gen_phys.install_htree since 12-04) and the CLK-REBAL rebalance hunk (clk_rebal_adapt.py)
-LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT", "CLK-ARMD-ADOPT"), "subtree_balance.tcl": ("sinklat_*",)}
+# markers a kit generated before the marker protocol carries instead, read only when the file has no mark: the column
+# pre-GRT FF hold hook and the arm-D clock trunk (gen_phys.install_htree has written that comment since 12-04).  Each
+# string must be one NO stock hook contains -- a token the stock file already carries would keep every kit's hook.
+LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT", "CLK-ARMD-ADOPT")}
+# A mandatory step the kit CONFIG turns on, for the hook that carries it: the stock subtree_balance.tcl already handles
+# sinklat_* cells, so only a kit whose config.mk names the sink-latency file is a CLK-REBAL kit whose rebalance is the
+# point of the run (clk_rebal_adapt.py; it also writes the mark, this covers the kits adapted before it did).
+KEEP_FOR_CONFIG = {"subtree_balance.tcl": ("OT_SINKLAT_FILE", "CLK-REBAL sink-latency rebalance (TOOL-SINKLAT)")}
 # Scripts whose own OT_S1 self-skip is sanctioned: the optional hooks (this tool writes them), the repeat PG macro-reach
 # check, and the post-GRT timing repairs / hold adapter that ARE stage 2 under the owner's stage rule and ship with the
 # gate (tools/die_plan/core_*_repair.tcl, tools/grt_nonport_hold.tcl; stage1_resume.gate_core_hooks adds it to old kits).
 SANCTIONED = frozenset(HOOKS) | {"pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl", "grt_nonport_hold.tcl"}
-OT_S1_TEST = re.compile(r"(?<!!)\[info exists ::env\(OT_S1\)\]")   # not the negated form: that script runs ONLY in stage 1
+OT_S1_TEST = re.compile(r"\[info exists ::env\(OT_S1\)\]")
+NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(OT_S1\)\][ \t]*(==[ \t]*0|eq[ \t]*\"?0)")
+IF = re.compile(r"[ \t]*(\}[ \t]*)?(else)?if\b")                            # only an `if` can skip the script
 LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)\b[^;{}]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
 COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before LEAVE
-LEAVE_WINDOW = 8                                                            # lines after the test that may carry the leave
+LEAVE_WINDOW = 8                                                            # lines of the if-block that may carry the leave
 
 
 def done_stages(kit):
@@ -145,10 +153,31 @@ def foreign_guards(kit):
         body = re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
         lines = body.splitlines()
         for i, ln in enumerate(lines):
-            if OT_S1_TEST.search(ln) and any(LEAVE.search(COMMENT.sub("", n)) for n in lines[i:i + LEAVE_WINDOW]):
+            if OT_S1_TEST.search(ln) and not NEGATED.search(ln) and _self_skip(lines, i):
                 out.append("%s: %s" % (f.name, ln.strip()))
                 break
     return out
+
+
+def _self_skip(lines, i):
+    """True when the OT_S1 test on line i is an `if` whose OWN block leaves the script (return / exit).
+
+    Block-scoped on purpose: a script that only reads OT_S1 to pick a mode and happens to return a few lines later is
+    not a self-skip, and must not be reported as a fix that did not run."""
+    first = COMMENT.sub("", lines[i])
+    if not IF.match(first):
+        return False
+    if LEAVE.search(first):                              # one line: if {...} { ...; return }
+        return True
+    depth = first.count("{") - first.count("}")
+    for ln in lines[i + 1:i + LEAVE_WINDOW]:
+        if depth <= 0:
+            return False                                 # the block closed without leaving
+        text = COMMENT.sub("", ln)
+        if LEAVE.search(text):
+            return True
+        depth += text.count("{") - text.count("}")
+    return False
 
 
 def strip_guard(text):
@@ -188,6 +217,16 @@ def keep_balance(kit, mode):
     return any(KEEP_BALANCE_RE.match(n) for n in names)
 
 
+def config_mandatory(kit, name):
+    """-> [reason] when the kit CONFIG turns on a mandatory step that lives in this hook (KEEP_FOR_CONFIG)"""
+    var_reason = KEEP_FOR_CONFIG.get(name)
+    if not var_reason:
+        return []
+    var, reason = var_reason
+    on = re.search(r"(?m)^(?:override\s+)?export\s+%s\s*[:?]?=\s*\S" % re.escape(var), (Path(kit) / "config.mk").read_text())
+    return ["%s (config %s)" % (reason, var)] if on else []
+
+
 def keep_affinity(kit):
     """leaf_affinity stays in stage 1 only when asked for by name, or when rck_am_cohort.tcl (which errors without it) is on"""
     return bool(re.search(r"(?m)^(?:override\s+)?export\s+(OT_LEAF_AFFINITY|OT_S81_RCK_AM_COHORT)\s*[:?]?=\s*1\s*$", (Path(kit) / "config.mk").read_text()))
@@ -211,24 +250,25 @@ def apply(kit, balance="auto", dry=False):
     done, keep, applied, kept = done_stages(kit), keep_balance(kit, balance), [], []
     for name, (until, stub, group) in HOOKS.items():
         f = kit / name
-        if until in done or not f.is_file() or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)):
+        if until in done or not f.is_file():
             continue
         text = f.read_text()
         # a mandatory step chained into this optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81
         # 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass).
-        # The mark is read BEFORE the already-guarded short-circuit: a tool may chain the step in after an earlier
-        # apply guarded the file (the launcher applies at every launch), and that guard then has to come back out.
-        marks = mandatory_steps(name, text)
+        # Read BEFORE every short-circuit below: a tool may chain the step in after an earlier apply guarded the file
+        # (the launcher applies at every launch, and a kit is patched or cp -al copied between launches), and that
+        # guard then has to come back out whatever this run would have done with the file.
+        marks = mandatory_steps(name, text) or config_mandatory(kit, name)
         if name == "tapbal_grt.tcl" and not marks and is_column(kit):
             marks = ["column pre-GRT FF hold hook (SIGN-S81)"]
         if marks:
             if BEGIN in text:
                 if not dry:
                     rewrite(f, strip_guard(text))
-                marks.append("stale guard above it removed")
+                marks.append("stale guard above it removed" if not dry else "stale guard above it, removed on apply")
             kept.append("%s: %s" % (name, "; ".join(marks)))
             continue
-        if BEGIN in text:
+        if (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)) or BEGIN in text:
             continue
         if not dry:
             rewrite(f, guard(name, stub, group) + text)
@@ -268,8 +308,10 @@ def apply(kit, balance="auto", dry=False):
             for g in foreign:
                 fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
                          "its result is the unchanged baseline, not a fix): %s\n" % g)
-        write_new(kit / RECEIPT, json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), balance="kept" if keep else "skipped",
-                                                 guarded=applied, kept=kept, foreign_guards=foreign), indent=1) + "\n")
+        rec = kit / RECEIPT
+        write_new(rec, (rec.read_text() if rec.is_file() else "")      # appended through a temp file: a cp -al source keeps its own
+                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), step=current_step(kit), balance="kept" if keep else "skipped",
+                                    guarded=applied, kept=kept, foreign_guards=foreign)) + "\n")
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
                 applied=applied, kept=kept, foreign_guards=foreign)
 

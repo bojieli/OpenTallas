@@ -8,9 +8,14 @@ import json, os, re, sys
 # tools/autopilot/stage1_fast.py MANDATORY_MARK: a hook file carrying this line keeps its full code in a stage-1 build
 MARK = "# STAGE1-MANDATORY TOOL-SINKLAT: CLK-REBAL sink-latency rebalance (never skipped in stage 1)\n"
 
-def W(p, t):
+def W(p, t, keep_mtime=False):
+    """keep_mtime: the edit adds no executable line (the STAGE1-MANDATORY comment), so the kit's checkpoint must not be
+    invalidated by it -- kit_resume compares the raw sha of a file whose mtime moved past its step."""
+    st = os.stat(p) if keep_mtime and os.path.exists(p) else None
     tmp = p + ".clkrebal.tmp"
     with open(tmp, "w") as fh: fh.write(t)
+    if st is not None:
+        os.chmod(tmp, st.st_mode); os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
     os.replace(tmp, p)
 
 def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
@@ -39,7 +44,7 @@ def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
         lines = kb.splitlines(True)
         at = [n for n, l in enumerate(lines) if 'string match "sinklat_*"' in l][0]
         lines.insert(at, MARK)
-        W(K + "/subtree_balance.tcl", "".join(lines))
+        W(K + "/subtree_balance.tcl", "".join(lines), keep_mtime=True)   # a comment only: the kit's checkpoint stands
     return prev
 
 if __name__ == "__main__":

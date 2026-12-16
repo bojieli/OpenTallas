@@ -81,21 +81,56 @@ def test_a_step_chained_in_after_an_earlier_apply_takes_its_guard_back_off(tmp_p
 
 
 def test_legacy_kits_without_the_marker_are_covered(tmp_path):
-    """kits generated before the marker: the arm-D trunk (12-04 on) and the CLK-REBAL hunk"""
+    """a kit generated before the marker: the arm-D trunk comment gen_phys has written since 12-04"""
     k = _kit(tmp_path, "ot_z__t1")
     (k / "tapbal_grt.tcl").write_text("# CLK-ARMD-ADOPT (plan clock.htree): region trunk\nputs FULL_tapbal_grt\n")
-    (k / "subtree_balance.tcl").write_text('if {[string match "sinklat_*" $n]} {}\nputs FULL_subtree_balance\n')
     r = F.apply(k)
-    assert r["kept"] == ["subtree_balance.tcl: sinklat_*", "tapbal_grt.tcl: CLK-ARMD-ADOPT"]
-    assert "subtree_balance.tcl" not in r["applied"] and "tapbal_grt.tcl" not in r["applied"]
+    assert r["kept"] == ["tapbal_grt.tcl: CLK-ARMD-ADOPT"] and "tapbal_grt.tcl" not in r["applied"]
     assert "tap_balance.tcl" in r["applied"]                               # the unmarked balance hooks still skip
     assert "FULL_tapbal_grt" in (k / "tapbal_grt.tcl").read_text() and F.BEGIN not in (k / "tapbal_grt.tcl").read_text()
 
 
-def test_a_stage_1_only_script_is_not_a_foreign_guard(tmp_path):
-    """the negated test is the opposite of a skip: that script runs ONLY in stage 1"""
+def test_the_stock_balancer_is_still_an_optional_step(tmp_path):
+    """the shipped subtree_balance.tcl handles sinklat_* cells in EVERY kit: that token alone keeps nothing"""
+    k = _kit(tmp_path, "ot_s__t1")
+    stock = Path(__file__).resolve().parents[1] / "die_plan" / "subtree_balance.tcl"
+    assert 'string match "sinklat_*"' in stock.read_text()                 # the premise of this test
+    shutil.copyfile(stock, k / "subtree_balance.tcl")
+    r = F.apply(k)
+    assert "subtree_balance.tcl" in r["applied"] and r["kept"] == []
+    # only a kit whose config turns the rebalance on keeps it (clk_rebal_adapt writes OT_SINKLAT_FILE)
+    k2 = _kit(tmp_path, "ot_s2__t1")
+    shutil.copyfile(stock, k2 / "subtree_balance.tcl")
+    (k2 / "config.mk").write_text("export DESIGN_NAME = ot_s2__t1\nexport OT_SINKLAT_FILE = /work/sink_latency.txt\n")
+    r2 = F.apply(k2)
+    assert r2["kept"] == ["subtree_balance.tcl: CLK-REBAL sink-latency rebalance (TOOL-SINKLAT) (config OT_SINKLAT_FILE)"]
+    assert "subtree_balance.tcl" not in r2["applied"]
+
+
+def test_a_kept_hook_loses_its_stale_guard_whatever_this_run_would_do(tmp_path):
+    """--balance skip guards the balancer, the adapter marks it, and the next launch runs with balance kept"""
+    k = _kit(tmp_path, "col_h9_r3__t1")
+    F.apply(k, balance="skip")
+    f = k / "subtree_balance.tcl"
+    assert F.BEGIN in f.read_text()
+    f.write_text("# STAGE1-MANDATORY TOOL-SINKLAT\n" + f.read_text())
+    kept = lambda **kw: [s for s in F.apply(k, balance="keep", **kw)["kept"] if s.startswith("subtree_balance")]
+    assert kept(dry=True) == ["subtree_balance.tcl: TOOL-SINKLAT; stale guard above it, removed on apply"]
+    assert F.BEGIN in f.read_text()                                        # --dry-run changed nothing
+    assert kept() == ["subtree_balance.tcl: TOOL-SINKLAT; stale guard above it removed"]
+    assert F.BEGIN not in f.read_text() and "FULL_subtree_balance" in f.read_text()
+
+
+def test_reading_ot_s1_is_not_a_foreign_guard(tmp_path):
+    """only a self-SKIP counts: the negated test runs the script ONLY in stage 1, and a mode read is not a skip"""
     k = _kit(tmp_path)
     (k / "s1_only_probe.tcl").write_text('if {![info exists ::env(OT_S1)]} {\n  return\n}\not_probe\n')
+    (k / "s1_only_spaced.tcl").write_text('if {! [info exists ::env(OT_S1)]} {\n  puts x\n  return\n}\not_probe\n')
+    (k / "s1_only_eq.tcl").write_text('if {[info exists ::env(OT_S1)] == 0} {\n  return\n}\not_probe\n')
+    (k / "mode_read.tcl").write_text(     # reads the variable, then leaves a few lines later for its own reasons
+        'set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]\nputs "iters $iters"\not_route $iters\nreturn\n')
+    (k / "mode_proc.tcl").write_text(
+        'proc ot_mode {} {\n  if {[info exists ::env(OT_S1)]} {\n    set m fast\n  } else {\n    set m full\n  }\n  return $m\n}\n')
     assert F.apply(k, dry=True)["foreign_guards"] == []
 
 
@@ -123,6 +158,19 @@ def test_a_fix_step_that_guards_itself_is_named(tmp_path):
     assert "FOREIGN GUARD" in (k / "STAGE1_ADVISORY.log").read_text()
     assert F.apply(_kit(tmp_path, "ot_clean__t1"))["foreign_guards"] == []
     assert F.main(["apply", str(tmp_path / "ot_clean__t1")]) == 0
+
+
+def test_the_receipt_appends_and_is_never_a_kit_input(tmp_path):
+    """kit_resume classifies an unrecognised top-level kit file as a SYNTH input, so a receipt rewritten at every
+    launch would discard the checkpoints of any kit without a .kw_inputs.json record"""
+    assert KR.AUTO_SKIP_RE.search(F.RECEIPT)
+    k = _kit(tmp_path)
+    (k / "subtree_balance.tcl").write_text("# STAGE1-MANDATORY TOOL-SINKLAT\nputs FULL_subtree_balance\n")
+    F.apply(k)
+    F.apply(k)                                                             # the launcher applies at every launch
+    rows = [json.loads(ln) for ln in (k / F.RECEIPT).read_text().splitlines()]
+    assert len(rows) == 2 and rows[0]["guarded"] and not rows[1]["guarded"]
+    assert all(r["kept"] == ["subtree_balance.tcl: TOOL-SINKLAT"] for r in rows)
 
 
 def test_resume_hash_ignores_the_guard(tmp_path):

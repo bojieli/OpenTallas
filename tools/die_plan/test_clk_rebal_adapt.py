@@ -42,8 +42,13 @@ class T(unittest.TestCase):
         A.adapt(self.K, self.g, REF)
         bal = open(self.K + "/subtree_balance.tcl").read().replace(A.MARK, "")       # as a pre-mark kit looks
         open(self.K + "/subtree_balance.tcl", "w").write(bal)
-        self.assertEqual(S1F.mandatory_steps("subtree_balance.tcl", bal), ["sinklat_*"])   # legacy cover only
+        self.assertEqual(S1F.mandatory_steps("subtree_balance.tcl", bal), [])
+        # a pre-mark kit is covered by its config alone (the stock balancer's own sinklat_* lines mark nothing)
+        self.assertEqual(S1F.config_mandatory(self.K, "subtree_balance.tcl"),
+                         ["CLK-REBAL sink-latency rebalance (TOOL-SINKLAT) (config OT_SINKLAT_FILE)"])
+        mtime = os.stat(self.K + "/subtree_balance.tcl").st_mtime_ns
         A.adapt(self.K, self.g, REF)
+        self.assertEqual(os.stat(self.K + "/subtree_balance.tcl").st_mtime_ns, mtime)   # a comment keeps the checkpoint
         again = open(self.K + "/subtree_balance.tcl").read()
         self.assertEqual(again.count(A.MARK), 1)
         self.assertEqual(again.count('string match "sinklat_*"'), bal.count('string match "sinklat_*"'))
