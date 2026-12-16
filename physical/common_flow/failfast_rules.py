@@ -665,6 +665,8 @@ def ovf_line(d, stamp=True):
     hot = "hot=(%.0f,%.0f)-(%.0f,%.0f)um share=%d%%" % (tuple(h["box_um"]) + (h["share_pct"],)) if h else "hot=unlocated"
     cg = d.get("cong") or {}
     if cg.get("class"):
+        if cg.get("total") is not None:
+            hot += " cong_total=%d" % int(cg["total"])      # STALE-CLASSIFIER 12-16: readers check the class against the stop overflow
         hot += " cong_class=%s fix=%s" % (cg["class"], cg.get("fix"))
     return ("OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=%s rule=%s overflow=%d %s; %s; NEXT-ITERATION record %s (OVERFLOW-STOP)%s"
             % (d["type"], d["rule"], d["overflow"], hot, d["why"], NEXT_NAME, time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
@@ -723,7 +725,54 @@ CONG_FIX = {
     "H-STARVED": {"fix": "grow-height", "gen_env": {}, "plan_row": "grow the outline in HEIGHT (y) only"},
     "UNLOCATED": {"fix": "none", "gen_env": {}},
     "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
+    # never given by cong_classify: what a READER of a stop line / NEXT_ITERATION record names a class these rules cannot give (cong_stale)
+    "STALE-CLASSIFIER": {"fix": "reclass", "gen_env": {},
+                         "plan_row": "tools/autopilot/reclass_next_iteration.py KIT (current rules); the kit's failfast_rules.py copy is older than its stops"},
 }
+CONG_LOW_TOTAL = 1000          # below this overflow: NOT-CONGESTED / FLOW-SETTING / LOCAL-DENSITY by detail-route evidence only
+CONG_LOW_ONLY = ("NOT-CONGESTED",)      # a class cong_classify gives only below CONG_LOW_TOTAL whatever else the kit says
+# (FLOW-SETTING is not in it: it also needs DETAILED_ROUTE_END_ITERATION <= 1, a real config defect a reader must keep seeing)
+STOP_CONG_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT [^\n]*?\boverflow=(\d+)\b[^\n]*?(?:\bcong_total=(\d+) )?\bcong_class=([A-Z][A-Z-]+)")
+
+
+def cong_stale(overflow, cls, total=None):
+    """STALE-CLASSIFIER 12-16: -> why a recorded class cannot come from these rules for this stop, or None.
+    cong_classify takes the stop's own overflow as its total.  A kit copy of this file older than 7b1ac74ebf7 (12-08) read the clock-only
+    'Total 0 / 0 / 0' table that ends the log of an ITERATION stop as the total and classed on it: NOT-CONGESTED, or LOCAL-DENSITY when
+    pack_check / DRT said packed, for 20k-140k overflow.  Such copies live on in kits bound to a 12-07 rt snapshot (KIT_RT_BIND) or
+    relaunched by hand without kit_flow_refresh (S81 dsdv_slice / pvso_entry / rs kits, 12-13..12-16).
+    total: the classifier's own total (NEXT_ITERATION.json cong.total, or cong_total= on a stop line from these rules on): a total below
+    CONG_LOW_TOTAL for a stop at or above it is stale whatever the class.  Without it only NOT-CONGESTED can be told apart."""
+    try:
+        ovf = int(overflow)
+    except (TypeError, ValueError):
+        return None
+    if ovf < CONG_LOW_TOTAL:
+        return None
+    try:
+        tot = int(total) if total is not None else None
+    except (TypeError, ValueError):
+        tot = None
+    if tot is not None and tot < CONG_LOW_TOTAL:
+        return "%s classed on total %d for a stop at overflow %d (the kit's failfast_rules.py copy predates 7b1ac74ebf7)" % (cls, tot, ovf)
+    if cls in CONG_LOW_ONLY:
+        return "%s with stop overflow %d: these rules give it only below %d (the kit's failfast_rules.py copy predates 7b1ac74ebf7)" % (
+            cls, ovf, CONG_LOW_TOTAL)
+    return None
+
+
+def cong_record_stale(rec):
+    """a NEXT_ITERATION.json record -> cong_stale of its stop overflow, class and classifier total"""
+    rec = rec or {}
+    return cong_stale(rec.get("overflow"), rec.get("cong_class"), (rec.get("cong") or {}).get("total"))
+
+
+def cong_stale_line(text):
+    """-> (class, why stale or None) of the first stop line in text that carries a class, or (None, None)"""
+    m = STOP_CONG_RE.search(text or "")
+    return (m[3], cong_stale(m[1], m[3], m[2])) if m else (None, None)
+
+
 CONG_AFTER_M9 = {
     "OVER-MACRO": {"fix": "widen-channel", "gen_env": {},
                    "plan_row": "widen channels at the obstructing macro and move the highest-demand crossings toward them"},
@@ -859,10 +908,10 @@ def cong_classify(f):
         return out
 
     end_it = f.get("drt_end_iter")
-    if end_it is not None and end_it <= 1 and total < 1000:
+    if end_it is not None and end_it <= 1 and total < CONG_LOW_TOTAL:
         ev.append("DETAILED_ROUTE_END_ITERATION = %d" % end_it)
         return done("FLOW-SETTING")
-    if total < 1000:
+    if total < CONG_LOW_TOTAL:
         last, iters = f.get("drt_last"), int(f.get("drt_iters") or 0)
         if last is not None and iters:
             ev.append("DRT %d violations after %d iterations" % (last, iters))

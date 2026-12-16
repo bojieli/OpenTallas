@@ -19917,6 +19917,9 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         if _ck:
             sp["cong_fix"] = {"class": _cc, "env": _ck}
             AP.log(f"KIT-WAVE CONG-FIX auto {die}/{r['item']}: previous attempt stopped on overflow class {_cc} -> " + " ".join(f"{k}={sp['gen_env'][k]}" for k in _ck))
+        elif _cc == "STALE-CLASSIFIER":
+            AP.log(f"KIT-WAVE CONG-FIX {die}/{r['item']}: the previous stop was classed by a stale kit copy of failfast_rules.py (class not used): "
+                   "reclass the kit with tools/autopilot/reclass_next_iteration.py and refresh / rebind its failfast_rules.py (--run-bind new)")
         elif _cc:
             AP.log(f"KIT-WAVE CONG-FIX {die}/{r['item']}: overflow class {_cc} has no gen env fix (geometry: plan row / lane; see lanes/NEXT-ITERATION.tsv)")
     if attempt > 1:
@@ -20056,6 +20059,9 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
 CONG_CLASS_RE = re.compile(r"\bcong_class=([A-Z][A-Z-]+)(?:\s+fix=([a-z][a-z0-9-]*))?")
 
 
+_CONG_STALE_WARNED = []
+
+
 def cong_fix_env(rec):
     """Return the last attempt's congestion class and any environment matching its reported fix."""
     m = CONG_CLASS_RE.search(" ".join(str(rec.get(k) or "") for k in ("q_reason", "reason"))) if isinstance(rec, dict) else None
@@ -20066,11 +20072,27 @@ def cong_fix_env(rec):
         if cf not in sys.path:
             sys.path.insert(0, cf)
         import failfast_rules
+        if not hasattr(failfast_rules, "cong_stale_line"):
+            if not _CONG_STALE_WARNED:
+                _CONG_STALE_WARNED.append(1)
+                import autopilot as AP
+                AP.log("KIT-WAVE STALE-CLASSIFIER guard OFF: %s has no cong_stale_line; stale kit classes pass as classes" % failfast_rules.__file__)
+        else:
+            scls, stale = failfast_rules.cong_stale_line(" ".join(str(rec.get(k) or "") for k in ("q_reason", "reason")))
+            if stale and scls == m[1]:
+                return "STALE-CLASSIFIER", {}      # STALE-CLASSIFIER 12-16: a stale kit classifier's class is not a class
         fix = failfast_rules.CONG_FIX.get(m[1]) or {}
         if m[2] is not None and m[2] != fix.get("fix"):
             return m[1], {}
         return m[1], dict(fix.get("gen_env") or {})
-    except Exception:      # noqa: BLE001  (an unreadable table never blocks a launch)
+    except Exception as e:      # noqa: BLE001  (an unreadable table never blocks a launch)
+        if not _CONG_STALE_WARNED:
+            _CONG_STALE_WARNED.append(1)
+            try:
+                import autopilot as AP
+                AP.log("KIT-WAVE STALE-CLASSIFIER guard OFF: failfast_rules not loadable (%r); stale kit classes pass as classes" % (e,))
+            except Exception:      # noqa: BLE001
+                pass
         return m[1], {}
 
 
