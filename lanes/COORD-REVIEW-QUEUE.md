@@ -178743,3 +178743,4 @@ of 47 on t6) and outline (t4: 1442.88 -> the counter's 1494.72).  An arm read ag
 variables, and after t6 there is no effect size that survives that.
 SIDE BENEFIT, recorded rather than hidden: regenerating t4 CURES its OUTLINE MISMATCH -- the kit now routing is 1442.88
 wide against the counter's 1494.72, and a plan-of-record regeneration comes out at 1494.72.
+- 2026-12-16 06:42 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
