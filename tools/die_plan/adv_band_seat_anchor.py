@@ -31,6 +31,14 @@ strip.  A check that demanded `rect == footprint` would flag the 65 sound abutti
 that demanded abutment would flag the 170 sound exact ones.  Same size and within ABUT_TOL_UM of
 touching accepts both, because an exact record overlaps its footprint and so has gap 0.
 
+DRIFT AND REACH ARE INDEPENDENT CLASSES AND THIS CHECK COUNTS ONLY DRIFT.  A band can name a site
+60 um from its own macro and still land well inside the clock's reach, and a band 1,200 um out of
+reach can have its rect and macro in perfect agreement.  Measured both ways: of the five drifted PV
+records in P9's rebuild set, four sit at gaps of 27-60 um on bands comfortably in reach, while the
+13 hg bands that ARE over reach with a sound record are the ones whose macro and rect agree
+exactly.  So never add this check's count to an over-reach count: they are different defects with
+different repairs, and a reader given one number will take them for one defect.
+
 Note the abutment is EMERGENT, not written: `hard_ring_seat.py:439` is the only place a band ever
 gets its `hard_core` field, and `hard_ring_seat.seat()` places the MACRO at "least shift from the
 band centre on the lattice", leaving `rect_um` untouched.  No function writes a band beside a
