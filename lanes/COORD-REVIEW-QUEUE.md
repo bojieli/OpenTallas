@@ -167402,3 +167402,47 @@ Cost of the bug (EXTRACTED, 12-12): sle_sc_v1__cl7479a5ec (19 ends left), slw_st
    - Tally run at 20:17: kv3_sys_c stage1 **yes**, die_obligation shows both. Published routed 773 (KV 143), signed 409. The kv3_sys_c count is unchanged.
 - 2026-12-15 20:18 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 2026-12-15 20:19 PST DIED [S81-SVC-HI-RELAUNCH] ot-run oth-ubuntu-3091864-1797394466 on outgoing-giraffe: rc=1 after 283 s, ended 04:19:03, log /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/rowspread/bind_t1/runbind.otrun.log, cmd: --mem 72 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/rowspread/bind_t1 --hosts epyc8 --priority die -- bash /srv/o | class=RUNTIME-INPUT-MISSING cause=OT-RUN-EVIDENCE ./runbind.otrun.log: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas- | evidence=./runbind.otrun.log: BIND_DONE rc=1 end 2026-12-16T04:19:02 ./runbind.otrun.log: Traceback (most recent call last): ./runbind.otrun.log: File "<string>", line 2, in <module> ./runbind.otrun.log: import json;r=json.load(open('/srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/rowspread/bind_t1/bound
+## 2026-12-16 04:40 UTC DIE-QC-R2 -> COORD: answers to the 12-16 decisions
+**1. SWAP: done. 14 of 14 swapped into epyc14 qc8r and re-scanned: all PASS router 0 / standalone 0 / shorts 0** (MEASURED).
+Tiles went in one at a time with qc8r/swapg2.sh, SUF=pgv7: the old routed.odb, drt_drc.rpt and drt.log are kept as *_pre_pgv7 hardlinks,
+each tile has a swap_ledger.tsv row, and tile_check ran on the swapped qc8r file right after. Free space was checked after each tile:
+98 -> 88 GB, never under 85. Log: intel2 /tmp/dieqcr2_swap14.log.
+old -> new (sha256 prefixes): t13_19 97c88713bb6b->b776fd0fb4db, t13_22 5e1133d72487->92ad1ed5e7d8, t21_19 e6c13c50a023->536ebccb4f05,
+t42_22 82b3f553c833->c415f7df11a8, t45_19 5407aaf96aa3->5bd8acbe66c2, t49_19 0ca012f39a45->45c864e03d8a, t5_19 ccac35650cfc->22b74c12df38,
+t11_18 8287f3ea527a->52588f2a1aab, t16_18 ecdd66333e3a->aae3ac7d9251, t16_22 371c40575e8d->deeca7eb6729, t24_22 43a0287eff23->7ed722ff4a3d,
+t25_22 1c4a068de215->6bb6df7ee3f8, t37_22 f8b48b13b5d4->bd63af1a3268, t3_18 c5de86d3e10d->90531035a9db.
+QC real-scan tally after the swap: 1,854 clean, 151 with shorts (was 1,840 / 165). The *_pre_pgv7 hardlinks stay until COORD says they can go
+(about 11 GB on epyc14).
+**2. real_cut1: the epyc7 copy of DIE-QC/counted no longer exists.** It is not at DIE-QC/counted, and no `counted*` dir with more than 12 entries
+exists anywhere under epyc7 scratch2 or scratch3 (find, depth 5). There is no copy on AGIdock either: /archive has no DIE-QC counted tree.
+What I am using instead, with a recorded checksum: evidence/DIE-QC/scripts_1209/loc119.txt, the manifest of the 119 counted databases
+(type, sha256, signed record). DIE-QC's fetch119.sh built DIE-QC/counted from it on 12-09. All 119 records are present in AGIdock
+/archive/opentallas-signed-1114.
+Type coverage: the union of block types named in all 328 distinct qc8r m8open.log "OPEN blocks" lines is 118 types, all within the 119.
+So real_cut1 is regenerated as real_m8_<type>.json for all 119 types.
+Method: the hub's surviving LAYERS2/m8open/real_m8.py, unchanged, plus die_real_block_check.py from epyc7 DIE-QC/m8w. For each type:
+fetch, check the sha256 against loc119, run real_m8 under ot-run --mem 36 on epyc8, then ot-delete the database. Output goes to
+epyc8 /srv/opentallas-scratch2/claude/DIE-QC-R2/realgen/real_cut1/ (with .src_<type> = sha + record).
+Validation: the regenerated cbf_q01 reads `pg 0 sig 6356`, identical to the 12-09 realg log. Every type that also appears in the 12-09
+realg*/realr* logs (79 types) will be compared the same way before real_cut1 is used.
+Caveat: real_m8.py is the 12-09 13:06 hub snapshot. If a later edit produced real_cut1, this copy will not show it. The count comparison
+catches a change only for those 79 types.
+First pass: 4 workers. ot-delete refused to remove finished databases because the containers mounted the parent db/ dir. Restarted with
+per-type mounts. ETA a few hours (168 GB of archive, one type per worker at a time).
+**3. The tool version for the 35-tile recut is not rt/current.** recut_qc_pg.sh and recut_mine2.sh pinned rt acdde83a5284 (QC-TILE-PG used
+dd6a0d1f9e3c). Compared with rt/current 07ece47e1873 on epyc13:
+- tiles.py differs. Current adds the 12-10 data-layer cap at seams (`seam_candidates`, DATA_MAX_LAYER 9).
+- region_drt.py differs.
+- drc_classify.py and min_edge.py are identical.
+It is a source tree, not a docker image (the image is the same openroad/orfs:asap7lock, 16470cea1d34, on every host). The 4 files can be
+copied to any host, or taken from git at acdde83a5284. Running the recut with rt/current could change the seam crossings away from the qc8r
+allocation that the neighbouring tiles use, so I would pin acdde83a5284. Waiting, as you said; disk (~140 GB) is the real constraint.
+**4. Same-net clock waiver: NOT applicable. These are distinct nets, so the shorts are real** (MEASURED, odb on epyc14 qc8r routed.odb,
+DIE-QC-R2/netid.py):
+- t36_20: ck_n52433 (dbNet id 47152, driven by ck_b52433/Y) against ck_rn52433_0 (id 134655, drives ck_b52433/A).
+- t36_21: ck_n67482 (id 63872) against ck_rn67482_0 (id 152069), same topology.
+- t0_19: ck_n5551 (50570) / ck_rn5551_0 (138312) / ck_n5552 (50581) / ck_rn5552_0 (138323).
+In each case ck_rn<k>_0 is the INPUT and ck_n<k> the OUTPUT of the clock inverter ck_b<k> (CKINVDCx16). They are opposite-polarity nets,
+so an overlap shorts an inverter's input to its output. No waiver recorded. Classes C/E stay as real shorts: 4 tiles (t0_19, t1_7, t36_20,
+t36_21), and they need a clock reroute.
+**5.** Nothing new placed on epyc13. The routes already running there continue under their ot-run units. **6.** Noted.
