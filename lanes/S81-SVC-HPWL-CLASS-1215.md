@@ -833,3 +833,16 @@ will show whether fewer cells shortens it.
   - G: `detailed_placement -max_displacement "1512 2947"` (non-diamond). DPL-0005 prints for both modes; G's proof is the absence
     of DPL-1101.
 - **t7** (arm B): 402,230 buffers.
+
+### 7t. PR #79 (per-type recipe) open, not merged; arm D legalised
+- **PR #79**: https://github.com/bojieli/OpenTallas/pull/79, branch claude/svc-lo-sparse-exit-default-1216, commits a5574b1329e + 56b632580e0.
+  - SVC-LO class default: OT_GPL_SPARSE_UTIL 0.10 + OT_GPL_SPARSE_OVERFLOW 0.25, timing-driven kept.
+  - OT_GEN_SLEW_MARGIN: opt-in knob; env_effect checks that it reaches SLEW_MARGIN, 0 included.
+  - face_flops: truthful sparse print; OT_GPL_RECIPE APPLIED / NOT APPLIED.
+  - Flips record and kit_flags registration.
+  - Code review (high): findings fixed. No new test failures: the 104 failing tests in the related files fail identically on main.
+  - COORD decisions open: the AGENTS.md opt-in rule vs the class default; no TOOL-AB verdict.
+  - The sparse worktree is removed.
+- **Arm D legalised** (220,255 buffers): diamond DPL 7,264 s, average displacement 1.9 um, max 114.9 um, then CTS.
+  - Arm A by comparison: ~533k buffers, 7,786 s. Under 60 % fewer cells give only 7 % less DPL time.
+  - Arm B (358k buffers): 4 h 52 min in DPL at 101 % CPU, cause unknown.
