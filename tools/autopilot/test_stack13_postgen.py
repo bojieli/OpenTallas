@@ -433,14 +433,65 @@ def test_auto_receipt_refuses_a_failing_kit_and_never_touches_an_m8_kit(tmp_path
     m8 = m8_kit(tmp_path / "m8")
     before = snap(m8)
     ok, line = _receipt(r, m8, str(plan(tmp_path)))
-    assert not ok and "never patches" in line
-    after = snap(m8)
-    after.pop("stack13_postgen.json")
-    assert after == before
+    assert not ok and "STACK13_POSTGEN ERROR" in line and "never patches" in line
+    assert snap(m8) == before                                              # untouched, and no receipt (ERROR is never written)
     b = _gen_applied(tmp_path / "bk", r)
     (b / ".stack13_postgen_backup").mkdir()
     ok, line = _receipt(r, b)
     assert not ok and "never restores" in line and (b / ".stack13_postgen_backup").is_dir()
+    assert not (b / "stack13_postgen.json").exists() and _resume(b)[0] == 3       # the backup dir itself keeps refusing
+
+
+def test_a_transient_check_error_writes_no_receipt_and_the_next_resume_retries(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    good = (k / "stack13_kit.json").read_bytes()
+    (k / "stack13_kit.json").write_text("{not json")                     # unreadable input: the check cannot run
+    ok, line = _receipt(r, k)
+    assert not ok and line.startswith("STACK13_POSTGEN ERROR") and "could not run" in line, line
+    assert not (k / "stack13_postgen.json").exists()
+    assert _resume(k) == (0, "STACK13_RESUME_NORECEIPT\n")                 # the next resume runs the check again
+    (k / "stack13_kit.json").write_bytes(good)
+    ok, line = _receipt(r, k)
+    assert ok and "PRESENT" in line
+    rcp = r / "tools" / "die_plan"                                         # an exception inside a check (signoff raises): ERROR, nothing written
+    (k / "stack13_postgen.json").unlink()
+    (rcp / "signoff.py").write_text((rcp / "signoff.py").read_text() + "\ndef m9_reservation_check(kit):\n    raise RuntimeError('nfs hiccup')\n")
+    ok, line = _receipt(r, k)
+    assert not ok and "ERROR" in line and "nfs hiccup" in line and not (k / "stack13_postgen.json").exists()
+
+
+def test_a_definite_failed_check_is_written_as_fail(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M11"))
+    ok, line = _receipt(r, k)                                              # the epyc13 mus.m11 shape: config M11 over a record of M9
+    assert not ok and line.startswith("STACK13_POSTGEN FAIL") and "M11 is not the stack13 record's M9" in line
+    assert json.loads((k / "stack13_postgen.json").read_text())["verdict"] == "FAIL"
+    assert _resume(k)[0] == 3
+
+
+def test_the_receipt_is_written_atomically(tmp_path, monkeypatch):
+    r = rt(tmp_path)
+    monkeypatch.syspath_prepend(str(r / "tools" / "die_plan"))
+    for m in ("signoff", "stack13", "stack13_postgen", "kit_m9_cap_check", "schema"):
+        monkeypatch.delitem(sys.modules, m, raising=False)
+    PG = importlib.import_module("stack13_postgen")
+    k = m8_kit(tmp_path)
+    PG._write(k, {"verdict": "PRESENT", "reason": "old"})
+    import os
+
+    def boom(a, b):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(os, "replace", boom)
+    PG._write(k, {"verdict": "FAIL", "reason": "new"})
+    assert json.loads((k / "stack13_postgen.json").read_text())["reason"] == "old"          # the old receipt stays whole
+    assert not [p for p in k.iterdir() if p.name.startswith(".stack13_postgen.json.")]       # no temp file left
+    monkeypatch.undo()
+    j = m8_kit(tmp_path / "j")
+    monkeypatch.setattr(json, "dumps", lambda *a, **kw: (_ for _ in ()).throw(OSError("disk full mid-write")))
+    PG._write(j, {"verdict": "FAIL"})
+    assert not (j / "stack13_postgen.json").exists() and not [p for p in j.iterdir() if p.name.startswith(".stack13_postgen")]
 
 
 def test_auto_receipt_with_an_unreadable_plan_is_checked_with_cons_advisory(tmp_path):

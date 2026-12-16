@@ -13682,6 +13682,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _aok, _aline = stack13_postgen_verdict(_arc, _atxt)
             print(f"KW_{_aline}", flush=True)
             res["stack13_postgen"] = _aline[:400]
+            if not _aok and _aline.split()[1:2] != ["FAIL"]:     # ERROR / no verdict: transient, no receipt written; the next resume retries
+                return fail("stack13_resume", f"INFRA: the after-the-fact stack13 check of the resumed kit {res.get('kit')} could not run "
+                            f"(no receipt written; the next resume retries): {_aline}", res.get("kit") or "")
             if not _aok:
                 return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): the resumed kit {res.get('kit')} carries stack13_kit.json but its "
                             f"after-the-fact stack13 check failed: {_aline}", res.get("kit") or "")

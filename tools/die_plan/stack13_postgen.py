@@ -45,12 +45,37 @@ def _n(layer):
     return int(m[1]) if m else 0
 
 
+class Transient(Exception):
+    """a check that could not run (unreadable input, I/O, an exception): this attempt is refused, no receipt is written, the next one retries"""
+
+
 def _write(kit, rec):
+    """the receipt, atomically: a temp file in the kit dir, then os.replace (COORD 12-16: a race or a full disk must never leave a partial
+    receipt, which would refuse every later resume).  A failed write leaves the previous receipt (or none) and no temp file."""
+    import tempfile
+    tmp = None
     try:
-        (Path(kit) / RECEIPT).write_text(json.dumps(rec, indent=1) + "\n")
+        fd, tmp = tempfile.mkstemp(prefix="." + RECEIPT + ".", dir=str(kit))
+        with os.fdopen(fd, "w") as fh:
+            fh.write(json.dumps(rec, indent=1) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, Path(kit) / RECEIPT)
+        tmp = None
     except OSError:
         pass
+    finally:
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
     return rec
+
+
+def _error(why):
+    """ERROR: transient, NOT written (COORD 12-16: only a definite failed check writes FAIL; the next resume / gen retries)"""
+    return dict(verdict="ERROR", reason=why)
 
 
 def _load_plan(plan):
@@ -93,7 +118,7 @@ def checks(kit, asked_max, layer_budget=None, runner=None):
         rec = json.loads((kit / "stack13_kit.json").read_text())
         cfg = (kit / "config.mk").read_text(errors="replace")
     except (OSError, ValueError) as exc:
-        return [f"unreadable stack13_kit.json / config.mk ({exc})"], out
+        raise Transient(f"unreadable stack13_kit.json / config.mk ({exc})") from exc
     top = re.findall(r"(?m)^(?:override\s+)?export\s+MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
     out["max_routing_layer"] = top[-1] if top else None
     if not top or set(top[-1:] + re.findall(r"(?m)^override\s+export\s+MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)) != {rec.get("max_routing_layer")}:
@@ -117,6 +142,8 @@ def checks(kit, asked_max, layer_budget=None, runner=None):
         # LOG-OR-GEOMETRY 12-15 (as kit_preflight.layer_reservation): only the floorplan log is missing (a kit resumed on another kit's
         # floorplan); the export judges the keepouts from the routed database, so this is a note, not a refusal
         out["m9_reservation_note"] = res.get("reason")
+    elif res.get("verdict") == "FAIL" and "unreadable" in str(res.get("reason") or ""):
+        raise Transient(f"m9_reservation_check could not read the kit: {res.get('reason')}")
     elif res.get("verdict") != "PASS":
         bad.append(f"m9_reservation_check {res.get('verdict')}: {res.get('reason') or res}")
     if runner:
@@ -138,11 +165,11 @@ def check_only(kit, plan=None, layer_budget=None, runner=None):
     OT_CONS_SIGNAL_MAX finding advisory (noted)."""
     kit = Path(kit)
     if not (kit / "config.mk").is_file():
-        return _write(kit, dict(verdict="FAIL", reason=f"no kit at {kit} (config.mk missing)"))
-    if (kit / BACKUP).exists():
-        return _write(kit, dict(verdict="FAIL", reason=f"{BACKUP} left by an interrupted post-gen step (check-only never restores)"))
+        return _error(f"no kit at {kit} (config.mk missing)")
+    if (kit / BACKUP).exists():                          # the backup dir itself keeps refusing every resume; no receipt needed
+        return _error(f"{BACKUP} left by an interrupted post-gen step (check-only never restores)")
     if not (kit / "stack13_kit.json").is_file():
-        return _write(kit, dict(verdict="FAIL", reason="no stack13_kit.json (check-only never patches)"))
+        return _error("no stack13_kit.json (check-only never patches)")
     note = None
     if layer_budget is None:
         try:
@@ -154,7 +181,7 @@ def check_only(kit, plan=None, layer_budget=None, runner=None):
         rec = json.loads((kit / "stack13_kit.json").read_text())
         bad, out = checks(kit, rec.get("max_routing_layer") or "M9", layer_budget, runner)
     except Exception as exc:
-        return _write(kit, dict(verdict="FAIL", reason=f"checks could not run: {type(exc).__name__}: {exc}"))
+        return _error(f"checks could not run: {type(exc).__name__}: {exc}")
     if note:
         out["plan_note"] = note
     if bad:
@@ -163,10 +190,11 @@ def check_only(kit, plan=None, layer_budget=None, runner=None):
 
 
 def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False):
-    """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN."""
+    """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL | ERROR, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN.
+    FAIL (a definite failed check) is written to the receipt; ERROR (transient: the check could not run) is not, so the next attempt retries."""
     kit = Path(kit)
     if not (kit / "config.mk").is_file():
-        return _write(kit, dict(verdict="FAIL", reason=f"no kit at {kit} (config.mk missing)"))
+        return _error(f"no kit at {kit} (config.mk missing)")
     P = None
     try:
         import stack13
@@ -178,19 +206,19 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         if plan_opt_in and not stack13.wanted(layer_budget, {}):
             return dict(verdict="NOTREQ", reason="OT_GEN_STACK13 unset and the plan does not set layer_budget.stack_layers = 13")
     except Exception as exc:
-        return _write(kit, dict(verdict="FAIL", reason=f"plan unreadable: {type(exc).__name__}: {exc}"))
+        return _error(f"plan unreadable: {type(exc).__name__}: {exc}")
     via = "OT_GEN_STACK13=1" if not plan_opt_in else "plan layer_budget.stack_layers = 13"
     if (kit / BACKUP).is_dir():                          # an earlier run died mid-patch or mid-check: back to its pristine copy first
         try:
             names0 = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
             _restore(kit, names0, sorted(p.name for p in (kit / BACKUP).iterdir()))
         except OSError as exc:
-            return _write(kit, dict(verdict="FAIL", reason=f"an earlier run's backup could not be restored: {exc}"))
+            return _error(f"an earlier run's backup could not be restored: {exc}")
     if (kit / "stack13_kit.json").is_file():
         try:
             bad, out = checks(kit, max_layer, layer_budget, runner)
         except Exception as exc:
-            return _write(kit, dict(verdict="FAIL", reason=f"stack13 kit ({via}): checks could not run: {type(exc).__name__}: {exc}"))
+            return _error(f"stack13 kit ({via}): checks could not run: {type(exc).__name__}: {exc}")
         if bad:
             return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 kit ({via}) fails: " + "; ".join(bad)))
         return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
@@ -198,7 +226,7 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     try:
         had = _backup(kit, names)
     except OSError as exc:
-        return _write(kit, dict(verdict="FAIL", reason=f"cannot back up the kit before the patch: {exc}"))
+        return _error(f"cannot back up the kit before the patch: {exc}")
     try:
         if taps is None:
             if not tn:
@@ -213,7 +241,9 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         out.update(chk)
     except Exception as exc:                             # any patch failure refuses the kit (fail closed)
         _restore(kit, names, had)
-        return _write(kit, dict(verdict="FAIL", reason=f"stack13 patch failed ({via}): {type(exc).__name__}: {exc}; kit restored"))
+        why = f"stack13 patch failed ({via}): {type(exc).__name__}: {exc}; kit restored"
+        # stack13's own refusals (ValueError: no pins, a layer it does not allow, superseded geometry) are definite; I/O and the rest transient
+        return _write(kit, dict(verdict="FAIL", reason=why)) if type(exc) is ValueError else _error(why)
     if bad:
         _restore(kit, names, had)
         return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
@@ -237,7 +267,7 @@ def main(argv=None):
             "plan_note")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
           + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
-    return 3 if r["verdict"] == "FAIL" else 0
+    return 3 if r["verdict"] in ("FAIL", "ERROR") else 0
 
 
 if __name__ == "__main__":
