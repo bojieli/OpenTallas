@@ -6825,3 +6825,4 @@
 - 2026-12-16 09:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> d53c90453385 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-16 09:43 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 55 GB, load 139.78 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-16 09:43 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
+- 2026-12-16 09:45 PST FLEET hub scratch2 free is back above 60 GB (259 GB).
