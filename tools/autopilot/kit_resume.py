@@ -1248,6 +1248,8 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
             if s in prior["ck_id"] and s in IDX and IDX[s] <= IDX[valid] and cur_id.get(s) != prior["ck_id"][s]:
                 valid = STEPS[max(IDX[s] - 1, 0)]
                 valid_why = f"output of {s} differs from the content the earlier resume plan recorded"
+                if s == "synth":
+                    synth_ok = False           # a changed synthesis is never the kept synthesis of a .resume_from floorplan restart
                 break
     # record the content baseline of every input whose mtime is not newer than the last complete step (trusted unchanged), keeping earlier entries
     nb = dict(base)

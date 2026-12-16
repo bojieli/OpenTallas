@@ -140,3 +140,21 @@ def test_resume_from_floorplan_restarts_on_the_kept_synthesis_after_a_pdn_hook_e
     assert r and r["start"] == "floorplan" and r["reused_steps"] == ["synth"] and "die_bays.tcl" in r["why"], r
     edit(k / "config.mk", T0 + 950)                                 # a synth input changed too: still no plan
     assert KR.auto_plan(str(k), "route") is None
+
+
+def test_resume_from_floorplan_never_keeps_a_synthesis_that_differs_from_the_recorded_one(tmp_path):
+    """PR #20 review: 1_synth.odb replaced (same mtime) under a prior auto plan; .resume_from floorplan must not reuse it"""
+    k = kit(tmp_path, "cts")
+    put(k / "config.mk", T0, "export POST_PDN_TCL = /work/post_pdn_bays_chain.tcl\nexport POST_CTS_TCL = /work/cts_post.tcl\n")
+    put(k / "post_pdn_bays_chain.tcl", T0, "source /work/die_bays.tcl\n"); put(k / "die_bays.tcl", T0, "# bays\n")
+    r = KR.auto_write(str(k), "route")
+    assert r and r["start"] == "grt" and "synth" in r["ck_id"], r
+    syn = k / "run" / "results" / "asap7" / "dp_x" / "base" / "1_synth.odb"
+    t = syn.stat().st_mtime
+    syn.write_text("ANOTHER KIT'S NETLIST")
+    os.utime(syn, (t, t))
+    put(k / ".resume_from", T0 + 901, "floorplan\n")
+    prior = json.loads((k / "resume.json").read_text())
+    assert KR.auto_plan(str(k), "route", prior=prior) is None        # with and without a floorplan-input edit
+    edit(k / "die_bays.tcl", T0 + 900)
+    assert KR.auto_plan(str(k), "route", prior=prior) is None

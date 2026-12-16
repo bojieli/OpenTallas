@@ -63,7 +63,12 @@ foreach net [$blk getNets] {
 # interior block pin (io.tcl "interior: die spine tap", M7) is an obstacle.  A bay's M1..top obstruction sat right on it and
 # left its gcell no track to leave by.  Every pin shape that does not touch the die edge keeps DIE_BAYS_PIN_CLEAR_UM (default
 # 1.0 um) of free space to every bay; edge pins are unchanged (the bays live in the core).  DIE_BAYS_PIN_CLEAR_UM=0 = old flow.
+# POWER / GROUND terms are skipped: their pin shapes are PG straps, and PG metal above M2 is already an obstacle (above).
+# The listed die rects below (DIE_BAYS_SPOTS die clock spots, DIE_BAYS_EXTRA relay rects) are fixed by the die, so they cannot
+# move: one that overlaps an interior signal pin shape itself (a spot: any layer, its via column crosses them all; a relay:
+# M1 / M2 only, the layers it blocks) is skipped and listed with reason pin:<name>, like a rect on a landing band.
 set ot_pclr 1.0
+set ot_pins {}          ;# {name layer x0 y0 x1 y1}: interior signal pin shapes (unpadded), for the listed die rects
 if {[info exists ::env(DIE_BAYS_PIN_CLEAR_UM)] && [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)] ne ""} {
   set ot_pclr [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)]
   if {![string is double -strict $ot_pclr] || $ot_pclr < 0} { error "OT_DIE_BAYS: DIE_BAYS_PIN_CLEAR_UM '$ot_pclr' is not a number >= 0" }
@@ -74,11 +79,14 @@ if {$ot_pclr > 0} {
   set ot_da [$blk getDieArea]
   set ot_dx0 [$ot_da xMin]; set ot_dy0 [$ot_da yMin]; set ot_dx1 [$ot_da xMax]; set ot_dy1 [$ot_da yMax]
   foreach bt [$blk getBTerms] {
+    if {[$bt getSigType] in {POWER GROUND}} continue
     foreach bp [$bt getBPins] {
       foreach bx [$bp getBoxes] {
         set a [$bx xMin]; set b [$bx yMin]; set c [$bx xMax]; set d [$bx yMax]
         if {$a <= $ot_dx0 || $b <= $ot_dy0 || $c >= $ot_dx1 || $d >= $ot_dy1} continue
         ot_add [expr {$a - $ot_pc}] [expr {$b - $ot_pc}] [expr {$c + $ot_pc}] [expr {$d + $ot_pc}]
+        set L [$bx getTechLayer]
+        lappend ot_pins [list [$bt getName] [expr {$L eq "NULL" ? "-" : [$L getName]}] $a $b $c $d]
         incr ot_npin
       }
     }
@@ -311,6 +319,13 @@ if {[info exists ::env($ot_var)]} {
     foreach q $ot_keep {
       lassign $q what ka kb kc kd
       if {$x0 - $ot_halo < $kc && $ka < $x1 + $ot_halo && $y0 < $kd && $kb < $y1} { set why $what; break }
+    }
+    if {$why eq {}} {
+      foreach q $ot_pins {
+        lassign $q pn pl ka kb kc kd
+        if {$ot_kind eq "relay" && $pl ni {M1 M2}} continue
+        if {$x0 < $kc && $ka < $x1 && $y0 < $kd && $kb < $y1} { set why pin:$pn; break }
+      }
     }
     if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock"} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
     # An abutting fixed tap spanning the relay row supplies its placement halo.

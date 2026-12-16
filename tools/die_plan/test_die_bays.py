@@ -486,31 +486,42 @@ def test_an_existing_list_still_fails_a_count_mismatch(tmp_path):
 
 PINS = r"""
 # BAY-PIN 12-15: one interior pin (M7, 32 x 768 nm) and one edge pin, as io.tcl places them
-proc bt_in {m} { return bp_in }
-proc bt_edge {m} { return bp_edge }
+# plus an interior POWER strap pin (PG metal, never a pin obstacle)
+proc bt_in {m} { return [dict get {getBPins bp_in getSigType SIGNAL getName clk_in} $m] }
+proc bt_edge {m} { return [dict get {getBPins bp_edge getSigType SIGNAL getName edge_o} $m] }
+proc bt_pg {m} { return [dict get {getBPins bp_pg getSigType POWER getName VDD} $m] }
 proc bp_in {m} { return bx_in }
 proc bp_edge {m} { return bx_edge }
-proc bx_in {m} { return [dict get [list xMin $::pin_x0 yMin $::pin_y0 xMax [expr {$::pin_x0 + 32}] yMax [expr {$::pin_y0 + 768}]] $m] }
-proc bx_edge {m} { return [dict get {xMin 50000 yMin 215808 xMax 50032 yMax 216000} $m] }
+proc bp_pg {m} { return bx_pg }
+proc bx_in {m} { if {$m eq "getTechLayer"} { return M7 }; return [dict get [list xMin $::pin_x0 yMin $::pin_y0 xMax [expr {$::pin_x0 + 32}] yMax [expr {$::pin_y0 + 768}]] $m] }
+proc bx_edge {m} { if {$m eq "getTechLayer"} { return M5 }; return [dict get {xMin 50000 yMin 215808 xMax 50032 yMax 216000} $m] }
+proc bx_pg {m} { if {$m eq "getTechLayer"} { return M7 }; return [dict get {xMin 20000 yMin 1000 xMax 20288 yMax 215000} $m] }
+proc M7 {m} { return M7 }
+proc M5 {m} { return M5 }
 """
 
 
-def _run_pins(d, pin, clear=None):
+def _run_pins(d, pin, clear=None, spots=None, relays=None):
     d.mkdir()
     (d / "config.mk").write_text("export DESIGN_NAME = x\n")
     assert B.patch(d)
     mock = MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "")
     if pin:
-        mock = mock.replace("getInsts { return $::mock_insts }", "getInsts { return $::mock_insts } getBTerms { return {bt_in bt_edge} }")
+        mock = mock.replace("getInsts { return $::mock_insts }", "getInsts { return $::mock_insts } getBTerms { return {bt_in bt_edge bt_pg} }")
         mock = PINS + "set ::pin_x0 %d\nset ::pin_y0 %d\n" % pin + mock
     (d / "mock.tcl").write_text(mock)
     chain = d / "post_pdn_bays_chain.tcl"
     chain.write_text(chain.read_text().replace("/work/", f"{d}/"))
     env = dict(os.environ, RESULTS_DIR=str(d), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
-    env.pop("DIE_BAYS_EXTRA", None)
-    env.pop("DIE_BAYS_PIN_CLEAR_UM", None)
+    for k in ("DIE_BAYS_EXTRA", "DIE_BAYS_SPOTS", "DIE_BAYS_PIN_CLEAR_UM"):
+        env.pop(k, None)
     if clear is not None:
         env["DIE_BAYS_PIN_CLEAR_UM"] = clear
+    for var, rects in (("DIE_BAYS_SPOTS", spots), ("DIE_BAYS_EXTRA", relays)):
+        if rects:
+            f = d / (var.lower() + ".tsv")
+            f.write_text("".join("%g %g %g %g\n" % r for r in rects))
+            env[var] = str(f)
     r = subprocess.run([shutil.which("tclsh"), str(d / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     return B.read_tsv(d / "die_bays.tsv"), r.stdout
@@ -530,5 +541,34 @@ def test_bays_keep_clear_of_an_interior_block_pin(tmp_path, clear):
         assert near and "interior_pin_shapes=0" in out
     else:
         assert not near, near
-        assert "interior_pin_shapes=1 clear_um=1.0" in out     # the edge pin is not an obstacle
+        assert "interior_pin_shapes=1 clear_um=1.0" in out     # neither the edge pin nor the POWER strap pin is an obstacle
         assert len(bays) == len(free)                           # the bay moved, it was not lost
+
+
+def test_a_pg_strap_pin_does_not_move_a_bay(tmp_path):
+    """PR #20 review (svc_hi rs__t6_rs: 154 of 470 'interior' shapes were POWER/GROUND M7 straps): PG terms are not pin obstacles"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    far = (200000, 200000)                                      # the signal pin far from every bay of the mock
+    free, _ = _run_pins(tmp_path / "free", None)
+    bays, out = _run_pins(tmp_path / "pg", far)
+    assert "interior_pin_shapes=1 " in out
+    on_strap = [b for b in free if b[0] < 20288 + 1000 and 20000 - 1000 < b[2]]
+    assert on_strap and set(bays) >= set(on_strap)              # bays next to the strap stay where they were
+
+
+def test_listed_die_rects_on_an_interior_pin_are_skipped_and_listed(tmp_path):
+    """PR #20 review: DIE_BAYS_SPOTS (via column, every layer) on a signal pin is skipped as pin:<name>; a relay (M1/M2) over an M7 pin is not"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    pin = (100000, 100000)
+    spot = (99.0, 99.9, 102.24, 100.71)                         # um, over the pin
+    relay = (99.0, 100.2, 102.24, 100.47)
+    _, out = _run_pins(tmp_path / "s", pin, spots=[spot], relays=[relay])
+    sk = (tmp_path / "s" / "die_bays_skipped.tsv").read_text().split("\n")
+    assert any(l.startswith("die_clock\t") and l.endswith("pin:clk_in") for l in sk), sk
+    assert not any(l.startswith("relay\t") for l in sk), sk
+    assert "relay_rects=1 relay_rects_skipped=0" in out
+    _, out0 = _run_pins(tmp_path / "s0", pin, clear="0", spots=[spot])  # old flow: the spot is reserved on the pin
+    sk0 = (tmp_path / "s0" / "die_bays_skipped.tsv").read_text()
+    assert "pin:" not in sk0
