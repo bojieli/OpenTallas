@@ -1244,3 +1244,86 @@ Arm B's own log carries `ENV-PROVENANCE WARN ... no kit_env_provenance.json and 
 
 **Owed**: t6_rs's M2+M3 demand share "before" lands with the armA run's final GRT-0096 table at iteration 10; the de-rate
 confirmation line and DRT iteration-0 for arm B land via the watcher.
+
+---
+
+## 8. FINDING: "the fix has landed" is not a statement about any run -- the rt snapshot mechanism
+**Own section at COORD's direction 12-16.  Bigger than this lane; a dedicated lane owns it, not this one.**
+
+Three tool trees existed at once on epyc14, and the three ids side by side are the whole finding:
+
+| tool tree | cut at | role |
+|---|---|---|
+| `rt/85fc3b6a4f17` | 2026-12-16 **10:31** | superseded snapshot, still on disk |
+| `rt/89366b2ad51f` | 2026-12-16 **10:39** | **what the running armA t6_rs job actually executes** (`OT_TOOLSTALE_RT`) |
+| `rt/5bedadaebd82` | 2026-12-16 **10:48** | **what `rt/current` points to** |
+
+Plus the repo worktree (branch `claude/stage1-mandatory-step-guard-1215`), which is **a fourth tree and feeds none of the above
+directly.**  Snapshots are re-cut roughly every nine minutes (10:31 -> 10:39 -> 10:48), while a job pins the snapshot that was
+current when it started and keeps it for its entire multi-hour life.
+
+**Consequences, stated as plainly as possible:**
+1. **A merge reaches none of them.**  It reaches the repo; the live pipeline reads a snapshot.
+2. **`rt/current` is not what is running.**  The armA job runs the 10:39 tree while `rt/current` is the 10:48 tree.
+3. **Two concurrent jobs can execute different tool trees**, so the same "fixed" tool can behave two ways on one host at one
+   moment, with no marker in either log.
+4. **"The code says X" is not a statement about any run** until that run's own `OT_TOOLSTALE_RT` has been read.
+5. Therefore **every "the fix has landed" claim is unverified** unless it names the snapshot id the target run pinned.  This
+   morning one lane proved that merging and promoting had been theatre for a single tool; this is the general mechanism, and it
+   applies to every tool and every lane.
+
+**Verification recipe for any such claim** (cheap, and it is the only sound one):
+`tr "\0" "\n" < /proc/<pid>/environ | grep OT_TOOLSTALE_RT`, then check the fix in **that** tree -- not the repo, not `rt/current`.
+
+### 8a. Side finding for the stage1_fast guard branch: the foreign-code scan reads plain-text files
+`STAGE1-FOREIGN-GUARD` refused arm B's first launch because the marker file I had just written, `EVIDENCE_ONLY`, **quoted the
+runner's env allowlist and so contained the token `OT_S1`**:
+```
+STAGE1-FAST FOREIGN GUARD EVIDENCE_ONLY: (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE)
+FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: kit code reads OT_S1 in a line no shipped source carries, so a step can skip itself and
+the run would report the unchanged baseline as its result
+```
+The guard **scans non-code files**, so documentation that merely mentions the token reads as foreign kit code.  A true positive
+for the rule as written and a false positive for its intent.  Relevant to the live-test rule (a new mark class must run the full
+path): this is a live firing on a real kit, and the fix is to scope the scan to executable kit sources.
+*Its stated rationale -- "a step can skip itself and the run would report the unchanged baseline as its result" -- is itself a
+vacuous-measurement guard, which is the day's theme twice over.*
+
+### 8b. Correction to my own 7ao
+I reported arm B as "launched and running".  It had in fact **FAIL_PREFLOOR'd** on the guard above moments after I looked.  It is
+now genuinely running after the marker was rewritten: `KW_RESUME_AUTO {"start": "grt", "reused": ["synth","floorplan","place",
+"cts"]}`, `STAGE_RESUME start step 4`, `STAGE1-FAST ... "step": "5_1_grt"`, no FAIL_PREFLOOR.  **RESYNTH-GUARD refusing the first
+launch is the only reason this arm is a valid comparison at all** -- a guard that fires once and saves an entire comparison is
+the best argument available for keeping guards that look like friction.
+
+### 8c. ARM 2 generator lead: `delta_c_macro_sites_1105.py` is the WRONG generator for svc (three independent reasons)
+Chased COORD's lead from the S81-DSDV lane.  File: `physical/die_plan/s81/csite_1105/delta_c_macro_sites_1105.py` (204 lines).
+**It is not the author of svc t6_rs's `hard_cores[].origin_um`, and it cannot be the author of the width:**
+
+1. **Wrong type family.**  `grep -c svc` on the script = **0**, and its `csite_1105/instances.json` has **0** svc entries -- its
+   type keys are all `dsdv_slice_c1x_C__*`.  Its docstring scopes it to "the 16 slice C types" and names the three it
+   adjusts (`dsdv_slice_c1x_C__t3`, `dsdv_slice_iq_C__t1`, `dsdv_slice_lepw_mus_C__t1`).
+2. **Wrong list.**  It *writes* `contents[]` rows ("Each type gets static sites as contents[] rows"); it only **reads**
+   `hard_cores` (line 112, `contents + hard_cores`) to avoid colliding with rows already there.  It does not author `hard_cores`.
+3. **It explicitly changes no outline.**  Docstring: *"No outline, bus, ft slot, clock tap, reset, neighbour or die datum
+   changes"*.  So it cannot be the source of the 656.64 um width under any circumstances.
+
+**The relayed traps are accurate for that script** -- the docstring says "A second run refuses", and the packer minima match its
+constants exactly (`G, CH, EDGE, HALO, PT_HALO = 8.64, 10.8, 43.2, 10.8, 21.6`: channels/stack gaps >= 10.8, cores +10.8,
+clock/reset points +21.6, 43.2 edge band, 8.64 lattice).  The lane's trap report is sound; it simply does not transfer to svc.
+
+**What the search did establish, and it is worse than a missing generator.**  Every script found writing `hard_cores` is a
+**bespoke per-campaign delta script under `results/`** -- `kv_cores_r3/head_type_delta.py`, `s81_types_8_ctap/splice.py`,
+`hbm_streets3_kits_1027/mk_c18.py`, `hbm_bind_10_1105/filter_delta.py`, and eight more.  **There is no canonical generator for
+`hard_cores[].origin_um`.**  Each plan event is authored by a one-off script in a results directory and nothing records which
+script produced which row -- the mechanism behind 7am (no arm can name the plan it was built from).
+`tools/die_plan/gen_phys.py` consumes **both** lists (line 461 `cores = t.get("hard_cores") or []`; line 2278 requires
+`lef` + `origin_um` on contents), so the macro_place.tcl verification below is valid for either.
+
+**Binding method for any future Arm 2 work (COORD 12-16, from the S81-DSDV lane):**
+- **Prove the plan event reached the kit** by diffing the regenerated `macro_place.tcl` **macro by macro**.  Two plan events have
+  merged cleanly and never reached a kit.
+- **Read macro ORIGIN from `macro_place.tcl`, SIZE from `kit_plan.json` -- never both from one file.**  One kit_plan entry carried
+  an authoritative size beside an origin **173 um** out.
+- Trace which plan file the live pipeline reads first (7aj: the kit's `kit_plan.json` sha **9c5828c1...** matches no plan file
+  found on disk; the obvious upstream candidate is a different sha).

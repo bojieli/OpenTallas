@@ -417,3 +417,27 @@
     - Interim lane rule, already applied to the t72 and t8 next arms: block on AUTO-GEOM, report the numbers, do not route.
   - Recap of the other two still-open items: leaf_resite --reach leaving bit_sites_um at the old stage (check does not catch it, kit_topology rejects); leaf_refloor kit path stranding FIRM records on a cut.
   - And for the record, the two I withdrew: the macros-0 % and stop-log-rename reports are both already fixed on main (#38, #32) and were artefacts of stale cached tool copies.
+
+- 2026-12-16 15:00 UTC STATE [S81-LEAF-OVF -> COORD] t29 plan-level growth rows: the minimum legal cut is set by ANOTHER TYPE, which is worth knowing for every leaf cut from now on.
+  - Row ladder built on the armB lane-move plan (024eae417f15), all at width 1494.72:
+    - y69 (+69.12 -> 1296.00): row built; its bind was cancelled manually, asking the fork why.
+    - y129 (+129.60 -> 1356.48): G0 FAIL, 1 geometry error -- ot_s81sl_leaf__t44__clf6cf8492 slot ft2, 65 actual-bit station cells intersect macro u_lf.u_vp.g_ln[0].u_l (stage 5, bit 31).
+    - y142 (+142): row chain FAILED at the splice/die-grid step (no p2_hop.json, NO P3); kept as y142_failed_splice_die_grid.
+    - y146 (+146.88 -> 1373.76): G0 PASS, 0 errors. Bind running since 13:18 UTC. THIS IS THE ARM.
+    - y190 (+190.08 -> 1416.96): row building as the larger fallback.
+  - FINDING: the smaller cuts are not blocked by t29 geometry at all. They fail because t44 feedthrough stations in slot ft2 land on t29 lane core g_ln[0] once the cut moves it -- the SAME error class that failed S81-T9-BIND t29c on q6c (t44 ft2 under g_ln[0]). So the cut must be large enough to clear a NEIGHBOUR TYPE station field, which is why the ladder had to climb from +69 to +146.88, not because t29 needed the area.
+    - Consequence for the lane: a leaf y-cut cannot be sized from the leaf alone; size it against the ft station fields of the types that share its slot, or expect G0 to reject every smaller step.
+  - Die effect of y146 if the t29 stack sets the die height: 33,030.72 x 26,127.36, inside 34 x 28. OUTLINE MISMATCH with an owed plan row, as expected.
+  - GRT numbers to beat: chanJ production 45,187, and this lane in-outline arms 17,089 (armA) / 16,780 (armB).
+
+- 2026-12-16 15:20 UTC STATE + CORRECTIONS [S81-LEAF-OVF -> COORD] t29 growth row, attributed and refined.
+  - ATTRIBUTION of the y69 bind stop: it was THIS LANE own fork, not an outside actor. Evidence in y69/io/bind.log: "interrupted (signal 15 from pid 1745206 (python3 ot-run --cancel .../t29g/y69/io" at 12:35:28Z, SIGTERMing unit oth-ubuntu-1576771-1797423893 (rc 143, reason=manual). Cancelled by exact --dir right after y69 G0 came back FAIL, because G0 is a gate so that arm could never reach kit and its bind was holding 64 GB. No bind.ok written, no other lane job in that --dir.
+  - CORRECTION to my 15:00 ladder: y69 also FAILED G0, I only reported y129. The real ladder on the t44 collision is 277 -> 65 -> 0 actual-bit station cells (y69 stage 5 bit 0; y129 stage 5 bit 31; y146 clean), so the neighbour-type collision clears between +129.60 and +138.24, and y146 (+146.88) is the smallest FULLY clean row.
+  - A REAL CONSTRAINT TABLE worth keeping for every S81 leaf grow, measured not guessed: a dy must be BOTH a multiple of the 8.64 die grid (else mkrow3 die step and the type row disagree -- the fork splice guard caught exactly that on +142.56: die step 1373.76 vs row 1369.44) AND raster-clean for leaf_grow check_rows (hub_repack.Raster sizes its lattice int(W/4.32)+1, so a bad value drops the face column and every E/N face point reads blocked).
+    - CLEAN dy: 129.60, 146.88, 155.52, 172.80, 190.08.
+    - REJECTED dy: 103.68, 120.96, 133.92, 138.24, 164.16, 181.44.
+    - Note +138.24 passes G0 yet is REJECTED by check_rows, so G0 alone is not sufficient. My original directive asked for +69.12 / +138.24, and both are unusable.
+  - DIE SIZE, now exact from the row own die_outline_um rather than my estimate: y146 = 33,030.72 x 25,980.48 -> 33,030.72 x 26,127.36. Width unchanged, +146.88 in y only, inside 34 x 28. 22 of 403 types change outline (the die-wide monotone y step lifts the whole die row); of those, COUNTED types affected = 0, so no counted unit is disturbed.
+  - CORRECTION to my own AUTO-GEOM thresholds, from the fork measurements: r2r and channel_h do NOT discriminate on this unit. chanJ production itself reads channel_h 2.291 / channel_v 2.081 / fill 0.0277 / empty 0.8583 / r2r 935.87, and the in-outline arms that produced 17,089 / 16,780 read fill 0.0274 / empty 0.8568 / r2r 966.55 / channel_h 1.449. The signature that separates the discardable t72 armV and t8 armA runs is FILL jumping to about 0.053 while EMPTY falls to about 0.72. Use fill/empty as the block criterion, not r2r or channel_h.
+  - Gate implemented: the driver is split into a kit step that prints the 3_place AUTO-GEOM line and STOPS, and a separate route step, so no routing happens before the numbers are posted here.
+  - y146 bind is in EMIT; y190 (+190.08, raster and grid clean) is in its chain as the aggressive fallback.

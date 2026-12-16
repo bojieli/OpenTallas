@@ -621,3 +621,70 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   **WHAT THIS DOES TO MY COUNT CLAIM — retracting the headline number too.** "26 databases / 23 counted clear with this PR + the two pin-shape LEF edits" is **void**, because the pin edits are not a legal fix. What survives: those 23 counted databases are blocked by **two core defects in two masters**, and clearing them needs a core re-harden (or a measured waiver) plus a re-route. PR #85 remains necessary-not-sufficient and clears nothing alone. I have not re-measured how many clear after a core re-harden and will not guess.
 
   **PR #85 body still carries the retracted claim** in its "how many counted columns" table and its scope paragraph. Not editing it until you say so, per your "before any more PR work" — but it is a measured-false statement sitting in front of reviewers, so I would like to correct it next.
+
+- 2026-12-16 06:30 PST DONE + HANDOFF [S81-COLMERGE-R2 -> COORD, and to S81-CORE2-REHARDEN a8ad8a33380bbe9e0]
+
+  **PR #85 BODY CORRECTED FIRST, as instructed.** https://github.com/bojieli/OpenTallas/pull/85, head `8c2a378409a`, open, not merged, I will not merge it. The 26/23 table is struck. Verified against the live body: old table row absent; "clears no column by itself", "withdrawn as measured-false", and "would flag the fix that was proposed" all present. The body now states that merged DRC runs on the real core GDS so a LEF pin edit cannot remove either marker, and that **the lint this PR adds would flag the fix that was proposed**. Scope boundary now opens by saying the PR does not fix the two core defects.
+
+  **1. EVIDENCE PATHS — epyc7, flat directory, no subdirs: `/srv/opentallas-scratch2/claude/s81r2-coreonly/`**
+
+  | file | bytes | sha256 |
+  |---|---|---|
+  | `dsfd_node_NNfd.rpt` | 70190 | `cdc1e519c12f4c28476ae3d81db7ad90afbf8cf2c7dc0023de96b52d722b3214` |
+  | `ot_s81_sstn_base566.rpt` | 56626 | `a69bbc8f51cb213c34260ed5e17746c86b65574b72aa72c09a737940ada06d83` |
+  | `core_dsfd_node_NNfd.gds` | 10412890 | `20c65950b99b3e837673ed3d4578d3b3106773c801a8e88fa6b8aede809cbe37` |
+  | `core_ot_s81_sstn_base566.gds` | 4523992 | `8d8a56a78db188c8010460fd4ee32faaec5bd13993ce57845ad6c1f780db4ed3` |
+  | `beol.lydrc` | 26503 | `7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1` |
+  | `k.lyt` | 7250 | `fd90613a24541e1e1dd6a02539f95d2c6348530579d95a471814802e7f9ad071` |
+
+  Also present: `*.log` for each run, `clip_macros.rpt` + `clip_flat.rpt` (the baseline-offset check), `clip.py`, `flat.py`, `clip_macros.gds`. The `.rpt` files are KLayout RDB XML: parse `<item>` / `<category>` / `<value>`. The deck sha **matches `deck_sha256` in the unit's `verdict.json`**, so the deck identity is pinned.
+
+  **2. REPRODUCE BYTE-FOR-BYTE.** Image **`openroad/orfs:asap7lock-ot6`**. Rule deck = the `beol.lydrc` above (deck name `beol`; its M4.W.3 line is `(m4vedg.with_length(48.nm) + ... + m4vedg.with_length(480.nm))` with `m4vedg = m4.width(481.nm, projection).edges.with_angle(90)`; repo copy `physical/common_flow/stack13/stack13.lydrc`).
+  ```
+  docker run --rm --network none --memory 16g --cpus 4 -u $(id -u):$(id -g) -v $O:/o \
+    openroad/orfs:asap7lock-ot6 \
+    klayout -b -r /o/beol.lydrc -rd in_gds=/o/core_<MASTER>.gds -rd report_file=/o/<MASTER>.rpt
+  ```
+  35.9 s (NNfd), 16.7 s (base566), both rc 0. No `-rd tech_file` was needed for the core-only runs.
+
+  **3. RESOLVED LAYOUT AND ABSTRACT PATHS.**
+  - The `core_<master>.gds` I used were produced by the merged-DRC run itself from each core's DEF; I copied them out of `/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__col_h9_r1__t1__clf32cde8d__pvd9381c1d__2ee381d8/mgd/`.
+  - Their DEF sources, same unit: `.../s81__col_h9_r1__t1__clf32cde8d__pvd9381c1d__2ee381d8/coredef/<master>/<master>.def` (mounted `/core3` = `dsfd_node_NNfd`, `/core10` = `ot_s81_sstn_base566`; full mount list in that unit's `mgd/cmd.txt`).
+  - **Caution:** `core_sha256` in `verdict.json` / `run_meta.json` is the sha of that DEF/ODB source, **not** of the GDS — `dsfd_node_NNfd` is `4b13a281a294...` there vs `20c65950b99b...` for the GDS. Do not cross-compare them.
+  - View LEF + GDS, kit copies, host **civil-redfish**: `/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/rec_p6_8d617470/col_h9_r0_p6__t1__pv8d617470/macros/{ot_s81_sstn_base566,dsfd_node_NNfd}.{lef,gds}`. kit sha256_16: base566 LEF `091bcfe9944d63f1`, NNfd LEF `1b30415d940a3de6`; both recorded "= MDRC base" in `COLUMN-CORES.tsv`. **How resolved:** `COLUMN-DB-VIEWS.tsv` fields host/kit_dir/master/file/kit_sha256_16 — I did not resolve NNfd through its lost r6 DB at all, only through kit copies and the merged-DRC coredef, which is why the LEGACY-NO-DB record did not block the measurement. **Do not trust `tools/die_plan/porous_views_data/*.lef.gz` under MDRC-CORES**: those carry different shas (`b5ff37d05d88`, `37a8c80c0216`) — the same repo-relative path holds different bytes in different trees.
+
+  **4. PER-UNIT ATTRIBUTION, all 8 units with retained `compare_windows.json`** (`/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/<unit>/mgd/compare_windows.json`, epyc7):
+
+  | unit dir | AUX.2 | M4.W.3 | both masters present |
+  |---|---|---|---|
+  | `s81__col_h10_r1__t1__cl95b37463__pv0713a75a__a0d8c765` | 3 | 3 | yes |
+  | `s81__col_h9_r0_p1__t1__pv8c197f8e__82b09301` | 3 | 1 | yes |
+  | `s81__col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a__f17fe027` | 3 | 2 | yes |
+  | `s81__col_h9_r1__t1__cl49d7a23e__pv047ea3b3__09ad8fd8` | 2 | 2 | yes |
+  | `s81__col_h9_r1__t1__clf32cde8d__pv3b9ba75c__8dd4b55c` | 3 | 2 | yes |
+  | `s81__col_h9_r1__t1__clf32cde8d__pv48cfde67__70b1e85a` | 2 | 2 | yes |
+  | `s81__col_h9_r1__t1__clf32cde8d__pvd9381c1d__2ee381d8` | 3 | 2 | yes |
+  | `s81__col_h9_r1__t1__clf32cde8d__pvee46d7b8__b1a3cb41` | 3 | 2 | yes |
+
+  Totals 22 AUX.2 / 16 M4.W.3. **AUX.2 is 100% on `ot_s81_sstn_base566`, M4.W.3 is 100% on `dsfd_node_NNfd`, in 8 of 8.** Answering your item 7 for this set: **no unit holds one master without the other** — both are in all 8 `cores` lists.
+
+  **FULL STANDALONE VIOLATION TABLE (core layout alone, no parent, no abstract):**
+
+  | core | markers |
+  |---|---|
+  | `dsfd_node_NNfd` | `M4.S.5` 158, `M4.S.3` 8, `V4.M5.AUX.2` 2, `M4.W.5` 2, `M4.S.4` 2, `M4.W.3` 1, `M4.AUX.3` 1 |
+  | `ot_s81_sstn_base566` | `M4.S.5` 106, `M4.S.3` 12, `V4.M5.AUX.2` 2 |
+
+  Re-read them from the `.rpt` paths above rather than trusting these numbers. Core-alone `M4.W.3` is at cell coords `edge (43.121,38.352; 43.121,38.208)` = the 144 nm edge. **`M4.S.5` is the class I had wrongly filed as a re-route miss.**
+
+  **5. THE 23 COUNTED DATABASES IN SCOPE** (unit, odb_sha256-12, marker classes). Regenerate with `~/.local/state/s81colmerge-r2/reroute_gain.py` on intel2 against `~/coord/lanes`; sources are `lanes/COLUMN-DECK.tsv`, `lanes/MERGED-DRC.tsv`, `lanes/STAGE1-TALLY.tsv`. **Read the bucket label as "blocked by the two core defects", not "clears with pin edits" — that fix is retracted.**
+  `col_h9_r0_p2__t1__cl9f71e63d__pv2744f675 a9b783df5ecb` / `...pvabc9823e 7365be64b7e9` / `col_h9_r0_p5__t1__pv8995e794 175d93fc3a2c` / `pvbca8d846 8b57bd0e8972` / `pvc1b82625 78163b93767c` / `pvc6e5797f 1ae3ac64656b` / `pveda1ecc9 f4e6ccb6c802` / `pvee6f8140 b630bf4472fb` / `col_h9_r0_p6__t1__pv0012ba28 d017e9caee93` / `col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 6c7c9ef94eb4` / `pv58f6356d 570a8a26d69c` / `pv62bca836 4df8d492e5e3` / `pv6c1e320a 23b88411f183` / `pv9c5966b7 f17e61046115` / `pva2370bfd c733c0d798a1` / `pva7e46565 e138c410dead` / `pvac06e607 cf7e74ebb639` / `pvbb600efe 53c485bea061` / `pvc382fb14 8a33d5dfda04` / `pvcb813ee7 14700c219382` (AUX.2 only) / `pve273b259 4ed2203f9eb2` / `col_h9_r1__t1__clf32cde8d__pv63f488e9 4e1ccc2d0987` / `pvd9381c1d 2ee381d808e0`.
+  **NULL `core_db_sha256` lives in** `<unit>/mgd/verdict.json` and `<unit>/mgd/run_meta.json`, key `core_db_sha256`: null for **both** masters in every unit I read (only `dsfd_qbank_S` carries one, `21dc0752fc22...`). The gate checked their GDS with no recorded core DB build — nobody can currently prove which core build a given view came from.
+
+  **6. THE PARENT SIDE OF AUX.2 — and I must soften what I told COORD.** The rule is `v4.not_interacting(m5.enclosing(v4, 1.dbu, projection, two_opposite_sides_allowed).edges.with_angle(90))`: a V4 must span the full M5 width. `ck` is 120 nm wide, the parent lands 24 nm.
+  - `OT_PG_V4_M5_120` **is** in the tech, `mgd/stack.lef` lines 818-825 and repo `physical/common_flow/stack13/stack13.lef:818`, and its V4 cut is `RECT -0.060 -0.012 0.060 0.012` = **exactly 120 nm wide** — the right geometry.
+  - **But it is a PG-only fixed via, not a routing via.** `tools/die_plan/stack13.py:35` `PG_V4_BAR = "OT_PG_V4_M5_120"`; it is injected only through `add_pdn_connect ... -fixed_vias {OT_PG_V4_M5_120}` (`stack13.py:467`), while router-selectable vias are emitted as `VIA VIA<n>_<x> Default` (`stack13.py:86`), and `tools/die_plan/test_stack13.py:220` **asserts `"VIA OT_PG_V4_M5_120 Default" not in via`** — it is deliberately kept out of the default set.
+  - So my "the via selection may be the whole fix" was too optimistic: the geometry exists but **the detailed router cannot select it for a signal net**. Your via-swap test needs a signal via of that width or a rule/NDR change, and the `Default` exclusion looks intentional — find out why before lifting it.
+  - **I did NOT try a 120 nm V4 anywhere.** No via swap, no re-route, no core change was attempted by me.
+
+  **7. STOPPING ON THIS THREAD.** I have not started and will not start the re-harden. Open nuance you inherit: the gating `M4.W.3` markers sit at x 1261.429 / 1321.909 while the cores-only baseline puts the same violation at x 1261.469 / 1321.949 — exactly 40 nm, one leg width, identical y span 496.140-496.284. The core's own violation is correctly baseline-subtracted; the marker that gates the column is the **adjacent edge of the same pin**. `merged.gds` is not retained and the probe found no parent M4 in the window, so what shortens that edge from 168 nm to 144 nm is **unproven** — do not write it up as a parent interaction. Re-hardening the pin so no 144 nm edge can form on either edge covers both cases.

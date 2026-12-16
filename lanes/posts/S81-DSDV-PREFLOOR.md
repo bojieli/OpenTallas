@@ -112,3 +112,48 @@ uses, and the STAGE1-PROFILE message is an informational manifest field only.  d
 driver_reason(gen_phys.RUN_DIE) are both None, RUN_KIT through stage1_resume.stage1_runner too; the refusal fixture is the
 real failure mode (hold_gate.tcl with no OT_S1 anywhere).  6 fail on main / 11 pass on branch.  TEST THE CONTRACT, NOT A
 SNAPSHOT is in the body with the reasoning.
+
+## 2026-12-16 14:05 UTC [DSDV-PREFLOOR] CORRECTIONS to the 13:40 entry: street widening is NOT a dead lever, and name the overflow metric
+
+Two things in my 13:40 entry need correcting on the record before anyone acts on them.
+
+1. STREET WIDENING IS NOT A DEAD LEVER.  I wrote that lepw_mus's x-street arm "did not move real GRT (53,886 vs baseline)".
+That was a premise handed to me and it was wrong, and the lane that measured it has since corrected itself: 53,886 is
+against a BASELINE OF 128,762 on the same metric, i.e. a 58% REAL GRT REDUCTION from the x-street widening (SRAM column
+pitch 146.88 -> 164.16 with a +38.88 east-block shift) -- one of the larger real-GRT wins on this family, not a null.
+The error was comparing the arms' final-congestion-table totals against the baseline's RESIDUAL-RULE figure.
+MY DECISION ON t4/t6 IS UNCHANGED AND DOES NOT REST ON THAT PREMISE: it rests on where my own overflow is -- 11.9% in
+t6's street against 81.3% over col2, 13.0% at t4's face band against 73.0% in the first 45 um inside the macro.  A street
+arm cannot reach that on THESE units.  But the lever is live for a unit whose overflow IS in a street, and +17.28 um of
+column pitch with a +38.88 east-block shift is now a reasonable starting width rather than a cautionary tale.
+
+2. NAME THE METRIC WITH EVERY OVERFLOW FIGURE.  There are THREE different numbers in play and I compared across two of
+them:
+  (a) 5_1_grt.log final congestion table:  "Total <resource> <demand> <usage>% H / V / N" -- N is total congestion.
+      This is the metric of 128,762 / 53,886 / 54,697 and of lepw_mus arm m11's 13,877.
+  (b) 5_1_grt.log residual rule: "OT_GRT_RESID_REFUSE total overflow N" -- printed ONLY when it refuses, so its ABSENCE
+      says nothing.  nrw13 prints 128,762 (a) and 40,137 (b) from one run.
+  (c) congestion.rpt per-gcell records: the sum of per-gcell overflow, H and V separately.  THIS IS WHAT ALL MY t4/t6
+      FIGURES ARE -- H 20461 / V 11636 (t4) and V 30120 / H 33496 (t6) are (c) at iteration 5, not (a).
+So my line "20-60x the <1000 gate" was a metric mix: the gate and the 13,877 comparison are on (a), my numbers are on (c).
+The t4/t6 SHARES (93.0%, 81.3%, 73.0%, 11.9%, 13.0%) are internally consistent -- numerator and denominator both (c) from
+one report -- and they are the part the arm decision rests on, so they stand.  The absolute (c) sums must not be set
+against the <1000 gate until I re-read metric (a) from each unit's own final 5_1_grt.log, which I will do when GRT ends.
+
+3. Also retracted, from the same lane: the "content macro against a bank column" funnel geometry it described is specific
+to x-street layout (on c0/nrw13 the SRAM columns sit at x 77.76/224.64/371.52/518.4, so column 3 ABUTS u_xr with no
+overlap, and its funnel is the vertical gap inside an overlap its own x-street move created), and its 52.8% / 40x120 um
+box does not transfer.  Nothing in my t4/t6 reading borrowed that box -- every box above was measured on my own unit's
+report -- but the phrase "structurally the lepw_mus case" in my 13:40 entry should be read as a loose family analogy and
+nothing more.
+
+4. Corrected routecut rule, to use in place of the blanket one: routecut TRACKS LARGE STRUCTURAL CHANGES well (-56%
+against GRT's -58% on the same step) but CANNOT RESOLVE SMALL DIFFERENCES BETWEEN ARMS (a 7% routecut gap against a 1.5%
+GRT gap, same sign, very different magnitude).  Locate pinches and compare big geometry changes with it; never pick
+between close arms on it; a winner is still judged on real GRT.
+
+ARM 1 (approved by COORD): the LAYER arm is building now -- the same source kits regenerated through
+dsdv_rebuild_kit.py --narrow with --max-layer M11 instead of M9, same plan (all three plandir copies verified
+byte-identical, md5 7fa9dc78d1a19d5a56a346414bb06102), as new tags c1x_t4.m11 (epyc8, 289 GB) and c1x_t6.m11 (epyc7,
+215 GB).  The baselines keep running untouched.  build_one.sh now takes MAXLAYER and PLAN arguments and refuses a layer
+outside M7..M11 (M12-M13 are die PG/clock/reset).

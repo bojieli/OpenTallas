@@ -146,6 +146,42 @@ database verbatim; the plan's do not reach it at all.
 `kit_plan.json` `hard_cores[].outline_um`, which agrees (207.36 x 164.16).** Do not derive a band or box geometry
 from the plan's origin.
 
+#### Diagnosis: the plan carries the 0N origin for BOTH the 0N and 0S variants
+
+Not "a value that diverged for lepw_mus" (COORD's and the reseat lane's first reading) but an N/S VARIANT CONFUSION,
+which is predictive rather than one-off. Verified on the kit side across four arms and two types:
+
+| type | kit instance (`macro_place.tcl`) | kit origin | plan origin (`hard_cores`, type-indexed) | delta |
+|---|---|---|---|---|
+| `dsdv_slice_lepw_mu_C__t1` (arm_A) | `u_bound.u_u_s_0N_u_sl_u_xr` | **440.7480 69.2760** | [440.64, 69.12] | (0.108, 0.156) -- rounding |
+| `dsdv_slice_lepw_mus_C__t1` (mus.raisecol3, mus.xsr, mus.xsr2, mus_t3) | `u_bound.u_u_s_0S_u_sl_u_xr` | **613.5480 354.3960** | [440.64, 69.12] | (172.908, 285.276) -- WRONG |
+
+The plan's `[440.64, 69.12]` is the NORTH variant's origin to within a lattice snap. For the 0N type it is therefore
+very nearly correct; for the 0S type it is off by ~333 um diagonally. All three XSTREET lepw_mus kits plus the reseat
+lane's `mus_t3` carry the identical 0S instance name and identical 613.548/354.396 location, so the kit side is
+consistent and it is the plan that is wrong.
+
+**Prediction this licenses, and the check it implies:** suspect the plan origin of EVERY `0S` variant type, and expect
+`0N` variants to be roughly right. The reseat lane found 8 of 13 u_xr-bearing types sharing `(440.64, 69.12)` in the
+plan; on this diagnosis that group is the 0N types plus any 0S type wrongly inheriting the 0N value. Confirming which
+of the 8 are 0S needs one `macro_place.tcl` per type and has NOT been done -- recorded as a prediction, not a finding.
+
+**Consequence for THIS lane: none.** `face_band.py`'s default macro `440.748,69.276` matches arm_A's `macro_place.tcl`
+exactly, so the lepw_mu band geometry COORD has been quoting is the authoritative kit value, not the plan value, and
+arms A-D need no geometry change. That is luck rather than diligence: the default was inherited, and it happened to be
+the kit value for the 0N type this lane runs.
+
+**Also from the reseat lane, and it invalidates a careless version of this check:** `kit_plan.json` holds 103 entries
+mentioning `u_xr` across 13 partition types, so "the u_xr origin in kit_plan.json" is AMBIGUOUS until the type is
+named. Its first generic walk surfaced the entry under `dsdv_slice_c1x_C__t1` -- also `[440.64, 69.12]` -- and it
+nearly reported that as confirmation; a divergence in c1x says nothing about lepw_mus. Index
+`partition_types[<type>]` explicitly; never grep the instance name. (COORD's own searches were type-indexed, which is
+the only reason the five-arm corroboration above holds.) The reseat lane also recorded a refuted hypothesis of its
+own: that `(440.64, 69.12)` was an unpopulated template default. Origins do vary per type -- 8 at (440.64, 69.12), 2
+at (440.64, 993.6), and one each at (432.0, 993.6), (475.2, 69.12), (570.24, 984.96), (483.84, 993.6) -- so it is not
+a never-filled default. Whether the lepw_mus value was once correct and went stale, or was never right, is UNKNOWN
+from the file and is recorded as unknown.
+
 COORD's own near-miss, recorded because the reasoning was wrong in an instructive way: COORD independently found the
 contradiction and was one step from broadcasting that five arms were measuring a rectangle ~333 um from the real
 macro. That conclusion followed validly from `kit_plan.json` and was FALSE, because the plan is the divergent source.
