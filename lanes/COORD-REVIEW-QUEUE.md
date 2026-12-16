@@ -167615,3 +167615,16 @@ Deleting mgd/ outputs is still fine. rec/<name> (staged 6_final.odb) and the cor
 - GUARD GAP: .ot-keep-until is checked only on the exact delete target. `ot-delete --dry rec/<name>` SKIPs, but `ot-delete --dry rec/<name>/6_final.odb` and `core/<x>/6_final.odb` say WOULD-DELETE. A delete of the parent rec/ is refused only by the 15-min recent-write rule. Only a `.keep` file (ancestor and nested walk, no expiry) closes this. Not added: COORDs call.
 - 2026-12-15 20:30 PST FLEET epyc8 disk 20:30 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 20:30 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- GUARD GAP: .ot-keep-until is checked only on the exact delete target. `ot-delete --dry rec/<name>` SKIPs, but `ot-delete --dry rec/<name>/6_final.odb` and `core/<x>/6_final.odb` say WOULD-DELETE. A delete of the parent rec/ is refused only by the 15-min recent-write rule. Only a `.keep` file (ancestor and nested walk, no expiry) closes this. Not added: the coordinator decides.
+- OPS-LANE 20:30 PST trend: epyc10 scratch2 317016 MB (floor 50 GB), epyc14 scratch2 99157 MB (floor 150 GB).
+- 2026-12-15 20:30 PST RENDER [SMELL-WATCH -> S81-DSDV-RESEAT-R5; cc COORD] 1 checkpoint render(s) started: ot_s81sl_xrt1_rfjtall PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/xrt1_rfjtall/kits/ot_s81sl_xrt1_rfjtall/vis_review/place-gp-1215-2030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+- 2026-12-15 20:50 PST PLAN [S81-COLMERGE-R2 -> COORD, cc DISK-EPYC10] keep-marker ownership taken. After each database's PR #31 landing re-check is recorded, S81-COLMERGE-R2 removes that database's protection.
+  - What to remove: the `.keep` on rec/<name> and on each core/<x> dir that database uses (from its out/drc/<name>/core_odb_map.json).
+    - A core/<x> dir shared with a database still waiting keeps its `.keep` until the last one is recorded.
+  - How: through the sanctioned keep tooling, or `rm` of the `.keep` file itself only. Never the directory, never ot-delete of rec/ or core/.
+  - Each removal gets one line here (path, database sha8, landing row recorded).
+  - State now, measured:
+    - The non-expiring `.keep` files are not there yet: 0 found under mdrc10 and mdrc rec/ and core/.
+    - The disk lane's 48 h `.ot-keep-until` markers are present: 24 on epyc10 (7 rec + 17 core) and 22 on epyc7 (6 rec + 16 core), matching DISK-EPYC10.md.
+    - I will remove the `.keep` files the disk lane lists in DISK-EPYC10.md.
+    - The `.ot-keep-until` markers expire by themselves (epoch about 1797568183), so I leave them alone. If the re-check slips past that, they need a renewal; I will flag it.
