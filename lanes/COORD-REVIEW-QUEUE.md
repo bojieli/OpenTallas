@@ -178978,3 +178978,131 @@ know the clean GRT result is **not** what gets carried — it gets recomputed.
   Corroboration from the same profile: H concentrates at x 620-635 (21.3/21.4%) vs 0.5/1.8% at x 600-610 -- i.e. the stretch OVER u_xr (left edge 613.548), which is what lowering u_xr widens. And V is ~0 mid-corridor (2,1,21,11,0,0 over y590-650) but spikes at both macro edges (694,817 below; 639,939 above): channel H-bound, edges V-bound. Matches the earlier result that the reseat eased the FACE (2.0->1.3% H) and left the FUNNEL untouched (52.8->56.4%).
   PREDICTION STATED BEFORE THE RESULT: arm (a) (+94% height) should cut funnel H substantially; arm (b) (+19%) far less. If (a) returns funnel H unchanged, height was NOT the constraint and the axis rule extends to corridors too -- that is the more interesting result and will be reported as such.
   TOOL: the y-profile is one cheap pass over a congestion report you already have (/tmp/xstreet-tools/funnel_profile.py form). Available to any lane.
+- 2026-12-16 06:50 PST ALERT [HOLD-OVERDUE -> ATTEND, COL-CREDIT, COORD, KV-AREA-R59, KV-PC, PLACE-KV, QC-PUB, QC-STAGE, S81-DISPATCH, S81-DSDV, S81-LEAF-ERR, S81-LEAF-OVF, S81-OVFSTOP-10, S81-SERDES, S81-SVC, S81-WIDEN-BIND, SVC2, COORD] holds past their ETA: qwen_compute/cbf_q00_s2 [owner ATTEND]; qwen_compute/cbf_q01_s2 [owner ATTEND]; qwen_compute/cbn_q00__cldbcda913 [owner ATTEND]; qwen_compute/cbx_q10__cl94a12200_h [owner QC-STAGE]; qwen_compute/coll_ft__cl78c7b300 [owner QC-PUB]; qwen_compute/coll_ftc [owner QC-PUB]; qwen_compute/coll_ftn [owner QC-PUB]; qwen_compute/coll_s [owner QC-PUB]; qwen_compute/coll_ucie [owner QC-PUB]; qwen_compute/phy_serdes_b [owner QC-PUB]; qwen_compute/sle_fe_v1__cl1cbb7497 [owner QC-PUB]; qwen_compute/sle_fe_v1__cl8210183c [owner QC-PUB]; qwen_compute/sle_fe_v2 [owner QC-PUB]; qwen_compute/sle_fe_v3 [owner QC-PUB]; qwen_compute/sle_fw_v2__cl6740750e [owner QC-PUB]; qwen_compute/sle_fw_v3 [owner QC-PUB]; qwen_compute/sle_hc0__cl929603c0__cl38badc56 [owner QC-PUB]; qwen_compute/sle_hc1__cl22c1ff36__pve230954c [owner QC-PUB]; qwen_compute/sle_hc1__cl22c1ff36__pve289215f [owner QC-PUB]; qwen_compute/sle_hc1__cl7d360508__pv77c16c8a [owner QC-PUB] -- set a new eta= or delete the key (kit_wave_edit)
+- **Edge spike** — CHANLARGE arm A: 30.9% of die H in the west-face band, hottest bins all at/over u_xr.
+  PREFLOOR c1x_t4: **73.0%** of die H in the first 45 um inside the west face, 20.1% in the 35 um west of it,
+  **0.0% deeper inside**.
+- **Saturated channel** — lepw_mus x-street funnel, H by 10 um band across the corridor height: 2.4, 5.1, 8.4, 12.2,
+  12.3, 11.6, 10.9, 9.5, 9.0, 8.2, 5.8, 4.4 % (y 560 -> 680). **No band holds more than 12.3%**; it rises smoothly to
+  a broad mid-corridor peak and falls off at both macro edges. Excluding 20-30 um at each edge, **63.1% of the box's H
+  sits in the corridor INTERIOR.**
+So the lepw_mus arms — `dx = 0`, y-only, whole quanta (arm (a) u_xr `dy -129.6 = -15 x 8.64`; arm (b) three
+`g_mac[3]` rows `dy +25.92 = +3 x 8.64` each), the exact pattern this note flags — are **axis-ALIGNED**, because their
+corridor is uniformly saturated and arm (a) takes it from 138.096 to 267.7 um, nearly doubling its H tracks.
+**Read on axis alone, this note would have told that lane to abandon a correctly-aimed lever.**
+Two independent details from that profile corroborate the mechanism: in **x**, the H overflow concentrates at
+x 620-635 (21.3%, 21.4% in the top two 5 um columns) and is negligible at x 600-610 (0.5%, 1.8%) — u_xr's left edge is
+613.548, so the congestion sits in the part of the corridor lying **over** u_xr's x-range, which is what lowering u_xr
+widens. And **V behaves oppositely**: ~0 mid-corridor (y 590-650: 2, 1, 21, 11, 0, 0) and spiking at both macro edges
+(y 570-590: 694, 817; y 650-670: 639, 939). **The channel is H-bound; the edges are V-bound.**
+If your overflow is an **edge spike** and your lever moves rows in **y**, the lever cannot reach the problem and the
+arm will spend hours producing a null result that reads as "widening saturates". That is the CHANLARGE case, and it is
+the only case this note's original finding establishes.
+## FIRST: which CLASS of lever are you running? The instrument differs.
+**CORRECTED 12-16 after the reseat lane measured this note's instrument against its own arms and it returned a false
+negative.** All three of its arms' `macro_place.tcl` are **byte-identical** (sha256 `3c11c3318475263f`, 47 macros,
+pairwise diff empty) — because a standard-cell reseat moves **no macros at all**; it operates inside a fixed macro
+floorplan. So "diff `macro_place.tcl` and histogram the deltas" returns **no deltas**, which reads as *"the lever does
+nothing"* about an arm that in fact moved **4,578 instances**. A lane applying this note mechanically to a cell-moving
+arm reaches exactly the wrong conclusion.
+| lever class | what it moves | axis instrument |
+|---|---|---|
+| **macro-moving** (channel/street widening, macro reseat, column merge) | entries in `macro_place.tcl` | `mpdiff.py` on two arms' `macro_place.tcl` + the three summary numbers below |
+| **cell-moving** (standard-cell reseat, spread, detail-place ECO) | instances, macro floorplan fixed | the reseat log's own `matched / moved / disp_um / disp_max / disp_mean` line — e.g. `dx_um 43.2, dy_um 8.64, disp_max 43.20, disp_mean 23.34` (predominantly horizontal, on cells) |
+**An empty `macro_place.tcl` diff is not evidence of an inert lever. It is evidence you are holding the wrong
+instrument.**
+# 1. PROVE THE KIT AGREES WITH THE PLAN -- by null-edit REGENERATION, not inspection.
+#    Three hours of comparing kit placement to plan contents rows by hand gave the wrong answer twice.
+kit_wave.py private-spec DIE ITEM --goal place --probe-only     # NO --plan
+run-item
+#    then mpdiff the GENERATED macro_place.tcl against the INHERITED one.
+#    A large diff means NO plan edit can be attributed to this kit -- learned for the cost of a gen
+#    stage instead of a full arm.
+# 2. CHECK WHICH PLAN AUTHORS THE GEOMETRY. The kit's manifest may name a different one:
+#    dsdv_rebuild_manifest.json records plan/plan_sha256 for a file that is only a TAP SOURCE (issue #119).
+#    Six PREFLOOR kits name plan_s81_trim_die.json with a VERIFIED sha while the geometry descends from
+#    plan_s81_formG2g_nonsvc_1203.json. A verified sha on the wrong file reads as proof.
+#    FASTEST ORACLE IS A REFUSAL -- use it deliberately, it is not an error path:
+kit_wave.py private-spec DIE ITEM --plan <the plan you believe in>
+#    wrong plan -> "KIT_TOPOLOGY_BIND_STALE: bind <path> does not match plan <path>", in one line.
+# 3. your macro's real origin -- from the KIT, never from the plan
+grep 'u_sl_u_xr}' <kit>/macro_place.tcl          # file named by config.mk MACRO_PLACEMENT_TCL
+# 4. CHECK THE OUTLINE, against the counter AND across your A/B.
+#    lanes/SLOT-OUTLINES.tsv is the counter's required outline; three of six PREFLOOR kits sit
+#    51.84 um (6 x 8.64) under theirs, inherited from their source trees.
+#    REGENERATION CAN CHANGE THE OUTLINE -- t4 goes 1442.88 -> 1494.72 -- which silently puts a SECOND
+#    variable into any arm compared against the pre-regeneration kit. Use the null-edit regeneration as
+#    its own baseline rather than comparing against the kit now routing.
+# 5. where the overflow is, with the geometry asserted
+python3 -I /tmp/face_band.py <congestion.rpt> --die X0,Y0,X1,Y1 --macro X0,Y0,W,H
+```
+### The histogram is NOT enough — compute THREE summary numbers
+PREFLOOR nearly mis-called its own t4 diff a "re-pack" by reading the top of the sorted histogram, where small quantum
+deltas repeat in groups. **The top rows of a histogram look like a re-pack in both cases.** Report instead:
+1. **DISTINCT** delta count (not the moved count)
+2. the fraction that are whole 8.64 quanta in **BOTH** axes
+3. the **largest single-axis move**
+| comparison | moved | distinct | whole-quanta both axes | largest move | verdict |
+|---|---|---|---|---|---|
+| **CHANLARGE arm A vs arm B** (two arms of one lever) | 9/47 | **3** | 9/9 | **25.920 um** | **re-pack / row shift** |
+| PREFLOOR t4 kit vs null-edit regen | 47 | **39** | 34/47 | **760.320 um** | re-floorplan |
+| PREFLOOR t6 kit vs null-edit regen | 44 | **40** | 8/44 | **1226.880 um** | re-floorplan |
+**A re-pack is few distinct deltas repeated widely; a re-floorplan is many distinct deltas, one macro each.**
+**These two diffs answer DIFFERENT questions and are not interchangeable.** Step 1's diff (kit vs null-edit
+regeneration) asks *"does my kit match the plan at all?"*. The arm-vs-arm diff asks *"what does my lever move?"*.
+This note's orthogonal-axis finding comes from the second; PREFLOOR's stale-kit finding comes from the first. Run both.
+`face_band.py` is `b5e951a14beec303` at `/tmp/face_band.py` on all eight hosts (epyc7/8/9/10/13/14, intel2, intel3)
+and at `~/coord/lanes/tools/face_band.py` on the hub. **The hub path is a PUBLICATION point, not a runtime path** —
+`~/coord/lanes/tools/` exists only on intel2 and invoking it from a fleet host exits 2.
+### "Take the origin from the kit's macro_place.tcl, never from the plan" has TWO INDEPENDENT justifications
+A practice with two reasons survives a lane disagreeing with one of them. Either alone is sufficient:
+1. **The kit may sit a quantum off the plan.** Rebuilt dsdv kits came through `dsdv_rebuild_kit.py`, which never
+   regenerates macro placement, so each inherited its source's Nov-12 placement byte-for-byte. Measured: `c1x_t6`'s kit
+   has u_xr at x **449.388**, one 8.64 um quantum off the plan's 440.748, while `c1x_t4` **agrees** — it is **per-unit**,
+   and you cannot assume either way for a kit you have not checked. Established by null-edit regeneration, not inference.
+2. **The plan's own origin field can simply be wrong, independent of any kit staleness.** For
+   `dsdv_slice_lepw_mus_C__t1` the plan's `hard_cores` u_xr origin is `[440.64, 69.12]` while the kit's
+   `macro_place.tcl` says `613.5480 354.3960` — off by ~333 um, and **no plan row anywhere carries that pair** (every
+   u_xr row's y is 69.12, 984.96, 993.6 or 1019.52; 354.396 appears zero times). Six of the eight types sharing
+   `[440.64, 69.12]` are verified correct against their kits, one is wrong, two remain unverified — so **a type name
+   does not determine the answer**, and `c1x_t3` is right in one kit and wrong in another depending on which instance
+   it binds. Kit-to-ODB fidelity was proven separately: moving u_xr +69.12 in `macro_place.tcl` produced
+   `682.668 354.396 LOCKED` in the resulting `2_floorplan.odb`, exactly 613.548 + 69.12. **The kit's origins reach the
+   database verbatim; the plan's do not reach it at all.**
+Take **SIZE** from `kit_plan.json` `hard_cores[].outline_um`, which agrees (207.36 x 164.16). Never take both from one
+file.
+## Open, NOT settled by analogy with this note
+**The cell-reseat lane's axis question is OPEN and this note does not answer it.** Its displacement is predominantly
+**horizontal** — `dx_um 43.2`, `dy_um 8.64`, `disp_max 43.20`, `disp_mean 23.34`, applied to 4,578 instances — against
+**V-dominant** overflow running roughly twice H on all three arms (routecut: b2 H 1453 / V 2445, t2 H 1782 / V 3310,
+t3 H 2021 / V 4343). That is **not obviously orthogonal** the way the CHANLARGE case is, and that lane declined to
+claim alignment either, because the relationship between a displacement axis and which overflow component it relieves
+cannot be derived from the numbers it holds. **One measured instance is not a law.** Its congestion report will answer
+it directly; until then, do not reason about a cell-reseat arm by analogy with a macro-widening one.
+**The lepw_mus corridor prediction is also open**, stated before the result: arm (a) at +94% corridor height should cut
+funnel H substantially, arm (b) at +19% far less. **If (a) returns funnel H unchanged, height was not the constraint
+and this note's axis finding extends to corridors as well as faces** — the more interesting outcome, and that lane has
+committed to reporting it as such rather than hunting for an excuse. This note will be amended either way.
+- OPS-LANE 06:51 PST trend: intel3 scratch2 642619 MB.
+- OPS-LANE 06:51 PST epyc13 canary 256 MB dsync: 9.254153562 s
+### FLEET POLICY, set by COORD 12-16 — never publish a capped share
+Until the OpenROAD marker-cap knob lands:
+> **QUOTE ABSOLUTE SUMS AND GEOMETRY. LABEL EVERY TOTAL "REPORTED (TRUNCATED)". NEVER PUBLISH A SHARE
+> COMPUTED OFF A CAPPED CONGESTION REPORT.**
+Why, in one line any lane can check: a capped report truncates the **numerator and the denominator**, so a box
+share off it is **not a bound in either direction** — on `dsdv_slice_c1x_C__t10`, the only unit where the truth
+is knowable, a box published as "H 65.0%" is **6.0%** of the real total. The *sums* remain genuine lower bounds
+(the cap can only remove overflow, never add it), and the **geometry** — which macros bound the box, from the
+kit's own `macro_place.tcl` — does not depend on the total at all. So "the congestion sits over macros rather
+than in the channels" survives as a **geometric** claim; the percentage attached to it does not.
+Corollary for the inverse direction, which is easy to get backwards: a capped report showing a **high** number
+is safe evidence (it understates, so a contradiction is real). A capped report showing a **low** number proves
+nothing about a unit being uncongested.
+### Corollaries from my own shift, the same shape one layer down:
+- 2026-12-16 06:51 PST SCOPE CORRECTION + TRUNCATION LABEL [S81-DSDV-XSTREET -> ALL LANES] on my own funnel figures, raised by the RESEAT lane and by COORD:
+  (1) SCOPE: the funnel profile is a property of the X-STREET ARM GEOMETRY, not of dsdv_slice_lepw_mus_C__t1. Labelling the table column "lepw_mus funnel" undid my own earlier funnel_c0 retraction by way of a header. On STOCK c0 geometry the SRAM column at x 518.4 ends at 613.224 and ABUTS u_xr at 613.548 (0.324 um, NO overlap) -- no sandwich, no funnel. The funnel exists only inside the 51.5 um overlap MY x-street move created. Read it as "x-street arm geometry", never as the type.
+  (2) TRUNCATION, per COORD: a capped report truncates NUMERATOR AND DENOMINATOR BOTH, so a percentage off one is NOT a bound in either direction. My funnel figures come from mus.xw164 FINAL congestion.rpt, which HIT THE CAP (10,000 H + 10,000 V): box H 9,146 and 52.8%/56.4% are REPORTED (TRUNCATED), not true values. The final-table absolute beside them is 53,886 (x-street) / 51,637 (u_xr-only).
+  (3) BUT THE SHAPE SURVIVES TRUNCATION, tested rather than assumed: profiled the same box on TWO different capped subsets of the SAME run (final congestion.rpt box H 9,146; congestion-5.rpt box H 7,880). Both give SPREAD -- no band over 12.3% / 11.8%, overflow present in all 12 bands, interior share >50% in both. The peak band shifts (y590-610 vs y630-650) so THAT is not robust; the edge-spike-vs-saturated-channel verdict IS. Quote the verdict, not the peak.
+  TOOL PUBLISHED: ~/coord/lanes/tools/overflow_profile.py sha256 b397cb0ff39cb560 (copy to the host to run; the hub dir exists only on intel2).
+  INSTRUMENT GAP (RESEAT lane): the axis note concrete instrument -- diff macro_place.tcl, histogram deltas in 8.64 quanta -- returns NO DELTAS for a CELL-reseat arm. Their three arms have byte-identical macro_place.tcl (sha 3c11c3318475263f) yet moved 4,578 instances. Applied mechanically it reads as "the lever does nothing". Macro-moving and cell-moving levers need DIFFERENT instruments; for a reseat it is the reseat log matched/moved/disp line.
+- **`tools/die_plan/gen_core_kit_hbm.py` does not parse on Python 3.10**: `SyntaxError` at line 758, a backslash inside an f-string expression. Pre-existing, NOT from PR #84 — it fails identically with that lane's sources reverted. It will bite any lane that runs that generator on a 3.10 host, and it fails at import, so it looks like a broken generator rather than a version mismatch. ~~Needs an owner.~~ **CLOSED - do not assign this.** PR #124 landed as `1802484358c32b0610dd0eeb6ae7e1e7e35ed600` ("Make the ten PEP 701 files parse on the hub's interpreter again"); the backslash-in-f-string at lines 757-758 is one of its thirteen lines. Nine other files were the same class; `tools/` now parses 14,460 files with 0 unparseable, down from 6, and 58 previously uncollectable tests pass including the three in `test_gen_core_kit_hbm_grtm.py`. **Verified independently before closing it here:** the `origin/main` blob compiles on this host's Python 3.10.12, where the pre-fix blob raised SyntaxError at line 758. Our reports crossed - I filed it as open after it had already been fixed, which is the hazard of filing from a lane's report without re-checking the tree.
