@@ -167,13 +167,13 @@ def band_census(raw, tn, wins):
     return out
 
 
-def band_reach_gate(base, plan, gtypes, path=None, base_windows=None):
+def band_reach_gate(base, plan, gtypes, base_windows=None):
     """BAND-REACH self-gate: every soft landing band of every grown type, measured from the REAL face window instead of the pin the
     contract records.  Refuses what THIS ROW did -- a band it put over REACH_UM, an already-over band it made worse, or a recorded
     pin_xy_um it pushed off its window -- and reports the same census of the row's input beside it, because a plan can (and the KV
     base does) carry over-reach bands of its own that this row neither caused nor can fix."""
-    wb = base_windows if base_windows is not None else _frame_shift().bus_windows(base, path)
-    wn = _frame_shift().bus_windows(plan, path)
+    wb = base_windows if base_windows is not None else _frame_shift().bus_windows(base)
+    wn = _frame_shift().bus_windows(plan)
     rep = dict(reach_um=REACH_UM, measured=0, no_window=0, over_in=0, over_out=0, stale_in=0, stale_out=0, worst=[], broke=[], pins=[])
     viol = []
     for tn in sorted(gtypes):
@@ -320,7 +320,7 @@ def main(argv):
     old_types = {tn: copy.deepcopy(pt[tn]) for tn in gtypes}
     saved_r6 = FS.r6
     tstat = {}
-    base_windows = FS.bus_windows(base, pin)        # one pass over the ports for every grown type (RING-WINDOW)
+    base_windows = FS.bus_windows(base)        # one pass over the ports for every grown type (RING-WINDOW)
 
     def fx(tn, x):
         w = old_types[tn]["outline_um"][0]
@@ -553,7 +553,7 @@ def main(argv):
     rep["die_relays_stale"] = R.drop_stale_die_relays(plan)
     if rep["hops_over_final"]:
         viol.append(f"{len(rep['hops_over_final'])} lanes over 405 um after the re-fit")
-    rep["band_reach"], brv = band_reach_gate(base, plan, gtypes, pin, base_windows)
+    rep["band_reach"], brv = band_reach_gate(base, plan, gtypes, base_windows)
     viol += brv
     try:
         import reach_relay_plan as RRP

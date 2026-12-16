@@ -330,7 +330,7 @@ def to_type(p, wh, pt):
     return {"R0": (x, y), "MX": (x, h - y), "MY": (w - x, y), "R180": (w - x, h - y)}[p.get("orient") or "R0"]
 
 
-def bus_windows(raw, path=None):
+def bus_windows(raw):
     """{type: {bus: {"face": f, "window_um": [lo, hi]}}}: the type-local face geometry every landing ring is measured from,
     resolved the way clock_landing_plan._bus_geom does -- the in-memory helper key _cland_geom, then buses[] / ft_slots[] that
     carry their own window, then the DIE PORT window mapped back into the type frame (the KV form, where buses[] carries only
@@ -416,7 +416,7 @@ def shifted_base(braw, raw, path=None):
     out = dict(braw)
     out["partition_types"] = dict(braw["partition_types"])
     ins = copy.deepcopy((braw.get("reset") or {}).get("in_sites") or {})
-    wins = bus_windows(braw, path) if any(len(d) > 2 for d in delta.values()) else {}
+    wins = bus_windows(braw) if any(len(d) > 2 for d in delta.values()) else {}
     for tn, d in delta.items():
         dx, dw, cuts = d[0], d[1], (d[2] if len(d) > 2 else None)
         t = copy.deepcopy(braw["partition_types"][tn])
