@@ -299,3 +299,10 @@ CORRECTION to my earlier line, as COORD asked: kv3_pc_v1__cl4ea58a5c__r877307f5d
 
 4. SAME PATTERN OUTSIDE hg: NONE. Full sweep of all 8 hosts (scratch2 + scratch3, maxdepth 9) for *.orig-as-built returned 40 files and every single one is an hg type: kv3_hg, kv3_hg_v1__r889141819 / r88f4bfb40 / r8dffc461a, kv3_hg_v1p2 / v1p3__r81da466fe / v1p3__r838481cd7 / v1p3__r8c662a835 / v1p4 / v1p5 / v1p6, kv3_hg_v3. Hosts: epyc7 5, epyc8 2, epyc9 1, epyc10 21, epyc13 0, epyc14 15, intel2 12, intel3 1 (same units, multiple copies). No pc, pv, hub, hgi, QC, S81 or HEAD type has an edited generated RTL file anywhere on the fleet.
   Caveat on method: this finds edits that follow the .orig-as-built convention. An edit made without keeping the original would not show up; I did not diff every counted kit against a regenerated one (that would mean re-running gen for each type).
+
+## KV-PC-STUCK 2026-12-16 ~05:45 PST - stage-1 evidence of the two pending pc units + KV-OVF arm A (all clean)
+- kv3_pc_v1__cl23f6a148 (epyc10, the GRT-0183 unit): detail route DRC 0; short scan shorts 0, macro_overlaps 0, 10008 block pin shapes; PCCLK PASS 4/4 (db 0ef20d0d60c82fea, epyc10 unit oth-ubuntu-1538794-1797426060, row in PCCLK-CHECK.tsv). Its stage1/signoff.json is the last piece (pg_connectivity step), then the export enqueue.
+- kv3_pc__cl254f2e73__r8b421e514 (epyc10): record already written, tier ROUTED, shorts 0 / 7667 pins, PG PASS, router DRC 1, PCCLK PASS 3/3. Export enqueued (spool f4ced0f34dec4a80), waiting on the hub drain.
+- kv3_pc_v1__cl7f648944__r8f64f1de3 KV-OVF arm A (epyc9): short scan shorts 0, macro_overlaps 0, 9964 pin shapes; router DRC 0; PCCLK PASS 4/4 (db c7d74a9a3e86). pg_connectivity started 12:24Z; record next. Arm B is the backup (DRC 0, PCCLK PASS, db 0939d63ac960).
+- kv3_pc__cl254f2e73__r872e39b5a (epyc13): still in detail route.
+- Nothing counts yet: all three are still stage1=no in the 04:18 tally. I will report each only when its COUNT-CHANGES row appears, not on export queueing.

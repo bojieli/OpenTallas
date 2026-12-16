@@ -1052,3 +1052,58 @@ unreliable; `sig_it0` above comes from a distinct pattern and is sound.
 
 **Recommendation**: read *why* t3_rs routed (placement / utilisation / plan rows vs t6_rs) before spending another 15 h DRT on a
 recipe run; if a run is wanted, t4_att is the candidate.  Nothing launched.
+
+### 7ae. WHY t3_rs ROUTED -- the recipe is already on t6_rs; the difference is outline + net density
+COORD items 1-3, 12-16.
+
+**1. t3_rs did NOT skip the congestion loop.**  Its signal pass ran all ten rounds
+(`[INFO GRT-0102] Start extra iteration 1/10 ... 10/10`).  It printed no `OT congestion iteration` lines because the
+**GRT-9130 instrumentation is absent from that run** (`grep -c "OT congestion iteration"` = 0 in t3_rs, present in t6_rs).
+**Instrumentation difference, not a code path.**  The overflow ranking had no field for it; that is the whole reason it was invisible.
+How it exited, verbatim:
+```
+OT_GRT_RESID stage=grt class=GRT_RESID: round limit with total overflow 1 <= 999 in 1 bins (top-3 share 100%);
+finishing GRT with -allow_congestion, repair and detailed route continue (FLOW-GRT-RESID) 2026-12-12 10:11:47
+```
+So: hit the round limit at overflow **1**, under the **999** threshold, and proceeded.  **No SPARSE EXIT** -- no `SPARSE` marker
+anywhere in the log and no `OT_SPARSE` in either config.  The escape it used is **FLOW-GRT-RESID**.
+t6_rs at iteration 4 is 1,052,783, about **1,054x** that 999 threshold; RESID cannot rescue it.
+
+**2. Every placement knob is IDENTICAL.  t3_rs routed WITH the recipe, not without it.**
+
+| knob | t3_rs (ROUTED) | t6_rs (stuck) |
+|---|---|---|
+| `OT_GPL_HPWL_RATIO` | **1.3** | **1.3** |
+| `PLACE_DENSITY` | 0.5 | 0.5 |
+| `OT_TOOLPLACE` / `OT_GRT_CLOCK_FIRST` | 1 / 1 | 1 / 1 |
+| `GLOBAL_ROUTE_ARGS` | `-congestion_iterations 10` | identical |
+| routing layers | M2-M9 | M2-M9 |
+| `OT_GRT_LAYER_ADJ` | M2=0.40 M3=0.40 | M2=0.40 M3=0.40 |
+| `OT_MULTIVT` / `OT_STAGEBAL` | lvt+slvt / move 0.62 auto | identical |
+| macro count | 27 | 27 |
+| **DIE_AREA** | **777.60 x 2747.52** | **656.64 x 2911.68** |
+| die area | 2,136,452 um^2 | 1,911,926 um^2 (**-10.5%**) |
+| die width | 777.60 | 656.64 (**-15.6%**) |
+| **signal nets (phase 2)** | **458,676** | **497,200** (**+8.4%**) |
+| clock nets | 6,874 | 5,632 |
+| utilisation | 28-29% | **31.6-32%** |
+
+**Signal-net density: 0.2147/um^2 (t3_rs) vs 0.2601/um^2 (t6_rs) = +21.1%.**  t6_rs packs 8.4% more signal nets into 10.5%
+less area on a 15.6% narrower die.  To match t3_rs's density t6_rs needs ~+21% area -- at constant height, width **795 um**
+instead of 656.64 (**+139 um**).  This lines up with the spatial result: **80% of t6_rs V overflow sits in the rightmost
+100 um of a 656.64 um wide die.**  Narrow die, V overflow piled against its right edge.
+*Correlation, not proven cause* -- it is the only material difference among the lane-changeable knobs, and t6 is a different
+type than t3 (more signal nets, fewer clock nets), so content differs too.
+
+**3. t3_rs signal per-layer table, `max_layer_used: M9`:**
+
+| M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | Total |
+|---|---|---|---|---|---|---|---|---|
+| 19.10% | **32.71%** | 8.59% | 20.25% | 10.20% | 15.86% | 4.12% | **3.51%** | 14.99% |
+
+Max congestion is **M6 = 1** (`1 / 0 / 1`); wirelength 25,840,657 um.  **On the unit that routed, M9 carries 3.51% and M8
+4.12% -- the top layers are nearly idle while M3 at 32.71% is the busiest, and M2/M3 are the two deliberately de-rated to
+0.40.**  The layer-supply lever on this class is the M2/M3 de-rating, not M9 access.
+
+**Lane-changeable conclusion**: t6_rs does not need a different placement recipe -- it already has t3_rs's.  It needs outline
+(width) or fewer nets per area, and possibly relief of the M2/M3 0.40 de-rating.
