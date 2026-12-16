@@ -51,8 +51,11 @@ def test_sound_records_pass_and_the_clipped_one_fires():
     assert "does not abut (gap 1026.076 um)" in anchor[0]
     assert "halo_repair='clip'" in anchor[0]
     assert not any(x.startswith("WARN ADV-BAND-SEAT-ANCHOR unreadable") for x in out)
-    assert out[-1] == ("WARN ADV-BAND-SEAT-ANCHOR summary: 3 hardened landing band(s) examined, "
-                       "1 not anchored to their ring child, 0 unreadable or zero-area")
+    assert out[-1].startswith("WARN ADV-BAND-SEAT-ANCHOR summary: 3 hardened landing band(s) "
+                              "examined; 1 not anchored to their ring child, 0 whose "
+                              "collector_local_sources copy is not anchored, 0 whose two copies "
+                              "disagree with each other, 0 unreadable or zero-area")
+    assert "SEPARATE, OVERLAPPING COUNTS" in out[-1]
 
 
 def test_same_place_wrong_size_fires():
@@ -77,8 +80,8 @@ def test_unreadable_and_zero_area_are_per_band_fails():
     assert any("has no band record to compare" in x for x in fails)
     # nothing was examinable, so the zero-input FAIL fires too
     assert any("no hardened landing band could be examined" in x for x in fails)
-    assert out[-1].endswith("0 hardened landing band(s) examined, 0 not anchored to their ring "
-                            "child, 4 unreadable or zero-area")
+    assert "0 hardened landing band(s) examined; 0 not anchored" in out[-1]
+    assert "4 unreadable or zero-area" in out[-1]
 
 
 def test_plan_with_no_hardened_children_fails_on_zero():
@@ -109,6 +112,80 @@ def test_both_families_conventions_pass():
     # and the abutting form, from the same plan, is accepted by the same test
     out = A.findings(plan(), "p.json")
     assert not any("i_slg_Q_N_krsp" in x or "u_ctl_qo" in x for x in out)
+
+
+def _with_copy(p, bus, rect, hop=None):
+    """give a band the collector_local_sources second copy that every real hardened band has"""
+    lc = p["partition_types"]["kv3_hg"]["clock"]["landing_contract"]
+    s = {"name": bus, "pin_xy_um": [0.0, 603.6085], "xy_um": [0.0, 603.6085],
+         "band": {"rect_um": rect, "width": 1056}}
+    if hop is not None:
+        s["band"]["max_pin_to_band_hop_um"] = hop
+    lc.setdefault("collector_local_sources", []).append(s)
+    return p
+
+
+def test_sound_primary_with_drifted_second_copy_is_seen():
+    """The case a bands[]-only check is structurally blind to, and the larger class on C5.
+
+    137 of C5's hardened bands have a PERFECTLY SOUND primary beside a second copy that does not
+    agree with the same macro, and 203 record a different max_pin_to_band_hop_um between the two.
+    A repair that moves only bands[<bus>] leaves this behind, so the gate that accepts the repair
+    has to be able to see it.
+    """
+    p = copy.deepcopy(plan())
+    # i_slg_Q_N_krsp's primary is the sound abutting strip; its second copy is 500 um away
+    p = _with_copy(p, "i_slg_Q_N_krsp", [600.0, 175.5, 643.2, 394.524], hop=119.4)
+    out = A.findings(p, "p.json")
+    anchor = [x for x in out if x.startswith("WARN ADV-BAND-SEAT-ANCHOR anchor")]
+    copies = [x for x in out if x.startswith("WARN ADV-BAND-SEAT-ANCHOR copy")]
+    splits = [x for x in out if x.startswith("WARN ADV-BAND-SEAT-ANCHOR split")]
+    assert not any("i_slg_Q_N_krsp" in x for x in anchor)          # the primary really is sound
+    assert any("i_slg_Q_N_krsp" in x and "collector_local_sources copy" in x for x in copies)
+    assert any("i_slg_Q_N_krsp" in x and "different boxes" in x for x in splits)
+    assert any("different max_pin_to_band_hop_um" in x for x in splits)
+
+
+def test_a_second_copy_that_agrees_is_silent():
+    p = copy.deepcopy(plan())
+    p = _with_copy(p, "i_slg_Q_N_krsp", [86.94, 175.5, 130.14, 394.524])   # same box as the primary
+    out = A.findings(p, "p.json")
+    assert not any("i_slg_Q_N_krsp" in x for x in out)
+
+
+def test_tiers_are_counted_apart_not_added():
+    """A band in all three finding tiers at once is counted once in each, never summed."""
+    p = copy.deepcopy(plan())
+    p = _with_copy(p, "ft2_i", [900.0, 900.0, 943.632, 1117.728], hop=119.4)   # both copies adrift
+    out = A.findings(p, "p.json")
+    for tier in ("anchor", "copy", "split"):
+        assert any(x.startswith(f"WARN ADV-BAND-SEAT-ANCHOR {tier} ") and "ft2_i" in x
+                   for x in out), tier
+    assert "1 not anchored to their ring child, 1 whose collector_local_sources copy is not " \
+           "anchored, 1 whose two copies disagree with each other" in out[-1]
+    assert "do not add them" in out[-1]
+
+
+def test_unreadable_second_copy_fails_per_band():
+    p = copy.deepcopy(plan())
+    p = _with_copy(p, "i_slg_Q_N_krsp", "nonsense")
+    out = A.findings(p, "p.json")
+    assert any(x.startswith("WARN ADV-BAND-SEAT-ANCHOR unreadable")
+               and "collector_local_sources copy of this band has no readable rect_um" in x
+               for x in out)
+
+
+def test_second_copy_looked_up_by_name_not_position():
+    """A mutant that takes collector_local_sources[0] instead of the entry whose name matches."""
+    p = copy.deepcopy(plan())
+    p = _with_copy(p, "i_astk_Q__u_strip_u_strip_u_ctl_qo",
+                   [509.76, 1200.972, 602.64, 1256.268])                   # sound, listed FIRST
+    p = _with_copy(p, "i_slg_Q_N_krsp", [600.0, 175.5, 643.2, 394.524])    # adrift, listed second
+    out = A.findings(p, "p.json")
+    assert any("i_slg_Q_N_krsp" in x for x in out
+               if x.startswith("WARN ADV-BAND-SEAT-ANCHOR copy"))
+    assert not any("u_ctl_qo" in x for x in out
+                   if x.startswith("WARN ADV-BAND-SEAT-ANCHOR copy"))
 
 
 def test_registered_report_only():
