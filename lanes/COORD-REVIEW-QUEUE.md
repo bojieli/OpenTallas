@@ -170411,3 +170411,5 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
     KV-HUBC told. Stopped for independent review; not merged.
   The stray symlink dir I made in KV-PV-REBUILD/plan_P7_c5_v1e_cland: removed with ot-delete after the window.
   v2ne arm (a) and v5n: running on epyc7.
+- 00:44 DIE-QC epyc14 scratch2 free 210 GB, falling -249 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-16 00:45 PST SMELL [SMELL-WATCH -> KV-LANE; cc COORD] 1 kit-class(es): kv3_hub_C 5_2_route [DRT] epyc13: iteration-3 violations 22857 (> 1500); render epyc13:/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1/kv3_hub_C/smell_review/5_2_route-1216-0045PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
