@@ -116,7 +116,10 @@ SCAN_SKIP_DIRS = {"__pycache__", ".git", "fail_prev", "resume_src", "stale_repor
 RUN_SKIP_DIRS = {"results", "logs", "reports", "objects"}               # ORFS output under KIT/run (the rest of run/ is scanned)
 # the launchers themselves: they set OT_S1 for the container and choose the stage profile's steps, outside the flow.  A
 # shell script is one when it starts a container or an ot-run job (by what it does, never by its name: run_kit_fix.sh)
-LAUNCHES = re.compile(r"\bdocker\s+run\b|\bot-run\b")
+# ... judged on the COMMANDS of its code lines (quoted text and comments removed), never on a word anywhere in the file
+LAUNCH_CMD = re.compile(r"(?:^|[;&|({]\s*)(?:\w+=\S*\s+)*(?:(?:exec|nohup|setsid|time|timeout\s+\S+)\s+)*"
+                        r"(?:docker\s+run\b|\S*ot-run\b|python3?\s+(?:-\S+\s+)*\S*ot-run\b)")
+QUOTED = re.compile(r"\"(?:\\.|[^\"\\])*\"|'[^']*'")
 # OT_S1 reads that kits written by fleet tools outside this repo carry (accounted for in that file only): the S81 column
 # pre-GRT FF hold hook (SIGN-S81 S1-COL-PREGRT 12-07) turns stage-1 work ON in tapbal_grt.tcl
 LEGACY_READS = {"tapbal_grt.tcl": frozenset({
@@ -209,11 +212,16 @@ def code_lines(text):
 
 def reads(text):
     """the stripped code lines of `text` that READ OT_S1 (a line that only exports it does not)"""
-    return [s for s in code_lines(text) if OT_S1_TOKEN.search(OT_S1_SET.sub("", s))]
+    return [s for s in code_lines(text) if "OT_S1" in s and OT_S1_TOKEN.search(OT_S1_SET.sub("", s))]
+
+
+def is_shipped_copy(name, text):
+    """is this text a copy of a shipped file of that name (the identity rule of unaccounted)"""
+    return unaccounted(name, strip_guard(text))[0]
 
 
 def unaccounted(name, body):
-    """-> (is_copy, extra): is the kit file a COPY of a shipped file of that name (>= COPY_SHARE of its code lines are
+    """-> (is_copy, extra, lines of that copy): is the kit file a COPY of a shipped file of that name (>= COPY_SHARE of its code lines are
     that copy's), and its OT_S1 reads that copy does not carry, counted (a shipped line repeated with a new body is
     extra).  Not a copy of anything -- a hand-written script that merely shares a name -- and every read is extra."""
     kit_reads = [ln for ln in reads(body) if ln not in LEGACY_READS.get(name, frozenset())]
@@ -230,9 +238,9 @@ def unaccounted(name, body):
             seen[ln] += 1
             if seen[ln] > counts.get(ln, 0):
                 extra.append(ln)
-        if best is None or len(extra) < len(best):
-            best = extra
-    return (False, kit_reads) if best is None else (True, best)
+        if best is None or len(extra) < len(best[0]):
+            best = (extra, lines)
+    return (False, kit_reads, set()) if best is None else (True, best[0], best[1])
 
 
 def own_blocks(name):
@@ -265,6 +273,154 @@ def _code_file(p, fn, rel, named):
         return False
 
 
+def is_launcher(path, text):
+    """a shell script that STARTS a container or an ot-run job (a command of its code, not a word in a comment or a
+    string): it sets OT_S1 for the flow it launches and runs outside that flow"""
+    if Path(path).suffix.lower() not in (".sh", ".bash", ""):
+        return False
+    return any(LAUNCH_CMD.search(QUOTED.sub('""', ln)) for ln in code_lines(text))
+
+
+def _kit_files(kit):
+    """-> ({rel: path} of the kit's flow-executable files, [rel of files / directories that could not be read])"""
+    kit, named, files, unreadable = Path(kit), _named_in_config(kit), {}, []
+
+    def onerror(e):
+        unreadable.append(Path(e.filename).relative_to(kit).as_posix() if e.filename else str(e))
+    for dp, dirs, fns in os.walk(kit, onerror=onerror):
+        skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
+        dirs[:] = sorted(d for d in dirs if d not in skip)
+        for fn in sorted(fns):
+            p = Path(dp) / fn
+            rel = p.relative_to(kit).as_posix()
+            if (fn.startswith("test_") and fn.endswith(".py")) or not _code_file(p, fn, rel, named):
+                continue
+            files[rel] = p
+    return files, unreadable
+
+
+LITERAL_NAME = re.compile(r"(?<![$\w.-])[A-Za-z0-9_][\w.-]*\.(?:tcl|sh|py|bash)\b")
+# `source` in COMMAND position (line start, after ; [ { list uplevel eval), on the line with quoted text removed: never the
+# word inside a regexp, an option (-source), a file name (source.odb) or a message
+TCL_SOURCE = re.compile(r"(?:^|[;\[{]|\blist|\buplevel(?:\s+#?\d+)?|\beval)\s*source\s+(.*)")
+SH_SOURCE = re.compile(r"(?:^|[;&|]\s*)(?:source|\.)\s+\S")
+ENV_TARGET = re.compile(r"\$(?:::)?env\(")          # `source $::env(X)`: X is a config.mk variable, whose /work file is a root
+
+
+LITERAL_VARS = re.compile(r"(?:^|[;{\[]\s*)(?:set|foreach)\s+(\w+)\s+(.*)")
+
+
+def literal_vars(text):
+    """Tcl variables a file sets (set / foreach) from an expression holding a literal file name: `set ioh [file join ...
+    io_hold.tcl]`.  A `source $ioh` then targets that literal, which is already an edge of the reachability walk."""
+    out = set()
+    for ln in code_lines(text):
+        for var, rest in LITERAL_VARS.findall(ln):
+            # from a literal file name, or from a config.mk variable (`foreach hook $::env(OT_CORE_PRE_FLOORPLAN_TCL)`:
+            # its /work files are roots already)
+            if LITERAL_NAME.search(rest) or ENV_TARGET.search(rest.split(";", 1)[0]):
+                out.add(var)
+    return out
+
+
+def unresolved_source(path, line, resolved=frozenset()):
+    """a `source` whose target is not a literal file name (`source $f`, a glob): it may source anything"""
+    if "source" not in line and not line.lstrip().startswith("."):
+        return False
+    suffix = Path(path).suffix.lower()
+    if suffix in (".tcl", ""):                           # "" = a file config.mk names: ORFS sources it as Tcl
+        m = TCL_SOURCE.search(QUOTED.sub('""', line))
+        if not m:
+            return False
+        target = m.group(1).split(";", 1)[0]             # the source command's own argument, not the next command
+        if "info script" in target:                      # it sources itself
+            return False
+        if re.search(r"\bglob\b", line):
+            return True
+        tvars = set(re.findall(r"\$(?:\{)?(\w+)", target)) - {"env"}
+        if tvars and tvars <= set(resolved):             # every variable in the target was set from a literal name
+            return False
+        return not LITERAL_NAME.search(target) and not ENV_TARGET.search(target)
+    if suffix in (".sh", ".bash"):
+        return bool(SH_SOURCE.search(line)) and not LITERAL_NAME.search(line)
+    return False                                         # python / make do not source Tcl
+ABS_PATH = re.compile(r"(?<![\w$])(/(?!work/)[^\s\"'\]}{;]+\.(?:tcl|sh|py|bash))\b")
+
+
+def reachable(kit, files, texts):
+    """-> (set of kit-relative paths the flow can reach, {absolute path: text} of files OUTSIDE the kit it reaches).
+
+    Roots: every /work/<path> config.mk names (the ORFS hook chain) and every /work/<path> a launcher beside or inside
+    the kit runs.  Edges, conservatively: a /work/<path>, a literal file name or an absolute path on a code line of a
+    reached file.  A `source` whose target is not literal (`source $f`, a glob) may source ANYTHING: then every file is
+    reachable.  A file nothing reaches cannot skip anything, so its findings are recorded, not refused."""
+    kit = Path(kit)
+    by_name = {}
+    for rel in files:
+        by_name.setdefault(os.path.basename(rel), set()).add(rel)
+    roots = set(_named_in_config(kit)) | {"config.mk"}       # make reads config.mk itself
+    for c in list(kit.parent.glob("run_kit*.sh")) + list(kit.glob("run_kit*.sh")):
+        try:
+            roots |= {os.path.normpath(m) for m in re.findall(r"/work/([^\s'\"$()\\;]+)", c.read_text(errors="replace"))}
+        except OSError:
+            pass
+    roots |= {rel for rel, p in files.items() if texts.get(rel) is not None and is_launcher(p, texts[rel])}
+    seen, outside, todo = set(), {}, [r for r in roots if r in files or os.path.basename(r) in by_name]
+    todo = [r if r in files else sorted(by_name[os.path.basename(r)])[0] for r in todo]
+    while todo:
+        rel = todo.pop()
+        if rel in seen:
+            continue
+        seen.add(rel)
+        text = texts.get(rel)
+        if text is None:
+            try:
+                text = texts[rel] = files[rel].read_text(errors="replace") if rel in files else ""
+            except OSError:
+                continue
+        path = files[rel] if rel in files else Path(rel)
+        copy, resolved = None, literal_vars(text) if "source" in text else set()
+        for ln in code_lines(text):
+            # a `source $var` whose variable the file sets from a literal name targets that literal (an edge below); in
+            # a COPY of a shipped file any `source $var` targets a shipped mechanism.  A glob-driven source anywhere, or
+            # another dynamic source in a file nothing shipped, may source anything
+            if unresolved_source(path, ln, resolved):
+                if copy is None:
+                    copy = is_shipped_copy(path.name, text)
+                if not copy or re.search(r"\bglob\b", ln):
+                    return set(files), outside
+            for m in re.findall(r"/work/([^\s'\"$()\]};]+)", ln):
+                todo += sorted(by_name.get(os.path.basename(os.path.normpath(m)), ()))
+            for m in LITERAL_NAME.findall(ln):
+                todo += sorted(by_name.get(m, ()))
+            for m in ABS_PATH.findall(ln):
+                p = Path(m)
+                if p.is_file() and not str(p.resolve()).startswith(str(kit.resolve()) + os.sep) and str(p) not in outside:
+                    try:
+                        outside[str(p)] = p.read_text(errors="replace")
+                    except OSError:
+                        pass
+    return seen, outside
+
+
+def _leaves(lines, i):
+    """does the OT_S1 read on lines[i] skip the script: an `if` whose own block (or one-line body) returns, exits or
+    errors -- a GUARD, as opposed to a read that only sets a mode"""
+    first = lines[i]
+    if re.match(r"\s*(\}\s*)?(else)?if\b", first) is None:
+        return False
+    if re.search(r"(?:^|[;{]|\})\s*(?:return|exit|error)\b|\}\s*(?:return|exit|error)\b|\s(?:return|exit)\s*$", first):
+        return True
+    depth = first.count("{") - first.count("}")
+    for ln in lines[i + 1:i + 40]:
+        if depth <= 0:
+            return False
+        if re.match(r"\s*(return|exit|error)\b", ln):
+            return True
+        depth += ln.count("{") - ln.count("}")
+    return False
+
+
 def scan(kit):
     """-> (refuse, record): kit flow code that reads OT_S1 in a line no shipped copy of that file carries.
 
@@ -272,56 +428,87 @@ def scan(kit):
     channel_reseat_*.tcl fix steps.  Routing focus runs every kit with OT_S1 set, so each of those fixes returned on its
     first line and the run reported the UNCHANGED baseline as a fix result.  Any read of OT_S1 can be a skip, so every
     read must be accounted for; THE FOREIGN-GUARD RULE above says which findings refuse the launch and which are only
-    recorded.  Scans the whole kit (sub-directories and KIT/run too, not ORFS output), every file the flow can execute."""
+    recorded.  Scans the whole kit (sub-directories and KIT/run too, not ORFS output), every file the flow can execute,
+    and the files outside the kit that its reachable code sources by absolute path.  A finding in a file nothing
+    reaches (reachable()) is recorded, not refused: it cannot skip anything."""
     kit, refuse, record = Path(kit), [], []
     _index()                                             # the shipped sources ...
     if Path(__file__).name not in _SOURCES:              # ... must at least hold this file itself
         raise RuntimeError("no shipped tools tree beside %s: nothing to account OT_S1 reads against" % Path(__file__).resolve())
-    named = _named_in_config(kit)
-    for dp, dirs, files in os.walk(kit):
-        skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
-        dirs[:] = sorted(d for d in dirs if d not in skip)
-        for fn in sorted(files):
-            p = Path(dp) / fn
-            rel = p.relative_to(kit).as_posix()
-            if (fn.startswith("test_") and fn.endswith(".py")) or not _code_file(p, fn, rel, named):
-                continue
-            try:
-                data = p.read_bytes()
-            except OSError:
-                continue
-            if b"OT_S1" not in data:
-                continue
-            text = data.decode(errors="replace")
-            if p.suffix.lower() in (".sh", ".bash", "") and LAUNCHES.search(text):
-                continue                                 # a launcher: it sets OT_S1 for the container it starts
-            own = fn in HOOKS or fn == "pg_macro_reach.tcl"            # where this tool writes its own guard (a nested
-            #                                                            copy of a kit carries it in the same files)
-            if BEGIN in text and not own:
-                refuse.append("%s: carries a copy of this tool's own %s block" % (rel, BEGIN))
-                continue
-            body = strip_guard(text) if own else text
-            if BEGIN in body:
-                refuse.append("%s: a %s block without its %s line" % (rel, BEGIN, END))
-                continue
-            if own and any(b not in own_blocks(fn) for b in GUARD_BLOCK.findall(text)):
-                refuse.append("%s: a %s block this tool did not write" % (rel, BEGIN))
-                continue
-            is_copy, extra = unaccounted(fn, body)
+    files, unreadable = _kit_files(kit)
+    record += ["%s: could not be read, so it was NOT checked" % u for u in unreadable]
+    texts = {}
+    for rel, p in files.items():
+        try:
+            data = p.read_bytes()
+        except OSError:
+            record.append("%s: could not be read, so it was NOT checked" % rel)
+            continue
+        texts[rel] = data.decode(errors="replace")
+    live, outside = reachable(kit, files, texts)
+    items = [(rel, files[rel], texts[rel], rel in live) for rel in sorted(texts)]
+    items += [(path, Path(path), text, True) for path, text in sorted(outside.items())]
+    for rel, p, text, is_live in items:
+        if "OT_S1" not in text or is_launcher(p, text):
+            continue
+        fn = p.name
+        own = fn in HOOKS or fn == "pg_macro_reach.tcl"            # where this tool writes its own guard (a nested
+        #                                                            copy of a kit carries it in the same files)
+        hit = None
+        if BEGIN in text and not own:
+            hit = "%s: carries a copy of this tool's own %s block" % (rel, BEGIN)
+        body = strip_guard(text) if own else text
+        if hit is None and BEGIN in body:
+            hit = "%s: a %s block without its %s line" % (rel, BEGIN, END)
+        if hit is None and own and any(b not in own_blocks(fn) for b in GUARD_BLOCK.findall(text)):
+            hit = "%s: a %s block this tool did not write" % (rel, BEGIN)
+        soft = None
+        if hit is None:
+            is_copy, extra, shipped = unaccounted(fn, body)
             chained = extra_runs(fn, body) if is_copy and fn.endswith(".tcl") else []
             if extra:
                 if not is_copy:
-                    refuse.append("%s: %s" % (rel, extra[0]))        # not a copy of a shipped file: a hand-written script
+                    hit = "%s: %s" % (rel, extra[0])                  # not a copy of a shipped file: a hand-written script
                 elif mandatory_steps(fn, body) or chained:
-                    refuse.append("%s: %s (in a hook that carries %s)" % (
-                        rel, extra[0], "a mandatory step" if mandatory_steps(fn, body) else "chained-in " + ", ".join(chained)))
+                    hit = "%s: %s (in a hook that carries %s)" % (
+                        rel, extra[0], "a mandatory step" if mandatory_steps(fn, body) else "chained-in " + ", ".join(chained))
                 else:
-                    record.append("%s: %s" % (rel, extra[0]))        # an edited shipped hook: its own work only
+                    # an edited shipped hook.  A GUARD (a read that leaves the script) above code the shipped text does
+                    # not have skips that code: refused.  A read that only sets a mode changes the hook's own work.
+                    lines = body.splitlines()
+                    guards = [i for i, ln in enumerate(lines) if ln.strip() in extra and _leaves(lines, i)]
+                    added = _added_code(lines, guards, shipped)
+                    if guards and added:
+                        hit = "%s: %s (a guard above code no shipped copy has: %s)" % (rel, extra[0], added[0][:80])
+                    else:
+                        soft = "%s: %s" % (rel, extra[0])
             elif chained and not own and reads(body):
                 # a shipped STAGE-2 gate (core_final_repair.tcl ...) skips itself in stage 1 by design; a fix chained into
                 # it is skipped with it.  (A chained optional hook is kept instead -- apply does that.)
-                refuse.append("%s: runs %s, which its own shipped stage-1 gate skips" % (rel, ", ".join(chained)))
+                hit = "%s: runs %s, which its own shipped stage-1 gate skips" % (rel, ", ".join(chained))
+        if hit is not None:
+            if is_live:
+                refuse.append(hit)
+            else:
+                record.append(hit + " -- NOT REACHED from any config-named chain, so it cannot skip anything")
+        elif soft is not None:
+            record.append(soft)
     return refuse, record
+
+
+def _added_code(lines, guards, shipped):
+    """code lines (not comments, not the guards' own blocks) the closest shipped copy does not carry"""
+    inside = set()
+    for i in guards:
+        depth = lines[i].count("{") - lines[i].count("}")
+        inside.add(i)
+        j = i + 1
+        while depth > 0 and j < len(lines):
+            inside.add(j)
+            depth += lines[j].count("{") - lines[j].count("}")
+            j += 1
+    return [s for n, ln in enumerate(lines) if n not in inside
+            for s in [ln.strip()] if s and not s.startswith("#") and s not in shipped and s not in ("}", "{")]
 
 
 def foreign_guards(kit):

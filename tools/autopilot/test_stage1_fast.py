@@ -11,10 +11,20 @@ import kit_resume as KR
 import stage1_fast as F
 
 
+# Every file of a test kit is LIVE: config.mk names a chain that sources the kit's files through a glob, which the
+# reachability rule reads as "may source anything".  The reachability tests below build their chains explicitly.
+LIVE = "export PRE_GLOBAL_PLACE_TCL = /work/live_all.tcl\n"
+
+
+def _live_all(k):
+    (k / "live_all.tcl").write_text("foreach f [glob -nocomplain [file join [file dirname [info script]] *.tcl]] { source $f }\n")
+
+
 def _kit(tmp_path, name="ot_x__t1"):
     k = tmp_path / name
     (k / "run/results/asap7/dp_x/base").mkdir(parents=True)
-    (k / "config.mk").write_text("export DESIGN_NAME = %s\n" % name)
+    (k / "config.mk").write_text("export DESIGN_NAME = %s\n%s" % (name, LIVE))
+    _live_all(k)
     for h in F.HOOKS:
         (k / h).write_text('puts FULL_%s\n' % h.split(".")[0])
     (k / "pg_macro_reach.tcl").write_text('proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {\n  puts FULL_$stage\n}\n')
@@ -101,7 +111,7 @@ def test_the_stock_balancer_is_still_an_optional_step(tmp_path):
     for name, cfg in (("ot_s__t1", ""), ("ot_s2__t1", "export OT_SINKLAT_FILE = /work/sink_latency.txt\n")):
         k = _kit(tmp_path, name)
         shutil.copyfile(stock, k / "subtree_balance.tcl")
-        (k / "config.mk").write_text("export DESIGN_NAME = %s\n%s" % (name, cfg))
+        (k / "config.mk").write_text("export DESIGN_NAME = %s\n%s%s" % (name, LIVE, cfg))
         r = F.apply(k)
         assert "subtree_balance.tcl" in r["applied"] and r["kept"] == [] and r["foreign_guards"] == []
 
@@ -359,7 +369,7 @@ def test_a_guard_outside_a_top_level_tcl_is_named(tmp_path):
     (k / "reseat.sh").write_text('[ -n "$OT_S1" ] && exit 0\nreseat\n')
     (k / "reseat.py").write_text('import os, sys\nif os.environ.get("OT_S1"): sys.exit(0)\n')
     (k / "RESEAT.TCL").write_text(SPELLINGS["canonical"])
-    (k / "config.mk").write_text("export DESIGN_NAME = x\nifneq ($(OT_S1),)\nexport PRE_DETAIL_PLACE_TCL =\nendif\n")
+    (k / "config.mk").write_text("export DESIGN_NAME = x\n" + LIVE + "ifneq ($(OT_S1),)\nexport PRE_DETAIL_PLACE_TCL =\nendif\n")
     assert sorted(g.split(":", 1)[0] for g in F.foreign_guards(k)) == [
         "RESEAT.TCL", "config.mk", "eco/channel_reseat_x.tcl", "reseat.py", "reseat.sh"]
 
@@ -540,7 +550,7 @@ def test_re_review_spellings_are_named(tmp_path, name, fn, body):
 
 def test_files_config_mk_names_big_files_and_kit_run_are_scanned(tmp_path):
     k = _kit(tmp_path)
-    (k / "config.mk").write_text("export DESIGN_NAME = x\nexport PRE_DETAIL_PLACE_TCL = /work/reseat_hook\n")
+    (k / "config.mk").write_text("export DESIGN_NAME = x\nexport PRE_DETAIL_PLACE_TCL = /work/reseat_hook\n" + LIVE)
     (k / "reseat_hook").write_text(SPELLINGS["canonical"])                       # no suffix, no #!, named by config.mk
     (k / "big.tcl").write_text("# pad\n" * 800_000 + SPELLINGS["canonical"])     # > 4 MB
     (k / "run" / "fix.tcl").write_text(SPELLINGS["canonical"])                    # KIT/run itself (not ORFS output)
@@ -556,3 +566,118 @@ def test_only_this_tools_own_blocks_pass_in_its_hooks(tmp_path):
     for g in (F.guard("tap_balance.tcl", stub, "balance"), F.guard("tap_balance.tcl", stub)):   # now, and before group=
         (k / "tap_balance.tcl").write_text(g + "puts FULL_tap_balance\n")
         assert F.foreign_guards(k) == []
+
+
+# ---------------------------------------------------------------- PR #18 round 3 (12-15): reachability, guards over added code
+def _chained_kit(tmp_path, name, cfg, files):
+    """a kit whose ONLY live code is what `cfg` names (no glob chain): the reachability tests"""
+    k = tmp_path / name
+    (k / "run/results/asap7/dp_x/base").mkdir(parents=True)
+    (k / "config.mk").write_text("export DESIGN_NAME = %s\n%s" % (name, cfg))
+    for rel, body in files.items():
+        (k / rel).parent.mkdir(parents=True, exist_ok=True)
+        (k / rel).write_text(body)
+    return k
+
+
+FIX = SPELLINGS["canonical"] + "ot_channel_reseat t5\n"
+
+
+def test_only_a_guard_the_flow_reaches_refuses(tmp_path):
+    """round 3 blocking item: of the 5 kits refused on the 1,200-kit sample, only S81-DSDV-PUSH/reseat_t5 sources its
+    guarded script.  Both real shapes, from the reviewer's chain data."""
+    # reseat_t5: config.mk overrides PRE_DETAIL_PLACE_TCL with dpl_unstick_chain.tcl, which sources the guarded fix
+    k = _chained_kit(tmp_path, "reseat_t5", "export PRE_DETAIL_PLACE_TCL = /work/face_flops_release.tcl\n"
+                     "override export PRE_DETAIL_PLACE_TCL = /work/dpl_unstick_chain.tcl\n", {
+                         "face_flops_release.tcl": "ot_face_flops_release\n",
+                         "dpl_unstick_chain.tcl": "source /work/face_flops_release.tcl\nsource /work/dpl_unstick.tcl\n"
+                                                  "source /work/channel_reseat_t5.tcl\n",
+                         "dpl_unstick.tcl": "ot_dpl_unstick\n", "channel_reseat_t5.tcl": FIX})
+    assert [g.split(":")[0] for g in F.foreign_guards(k)] == ["channel_reseat_t5.tcl"]
+    # CHANLARGE arm_B: the chain config.mk names no longer sources the guarded script (left on disk as evidence)
+    k = _chained_kit(tmp_path, "arm_B", "export PRE_DETAIL_PLACE_TCL = /work/pre_dpl_reseat_chain.tcl\n", {
+        "face_flops_release.tcl": "ot_face_flops_release\n",
+        "pre_dpl_reseat_chain.tcl": "# REWRITTEN: the channel_reseat script is no longer sourced\nsource /work/face_flops_release.tcl\n",
+        "channel_reseat_lepw_mu_C__t1.tcl": FIX})
+    refuse, record = F.scan(k)
+    assert refuse == [] and record[0].startswith("channel_reseat_lepw_mu_C__t1.tcl: ") and "NOT REACHED" in record[0]
+    # RESEAT-R5 mu_tall: a chain that sources it exists, but config.mk does not name that chain
+    k = _chained_kit(tmp_path, "mu_tall", "export PRE_DETAIL_PLACE_TCL = /work/face_flops_release.tcl\n", {
+        "face_flops_release.tcl": "ot_face_flops_release\n",
+        "pre_dpl_reseat_chain.tcl": "source /work/face_flops_release.tcl\nsource /work/channel_reseat_lepw_mu_C__t1.tcl\n",
+        "channel_reseat_lepw_mu_C__t1.tcl": FIX})
+    assert F.foreign_guards(k) == [] and "NOT REACHED" in F.scan(k)[1][0]
+
+
+@pytest.mark.parametrize("chain, refused", [
+    ("source /work/channel_reseat_a.tcl\n", True),                                       # named by the chain
+    ("source [file join [file dirname [info script]] channel_reseat_a.tcl]\n", True),    # by a literal name
+    ("foreach f [glob /work/channel_*.tcl] { source $f }\n", True),                      # a glob may source anything
+    ("set f [lindex $::argv 0]\nsource $f\n", True),                                    # so may a variable in a hand chain
+    ("source /work/face_flops_release.tcl\n", False),                                    # nothing reaches it
+    # resolved dynamic sources (calibrated on the hub's kits: shipped hooks do all three)
+    ("set f [file join [file dirname [info script]] face_flops_release.tcl]\nif {[file exists $f]} { source $f; ot_go $x }\n", False),
+    ("foreach h $::env(OT_CORE_PRE_FLOORPLAN_TCL) { source $h }\n", False),              # config.mk's own /work files
+    ("set use_global_route 1\nsource /work/face_flops_release.tcl\n", False),             # `global` is not `glob`
+    ("uplevel #0 [list source [info script]]\n", False),                                 # it sources itself
+])
+def test_reachability_is_conservative(tmp_path, chain, refused):
+    k = _chained_kit(tmp_path, "k", "export PRE_DETAIL_PLACE_TCL = /work/chain.tcl\n", {
+        "chain.tcl": chain, "face_flops_release.tcl": "ot_face_flops_release\n", "channel_reseat_a.tcl": FIX})
+    assert bool(F.foreign_guards(k)) == refused
+
+
+def test_a_guard_sourced_from_outside_the_kit_is_scanned(tmp_path):
+    out = tmp_path / "outside"
+    out.mkdir()
+    (out / "channel_reseat_a.tcl").write_text(FIX)
+    k = _chained_kit(tmp_path, "k", "export PRE_DETAIL_PLACE_TCL = /work/chain.tcl\n",
+                     {"chain.tcl": "source %s\n" % (out / "channel_reseat_a.tcl")})
+    assert F.foreign_guards(k) == ["%s: %s" % (out / "channel_reseat_a.tcl", SPELLINGS["canonical"].splitlines()[0])]
+
+
+def test_a_pasted_guard_above_code_the_shipped_hook_lacks_refuses(tmp_path):
+    """round 3 item 2: shipped text + pasted guard + appended inline fix is no longer record-only; a guard that only
+    covers the hook's own shipped work, and a read that sets a mode, still are"""
+    tools = Path(__file__).resolve().parents[1]
+    shipped = (tools / "die_plan" / "cts_post.tcl").read_text()
+    guard = SPELLINGS["canonical"]
+    live = "export POST_CTS_TCL = /work/cts_post.tcl\n"
+    k = _chained_kit(tmp_path, "inline", live, {"cts_post.tcl": guard + shipped + "\n# hand fix\nplace_inst_inline u1 10 20\n"})
+    assert "a guard above code no shipped copy has: place_inst_inline u1 10 20" in F.foreign_guards(k)[0]
+    k = _chained_kit(tmp_path, "own", live, {"cts_post.tcl": guard + shipped})
+    assert F.scan(k)[0] == [] and F.scan(k)[1][0].startswith("cts_post.tcl: ")
+    k = _chained_kit(tmp_path, "mode", live, {
+        "cts_post.tcl": 'set cp_stage1 [expr {[info exists ::env(OT_S1)] && $::env(OT_S1) eq "1"}]\n'
+                        + shipped + "\nif {$cp_stage1} { set ::env(OT_TAP_REPORT_ONLY) 1 }\n"})
+    assert F.scan(k)[0] == [] and len(F.scan(k)[1]) == 1
+
+
+@pytest.mark.parametrize("body, launcher", [
+    ('#!/bin/bash\n# queued through ot-run by the lane\n[ -n "$OT_S1" ] && { echo skip; exit 0; }\necho fix\n', False),
+    ('#!/bin/bash\n[ -n "$OT_S1" ] && { echo "skip (docker run sets OT_S1)"; exit 0; }\necho fix\n', False),
+    ('#!/bin/bash\nS1=1\ndocker run --rm -e OT_S1="$S1" img bash -lc "[ -z \\"\\$OT_S1\\" ] && echo full"\n', True),
+    ('#!/bin/bash\nOT_LANE=x python3 -I /x/tools/fleet/ot-run --mem 8 -- bash -c "[ -n \\"$OT_S1\\" ]"\n', True),
+])
+def test_a_launcher_is_known_by_its_command(tmp_path, body, launcher):
+    """round 3 item 3: `ot-run` in a comment or `docker run` in an echo does not make a guarded fix.sh a launcher"""
+    k = _kit(tmp_path)
+    (k / "fix.sh").write_text(body)
+    assert F.is_launcher(k / "fix.sh", body) == launcher
+    assert (F.foreign_guards(k) == []) == launcher
+
+
+def test_an_unreadable_file_or_directory_is_recorded(tmp_path):
+    """round 3 item 4: what cannot be read was not checked -- the record says so"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_a.tcl").write_text(FIX)
+    (k / "eco").mkdir()
+    os.chmod(k / "channel_reseat_a.tcl", 0)
+    os.chmod(k / "eco", 0)
+    try:
+        refuse, record = F.scan(k)
+    finally:
+        os.chmod(k / "channel_reseat_a.tcl", 0o644)
+        os.chmod(k / "eco", 0o755)
+    assert "channel_reseat_a.tcl: could not be read, so it was NOT checked" in record
+    assert "eco: could not be read, so it was NOT checked" in record
