@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """CLK-REBAL adapter test: writes the SINKLAT files, chains the existing post-CTS hook, patches the balancer, never writes through a hardlink."""
-import json, os, shutil, sys, tempfile, unittest
+import importlib.util, json, os, shutil, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clk_rebal_adapt as A
 REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clk_rebal_ref")
+_S = importlib.util.spec_from_file_location(
+    "stage1_fast", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "autopilot", "stage1_fast.py"))
+S1F = importlib.util.module_from_spec(_S); _S.loader.exec_module(S1F)
 
 class T(unittest.TestCase):
     def setUp(self):
@@ -25,7 +28,13 @@ class T(unittest.TestCase):
         self.assertLess(hook.index("source {/work/cts_post.tcl}"), hook.index("source /work/sink_latency.tcl"))
         cfg = open(self.K + "/config.mk").read()
         self.assertIn("override export POST_CTS_TCL = /work/post_cts_sinklat.tcl", cfg); self.assertIn("OT_SINKLAT_FILE", cfg)
-        self.assertIn("sinklat_*", open(self.K + "/subtree_balance.tcl").read())
+        bal = open(self.K + "/subtree_balance.tcl").read()
+        self.assertIn("sinklat_*", bal)
+        # subtree_balance.tcl is an OPTIONAL stage-1 step for stage1_fast.py and the rebalance is not: without the
+        # marker the guard at the top of the file skips the rebalance too and the run reports the baseline as a result
+        self.assertLess(bal.index("STAGE1-MANDATORY TOOL-SINKLAT"), bal.index('string match "sinklat_*"'))
+        self.assertEqual(S1F.mandatory_steps("subtree_balance.tcl", bal),
+                         ["TOOL-SINKLAT: CLK-REBAL sink-latency rebalance (never skipped in stage 1)"])
         self.assertTrue(os.path.getsize(self.K + "/sink_latency.tcl") > 1000)
     def test_source_kit_untouched(self):
         A.adapt(self.K, self.g, REF)

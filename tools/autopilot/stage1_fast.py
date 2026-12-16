@@ -17,6 +17,15 @@ Removed (each only while the stage that runs it is not complete):
   place second PG macro-reach check (the PDN is unchanged since the floorplan check; the stage-1 record checks PG again)
   route exact-abstract view BEFORE the record (runners without the early record only)    cost: run `abstract` before die planning uses the view
 Guards act ONLY inside a stage-1 build (env OT_S1 non-empty): a stage-2 run or any other tool that sources the hooks gets the full code.\nkit_resume ignores the guards, so no checkpoint is invalidated.
+
+Never removed (RESEAT-GUARD-BUG 12-15): a step that changes the design -- placement / channel / station re-seat, repair,
+ECO, any fix.  Skipping one does not move work to stage 2, it makes the run report an UNCHANGED BASELINE as a fix
+result.  Three rules keep that from recurring:
+  1. every HOOKS entry declares a group from OPTIONAL_GROUPS, so a fix step cannot be added to the table silently;
+  2. a hook file that another tool chained a mandatory step into (# STAGE1-MANDATORY <tag>) keeps its whole code;
+  3. apply names every FOREIGN GUARD -- a kit script outside SANCTIONED that skips itself under OT_S1 (a guard copied
+     out of this tool into a fix step) -- in the advisory log, in KIT/stage1_fast.json and with exit code 3.
+KIT/stage1_fast.json is the receipt of what did NOT run: guarded, kept (mandatory chained in), foreign_guards.
 """
 import argparse
 import json
@@ -29,10 +38,23 @@ from pathlib import Path
 
 BEGIN, END = "# STAGE1-FAST-BEGIN", "# STAGE1-FAST-END"
 FLAG = "stage1_fast.on"
+RECEIPT = "stage1_fast.json"
 DEFERRED = ".s1deferred"
 ON = ('[file exists [file join [file dirname [file normalize [info script]]] ' + FLAG + ']] && '
       '[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""')
-# file -> (stage whose completion makes it moot, stub the callers need, group)
+# THE STEP CONTRACT (RESEAT-GUARD-BUG 12-15).  A step may be skipped in stage 1 ONLY when skipping it changes neither
+# routability nor the stage-1 record, so its whole cost is stage-2 work (OWNER 12-06 rule 1).  Those are the groups
+# below, and they are the only ones.  A step that CHANGES THE DESIGN -- placement or channel / station / frame re-seat,
+# repair, ECO, any fix -- is mandatory: skipping it does not cost stage-2 work, it makes the run report an unchanged
+# baseline as though the fix had run.  A mandatory step therefore never belongs in HOOKS (a group outside this table
+# raises at import), and never inherits this tool's guard by being pasted into a fix script (see foreign_guards).
+OPTIONAL_GROUPS = {
+    "report": "report / census / check: no database edit at all",
+    "reset": "reset-tree timing edit: stage-2 cost is reset recovery legs (multicycle allowed)",
+    "affinity": "clock-leaf affinity grouping: stage-2 cost is more FF hold",
+    "balance": "clock balancing: stage-2 cost is more FF hold",
+}
+# file -> (stage whose completion makes it moot, stub the callers need, group from OPTIONAL_GROUPS)
 HOOKS = {
     "cell_census.tcl": ("grt", "proc ot_cell_census {args} {}", "report"),
     "cts_post_report.tcl": ("cts", "", "report"),
@@ -47,9 +69,25 @@ HOOKS = {
     "tapbal_grt.tcl": ("grt", "", "balance"),
     "tap_balance_grt.tcl": ("grt", "", "balance"),
 }
+_UNCLASSIFIED = sorted(n for n, (_, _, g) in HOOKS.items() if g not in OPTIONAL_GROUPS)
+if _UNCLASSIFIED:     # a fix step pasted into HOOKS stops the tool here instead of silently self-skipping in every kit
+    raise ValueError("stage1_fast HOOKS outside OPTIONAL_GROUPS (a mandatory step is never skipped in stage 1): "
+                     + ", ".join(_UNCLASSIFIED))
 SCRIPTS = ("tapbal_grt.tcl",)     # run as the openroad script itself (make run RUN_SCRIPT=): top-level `return` is an error there
 KEEP_BALANCE_RE = re.compile(r"^(dp_)?(col_h|ot_s81_spine)")
 STAGE_DB = {"place": ("3_5_place_dp.odb", "3_place.odb"), "cts": ("4_cts.odb", "4_1_cts.odb"), "grt": ("5_1_grt.odb",), "route": ("5_2_route.odb", "5_route.odb")}
+# A tool that chains MANDATORY work into one of the optional hooks above writes this marker into the file; the guard
+# goes at the TOP of the file, so without it the chained step is skipped too (gen_phys.install_htree puts the arm-D
+# clock trunk and its 4_cts.sdc write at the end of tapbal_grt.tcl; clk_rebal_adapt.py puts the TOOL-SINKLAT hunk into
+# subtree_balance.tcl).  A marked file keeps its full code and is named in the receipt.
+MANDATORY_MARK = "STAGE1-MANDATORY"
+LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT",)}      # markers written into kits before the marker protocol
+# Scripts whose own OT_S1 self-skip is sanctioned: the optional hooks (this tool writes them), the repeat PG macro-reach
+# check, and the post-GRT timing repairs / hold adapter that ARE stage 2 under the owner's stage rule and ship with the
+# gate (tools/die_plan/core_*_repair.tcl, tools/grt_nonport_hold.tcl; stage1_resume.gate_core_hooks adds it to old kits).
+SANCTIONED = frozenset(HOOKS) | {"pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl", "grt_nonport_hold.tcl"}
+OT_S1_TEST = re.compile(r"info exists ::env\(OT_S1\)")
+LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)([ \t]+\d+)?[ \t]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
 
 
 def done_stages(kit):
@@ -66,10 +104,47 @@ def current_step(kit):
     return logs[-1].name.replace(".tmp.log", "").replace(".log", "") if logs else "-"
 
 
-def guard(name, stub):
+def guard(name, stub, group=""):
     leave = "exit 0" if name in SCRIPTS else "return"
-    return "%s (tools/autopilot/stage1_fast.py)\nif {%s} {\n  puts \"STAGE1-FAST skip %s t=[clock seconds]\"\n%s  %s\n}\n%s\n" % (
-        BEGIN, ON, name, "  %s\n" % stub if stub else "", leave, END)
+    return "%s (tools/autopilot/stage1_fast.py)\nif {%s} {\n  puts \"STAGE1-FAST skip %s%s t=[clock seconds]\"\n%s  %s\n}\n%s\n" % (
+        BEGIN, ON, name, " group=%s" % group if group else "", "  %s\n" % stub if stub else "", leave, END)
+
+
+def mandatory_steps(name, text):
+    """-> the mandatory steps another tool chained into this optional hook file (so the file is left alone).
+
+    A tool that splices such a step in writes a '# STAGE1-MANDATORY <tag>' line (MANDATORY_MARK); older kits carry a
+    per-file marker (LEGACY_MANDATORY)."""
+    out = [ln.split(MANDATORY_MARK, 1)[1].strip(" :#-") or "(untagged)" for ln in text.splitlines() if MANDATORY_MARK in ln]
+    return out + [m for m in LEGACY_MANDATORY.get(name, ()) if m in text]
+
+
+def foreign_guards(kit):
+    """-> ["<file>: <line>", ...] for every kit script that skips ITSELF under OT_S1 without a sanctioned reason.
+
+    RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
+    generated channel_reseat_*.tcl fix steps, which are not hooks of any stage profile.  Routing focus runs every kit
+    with OT_S1 set, so each of those fixes returned on its first line and the run reported the UNCHANGED baseline as a
+    fix result.  The flow is about to source these scripts, so name every one of them: a step that fixes the design is
+    never optional in stage 1, and only SANCTIONED scripts may skip themselves."""
+    out = []
+    for f in sorted(Path(kit).glob("*.tcl")):
+        if f.name in SANCTIONED:
+            continue
+        try:
+            text = f.read_text(errors="replace")
+        except OSError:
+            continue
+        if not OT_S1_TEST.search(text):
+            continue
+        # this tool's own guards are marked; anything else that tests OT_S1 and then leaves is a foreign skip
+        body = re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
+        lines = body.splitlines()
+        for i, ln in enumerate(lines):
+            if OT_S1_TEST.search(ln) and any(LEAVE.search(n) for n in lines[i:i + 5]):
+                out.append("%s: %s" % (f.name, ln.strip()))
+                break
+    return out
 
 
 def rewrite(path, text):
@@ -117,7 +192,7 @@ def apply(kit, balance="auto", dry=False):
     stage = (kit / "stage").read_text().split()[:1] if (kit / "stage").is_file() else []
     if (os.environ.get("OT_STAGE") or (stage[0] if stage else "1")) in ("2", "3"):
         return dict(kit=str(kit), applied=[], note="stage 2/3 kit: unchanged")
-    done, keep, applied = done_stages(kit), keep_balance(kit, balance), []
+    done, keep, applied, kept = done_stages(kit), keep_balance(kit, balance), [], []
     for name, (until, stub, group) in HOOKS.items():
         f = kit / name
         if until in done or not f.is_file() or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)):
@@ -125,16 +200,24 @@ def apply(kit, balance="auto", dry=False):
         text = f.read_text()
         if BEGIN in text:
             continue
-        # SIGN-S81 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl: never skip that step on a column
-        if name == "tapbal_grt.tcl" and ("S1-COL-PREGRT" in text or is_column(kit)):
+        # a mandatory step chained into this optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81
+        # 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass)
+        marks = mandatory_steps(name, text)
+        if name == "tapbal_grt.tcl" and not marks and is_column(kit):
+            marks = ["column pre-GRT FF hold hook (SIGN-S81)"]
+        if marks:
+            kept.append("%s: %s" % (name, "; ".join(marks)))
             continue
         if not dry:
-            rewrite(f, guard(name, stub) + text)
+            rewrite(f, guard(name, stub, group) + text)
         applied.append(name)
     f = kit / "pg_macro_reach.tcl"
     if "place" not in done and f.is_file():
         text = f.read_text()
-        m = re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
+        marks = mandatory_steps("pg_macro_reach.tcl", text)
+        if marks:
+            kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks))
+        m = None if marks else re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
         if m and BEGIN not in text:
             ins = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && [info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
                    '    puts "STAGE1-FAST skip OT_PG_MACRO_REACH place (checked at floorplan)"; return\n  }\n%s\n' % (BEGIN, FLAG, END))
@@ -149,11 +232,24 @@ def apply(kit, balance="auto", dry=False):
         if not dry:
             os.replace(ax, str(ax) + DEFERRED)
         applied.append("abstract_exact (deferred)")
+    foreign = foreign_guards(kit)
     if applied and not dry:
         (kit / FLAG).write_text("stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+    if (applied or kept or foreign) and not dry:
+        # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
+        # read as a fix result is checked against it without re-reading the flow logs
         with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
-            fh.write("STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied)))
-    return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped", applied=applied)
+            if applied:
+                fh.write("STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied)))
+            for k in kept:
+                fh.write("STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k)
+            for g in foreign:
+                fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
+                         "its result is the unchanged baseline, not a fix): %s\n" % g)
+        (kit / RECEIPT).write_text(json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), balance="kept" if keep else "skipped",
+                                                   guarded=applied, kept=kept, foreign_guards=foreign), indent=1) + "\n")
+    return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
+                applied=applied, kept=kept, foreign_guards=foreign)
 
 
 def off(kit):
@@ -211,8 +307,13 @@ def main(argv=None):
     elif args.cmd == "abstract":
         return abstract(args.kit, args.image)
     elif args.cmd == "apply":
-        print("STAGE1-FAST " + json.dumps(apply(args.kit, args.balance, args.dry_run)))
+        r = apply(args.kit, args.balance, args.dry_run)
+        print("STAGE1-FAST " + json.dumps(r))
+        for g in r.get("foreign_guards") or ():
+            print("STAGE1-FAST FOREIGN GUARD %s" % g)
+        return 3 if r.get("foreign_guards") else 0      # the launcher ignores the rc; a lane or a host sweep does not
     else:
+        rc = 0
         for name, kit in running_kits():
             if args.match and not re.search(args.match, name + " " + kit):
                 continue
@@ -222,8 +323,12 @@ def main(argv=None):
             try:
                 r = apply(kit, args.balance, dry=not args.apply)
                 print("%s %-48s step=%-22s %s %s" % ("APPLIED" if args.apply else "WOULD", name, r.get("step"), ", ".join(r["applied"]) or "-", kit))
+                for g in r.get("foreign_guards") or ():      # a stage-2/3 kit returns early, without the scan
+                    print("  FOREIGN GUARD %s %s" % (name, g))
+                    rc = 3
             except (OSError, SystemExit) as e:
                 print("SKIP %s %s: %s" % (name, kit, e))
+        return rc
     return 0
 
 

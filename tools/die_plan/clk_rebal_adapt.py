@@ -5,6 +5,9 @@ appends the SINKLAT env + the chained POST_CTS_TCL override to KIT/config.mk and
 Every file is replaced through a temp file + rename, so a hardlinked copy never writes through into the source kit."""
 import json, os, re, sys
 
+# tools/autopilot/stage1_fast.py MANDATORY_MARK: a hook file carrying this line keeps its full code in a stage-1 build
+MARK = "# STAGE1-MANDATORY TOOL-SINKLAT: CLK-REBAL sink-latency rebalance (never skipped in stage 1)\n"
+
 def W(p, t):
     tmp = p + ".clkrebal.tmp"
     with open(tmp, "w") as fh: fh.write(t)
@@ -27,7 +30,9 @@ def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
         lines = kb.splitlines(True)
         idx = [n for n, l in enumerate(lines) if l == anchor]
         assert len(idx) == 1, "subtree_balance anchor matches %d times" % len(idx)
-        lines[idx[0] + 1:idx[0] + 1] = hunk
+        # TOOL-SINKLAT is the whole point of a CLK-REBAL kit: mark it so the stage-1 fast profile
+        # (tools/autopilot/stage1_fast.py) does not guard the top of this file and skip the rebalance with it
+        lines[idx[0] + 1:idx[0] + 1] = [MARK] + hunk
         W(K + "/subtree_balance.tcl", "".join(lines))
     return prev
 

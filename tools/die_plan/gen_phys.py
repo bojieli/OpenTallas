@@ -5166,7 +5166,10 @@ def install_htree(P, tn, t, kd):
         line = "check_placement\nfile copy -force $::env(RESULTS_DIR)/4_cts.odb $::env(RESULTS_DIR)/4_cts_plc.odb\n"
         body = hook.read_text()
         assert body.count(line) == 1, "tapbal_grt.tcl: check_placement / 4_cts_plc line"
+        # STAGE1-MANDATORY (tools/autopilot/stage1_fast.py): the trunk and its 4_cts.sdc write are the kit's clock, not
+        # an optional balance pass, so the stage-1 fast profile must not guard the top of this file and skip them too
         hook.write_text(body.replace(line, "# CLK-ARMD-ADOPT (plan clock.htree): region trunk after every tap-port balance\n"
+                                     "# STAGE1-MANDATORY CLK-ARMD-ADOPT: arm-D clock trunk + 4_cts.sdc (never skipped in stage 1)\n"
                                      "set ::env(OT_HTREE_WRITE_SDC) $::env(RESULTS_DIR)/4_cts.sdc\nset ::env(OT_HTREE_PG) 1\n"
                                      "source [file join $tg_dir clock_htree.tcl]\n" + line))
     else:

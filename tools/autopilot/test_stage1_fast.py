@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -45,6 +46,54 @@ def test_a_column_never_loses_the_tap_pass(tmp_path):
     assert "tap_balance.tcl" in r["applied"] and "tapbal_grt.tcl" not in r["applied"]
 
 
+def test_every_hook_is_an_optional_step(tmp_path):
+    """the table itself is the classification: a fix step pasted into HOOKS has no group and cannot be added silently"""
+    assert all(g in F.OPTIONAL_GROUPS for _, _, g in F.HOOKS.values())
+    assert "balance" in F.OPTIONAL_GROUPS and "fix" not in F.OPTIONAL_GROUPS
+
+
+def test_a_mandatory_step_chained_into_a_hook_keeps_the_whole_file(tmp_path):
+    """gen_phys / clk_rebal_adapt splice mandatory work into an optional hook; the guard would sit above it"""
+    k = _kit(tmp_path)
+    f = k / "subtree_balance.tcl"
+    f.write_text("# STAGE1-MANDATORY TOOL-SINKLAT: CLK-REBAL rebalance\n" + f.read_text())
+    before = f.read_text()
+    r = F.apply(k)
+    assert "subtree_balance.tcl" not in r["applied"] and f.read_text() == before
+    assert r["kept"] == ["subtree_balance.tcl: TOOL-SINKLAT: CLK-REBAL rebalance"]
+    assert "tap_balance.tcl" in r["applied"]                        # a plain optional hook is still skipped
+    log = (k / "STAGE1_ADVISORY.log").read_text()
+    assert "NOT skipped, a mandatory step is chained into it: subtree_balance.tcl" in log
+    rec = json.loads((k / F.RECEIPT).read_text())
+    assert rec["kept"] == r["kept"] and "tap_balance.tcl" in rec["guarded"] and rec["foreign_guards"] == []
+
+
+def test_a_fix_step_that_guards_itself_is_named(tmp_path):
+    """RESEAT-GUARD-BUG 12-15: the guard hand-copied into channel_reseat_*.tcl, which no stage profile sanctions"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_io_cor.tcl").write_text(
+        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
+        '  puts "STAGE1-FAST skip channel_reseat_io_cor.tcl t=[clock seconds]"\n  return\n}\n'
+        "ot_channel_reseat io_cor\n")
+    (k / "channel_reseat_hub_Ei.tcl").write_text(       # the one-line form of the same copy
+        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }\n'
+        "ot_channel_reseat hub_Ei\n")
+    # sanctioned stage-1 gates and a script that only READS OT_S1 are not findings
+    (k / "core_final_repair.tcl").write_text('if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  return\n}\n')
+    (k / "face_flops_release.tcl").write_text("ot_face_flops_release\n")
+    (k / "grt_pre.tcl").write_text('set n [expr {[info exists ::env(OT_S1)] ? 999 : 5}]\nputs $n\n')
+    r = F.apply(k, dry=True)
+    assert r["foreign_guards"] == [
+        'channel_reseat_hub_Ei.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} { puts "STAGE1-FAST skip"; return }',
+        'channel_reseat_io_cor.tcl: if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {']
+    assert not (k / F.RECEIPT).exists()                             # --dry-run writes nothing
+    assert F.main(["apply", str(k)]) == 3
+    assert json.loads((k / F.RECEIPT).read_text())["foreign_guards"] == r["foreign_guards"]
+    assert "FOREIGN GUARD" in (k / "STAGE1_ADVISORY.log").read_text()
+    assert F.apply(_kit(tmp_path, "ot_clean__t1"))["foreign_guards"] == []
+    assert F.main(["apply", str(tmp_path / "ot_clean__t1")]) == 0
+
+
 def test_resume_hash_ignores_the_guard(tmp_path):
     k = _kit(tmp_path)
     before = KR.norm_text((k / "tap_balance.tcl").read_text())
@@ -67,3 +116,17 @@ def test_guard_runs_in_tcl(tmp_path):
     assert "exit 0\n}" in (k / "tapbal_grt.tcl").read_text()
     pg = "source %s\not_pg_macro_reach %%s %s\n" % (k / "pg_macro_reach.tcl", k)
     assert "FULL_floorplan" in run(on, pg % "floorplan") and "FULL_" not in run(on, pg % "place")
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_a_mandatory_step_still_runs_in_tcl_with_ot_s1_set(tmp_path):
+    """the flow-level contract: under OT_S1 an optional balance step skips and a mandatory fix step still executes"""
+    k = _kit(tmp_path)
+    f = k / "subtree_balance.tcl"
+    f.write_text("# STAGE1-MANDATORY TOOL-SINKLAT\n" + f.read_text())
+    F.apply(k)
+    run = lambda tcl: subprocess.run(["tclsh"], input='set ::env(OT_S1) 1\n' + tcl, capture_output=True, text=True, check=True).stdout
+    out = run("source %s\n" % f)
+    assert "FULL_subtree_balance" in out and "STAGE1-FAST skip" not in out
+    out = run("source %s\n" % (k / "tap_balance.tcl"))
+    assert "STAGE1-FAST skip tap_balance.tcl group=balance" in out and "FULL_" not in out
