@@ -236,11 +236,45 @@ def test_offline_cong_class_reads_the_odb_itself(tmp_path, monkeypatch, capsys):
 def test_grt183_make_puts_the_dump_at_the_top_of_the_grt_stage(tmp_path):
     # the wrapper runs the whole make (floorplan .. route): the dump goes into the container's global_route.tcl copy, line 1, so it runs
     # once placement is final and before the GRT loads its design
+    import subprocess
     sh = (HERE.parents[1] / "physical/common_flow/grt183_make.sh").read_text()
     i = sh.index("OT_CONG_MACROS hook")
-    blk = sh[sh.rindex("\nif ", 0, i):sh.index("\nfi\n", i)]
-    assert 'sed -i "1i catch {puts [exec timeout 120 python3 -I $W/failfast_rules.py cong-macros $W]} ;# OT_CONG_MACROS hook" "$S"' in blk
+    blk = sh[sh.rindex("\nif ", 0, i) + 1:sh.index("\nfi\n", i) + 4]
     assert "cong-macros" not in sh[sh.index('\nwatch_run "$@"; rc=$?') - 400:sh.index('\nwatch_run "$@"; rc=$?')]
+    # run the wrapper's block on a stand-in global_route.tcl: the hook is line 1, once, and says when it failed
+    w = tmp_path / "w"
+    w.mkdir()
+    (w / "failfast_rules.py").write_text("")
+    gr = tmp_path / "global_route.tcl"
+    gr.write_text("load_design 4_cts.odb 4_cts.sdc\n")
+    for _ in range(2):
+        subprocess.run(["/bin/bash", "-c", blk], env=dict(os.environ, S=str(gr), W=str(w), PATH="/usr/bin:/bin"), check=True)
+    lines = gr.read_text().splitlines()
+    assert lines[1] == "load_design 4_cts.odb 4_cts.sdc" and lines[0].endswith(";# OT_CONG_MACROS hook")
+    assert lines[0].startswith("if {[catch {exec -ignorestderr timeout --foreground 120 python3 -I %s/failfast_rules.py cong-macros %s} ot_cm]} "
+                               "{ puts \"OT_CONG_MACROS hook failed: $ot_cm\" } else { puts $ot_cm }" % (w, w))
+
+
+def test_results_dir_through_a_symlinked_kit_parent(tmp_path):
+    k = kit(tmp_path)
+    link = tmp_path / "kits"
+    link.symlink_to(tmp_path)
+    via = link / "work"
+    other = k / "run/logs/asap7/hc_other/base"
+    other.mkdir(parents=True)
+    log = os.path.realpath(str(other / "5_1_grt.log"))      # reclass hands over the resolved log path
+    assert R.results_dir(str(via), log) == str(via / "run/results/asap7/hc_other/base")
+
+
+def test_cong_macros_takes_the_stage_results_dir(tmp_path, monkeypatch):
+    fake_openroad(tmp_path, monkeypatch, "echo OT_MACRO_COUNT 0")
+    k = kit(tmp_path)
+    var = k / "run/results/asap7" / DESIGN / "var2"
+    var.mkdir()
+    (var / "3_place.odb").write_bytes(b"odb")
+    monkeypatch.setenv("RESULTS_DIR", str(var))      # ORFS inside the GRT stage: the run's own platform / design / variant
+    assert cong_macros(k).startswith("OT_CONG_MACROS written: ")
+    assert (var / "ot_cong_macros.tsv").is_file() and (tmp_path / "odb").read_text().strip() == str(var / "3_place.odb")
 
 
 def test_cache_is_current_after_the_kit_moves(tmp_path, monkeypatch):

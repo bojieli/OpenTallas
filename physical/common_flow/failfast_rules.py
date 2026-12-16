@@ -1185,10 +1185,12 @@ def results_dir(work, stop_log=None):
     design of _dirs(work) (run/results/asap7/<design>/base)"""
     if stop_log and os.path.isabs(stop_log):
         d = os.path.dirname(stop_log)
-        for part in ("logs", "reports"):
-            rel = os.path.relpath(d, os.path.join(work, "run", part)).split(os.sep)
-            if len(rel) >= 3 and ".." not in rel:      # <platform>/<design>/<variant>[/deeper]
-                return os.path.join(work, "run", "results", *rel[:3])
+        # the kit as given and as resolved (reclass hands over a resolved log path; the kit may sit behind a symlinked parent)
+        for w, dd in ((work, d), (os.path.realpath(work), os.path.realpath(d))):
+            for part in ("logs", "reports"):
+                rel = os.path.relpath(dd, os.path.join(w, "run", part)).split(os.sep)
+                if len(rel) >= 3 and ".." not in rel:      # <platform>/<design>/<variant>[/deeper]
+                    return os.path.join(work, "run", "results", *rel[:3])
     lg, rp = _dirs(work)
     run_dir = lg or rp
     return os.path.join(work, "run", "results", "asap7", os.path.basename(os.path.dirname(run_dir)), "base") if run_dir else None
@@ -1257,7 +1259,7 @@ def odb_macros(work, timeout=None, res=None):
 
 def macros_cache_read(res):
     """-> ([(x0, y0, x1, y1, master)], source) from MACRO_CACHE in a results dir, or (None, why not); the cache must name the placed ODB
-    as it is now (path, mtime, size)"""
+    as it is now (file name, mtime, size: the same in the container and on the host)"""
     p = os.path.join(res, MACRO_CACHE) if res else None
     lines = list(_read_lines(p)) if p else []
     if not lines:
@@ -1286,7 +1288,10 @@ def macros_cache_write(work):
     try:
         if macro_rows(os.path.join(work, "review", "macros.tsv")) or not kit_macro_evidence(work):
             return "OT_CONG_MACROS skip: review/macros.tsv has macros or the kit has no macro LEF"
-        res = results_dir(work)
+        # inside the GRT stage ORFS names the run's results dir itself (platform, design, variant); otherwise the design of the log dir
+        env_res = os.environ.get("RESULTS_DIR", "")
+        rw = os.path.realpath(work) + os.sep
+        res = env_res if env_res and os.path.isdir(env_res) and os.path.realpath(env_res).startswith(rw) else results_dir(work)
         got, why = macros_cache_read(res)
         if got is not None:
             return "OT_CONG_MACROS current: " + why

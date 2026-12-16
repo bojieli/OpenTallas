@@ -128,7 +128,8 @@ fi
 # The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
 # "macros unknown", never a zero-macro class.  Never stops the stage.
 if [ -f "$S" ] && [ -f "$W/failfast_rules.py" ] && ! grep -qF "OT_CONG_MACROS hook" "$S"; then
-  sed -i "1i catch {puts [exec timeout 120 python3 -I $W/failfast_rules.py cong-macros $W]} ;# OT_CONG_MACROS hook" "$S"
+  # --foreground: the dump stays in the stage's process group (a stopped or cancelled stage takes it along); a failed hook says so in the log
+  sed -i "1i if {[catch {exec -ignorestderr timeout --foreground 120 python3 -I $W/failfast_rules.py cong-macros $W} ot_cm]} { puts \"OT_CONG_MACROS hook failed: \$ot_cm\" } else { puts \$ot_cm } ;# OT_CONG_MACROS hook" "$S"
 fi
 # OT_GRT_RESID_SINGLE begin
 # BLK-S81-GRTOVF 11-29 (Fable S81 GRT review): FLOW-GRT-RESID failed the first route at its round limit and routed the whole die again with
