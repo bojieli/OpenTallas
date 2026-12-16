@@ -165155,3 +165155,6 @@ Sibling lane S81-DSDV-RESEAT-R5 launched mus_b1 + mus_b2 on epyc9 at ~02:25-02:3
 found no live mus process anywhere). Those are the station-RESEAT lever (routecut remedy 2: re-seat the
 stations over the macro). No duplication: 4 arms now race mus on 3 distinct levers --
 m11 = layer budget (epyc13), wide = bank-street geometry (epyc10), b1/b2 = station reseat (epyc9).
+- 2026-12-15 18:30 PST FLEET epyc8 disk 18:30 PST: 97% used, 274 GB free
+- 2026-12-15 18:30 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+### GRT WATCHER armed 2026-12-16 02:31 UTC (auto-appends real numbers below)
