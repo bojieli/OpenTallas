@@ -70,11 +70,15 @@ def _marker_live(mp, now):
     epochs) -- holding trees for those is what PR #37 decided against the same morning.
     -> True (live explicit marker), False (absent / expired / not explicit / garbage), None (PRESENT but unreadable: cannot tell, R-90 12-16)."""
     try:
-        line = open(mp).readline()
+        # G.open_regular, never a bare open(): PR #63 hardened every marker read against this.  A FIFO at .ot-keep-until blocks open() FOR EVER
+        # (the guard's own epyc10 39-minute hang), and MARKER_SCAN_S cannot save the pass because the cap is only checked between os.walk steps,
+        # outside the window the hang happens in.  text=True also means errors="replace", so a non-UTF-8 marker cannot raise UnicodeDecodeError
+        # out of run() -- and G._read_marker reads that same file fine, so a bare open() made the two disagree about what a marker is.
+        line = G.open_regular(mp, text=True).readline()
     except FileNotFoundError:
         return False
     except OSError:
-        return None                      # an unreadable marker is never read as "no marker"
+        return None                      # NotRegular is an OSError: an unreadable / non-regular marker is never read as "no marker"
     try:
         if not G.marker_is_explicit(line):
             return False
@@ -160,8 +164,10 @@ def run(a):
             if G.keep_marker_refusal(lp, max_s=LANE_KEEP_MAX_S):
                 why_n["lane keep marker"] = why_n.get("lane keep marker", 0) + 1
                 continue
-            # OPS-LANE 12-14 (COORD B1): on the hub a lane that posted in the last 24 h is working; its entries are not swept at all
-            if a.apply and lane_post_recent(lane):
+            # OPS-LANE 12-14 (COORD B1): on the hub a lane that posted in the last 24 h is working; its entries are not swept at all.
+            # R-90 12-16: ungated, like keep_marker_refusal immediately above -- the fork gated this on --apply, so a DRY pass counted those
+            # entries as deleted and never emitted the counter.  A dry run that reports a different outcome from the real one is untrustworthy.
+            if lane_post_recent(lane):
                 why_n["lane post < 24 h"] = why_n.get("lane post < 24 h", 0) + 1
                 continue
             for c in sorted(os.listdir(lp)):

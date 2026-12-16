@@ -7,7 +7,7 @@ this fleet 204 of 400 sampled epyc10 markers are AUTO keep_renew markers and onl
 tree-wide AUTO holds PR #37 decided against.  That distinction is the heart of this change and has its own cases below.
 
 Both refusal counter strings are asserted verbatim: COORD quotes production counts against "keep marker (no floor)" and "lane post < 24 h"."""
-import json, os, sys, time
+import json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_sweep as S
 import ot_delete_guard as G
@@ -154,6 +154,40 @@ def test_marker_below_refuses_what_it_cannot_read(tmp_path):
             os.chmod(cp, 0o700)
 
 
+def test_marker_below_refuses_a_fifo_marker_without_blocking(tmp_path):
+    """PR #63 class, 3rd instance: a bare open() on a FIFO at .ot-keep-until blocks FOR EVER (the guard's epyc10 39-minute hang), and
+    MARKER_SCAN_S cannot save the pass -- the cap is only checked between os.walk steps, not inside a blocked open()"""
+    cp = str(tmp_path / "fifo-entry")
+    os.makedirs(os.path.join(cp, "rows"))
+    os.mkfifo(os.path.join(cp, "rows", ".ot-keep-until"))
+
+    class Blocked(BaseException):                      # NOT an OSError, so _marker_live cannot swallow it and mask the hang
+        pass
+
+    signal.signal(signal.SIGALRM, lambda s, f: (_ for _ in ()).throw(Blocked()))
+    signal.setitimer(signal.ITIMER_REAL, 4)
+    try:
+        why = S.marker_below(cp, time.time())
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    assert why and "cannot tell" in why                 # a non-regular marker is "cannot tell", never "no marker"
+    assert S._cls(why) == "scan-unfinished"
+    assert S._marker_live(os.path.join(cp, "rows", ".ot-keep-until"), time.time()) is None
+
+
+def test_marker_below_refuses_a_non_utf8_marker(tmp_path):
+    """PR #63 class, 4th instance: a bare open().readline() raised UnicodeDecodeError out of marker_below and out of run(), killing the pass --
+    while G._read_marker reads the very same file as live and explicit, so the two disagreed about what a marker is"""
+    cp = str(tmp_path / "bytes-entry")
+    os.makedirs(os.path.join(cp, "rows"))
+    mp = os.path.join(cp, "rows", ".ot-keep-until")
+    open(mp, "wb").write(b"%d \xff\xfe COORD B1 hold\n" % (int(time.time()) + 6 * HOUR))
+    assert G._read_marker(mp)[2] is True               # the guard reads it as an explicit marker
+    assert S._marker_live(mp, time.time()) is True     # so must we, with errors="replace" -- and without raising
+    assert S.marker_below(cp, time.time())
+
+
 def test_marker_below_survives_a_percent_in_the_path(tmp_path):
     """an entry named 100%done made the pre-built refusal template raise TypeError, which would have killed the whole pass"""
     cp = str(tmp_path / "100%done")
@@ -273,10 +307,15 @@ def test_sweep_refuses_recent_lane_post_only(tmp_path, monkeypatch, capsys):
     (posts / "laneA.md").write_text("still working\n")
     os.makedirs(root + "/laneA/w1")
     os.makedirs(root + "/laneB/w1")
+    S.main(["--roots", root])                                  # R-90 12-16: the DRY pass must report the same outcome as the real one
+    dry = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert dry["refused_why"].get("lane post < 24 h") == 1, "a dry run counted a held lane's entries as deleted"
+    assert dry["deleted"] == 1                                 # laneB/w1 only
     s = sweep(root, capsys)
     assert os.path.isdir(root + "/laneA/w1")                   # posted in the last 24 h
     assert not os.path.exists(root + "/laneB")                 # no post: swept as before
     assert s["refused_why"].get("lane post < 24 h") == 1
+    assert s["deleted"] == dry["deleted"]
     old = time.time() - 30 * HOUR
     os.utime(str(posts / "laneA.md"), (old, old))
     s = sweep(root, capsys)
