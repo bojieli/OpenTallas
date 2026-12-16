@@ -6,7 +6,20 @@
 2. The kit generators read Tcl from physical/common_flow (clock_family.tcl, die_constant_cells.tcl, ...).  A sparse
    checkout without it (e.g. `sparse-checkout set --cone tools physical/die_plan ...`) turned 20 kit tests into
    FileNotFoundError on 2026-10-25 and looked like a main regression.  Stop the session at once with one clear
-   error instead (fail closed, nothing is skipped).  Documented sparse set: `tools physical rtl`.
+   error instead (fail closed, nothing is skipped).  The remedy is to ADD the missing directory to whatever cone
+   you already have, not to replace that cone with a wider one: this file used to advise `tools physical rtl`,
+   which pulls in physical/die_plan (206 MB of plan artefacts) and hands back most of the space a sparse checkout
+   saves, while still reading to the lane as "you have complied".
+
+   SCOPE, measured 2026-12-16 so the next reader is not misled: REQUIRED_DIRS is what THIS guard checks, and
+   satisfying it is enough for the plan-transform and kit-generator tests, but it is NOT enough to collect the
+   whole tools/die_plan suite.  With a cone of tools/die_plan + tools/die_trial + tools/autopilot +
+   physical/common_flow, 45 of these modules still fail collection with raw FileNotFoundError, needing at least
+   physical/die_plan, rtl/common, tools/fleet, tools/dft and tools/qwen_static_kv as well -- data files, hardcoded
+   runner paths and sibling source reads, none of which an import scan finds.  So a lane running the FULL suite
+   does need a wide cone, and the old advice was over-broad only as this guard's remedy, not as whole-suite
+   guidance.  Extending REQUIRED_DIRS to cover those is a separate change; until then the guard fails closed for
+   the two directories it names and those 45 modules fail open.
 """
 import sys
 from pathlib import Path
@@ -28,7 +41,8 @@ def pytest_sessionstart(session):
     if missing:
         raise pytest.UsageError(
             f"tools/die_plan tests need {missing} in the checkout at {ROOT} (sparse checkout too narrow?); "
-            "use `git -C <wt> sparse-checkout set --cone tools physical rtl`")
+            f"ADD them to the cone you already have -- `git -C {ROOT} sparse-checkout add {' '.join(missing)}` -- "
+            "rather than widening it to `tools physical rtl`, which pulls in the multi-hundred-MB plan artefacts")
 
 
 @pytest.fixture(autouse=True)
