@@ -28,8 +28,12 @@ def recheck_die(die, ent, check=None):
         lines = check(tree or str(Path(plan).parent), plan, sc, ab if ab and Path(ab).is_file() else None)
     except Exception as e:  # noqa: BLE001 - a crash names itself
         return "UNCHECKED", [f"UNCHECKED {die} {type(e).__name__}: {str(e)[:200]}"]
-    if any(x.startswith("FAIL") for x in lines):
+    # PRE-UNRESOLVED-FAIL-1216: START-SETTLE-UNCHECKED (no / unreadable sidecar) is a FAIL in PRE but this cron's contract is that a die
+    # it cannot judge is UNCHECKED (rc 3), never FAIL
+    if any(x.startswith("FAIL") and not x.split()[1:2] == ["START-SETTLE-UNCHECKED"] for x in lines):
         return "FAIL", [f"{die} {x}" for x in lines]
+    if any(x.split()[1:2] == ["START-SETTLE-UNCHECKED"] for x in lines):
+        return "UNCHECKED", [f"{die} {x}" for x in lines]
     if any(x.startswith("WARN") for x in lines) or not lines:
         return "UNCHECKED", [f"{die} {x}" for x in lines] or [f"UNCHECKED {die} no START-SETTLE verdict"]
     return "PASS", [f"{die} {x}" for x in lines]
