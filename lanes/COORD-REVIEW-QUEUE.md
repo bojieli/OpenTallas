@@ -183051,3 +183051,4 @@ one.
 - 2026-12-16 09:50 PST FLEET epyc8 disk 09:50 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 09:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 09:50 PST STATE tools sync recovered after 320 min (rt/current d53c90453385)
+- OPS-LANE 09:50 PST trend: epyc10 scratch2 55098 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
