@@ -169372,3 +169372,4 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
 - 2026-12-15 22:31 PST FLEET hourly rt/current promotion: 76ff273196f0 -> bad0a92a0af7 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-15 22:31 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 122 GB, load 345.91 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-15 22:31 PST SMELL [SMELL-WATCH -> KV-PV1; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v1 PLACE-GP: WNS -1280.3 ps, TNS -44516, 65 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1_por_1215b/gen/kv3_pv_v1/vis_review/place-gp-1215-2200PST. Early trigger: start the structural fix now; the kit keeps running.
+- OPS-LANE 22:32 PST trend: epyc10 scratch2 165045 MB (floor 50 GB), epyc14 scratch2 91045 MB (floor 150 GB). ALARM epyc14 below 90 GB;
