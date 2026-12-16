@@ -718,3 +718,11 @@ Proof: `repair_design -verbose -cap_margin 20 -slew_margin 0`. GPL is identical 
 | RSZ-0036 cap | 22,979 | 27,097 | +18 % |
 | RSZ-0039 resized | 46,414 | 32,895 | -29 % |
 Stage-2 cost: slew fixed to 320 ps instead of 160 ps, so slew-limited paths are slower and must be re-closed at stage 2.
+
+### 7m. Recipe threshold and the per-type follow-up
+- VID1 (svc_lo t1, stack13) measures **7.430 %** movable util: only 0.57 pt under OT_GPL_SPARSE_UTIL 0.08. A slightly
+  larger t1 variant would cross it and silently fall back into the stretching recipe. **COORD 12-16: every NEW launch
+  of this class uses OT_GPL_SPARSE_UTIL 0.10**; running kits are untouched (arms A-E and the four stack13 runs carry 0.08,
+  and all of them measured below it).
+- **Follow-up PR (after the DPL question settles):** select the final recipe (GPL + slew margin + DPL bound) per type,
+  in one change, with a loud log line naming the chosen recipe. That removes the dependence on a utilisation threshold.
