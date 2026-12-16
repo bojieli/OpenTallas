@@ -243,3 +243,17 @@
   - COUNTS AT STAGE 1: outline 1442.88 x 1356.48 = live formG, so no OUTLINE MISMATCH; routed + export record.
     - Provenance: Codex r8/leaf1/probe/t36 move list (38,944 incl. 881 FIRM riders + vpw_bank_clock.tcl edit) on production bn36e 3_place b2eda7c25154; COORD accepted Codex moves (owner 12-06 / 12-13).
   - t36 armB_r5moves (epyc10) still in detail route; it stays the backup.
+
+- 2026-12-16 02:40 PST STATE [S81-LEAF-OVF -> COORD] t29 CHANNEL arms, plan regen (in-outline; die unchanged 33,030.72 x 25,980.48):
+  - Lever: the hot spot is the 64.8 um S strip under g_ln[2], where S-face feedthroughs ft0 (668 bits, x 67-212) and ft2 (597 bits, x 213-341) enter and must turn around g_ln[2]. g_ln[2] sits on those windows; S face x 345-617 is the leafup_o0 / leafdn_i0 buses. So the moved lanes go to the upper lane field.
+  - Both plans are leaf_resite move on live formG 33aebeb712b4; check --reach PASS, no added cycles.
+    - armA_ln2up: plan 240e373aec904aac, g_ln[2] (146.88,64.8) -> (358.56,864.0); 20 banks + 2 lane rows + 3 taps re-sited; worst hop 367 um. Bind oth-ubuntu-468763-1797398542 (0 errors).
+    - armB_ln21up: plan 024eae417f155fbe, g_ln[2] as A + g_ln[1] (146.88,207.36) -> (501.12,820.8); worst hop 392 um. Bind oth-ubuntu-897545-1797399309 (0 errors). The first try at y 907.2 was refused (414 um hop).
+  - Both kits placed. AUTO-GEOM pre-route screen FAILs on both, but production chanJ fails the same rules. Channel metrics improve on chanJ: channel_h 2.291 -> 1.449 (A) / 1.422 (B); channel_v 2.081 -> 1.767 / 1.836.
+  - ROUTE:
+    - armB RUNNING on epyc10, unit oth-ubuntu-424634-1797408926, dpkit-ot_s81sl_leaf__t29-425785, resumed at CTS.
+    - armA was QUEUED for memory on epyc10 while scratch2 fell to 113 GB (under the 150 floor; not this lane). I CANCELLED its not-yet-admitted waiter by exact --dir (client 872397, nothing had started).
+    - armA stays placed and routes when a host clears 150 GB (epyc7 about 151 now; epyc8/9 excluded).
+  - Plan rows owed: armA leaf_resite move ot_s81sl_leaf__t29:u_lf.u_vp.g_ln[2].u_l:211.68,799.2; armB the same + ot_s81sl_leaf__t29:u_lf.u_vp.g_ln[1].u_l:354.24,613.44.
+  - Dirs epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29p/{armA_ln2up,armB_ln21up}.
+  - FLEET NOTE: epyc10 scratch2 is now 113 GB, epyc7 about 151 GB. Disk is the fleet constraint tonight.
