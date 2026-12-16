@@ -24,7 +24,9 @@ TOL = 1e-6
 
 
 def type_findings(tn, t, reach=REACH_UM):
-    """[dict(type, kind, src, dst, hop_um)] over the active edges of one type's collector tree (empty = fine / no tree)."""
+    """[dict(type, kind, src, dst, hop_um, sid)] over the active edges of one type's collector tree (empty = fine / no tree).
+    sid identifies the finding's source: local[i] / child[i] (index in collector_local_sources / collector_children) for a
+    source hop, the node name for an edge.  type_overlay matches findings on it (children have no name: src "?")."""
     lc = ((t.get("clock") or {}).get("landing_contract") or {})
     tree = lc.get("collector_tree")
     if not isinstance(tree, dict) or tree.get("hard") or not tree.get("relays"):
@@ -49,14 +51,17 @@ def type_findings(tn, t, reach=REACH_UM):
                 parent[o] = n
                 queue.append(o)
     out, active = [], set()
-    for src in sources:
+    n_local = len(lc.get("collector_local_sources") or [])
+    for i, src in enumerate(sources):
         node = src.get("node", f"rst_n_t{src.get('tap', 0)}")
         if node not in xy:
             continue
         pins = src.get("status_pins_xy_um") or [src.get("xy_um", xy[node])]
         hop = max(abs(p[0] - xy[node][0]) + abs(p[1] - xy[node][1]) for p in pins)
         if hop > reach + TOL:
-            out.append(dict(type=tn, kind="source", src=src.get("name", "?"), dst=node, hop_um=round(hop, 3)))
+            # sid: which source this is (collector_children carry no name): local[i] / child[i] in the plan's own lists
+            sid = f"local[{i}]" if i < n_local else f"child[{i - n_local}]"
+            out.append(dict(type=tn, kind="source", src=src.get("name", "?"), dst=node, hop_um=round(hop, 3), sid=sid))
         while node in parent and node not in active:
             active.add(node)
             node = parent[node]
@@ -68,7 +73,7 @@ def type_findings(tn, t, reach=REACH_UM):
             continue
         d = abs(xy[node][0] - xy[p][0]) + abs(xy[node][1] - xy[p][1])
         if d > reach + TOL:
-            out.append(dict(type=tn, kind="edge", src=node, dst=p, hop_um=round(d, 3)))
+            out.append(dict(type=tn, kind="edge", src=node, dst=p, hop_um=round(d, 3), sid=node))
     return out
 
 

@@ -198,6 +198,101 @@ def test_fleet_merge_keeps_silent_hosts_forever(tmp_path):
     assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
 
 
+def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes(tmp_path):
+    assert F.DOT_LANES == ("MERGED-DRC",) and repr(F.DOT_LANES) in F.EXPORT_PY
+    # unique lane names: the export reads this machine's real /proc, where real clients may name the real lanes
+    src = F.EXPORT_PY.replace("DOT = %r" % (F.DOT_LANES,), "DOT = ('ZZT-DOT',)")
+    L = "/srv/opentallas-scratch2/claude/ZZT-DOT"
+    # argv[0] of each stand-in is the program name given (exec -a); the process itself only sleeps
+    stub = ["bash", "-c", 'exec -a "$0" %s -c "import time; time.sleep(60)" "$@"' % sys.executable]
+    script = tmp_path / "bin" / "ot-run"                                              # python3 -I .../ot-run: the hub client form
+    script.parent.mkdir()
+    script.write_text("import time; time.sleep(60)\n")
+
+    def export(*argvs):
+        procs = [subprocess.Popen(a[1:] if a[0] == "RAW" else stub + a) for a in argvs]
+        try:
+            for p in procs:                                                           # every client visible in /proc before the export reads it
+                for _ in range(100):
+                    try:
+                        if b"ZZT-" in open("/proc/%d/cmdline" % p.pid, "rb").read():
+                            break
+                    except OSError:
+                        pass
+                    time.sleep(0.05)
+            return subprocess.run([sys.executable, "-I", "-"], input=src, capture_output=True, text=True, timeout=300).stdout.split("\n")
+        finally:
+            for p in procs:
+                p.kill()
+    lines = export(["RAW", sys.executable, "-I", str(script), "--dir", L, "--", "rec", "--odb", L + "/rec/j1/6_final.odb", "--out", L + "/out/drc/j1"],
+                   ["ot-run", "--dir", "/srv/opentallas-scratch3/claude/ZZT-DOT/"],
+                   ["ot-run", "--dir", "/srv/opentallas-scratch2/claude/ZZT-OTHER", "/srv/opentallas-scratch2/claude/ZZT-DOT-2"])
+    assert L + "/." in lines and L not in lines                                       # ot-run client: the lane dir only
+    assert "/srv/opentallas-scratch3/claude/ZZT-DOT/." in lines
+    assert L + "/out/drc/j1" in lines and L + "/rec/j1/6_final.odb" in lines            # its own job paths, as before
+    assert "/srv/opentallas-scratch2/claude/ZZT-OTHER" in lines and "/srv/opentallas-scratch2/claude/ZZT-DOT-2" in lines    # other lanes: whole tree
+    lines = export(["ot-fleet-hold", L])                                               # a deliberate hold of the lane dir stays a whole-tree hold
+    assert L in lines and L + "/." not in lines
+    lines = export(["ot-run-follow.sh", L])                                           # "ot-run" as a substring only: not a client, bare as before
+    assert L in lines and L + "/." not in lines
+    lines = export(["/home/u/.local/bin/ot-run-spill", "--dir", L])
+    assert L in lines and L + "/." not in lines
+    lines = export(["ssh", "intel2", "cd / && OT_RUN_PRIO_ENV= ot-run --dir %s -- x" % L])   # the queue's ssh form is a client
+    assert L + "/." in lines and L not in lines
+    lines = export(["grep", "ot-run", L])                                             # COORD review: a word match is not a client
+    assert L in lines and L + "/." not in lines
+    lines = export(["bash", "-c", "tail -f %s/ot-run.log; grep ot-run %s" % (L, L)])
+    assert L in lines and L + "/." not in lines
+
+
+def test_dot_lane_dir_keeps_the_lane_and_named_jobs_frees_idle_children(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane = tmp_path / "srv" / "s" / "claude" / "MERGED-DRC"
+    busy, idle = lane / "out" / "drc" / "j1", lane / "out" / "drc" / "j2"
+    inp = lane / "rec" / "j1"
+    for d in (busy / "mgd", idle / "mgd", inp):
+        d.mkdir(parents=True)
+    fl = tmp_path / "fleet_live.txt"
+    monkeypatch.setenv("OT_GUARD_FLEET_LIVE", str(fl))
+    monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
+    fl.write_text("# built %d\n%s\n%s\n%s\n" % (time.time(), lane, busy, inp / "6_final.odb"))
+    assert "another host" in G.refuse(str(idle / "mgd"), ptext="")                    # bare lane dir: every child refused
+    fl.write_text("# built %d\n%s/.\n%s\n%s\n" % (time.time(), lane, busy, inp / "6_final.odb"))
+    assert "another host" in G.refuse(str(lane), ptext="")                            # the lane dir itself stays refused
+    assert "another host" in G.refuse(str(busy / "mgd"), ptext="")                    # a job's named --out keeps its tree
+    assert "another host" in G.refuse(str(inp), ptext="")                             # a job's named input keeps its rec dir
+    assert "another host" in G.refuse(str(lane / "out"), ptext="")                    # ... and every dir above it
+    assert G.refuse(str(idle / "mgd"), ptext="") is None                              # an idle job's tree goes
+
+
+def test_dot_lane_dir_with_the_queue_staging_hold_keeps_every_staged_input(monkeypatch, tmp_path):
+    """COORD repro (PR #24 review): with "<lane>/." a job staged on the build host before its client starts, and per-job files no client names
+    (tool/*, rec/<job>/signoff.json), were deletable.  merged_drc_queue.stage_hold names them (exported bare: an ot-fleet-hold)."""
+    _env(monkeypatch)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autopilot"))
+    import merged_drc_queue as Q
+    lane = tmp_path / "srv" / "s" / "claude" / "MERGED-DRC"
+    monkeypatch.setattr(Q, "WORK", str(lane))
+    for d in ("tool", "rec/j1", "out/drc/j1", "core/k1", "out/cores", "rec/j2", "core-exact/j2", "out/drc/old"):
+        (lane / d).mkdir(parents=True)
+    for f in ("tool/merged_drc_record.py", "tool/merged_gds_drc.py", "tool/stack13.lydrc", "rec/j1/6_final.odb", "rec/j1/signoff.json",
+              "rec/j2/6_final.odb", "rec/j2/signoff.json", "out/drc/old/merged.gds"):
+        (lane / f).write_text("x")
+        os.utime(lane / f, (1, 1))                                                  # pushed with the source's old mtime
+    fl = tmp_path / "fleet_live.txt"
+    monkeypatch.setenv("OT_GUARD_FLEET_LIVE", str(fl))
+    monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
+    client_j1 = [lane / "tool/merged_drc_record.py", lane / "rec/j1/6_final.odb", lane / "core", lane / "out/cores", lane / "out/drc/j1"]
+    held = Q.hold_dirs("j1") + Q.hold_dirs("j2")                                    # j1 running, j2 staged with no client yet
+    fl.write_text("# built %d\n%s/.\n%s\n" % (time.time(), lane, "\n".join(map(str, client_j1 + held))))
+    for t in ("rec/j2", "rec/j2/6_final.odb", "rec/j2/signoff.json", "rec/j1/signoff.json", "core-exact/j2", "tool/merged_gds_drc.py",
+              "tool/stack13.lydrc", "core/k1", "out/drc/j1"):
+        assert "another host" in G.refuse(str(lane / t), ptext=""), t
+    assert G.refuse(str(lane / "out/drc/old/merged.gds"), ptext="") is None           # a finished, unnamed job's bulk still goes
+    fl.write_text("# built %d\n%s/.\n%s\n" % (time.time(), lane, "\n".join(map(str, client_j1))))
+    assert G.refuse(str(lane / "rec/j2/6_final.odb"), ptext="") is None               # without the hold: the repro's loss
+
+
 def test_no_answer_keeps_previous_and_partial_answer_only_adds(tmp_path):
     f = tmp_path / "h.txt"
     f.write_text("# host h 100 docker=ok 1\n/srv/opentallas-scratch2/claude/L/mount\n")
