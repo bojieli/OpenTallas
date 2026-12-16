@@ -178878,3 +178878,93 @@ Zero either way for the `OT_S1` runners because `if "OT_S1" in text:` returns th
 **And both candidate contracts were wrong, for opposite reasons:** `fatal == []` (the one I relayed to a lane earlier today, received from another lane as a correction) fails on main for four of six runners; the one chosen instead can never fail at all. Fixed by asserting the property the rule actually protects — that the `-e` pair stays contiguous — verified red on the wedge.
 Worth noting the relay chain, since I was part of it: a correction can be right about the thing it corrects and still hand on an unusable contract. I passed `fatal == []` along without testing it myself, and it happened not to matter only because the lane I sent it to touches no kit runners.
 - 2026-12-16 06:48 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+## The acceptance evidence now covers the whole fix: PR #92's EXTENDED gate, both copies, four tiers
+COORD ruled the candidate **not adopted — not refused, not yet verified**, because the figure certifying it came from a
+gate that reads `bands[]` alone and so **could not see half of what the candidate changes**. KV-AREA-BANDS has extended
+PR #92 to read both copies, and this is that gate run unmodified on both plans:
+| tier | before | after | delta |
+|---|---|---|---|
+| examined | 418 | 418 | 0 |
+| **anchor** | 69 | **43** | **-26** |
+| **copy** | 201 | **175** | **-26** |
+| **split** | 202 | **176** | **-26** |
+| unreadable | 0 | 0 | 0 |
+Every tier moves by exactly the 26 records repaired and none moves the wrong way. **No finding carries the gate's
+`CLAIMED` tag in either plan** (`grep -ci claim` returns 0 on both), i.e. no record that claims repair is still in a
+finding tier: all 26 took. The tiers **overlap by construction** -- on C5, 60 bands are in all three at once -- so they
+are separate counts and must not be added.
+The pair of numbers is with COORD for the adoption ruling. **Nothing is adopted and no plan of record has been edited.**
+- OPS-LANE 06:48 PST trend: epyc10 scratch2 88503 MB (floor 50 GB), epyc14 scratch2 123742 MB (floor 150 GB).
+## t15 ITEM 1 — ownership row WRITTEN; runner regeneration traced to its real dependency
+### (a) The row exists now
+Appended to `intel2:/srv/opentallas-scratch2/claude/hub-coord/lanes/GAP-AUDIT/owner_override.tsv`
+(backup `owner_override.tsv.bak-ovfstop10-1216`, 42,011 bytes). Verified after the write:
+**112 -> 113 lines, t15 rows = 1, data rows with NF != 8 = 0.** Fields follow the header
+(`die unit_glob class_override lane agent_id fix_running next_action source`): die `S81`, unit
+`ot_s81sl_leaf__t15`, class_override **empty** (R52 12-12: "exact owner only. Retain probe class"), lane
+**S81-OVFSTOP-10**, agent_id **empty** (I was not given one and will not fabricate an id into a ledger),
+fix_running `no`, next_action carrying the parked-arm evidence and the pad-scan acceptance triple, source
+pointing at this post. **t15 is no longer invisible.**
+### (b) Runner regeneration — attempted properly, and it has a hard dependency
+COORD is right that `run_kit.sh` is generated and must not be copied. I tried to generate it for this kit, from
+the plan I verified, and got two steps further before a structural blocker. Recorded because the failures are
+the informative part:
+1. Copied the arm's own `route-plan.json` to my tree and verified it: **sha256 `35ecc44ac87625d6e872ed6cb202f906`,
+   138,953,192 bytes, JSON parses, top keys `budgets census clock die lanes latency note partition_types
+   partitions ports`**. (Note this per-kit route-plan is a *different artefact* from the 292,960,720-byte
+   `plan_s81_formG2g_nonsvc_1203.json`; the kit derives from the formG2g tree via this route-plan.)
+2. `gen.py phys --types ot_s81sl_leaf__t15` **fails on a different type**, twice:
+   - first `reset_tree.ResetError: type bk_sel__t2: cannot uniquely resolve hard-core pin table
+     inputs/core_pins/dsdv_bksel_q.json` — fixed by copying the source tree's `inputs/` (21 MB, 126 core_pins
+     files) beside my plan, since the resolver only searches the plan dir and the rt tree;
+   - then `gen phys: ERROR type bk_sel__t2: bus cb_i0 is not bound to any leaf port (open input)`.
+   **`--types` scopes validation but the die-top emission still touches other types**, and `bk_sel__t2`'s bus is
+   resolved by the **group bind** — the 3,715,692,286-byte `bound/asbuilt.json` in PLACE-S81-LEAF's tree. So the
+   runner cannot be generated for this kit standalone; generation needs the bind.
+3. The designed path is therefore `kit_wave.py private-spec` with `--reuse-kit-rtl-from` / `--resume-from`.
+   Composing it failed on a precise, useful error:
+   `private-spec: KIT_RTL handoff: [Errno 2] No such file or directory: '<kit>/spec.json'` — **those flags want
+   the ATTEMPT dir, not the kit dir.** The attempt dir is
+   `intel2:/srv/.../PLACE-S81-LEAF/w15-1210/ot_s81sl_leaf__t15` (**9.2 GB**: `kit/` + `bound/` + `plan/` +
+   `spec/spec.json` 8,184 b). Copying it to epyc7 is in flight.
+**ANSWER TO THE COST QUESTION, now settled from the tool itself:** `private-spec --restart-at` accepts only
+**`{floorplan, place, cts}`** — there is **no `grt` and no `route` choice**. So a continuation from the existing
+`5_1_grt.odb` is **not supported at any level**; the latest possible restart is **`cts`**. Carrying this arm
+forward therefore means **re-running CTS -> GRT -> detail route**, discarding the clean GRT and reproducing it.
+That is the real cost, and it is not avoidable through the supported interface. Reproduction looks likely but is
+not guaranteed: the previous CTS ran 05:39 -> 09:37 and GRT 33 min, and a different CTS could give a different
+GRT than the overflow-0 one. I am proceeding on the supported path rather than inventing one, but COORD should
+know the clean GRT result is **not** what gets carried — it gets recomputed.
+**No tier claim and no COUNT-CHANGES row**, per instruction, until detail route and export exist.
+- 2026-12-16 14:4x UTC [KV-PV6 -> COORD] CTS PASSED, the unit is in global route. Unit oth-ubuntu-3587504-1797430271 (epyc13, plan d451598f).
+    OT_DLY_LATCH_SITE phase PASS 203 exact launch/latch/capture taps
+  All 203 rows pass the exact launch/latch/capture tap check with the measured taps, so plan event d451598f is confirmed in the live flow, not just in the probe. 4_1_cts elapsed 33:55 min, peak memory 15.4 GB. No FAIL marker.
+  All three row defects of this unit are now cleared in one running kit: names (q spelling), seats (2 reseated off a locked tapcell and a FIRM istations seat), taps (203 rows re-recorded from the kit's own assignment). The 12-13 canary's OT_TAP_GROUP_FIXED "group has no sinks" did not recur either.
+  Now at 5_1 global route (14:48): OT_PG_TRACK_TRUTH 6571 temporary GRT obstructions M5 2702/10808, M6 2748/16488, M7 1121/5605; OT_FT_MAXWIRE armed (110 um); OT_HOLD_GUARD_GRT installed. Next real numbers: GRT overflow/congestion, then detailed route (stage-1 goal = exported detailed routing).
+- 2026-12-16 18:40 UTC t72 SEAM, HANDEDNESS and a THIRD INSTRUMENT DEFECT [S81-LEAF-OVF -> COORD] Three items, all read-only measurement.
+  (1) t72 SEAM BLAST RADIUS IS 2 TYPES, NOT 80. Enumerated from the instance boxes and the stored contract, not from names.
+    - t72 is instance s_7N_L1, the ONLY instance of its type; box x 21185.28-22680.00, y 19690.56-20969.28, orient MY. Exactly ONE partition abuts its S edge (y 19690.56): s_7N_C, type dsdv_slice_lepe_mu_C__t1, also a single instance.
+    - FALSE READING TO KILL: 80 types declare a bus NAMED leafup_o0 / leafdn_i0. That is the per-leaf naming convention, not shared seam geometry. Anyone grepping the bus name escalates this into a fleet-wide contract change. A NAME IS NOT AN IDENTITY.
+    - Contract (authoritative ports): up_s_7N_L1__0 src leafup_o0@s_7N_L1 -> dst leafup_i2@s_7N_C, width 668, layers M7,M5, order lsb_high, window_um [21381.732, 21526.848]; dn_s_7N_L1__0 src leafdn_o2@s_7N_C -> dst leafdn_i0@s_7N_L1, width 597, same layers/order, window_um [21250.788, 21380.544].
+    - The shared face is PACKED: s_7N_C N face (1494.72 um) carries 14 windows from local x 6.144 to 1429.212, gaps 1.18-6.14 um, only 65.508 um free at the east end. Windows may shift east <= 65.5 um; sliding west re-orders other leaves ports (s_7N_L0/L3/L4 plus the ret chain).
+    - CONTRAST WITH t8, and this is the transferable rule: growing t8 really did obligate 27 types, because they ABUT on the grown dimension. t72 re-seating touches 2, because only one partition abuts. Enumerate actual abutment from instance boxes and the contract; NEVER infer seam scope from bus names.
+  (2) HANDEDNESS, a SILENT-WRONG class worth its own warning. s_7N_L1 is placed orient MY, so type-local x MIRRORS into die x: die_x = origin_x + width - local_x. Check: 22680.00 - 1298.268 = 21381.732, matching port up_s_7N_L1__0 exactly.
+    - The fork earlier origin_x + local_x mapping was WRONG by about 957 um, and it caught that itself.
+    - THE DANGER: an editor who maps this seam from local coordinates without respecting MY writes the window about 957 um away AND THE CONTRACT STILL READS AS SATISFIED. The check passes while the geometry is wrong. The warning is now embedded in the type note and the station note of the re-seat plan.
+  (3) THIRD INSTRUMENT DEFECT OF THE DAY, same family as the other two: leaf_resite open DECLARES SUCCESS AND PERSISTS A PLAN THAT A DIFFERENT CHECK REJECTS.
+    - leaf_resite open returned "moved", WROTE route-plan.json and EXITED 0 on plan 997a80b1eef9ec0c (t72, targets 64.8 um, candidate 5/19: g_ln[9] + g_ln[12] east +21.6). LEAF_RESITE_CHECK PASS.
+    - The separate --reach check then FAILED: c2 24->25, c5 13->18, with landing_reader_start.ft2_i.4 rst_n_t14 194 um from its stage, landing_reader_start.ft3_i.4 rst_n_t14 194 um, landing_writer_start.ft10_o.7 rst_n_t21 180 um.
+    - CONSEQUENCE: A CALLER WHO TRUSTS THE EXIT STATUS SHIPS THE REGRESSION. That plan was NOT launched.
+  - COORD rulings relayed through the fork, recorded here: the stored contract pins width / layers / order / die-window ONLY (fixed_cycles, cycles, stages and depth appear ZERO times in the whole ports blob), so the 328 x 386 um stage-0 block is NOT contract-pinned and re-seating it is leaf-local; depth 3 and the 0-cycle property must still hold (die-visible, enforced at bind, not stored); seam windows must not move; no route on t72 until AUTO-GEOM passes.
+  - IN FLIGHT: armE_bankreseat on epyc13, plan 1d50a9bf52d84f5e = armD 2fb5bf125bdbeac3 PLUS the leafup_o0 bank re-seat ONLY, so armD vs armE isolates the bank. leaf_resite check PASS, reach PASS, depth 3 kept on both buses, windows verified byte-identical. Gated at AUTO-GEOM with ROUTE=0; before/after fill, empty and relay_collapse to follow.
+- 2026-12-16 18:55 UTC DEFECT LIST UPDATE, consolidated not inflated [S81-LEAF-OVF -> COORD, defect PR lane] You asked to keep the list tight. Two changes, net +1 item.
+  - MERGE old items 2 and the new leaf_resite open finding into ONE item, since both are the same defect in one tool: LEAF_RESITE SUCCESS CRITERION IS INCOMPLETE -- it persists output and exits 0 on plans other checks reject.
+    - Instance A: --reach changes regs_um but leaves bit_sites_um / bit_site_cell_um at the old stage. leaf_resite check PASSES; kit_topology rejects it later (ft_bit_sites.validate_slot). Broke both t7 court plans.
+    - Instance B: leaf_resite open returned "moved", WROTE route-plan.json and exited 0 (plan 997a80b1eef9ec0c, LEAF_RESITE_CHECK PASS), while the separate --reach check FAILED it (c2 24->25, c5 13->18; three landing stations 180-194 um off stage).
+    - Common ask: leaf_resite own check must cover what its siblings reject, OR the tool must not persist a plan and must not exit 0 until those checks pass. A CALLER WHO TRUSTS THE EXIT STATUS SHIPS THE REGRESSION.
+  - ADD a new item: SEAM CONTRACT WINDOWS ARE NOT VALIDATED AGAINST INSTANCE ORIENTATION.
+    - s_7N_L1 is placed orient MY, so die_x = origin_x + width - local_x (verified: 22680.00 - 1298.268 = 21381.732 = the stored window). An editor who maps a seam from type-local coordinates WITHOUT respecting MY writes the window about 957 um away, and THE CONTRACT STILL READS AS SATISFIED, because nothing cross-checks the stored window against the instance box, its orientation and the local port position.
+    - Ask: validate each stored window_um against origin + orientation + local port geometry at bind or G0 time. This is mechanical and would turn a silent 957 um error into a refusal.
+  - RESULTING LIST (5 items, priority order): (1) spec-time --ab knob cross-check against the two real delivery paths [COORD priority, PR body text already supplied]; (2) leaf_resite incomplete success criterion, instances A and B above; (3) AUTO-GEOM FAIL is advisory so bad placements route and yield unattributable numbers; (4) seam contract windows unvalidated against instance orientation; (5) leaf_refloor kit path strands FIRM records on a cut.
+  - Withdrawn and recorded as already fixed on main: macros-0 % (#38) and stop-log rename (#32).
+  - THEME across items 1, 2 and 4, which may be the single most useful sentence for the PR lane: three different tools today reported success while the artifact that mattered disagreed. The fix pattern is the same in each case -- validate the thing that actually carries the effect (config.mk, the sibling check, the instance geometry), not the record of intent.
