@@ -1,5 +1,20 @@
 # KV-CLAND-CLIP 2026-12-16 — hardened landing band records: cause census, durable guard, record-to-seat repair
 
+## COORD 12-16: THE CANDIDATE IS NOT ADOPTED, and the reason is worth more than the repair
+
+Not refused — **not yet verified**. The acceptance figure (418 examined / 43 not anchored / 0 unreadable) came from
+PR #92's gate unmodified, and that gate reads `bands[]` alone, so **the number certifying the candidate cannot see half of
+what the candidate changes**. Adoption waits for the extended gate that compares both copies. The second copy is measured
+separately below in the meantime, with this lane's records kept apart from the pre-existing population.
+
+## A LIVE WEDGE NOBODY HAD HIT, and it is not a side effect of this repair
+
+`col_occupancy.REGISTRY` raises `UnmodelledKey` on any coordinate-bearing band key it does not know, and
+`halo_repaired_from_um` and `repaired_from_um` **were never registered**. They sit on **19** and **24** bands of the
+counted KV plan of record, so **that check would refuse the plan of record today**. Registered now, along with
+`band_anchored_from_um`, in `col_occupancy.py` and in `die_frame_stretch.RECT_KEYS` (a stretched type was leaving them in
+the old frame beside a moved `rect_um`). Review it on its own terms, not as part of the feature.
+
 ## READ THIS FIRST, it is the result that matters to other lanes
 
 **`halo_repair` and the `resize` string record the LAST TOUCHER, not the mover.** `repair_halo_bands` overwrites the single
@@ -89,6 +104,25 @@ macro is comes from `macro_place.tcl` or the counted DEF, **how big** it is from
 LEF `SIZE` — separate files, neither of them the plan, checked separately, because the case this guards against is an
 authoritative size beside an origin 173 um wrong.
 
+## Both copies, measured apart from the population that was already broken
+
+`secondcopy.py` (read-only, **not** a gate — PR #92 is the gate) compares `bands[<bus>]` with
+`collector_local_sources[<bus>].band` for every hardened band, with this lane's 26 records labelled:
+
+| group | | copies agree | primary anchored | second anchored | **both anchored** |
+|---|---|---|---|---|---|
+| the 26 repaired here | before | 0 | 0 | 0 | **0** |
+| | after | **26** | **26** | **26** | **26** |
+| the other 392 | before | 216 | 349 | 217 | 212 |
+| | after | 216 | 349 | 217 | 212 |
+
+The other 392 are **unchanged in every column**; hop agreement moves by exactly +26 (215 agree / 203 differ -> 241 / 177).
+
+**TWO PRE-EXISTING FINDINGS, neither of them this lane's.** 176 of the 392 already have their two copies disagreeing (with
+my 26 that is KV-AREA-BANDS' 202). And **137 of the 392 have a SOUND primary with a DRIFTED second copy** — they pass
+ADV-BAND-SEAT-ANCHOR today and would pass it forever, because a `bands[]`-only checker cannot see them. 349 of the 392
+have a sound primary but only 212 have both sound. Handed to KV-AREA-BANDS for the extended gate.
+
 ## The record has a SECOND COPY, and both move together
 
 KV-AREA-BANDS' review of PR #116 found this and it was blocking: every hardened band also carries
@@ -103,8 +137,9 @@ both copies so the acceptance evidence covers it.
 
 ## The repair run, and its refusals
 
-Authorised scope: KV-AREA's 13 `kv3_hg` records, KV-DISPATCH's 15 `kv3_hgi` records under COORD's absent-owner condition,
-and KV-PV's 16 — **KV-PV consented explicitly**, and told me *not* to drop `kv3_pv_v4n i_vport_E_N_vo_d1` on their account:
+Authorised scope: **all 69** — KV-AREA's 13 `kv3_hg`, KV-DISPATCH's 15 `kv3_hgi` **and 25 `kv3_hub`** (COORD approved the
+`kv3_hub` 25 on the same absent-owner terms, having noted that "same shape is not same disposition" and that asking was
+right), and KV-PV's 16 — **KV-PV consented explicitly**, and told me *not* to drop `kv3_pv_v4n i_vport_E_N_vo_d1` on their account:
 P9 fixed it in `plan_row_KV-AREA-C5.pvreach.json` (sha `9bb59217cfba3137`), a lane plan, **not** in `8357b39a4765…`, where
 the record is still broken. The day's recurring lesson, quoted with the file it was measured on. **KV-DISPATCH's 25
 `kv3_hub` records are still untouched** and need COORD's disposition (same absent owner as the `kv3_hgi` 15).
@@ -114,14 +149,16 @@ the record is still broken. The day's recurring lesson, quoted with the file it 
 | C5 before (PR #92's gate, unmodified) | 418 | 69 | 0 |
 | C5 after | 418 | **43** | 0 |
 
-**44 in scope, 26 re-anchored (all 26 with the second copy moved), 18 REFUSED, 0 sound bands touched.** Receipt:
-`plan_in` `8357b39a47656d5b…`, `sources` `0e97651fe895277a…`, `out` `54c7adced3f6b07f…`.
+**69 in scope, 26 re-anchored (all 26 with the second copy moved), 43 REFUSED, 0 sound bands touched.** Receipt:
+`plan_in` `8357b39a47656d5b…`, `sources` `b79b20d302597538…`, `out` `54c7adced3f6b07f…`. Widening the scope from 44 to 69
+left the output **byte-identical**: every one of the `kv3_hub` 25 is refused for want of an as-built placed point, so
+nothing was guessed to fill the gap.
 
-The 18 refusals, and the third one is a **finding about the plan, not a gap in the evidence**:
+The 43 refusals, and the third one is a **finding about the plan, not a gap in the evidence**:
 
 | n | reason |
 |---|---|
-| 16 | no as-built placed point on this host — all KV-PV records; no counted DEF extract and no `macro_place.tcl` found on epyc7/8/10/13 |
+| 41 | no as-built placed point on this host — the KV-PV 16 and the `kv3_hub` 25; no counted DEF extract and no `macro_place.tcl` found on epyc7/8/10/13 |
 | 1 | `kv3_hg_v1__r889141819`: **no counted database exists for this type** (stage1=no, no `odb_sha256`, no archived record) — a missing *build*, not a missing file |
 | 1 | `kv3_hgi_v5 i_ectl_Q_N_tN`: **the plan's placed point disagrees with its own counted DEF by 51.840 um** |
 
@@ -139,14 +176,17 @@ agrees with the plan row inside 0.5 um. Its two records were therefore corrobora
 not the plan row alone, but not the counted database either. Each repaired record names its two sources in
 `band_anchor_sources`, so a reader can tell which; I have asked that lane to rule on whether that is strong enough.
 
+**COORD adopted the rule here**: report, do not refuse, because *the stale hop described a box no database contains, so
+refusing would keep the lie*, and **the far corner of a macro is not a wire** — the next reader will otherwise take the
+figure for a routing failure. A true 407.4 um hop is a fact; a false 113.6 um is a fabrication.
 **9 of the 26 repaired records now carry a TRUE pin-to-band hop over the 402.84 um planning reach** (e.g. `kv3_hg_v3
 i_astk_Q__…_u_ctl_qo` 113.6 -> 407.4 um, `kv3_hgi_v3 i_ectl_Q_N_tN` 179.0 -> 428.7 um). Reported with
 `hop_over_reach_um`, **not refused**: the stale value described a box no database contains, so refusing would keep the lie,
 and the far corner of a macro is not a wire. Those rows belong to the over-reach class (KV-AREA-BANDS' 57 long legs).
 
-**What would close the remaining 16**: a DEF extract of `u_bound.u_cland_<bus>`'s PLACED point for the KV-PV types, in the
-form at `intel2:~/coord/lanes/evidence/kvareabands-1216/asbuilt-cland/`. Feed it to `build_sources.py` and re-run; no code
-changes.
+**What would close the remaining 41**: a DEF extract of `u_bound.u_cland_<bus>`'s PLACED point for the KV-PV types, in the
+form at `intel2:~/coord/lanes/evidence/kvareabands-1216/asbuilt-cland/`, for the KV-PV and `kv3_hub` types. Feed it to
+`build_sources.py` and re-run; no code changes.
 
 ## Verification (CI does NOT run tools/die_plan, so CI green is evidence of nothing here — these are measured local runs)
 
@@ -179,7 +219,9 @@ correctness, not a count emergency.
 | `GATE-BEFORE.txt` / `GATE-AFTER.txt` | PR #92's gate over the plan, before and after |
 | `SOURCES-1216.json` | the as-built corroboration actually used, every entry naming its two files |
 | `plan_row_KV-AREA-C5.anchored.json.receipt.json` | the receipt binding plan_in / sources / out |
-| `MUTATION-1216.txt` | the 22-mutant run |
+| `SECONDCOPY-BEFORE.tsv` / `-AFTER.tsv` | both copies per hardened band, this lane's 26 labelled apart from the other 392 |
+| `secondcopy.py` | its generator (read-only, not a gate) |
+| `MUTATION-1216.txt` | the 29-mutant run |
 | `build_sources.py`, `def_origins.py`, `probe_sources.py`, `gate.py`, `run_repair.sh`, `mutate.py` | the tooling |
 
 Candidate plan (NOT installed): `epyc7:~/kvclandclip-1216/plan_row_KV-AREA-C5.anchored.json`, sha256
@@ -187,9 +229,9 @@ Candidate plan (NOT installed): `epyc7:~/kvclandclip-1216/plan_row_KV-AREA-C5.an
 
 ## Open, and addressed to their owners
 
-- **KV-DISPATCH** has no reachable agent. Its 15 `kv3_hgi` records were repaired under COORD's absent-owner condition
-  (consent request posted here, records named, KV-AREA-BANDS reviewing). Its **25 `kv3_hub` records are the same owner and
-  the same position** — COORD, they need the same disposition, which is why they are untouched.
+- **KV-DISPATCH** has no reachable agent. Its 15 `kv3_hgi` and 25 `kv3_hub` records are in scope under COORD's
+  absent-owner condition, with KV-AREA-BANDS reviewing in place of the owner; all 25 `kv3_hub` ones are refused for want
+  of as-built evidence, so none of them was repaired on a guess.
 - **KV-PV** (`a6657b6506353f109`) consented to all 16 and declined to own the `cland_band_fit` guard, measuring that the
   condition my fix would create **already exists**: 284 of KV's 289 short bands are covered only by their own `cl_<band>`
   ring child, foreign cover 0.0. So the guard is needed regardless of this repair, and it stays in #116. Their 16 are in

@@ -1,5 +1,14 @@
 # DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
 
+## PRECONDITION ON THE ot-sweep REPOINT: THE FIRST APPLIED PASS MUST BE PRECEDED BY A DRY ONE (COORD 12-16, standing)
+**This binds whoever repoints the drop-in, not only this lane.** Before `~/.config/systemd/user/ot-sweep.service.d/50-markerguard.conf` is repointed at an `rt/current` carrying PR #90:
+1. **Run a DRY pass first.**
+2. **Post the eligible count and the `refused_why` breakdown.**
+3. **Only then** allow an applied pass to run.
+**Why, measured:** 538 of 578 markers on epyc10 at depth 2-4 are AUTO `keep_renew` and 522 are live, so **about 93% of what the fork has been refusing on stops holding anything the instant the drop-in moves.** The fleet has had two days of a sweep that refused those trees, so the backlog becomes eligible in one hourly pass, on every host at once.
+**And the structural reason no amount of care substitutes for the dry pass:** `ot_sweep` reads **markers and mtimes, not ledgers. It cannot have a reader check** — that is what a sweep is. So a tree holding evidence that a ledger cites, but carrying only an AUTO marker, moves from protected to eligible at the repoint with nothing left to catch it. Today produced two such directories — `LEAF-REFUSED` (257 path citations) and `S81-SERDES-1207` (457) — both quiet, unmounted, zero descriptors, and both load-bearing. Learning the number from a dry pass costs nothing. Learning it from a lane whose inputs vanished costs a day and is not recoverable.
+
+
 ## PROHIBITION: NEVER RUN `git gc --prune=now` OR ANY PRUNE-FORCING GC ON THIS FLEET (COORD 12-16)
 Not while clearing disk, not to reclaim, not at all, without COORD first. **gc is not a disk lever** — tell anyone who asks you for disk that it is not on the list.
 **Two independent reasons, both load-bearing:**

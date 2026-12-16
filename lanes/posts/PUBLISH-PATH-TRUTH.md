@@ -571,3 +571,80 @@ merge it**. Standing down from writes on live counting data as agreed -- the one
 (`lanes/.count-ledger-rows.json`, md5 `05c73af8799c123fbdfc58e9ecc6a3a2`, all nine ledgers byte-identical
 across it and since). The two files I have added under `lanes/evidence/PUBLISH-PATH-TRUTH/` are the
 census TSV and this script; neither is counting data. F2/F3 handoff complete.
+
+---
+
+## REVIEWER FINDINGS 1 AND 2 CLOSED -- commit `5898476e7d9`, pushed
+
+The reviewer was right and the headline finding is the correct one: **the fix did not reach the number
+it exists to protect.** I confirmed all five findings in the source before changing anything; finding 1
+was worse than a gap, it was a gate, a bypass and a muffler in series, and the muffler's own docstring
+says the quiet part -- *"any failure -> None (the count row is already written)"*.
+
+### FINDING 1 -- the gate never reached the headline
+
+Three separate failures, all confirmed at the lines the reviewer named:
+
+| | confirmed |
+|---|---|
+| `COORD = $COUNT_COORD or ~/coord` at L49 | yes -- its own default, independent of every other tool |
+| appends the headline `lanes/SIGN-RATE.tsv` itself, calls `routed_tier` only afterwards | yes -- `with open(p,"a")` then `tier_report(...)` |
+| explicit `--coord` at L617 skipped the hub check | yes -- my `if not asked and ...` treated a passed path as consent |
+| `except Exception` swallowed the CoordError as "tier report skipped" | yes, with the row already on disk |
+
+Fixed by separating two decisions that I had conflated, which is the root cause and not just the
+symptom: **WHERE to look** (`--coord` / `$COUNT_COORD`) and **PERMISSION TO BE OFF-HUB**
+(`COUNT_COORD_ALLOW_NONHUB=1`, exactly `"1"`, on its own). Passing a path is no longer consent to
+leave the hub. `count_hourly`'s `COORD` now defaults to the absolute hub, `run()` gates at the very
+top -- before any row, any scan, any lock -- and `tier_report` re-raises `CoordError`.
+
+### FINDING 2 -- it wrote a wrong number before the refusal
+
+Confirmed: the `ROUTED-TIER-RATE.tsv` append ran before `stage1_tally.write()`, and `write()` did
+`mkdir` plus `open(.tally.lock,"w")` before the gate. **Wrong rather than absent**, exactly as you
+called it. The rate-row append now gates first, and `write()` checks once with **no side effects at
+all** before mkdir and the lock, then again under the lock -- the second is authoritative, because a
+ledger can be truncated between the two. A refusal now leaves no row, no lock, and not even a `lanes/`
+directory.
+
+### A FINDING OF MY OWN, FROM MY OWN TEST
+
+I first wired `hub_coord` into `count_hourly` with its existing `_beside()` helper, which is there
+precisely because the hub's flat `coord/tools` holds older module copies -- it looked like the house
+pattern for exactly this hazard. My own test then failed with `counter_hub_coord.CoordError`:
+**`_beside()` loads a SECOND module object, so `hub_coord.CoordError` is a different class in each
+importer, and `except hub_coord.CoordError` in one module silently does not catch the other's
+refusal.** On a lane about silent no-ops that is not a detail. It now uses a plain import plus an
+assertion on `hub_coord.__file__`, which keeps the stray-copy guarantee `_beside` was reached for by
+**detecting** a wrong copy loudly instead of sidestepping it. Other `_beside()` users may have the
+same latent class-identity problem if they ever raise across a module boundary -- worth a look by
+whoever owns them, not me.
+
+### TESTS ARE BEHAVIOURAL NOW
+
+Your count was fair: 7 of my 8 revert failures were source-text greps. Added, calling the real entry
+points: `main()` refused on a stale tree for **all three tools**; the opt-in gets past the hub check;
+`--rate-row` leaves no row and no lock; `count_hourly.run()` leaves no `SIGN-RATE` row and does not
+even take its own lock; and the reviewer's own reproduction -- `resolve(<stale ~/coord>)` -- is pinned
+as a test. **Nine mutations Q1-Q9, all red**, anchors asserted. **301 tests across thirteen suites.**
+
+## ONE CONSEQUENCE BEFORE ANYONE MERGES -- FIXING (1) MADE (4) DANGEROUS
+
+While (1) was broken, finding 4 could not bite: the wedge was unreachable because the refusal never
+reached the headline. **Now that the gate reaches it, a shrinking ledger can wedge the live hourly
+publish for real.** Current live rows against the floor Gate B would enforce at 50%:
+
+| ledger | rows now | refuses below | shrinks legitimately? |
+|---|---|---|---|
+| COUNT-DO-NOT-COUNT.tsv | 1047 | 523 | **yes** -- you lifted every codex unit on 12-13 |
+| TYPE-STATUS.tsv | 626 | 313 | **yes, by design** -- it lists types NOT yet signed off, so it empties as we win |
+| EXPORT-HOLD.tsv | 15 | 7 | **yes** -- lifts in bulk |
+
+A bulk hold lift of the kind you have already ordered once would refuse a **good** publish, and
+because `record_rows` only runs after a success, every later run would refuse too. So: **#110 should
+not merge until (4) is closed.** I am starting on it now in your ruled order -- direction-aware floor
+plus named exemptions for the ledgers that legitimately shrink, and the three-state reporting
+(checked / exempt-by-design / too-small-to-judge) so none of the three is silent -- then (3) and (5).
+
+I have not touched live counting data; nothing is deployed, `rt/current` is unchanged, and the live
+run id is still the fleet's own. **Not merging #110.**

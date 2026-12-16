@@ -641,10 +641,128 @@ derived from two different older plans. 781–784 lanes carry **different cycle 
   rewriting: they need `gen.py latency --groups --fold-r8 [--rebase-bind]`, which for S81 is
   `compose/postbind_lat.sh`.
 
+**THE SENTENCE TO RECORD:** *anyone quoting S81 per-lane or composed latency off
+`S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203` is quoting 882–953 wrong values* — and since AGENTS.md
+requires every block's composed latency to be in the microarchitecture model, that makes it an
+**architectural-claim input, not a gate**.
+
+**Regen command** (all four packages are R8-folded, so `seal_derived.py --regen` lists rather than rewrites
+them):
+
+```
+gen.py latency --groups --fold-r8 [--rebase-bind]      # S81: compose/postbind_lat.sh
+```
+
+**Natural owner: whoever owns `compose/postbind_lat.sh` for S81** — the tool names that script itself as the
+S81 recipe.
+
 **Stopping here as instructed.** Not fixed, nothing re-sealed, no `--regen`. Verified I wrote nothing into that
 tree: no file under its `physical/die_plan/s81` has an mtime newer than today 00:00. My report JSON is in my own
-lane dir (`S81-OVFSTOP-10/seal_latpkg.json`, 1,797 bytes). It needs an owner — the natural one is whoever owns
-`compose/postbind_lat.sh` for S81.
+lane dir (`S81-OVFSTOP-10/seal_latpkg.json`, 1,797 bytes).
+
+## ITEM 4 ANSWERED, AND IT INVALIDATES SHARES I PUBLISHED EARLIER TODAY — READ THIS BEFORE QUOTING ANY OF THEM
+
+COORD was right to make me establish this first. The answer is worse than "there is no knob".
+
+### There is no flow knob, and the cap is silent
+
+- The flow passes OpenROAD's `global_route -congestion_report_file` **straight through**. The only wrapper
+  that touches it (`grt_clock_first.tcl:152-153`) merely renames the clock-first phase's file; it sets no count
+  limit, and `global_route` has no max-markers argument. The `10000`s in the kit's own files are
+  `OT_FF_DRT_MAX_VIOL` and `CONG_DRT_LATE` — detail-route failfast thresholds, unrelated.
+- The cap is in **OpenROAD's own marker writer**, and it is **silent**: a capped report carries **no truncation
+  notice of any kind** (grep for limit / truncat / "max violation" / "more violation" over a 10,187,385-byte
+  capped report: **0 hits**). It simply stops mid-stream.
+
+So "uncapped" is not reachable by raising a flow limit. COORD's framing is correct.
+
+### But the fallback denominator does not exist either — and t10 proves how bad this is
+
+I compared each funnel unit's **GRT log final-table Total Congestion** (uncapped) against its **capped report
+per-gcell sums**. For four of five, the only `Total` row in the whole log is the **clock-only phase-1** table,
+which reads **0 / 0 / 0** — the full phase-2 run was killed by the watchdog before writing a final table:
+
+| unit | final-table rows | final-table Total Congestion | capped report sum | cap state |
+|---|---|---|---|---|
+| ot_s81sl_leaf__t29 | 1 | **0** (clock-only) | 56,583 | H AT CAP |
+| dsdv_slice_c1x_C__t8 | 1 | **0** (clock-only) | 47,229 | H+V AT CAP |
+| svc_hi_dsdv_svc_rs__t4_att | 1 | **0** (clock-only) | 44,784 | H+V AT CAP |
+| dsdv_slice_c1x_C__t7 | 1 | **0** (clock-only) | 60,546 | H+V AT CAP |
+| **dsdv_slice_c1x_C__t10** | **2** | **709,605** (real phase-2) | **69,715** | H+V AT CAP |
+
+**t10 is the one unit with a real phase-2 final table, and it shows the capped report captures 69,715 of
+709,605 — 9.8%. The cap hides 639,890, or 90.2% of the overflow.**
+
+**Consequence, stated plainly because I published the affected numbers myself:** a box share computed off a
+capped report is **not a lower bound on the true share** — both numerator and denominator are truncated, so it
+can err in either direction. On t10 the box I reported as "H 65.0% / V 55.5%" sums to 42,641 absolute, which
+against the **true** total of 709,605 is **6.0%**, not ~61%. **A share off a capped report overstated by
+roughly tenfold on the one unit where the truth is knowable.**
+
+- **WITHDRAWN as shares:** the percentages I gave for t10, and in strictness for every H+V-capped unit (t1, t5,
+  t7, t8, kv512_C__t1, t4_att, t6) and the capped direction of t3 and t29. What survives is the **absolute box
+  sums**, which remain genuine lower bounds, and the **geometry** (which macros bound each box), which does not
+  depend on the total at all.
+- **UNAFFECTED and still exact:** `dsdv_slice_c1x_C__t9` (2,930 H / 645 V markers, final table 6410 =
+  per-gcell sum 5223+1187 exactly) and `dsdv_slice_iq_C__t1` (4,109 H / 1,532 V, `report_capped: false`).
+  **These two remain the only units in the bucket with trustworthy shares**, which raises t9's value further.
+
+### Fourth instance of the misreporting class, and it is the mechanism behind the false zero
+
+For a watchdog-killed unit **the only `Total` row in the log is the clock-only 0 / 0 / 0**. CONGCLASS-FALSEZERO
+reproduced in code that `cong_features()` takes `total` from "the LAST 'Total' row of the GRT log" — I have now
+confirmed the artifact side of that on **four units independently** (t29, t8, t4_att, t7, plus t1 earlier): the
+last row genuinely is the clock-only zero. That is why `cong.total` is 0 beside an `evidence` field carrying
+tens of thousands. It also means a reader scoring these runs off the final table alone sees
+**"Total Congestion 0"** on a unit with 47,000+ overflow.
+
+### Proposed form, since the windowed one is not available either
+
+The report is written for the whole die, so there is no window argument to narrow. Honest options, in order:
+
+1. **A marker-cap knob in the patched OpenROAD.** The project already maintains OpenROAD patches
+   (`ORPATCH_FLAG_KNOBS`, `OT_DRT_TOP_WRONGWAY` = patch 80, etc.), so this is precedented and is the **only**
+   route to exact whole-die shares on a unit that does not converge. Small, self-contained, and it fixes the
+   measurement for the whole dead class rather than one unit.
+2. **Until then, quote absolute box sums and geometry, never shares** — and label every total "reported
+   (truncated) total", never "die overflow". The five funnel units' *geometry* findings stand on their own:
+   each box is bounded by named macros from the kit's own `macro_place.tcl`, and that is what a
+   channel-widening decision actually needs.
+3. **Do not spend a run on re-measuring the five.** A re-run reproduces the same cap. The measurement that
+   would change the answer is (1).
+
+I therefore **recommend cancelling the uncapped re-measurement of the five funnel units as specified**, and
+replacing it with the patch in (1). No re-measurement launched.
+
+## FLEET NOTE — A UNIT'S EXIT STATUS IS NOT THE BUILD'S VERDICT (three instances, all found 12-16)
+
+Written at COORD's request. All three are ways the **unit / wrapper layer misreports host-side reality**, and
+each one, read naively, turns a failure or an active job into a clean result.
+
+1. **`Result=success` / `ExecMainStatus=0` on a run that emitted `KW_FAIL grt rc 21`.** The wrapper's status
+   tracks the wrapper, not the flow inside it. **Anyone scoring arms from unit exit status counts a failure as
+   a pass.** (Measured by another lane today.)
+2. **A hub unit being gone does not mean the work stopped.** Absence of the unit is not absence of the job.
+3. **`0 scopes stopped` does not mean nothing is running.** The count reports what the stop acted on, not what
+   exists.
+
+**The only verdicts are the flow's own `KW_` lines and the artifacts.** Corollaries from my own shift, which are
+the same shape one layer down:
+
+- A **unit exit code is not a verdict** even when it is 0: `run_kit.sh` exits 0 on the clock-only phase while
+  the real route was killed (see item 4 above — `Total Congestion 0` from the clock-only table on units
+  carrying 47,000+ overflow).
+- A **`FAIL_*` marker is not a verdict of the current run**: `rsync -a` carried a 12-15 `FAIL_route` (`make exit
+  21`) into my t1 M9 copy. `run_kit.sh` quarantines stale *reports* but not stale `FAIL_*` markers.
+- An **absent record is not a clean record**: `odb_short_scan` writes an all-zero `die_pads` block when
+  `OT_DIE_PADS` is unset (issue #115) — the only one of the set that can manufacture a PASS on a
+  count-integrity check.
+- And the one I committed myself three times today: **never pipe a listing you are about to draw a negative
+  conclusion from.** `find … | head -5` hid `tools/autopilot/kit_resume.py` behind five worktree copies;
+  `list(stats.keys())[:14]` hid the `die_pads` key as the 15th; `docker ps | grep … | head -1` hid the main t1
+  container behind its render child. Each was caught only by re-running without the pipe — the same class I
+  have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
+  command's status, so a `FAIL` line can sit under a green exit).
 
 ## Workstation disk note (not mine to clear)
 

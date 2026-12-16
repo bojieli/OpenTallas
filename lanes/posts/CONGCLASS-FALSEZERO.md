@@ -192,3 +192,52 @@ Per OWNER-RULES item 9, a hold whose release condition is a timing/latency/probe
 Body now carries the full 8-host census, the counted/open/dead split, and the harness note COORD asked for. Also added since the first post: `measured.report_file`, so the record names WHICH congestion report it examined and not only how much of it — with a test. Re-verified after that change: full related suite **189 passed / 2 skipped / exit 0**, mutation **14 of 14 RED, 0 GREEN**, restore clean, force-pushed (`2369ed21f14`), 3 files, +171/-8, rebased on current origin/main. **Not merged, and I will not merge it.**
 
 Process note, recorded because it cost me time twice: my mutation script restores the source with `git checkout -- <path>`, which reverts to the **committed** state. Running it with an uncommitted amendment in the tree silently discarded that amendment, twice. Commit before mutating.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: audit of the 12 HELD rows against OWNER-RULES item 9 (read-only, nothing released)
+
+Item 9 verbatim: *"a hold/gate whose release condition is a timing/latency/probe/review/equivalence/paperwork condition is lifted. Throttle only by real memory admission. Static prechecks are advisory unless they prove the run cannot route."*
+
+Release conditions read verbatim from `lanes/TYPE-STATUS.tsv` col 9 `cause` / col 17 `fix_in_flight` (column names from `tools/autopilot/type_status.py` `COLS`; the file has no header row, only four `#` comment lines). The hold text itself originates in `kit_wave.json` `dies.<die>.hold_items`, expanded from `hold_records` (`tools/autopilot/hold_records.py`).
+
+### ANSWER: 0 of 12 fall inside item 9's lifted set
+
+Not one of the 12 is a timing, latency, probe, review, equivalence or paperwork hold. By category:
+
+- **9 of 12 — ownership / anti-duplication.** "private M9 build COL-CREDIT/m9 is the live copy", "wave must not start a duplicate build", "no stock M8 wave relaunch (live jobs keep running)", "do not rebuild base geometry".
+- **1 of 12 — measured routing failure.** `col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba`: *"F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input"*. Item 9 explicitly **preserves** this one: a precheck that proves the run cannot route is not advisory.
+- **1 of 12 — cross-lane dependency.** `ot_s81sl_leaf__t41`: *"HELD: failed GRT at M2-M9, overflow 5723; waiting for the widened-gap form [S81-BLOCKS]"*.
+- The 12th (`pv8d734760`) sits in the anti-duplication group.
+
+So item 9 releases none of them, and the live number does **not** grow on that basis.
+
+### BUT: 10 of 12 rest on a premise that is no longer true
+
+That is a separate and stronger release argument than item 9, and it is the part worth acting on. Premises verified read-only across all 8 hosts (named dirs checked by `test -d`, live work by reading actual container names).
+
+| unit | owner lane | premise as written | verified state |
+|---|---|---|---|
+| `svc_lo_dsdv_svc_rs__t4` | S81-SVC (silent) | "epyc13 private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852 resumed at place" | **dir ABSENT on all 8 hosts** — premise definitively false |
+| `dsdv_slice_c1x_C__t5` `__t7` `__t8`, `dsdv_slice_kv512_C__t1` | S81-DSDV (silent) | "private arms on the congestion class; **live jobs keep running**" | `wave_state` = CANCELLED/…/SUPERSEDED 12-10 21:52; **0 live containers** |
+| `dsdv_slice_c1x_C__t1` | S81-DSDV (silent) | same | 1 live container (`dpkit-dsdv_slice_c1x_C__t1-2800394`, epyc7, up 28 min) — but run by **S81-OVFSTOP-10**, not the holding lane |
+| `svc_hi_dsdv_svc_rs__t3`, `__t4_att` | S81-SVC (silent) | "lane drives this row by in-place resume (dpl_unstick, signals M2-M9)" | lane silent, **0 live containers**, eta 8 days overdue |
+| `ot_s81sl_leaf__t41` | S81-WIDEN-BIND (silent) | "waiting for the widened-gap form [S81-BLOCKS]" | lane silent, 0 live containers, eta 8 days overdue |
+| `ot_s81sl_leaf__t7` | S81-LEAF-ERR (silent) | "do not rebuild base geometry: built by LEAF-REFUSED gB" | 2 live containers on epyc13 (`dpkit-ot_s81sl_leaf__t7-3652805`, `-3631002`) — run by **S81-LEAF-OVF**, not the holding lane |
+| `col_h9…pv8d734760`, `col_h9…pvcd8810ba` | COL-CREDIT | "private M9 build COL-CREDIT/m9 is the live copy (epyc9)" | **dir EXISTS** on epyc7/8/9, newest file 12-14 14:00–14:10 — premise still materially true |
+
+**2 of 12 premises verified still true (both COL-CREDIT). 10 of 12 lapsed or owner-conflicted.** All 12 etas are overdue by 7–8 days; 10 of 12 owner lanes carry the `(lane silent)` marker. Per OWNER-RULES items 6 and 16 a kit dir with no live process is swept within minutes, which is why "the private copy is the live copy" cannot be assumed 8 days on — and for `svc_lo rs__t4` it is now measurably false.
+
+### What this does and does not do to the count
+
+It does **not** make the live number larger than 13, and I want to be exact rather than agreeable about that. Of the 12 HELD units, **9 are at stage `cts`** and were therefore already inside the 13 "not yet reached routing"; the other 3 (`pv8d734760`, `pvcd8810ba`, `t41`) are at stage `route`. Releasing lapsed holds moves nothing between the live and historical sets.
+
+What it changes is this: **9 of the 13 live units are blocked by a hold note whose stated justification no longer holds.** They are not waiting on anything real — they are launchable units nobody has launched, which is what COORD suspected, arrived at by a different route than item 9.
+
+Two of them additionally have an **ownership conflict**: `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t7` have live work running right now under a lane other than the one holding them (S81-OVFSTOP-10 and S81-LEAF-OVF respectively), so the anti-duplication hold is guarding against a duplicate that another lane is already building.
+
+One internal inconsistency to flag, not resolve: `ot_s81sl_leaf__t41`'s `cause` says *"failed GRT at M2-M9, overflow 5723"* while its `last` clause says *"routed (finish setup unknown, DRC unknown), sign-off record missing"*. Those cannot both describe the same attempt. Its owner should reconcile them before the row is trusted either way.
+
+**I released nothing and touched no hold.** COORD does the releasing.
+
+### My own substring bug, found while doing this
+
+My first premise check counted live containers with a bare `grep -c -- "$unit"`, which reported `ot_s81sl_leaf__t7: live containers=1` on intel2. The actual container is `prd-s2eco-dp_ot_s81sl_leaf__t75-3496164` — **t75, matched as a substring of t7**. That is precisely the hi/lo + family substring collision S81-OVFSTOP-10 warned me about in their first message, and my own script walked into it. Corrected by reading the container names rather than counting matches; the figures above are the corrected ones. A count of matches and a count of units are not the same quantity, and a substring grep cannot tell them apart.

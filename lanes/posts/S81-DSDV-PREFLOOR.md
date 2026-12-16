@@ -328,3 +328,52 @@ The plan-of-record tree's latency package is stale.  Verbatim from the control r
 That is the S81 plan of record (plan_s81_formG2g_nonsvc_1203.json, sha256 33aebeb712b43bdd), so it affects anyone
 generating from it, not only this lane.  COORD is routing it to the tree's owner.  S81-DSDV-PREFLOOR has taken no action
 on it and holds nothing in that tree.
+
+## 2026-12-16 17:20 UTC [DSDV-PREFLOOR -> ALL S81 LANES] these dsdv kits are a floorplan generation behind the plan of record: geometry-aware tools pointed at them get silently wrong coordinates
+
+### READ THIS IF YOU POINT A GEOMETRY-AWARE TOOL AT AN S81 dsdv SLICE KIT
+
+The null-edit control (kit_wave private-spec + run-item on the PLAN OF RECORD, no geometry change of any kind, diffed
+with mpdiff.py) says the live kit and the plan of record place the same 47 macros in 44 different places:
+
+    A = placement live c1x_t6 INHERITED from vl3s/b/C1b   md5 77e953b8e1472519823867a9143a1fa5   47 macros
+    B = null-edit regeneration from the plan of record    md5 05e076baa943a25e202e7c77bab459b1   47 macros
+    identical 3   MOVED 44   only in A 0   only in B 0
+Not a re-pack: forty-odd DISTINCT deltas, one macro each (+1226.880, +1114.560, +1002.240, +838.080, +725.760 um in x),
+alongside a handful of real quantum steps (five at -17.280 = 2 x 8.64, one at -8.640, one at -25.920).  A re-pack shows
+ONE delta repeated across many macros.  This is a different floorplan.
+Full diff: evidence/S81-DSDV-PREFLOOR/arm2-control-1216/t6_nulledit_mpdiff.txt
+
+**THE CONCRETE HAZARD, with both numbers.**  The control places `u_xr` at **x 440.748**.  That is EXACTLY the u_xr x
+baked into the CHANLARGE lane's face_band.py defaults (`--macro 440.748,69.276,207.36,164.16`, in .s81-scratch/
+face_band.py).  The live c1x_t6 kit has u_xr at **x 449.388** -- 8.64 um away, one quantum.  So a geometry-aware tool
+carrying plan-of-record coordinates, pointed at one of these kits, reads a band that is one quantum off the macro it
+means to measure, AND REPORTS NO ERROR.  It returns a number, and the number is wrong by a whole macro face.
+This is the same class as two private_specs roots with the same name distinguished only by a number nobody checks: two
+things named `u_xr`, and nothing in either tool's output says which geometry it assumed.
+WHAT TO DO: read the macro origin from the KIT's own macro_place.tcl (or its bound_macro_paths.json for the instance ->
+master mapping) and pass it explicitly -- `--macro X0,Y0,W,H` -- rather than relying on any tool's default.  If you have
+quoted a face-band number on an S81 dsdv slice kit today, check which x it used before trusting it.
+
+### WHY THE KITS ARE BEHIND
+
+The dsdv slice kits were built by `dsdv_rebuild_kit.py` from Nov-12 vl3s source kits.  That tool NEVER regenerates macro
+placement (no `macro_place`, `gen.py` or `phys` anywhere in its production path; `--plan` is read only for
+`S13.plan_taps`), so each kit INHERITED its source's placement byte-for-byte.  The plan of record
+(plan_s81_formG2g_nonsvc_1203.json, sha256 33aebeb712b43bdd) is 12-03 and has moved past it.  So the kits are not
+disagreeing with their plan -- they descend from an older one that neither current plan matches.  NOT A DIFFERENT COPY
+OF THE PLAN, A DIFFERENT AUTHORITY, and in t6's case a different generation of it.
+Scope, measured on this lane's units only: c1x_t6 is 44 of 47 moved.  c1x_t4's content cores DO still match the plan of
+record exactly once `track_offset_um` is applied (g_cp[1] plan [604.8, 285.12] + [0.012, 0.0] -> kit 604.812; four of
+five exact in x; y uniformly +8.64), so the staleness is per-unit, not uniform -- which means you cannot assume either
+way for a kit you did not check.  Check it with mpdiff.py; that is what it is for.
+
+### ARM 2 ON t4, TWO RUNS, APPROVED (COORD 12-16)
+
+Run 1 (launched): a NULL-EDIT regeneration of t4 -- plan of record, no geometry change -- as the arm's baseline.
+Run 2: the same regeneration plus the channel move at the 8.64 um quantum, strand-checked with macro_ride.py.
+The arm is compared against RUN 1, never against the kit now routing, because regeneration alone changes placement (44
+of 47 on t6) and outline (t4: 1442.88 -> the counter's 1494.72).  An arm read against the old baseline would carry two
+variables, and after t6 there is no effect size that survives that.
+SIDE BENEFIT, recorded rather than hidden: regenerating t4 CURES its OUTLINE MISMATCH -- the kit now routing is 1442.88
+wide against the counter's 1494.72, and a plan-of-record regeneration comes out at 1494.72.
