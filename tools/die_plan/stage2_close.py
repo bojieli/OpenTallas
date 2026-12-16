@@ -105,17 +105,30 @@ def short_fail(so):
     try:
         j = json.loads((Path(so) / "signoff.json").read_text())
     except (OSError, ValueError):
+        return 0                                    # an unreadable record is a measurement gap (measurement_gap), which blocks PASS
+    if not isinstance(j, dict):
         return 0
     s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
     return int(s.get("shorts") or 1) if s.get("verdict") == "FAIL" else 0
 
 
 def measurement_gap(so, internal_ends=None):
-    """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census."""
+    """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census.
+    R73 follow-up (12-16): a sign-off that exits normally but leaves an unreadable, truncated or non-object signoff.json, or timing tables
+    with no record beside them, is NOT measured: its clean tables must never reach PASS (before, both read as '' and could close)."""
+    sj = Path(so) / "signoff.json"
     try:
-        j = json.loads((Path(so) / "signoff.json").read_text())
-    except (OSError, ValueError):
-        return ""                                   # no record of its own (the unit tests): nothing to judge
+        j = json.loads(sj.read_text())
+    except ValueError:
+        return "signoff.json unreadable (truncated or not JSON)"
+    except OSError:
+        if sj.exists():
+            return "signoff.json unreadable (%s)" % ("a directory" if sj.is_dir() else "cannot be read")
+        if (Path(so) / "tt" / "ep_tt.tsv").is_file() or (Path(so) / "ff" / "ep_ff.tsv").is_file():
+            return "no signoff.json beside the timing tables (the record was never written)"
+        return ""                                   # no sign-off of its own at all (the unit tests): nothing to judge
+    if not isinstance(j, dict):
+        return "signoff.json is not a record (%s)" % type(j).__name__
     s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
     if s and s.get("verdict") not in ("PASS", "FAIL"):
         return "short scan %s" % (s.get("verdict") or "NOT RUN")
