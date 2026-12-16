@@ -442,8 +442,15 @@ SCAN_ROOTS = '/srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-s
 # walk has a budget on the host itself (a killed ssh used to leave the remote find running); when it is cut, the records of
 # the last cache are still read by path, so credit only moves on what was really read.  ionice -c3 changes nothing on the
 # fleet nvme (scheduler none) and could starve on another scheduler, hence best-effort lowest.
-SCAN_WALK_S = 900
-SCAN_SSH_S = SCAN_WALK_S + 180   # + reading the records; count_hourly gives the whole refresh 25 min
+# SIGNED-INGEST 12-16: epyc10 holds 42,791 signoff.json paths.  Its WALK finishes inside its own 900 s host-side cap, but the
+# SERIAL record READ that follows (stat + json.load + PROVENANCE + sha256 per path, host at load 118) had no cap of its own and
+# did not fit the 180 s the ssh budget left: scan_host raised TimeoutExpired at exactly 1080 s and the ingest threw the whole
+# host away as 'unreachable' (04:53 and 05:53 on 12-16), losing every epyc10 record.  The walk already handles its own overrun
+# by marking the host PARTIAL and keeping what it found; the read now does the same.  All three are settable so the ingest can
+# be given room without moving the counter's refresh.
+SCAN_WALK_S = int(os.environ.get('OT_SCAN_WALK_S') or 900)
+SCAN_READ_S = int(os.environ.get('OT_SCAN_READ_S') or 180)    # host-side cap on reading the records; a cut read -> OT_READ_RC=124 -> PARTIAL
+SCAN_SSH_S = int(os.environ.get('OT_SCAN_SSH_S') or (SCAN_WALK_S + SCAN_READ_S))   # + reading the records; count_hourly gives the whole refresh 25 min
 # Directories never holding a sign-off record, by exact name.  epyc4 census 11-07: rtl, tools, arch and uarch of repo copies are
 # about 29 of 53 M directory entries; 0 of the 57,620 + 44,946 records in the 11-06 21:30 and 11-07 01:53 caches sit below any of
 # these names.  Not 'specs': physical/die_plan/s81/cores/legacy/specs/*/views holds records.  Check before adding a name.
@@ -989,10 +996,14 @@ def prov(p, d, load):
     return {}
 '''
 SCAN_PY = r'''
-import json, os, sys
+import json, os, sys, time
 ''' + PROV_PY + inspect.getsource(merged_drc_gate.mgd_hard_macros) + inspect.getsource(merged_drc_gate.mgd_needed) + r'''
 out = []
-walk_rc, seen = None, set()
+walk_rc, seen, read_rc, cand = None, set(), 0, []
+# SIGNED-INGEST 12-16: two passes.  Pass 1 de-duplicates in the ORIGINAL order (walk names first, so 'first name wins' is
+# unchanged) and stats each file -- cheap.  Pass 2 reads the records NEWEST FIRST under OT_SCAN_READ_S, because every consumer
+# of a cut read wants the newest records (the ingest selects on a 96 h window) and find order is arbitrary.  A cut read prints
+# OT_READ_RC=124 and the records it did reach, exactly as a cut walk prints OT_WALK_RC=124: the host is PARTIAL, never dropped.
 for p in sys.stdin.read().split():
     if p.startswith('OT_WALK_RC='):
         walk_rc = p[len('OT_WALK_RC='):]
@@ -1004,7 +1015,19 @@ for p in sys.stdin.read().split():
         st = os.stat(os.path.dirname(p))
         if (st.st_dev, st.st_ino, os.path.basename(p)) in seen: continue
         seen.add((st.st_dev, st.st_ino, os.path.basename(p)))
-        if os.path.getsize(p) > 8 << 20: continue
+        f = os.stat(p)
+        if f.st_size > 8 << 20: continue
+        cand.append((f.st_mtime, p))
+    except Exception: continue
+cand.sort(reverse=True)
+_read_s = float(os.environ.get('OT_SCAN_READ_S') or 0)
+_end = (time.time() + _read_s) if _read_s > 0 else None
+for _i, (_mt, p) in enumerate(cand):
+    if _end is not None and time.time() > _end:
+        read_rc = 124
+        sys.stderr.write('OT_READ_CUT after %d of %d records\n' % (_i, len(cand)))
+        break
+    try:
         d = json.load(open(p))
     except Exception: continue
     if not isinstance(d, dict) or not counts_signed(d): continue
@@ -1024,6 +1047,7 @@ for p in sys.stdin.read().split():
     r['versioned'] = bool(r.get('src_commit') and r.get('flow_tag'))
     out.append(r)
 print('OT_WALK_RC=%s' % walk_rc)
+print('OT_READ_RC=%s' % read_rc)
 print(json.dumps(out))
 '''
 
@@ -1089,7 +1113,8 @@ def scan_cmd(roots=None, walk_s=None, prune=None):
     skip = '\\( %s \\) -prune -o ' % ' -o '.join("-name '%s'" % n for n in prune) if prune else ''
     find = ("timeout -k 10 %d nice -n 15 ionice -c2 -n7 find $R -xdev %s\\( -name signoff.json -o -name '*.signoff.json' \\) "
             "-size -8M -print 2>/dev/null" % (SCAN_WALK_S if walk_s is None else walk_s, skip))
-    return 'R=$(%s); { [ -n "$R" ] && %s; echo OT_WALK_RC=$?; cat; } | python3 -c %s' % (distinct, find, shlex_quote(SCAN_PY))
+    # SIGNED-INGEST 12-16: OT_SCAN_READ_S is exported into the remote shell so SCAN_PY can cap its own read phase.
+    return 'R=$(%s); { [ -n "$R" ] && %s; echo OT_WALK_RC=$?; cat; } | OT_SCAN_READ_S=%d python3 -c %s' % (distinct, find, SCAN_READ_S, shlex_quote(SCAN_PY))
 
 
 def scan_host(h, known=()):
@@ -1105,7 +1130,8 @@ def scan_host(h, known=()):
         raise RuntimeError('%s: rc %d %s' % (h, r.returncode, r.stderr.strip()[-200:]))
     lines = r.stdout.strip().splitlines()
     recs = json.loads(lines[-1])
-    if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137') for l in lines):
+    # SIGNED-INGEST 12-16: a cut READ marks the host PARTIAL too, the same as a cut walk.
+    if any(l in ('OT_WALK_RC=124', 'OT_WALK_RC=137', 'OT_READ_RC=124') for l in lines):
         PARTIAL.add(h)
     for x in recs: x['scan_host'] = h
     return recs

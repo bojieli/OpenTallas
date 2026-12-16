@@ -493,8 +493,15 @@ def pins_backfill(manifest, pinf=None, setter=None, limit=int(os.environ.get("OT
         r = dict((e.get('scan') or {}), path=path, scan_host=h, direct=True)
         if not r.get('pins_path'): continue
         pins = pinf(h, r)
-        if pins and setter(e['id'], pins):
+        # SIGNED-INGEST 12-16: host_pins() returns None both when the host holds no pin table and when the fetch simply came back
+        # empty (.get(...) -> None raises nothing, so the except clause never logs).  A run that attempted N candidates and set
+        # none therefore logged nothing at all and read exactly like 'there was nothing to do'.  Say which it was, and how many
+        # of the limit were really attempted.
+        if not pins:
+            say('pins backfill: no table', e['id'][:12], h, r.get('pins_path') or path); continue
+        if setter(e['id'], pins):
             out.append(e['id']); say('PINS BACKFILL', e['id'][:12], h, path)
+    say('pins backfill: attempted', n, 'of limit', limit, 'candidates; set', len(out))
     return out
 
 
@@ -606,11 +613,21 @@ def main():
     import concurrent.futures as cf
     with cf.ThreadPoolExecutor(len(ORDER)) as ex:
         futs = {ex.submit(rtp.scan_host, h): h for h in ORDER}
+        t_scan = time.time()
         for f in cf.as_completed(futs):
             h = futs.pop(f)
-            try: recs += f.result()
+            # SIGNED-INGEST 12-16: print the per-host scan wall time beside its budget.  The epyc10 scan crept 753 s -> 926 s over
+            # 12 h and then crossed SCAN_SSH_S (1080 s) with no warning at all: a budget with no measured cost printed beside it
+            # cannot tell 'fast' from 'about to fail'.
+            try:
+                r = f.result()
+                recs += r
+                say('scan ok', h, 'records', len(r), '%.0f s of budget %d s' % (time.time() - t_scan, rtp.SCAN_SSH_S),
+                    'PARTIAL' if h in getattr(rtp, 'PARTIAL', ()) else '')
             except Exception as e:
-                unreachable.append(h); say('SCAN FAILED', h, str(e)[:200])
+                unreachable.append(h)
+                say('SCAN FAILED', h, '%.0f s of budget %d s' % (time.time() - t_scan, rtp.SCAN_SSH_S),
+                    type(e).__name__, str(e)[:200])
         del f
     have = stored_identities()
     sel = select(recs, have, time.time())
