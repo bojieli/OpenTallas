@@ -1068,7 +1068,7 @@ def cong_features(work, decision=None, macros_path=None, read_odb=False):
                 src = src2 if got is not None else "%s; %s" % (src, src2)
             if got is None:
                 f["macros_unknown"] = "macros unknown: %s %s and the kit has macros (%s); %s" % (
-                    mp, "holds no macro row" if have_file else "does not exist", "; ".join(why), src)
+                    mp, "holds no macro rows" if have_file else "does not exist", "; ".join(why), src)
             else:
                 macros, f["macros_source"] = got, src
     if macros:
@@ -1101,14 +1101,14 @@ def cong_features(work, decision=None, macros_path=None, read_odb=False):
 # CODEX-VISUAL-1212/r8, 27 macros in its 3_place.odb) was H-STARVED with "macros 0% of the die"; pvso_entry__t1 C2 was H-STARVED and is
 # OVER-MACRO.  Now: macro evidence in the kit (macros/*.lef, a macro LEF in config.mk ADDITIONAL_LEFS) -> the block instances of the
 # kit's placed ODB, read by OpenROAD (read only, CONG_MACRO_DUMP_S at most; 5.5 s for leaf1/F's 333 MB 3_place.odb).  The in-kit judge
-# never starts OpenROAD itself (it runs while the congested GRT still holds its design, and the stop must not wait): grt183_make.sh runs
-# `failfast_rules.py cong-macros WORK` BEFORE the GRT starts, which writes MACRO_CACHE next to the ODB; the judge reads that file and
-# checks it names the ODB as it is now.  No usable cache (an older grt183_make.sh, no OpenROAD, no placed ODB) = macros unknown.  The
+# never starts OpenROAD itself (it runs while the congested GRT still holds its design, and the stop must not wait): grt183_make.sh puts
+# `failfast_rules.py cong-macros WORK` at the top of the container's global_route.tcl copy (placement final, no design loaded yet), which
+# writes MACRO_CACHE next to the ODB; the judge reads that file and checks it names the ODB as it is now (name, mtime, size).  No usable cache (an older grt183_make.sh, no OpenROAD, no placed ODB) = macros unknown.  The
 # offline verb cong-class reads the ODB itself.  OT_CONG_MACRO_DUMP = 0 (env or config.mk) = never start OpenROAD (macros unknown).
 STDCELL_LEF = re.compile(r"(^|/)(asap7sc\w*|sky130_fd_sc\w*|Nangate\w*|gf180mcu_fd_sc\w*|\w*tech\w*)[^/]*\.lef\)?$", re.I)
 VAR_ONLY = re.compile(r"^\$[({][A-Za-z_]\w*[)}]$")      # $(MACRO_LEFS): cannot be resolved here, so it may hold macros
-CONG_MACRO_DUMP_S = 90      # inside grt183_make.sh's `timeout 120` around cong-macros (before the GRT starts)
-MACRO_CACHE = "ot_cong_macros.tsv"      # in the run's results dir; first line '# odb <path> <mtime_ns> <size>', then macros.tsv columns
+CONG_MACRO_DUMP_S = 90      # inside the `timeout 120` around cong-macros at the top of global_route.tcl (before the GRT loads its design)
+MACRO_CACHE = "ot_cong_macros.tsv"      # in the run's results dir; first line '# odb <file name> <mtime_ns> <size>', then macros.tsv columns
 PLACED_ODBS = ("3_place.odb", "3_5_place_dp.odb", "3_4_place_resized.odb", "3_3_place_gp.odb", "4_1_cts.odb", "4_cts.odb",
                "2_floorplan.odb")      # macros are fixed from floorplan on; the first one present is read
 OPENROAD_BIN = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
@@ -1186,9 +1186,9 @@ def results_dir(work, stop_log=None):
     if stop_log and os.path.isabs(stop_log):
         d = os.path.dirname(stop_log)
         for part in ("logs", "reports"):
-            seg = os.sep + os.path.join("run", part) + os.sep
-            if seg in d:
-                return d.replace(seg, os.sep + os.path.join("run", "results") + os.sep, 1)
+            rel = os.path.relpath(d, os.path.join(work, "run", part)).split(os.sep)
+            if len(rel) >= 3 and ".." not in rel:      # <platform>/<design>/<variant>[/deeper]
+                return os.path.join(work, "run", "results", *rel[:3])
     lg, rp = _dirs(work)
     run_dir = lg or rp
     return os.path.join(work, "run", "results", "asap7", os.path.basename(os.path.dirname(run_dir)), "base") if run_dir else None
@@ -1202,8 +1202,9 @@ def placed_odb(res):
 
 
 def _odb_stamp(odb):
+    """name, mtime, size: the same inside the container (/work/...) and on the host"""
     st = os.stat(odb)
-    return "%s %d %d" % (odb, st.st_mtime_ns, st.st_size)
+    return "%s %d %d" % (os.path.basename(odb), st.st_mtime_ns, st.st_size)
 
 
 def odb_macros(work, timeout=None, res=None):
@@ -1280,7 +1281,7 @@ def macros_cache_read(res):
 
 
 def macros_cache_write(work):
-    """cong-macros verb (grt183_make.sh, before the GRT starts): a kit with macro LEFs and no macro row in review/macros.tsv -> MACRO_CACHE
+    """cong-macros verb (top of global_route.tcl via grt183_make.sh, before the GRT loads its design): a kit with macro LEFs and no macro row in review/macros.tsv -> MACRO_CACHE
     from its placed ODB.  -> one status line; never raises"""
     try:
         if macro_rows(os.path.join(work, "review", "macros.tsv")) or not kit_macro_evidence(work):

@@ -233,10 +233,26 @@ def test_offline_cong_class_reads_the_odb_itself(tmp_path, monkeypatch, capsys):
     assert not (k / "run/results/asap7" / DESIGN / "base/ot_cong_macros.tsv").exists()      # read only
 
 
-def test_grt183_make_reads_the_macros_before_the_grt():
+def test_grt183_make_puts_the_dump_at_the_top_of_the_grt_stage(tmp_path):
+    # the wrapper runs the whole make (floorplan .. route): the dump goes into the container's global_route.tcl copy, line 1, so it runs
+    # once placement is final and before the GRT loads its design
     sh = (HERE.parents[1] / "physical/common_flow/grt183_make.sh").read_text()
-    i, j = sh.find('python3 -I "$FF" cong-macros "$W"'), sh.find('\nwatch_run "$@"; rc=$?')
-    assert 0 < i < j
+    i = sh.index("OT_CONG_MACROS hook")
+    blk = sh[sh.rindex("\nif ", 0, i):sh.index("\nfi\n", i)]
+    assert 'sed -i "1i catch {puts [exec timeout 120 python3 -I $W/failfast_rules.py cong-macros $W]} ;# OT_CONG_MACROS hook" "$S"' in blk
+    assert "cong-macros" not in sh[sh.index('\nwatch_run "$@"; rc=$?') - 400:sh.index('\nwatch_run "$@"; rc=$?')]
+
+
+def test_cache_is_current_after_the_kit_moves(tmp_path, monkeypatch):
+    # written inside the container (/work), read on the host: the stamp is the ODB's name, mtime and size, not its path
+    import shutil
+    fake_openroad(tmp_path, monkeypatch, DUMP_BODY)
+    k = kit(tmp_path)
+    cong_macros(k)
+    moved = tmp_path / "host_view"
+    shutil.copytree(k, moved, copy_function=shutil.copy2)
+    os.utime(odb_path(moved), ns=(os.stat(odb_path(k)).st_atime_ns, os.stat(odb_path(k)).st_mtime_ns))
+    assert R.cong_work(str(moved))["class"] == "OVER-MACRO"
 
 
 # ---------------------------------------------------------------------------------------------------- unchanged

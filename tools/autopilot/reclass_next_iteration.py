@@ -204,7 +204,9 @@ def reclass(kit, rules=DEFAULT, out_path=None, macros=None):
             used["macros"] = f["macros_source"]      # e.g. a header-only macros.tsv replaced by the kit's current macro cache
         if dec.get("iteration") is None and not f.get("layers"):
             raise ReclassInputError("the classifier read no layer table from %s (rules %s)" % (dec["log"], rules))
-        if not f.get("macros") and macros_expected(kit, R):
+        if f.get("macros_unknown"):      # rules that know the macro cache say themselves when the macros are needed and unknown
+            raise ReclassInputError(f["macros_unknown"])
+        if not hasattr(R, "macros_cache_read") and not f.get("macros") and macros_expected(kit, R):
             raise ReclassInputError("macros unknown: %s holds no macro rows but the kit has macros (%s)" % (used["macros"], "; ".join(macros_expected(kit, R))))
         if f.get("macros"):
             f["blocked"] = dict(f.get("blocked") or {})

@@ -123,6 +123,13 @@ OT_OVF_TCL
   fi
 fi
 # OT_GRT_ABORT end
+# CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB at the top of the GRT
+# stage (placement final, the GRT has not loaded its design yet): failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv.
+# The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
+# "macros unknown", never a zero-macro class.  Never stops the stage.
+if [ -f "$S" ] && [ -f "$W/failfast_rules.py" ] && ! grep -qF "OT_CONG_MACROS hook" "$S"; then
+  sed -i "1i catch {puts [exec timeout 120 python3 -I $W/failfast_rules.py cong-macros $W]} ;# OT_CONG_MACROS hook" "$S"
+fi
 # OT_GRT_RESID_SINGLE begin
 # BLK-S81-GRTOVF 11-29 (Fable S81 GRT review): FLOW-GRT-RESID failed the first route at its round limit and routed the whole die again with
 # -allow_congestion (about 5 h per col kit).  Route once with allow-congestion on, then apply the same residual rule to that result right
@@ -430,10 +437,6 @@ watch_run() {
 }
 pre_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.prerepair.odb" "$Rc/5_1_grt.prerepair.shapes"; }
 stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.stall_resume.odb" "$Rc/5_1_grt.stall_resume.shapes"; }
-# CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB HERE, before the GRT holds
-# its design (failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv); the overflow judge reads that file and never starts
-# OpenROAD itself.  Without it the class of an overflow stop is UNLOCATED "macros unknown", never a zero-macro class.  Never stops the stage.
-[ -f "$FF" ] && timeout 120 python3 -I "$FF" cong-macros "$W" 2>/dev/null | head -n 1
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
 [ "$rc" != 0 ] || { stall_clean; pre_clean; exit 0; }
