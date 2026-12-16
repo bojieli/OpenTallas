@@ -180934,3 +180934,42 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+## 17. 07:25 PST — THE MERGED-DRC QUEUE IS PRODUCTIVE AGAIN AND 70 % OF WHAT IT PRODUCES IS VACUOUS
+After the §5A cleanup the queue runs one instance and admits in 0-1 s. The output rate changed sharply and so
+did its content. EXTRACTED, `~/coord/lanes/MERGED-DRC.tsv`:
+| time | rows | note |
+|---|---|---|
+| ~06:30 (before the cleanup) | 537 | 19 rows dated 2026-12-16 in the preceding ~7 h |
+| 06:44 | 541 | +4 |
+| 07:25 | **545** | +4 |
+**+8 rows in ~55 minutes, against 19 rows in the preceding seven hours.** ESTIMATE, labelled, and I will not
+overstate it: the 06:44 four came from the surviving instance's own batch, so the cleanup cannot be credited
+with those; what is EXTRACTED is that one instance now runs, admits in 0-1 s (`ot-run: -> epyc13`,
+`ot-heavy: admitted ... after 0 s`), and the row count has moved twice in an hour.
+**And here is the part that matters more than the rate.** Verdict mix for the 23 rows dated 2026-12-16
+(EXTRACTED):
+```
+      7 PASS
+     16 UNVERIFIABLE
+```
+**Every one of the eight rows published since the cleanup is `UNVERIFIABLE — no matching core layout`,** and
+they are not confined to one family:
+- `col_h9_r1__t1__cl49d7a23e__pv0bab1162`, `col_h9_r1__t1__cl49d7a23e__pv0a45e191`,
+  `col_h9_r2__t1__clce45cab5__pv9a22736e`, `col_h9_r2__t1__clc9ad8f7e__pvfef7c177` — **S81 columns**, missing
+  `dsfd_bf_front_roots`, `dsfd_node_LLd`, `dsfd_node_LLfd`, `dsfd_node_LLfu`
+- `ot_s81sl_leaf__t12`, `ot_s81sl_leaf__t1` — **S81 leaves**, missing `dsfd_su_t_rxsb`, `dsfd_su_t_rxsf`,
+  `ot_dsrom_su_hcpost_lane_pr`
+- `kv3_hgi_v8` — **KV**, missing `kv3_head_eighth_e0/e1/e2/e5`
+- `sle_st_a_v2__pv30dda31f__pvd2ec7769` — **QC**, missing `sta_cland_w1081_e_s18`, `sta_cland_w1574_e_s26`
+**This is R76 §3.1's defect — `core_db_sha256` null for both masters, "nobody can currently prove which core
+build a given view came from" — arriving as the DOMINANT OUTPUT of the merged-DRC queue, on all four dies.**
+16 of 23 verdicts today answer neither pass nor fail. A unit with an UNVERIFIABLE cannot be signed off under
+the owner's 11-30 macro-block rule and cannot be cleared either, so each one consumes a queue slot and a
+fleet admission and leaves the board exactly where it was.
+**Stated as the fifth vacuous outcome of the day, and the largest:** the pins backfill (fixed), merged-DRC
+`None` on `slw_sc_v1` (§5B), `lanes/GAP-UNITS.tsv` not existing (§6.4), and now **16 UNVERIFIABLE verdicts
+spanning S81 columns, S81 leaves, KV and QC**. Clearing the 48-instance pile-up did not make the queue useful;
+it revealed that the queue's inputs cannot name their core builds. **Until the core-layout provenance is
+repaired, running the merged-DRC queue harder produces more UNVERIFIABLE, not more sign-off.** That is a
+finding for whoever owns core records and the column/leaf families, not for this lane, and it is the second
+time today the same root defect has surfaced from a different direction.
