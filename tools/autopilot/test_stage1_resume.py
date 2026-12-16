@@ -196,6 +196,15 @@ def test_set_is_judged_by_the_first_stage_that_reads_the_variable():
     assert R.check_sets(["OT_GRT_ALLOW_CONGESTION=1"], None)[1] and R.check_sets(["junk"], "grt")[1]
 
 
+def test_set_tap_group_vars_are_cts_inputs():
+    # KV-PV2NE 12-16: a stale plan clock.tap_group can be dropped on a placed kit by a CTS restart (empty value = no group)
+    for k in ("OT_TAP_GROUP_RE", "OT_TAP_GROUP_FIXED", "OT_TAP_FIXED_BEFORE_RESET_SPLIT", "OT_TAP_FOLLOW_RE"):
+        ok, bad = R.check_sets([k + "="], "cts")
+        assert ok == [(k, "", "cts")] and not bad, k
+        ok, bad = R.check_sets([k + "="], "grt")
+        assert not ok and "before the restart stage grt" in bad[0], k             # CTS already ran with the old group: refused
+
+
 def test_set_writes_config_keeps_mtime_and_records_the_label(tmp_path, capsys):
     import gen_phys
     import json
