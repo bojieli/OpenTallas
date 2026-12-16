@@ -167817,3 +167817,40 @@ df: `/` 468G, 29G free (94%) | `/srv/opentallas-scratch2` 3520G, 187G free (95%)
 | 7.1 | claude/KV-HG-REBUILD/sibF5d | lane job |
 | 4.8 | claude/F3-S81-LEAF/s75-sparse-1210 | lane job |
 No runaway writer. A 21.5G repack pack next to the existing packs suggests the old packs may now be redundant. That is a git-maintenance question for the owner (rule: no gc --prune on the hub). I did not touch it.
+## 12-16: the 28 lapsing markers, checked read-only before they lapse (COORD)
+Method, per entry, on its own host:
+- rt/current `refuse()` with only the keep marker removed: what still protects it once the marker lapses;
+- every `*.odb` of at least 1 MB, sha256 checked against `counted_dbs.txt` and `exported_records.txt`;
+- newest mtime or ctime (marker excluded);
+- every `kit_wave.json` string under the entry, and whether `wave.txt` (ot-input-holder) lists it;
+- a grep of the hub coord tree (lanes, autopilot, PROTECTED-DBS) for the entry path. STAGE1-TALLY.tsv names none of them.
+Also: the hourly sweep never takes an entry under 2 GB (small-tree class). Only KV-REC-B/v3ne_rec is above that.
+| host | entry | GB | idle h | verdict | evidence |
+|---|---|---|---|---|---|
+| epyc7 | die-hbm-97-drt73-pa/view_detail | 0.18 | 65 | **held** (ot-input-holder, wave.txt) | 4 counted views here (s81 dsfd_coll_lane_e/w_safe8_ntf, kv qkd_hr_core_prompt, qkd_kvs_ctl), all 4 with an open holder fd (pid 2230765). The unheld kit_wave refs (qkd_ahub `_prev` key, qfd_tile_nl_a0c) are not on this host |
+| epyc8 | die-hbm-97-drt73-pa/view_detail | 0.02 | 65 | **held** (ot-input-holder) | dsfd_coll_lane_e/w_safe8_ntf (counted s81), holder pid 3911973 |
+| epyc7 | kit-ops-6/s81views | 0.00 | 65 | **held** (ot-input-holder) | counted s81 dsfd_su_t_rxsf and ot_s81sl_vsw are held. **Gap: counted ot_s81_cfg7_seq_bfp is listed in kit_wave/wave.txt under this path but is not on epyc7** |
+| epyc8 | epyc4views-1114/{dsdv_gunit_l1c,l4,l5,qfd_dv_s5_sc2_leaf_dn0,qkd_hr_core_tx} (5) | 0.04 | 65 | **held** (ot-input-holder) | all 5 counted views (3 s81, 1 qc, 1 kv), 5 holder fds |
+| epyc8 | regen-views-1213/{dsdv_gunit_l2,qkd_hr_cdc_ci,qkd_hr_cdc_pc,qkd_hr_core_guard,qkd_hr_core_queue} (5) | 0.02 | 65 | **held** (ot-input-holder) | all 5 counted views (1 s81, 4 kv), 5 holder fds |
+| epyc8 | regen-views-1213/audit-failed | 0.01 | 65 | **held (new)** | the only copy of the parked S81 dsdv_bksel_q regenerated view (PG_CROSSING audit fail; MISSING-CHILD-VIEWS-1213 line 24 says "COORD keeps parked"). Added `epyc8:~/.local/state/ot-input-holder/paths.d/disk-reclaim-r2.txt`; holder fd confirmed; guard refuses it with the marker removed |
+| epyc7 | PLACE-S81-LEAF/nd2-t36-1210 | 0.15 | 106 | **held (new)** | the only copy of the arm's plan.json (151 MB, sha256 ec4460aa…), named in a PLACE-S81-LEAF post of 12-11. Added to `epyc7:…/paths.d/disk-reclaim-r2.txt`; holder fd confirmed |
+| epyc7 | stage10/PLACE-S81-LEAF | 0.15 | 106 | **held (new)** | the same plan.json (hardlink, link count 2); held with it |
+| epyc14 | KV-REC-B/v3ne_rec | 8.86 | 40 | **held** (ot-input-holder, `paths.d/kvrecb.txt`) | The "process using it" is ot-input-holder pid 2810974 (8 d), not a job. This is the **KV-REC-B** lane's tar copy of kv3_pv_v3ne from intel3 KV-PVPC/sibF8 (12-14 07:20 post), not KV-PV-STRAP. The 1 odb is not counted |
+| epyc8 | OPS-LANE/w515rerun | 0.39 | 56 | **safe to lapse (archived)** | 2 odbs; the counted one (qc_cland_w515_n_d8…) **is in exported_records.txt**. A running process currently uses it as well |
+| epyc7 | QC-KEEPOUT/sle_fe_v1__cl1cbb7497 | 1.86 | 45 | **safe to lapse (archived)** | its counted odb is in exported_records.txt (evidence `qc_keepout_agidock19_sdc_1211.tsv`) |
+| epyc7 | QC-KEEPOUT/slw_hc1__cl3449ea95 | 1.15 | 45 | **safe to lapse (archived)** | same |
+| epyc7 | HOLD-ECO-GRT/rerun | 1.25 | 106 | safe to lapse | 1 odb, not counted; no kit_wave, tally, or post reference |
+| epyc7 | SIGNED-DRC-SWEEP/tool | 0.00 | 106 | safe to lapse | 4 tool files, no reference |
+| epyc10 | S81-GRT-OVERFLOW/m52a, m52b, m52c | 0.00 | 107 | safe to lapse | report.json + resite.log each; the lane's posts reference m52d, not m52a–c |
+| epyc10 | S81-SLIVER-SHORTS-clone/tools | 0.29 | 96 | safe to lapse | tool clone (marker already expired), no reference |
+| epyc13 | QC-WIRE-COMBINE/tools | 0.53 | 107 | safe to lapse | tool clone (marker already expired), no reference |
+| hub | EXPORT-GATE/wt | 0.38 | 96 | safe to lapse | git worktree (reproducible from the repo), no odb |
+Summary: 28 entries.
+- **Held: 17.** 14 were already held by ot-input-holder through wave.txt or kvrecb.txt. 3 are new holds added today through `paths.d/disk-reclaim-r2.txt`; remove that file when COORD releases them.
+- **Archived, safe to lapse: 3.**
+- **Safe to lapse: 8.**
+- No counted DB in any of the 28 is missing from exported_records.txt. Nothing was copied, deleted, or killed.
+Open gaps (not caused by the lapse):
+- counted S81 view `kit-ops-6/s81views/ot_s81_cfg7_seq_bfp` is not on epyc7;
+- the other die-hbm view_detail counted views (hbm ot_*, kv qkd_hr_ingest_eng) are on neither epyc7 nor epyc8.
+R72's missing-copy list should say whether they live on another host.
