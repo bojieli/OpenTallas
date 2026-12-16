@@ -181,7 +181,56 @@ def test_receipt_for_another_plan_is_ignored(tmp_path, monkeypatch):
 def test_chain_remaps_compose_hops():
     chain = [(None, {"report": {"type": "T", "tap_check": {"remap": {"b": "c"}}}}),     # newest
              (None, {"report": {"type": "T", "tap_check": {"remap": {"a": "b"}}}})]     # oldest
-    assert TRB.chain_remaps(chain) == {"T": {"a": ("c", None), "b": ("c", None)}}
+    # hop 2's "b" is hop 1's target (the root's a), not the root's b: it composes a -> c and never covers the root's b
+    assert TRB.chain_remaps(chain) == {"T": {"a": ("c", None)}}
+    chain = [(None, {"report": {"type": "T", "tap_check": {"remap": {"x": "y"}}}}),
+             (None, {"report": {"type": "T", "tap_check": {"remap": {"a": "b"}}}})]
+    assert TRB.chain_remaps(chain) == {"T": {"a": ("b", None), "x": ("y", None)}}    # a root name hop 1 left alone
+
+
+def test_remap_onto_a_tap_away_from_the_old_site_fails(tmp_path, monkeypatch):
+    """off by one: clk_t119's base site (523.808) is now clk_t120; a remap onto clk_t121 (1657.8) points ~1134 um away"""
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    raw = _plan(RENUM_TAPS)
+    to = {"clk_t119": "clk_t121", "clk_t120": "clk_t121", "clk_t121": "clk_t122"}
+    raw["tap_remap"] = {"kv3_pv_v4ne": {n: {"to": to[n], "from_um": list(BASE_TAPS[n])} for n in to}}
+    plan = _write(tmp_path / "plan.json", raw)
+    f = _fails(_gate(tmp_path, plan, base, monkeypatch))
+    assert len(f) == 1 and f[0].startswith("FAIL TAPREBIND-REMAP kv3_pv_v4ne: remap clk_t119 -> clk_t121 lands 1134.016 um")
+
+
+def test_retap_record_remap_makes_the_renumbering_declared(tmp_path, monkeypatch):
+    import retap
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    raw = _plan(RENUM_TAPS)
+    got = retap.record_remap(raw, "kv3_pv_v4ne", [(n, x, y) for n, (x, y) in BASE_TAPS.items()],
+                             [(n, x, y) for n, (x, y) in RENUM_TAPS.items()])
+    assert got == {"clk_t119": "clk_t120", "clk_t120": "clk_t121", "clk_t121": "clk_t122"}
+    assert schema.validate({**json.loads((HERE / "examples/tiny_plan.json").read_text()), "tap_remap": raw["tap_remap"]}) == []
+    plan = _write(tmp_path / "plan.json", raw)
+    assert _fails(_gate(tmp_path, plan, base, monkeypatch)) == []
+
+
+def test_unreceipted_edit_before_a_receipted_override_is_judged_against_the_remap_base(tmp_path, monkeypatch):
+    p0 = _write(tmp_path / "plan_of_record.json", _plan(BASE_TAPS))
+    p1 = _write(tmp_path / "p1.json", _plan(RENUM_TAPS))                       # renumbered, no receipt
+    p2 = _write(tmp_path / "p2.json", dict(_plan(RENUM_TAPS), note_hop=2))     # receipted override of p1, taps unchanged
+    _receipt(p2, p1)
+    lines = _gate(tmp_path, p2, p0, monkeypatch)
+    assert [x.split()[1] for x in _fails(lines)] == ["TAPREBIND"]
+    assert sum(x.startswith("LIST TAPREBIND-BASE ") for x in lines) == 2
+
+
+def test_malformed_receipt_and_relative_paths_do_not_crash(tmp_path, monkeypatch):
+    root = _write(tmp_path / "root.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS))
+    rc = {"plan_in": str(root), "plan_in_sha256": _sha(root), "out_sha256": _sha(plan), "tap_remap": {"kv3_pv_v4ne": ["x"]},
+          "report": "not a dict"}
+    Path(str(plan) + ".receipt.json").write_text(json.dumps(rc))
+    lines = _gate(tmp_path, plan, root, monkeypatch)
+    assert [x.split()[1] for x in _fails(lines)] == ["TAPREBIND"]              # judged; malformed remaps cover nothing
+    monkeypatch.chdir(tmp_path)
+    assert G.check_taprebind("plan.json", "root.json")[-1].startswith("LIST TAPREBIND-BASE ")
 
 
 def test_no_base_is_listed_not_failed(tmp_path, monkeypatch):

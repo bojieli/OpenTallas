@@ -12729,7 +12729,7 @@
      "properties": {
       "to": {
        "type": "string",
-       "pattern": "^clk(_t[0-9]+)?$"
+       "minLength": 1
       },
       "from_um": {
        "type": "array",

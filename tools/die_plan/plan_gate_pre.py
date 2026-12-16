@@ -197,8 +197,10 @@ TAPREBIND-1216 (KV-PV-REBUILD 12-15, COORD; kv3_pv_v4ne vports -97.2 um: clk_t11
   passed findings=0): taps are NAMED BY ENUMERATION, so a plan edit that moves hard cores can re-derive them and silently rebind every
   name-keyed record (tap_offset / tap_window rows, forwarded-clock export sources, die clock landings).  Every type whose record differs
   from the base is tap-solved on both plans (schema.tap_grid): a name whose site moved > 0.1 um, or a base name that vanished, is FAIL
-  TAPREBIND unless it rode its moved hard core or an explicit remap covers it (plan tap_remap, or the override receipt chain).  Base: the
-  root of the plan's sha-verified override receipt chain (PLAN.receipt.json -> plan_in ...), else the remap base (REMAP-BASE-1122).
+  TAPREBIND unless it rode its moved hard core or an explicit remap covers it (plan tap_remap, or the override receipt chain; the
+  target must be the tap nearest the old site).  Bases: the root of the plan's sha-verified override receipt chain (PLAN.receipt.json
+  -> plan_in ...) and the remap base (REMAP-BASE-1122) when it is another plan; each is compared.  retap.py repoint records its
+  re-keyed names in tap_remap.
   Outline-changed types: WARN TAPREBIND-RESHAPED.  tap_rebind.py (doc there).  --skip TAPREBIND.
 
 ANCHORDRY-1123 (RESET-ANCHOR-TAPGUARD-1123, COORD; S81 J9 slice C c1x_C t1/t10/t7, iq_C t1, lepe_nh_mus_C t1): a type's
@@ -2224,19 +2226,35 @@ def check_tapoff(plan, max_list=6):
 
 
 def check_taprebind(plan, remap_base_path=None):
-    """TAPREBIND-1216 lines (tap_rebind.findings): base = the root of the plan's override receipt chain, else the remap base"""
+    """TAPREBIND-1216 lines (tap_rebind.findings).  Bases: the root of the plan's override receipt chain (the plan the override was
+    derived from) AND the remap base (the plan of record) when it is another plan, so an unreceipted edit before a receipted override
+    is still judged; the receipts' remaps count against both."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import tap_rebind as TRB
     try:
-        import tap_rebind as TRB
         chain = TRB.receipt_chain(plan)
-        base, how = (TRB.chain_root(chain), "override receipt chain") if chain else (remap_base_path, "remap base")
-        if not base:
+        bases = []
+        if chain:
+            bases.append((str(Path(TRB.chain_root(chain)).absolute()), "override receipt chain"))
+        if remap_base_path and Path(remap_base_path).is_file() and not any(
+                Path(remap_base_path).resolve() == Path(b).resolve() for b, _ in bases):
+            bases.append((str(Path(remap_base_path).absolute()), "remap base"))
+        if not bases:
             return ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
-        lines = TRB.findings(plan, base, types=_SCOPE, receipt_remaps=TRB.chain_remaps(chain),
-                             solve=lambda raw, path, tns: TRB.solve_sites(raw, path, tns, mapper=fork_map))
-    except Exception as e:  # noqa: BLE001 - a crash is a finding, never a silent pass
-        return [f"FAIL TAPREBIND-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
-    return lines + [f"LIST TAPREBIND-BASE {base} ({how})"]
+        remaps = TRB.chain_remaps(chain)
+    except (OSError, ValueError) as e:                       # an unreadable receipt / base: TAPOFF-UNCHECKED's level
+        return [f"WARN TAPREBIND-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
+    out = []
+    for base, how in bases:
+        try:
+            out += TRB.findings(plan, base, types=_SCOPE, receipt_remaps=remaps,
+                                solve=lambda raw, path, tns: TRB.solve_sites(raw, path, tns, mapper=fork_map))
+        except (OSError, ValueError) as e:
+            out.append(f"WARN TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
+        except Exception as e:  # noqa: BLE001 - a checker crash is a finding, never a silent pass
+            out.append(f"FAIL TAPREBIND-UNCHECKED base {base}: {type(e).__name__}: {str(e)[:200]}")
+        out.append(f"LIST TAPREBIND-BASE {base} ({how})")
+    return out
 
 
 def _monleg_src(raw, max_list, ML):
@@ -3436,7 +3454,9 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
         findings += _in_tree(tree, lambda: check_tapoff(plan))   # REPO-ROOT: plan-relative sink_bins from --tree, not the rt checkout
     _pt.mark("TAPREBIND")
     if "TAPREBIND" not in skip:                          # TAPREBIND-1216: tap names rebound to other sites vs the base, seconds
-        findings += _in_tree(tree, lambda: check_taprebind(plan, rb if rb else remap_base(plan, remap, baseline)[0]))
+        _tp, _tb = str(Path(plan).absolute()), (rb if rb else remap_base(plan, remap, baseline)[0])
+        _tb = str(Path(_tb).absolute()) if _tb else None   # absolute: _in_tree chdirs to --tree
+        findings += _in_tree(tree, lambda: check_taprebind(_tp, _tb))
     _pt.mark("FTSITE")
     if "FTSITE" not in skip:                             # FTSITE-1124: off-core / colliding explicit FT bit sites, WARN only
         findings += check_ftsite(plan)

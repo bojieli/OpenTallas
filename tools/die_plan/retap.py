@@ -148,6 +148,24 @@ def repoint_type(t, old, new, reset=True):
     return out
 
 
+REMAP_TOL_UM = 0.1
+
+
+def record_remap(raw, tn, old, new, tol=REMAP_TOL_UM):
+    """TAPREBIND-1216: record in raw["tap_remap"][tn] every OLD tap whose name now names another site (> tol) or vanished, with the
+    tap_map target this repoint re-keyed its records onto and its OLD site (from_um), so plan_gate_pre TAPREBIND reads the
+    renumbering as declared instead of a silent rebind.  -> {old: new} recorded."""
+    m, nsite = tap_map(old, new), {n: (x, y) for n, x, y in new}
+    rec = {}
+    for n, x, y in old:
+        s = nsite.get(n)
+        if s is None or ((s[0] - x) ** 2 + (s[1] - y) ** 2) ** 0.5 > tol:
+            rec[n] = {"to": m[n], "from_um": [round(x, 6), round(y, 6)], "why": "retap.repoint (tap_map: nearest new tap)"}
+    if rec:
+        raw.setdefault("tap_remap", {}).setdefault(tn, {}).update(rec)
+    return {k: v["to"] for k, v in rec.items()}
+
+
 def tap_rename_map(old, new):
     """explicit old -> new tap rename map of one type (KV-SINKBINS 11-25): the tool's own rule (tap_map: nearest NEW site to each OLD
     site, Manhattan, ties by name) for every OLD tap whose name is not a NEW tap; names that are in both grids map to themselves and
@@ -397,6 +415,7 @@ def repoint(old_raw, new_raw, old_path=None, new_path=None, types=None, taps_fn=
     if any(_published(new_raw["partition_types"][tn]) is not None for tn, _, _ in todo):
         tr_old = trees(old_raw, old_path, [tn for tn, _, _ in todo if _published(old_raw["partition_types"][tn]) is not None])
     for tn, a, b in todo:
+        record_remap(new_raw, tn, a, b)
         t = new_raw["partition_types"][tn]
         pub = _published(old_raw["partition_types"][tn])
         own = pub is None or _norm(pub) == _norm(tr_old(tn))

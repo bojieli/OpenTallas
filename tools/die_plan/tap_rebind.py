@@ -78,10 +78,10 @@ def _rect(h):
 
 def core_moves(t, b):
     """[(old rect, (dx, dy))] of the hard cores of type t that moved against base type b (same inst, same outline and orient)"""
-    bc = {h.get("inst"): h for h in (b.get("hard_cores") or []) if isinstance(h, dict)}
+    bc = {h["inst"]: h for h in (b.get("hard_cores") or []) if isinstance(h, dict) and h.get("inst")}
     out = []
     for h in t.get("hard_cores") or []:
-        o = bc.get(h.get("inst")) if isinstance(h, dict) else None
+        o = bc.get(h.get("inst")) if isinstance(h, dict) and h.get("inst") else None
         if not o or o.get("outline_um") != h.get("outline_um") or o.get("orient", "R0") != h.get("orient", "R0"):
             continue
         ro, rn = _rect(o), _rect(h)
@@ -116,28 +116,35 @@ def plan_remaps(raw):
             continue
         for old, v in m.items():
             if isinstance(v, dict) and isinstance(v.get("to"), str):
-                fx = v.get("from_um")
-                fx = (float(fx[0]), float(fx[1])) if isinstance(fx, (list, tuple)) and len(fx) == 2 else None
-                out.setdefault(tn, {})[old] = (v["to"], fx)
+                out.setdefault(tn, {})[old] = (v["to"], _xy(v.get("from_um")))
     return out
 
 
+def _xy(fx):
+    try:
+        return (float(fx[0]), float(fx[1])) if isinstance(fx, (list, tuple)) and len(fx) == 2 else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _receipt_remaps(rc):
-    """{type: {old: (new, from_xy or None)}} one receipt carries"""
+    """{type: {old: (new, from_xy or None)}} one receipt carries; malformed parts are ignored (they cover nothing)"""
     out = {}
-    rep = rc.get("report") or {}
-    tc = rep.get("tap_check") or {}
-    if isinstance(tc.get("remap"), dict) and rep.get("type"):
+    rep = rc.get("report") if isinstance(rc.get("report"), dict) else {}
+    tc = rep.get("tap_check") if isinstance(rep.get("tap_check"), dict) else {}
+    if isinstance(tc.get("remap"), dict) and isinstance(rep.get("type"), str):
         for old, new in tc["remap"].items():
             if isinstance(new, str):
                 out.setdefault(rep["type"], {})[old] = (new, None)
-    for tn, m in (rc.get("tap_remap") or {}).items():
-        for old, v in (m or {}).items():
+    trm = rc.get("tap_remap") if isinstance(rc.get("tap_remap"), dict) else {}
+    for tn, m in trm.items():
+        if not isinstance(m, dict):
+            continue
+        for old, v in m.items():
             if isinstance(v, str):
                 out.setdefault(tn, {})[old] = (v, None)
             elif isinstance(v, dict) and isinstance(v.get("to"), str):
-                fx = v.get("from_um")
-                out.setdefault(tn, {})[old] = (v["to"], (float(fx[0]), float(fx[1])) if isinstance(fx, (list, tuple)) and len(fx) == 2 else None)
+                out.setdefault(tn, {})[old] = (v["to"], _xy(v.get("from_um")))
     return out
 
 
@@ -149,13 +156,15 @@ def receipt_chain(plan):
         rp = Path(str(p) + RECEIPT_SUFFIX)
         try:
             rc = json.loads(rp.read_text())
-            if rc.get("out_sha256") != _sha(p) or str(p.resolve()) in seen:
+            if not isinstance(rc, dict) or rc.get("out_sha256") != _sha(p) or str(p.resolve()) in seen:
                 break
         except (OSError, ValueError, AttributeError):
             break
         seen.add(str(p.resolve()))
         chain.append((rp, rc))
         nxt = rc.get("plan_in")
+        if not isinstance(nxt, str):
+            break
         try:
             if not nxt or not Path(nxt).is_file() or rc.get("plan_in_sha256") != _sha(nxt):
                 break
@@ -171,22 +180,33 @@ def chain_root(chain):
 
 
 def chain_remaps(chain):
-    """the receipts' remaps composed oldest hop first: old -> new of hop 1, then new -> newer of hop 2, ..."""
+    """the receipts' remaps composed oldest hop first, keyed by ROOT (chain base) names: old -> new of hop 1, then new -> newer of
+    hop 2, ...  A later hop's key that an earlier hop created (a remap target) names an intermediate tap, not the root tap of that
+    name, so it only composes and never covers the root name; a root name an earlier hop left alone is covered by a later hop's key."""
     out = {}
     for _rp, rc in reversed(chain):
         hop = _receipt_remaps(rc)
         for tn in set(out) | set(hop):
             cur, h = out.get(tn, {}), hop.get(tn, {})
+            created = {v[0] for v in cur.values()}
             comp = {k: ((h[v[0]][0] if v[0] in h else v[0]), v[1]) for k, v in cur.items()}
             for k, v in h.items():
-                comp.setdefault(k, v)
+                if k not in created:
+                    comp.setdefault(k, v)
             out[tn] = comp
     return out
 
 
 # ------------------------------------------------------------------------------------------------------------- check
-def judge(tn, before, after, moves, remap, tol=TOL_UM):
-    """-> dict(rebound, vanished, rode, remapped, bad_remap) for one type; remap {old: (new, from_xy or None)}"""
+def _d(a, b):
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+
+def judge(tn, before, after, moves, remap, tol=TOL_UM, frame_dx=0.0):
+    """-> dict(rebound, vanished, rode, remapped, bad_remap) for one type; remap {old: (new, from_xy or None)}.
+    from_xy is the OLD site in the base plan's own frame or in the candidate's declared frame (frame_dx = the frame_shift dx between
+    them).  A remap target must be the candidate tap nearest OLD's base site (ties within tol; retap.tap_map rule) or OLD's site
+    ridden with a moved core: a remap onto any other tap is FAIL TAPREBIND-REMAP."""
     r = tap_rebinds(before, after, tol)
     res = dict(rebound=[], vanished=[], rode=[], remapped=[], bad_remap=[], added=r["added"])
     for n, o, w, d in r["rebound"]:
@@ -201,16 +221,38 @@ def judge(tn, before, after, moves, remap, tol=TOL_UM):
         if not v:
             return False
         new, fx = v
-        if fx is not None and ((fx[0] - before[n][0]) ** 2 + (fx[1] - before[n][1]) ** 2) ** 0.5 > tol:
+        o = before[n]
+        if fx is not None and _d(fx, o) > tol and _d((fx[0] + frame_dx, fx[1]), o) > tol:
             return False                                 # a remap recorded for another base site: stale, does not cover
         if new not in after:
-            res["bad_remap"].append((n, new))
+            res["bad_remap"].append((n, new, "names no tap of the plan's tap grid"))
             return True                                  # reported as its own finding
+        near = min(_d(o, xy) for xy in after.values())
+        if _d(o, after[new]) > near + tol and not rides(o, after[new], moves, tol):
+            res["bad_remap"].append((n, new, f"lands {_d(o, after[new]):.3f} um from the old site ({o[0]:g},{o[1]:g}); the "
+                                             f"nearest plan tap is {near:.3f} um away"))
+            return True
         res["remapped"].append((n, new))
         return True
     res["rebound"] = [x for x in res["rebound"] if not covered(x[0])]
     res["vanished"] = [n for n in res["vanished"] if not covered(n)]
     return res
+
+
+def _shift_declared(raw, braw):
+    """types whose frame_shift_um declaration differs between raw and braw (the ones shifted_base would move)"""
+    a, b = raw.get("frame_shift_um") or {}, braw.get("frame_shift_um") or {}
+    return {tn for tn in set(a) | set(b) if a.get(tn) != b.get(tn)}
+
+
+def _frame_dx(raw, braw, tn):
+    """uniform frame_shift dx of tn declared by raw against braw (0 for none / CUTS form)"""
+    try:
+        a = ((raw.get("frame_shift_um") or {}).get(tn) or [0.0])[0]
+        b = ((braw.get("frame_shift_um") or {}).get(tn) or [0.0])[0]
+        return float(a) - float(b)
+    except (TypeError, ValueError, IndexError):
+        return 0.0
 
 
 def solve_sites(raw, plan_path, tns, mapper=None):
@@ -228,12 +270,15 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
     try:
         import frame_shift as FS
         braw = FS.shifted_base(braw0, raw, base)
-    except Exception as e:  # noqa: BLE001 - an undefined second cut row: compare unshifted, say so
+    except Exception as e:  # noqa: BLE001 - an undefined second cut row: the frame-shifted types cannot be compared, say so
         braw = braw0
-        shift_note = [f"WARN TAPREBIND frame_shift base not applied ({type(e).__name__}: {str(e)[:120]}); compared unshifted"]
+        noshift = _shift_declared(raw, braw0)
+        shift_note = [f"WARN TAPREBIND-UNCHECKED frame_shift base not applied ({type(e).__name__}: {str(e)[:120]}); frame-shifted "
+                      f"types not compared: {', '.join(sorted(noshift)[:6])}"] if noshift else []
     else:
-        shift_note = []
-    tns = [tn for tn in changed_types(raw, braw) if not types or (re.search(types, tn) if isinstance(types, str) else tn in types)]
+        shift_note, noshift = [], set()
+    tns = [tn for tn in changed_types(raw, braw) if tn not in noshift
+           and (not types or (re.search(types, tn) if isinstance(types, str) else tn in types))]
     if not tns:
         return shift_note + [f"LIST TAPREBIND 0 changed type(s) vs base {base}"]
     solve = solve or solve_sites
@@ -260,11 +305,11 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
                         f"tap names not compared")
             continue
         pt, bt = raw["partition_types"][tn], braw["partition_types"][tn]
-        res = judge(tn, os_, ns, core_moves(pt, bt), remaps.get(tn) or {}, tol)
+        res = judge(tn, os_, ns, core_moves(pt, bt), remaps.get(tn) or {}, tol, frame_dx=_frame_dx(raw, braw0, tn))
         n_rode += len(res["rode"])
         n_remapped += len(res["remapped"])
-        for n, new in res["bad_remap"]:
-            out.append(f"FAIL TAPREBIND-REMAP {tn}: remap {n} -> {new} names no tap of the plan's {tn} tap grid")
+        for n, new, why in res["bad_remap"]:
+            out.append(f"FAIL TAPREBIND-REMAP {tn}: remap {n} -> {new} {why}")
         if not res["rebound"] and not res["vanished"]:
             continue
         n_rebound += len(res["rebound"])
@@ -298,9 +343,15 @@ def base_sites(raw, braw, base_path, tns, solve=None):
     whose base tap grid does not solve are left out.  tap_offset_cover fill reads it (WARN TAPOFF-REBIND)."""
     try:
         import frame_shift as FS
-        braw = FS.shifted_base(braw, raw, base_path)
-    except Exception:  # noqa: BLE001 - compare unshifted
-        pass
+        braw2 = FS.shifted_base(braw, raw, base_path)
+    except Exception as e:  # noqa: BLE001 - the frame-shifted types cannot be compared: leave them out, say so
+        skip = _shift_declared(raw, braw)
+        if skip & set(tns):
+            print(f"WARN TAPOFF-REBIND frame_shift base not applied ({type(e).__name__}: {str(e)[:120]}); frame-shifted types "
+                  f"not compared: {', '.join(sorted(skip & set(tns))[:6])}")
+        tns = [tn for tn in tns if tn not in skip]
+    else:
+        braw = braw2
     tns = [tn for tn in tns if tn in (braw.get("partition_types") or {})]
     got = (solve or solve_sites)(braw, base_path, tns)
     return {tn: v[0] for tn, v in got.items() if v and not v[2]}

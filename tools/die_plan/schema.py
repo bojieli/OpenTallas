@@ -2379,7 +2379,7 @@ SCHEMA["properties"]["frame_shift_um"] = {"type": "object", "additionalPropertie
 # site records the remap; it covers OLD only while the base still has OLD at from_um (plan_gate_pre TAPREBIND)
 SCHEMA["properties"]["tap_remap"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
     "type": "object", "additionalProperties": False, "required": ["to", "from_um"], "properties": {
-        "to": {"type": "string", "pattern": "^clk(_t[0-9]+)?$"},
+        "to": {"type": "string", "minLength": 1},
         "from_um": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
         "why": {"type": "string"}}}}}
 # GPL-TD (CLASS-OWNERS-B C-GPL-TD-INFLATION 11-26, gpl_td.py) and STREET-PG (C-STREET-R2 11-26, street_rule.plan_street_cfg): top-level
