@@ -381,3 +381,66 @@ better than a hosts list and is the follow-up once those land.
 Built with git plumbing only — `hash-object`, `ls-tree`/`mktree` path by path up to the root tree, `commit-tree` — with no
 checkout, no working-tree write, no branch switch and no full index, because this workstation was at 0-67 GB free and an
 isolation worktree (a ~50 GB working tree) failed with ENOSPC. Nothing shared was written.
+
+## 2026-12-16 ~06:30 PST KV-BAND-CENSUS: fleet mutation sweep, and the harness rules it produced
+
+**Discipline notes: `~/coord/lanes/MUTATION-DISCIPLINE-1216.md`** — read rule 1 before you run any revert proof.
+
+### Rule 1 is a hazard notice, not a style preference
+
+**A REVERT-BASED PROOF IS DESTRUCTIVE TO UNCOMMITTED WORK. COMMIT FIRST, REVERT FROM THE COMMIT.**
+`git checkout HEAD -- <sources>` does not revert "only the source for the test" — it discards every uncommitted
+edit in those files. A lane ran that today with uncommitted work in the same files and destroyed it, recovering
+only because its restore step **asserted its postcondition** instead of trusting the checkout. Roughly a dozen
+lanes were told today to "prove it by reverting only the source files and re-running" without this warning; if you
+were told that, you were told half of it. Safer than committing first: do not involve git in the restore path at
+all — `cp` the file aside, restore from the copy, and `cmp` to prove it came back.
+
+### The sweep
+
+14 PRs, ~120 mutations, **21 inert guards across 10 of them**. Four came back fully guarded (#87, #92, #93, #94).
+Blockers routed as PR comments with exact mutations and both counts: #82, #90, #88, #80, #85 — merge freeze on
+#82, #85, #88, #80 pending pinned guards.
+
+Worst finding: **#82's 4 h dead-unit hold set to 0 leaves all 126 tests green and reproduces the 12-16
+DISK-EPYC10 deletion verbatim** (replayed in production config at the incident's own 29.2-minute gap: pristine
+holds the kit, mutant deletes it). `OT_SWEEP_DEAD_UNIT_HOLD_S` is set nowhere in the tree except the module, the
+test file, and **`conftest.py`, which forces it to `"0"` for the whole fleet test session** — a suite configured
+not to test the thing.
+
+Dominant patterns, each spanning several PRs: shipped constants never asserted at their shipped values (five PRs);
+both ends of a feature tested while the join is a regex over `main`'s source text (six PRs); deletion guards pinned
+against loosening but free to tighten (#82, #90); no multi-MACRO LEF fixture anywhere feeding the cut/OBS
+predicates (#83, #85).
+
+### Scope corrections, so nobody chases a problem that does not exist
+
+- The multi-MACRO gap is specific to the **cut/OBS predicates**, not `tools/die_plan` as a whole:
+  `test_clock_free_bays.py` has 4 `MACRO` declarations, `test_abstract_gapfill.py` 3, five more have 2.
+- `cut_lint` is **new in #85 and absent from main**, so that defect is a PR bug, not shipped code.
+- On main, merged `add_cut_obs` has the same scoping asymmetry (pins and `SIZE` from the first macro, `have` from
+  the whole file) and `existing_cut_obs` demonstrably credits a sibling's rect — but **no end-to-end suppression
+  case was demonstrated**, because `select_cuts` selected nothing in either arm. Filed as an observation for the
+  `abstract_exact` owner, **not** as a shipped defect.
+- CI is worse than reported: `.github/workflows/ci.yml` runs `tests/abi3`, `tests/qwen3`, `tests/sim` plus two
+  guard scripts. **Every `tools/**` and `physical/**` test in the repo is unrun**, including every GUARDED row
+  above — those verdicts hold only while a lane runs pytest by hand.
+
+### Follow-ups opened (test-only, additive, no behaviour change)
+
+- **#113** `die_plan: a shared multi-MACRO LEF fixture, and pin the OBS/pin scan scopes` — `lef_fixture.py` plus a
+  test recording today's scopes (`non_pg_pin_rects` first-macro, `existing_cut_obs` whole-file). Scoping left
+  unchanged; the probe is a one-command repro in both the body and the test docstring. Mutation-tested: 4 → 2F → 3F
+  → 4, where the 3F row is the fixture's own vacuity guard.
+- **#114** `adopted_plans: assert MIN_VERIFIABLE's shipped value on its own` — the constant was already pinned in
+  both directions, but only via a line that reads as a restore check; a guard that survives by being misread is one
+  refactor from gone. Now two tests fail by name instead of one.
+
+### Harness defects found today: six, five caught by the harness rather than by a reviewer
+
+Three non-applying mutations (publish-path lane), the `abstract_exact` anchor abort (this lane — the anchor occurs
+at lines 510 *and* 608, the assertion fired, the suite stayed green at 27, and without it a green run would have
+been filed as proof a working guard was inert), the fixture-vacuity case pre-empted in #113, and the destructive
+revert. Also recorded in the notes from other lanes: **equal byte counts are not evidence of equal content** (two
+logs at identical size, coincidentally truncated by a warning cap), and **a sweep that selects one record per key
+cannot detect a duplicate** (`head -1` hid a double launch by construction).
