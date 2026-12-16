@@ -23,6 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import hub_coord  # noqa: E402  (PUBLISH-PATH-TRUTH 12-16)
 import routed_tier as T  # noqa: E402
 
 ORDER = ("s81", "qwen_compute", "s81_head", "hbm", "qwen_kvsys")
@@ -83,14 +84,17 @@ def main(argv=None):
     state = Path.home() / ".local/state/fleet-viz"
     ap.add_argument("--index", default=str(state / "agidock_archive_index.json"))
     ap.add_argument("--cache", default=str(state / "release_tree_plan_cache.json"))
-    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    # PUBLISH-PATH-TRUTH 12-16: default=None so an unpassed flag never outranks $COUNT_COORD;
+    # SHORT-SCAN.tsv is a count input, so this tool writes into the publish path too.
+    ap.add_argument("--coord", default=None, help="coord tree (default: $%s, else the hub %s)" % (hub_coord.COORD_ENV, hub_coord.HUB_COORD))
     ap.add_argument("--plan", action="store_true")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--work", default=str(Path.home() / ".local/state/short-scan-backfill"))
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(argv)
-    items = T.classify_all(a.index, a.coord, a.cache)
+    coord = hub_coord.resolve(a.coord)       # raises CoordError off the hub unless asked
+    items = T.classify_all(a.index, coord, a.cache)
     idx = json.loads(Path(a.index).read_text())
     L = idx["agidock_index_tsv"].splitlines()
     head = L[0].split("\t")
@@ -98,7 +102,7 @@ def main(argv=None):
     for ln in L[1:]:
         r = dict(zip(head, ln.split("\t")))
         rows[(r["record"], r["sha256"])] = r
-    scans, _ = T.load_sidecars(a.coord)
+    scans, _ = T.load_sidecars(coord)
     q = queue(items, rows, done=scans)
     if a.limit:
         q = q[:a.limit]
@@ -113,9 +117,9 @@ def main(argv=None):
     if not a.run:
         print("plan only: nothing launched")
         return 0
-    lanes = Path(a.coord) / "lanes"
+    lanes = hub_coord.lanes(coord)
     with ThreadPoolExecutor(a.jobs) as ex:
-        for x, n, why, wall in ex.map(lambda x: scan_one(x, a.coord, a.work), q):
+        for x, n, why, wall in ex.map(lambda x: scan_one(x, coord, a.work), q):
             if n is None:
                 print("skip %s %s: %s" % (x["die"], x["sha"][:12], why), flush=True)
                 continue

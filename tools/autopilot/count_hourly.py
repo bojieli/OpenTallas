@@ -43,10 +43,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "explorer" / "tools
 import record_meta  # noqa: E402
 from signed_store import revoked_odb_shas
 sys.path.insert(0, str(tools))
+import hub_coord  # noqa: E402
+# NOT _beside(): that loads a SECOND module object under its own name, so hub_coord.CoordError would be
+# a different class here than in stage1_tally, and `except hub_coord.CoordError` in one would not catch
+# the other's refusal -- a silent cross-module miss, found by this file's own test.  A plain import
+# keeps one class; the assertion below keeps the stray-copy guarantee _beside was reached for, by
+# DETECTING a wrong copy loudly instead of quietly sidestepping it.
+if Path(hub_coord.__file__).resolve() != (tools / "hub_coord.py").resolve():
+    raise ImportError("count_hourly loaded hub_coord from %s, not the copy beside it at %s: refusing to "
+                      "resolve count ledgers through a module that is not the one in this tree"
+                      % (hub_coord.__file__, tools / "hub_coord.py"))
 import count_alias   # OWNER 12-01: one design counts once; retired types (coll_ucie) are never counted
 
 HOME = Path.home()
-COORD = Path(os.environ.get("COUNT_COORD", str(HOME / "coord")))
+# PUBLISH-PATH-TRUTH 12-16 (reviewer finding 1): this driver APPENDS THE HEADLINE lanes/SIGN-RATE.tsv
+# and only afterwards calls routed_tier, so a gate that lives downstream never reaches the number this
+# file publishes.  The default is the absolute hub, like every other tool in the publish path, and
+# run() gates before it writes anything.  $COUNT_COORD still chooses the tree; it no longer excuses a
+# tree that is not the hub (that needs COUNT_COORD_ALLOW_NONHUB=1, deliberately and separately).
+COORD = Path(os.environ.get(hub_coord.COORD_ENV) or hub_coord.HUB_COORD)
 CACHE = Path(os.environ.get("COUNT_CACHE", str(HOME / ".local/state/fleet-viz/release_tree_plan_cache.json")))
 COUNTER = os.environ.get("COUNT_TOOL", str(COORD / "tools" / "release_tree_plan.py"))
 COMMIT = os.environ.get("COUNT_COMMIT", str(COORD / "bin" / "coord-commit.sh"))
@@ -625,6 +640,9 @@ def tier_report(idx, stamp, coord=None):
                 f.write("%s %s provisional_tile_composed=%d (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)\n"
                         % (stamp, short, comp.get(short, 0)))
         return (r.stdout.splitlines() or [None])[0]
+    except hub_coord.CoordError:    # PUBLISH-PATH-TRUTH 12-16: a refusal to publish is not a report
+        raise                       # that can be "skipped" -- swallowing it here is how the gate was
+                                    # reported as working while the headline row was already written
     except Exception as e:  # noqa: BLE001 - reporting only, never blocks the count
         print("count_hourly: tier report skipped: %s" % e, file=sys.stderr)
         return None
@@ -703,6 +721,14 @@ def run(now=None, scan=None, commit=None, force=None):
     if (STATE / "count_hourly.stop").exists():
         print("count_hourly: stop file, nothing done")
         return 0
+    # PUBLISH-PATH-TRUTH 12-16 (reviewer finding 1+2): BEFORE anything is written or scanned.  This
+    # driver appends the headline SIGN-RATE row itself and calls routed_tier only afterwards, so a
+    # gate further down the chain can never reach the number published here, and a refusal raised
+    # down there arrives with the row already on disk.  Raising here means no row, no scan, no
+    # partial write -- absent rather than wrong, which is the whole trade.
+    hub_coord.resolve(str(COORD))
+    for note in hub_coord.check_ledgers(COORD):
+        print("count_hourly: %s" % note, file=sys.stderr)
     STATE.mkdir(parents=True, exist_ok=True)
     lock = open(STATE / "count_hourly.lock", "w")
     if not _take_lock(lock):                              # 12-08: the 06:05 tick met a held lock and skipped its hour with rc 0
