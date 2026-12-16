@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """stack13_postgen: STACK13-POSTGEN 12-16 (FORMG-GEN-PIN option (b)).  A kit generated with OT_GEN_STACK13=1 on a generator that cannot
-apply stack13 (a bind-pinned whole rt older than 12-08: S81 formG on ac15acf1d7e8, QC on 171a54152144) silently stayed M8: the knob was inert.  The
-wave runs this, from rt/current on the kit's host, right after gen:
+apply stack13 (a bind-pinned whole rt older than 12-08: S81 formG on ac15acf1d7e8, QC on 171a54152144) silently stayed M8: the knob was
+inert.  The wave runs this, from rt/current on the kit's host, right after gen:
 
-  stack13_postgen.py KIT --plan P --type T [--max-layer M9]
+  stack13_postgen.py KIT --plan P --type T [--max-layer M9] [--runner RUN_KIT_SH] [--plan-opt-in]
 
-  - KIT already carries stack13_kit.json (the generator applied stack13): PRESENT, nothing changed, exit 0.
-  - otherwise stack13.patch(KIT, the plan's taps of T, MAX) with the kit's plan_pins.json, then kit_m9_cap_check and
-    signoff.m9_reservation_check on the patched kit: PATCHED, exit 0.
-  - the patch raises, or either check finds a problem, or stack13_kit.json is still missing: FAIL, exit 3.  The kit is REFUSED: the
-    wave fails the attempt with the reason.  A kit that asked for stack13 never goes on as an M8 kit.
+  - KIT already carries stack13_kit.json (the generator applied stack13): PRESENT, nothing changed; the checks below still run.
+  - otherwise stack13.patch(KIT, the plan's taps of T, MAX) with the kit's plan_pins.json: PATCHED.
+  - checks (both): config.mk MAX_ROUTING_LAYER = the stack13 record's; signoff.m9_reservation_check PASS; kit_m9_cap_check: a
+    MAX_ROUTING_LAYER below M9 fails unless MAX itself was asked below M9; an OT_CONS_SIGNAL_MAX below M9 fails only when the plan sets
+    layer_budget.require_signal_m9 (gen_phys runs kit_m9_cap_check under exactly that rule), else it is recorded as advisory;
+    --runner: the kit's run script must carry the stack13 fixlef step (the abstract's M8+ OBS over the die pads is cut there).
+  - the patch raises or any check fails: FAIL, exit 3.  A PATCHED kit that fails is restored to its pre-patch files (no half-patched kit).
+    The wave fails the attempt with the reason: a kit that asked for stack13 never goes on as an M8 kit.
+  --plan-opt-in: the row did not set OT_GEN_STACK13; stack13 is applied only when the plan asks (stack13.wanted: layer_budget.stack_layers
+    = 13), else NOTREQ (exit 0, nothing written).
 
-Every outcome writes KIT/stack13_postgen.json {verdict, reason, ...} and prints ONE line 'STACK13_POSTGEN <verdict> ...'.
+Every outcome but NOTREQ writes KIT/stack13_postgen.json {verdict, reason, ...}; one line 'STACK13_POSTGEN <verdict> ...' is printed.
 No resynthesis: a fresh gen has no 1_synth yet (stack13.py docstring: only an already synthesised kit needs it)."""
 import argparse
 import json
+import os
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -23,7 +31,18 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 RECEIPT = "stack13_postgen.json"
-MAX_LAYERS = ("M9", "M10", "M11")
+BACKUP = ".stack13_postgen_backup"
+FIXLEF = "stack13.py fixlef"
+# every kit file stack13.patch rewrites, renames or creates (stack13.FILES names are added at run time)
+PATCH_FILES = ("config.mk", "make_tracks.tcl", "setRC_rcx.tcl", "pdn.tcl", "m8_grant.json", "stack13.py", "stack13_kit.json",
+               "stack14_kit.json", "stack14.py", "stack14.lef", "stack14.rcx.rules")
+PATCH_NEW = ("m8_grant.json.pre_stack14", "stack14_kit.json.superseded", "stack14.py.superseded", "stack14.lef.superseded",
+             "stack14.rcx.rules.superseded")
+
+
+def _n(layer):
+    m = re.fullmatch(r"M(\d+)", str(layer or "").strip())
+    return int(m[1]) if m else 0
 
 
 def _write(kit, rec):
@@ -34,42 +53,123 @@ def _write(kit, rec):
     return rec
 
 
-def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None):
-    """-> {verdict: PRESENT | PATCHED | FAIL, reason, ...}; writes KIT/stack13_postgen.json.  taps: the die clock tap points (tests);
-    default the plan's taps of type TN (stack13.plan_taps)."""
+def _load_plan(plan):
+    import schema as S
+    return S.Plan(S.load(plan), Path(plan))
+
+
+def _backup(kit, names):
+    """copy (mtime kept) every existing patch file into KIT/.stack13_postgen_backup; -> the names that existed"""
+    b = kit / BACKUP
+    shutil.rmtree(b, ignore_errors=True)
+    b.mkdir()
+    had = []
+    for n in names:
+        if (kit / n).is_file():
+            shutil.copy2(kit / n, b / n)
+            had.append(n)
+    return had
+
+
+def _restore(kit, names, had):
+    """undo a patch: files the patch created go, the backed-up ones come back"""
+    b = kit / BACKUP
+    for n in list(names) + list(PATCH_NEW):
+        if n not in had and (kit / n).exists():
+            (kit / n).unlink()
+    for n in had:
+        if (kit / n).exists():
+            (kit / n).unlink()
+        os.replace(b / n, kit / n)
+    shutil.rmtree(b, ignore_errors=True)
+
+
+def checks(kit, asked_max, layer_budget=None, runner=None):
+    """-> (problems, record) on a stack13 kit"""
+    kit = Path(kit)
+    bad, out = [], {}
+    try:
+        rec = json.loads((kit / "stack13_kit.json").read_text())
+        cfg = (kit / "config.mk").read_text(errors="replace")
+    except (OSError, ValueError) as exc:
+        return [f"unreadable stack13_kit.json / config.mk ({exc})"], out
+    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    out["max_routing_layer"] = top[-1] if top else None
+    if not top or top[-1] != rec.get("max_routing_layer"):
+        bad.append(f"config.mk MAX_ROUTING_LAYER {top[-1] if top else 'unset'} is not the stack13 record's {rec.get('max_routing_layer')}")
+    import kit_m9_cap_check
+    cap = kit_m9_cap_check.kit_findings(kit)
+    cons = [f for f in cap if "OT_CONS_SIGNAL_MAX" in f]
+    hard = [f for f in cap if f not in cons and not (_n(asked_max) < 9 and "MAX_ROUTING_LAYER" in f)]
+    if (layer_budget or {}).get("require_signal_m9"):
+        hard += cons
+    elif cons:
+        out["m9_cap_advisory"] = cons
+    out["m9_cap"] = hard or "ok"
+    bad += ["kit_m9_cap_check: " + f for f in hard]
+    import signoff
+    res = signoff.m9_reservation_check(kit)
+    out["m9_reservation"] = res
+    if res.get("verdict") != "PASS":
+        bad.append(f"m9_reservation_check {res.get('verdict')}: {res.get('reason') or res}")
+    if runner:
+        try:
+            if FIXLEF not in Path(runner).read_text(errors="replace"):
+                bad.append(f"the run script {runner} has no '{FIXLEF}' step: the block abstract would keep its M8+ OBS over the die pads "
+                           "(refresh run_kit.sh from rt/current)")
+        except OSError as exc:
+            bad.append(f"run script {runner} unreadable ({exc})")
+    return bad, out
+
+
+def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False):
+    """-> {verdict: PRESENT | PATCHED | NOTREQ | FAIL, reason, ...}.  taps / layer_budget: given (tests) or from the plan's type TN."""
     kit = Path(kit)
     if not (kit / "config.mk").is_file():
         return _write(kit, dict(verdict="FAIL", reason=f"no kit at {kit} (config.mk missing)"))
-    if (kit / "stack13_kit.json").is_file():
-        return _write(kit, dict(verdict="PRESENT", reason="the generator applied stack13 (stack13_kit.json present)"))
-    if max_layer not in MAX_LAYERS:
-        return _write(kit, dict(verdict="FAIL", reason=f"max layer {max_layer!r}: stack13 block signals top out at one of {', '.join(MAX_LAYERS)}"))
+    P = None
     try:
         import stack13
-        if taps is None:
-            if not (plan and tn):
-                raise ValueError("no --plan / --type: the die clock tap pads cannot be listed")
-            taps = stack13.plan_taps(plan, tn)
-        rec = stack13.patch(kit, taps, max_layer)
-    except Exception as exc:                             # any patch failure refuses the kit (fail closed)
-        return _write(kit, dict(verdict="FAIL", reason=f"stack13 patch failed: {type(exc).__name__}: {exc}"))
-    out = dict(max_routing_layer=rec.get("max_routing_layer"), die_reservation_removed=rec.get("die_reservation_removed"),
-               clock_taps=rec.get("clock_taps"), reset_pin_pads=rec.get("reset_pin_pads"))
-    if not (kit / "stack13_kit.json").is_file():
-        return _write(kit, dict(out, verdict="FAIL", reason="stack13 patch returned but wrote no stack13_kit.json"))
-    try:
-        import kit_m9_cap_check
-        cap = kit_m9_cap_check.kit_findings(kit)
-        import signoff
-        res = signoff.m9_reservation_check(kit)
+        if taps is None or layer_budget is None or plan_opt_in:
+            if not plan:
+                raise ValueError("no --plan: the plan's taps / layer budget cannot be read")
+            P = _load_plan(plan)
+            layer_budget = layer_budget if layer_budget is not None else (getattr(P, "layer_budget", None) or {})
+        if plan_opt_in and not stack13.wanted(layer_budget, {}):
+            return dict(verdict="NOTREQ", reason="OT_GEN_STACK13 unset and the plan does not set layer_budget.stack_layers = 13")
     except Exception as exc:
-        return _write(kit, dict(out, verdict="FAIL", reason=f"post-patch checks could not run: {type(exc).__name__}: {exc}"))
-    out.update(m9_cap=cap or "ok", m9_reservation=res)
-    if cap:
-        return _write(kit, dict(out, verdict="FAIL", reason="kit_m9_cap_check: " + "; ".join(cap)))
-    if res.get("verdict") != "PASS":
-        return _write(kit, dict(out, verdict="FAIL", reason=f"m9_reservation_check {res.get('verdict')}: {res.get('reason') or res}"))
-    return _write(kit, dict(out, verdict="PATCHED", reason="stack13 applied after gen; kit_m9_cap_check ok, m9_reservation_check PASS"))
+        return _write(kit, dict(verdict="FAIL", reason=f"plan unreadable: {type(exc).__name__}: {exc}"))
+    via = "OT_GEN_STACK13=1" if not plan_opt_in else "plan layer_budget.stack_layers = 13"
+    if (kit / "stack13_kit.json").is_file():
+        bad, out = checks(kit, max_layer, layer_budget, runner)
+        if bad:
+            return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 kit ({via}) fails: " + "; ".join(bad)))
+        return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))
+    names = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
+    try:
+        had = _backup(kit, names)
+    except OSError as exc:
+        return _write(kit, dict(verdict="FAIL", reason=f"cannot back up the kit before the patch: {exc}"))
+    try:
+        if taps is None:
+            if not tn:
+                raise ValueError("no --type: the die clock tap pads cannot be listed")
+            taps = stack13.taps_of(P, tn)
+        rec = stack13.patch(kit, taps, max_layer)
+        out = dict(die_reservation_removed=rec.get("die_reservation_removed"), clock_taps=rec.get("clock_taps"),
+                   reset_pin_pads=rec.get("reset_pin_pads"))
+        if not (kit / "stack13_kit.json").is_file():
+            raise ValueError("stack13 patch returned but wrote no stack13_kit.json")
+        bad, chk = checks(kit, max_layer, layer_budget, runner)
+        out.update(chk)
+    except Exception as exc:                             # any patch failure refuses the kit (fail closed)
+        _restore(kit, names, had)
+        return _write(kit, dict(verdict="FAIL", reason=f"stack13 patch failed ({via}): {type(exc).__name__}: {exc}; kit restored"))
+    if bad:
+        _restore(kit, names, had)
+        return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 patched kit ({via}) fails: " + "; ".join(bad) + "; kit restored"))
+    shutil.rmtree(kit / BACKUP, ignore_errors=True)
+    return _write(kit, dict(out, verdict="PATCHED", reason=f"stack13 applied after gen ({via}); checks pass"))
 
 
 def main(argv=None):
@@ -78,11 +178,13 @@ def main(argv=None):
     ap.add_argument("--plan")
     ap.add_argument("--type", dest="tn")
     ap.add_argument("--max-layer", default="M9")
+    ap.add_argument("--runner")
+    ap.add_argument("--plan-opt-in", action="store_true")
     a = ap.parse_args(argv)
-    r = ensure(a.kit, a.plan, a.tn, a.max_layer)
-    keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads")
-    print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}" + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] == "PATCHED" else ""),
-          flush=True)
+    r = ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in)
+    keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory")
+    print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
+          + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
     return 3 if r["verdict"] == "FAIL" else 0
 
 

@@ -1,8 +1,10 @@
-"""STACK13-POSTGEN 12-16 (FORMG-GEN-PIN option (b)): a row that asked for stack13 (OT_GEN_STACK13=1) and whose generator did not apply it
-(bind-pinned whole rt older than stack13) is patched after gen and checked, or REFUSED; a row that did not ask is untouched.
+"""STACK13-POSTGEN 12-16 (FORMG-GEN-PIN option (b)): a row that asked for stack13 (OT_GEN_STACK13=1, or unset and the plan's
+layer_budget.stack_layers = 13) whose generator did not apply it (bind-pinned whole rt older than stack13) is patched after gen and checked,
+or REFUSED with the kit restored; a row that did not ask is untouched.
 The step runs the real stack13_postgen.py / stack13.py / kit_m9_cap_check.py / signoff.py from a copied rt (a stub schema.py gives the
-plan's taps), through bash, as the wave does.
+plan's taps and layer budget), through bash, as the wave does.
     python3 -m pytest -q tools/autopilot/test_stack13_postgen.py"""
+import importlib
 import json
 import shutil
 import subprocess
@@ -24,6 +26,7 @@ def load(p):
 class Plan:
     def __init__(self, d, path):
         self.d = d
+        self.layer_budget = d.get("layer_budget") or {}
 def tap_grid(P, tn):
     return [(i, x, y) for i, (x, y) in enumerate(P.d["taps"][tn])]
 def core_taps(P, tn):
@@ -32,6 +35,7 @@ def core_taps(P, tn):
 PDN = ("add_pdn_stripe -grid {top} -layer {M7} -width {0.288} -spacing {0.096} -pitch {8.64} -offset {8.448}\n"
        "# M8 GRANT die reservation (type_m8_grant)\nset blk [ord::get_db_block]\n"
        "odb::dbObstruction_create $blk $lay 0 0 10 10\nodb::dbObstruction_create $blk $lay 0 20 10 30\n\nputs done\n")
+SP_ON = {"gen_env": {"OT_GEN_STACK13": "1"}}
 
 
 def rt(tmp_path):
@@ -62,10 +66,18 @@ def m8_kit(tmp_path, pins=True):
     return k
 
 
-def plan(tmp_path):
+def plan(tmp_path, **lb):
     p = tmp_path / "plan.json"
-    p.write_text(json.dumps({"taps": {"s81_t": [[10.0, 20.0]]}}))
+    p.write_text(json.dumps({"taps": {"s81_t": [[10.0, 20.0]]}, "layer_budget": dict(lb),
+                             "partition_types": {"s81_t": {"stack_layers": "M3-M7"}}}))
     return p
+
+
+def runner(tmp_path, fixlef=True):
+    r = tmp_path / "w" / "gen" / "run_kit.sh"
+    r.parent.mkdir(parents=True, exist_ok=True)
+    r.write_text("make do-floorplan\n" + ("python3 -I /work/stack13.py fixlef --kit /work $L\n" if fixlef else ""))
+    return str(r)
 
 
 def bash(calls):
@@ -76,16 +88,24 @@ def bash(calls):
     return run_cmd
 
 
+def step(sp, k, p, root, calls=None, probes=None, run_sh=None):
+    return KW.stack13_postgen_step(sp, str(k), str(p), "s81_t", str(root), bash([] if calls is None else calls),
+                                   bash([] if probes is None else probes), runner=run_sh)
+
+
 def snap(k):
     return {f.name: f.read_bytes() for f in sorted(k.iterdir())}
 
 
-SP_ON = {"gen_env": {"OT_GEN_STACK13": "1"}}
+def restored(k, before):
+    after = snap(k)
+    after.pop("stack13_postgen.json", None)
+    return after == before and not (k / ".stack13_postgen_backup").exists()
 
 
 def test_requested_and_missing_is_patched_and_checked(tmp_path):
     k, calls = m8_kit(tmp_path), []
-    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "s81_t", str(rt(tmp_path)), bash(calls))
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), calls, run_sh=runner(tmp_path))
     assert ok and line.startswith("STACK13_POSTGEN PATCHED"), line
     cfg = (k / "config.mk").read_text()
     assert "export MAX_ROUTING_LAYER = M9" in cfg and "override export TECH_LEF = /work/stack13.lef" in cfg
@@ -96,50 +116,112 @@ def test_requested_and_missing_is_patched_and_checked(tmp_path):
     assert rec["die_reservation_removed"] == {"M8": 2} and [10.0, 20.0] in rec["taps"] and [40.0, 50.0] in rec["taps"]
     got = json.loads((k / "stack13_postgen.json").read_text())
     assert got["verdict"] == "PATCHED" and got["m9_cap"] == "ok" and got["m9_reservation"]["verdict"] == "PASS"
-    assert len(calls) == 1 and "--max-layer M9" in calls[0]
+    assert len(calls) == 1 and "--max-layer M9" in calls[0] and "--plan-opt-in" not in calls[0]
+    assert not (k / ".stack13_postgen_backup").exists()
 
 
 def test_requested_and_patch_fails_is_refused(tmp_path):
-    k, calls = m8_kit(tmp_path, pins=False), []     # no plan_pins.json: stack13.patch cannot list the pads
-    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "s81_t", str(rt(tmp_path)), bash(calls))
+    k = m8_kit(tmp_path, pins=False)                 # no plan_pins.json: stack13.patch cannot list the pads
+    before = snap(k)
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path))
     assert not ok and line.startswith("STACK13_POSTGEN FAIL") and "no plan_pins.json" in line, line
-    assert not (k / "stack13_kit.json").exists()
     assert json.loads((k / "stack13_postgen.json").read_text())["verdict"] == "FAIL"
+    assert restored(k, before)
 
 
-def test_requested_and_a_check_fails_is_refused(tmp_path):
+def test_requested_max_layer_stack13_refuses_is_refused_and_restored(tmp_path):
     k = m8_kit(tmp_path)
-    ok, line = KW.stack13_postgen_step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M8"}}, str(k), str(plan(tmp_path)),
-                                       "s81_t", str(rt(tmp_path)), bash([]))
-    assert not ok and "STACK13_POSTGEN FAIL" in line and "M8" in line, line
-    assert "MAX_ROUTING_LAYER = M8" in (k / "config.mk").read_text()
+    before = snap(k)
+    ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M12"}}, k, plan(tmp_path), rt(tmp_path))
+    assert not ok and "STACK13_POSTGEN FAIL" in line and "M12 or above" in line and "kit restored" in line, line
+    assert restored(k, before)
+
+
+def test_cons_signal_max_fails_only_where_the_plan_requires_signal_m9(tmp_path):
+    k = m8_kit(tmp_path / "a")
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export OT_CONS_SIGNAL_MAX = M8\n")
+    before = snap(k)
+    ok, line = step(SP_ON, k, plan(tmp_path / "a", require_signal_m9=True), rt(tmp_path / "a"))
+    assert not ok and "OT_CONS_SIGNAL_MAX = M8" in line and "kit restored" in line, line
+    assert restored(k, before)
+    k = m8_kit(tmp_path / "b")
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export OT_CONS_SIGNAL_MAX = M8\n")
+    ok, line = step(SP_ON, k, plan(tmp_path / "b"), rt(tmp_path / "b"))
+    assert ok and "PATCHED" in line and "m9_cap_advisory" in line, line
+
+
+def test_runner_without_the_fixlef_step_is_refused_and_restored(tmp_path):
+    k = m8_kit(tmp_path)
+    before = snap(k)
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), run_sh=runner(tmp_path, fixlef=False))
+    assert not ok and "stack13.py fixlef" in line, line
+    assert restored(k, before)
+
+
+def test_reservation_check_failure_is_refused_and_restored(tmp_path, monkeypatch):
+    r = rt(tmp_path)
+    monkeypatch.syspath_prepend(str(r / "tools" / "die_plan"))
+    for m in ("signoff", "stack13", "stack13_postgen", "kit_m9_cap_check", "schema"):
+        monkeypatch.delitem(sys.modules, m, raising=False)
+    signoff = importlib.import_module("signoff")
+    PG = importlib.import_module("stack13_postgen")
+    monkeypatch.setattr(signoff, "m9_reservation_check", lambda kit: dict(verdict="FAIL", reason="no keepouts"))
+    k = m8_kit(tmp_path)
+    before = snap(k)
+    got = PG.ensure(k, str(plan(tmp_path)), "s81_t")
+    assert got["verdict"] == "FAIL" and "m9_reservation_check FAIL: no keepouts" in got["reason"], got
+    assert restored(k, before)
 
 
 def test_requested_without_the_tool_on_the_host_is_refused(tmp_path):
     k = m8_kit(tmp_path)
     before = snap(k)
-    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "s81_t", str(tmp_path / "old_rt"), bash([]))
+    ok, line = step(SP_ON, k, plan(tmp_path), tmp_path / "old_rt")
     assert not ok and "no tools/die_plan/stack13_postgen.py" in line, line
     assert snap(k) == before
 
 
-def test_requested_and_present_is_left_alone(tmp_path):
+def _gen_applied(tmp_path, r):
+    """what the current generator writes: the kit already patched (stack13_kit.json)"""
     k = m8_kit(tmp_path)
-    (k / "stack13_kit.json").write_text('{"version": "stack13.v1"}')
-    before = {n: b for n, b in snap(k).items()}
-    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "s81_t", str(rt(tmp_path)), bash([]))
-    assert ok and line.startswith("STACK13_POSTGEN PRESENT"), line
-    after = snap(k)
-    after.pop("stack13_postgen.json")
-    assert after == before
+    p = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import stack13; stack13.patch(sys.argv[2], [(10.0, 20.0)])",
+                        str(r / "tools" / "die_plan"), str(k)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    return k
 
 
-@pytest.mark.parametrize("env", [{}, {"OT_GEN_STACK13": "0"}, {"OT_GEN_STACK13": ""}, {"OT_GEN_STACK13_MAX": "M9"}])
-def test_not_requested_is_unchanged(tmp_path, env):
-    k, calls = m8_kit(tmp_path), []
+def test_requested_and_present_is_left_alone(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
     before = snap(k)
-    assert KW.stack13_postgen_step({"gen_env": env}, str(k), str(plan(tmp_path)), "s81_t", str(rt(tmp_path)), bash(calls)) == (True, "")
+    ok, line = step(SP_ON, k, plan(tmp_path), r, run_sh=runner(tmp_path))
+    assert ok and line.startswith("STACK13_POSTGEN PRESENT"), line
+    assert restored(k, before)
+
+
+def test_a_present_kit_that_fails_a_check_is_refused(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M8"))
+    ok, line = step(SP_ON, k, plan(tmp_path), r)
+    assert not ok and "is not the stack13 record's M9" in line, line
+
+
+def test_plan_opt_in_without_env_is_patched(tmp_path):
+    k, calls = m8_kit(tmp_path), []
+    ok, line = step({"gen_env": {}}, k, plan(tmp_path, stack_layers=13), rt(tmp_path), calls, run_sh=runner(tmp_path))
+    assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "stack_layers = 13" in line, line
+    assert "--plan-opt-in" in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
+
+
+@pytest.mark.parametrize("env,lb", [({}, {}), ({"OT_GEN_STACK13": ""}, {"stack_layers": 9}), ({"OT_GEN_STACK13_MAX": "M9"}, {}),
+                                    ({"OT_GEN_STACK13": "0"}, {"stack_layers": 13}), ({"OT_GEN_STACK13": "yes"}, {"stack_layers": 13})])
+def test_not_requested_is_unchanged(tmp_path, env, lb):
+    k, calls, probes = m8_kit(tmp_path), [], []
+    before = snap(k)
+    assert step({"gen_env": env}, k, plan(tmp_path, **lb), rt(tmp_path), calls, probes) == (True, "")
     assert calls == [] and snap(k) == before
+    assert len(probes) == (0 if env.get("OT_GEN_STACK13") else 1)       # unset: one cheap grep of the plan, no plan load
 
 
 def test_no_verdict_line_or_nonzero_rc_is_a_refusal():
@@ -148,9 +230,25 @@ def test_no_verdict_line_or_nonzero_rc_is_a_refusal():
     assert KW.stack13_postgen_verdict(0, "x\nSTACK13_POSTGEN PATCHED k: ok\n") == (True, "STACK13_POSTGEN PATCHED k: ok")
 
 
-def test_run_item_runs_the_step_right_after_the_gen_flow_refresh_and_refuses():
+def test_a_resumed_kit_must_already_be_a_stack13_kit(tmp_path):
+    k = m8_kit(tmp_path)
+    run = bash([])
+    rc, txt = run(KW.stack13_resume_cmd(str(k)))
+    assert rc == 3 and "STACK13_RESUME_MISSING" in txt
+    (k / "stack13_kit.json").write_text("{}")
+    rc, txt = run(KW.stack13_resume_cmd(str(k)))
+    assert rc == 0 and "STACK13_RESUME_OK" in txt
+
+
+def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
     src = Path(KW.__file__).read_text()
-    gen = src.index('flow_refresh("gen")\n        # STACK13-POSTGEN')
-    step = src.index("stack13_postgen_step(sp, K, plan_ov, T, flow_refresh_root(sp, tsrc)[0]", gen)
-    refuse = src.index('return fail("stack13_postgen"', step)
-    assert gen < step < refuse < src.index('if sp.get("prov_views"):\n        # KW-PROV-1 marker', refuse)
+    guard = src.index("    def stack13_guard(K, plan, runner):")
+    assert 'return fail("stack13_postgen"' in src[guard:src.index("    def resume_release(kit):", guard)]
+    core = src.index("GEN_NO_KIT: core generator exit 0")
+    assert (src.index('flow_refresh("gen")', core) < src.index("stack13_guard(K, plan, runner.format(kit=K, work=W))", core)
+            < src.index("    elif reuse_applied:", core))
+    typ = src.index("GEN_NO_KIT: gen.py exit 0 but wrote no kit")
+    assert (src.index('flow_refresh("gen")', typ) < src.index('stack13_guard(K, plan_ov, f"{W}/gen/run_kit.sh")', typ)
+            < src.index('if sp.get("prov_views"):', typ))
+    res = src.index('if (resume_from or resume_reviewed) and stack13_requested(sp)[0] == "env":')
+    assert res < src.index("    if resume_from:\n        kh_, _, K_", res) and "stack13_resume_cmd(K_)" in src[res:res + 900]
