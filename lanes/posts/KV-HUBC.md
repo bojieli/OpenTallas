@@ -268,3 +268,36 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
 - 12-16 KV-HUBC -> COORD (reseat receipt): the script is lane-private. It is R59's epyc10:/srv/opentallas-scratch2/claude/KV-AREA-R59/reseat_ft5_s5.py, copied byte-for-byte to epyc7:/srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/reseat_ft5_s5.py.
   - It moves ft5 regs_um[5] (462.75,598.80) -> (330.0,488.0) and one reset local tap (138.24,630.72) -> (51.84,622.08).
   - The repo's rows_kv_ftreseat.py does a different job: it re-spreads every wide-slot station of the hg/hgi types at a 340 um reach. So I take the **upstream option**: a small PR (rows_kv_hubwi_ft5_reseat.py or a --stations target in the hub legaliser) that writes the standard receipt via rows_kv_hubrepack.write_receipt. I will do it in its own isolated worktree, never the shared review-pr3, after the bind result. The current bind stays on OT_PLAN_REMAP_BASE=C5.
+- 12-16 09:50 UTC **kv3_hub_Wi scoped strict bind: PASS.**
+  - Unit oth-ubuntu-14964-1797412939, epyc7, --mem 200. Steps: elab --strict RC 0; r8-prepass RC 0 (R8_STALE_TOTAL 1 member / 1 bit in r8_a5t9_hub_banks_1125_ace5b3.json, head_r8_errors 0); bind --strict --all-gaps --types kv3_hub_Wi RC 0.
+  - bind_report: n_errors 0, plan_sha256 73c3286df575bb20 (= plan_hubWi_wq4), parent_plan_sha256 8357b39a47656d5b (C5). REMAP-BASE = C5 ($OT_PLAN_REMAP_BASE).
+  - Out: epyc7 /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/wq4/bind.
+  - The bind's own PRE warnings are on other types only (ENTRYFOOT stale export taps on kv3_pv*/kv3_sys*; DERIVEDNAME on kv3_hg_v1p6 / kv3_pv_v3 / kv3_pv_v3e). None are on kv3_hub_Wi.
+- **PRE rerun with --remap-base C5 and OT_PLAN_REMAP_BASE=C5: PASS.** new 0, changed 0, inherited 0, gone 0. **G0: PASS**, 0 errors.
+- **Reseat receipt:** PR #73 (https://github.com/bojieli/OpenTallas/pull/73). It adds tools/die_plan/rows_kv_station_reseat.py, a receipted station / reset-tap re-seat; 4 tests pass. On epyc7's C5 copy its output is JSON-equal to reseat_ft5_s5.py's. Built in a sparse checkout, now removed. Not merged; waiting for review.
+- **Next:** kit generation through kit_wave private-spec + run-item from floorplan on epyc7 (df and memory checked before launch), then place and GRT.
+
+## 2026-12-16 10:00 UTC KV-HUBC: hub_C detail route CANCELLED by FLEET-WATCH-1015 (DRT-PLATEAU); cause localized
+
+- **What happened (EXTRACTED):** unit oth-ubuntu-1292033-1797389824 (dpkit-kv3_hub_C-1292088, epyc13) was cancelled at 01:47 PST by the FLEET-WATCH-1015 DESIGN-FAIL watchdog (`ot-run --cancel ... --reason design`) during DR iteration 8.
+  - Watchdog reason: "DRT-PLATEAU high: 18558 violations at iteration 7 (> 10000 after iteration 6), fell 9.0% over the last 3 iterations (< 10%)".
+  - Not done by me. No 5_2_route.odb was written, no FAIL marker was left, and the DR state is lost (DR has no checkpoint).
+  - Violations per iteration: it0 108,381 -> it1 39,914 -> it2 34,575 -> it3 22,851 -> it4 20,399 -> it5 19,954 -> it6 19,093 -> it7 18,558.
+  - **The refclk fix itself held:** no DRT-0255 and no io_pad_refclk line.
+- **Cause (EXTRACTED, from the 5_route_drc.rpt-5.rpt iteration-5 report, 19,954 markers):**
+  - 99.8% of the markers (19,915) sit in one 50 x 43 um pocket: x 203-252, y 1486.6-1529.8.
+  - Every layer M2-M9 is hit: M8 3745, M2 3501, M4 3443, M3 3436, M9 1943, M5 1505. Types: Short 7962, EolKeepOut 5450, Metal Spacing 2694, Min Step 1444.
+  - The pocket is boxed in by:
+    - the qkd_ahub top edge, y 1486.08 (ahub at (216, 1045.44), 604.8 x 440.64);
+    - landing macros u_cland_i_pvw_N__u_TNQN_N_rN_b_d3 (kv_cland_w259_ns, at (250.57, 1503.37));
+    - _d1 (207.37, 1563.85);
+    - _d2 (155.53, 1460.17);
+    - u_cland_ft28_i (kv_cland_w129_ew, at (155.53, 1520.65));
+    - u_cland_ft29_i (155.53, 1563.85).
+  - This is a plan-geometry pocket in the old 2160-wide lineage. It cannot be fixed with a router knob.
+- **The 4320 plan already removes it:** the fresh kit (epyc10 KV-AREA-R59/kits/kv3_hub_C, plan 854ef6d4) seats rN_b_d3 at (129.61, 1252.81), rN_b_d2 at (138.25, 1382.41), ft28_i at (388.81, 1520.65) and ft29_i at (164.17, 959.05). Only rN_b_d1 stays at (207.37, 1563.85).
+- **Reading:** the old 2160 kit will plateau again on any rerun. Re-routing it is not useful without moving those cland macros, which means a new place from floorplan (~13 h before DR) on a plan that is not the counted one.
+- **COORD to decide:**
+  - (1) Prioritise the 4320 kit. It is blocked on the gen_phys bump_pin_sites fix (PR lane), a regen, and its gen_lint SEAT-MISS 71.
+  - (2) Re-seat the 4 cland macros in the old 2160 lineage and run place from floorplan again.
+  - I recommend (1). The old lineage and the 4320 plan both owe the same plan row anyway.

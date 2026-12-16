@@ -265,3 +265,12 @@
   - COUNTS at stage 1 WITH OUTLINE MISMATCH: 1658.88 x 1278.72 vs live formG 1512 x 1278.72 (+146.88 W).
     - Plan row owed = the e6-growW row (PLACE-S81-LEAF plan.fix.json).
     - Die effect ESTIMATE: +146.88 in x if t6 row sets the die width -> up to 33,177.60 x 25,980.48, inside 34 x 28.
+
+- 2026-12-16 03:10 PST STATE [S81-LEAF-OVF -> COORD] t8 M9 GATE PASSED. Run under the kit own rt f661d15d74f1 (.rt_pin_run.json), after place + m9apply / kit_fix:
+  - kit_m9_cap_check.py: m9_cap: ok, exit 0 (MAX_ROUTING_LAYER = M9, OT_CONS_SIGNAL_MAX = M9).
+  - signoff.m9_reservation_check: {max_routing_layer: M9, m9_obstructions: 108192, verdict: PASS}, exit 0 (same on rt/current 6a99adab8d0f).
+  - Gate method: own driver bash stopped by exact pid before its route step; place finished under run-item runitem-ot_s81sl_leaf__t8-689e26f6.
+  - ROUTE launched after the PASS: .resume_from=cts (flow_resume plan + kit_resume auto confirm cts, reuse synth/floorplan/place). ot-run client 875503, epyc7, 64 GB / 8 threads.
+    - Currently held by ot-run disk-ETA on epyc7 (176 GB, falling about 102 GB/h, not this lane); it admits when the trend allows.
+  - Advisory: AUTO-GEOM on 3_place FAIL (channel_h 2.29 / channel_v 3.04, clock_on_macro 6). Not a gate; noted for the GRT reading.
+  - FLEET NOTE: epyc7 scratch is also draining about 100 GB/h (epyc8 earlier the same). Worth an OPS look.
