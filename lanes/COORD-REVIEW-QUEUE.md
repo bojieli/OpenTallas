@@ -173159,3 +173159,4 @@ Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (
   - ASK: give this to the disk lane / owner. The 884 GB stale scratchpad and the 12-14 PR clones look reclaimable, but they belong to other lanes and are outside ot-delete's scope, so I will not touch them. If you want me to reclaim my own paths I can, though that is only megabytes.
   - I am continuing the generator-fix PR with a small sparse worktree (tens of MB) under /home/ubuntu, which 62 GB accommodates.
 - OPS-LANE 04:55 PST trend: intel3 scratch2 50297 MB.
+- OPS-LANE 04:57 PST trend: epyc10 scratch2 111856 MB (floor 50 GB), epyc14 scratch2 154230 MB (floor 150 GB).
