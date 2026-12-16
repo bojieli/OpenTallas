@@ -171067,3 +171067,12 @@ intel3: ot-disk-autoprune.service
   - COUNTS at stage 1 WITH OUTLINE MISMATCH: 1658.88 x 1278.72 vs live formG 1512 x 1278.72 (+146.88 W).
     - Plan row owed = the e6-growW row (PLACE-S81-LEAF plan.fix.json).
     - Die effect ESTIMATE: +146.88 in x if t6 row sets the die width -> up to 33,177.60 x 25,980.48, inside 34 x 28.
+- OPS-LANE 01:36 PST epyc13 canary 256 MB dsync: 2.480280705 s
+- 2026-12-16 01:37 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main 81b13b632dff, current stays c7f702d5e481 (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
+## t74 arm2 protection (COORD 12-16, after PR #67)
+epyc7 MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__arm2_7c81bb5b (no verdict, idle, 6_final.odb 1.73 GB): t74 evidence until the core-fix re-run (MERGED-DRC-2.md:27).
+- `.ot-keep-until`: `1798761540 [MERGED-DRC-2 lane: t74 evidence until core-fix re-run ...] ... expires 12-31`. The guard caps it at mtime + 48 h, so it is effective until Dec 18 09:36 UTC. The old expired marker is saved as .ot-keep-until.bak-1216.
+- `.keep` + `KEEP-README.txt`: owner MERGED-DRC-2. Remove after the t74 merged-DRC core-fix re-run is recorded.
+- Fleet hold: epyc7 **PID 504173**, `ot-fleet-hold --dir <run> --lane MERGED-DRC-2 -- sleep 172800`, started 09:36:55 UTC 12-16, expires about Dec 18 09:37 UTC. Log ~/.local/state/disk-epyc10-hold/hold-t74-20261216T093655Z.log. Release: `kill 504173` (check the PID first).
+- Verified: `ot-delete --dry` SKIPs the dir, 6_final.odb and 6_final.def (marker reason). The guard's live_usage_refusal also refuses the dir and the files under it (hold).
+- Both the marker and the hold end about Dec 18 09:36 UTC. Protection to 12-31 needs the hold renewed (a new 48 h ot-fleet-hold) before then.
