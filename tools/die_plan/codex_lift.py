@@ -21,6 +21,7 @@ File lookup: $OT_CODEX_DNC_LIFT if set (only that file), else ~/coord/lanes/CODE
 """
 import os
 import re
+import sys
 
 LIFT_NAME = "CODEX-DNC-LIFT.tsv"
 CODEX_MARKER_RE = r"\A\s*Codex private canary, never export\b"
@@ -52,29 +53,69 @@ def read_lift(path=None):
 
 
 def read_lift_file(p):
-    """-> the lift rows of file p, or None when p cannot be read (a missing file is not an empty lift)"""
+    """-> the lift rows of file p, or None when p cannot be read (a missing file is not an empty lift).
+    Withdrawal rows that are not well formed are never silently ignored (COORD 12-16): a misplaced WITHDRAWN (unit column, a later or
+    empty-preceded column, a space-separated row) whose first token is a full sha or a 12+ hex prefix still withdraws (the safe
+    direction) and is reported; one with no usable sha, and a well-formed withdrawal that matches no lift row, are reported (_malformed)."""
     try:
         fh = open(p, errors="replace")
     except OSError:
         return None
+    for k in [k for k in MALFORMED if k[0] == p]:          # this read's report replaces the last one for p
+        del MALFORMED[k]
     out, withdrawn = {}, []
+    W = r"\s*WITHDRAWN\b"
     with fh:
         for n, ln in enumerate(fh, 1):
             if not ln.strip() or ln.startswith("#"):
                 continue
             c = ln.rstrip("\n").split("\t")
             s = c[0].strip().lower()
-            if len(c) > 2 and re.match(r"\s*WITHDRAWN\b", c[2], re.I):      # checked before the strict sha test: a withdrawal is never dropped
+            if len(c) > 2 and re.match(W, c[2], re.I):      # checked before the strict sha test: a withdrawal is never dropped
                 if re.fullmatch(r"[0-9a-f]{12,64}", s):
-                    withdrawn.append(s)
+                    withdrawn.append((s, n, ln))
+                else:
+                    _malformed(p, n, ln, "ignored: column 1 %r is not a sha256 or a 12+ hex prefix" % c[0][:80])
+                continue
+            misplaced = ((len(c) > 1 and re.match(W, c[1], re.I))                                   # WITHDRAWN in the unit column
+                         or any(re.match(W, x, re.I) for x in c[3:])                                 # in a column after the reference
+                         or (len(c) == 1 and re.search(r"\bWITHDRAWN\b", ln, re.I)))               # no tabs at all (space-separated)
+            if misplaced:
+                tok = (ln.split() or [""])[0].lower()
+                if re.fullmatch(r"[0-9a-f]{12,64}", tok):
+                    withdrawn.append((tok, n, ln))
+                    _malformed(p, n, ln, "applied as a withdrawal of %s, but WITHDRAWN belongs at the start of the 3rd tab-separated column" % tok[:16])
+                else:
+                    _malformed(p, n, ln, "ignored: misplaced WITHDRAWN and no sha256 / 12+ hex prefix as the first token")
                 continue
             if re.fullmatch(_SHA_RE, s) and s not in out:
                 out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
                               file=p, line=n)
-    for w in withdrawn:
-        for k in [k for k in out if k.startswith(w)]:
-            del out[k]
+    lifted = list(out)
+    for w, n, ln in withdrawn:
+        hit = [k for k in lifted if k.startswith(w)]
+        for k in hit:
+            out.pop(k, None)
+        if not hit:
+            _malformed(p, n, ln, "withdraws nothing: no lift row starts with %s" % w[:16])
     return out
+
+
+MALFORMED = {}       # (file, line) -> reason, for the last read of each file
+_LOGGED = set()      # (file, line, row text) already written to stderr by this process
+
+
+def _malformed(p, n, ln, why):
+    """report a withdrawal row that is not well formed: stderr once per (file, line, row text) per process (the drain journal, the signoff log;
+    the host probe gets parsed rows from the hub, so it does not re-report) and MALFORMED for callers"""
+    MALFORMED[(p, n)] = why
+    key = (p, n, ln.rstrip("\n"))
+    if key not in _LOGGED:
+        _LOGGED.add(key)
+        try:       # a closed stderr / broken pipe never breaks the reader (the drain, the hook); MALFORMED still holds the report
+            sys.stderr.write("CODEX-LIFT malformed withdrawal row %s:%d (%s): %s\n" % (p, n, why, ln.rstrip("\n")[:200]))
+        except (OSError, ValueError):
+            pass
 
 
 def hub_lift_path():
