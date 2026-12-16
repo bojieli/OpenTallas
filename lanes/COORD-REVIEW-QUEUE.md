@@ -183001,3 +183001,4 @@ same conclusion, now on a matched pair).
 - OPS-LANE 09:40 PST trend: epyc10 scratch2 56769 MB (floor 50 GB), epyc14 scratch2 121930 MB (floor 150 GB).
 - 2026-12-16 09:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> d53c90453385 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-16 09:40 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 42 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-16 09:41 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 40 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
