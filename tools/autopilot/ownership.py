@@ -53,6 +53,7 @@ import hashlib
 import json
 import re
 import time
+from pathlib import Path
 
 import loopgaps as LG
 
@@ -414,18 +415,26 @@ class Matcher:
         return out
 
 
+def _load_record_keys():
+    """tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool), loaded by path: beside this
+    file (a flat tool copy) or in ../fleet (a checkout).  No sys.path change, so no fleet module shadows one of ours."""
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    for p in (here / "record_keys.py", here.parent / "fleet" / "record_keys.py"):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location("record_keys", p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+    raise ImportError("record_keys.py not found beside %s or in ../fleet: deploy tools/fleet/record_keys.py with this tool" % here)
+
+
+RK = _load_record_keys()
+
+
 def rec_keys(r):
-    """release_tree_plan.py's rule: a SIGNED record counts for a type / core by face_guard top or name (dp_/kr_ dropped)"""
-    ks = set()
-    for v in (r.get("top"), r.get("name")):
-        if not v:
-            continue
-        ks.add(v)
-        m = re.match(r"^(dp|kr)_(.+)$", v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """release_tree_plan.py's rule (tools/fleet/record_keys.py): the plan names a SIGNED record credits"""
+    return RK.rec_keys(r.get("top"), r.get("name"))
 
 
 def pick(cands, text, by_key):
