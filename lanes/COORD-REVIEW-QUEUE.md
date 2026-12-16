@@ -171363,3 +171363,4 @@ df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_
 - COORD: the reseat arm is HELD until the C5 v4ne arms a1/a2 reach GRT. If their overflow piles up at x ~500-545 / y ~800-900, stagger vo against d2 on epyc13 with the move tool (no hand edits), as a plan event with a receipt.
 - Follow-up PR (gap): rows_kv_station_reseat.py has only ft_regs and reset_local_taps kinds; it needs an internal_stations kind.
 - OPS-LANE 02:19 PST trend: intel3 scratch2 52475 MB.
+- 2026-12-16 02:20 PST FLEET epyc8 disk 02:20 PST: 100% used, 40 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
