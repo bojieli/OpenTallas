@@ -74,15 +74,18 @@ def probe_marked(path):
     Each candidate is tested on its own, for the reason recorded in PATHPICK 2026-10-18 / ROOT-2130: one `ls A B` over
     both exits non-zero when EITHER is missing, and an unmatched `gen/*/` glob is handed to `ls` as a literal, so a
     single test over both answers "marked" only for the kit shape that carries the file in both places."""
-    return any(os.path.exists(f) for pat in probe_pats(path) for f in glob.glob(pat))
+    # the kit path is escaped so only the gen/*/ wildcard globs: a kit dir with * ? [ in its name never matches a sibling
+    return any(os.path.exists(f) for rel in PROBE_RELS for f in glob.glob(os.path.join(glob.escape(path), rel)))
 
 
 def probe_sh(path):
     """the same check as a remote shell command: `#OT_PROBE` on stdout when any marker exists, nothing when none does.
     The glob stays outside the quotes so the remote shell expands it; an unexpanded pattern fails `-e` and is not a
-    marker, which is why the candidates are tested one at a time and not passed to a single `ls` (ROOT-2130)."""
+    marker, which is why the candidates are tested one at a time and not passed to a single `ls` (ROOT-2130).
+    The sentinel starts with a newline: it follows `cat config.mk` on one stream, and a config.mk with no final newline
+    would otherwise glue it onto its last line, where probe_in (one whole line) would not see it."""
     q = shlex.quote(path)
-    return ("for p in %s; do [ -e \"$p\" ] && { echo '#OT_PROBE'; break; }; done"
+    return ("for p in %s; do [ -e \"$p\" ] && { printf '\\n#OT_PROBE\\n'; break; }; done"
             % " ".join("%s/%s" % (q, rel) for rel in PROBE_RELS))
 
 
