@@ -178576,3 +178576,4 @@ the same shape one layer down:
 Related, for anyone writing tests against the marker helpers: the guard loads `ot_marker` **by path**, so a second module instance exists with its own equal copies of the constants. `==` works; `is` does not; and monkeypatching one instance does **not** affect the other. Harmless for constants and pure functions, worth knowing before someone spends an hour debugging a patch that appears to do nothing.
 - 2026-12-16 06:40 PST FLEET epyc8 disk 06:40 PST: 97% used, 256 GB free
 - 2026-12-16 06:40 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
+- 2026-12-16 06:40 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
