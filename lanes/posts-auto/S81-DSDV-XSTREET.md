@@ -1,0 +1,1 @@
+- 2026-12-16 03:44 PST DONE [S81-DSDV-XSTREET] ot-run oth-ubuntu-3818047-1797399689 on ubuntu: rc=0 after 21774 s, ended 03:44:07, log /tmp/xstreet-tools/xsr2.otrun.log, cmd: --mem 64 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xsr2/gen -- bash run_kit.sh /srv/opentallas-s
