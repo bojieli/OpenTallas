@@ -171563,3 +171563,4 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
     - ot-delete refuses it while the epyc7 job is live, because the same path is on the fleet live list (guard correct). About 18 GB on epyc13; I remove it via ot-delete when the t8 run ends.
   - t72 stays on epyc7 (in GRT); t7 on epyc10 (in place / route); t29 armB on epyc10 (routing).
 - 2026-12-16 03:04 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_running' with no hold naming it
+- OPS-LANE 03:05 PST trend: intel3 scratch2 44094 MB.
