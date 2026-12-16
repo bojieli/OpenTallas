@@ -68,6 +68,15 @@ BULK_SUFFIX = ('.odb', '.def', '.spef', '.v', '.gds', '.lib', '.lef', '.gz', '.z
 LOST_FILE = os.environ.get('OT_RTX_LOST', os.path.join(os.path.expanduser('~'), '.local/state/ot-auto-export/pending_lost.txt'))
 
 
+def host_tar(d, fs):
+    """the build-host side of every record stream: tar of files fs in dir d, symlinks DEREFERENCED (tar -h).  The drain hashes each listed file
+    through its links (open() follows them), so a stream of the links themselves made the store's sha differ (KV-PV-STRAP 12-16: 'sha mismatch on
+    AGIdock: land_slots.json, face_guard.json, display/plan_pins.json' for a kit whose views are a symlink farm).  Only regular-file targets
+    are ever listed (the probe selects with os.path.isfile and sizes with os.path.getsize, both through the link, under its size caps), so -h
+    never walks a linked directory; a link loop or a vanished target makes tar exit non-zero and the stream fails loudly."""
+    return 'nice -n 10 tar chf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))
+
+
 def is_bulk(name):
     return os.path.basename(name).lower().endswith(BULK_SUFFIX)
 
@@ -99,7 +108,7 @@ def copy_bulk(host, d, fs, dest, tries=3, wait=30):
         if n:
             time.sleep(wait)
         try:
-            src = subprocess.Popen(SSH + [host, 'nice -n 10 tar chf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+            src = subprocess.Popen(SSH + [host, host_tar(d, fs)],
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             dst = subprocess.run(['tar', 'xf', '-', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
             src.stdout.close()
@@ -365,7 +374,11 @@ def codex_lift_export_err(u, osha, lift=None):
     db = cl.get('db_sha') or ''
     if osha != db:
         return 'Codex lift names database %s but the exported 6_final.odb hashes to %s; not exported' % (db[:12], str(osha)[:12])
-    row = (read_lift() if lift is None else lift).get(db)
+    if lift is None:
+        lift = CL.read_lift_file(CL.hub_lift_path())      # the hub file only: no fallback to a host copy
+        if lift is None:
+            return 'Codex DO_NOT_COUNT marker and the hub lift file %s is unreadable; not exported' % CL.hub_lift_path()
+    row = lift.get(db)
     if not row:
         return 'Codex DO_NOT_COUNT marker and database %s is not in lanes/CODEX-DNC-LIFT.tsv on the hub; not exported' % db[:12]
     u['codex_lift'] = dict(codex_lift_info(row), db_sha=db, markers=cl.get('markers'))
@@ -966,8 +979,11 @@ def probe_script_cached(ttl=60.0):
 def probe_script(lift=None):
     """PROBE with the hub's lanes/CODEX-DNC-LIFT.tsv rows (sha, unit, line) in it: the build hosts have no copy of the lift file, so the hub sends
     it with the script (stdin; too large for an argument).  No readable lift file -> no rows -> a Codex marker blocks as before."""
-    found = lift is not None or os.path.isfile(CL.lift_paths()[0])   # the hub file is there (an empty lift is still a lift file)
-    lift = read_lift(CL.lift_paths()[0]) if lift is None else lift
+    found = lift is not None
+    if lift is None:                 # the hub file only; unreadable -> no rows and the host copies are left as they are
+        lift = CL.read_lift_file(CL.hub_lift_path())
+        found = lift is not None
+        lift = lift or {}
     rows = {k: dict(sha=k, unit=v.get('unit', ''), line=v.get('line')) for k, v in lift.items()}
     return PROBE.replace(PROBE_LIFT_LINE, 'CODEX_LIFT = json.loads(%r)\nCODEX_LIFT_HUB = %r\n' % (json.dumps(rows, separators=(',', ':')), bool(found)), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
@@ -1314,7 +1330,7 @@ def export_agi_meta(u):
         for d, f in files:
             groups.setdefault(d, []).append(f)
         for d, fs in groups.items():
-            src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+            src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)],
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             dst = subprocess.run(AGI + ['tar xf - --skip-old-files -C %s%s' % (shlex.quote(part), sub)], stdin=src.stdout,
                                  capture_output=True, timeout=3600)
@@ -2438,7 +2454,7 @@ def drain(a):
         _why = codex_lift_export_err(u, osha)
         if _why:          # EXPORT-NOW 12-15: a unit let through on the Codex lift whose hashed database is not the lifted one
             say('codex lift %s: %s' % (u['odb'], _why))
-            if not a.list_only:
+            if not a.list_only and 'unreadable' not in _why:      # an unreadable hub file is retried, never counted as a try
                 _k = '%s:%s' % (u['host'], u['odb'])
                 L['units'][_k] = dict(state='err', err=_why, odb_sha=osha, signoff=u.get('signoff'), at=time.time(),
                                       tries=L['units'].get(_k, {}).get('tries', 0) + 1)
@@ -2679,7 +2695,7 @@ def rtx_pull(a):
         for d, f in u['files']:
             groups.setdefault(d, []).append(f)
         for d, fs in groups.items():
-            src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             dst = subprocess.run(['tar', 'xf', '-', '--skip-old-files', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
             src.stdout.close()
             src.wait()
@@ -2751,7 +2767,7 @@ def rtx_pull(a):
                     if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)):
                         groups.setdefault(d, []).append(f)
                 for d, fs in groups.items():
-                    src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar chf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+                    src = subprocess.Popen(SSH + [u['host'], host_tar(d, fs)],
                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                     dst = subprocess.run(['tar', 'xf', '-', '-C', part], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
                     src.stdout.close()

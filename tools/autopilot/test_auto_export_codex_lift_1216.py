@@ -249,3 +249,35 @@ def test_signoff_source_judges_the_lift_on_the_exported_record(tmp_path, monkeyp
     (so.parent / 'diagnostic_signoff.json').write_bytes(so.read_bytes())       # the exported record kept aside, a rerun of an unlisted db in place
     so.write_text(json.dumps(dict(rec, inputs=dict(rec['inputs'], odb_sha256='f' * 64), checks=dict(rec['checks'], short_scan=dict(rec['checks']['short_scan'], odb_sha256='f' * 64)))))
     assert src()['state'] == 'diagnostic'
+
+
+def test_a_withdrawn_row_never_lifts_in_any_order(tmp_path, monkeypatch):
+    import codex_lift as CL
+    so, rec, db = kit(tmp_path)
+    p = tmp_path / 'CODEX-DNC-LIFT.tsv'
+    p.write_text('%s\tdp_x\tOWNER lift\n%s\tdp_x\tWITHDRAWN by COORD 12-16: pad hits found\n' % (db, db))
+    assert CL.read_lift(str(p)) == {}
+    p.write_text('%s\tdp_x\tWITHDRAWN\n%s\tdp_x\tOWNER lift again\n' % (db, db))
+    assert CL.read_lift(str(p)) == {}
+    p.write_text('%s\tdp_x\tthe COORD rebuild ruling was withdrawn; OWNER lift\n' % db)    # prose, not the token: still a lift
+    assert db in CL.read_lift(str(p))
+    p.write_text('%s\tdp_x\tOWNER lift\n%s\tdp_x\tWITHDRAWN\n' % (db, db))
+    env(tmp_path, monkeypatch, p)
+    assert hook(so, rec) is None and AE.enqueue(str(so)) is None
+
+
+def test_drain_reads_only_the_hub_file_and_refuses_when_it_is_missing(tmp_path, monkeypatch):
+    so, rec, db = kit(tmp_path)
+    lift = lift_file(tmp_path, db)
+    env(tmp_path, monkeypatch, lift)
+    u = probe(tmp_path, so.parent.parent, lift)
+    assert AE.codex_lift_export_err(dict(u), db) == ''                 # hub file ($OT_CODEX_DNC_LIFT) readable and lists it
+    # the hub file is gone; a host copy exists: the drain does NOT fall back to it
+    home = tmp_path / 'home2'
+    (home / '.local/state/ot-auto-export').mkdir(parents=True)
+    (home / '.local/state/ot-auto-export/CODEX-DNC-LIFT.tsv').write_text(lift.read_text())
+    monkeypatch.setenv('HOME', str(home))
+    monkeypatch.delenv('OT_CODEX_DNC_LIFT')
+    assert 'unreadable' in AE.codex_lift_export_err(dict(u), db)
+    s = AE.probe_script()
+    assert 'CODEX_LIFT_HUB = False' in s and db not in s              # no hub file: no rows sent, host copies left alone
