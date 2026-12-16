@@ -183904,3 +183904,4 @@ FAILED [AUTOPILOT c099197f86c3] 2026-12-16 13:51:19 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-16 14:10 PST FLEET epyc8 disk 14:10 PST: 100% used, 12 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 14:10 PST FLEET epyc14 scratch2 free 117 GB (< 150): fleet floor alarm
 - 2026-12-16 14:12 PST ALERT NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (sle_ctl__cla4f6f12f x6@place, glue x2@place)
+- 2026-12-16 14:12 PST DONE 14:12 hourly: 641 any / 506 current (+0 / +1 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
