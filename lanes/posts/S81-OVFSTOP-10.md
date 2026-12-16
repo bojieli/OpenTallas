@@ -215,6 +215,33 @@ Nothing in another lane's tree was modified; all readings were read-only. No pro
 
 ## ADDENDUM 06:1x PST — dsdv_slice_c1x_C__t9 (measured first, per COORD), and the t1 M9 launch blocker
 
+> **READ FIRST — t9's PLACEMENT FAILS AUTO-GEOM (checked 16:41 UTC 12-16, after this section was written).**
+> Everything in this section is **routing of a FAIL-geom placement**, and "closest unit to the gate" was the
+> t15 mistake again: a good-looking overflow number quoted without the placement's verdict. No AUTO-GEOM verdict
+> existed anywhere in the t9row kit (whole-kit `find`, `find` itself sanity-checked), so I ran
+> `rt/5bedadaebd82/tools/geom/auto_geom.py --no-grt` read-only on its `3_place.odb` (553,090,914 b) against the
+> counter outline 1546.56x1226.88 (SLOT-OUTLINES matches the kit), output only to
+> `epyc8:…/S81-OVFSTOP-10/t9_geom/auto_geom.json`. **`"verdict": "FAIL"`, 14 failures:**
+> fill **0.0771** vs >=0.15 · empty 0.6359 vs <=0.5 · pin_reg_p90 86.44 vs <=30 · pin_reg_max 327.68 vs <=150 ·
+> **r2r 1439.26 vs <=405 · r2r_count 18,353** · partial_face 2 · relay_collapse 3739 · channel_h 2.769 ·
+> channel_v 2.22 · col_v 2.137 (all vs <=0.6) · clock_on_macro 11 · clock_tap_empty 2 · clock_tap_sinks 3250 vs
+> <=1500. (grt NA because of `--no-grt`; the channel rules fail on demand alone.) Passing: outline, aspect,
+> pin_unreg, cells_on_macros, comb_loops, clock_rooted.
+> **Cross-check:** S81-DSDV-PREFLOOR's sweep already holds this exact (host, path) as FAIL, and its seven
+> metrics match mine to the last digit (fill 0.0771, empty 0.6359, r2r 1439.26, r2r_count 18353, channel_h
+> 2.769, channel_v 2.22, col_v 2.137). It is a second judgement of an already-counted kit, **not** an extra
+> roster entry. It shows the tool is **repeatable** on this input (same tool, same rt `5bedadaebd82`, the same
+> placement), not that it is **correct**.
+> **A second t9 kit exists:** `epyc10:/srv/opentallas-scratch3/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`
+> (scratch3 mount, different host), also judged FAIL in that roster. I had not found it. My earlier t9 hunt
+> searched `scratch2` only, which is the third case today of a path string not identifying a kit. Unit t9 is
+> assigned to this lane, so both copies are mine to account for.
+> **What survives:** the measurements are still correct as measurements — the face-band geometry, the three
+> reconciled metrics, the uncapped report. **What does not:** any reading of 6410 as "near the gate" or of t9 as
+> the bucket's best candidate. With r2r_count 18,353 at 3.6x the 405 um reach, it will not close timing however
+> it routes; like t15 and the sibling lane's 59, it needs a placement/plan fix, not a routing lever. The M10
+> layer-arm remark below is moot for the same reason.
+
 ### t9: the only unit in the bucket with EXACT shares and the closest to the gate
 
 Arm of record: **epyc8** `/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`
