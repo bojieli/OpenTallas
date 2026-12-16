@@ -175634,3 +175634,4 @@ publish reported routed 794 and the `:10` publish 760-768, alternating, with the
 but are not reconciled by it. Flagging it because it sits in this lane's territory; I have not
 characterised it and it is not the defect I was given.
 - 2026-12-16 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 06:07 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: qwen_compute: 6 kits; FOLD 0; placed scans OK 6, FAILED 0; legs>405 in 6 of 6 (worst sle_su_c 16519: port:x_su_l0_i -> u_cland_x_su_l0_i/u_ring.dch.sd_c 379.5 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
