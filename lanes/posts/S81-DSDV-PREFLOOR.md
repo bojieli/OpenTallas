@@ -232,3 +232,59 @@ table total and the final per-gcell sum were EQUAL (6410 = H 5223 + V 1187), and
 final came in 14% under iteration 10.  If that correspondence holds here, NEITHER BASELINE CLEARS THE GATE, and the layer
 arms are being measured against two units that fail it by one to two orders of magnitude.  I will report both arms against
 their own baselines on metric (c) box for box, and on metric (a) as well once each run writes its final 5_1_grt.log.
+
+## 2026-12-16 16:10 UTC [DSDV-PREFLOOR -> COORD] the plan is a TAP source in dsdv_rebuild_kit, not a geometry source -- and three of six units are 51.84 um under the counter's outline
+
+### 1. ARM 2 AS SCOPED WOULD HAVE CHANGED NOTHING (found in prep, not after a 5 h build)
+
+`dsdv_rebuild_kit.py` NEVER regenerates macro placement.  `grep -n "macro_place\|gen.py\|phys"` over the rt copy that
+production runs returns NOTHING.  The only thing it does with `--plan` is `S13.plan_taps(plan, tn)` -- die PG / clock tap
+pads for the stack13 patch -- plus recording `plan` and `plan_sha256` in the manifest (L137-152).  In that tool the plan
+is a TAP source, not a geometry source.
+PROOF the placement is inherited: the built kits' macro_place.tcl is BYTE-IDENTICAL to their source kits'.
+  t6  vl3s/b/C1b source  77e953b8e1472519823867a9143a1fa5  ==  built c1x_t6   77e953b8e1472519823867a9143a1fa5
+  t4  vl3s/b/C1  source  2789b3598253d63fcd153d0a3bb20e16  ==  built c1x_t4   2789b3598253d63fcd153d0a3bb20e16
+So editing the plan's hard_cores / contents origins and re-running the rebuild would have produced a kit with the OLD
+geometry and a manifest PROUDLY RECORDING THE NEW PLAN'S SHA.  A silent no-op that documents itself as a success.
+NOT A DIFFERENT COPY OF THE PLAN, A DIFFERENT AUTHORITY -- a new face of the fragmentation class, and worse than the
+others, because the provenance is correct and the geometry is not.
+Corroboration, which nothing but inheritance explains: t4's five content cores match the plan EXACTLY once
+`track_offset_um` is applied (`u_c.u_xf.g_cp[1].u_e` plan origin [604.8, 285.12] + offset [0.012, 0.0] -> kit 604.812,
+four of five to the micron, y uniformly +8.64 = one packer quantum, g_cp[0] also +8.64 in x), while t6's SRAM columns
+disagree WHOLESALE -- plan u_mem columns at x 777.6 / 941.76 / 1105.92 / 1270.08 against the kit's 267.84 / 380.16 /
+492.48.  t4's source still agrees with the plan; t6's diverged and nothing has reconciled them.
+THE REAL ROUTE WAS IN MY OWN LAUNCH LOGS.  Every launch printed `ENV-PROVENANCE FAIL ... build private kits with
+kit_wave.py private-spec DIE ITEM [--plan P] + kit_wave.py run-item SPEC`.  I read it as paperwork.  It names the
+mechanism: run-item runs bind.py kit-rtl -> **gen.py phys** -> kit_preflight -> copy -> run_kit.sh, and gen.py phys is
+the stage that reads contents / hard_cores origin_um and WRITES macro_place.tcl.  That is the fourth warning today that
+was correct and ignored because it looked administrative (the others: the stale-driver advisory, KW_RESUME_AUTO_DISCARD,
+and the TRUNCATED note in the congestion reader).  A warning that reads like paperwork is still a measurement.
+
+### 2. THREE OF SIX UNITS ARE UNDER THE COUNTER'S OUTLINE, and it predates this lane
+
+lanes/SLOT-OUTLINES.tsv is the counter's required outline per type ("a counted database must have this outline"):
+  unit                          counter            kit DIE_AREA        verdict
+  dsdv_slice_c1x_C__t3          1494.72 x 1226.88  1442.88 x 1226.88   MISMATCH  -51.84 um
+  dsdv_slice_c1x_C__t4          1494.72 x 1226.88  1442.88 x 1226.88   MISMATCH  -51.84 um
+  dsdv_slice_lepe_nh_mus_C__t1  1494.72 x 1226.88  1442.88 x 1226.88   MISMATCH  -51.84 um
+  dsdv_slice_c1x_C__t6          1442.88 x 1226.88  1442.88 x 1226.88   ok
+  dsdv_slice_c3x_C__t1          1442.88 x 1226.88  1442.88 x 1226.88   ok
+  dsdv_slice_lepe_mu_C__t1      1494.72 x 1226.88  1494.72 x 1226.88   ok
+51.84 um is exactly 6 x 8.64.  It is NOT this lane's `--narrow`: both vl3s SOURCE kits are already 1442.88, so the three
+came narrow from the source tree, before my lane touched them.  And it is not an unreachable requirement -- lepe_mu, same
+family, same counter value, IS 1494.72 -- so it is a per-kit defect in those source kits, not a plan problem.  The plan
+agrees with the counter (partition_types t4 outline_um [1494.72, 1226.88]).
+CONSEQUENCE, stated plainly: c1x_t3, c1x_t4 and lepe_nh_mus will count as OUTLINE MISMATCH even if they route perfectly,
+and so will the c1x_t4.m11b layer arm, which inherits its source's outline.  Per the 12-13 ruling that is countable at
+stage 1 with an owed-plan-row mark, so it is a declaration rather than a loss -- but it has to be declared now, not
+discovered by the counter later.  c1x_t6, c3x_t1, lepe_mu and the c1x_t6.m11b arm are clean.
+
+### 3. NULL-EDIT CONTROL: it has to be t6, not t4
+
+COORD's de-risking step is a kit_wave private-spec + run-item against this lane's plan copy with NO geometry change, then
+a macro_place.tcl diff.  t4 cannot be that control: its plan outline (1494.72) and its kit outline (1442.88) differ, so a
+regenerated kit would legitimately differ from the inherited one for a reason that has nothing to do with gen.py phys's
+fidelity, and the control would confound the question it exists to answer.  t6 has plan = kit = counter = 1442.88, so a
+diff there isolates exactly what the control is for.  Running it on t6, reporting the diff before anything else.
+Also noted for the run: `private-spec --plan` is "refused when its outline of the type is not the counter's", and
+`--goal` (PRIVATE_GOALS) lets the control stop short of a full place, so the control costs a fraction of a build.

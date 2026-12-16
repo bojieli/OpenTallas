@@ -391,6 +391,85 @@ defensible as whole-suite guidance. A lane acting on the unqualified version wou
 errors -- which is what happened to the lane that went 269 MB -> 4.7 GB and retreated to a full checkout. **Its retreat
 was more reasonable than it looked, and the unqualified claim must NOT go in the standing briefing.**
 
+**6. THE ANSWER EXISTED BUT NOT WHERE THE READER IS.** Found by the plan-pin lane against its own first revision of
+PR #99: the 45-module measurement lived only in the `conftest.py` DOCSTRING, and **a lane that hits a collection error
+never reads the docstring.** The guard held the correct answer and failed to surface it at the point of failure --
+the original bug one level up, reproduced while fixing it. The raised text now carries BOTH answers, separated,
+because a lane running one test and a lane running the full suite need different cones: the per-run cone built from
+`missing` (so it stays correct if `REQUIRED_DIRS` grows), plus `FULL_SUITE_DIRS` naming all five run-time paths with
+one paste-able command and the ~206 MB cost stated as a choice. `FULL_SUITE_DIRS` is **reported, not gated** -- those
+paths are read at run time, so absence is undetectable at session start, and the constant says so rather than implying
+coverage it lacks. The suite half is omitted when those dirs are already present, so a wide-cone lane is not told to
+re-add what it has.
+
+**This is the same lesson as `face_band`'s metric label, reached independently on the same day: a caveat that lives
+outside the output travels separately from the number, and a remedy that lives outside the error travels separately
+from the failure. Put it where the reader already is.**
+
+**The asymmetry that should govern cone advice, and it bears on the STANDING BRIEFING:** over-broad advice wastes
+disk; under-broad advice fails later and less legibly. COORD's own earlier correction to the disk briefing ("add the
+named paths, not the whole tree") carries exactly this trap -- right for a few tests, wrong for the full suite, and it
+does not distinguish them. **If the standing briefing carries that unqualified, a full-suite lane narrows its cone,
+goes red on missing data files, and will not know why** -- which is the 269 MB -> 4.7 GB lane's experience repeating.
+Verified figures from that lane: **150** top-level `test_*.py` reference `physical/die_plan` (not the 149 cited) and
+**15** reference `rtl/common` (exact).
+
+**7. A LOG REWRITTEN IN PLACE DESTROYS THE EVIDENCE OF A COMPARISON MADE AGAINST IT.** From the reseat lane, reported
+against its own withdrawn result. Its 2.4x three-arm reseat figures came from comparing an 05:02 log against two 13:44
+logs -- a stale-versus-fresh comparison. The monotonic version is WITHDRAWN; what survives is that single-cut beats
+both multicut arms on both axes at every matched iteration from 10 onward. The property worth recording: **that 05:02
+log has since been overwritten in place, so the evidence of the error no longer exists at that path and the comparison
+cannot be reconstructed, audited or re-derived by anyone.**
+
+**Pair this with COORD's `face_band` bump, which is the same property with the opposite outcome.** COORD could state
+that the band math was byte-identical across `aa0039da9a0e34ba` -> `5b7e58711aa58449` only because the predecessor was
+still on the hub at publish time, so the two could be diffed. For epyc14's `a65a499d39553f6e` the old file no longer
+exists anywhere reachable, so the same question is recorded as UNKNOWN. **Practical rule: before taking a measurement
+against an artefact that is rewritten in place -- a `.tmp.log`, an overwritten report, a republished tool -- copy or
+hash it first. A number whose source has since been overwritten is unfalsifiable, which is worse than a number known
+to be wrong.**
+
+### NOTHING MERGED TODAY HAS REACHED A KIT, 12-16 -- read this before diagnosing a merged fix
+
+**EFFECT: VERIFIED by COORD independently on epyc10.** `rt/current -> 5bedadaebd82` on BOTH scratch roots
+(`/srv/opentallas-scratch` and `/srv/opentallas-scratch2`). The rt directory's newest entries are `5bedadaebd82` and
+`89366b2ad51f`, so no newer toolchain has been promoted.
+
+**CAUSE: RELAYED, NOT VERIFIED.** The plan-pin lane reports the hourly tool promotion has been failing since 04:40
+under the hub's rt disk floor. COORD could not confirm the cause: no promotion log is reachable from the hub
+(`~/.local/state` has none, `tools/fleet` carries no promote script), and `rt/current` does not resolve on the hub at
+all. Recorded at that confidence deliberately -- the effect is what lanes need, and attributing it to the disk floor
+without the log would be the day's own error again.
+
+**Consequence every lane must know: a fix merged today will appear not to take effect, and will look like a bad
+change.** Do not diagnose a merged fix by running it from a kit until `rt/current` moves.
+
+If the cause IS the rt disk floor, it connects directly to the disk escalation above: the root fs sits at 99% with
+67 GB free, and the 154 GB of non-OpenTallas model caches (`.cache/callil-vllm` 74G, `ckptforensics` 40G,
+`callil-qwen4-test` 40G -- zero open handles, untouched Nov 16 to Dec 11) is the clean reclaim that would clear a disk
+floor. **That decision is the user's and the caches must not be touched** (standing instruction, 12-16). Noted here
+only so that whoever holds the decision knows a concrete consequence may now be attached to it, rather than only a
+precautionary margin.
+
+### PR #87 MERGED -- it built the slot #88 fills, 12-16
+
+Reported by the plan-pin lane, verified by it against the merged file rather than inferred. `adopted_plans.json` on
+main now documents a per-entry `committed` field -- "optional repo-relative .json/.json.gz holding the same content,
+which lets git verify the pointer instead of a host" -- which is exactly what #88 commits. **No entry populates it
+today** (all five `committed=false`). #88's artefacts cover three of five dies (`qwen_compute`, `s81`, `s81_head`);
+`qwen_kvsys` is NOT covered because #87's adopted entry is KV-AREA-C5 `8357b39a...` while #88 commits REFLOOR
+`5974a7f6...`, and `hbm` is recorded lost. The field was deliberately NOT populated -- a one-line-per-die follow-up and
+COORD's call.
+
+**This vindicates the `_launch_` naming correction.** #87's adopted entry for `qwen_kvsys` is C5, so #88's naming and
+its statement that C5 is the counted plan of record both agree with what landed. Had the REFLOOR file been named
+`_por_` as originally briefed, it would now directly contradict a merged file.
+
+**#87's own commit message describes this record's defect class, found independently:** all four adopted_plans pointers
+were stale, naming files on no host, and the gate did `if not p.is_file(): pytest.skip(...)` -- so a path existing
+NOWHERE skipped on EVERY host forever, green. That is instance 1 of this rule, now fixed on main by a lane that reached
+it without reference to the rule.
+
 ### GOVERNANCE CONFLICT, 12-16 -- resolved, and every lane should know
 
 **FIXED by PR #103 (OPEN, unmerged, base `main`, 1 file, +3/-1):**
@@ -575,6 +654,45 @@ u_xr `440.748,69.276,207.36,164.16` (from `macro_place.tcl`, NOT the plan):
 | BOX street-above-u_xr | 325 over 266 | 2.1% | 127 over 73 | 2.5% |
 
 Hottest bins are ALL at/over u_xr: a vertical stripe at x=440 spanning y 100-220 (H 1631, 1621, 1352, 1224, 979, 739).
+
+### ARM A vs ARM B -- THE LEVER SATURATES
+
+Like-for-like: both `congestion-5.rpt` (same `-congestion_report_iter_step 5`, so the same iteration snapshot), same
+metric (c), same asserted die, same u_xr geometry, same tool sha `5b7e58711aa58449`.
+
+| | **arm A** (street 10.776 um) | **arm B** (street 19.416 um) | B vs A |
+|---|---|---|---|
+| congested gcells | 11,654 | 12,812 | +9.9% |
+| total overflow H | 15,506 | 17,613 | **+13.6%** |
+| total overflow V | 5,094 | 5,769 | +13.3% |
+| WEST face x=440.748, H | 4,797 over 1,844 gcells (**30.9%**) | 5,199 over 1,890 gcells (**29.5%**) | +8.4% absolute |
+| NORTH face y=233.436, V | 664 over 423 (13.0%) | 823 over 488 (14.3%) | +23.9% absolute |
+| BOX street-above-u_xr | H 325 (2.1%) / V 127 (2.5%) | H 402 (2.3%) / V 159 (2.8%) | +23.7% H |
+
+**Doubling the street width bought nothing. Arm B, the WIDER arm, is slightly WORSE on every absolute figure**, and the
+distribution is essentially unchanged -- the west-face share is 30.9% vs 29.5%, so the overflow mass stays on u_xr's
+west face regardless of how wide the column-1 streets get. The lever saturates somewhere at or below arm A's
+10.776 um, and the residual is not a street-width problem at all.
+
+**Routecut agreed on direction**, which is a small independent corroboration: A 974 vs B 1052, B worse by ~8%, the same
+sign as the band reading's ~13.6%. Both differences are small and routecut cannot resolve an 8% gap, so this is
+agreement on SIGN only, not a ranking.
+
+**Caveats carried forward unchanged:** PROVISIONAL (neither run finished, both mid congestion-removal loop); metric (c)
+against a gate stated in metric (a) below 1000; and **no baseline (c) reading exists**, so this comparison is valid
+A-against-B and says NOTHING about whether either arm improved on the un-widened design.
+
+**SCOPE WARNING, added 12-16 at the reseat lane's prompting: this is a finding about the 0N SEATING, not about u_xr.**
+This lane's u_xr sits at 440.748/69.276 (variant 0N). On the reseat lane's 0S unit it sits at 613.548/354.396, and
+there the dominant routecut cuts are a V pinch at y=520 over x 655-785 on arms b2 and t2 -- immediately above u_xr's
+NORTH edge, which is at 354.396 + 164.16 = 518.556 (arithmetic checked) -- and on t3 a street between two g_bank mem
+cores at y=785 over x 490-625. **None of its top cuts is at the west face.** So "the mass sits on u_xr's west face"
+must not be read as a property of u_xr; read as such it would aim the wrong lever on a 0S type. Explicitly NOT a
+contradiction of the numbers below: routecut cut LOCATIONS and face_band overflow SHARES are different instruments
+measuring different quantities, and that lane has no band reading yet. **Open question worth watching:** if its west
+face comes back near 30% H while routecut keeps nominating the north, that is the two instruments disagreeing about
+WHERE -- which would be new, since every disagreement found today has been about magnitude or direction, never
+location.
 
 **30.9% of all horizontal overflow on the die is piled against u_xr's WEST FACE.** This lane's arms widen the column-1
 streets at x=80, y 735-870 -- routecut **cut 2**, the macro-street pinch. The mass is at x=440, which is **cut 1**,

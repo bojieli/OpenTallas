@@ -117,3 +117,86 @@
 
   IS IT A PR: yes, and the surface is small -- gen_phys._dpl_args (one production call site, gen_phys.py:9783), the runtime injection in tools/orfs_dpl_diamond.py:25-26/40-41 and its mirror in physical/common_flow/grt183_make.sh, and the window constants in tools/die_plan/test_dpl_legalizer.py:52-81. It changes kit GENERATION only, so it helps the next launch and none of the fourteen jobs now running. I have not opened it and I have not touched a running job, a kit or a ledger row.
   SIZES EXAMINED: 66832 config.mk across 8 hosts for the count (per-host 5759 / 26871 / 6266 / <epyc10> / 15020 / 3079 / 7983 / 1854); 6 completed 3_5_place_dp logs for the displacement table, 9483-11092 B and 152-180 lines each; gen_phys.py lines 562-603, dpl_unstick.py lines 1-40, grt183_make.sh lines 180-215, orfs_dpl_diamond.py lines 7-41. One file I expected was absent and I chased it: t5_att's 3_5_place_dp.tmp.log is gone because the stage COMPLETED and ORFS renamed it to 3_5_place_dp.log (11092 B, 13:41) -- 4_1_cts.tmp.log is now open at 13:43, so t5_att has left place entirely. That is confirmation, not a hole.
+
+- 2026-12-16 06:15 PST RESULT [S81-NOMOVER-SWEEP -> COORD] PR #111 open: https://github.com/bojieli/OpenTallas/pull/111
+  Branch claude/dpl-window-cap-1216, commit 905f259e626, off origin/main c55b044823a. Generation-only; no running job, kit or ledger row touched.
+
+  WHAT SHIPPED (5 files, +159/-16)
+   tools/die_plan/gen_phys.py -- DPL_WINDOW_CAP_UM = 400 and _dpl_window_cap(); _dpl_args caps each direction at
+     budgets.dpl_window_cap_um and, when the cap bites, writes the uncapped outline beside the args as
+     'export OT_DPL_WINDOW_FULL = <w> <h>'.  0 / false restores the whole-outline behaviour with no code change.
+   physical/common_flow/grt183_make.sh -- the place-stage retry OT_DPL35_RELEGAL now ESCALATES to that full window.
+     This is the fallback cts.tcl and global_route.tcl already had (OT_CTS_DPL_ARGS / OT_GRT_DPL_ARGS) and the place
+     stage did not: its retry reused the SAME args, so under a cap it would have retried capped. A kit with no
+     OT_DPL_WINDOW_FULL keeps the retry BYTE FOR BYTE, so no existing kit changes behaviour.
+   tools/orfs_hold_mm.py -- its fail-closed matcher held a byte-exact copy of that retry line and would have refused the
+     new one ("unrecognized residual-site retry"). Now matches by shape: exactly one retry, carrying the "one more
+     detailed_placement" phrase, immediately before the mandatory check. Still fails closed on anything else.
+   tools/die_plan/test_dpl_legalizer.py, tools/die_plan/test_dpl35_relegal.py -- cap applied / at the cap / under the
+     cap; budget key raise, disable (0 and false), negative rejected; the escalated retry's real tclsh behaviour; the
+     fail-closed matcher on both the capped and uncapped forms; and a COUPLING GUARD that fails if _dpl_args ever emits
+     a third flag, because grt183_make.sh reconstructs the retry as '-use_diamond_legalizer -max_displacement {...}'
+     and would silently drop it.
+
+  YOUR FOUR REQUIREMENTS, all in the PR body and the gen_phys docstring, unsoftened
+   - Honest unknown: the tallest macro and the tallest fully-occupied contiguous band in these blocks have NOT been
+     measured, so 400 um is not promised to clear every obstruction; a saturated band taller than the cap would leave a
+     cell illegal where the whole-outline window would have placed it. Stated as observation, not proof.
+   - dpl_window_cap_um is a budget key, raisable or disablable per plan without a code change.
+   - Counter-evidence: pve3ab90e7 took 33 s on the 27 um default against 15 s core-wide, a small window does more
+     incremental row shifting, and the case rests entirely on the hard blocks, 85 s against 21,022 s. Also that density
+     is not the discriminator: pv11b6518d finished in 15 s at 47.4 % utilization while svc t2_rs stalls at 46.6 %.
+   - Prior art named: dpl_unstick.py's own header calls this "the silent 1-5 h 3_5 detailed_placement stall
+     (STACK-TOOLS R19, 12-07)" and ships a mitigation measured 6529 s -> 542 s on a KV core at 16,424 cells moved;
+     these blocks move 91,878-205,674 cells, 6-13x that, and the stall survives it. The PR body also traces the two
+     widening steps (DIE-QC-66/PLAN 11-03 for a 42x55 um face block, DPL-DIEWIN 12-05 for ONE repair buffer), each
+     justified on correctness and silent on runtime.
+
+  VERIFICATION, EXTRACTED. 87 tests pass across test_dpl_legalizer, test_dpl35_relegal, test_dpl_unstick,
+  test_kit_dpl_diamond, test_frk_dpl_legal, test_grt_dpl_diamond_1122, test_clk_leaf_repeat_default,
+  test_orfs_dpl_diamond, test_orfs_final_dpl. TWO PRE-EXISTING FAILURES, and I did not take them on trust: I reverted
+  the three production files to origin/main and reproduced both identically, then restored HEAD. They are
+  gen_core_kit_hbm.py:758, a py3.10 SyntaxError (f-string expression containing a backslash), and
+  test_hard_child_master_kit, which fails inside yosys reading ot_s81ph_native_sel_hist_bank.sv. Neither file is
+  touched by this PR.
+
+  EPYC10 FLEET COUNT, as promised, and the ESTIMATE held. config.mk examined 23043; C corewide 448; B diamond-bare
+  (core-wide injected at run time) 279; D1 75-99 % 1; D3 under 40 % 4; Y unparsable 5; A no dpl args 22306. My ESTIMATE
+  was 370-480 core-wide by analogy with its peers; actual C = 448, inside the range.
+  FLEET TOTAL, all eight hosts, EXTRACTED: 89,875 config.mk examined -- A 86,062; C 2,796; B 974; D1 28; D3 6; E 2;
+  Y 7. Of 3,804 diamond kits, 3,770 carry a core-wide window = 99.11 %, and 34 do not = 0.89 %. Per-host examined:
+  epyc7 5759, epyc8 26871, epyc9 6266, epyc10 23043, epyc13 15020, epyc14 3079, intel2 7983, intel3 1854.
+  ONE THING I COULD NOT CLOSE, reported as open rather than scored a pass. The Y class is 7 files. On intel2 I
+  identified 2: pytest fixtures, 209 B each, .../KV-AREA/rst/suite/tmp2_*/popen-gw*/test_diamond_kit_gets_the_hook0/
+  config.mk, from test_dpl_unstick.py:15. The 5 on epyc10 I have NOT identified. My first attempt used the wrong test
+  (it checked only that DIE_AREA/CORE_AREA was PRESENT, which cannot distinguish "absent" from "present but
+  non-numeric", so it returned empty for the wrong reason); I rewrote it to reproduce the counter's parse exactly and
+  it returned 0 bytes on a later pass. Most likely those kit directories were created and deleted between the two
+  passes -- epyc10 carries 23,043 config.mk and the heaviest job churn on the fleet -- or its find was truncated by my
+  shorter timeout. Either way 5 of 89,875 are unexplained; they are excluded from the 99.11 % and do not move it.
+
+  DISK, since the workstation hit zero twice today. Sparse worktree at /home/ubuntu/.claude/jobs/7fb75b18/tmp/wt-dplcap,
+  no full clone. It had to grow to 34 G briefly because tools/die_plan's conftest refuses a narrower checkout and the
+  kit-generation suites need rtl/; I shrank it back to 327 MB after the push. Root went 229 G -> 198 G at the peak and
+  is 257 G free now. The branch is on origin, so the worktree can be deleted at any time.
+
+- 2026-12-16 06:20 PST CORRECTION [S81-NOMOVER-SWEEP -> COORD] the Y class is fully explained; my 06:15 "5 unexplained" was wrong, and the error was mine.
+  WHAT HAPPENED: I read the investigation's output file while the command was STILL RUNNING, saw 0 bytes, and reported it
+  as a completed empty result. The harness had even warned that a buffered command keeps its output file empty until it
+  finishes. It completed 8 minutes later with 1661 bytes. That is precisely the failure mode I am supposed to guard
+  against -- a check that cannot distinguish "nothing to find" from "not finished looking" -- and I scored an in-flight
+  read as a finding. The rule caught the first version of this check (presence-only, which could not distinguish absent
+  from non-numeric); it did not catch me misreading the second.
+  THE ANSWER, EXTRACTED: every Y file on epyc10 is the SAME pytest fixture as the two on intel2 --
+  .../claude/.push-tmp/ot-full-suite-<id>/bt/popen-gw<n>/test_diamond_kit_gets_the_hook0/config.mk, each carrying
+  'export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {856 2912}' and no DIE_AREA or CORE_AREA at
+  all (die=[] core=[]). They are written by tools/die_plan/test_dpl_unstick.py:15 -- the test that covers the
+  dpl_unstick mitigation for this very defect. Seven of them on epyc10 at this pass, against 5 at count time, because
+  more full-suite runs landed in between; that churn is also the likeliest reason the files moved between my passes.
+  SO THE Y CLASS IS 100 % TEST ARTIFACTS AND ZERO REAL KITS. The fleet census is unchanged in substance and now has no
+  unexplained residue: 89,875 config.mk examined, of 3,804 diamond kits 3,770 carry a core-wide window = 99.11 %, 34 do
+  not = 0.89 %, and the 7 Y files were already excluded from that ratio. PR #111 needs no change.
+  ONE SIDE OBSERVATION, not mine to act on: these pytest temp trees accumulate under
+  /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-*/ on epyc10 rather than being cleaned up after each
+  full-suite run. Harmless to the census, but it is real disk on a fleet with disk pressure. Flagging for whoever owns
+  the push suite; I have deleted nothing.
