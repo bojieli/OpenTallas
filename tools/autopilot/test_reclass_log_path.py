@@ -24,8 +24,8 @@ def rpt(boxes, kind="Horizontal"):
 def kit(tmp_path, log="5_1_grt.log", logdir="run/logs/asap7/dp_t29/base", recorded="5_1_grt.tmp.log", total=TOTAL, iteration=None):
     """a stopped kit: open-area hot spot, 97 % of the overflow on M6/M8 (H-STARVED with the table, OPEN-HOTSPOT without it), no macros"""
     k = tmp_path / "kit"
-    rp = k / "run/reports/asap7/dp_t29/base"
-    rp.mkdir(parents=True)
+    rp = k / "run/reports" / Path(*Path(logdir).parts[2:])       # the run dir of the log (run/logs/<p>/<d>/<v> -> run/reports/<p>/<d>/<v>)
+    rp.mkdir(parents=True, exist_ok=True)
     if log:
         (k / logdir).mkdir(parents=True, exist_ok=True)
         (k / logdir / log).write_text(TABLE % total)
@@ -170,3 +170,61 @@ def test_cli_exits_2_with_the_reason(tmp_path):
     p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--out", "-"], capture_output=True, text=True)
     assert p.returncode == 2 and "GRT log not found: tried" in p.stderr and p.stdout == ""
     assert not (k / "NEXT_ITERATION.reclass.json").exists()
+
+
+@pytest.mark.parametrize("cfg", ["export ADDITIONAL_LEFS += \\\n    /work/macros/big_sram.lef\n",            # continued line
+                                 "override export ADDITIONAL_LEFS = /work/macros/big_sram.lef\n",
+                                 "export ADDITIONAL_LEFS = $(wildcard /work/macros/*.lef)\n"])
+def test_macro_lefs_in_any_config_form_count(tmp_path, cfg):
+    k = kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + cfg)
+    with pytest.raises(RC.ReclassInputError, match="macros unknown"):
+        RC.reclass(k, out_path="-")
+
+
+@pytest.mark.parametrize("lef", ["/opt/flow/platforms/asap7/lef/asap7sc7p5t_28_SL_1x_220121a.lef", "/work/asap7sc7p5t_28_L_1x_220121a.lef"])
+def test_standard_cell_lefs_are_not_macros(tmp_path, lef):
+    k = kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export ADDITIONAL_LEFS += %s\n" % lef)
+    assert RC.reclass(k, out_path="-")["now"]["cong_class"] == "H-STARVED"
+
+
+def test_report_comes_from_the_run_dir_of_the_log(tmp_path):
+    k = kit(tmp_path)
+    other = k / "run/reports/asap7/dp_t29/v2"
+    other.mkdir(parents=True)
+    (other / "congestion.rpt").write_text("")                     # newer report of another variant
+    out = RC.reclass(k, out_path="-")
+    assert out["inputs"]["report"].endswith("run/reports/asap7/dp_t29/base/congestion.rpt") and out["now"]["cong_class"] == "H-STARVED"
+
+
+def test_iteration_report_in_two_run_dirs_is_ambiguous(tmp_path):
+    k = kit(tmp_path, iteration=10)
+    for d in ("run/reports/asap7/dp_t29/base", "run/reports/asap7/dp_t29/v2"):
+        (k / d).mkdir(parents=True, exist_ok=True)
+        (k / d / "congestion-10.rpt").write_text(rpt([(430, 780)]))
+    with pytest.raises(RC.ReclassInputError, match="ambiguous"):
+        RC.reclass(k, out_path="-")
+
+
+def test_classifier_error_writes_unlocated_and_exits_3(tmp_path):
+    k = kit(tmp_path)
+    (k / "NEXT_ITERATION.reclass.json").write_text('{"now": {"cong_class": "H-STARVED"}}')     # an older result
+    bad = tmp_path / "rules.py"
+    bad.write_text(Path(RC.DEFAULT).read_text() + "\ndef cong_classify(f):\n    raise ValueError('odd input')\n")
+    p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--rules", str(bad)], capture_output=True, text=True)
+    assert p.returncode == 3 and "classifier error" in p.stderr
+    assert json.loads((k / "NEXT_ITERATION.reclass.json").read_text())["now"]["cong_class"] == "UNLOCATED"
+
+
+@pytest.mark.parametrize("args", [["--macros"], ["--out"], ["--rules", "--out", "-"]])
+def test_cli_option_without_value_prints_usage(tmp_path, args):
+    k = kit(tmp_path)
+    p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k)] + args, capture_output=True, text=True)
+    assert p.returncode == 64 and "needs a value" in p.stderr
+
+
+def test_cli_option_equals_form(tmp_path):
+    k = kit(tmp_path)
+    p = subprocess.run([sys.executable, "-I", str(Path(RC.__file__)), str(k), "--out=-"], capture_output=True, text=True)
+    assert p.returncode == 0 and json.loads(p.stdout)["now"]["cong_class"] == "H-STARVED" and not (k / "NEXT_ITERATION.reclass.json").exists()

@@ -7,10 +7,12 @@ Read-only on the kit: writes K/NEXT_ITERATION.reclass.json next to NEXT_ITERATIO
 It never classifies on partial input (RECLASS-LOG-PATH 12-16: a stop log renamed 5_1_grt.tmp.log -> 5_1_grt.log after the run was not found,
 the layer table was dropped without a word and the tool printed OPEN-HOTSPOT for an H-STARVED kit; a kit without review/macros.tsv was
 classified as if it had no macros).  When an input is missing it exits 2 with the reason and every path it tried, and the file it writes
-says UNLOCATED with that reason, so an older NEXT_ITERATION.reclass.json cannot be read as current.
+says UNLOCATED with that reason, so an older NEXT_ITERATION.reclass.json cannot be read as current (exit 3 and UNLOCATED on any other
+failure, e.g. a classifier error).
   - final-overflow stop: the GRT log is the recorded name (run/logs/**/<log>), then run/logs/**/5_1_grt.log, then run/reports/**/5_1_grt*.log:
     the first file that holds a final layer table whose Total is the recorded overflow.
-  - iteration stop: its congestion-<N>.rpt must exist under run/reports/**; a final stop takes the newest congestion report there.
+  - iteration stop: its congestion-<N>.rpt must exist under run/reports/** (in one run dir); a final stop takes the newest congestion
+    report in the run dir of its log (run/logs/<p>/<d>/<v> -> run/reports/<p>/<d>/<v>).
   - macros: review/macros.tsv, or --macros FILE (same columns; post_place_review.tcl writes it from the kit's ODB).  Without either the
     kit must show no macro at all (no macros/*.lef, no ADDITIONAL_LEFS in config.mk); otherwise the macros are unknown and it refuses."""
 import importlib.util, json, re, sys
@@ -19,13 +21,24 @@ DEFAULT = Path(__file__).resolve().parents[2] / "physical/common_flow/failfast_r
 SCHEMA = "opentallas.next_iteration_reclass.v1"
 
 
-class ReclassInputError(Exception):
+class ReclassError(Exception):
+    """the reclass failed (an UNLOCATED record was written)"""
+
+
+class ReclassInputError(ReclassError):
     """an input the class depends on is missing or does not match the record"""
+
+
+def _mtime(p):
+    try:
+        return p.stat().st_mtime
+    except OSError:
+        return -1.0
 
 
 def _found(kit, pattern):
     """existing files under the kit for a glob pattern, newest first"""
-    return sorted((p for p in kit.glob(pattern) if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+    return sorted((p for p in kit.glob(pattern) if p.is_file()), key=_mtime, reverse=True)
 
 
 def find_grt_log(kit, recorded, overflow, R):
@@ -38,7 +51,11 @@ def find_grt_log(kit, recorded, overflow, R):
             if p in seen:
                 continue
             seen.add(p)
-            total, layers = final_table(R, p)
+            try:
+                total, layers = final_table(R, p)
+            except OSError as e:
+                why.append("%s: unreadable (%s)" % (p, e.strerror or e))
+                continue
             if total is None or not layers:
                 why.append("%s: no final per-layer table" % p)
             elif overflow is not None and total != overflow:
@@ -63,13 +80,25 @@ def final_table(R, path):
     return total, layers
 
 
+def report_dir(kit, log):
+    """the run's report dir for a GRT log: run/logs/<platform>/<design>/<variant> -> run/reports/<same>; a log under run/reports is in it"""
+    rel = log.relative_to(kit).parts
+    return kit.joinpath("run", "reports", *rel[2:-1])
+
+
+STDCELL_LEF = re.compile(r"PLATFORM_DIR|/platforms?/|(^|/)(asap7sc\w*|sky130_fd_sc\w*|Nangate\w*|gf180mcu_fd_sc\w*)[^/]*\.lef\)?$")
+
+
 def macros_expected(kit):
-    """why the kit has hard macros: macros/*.lef, or macro LEFs in config.mk ADDITIONAL_LEFS (platform LEFs left out); empty = none in sight"""
+    """why the kit has hard macros: macros/*.lef, or macro LEFs in config.mk ADDITIONAL_LEFS (standard-cell / platform LEFs left out;
+    continuation lines, `override`, and $(wildcard ...lef) read too); empty = none in sight"""
     why = ["macros/" + p.name for p in sorted(kit.glob("macros/*.lef"))[:3]]
     cfg = kit / "config.mk"
     if cfg.is_file():
-        for m in re.finditer(r"(?m)^export ADDITIONAL_LEFS\s*[?:+]?=(.*)$", cfg.read_text(errors="replace")):
-            why += ["config.mk ADDITIONAL_LEFS " + t for t in m[1].split() if t.endswith(".lef") and "PLATFORM_DIR" not in t][:3]
+        text = re.sub(r"\\\n", " ", cfg.read_text(errors="replace"))
+        for m in re.finditer(r"(?m)^\s*(?:override\s+)?(?:export\s+)?ADDITIONAL_LEFS\s*[?:+]?=(.*)$", text):
+            toks = re.findall(r"\$\(wildcard\s+[^)]*\)|\S+", m[1])
+            why += ["config.mk ADDITIONAL_LEFS " + t for t in toks if re.search(r"\.lef\)?$", t) and not STDCELL_LEF.search(t)][:3]
     return why
 
 
@@ -78,20 +107,24 @@ def resolve(kit, ni, R, macros=None):
     dec = {k: ni[k] for k in ("overflow", "iteration") if ni.get(k) is not None}
     used = {}
     if ni.get("iteration") is not None:
-        # the stop's own report (ovf_work: congestion-<iteration>.rpt), whether the record names it or the GRT log the iteration came from
+        # The stop's own report (ovf_work: congestion-<iteration>.rpt), whether the record names it or the GRT log the iteration came from.
+        # Without it an iteration stop has nothing to classify on (no layer table either): the kit's classifier says UNLOCATED too.
         name = "congestion-%d.rpt" % ni["iteration"]
         hits = _found(kit, "run/reports/**/" + name)
         if not hits:
-            raise ReclassInputError("congestion report of the iteration stop not found: tried run/reports/**/%s under %s" % (name, kit))
+            raise ReclassInputError("congestion report of the iteration stop not found: tried run/reports/**/%s under %s (an iteration "
+                                    "stop has no layer table to class on without it)" % (name, kit))
+        if len({p.parent for p in hits}) > 1:
+            raise ReclassInputError("congestion report of the iteration stop is ambiguous: %s" % ", ".join(map(str, hits)))
         dec["log"] = ni.get("log")      # an iteration stop reads no layer table (cong_features)
     else:
         log = find_grt_log(kit, ni.get("log"), ni.get("overflow"), R)
         dec["log"] = used["log"] = str(log.resolve())   # absolute: cong_features joins it onto the kit's log dir
-        # the newest report of the main route, as ovf_work picks it (_grt_reports)
-        hits = sorted(_found(kit, "run/reports/**/congestion.rpt") + _found(kit, "run/reports/**/congestion-[0-9]*.rpt"),
-                      key=lambda p: p.stat().st_mtime, reverse=True)
+        # the newest report of the main route in the same run dir as the log, as ovf_work picks it (_grt_reports)
+        rd = report_dir(kit, log)
+        hits = sorted(_found(rd, "congestion.rpt") + _found(rd, "congestion-[0-9]*.rpt"), key=_mtime, reverse=True)
         if not hits:
-            raise ReclassInputError("congestion report not found: tried run/reports/**/congestion.rpt, run/reports/**/congestion-[0-9]*.rpt under %s" % kit)
+            raise ReclassInputError("congestion report not found: tried congestion.rpt, congestion-[0-9]*.rpt in %s (the run dir of %s)" % (rd, log))
     dec["report"] = used["report"] = str(hits[0])
     mp = Path(macros) if macros else kit / "review" / "macros.tsv"
     if mp.is_file():
@@ -103,7 +136,7 @@ def resolve(kit, ni, R, macros=None):
         if why:
             raise ReclassInputError("macros unknown: %s has no review/macros.tsv but the kit has macros (%s); dump them from the kit ODB with "
                                     "tools/autopilot/post_place_review.tcl (PPR_OUT=<dir>) and pass --macros <dir>/macros.tsv" % (kit, "; ".join(why)))
-        used["macros"] = "none: no review/macros.tsv, no macros/*.lef, no ADDITIONAL_LEFS"
+        used["macros"] = "none: no review/macros.tsv, no macros/*.lef, no macro LEF in ADDITIONAL_LEFS"
     return dec, used
 
 
@@ -128,11 +161,14 @@ def reclass(kit, rules=DEFAULT, out_path=None, macros=None):
         if not f.get("macros") and macros_expected(kit):
             raise ReclassInputError("macros unknown: %s holds no macro rows but the kit has macros (%s)" % (used["macros"], "; ".join(macros_expected(kit))))
         new = R.cong_classify(f)
-    except ReclassInputError as e:
-        out["now"] = {"cong_class": "UNLOCATED", "fix": "none", "cong_total": ni.get("overflow"), "evidence": "reclass refused: %s" % e}
-        out["error"] = str(e)
+    except Exception as e:      # noqa: BLE001  any failure leaves an UNLOCATED record, never the previous run's class
+        msg = str(e) if isinstance(e, ReclassInputError) else "classifier error: %r" % (e,)
+        out["now"] = {"cong_class": "UNLOCATED", "fix": "none", "cong_total": ni.get("overflow"), "evidence": "reclass refused: %s" % msg}
+        out["error"] = msg
         _write(kit, out, out_path)
-        raise
+        if isinstance(e, ReclassInputError):
+            raise
+        raise ReclassError(msg) from e
     out["inputs"] = used
     out["now"] = {"cong_class": new.get("class"), "fix": new.get("fix"), "cong_total": new.get("total"), "evidence": new.get("evidence"),
                   "shares": new.get("shares") or {}, "over": new.get("over"), "blocked": new.get("blocked")}
@@ -149,10 +185,18 @@ def main(argv):
     a = list(argv)
     opts = {}
     for k in ("--rules", "--out", "--macros"):
-        if k in a:
-            i = a.index(k)
-            opts[k] = a[i + 1]
-            del a[i:i + 2]
+        for i, x in enumerate(a):
+            if x.startswith(k + "="):
+                opts[k] = x.split("=", 1)[1]
+                del a[i]
+                break
+            if x == k:
+                if i + 1 >= len(a) or (a[i + 1].startswith("--") and a[i + 1] != "-"):
+                    print("reclass_next_iteration: %s needs a value\n%s" % (k, __doc__), file=sys.stderr)
+                    return 64
+                opts[k] = a[i + 1]
+                del a[i:i + 2]
+                break
     if len(a) != 1 or a[0].startswith("--"):
         print(__doc__, file=sys.stderr)
         return 64
@@ -161,6 +205,9 @@ def main(argv):
     except ReclassInputError as e:
         print("reclass_next_iteration: %s: %s" % (a[0], e), file=sys.stderr)
         return 2
+    except ReclassError as e:
+        print("reclass_next_iteration: %s: %s" % (a[0], e), file=sys.stderr)
+        return 3
     print(json.dumps(out, indent=1))
     return 0
 

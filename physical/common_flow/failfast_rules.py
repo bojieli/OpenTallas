@@ -971,7 +971,9 @@ def cong_features(work, decision=None, macros_path=None):
                     layers = {}
                 elif m:
                     layers[m[1]] = int(m[4])
-        for p in sorted(glob.glob(os.path.join(lg or "/nonexistent", "5_2_route*.log")), key=os.path.getmtime)[-1:]:
+        # the detailed-route logs of the same run as the stop log (an absolute stop log may sit outside run/logs/asap7/*/base)
+        route_dir = os.path.dirname(stop_log) if stop_log and os.path.isabs(stop_log) else lg
+        for p in sorted(glob.glob(os.path.join(route_dir, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
             done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
             if done_:
                 f["drt0"], f["drt_last"], f["drt_iters"] = done_[0], done_[-1], len(done_)
