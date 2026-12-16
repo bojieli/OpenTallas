@@ -59,6 +59,66 @@ foreach net [$blk getNets] {
     }
   }
 }
+# BAY-PIN 12-15 (KV-PC-STUCK, kv3_pc_v1__cl23f6a148: GRT-0183 "boxed in" on clk_t159, gcell capacity 0 / usage 300): an
+# interior block pin (io.tcl "interior: die spine tap", M7) is an obstacle.  A bay's M1..top obstruction sat right on it and
+# left its gcell no track to leave by.  Every pin shape that does not touch the die edge keeps DIE_BAYS_PIN_CLEAR_UM (default
+# 1.0 um) of free space to every bay; edge pins are unchanged (the bays live in the core).  DIE_BAYS_PIN_CLEAR_UM=0 = old flow.
+# POWER / GROUND terms are skipped: their pin shapes are PG straps, and PG metal above M2 is already an obstacle (above).
+# The listed die rects below (DIE_BAYS_SPOTS die clock spots, DIE_BAYS_EXTRA relay rects) are fixed by the die, so they cannot
+# move: one that overlaps an interior signal pin shape itself (a spot: any layer, its via column crosses them all; a relay:
+# M1 / M2 only, the layers it blocks) is skipped and listed with reason pin:<name>, like a rect on a landing band.
+set ot_pclr 1.0
+set ot_pins {}          ;# {name layer x0 y0 x1 y1}: interior signal pin shapes (unpadded), for the listed die rects
+if {[info exists ::env(DIE_BAYS_PIN_CLEAR_UM)] && [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)] ne ""} {
+  set ot_pclr [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)]
+  if {![string is double -strict $ot_pclr] || $ot_pclr < 0} { error "OT_DIE_BAYS: DIE_BAYS_PIN_CLEAR_UM '$ot_pclr' is not a number >= 0" }
+}
+set ot_npin 0
+# PR #20 review r3 (six signed HEAD kits, 42 of 43 spot-on-pin hits on clk / clk_t* tap pins): the die's clock spot ON the kit's
+# own die spine CLOCK tap pin (clock taps, early core taps, edge clocks: io.tcl "interior: die spine tap") is the die tree's
+# intended landing, so a clock tap pin is never a spot conflict (it stays a bay obstacle).  Tap names come from the kit's io.tcl;
+# a kit without io.tcl falls back to the clock tap names clk / clk_t<N> (source printed).  io.tcl also tags the reset IN pin
+# (arst_n) and the start broadcast IN pin (start_i): a die CLOCK spot on those would short reset / start, so they stay conflicts.
+set ot_tapn {}
+set ot_tap_src "io.tcl"
+set ot_io [file join [file dirname [info script]] io.tcl]
+if {[file exists $ot_io]} {
+  set f [open $ot_io r]
+  while {[gets $f line] >= 0} {
+    if {[string first "interior: die spine tap" $line] < 0} continue
+    if {[regexp {\-pin_name \{?([^\s\}]+)\}?} $line -> n]} { dict set ot_tapn $n 1 }
+  }
+  close $f
+} else {
+  set ot_tap_src "name clk|clk_t<N> (no io.tcl)"
+}
+proc ot_is_tap {n} {
+  upvar #0 ot_tapn t ot_tap_src s
+  if {$n in {arst_n start_i}} { return 0 }
+  if {$s eq "io.tcl"} { return [dict exists $t $n] }
+  return [regexp {^clk(_t[0-9]+)?$} $n]
+}
+set ot_ntap 0
+if {$ot_pclr > 0} {
+  set ot_pc [ot_um $ot_pclr]
+  set ot_da [$blk getDieArea]
+  set ot_dx0 [$ot_da xMin]; set ot_dy0 [$ot_da yMin]; set ot_dx1 [$ot_da xMax]; set ot_dy1 [$ot_da yMax]
+  foreach bt [$blk getBTerms] {
+    if {[$bt getSigType] in {POWER GROUND}} continue
+    foreach bp [$bt getBPins] {
+      foreach bx [$bp getBoxes] {
+        set a [$bx xMin]; set b [$bx yMin]; set c [$bx xMax]; set d [$bx yMax]
+        if {$a <= $ot_dx0 || $b <= $ot_dy0 || $c >= $ot_dx1 || $d >= $ot_dy1} continue
+        ot_add [expr {$a - $ot_pc}] [expr {$b - $ot_pc}] [expr {$c + $ot_pc}] [expr {$d + $ot_pc}]
+        incr ot_npin
+        if {[ot_is_tap [$bt getName]]} { incr ot_ntap; continue }
+        set L [$bx getTechLayer]
+        lappend ot_pins [list [$bt getName] [expr {$L eq "NULL" ? "-" : [$L getName]}] $a $b $c $d]
+      }
+    }
+  }
+}
+puts "OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=$ot_npin clear_um=$ot_pclr die_tap_shapes=$ot_ntap (spot landings, from $ot_tap_src)"
 # the kit's clock landing bands / windows (landing_placement.tcl, placed at global place, after this hook) and its fixed
 # placement seats are obstacles too: a bay inside a ring band stops placement ("OT_CLAND band ... overlaps hard placement
 # blockage", S81 leaves t54__cl501e5681 / t74), and a bay on a landing window or seat takes its sites
@@ -286,7 +346,15 @@ if {[info exists ::env($ot_var)]} {
       lassign $q what ka kb kc kd
       if {$x0 - $ot_halo < $kc && $ka < $x1 + $ot_halo && $y0 < $kd && $kb < $y1} { set why $what; break }
     }
-    if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock"} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
+    if {$why eq {}} {
+      foreach q $ot_pins {
+        lassign $q pn pl ka kb kc kd
+        if {$ot_kind eq "relay" && $pl ni {M1 M2}} continue
+        if {$x0 < $kc && $ka < $x1 && $y0 < $kd && $kb < $y1} { set why pin:$pn; break }
+      }
+    }
+    # a die clock spot on a pin is NOT carried as a die_clock row (the spot count then mismatches) and fails the stage below
+    if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock" && ![string match pin:* $why]} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
     # An abutting fixed tap spanning the relay row supplies its placement halo.
     # Keep the exact relay rectangle and its routing obstructions.
     set left [expr {$x0 - $ot_halo}]
@@ -349,6 +417,15 @@ foreach r $skipped {
   puts $f [format "%s\t%.3f\t%.3f\t%.3f\t%.3f\t%s" $kind [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}] $why]
 }
 close $f
+# PR #20 review: the die drops a via column through every listed die clock spot; one on an interior signal pin would short the
+# pin's metal, and no kit readback sees block pin shapes.  Fail the stage LOUDLY (both tsv files are written first) so the die
+# planner re-sites the spot or the plan moves the pin.
+set ot_spin {}
+foreach r $skipped { lassign $r kind x0 y0 x1 y1 why; if {$kind eq "die_clock" && [string match pin:* $why]} { lappend ot_spin [format "%s %.3f %.3f %.3f %.3f" $why [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}]] } }
+if {[llength $ot_spin]} {
+  puts "OT_DIE_BAYS_SPOT_ON_PIN FAIL [llength $ot_spin] die clock spot(s) on an interior signal pin: [join $ot_spin {; }]"
+  error "OT_DIE_BAYS: [llength $ot_spin] die clock spot(s) on an interior signal pin (die_bays_skipped.tsv reason pin:*): re-site the spot in the die plan or move the pin"
+}
 puts "OT_DIE_BAYS_TAP_HALO clipped=$ot_tap_halos"
 puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"
 # DIE-BAYS-HALO record (kit side): how many bays stand within OT_REF (4.0 um, the COORD margin) of a fixed macro, listed in die_bays_halo.tsv with the gap
