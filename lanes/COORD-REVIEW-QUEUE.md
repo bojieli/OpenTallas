@@ -181741,3 +181741,4 @@ The consequence, found only by running `ot-run --status` after writing a hold: *
 **The lesson, which is the day's shape again:** `df` on the volume I happened to know about is a real measurement of the wrong volume. Before reporting that a host is or is not under disk pressure, enumerate its mounts — `df -x tmpfs -x devtmpfs` — rather than querying the path you already have in your fingers. And `ot-run --status` reads both floors and the admission state together, which no df sweep of mine did.
 - 2026-12-16 07:50 PST FLEET epyc8 disk 07:50 PST: 98% used, 222 GB free
 - 2026-12-16 07:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 07:50 PST FLEET epyc8 scratch2 free 220 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
