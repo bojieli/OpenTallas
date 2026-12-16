@@ -297,3 +297,11 @@
   - The file is now COMPLETE at its final size, 2,816,566,750 B, byte-identical to the source: epyc10 bind artifact of Dec 10 03:28, mtime preserved, hardlinked 23x on epyc10. No step writes it any more; nothing loops.
   - Disk on epyc13 for both moves, all one-time: t29 armA about 17 GB + t8 armA about 18 GB = about 35 GB (279 -> about 244 GB). A second tar (pid 3454288) is the t8 copy.
     - Then sha256 manifests on both sides, then launch. Nothing is paused; no job was involved.
+
+- 2026-12-16 04:55 PST STATE [S81-LEAF-OVF -> COORD] epyc13 moves:
+  - t29 armA_ln2up: copy MATCH (1076 files, manifest 1074a86519d9 on both sides). Launched on epyc13 from CTS (.resume_from=cts, flow_resume plan reuse synth/floorplan/place): admitted as oth-ubuntu-3969923-1797417538. Log io/route_e13.live.log.
+  - t8 NOT MOVED: epyc7 ADMITTED its queued route during the copy (oth-ubuntu-2226172-1797417087, dpkit-ot_s81sl_leaf__t8-2227072, running from CTS).
+    - It is now a live job, so it stays on epyc7 (never stop live jobs).
+    - The epyc13 copy is a mixed snapshot (manifest MISMATCH 1103 vs 1079 files): marked DO_NOT_LAUNCH_STALE_COPY.txt + .no_auto_resume.
+    - ot-delete refuses it while the epyc7 job is live, because the same path is on the fleet live list (guard correct). About 18 GB on epyc13; I remove it via ot-delete when the t8 run ends.
+  - t72 stays on epyc7 (in GRT); t7 on epyc10 (in place / route); t29 armB on epyc10 (routing).
