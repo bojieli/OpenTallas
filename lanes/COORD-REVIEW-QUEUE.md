@@ -166703,3 +166703,4 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
 - Owed: an OUTLINE MISMATCH plan row, the abutting E neighbour, and S/N face offsets.
 - Riders: macro_ride.py v4 with --prev-die 984.96,3335.04. The feedthrough stations ride with their faces.
 - Cut 5 (+1010, 25.92 um on the lattice) can be added for free: the x=26 column above it moves +17.28 in y and t0 h_4 moves -8.64.
+- 2026-12-15 19:52 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=27.40 avg60=29.93; load 90.60
