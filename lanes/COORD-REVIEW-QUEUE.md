@@ -166311,3 +166311,4 @@ Next post: when the pin scans and the first stage-2 rounds report. Units that mo
 - Advisory: ENV-PROVENANCE FAIL. The flow labels it paperwork in stage 1. It appears because the kit was edited after run-item, as in KV-PC's kits.
 - ETA: not measured. The cl23 arm-D took ~3 h synth to GRT; the detail route is many hours.
 - The wave hold on the PC items (kit_wave.json hold_items, KV-PC 12-09) is NOT lifted by me. This is a private kit; the hold owner (KV-PC/KV-LANE) decides on the wave rows.
+- OPS-LANE 19:29 PST trend: epyc10 scratch2 196100 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 120 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
