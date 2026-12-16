@@ -154,12 +154,32 @@ namespace eval ot_dly_site {
         return [expr {$x0 < $u1 && $u0 < $x1 && $y0 < $v1 && $v0 < $y1}]
     }
 
+    # name of the net on an instance's CLK pin, "none" when it has none (for messages only)
+    proc clk_net_name {i} {
+        set pin [$i findITerm CLK]
+        if {$pin eq "NULL" || [$pin getNet] eq "NULL"} { return none }
+        return [[$pin getNet] getName]
+    }
+
     proc check_tap {block i tap} {
         set root [$block findBTerm $tap]
         set pin [$i findITerm CLK]
         if {$root eq "NULL" || $pin eq "NULL" || [$root getNet] eq "NULL" ||
             [$pin getNet] ne [$root getNet]} {
-            die_error "clock tap changed for [$i getName], expected $tap"
+            set want [expr {$root eq "NULL" || [$root getNet] eq "NULL" ? "none" : [[$root getNet] getName]}]
+            die_error "clock tap changed for [$i getName], expected $tap (net $want), found net [clk_net_name $i]"
+        }
+    }
+
+    # DLY-TAP-INVARIANT (12-16, kv3_pv_v6): clock_taps.tcl hangs every hop latch on its LAUNCH station's tap, and each kit re-solves
+    # its own tap grid, so the table's clk_t<N> literal is a stale record (clk_t4 here, clk_t7 in the 12-13 canary for the same rows).
+    # The latch side asserts the invariant the flow enforces: the latch CLK net IS the launch flop's CLK net.
+    proc check_latch_tap {i launch} {
+        set lp [$i findITerm CLK]
+        set sp [$launch findITerm CLK]
+        if {$lp eq "NULL" || $sp eq "NULL" || [$lp getNet] eq "NULL" || [$sp getNet] eq "NULL" ||
+            [$lp getNet] ne [$sp getNet]} {
+            die_error "clock tap changed for [$i getName], expected the tap of its launch [$launch getName] (net [clk_net_name $launch]), found net [clk_net_name $i]"
         }
     }
 
@@ -336,7 +356,7 @@ namespace eval ot_dly_site {
                 if {[$i getLocation] ne [list $x $y] || [$i getPlacementStatus] ni {FIRM LOCKED}} {
                     die_error "reviewed site changed for $name"
                 }
-                check_tap $block $i $tap
+                check_latch_tap $i $launch
                 check_tap $block $launch $tap
                 check_tap $block $capture $dst_tap
             } else {
