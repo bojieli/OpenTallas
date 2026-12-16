@@ -18,6 +18,13 @@ INPUTS = tuple("lanes/" + n for n in (
     "EXCLUDE-LIFT-OK.tsv", "ROUTER-DRC-READ.tsv", "MDRC-WITNESS.tsv", "MARKS-JOBS.tsv", "M10-M11-EXCEPTIONS.tsv", "GATE-UNVERIFIABLE.tsv",
     "DIE-FIT.tsv", "DIEBAY-GATE.tsv", "DIEBAY-READBACK.tsv", "DRC-FRESH.tsv", "COLUMN-DECK.tsv", "COLUMN-DECK-WITHDRAWN.tsv",
     "MDRC-COLUMN-OPENPINS.tsv", "STAGE1-SERIES.tsv", "COUNT-CHANGES.tsv",
+    # PUBLISH-PATH-TRUTH 12-16, found by the REQUIRED/OPTIONAL partition test: the count READS these
+    # three and Gate A now REQUIRES them, but they were outside this list -- so the one guarantee this
+    # module exists to give (committed BEFORE they are read, so a checkout restore cannot drop a hand
+    # edit) did not cover them.  They are tracked in coord git, but committed later and by someone
+    # else, which is precisely the 12-08 flap that created this module.  Committing a clean file is a
+    # no-op: dirty() only ever lists the modified and untracked ones.
+    "EXPORT-HOLD.tsv", "RECORD-PICK-LEGACY.tsv", "TYPE-STATUS.tsv",
     # COORD 12-16 (PUBLISH-PATH-TRUTH): the ledger-row baseline the collapse gate checks against is a
     # recorded INPUT of the count, not scratch.  Two reasons, and the second is the stronger one.
     #   1. durability: an untracked baseline can be dropped by a routine hub sync restore, and the

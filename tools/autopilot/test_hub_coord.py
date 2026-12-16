@@ -779,3 +779,77 @@ def test_the_legacy_bare_int_baseline_is_still_read(tmp_path, monkeypatch):
     hub_coord.record_rows(hub)
     migrated = json.loads((hub / "lanes" / hub_coord.FLOOR_FILE).read_text())
     assert migrated["COUNT-DO-NOT-COUNT.tsv"] == {"max": 1000, "last": 1000}
+
+
+# --------------- Gate A coverage is a TOTAL, TESTED partition (COORD 12-16, reviewer finding 5)
+
+def test_required_and_optional_are_a_total_partition_of_the_count_inputs():
+    """reviewer finding 5: the first draft required 9 of 41 and its comment called that "4 excluded",
+    which hid 32 ledgers including COUNT-OWNER-RETIRED, whose absence inflates the count.  A
+    hand-picked list with a wrong comment is worse than no list, because it reads as a decision.
+
+    Every count input must be classified, so the next one added cannot be silently unclassified."""
+    import count_inputs
+    inputs = {n[len("lanes/"):] for n in count_inputs.INPUTS}
+    required, optional = set(hub_coord.REQUIRED_LEDGERS), set(hub_coord.OPTIONAL_LEDGERS)
+    assert not (required & optional), "classified both ways: %s" % sorted(required & optional)
+    unclassified = inputs - required - optional
+    assert not unclassified, "count inputs in neither REQUIRED nor OPTIONAL: %s" % sorted(unclassified)
+    stray = (required | optional) - inputs
+    assert not stray, "classified but not a count input: %s" % sorted(stray)
+
+
+def test_every_optional_ledger_gives_a_reason():
+    """an unexplained exemption is the silence this lane removes"""
+    for name, why in hub_coord.OPTIONAL_LEDGERS.items():
+        assert why and len(why) > 20, "%s is optional with no real reason: %r" % (name, why)
+
+
+def test_every_published_input_is_required():
+    """THE membership rule, so the list is not my judgement of 41 files: stage1_tally hashes
+    PUBLISH_INPUTS into the header precisely because their content moves the number.  If content moves
+    it, absence moves it.  Adding a name there must arm Gate A automatically."""
+    import stage1_tally
+    published = set(stage1_tally.PUBLISH_INPUTS) - {hub_coord.FLOOR_FILE}
+    missing = published - set(hub_coord.REQUIRED_LEDGERS)
+    assert not missing, "hashed into the published header but absence is tolerated: %s" % sorted(missing)
+
+
+def test_the_credit_removing_tables_are_required():
+    """the second half of the rule: tables read as hold / revoke / retire / dedupe sets, whose absence
+    hands credit back.  Named one by one so a future edit has to argue with each."""
+    for name in ("COUNT-DO-NOT-COUNT.tsv",      # holds
+                 "COUNT-REVOKED.tsv",           # revocations
+                 "COUNT-ALIAS.tsv",             # one design counts once (OWNER 12-01)
+                 "COUNT-OWNER-RETIRED.tsv",     # retired types
+                 "MERGED-DRC.tsv",              # merged-DRC failures
+                 "SIGNED-EXCLUDE.tsv"):         # explicit exclusions
+        assert name in hub_coord.REQUIRED_LEDGERS, "%s can remove credit but is not required" % name
+
+
+@pytest.mark.parametrize("name", sorted(set(hub_coord.REQUIRED_LEDGERS)))
+def test_each_required_ledger_actually_stops_the_run_when_absent(name, tmp_path, monkeypatch):
+    """not a list-membership assertion: delete each one in turn and watch the publish refuse"""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000, skip=(name,))
+    msg = _refused(hub)
+    assert msg and name in msg, "removing %s did not stop the run: %s" % (name, msg)
+
+
+def test_every_shrink_exemption_is_for_a_required_ledger():
+    """an exemption from the shrink rule for a ledger Gate A does not require is meaningless -- it
+    reads as protection while the file could simply be absent.  Exempt means "may be EMPTY", never
+    "may be MISSING": an absent file is not an empty one, which is the sentence this lane turns on."""
+    stray = set(hub_coord.SHRINK_EXEMPT) - set(hub_coord.REQUIRED_LEDGERS)
+    assert not stray, "exempted from the shrink rule but not required to exist: %s" % sorted(stray)
+
+
+@pytest.mark.parametrize("name", sorted(hub_coord.SHRINK_EXEMPT))
+def test_an_exempt_ledger_still_stops_the_run_when_absent(name, tmp_path, monkeypatch):
+    """behaviour, not membership: delete each exempt ledger and watch Gate A still refuse"""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000, skip=(name,))
+    msg = _refused(hub)
+    assert msg and name in msg, "exempt ledger %s was allowed to be MISSING, not just empty" % name

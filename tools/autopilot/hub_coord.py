@@ -74,17 +74,35 @@ SHRINK_EXEMPT = {
     "TYPE-STATUS.tsv": "lists the types NOT YET signed off, so it empties as the programme succeeds -- "
                        "a floor here would refuse the publish exactly when we win",
     "EXPORT-HOLD.tsv": "export holds are lifted in bulk and zero is the goal, not a defect",
+    "OLD-STACK.tsv": "lists the units that still OWE a reroute off M10+, so it empties as the reroutes "
+                      "land -- the same win-shaped shrink as TYPE-STATUS, and stage1_tally already "
+                      "reports a 'not listed yet' state for it",
 }
 
-# Ledgers without which the published count is WRONG, not merely incomplete: every one of them can
-# only ever remove credit (holds, revocations, exclusions, obligations) or decide which record a unit
-# is counted from.  Absent, the count comes out larger and cleaner than the truth.  Deliberately NOT
-# the whole of count_inputs.INPUTS: PWR-PRECHECK.tsv, S81-DRC-SWEEP-RESULTS.tsv,
-# S81-SIGNED-DB-GONE-30.tsv and DIE-KEEPOUT-VIOLATED.tsv are genuinely absent on the live hub and are
-# correctly treated as empty there.
+# Ledgers without which the published count is WRONG, not merely incomplete.
+#
+# PUBLISH-PATH-TRUTH 12-16 (reviewer finding 5).  The first draft required 9 of the 41 count inputs and
+# its comment described that as "4 excluded", which is simply false and hid the other 32 -- including
+# COUNT-OWNER-RETIRED.tsv, whose absence inflates the count.  A hand-picked list with a wrong comment
+# is worse than no list, because it reads as a considered decision.
+#
+# The membership rule is now AUTHORED ELSEWHERE, not by my judgement of 41 files:
+#   * every name in stage1_tally.PUBLISH_INPUTS is required.  That set already exists, and it exists
+#     precisely because its contents determine the published number -- stage1_tally hashes them into
+#     the header.  If a file's content changes the number, its ABSENCE changes the number.  A test
+#     enforces PUBLISH_INPUTS subset REQUIRED, so adding one there arms Gate A automatically.
+#   * plus the tables that remove credit outright, read as hold / revoke / retire / dedupe sets:
+#     COUNT-DO-NOT-COUNT, COUNT-REVOKED, COUNT-ALIAS (one design counts once), COUNT-OWNER-RETIRED,
+#     MERGED-DRC (holds the databases whose merged DRC failed).
+#   * plus TYPE-STATUS, which decides the owner/stage of everything not counted.
+# Everything else is OPTIONAL_LEDGERS, each with its reason, and the two sets are a TOTAL partition of
+# count_inputs.INPUTS -- tested -- so a new count input cannot be silently unclassified again.
 REQUIRED_LEDGERS = (
     "COUNT-DO-NOT-COUNT.tsv",      # the hold list -- the file this whole lane exists for
     "COUNT-REVOKED.tsv",
+    "COUNT-ALIAS.tsv",             # one design counts once (OWNER 12-01); absent, aliases count twice
+    "COUNT-OWNER-RETIRED.tsv",     # reviewer finding 5: absent, retired types are counted again
+    "MERGED-DRC.tsv",              # absent, every merged-DRC failure stops being held
     "SIGNED-EXCLUDE.tsv",
     "DIE-BOUND.tsv",
     "DB-OUTLINE.tsv",
@@ -92,7 +110,50 @@ REQUIRED_LEDGERS = (
     "RECORD-PICK-LEGACY.tsv",
     "EXPORT-HOLD.tsv",
     "TYPE-STATUS.tsv",
+    "SLOT-OUTLINES.tsv",           # the four below are in PUBLISH_INPUTS: their content is hashed into
+    "LEC-UNIT.tsv",                # the published header because it moves the number, so their absence
+    "PCCLK-CHECK.tsv",             # moves it too
+    "COLREPAIR-PROVEN.tsv",
+    # found by the partition test below, not by me reading the list: net_line() subtracts old-stack
+    # records from "stage 1 that stands" and swallows OSError, so an absent file inflates the net line
+    "OLD-STACK.tsv",
 )
+
+# Count inputs that are NOT required, each with the reason it cannot inflate the count.  Three kinds:
+# outputs that the count writes rather than reads; a table genuinely absent on the live hub; and
+# evidence or waiver tables whose absence makes the count STRICTER (a unit without its evidence is not
+# counted, and a waiver that is missing is simply not applied) -- failing safe in the deflating
+# direction, which is the direction we can live with.
+OPTIONAL_LEDGERS = {
+    "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+    "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
+    FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",
+    "PWR-PRECHECK.tsv": "genuinely absent on the live hub and correctly treated as empty there",
+    "SHORT-SCAN.tsv": "evidence: absent, a database has no short-scan evidence and is NOT counted",
+    "SIGNED-VERIFIED.tsv": "evidence: absent, a signed flag has no verification and counts as unverified",
+    "LEC-EVIDENCE.tsv": "evidence: absent, a unit has no LEC evidence rather than a passing one",
+    "COUNT-LEC-AUDIT.tsv": "an audit report, read for marks only",
+    "RECORD-DB.tsv": "evidence: maps records to databases; absent, the record has no database and is marked",
+    "DRC-FRESH.tsv": "evidence of a fresh drc_truth; absent, DRC is unknown rather than proven",
+    "ROUTER-DRC-READ.tsv": "evidence: absent, router DRC is unread rather than clean",
+    "STAGE2-TIMING.tsv": "stage-2 receipts; absent, timing is not credited",
+    "DIE-FIT.tsv": "a fit report, read for marks only",
+    "DIEBAY-GATE.tsv": "a pre-check report, read for marks only",
+    "DIEBAY-READBACK.tsv": "evidence: absent, a unit carries the no-readback mark rather than losing it",
+    "SLOT-CHECK.tsv": "a slot report, read for marks only",
+    "SLOT-CLEARED.tsv": "a waiver: absent, the slot mark stays rather than being cleared",
+    "OUTLINE-AGREED.tsv": "a waiver: absent, the outline is not agreed rather than agreed",
+    "DIE-KEEPOUT-EXTRA.tsv": "extra keepouts: absent, fewer keepouts are enforced, not more credit",
+    "COLUMN-DECK.tsv": "a deck result, read for marks only",
+    "COLUMN-DECK-WITHDRAWN.tsv": "a withdrawal list: absent, nothing is withdrawn from the deck marks",
+    "MDRC-WITNESS.tsv": "a witness waiver: absent, the merged-DRC mark stays",
+    "MDRC-COLUMN-OPENPINS.tsv": "an open-pin report, read for marks only",
+    "MARKS-JOBS.tsv": "the marks-progress job list, read for the progress table only",
+    "M10-M11-EXCEPTIONS.tsv": "an exception list: absent, no M10/M11 exception is granted",
+    "GATE-UNVERIFIABLE.tsv": "an unverifiable-gate list, read for marks only",
+    "EXCLUDE-LIFT-OK.tsv": "a lift approval: absent, an exclude is NOT lifted",
+    "LEC-OVERRIDE.tsv": "an override: absent, no LEC result is overridden",
+}
 
 
 class CoordError(RuntimeError):
