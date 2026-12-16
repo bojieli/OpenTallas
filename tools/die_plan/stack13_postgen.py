@@ -113,16 +113,53 @@ def checks(kit, asked_max, layer_budget=None, runner=None):
     out["m9_reservation"] = res
     if res.get("verdict") == "NA" and _n(asked_max) < 8:
         pass                                             # an M7-max stack13 kit routes no M8+: nothing for the die pads to keep out of
+    elif res.get("verdict") == "FAIL" and res.get("evidence_missing"):
+        # LOG-OR-GEOMETRY 12-15 (as kit_preflight.layer_reservation): only the floorplan log is missing (a kit resumed on another kit's
+        # floorplan); the export judges the keepouts from the routed database, so this is a note, not a refusal
+        out["m9_reservation_note"] = res.get("reason")
     elif res.get("verdict") != "PASS":
         bad.append(f"m9_reservation_check {res.get('verdict')}: {res.get('reason') or res}")
     if runner:
+        # a WARNING, not a refusal (COORD 12-16 scan: 63 existing stack13 kits' run_kit.sh lack the step and 194 have no run_kit.sh beside
+        # the kit); the wave's flow refresh installs the step from rt/current for every rt-tools kit
         try:
             if FIXLEF not in Path(runner).read_text(errors="replace"):
-                bad.append(f"the run script {runner} has no '{FIXLEF}' step: the block abstract would keep its M8+ OBS over the die pads "
-                           "(refresh run_kit.sh from rt/current)")
+                out["runner_warning"] = (f"the run script {runner} has no '{FIXLEF}' step: the block abstract keeps its M8+ OBS over the die "
+                                         "pads unless run_kit.sh is refreshed from rt/current")
         except OSError as exc:
-            bad.append(f"run script {runner} unreadable ({exc})")
+            out["runner_warning"] = f"run script {runner} unreadable ({exc})"
     return bad, out
+
+
+def check_only(kit, plan=None, layer_budget=None, runner=None):
+    """--check-only (COORD 12-16, the resume auto-receipt): a kit that already carries stack13_kit.json and no receipt (made before this tool,
+    e.g. by a generator that applied stack13 itself) is CHECKED, never patched, never restored: PRESENT or FAIL, written to the receipt.
+    A leftover backup dir or no record is FAIL.  The plan is read only for layer_budget.require_signal_m9; an unreadable plan leaves the
+    OT_CONS_SIGNAL_MAX finding advisory (noted)."""
+    kit = Path(kit)
+    if not (kit / "config.mk").is_file():
+        return _write(kit, dict(verdict="FAIL", reason=f"no kit at {kit} (config.mk missing)"))
+    if (kit / BACKUP).exists():
+        return _write(kit, dict(verdict="FAIL", reason=f"{BACKUP} left by an interrupted post-gen step (check-only never restores)"))
+    if not (kit / "stack13_kit.json").is_file():
+        return _write(kit, dict(verdict="FAIL", reason="no stack13_kit.json (check-only never patches)"))
+    note = None
+    if layer_budget is None:
+        try:
+            layer_budget = getattr(_load_plan(plan), "layer_budget", None) or {} if plan else {}
+            note = None if plan else "no plan given: require_signal_m9 unknown, OT_CONS_SIGNAL_MAX advisory"
+        except Exception as exc:
+            layer_budget, note = {}, f"plan unreadable ({type(exc).__name__}): require_signal_m9 unknown, OT_CONS_SIGNAL_MAX advisory"
+    try:
+        rec = json.loads((kit / "stack13_kit.json").read_text())
+        bad, out = checks(kit, rec.get("max_routing_layer") or "M9", layer_budget, runner)
+    except Exception as exc:
+        return _write(kit, dict(verdict="FAIL", reason=f"checks could not run: {type(exc).__name__}: {exc}"))
+    if note:
+        out["plan_note"] = note
+    if bad:
+        return _write(kit, dict(out, verdict="FAIL", reason="stack13 kit fails (check-only): " + "; ".join(bad)))
+    return _write(kit, dict(out, verdict="PRESENT", reason="stack13 kit checked after the fact (check-only receipt); checks pass"))
 
 
 def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None, runner=None, plan_opt_in=False):
@@ -192,9 +229,12 @@ def main(argv=None):
     ap.add_argument("--max-layer", default="M9")
     ap.add_argument("--runner")
     ap.add_argument("--plan-opt-in", action="store_true")
+    ap.add_argument("--check-only", action="store_true", help="a kit with stack13_kit.json: check and write the receipt, never patch")
     a = ap.parse_args(argv)
-    r = ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in)
-    keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory")
+    r = (check_only(a.kit, a.plan, runner=a.runner) if a.check_only
+         else ensure(a.kit, a.plan, a.tn, a.max_layer, runner=a.runner, plan_opt_in=a.plan_opt_in))
+    keys = ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads", "m9_cap_advisory", "runner_warning", "m9_reservation_note",
+            "plan_note")
     print(f"STACK13_POSTGEN {r['verdict']} {a.kit}: {r['reason']}"
           + ("  " + json.dumps({k: r[k] for k in keys if k in r}) if r["verdict"] in ("PATCHED", "PRESENT") else ""), flush=True)
     return 3 if r["verdict"] == "FAIL" else 0

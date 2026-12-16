@@ -2030,6 +2030,16 @@ def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 
 
+def stack13_receipt_cmd(root, kit, plan=None, runner=None):
+    """COORD 12-16 auto-receipt: rt ROOT's stack13_postgen.py --check-only on a resumed kit that has stack13_kit.json, no receipt and no backup
+    (298 such kits exist: every stack13 kit made before STACK13-POSTGEN).  Checks only, writes PRESENT or FAIL; no tool on the host = FAIL."""
+    q = shlex.quote
+    tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
+    miss = f"STACK13_POSTGEN FAIL {kit}: no {STACK13_POSTGEN_TOOL} under {root} on this host: the resumed kit's receipt cannot be written"
+    extra = (f" --plan {q(str(plan))}" if plan else "") + (f" --runner {q(str(runner))}" if runner else "")
+    return f"if [ -f {q(tool)} ]; then python3 -I {q(tool)} {q(str(kit))} --check-only{extra}; else echo {q(miss)}; exit 3; fi"
+
+
 def stack13_resume_cmd(kit, plan=None, receipt=True):
     """shell for a resumed kit.  STACK13_RESUME_OK only for a VALID stack13 kit: stack13_kit.json, AND (receipt=True) the post-gen receipt
     stack13_postgen.json with verdict PRESENT or PATCHED, AND no .stack13_postgen_backup (COORD review of #40: a gen-applied kit that FAILED
@@ -2044,8 +2054,9 @@ def stack13_resume_cmd(kit, plan=None, receipt=True):
     if receipt:
         rcp, bak = shlex.quote(kd + "/stack13_postgen.json"), shlex.quote(kd + "/.stack13_postgen_backup")
         valid = (f"if [ -e {bak} ]; then echo STACK13_RESUME_INVALID backup dir left by an interrupted post-gen step; exit 3; fi; "
+                 f"if [ ! -f {rcp} ]; then echo STACK13_RESUME_NORECEIPT; exit 0; fi; "
                  f"if ! grep -qE '\"verdict\": \"(PRESENT|PATCHED)\"' {rcp} 2>/dev/null; then "
-                 f"echo STACK13_RESUME_INVALID no stack13_postgen.json with verdict PRESENT or PATCHED; exit 3; fi; ")
+                 f"echo STACK13_RESUME_INVALID stack13_postgen.json verdict is not PRESENT or PATCHED; exit 3; fi; ")
     else:
         valid = ""
     head = f"if test -f {k}; then {valid}echo STACK13_RESUME_OK; exit 0; fi; "
@@ -13662,6 +13673,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl)), idempotent=True) if K_.startswith("/")
                      else (3, "no kit path"))
         _why = "OT_GEN_STACK13=1" if _s13mode == "env" else "plan stack_layers = 13"
+        if "STACK13_RESUME_NORECEIPT" in (_txt or ""):
+            # COORD 12-16: a stack13 kit made before STACK13-POSTGEN has no receipt: check it now (never patched) and go on unless it FAILs
+            _rpl = str(res.get("stack13_plan") or sp.get("plan") or "")
+            _rpl = _rpl if not _rpl or _rpl.startswith("/") else os.path.join(str(sp.get("src") or ""), _rpl)
+            _arc, _atxt = run("stack13_receipt", remote_argv(kh_, hub, stack13_receipt_cmd(flow_refresh_root(sp, None)[0], K_, _rpl or None,
+                                                                                            str(Path(K_).parent / "run_kit.sh"))), idempotent=True)
+            _aok, _aline = stack13_postgen_verdict(_arc, _atxt)
+            print(f"KW_{_aline}", flush=True)
+            res["stack13_postgen"] = _aline[:400]
+            if not _aok:
+                return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): the resumed kit {res.get('kit')} carries stack13_kit.json but its "
+                            f"after-the-fact stack13 check failed: {_aline}", res.get("kit") or "")
+            _txt = "STACK13_RESUME_OK (auto-receipt)"
         if "STACK13_RESUME_INVALID" in (_txt or ""):
             _inv = (re.findall(r"STACK13_RESUME_INVALID[^\n]*", _txt) or [""])[-1]
             return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): the resumed kit {res.get('kit')} carries stack13_kit.json but is not a valid "

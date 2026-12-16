@@ -150,12 +150,16 @@ def test_cons_signal_max_fails_only_where_the_plan_requires_signal_m9(tmp_path):
     assert ok and "PATCHED" in line and "m9_cap_advisory" in line, line
 
 
-def test_runner_without_the_fixlef_step_is_refused_and_restored(tmp_path):
+def test_runner_without_the_fixlef_step_is_a_warning(tmp_path):
     k = m8_kit(tmp_path)
-    before = snap(k)
     ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), run_sh=runner(tmp_path, fixlef=False))
-    assert not ok and "stack13.py fixlef" in line, line
-    assert restored(k, before)
+    assert ok and "PATCHED" in line and "runner_warning" in line and "stack13.py fixlef" in line, line
+    assert "stack13.py fixlef" in json.loads((k / "stack13_postgen.json").read_text())["runner_warning"]
+
+
+def cons_fail(k):
+    """make the patched kit fail a check: OT_CONS_SIGNAL_MAX M8 under a plan that requires signal M9"""
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export OT_CONS_SIGNAL_MAX = M8\n")
 
 
 def test_reservation_check_failure_is_refused_and_restored(tmp_path, monkeypatch):
@@ -199,7 +203,10 @@ def test_a_dead_run_backup_is_restored_before_anything_else(tmp_path):
         (k / ".stack13_postgen_backup" / n).write_bytes((k / n).read_bytes())
     (k / "pdn.tcl").write_text("half patched\n")
     (k / "m8_grant.json").rename(k / "m8_grant.json.pre_stack14")
-    ok, line = step(SP_ON, k, plan(tmp_path), r, run_sh=runner(tmp_path, fixlef=False))       # this run fails a check
+    cons_fail(k)
+    (k / ".stack13_postgen_backup" / "config.mk").write_bytes((k / "config.mk").read_bytes())
+    before["config.mk"] = (k / "config.mk").read_bytes()
+    ok, line = step(SP_ON, k, plan(tmp_path, require_signal_m9=True), r)       # this run fails a check
     assert not ok and "kit restored" in line, line
     assert restored(k, before)
 
@@ -277,8 +284,9 @@ def test_a_failed_patch_restores_files_the_patch_renames_over(tmp_path):
     k = m8_kit(tmp_path)
     (k / "m8_grant.json").rename(k / "m8_grant.json.pre_stack14")       # an earlier stack14 kit: the grant was moved aside already
     (k / "stack14_kit.json").write_text('{"v": 14}')
+    cons_fail(k)
     before = snap(k)
-    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), run_sh=runner(tmp_path, fixlef=False))
+    ok, line = step(SP_ON, k, plan(tmp_path, require_signal_m9=True), rt(tmp_path))
     assert not ok and "kit restored" in line, line
     assert restored(k, before)
 
@@ -353,7 +361,7 @@ def test_a_resume_needs_a_passing_receipt_not_just_the_record(tmp_path):
     r = rt(tmp_path)
     k = _gen_applied(tmp_path, r)                                          # the generator applied stack13: stack13_kit.json present
     rc, txt = _resume(k)
-    assert rc == 3 and "STACK13_RESUME_INVALID" in txt and "verdict PRESENT or PATCHED" in txt     # no post-gen receipt at all
+    assert rc == 0 and "STACK13_RESUME_NORECEIPT" in txt                 # no receipt: run-item writes one (auto-receipt), see below
     (k / "config.mk").write_text((k / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M8"))
     ok, line = step(SP_ON, k, plan(tmp_path), r)                          # (a) the post-gen checks FAIL; the record stays
     assert not ok and (k / "stack13_kit.json").is_file()
@@ -373,9 +381,9 @@ def test_a_resume_of_a_run_killed_between_the_record_and_the_checks_is_refused(t
     rc, txt = _resume(k)
     assert rc == 3 and "STACK13_RESUME_INVALID backup dir" in txt
     (k / ".stack13_postgen_backup").rmdir()
-    (k / "stack13_postgen.json").unlink()                                  # (b') killed before any receipt was written
+    (k / "stack13_postgen.json").unlink()                                  # no receipt, no backup: the auto-receipt path
     rc, txt = _resume(k)
-    assert rc == 3 and "STACK13_RESUME_INVALID" in txt
+    assert rc == 0 and "STACK13_RESUME_NORECEIPT" in txt
 
 
 def test_a_present_receipt_resumes_and_a_core_kit_needs_only_the_record(tmp_path):
@@ -396,3 +404,57 @@ def test_run_item_refuses_an_invalid_resumed_kit():
     blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
     assert blk.index('if "STACK13_RESUME_INVALID" in (_txt or ""):') < blk.index('if "STACK13_RESUME_MISSING" in (_txt or ""):')
     assert "stack13_resume_cmd(kit, receipt=False)" in src
+
+
+def _receipt(r, k, p=None, run_sh=None):
+    return KW.stack13_postgen_verdict(*bash([])(KW.stack13_receipt_cmd(str(r), str(k), p, run_sh)))
+
+
+def test_auto_receipt_checks_an_old_stack13_kit_and_never_patches(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)                                          # a stack13 kit made before STACK13-POSTGEN: no receipt
+    before = snap(k)
+    ok, line = _receipt(r, k, str(plan(tmp_path)), runner(tmp_path, fixlef=False))
+    assert ok and line.startswith("STACK13_POSTGEN PRESENT") and "check-only" in line and "runner_warning" in line, line
+    after = snap(k)
+    rec = json.loads(after.pop("stack13_postgen.json"))
+    assert after == before and rec["verdict"] == "PRESENT"               # only the receipt was written
+    assert _resume(k) == (0, "STACK13_RESUME_OK\n")                      # the next resume needs no check
+
+
+def test_auto_receipt_refuses_a_failing_kit_and_never_touches_an_m8_kit(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M8"))
+    ok, line = _receipt(r, k)                                              # no plan: still checked
+    assert not ok and "is not the stack13 record's M9" in line, line
+    assert json.loads((k / "stack13_postgen.json").read_text())["verdict"] == "FAIL"
+    assert _resume(k)[0] == 3                                              # a FAIL receipt keeps refusing
+    m8 = m8_kit(tmp_path / "m8")
+    before = snap(m8)
+    ok, line = _receipt(r, m8, str(plan(tmp_path)))
+    assert not ok and "never patches" in line
+    after = snap(m8)
+    after.pop("stack13_postgen.json")
+    assert after == before
+    b = _gen_applied(tmp_path / "bk", r)
+    (b / ".stack13_postgen_backup").mkdir()
+    ok, line = _receipt(r, b)
+    assert not ok and "never restores" in line and (b / ".stack13_postgen_backup").is_dir()
+
+
+def test_auto_receipt_with_an_unreadable_plan_is_checked_with_cons_advisory(tmp_path):
+    r = rt(tmp_path)
+    k = _gen_applied(tmp_path, r)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export OT_CONS_SIGNAL_MAX = M8\n")
+    ok, line = _receipt(r, k, str(tmp_path / "pruned_plan.json"))
+    assert ok and "PRESENT" in line and "plan_note" in line, line
+
+
+def test_run_item_auto_receipt_on_resume():
+    src = Path(KW.__file__).read_text()
+    res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
+    blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
+    i = blk.index('if "STACK13_RESUME_NORECEIPT" in (_txt or ""):')
+    assert i < blk.index('if "STACK13_RESUME_INVALID" in (_txt or ""):') < blk.index('if "STACK13_RESUME_MISSING" in (_txt or ""):')
+    assert "stack13_receipt_cmd(flow_refresh_root(sp, None)[0], K_" in blk and "if not _aok:" in blk
