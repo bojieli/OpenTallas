@@ -182,3 +182,31 @@ def summarise(plans, host_names=None, exists=None):
         n_verifiable_somewhere=len(verifiable),
         n_lost=sum(1 for e in plans.values() if isinstance(e, dict) and e.get("lost")),
     )
+
+
+# Minimum live entries for this gate to be examining anything at all. Named, not inlined, so a test can state the
+# threshold it expects and so there is one place to change it.
+MIN_VERIFIABLE = 1
+
+
+def vacuous_errors(s):
+    """Why this gate would report success having examined nothing. Empty list means the run was not vacuous.
+
+    The gate asserts on this and so do its tests, deliberately: a test that re-derived the condition from
+    summarise()'s counters would pass unchanged while the gate's own threshold was broken, which is the very defect
+    COORD-RULE-VACUOUS-CHECK-1216 is about. Calling the same predicate means mutating a bound here turns the suite red.
+    """
+    errs = []
+    live = s["n_entries"] - s["n_lost"]
+    if s["n_verifiable_somewhere"] != live:
+        errs.append(
+            f"{live - s['n_verifiable_somewhere']} of {live} live entries name no host, so no host can ever verify "
+            f"them and they skip everywhere -- exactly how all four pointers went stale")
+    # An all-lost file satisfies the check above as 0 == 0, so it needs its own: every plan of record gone is a fleet
+    # problem to escalate, not a green gate.
+    if s["n_verifiable_somewhere"] < MIN_VERIFIABLE:
+        errs.append(
+            f"all {s['n_entries']} entries are marked lost, so there is no plan of record left for any host to verify "
+            f"and this gate would pass having examined nothing; a die whose plan is lost needs its plan of record "
+            f"re-established")
+    return errs

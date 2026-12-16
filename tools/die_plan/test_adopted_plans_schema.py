@@ -60,15 +60,9 @@ def test_gate_is_not_vacuous(request):
     assert s["record_errors"] == {}, f"malformed entries: {s['record_errors']}"
     assert s["n_failed"] == 0, "entries whose plan is missing where the record says it should be: " + "; ".join(
         m for v, m in s["verdicts"].values() if v == AP.FAIL)
-    live = s["n_entries"] - s["n_lost"]
-    assert s["n_verifiable_somewhere"] == live, (
-        f"{live - s['n_verifiable_somewhere']} of {live} live entries name no host, so no host can ever verify them "
-        f"and they skip everywhere -- exactly how all four pointers went stale")
-    # The two assertions above are both satisfied by an all-lost file: live would be 0, 0 == 0 passes, and the gate
-    # would report success having examined nothing -- the very shape it exists to reject. Require a live entry.
-    assert s["n_verifiable_somewhere"] >= 1, (
-        f"all {s['n_entries']} entries are marked lost, so there is no plan of record left for any host to verify and "
-        f"this gate would pass having examined nothing; a die whose plan is lost needs its plan of record re-established")
+    # AP.vacuous_errors is the single predicate for "this run examined nothing"; the tests call it too, so its
+    # thresholds are mutation-tested rather than restated here where a copy could drift from the gate.
+    assert AP.vacuous_errors(s) == [], "; ".join(AP.vacuous_errors(s))
     line = (f"adopted_plans: {s['n_entries']} entries ({s['n_lost']} lost), {s['n_here']} readable on this host, "
             f"{s['n_skipped']} on other hosts, {s['n_verifiable_somewhere']} verifiable somewhere")
     # Report the size on a PASSING run too. A bare print is captured and swallowed on green, which is the same defect

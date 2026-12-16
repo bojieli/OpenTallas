@@ -104,17 +104,42 @@ def test_summary_counts_are_the_size_of_what_was_examined():
     assert s["record_errors"] == {}
 
 
-def test_an_all_lost_file_is_vacuous_and_must_not_pass():
-    """Every entry lost => live == 0, so `n_verifiable_somewhere == live` is satisfied by 0 == 0 and the gate would
-    report success having examined nothing. That is the shape this gate exists to reject, so it is asserted against
-    separately: a file in this state means no die has a plan of record left, which is a fleet problem, not a pass."""
+def _all_lost_summary():
     lost = {d: dict(path=f"/srv/gone/{d}.json", hosts=[], lost=True, sha256_prefix="c9ac33ae")
             for d in ("s81", "qwen_compute", "qwen_kvsys", "s81_head", "hbm")}
-    s = AP.summarise(lost, host_names={"epyc8"}, exists={d: False for d in lost})
+    return AP.summarise(lost, host_names={"epyc8"}, exists={d: False for d in lost})
+
+
+def test_an_all_lost_file_is_vacuous_and_must_not_pass():
+    """Every entry lost => live == 0, so the `n_verifiable_somewhere == live` leg is satisfied by 0 == 0 and the gate
+    would report success having examined nothing -- the shape it exists to reject.
+
+    This calls AP.vacuous_errors, the predicate the GATE asserts on, not a re-derivation of it from the counters:
+    an earlier version of this test asserted the arithmetic instead, and the reviewer showed that relaxing the gate's
+    own threshold to >= 0 left the suite green, so it guarded nothing. See test_the_threshold_is_load_bearing."""
+    s = _all_lost_summary()
     assert s["record_errors"] == {}, "each entry is individually well-formed; the file as a whole is what is wrong"
-    assert s["n_entries"] - s["n_lost"] == 0 and s["n_verifiable_somewhere"] == 0
-    assert s["n_verifiable_somewhere"] == s["n_entries"] - s["n_lost"], "the old pair of assertions is satisfied"
-    assert not s["n_verifiable_somewhere"] >= 1, "and the added assertion is what catches it"
+    assert (s["n_entries"], s["n_lost"], s["n_verifiable_somewhere"]) == (5, 5, 0)
+    errs = AP.vacuous_errors(s)
+    assert errs, "an all-lost file must be rejected as vacuous"
+    assert any("no plan of record left" in e for e in errs), errs
+
+
+def test_the_threshold_is_load_bearing():
+    """Mutation test for the guard itself: with MIN_VERIFIABLE dropped to 0 the all-lost file must stop being
+    rejected. If this passes while test_an_all_lost_file_is_vacuous_and_must_not_pass also passes, the threshold is
+    doing real work; if the gate's bound is ever relaxed in place, that test goes red instead of silently passing."""
+    s = _all_lost_summary()
+    assert AP.vacuous_errors(s), "sanity: rejected at the shipped threshold"
+    saved = AP.MIN_VERIFIABLE
+    try:
+        AP.MIN_VERIFIABLE = 0
+        assert AP.vacuous_errors(s) == [], (
+            "lowering the threshold did not change the verdict, so the assertion in the gate is inert and a broken "
+            "gate would still test green -- the defect this whole PR is about")
+    finally:
+        AP.MIN_VERIFIABLE = saved
+    assert AP.MIN_VERIFIABLE == 1 and AP.vacuous_errors(s), "threshold restored"
 
 
 def _write_plan(p, obj):
