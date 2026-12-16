@@ -378,3 +378,45 @@ constraint sits on the other, and it will show a real improvement on the axis it
 false-veto worry was real — a strict "fill must rise" gate would have cancelled it before it ran, since +25.92 um of core area
 lowers fill by construction on a type at 0.999 % movable utilisation. Gate on fill **>= 0.95x that type's own baseline**;
 cross-type absolute thresholds do not transfer.
+
+### Third shape of the input-completeness defect — and the first where the remedy would have made it worse
+
+**S81-LEAF-OVF, 2026-12-16. Measured on COORD's order before enabling anything.**
+
+`geom_check.sh` has an opt-in stop, `OT_PLACED_REACH_STOP=1`, which fails a **route**-goal kit when the placed scan shows
+bits over the one-cycle reach. It would have stopped t8's route at place instead of after a three-hour GRT. Before enabling it
+anywhere, the fleet was measured: **325 `placed_scan.json` dumps from the last 7 days, 104 distinct units.**
+
+| | units |
+|---|---|
+| `bits_over_cycle` > 0 — the gate **would stop** | **86** |
+| `bits_over_cycle` = 0 — would pass | 18 |
+
+**83 % of every unit that has a placed scan has bits over one cycle**, across all four die families (`svc_hi_..._pvso_entry__t1`
+21,061 bits; `svc_hi_..._rs__t2_att` 14,250; `kv3_pv_v2ne` 11,719 over 8,993 groups; `kv3_hub_Wi` 8,007; `ot_s81sl_leaf__t43`
+6,337). So the reach problem is **fleet-wide, not a leaf-family quirk**, and t8's 998 bits sit *below the median of the failing
+set* — t8 is typical, not an outlier. **Ruling: per-arm only, never a shared recipe or a global default.**
+
+**The reason a well-intentioned gate would do harm:** its precondition is `[ -s "$OUT/placed_scan.json" ]`. Of the seven live
+route goals at the time of measurement, **four had no `placed_scan.json` at all** — so enabling the gate would have **gated the
+measured units and waved through the unmeasured ones**, which is close to backwards as a safety property.
+
+> **A UNIT WITH NO SCAN IS INDISTINGUISHABLE FROM A CLEAN ONE.**
+
+That is the same input-completeness hole as the undeclared plan pairs, one layer down. The series now has three shapes, and they
+are worth distinguishing because the remedies differ:
+
+1. **The check reads its input wrongly** — e.g. a classifier judging on zero macros, or a stop log renamed so the layer table is
+   never read. Fix the reader.
+2. **The input does not declare the thing** — G0 and R-REACH both pass on t8 while its placement violates reach on 83 groups,
+   because `reach_rules` reads `reach_pairs` off the *type* and the plan never declared those pairs. Nobody ignored a warning;
+   there was no warning. Fix the declaration.
+3. **The input is absent and absence reads as pass** — the gate above. Here adding the gate *increases* the asymmetry, because
+   it binds only where measurement already happened. **Close the no-scan population first, then gate.**
+
+**When the flag is used anywhere, state the precondition beside it**, so nobody reads a pass as a measurement.
+
+Separating tonight's exposure from the standing one is what made it decidable: **zero running routes affected** (all seven were
+already past place, and the gate fires at the post-place scan), **two that would have been caught** (`ot_s81sl_leaf__t7` 4,205
+bits, `ot_s81sl_leaf__t29` 506), and the gate biting only on future launches. A number that conflated those reads as either
+trivial or catastrophic depending on which half you look at.

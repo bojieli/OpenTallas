@@ -1096,6 +1096,36 @@ could have been written by the thing under test — an mtime, a run id, a sha, a
 new case. The weakening was invisible in the diff of my own intent: "also look at the tmp log" is a strictly
 larger search, and strictly larger searches feel safer.
 
+### STAGE-CAP: a zero-byte stage ODB is DESIGNED, not damage — but a name-based check still misreads it
+
+Recorded because another lane was about to file the zero-byte files as evidence of interrupted runs, and
+because the hazard that survives is real.
+
+`run_kit.sh` lines 55-59 (STAGE-CAP, COORD 11-17, FLEET-OPS-R): *"Keeps 1_synth, the step boundaries
+(**2_floorplan 3_place 4_cts 5_1_grt = diagnosis anchors**) and the latest final; **drops the other
+intermediates once the successor stage is written** (stage_odb_cap.py)."* It runs as a background watcher on
+every kit; `OT_KEEP_STAGE_ODBS=1` or `K/.keep_stage_odbs` opts out, and `stage_odb_cap.log` dates each drop.
+
+Two measurements of mine, which show both states of the same mechanism:
+- **t15 arm (mid-life):** every non-boundary intermediate at **0 bytes** beside full-sized anchors —
+  `3_5_place_dp.odb` 0 b against `3_place.odb` **320,486,967 b** — on a kit whose placement was real enough to
+  produce a complete AUTO-GEOM verdict.
+- **my t1 kit (further along):** the intermediates are **gone entirely**; only `1_synth.odb`, `2_floorplan.odb`,
+  `3_place.odb`, `4_cts.odb` remain.
+
+**Zero-byte is the transient state, absent is the settled one, and both are the cap.**
+
+**The hazard that survives, and it bit a real sweep:** a check that identifies a checkpoint **by name** reads a
+zero-byte `3_5_place_dp.odb` as a present placement. That lane's sweep searched `3_5_place_dp.odb` *first* and
+only fell back to `3_*place*.odb` — so wherever the intermediate still existed at zero bytes it handed the
+geometry checker an **empty file** and recorded the kit as unmeasurable, while `3_place.odb`, the anchor the
+pipeline guarantees, sat beside it. Its 48 "no-placement" and 20 "tool-error" kits are now being re-tested for
+a non-empty `3_place.odb`, which may mean its zero-PASS headline rests on a larger denominator than reported.
+
+**Rule: test a checkpoint by path AND size, never by existence of a name.** The sibling of "identify by path,
+not by name" is **"identify by size, not by presence"** — an empty file and a missing one are different states,
+and a name test collapses them into "it's there".
+
 ### Corollaries from my own shift, the same shape one layer down:
 
 - A **unit exit code is not a verdict** even when it is 0: `run_kit.sh` exits 0 on the clock-only phase while
