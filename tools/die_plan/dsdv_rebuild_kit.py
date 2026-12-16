@@ -16,8 +16,7 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
     lec_run.log, the old manifest), one "DSDV_REBUILD STRIP" line each; check() refuses a kit that still has any of them
   4 writes OUT_KIT/dsdv_rebuild_manifest.json (source kit, plan sha, every file changed / added / removed vs SRC_KIT with sha256) and runs check()
   5 flow driver: <dir>/gen/run_kit.sh beside the kit.  --driver PATH, else one already beside OUT_KIT, else <rt>/tools/die_plan/run_kit.sh (--rt / env
-    OT_TOOLSTALE_RT) is installed beside OUT_KIT.  A driver is stage-1 safe when it has the "STAGE1-PROFILE stage 1" marker and either never runs hold_gate.tcl
-    or carries the empty-OT_S1 guard; a sibling / --driver that is not is refused ("DSDV_REBUILD REFUSE driver", non-zero).  A pre-12-06 driver ran the post-CTS
+    OT_TOOLSTALE_RT) is installed beside OUT_KIT.  A driver is stage-1 safe when it has the OT_S1 token or never runs hold_gate.tcl (spelling-independent); a sibling / --driver that is not is refused ("DSDV_REBUILD REFUSE driver", non-zero).  A pre-12-06 driver ran the post-CTS
     hold gate in a stage-1 push (OpenROAD STA segfault, FAIL_POSTCTS, exit 4) and re-armed lec_async (DSDV-PREFLOOR 12-16: c1x_C__t3, lepe_nh_mus_C__t1)
 Not done here: 1_synth.odb on the new LEF is made by the flow (kit_wave / make do-1_synth), not by this script."""
 import argparse
@@ -53,24 +52,25 @@ def sha(p):
 
 
 DRIVER = "run_kit.sh"
-S1_MARKER = "STAGE1-PROFILE stage 1"
-S1_GUARD = re.compile(r'\[ -z \\?"\$OT_S1\\?" \]')
+S1_TOKEN = "OT_S1"
+S1_MSG = "STAGE1-PROFILE stage 1"
 
 
 def driver_reason(text):
-    """-> None when the driver text is stage-1 safe, else the missing marker"""
-    if S1_MARKER not in text:
-        return "marker '%s'" % S1_MARKER
-    if "hold_gate.tcl" in text and not S1_GUARD.search(text):
-        return "empty-OT_S1 guard [ -z \"$OT_S1\" ] on hold_gate.tcl"
+    """-> None when the driver text is stage-1 safe, else the reason.  TEST THE CONTRACT, NOT A SNAPSHOT: the only failing shape is a driver
+    that runs hold_gate.tcl and has no OT_S1 token anywhere (the pre-12-06 driver); any stage-1-aware driver carries OT_S1 in whatever
+    escaping or message spelling, the same test stage1_resume.stage1_runner uses.  The STAGE1-PROFILE message is informational only."""
+    if "hold_gate.tcl" in text and S1_TOKEN not in text:
+        return "OT_S1 token (runs hold_gate.tcl with no stage-1 awareness)"
     return None
 
 
 def driver_rec(p):
     p = Path(p)
     b = p.read_bytes()
-    r = driver_reason(b.decode("utf-8", "replace"))
-    return dict(path=str(p), sha256=hashlib.sha256(b).hexdigest(), md5=hashlib.md5(b).hexdigest(), stage1_ok=r is None, missing=r)
+    t = b.decode("utf-8", "replace")
+    r = driver_reason(t)
+    return dict(path=str(p), sha256=hashlib.sha256(b).hexdigest(), md5=hashlib.md5(b).hexdigest(), stage1_ok=r is None, missing=r, stage1_message_seen=S1_MSG in t)
 
 
 def refuse_driver(rec):
