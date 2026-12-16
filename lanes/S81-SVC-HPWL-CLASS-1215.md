@@ -846,3 +846,10 @@ will show whether fewer cells shortens it.
 - **Arm D legalised** (220,255 buffers): diamond DPL 7,264 s, average displacement 1.9 um, max 114.9 um, then CTS.
   - Arm A by comparison: ~533k buffers, 7,786 s. Under 60 % fewer cells give only 7 % less DPL time.
   - Arm B (358k buffers): 4 h 52 min in DPL at 101 % CPU, cause unknown.
+
+### 7u. svc_hi t6_rs on arm A: PLACE-HPWL 2.30 x -> 1.024 x (gate OK)
+- Exit HPWL 2.5490e7 um, against 5.4662e7 on the S81-NOMOVER kit (sparse rule, no exit).
+- The only GPL change was SPARSE EXIT 0.25 replacing `-overflow 0.2`; timing-driven GPL kept.
+- repair_design `-cap_margin 20 -slew_margin 50`, unchanged from the class defaults.
+- The second class member the exit rescues, and the first svc_hi one.
+- pvso_entry t1_rs arm A: util 5.330 % < 10 % (under the old 5 % threshold it ran routability-driven GPL); the exit applied.
