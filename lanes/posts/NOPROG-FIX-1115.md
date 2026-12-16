@@ -3727,3 +3727,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc8 kv3_pv_v6ne s2close.queue stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/f3b8f859596b/tools/die_plan/hold_eco_intern
   NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 mgd deck_pin stage 6.3 h job 6.4 h: no new meaningful log line for 6.3 h; last: /out/beol.lydrc: OK
+- 2026-12-16 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 02:52 PST: 215 running jobs, PROGRESSING 179, PLATEAU 0, SLOW 27, NO-PROGRESS 8, PAUSED 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 49.7 h job 49.7 h: no new meaningful log line for 49.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp stage 32.6 h job 32.6 h: gpl_overflow best 0.217 last 0.506 rows 5697 window-gain 1.8%; stagnant 25.4 h; last event 0.0 h ago, log write 0.0 h ago (7489 lines)
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 20.2 h job 20.2 h: no new meaningful log line for 20.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv_v6ne s2close.queue stage 7.7 h job 7.7 h: no new meaningful log line for 7.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/f3b8f859596b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 7.7 h job 7.7 h: no new meaningful log line for 7.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv4108910d__a16539c0 def stage 7.4 h job 7.4 h: no new meaningful log line for 7.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 mgd deck_pin stage 7.3 h job 7.4 h: no new meaningful log line for 7.3 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 6.4 h job 8.3 h: no new meaningful log line for 6.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
