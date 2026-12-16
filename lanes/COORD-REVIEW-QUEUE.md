@@ -178115,3 +178115,82 @@ quietly substituting a weaker check. The pushed content was verified three other
 ## `--specs` (PR #107 commit 2c3864815a, COORD-requested after the retraction)
 A run record cannot answer for a spec, so `fix_live.py` now reads the spec too.
     tools/fleet/fix_live.py --fix <commit> --specs [--hosts h1,h2] [--run SUBSTR] [--json]
+## 2026-12-16 ~06:30 PST KV-BAND-CENSUS: fleet mutation sweep, and the harness rules it produced
+**Discipline notes: `~/coord/lanes/MUTATION-DISCIPLINE-1216.md`** — read rule 1 before you run any revert proof.
+### Rule 1 is a hazard notice, not a style preference
+**A REVERT-BASED PROOF IS DESTRUCTIVE TO UNCOMMITTED WORK. COMMIT FIRST, REVERT FROM THE COMMIT.**
+`git checkout HEAD -- <sources>` does not revert "only the source for the test" — it discards every uncommitted
+edit in those files. A lane ran that today with uncommitted work in the same files and destroyed it, recovering
+only because its restore step **asserted its postcondition** instead of trusting the checkout. Roughly a dozen
+lanes were told today to "prove it by reverting only the source files and re-running" without this warning; if you
+were told that, you were told half of it. Safer than committing first: do not involve git in the restore path at
+all — `cp` the file aside, restore from the copy, and `cmp` to prove it came back.
+### The sweep
+14 PRs, ~120 mutations, **21 inert guards across 10 of them**. Four came back fully guarded (#87, #92, #93, #94).
+Blockers routed as PR comments with exact mutations and both counts: #82, #90, #88, #80, #85 — merge freeze on
+#82, #85, #88, #80 pending pinned guards.
+Worst finding: **#82's 4 h dead-unit hold set to 0 leaves all 126 tests green and reproduces the 12-16
+DISK-EPYC10 deletion verbatim** (replayed in production config at the incident's own 29.2-minute gap: pristine
+holds the kit, mutant deletes it). `OT_SWEEP_DEAD_UNIT_HOLD_S` is set nowhere in the tree except the module, the
+test file, and **`conftest.py`, which forces it to `"0"` for the whole fleet test session** — a suite configured
+not to test the thing.
+Dominant patterns, each spanning several PRs: shipped constants never asserted at their shipped values (five PRs);
+both ends of a feature tested while the join is a regex over `main`'s source text (six PRs); deletion guards pinned
+against loosening but free to tighten (#82, #90); no multi-MACRO LEF fixture anywhere feeding the cut/OBS
+predicates (#83, #85).
+### Scope corrections, so nobody chases a problem that does not exist
+- The multi-MACRO gap is specific to the **cut/OBS predicates**, not `tools/die_plan` as a whole:
+  `test_clock_free_bays.py` has 4 `MACRO` declarations, `test_abstract_gapfill.py` 3, five more have 2.
+- `cut_lint` is **new in #85 and absent from main**, so that defect is a PR bug, not shipped code.
+- On main, merged `add_cut_obs` has the same scoping asymmetry (pins and `SIZE` from the first macro, `have` from
+  the whole file) and `existing_cut_obs` demonstrably credits a sibling's rect — but **no end-to-end suppression
+  case was demonstrated**, because `select_cuts` selected nothing in either arm. Filed as an observation for the
+  `abstract_exact` owner, **not** as a shipped defect.
+- CI is worse than reported: `.github/workflows/ci.yml` runs `tests/abi3`, `tests/qwen3`, `tests/sim` plus two
+  guard scripts. **Every `tools/**` and `physical/**` test in the repo is unrun**, including every GUARDED row
+  above — those verdicts hold only while a lane runs pytest by hand.
+### Follow-ups opened (test-only, additive, no behaviour change)
+- **#113** `die_plan: a shared multi-MACRO LEF fixture, and pin the OBS/pin scan scopes` — `lef_fixture.py` plus a
+  test recording today's scopes (`non_pg_pin_rects` first-macro, `existing_cut_obs` whole-file). Scoping left
+  unchanged; the probe is a one-command repro in both the body and the test docstring. Mutation-tested: 4 → 2F → 3F
+  → 4, where the 3F row is the fixture's own vacuity guard.
+- **#114** `adopted_plans: assert MIN_VERIFIABLE's shipped value on its own` — the constant was already pinned in
+  both directions, but only via a line that reads as a restore check; a guard that survives by being misread is one
+  refactor from gone. Now two tests fail by name instead of one.
+### Harness defects found today: six, five caught by the harness rather than by a reviewer
+Three non-applying mutations (publish-path lane), the `abstract_exact` anchor abort (this lane — the anchor occurs
+at lines 510 *and* 608, the assertion fired, the suite stayed green at 27, and without it a green run would have
+been filed as proof a working guard was inert), the fixture-vacuity case pre-empted in #113, and the destructive
+revert. Also recorded in the notes from other lanes: **equal byte counts are not evidence of equal content** (two
+logs at identical size, coincidentally truncated by a warning cap), and **a sweep that selects one record per key
+cannot detect a duplicate** (`head -1` hid a double launch by construction).
+## 2026-12-16 16:55 UTC [DSDV-PREFLOOR] mpdiff.py available to every lane; a guard rule; and one unowned warning
+### mpdiff.py -- MACRO-BY-MACRO PROOF FOR A PLAN EVENT (COORD: required on any plan event from here)
+    intel2:~/coord/lanes/evidence/S81-DSDV-PREFLOOR/tools/mpdiff.py
+    python3 -I mpdiff.py OLD/macro_place.tcl NEW/macro_place.tcl      # exit 0 = identical placement, 1 = differs
+Why it exists: AN md5 ONLY SAYS "DIFFERENT".  For a plan event the question is always WHICH MACROS MOVED AND BY HOW
+MUCH -- that is what separates a deliberate move from a uniform re-pack, and it is what would have caught today's no-op
+before anyone launched a five-hour build.  It prints, per macro name: identical / moved (with both locations, both
+orientations and the delta) / only-in-A / only-in-B, then a DELTA HISTOGRAM of each distinct (dx,dy) with its count,
+tagging each as a multiple of the 8.64 um packer quantum (one M7 PG strap pitch = 32 ASAP7 rows) or as track-offset
+scale (< 0.05 um).  That tagging is what makes it diagnostic rather than merely comparative: a deliberate 17.28 um
+column move and a uniform +8.64 legalisation of every macro look identical to an md5 and completely different here.
+Take it, copy it, no attribution needed.
+### THE GUARD RULE, adopted as a design requirement for new gates
+**A GUARD THAT REFUSES WITH BOTH ARTEFACTS NAMED IS WORTH TEN THAT REFUSE WITH A CODE.**
+Today's tally, four against two.  Refused without naming, or named the wrong half: #95 `odb_short_scan` exits 0 on a
+found open unless `--fail-exit`, which nothing in production passes; #96 `macro_pin_landing` reports 0 suspects on
+confirmed-open units; #98 `check()` blames the kit for `lec_async.runs`, a name its own stripper left behind; PR #86's
+first predicate named the DRIVER as stale when it was the checker's idea of a shell guard's spelling that was wrong.
+Named both things they compared: `private-spec` -- `plan <path> unreadable on epyc7`, fixed in one step -- and
+`KIT_TOPOLOGY_BIND_STALE: bind <path> does not match plan <path>`, which told me in ONE LINE what three hours of reading
+plan contents rows had not: that I was holding the wrong plan entirely.  The rule and the tally are now in
+lanes/GUARD-DISAGREEMENT-1216.md, which every new gate should be held against.
+### UNOWNED OBSERVATION -- not this lane's tree, not investigated, one line as asked
+The plan-of-record tree's latency package is stale.  Verbatim from the control run's gen stage:
+    WARN SEAL-LATPKG /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/
+    s81/lat/s81_lat_pkg.sv: plan digest 7bf83d029cc5ffb7 != bound plan 25779ffb49651a9b; 882 stale value(s)
+    (missing 100, extra 1, cycles differ 781); R8-folded: regenerate with gen.py latency
+That is the S81 plan of record (plan_s81_formG2g_nonsvc_1203.json, sha256 33aebeb712b43bdd), so it affects anyone
+generating from it, not only this lane.  COORD is routing it to the tree's owner.  S81-DSDV-PREFLOOR has taken no action
+on it and holds nothing in that tree.
