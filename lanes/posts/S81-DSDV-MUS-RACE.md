@@ -120,3 +120,22 @@ COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed rid
   M7 die-spine tap, besides clk_t91 and clk_c5 (= budget taps[88] / stack13 taps[88]).
 - Fix: rider-ride tool requested from the x-street lane (aa8122b115846ad98) instead of writing a second one.
   Relaunch will be `echo floorplan > .resume_from` after 0 macro overlaps AND 0 riders inside any macro.
+
+### ~03:00 UTC  ARM B RELAUNCHED CLEAN after rider fix (supersedes the 02:25 launch)
+- Applied the x-street lane's tool (epyc10:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/tools/macro_ride.py,
+  sha256 16b10df08647bcca, copied read-only) to mus.wide: dry run NEW 0 / VERIFY 0, then --write ONCE.
+  Rewrote bound_native_reset.json, istations.tcl, kit_plan.json, landing_contract.json, reset_taps.tcl,
+  reset_tree.tcl (originals *.preride, log macro_ride.log). 26 macros moved (bank0 mac0-3 have zero delta).
+- Die-contract io.tcl pins are FROZEN by the tool, including the three interior M7 spine taps clk_t88/clk_t91/clk_c5
+  and their pdn/stack13/budget twins: legal, since the SRAM obstructs only to M4 (so budget.json is untouched).
+- VERIFIED three ways: tool --check (42434 records paired, 197 moved, 0 inside a foreign macro, 0 overlap/out-of-core,
+  rc 0); my record-paired classifier 0 BAD on all 9 files; negative control (pre-ride records + new macros) 126 BAD,
+  proving the check discriminates. My first, unpaired checker passed the control too and is NOT relied on.
+- Restart: FAIL_route cleared, `echo floorplan > .resume_from`. ot-run unit oth-ubuntu-167560-1797389971,
+  container dpkit-dsdv_slice_lepw_mus_C__t1-125331 on epyc10, 64 GB / 16 thr. KW_RESUME_AUTO_DISCARD: "checkpoint
+  reaches only synth; floorplan: missing/empty 2_floorplan.odb" -> no floorplan or place reused.
+  Note rt/current moved between launches (efa44bfba381 -> 07ece47e1873); fleet-level, not a kit change.
+- Watcher: keys only on 5_1_grt.log; the pre-fix attempt never wrote any 5_1_grt artifact, so it cannot report
+  a pre-fix result. The stopped launch's log is kept as evidence/armB_wide.prefix-stopped.otrun.log.
+- Pre-existing, NOT caused by either arm (x-street lane finding): 7 interior M7 spine pin points over u_cap, whose
+  obstruction also reaches M7, e.g. (181.92, 519.072). Info only; look there if u_cap-area reset taps fail to route.
