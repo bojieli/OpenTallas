@@ -207,3 +207,4 @@
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-15 21:00 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-3269533-1797397222 on outgoing-giraffe: rc=0 after 631 s, ended 05:00:46, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/spec/place_auto_geom.live.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/kit --ho
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-16 00:56 PST DONE [S81-LANE] ot-run oth-ubuntu-1985852-1797409443 on mighty-parakeet: rc=0 after 1947 s, ended 08:56:27, log /srv/opentallas-scratch2/claude/S81-LANE/bksel_pinfix/kit/eco_pin/stage1.log, cmd: --mem 43 --threads 4 --hosts mighty-parakeet --dir /srv/opentallas-scratch2/claude/S81-LANE/bksel_pinfix/kit -- python3 -I /srv/opentallas-s
