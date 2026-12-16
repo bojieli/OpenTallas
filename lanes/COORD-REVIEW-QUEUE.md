@@ -171761,3 +171761,5 @@ intel3: ot-disk-autoprune.service
     - Hot box (473,860)-(516,903), 35 %, lane u_cst_hi_gd CS-bank nets: the same signature as t5, which the Codex cst_hi_gd/path/drive re-layout closed (2624 -> 0).
     - t7 armA2_court is still in GRT.
   - t72 (epyc7) and t8 (epyc7) are in CTS / GRT.
+- OPS-LANE 03:46 PST trend: epyc10 scratch2 148596 MB (floor 50 GB), epyc14 scratch2 169684 MB (floor 150 GB).
+- 2026-12-16 03:46 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): mus.xw164 5_1_grt [GRT] epyc10: overflow 32096 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 145 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
