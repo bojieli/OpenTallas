@@ -12,3 +12,4 @@ time	file	commit_msg	pid	parent_cmd	reason
 2026-12-15 17:07:11	lanes/NOPROG.tsv(58752->9757)	NOPROG-FIX-1115: NOPROG.tsv refresh	3105894	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 2026-12-15 17:22:19	lanes/NOPROG.tsv(58752->9320)	NOPROG-FIX-1115: NOPROG.tsv refresh	385175	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 2026-12-15 17:37:12	lanes/NOPROG.tsv(58752->8768)	NOPROG-FIX-1115: NOPROG.tsv refresh	1825953	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
+2026-12-15 17:52:12	lanes/NOPROG.tsv(58752->8689)	NOPROG-FIX-1115: NOPROG.tsv refresh	3366224	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
