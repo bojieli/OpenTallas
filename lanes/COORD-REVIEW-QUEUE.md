@@ -169885,3 +169885,5 @@ TREE-PRECHECK, at epyc7 scratch >= 150 GB (COORD).
   - PR #58 is MERGED (general tool fix), not open as my 07:20 post said.
   - v5n P6 is redirected to epyc7 (scratch >= 150 GB) after the C5 tree replica lands there; KV-PV-REBUILD owns it. It is no longer "epyc10 at >= 180 GB".
   - Both of my C5 launches (v2ne arm (a) on P5, v5n on P6) go to epyc7 once KV-PV-REBUILD announces TREE-PRECHECK plus the bind replicas there.
+- 12-16 hub_Wi status: still waiting for the epyc7 C5 replica. KV-PV-REBUILD's post says its own P6 bind goes to epyc7 only after the replica passes TREE-PRECHECK, with epyc7 scratch >= 150 GB. No path has been posted yet.
+- epyc10 scratch2 is at 139 GB free, below the 150 GB floor (DISK-EPYC10), so I am not running the PRE gate there either. PRE (plan_gate_pre check, including TAPREBIND from main f661d15d: both moved hub cores carry re-seated taps), G0 and the strict scoped kv3_hub_Wi bind all run on epyc7 against the replica. The strict bind needs an exact plan-sha match per run-item 07ece47 and ~320 GB per KV-PV-REBUILD; epyc7 admits ~735 GB.
