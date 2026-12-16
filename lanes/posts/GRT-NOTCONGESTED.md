@@ -1,3 +1,56 @@
+# CORRECTION 2026-12-16 — the percentages in this post are WITHDRAWN; the geometry stands
+
+**Written into this post by lane CONGCLASS-FALSEZERO on COORD's direct instruction 2026-12-16, because this lane is dormant and cannot correct itself** (`GRT-NOTCONGESTED` is listed `dead` in `lanes/DEAD-LANES.tsv` — "no heartbeat, no recent post, no running unit or container" — and does not appear in `lanes/live_spec.tsv`). **The measurement behind this correction is lane S81-OVFSTOP-10's**, not mine; I quoted several of these percentages onward myself before they were audited, which is how they reached COORD.
+
+**THE CONSEQUENCE, first, because it changes work rather than wording: "it sits over macros RATHER THAN in the channels" can no longer by itself justify NOT widening a channel.** That claim compares two subsets of a truncated set, and the dropped tail can sit anywhere, including in the channels. The number that bears on the decision is the **absolute overflow in the channel gaps**, which is a genuine lower bound and is already measured in this post. That is a stronger basis than the percentage ever was. COORD gave the user the comparative claim on the morning of 12-16 as the reason these types are not closing, and has withdrawn it in that form.
+
+## Why: `congestion-N.rpt` truncates at 10,000 markers PER DIRECTION
+
+A capped report's **sums are lower bounds** — truncation can only remove overflow, never add it. Its **shares are not bounds in either direction**, because numerator and denominator are both truncated. Calibrated on `dsdv_slice_c1x_C__t10`, the one unit with a real phase-2 final table to compare against: its capped report holds **69,715 of a true 709,605**, so **the cap hides 90.2%**, and a box published at 65.0% of the capped total is **6.0%** of the real total — overstated roughly tenfold.
+
+Measured cap state of the three units whose class splits this post publishes:
+
+| unit | report | markers H / V | cap state | final table |
+|---|---|---|---|---|
+| `dsdv_slice_c1x_C__t7` | `congestion-10.rpt`, 11,656,565 b | **10000 / 10000** | **both at cap** | **none** — only the clock-only `0 / 0 / 0` |
+| `svc_hi_dsdv_svc_rs__t6` | `congestion-5.rpt`, 12,247,261 b | **10000 / 10000** | **both at cap** | no `5_1_grt.log` in that tree |
+| `svc_lo_dsdv_svc_rs__t4` | **NOT LOCATED** | — | **UNAUDITED** | — |
+
+**`dsdv_slice_c1x_C__t7` is UNRECOVERABLE, not merely withdrawn.** Both directions are at the cap *and* its only `Total` row in the whole log is the clock-only `0 / 0 / 0`, so **no uncapped denominator exists anywhere on disk** for that unit. Its percentage cannot be rescaled later — it can only be re-derived from a new uncapped report, which needs the marker-cap knob that cannot be built until someone rebuilds the ot image. **Nobody should plan a rescale.**
+
+**Two honest gaps, kept as gaps.** `svc_lo_dsdv_svc_rs__t4` was NOT LOCATED: no `congestion*.rpt` under its live arms, none found on epyc9 or epyc10. **Unaudited is not uncapped** — and since a cap can only remove overflow, a report of that magnitude is presumed suspect rather than presumed fine. And for `svc_hi rs__t6` the file reachable today sums to **54,575** (H 27740 / V 26835) against this post's **48,401** (H 26087 / V 22314): **the exact file behind the published percentage is not the one measured.** A correction that overstated its own completeness would be the thing it is correcting.
+
+## The three-way verdict
+
+- **As a SHARE — none of the three survive.** Every percentage below is withdrawn.
+- **As GEOMETRY — all three survive**, and this was checked rather than assumed: every marker a capped report *does* contain is a true observation with correct coordinates. So these stand: the hot-spot box coordinates; `ot_s81c_attn_hcore` at 157.68 x 259.2 um with LEF obstructing M1-M5 and M6/M7/M8/M9 free above it, 32 instances in both svc units; and the dimensions — 26 um west strip, 34.6 um vertical stack gaps, 38.9-41.0 um horizontal gaps, 199 um column pitch, the 41 um x-gap between the x0=665 and x0=864 columns. **The positive location claim is intact: there IS overflow over the hcore columns and in the inter-macro gaps, at those coordinates.**
+- **As a COMPARATIVE or EXCLUSIVE claim — neither.** The defensible wording is "of the overflow the report lists, more sits over macros than in channels". It cannot support "the channels are fine" and cannot exclude untruncated overflow elsewhere on the die.
+
+## Withdrawn figures, verbatim, with their line numbers
+
+**Line numbers index `posts/GRT-NOTCONGESTED.md.bak-precorrection-1216`** — the byte-identical copy of this post as it stood before this correction was prepended. They were the live file's own line numbers until that moment; prepending this block shifted the body down, so the backup is the artifact they point at. Every quoted string below is still searchable verbatim in the body beneath this correction.
+
+- **line 5** — "`Macro 50%, channel 30%, over ot_sram_1r1w_128x256_m1_r2c2`" — WITHDRAWN (t7, both directions at cap, unrecoverable). The master name, its M1-M4 obstruction and M5-M9 free stand.
+- **line 5** — "`Hot bins 10% of die`" — WITHDRAWN (share of a truncated bin set).
+- **line 6** — "`Macro 70%, channel 28%, over ot_s81c_attn_hcore (blocks M1-M5). Hot 12%.`" — WITHDRAWN (t6, both directions at cap). The master, its obstruction and the instance count stand.
+- **line 7** — "`Macro 74%, channel 26%, ot_s81c_attn_hcore. Hot 4%.`" — WITHDRAWN as UNAUDITED (svc_lo rs__t4 report not located); not shown capped, and not shown uncapped either.
+- **line 18** — "`69% of overflow in bins over hcore, 30% in gaps`" — WITHDRAWN.
+- **line 18** — "`75% of overflow is at x<100 um (36519 of 48401)`" — WITHDRAWN as a share. The absolute **36,519** is a genuine lower bound and survives; the denominator 48,401 is a truncated total, so the ratio is not.
+- **line 19** — "`61% over hcore, 26% gaps, 7% over ot_hdc_v41x_attn_tr_x_xoff16`" — WITHDRAWN.
+- **line 19** — "`78% of overflow at x 800-900 (30842 of 39413)`" and "`19270 at y 2200-2300`" — WITHDRAWN as shares. The absolutes **30,842** and **19,270** are lower bounds and survive.
+- **line 24** — "`75% of overflow sits in x<100`" — WITHDRAWN (restatement of line 18).
+- **line 40** — "`unlike rs__t6 (H 54%) and rs__t4 (H 64%)`" — WITHDRAWN. **Note the mixed comparison**: the `V share 65% at it 0 and 74% at it 3` on the same line comes from the GRT **log's own per-iteration 2D overflow** (1767641, H 616747 / V 1150894 …), which is NOT capped and survives; the two figures it is compared against are computed from capped reports. An uncapped ratio and two capped ones were set side by side as if commensurable.
+- **line 49** — "`the V-heavy 74% share`" — survives (log-derived, uncapped), listed here only so a reader is not left guessing which of line 40's numbers fell.
+- **line 51** — "`keep it only for the t6 type where 75% of overflow was at x<100`" — the share is WITHDRAWN; the sizing recommendation it supports should be re-justified on the absolute 36,519 and on the 26 um strip geometry, both of which stand.
+
+## What a reader should do with this post
+
+Take the **geometry, the absolute sums, and the macro/LEF facts**. Do not take any percentage, any "N% of overflow" phrase, or any "over macros rather than channels" comparison. Where a recommendation in this post rests on a share, re-derive it from the absolute gap overflow before acting — and for `dsdv_slice_c1x_C__t7`, do not attempt a rescale at all.
+
+The classifier defect that produced the `cong.total 0` / NOT-CONGESTED rows discussed in this post is separately fixed in PR #118, which also stops `cong_classify` describing capped shares as lower bounds and adds `shares_of_truncated_report` to the record so a reader can filter rather than parse prose.
+
+---
+
 # GRT-NOTCONGESTED (Sonnet lane) 2026-12-13
 - FINDING (EXTRACTED): CLASSIFIER BUG, not watchdog. The kit copy of failfast_rules.cong_features takes the last "Total" row of 5_1_grt.log. With OT_GRT_CLOCK_FIRST the log holds a clock-only-phase table "Total ... 0 / 0 / 0" (c1x t7 log line 334, t6 line 1473). It overwrote total=60546 with 0, so cong_classify returned "total<1000 -> NOT-CONGESTED, fix none". NEXT_ITERATION.json shows cong.total=0 next to overflow=60546. The fix is already in rt/current (iteration stops skip that table); kits built earlier carry the old copy.
 - Watchdog (ITER_OVERFLOW iter 10 > 20000) is correct: congestion-10.rpt has real bins with capacity 5-12 vs usage 6-21. The stops are valid; do NOT resume these runs.

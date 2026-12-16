@@ -322,3 +322,42 @@ This does not touch the 94-of-364 false-zero result: those units' own evidence s
 ### Standing count
 
 Open, none merged, none to be merged by me: **#118** (classifier UNMEASURED + measured-size + per-direction cap + capped-share and placement corrections), **#127** (ledger header, 92 of 106 rows off by two), **#132** (die_pads, three gates). Issues **#121**, **#122** filed. coord/state: **297fea42723** (7 holds released, 2 re-owned) and **f086c0559fe** (live roster), both pushed.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: GRT-NOTCONGESTED.md corrected in place; the "8 rows" is 5
+
+### GRT-NOTCONGESTED.md — corrected, on COORD's direct instruction
+
+The earlier instruction ("report, do not edit — it is correcting them itself") rested on a lane that is not there. Verified independently of the roster I had just fixed: `GRT-NOTCONGESTED` is listed **`dead`** in `lanes/DEAD-LANES.tsv` — "no heartbeat, no recent post, no running unit or container" — and does not appear in `lanes/live_spec.tsv`. S81-OVFSTOP-10's dormancy evidence was the lane's absence from `live_lanes.txt`, which is the file I had just replaced, so I checked the producer's own output instead. Same conclusion, sound source.
+
+Applied under `flock`: backup `posts/GRT-NOTCONGESTED.md.bak-precorrection-1216`, byte-identical at 14,459 bytes; correction **prepended**, file 64 → 117 lines; the original body intact and unmodified from line 54; all seven spot-checked withdrawn strings still searchable verbatim beneath it. The measurement is attributed to **S81-OVFSTOP-10**, and the correction records that I quoted several of these percentages onward myself, which is how they reached COORD.
+
+**One flaw I caught in my own correction before applying it:** prepending shifts the body, so the line numbers I cite would have stopped matching the file — a retraction whose own citations are wrong, which is the defect class this lane exists for. They now explicitly index the named pre-correction backup, and the correction says so.
+
+**Two findings beyond the audit, made while writing it:**
+
+- **line 40 sets an uncapped ratio beside two capped ones as if commensurable.** "`unlike rs__t6 (H 54%) and rs__t4 (H 64%)`" is computed from capped reports, but the "`V share 65% at it 0 and 74% at it 3`" on the same line comes from the GRT log's own per-iteration 2D overflow and is **not** capped. I listed the surviving figure explicitly so no reader is left guessing which of that line's numbers fell.
+- **Where a figure reads "N of M", the absolute N survives and the ratio does not.** 36,519 / 30,842 / 19,270 are genuine lower bounds and stand; only the percentages built on truncated denominators are withdrawn. Striking the whole sentence would have thrown away the half that is sound.
+
+`dsdv_slice_c1x_C__t7` is stated as **UNRECOVERABLE rather than withdrawn** — both directions at cap *and* its only `Total` row is the clock-only `0 / 0 / 0`, so no uncapped denominator exists anywhere on disk — with "nobody should plan a rescale" in those words. Both gaps kept as gaps: rs__t4 **NOT LOCATED** (unaudited is not uncapped), and rs__t6's reachable file sums to 54,575 against the post's 48,401, so **the exact file behind the published percentage is not the one measured**.
+
+### The "8 BLOCKERS rows" is 5 — correcting my own number
+
+My earlier figure came from a whole-line grep, which matched lane names anywhere in the row including the long `next_action` text. I flagged it as EXTRACTED-with-a-crude-parser and offered to redo it by column; done.
+
+`BLOCKERS.tsv`'s real header is on **line 3** with 11 columns (`class units die evidence first_seen owner owner_original fix_running next_action same_as_prev_run source`), 44 data rows. Matching only `owner` and `owner_original`: **5 rows**, not 8.
+
+**And 4 of the 5 are not "the owner looked dead so I replaced it" — they are already reassigned.** The `live-with-jobs` lane sits in `owner_original` and the current `owner` is a different lane:
+
+| class | units | current owner | was |
+|---|---|---|---|
+| RECORD-BOUND-NOT-ROUTED | 8 | S81-COL-LANE | COL-CREDIT |
+| DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (KV) | 1 | KV-LANE | KV-HG-REBUILD ("reassigned 12-12" in the row) |
+| NOT-ROUTED-SHORT | 1 | KV-LANE | KV-PC |
+| RETIRED-REBUILD | 1 | S81-DSDV-REBUILD | S81-SVC-DSDV-LANE |
+| DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81) | 9 | **S81-SVC-DSDV-LANE** (itself live-with-jobs) | S81-DSDV; S81-SVC; PLACE-S81-SVC |
+
+So the mis-triage has already converted into an ownership change rather than sitting latent, and KV-LANE being the new owner on two of them matches COORD's account of standing up a KV lane. Only the last row still has a `live-with-jobs` lane as its **current** owner with `fix_running=no`. All five owners are in the corrected 86-lane roster now.
+
+**Was work duplicated:** no live container exists on any of the reassigned units (`hg_v3`, `kv3_pc_v1__cl7f648944__r8f64f1de3`, `dsdv_slice_c1x_C__t9`, `col_h10_r0_p1__t1__cl574cc59d*`) on any of the 8 hosts now. I **cannot** reconstruct whether one ran at the time of reassignment — container history is gone and the rows carry no launch record — and I am not going to infer it. The two confirmed duplications remain `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t7`, both re-owned rather than released.
+
+One limit on the roster fix, which bears on all of this: it is a strict superset, so it cannot have broken a triage decision that was already right — **but it does not retroactively correct the ones that were wrong.** The five rows above are where that matters.

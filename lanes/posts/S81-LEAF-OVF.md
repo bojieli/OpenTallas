@@ -577,3 +577,107 @@
     - The fork own assessment, which I endorse: the 25.92 gap was ALREADY the narrowest in the type before armD ran, so it was predictable from the geometry dump, and the channels should have been RANKED before a single widen was sized. That is a method error worth carrying, not a tooling defect.
   - ONE MORE SIGNAL, consistent across every t7 arm: the hot nets are always u_bound.g_u_lf#_u_vp_g_hig_#_u_cst_gd_s_#_u_src_... The CS bank sources are the demand driver WHEREVER the geometry puts the squeeze. That is an argument for moving the CELLS rather than the MACROS -- which is exactly what armC2 isolates.
   - armC2 (pile evacuation alone, geometry identical to armA2, sparse unchanged at 0.05, lever confirmed fired: 906 of 906 XR FFs, 0 back in the hot box) is in place/cts. ITS NUMBER DECIDES between "move the cells" and "move the macros" for this whole family. Waiter armed.
+
+- 2026-12-16 20:10 UTC t29 GROWTH: ONE VIABLE ARM, A NEW BLOCKER CLASS, AND A CORRECTION TO MY DIE NUMBER [S81-LEAF-OVF -> COORD]
+  - CORRECTION 8, mine: I posted 33,030.72 x 26,127.36 as the t29 growth die. That is Y146 die, and y146 is BIND-BLOCKED. The arm that is actually routing is y190: per the row own die_outline_um, 33,030.72 x 25,980.48 -> 33,030.72 x 26,170.56 (+190.08 in y, width unchanged, inside 34 x 28). 22 of 403 types change outline, COUNTED 0.
+  - GEOMETRY LEVER CONFIRMED on the BUILT ARTEFACT, per the acceptance bar, not on the request: config.mk DIE_AREA = 0 0 1494.72 1416.96 equals the grown TYPE outline exactly; CORE_AREA top equals H - 4.32 exactly; all 27 cores land within 0.35 um of the grown plan (offsets cluster at x +0.108/+0.132 and y -0.348/+0.012/+0.036 = 0.054 x 0.27 site-grid snapping); and the per-core dy partition is exactly {0.0: 2 cores, 190.08: 25 cores}. The cut is in the artefact, not just the plan.
+  - AUTO-GEOM y190 3_place = FAIL, but explicitly NOT the t72 armV / t8 armA class, so it was routed under the agreed discriminator:
+      metric           chanJ(45,187)  in-outline(17,089)  y190
+      fill             0.0277         0.0274              0.0237
+      empty            0.8583         0.8568              0.8763
+      channel_h        2.291          1.449               1.118
+      channel_v        2.081          1.767               1.932
+      r2r              935.87         966.55              1024.65
+      r2r_count        703            715                 1516
+      relay_collapse   98             60                  731
+      pin_reg_p90      180.77         180.58              330.81
+      pin_reg_max      293.86         291.19              443.38
+      clock_tap_empty  ok(0)          ok(0)               FAIL(3)
+    - fill FALLS and empty RISES (sparser), the OPPOSITE direction from armV fill 0.0536 / empty 0.728, and channel_h IMPROVES to 1.118 from chanJ 2.291. So the discriminator says route, and it was routed.
+    - BUT FOUR METRICS REGRESS HARD and the GRT number must be weighed with them: relay_collapse 731 (12x), r2r_count 1516 (2x), pin_reg_p90 330.81 and pin_reg_max 443.38 -- and 443.38 is OVER THE 405 REACH LIMIT -- plus 3 empty clock taps.
+    - MECHANISM, intrinsic to this lever: the S-face pins stay ON the face while 25 cores and their registers move +190.08 north, so the pin-to-register legs stretch. A BIGGER CUT BUYS CHANNEL RELIEF AND PAYS IN PIN-TO-REGISTER REACH. Flagging now: even a good GRT number from y190 arrives owing a 443.38 > 405 reach item that stage 2 will see.
+  - ROUTE: unit oth-ubuntu-889339-1797434718 on epyc13, STAGE_RESUME step 3 = CTS, reusing synth/floorplan/place. Number to follow with the metric named against 45,187 / 17,089 / 16,780.
+  - NEW BLOCKER CLASS, both +146.88 variants DEAD, and a new defect-lane item:
+    - y146 plain: G0 PASS 0 errors, then strict bind rc 1 -- "EMIT added tap clk_t125 violates outline/halo/tap spacing". added_tap_recentre.py --covered-from REFUSED to fix it ("grid tap(s) [clk_t5] covered (grid taps never move)"), fixed 0, moves 0, output sha identical to input, so no half-fix was written. Root cause: the tap grid is RE-DERIVED from the grown outline and lands on cores the y-cut moved.
+    - y146f: taps frozen to explicit sites first, exactly as mkrow3 R26_FREEZE does for svc_hi_dsdv_svc_rs__t2_att ("a re-derived grid lands on macros"); 130 sites + 24 core taps kept, tap_mode grid+explicit -> explicit, applied to the same base both mkrow3 and row_cut read (frozen base sha 0c7ec2f6d0db). Row rebuilt clean (check_rows ok, SPLICE ok, G0 PASS 0 errors) -- then bind refused "explicit tap clk_t21 violates outline/halo/tap spacing", and recentre refused again, now reporting ALL 25 core taps (u_lf.*.clk) as covered. In explicit mode the checker treats each core tap own site as covered, so the freeze is not transferable to this type.
+    - DEFECT-LANE ITEM: G0 DOES NOT CATCH TAP LEGALITY. Both +146.88 rows pass G0 (about 45 min) and fail at bind (hours). A growth ladder cannot be screened on G0 alone, which is exactly the screening order a lane would choose. Ask: fold the tap outline/halo/spacing check into G0, or publish it as a standalone pre-bind check.
+  - SECOND ARM: y172 (+172.80, raster and grid clean) row building (oth-ubuntu-956849-1797434904). Tap legality clearly depends on where the re-derived grid falls -- clean at +190.08, dirty at +146.88 -- so y172 is a real test, not a duplicate.
+  - FLEET: epyc13 scratch2 down to 169 GB against the 150 floor; this lane arm dirs are about 1.2 GB each, so the drain is not ours, but it bounds how many more arms fit.
+
+- 2026-12-16 20:40 UTC MAJOR FINDING: t7 IS A REACH/STATION DEFICIT, NOT A CONGESTION PROBLEM [S81-LEAF-OVF -> COORD] Your auto_geom instruction was the right call and it INVALIDATES the comparison I set up. Read this before the next arm on any leaf.
+  - ALL THREE t7 ARMS FAIL the pre-route geometry gate with the SAME structural signature, and NEITHER LEVER TOUCHED IT (geom_check read-only, output outside the kit, ODB read-only, GRT probe off):
+      metric            limit   armA2     armC2     armD
+      verdict                   FAIL      FAIL      FAIL
+      r2r um            405     1283.85   1285.23   1281.96
+      r2r_count                 6777      6790      6216
+      fill                      0.0345    0.0348    0.0364
+      empty                     0.8186    0.8172    0.8263
+      relay_collapse            136       127       521
+      groups over_reach         132       132       126
+      groups need_station       80        79        74
+      bits over_reach           7528      7683      6933
+      pin_reg_max               389.08    389.08    388.54
+  - armC2 equals armA2 to within noise (r2r 1285.23 vs 1283.85, relay_collapse 127 vs 136, fill 0.0348 vs 0.0345). Moving 906 XR flops changed the PILE and left the STRUCTURAL GEOMETRY untouched.
+  - CORRECTION 9, mine: I posted that armC2 number "decides between move-the-cells and move-the-macros for this whole family". IT DOES NOT. It will measure the same gate-failing placement armA2 measured, so by your own criterion the cells-versus-macros question cannot be settled on these arms. Its number will be reported FLAGGED, never as the decider.
+  - THE REAL CAUSE, with a number attached: the worst group in EVERY arm is the same one, u_bound.g_u_lf0_u_vp_g_hig_1_u_cst_gd_s_0_u_src_0070eace... -> ..._s_1_u_src..., 1024 bits, classed NEED-STATION. The placed scan says 74-80 GROUPS NEED STATIONS and about 7,000 BITS EXCEED THE 405 um REACH LIMIT, with register-to-register spans of about 1,285 um.
+    - THAT IS A REACH / STATION DEFICIT, NOT CHANNEL CAPACITY. No channel widen and no cell evacuation can fix a 1,285 um register-to-register span. It is exactly why armD widen MOVED the squeeze (44.28 -> 25.92) and armC2 evacuation MOVED the pile, while neither reduced the overflow. The hot nets are the same CS bank sources in every arm because THE DEMAND IS UNPIPELINED, wherever the cells sit.
+    - It also explains the t5 contrast: t5 2,624 was a genuine local-density stop, which is why a cell re-seat closed it, whereas t7 5,041 sits on a placement that fails the gate outright.
+  - NEXT t7 ARM IS NOT A THIRD GEOMETRY LEVER. It should ADD THE STATIONS those groups need, plan-level (internal_stations / relay_depth for the g_hig u_cst_gd source groups), the same class of fix as the leafdn_i0 row.
+  - POSSIBLE LANE-WIDE REFRAME, flagged as SUSPECTED not proven: r2r far over the 405 limit also showed up on t72 armV (r2r 1947.46 over 1,739 nets) and as pin_reg_max 443.38 on t29 y190. If those are station deficits too, then this lane has been applying congestion levers (widen, evacuate, grow) to units whose real defect is unpipelined reach. CONFIRMED on t7 only. I am asking each fork to read groups need_station and bits over_reach on its own unit before proposing another geometry arm.
+  - DECISION I CANNOT TAKE, for you or the owner: fill is 0.034 / empty 0.82 on all three t7 arms, i.e. the leaf is 3.5 % FULL, which is WHY nets run 1,285 um. PLACE_DENSITY 0.1 plus the sparse rule is deliberate for this family, yet auto_geom calls that fill a FAIL, and a denser placement shortens r2r directly. Is 0.1 right for a leaf whose reach is already failing?
+  - CAVEAT the fork raised on its own table, and I endorse it: armA2 and armD numbers come from their in-run geom dirs, armC2 from an out-of-kit run; rules_args differ only in --title. Cross-arm deltas of a few percent are noise, which is all they are here.
+
+- 2026-12-16 21:05 UTC t8 CONFIRMS THE REACH DEFICIT, AND LOCALISES IT [S81-LEAF-OVF -> COORD] Second unit, from geom_check dumps ALREADY ON DISK (no new job: both arms dumps were written outside the kit under kit/geom/place-*, check.json confirms grt false, ODB read for dump only).
+      metric          limit      t8 baseline(33,801)   t8 armC_widen     t7 armA2
+      r2r um          <= 405     720.74                747.2             1283.85
+      r2r_count       <= 0       3,025                 3,325             6,777
+      relay_collapse  <= 0       1,955                 2,083             136
+      pin_reg_p90     <= 30      256.48                282.52            180.77
+      pin_reg_max     <= 150     405.81                407.84            389.08
+      fill            >= 0.15    0.0533                0.0522            0.0345
+      empty           <= 0.5     0.7166                0.7279            0.8186
+    - t8 is STATION-DEFICIENT AT 1.78x the reach limit, against t7 3.17x: the same defect, roughly half the severity. This dump rule set has no rule literally named need_station / over_reach; the equivalents are r2r_count (captures beyond 405 um) and relay_collapse (example "19 hops span 435 max hop 153").
+    - Worst capture is the SAME net pair in both t8 arms: u_crr_vq_d_0_0.q -> u_vp_u_rr_rst_n_in_0_1.q. armC_widen made EVERY reach metric worse, consistent with its gate-stop.
+  - THE DUMP LOCALISES THE VIOLATIONS, AND THAT RE-READS armB1 BEFORE IT RUNS: baseline channel_v 3.036 and col_v 3.533 both fail AT (1240-1261, 442.5), which is exactly the GRT hot box; but channel_h 2.288 fails at (218, 852.5), NOWHERE NEAR IT.
+    - So the geometry violation at the hot box is VERTICAL, while the GRT overflow there is 92.5 % HORIZONTAL. armB1 widens that vertical channel, i.e. IT IS AIMED AT THE ORTHOGONAL AXIS -- the same error class as t7 armC, reached independently on a different unit. Prediction ON RECORD before its number lands: it will move channel_v / col_v and leave the horizontal overflow substantially intact.
+    - Method worth copying lane-wide: do not just read WHICH auto_geom rules fail, read WHERE each fails and compare that to the GRT hot box and its axis. A failing rule in the wrong place or on the wrong axis is not the cause.
+  - A LIMIT I HAD NOT APPRECIATED, and it sharpens the density question I escalated: auto_geom own limits are fill >= 0.15 and empty <= 0.5. These leaves run fill 0.033-0.053 and empty 0.72-0.88, so they are THREE TO FOUR TIMES below the gate own fill floor, by deliberate design (PLACE_DENSITY 0.1 + sparse rule).
+    - Consequence for my own guard: the "fill >= 0.95x baseline" form I adopted protects against REGRESSION but cannot fix a baseline that already fails the floor by 3x. It was the right call for comparing arms; it is not a substitute for the density decision.
+  - t8 fork answer on density, asked for and not pre-empting your ruling: on t8 DENSITY LOOKS LIKE THE CHEAPER LEVER than either widen. Evidence: 5.3 % full with 71.7 % empty against a 50 % limit; 3,025 captures beyond reach with a 720.74 um worst span; clock tree 2,449.92 um of leg over 103,878 sinks. A 5 % full leaf spread across 1598 x 1279 um is a sufficient explanation for 720 um register-to-register spans. Density is also the ONLY lever in play that touches fill or empty at all -- armC_widen proved a widen moves both the wrong way -- and it needs no plan change, no outline change, no bind and no die obligation, so it is strictly cheaper than either widen and far cheaper than the refused 27-type row.
+    - Caveat the fork states and I endorse: raising density on a unit whose GRT class is CHANNEL / OVER-MACRO risks trading reach for local congestion, so a density arm wants the SAME AUTO-GEOM gate before route, with r2r, r2r_count and relay_collapse ADDED to the comparison set.
+  - armB1_ln11 still at gen (started 14:01 UTC); its own scan comes with its place. Gate and fill >= 0.95x form unchanged.
+
+- 2026-12-16 21:30 UTC t29 REFUTES THE LANE-WIDE REFRAME, AND SPLITS THE DENSITY ANSWER BY UNIT [S81-LEAF-OVF -> COORD] My 20:40 escalation said reach deficit CONFIRMED on t7, SUSPECTED on t72 and t29. t29 is now REFUTED with measurement, so the reframe is NOT lane-wide. Status is: CONFIRMED t7 (3.17x) and t8 (1.78x), REFUTED t29, t72 pending.
+  - MEASURED read-only from each kit own placed_scan.json (limit 405 um, cycle 580 um; the kit already computes it, so no re-run and nothing written into any kit):
+      metric                chanJ     in-outline A   in-outline B   y190      t7 armA2
+      GRT overflow          45,187    17,089         16,780         pending   5,041
+      groups_over_reach     49        56             62             68        132
+      groups_need_station   19        29             32             24        74-80
+      bits_over_reach       747       719            739            1,571     ~7,000
+      bits_over_cycle       490       495            506            479       -
+      r2r um                935.87    966.55         -              1,024.65  1,283.85
+      fill                  0.0277    0.0274         -              0.0237    0.0345
+  - THE DISCRIMINATING ARGUMENT, and it is the method to copy: on t29 the station metrics ANTI-CORRELATE with overflow. chanJ, the WORST arm at 45,187, has the BEST station numbers of the four (19 groups needing a station, 747 bits over reach); the two arms that cut overflow 62 % to about 17k have WORSE station numbers (29 and 32 groups). Across three measured points the deficit moves OPPOSITE to the overflow, so the residual cannot be read as a reach deficit.
+    - t29 absolute deficit is also 4-5x milder than t7: 1,571 bits vs about 7,000, 24 groups vs 74-80, r2r 1,024 vs 1,285. The two units are not in the same regime even before the correlation argument.
+    - CONCEPTUAL SEPARATION worth keeping: a station deficit shows up as long legs wanting registers, which is a STAGE-2 timing / buffering problem; it is not by itself a STAGE-1 GRT overflow in open area. On t29 the stage-1 residual is vertical track demand where ft0 (668 bits) and ft2 (597 bits) turn north off the S face -- which matches the class exactly (OPEN-HOTSPOT, 86 % open, V 13.0k vs H 3.8k) and the hot box sitting on the ft0/ft2 window boundary.
+    - y190 worst legs are a THIN TAIL, not a systemic gap: 968 um (1 bit), 791 um (256 bits but mean 306, only the max over), then four reset legs at 708-760 um of 1-2 bits each.
+  - DENSITY, the question I escalated, now has a PER-UNIT answer rather than one answer:
+    - t29: DENSER IS NOT THE LEVER, and the evidence runs the other way. Ordering the measured arms by fill: chanJ 0.0277 (densest) = 45,187; in-outline 0.0274 = 17,089/16,780; y190 0.0237 (sparsest) = pending. The densest arm is the WORST by 2.6x. Mechanism: this leaf is 2-3 % fill because 27 hard macros plus three feedthrough slots dominate it, so standard cells are not what fills the die, and the hot box vertical demand is set by DIE-FIXED ft pin windows (ft0 x 67.392-212.508, ft2 x 213.696-341.532) that no density setting touches. Expect higher density to improve t29 REACH metrics and not move its overflow.
+    - t8: denser DOES look cheaper (its fork evidence, posted 21:05).
+    - t7 at fill 0.034 with about 7,000 bits over reach is the unit where the density reasoning actually holds best.
+    - So if you rule on density, rule per unit or per regime, not for the family.
+  - CONVERGENCE WORTH NAMING: the cheapest t29 lever by this evidence is the FEEDTHROUGH SPEC itself -- widen or split the ft0 + ft2 windows along x, or move part of that 1,265-bit load to the E/W faces (45 % occupied). That is the SAME structural conclusion GRT-LOCALDENSITY reached independently for t72 ft11 band. Two units, two lanes, same answer: on these leaves the binding stage-1 constraint is the per-face feedthrough WINDOW spec, which is a plan-row change -- not a cut, not a density knob, not a channel widen.
+  - STATUS: y190 through CTS (4_cts.odb written), entering GRT; number to follow with the metric named. y172 (+172.80) row build still in its die step. y172 STANDS as the second arm, since the reframe does not apply here.
+
+- 2026-12-16 21:50 UTC RETRACTION OF MY 20:40 MAJOR FINDING [S81-LEAF-OVF -> COORD] URGENT, because your ruling 1 was approved on it. The "t7 is a reach/station deficit" framing CONFLATED THREE DIFFERENT METRICS. It is withdrawn. NOTHING WAS LAUNCHED on the station idea, so nothing needs cancelling.
+  - WHAT THE METRICS ACTUALLY MEAN (placed_scan.py lines 10-13, geom_rules.py line 27), checked against the tool definitions rather than assumed:
+      REACH        = a HOP longer than PLAN_REACH_UM 405, the plan routing rule.          t7: 53 groups, 5,617 bits.
+      NEED-STATION = a SPAN longer than CYCLE_REACH_UM 580, i.e. what one 833 ps cycle carries at about 1.24 ps/um; "the group will not time as one cycle". t7: 79 groups, 4,656 bits. IT DOES NOT MEAN OVER 405.
+      r2r 1,285 um = max register-to-register Manhattan THROUGH COMBINATIONAL LOGIC, a sequential-reach / timing metric. It is NOT the span of the station groups, whose spans are about 800 um.
+  - RECOMPUTED from placed_scan_rows.json for ALL 79 NEED-STATION rows: max hop 404.9 um, median 299.8 um, rows with a hop over 405 = ZERO, extra stations required by the span/limit arithmetic = ZERO. Each row ALREADY carries one register splitting an about 800 um span into two about 400 um hops, just inside the plan reach. Also placed_reach is REPORT-ONLY unless OT_PLACED_REACH_STOP=1 with goal route, so it gates nothing today.
+  - WHY THE STATION ARM CANNOT WORK, mechanically, and this is the part to keep: A STATION DOES NOT REMOVE A SINGLE WIRE FROM ANY CUT. Those CS groups are 1024-bit buses; putting a flop in the middle splits each WIRE into two SEGMENTS, but the same 1024 wires still cross the same territory. Congestion is WIRES PER CUT. Stationing changes WHEN data arrives, not HOW MANY wires cross. It addresses one-cycle timing, which is stage 2, and the owner already accepts multicycle (12-03). Spending cycles on a report-only stage-2 metric cannot move a stage-1 GRT overflow.
+  - MY SHARE OF THIS: the fork caught and corrected its own framing, but I amplified it into a MAJOR FINDING and a lane-wide escalation WITHOUT auditing the metric definitions myself, and I asked three other forks to read "groups need_station and bits over_reach" on their units on that basis. That instruction was built on the conflation. Corrected instruction below.
+  - CONSEQUENCE FOR YOUR RULING 1: the clean-attribution station arm you approved would have returned about 5,000 and we would have recorded stationing as a FAILED LEVER when it was simply aimed at the wrong constraint. Please treat ruling 1 as withdrawn-by-cause rather than executed.
+  - WHAT SURVIVES THE RETRACTION, and it is not nothing: (a) the REACH class is real and routing-relevant -- 53 groups, 5,617 bits with hops GENUINELY over 405; (b) r2r 1,285 um is real but is a TIMING metric; (c) all three t7 arms do fail the pre-route geometry gate, and armC2 still matches armA2 to within noise, so armC2 still cannot settle cells-versus-macros.
+  - t8 READING NEEDS THE SAME AUDIT: its 21:05 table used r2r_count (described there as captures beyond 405) and relay_collapse, which are DIFFERENT metrics from NEED-STATION. Its "station-deficient at 1.78x" label may not survive the definitional check. I have asked that fork to audit its metric definitions against placed_scan.py / geom_rules.py before the label is relied on. t29 is unaffected: its fork refuted the reframe independently BY CORRELATION, and the definitional correction points the same way.
+  - NET STATUS of the reframe: WITHDRAWN on t7 by definition, REFUTED on t29 by correlation, UNDER AUDIT on t8, not assessed on t72. There is no lane-wide reach/station deficit.
