@@ -156,15 +156,26 @@ def test_nan_marker_is_garbage_not_a_crash(monkeypatch, tmp_path):
     assert refuse(rec) is None
 
 
-def test_lane_marker_keeps_the_sweep_7_day_cap(monkeypatch, tmp_path):
+def test_lane_marker_has_the_48h_cap_here_and_empty_marker_stays_48h(monkeypatch, tmp_path):
     _env(monkeypatch)
     lane, rec = _tree(tmp_path)
-    m = _mark(lane, time.time() + 5 * 86400, age=3 * 86400)         # 3 days old, asks for 5 more: the sweep holds it (7 d), so must the guard
-    assert "keep marker" in (refuse(rec / "6_final.odb") or "")
-    os.utime(m, (time.time() - 8 * 86400, time.time() - 8 * 86400))
-    G._KEEP_CACHE.clear()
+    _mark(lane, time.time() + 5 * 86400, age=3 * 86400)             # 3 days old: past the guard's 48 h cap (ot_sweep's own 7-day lane skip is separate)
     assert refuse(rec / "6_final.odb") is None
-    assert G.LANE_KEEP_MAX_S == __import__("ot_sweep").LANE_KEEP_MAX_S
+    m = lane / G.KEEP_MARK
+    m.write_text("")                                                # no epoch: 48 h from mtime, also under a longer caller cap
+    os.utime(m, (time.time() - 3 * 86400, time.time() - 3 * 86400))
+    assert G.keep_marker_refusal(str(lane), max_s=7 * 86400) is None
+    os.utime(m, (time.time() - 3600, time.time() - 3600))
+    assert G.keep_marker_refusal(str(lane), max_s=7 * 86400)
+
+
+def test_dir_named_like_a_marker_is_still_held(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec, time.time() + 3600)
+    (rec / "sub" / G.KEEP_MARK).mkdir()
+    (rec / "sub" / G.KEEP_MARK / "data").write_text("x")
+    assert "keep marker" in (refuse(rec / "sub" / G.KEEP_MARK) or "")
 
 
 def test_marker_file_under_a_held_dir_may_be_deleted(monkeypatch, tmp_path):

@@ -1122,7 +1122,8 @@ def live_export(proc="/proc"):
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
-    ages, signed-unexported, ancestor protects: all gone.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
+    DISK-EPYC10 12-16 on the target, any dir above it up to the lane dir, or any dir below a dir target; 48 h cap, 20 GB floor), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
@@ -1160,7 +1161,7 @@ def _marker_reason(d, raw, now, max_s=None, where=""):
     until, mtime = raw
     cap_s = KEEP_MAX_S if max_s is None else max_s
     cap = mtime + cap_s
-    until = cap if until is None else min(until, cap)
+    until = min(mtime + KEEP_MAX_S if until is None else until, cap)      # no epoch on the first line: 48 h from mtime, whatever the cap
     if now >= until:
         return None
     try:
@@ -1187,7 +1188,6 @@ def keep_marker_refusal(t, now=None, max_s=None):
 # A marker written during a long bulk pass is seen within KEEP_CACHE_S for the dirs above the file being deleted (the file's own dir and a dir target's
 # own / descendant markers are read fresh every call).
 KEEP_CACHE_S = float(os.environ.get("OT_GUARD_KEEP_CACHE_S", "15"))
-LANE_KEEP_MAX_S = 7 * 86400      # = ot_sweep.LANE_KEEP_MAX_S: a lane-dir marker holds the whole lane up to 7 days (R39-1210), in the sweep and here alike
 _KEEP_CACHE = {}                 # dir -> (monotonic time read, _read_marker result)
 
 
@@ -1206,15 +1206,19 @@ def _cached_marker(d):
 def ancestor_keep_refusal(t, now=None):
     """-> reason when a dir strictly above t, up to and including the lane dir (/srv/<scratch>/claude/<lane> = 4 components), holds a valid marker.
     Deleting a marker file itself is how a hold is released: it is never refused by a marker.  The parent dir is read fresh, higher dirs through the
-    per-directory cache.  The lane dir's (<...>/claude/<lane>) marker has the sweep's 7-day cap, every other one the 48 h cap."""
+    per-directory cache.  Every marker has the 48 h cap here, the lane dir's too (ot_sweep alone gives a lane marker 7 days, for skipping the lane)."""
     now = now or time.time()
     parts = t.rstrip("/").split("/")
     if parts[-1] == KEEP_MARK:
-        return None
+        try:
+            if stat_isreg(os.lstat(t).st_mode):
+                return None
+        except OSError:
+            return None
     for n in range(len(parts) - 1, 4, -1):
         d = "/".join(parts[:n])
         raw = _read_marker(os.path.join(d, KEEP_MARK)) if n == len(parts) - 1 else _cached_marker(d)
-        r = _marker_reason(d, raw, now, max_s=LANE_KEEP_MAX_S if parts[n - 2] == "claude" else None, where=" on %s" % d)
+        r = _marker_reason(d, raw, now, where=" on %s" % d)
         if r:
             return r
     return None
