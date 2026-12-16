@@ -6877,3 +6877,4 @@
 - 2026-12-16 11:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 11:54 PST FLEET ALERT epyc8 scratch2 free 69 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-3718080;. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-16 11:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 11:02:00 post-checkout flag=0 prev=840c62cf653d new=840c62cf653d user=ubuntu cwd=/home/ubuntu/coord cmd:[1320154 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-16 11:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.58 avg60=2.52; load 31.10

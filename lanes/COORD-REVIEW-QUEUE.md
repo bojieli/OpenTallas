@@ -183435,3 +183435,4 @@ intel3: ok
 - OPS-LANE 11:55 PST epyc13 canary 256 MB dsync: 2.911036067 s
 - OPS-LANE 11:57 PST trend: epyc10 scratch2 25596 MB (floor 50 GB), epyc14 scratch2 121716 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - OPS-LANE 11:57 PST trend: intel3 scratch2 648648 MB.
+- 2026-12-16 11:58 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.58 avg60=2.52; load 31.10
