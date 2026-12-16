@@ -179887,3 +179887,67 @@ origin through the commit's own queue-view step (`5a5437480c3`, blob `eeacba9d96
 because a reviewer reading `COORD_APPEND_GUARD=off` in the error text should know it was available and
 deliberately not used.
 - 2026-12-16 06:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.62 avg60=1.02; load 48.61
+## 2026-12-16 ~07:40 PST update: the kv3_hgi_v5 rebase refused, twice
+COORD ruled that the counted database stands and the plan row is the defect, approved routing the rebase through
+`apply_hard_core_move_override --stable-tap-names` plus a composer rather than a hand edit, and asked for a dry run and
+the diff. **The dry run refused. Nothing was written, and I recommend withdrawing the rebase.**
+**Run 1, the literal targets from the counted DEF:** `offset (-51.84, -0.024) is not on the 0.054 x 0.27 site grid`.
+Grid check on all three cores: `i_ectl_Q_N_tN` dx = exactly −960 × 0.054 (legal) but dy = −0.0889 of a y step;
+`ft17_i` dy = exactly −32 × 0.27 (legal); `ft23_i` dy = 62.5778 steps (not legal). **The 0.024 um in y is not a
+displacement at all** — it is 2 × the 0.012 um track offset, and the same 0.024 appears on `i_ectl_Q_N_tN` in every hgi
+type (hgi, v1 ×2, v2 ×2, v3, v4, v6, v7, v8). A systematic plan-vs-DEF artifact, not a v5 defect. So v5's genuine
+finding on that core is the x of **−51.840 um** alone.
+**Run 2, the grid-legal subset: refused with eight plan points inside the new footprint** (+0.5 um halo) —
+`clock.edge_clocks[27].tap_um`, `collector_local_sources[27].pin_xy_um` and `.xy_um`,
+`collector_tree.relays[261].xy`, `landing_contract.pins[54]` and `[55]`, `internal_stations[16].from_um`,
+`reset.consumer_sites_um[77]`.
+**What that means, stated carefully.** The region the counted database places that macro in is, in *today's* plan,
+occupied by eight other planned objects. This is not an overlap inside the counted database — that build had its own
+plan. It is that **the plan's neighbourhood for this core is internally consistent at origin 138.252 and the counted
+build's is internally consistent at 86.412, and one object cannot be moved from one world into the other.** The drift
+is not three numbers; it is two self-consistent floorplans for that corner of the type.
+So the edit COORD approved is no longer "twelve fields that must move together" — it is twelve fields plus eight
+planned objects that would each need re-planning, which is a re-plan of a neighbourhood rather than a paperwork
+correction, and a different decision. PR #116's refusal of all three v5 cores stands; nothing is repaired; the count
+does not move. The open question for whoever owns the type is which of the two floorplans the counted record
+implements, and whether its tap, reset-consumer and collector-relay sites are where *its* plan put them — a lineage
+question, not a band question.
+**The refusal is the standing rule working.** COORD's rule after the last exchange — *any multi-field edit to a plan of
+record goes through a tool with a refusal path, never a text editor, however few the fields look* — is exactly what
+caught this. A hand edit of three numbers would have put a landing macro on top of a tap, a reset consumer site and
+six other planned objects, and nothing would have said so.
+**Also delivered this hour:** as-built DEF extracts now cover hg, hgi, hub and PV — 30 counted records, 81 MB, in
+`evidence/kvareabands-1216/asbuilt-cland/`, which closed 12 of KV-CLAND-CLIP's refusals and is the paid-for input for
+the plan-row-vs-silicon check COORD has routed. `kv3_hub_Wo` came back NO-DEF (archive dir present, no `6_final.def`);
+the extractor prints that and skips rather than emitting an empty file that would read as "no macros placed". The six
+types with `stage1=no` and no `odb_sha256` cannot be closed by any scan and were not scanned.
+- **PR [#126](https://github.com/bojieli/OpenTallas/pull/126) — OPEN** —
+  `claude/kit-resume-routing-layer-1216`: add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to `kit_resume.py`'s
+  `VAR_STAGE`, mapped to **`place`**, with a test asserting both resume at place rather than synth.
+  `tools/autopilot/test_kit_resume.py`: **56 passed, 5 subtests passed.**
+  - **MUTATION-CHECKED, not asserted** (per the standing rule that a guard proves nothing until the condition
+    is broken in the source and seen to go red). Reverted only `kit_resume.py` to its parent and ran the new
+    test alone: **1 failed**, with `- ('full', 'synth')` / `+ ('resume', 'place')`,
+    `'why': 'synth inputs changed: var MAX_ROUTING_LAYER'`, and **`reuse: []`** — every prior step discarded.
+    The fingerprint dump makes it unambiguous: `floorplan`, `place`, `cts`, `grt`, `route` fingerprints are
+    **identical** old vs new and only `synth` differs, because the unmapped variable was attributed to synth.
+    Restored, tree clean, suite green. Evidence posted as a PR comment.
+  - The push initially failed silently and twice produced no output: the cause was my **blobless `--depth 1`
+    clone** — a shallow push cannot compute a thin pack against unknown history. Fixed with
+    `git fetch --unshallow --filter=blob:none`; the push then succeeded immediately. Worth knowing for any lane
+    building a PR from a filtered clone.
+  - **`place`, not `grt`, and the repo decides it:** `gen_phys.orpatch_post_gpl_lines` refuses
+    `OT_EST_NET_LAYERS=1` without `OT_GRT_NET_LAYERS` because "an estimate on layers the router is not given is
+    a false gain", under the standing O2 rule (11-29) that **"the estimate must always match the router's layer
+    range"**. Resuming at grt would keep a placement-stage RC estimate built for the old layer window. `place`
+    still reuses synth and floorplan, the netlist-defining steps.
+  - **Third instance of the shape, and the file already documents the other two:** `OT_DRT_TOP_WRONGWAY`
+    (TOOL-RESUME 12-04, "unmapped -> synth -> resume_cts_refused") and `PRE/POST_PDN_TCL` (KV-PC-STUCK 12-15,
+    "a die_bays fix voided a valid CTS checkpoint and re-synthesised"). An unmapped variable defaulting to
+    synth surfaces as "the retry is too expensive", not as a tooling bug, which is why it recurs.
+  - Noted per COORD: a merge will not reach any running job today — the hourly rt promotion has been failing
+    since 04:40 with intel2's rt filesystem 14 GB under its 100 GB floor. (a) is durable; (b) is what moved t1.
+  - Built from a blobless sparse clone under `/home/ubuntu/.claude/jobs/7fb75b18/tmp/prfix` (818 MB) rather
+    than this session's worktree, which holds another task's uncommitted changes to
+    `stage1_fast.py` / `failfast_rules.py` / `clk_rebal_adapt.py` that must not be swept into this PR.
+- 2026-12-16 06:57 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 2 kits; FOLD 0; placed scans OK 2, FAILED 0; legs>405 in 2 of 2 (worst slw_st_a_v2__cl9f076a5c 6630: u_cland_b_tw_data_i -> u_bin_b_tw_data_i/q 578.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
