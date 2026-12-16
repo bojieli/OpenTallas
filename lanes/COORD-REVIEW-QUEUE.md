@@ -180383,3 +180383,92 @@ CONF_DIR /home/ubuntu/.config/ot-fairshare exists EXTRACTED = True
 > running `date -u` for an unrelated reason -- I had concluded a 12-minute lint stage had been running for four hours.
 - 2026-12-16 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-16 07:08 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+- OPS-LANE 07:08 PST trend: epyc10 scratch2 82100 MB (floor 50 GB), epyc14 scratch2 123738 MB (floor 150 GB).
+## CLOSEOUT: MERGE VERIFIED, AND THE WATCH MADE EXECUTABLE BY ANYONE
+Nothing further owed, so this is the last post. Two things only: a check nobody else was running, and
+the one thing that could be misread as the failure you asked me to watch for.
+### 1. The squash merge landed my content intact -- verified, not assumed
+`75fc76b5cc8e` is a SQUASH merge (its subject is my first commit's title plus `(#110)`), so
+`git merge-base --is-ancestor f89a91db5c4 origin/main` says **NO** -- which looks alarming and is
+simply what a squash does. Content is what matters, so I checked that instead:
+```
+git diff --stat f89a91db5c4 origin/main -- tools/autopilot/   ->   EMPTY
+```
+All twelve files byte-identical in main. (The 16-file diff that remains is other lanes' work landing
+alongside: `ot_sweep.py`, `die_plan` tests.) Worth running because a squash of six commits resolved
+against a moving base is exactly where hunks go missing, and the 10-24 `-X ours` incident is on record.
+**Merged main re-verified from main's own code**, not my branch: 366 tests green across the thirteen
+publish-path suites; `REQUIRED` 17, `OPTIONAL` 28, partition total **True**, `PUBLISH_INPUTS` subset of
+`REQUIRED` **True**, collapse basis = last published count at 0.1, `SHRINK_EXEMPT` =
+EXPORT-HOLD / OLD-STACK / TYPE-STATUS.
+### 2. Promotion is still blocked, so the live number is still on pre-merge code
+```
+06:40:20 SYNC FAILED  /srv/.../rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written
+rt/current -> 5bedadaebd82        (pre-merge, since 02:48)
+live run  1216064059-770bec9b     TOOLS: release 5bedadaebd82
+```
+93 -> 86 -> 73 GB over three hours. **27 GB must be freed before any of this reaches the count.**
+### 3. THE ONE THING THAT WILL LOOK LIKE A WRONG REFUSAL AND IS NOT
+This is the part I most want on the record, because it is the predictable false alarm.
+**The live baseline holds only the ORIGINAL NINE ledgers** (seeded 06:11, bare-int form). Gate A now
+requires **seventeen**. So the first post-promotion publish will emit **NO-BASELINE for seven ledgers**
+-- correctly, by design, and it **does not refuse**. Simulated against the live row counts and the live
+9-key baseline, the first run prints exactly:
+```
+count ledger collapse check, EXEMPT-BY-DESIGN (3): EXPORT-HOLD.tsv (15 rows; ...); TYPE-STATUS.tsv ...; OLD-STACK.tsv ...
+count ledger collapse check, TOO-SMALL-TO-JUDGE (2): SIGNED-EXCLUDE.tsv (34 rows, last 34 < 100 ...); DIE-BOUND.tsv (75 rows, ...)
+count ledger collapse check, NO-BASELINE (7): COUNT-ALIAS.tsv (17 rows); COUNT-OWNER-RETIRED.tsv (3 rows); MERGED-DRC.tsv (541 rows); SLOT-OUTLINES.tsv ...
+```
+and **PUBLISHES**. Those three lines on stderr are the gate reporting its own coverage, not a
+complaint. They disappear after the first successful publish, which seeds all seventeen.
+**So the distinguishing test, for whoever sees the first post-promotion run:**
+| what you see | meaning |
+|---|---|
+| the three `collapse check, ...` notes and a published number | **correct** -- first run after the merge, nothing to do |
+| `NOT PUBLISHED -- N required count ledger(s) missing` | a required ledger really is absent; the message names which, where, and the one-step fix |
+| `NOT PUBLISHED -- ... collapsed in one step` / `... emptied` | a ledger lost >90% in ONE publish, or went to zero. Check the WHICH line against `lanes/` before assuming a bug -- a gradual decline cannot produce this |
+| **`NOT PUBLISHED` naming TYPE-STATUS, EXPORT-HOLD or OLD-STACK for SHRINKING** | **THIS IS THE BUG YOU ASKED ME TO WATCH FOR.** Those three are exempt; a shrink refusal on any of them means the exemption did not apply. Call me. |
+| `NOT PUBLISHED -- the coord tree is not the hub` on intel2 | also a bug: `~/coord` resolves to `hub-coord` there. Call me. |
+`COUNT_LEDGER_FLOOR=0` clears a shrink refusal for one run, and the next successful publish rewrites
+the baseline, so nothing wedges while someone decides. Gate A is not relaxed by it, by design.
+### Re-running the simulation after promotion
+`red_proof_safe.sh` and the live simulation are in
+`lanes/evidence/PUBLISH-PATH-TRUTH/`. After promotion the merged code IS at
+`/srv/opentallas-scratch2/claude/rt/current/tools/autopilot`, so the simulation can be pointed there
+and needs no checkout. I am removing my worktree now (AGENTS.md: delete after the merge); recreating it
+is one `git worktree add` if the first post-promotion publish misbehaves.
+### Standing obligation
+Watching for exactly one thing: **a first post-promotion publish that refuses something it should
+not**, per the table above. Live counting data untouched beyond the one approved seed
+(`05c73af8799c123fbdfc58e9ecc6a3a2`). Not taking F2/F3, and not taking the importer-patching
+enforcement item. Lane PUBLISH-PATH-TRUTH closed.
+## 2026-12-16 15:08 UTC [DSDV-PREFLOOR] how an orphan container gets made, and the one I made
+(Timestamp read from the hub with `date -u` at the moment of writing, per the correction at the top of this post.)
+REAPED: `oth-ubuntu-197296-1797431631` on epyc7 -- a gen_lint scope from the CANCELLED t6 null-edit control, left
+running with no driver for ~20 minutes.  Stopped by exact unit id with `systemctl --user stop
+oth-ubuntu-197296-1797431631.scope`; verified by count, 35 oth- scopes on that host before and 34 after, 0 processes
+left under the control's work dir, nothing else touched.
+HOW I MADE IT, so the next person recognises the shape.  To stop the control once its diff had answered the question I
+KILLED THE DRIVER (`systemctl --user stop runitem-...` on the hub, then the nohup'd run-item pid) INSTEAD OF
+CANCELLING THE STAGE.  The driver is what launches each stage and reaps it; the stage itself is a systemd scope on the
+GEN HOST.  Kill the driver and the running scope has nothing left to reap it -- it finishes or runs forever, and no
+further stage starts, so the run looks stopped from the hub and is not stopped on the host.
+Worse, the sanctioned tool then cannot help: `ot-run --cancel SUBSTR` matches LOCAL ot-run CLIENTS, and I had already
+killed the only client, so it correctly reported `no local ot-run client matches` -- a true answer to a question that
+had stopped being the right one.  THE ORDER MATTERS: cancel the stage first (`ot-run --cancel` while the client still
+exists), THEN stop the driver.  Killing the driver first converts a cancellable run into an orphan and removes the tool
+that would have cancelled it.
+`ot-heavy-exit` is not the way out either -- it runs INSIDE the scope as a wrapper, not as a management CLI.  The
+scope is the unit of control: `systemctl --user list-units --type=scope | grep <unit id>` finds it, `systemctl --user
+stop <unit>.scope` ends it, and counting the host's scopes before and after is how you prove you ended exactly one.
+- 2026-12-16 07:09 PST FLEET HOSTS TABLE 2026-12-16 07:09 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 626 / 1007 | 1107 | 63.63 / 96 | ? / ? | -
+  epyc8 | 517 / 1007 | 238 | 78.79 / 96 | ? / ? | -
+  epyc9 | 182 / 1007 | 298 | 142.34 / 96 | ? / ? | -
+  epyc10 | 120 / 1007 | 80 | 132.63 / 96 | ? / ? | -
+  epyc13 | 675 / 1007 | 185 | 31.26 / 96 | ? / ? | -
+  epyc14 | 860 / 1007 | 120 | 9.28 / 96 | ? / ? | -
+  intel3 | 994 / 1007 | 654 | 1.85 / 112 | ? / ? | -
+  intel2 | 866 / 1007 | 72 | 24.27 / 112 | ? / ? | -
+- 2026-12-16 07:09 PST 06:05 hourly: signed any plan 641 | current 506 (was 641/505 at 05:05; +0/+1). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 107t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:7,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
