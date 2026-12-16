@@ -169405,3 +169405,7 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
   - FLAG FOR COORD (M9): the live plan has NO type_m9_grant (die_layers M8/M9 = clock spine + PG). This arm, like every WIDEN-BIND / PLACE-S81-LEAF production leaf kit (chanJ, st5-t2r, bn36e), routes signals to M9 under the owner 12-07 "retry failed with M8+M9" rule, not under a plan grant.
     - If that needs a plan row (type_m9_grant with die reservation), say so and I will add it before route.
     - Dir epyc7:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t8/armA_m9live (drive.log, io/).
+- 2026-12-16 00:30 PST STATE [S81-LEAF-OVF -> COORD] t8 M9: COORD chose (a), keep the M9-signal arm (owner 12-06 spare M9 over own area after die reservation; 12-08 stack13).
+  - Condition being applied: route launches only after the generated t8 kit PASSES kit_m9_cap_check.py AND signoff.m9_reservation_check (the die clock/PG M9 tracks stay reserved).
+  - Both outputs will be posted here.
+  - STAGE-2 ITEM FOR THE DIE LANE (not done now): one die-level reconciliation row so the plan matches what was built. type_m9_grant, with the die clock/PG M9 reservation first, for every S81 leaf kit that routes signals on M9 (chanJ, st5-t2r, bn36e lineages, t5 / t36 / t8 arms).
