@@ -178411,3 +178411,46 @@ Rule 7 now leads with the generalisation rather than the instance: **if the defe
 sampling upstream of the count makes the check incapable of finding it -- count first, then sample.** That applies
 to every census run here.
 - 2026-12-16 06:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+## 2026-12-16 CONGCLASS-FALSEZERO follow-up: epyc10 landed, counted/open/dead split, two issues filed
+### (c) epyc10 census: it does NOT move the headline
+epyc10 finished: 152630 kit dirs with `config.mk`, **348** `NEXT_ITERATION.json`, 6632 congestion reports, 14 `NEXT_ITERATION.reclass.json` (the only host with any). **258 of its 346 raw records are `popen-gw` pytest parallel-test temp dirs** — epyc10 is the merge-queue host — leaving 45 real kit records, 10 of them false.
+**ALL 8 HOSTS, final:**
+| host | kit dirs with `config.mk` | `NEXT_ITERATION.json` | congestion reports | records after dedup | false rows |
+|---|---|---|---|---|---|
+| epyc7 | 26774 | 172 | 2231 | 85 | 18 |
+| epyc8 | 133593 | 72 | 6152 | 36 | 9 |
+| epyc9 | 24607 | 122 | 2323 | 61 | 23 |
+| epyc10 | 152630 | 348 | 6632 | 45 | 10 |
+| epyc13 | 71311 | 100 | 3797 | 50 | 26 |
+| epyc14 | 11416 | 104 | 1794 | 52 | 3 |
+| intel2 | 19382 | 35 | 1782 | 14 | 4 |
+| intel3 | 6268 | 42 | 676 | 21 | 1 |
+| **total** | **445981** | **995** | **25387** | **364** | **94** |
+993 raw rows -> 515 after resolving the symlinked root -> **364 real fleet kit records** after excluding 151 pytest/merge-queue fixture dirs (82 of those are false-zero shaped and are reported separately, NOT counted).
+**94 of 364 = 25.8%**, against 26.5% on 7 hosts. **The headline does not move**: 88 recorded `NOT-CONGESTED`/`none` (all with `cong.total: 0`), 6 recorded `UNLOCATED`/`none`. 27 distinct unit types, 26 on S81 and 1 on KV, none on HEAD or QC. The fixed classifier refuses to class **112 of 364 (30.8%)**: 21 on guard 1, 91 on guard 2 (88 `NOT-CONGESTED`/`none` plus **3** `LOCAL-DENSITY`/`spread-rows`, which prescribed a *wrong* fix rather than none). 252 unchanged. **0** have a genuinely low total beside a low report, so nothing is wrongly flipped.
+### (a) counted / open / dead: THIS IS A LIVE COST, NOT A HISTORICAL ONE
+Joined the 27 affected units against `lanes/TYPE-STATUS.tsv` (626 rows, generated 2026-12-16 05:43 PST; scope, from its own header, "one row per current-plan type / hard-core design NOT signed off"). EXTRACTED, not estimated:
+**All 27 appear in TYPE-STATUS with `signed = no`. ZERO of 27 are counted.**
+| status | n | units |
+|---|---|---|
+| HELD | 12 | `col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760`, `col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba`, `dsdv_slice_c1x_C__t1`, `__t5`, `__t7`, `__t8`, `dsdv_slice_kv512_C__t1`, `ot_s81sl_leaf__t41`, `ot_s81sl_leaf__t7`, `svc_hi_dsdv_svc_rs__t3`, `svc_hi_dsdv_svc_rs__t4_att`, `svc_lo_dsdv_svc_rs__t4` |
+| RUNNING | 5 | `kv3_pc_v1__cl7f648944__r8f64f1de3`, `ot_s81sl_leaf__t36`, `svc_hi_dsdv_svc_pvso_entry__t1`, `__t1_rs`, `svc_hi_dsdv_svc_rs__t6` |
+| SETUP | 4 | `col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97`, `ot_s81sl_leaf__t21`, `__t37`, `__t44__clf6cf8492` |
+| NO-SIGNOFF | 3 | `col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b`, `__cl8ce97bcb__pv625eef47`, `__cl8ce97bcb__pvc11684b5` |
+| DRC | 2 | `ot_s81sl_leaf__t33`, `svc_hi_dsdv_svc_rs__t3_rs` |
+| STAGE-FAIL | 1 | `svc_lo_dsdv_svc_rs__t7` (floorplan) |
+Two readings, both load-bearing for Dec 31:
+1. **5 units are RUNNING right now** and 12 are HELD. The false rows are not archaeology — they are the current state of 17 of 27 units.
+2. **13 of the 27 have not reached routing yet** (TYPE-STATUS stage column `cts` for 12 of them, `floorplan` for `svc_lo rs__t7`). For those the false class is still the live input to the next decision. The other 14 sit at stage `route`, with SETUP / DRC / NO-SIGNOFF as their current blocker — i.e. stage 2/3 states, so for those the false congestion row has already been overtaken by routing and is historical.
+Per OWNER-RULES item 9, a hold whose release condition is a timing/latency/probe/review/equivalence/paperwork condition is lifted; I have not checked the 12 HELD rows' release conditions against that and am not touching them — flagging for their owners.
+### (b) TWO ISSUES FILED, rows not edited
+- **#121** — `NEXT-ITERATION.tsv` header declares 9 columns while 92 of its 106 rows carry 11, so positional readers are off by two. **I had this figure wrong in my first report and corrected it before filing: 92, not 29.** The 29 was the count of rows containing `NOT-CONGESTED`; the column mismatch is far wider — field-count histogram `{9: 14, 11: 92}` against a 9-field header. `tools/autopilot/record_next_iteration` emits an 11-column header and `test_cong_class.py::test_next_iteration_table_and_wave_env` asserts it, so the writer is right and this hub file predates it and was never re-headed. Suggested fix includes having the writer compare the existing header against the one it would write, so the class cannot recur across the other 544 `.tsv` ledgers under `lanes/`.
+- **#122** — the 29 rows recording `NOT-CONGESTED` / `none` beside their own `overflow` column at 1136-55007 (sum 522400, 24 distinct units, all 12-07/12-08). Suggested fix is one `reclass_next_iteration.py` pass by the row owner, marking the rest `STALE-CLASSIFIER`; these are not 29 independent defects but one classifier bug recorded 29 times.
+**Owner named on both: KIT-WAVE-3** (the `owner` column on those rows; `source` reads `autopilot <hash>`). Reported, not edited.
+### PR #118 updated
+Body now carries the full 8-host census, the counted/open/dead split, and the harness note COORD asked for. Also added since the first post: `measured.report_file`, so the record names WHICH congestion report it examined and not only how much of it — with a test. Re-verified after that change: full related suite **189 passed / 2 skipped / exit 0**, mutation **14 of 14 RED, 0 GREEN**, restore clean, force-pushed (`2369ed21f14`), 3 files, +171/-8, rebased on current origin/main. **Not merged, and I will not merge it.**
+Process note, recorded because it cost me time twice: my mutation script restores the source with `git checkout -- <path>`, which reverts to the **committed** state. Running it with an uncommitted amendment in the tree silently discarded that amendment, twice. Commit before mutating.
+- 2026-12-16 06:35 PST AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pv858fb2ba (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pv858fb2ba_1216024533/gen/col_h9_r2__t1__cl774acf45__pv858fb2ba/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__cl774acf45__pv858fb2ba__ax_b1535bdcab (full record rtx-pro, metadata+display AGIdock), ODB sha b1535bdcab70, record 87b5ea1d0de0, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pve3ab90e7 (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pve3ab90e7_1216024533/gen/col_h9_r2__t1__cl774acf45__pve3ab90e7/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_458ea7d87b (full record rtx-pro, metadata+display AGIdock), ODB sha 458ea7d87b5e, record 381bc14e8bab, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pv11b6518d (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pv11b6518d_1216024533/gen/col_h9_r2__t1__cl774acf45__pv11b6518d/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_cb07f83643 (full record rtx-pro, metadata+display AGIdock), ODB sha cb07f83643a7, record 2d2ff4a0759a, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/kv3_pv_v1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v1__ax_995ff772df (full record rtx-pro, metadata+display AGIdock), ODB sha 995ff772df77, record 50e984962ed8, TT None FF None, INDEX rows on both
