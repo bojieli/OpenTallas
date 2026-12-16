@@ -1436,3 +1436,129 @@ reports, the honest status is below.
 - **What is NOT settled is epyc10.** It needs either a budget sized from a real measurement of its walk, or
   the §4.5 skip protocol I deferred, or an answer to §18.1's disproportion. **It is not fixed and I am
   flagging it rather than letting a green-looking commit stand in for a result.**
+
+---
+
+## 19. 08:55 PST — **FIXED, AND THE CAUSE WAS NEVER SIZE. epyc10 HUNG IN `open()` ON A FIFO LEFT BY A TEST SUITE.**
+
+**MEASURED AFTER THE FIX:**
+
+```
+RESULT host=epyc10 records EXTRACTED = 30094  wall EXTRACTED = 636 s  PARTIAL EXTRACTED = False
+```
+
+**30,094 records, 636 s, complete, not PARTIAL** — against **four consecutive total failures** returning zero
+records (04:53:00, 05:53:00, 06:53:00 at 1,080 s; 08:01:00 at 1,560 s). Commit **`b8528c6bc478`**.
+
+### 19.1 I had the cause wrong, and §2.3 must be read with this correction
+
+§2.3 said epyc10 failed because it is the biggest tree on the fleet and the serial read of 42,791 records
+could not fit the budget. **That is wrong.** The phase-split measurement, taken on a host I had cleared of
+every orphaned reader, settles it:
+
+```
+PHASE roots_s=0 walk_s=369 read_s=1839 total_s=2208 read_rc=143
+PATHS_LINES=42791
+WALK_RC_LINE=OT_WALK_RC=1
+OUT_BYTES=0
+--- stderr ---
+(empty)
+```
+
+- **the walk takes 369 s and COMPLETES** — `OT_WALK_RC=1` is find's own permission-error status, not 124, and
+  369 s is well inside its 900 s cap. The walk was never the problem.
+- **the read ran 1,839 s and was still going when I killed it** (`read_rc=143` = 128+15, my SIGTERM), having
+  produced **0 bytes**.
+- **my `OT_READ_CUT` line was never written.** The read cap never fired.
+
+And the live process said why. EXTRACTED from `/proc` while it was stuck:
+
+```
+State:  S (sleeping)
+wchan:  wait_for_partner
+utime+stime_s= 1.27
+rchar: 7821413
+OT_SCAN_READ_S=600            (the cap WAS in its environment)
+```
+
+**1.27 s of CPU over 28.6 minutes.** `wait_for_partner` is the kernel's FIFO-open wait. It was not working at
+all — it was blocked inside a single `open()`.
+
+### 19.2 The culprits, and they are almost too apt
+
+`os.stat` does not block on a FIFO; only `open` does. So every path the reader would open can be classified
+safely. Over **42,790 scanned paths and 8,584 provenance candidates that exist** (INPUT SIZES EXTRACTED):
+
+```
+NON-REGULAR OPEN TARGETS EXTRACTED = 4
+   record  FIFO  /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw9/test_fifo_signoff_protects_att0/attempt_1/signoff.json
+   record  FIFO  /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw9/test_fifo_signed_record_name_i0/kit/signoff.json
+   record  FIFO  /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw1/test_manifest_does_not_open_fi0/lane/fable-pd-head-clk/signoff.json
+   record  DIR   /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw0/test_record_path_that_cannot_b0/signoff.json
+```
+
+**Read the directory names.** `popen-gw0/1/9` are pytest-xdist workers, and the tests are
+`test_fifo_signoff_protects_att…`, `test_fifo_signed_record_name_i…`,
+`test_manifest_does_not_open_fi…`, `test_record_path_that_cannot_b…`. **Somebody wrote tests asserting that
+the scanner must not open a FIFO, and the fixtures those tests left behind under
+`.push-tmp/ot-full-suite-ygovvruy/` are what hung the production scanner for four hours.** The property under
+test was true of the tested code path and false of this one.
+
+(288 of the 42,790 paths are symlinks; those are harmless — `open()` follows them to regular files. Only
+these four are non-regular after resolution.)
+
+### 19.3 Why every earlier theory failed, and the signature I should have read
+
+- **A bigger budget can never help.** The deadline is tested between loop iterations; a process blocked inside
+  `open()` never reaches the next iteration. 1,080 s, 1,080 s, 1,080 s, 1,560 s, and the 2,400 s probe in
+  §10.1 — all of them died at whatever ceiling was in force, because a hang consumes exactly the budget by
+  definition.
+- **`find -size -8M` cannot filter it**: `find` reports size 0 for a FIFO, so it passes the filter cleanly.
+- **THE SIGNATURE WAS THERE FROM THE FIRST MEASUREMENT AND I MISREAD IT.** §2.2 records "two for two on the
+  exact budget" and I presented it as proof of a timeout under load. **Four failures landing on the ceiling to
+  the second is the signature of a HANG, not of slowness** — a workload merely too large varies run to run and
+  does not land on the budget exactly. I built a read cap on the strength of a number that was telling me
+  something else. The cap is still correct and still worth having; it was not the fix.
+- §18.1's "epyc10 is slow out of proportion to its size — 1.41x epyc8's work taking more than 3.9x its time"
+  was the right question asked one step too late. The answer is that it was not slow at all. **epyc10's
+  30,094 records in 636 s against epyc8's 30,265 in 402 s is an entirely ordinary ratio.**
+
+### 19.4 The fix
+
+`~/coord/tools/release_tree_plan.py`, commit **`b8528c6bc478`**, three edits:
+
+1. `import json, os, stat as _stat, sys, time` in the embedded reader.
+2. in pass 1, **`if not _stat.S_ISREG(f.st_mode): continue`** — free, because `os.stat(p)` is already called
+   there for the size and mtime, and `os.stat` never blocks on a FIFO.
+3. the same guard on every provenance file: `prov()` probes `PROVENANCE.json` / `AUTOPILOT.json` up to six
+   levels above each record and `resign()` loads a named `lec.json`, so the loader became
+   `lambda f: json.load(open(f)) if os.path.isfile(f) else None` — `os.path.isfile` is true only for a regular
+   file, follows symlinks, never blocks, and both functions already treat a non-dict/None result as "no
+   provenance here".
+
+Verified: `ast.parse` clean; **110 passed / 1 failed**, the same single pre-existing
+`test_release_tree_abutment` failure baselined before any of my changes; and the live epyc10 scan above.
+
+### 19.5 What this means for the count, stated exactly
+
+- **epyc10's 30,094 records can now reach the signed store.** It was contributing **zero** from 04:53 until
+  now, and it holds **215 of the store's 2,845 existing entries**, so it is a real contributor. Any unit that
+  signed there today was invisible to the counter and will now be picked up by the 09:35 ingest.
+- This does **not** retroactively move the count: the 07:35 run reported `new inside 96 h: 0` for the seven
+  reachable hosts, and whether epyc10 held anything new is exactly what could not be known while it hung.
+  **The 09:35 run is the first one that can answer it.**
+- The other three commits stay. The read cap, PARTIAL semantics and newest-first ordering are correct
+  defence-in-depth for a genuinely slow host, the orphan-reader self-termination in §14 depends on the read
+  cap, and **the per-host timing line is the only reason any of this was legible** — without
+  `1560 s of budget 1560 s` beside the failure I would have had nothing to pull on.
+
+### 19.6 Two things for other owners
+
+1. **[-> whoever owns the `ot-full-suite` push tests]** your fixtures persist in a scanned tree.
+   `/srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-ygovvruy/` contains FIFOs named `signoff.json`
+   that hung the production signed-store scanner. The scanner is now hardened, but **a test that creates a
+   FIFO named like a production artefact should do it under a path the fleet does not walk**, or
+   `.push-tmp` should join `SCAN_PRUNE`. I have not deleted anything: it is not my tree.
+2. **A FIFO named `signoff.json` is also a count-integrity question.** Anything that walks for `signoff.json`
+   and opens what it finds has the same hazard — the counter in host mode, the merged-DRC queue, any lane
+   census. The guard I added is in `release_tree_plan.py` only.
