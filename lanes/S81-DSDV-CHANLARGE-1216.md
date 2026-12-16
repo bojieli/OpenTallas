@@ -135,6 +135,14 @@ arm fault. Not restarted. COORD: the noprog watchdog may pause a busy job once i
 `coord-commit.sh` (precedent: hub commit 10500b99eff). A check fires at 15:15 UTC (~10 h after the earliest plausible
 silence start); entries will be `/claude/S81-DSDV-CHANLARGE/arm_A/` and `/claude/S81-DSDV-CHANLARGE/arm_B/`.
 
+**Routecut is directional only on this family.** lepw_mus's combined arm halved routecut (21,708 → 10,269) yet its GRT
+was worse than baseline (total congestion 54,697 vs 40,137), and its real overflow sat in a horizontal funnel, not at
+the u_xr face. So arm A's "FAIL → WARN, cut 2 gone" is a routecut statement; arms A and B are judged by real GRT total
+plus band readings. The extractor's truncation check is now per direction (the report caps at 10,000 H + 10,000 V; a
+total-only check misses one-sided truncation), and it also sums a candidate funnel: the 77.6 um street between u_xr's
+top (y 233.4) and the ROM/g_ex macros above (y 311.05), x 371.6-648.1, with the ring router at its east end (617.9,
+361.7).
+
 When each GRT lands, `.s81-scratch/face_band.py` reads real GRT overflow in a 10 um band at u_xr's west face (x 440.7,
 y 105-230: cut 1) and north face (y 233.4, x 465-580: cut 2), the worst single column/row, and the hottest 20 um bins,
 to compare against routecut. `congestion-N.rpt` is CAPPED (the M8 wave attempt's held exactly 20000 records against

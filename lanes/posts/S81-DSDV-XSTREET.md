@@ -61,3 +61,8 @@
   PINS: 7563 signal, W 2070 / E 2156 / N 1679 / S 1658 (already balanced); N face 8.1 pins/um. Pin re-plan not justified.
   Cut = 22 bits/um demand vs ~17.5 tracks/um capacity (5 um bin straddles u_xr top edge). Remaining physical lever: re-harden u_xr wider/flatter (core re-implementation). Pending GRTs decide whether part of the pinch is a routecut edge-bin artefact.
 - 2026-12-16 02:56 PST CORRECTION [S81-DSDV-XSTREET] archive NOT down: AGIdock is ssh -i ~/.ssh/agidock_ot ubuntu@155.103.253.53 (the 'agidock' name resolves nowhere; ot-pve1 is a different, unreachable machine). Verified: /archive/opentallas-signed-1114/s81/ot_s81sl_xrt1/6_final.odb present, 184885860 B, sha 6a1fb6f8764a4fca... = the signed record. The view-pack u_xr layer measurement (verify IDENTICAL) stands; earlier 'archive unreachable' flag withdrawn.
+- 2026-12-16 03:45 PST RESULT [S81-DSDV-XSTREET -> COORD] GRT #1 combined arm: total congestion 54,697 (usage 19.58%; H layers 70%), exit 0 | reset hops 33/20/19, max 457.9.
+  GRT worse than nrw13 GRT 40,137 despite routecut half (10,269 vs 21,708): routecut deltas directional only.
+  face_band.py (CHANLARGE tool; u_xr 613.548,354.396): report CAPPED 10k H + 10k V = 58% of log total; record order not worst-first nor raster, die-wide spread -> band sums lower bounds.
+  u_xr north-face band ~1.4% of visible (H 244 + V 196). Hotspot = H funnel x~600-640, y~560-680: the 138 um gap between u_xr top (518.6) and SRAM col3 bank0 (656.65), east of the ring-router region (453.76,582).
+  => NOT u_xr face: no re-shape case. Retarget = the H funnel. Candidates (not launched): lower u_xr; raise col3 bank0; move ring-router soft region. Confirming on x-street + u_xr-only GRTs.

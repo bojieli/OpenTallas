@@ -313,3 +313,14 @@
   - Reading: moving g_ln[2] cleared the CHANNEL part. What is left is the vertical fan-in of the ft0/ft2 feedthrough bits at the S face in open area.
   - armB_ln21up (also g_ln[1] up, more fan-out room up to y 350) is still routing on epyc10 and decides the next step.
   - Next lever if B also stalls: spread the ft0/ft2 S-face windows / bit sites, or move them to M9 (vertical). That is a plan-level pin-window change, not an outline change.
+
+- 2026-12-16 06:20 PST NUMBERS [S81-LEAF-OVF -> COORD]
+  - t29 armB_ln21up (epyc10; g_ln[2] + g_ln[1] up): GRT NOT_FALLING 16,780 at iteration 10, about the same as armA 17,089 (chanJ 45,187).
+    - OPEN-HOTSPOT: open 85 %, face 14 %, V 13,001 / H 3,779. Same hot box (172,43)-(215,86), u_cland_ft nets.
+    - CONCLUSION: in-outline lane moves removed the CHANNEL part (-62 %). The residue is the vertical fan-in of the S-face feedthroughs ft0 (668 bits, x 67-212) + ft2 (597 bits, x 213-341), about 4.6 bits/um entering one strip.
+    - Both t29 arms are done; no live t29 job. Next t29 lever follows separately.
+  - t7 armB2_gapcourt (epyc10; PSL_OBS_GAP 45 court): GRT FINAL_OVERFLOW 13,144 vs gD production 43,327 (-70 %).
+    - OVER-MACRO: macro 51 %, channel 45 %. Worst master ot_dsrom_su_hcpost_lane_pr (blocks M1-M5; M6-M9 free, already at M9).
+    - Hot box (473,860)-(516,903), 35 %, lane u_cst_hi_gd CS-bank nets: the same signature as t5, which the Codex cst_hi_gd/path/drive re-layout closed (2624 -> 0).
+    - t7 armA2_court is still in GRT.
+  - t72 (epyc7) and t8 (epyc7) are in CTS / GRT.
