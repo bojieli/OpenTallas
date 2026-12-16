@@ -209,3 +209,8 @@ epyc7 MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__arm2_7c81bb5b (no verdi
 - Fleet hold: epyc7 **PID 504173**, `ot-fleet-hold --dir <run> --lane MERGED-DRC-2 -- sleep 172800`, started 09:36:55 UTC 12-16, expires about Dec 18 09:37 UTC. Log ~/.local/state/disk-epyc10-hold/hold-t74-20261216T093655Z.log. Release: `kill 504173` (check the PID first).
 - Verified: `ot-delete --dry` SKIPs the dir, 6_final.odb and 6_final.def (marker reason). The guard's live_usage_refusal also refuses the dir and the files under it (hold).
 - Both the marker and the hold end about Dec 18 09:36 UTC. Protection to 12-31 needs the hold renewed (a new 48 h ot-fleet-hold) before then.
+
+## dr2-entrycheck.py patched for load_counted() 2|3 values (COORD 12-16, PR #71)
+Line 9 `on, counted = G.load_counted()` -> `_r = G.load_counted(); on, counted = _r[0], _r[1]`, backup `<file>.bak-coord-1216`, compile-checked, on:
+rtx-pro /tmp/dr2/entrycheck.py; intel2, epyc7, epyc8, epyc10, epyc13, epyc14 /tmp/dr2-entrycheck.py.
+Owner: not recorded (no lane post mentions it). It is a read-only "what keeps a lane-root entry once its .ot-keep-until lapses" checker, created on the hub 12-15 20:32 PST, the same evening as DISK-RECLAIM-R2's keep_renew RECENT_H=24 change, so the owner is most likely DISK-RECLAIM-R2. Please confirm.
