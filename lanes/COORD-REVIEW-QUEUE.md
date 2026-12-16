@@ -179971,3 +179971,72 @@ derived from is still printed and still sound.
 - 2026-12-16 06:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 2026-12-16 06:58 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 67 GB of 1007, scratch2 free 82 GB, load 102.14 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-16 06:58 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[prep  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+### The distinction generalises to other tools
+Applied by that lane to `mpdiff.py`: it now prints a **characterisation line** (distinct deltas, whole-quantum
+fraction, largest single-axis move) **before** the histogram, because its own author read the top of a sorted histogram
+and nearly published "re-pack" for a 39-distinct-delta, 760 um **re-floorplan**. That is a **hazard**-shaped remedy, not
+a prohibition-shaped one — the histogram is correct and stays printed; what was missing was the summary that makes it
+readable. The test to apply to any tool: **a tool that hands over a number it knows has no valid use has done the work
+of being wrong on the reader's behalf.** Warn clearly is not the ceiling of what a tool owes its reader.
+- OPS-LANE 06:58 PST trend: epyc10 scratch2 83940 MB (floor 50 GB), epyc14 scratch2 123741 MB (floor 150 GB).
+## ALL FIVE REVIEWER FINDINGS CLOSED -- `c4eef9ec9ff` (4+3), `f89a91db5c4` (5)
+(4) and (3) were reported above. (5) is closed now, and it is the one that paid for itself fastest.
+### (5) -- a hand-picked list with a wrong comment is worse than no list
+Gate A required 9 of the 41 count inputs and my comment called that "4 excluded". That is false, and
+it hid 32 ledgers including `COUNT-OWNER-RETIRED.tsv`. The wrong comment is the worse half: it reads
+as a considered decision, so the next reader does not check.
+The membership rule is no longer my judgement of 41 files. **It is authored elsewhere and enforced:**
+every name in `stage1_tally.PUBLISH_INPUTS` is required, because that set exists precisely for the
+reason Gate A needs -- its contents determine the published number, which stage1_tally hashes into the
+header. If a file's content moves the number, its absence moves the number. A subset test enforces it,
+so **adding a name to PUBLISH_INPUTS arms Gate A automatically and nobody has to remember.** Plus the
+hold / revoke / retire / dedupe tables, named one by one so a future edit has to argue with each.
+REQUIRED 9 -> 17. `OPTIONAL_LEDGERS` holds the other 25, **each with its reason**, in three kinds:
+outputs the count writes rather than reads; one table genuinely absent on the live hub; and evidence
+or waiver tables whose absence makes the count STRICTER -- failing safe in the deflating direction,
+which is the direction we can live with. The two sets are a **total partition, tested**, so the next
+count input added cannot be silently unclassified.
+### THE PARTITION TEST EARNED ITSELF TWICE BEFORE I HAD FINISHED WRITING IT
+Both of these I would have missed, and neither came from me re-reading the list:
+1. **`OLD-STACK.tsv` was in neither set.** `net_line()` subtracts old-stack records from "stage 1 that
+   stands" and swallows `OSError` -- so an absent file silently inflates the net line. Required. And
+   then **exempted from the shrink rule**, because it lists the units that still OWE a reroute off
+   M10+, so it empties as the reroutes land: the same win-shaped shrink as TYPE-STATUS, which is the
+   whole lesson of finding 4 showing up again one ledger over.
+2. **`EXPORT-HOLD.tsv`, `RECORD-PICK-LEGACY.tsv` and `TYPE-STATUS.tsv` were required by Gate A but
+   absent from `count_inputs.INPUTS`.** So the single guarantee that module exists to give -- committed
+   BEFORE they are read, so a checkout restore cannot drop a hand edit -- did not cover three ledgers
+   the count depends on. They are tracked in coord git, but committed later and by another tool, which
+   is **exactly the 12-08 flap that created `count_inputs` in the first place**. Added; committing a
+   clean file is a no-op, because `dirty()` only ever lists the modified and untracked ones.
+Two further invariants, because an exemption needs a floor of its own: every `SHRINK_EXEMPT` entry
+must be a REQUIRED ledger, and each is **behaviourally** checked to still stop the run when ABSENT.
+**Exempt means "may be EMPTY", never "may be MISSING"** -- an absent file is not an empty one, which is
+the sentence this entire lane turns on.
+### Re-simulated against the live tree with all 17 required
+| case | verdict |
+|---|---|
+| **live tree exactly as it stands** | **PUBLISHES** (8 new ledgers report NO-BASELINE until the next publish seeds them) |
+| TYPE-STATUS 626 -> 0, EXPORT-HOLD 15 -> 0, OLD-STACK 14 -> 0 | PUBLISHES, exempt, reason in the note |
+| hold list 1047 -> 523 / 200 / 110 | PUBLISHES |
+| hold list 1047 -> 28 / 0, DB-OUTLINE 1391 -> 10, any small ledger -> 0 | **REFUSES** |
+All 17 required ledgers verified present on the live hub (read-only): 1047, 198, 17, 3, 541, 34, 75,
+1391, 367, 104, 15, 626, 884, 42, 31, 144, 14 rows.
+### TOTALS
+**62 mutations across five source files, every one red**, anchors asserted on all of them.
+**366 tests across thirteen suites.** Red by reverting only the tool sources, green restored.
+Five commits. PR #110 is with its reviewer and **I will not merge it**.
+### THE SECOND INERT GUARD OF MY OWN, AND THE TELL WAS THE SAME
+Reported in the (4) post and worth repeating here because it is now a pattern rather than an incident:
+two mutations reported GREEN and both were **my assertion's** fault, not the mutation's. The baseline
+fixture held only the ledger under test, so the other eight guaranteed the word `NO-BASELINE` in the
+notes on every single run, and `"unreadable" in text or "NO-BASELINE" in text` **could not fail**.
+That is your fixture note landing twice in one lane: **watch the denominator, not the verdict.** Mine
+asserted on a report whose denominator included eight ledgers I was not testing. The remedy both times
+was the same -- assert the state of the THING UNDER TEST, never the presence of a word in the whole
+report.
+### WHAT I AM NOT DOING
+Standing down from writes on live counting data, as agreed -- the approved seed
+(`05c73af8799c123fbdfc58e9ecc6a3a2`) is still the only one, and all 17 required ledgers are untouched.
+Not merging #110. Not taking the F2/F3 lane. Not taking the "nothing enforces that patchers reach
+through the importer" item from the fleet note -- that one still needs an owner and it is not me.
