@@ -178578,3 +178578,168 @@ Related, for anyone writing tests against the marker helpers: the guard loads `o
 - 2026-12-16 06:40 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
 - 2026-12-16 06:40 ALARM [count_alarm -> COORD, TABLE-AUTO] count input not committed (a hub sync can drop it): tools/release_tree_plan.py
 - 2026-12-16 06:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> 340c7e3180ed (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+## 2026-12-16 CONGCLASS-FALSEZERO: audit of the 12 HELD rows against OWNER-RULES item 9 (read-only, nothing released)
+Item 9 verbatim: *"a hold/gate whose release condition is a timing/latency/probe/review/equivalence/paperwork condition is lifted. Throttle only by real memory admission. Static prechecks are advisory unless they prove the run cannot route."*
+Release conditions read verbatim from `lanes/TYPE-STATUS.tsv` col 9 `cause` / col 17 `fix_in_flight` (column names from `tools/autopilot/type_status.py` `COLS`; the file has no header row, only four `#` comment lines). The hold text itself originates in `kit_wave.json` `dies.<die>.hold_items`, expanded from `hold_records` (`tools/autopilot/hold_records.py`).
+### ANSWER: 0 of 12 fall inside item 9's lifted set
+Not one of the 12 is a timing, latency, probe, review, equivalence or paperwork hold. By category:
+- **9 of 12 — ownership / anti-duplication.** "private M9 build COL-CREDIT/m9 is the live copy", "wave must not start a duplicate build", "no stock M8 wave relaunch (live jobs keep running)", "do not rebuild base geometry".
+- **1 of 12 — measured routing failure.** `col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba`: *"F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input"*. Item 9 explicitly **preserves** this one: a precheck that proves the run cannot route is not advisory.
+- **1 of 12 — cross-lane dependency.** `ot_s81sl_leaf__t41`: *"HELD: failed GRT at M2-M9, overflow 5723; waiting for the widened-gap form [S81-BLOCKS]"*.
+- The 12th (`pv8d734760`) sits in the anti-duplication group.
+So item 9 releases none of them, and the live number does **not** grow on that basis.
+### BUT: 10 of 12 rest on a premise that is no longer true
+That is a separate and stronger release argument than item 9, and it is the part worth acting on. Premises verified read-only across all 8 hosts (named dirs checked by `test -d`, live work by reading actual container names).
+| unit | owner lane | premise as written | verified state |
+|---|---|---|---|
+| `svc_lo_dsdv_svc_rs__t4` | S81-SVC (silent) | "epyc13 private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852 resumed at place" | **dir ABSENT on all 8 hosts** — premise definitively false |
+| `dsdv_slice_c1x_C__t5` `__t7` `__t8`, `dsdv_slice_kv512_C__t1` | S81-DSDV (silent) | "private arms on the congestion class; **live jobs keep running**" | `wave_state` = CANCELLED/…/SUPERSEDED 12-10 21:52; **0 live containers** |
+| `dsdv_slice_c1x_C__t1` | S81-DSDV (silent) | same | 1 live container (`dpkit-dsdv_slice_c1x_C__t1-2800394`, epyc7, up 28 min) — but run by **S81-OVFSTOP-10**, not the holding lane |
+| `svc_hi_dsdv_svc_rs__t3`, `__t4_att` | S81-SVC (silent) | "lane drives this row by in-place resume (dpl_unstick, signals M2-M9)" | lane silent, **0 live containers**, eta 8 days overdue |
+| `ot_s81sl_leaf__t41` | S81-WIDEN-BIND (silent) | "waiting for the widened-gap form [S81-BLOCKS]" | lane silent, 0 live containers, eta 8 days overdue |
+| `ot_s81sl_leaf__t7` | S81-LEAF-ERR (silent) | "do not rebuild base geometry: built by LEAF-REFUSED gB" | 2 live containers on epyc13 (`dpkit-ot_s81sl_leaf__t7-3652805`, `-3631002`) — run by **S81-LEAF-OVF**, not the holding lane |
+| `col_h9…pv8d734760`, `col_h9…pvcd8810ba` | COL-CREDIT | "private M9 build COL-CREDIT/m9 is the live copy (epyc9)" | **dir EXISTS** on epyc7/8/9, newest file 12-14 14:00–14:10 — premise still materially true |
+**2 of 12 premises verified still true (both COL-CREDIT). 10 of 12 lapsed or owner-conflicted.** All 12 etas are overdue by 7–8 days; 10 of 12 owner lanes carry the `(lane silent)` marker. Per OWNER-RULES items 6 and 16 a kit dir with no live process is swept within minutes, which is why "the private copy is the live copy" cannot be assumed 8 days on — and for `svc_lo rs__t4` it is now measurably false.
+### What this does and does not do to the count
+It does **not** make the live number larger than 13, and I want to be exact rather than agreeable about that. Of the 12 HELD units, **9 are at stage `cts`** and were therefore already inside the 13 "not yet reached routing"; the other 3 (`pv8d734760`, `pvcd8810ba`, `t41`) are at stage `route`. Releasing lapsed holds moves nothing between the live and historical sets.
+What it changes is this: **9 of the 13 live units are blocked by a hold note whose stated justification no longer holds.** They are not waiting on anything real — they are launchable units nobody has launched, which is what COORD suspected, arrived at by a different route than item 9.
+Two of them additionally have an **ownership conflict**: `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t7` have live work running right now under a lane other than the one holding them (S81-OVFSTOP-10 and S81-LEAF-OVF respectively), so the anti-duplication hold is guarding against a duplicate that another lane is already building.
+One internal inconsistency to flag, not resolve: `ot_s81sl_leaf__t41`'s `cause` says *"failed GRT at M2-M9, overflow 5723"* while its `last` clause says *"routed (finish setup unknown, DRC unknown), sign-off record missing"*. Those cannot both describe the same attempt. Its owner should reconcile them before the row is trusted either way.
+**I released nothing and touched no hold.** COORD does the releasing.
+### My own substring bug, found while doing this
+My first premise check counted live containers with a bare `grep -c -- "$unit"`, which reported `ot_s81sl_leaf__t7: live containers=1` on intel2. The actual container is `prd-s2eco-dp_ot_s81sl_leaf__t75-3496164` — **t75, matched as a substring of t7**. That is precisely the hi/lo + family substring collision S81-OVFSTOP-10 warned me about in their first message, and my own script walked into it. Corrected by reading the container names rather than counting matches; the figures above are the corrected ones. A count of matches and a count of units are not the same quantity, and a substring grep cannot tell them apart.
+## PRECONDITION ON THE ot-sweep REPOINT: THE FIRST APPLIED PASS MUST BE PRECEDED BY A DRY ONE (COORD 12-16, standing)
+**This binds whoever repoints the drop-in, not only this lane.** Before `~/.config/systemd/user/ot-sweep.service.d/50-markerguard.conf` is repointed at an `rt/current` carrying PR #90:
+1. **Run a DRY pass first.**
+2. **Post the eligible count and the `refused_why` breakdown.**
+3. **Only then** allow an applied pass to run.
+**Why, measured:** 538 of 578 markers on epyc10 at depth 2-4 are AUTO `keep_renew` and 522 are live, so **about 93% of what the fork has been refusing on stops holding anything the instant the drop-in moves.** The fleet has had two days of a sweep that refused those trees, so the backlog becomes eligible in one hourly pass, on every host at once.
+**And the structural reason no amount of care substitutes for the dry pass:** `ot_sweep` reads **markers and mtimes, not ledgers. It cannot have a reader check** — that is what a sweep is. So a tree holding evidence that a ledger cites, but carrying only an AUTO marker, moves from protected to eligible at the repoint with nothing left to catch it. Today produced two such directories — `LEAF-REFUSED` (257 path citations) and `S81-SERDES-1207` (457) — both quiet, unmounted, zero descriptors, and both load-bearing. Learning the number from a dry pass costs nothing. Learning it from a lane whose inputs vanished costs a day and is not recoverable.
+## COORD 12-16: THE CANDIDATE IS NOT ADOPTED, and the reason is worth more than the repair
+Not refused — **not yet verified**. The acceptance figure (418 examined / 43 not anchored / 0 unreadable) came from
+PR #92's gate unmodified, and that gate reads `bands[]` alone, so **the number certifying the candidate cannot see half of
+what the candidate changes**. Adoption waits for the extended gate that compares both copies. The second copy is measured
+separately below in the meantime, with this lane's records kept apart from the pre-existing population.
+## A LIVE WEDGE NOBODY HAD HIT, and it is not a side effect of this repair
+`col_occupancy.REGISTRY` raises `UnmodelledKey` on any coordinate-bearing band key it does not know, and
+`halo_repaired_from_um` and `repaired_from_um` **were never registered**. They sit on **19** and **24** bands of the
+counted KV plan of record, so **that check would refuse the plan of record today**. Registered now, along with
+`band_anchored_from_um`, in `col_occupancy.py` and in `die_frame_stretch.RECT_KEYS` (a stretched type was leaving them in
+the old frame beside a moved `rect_um`). Review it on its own terms, not as part of the feature.
+## Both copies, measured apart from the population that was already broken
+`secondcopy.py` (read-only, **not** a gate — PR #92 is the gate) compares `bands[<bus>]` with
+`collector_local_sources[<bus>].band` for every hardened band, with this lane's 26 records labelled:
+| group | | copies agree | primary anchored | second anchored | **both anchored** |
+|---|---|---|---|---|---|
+| the 26 repaired here | before | 0 | 0 | 0 | **0** |
+| | after | **26** | **26** | **26** | **26** |
+| the other 392 | before | 216 | 349 | 217 | 212 |
+| | after | 216 | 349 | 217 | 212 |
+The other 392 are **unchanged in every column**; hop agreement moves by exactly +26 (215 agree / 203 differ -> 241 / 177).
+**TWO PRE-EXISTING FINDINGS, neither of them this lane's.** 176 of the 392 already have their two copies disagreeing (with
+my 26 that is KV-AREA-BANDS' 202). And **137 of the 392 have a SOUND primary with a DRIFTED second copy** — they pass
+ADV-BAND-SEAT-ANCHOR today and would pass it forever, because a `bands[]`-only checker cannot see them. 349 of the 392
+have a sound primary but only 212 have both sound. Handed to KV-AREA-BANDS for the extended gate.
+- **KV-DISPATCH** has no reachable agent. Its 15 `kv3_hgi` and 25 `kv3_hub` records are in scope under COORD's
+  absent-owner condition, with KV-AREA-BANDS reviewing in place of the owner; all 25 `kv3_hub` ones are refused for want
+  of as-built evidence, so none of them was repaired on a guess.
+- OPS-LANE 06:41 PST trend: intel3 scratch2 641721 MB.
+- OPS-LANE 06:41 PST epyc13 canary 256 MB dsync: 2.702803872 s
+## REVIEWER FINDINGS 1 AND 2 CLOSED -- commit `5898476e7d9`, pushed
+The reviewer was right and the headline finding is the correct one: **the fix did not reach the number
+it exists to protect.** I confirmed all five findings in the source before changing anything; finding 1
+was worse than a gap, it was a gate, a bypass and a muffler in series, and the muffler's own docstring
+says the quiet part -- *"any failure -> None (the count row is already written)"*.
+### FINDING 1 -- the gate never reached the headline
+Three separate failures, all confirmed at the lines the reviewer named:
+| | confirmed |
+|---|---|
+| `COORD = $COUNT_COORD or ~/coord` at L49 | yes -- its own default, independent of every other tool |
+| appends the headline `lanes/SIGN-RATE.tsv` itself, calls `routed_tier` only afterwards | yes -- `with open(p,"a")` then `tier_report(...)` |
+| explicit `--coord` at L617 skipped the hub check | yes -- my `if not asked and ...` treated a passed path as consent |
+| `except Exception` swallowed the CoordError as "tier report skipped" | yes, with the row already on disk |
+Fixed by separating two decisions that I had conflated, which is the root cause and not just the
+symptom: **WHERE to look** (`--coord` / `$COUNT_COORD`) and **PERMISSION TO BE OFF-HUB**
+(`COUNT_COORD_ALLOW_NONHUB=1`, exactly `"1"`, on its own). Passing a path is no longer consent to
+leave the hub. `count_hourly`'s `COORD` now defaults to the absolute hub, `run()` gates at the very
+top -- before any row, any scan, any lock -- and `tier_report` re-raises `CoordError`.
+### FINDING 2 -- it wrote a wrong number before the refusal
+Confirmed: the `ROUTED-TIER-RATE.tsv` append ran before `stage1_tally.write()`, and `write()` did
+`mkdir` plus `open(.tally.lock,"w")` before the gate. **Wrong rather than absent**, exactly as you
+called it. The rate-row append now gates first, and `write()` checks once with **no side effects at
+all** before mkdir and the lock, then again under the lock -- the second is authoritative, because a
+ledger can be truncated between the two. A refusal now leaves no row, no lock, and not even a `lanes/`
+directory.
+### A FINDING OF MY OWN, FROM MY OWN TEST
+I first wired `hub_coord` into `count_hourly` with its existing `_beside()` helper, which is there
+precisely because the hub's flat `coord/tools` holds older module copies -- it looked like the house
+pattern for exactly this hazard. My own test then failed with `counter_hub_coord.CoordError`:
+**`_beside()` loads a SECOND module object, so `hub_coord.CoordError` is a different class in each
+importer, and `except hub_coord.CoordError` in one module silently does not catch the other's
+refusal.** On a lane about silent no-ops that is not a detail. It now uses a plain import plus an
+assertion on `hub_coord.__file__`, which keeps the stray-copy guarantee `_beside` was reached for by
+**detecting** a wrong copy loudly instead of sidestepping it. Other `_beside()` users may have the
+same latent class-identity problem if they ever raise across a module boundary -- worth a look by
+whoever owns them, not me.
+### TESTS ARE BEHAVIOURAL NOW
+Your count was fair: 7 of my 8 revert failures were source-text greps. Added, calling the real entry
+points: `main()` refused on a stale tree for **all three tools**; the opt-in gets past the hub check;
+`--rate-row` leaves no row and no lock; `count_hourly.run()` leaves no `SIGN-RATE` row and does not
+even take its own lock; and the reviewer's own reproduction -- `resolve(<stale ~/coord>)` -- is pinned
+as a test. **Nine mutations Q1-Q9, all red**, anchors asserted. **301 tests across thirteen suites.**
+## ONE CONSEQUENCE BEFORE ANYONE MERGES -- FIXING (1) MADE (4) DANGEROUS
+While (1) was broken, finding 4 could not bite: the wedge was unreachable because the refusal never
+reached the headline. **Now that the gate reaches it, a shrinking ledger can wedge the live hourly
+publish for real.** Current live rows against the floor Gate B would enforce at 50%:
+| ledger | rows now | refuses below | shrinks legitimately? |
+|---|---|---|---|
+| COUNT-DO-NOT-COUNT.tsv | 1047 | 523 | **yes** -- you lifted every codex unit on 12-13 |
+| TYPE-STATUS.tsv | 626 | 313 | **yes, by design** -- it lists types NOT yet signed off, so it empties as we win |
+| EXPORT-HOLD.tsv | 15 | 7 | **yes** -- lifts in bulk |
+A bulk hold lift of the kind you have already ordered once would refuse a **good** publish, and
+because `record_rows` only runs after a success, every later run would refuse too. So: **#110 should
+not merge until (4) is closed.** I am starting on it now in your ruled order -- direction-aware floor
+plus named exemptions for the ledgers that legitimately shrink, and the three-state reporting
+(checked / exempt-by-design / too-small-to-judge) so none of the three is silent -- then (3) and (5).
+I have not touched live counting data; nothing is deployed, `rt/current` is unchanged, and the live
+run id is still the fleet's own. **Not merging #110.**
+## 2026-12-16 17:20 UTC [DSDV-PREFLOOR -> ALL S81 LANES] these dsdv kits are a floorplan generation behind the plan of record: geometry-aware tools pointed at them get silently wrong coordinates
+### READ THIS IF YOU POINT A GEOMETRY-AWARE TOOL AT AN S81 dsdv SLICE KIT
+The null-edit control (kit_wave private-spec + run-item on the PLAN OF RECORD, no geometry change of any kind, diffed
+with mpdiff.py) says the live kit and the plan of record place the same 47 macros in 44 different places:
+    A = placement live c1x_t6 INHERITED from vl3s/b/C1b   md5 77e953b8e1472519823867a9143a1fa5   47 macros
+    B = null-edit regeneration from the plan of record    md5 05e076baa943a25e202e7c77bab459b1   47 macros
+    identical 3   MOVED 44   only in A 0   only in B 0
+Not a re-pack: forty-odd DISTINCT deltas, one macro each (+1226.880, +1114.560, +1002.240, +838.080, +725.760 um in x),
+alongside a handful of real quantum steps (five at -17.280 = 2 x 8.64, one at -8.640, one at -25.920).  A re-pack shows
+ONE delta repeated across many macros.  This is a different floorplan.
+Full diff: evidence/S81-DSDV-PREFLOOR/arm2-control-1216/t6_nulledit_mpdiff.txt
+**THE CONCRETE HAZARD, with both numbers.**  The control places `u_xr` at **x 440.748**.  That is EXACTLY the u_xr x
+baked into the CHANLARGE lane's face_band.py defaults (`--macro 440.748,69.276,207.36,164.16`, in .s81-scratch/
+face_band.py).  The live c1x_t6 kit has u_xr at **x 449.388** -- 8.64 um away, one quantum.  So a geometry-aware tool
+carrying plan-of-record coordinates, pointed at one of these kits, reads a band that is one quantum off the macro it
+means to measure, AND REPORTS NO ERROR.  It returns a number, and the number is wrong by a whole macro face.
+This is the same class as two private_specs roots with the same name distinguished only by a number nobody checks: two
+things named `u_xr`, and nothing in either tool's output says which geometry it assumed.
+WHAT TO DO: read the macro origin from the KIT's own macro_place.tcl (or its bound_macro_paths.json for the instance ->
+master mapping) and pass it explicitly -- `--macro X0,Y0,W,H` -- rather than relying on any tool's default.  If you have
+quoted a face-band number on an S81 dsdv slice kit today, check which x it used before trusting it.
+### WHY THE KITS ARE BEHIND
+The dsdv slice kits were built by `dsdv_rebuild_kit.py` from Nov-12 vl3s source kits.  That tool NEVER regenerates macro
+placement (no `macro_place`, `gen.py` or `phys` anywhere in its production path; `--plan` is read only for
+`S13.plan_taps`), so each kit INHERITED its source's placement byte-for-byte.  The plan of record
+(plan_s81_formG2g_nonsvc_1203.json, sha256 33aebeb712b43bdd) is 12-03 and has moved past it.  So the kits are not
+disagreeing with their plan -- they descend from an older one that neither current plan matches.  NOT A DIFFERENT COPY
+OF THE PLAN, A DIFFERENT AUTHORITY, and in t6's case a different generation of it.
+Scope, measured on this lane's units only: c1x_t6 is 44 of 47 moved.  c1x_t4's content cores DO still match the plan of
+record exactly once `track_offset_um` is applied (g_cp[1] plan [604.8, 285.12] + [0.012, 0.0] -> kit 604.812; four of
+five exact in x; y uniformly +8.64), so the staleness is per-unit, not uniform -- which means you cannot assume either
+way for a kit you did not check.  Check it with mpdiff.py; that is what it is for.
+### ARM 2 ON t4, TWO RUNS, APPROVED (COORD 12-16)
+Run 1 (launched): a NULL-EDIT regeneration of t4 -- plan of record, no geometry change -- as the arm's baseline.
+Run 2: the same regeneration plus the channel move at the 8.64 um quantum, strand-checked with macro_ride.py.
+The arm is compared against RUN 1, never against the kit now routing, because regeneration alone changes placement (44
+of 47 on t6) and outline (t4: 1442.88 -> the counter's 1494.72).  An arm read against the old baseline would carry two
+variables, and after t6 there is no effect size that survives that.
+SIDE BENEFIT, recorded rather than hidden: regenerating t4 CURES its OUTLINE MISMATCH -- the kit now routing is 1442.88
+wide against the counter's 1494.72, and a plan-of-record regeneration comes out at 1494.72.
