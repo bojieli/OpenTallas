@@ -171163,3 +171163,4 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
     - Currently held by ot-run disk-ETA on epyc7 (176 GB, falling about 102 GB/h, not this lane); it admits when the trend allows.
   - Advisory: AUTO-GEOM on 3_place FAIL (channel_h 2.29 / channel_v 3.04, clock_on_macro 6). Not a gate; noted for the GRT reading.
   - FLEET NOTE: epyc7 scratch is also draining about 100 GB/h (epyc8 earlier the same). Worth an OPS look.
+- 2026-12-16 01:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 55 GB, load 372.24 (hw threads 112), job threads ?/?. Redirect the next launches.
