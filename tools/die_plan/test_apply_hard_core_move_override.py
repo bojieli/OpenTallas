@@ -86,9 +86,10 @@ def test_no_displace_keeps_the_old_refusal():
 def test_displaced_rider_lands_legally_and_is_receipted():
     # A moves 20..60 x 150..180 -> 20..60 x 123..153; relay site (30, 140) is covered; +x steps of 5.4 reach x 62.4 > 60.5
     out, rep = M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
-                             displace=(5.4, 0.0))
+                             displace=(5.4, 0.0), max_unmodeled=40.0)
     assert out["partition_types"]["T"]["relay_sites"]["r0"] == [62.4, 140.0]
-    assert rep["riders_displaced"] == [{"core": "A", "path": "relay_sites.r0", "from": [30.0, 140.0], "to": [62.4, 140.0], "k": 6}]
+    assert rep["riders_displaced"] == [{"core": "A", "path": "relay_sites.r0", "from": [30.0, 140.0], "to": [62.4, 140.0], "k": 6,
+                                        "unmodeled_shift_um": 32.4}]
 
 
 def test_rider_with_no_legal_spot_refuses():
@@ -258,3 +259,75 @@ def test_main_remap_to_the_nearest_tap_passes_the_judge(tmp_path, monkeypatch):
     assert rc == 0 and out.exists()
     rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
     assert rcpt["report"]["tap_check"]["remap"] == {"clk_t1": "clk_t2"}
+
+
+# ---------------------------------------------------------------------------------------------------- PR #61 review fixes
+def test_unmodeled_rider_refuses_without_a_stated_bound():
+    with pytest.raises(ValueError, match="no hop model"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_displaced_riders_never_share_a_site_unless_they_started_on_one():
+    pts = {"r0": [30.0, 140.0], "r1": [35.4, 140.0], "r2": [30.0, 140.0]}       # r0 / r2 co-sited, r1 lands where r0 would
+    out, rep = M.apply_moves(plan(points=pts), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                             displace=(5.4, 0.0), max_unmodeled=60.0)
+    rs = out["partition_types"]["T"]["relay_sites"]
+    assert rs["r0"] == rs["r2"]                                                   # co-sited points move together
+    assert rs["r1"] != rs["r0"]                                                   # a different point steps past the taken site
+    assert all(v[0] > 60.5 for v in rs.values())
+
+
+def test_displaced_rider_never_lands_on_a_staying_point():
+    pts = {"r0": [30.0, 140.0], "keep": [62.4, 140.0]}                            # (62.4, 140) is the first legal step for r0
+    out, _rep = M.apply_moves(plan(points=pts), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                              displace=(5.4, 0.0), max_unmodeled=60.0)
+    assert out["partition_types"]["T"]["relay_sites"]["r0"] == [67.8, 140.0]
+
+
+def test_station_end_hop_is_reach_checked():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["internal_stations"] = [{"from_um": [10.0, 140.0], "to_um": [190.0, 190.0], "regs_um": [[30.0, 140.0]]}]
+    _out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["displaced_hops_max_um"] == pytest.approx(max(62.4 - 10.0, (190 - 62.4) + 50.0))
+    with pytest.raises(ValueError, match="REACH"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0), max_hop=100.0)
+
+
+def test_driver_relay_without_xy_is_not_a_crash():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [
+        {"name": "u0", "d": "a", "q": "b"}, {"name": "u1", "xy": [30.0, 140.0], "d": "b", "q": "c"}]}}
+    _out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["riders_displaced"][0]["path"] == "clock.landing_contract.collector_tree.relays[1].xy"
+
+
+def test_freeze_steps_past_a_site_too_close_to_another_tap():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    moved = [tuple(m["new_rect_um"]) for m in rep["moves"]]
+    free = M.freeze_taps(json.loads(json.dumps(out)), "plan.json", "T", BEFORE, moved, (5.4, 0.0), validate=False)[0]["to"]
+    before = BEFORE + [("clk_t3", free[0] + 2.0, 130.0)]                         # an existing tap 2 um from that first site
+    sm = M.freeze_taps(out, "plan.json", "T", before, moved, (5.4, 0.0), validate=False)
+    assert sm[0]["to"][0] >= free[0] + 2.0 + 8.64 - 1e-6                         # stepped past clk_t3's 8.64 um clearance
+
+
+def test_freeze_refuses_view_taps():
+    p = frozen_plan()
+    p["partition_types"]["T"]["clock"]["view_taps"] = [["clk", 100.0, 100.0]]
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="view_taps"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (5.4, 0.0), validate=False)
+
+
+def test_tap_rebind_judge_accepts_only_the_receipted_site_move():
+    import importlib.util as IU
+    spec_ = IU.spec_from_file_location("tap_rebind_t", HERE / "tap_rebind.py")
+    TRB = IU.module_from_spec(spec_)
+    spec_.loader.exec_module(TRB)
+    before = {"clk": (100.0, 100.0), "clk_t1": (30.0, 130.0)}
+    after = {"clk": (100.0, 100.0), "clk_t1": (70.2, 130.0)}
+    ok = TRB.judge("T", before, after, [], {}, site_moves={"clk_t1": ((30.0, 130.0), (70.2, 130.0))})
+    assert ok["rebound"] == [] and [x[0] for x in ok["site_moved"]] == ["clk_t1"]
+    other = TRB.judge("T", before, after, [], {}, site_moves={"clk_t1": ((30.0, 130.0), (80.0, 130.0))})
+    assert [x[0] for x in other["rebound"]] == ["clk_t1"]                         # a different site move does not cover it
+    assert [x[0] for x in TRB.judge("T", before, after, [], {})["rebound"]] == ["clk_t1"]
