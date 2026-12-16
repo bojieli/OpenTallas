@@ -271,7 +271,7 @@ def check(leaves, bg, param_regen=None, ab=None, raw=None, r8_opts=None, src_roo
                 row.update(verdict="FIXED_LATENCY_MISMATCH", bound=pin_regen[(path, c["param"])]["bound"])
                 errors.append(f"FIXED_LATENCY_MISMATCH {path} ({v['module']}) {c['param']}: hook regenerated as-built + core pin "
                               f"{pin_regen[(path, c['param'])]['pin']} = {row['bound']}, but the loop adds {added} "
-                              f"(request {dq} + response {dr} + core pin {pin}) -> needs {CPC.plus(asb, added, c["param"])}")
+                              f"(request {dq} + response {dr} + core pin {pin}) -> needs {CPC.plus(asb, added, c['param'])}")
             elif (path, c["param"]) in regen:
                 value = regen[(path, c["param"])]["bound"]
                 row.update(verdict="REGEN", bound=value, needed=value,
