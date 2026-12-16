@@ -292,21 +292,28 @@ def test_drain_reads_only_the_hub_file_and_refuses_when_it_is_missing(tmp_path, 
     assert 'CODEX_LIFT_HUB = False' in s and db not in s              # no hub file: no rows sent, host copies left alone
 
 
-def test_malformed_withdrawal_rows_are_logged_not_silently_ignored(tmp_path, capsys):
+def test_malformed_withdrawal_rows_are_reported_and_withdraw_when_a_sha_is_readable(tmp_path, capsys):
     import codex_lift as CL
-    db = 'ab' * 32
+    a, b, c, d, e = ('ab' * 32, 'cd' * 32, 'ef' * 32, '12' * 32, '34' * 32)
     p = tmp_path / 'L.tsv'
-    p.write_text('%s\tu\tOWNER lift\n' % db
-                 + '%s\tu\tWITHDRAWN short prefix\n' % db[:8]                 # line 2: prefix < 12 hex
-                 + 'not-a-sha\tu\tWITHDRAWN by COORD\n'                     # line 3: non-hex column 1
-                 + '%s u WITHDRAWN space separated\n' % db                  # line 4: spaces, not tabs
-                 + '%s\tWITHDRAWN by COORD\n' % db                          # line 5: unit column missing
-                 + '%s\tu\tprevious hold WITHDRAWN, OWNER lift\n' % ('cd' * 32))   # line 6: prose in a lift row: not a withdrawal, not logged
-    CL.MALFORMED.clear()
-    rows = CL.read_lift(str(p))
-    assert db in rows and 'cd' * 32 in rows                                # nothing malformed withdraws anything
-    assert sorted(n for _f, n in CL.MALFORMED) == [2, 3, 4, 5]
+    rows = ['%s\tu\tOWNER lift' % x for x in (a, b, c, d, e)] + [
+        '%s\tu\tWITHDRAWN short prefix' % a[:8],          # 6: prefix < 12 hex: ignored, reported
+        'not-a-sha\tu\tWITHDRAWN by COORD',               # 7: non-hex column 1: ignored, reported
+        '%s u WITHDRAWN space separated' % a,             # 8: spaces, not tabs: withdraws a, reported
+        '%s\tWITHDRAWN by COORD' % b,                      # 9: unit column missing: withdraws b, reported
+        '%s\tu\t\tWITHDRAWN' % c,                          # 10: empty reference, WITHDRAWN later: withdraws c, reported
+        'ab12cd34ef56\tu\tWITHDRAWN typo',                 # 11: well formed, matches no lift: reported
+        '%s\tio_cor (hold WITHDRAWN)\tOWNER lift' % ('56' * 32),    # 12: prose in the unit text of a lift row: a lift, not reported
+        '%s\tu\tWITHDRAWN' % d, '%s\tu\tWITHDRAWN again' % d,   # 13, 14: a duplicate withdrawal is not 'withdraws nothing'
+    ]
+    p.write_text('\n'.join(rows) + '\n')
+    got = CL.read_lift(str(p))
+    assert sorted(got) == sorted([e, '56' * 32])
+    assert sorted(n for f, n in CL.MALFORMED if f == str(p)) == [6, 7, 8, 9, 10, 11]
     err = capsys.readouterr().err
-    assert err.count('CODEX-LIFT malformed withdrawal row') == 4 and ':3 ' in err
+    assert err.count('CODEX-LIFT malformed withdrawal row') == 6 and ':7 (ignored' in err and ':8 (applied' in err and ':11 (withdraws nothing' in err
     CL.read_lift(str(p))
-    assert capsys.readouterr().err == ''                                   # once per process, not every read
+    assert capsys.readouterr().err == ''                                   # once per process for the same row
+    p.write_text('\n'.join(rows[:5]) + '\n')                               # the bad rows are fixed: the report for p is cleared
+    CL.read_lift(str(p))
+    assert not [k for k in CL.MALFORMED if k[0] == str(p)]
