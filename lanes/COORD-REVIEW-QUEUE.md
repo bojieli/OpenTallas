@@ -180125,3 +180125,76 @@ Their caution on the census direction, **checked rather than accepted**: a cappe
 >
 > VERIFIED CAUSE (COORD, from the promotion's own log, `intel2:~/.local/state/rt-hourly.log`), verbatim:
 >
+## DEPLOYMENT ANSWER: THE LIVE HOURLY COUNTER RUNS FROM rt, NOT FROM THE HUB COPY. MERGE IS INERT UNTIL PROMOTION CLEARS.
+Measured from the live run `1216064059-770bec9b`, not inferred.
+### The chain, every hop measured
+1. `count-hourly-hub.timer` -> `count-hourly-hub.service` -> `ExecStart=%h/.local/bin/count-hourly-tick.sh`
+2. the tick script ends with `cd "$COORD" && timeout 3300 python3 -I tools/count_hourly.py --force`,
+   `COORD=$HOME/coord`. So far this looks exactly like your worry: the hub copy.
+3. **But `~/coord/tools/count_hourly.py` is 349 BYTES. It is a SHIM, not the tool:**
+```python
+_runtime = _Path("/srv/opentallas-scratch2/claude/rt/current").resolve(strict=True)
+__file__ = str(_runtime / "tools" / "autopilot" / "count_hourly.py")
+exec(compile(_Path(__file__).read_text(), __file__, "exec"), globals())
+```
+   coord commit 2026-12-08, *"hub hourly uses the active gated counter runtime"*. It rewrites
+   `__file__` to the rt path and execs the rt module, so `tools = Path(__file__).resolve().parent`
+   lands in rt and every `_beside()` and `tools / "routed_tier.py"` follows it there.
+4. `rt/current/tools/autopilot/count_hourly.py` is sha256[:16] **`001c3835c4a64062`**, which is
+   **byte-identical to `origin/main`**. The hub holds no divergent copy of the tool.
+**Corroborated independently by the live run's own header**, which is the measurement you asked for:
+`TOOLS (written by): release 5bedadaebd82`. `_tools_line` derives that from
+`Path(__file__).resolve().parent.parent.parent.name` -- the tool reporting its OWN directory. It says
+the rt release. Not a hub path, and not `tools-patched`.
+**The second publish path agrees, and it is the one that actually wrote this run.**
+`count-tally-after-scan.sh` is `ExecStartPost` on BOTH count timers and hardcodes
+`S=/srv/opentallas-scratch2/claude/rt/current/tools/autopilot`, running `routed_tier.py` then
+`stage1_tally.py --coord $HOME/coord` from there. Run `1216064059` was written 06:40 off the 06:35
+`count-hub` scan, i.e. by this script.
+The only count code that really does live in `~/coord/tools` is the **scanner**,
+`release_tree_plan.py`, run by `count-hub.service` with `WorkingDirectory=%h/coord`. **#110 does not
+touch it.**
+### What deploys it, and the mid-hour question
+**Deploy = rt promotion** (`rt-hourly.log`, `SYNC rt/current -> <sha>`, hourly at :40).
+**It has been FAILING since 04:40 and is getting worse:**
+```
+04:40:15 SYNC FAILED  /srv/.../rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written
+05:40:15 SYNC FAILED  /srv/.../rt: 86 GB free < 100 GB
+06:40:20 SYNC FAILED  /srv/.../rt: 73 GB free < 100 GB
+```
+`rt/current -> 5bedadaebd82` since 02:48. Free space 93 -> 86 -> 73 GB in three hours, so it will keep
+failing until rt is cleared. This is the known rt-promote-chain problem, not something #110 introduces.
+**Mid-hour pickup: YES, once promotion succeeds -- and that is the window to watch, not the merge.**
+Both entry points resolve `rt/current` **at exec time**: the shim calls `.resolve(strict=True)` on
+every invocation, and the tally script references the symlink by literal path. Nothing holds an older
+copy open; there is no daemon. So the first timer firing after the symlink moves runs the new code:
+`count-hub` at **:05** and **:35**, `count-hourly-hub` at **:05:30**. No further action needed, and no
+partial state -- each invocation is a fresh process reading the symlink.
+### The one thing that could only have failed in production, tested rather than reasoned
+My change adds an **import-time assertion** on `hub_coord.__file__` -- and the shim rewrites `__file__`
+and execs through a symlink, which is precisely the shape that could make such an assertion fire only
+on the live path. So I replicated the whole invocation: a throwaway `rt/<sha>` tree with the patched
+tools, a real `current` **symlink**, the shim's exact text, and a hub-coord holding all 17 required
+ledgers at their live row counts -- then ran it with `python3 -I` the way the tick does:
+```
+IMPORT-ASSERTION: passed
+tools dir    : <tmp>/rt/5bedadaebd82/tools/autopilot
+hub_coord at : <tmp>/rt/5bedadaebd82/tools/autopilot/hub_coord.py
+COORD default: <tmp>/hub-coord
+resolve(COORD): <tmp>/hub-coord
+check_ledgers: ACCEPTS
+```
+Both sides `.resolve()` through the symlink to the same real path, so the assertion holds. `tools`
+lands in the release, the coord tree resolves, and the gate accepts a live-shaped tree.
+### So, plainly
+* **You can merge #110 without changing the live count today.** The live path is rt, promotion is
+  stuck, and nothing in the PR touches the hub scanner or the shim.
+* **The corollary is the honest half: merging does not fix the live number either.** Finding 1 -- the
+  gate, the bypass and the muffler -- stays live on the count until rt promotion clears. The fix is
+  correct and proven; it is simply not deployed by a merge.
+* **The thing to watch is the first :05 or :35 after a successful promotion**, not the merge itself.
+* **This is the plan-file-fragmentation shape again** (die-plan PRs silently no-op because the live
+  pipeline reads a different copy, hit three times). Here it resolves the safe way -- the hub file is a
+  shim to the repo's own code rather than a fork of it -- but the only reason I can say that is that
+  the shim was 349 bytes and I opened it instead of trusting its name.
+- 2026-12-16 07:05 PST HOST-REPORT 2026-12-16 07:05 | tolera L21.25/112 units0 free73G | loved- L87.22/96 units35 free1102G | outgoi L59.88/96 units32 free240G | renewe L143.94/96 units50 free297G | civil- L134.88/96 units29 free82G | mighty L36.31/96 units23 free189G | exact- L9.16/96 units8 free121G | helped L1.97/112 units2 free655G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,11 h]
