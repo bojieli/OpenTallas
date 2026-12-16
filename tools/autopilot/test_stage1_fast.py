@@ -915,3 +915,120 @@ def test_p_python_running_computed_code_reaches_everything(tmp_path, name, gen):
 ])
 def test_python_exec_import_and_glob_aliases(line, dynamic):
     assert F.dynamic_line(Path("a.py"), line) == dynamic
+
+
+# ------------------------------------------------- FOREIGNGUARD-SCOPE (12-16): the scan reads EXECUTABLE KIT SOURCES
+# The live FAIL_PREFLOOR of 2026-12-16 13:19, kit
+# /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armB/gen/svc_hi_dsdv_svc_rs__t6_rs: the lane's own hand-written
+# EVIDENCE_ONLY marker (extensionless, kit root, mode 664) quoted the runner's -e forwarding list IN PROSE, and the
+# generated-code tier read that sentence as a hand-written fix script.  The middle line is the one the receipt names:
+#   "EVIDENCE_ONLY: (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and"
+EVIDENCE_ONLY = (
+    "EVIDENCE ONLY -- this kit is a record, not a build.\n"
+    "\n"
+    "  The knob could not be delivered any other way: run_kit.sh forwards only a fixed -e allowlist\n"
+    "  (OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and\n"
+    "  OT_GRT_LAYER_ADJ is not in it, so config.mk is the only route.\n")
+# what opened the text tier in that kit, and has nothing to do with the marker: a reached hook that writes a .tcl at run
+# time (the real kit's s81_vpw_bank.tcl:22 is `set f [open /work/vpw_bank_clock.tcl w]`)
+WRITES_TCL = 'set f [open /work/vpw_bank_clock.tcl w]\nputs $f "puts hi"\nclose $f\n'
+
+
+def test_fgs_the_live_false_refusal_a_marker_is_documentation_not_kit_code(tmp_path):
+    """FOREIGNGUARD-SCOPE 12-16.  The marker is still a positive for every part of the old rule -- the token is there,
+    on a line the tool's own reads() calls a read, in a kit whose reached code writes a .tcl -- and it is no longer a
+    finding, because prose is not an executable kit source.  A sentence cannot skip a step."""
+    k = _chained_kit(tmp_path, "evid", CHAIN, {"chain.tcl": WRITES_TCL, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    marker = (k / "EVIDENCE_ONLY").read_text()
+    assert F.reads(marker) == ["(OT_FLOW_TAG, OT_S1, OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and"]
+    assert any(F.makes_code(k / "chain.tcl", ln) for ln in F.code_lines((k / "chain.tcl").read_text()))
+    assert not os.access(k / "EVIDENCE_ONLY", os.X_OK) and not (k / "EVIDENCE_ONLY").suffix
+    assert F.foreign_guards(k) == [] and F.main(["check", str(k)]) == 0
+
+
+def test_fgs_the_same_kits_real_runner_still_refuses(tmp_path):
+    """the negative of the pair: move the very same guard into the .tcl the flow SOURCES and the launcher still refuses
+    the kit -- through the real LAUNCH_CHECK, exit 10, FAIL_PREFLOOR on disk."""
+    k = _chained_kit(tmp_path, "real", CHAIN, {
+        "chain.tcl": WRITES_TCL + "source /work/channel_reseat_a.tcl\n",
+        "channel_reseat_a.tcl": FIX, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["channel_reseat_a.tcl"]
+    r = subprocess.run(["bash", "-c", F.LAUNCH_CHECK.format(s1f='"%s"' % Path(F.__file__).resolve(), kit='"%s"' % k)
+                        + "; echo LAUNCHED"], capture_output=True, text=True)
+    assert r.returncode == 10 and "LAUNCHED" not in r.stdout
+    assert "STAGE1-FOREIGN-GUARD" in (k / "FAIL_PREFLOOR").read_text()
+
+
+def test_fgs_rule5_admits_the_template_the_code_reads_and_only_that(tmp_path):
+    """rule 5 IS the change: with one writer in the kit, the template a reached code line names stays in scope and the
+    note nothing names drops out.  Both files carry the same guard text, byte for byte."""
+    k = _chained_kit(tmp_path, "tmpl", CHAIN, {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "open('/work/out.tcl', 'w').write(open('/work/tmpl.in').read())\n",
+        "tmpl.in": FIX, "NOTE": FIX})
+    assert (k / "tmpl.in").read_text() == (k / "NOTE").read_text()
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["tmpl.in"]
+    names = F.code_names((k / "gen.py").read_text())
+    assert "tmpl.in" in names and "NOTE" not in names
+
+
+def test_fgs_an_executable_fix_script_is_in_scope_without_any_writer(tmp_path):
+    """rule 4: chmod +x is how a kit says 'this file is run'.  No writer anywhere, so the generated-code tier never
+    opens; the execute bit alone has to put the hand-written fix in scope."""
+    body = 'if [ -n "$OT_S1" ]; then exit 0; fi\not_channel_reseat t5\n'
+    k = _chained_kit(tmp_path, "xbit", CHAIN, {"chain.tcl": "exec bash /work/fixes/reseat\n", "fixes/reseat": body})
+    assert not any(F.makes_code(k / "chain.tcl", ln) for ln in F.code_lines((k / "chain.tcl").read_text()))
+    assert F.foreign_guards(k) == []                        # mode 644, no suffix, no shebang: not a source
+    (k / "fixes" / "reseat").chmod(0o755)
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == ["fixes/reseat"]
+
+
+@pytest.mark.parametrize("fn, body, mode, scope", [
+    ("fix.tcl", "reseat\n", 0o644, True),                   # 1 a flow code suffix
+    ("fix.sh", "reseat\n", 0o644, True),
+    ("config.mk", "export DESIGN_NAME = x\n", 0o644, True),  # 2 config.mk itself
+    ("hook", "#!/bin/sh\nreseat\n", 0o644, True),           # 3 a shebang, whatever the name
+    ("fix", "reseat\n", 0o755, True),                       # 4 the execute bit
+    ("EVIDENCE_ONLY", EVIDENCE_ONLY, 0o664, False),         # the live false refusal
+    ("NOTES.txt", EVIDENCE_ONLY, 0o644, False),
+    ("stage1_fast.jsonl", '{"foreign_guards": ["OT_S1"]}\n', 0o644, False),
+    ("flow.log", "STAGE1-FAST skip OT_S1\n", 0o644, False),
+    ("blob", "\x7fELF\x00\x00 OT_S1\n", 0o755, False),      # executable, but not text: not a source either
+])
+def test_fgs_executable_source_is_the_stated_criterion(tmp_path, fn, body, mode, scope):
+    """THE SCOPE RULE, rules 1-4, on real files: a reviewer who disagrees argues with this table"""
+    p = tmp_path / fn
+    p.write_bytes(body.encode("latin-1"))
+    p.chmod(mode)
+    assert F.executable_source(p, fn, fn, set()) is scope
+
+
+def test_fgs_a_scan_that_found_no_source_refuses_instead_of_passing(tmp_path):
+    """THE VACUOUS-CHECK RULE: scoping that examined NOTHING must not come back as 'no foreign guard'."""
+    k = tmp_path / "docs_only"
+    (k / "run").mkdir(parents=True)
+    (k / "EVIDENCE_ONLY").write_text(EVIDENCE_ONLY)
+    assert [g for g in F.foreign_guards(k) if "NO EXECUTABLE KIT SOURCE" in g]
+    assert F.main(["check", str(k)]) == 3
+    sizes = []
+    refuse, record = F.scan(k, sizes)
+    assert sizes == [] and len(refuse) == 1
+
+
+def test_fgs_the_check_reports_the_size_of_every_input_per_input(tmp_path, capsys):
+    """THE VACUOUS-CHECK RULE: the size of what was examined, per INPUT, measured against the files on disk."""
+    k = _chained_kit(tmp_path, "sz", CHAIN, {"chain.tcl": WRITES_TCL, "EVIDENCE_ONLY": EVIDENCE_ONLY})
+    sizes = []
+    F.scan(k, sizes)
+    byfile = {s["file"]: s for s in sizes}
+    assert set(byfile) == {"config.mk", "chain.tcl"}        # the marker was not examined, and does not claim to be
+    for rel, s in byfile.items():
+        p = k / rel
+        assert s["bytes"] == p.stat().st_size > 0           # the real file, not a number this test remembers
+        assert s["code_lines"] == len(F.code_lines(p.read_text())) > 0
+    assert F.main(["check", str(k)]) == 0
+    out = capsys.readouterr().out
+    for rel, s in byfile.items():
+        assert "STAGE1-FAST SCANNED %s scope=source live=1 bytes=%d code_lines=%d" % (
+            rel, s["bytes"], s["code_lines"]) in out
+    assert "STAGE1-FAST SCANNED 2 input(s)" in out

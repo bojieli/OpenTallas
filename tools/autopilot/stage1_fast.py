@@ -29,7 +29,10 @@ result.  Three rules keep that from recurring:
      (`check`, LAUNCH_CHECK in the launchers: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10) when it is a hand-written
      script or sits in a hook carrying mandatory / chained-in work; an edited shipped hook is recorded only (EDITED HOOK).
      A check that cannot run (CHECK_ERROR, no tools tree, no python) launches, and the advisory log says it did not run.
-KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards.
+     The scan reads EXECUTABLE KIT SOURCES, never documentation (THE SCOPE RULE below): a marker quoting OT_S1 in prose
+     is not a guard.  It refuses a kit in which it found NO source at all, and reports the size of every input it read.
+KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards,
+and `scanned` -- what the scan examined, per input, with its size.
 """
 import argparse
 import collections
@@ -260,8 +263,23 @@ def _named_in_config(kit):
     return {os.path.normpath(m) for m in re.findall(r"/work/([^\s'\"$()]+)", cfg)}
 
 
-def _code_file(p, fn, rel, named):
-    """is this a file the flow can execute: a code suffix, config.mk, a file config.mk names, or a #! script"""
+# THE SCOPE RULE (FOREIGNGUARD-SCOPE 12-16).  The scan reads EXECUTABLE KIT SOURCES.  It is not a token search over the
+# kit: a kit's hand-written EVIDENCE_ONLY marker quoted its runner's forwarding list -- "(OT_FLOW_TAG, OT_S1,
+# OT_LAYOUT_RENDER, OT_GRT_RESID_MAX, OT_GRT_TRANSITION_MODE) and" -- as PROSE, and the generated-code tier below read
+# that sentence as a hand-written fix script: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD on a legitimate run (12-16 13:19).  A
+# sentence cannot skip a step; only code the flow runs can.  So a kit file is in scope when, and ONLY when:
+#   1. it has a flow code suffix (CODE_SUFFIXES) -- the languages the flow executes; or
+#   2. it is config.mk, or a /work/<path> config.mk names (ORFS sources those whatever their suffix); or
+#   3. its first two bytes are `#!` -- a script, whatever it is called; or
+#   4. an execute bit is set on it and it is text -- something chmod +x'd it in order to run it; or
+#   5. (the generated-code tier only, _text_files) a REACHED CODE LINE NAMES IT, so a writer or `eval [read ...]` can
+#      turn its text into code: the template case.  A full-line comment is not a code line, so prose never admits a file.
+# Everything else is OUT OF SCOPE WHATEVER TOKEN IT CARRIES: documentation, markers (EVIDENCE_ONLY, do_not_promote),
+# receipts, JSON records, logs, reports, netlists, LEF/DEF/libs.  Rules 1-4 judge the FILE; rule 5 is the only admission
+# that depends on other files, and it needs the kit's own code to name this one.  To disagree: rules 1-4 are
+# executable_source() and CODE_SUFFIXES, rule 5 is code_names() and _text_files().
+def executable_source(p, fn, rel, named):
+    """THE SCOPE RULE, rules 1-4: is this file an executable kit source -- something the flow runs AS CODE?"""
     if p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk":
         return True
     if rel in named and not p.suffix:                # a hook config.mk names without a suffix; never its .sv / .lef inputs
@@ -270,7 +288,12 @@ def _code_file(p, fn, rel, named):
         return False
     try:
         with open(p, "rb") as fh:
-            return fh.read(2) == b"#!"
+            head = fh.read(2048)
+        if head[:2] == b"#!":
+            return True
+        # the execute bit: an extensionless fix script someone chmod +x'd is kit code even with no shebang.  Text only --
+        # a binary dropped in a kit is not a source this tool can read, and decoding it would only invent lines.
+        return bool(os.stat(p).st_mode & 0o111) and b"\0" not in head
     except OSError:
         return False
 
@@ -304,7 +327,7 @@ def _kit_files(kit):
         for fn in sorted(fns):
             p = Path(dp) / fn
             rel = p.relative_to(kit).as_posix()
-            if (fn.startswith("test_") and fn.endswith(".py")) or not _code_file(p, fn, rel, named):
+            if (fn.startswith("test_") and fn.endswith(".py")) or not executable_source(p, fn, rel, named):
                 continue
             files[rel] = p
     return files, unreadable
@@ -568,6 +591,9 @@ MAKES_CODE = re.compile(r"\beval\s+\[read\b"
                         r"|\.(?:tcl|sh|py)['\"]\s*\)\s*\.write_(?:text|bytes)\s*\("
                         r"|>>?\s*\S*\.(?:tcl|sh|py)\b|\btee\s+(?:-a\s+)?\S*\.(?:tcl|sh|py)\b")
 TEXT_SKIP = {RECEIPT, "STAGE1_ADVISORY.log", "FAIL_PREFLOOR", FLAG}          # this tool's own records name OT_S1
+# record / data / HDL suffixes, excluded from the generated-code tier even when a reached code line names them: the flow
+# names its own logs and reports all the time (`> /work/x.log`), and a stage-1 log quotes OT_S1 by construction.  This is
+# a SECOND filter, not the scope rule -- rule 5 of THE SCOPE RULE is what admits a file in the first place.
 TEXT_SKIP_SUFFIXES = {".log", ".jsonl", ".json", ".rpt", ".md", ".rst", ".html", ".odb", ".gz", ".lef", ".def", ".lib",
                       ".v", ".sv", ".gds", ".oas"}
 
@@ -578,9 +604,29 @@ def makes_code(path, line):
     return bool(MAKES_CODE.search(line))
 
 
-def _text_files(kit, files, record):
-    """-> [(rel, path, text)] of the kit's plain text files (not code, not this tool's records, not data / HDL) that
-    mention OT_S1"""
+# a file name a code line mentions: every path-like token, and its last segment (`/work/fixes/x` names `fixes/x` and
+# `x`).  Deliberately generous within a code line -- being scanned costs nothing, not being scanned costs a skipped fix
+# -- and it is the CODE LINES that scope it: a note, a header comment or a marker names nothing.
+PATH_TOKEN = re.compile(r"[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)*")
+
+
+def code_names(text):
+    """THE SCOPE RULE, rule 5: the file names the CODE lines of this text mention (full-line comments are not code)"""
+    out = set()
+    for ln in code_lines(text):
+        for tok in PATH_TOKEN.findall(ln):
+            out.add(tok)
+            if "/" in tok:
+                out.add(tok.rsplit("/", 1)[-1])
+                out.add(tok.split("/", 1)[1])        # `work/fixes/x` as the kit-relative `fixes/x`
+    return out
+
+
+def _text_files(kit, files, record, named):
+    """THE SCOPE RULE, rule 5 -- the generated-code tier.  -> [(rel, path, text)] of the kit's non-source text files
+    that a REACHED CODE LINE NAMES (so a writer or `eval [read ...]` can turn their text into code) and that mention
+    OT_S1.  A text file the kit's own code never names is documentation, not a template: it is not scanned, whatever
+    token it carries (FOREIGNGUARD-SCOPE 12-16, the EVIDENCE_ONLY marker)."""
     kit, out = Path(kit), []
     for dp, dirs, fns in os.walk(kit):
         skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
@@ -590,6 +636,8 @@ def _text_files(kit, files, record):
             rel = p.relative_to(kit).as_posix()
             if rel in files or fn in TEXT_SKIP or p.suffix.lower() in TEXT_SKIP_SUFFIXES:
                 continue
+            if rel not in named and fn not in named:
+                continue                             # named by no reached code line: prose, a marker, a record
             try:
                 if p.stat().st_size > 4_000_000:
                     continue
@@ -602,7 +650,7 @@ def _text_files(kit, files, record):
     return out
 
 
-def scan(kit):
+def scan(kit, sizes=None):
     """-> (refuse, record): kit flow code that reads OT_S1 in a line no shipped copy of that file carries.
 
     RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
@@ -611,13 +659,24 @@ def scan(kit):
     read must be accounted for; THE FOREIGN-GUARD RULE above says which findings refuse the launch and which are only
     recorded.  Scans the whole kit (sub-directories and KIT/run too, not ORFS output), every file the flow can execute,
     and the files outside the kit that its reachable code sources by absolute path.  A finding in a file nothing
-    reaches (reachable()) is recorded, not refused: it cannot skip anything."""
+    reaches (reachable()) is recorded, not refused: it cannot skip anything.
+
+    What is in scope is THE SCOPE RULE above, not "every file that holds the token".  `sizes`, when a list is passed,
+    is filled with one entry PER EXAMINED INPUT (file, scope, bytes, code_lines, ot_s1_reads): a scoped scan has to say
+    how much it actually read, or it cannot be told from a scan that read nothing."""
     kit, refuse, record = Path(kit), [], []
     _index()                                             # the shipped sources ...
     if Path(__file__).name not in _SOURCES:              # ... must at least hold this file itself
         raise RuntimeError("no shipped tools tree beside %s: nothing to account OT_S1 reads against" % Path(__file__).resolve())
     files, unreadable = _kit_files(kit)
     record += ["%s: could not be read, so it was NOT checked" % u for u in unreadable]
+    if not files:
+        # THE VACUOUS-CHECK RULE.  Scoping that finds NOTHING cannot tell "no foreign guard in this kit" from "this kit
+        # was never scanned", and launching on it would read an unexamined kit as a clean one.  Every kit the flow can
+        # run carries at least config.mk, so zero sources means the kit or the scope rule is broken: refuse, loudly.
+        refuse.append("%s: NO EXECUTABLE KIT SOURCE was found to scan (not even config.mk), so NOTHING was examined and "
+                      "no OT_S1 read in this kit is accounted for" % kit)
+        return refuse, record
     texts = {}
     for rel, p in files.items():
         try:
@@ -627,13 +686,28 @@ def scan(kit):
             continue
         texts[rel] = data.decode(errors="replace")
     live, outside = reachable(kit, files, texts)
-    items = [(rel, files[rel], texts[rel], rel in live) for rel in sorted(texts)]
-    items += [(path, Path(path), text, True) for path, text in sorted(outside.items())]
-    # a reached file that evals text it reads, or writes a code file, can run a guard kept in ANY text file (a template,
-    # an extensionless note): then the kit's plain text files are scanned as live code too
+    items = [(rel, files[rel], texts[rel], rel in live, "source") for rel in sorted(texts)]
+    items += [(path, Path(path), text, True, "outside") for path, text in sorted(outside.items())]
+    # a reached file that evals text it reads, or writes a code file, can run a guard kept in a TEXT file (a template):
+    # then the text files that reached code NAMES are scanned as live code too (THE SCOPE RULE, rule 5).  Text files no
+    # code line names are documentation and stay out: that is the whole difference from scanning the kit's prose.
     if any(makes_code(files[rel], ln) for rel in live if rel in texts for ln in code_lines(texts[rel])):
-        items += [(rel, path, text, True) for rel, path, text in _text_files(kit, files, record)]
-    for rel, p, text, is_live in items:
+        named = set()
+        for rel in live:
+            if rel in texts:
+                named |= code_names(texts[rel])
+        for text in outside.values():
+            named |= code_names(text)
+        items += [(rel, path, text, True, "named-text") for rel, path, text in _text_files(kit, files, record, named)]
+    for rel, p, text, is_live, scope in items:
+        if sizes is not None:
+            # THE VACUOUS-CHECK RULE: per INPUT, not per run -- every input this scan read, and how much of it
+            try:
+                nbytes = p.stat().st_size
+            except OSError:
+                nbytes = len(text)
+            sizes.append(dict(file=rel, scope=scope, live=bool(is_live), bytes=nbytes,
+                              code_lines=len(code_lines(text)), ot_s1_reads=len(reads(text))))
         if "OT_S1" not in text or is_launcher(p, text):
             continue
         fn = p.name
@@ -864,8 +938,9 @@ def apply(kit, balance="auto", dry=False):
         if not dry:
             os.replace(ax, str(ax) + DEFERRED)
         applied.append("abstract_exact (deferred)")
+    scanned = []
     try:
-        foreign, edited = scan(kit)        # also names a kept hook whose guard could not be removed (BEGIN without END)
+        foreign, edited = scan(kit, scanned)   # also names a kept hook whose guard could not be removed (BEGIN without END)
     except Exception as e:                 # the guards above are written either way; say the check did not run
         foreign, edited = [], ["CHECK DID NOT RUN (%s: %s)" % (type(e).__name__, e)]
     if applied and not dry:
@@ -878,7 +953,8 @@ def apply(kit, balance="auto", dry=False):
                + [FOREIGN_LINE % g for g in foreign] + [EDITED_LINE % g for g in edited])
         append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
                                 balance="kept" if keep else "skipped", guarded=applied, kept=kept,
-                                foreign_guards=foreign, edited_hooks=edited))     # kit: a record a cp -al copy inherited names its source
+                                foreign_guards=foreign, edited_hooks=edited,      # kit: a record a cp -al copy inherited names its source
+                                scanned=scanned))                                 # per-input sizes (THE VACUOUS-CHECK RULE)
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
                 applied=applied, kept=kept, foreign_guards=foreign, edited_hooks=edited)
 
@@ -961,16 +1037,18 @@ def abstract(kit, image):
     return subprocess.call(["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/work" % kit, image, "bash", "-c", inner])
 
 
-def check(kit):
+def check(kit, sizes=None):
     """-> (refuse, record) of a kit's scan, recorded in its receipt and advisory log when there are any.
-    The decision is the scan's: a record that cannot be written never turns a refusal into a launch."""
+    The decision is the scan's: a record that cannot be written never turns a refusal into a launch.
+    `sizes`, when a list is passed, is filled with scan()'s per-input inventory and goes into the receipt."""
     kit = Path(kit).resolve()
-    refuse, record = scan(kit)
+    refuse, record = scan(kit, sizes)
     if refuse or record:
         try:
             advise(kit, [FOREIGN_LINE % g for g in refuse] + [EDITED_LINE % g for g in record])
             append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
-                                    check="refused" if refuse else "launched", foreign_guards=refuse, edited_hooks=record))
+                                    check="refused" if refuse else "launched", foreign_guards=refuse, edited_hooks=record,
+                                    scanned=sizes if sizes is not None else []))
         except Exception as e:                     # the record is best effort; the decision above stands
             print("STAGE1-FAST check record NOT written (%s): %s" % (kit, e), file=sys.stderr)
     return refuse, record
@@ -1014,11 +1092,18 @@ def main(argv=None):
     if args.cmd == "off":
         off(args.kit)
     elif args.cmd == "check":
+        sizes = []
         try:
-            refuse, record = check(args.kit)
+            refuse, record = check(args.kit, sizes)
         except Exception as e:                     # the scan itself failed: say so loudly, and let the launcher record it
             print("STAGE1-FAST CHECK DID NOT RUN (%s: %s): foreign guards were NOT checked" % (type(e).__name__, e))
             return CHECK_ERROR
+        # THE VACUOUS-CHECK RULE: say what was examined, per input, so a scan that read nothing cannot pass for a clean one
+        for s in sizes:
+            print("STAGE1-FAST SCANNED %s scope=%s live=%d bytes=%d code_lines=%d ot_s1_reads=%d"
+                  % (s["file"], s["scope"], s["live"], s["bytes"], s["code_lines"], s["ot_s1_reads"]))
+        print("STAGE1-FAST SCANNED %d input(s), %d code line(s), %d byte(s)"
+              % (len(sizes), sum(s["code_lines"] for s in sizes), sum(s["bytes"] for s in sizes)))
         for g in refuse:
             print("STAGE1-FAST FOREIGN GUARD %s" % g)
         for g in record:
