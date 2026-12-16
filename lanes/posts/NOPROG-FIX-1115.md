@@ -3771,3 +3771,8 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 11.7 h job 11.7 h: no new meaningful log line for 11.7 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 10.4 h job 12.3 h: no new meaningful log line for 10.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 8.8 h job 10.9 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-16 07:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 07:52 PST: 134 running jobs, PROGRESSING 120, PLATEAU 0, SLOW 10, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 25.2 h job 25.2 h: no new meaningful log line for 25.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 12.7 h job 12.7 h: no new meaningful log line for 12.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 11.4 h job 13.3 h: no new meaningful log line for 11.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_pvso_entry__t1 3_5_place_dp stage 6.6 h job 9.9 h: no new meaningful log line for 6.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
