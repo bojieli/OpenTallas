@@ -487,7 +487,7 @@ def test_an_existing_list_still_fails_a_count_mismatch(tmp_path):
 PINS = r"""
 # BAY-PIN 12-15: one interior pin (M7, 32 x 768 nm) and one edge pin, as io.tcl places them
 # plus an interior POWER strap pin (PG metal, never a pin obstacle)
-proc bt_in {m} { return [dict get {getBPins bp_in getSigType SIGNAL getName clk_in} $m] }
+proc bt_in {m} { return [dict get [list getBPins bp_in getSigType SIGNAL getName $::pin_name] $m] }
 proc bt_edge {m} { return [dict get {getBPins bp_edge getSigType SIGNAL getName edge_o} $m] }
 proc bt_pg {m} { return [dict get {getBPins bp_pg getSigType POWER getName VDD} $m] }
 proc bp_in {m} { return bx_in }
@@ -501,15 +501,17 @@ proc M5 {m} { return M5 }
 """
 
 
-def _run_pins(d, pin, clear=None, spots=None, relays=None, fail=False):
+def _run_pins(d, pin, clear=None, spots=None, relays=None, fail=False, name="clk_in", io=None):
     d.mkdir()
     (d / "config.mk").write_text("export DESIGN_NAME = x\n")
     assert B.patch(d)
     mock = MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "")
     if pin:
         mock = mock.replace("getInsts { return $::mock_insts }", "getInsts { return $::mock_insts } getBTerms { return {bt_in bt_edge bt_pg} }")
-        mock = PINS + "set ::pin_x0 %d\nset ::pin_y0 %d\n" % pin + mock
+        mock = PINS + "set ::pin_x0 %d\nset ::pin_y0 %d\nset ::pin_name %s\n" % (pin + (name,)) + mock
     (d / "mock.tcl").write_text(mock)
+    if io is not None:
+        (d / "io.tcl").write_text(io)
     chain = d / "post_pdn_bays_chain.tcl"
     chain.write_text(chain.read_text().replace("/work/", f"{d}/"))
     env = dict(os.environ, RESULTS_DIR=str(d), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
@@ -579,3 +581,26 @@ def test_a_die_clock_spot_on_an_interior_pin_fails_loudly_and_a_relay_over_an_m7
     assert "relay_rects=1 relay_rects_skipped=0" in out
     _, out0 = _run_pins(tmp_path / "s0", pin, clear="0", spots=[spot])  # old flow: the spot is reserved on the pin, no check
     assert "pin:" not in (tmp_path / "s0" / "die_bays_skipped.tsv").read_text()
+
+
+@pytest.mark.parametrize("name,io,fails", [
+    ("clk_t7", None, False),                                   # no io.tcl: the clock tap name fallback
+    ("clk_in", "place_pin -pin_name clk_in -layer M7 -location {100.0160 100.3840} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n", False),
+    ("clk_t7", "place_pin -pin_name {clk_t7} -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: reset wavefront out\n", True),
+    ("strap_row0[16]", None, True),                            # another signal pin (hd_tile's one genuine hit)
+])
+def test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing(tmp_path, name, io, fails):
+    """PR #20 review r3: 42 of 43 spot-on-pin hits on six signed HEAD kits were the die spine tap pins (the die tree's landing);
+    only a spot on another signal pin fails.  io.tcl names the taps; without it clk / clk_t<N> are the taps"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    pin = (100000, 100000)
+    spot = (99.0, 99.9, 102.24, 100.71)
+    r = _run_pins(tmp_path / "s", pin, spots=[spot], fail=fails, name="{%s}" % name, io=io)
+    if fails:
+        assert "OT_DIE_BAYS_SPOT_ON_PIN FAIL 1" in r.stdout and ("pin:" + name) in r.stdout
+    else:
+        bays, out = r
+        assert "die_tap_shapes=1" in out and "SPOT_ON_PIN" not in out
+        rows = (tmp_path / "s" / "die_bays.tsv").read_text().split("\n")
+        assert sum(l.endswith("\tdie_clock") for l in rows) == 1   # the spot is reserved, as on main

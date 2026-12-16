@@ -74,6 +74,29 @@ if {[info exists ::env(DIE_BAYS_PIN_CLEAR_UM)] && [string trim $::env(DIE_BAYS_P
   if {![string is double -strict $ot_pclr] || $ot_pclr < 0} { error "OT_DIE_BAYS: DIE_BAYS_PIN_CLEAR_UM '$ot_pclr' is not a number >= 0" }
 }
 set ot_npin 0
+# PR #20 review r3 (six signed HEAD kits, 42 of 43 spot-on-pin hits on clk / clk_t* tap pins): the die's clock spot ON the kit's
+# own die spine tap pin (clock taps, early core taps, the reset IN tap, edge clocks: io.tcl "interior: die spine tap") is the
+# die tree's intended landing, so a tap pin is never a spot conflict (it stays a bay obstacle).  Tap names come from the kit's
+# io.tcl; a kit without io.tcl falls back to the clock tap names clk / clk_t<N> (source printed).
+set ot_tapn {}
+set ot_tap_src "io.tcl"
+set ot_io [file join [file dirname [info script]] io.tcl]
+if {[file exists $ot_io]} {
+  set f [open $ot_io r]
+  while {[gets $f line] >= 0} {
+    if {[string first "interior: die spine tap" $line] < 0} continue
+    if {[regexp {\-pin_name \{?([^\s\}]+)\}?} $line -> n]} { dict set ot_tapn $n 1 }
+  }
+  close $f
+} else {
+  set ot_tap_src "name clk|clk_t<N> (no io.tcl)"
+}
+proc ot_is_tap {n} {
+  upvar #0 ot_tapn t ot_tap_src s
+  if {$s eq "io.tcl"} { return [dict exists $t $n] }
+  return [regexp {^clk(_t[0-9]+)?$} $n]
+}
+set ot_ntap 0
 if {$ot_pclr > 0} {
   set ot_pc [ot_um $ot_pclr]
   set ot_da [$blk getDieArea]
@@ -85,14 +108,15 @@ if {$ot_pclr > 0} {
         set a [$bx xMin]; set b [$bx yMin]; set c [$bx xMax]; set d [$bx yMax]
         if {$a <= $ot_dx0 || $b <= $ot_dy0 || $c >= $ot_dx1 || $d >= $ot_dy1} continue
         ot_add [expr {$a - $ot_pc}] [expr {$b - $ot_pc}] [expr {$c + $ot_pc}] [expr {$d + $ot_pc}]
+        incr ot_npin
+        if {[ot_is_tap [$bt getName]]} { incr ot_ntap; continue }
         set L [$bx getTechLayer]
         lappend ot_pins [list [$bt getName] [expr {$L eq "NULL" ? "-" : [$L getName]}] $a $b $c $d]
-        incr ot_npin
       }
     }
   }
 }
-puts "OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=$ot_npin clear_um=$ot_pclr"
+puts "OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=$ot_npin clear_um=$ot_pclr die_tap_shapes=$ot_ntap (spot landings, from $ot_tap_src)"
 # the kit's clock landing bands / windows (landing_placement.tcl, placed at global place, after this hook) and its fixed
 # placement seats are obstacles too: a bay inside a ring band stops placement ("OT_CLAND band ... overlaps hard placement
 # blockage", S81 leaves t54__cl501e5681 / t74), and a bay on a landing window or seat takes its sites
