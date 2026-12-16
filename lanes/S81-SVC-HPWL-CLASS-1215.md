@@ -654,3 +654,11 @@ construction. See the PR for the five shapes and the A/B.
   (dsdv_svc_rs.sv gather-tree constants gd 10/24/20 vs plan of record 6/16/16; sx / att / bound-wrapper changes; 4
   SRAM bb stubs added). The flow config moves to current wave defaults (PLACE_DENSITY 0.27 -> 0.5, max fanout 32 -> 64,
   multi-VT, toolplace, stagebal, pre-GRT hold). No route launched.
+
+### 7g. Arms A / B / C -- every GPL knob verified in the run logs (3_3_place_gp)
+| arm | proof line(s) | verdict |
+|---|---|---|
+| A (epyc13) | `OT_GPL_SPARSE movable util 6.608 % < 8.000 %: routability-driven GPL off, timing-driven kept`; `OT_GPL_SPARSE exit overflow 0.25 replaces the explicit -overflow 0.2`; call `... -timing_driven -keep_resize_below_overflow 0.35 ... -timing_driven_net_reweight_overflow {64 30} ... -overflow 0.25`, no -routability_driven | SPARSE UTIL + SPARSE EXIT read |
+| B (epyc8)  | `OT_GPL_SPARSE movable util 6.800 % < 8.000 %: routability-driven GPL off`; call `global_placement -density 0.5 -pad_left 0 -pad_right 0 -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -overflow 0.2` (no -routability_driven, no -timing_driven) | SPARSE UTIL + GPL_TIMING_DRIVEN=0 read (same plain call as lo_rs__t6_td0) |
+| C (epyc9)  | identical to A | SPARSE UTIL + SPARSE EXIT read; the DPL bound is checked at 3_5 (`detailed_placement ... -max_displacement {200 200}`, DPL-0005) |
+(B reads 6.800 % against A/C's 6.608 % on the same kit inputs. I have not checked why; both are under the 8 % threshold, so all three entered the sparse branch.)
