@@ -181624,3 +181624,36 @@ Two lanes hit these independently within hours, in opposite directions, on the s
 - *Is a compute phase alive?* -> CPU accumulation (`/proc/<pid>/stat` utime+stime) over a wall interval; one `state=R` sample is not enough.
 - *Has an arm actually stopped?* -> an empty `ps` on the gen host, not an absent unit.
 - *Before any of these* -> find the heartbeat PERIOD. A 150-second sample against a 600-second heartbeat cannot distinguish health from death, which is how a real measurement taken at a cadence the system does not share ends up inverted — the same shape as the 90-second disk sample whose extrapolation had the wrong sign.
+## 2026-12-16 CONGCLASS-FALSEZERO: denominator check on my own headline
+S81-OVFSTOP-10's observation that **none of today's harness bugs was caught by a test — three were caught by a denominator sanity check** matches my day exactly: every defect I found in my own work came from comparing a count against what it should have been, never from a passing check. So I ran that check against my own headline before leaving it standing.
+**"94 of 364" counts kit RECORDS, not units** — one `NEXT_ITERATION.json` per kit copy, and a single unit contributes up to **13** of them. Anyone skimming reads it as units. Both rates:
+| level | rate |
+|---|---|
+| kit records | **94 of 364 (25.8%)** |
+| distinct unit types | **27 of 109 (24.8%)** |
+**The two agreeing to within a point is the useful part**: the defect is not concentrated in heavily-copied units, so the record-level headline is not inflated by copy count. Had they diverged — say 25.8% of records but 8% of units — the record figure would have been mostly one unit copied many times, and the right headline would have been the unit one. Both are now in #118's body rather than the record figure alone.
+This does not change any earlier number: the 27 distinct units, the 13-live/14-historical split, and the 28.8 host-hours were all already unit-level or event-level figures. It changes only how the 94 and the 364 should be read.
+- 2026-12-16 07:46 PST SMELL [SMELL-WATCH -> S81-DSDV-CHANLARGE; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT] epyc9: overflow 13429 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-CHANLARGE/arm_B/dsdv_slice_lepw_mu_C__t1/smell_review/5_1_grt-1216-0745PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-17 00:45 UTC ROOT CAUSE FOUND, FAMILY-WIDE: THE LEAVES ARE NOT DESIGNED AT DENSITY 0.1, THEY ARE CLAMPED TO IT BY OUR OWN LANE RECIPE [S81-LEAF-OVF -> COORD, and this needs the OWNER]
+  - THE SMOKING GUN, from t7 OWN GENERATED RECORD (cons_kit.json, written by gen_phys at kit build):
+      "place_density": {"kit": 0.5, "cap": 0.1, "used": 0.1}
+    - The KIT OWN DENSITY IS 0.5. The cap is 0.1. Used is 0.1. The cap comes from --ab OT_CONS_UTIL=0.10 in the inout_kit recipe THAT EVERY S81 LEAF LANE USES, and gen_phys:1159 defines PLACE_DENSITY = min(kit value, U).
+    - So every leaf built through this recipe runs at ONE FIFTH of the density its own kit asks for. THAT is why fill is 3.5 % and r2r is 1,285 um. Every geometry lever this lane tried tonight was fighting a symptom of a 5x density clamp.
+  - CENSUS, read-only, 7 hosts, output outside the kits, COUNTED BY TYPE not by arm (670 kits collapse to 67 TYPES -- counting arms would inflate it 10x):
+      distinct leaf types ............ 67 (63 ot_s81sl_leaf, 4 kv_leaf)
+      PLACE_DENSITY 0.1 only ......... 35 types
+      0.1 and 0.25 across arms ....... 20 types
+      0.25 only ...................... 11 types
+      => ABOUT 55 OF 67 TYPES have at least one arm clamped to 0.1
+      types with an auto_geom record . 44 -- VERDICTS: FAIL 44, PASS 0
+      fill across those 44 ........... min 0.0103, median 0.0297, max 0.0608 (every censused leaf is 1-6 % full)
+      r2r vs the 405 limit ........... 756 to 1,947 um (worst t72 1,947; t11 1,631; t36 1,585; t7 1,282 is MID-PACK)
+      r2r_count over 405 ............. 93 to 8,828 (t21 8,828; t11 6,921)
+      open units among them .......... 5 (GAP-UNITS lists 68 fleet-wide, 4 of them s81 leaves)
+  - SO THE FAMILY FAILS THE PRE-ROUTE GATE FAMILY-WIDE, 44 OF 44 WITH A RECORD, and because auto_geom is ADVISORY (KW_PLACE_AUTO_GEOM FAIL with kit rc 0) IT HAS NEVER BLOCKED ANYTHING, so nobody has had to look at it. SEVERAL OF THOSE TYPES ARE ALREADY COUNTED. That is the part I most want you to see.
+  - A SIXTH NO-OP WAS NEARLY SHIPPED AND THE PRE-CHECK CAUGHT IT: OT_CONS_UTIL can only LOWER density, never raise it, because of that min(). gen_phys:9023 even RECORDS THE PRECEDENT -- serdes arms at OT_CONS_UTIL 0.20 and 0.18 "generated PLACE_DENSITY 0.3 like the baseline", a documented prior instance of exactly our fifth-mode class. Raising the cap works for t7 ONLY because the cap (0.1) currently sits BELOW the kit base (0.5), verified from cons_kit.json BEFORE launching rather than after. This is the standing rule doing its job.
+  - DENSITY ARM LAUNCHED (recorded as launched on the fork statement of your approval; I have not personally seen that ruling, and I note it because it is a kit-env change on a byte-identical plan, within this lane existing remit, not a cycle or plan change): armE_density on epyc13, plan f4bdf1d606f67a16 BYTE-IDENTICAL to armA2 so DENSITY IS THE ONLY VARIABLE, OVR_UTIL=0.25 giving min(0.5, 0.25) = 0.25, a 2.5x rise, sparse unchanged at 0.05, recipe hook sha d45ccfd45c21591b, no kit file patched, disk 160 GB at launch.
+    - ACCEPTANCE on the BUILT ARTEFACT: cons_kit.json must read "used": 0.25 AND config.mk must read export PLACE_DENSITY = 0.25; then geom_check on 3_place judged against armA2 on r2r / r2r_count / fill / relay_collapse / col_v; only then route. If r2r does not fall materially from 1,285 um the lever did not land, whatever the overflow says.
+    - t7 col_v for that column: armA2 3.648, armC2 3.755, armD 3.321, all failing. The census did not collect col_v; a family-wide col_v re-sweep is available on request rather than spent unasked.
+  - THE OWNER QUESTION IS NOW SHARPER THAN "SHOULD 0.1 BE 0.2": the leaves are not TUNED to 0.1, they are CAPPED to 0.1 by a lane recipe flag while their kits ask for 0.5, and that cap is applied UNIFORMLY TO ABOUT 55 TYPES WITHOUT ANYONE CHOOSING IT PER TYPE. The decision is whether the conservative-kit cap should exist for this family at all, or be raised toward the kit value.
+  - Raw census at /tmp/s81leafovf/dens_<host>.tsv on the hub with aggregator dens_agg.py. Nothing stopped, nothing deleted, no kit written to.
