@@ -178574,3 +178574,5 @@ the same shape one layer down:
 - Invoke it through `subprocess`, as `test_keep_renew.py` does, or
 - set `KEEP_RENEW_ROOT` to a fixture **before** importing it.
 Related, for anyone writing tests against the marker helpers: the guard loads `ot_marker` **by path**, so a second module instance exists with its own equal copies of the constants. `==` works; `is` does not; and monkeypatching one instance does **not** affect the other. Harmless for constants and pure functions, worth knowing before someone spends an hour debugging a patch that appears to do nothing.
+- 2026-12-16 06:40 PST FLEET epyc8 disk 06:40 PST: 97% used, 256 GB free
+- 2026-12-16 06:40 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
