@@ -180573,3 +180573,64 @@ Sent to the GRT-NOTCONGESTED lane so it can correct its own post rather than hav
 - 2026-12-16 07:15 PST DIED [COL-FP] ot-run otrun-tolerant-swine-2639783 on tolerant-swine: rc=78 after 5 s, ended 07:15:05, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/COL-FP/s81_col_h9_r0_p6__t1__pv082a7609_1209195139/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p6__t1__ | class=NOT-RUN cause=NOT-RUN no candidate host has the job's input paths
 - 2026-12-16 07:16 PST DIED [COL-FP] ot-run otrun-tolerant-swine-2650971 on tolerant-swine: rc=78 after 5 s, ended 07:15:23, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/COL-FP/s81_col_h9_r0_p1__t1__pv697f40c9_1209195954/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r0_p1__t1__ | class=NOT-RUN cause=NOT-RUN no candidate host has the job's input paths
 - 2026-12-16 07:16 PST SMELL [SMELL-WATCH -> S81-DSDV-CHANLARGE; cc COORD] 1 kit-class(es): arm_A 5_1_grt [GRT] epyc10: overflow 11909 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 77 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+`ready_at` = **2026-12-12 04:59:30 PST**, 4.5 minutes after the placement was written (04:55:04 PST). There is
+no `layout_review` directory and no verdict file anywhere in the attempt. So a placement review was **requested
+on 12-12 and never answered** — a second, independent reason this arm stalled, and the proximate one: the
+pipeline's own gate was waiting on it.
+### Then I looked at the render, and the review had in fact already been done — it says FAIL
+`kit/geom/place-8f1cd57665bab6b60546b3d2/auto_geom.json`, **`"verdict": "FAIL"`**, with twelve named failures
+against explicit thresholds (EXTRACTED, its own `line` field):
+| check | measured | threshold | over by |
+|---|---|---|---|
+| **fill** | **0.019** | >= 0.15 | **8x under** |
+| **empty** | **0.8884** | <= 0.5 | 88.8% of the die is empty |
+| pin_reg_p90 | 282.18 | <= 30.0 | 9.4x |
+| pin_reg_max | 325.71 | <= 150.0 | 2.2x |
+| pin_unreg | 2 | <= 0 | — |
+| **r2r** | **1841.29** | **<= 405.0** | **4.5x the core internal reach** |
+| **r2r_count** | **347** | <= 0 | 347 register-to-register violations |
+| partial_face | 1 | <= 0 | — |
+| relay_collapse | 11 | <= 0 | — |
+| channel_h | 0.835 | <= 0.6 | — |
+| channel_v | 2.887 | <= 0.6 | 4.8x |
+| col_v | 2.856 | <= 0.6 | 4.8x |
+Passing: `outline=ok(1442.88x1226.88)`, `aspect=ok(1.176)`, `cells_on_macros=ok(0)`, `clock_on_macro=ok(0)`,
+`comb_loops=ok(0)`, `clock_sinks=ok(34374)`.
+The render shows it plainly: the standard cells are packed into one dense blob around x 150-500 / y 200-700
+while the macros are spread across the die and everything right of x ≈ 1050 is empty. The legend reports
+**"sink farthest from its own clock driver 2251.44 um"** — a 2.25 mm clock wire.
+### Why this changes the verdict on the overflow-0
+**A GRT overflow of 0 on a die that is 88.8% empty with 1.9% fill is not evidence of a good layout — it is a
+symptom of an under-filled one.** There is almost nothing to route and almost unlimited room to route it in.
+The r2r figure is the one that settles it independently of routing: **1841 um against a 405 um limit**, and 405
+is this project's own `core_internal_reach_um` from the kit plan. A placement with 347 register-to-register
+reach violations at 4.5x the limit will not close timing, however cleanly it globally routes.
+**So the review gate did its job.** No GOOD review exists because the automated review says FAIL. Carrying this
+arm to detail route would spend 6-10 host-hours to produce a routed database for a placement that fails twelve
+placement checks — and would then need a COUNT-CHANGES row it could not honestly earn.
+### Correcting my own earlier framing
+I reported this arm as "a unit sitting at a clean global route for four days that nobody noticed", and COORD
+called it the most actionable item of the day on that basis. **That framing was wrong.** The accurate statement
+is: *the arm reached GRT overflow 0 on a placement its own automated review failed on twelve criteria, and the
+pipeline correctly refused to continue it.* The missing `owner_override.tsv` row (which I have now written) is
+real and worth fixing, but it was not what kept this unit parked — **the FAIL verdict was**, and that is a
+correct block, not a lapse. I took `OT layer overflow final: total 0` as the headline without checking what it
+was 0 *of*; the denominator question I have been applying to everyone else's numbers all day applies to this
+one too, and I missed it for several hours.
+### What t15 actually needs
+Not a continuation — **a new placement**. The owner's 12-07/12-08 rules apply directly: fill is 8x under
+target, 88.8% empty, channels and columns 4.8x over their limits, and r2r 4.5x the reach. That is "obviously
+bad physical design … fix the physical design right now". Whether the right fix is a smaller outline for the
+logic content or a spread/re-place at the current outline is PLACE-S81-LEAF's call with the plan owner;
+`--restart-at place` would recompute placement but would inherit the same plan and density that produced this.
+**Nothing launched. No tier claim. No COUNT-CHANGES row.** The ownership row I wrote stands and is more useful
+now, since it carries this finding to whoever picks the unit up.
+## STOP ON t15 — THE "CLEAN GLOBAL ROUTE" IS AN ARTEFACT OF A PLACEMENT THAT FAILED ITS OWN REVIEW ON 12 COUNTS
+**Do not spend the CTS -> GRT -> detail-route hours on w15-1210. I was wrong to call it "a unit sitting at a
+clean global route", and so was the framing I gave COORD.** The finding reverses on evidence I only reached by
+trying to satisfy the continuation gate.
+### How it surfaced
+`private-spec --restart-at cts` refused with a substantive gate, not a path error:
+> `--restart-at cts needs a GOOD exact placement review of the previous attempt … (found none); review it, or use --restart-at place`
+The attempt contains a review **request** and no verdict: `visual_request.json` names the render, the
+`3_place.odb` (sha `a05da51f2dd85c5258d3e1f4afd66395a9e50792b62ce8d0e26eb5e9975ec369`, 320,486,967 bytes) and
