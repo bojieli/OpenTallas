@@ -6542,3 +6542,4 @@
 - 2026-12-15 21:30 PST FLEET epyc14 scratch2 free 96 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 21:40 PST FLEET epyc8 disk 21:40 PST: 98% used, 198 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 21:40 PST FLEET epyc14 scratch2 free 95 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 21:43 PST FLEET hourly rt/current promotion: 35f09669da06 -> d082fdf87ef6 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
