@@ -15,6 +15,19 @@ import stat
 import subprocess
 import glob, json, math, os, re, sys, time
 import importlib.util as _ilu
+
+
+def open_regular(path, text=False):
+    """open a tree path for reading without ever blocking: O_NONBLOCK|O_NOFOLLOW, then fstat the descriptor and refuse anything that is not a regular
+    file (a FIFO swapped in after a stat check would otherwise block open() for ever: epyc10 39-minute hang).  Raises OSError."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(22, "not a regular file", path)
+        return os.fdopen(fd, "r", errors="replace") if text else os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 _nr = _ilu.spec_from_file_location("not_record", os.path.join(os.path.dirname(os.path.realpath(__file__)), "not_record.py"))   # the shared canary / test predicate, loaded by path (the guard itself is loaded by path)
 _nrm = _ilu.module_from_spec(_nr); _nr.loader.exec_module(_nrm)
 NOT_RECORD = _nrm.NOT_RECORD
@@ -328,7 +341,7 @@ def routed_unsigned_refusal(t):
         return None
     for so in glob.glob(os.path.join(ad, "**", "signoff*.json"), recursive=True):
         try:
-            if SIGNED_VERDICT.match(str(json.load(open(so)).get("verdict") or "")):
+            if SIGNED_VERDICT.match(str(json.load(open_regular(so)).get("verdict") or "")):
                 return None
         except (OSError, ValueError, AttributeError):
             continue
@@ -394,7 +407,7 @@ def attempt_signed(ad):
         if COPIED_INPUT_DIRS & set(os.path.relpath(so, ad).split(os.sep)[:-1]):
             continue
         try:
-            if SIGNED_VERDICT.match(str(json.load(open(so)).get("verdict") or "")):
+            if SIGNED_VERDICT.match(str(json.load(open_regular(so)).get("verdict") or "")):
                 return True
         except (OSError, ValueError, AttributeError):
             continue
@@ -436,7 +449,7 @@ def signed_records(t):
             try:
                 if os.path.islink(p) or not os.path.isfile(p) or os.path.getsize(p) > 8e6:
                     continue
-                raw = open(p, "rb").read()
+                raw = open_regular(p).read()
                 if SIGNED_VERDICT.match(str(json.loads(raw).get("verdict") or "")):
                     out.append((hashlib.sha256(raw).hexdigest(), os.path.relpath(p, t)))
             except (OSError, ValueError, AttributeError):
@@ -500,7 +513,7 @@ def own_signed_records(t, host=None):
             try:
                 if os.path.islink(q) or not os.path.isfile(q) or os.path.getsize(q) > 8e6:
                     continue
-                raw = open(q, "rb").read()
+                raw = open_regular(q).read()
                 rec = json.loads(raw)
                 if not SIGNED_VERDICT.match(str(rec.get("verdict") or "")):
                     continue
@@ -586,7 +599,7 @@ def _index_db_shas(paths=None):
 def _sha256_file(pth):
     import hashlib
     h = hashlib.sha256()
-    with open(pth, "rb") as f:
+    with open_regular(pth) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
@@ -607,7 +620,7 @@ def recovery_tier_refusal(t, index=None):
         for f in fn:
             if f.endswith(".json"):
                 try:
-                    d = json.load(open(os.path.join(dp, f)))
+                    d = json.load(open_regular(os.path.join(dp, f)))
                 except (OSError, ValueError):
                     continue
                 if isinstance(d, dict) and str(d.get("verdict") or d.get("status")) == "SIGNED":
@@ -811,7 +824,7 @@ def spooled_export_paths():
             except OSError:
                 continue
             try:
-                with open(os.path.join(d, n)) as fh:
+                with open_regular(os.path.join(d, n)) as fh:
                     j = json.load(fh)
             except Exception:  # noqa: BLE001
                 continue
@@ -1178,7 +1191,7 @@ def _read_marker(mk):
         st = os.lstat(mk)
         if not stat_isreg(st.st_mode):
             return None
-        line = open(mk).readline()
+        line = open_regular(mk, text=True).readline()
         first = line.split()
         until = float(first[0]) if first else None
     except (OSError, ValueError):
@@ -1344,7 +1357,7 @@ def _file_sha256(p, st, cache):
     if key in cache:
         return cache[key]
     h = hashlib.sha256()
-    with open(p, "rb") as f:
+    with open_regular(p) as f:
         for b in iter(lambda: f.read(8 << 20), b""):
             h.update(b)
     cache[key] = h.hexdigest()
