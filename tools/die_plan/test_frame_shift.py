@@ -298,7 +298,7 @@ def test_cuts_mutants_are_killed():
             "cut after the point": ("if c <= y + 1e-9", "if c > y + 1e-9"),
             "decl cuts dropped": ("d.append(decl_cuts(v))", "pass"),
             "dw not reduced": ("shift_type(t, dx, dw - gap, stat)", "shift_type(t, dx, dw, stat)"),
-            "windows not mapped": ('b["window_um"] = [f(b["window_um"][0]), f(b["window_um"][1])]', "pass")}
+            "windows not mapped": ('b["window_um"] = rigid_window(b["window_um"], f)', "pass")}
     def run(mod):
         base = _cut_plan()
         raw = copy.deepcopy(base)
