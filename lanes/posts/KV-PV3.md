@@ -25,3 +25,6 @@
 3. Owed plan row (KV-AREA-R59): kv3_pv_v3 band i_vport_W_N_vo_d2 rects_um x1 2141.64 -> 2149.524 in both rects (rect_um = rects_um[0]). Outline unchanged.
 
 Next: report at 3_3 (whether the band fits), then place / CTS / GRT / route numbers.
+## KV-PV3 2026-12-16 04:08 UTC - kv3_pv_v3 3_3 PASSED: ring band fits (unit oth-ubuntu-238024-1797390121, epyc10)
+- EXTRACTED 3_3_place_gp.log: no BAND FAIL, no Error line; ring i_vport_W_N_vo_d2 filled rect 1 {2112.48 28.08 2149.524 132.84} then rect 2 from u_ring.dch[3].sd_c[96] (was dch[1].sd_c[22] on the narrow band). 3_3 elapsed 35:40, peak 6.5 GB.
+- Fix class BAND-EAST-RESIZE confirmed at place. Run continues 3_4/3_5 -> CTS -> GRT -> route (stage-1 profile); numbers follow.

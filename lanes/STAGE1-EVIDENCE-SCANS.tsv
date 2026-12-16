@@ -1,4 +1,4 @@
-# 2026-12-15 19:41 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-15 20:10 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -543,8 +543,8 @@ QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd945
 QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	0	393261	393381	2950	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_sc_v1__cl115da35f	1c4c884634811b111b8fb399dde858f5e7be00e054def99a1e169738d09e0098	0	490967	491116	19816	-	-	0	EVIDENCE	record b2aa7858e3a7 | odb 1c4c88463481 (basis moved to the witness db) | pins-only scan 0 + PG PASS 12-10	pins-expected-unchecked
 QC	sle_sc_v1__cl7479a5ec	94cf8890512dd03e664ff78655483876a0032d5b89793202e70f3bdbefd78180	0	386282	386428	19798	-	-	1	EVIDENCE	-	pins-expected-unchecked
-QC	sle_sc_v2	83aefdeec10b7989b4e88b9a0dee1d2205ceb61348a143feb7c1d0af24dbc96e	0	378553	378671	19276	-	-	1	EVIDENCE	-	pins-expected-unchecked
-QC	sle_sc_v3	2434e624e45eddcd8249434ba654872f8a52091eaeb397c2ca9de9b1764f854c	0	343853	343929	14766	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	sle_sc_v2	85583f4ccb19dc2fda76e1f7d0a8d3e26cd7de910dacc46bf72d48cce1b4f1c8	0	379965	380083	19276	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	sle_sc_v3	1d09c5f62d595b0f93c8ac631eeb715ddca69d375e246a5c648c85a52c187860	0	344478	344554	14766	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	sle_st_a_v1__cl67389ecd	58d53b019fbd2fda3b99541cb7151d5e26a048a90ffdbef346719e0776235441	0	192675	193367	11214	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_st_a_v1__cl989804f6__cl18eece69	32c9dfad64438feac68c4bdab5cc55e800a4354d325a0e6f27b6e683958b3a46	0	195341	195968	11169	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	5f86d9d1c817b4c7b327893784074541cfcf591906d304559eaf47482657234e	0	210546	211256	11224	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -558,7 +558,7 @@ QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a7
 QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	0	484627	484787	8234	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	0	542492	542664	8229	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_stm_v1__cl27746664	4410aacb81adc197149b0a66fb8bb65d9b5fef69da7281c53be592c6fb258a49	0	450201	450300	19215	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	sle_stm_v1__clbe630b9c	c47ed9723f6dc819e9df11d80abd123b1cc993f5b8a71d841e7d88c2a3c98b2e	0	356635	356735	19200	-	-	4	EVIDENCE	-	pins-expected-unchecked
+QC	sle_stm_v1__clbe630b9c	2e8d46819a0a83735afc6274806544d641143ec225126ec194c2b8a31e86d0c5	0	360737	360837	19200	-	-	4	EVIDENCE	-	pins-expected-unchecked
 QC	sle_stm_v2__cl55be2264	3da739ddf728db6c1a74b25e3eeee257ade35b81b831e4b5d1725489b90d989c	0	357752	357847	18675	-	-	4	EVIDENCE	-	pins-expected-unchecked
 QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	0	412403	412555	18689	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	0	312328	312434	15316	-	-	0	EVIDENCE	-	pins-expected-unchecked
@@ -589,11 +589,11 @@ QC	slw_hc3__clccfc3e6b__pv39aac7a1	614daa26c46a697c2d49857cce0825094c736cbd465a0
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	d68914163269e8194487853caaa50865318c5b336bb3c9df697c7681c09d2524	0	389304	389411	2900	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	slw_hc3__cld86a7ad4__pv6c2c33ed	a0d3bf3ac79ef9e5c2bd9f6b125cafa926610fff7087aef82aa0fe413de55032	0	449928	450040	2956	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	slw_hc3__cld86a7ad4__pvfd488b8f	d0c405541addfd2bb0244427cc27a31d14d5647a2d1575eef814ca4b3e665781	0	451287	451394	2912	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	slw_sc_v1__cl63e5a7a2	1696dd57a12b28495c03a1fa45353178da265c30d23fffd931b9d160812c19d0	0	386767	386856	19253	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	slw_sc_v1__cl63e5a7a2	4fe56771b3d7f077b74314eda8cfd696dbc8927cfbaed31abcbdf3af99cd4e9c	0	389743	389832	19253	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	slw_sc_v1__cl64543eaf__cl4590432d	b09acf4f760459e49cc0d559725da1ded532fdc3e70d56876a172a0e6c5f227a	0	389482	389629	19288	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a703d90fe098204aa3995ae5614c9413494bb169fefda27c17c70	0	388629	388760	19287	-	-	1	EVIDENCE	-	pins-expected-unchecked
-QC	slw_sc_v2	f4320c4b6c6339e8262877a1877bd8d0c15e689b527739e26d62b697647ecc78	0	369133	369230	18746	-	-	1	EVIDENCE	-	pins-expected-unchecked
-QC	slw_sc_v3	b91de604e8f657c90a1d572d9681b27b4e89d97381855af806c85aa41e1cc755	0	365679	365785	18692	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	slw_sc_v2	0770787d88acd1b0f2f7b767aacd2e603b91e98e68a5a0f61aea59e799ed96d0	0	371231	371328	18746	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	slw_sc_v3	f41b0d20bec3ed95e026bea8f21dd7144584614272138852b73019200e5a73c7	0	367112	367218	18692	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	slw_st_a_v1__clb036e152	efd2331074f1e89437636f1ecebf827bd50123834afdc6ccd42ba2e574a53845	0	200274	200954	11193	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	dc021ef13ce56a97a26869decf836ee2b141f5b245e3e875340369bc09831614	0	152431	153085	11179	-	-	15	EVIDENCE	-	pins-expected-unchecked
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	0135ad6544075bb2849c1b8f00f9c698add3d1a5e1e9086c90811a3b02029be8	0	208840	209497	11179	-	-	0	EVIDENCE	-	pins-expected-unchecked

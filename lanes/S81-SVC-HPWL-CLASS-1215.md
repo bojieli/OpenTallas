@@ -558,3 +558,80 @@ on both, and the `OT_PLACE_MAX_WIRE_LENGTH` hook as a follow-up PR once #19 is m
   buffers, and 3_5 DPL has been silent in unbounded diamond search since 02:48 UTC (see section 2). This is
   the arm to watch — and, on current evidence, the arm that shows a looser ratio is the wrong lever.
 * `svc_lo_dsdv_svc_rs__t6`, epyc7 `lo_rs__t6_td0`: in 5_1 GRT, iteration 10/10.
+
+## 7. COORD 12-16 actions (FLEET-OPS-R5)
+
+### 7a. t5 `hpwl15_lot5` cancelled
+`ot-run --cancel /srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/hpwl15_lot5/gen --reason hang` on epyc13
+(the client's exact --dir; the tool no longer accepts substrings). signals.log 03:40:09: `client-kill ... unit
+oth-ubuntu-461892-1797386869 on epyc13: STOPPED (ot-heavy-stop: 2 scope(s) stopped)`; `docker ps` on epyc13 shows
+no rs__t5 container.
+
+### 7b. M9-RESERVE and the owner M2-M9 cap check across the svc family
+Main's own `signoff.m9_reservation_check` and `kit_m9_cap_check.kit_findings`, run on every svc_* kit's
+config.mk / pdn*.tcl / stack13_kit.json / 2_4 PDN log pulled from epyc7, 8, 9, 10: **69 kits**.
+
+| top layer | kits | M9-RESERVE | kit_m9_cap_check |
+|---|---|---|---|
+| M9 | 26 | **26 PASS** (55,792-478,848 M9 obstruction rects each, die PG bands; 2 via the stack13 keepout path) | 26 OK |
+| M8 | 43 | NA (not M9) | **43 FINDING** (owner "signals M2-M9") |
+
+**The T6RS_W / t5att precedent is reservation-compliant**: every M9 svc kit carries the die PG bands (none uses
+an `M9 GRANT` header; the check accepts the PG bands). The M8 kits are G0 findings, every svc_lo t1 / t3 / t7 /
+w__t1 kit among them -- **w__t1 is a third M8 kit** beside rs__t3 and t1 VID1. The svc_lo stack13 precedent is
+`S81-SVC-EXEC/lo_rs__t6` and `lo_rs__t6_td0` (stack13 keepout check PASS).
+
+### 7c. Stack13 regeneration
+`OT_GEN_STACK13=1` in generation is `stack13.patch(kd, stack13.taps_of(P, tn), max, pins=planned_pins)`
+(gen_phys.py:10960). So `stack13.py patch KIT --plan P --type T` on a fresh input copy of the generated kit
+(no run/ results, so no auto-resume and no RESYNTH-GUARD) is the identical transformation -- provided P is the
+kit's plan of record.
+
+- **t1 VID1 -- launched.** Its plan of record is embedded: `kit_plan.json` sha256 `33aebeb712b4...` equals the
+  plan its reset provenance records. Patched with main's stack13.py: `MAX_ROUTING_LAYER M8 -> M9`, STACK13 block,
+  `die_reservation_removed {M8: 5516}` (the same as t6), 319 clock-tap pads + 2 reset pads; `m8_grant.json` moved
+  aside. Before launch: `kit_m9_cap_check` OK (finding cleared), `m9_reservation_check` PASS (stack13 path,
+  321 pads, "kit files (not floorplanned yet)"). Running **to floorplan only** on intel3
+  (`/srv/opentallas-scratch2/claude/S81-SVC-STACK13/t1_VID1`, unit oth-ubuntu-2475019); the route launch waits
+  for the post-floorplan check of the `STACK13 keepout` line in the 2_4 PDN log.
+- **rs__t3 -- HELD for a COORD decision.** Its plan of record
+  (`.../S81-SVC/hrow-gather-g2g-1208/bisect-fixB/gate/tree/physical/die_plan/s81/plan_row_S81-SVC.json`, sha
+  `c6a83d1c012c...`) is **gone from every host** (epyc7/8/9/10/13, intel2), and no rs__t3 kit embeds a
+  kit_plan.json. The kit's own tap files cannot stand in exactly: `clock_taps.tcl` reads positions from the pins
+  at runtime and `core_taps.txt` has no coordinates; measured on VID1, where the truth is known, **45 of 274 plan
+  taps sit 8 nm - 0.435 um off their pins**, and a real regeneration pads both. Options: (1) patch with the
+  kit's pins only -- 45-ish fewer near-duplicate 0.40 um pads than a true regeneration, a measured and small
+  deviation; (2) rebind rs__t3 to the current die plan -- a new bind, not the same kit. I have not launched
+  either.
+
+### 7d. Arms A / B / C -- launched on svc_lo_dsdv_svc_rs_w__t1
+Unit: w__t1 (complete 3_3 log, corrected 1.554, and not under regeneration). Each arm is a fresh copy of the
+kit's **inputs only** (no run/, no FAIL_ markers, no resume plans), so 3_3 is guaranteed to re-run with the
+arm's knobs -- the hpwl15_lot5 lesson. Each config.mk edit was applied by a script that refuses a non-clean
+delta and asserts the effective (last) value of every key.
+
+| arm | host / dir | knobs (effective) | unit |
+|---|---|---|---|
+| A | epyc13 `S81-SVC-HPWL-ARMS/armA` | OT_GPL_SPARSE_UTIL 0.08, OT_GPL_SPARSE_OVERFLOW 0.25; DPL bound the kit's own whole-core `{1512 2947}` | oth-ubuntu-2280833 |
+| B | epyc8 `S81-SVC-HPWL-ARMS/armB` | OT_GPL_SPARSE_UTIL 0.08, GPL_TIMING_DRIVEN 0; DPL whole core | oth-ubuntu-1279799 |
+| C | epyc9 `S81-SVC-HPWL-ARMS/armC` | A + DETAIL_PLACEMENT_ARGS `-use_diamond_legalizer -max_displacement {200 200}` | oth-ubuntu-2711262 |
+
+Notes:
+- COORD's A read "+ the DPL bound" while C is "A + the bound", which would make them identical. I kept the kit's
+  whole-core bound on A and B so that A vs C isolates the DPL bound, and A vs B isolates the GPL change.
+- w__t1 already sets `DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {1512 2947}` explicitly
+  (the whole core), so arm C replaces that line rather than appending.
+- Every arm stays at the kit's M8 cap so the only variable is the placement knob; routing may then still be
+  V-starved.
+- Knobs verified present in the kit's own copies: face_flops.tcl (the PRE_GLOBAL_PLACE_TCL hook) implements the
+  sparse rule, `ot_gpl_exit_args` with "replaces the explicit -overflow", and the reweight list; the image's
+  ORFS `detail_place.tcl` does `log_cmd detailed_placement {*}$dpl_args` from DETAIL_PLACEMENT_ARGS.
+- **Proof lines I will check in each run** (the PLACE_DENSITY lesson): 3_3 `OT_GPL_SPARSE movable util ... <
+  8.000 %: routability-driven GPL off`; A/C `OT_GPL_SPARSE exit overflow 0.25 replaces the explicit -overflow 0.2`
+  and the call carrying `-overflow 0.25 -keep_resize_below_overflow 0.35 -timing_driven_net_reweight_overflow`;
+  B the call without `-timing_driven`; C 3_5 `detailed_placement -use_diamond_legalizer -max_displacement {200 200}`
+  and `DPL-0005 ... +/- 3704 sites horizontally, +/- 741 rows vertically`.
+
+### 7e. PR #19 -- independent review addressed
+REQUEST-CHANGES (narrow) fixed in my own worktree; the reading now sits at or below the 11-19 latch by
+construction. See the PR for the five shapes and the A/B.
