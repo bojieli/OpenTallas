@@ -1,5 +1,24 @@
 # DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
 
+## TOP OF FILE — CANCELLING DOES NOT RECLAIM, IT ONLY STOPS GROWTH (12-16, read this first)
+intel3 reached **0 MB free** with 64 containers. The youngest-first merged-DRC cancel — the lever COORD and I had both been treating as the intel3 remedy all day — moved free space from **0 MB to 1 MB**. Twelve units stopped cleanly, each verified inactive, containers 64 -> 13, and **it bought nothing**, because stopping a job does not remove what it has already written.
+What worked was the SECOND step, which only became possible after the first: the cancelled runs became **terminal**, so their window bulk became eligible for the terminal-run reclaim. 186 terminal ERROR/FAIL runs, 3,827 files, zero rejected by the guard: **0 MB -> 642,890 MB, +627 GB**, with 9 containers still running and unharmed. PASS runs (20) were deliberately excluded — a PASS window may back a merged-DRC witness record (COORD confirmed; do not revisit without a specific need and a ruling).
+So the lever is two steps and reporting the first as the remedy overstates it. On a host already at zero, cancel THEN reclaim, and expect the free-space number to move only on the second.
+`ot-delete` is not installed on intel3, so the delete loop carried the guard itself: every path had to be a regular non-symlink file under `MERGED-DRC*/out/drc/<run>/mgd/`, from a lister that reads each `record.json` verdict and skips any run a live container mounts. Zero of 3,827 were rejected, which says the list was built right rather than that the guard was loose.
+
+## MEASUREMENT BUG IN MY OWN INSTRUMENT — `xargs ... du -c | tail -1` (12-16)
+**`xargs -a list du -c | tail -1` reports the LAST BATCH's total, not the sum.** xargs splits a long list across several `du` invocations and each prints its own `total`. I sized the intel3 reclaim at 120 GB that way; the real figure was **627 GB**, and the lister's own logical sum of 674 GB was the closer number all along. Treat any size quoted from that idiom as a **lower bound**. (A list short enough to be one batch is unaffected — the epyc10 "3 files, 75 MB" stands.) Correct form: sum with `awk`, or `du -c --files0-from=-`.
+This is the fourth instance today of one failure wearing different clothes: a real measurement of the wrong population. The others were the 503 refusals (a real count of AUTO markers, not of lane protections working), the age match (a real coincidence mistaken for an identification), and the 90-second sample (a real sample whose extrapolation had the WRONG SIGN).
+
+## Why the hourly rt promotion was failing, and why dropping snapshots was never the fix (12-16)
+`ot-tools-sync` (no `.py`, which is why it is easy to miss) refuses to write when `/srv/opentallas-scratch2/claude/rt` has under `OT_RT_MIN_FREE_GB` (100) free, which stalled every promotion from 04:40 — so two merged PRs sat in the repository reaching no job, and rt/current stayed on `5bedadaebd82`.
+- **"pruned 0" is NOT a cleanup that examined nothing.** Lines 1247-1251 call `prune_snapshots` FIRST to make room, re-measure, and only then raise. It ran; it found nothing it was ALLOWED to drop.
+- **The 48 h age floor is not the cause.** Measured: **66 of 132 snapshots are older than 48 h**, out to 470 h, the oldest from 11-26. (The plausible-sounding arithmetic — snapshots re-cut every nine minutes, so all 133 must be under 48 h — is wrong; I checked mtimes instead.)
+- **The fail-closed branch fired once, on 12-11, for intel3's host-side prune** — not today. Today's runs completed both their refs scan and their pins_live read.
+- **What held everything:** the refs scan found 121 then 120 names — armed 30/25, **coord 94/93**, binds 1, lanes 53/42 — plus 14 `pins_live`, plus the newest ten, plus `current`. Against 132 snapshots that leaves nothing eligible, and the dominant holder is the coord jsons.
+- **Even a perfect prune could not close the gap:** its successful runs drop one or two snapshots each, by design. The shortfall was 20 GB; rt is 74 GB of a 3,520 GB filesystem. The 100 GB floor is roughly one snapshot tree plus margin, not an arbitrary number, and should not be moved to clear this.
+
+
 ## df
 - Start (03:58 UTC): 88 GB free. Fell to a low of 67 GB at about 04:07 (-3 GB/min, measured over 90 s).
 - After the COORD stop of the S81-COLMERGE-R2 epyc10 batch: 76-96 GB (other sessions were also deleting).
@@ -300,3 +319,15 @@ Recorded so nobody repeats the two dead ends. All three were run on epyc10 durin
 ## UNIT STATE IS NECESSARY, NOT SUFFICIENT (COORD 12-16, fleet-wide)
 **Stopping a hub-side run-item unit does NOT stop the remote stage.** The KV lane found an arm whose unit had been removed from the hub an hour earlier while its host-side `stage_odb_cap.py` was still alive on epyc10 at 2h11m — and that was the one directory of eight that had grown. A cancellation reported as done can be half done, and anyone counting cancelled work from the unit list will over-count.
 **My own error against this rule, recorded because I made it the same hour:** I reported "the unit is confirmed gone, so the cancellation was clean." The first half was measured; the second was an inference I had no basis for. My supporting evidence was weaker still — I matched two running containers to live rebuild arms by AGE (226m and 156m), and the remnant at 131m is close enough that age matching could not have told them apart. Age is not identification. Verify a cancellation by what is still running on the host, not by what is absent from the hub.
+
+## THE PROMOTION DEADLOCK: the fix that frees the space cannot be promoted because the space is not free (12-16)
+Worth naming because it is self-sustaining and nothing in it is broken:
+1. `hub-git-store-check` on intel2 fails at **"free 2% < 10%"** on a 3,520 GB filesystem — the first failing check, so the binding requirement is about **275 GB**, not the 20 GB that the rt floor message suggests. That message is the SECOND failure, reached only after the store check has already refused.
+2. So the hourly `ot-tools-sync` writes nothing, `rt/current` stays on `5bedadaebd82`, and **every merge today sits in the repository reaching no job** — a lane that merges a fix and reports it landed is, through no fault of its own, reporting something that has not happened.
+3. Part of what occupies that filesystem is plausibly held by live AUTO `keep_renew` markers, which `ot-sweep` refuses to sweep past — and **PR #90 is the change that stops honouring them**.
+4. PR #90 cannot take effect until it is promoted. Promotion is blocked by step 1.
+An argument for promoting #90 the moment the path is unblocked, not an action to take now, and not a reason to touch anything.
+
+## LIVENESS INSTRUMENTS FIND WRITERS, NOT READERS — and evidence value is neither (12-16)
+The sharpest lesson of the day, because it is the one that would have cost real work. `CODEX-VISUAL-1212` (186 GB) looked like a textbook reclaim candidate: a dated directory, four days old, named for a finished visual pass, **mounted by no running container**. Every liveness instrument I have — recent mtime, open descriptors, processes with cwd inside, container mounts — would have cleared it. It is load-bearing: the DIE-CLKSITE lane measured the current KV die clock evidence out of `CODEX-VISUAL-1212/r8/kvdie/proto` within the hour (9,806 clock cells, 0 illegal, the tree.json recount, the tap-leg reach numbers) and wrote a blocker row from it today.
+So: a quiet directory can be the only copy of something a ledger row cites. **A clean liveness result is necessary and not sufficient; confirm the owner.** And the corollary that caught two candidates the other way: names are not evidence in either direction — `AUTO-CLOSE`, which reads like closed work, turned out to be the single most active directory on the host at 26 open descriptors and 16 processes with cwd inside.
