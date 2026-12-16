@@ -171375,3 +171375,14 @@ df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_
     - Then sha256 manifests on both sides, then launch. Nothing is paused; no job was involved.
 - 2026-12-16 02:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on epyc7 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-16 02:24 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 50 GB, load 373.75 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 02:24 PST trend: intel3 scratch2 50981 MB.
+- 2026-12-16 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 38G; epyc14 98% 195G; epyc9 98% 176G; epyc10 99% 100G; epyc7 99% 105G; intel3 99% 50G;
+# UNIT-FAIL 2026-12-16 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
