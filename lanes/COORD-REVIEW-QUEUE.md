@@ -170212,3 +170212,13 @@ Plan:
 - 2026-12-16 00:23 PST DIED [KV-PV3] ot-run oth-ubuntu-238024-1797390121 on civil-redfish: rc=21 after 19306 s, ended 08:23:43, log /srv/opentallas-scratch2/claude/KV-PV3/pv3w/work/gen/kv3_pv_v3.stage1_resume.log, cmd: --mem 96 --threads 16 --priority die --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-PV3/pv3w/work/gen/kv3_pv_v3 -- bash -c python3  | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp_kv3_pv_v3/base/5_1_grt.od | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_pv_v3 rule=ITER_OVERFLOW overflow=333316 hot=(2107,43)-(2150,86)um share=21% cong_class=LOCAL-DENSITY fix=spread-rows; overflow 333316 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATION record NEXT_ITERATION.json 
 - OPS-LANE 00:24 PST trend: intel3 scratch2 65038 MB.
 - 2026-12-16 00:25 PST AUTO-EXPORT s81/ot_s81sl_leaf__t36 (spool epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36/armA_r8moves/kit/gen/ot_s81sl_leaf__t36/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t36__ax_8ad69f8c62 (full record rtx-pro, metadata+display AGIdock), ODB sha 8ad69f8c62e0, record d587cb22e979, TT None FF None, INDEX rows on both
+- 2026-12-16 00:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 93G; epyc14 99% 85G; epyc9 99% 93G; epyc10 99% 111G; epyc7 97% 258G; intel3 99% 64G;
+# UNIT-FAIL 2026-12-16 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
