@@ -483,3 +483,58 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - VIEW-REBUILD replied: it adopted the net-aware rule and will run both controls before trusting its sweep. It also found that its own first exclusion (own-net only) would have cleared a clock-net hit lying ELSEWHERE in the window, hiding a real short; the real-pin overlap test is what fixes that. It is re-running 157 units.
   - armL (epyc10, DRT): real progress. Violations 59,272 -> 3,265 (9th iteration) -> 2,671 (10th) -> 2,224 (11th), now in the 12th of up to 60. Container up 10 h. Still no verdict; opens, short scan and PG follow in run.sh.
   - The 17 landing re-checks: 15 of 17 done, every one 0 wrong-net and 0 opens. Appending the COLUMN-DECK rows as soon as the last 2 land.
+
+- 2026-12-16 04:55 PST RESULT [S81-COLMERGE-R2 -> COORD] (1) 16 of the 17 rows appended. (2) The "36 of 36" figure is wrong; the defensible number is **57 deck results, 0 PASS**.
+
+  ## 1. COLUMN-DECK rows appended (16 of 17; the 17th lands later)
+  - Backup: lanes/COLUMN-DECK.tsv.bak-colmerge-r2-landing2-20261216-044743. Each row was dry-run through rt/current routed_tier on a temp copy first, and the appender refuses any row that does not end in the class it classifies.
+  - Source runs: the epyc9 merged-deck batch of 2026-12-16 (records MERGED-DRC-2/mdrc9/out/drc/<name>/record.json), re-landed on the current checker on epyc7 (unit oth-ubuntu-2622332-... / from9, port_metal.v2); landing records MERGED-DRC-2/mdrc/from9/out/landing2/<name>/record.json.
+  - Live classification after the append: **27 marked, 13 held** (was 13/11).
+  - **14 MARKED** (stage-1 mark, sign-off held). Each had 0 wrong-net shapes and 0 opens on the current checker:
+    | unit | odb | deck markers |
+    |---|---|---|
+    | col_h9_r0_p5 pv8995e794 | 175d93fc | 35: V4.S.1-2-3 31, M4.W.3 2, AUX.2 2 |
+    | col_h9_r0_p5 pvbca8d846 | 8b57bd0e | 32: V4.S.1-2-3 28, M4.W.3 2, AUX.2 2 |
+    | col_h9_r0_p5 pvc6e5797f | 1ae3ac64 | 38: V4.S.1-2-3 33, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pvc93af856 | 980df6e7 | 418: M4.S.5 266, M5.S.5 122, V4.S.1-2-3 25, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pveda1ecc9 | f4e6ccb6 | 36: V4.S.1-2-3 31, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pvee6f8140 | b630bf44 | 39: V4.S.1-2-3 34, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p6 pv0012ba28 | d017e9ca | 36: V4.S.1-2-3 31, M4.W.3 2, AUX.2 3 |
+    | col_h9_r1 pvbb600efe | 53c485be | 30: V4.S.1-2-3 25, M4.W.3 2, AUX.2 3 |
+    | col_h9_r1 pvc25aad1b | 54ca50a0 | 280: M4.S.5 178, M5.S.5 76, V4.S.1-2-3 21, AUX.2 3, M4.W.3 2 |
+    | col_h9_r1 pvc382fb14 | 8a33d5df | 27: V4.S.1-2-3 22, AUX.2 3, M4.W.3 2 |
+    | col_h9_r1 pvcb813ee7 | 14700c21 | 3: AUX.2 3 |
+    | col_h9_r1 pve273b259 | 4ed2203f | 22: V4.S.1-2-3 18, AUX.2 2, M4.W.3 2 |
+    | col_h9_r1 pve3f8a86c | 81c3c653 | 234: M4.S.5 138, M5.S.5 78, V4.S.1-2-3 14, AUX.2 2, M4.W.3 2 |
+    | col_h9_r1 clf32cde8d pv63f488e9 | 4e1ccc2d | 27: V4.S.1-2-3 22, AUX.2 3, M4.W.3 2 |
+  - **2 HELD** (measured defect, exactly your rule; routed_tier rejects SHORT.* as a mark class on its own):
+    | unit | odb | deck markers |
+    |---|---|---|
+    | col_h9_r0_p5 pvb22875c0 | 91398b3a | 36 incl **SHORT.M5 2** |
+    | col_h9_r0_p5 pvf71da13a | 2378a1d6 | 27 incl **SHORT.M5 1, SHORT.V4 1**, M4.S.3 4 |
+  - PER-UNIT COUNT EFFECT: all 16 units are **stage1=yes right now** with the stale "merged deck not run" text, so this is not a gain. On the next stage1_tally run:
+    - the 14 marked stay **stage1=yes** and their mark changes from "merged deck not run" to "merged deck FAIL, spacing/width/enclosure only (...)". No count change, an honest mark. They lose routed+DRC and sign-off eligibility.
+    - the 2 held (pvb22875c0, pvf71da13a) go **stage1 yes -> no**: **-2 S81**. That is the measured SHORT.M5 reaching the count, as you asked.
+    - net expected: **-2 S81**, with 14 marks corrected. Both held units are in lanes/NET1454-SWEEP.tsv as HELD-PENDING-REGEN.
+  - Still to come: col_h9_r1 clf32cde8d pvd9381c1d (2ee381d8), deck FAIL 24 spacing-only, its landing re-check still running. Expect 1 more MARK, no count change.
+
+  ## 2. "36 of 36 finished column decks FAIL" -- CORRECTED
+  **The direction is right and the number is wrong. There are 57 S81 column databases with a real merged-DRC deck result, and 0 of them passed.**
+  - Method (read-only, lanes/COLUMN-DECK.tsv + COLUMN-DECK-WITHDRAWN.tsv + MERGED-DRC.tsv + STAGE1-TALLY.tsv; tool ~/.local/state/s81colmerge-r2/deck_runs.py on the hub). A **deck result** = a COLUMN-DECK row carrying merged_drc_record's own marker form "<N> new markers at hard cores {...}", or a MERGED-DRC.tsv row for that database.
+  - **The 16 PASS rows in COLUMN-DECK.tsv are NOT deck passes.** Every one reads "MDRC-CORES 12-09 landing only (... merged DRC deck not run)": a landing and open-pin check, with the deck never run. Counting those as passes is what would make the population look healthier than it is. Another 90 landing-only rows (PASS or OPEN) are the same.
+  - Breakdown of the 57:
+    | outcome | databases | counted now |
+    |---|---|---|
+    | **deck PASS** | **0** | 0 |
+    | FAIL, spacing/width/enclosure only (markable) | 27 | 27 |
+    | FAIL, in MERGED-DRC.tsv only, never synced to COLUMN-DECK | 18 | 3 |
+    | FAIL, held: landing not clean or marker classes unreadable | 7 | 1 |
+    | FAIL, shorts (SHORT.M5 / SHORT.V4) | 5 | 2 |
+    - 3 more databases are UNVERIFIABLE (no matching core layout), which is not a FAIL.
+  - **The plain statement for the owner, which I can defend:**
+    - S81 has **216** column type rows, **206** counted at stage 1.
+    - **33** of those 206 have a real merged-DRC deck result. **173 have none at all.**
+    - **No counted S81 column has a passing merged-layout DRC deck. Not one.** Every counted column's deck status is "not run" (173), "FAIL, spacing-only, marked" (27), or "FAIL, held" (6).
+    - So the counted column population rests on **exported detailed routing with router DRC 0 plus a landing check**, which is exactly what owner 12-06 defines stage 1 to be, and **not** on a passing merged-layout deck. Merged DRC governs sign-off (owner 11-30), and **0 of 206 counted columns can pass that gate today**.
+  - Where "36" likely comes from: 39 databases carry a COLUMN-DECK FAIL row in the marker form (27 markable + 7 held + 5 shorts), and 36 of those were finished before tonight's last 3. It undercounts by missing the 18 MERGED-DRC-only FAILs, and the "of 36" framing hides that the denominator is not the 206 counted columns but a 57-database sample.
+  - ROOT CAUSE, unchanged and measured 12-15: the dominant class is the macro LEF abstracts, not the routes. No V4 geometry at all in any of the 17 macro abstracts these columns use (the core GDS has a V4 at every pin-access stack), plus two pin-shape defects. One generator fix plus a re-route clears every gating marker in 14 of the first 19 units. The 18 unsynced MERGED-DRC FAILs should also be synced into COLUMN-DECK so the tally sees them; that is a separate ledger job and I have not done it.

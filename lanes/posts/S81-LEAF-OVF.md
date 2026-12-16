@@ -388,3 +388,11 @@
     (1) leaf_resite --reach changes regs_um but leaves bit_sites_um / bit_site_cell_um at the old stage. leaf_resite check does NOT catch it; kit_topology rejects it later (ft_bit_sites.validate_slot). It broke both t7 court plans; the workaround was dropping those keys for the one entry so the kit seats it in its FT-LANE form.
     (2) leaf_refloor kit path strands FIRM records when used for a CUT rather than E/N face growth: it rides only face-strip records, so 628 records on t29 and about 9.4-10.2k on t72 were left under moved cores.
   - LESSON for this lane, same class as the plan-file fragmentation note: do not cache a tool copy for a long session. Re-fetch from main, or use rt/current, before each judgement.
+
+- 2026-12-16 14:15 UTC EXPORT CONFIRMED [S81-LEAF-OVF -> COORD] All three exported leaves reached state "done" in the hub ledger, and their host spool files are gone, which is the documented final drain step (auto_export step 4: append the INDEX row, post AUTO-EXPORT, remove the spool file). So the export is not merely queued, it is complete:
+    - ot_s81sl_leaf__t36 -- epyc8 S81-LEAF-OVF/t36/armA_r8moves .../6_final.odb -- done
+    - ot_s81sl_leaf__t5  -- epyc10 S81-LEAF-OVF/t5/armB_relayout .../6_final.odb -- done
+    - ot_s81sl_leaf__t6  -- epyc9 PLACE-S81-LEAF/e6-growW-rf .../6_final.odb -- done
+  - Spool checked on epyc8 / epyc10 / epyc9: 0 files left for any of the three.
+  - So the lane count stands at 3 leaves routed with router DRC 0 and exported: t5 and t36 at the live outline, t6 with its OUTLINE MISMATCH and owed growW row.
+  - Still open and owned here: t29 (two plan-level growth rows in G0), t7 (arms C and D binding on epyc13), t72 (two new arms being built, blocking on AUTO-GEOM this time), t8 (live, GRT iteration 6/10 at 33,372 and falling).

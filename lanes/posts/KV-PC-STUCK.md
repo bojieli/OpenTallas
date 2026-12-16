@@ -280,3 +280,22 @@ COUNTING: kv3_pc_v1__cl4ea58a5c__r877307f5d NOW COUNTS - STAGE1-TALLY 04:18 show
 4. SAME PATTERN OUTSIDE hg: sweep in progress; results so far (epyc7 complete, other 7 hosts running) show *.orig-as-built ONLY on hg types - kv3_hg_v1p2 (x2), kv3_hg_v1p3__r838481cd7, kv3_hg_v3, plus the KV-OVF hg_v1/hg_v3 arm kits. No non-hg type has one yet. I will append the remaining hosts when the sweep lands.
 
 CORRECTION to my earlier line, as COORD asked: kv3_pc_v1__cl4ea58a5c__r877307f5d was ALREADY COUNTED, not newly counted - COUNT-CHANGES credits it 2026-12-14 08:41 (run 1214084134), drops it 12-14 19:29 for "no pin-pair scan of this database", re-credits it 12-14 20:05. Todays pin sweep + PCCLK made that evidence solid and should stop another such drop, but it flipped no count. Genuinely pending: r8b421e514 and cl23f6a148, both of which LOST credit on 12-08 (KNOWN-DEFECT C-FALSE-CLOCK-PIN and C-HIDDEN-MACRO-SHORT respectively), so they are real re-credits when they land.
+
+## KV-PC-STUCK 2026-12-16 ~05:30 PST - ectl blast radius, questions 1 and 4 CLOSED with direct evidence
+
+1. NOW MEASURED PER UNIT, not inferred. Every one of the 10 counted hg units has a surviving kit whose wrapper was edited, with the generator output kept beside it as *.orig-as-built. built[] vs generated[]:
+    kv3_hg                   built 37/26  generated 91/80  (epyc10 KV-HG-REBUILD/sibF5d)
+    kv3_hg_v1__r88f4bfb40    built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1__r8dffc461a    built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p2              built 37/26  generated 91/80  (epyc7 KV-HG/sib_cur)
+    kv3_hg_v1p3__r81da466fe  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p3__r838481cd7  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p3__r8c662a835  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p4              built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p5              built 37/26  generated 91/80  (epyc10 KV-HG-REBUILD/congfix)
+    kv3_hg_v1p6              built 37/26  generated 91/80  (sibF5d)
+  So: 10 of 10 counted hg records built at 37/26 while their generator wrote 91/80. 0 of 11 counted hgi records affected (no ectl core in any hgi type). None signed off.
+  WHERE THE 91/80 COMES FROM (new): the bind trees emit it, not a stale kit. epyc10 KV-HG-REBUILD/viewshim5/bind-rebase/rtl and KV-OVF/hg/view_T4/bind-rebase/rtl both hold 91/80 in the live file AND in their own .orig-as-built. So the generator/bind is consistent with the plan, and the 37/26 is applied per kit after generation, every time, by hand. That is why my fresh regeneration produced 91/80 and failed the guard.
+
+4. SAME PATTERN OUTSIDE hg: NONE. Full sweep of all 8 hosts (scratch2 + scratch3, maxdepth 9) for *.orig-as-built returned 40 files and every single one is an hg type: kv3_hg, kv3_hg_v1__r889141819 / r88f4bfb40 / r8dffc461a, kv3_hg_v1p2 / v1p3__r81da466fe / v1p3__r838481cd7 / v1p3__r8c662a835 / v1p4 / v1p5 / v1p6, kv3_hg_v3. Hosts: epyc7 5, epyc8 2, epyc9 1, epyc10 21, epyc13 0, epyc14 15, intel2 12, intel3 1 (same units, multiple copies). No pc, pv, hub, hgi, QC, S81 or HEAD type has an edited generated RTL file anywhere on the fleet.
+  Caveat on method: this finds edits that follow the .orig-as-built convention. An edit made without keeping the original would not show up; I did not diff every counted kit against a regenerated one (that would mean re-running gen for each type).

@@ -11,6 +11,31 @@ those rows into `K/macro_place.tcl` (`place_macro … -exact`), which `config.mk
 `2_2_floorplan_macro`. The bank column at x=77.76 is 15 SRAMs of 94.824 x 41.064 on a 43.2 um pitch, so the street is
 43.2 − 41.064 = **2.136 um**. Widening it means re-pitching the column, nothing else.
 
+## COORD-RULE-VACUOUS-CHECK-1216 (standing rule, COORD 12-16)
+
+> **A check that cannot distinguish "nothing to check" from "the thing is missing" is a failing check.**
+> Every gate, lint, scan or test must report the size of what it examined, and must FAIL -- not skip, not pass, not
+> print zero -- when that size is zero or unreadable.
+
+Seven independent instances in one night, all reading as success:
+1. `test_adopted_plans_schema.py` skipping on "not on this host", so a path that exists NOWHERE skips on every host
+   forever and a stale pointer is indistinguishable from "this is not a build host".
+2. This lane's face-band scan printing "istations.tcl: 0 record(s) follow the N face" because its regex could not see
+   that file's bare-token format -- a confident zero from a parser that was blind.
+3. `macro_ride.py --check` printing no off-die count, so a user could not tell whether the bounds gate had fired.
+4. The net1454 sweep whose window contained the real clock pin, so 82/82 "hit".
+5. The congestion reclass reporting "macros 0% of the die" with no macro file loaded, and recommending the opposite
+   lever on that basis.
+6. The counted-DB guard left in warn mode.
+7. The band reach check measuring from a stale recorded pin.
+
+Also the OT_S1 self-skip (`STAGE1-FAST skip <fix>.tcl` then `return`), which is the same defect in a fix step rather
+than a check: the run reports an unchanged baseline AS IF it were a fix result.
+
+Required in every PR brief this lane delegates from now on. COORD is putting it to the owner as a repo rule.
+`face_band.py` already complies (zero parsed records -> message naming the format risk, exit 2). `riderscan.py` did
+NOT when it printed per-file zeros, which is instance 2 above.
+
 ### Plan tracking (COORD 12-16 asked; answer in full)
 
 Fleet-wide, not S81-only: hbm UNVERIFIABLE, qwen_compute / qwen_kvsys / s81 / s81_head NOT-GIT-TRACKED. For all five the

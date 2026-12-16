@@ -75,3 +75,21 @@ TREE-PRECHECK, at epyc7 scratch >= 150 GB (COORD).
 - C5 already moved d1/d3 to x 1633/1650 (STREET-RULE-1). vo (x 540) and d2 (x 503) remain, 939 bits, with stations 94 um apart vertically.
 - COORD: the reseat arm is HELD until the C5 v4ne arms a1/a2 reach GRT. If their overflow piles up at x ~500-545 / y ~800-900, stagger vo against d2 on epyc13 with the move tool (no hand edits), as a plan event with a receipt.
 - Follow-up PR (gap): rows_kv_station_reseat.py has only ft_regs and reset_local_taps kinds; it needs an internal_stations kind.
+
+## 12-16 04:50 PST: band reach repair, and the sizing rule
+RULE (COORD 12-16, propagated to KV-BAND-CENSUS and KV-AREA-BANDS): SIZE A BAND FROM A MEASURED PLACER NEED, NEVER FROM A MODEL.
+- Measured, kv3_pv_v3 i_vport_W_N_vo_d2, 3_3_place_gp.log of c5_v3_face_p3: "16703 cells, reserve need 5558.0 um2, band area 5490.2 um2 (ratio 1.01)".
+- adv_land_cap.band_fills estimated that demand at 4674.1 um2: 19% UNDER the measured need. cland_band_fit bounds with a third quantity, model_reserve(w) = 7.25*bits + 125 um2.
+- The placer's per-cell reserve is max(cell width, drive-family width) horizontally and height/0.4 x spread vertically (landing_placement.tcl cland_put_column:163); the family width applies only when OT_CLAND_FIT_RESERVE is "resize" or the pinslot fit is set (:282). Record that switch beside any measured need. The v3 run was already "resize", so 5558 included it.
+- P8 therefore needs no resize (R75 review challenge): it grew the band 5490.2 -> 6956.4 um2 = 1.2516x the measured 5558, which holds even at the review's +11.5%.
+
+CENSUS (file: intel2:~/coord/lanes/evidence/kvpvrebuild-bandreach-1216/, scripts + bandreach_C5.tsv 2529 rows + hopmismatch_C5.tsv 1029 rows with a tolerance table).
+Reproduce the PV set: awk -F'\t' 'NR>1 && $2 ~ /^kv3_pv/ && ($12+0) > 402.84' bandreach_C5.tsv  -> 17 rows.
+- 213 bands over the 402.84 um reach in 64 types on C5; 17 of them PV. Disposition: P8 1 band, P9 14 bands across 13 TYPES, kv3_pv_v1e 1 (KV-PV2NE), kv3_pv_v8e 1 deferred (needs landing_remap --resets anchor).
+- Recorded-hop provenance class: 1029 bands disagree with the field's own definition (far corner Manhattan from the port-window centre, clock_landing_plan._storage_band). Three-way at 0.5 um: 1500 definition / 392 own-pin / 637 neither. Stable 1016-1049 from tol 0.001 to 1.0. NOT a gate check: KV-PV2NE built one, measured it, found it fails sound bands, dropped it from PR #80.
+- Zero-free-area class does not survive the cover split (KV-BAND-CENSUS): 284 of KV's 289 short bands are covered only by their own cl_<band> ring child; foreign cover 0.0. No free-area repair lane is warranted, and I cancelled the v1e free-area seat objective I had offered.
+
+TOOL DEFECTS found (COORD: PR after P9 binds, scoped against KV-PV2NE's gate PR #80):
+- apply_hard_core_move_override moves hard_cores[].origin_um but leaves bands[].rect_um, the collector_local_sources band copy, max_pin_to_band_hop_um and the stale pin_xy_um: measured on kv3_pv_v3e, so a move alone leaves the plan disagreeing with its own macro.
+- rows_kv_pvbands.move_type skips every band in the type's cl_* set, so it cannot repair a hard-macro ring at all.
+- Moving a landing macro re-solves the reset tree and renumbers relays under the landing chains -> DERIVEDNAME refusal; --repair-rstnode clears it for v4n/v12/v2ne, v8e wants --resets anchor which the tool does not offer.

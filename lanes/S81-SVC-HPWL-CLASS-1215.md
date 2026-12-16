@@ -990,3 +990,28 @@ that M9 "sits idle".  Different pass, different measurement space.  I asserted t
 The **signal pass's own GRT-0096 3D per-layer table** is what settles it (M7 / M9 demand + usage vs resource).  Until then there is
 no evidence M9 is under-used by signal nets -- only by clock nets -- and the "router declines to promote" branch has no supporting
 measurement, since it rested on the comparison now withdrawn.  Nothing launched.
+
+### 7ab. RULE for this unit (COORD 12-16): no layer-utilisation claim before the signal pass's own GRT-0096 table
+Three claims on t6_rs were withdrawn within an hour -- the 0/0/0 table (clock-only pass read as the signal route), the M7
+"eighth of supply" inference (blocked-track count read as supply), and the utilisation anomaly itself (2D pre-assignment
+overflow compared against a 3D post-assignment per-layer table from a different pass).  Each was killed by reading what the
+number measures.  COORD relayed all three upward and retracted each.
+
+**Binding for this unit: report NOTHING about layer utilisation until the SIGNAL pass's own GRT-0096 table exists.**
+When reporting, label every number with (a) which pass it came from -- clock-only or signal -- and (b) which measurement
+space -- 2D pre-layer-assignment (GRT-913x iteration lines) or 3D post-layer-assignment (GRT-0096 per-layer table).
+The .rpt box distribution and the signal per-layer table are reported together, never separately.  The "router declines to
+promote" branch does not come back without its own measurement.  Nothing launched.
+
+### 7ac. t6_rs is on course for an ITER_OVERFLOW stop at iteration 10 (stop-rule finding, not layer utilisation)
+The kit overrides no abort setting, so failfast_rules.py defaults apply: `OT_GRT_ABORT=1`, `OT_GRT_ABORT_ITER=10`,
+**`OT_GRT_ABORT_ITER_OVF=20000`** (2D overflow above 20,000 at iteration >= 10 = ITER_OVERFLOW stop), `OT_GRT_ABORT_FINAL_OVF=1000`
+(final 3D overflow >= 1,000 gets no repair and no detailed route even with -allow_congestion), residual escape capped at 500 and
+requiring <= 3 bins.
+
+Signal-pass 2D trajectory: 2,582,525 -> 2,025,196 -> 1,410,123 -> **1,094,279** (iter 3); deltas -557k, -615k, **-316k**.
+Clearing the iteration-10 gate needs 20,000: a further **98 %** fall in 7 iterations while the deltas shrink.  On this curve it
+does not get there.  Consequences: (1) no DRT, no export, so **t6_rs does not count**; (2) **the signal GRT-0096 table may never
+print** -- the stop fires on the iteration-10 point and the final table comes after the loop, so the layer question may stay
+unanswerable on this unit; (3) the residual escape will not apply (1.09M vs a 500 cap, and the spread is ~208k congested edges,
+not <= 3 bins).  Nothing launched or changed; COORD to decide whether to run it to the stop just to see if the table prints.
