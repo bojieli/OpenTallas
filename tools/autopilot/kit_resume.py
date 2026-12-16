@@ -156,7 +156,10 @@ VAR_STAGE = {}
 for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_RATIO CORE_MARGIN IO_CONSTRAINTS PDN_TCL "
                               "MACRO_PLACEMENT_TCL MACRO_PLACEMENT PRE_FLOORPLAN_TCL POST_FLOORPLAN_TCL TAPCELL_TCL "
                               "MACRO_PLACE_HALO MACRO_PLACE_CHANNEL FOOTPRINT_TCL MAKE_TRACKS IO_PLACER_H IO_PLACER_V "
-                              "PLACE_PINS_ARGS"),
+                              "PLACE_PINS_ARGS "
+                              # KV-PC-STUCK 12-15: the PDN stage hooks (die_bays.tcl via post_pdn_bays_chain.tcl) run in 2_4_floorplan_pdn;
+                              # unlisted they fell to synth, so a die_bays fix voided a valid CTS checkpoint and re-synthesised
+                              "PRE_PDN_TCL POST_PDN_TCL"),
                 ("place", "PLACE_DENSITY PLACE_DENSITY_LB_ADDON GPL_TIMING_DRIVEN GPL_ROUTABILITY_DRIVEN "
                           "MIN_PLACE_STEP_COEF MAX_PLACE_STEP_COEF CELL_PAD_IN_SITES_GLOBAL_PLACEMENT "
                           "PRE_GLOBAL_PLACE_TCL POST_GLOBAL_PLACE_TCL PRE_DETAIL_PLACE_TCL POST_DETAIL_PLACE_TCL "
@@ -1215,6 +1218,7 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         except OSError:
             pass
     valid = "synth"
+    synth_ok = False          # the synth step itself passed the input check (valid == "synth" alone does not say so)
     # FLEET-OPS 11-25 (HEAD-OBSGC 03:56: a kit copied to a new dir lost its resume plan and redid floorplan): the content baseline travels inside the auto plan itself
     # (input_sha, ck_id), so it survives a copy that drops the dotfile baseline and reorders every mtime.  Identity is content (sha256), never path or mtime.
     base, notes = {**(prior.get("input_sha") or {}), **_load_baseline(K)}, []
@@ -1239,6 +1243,7 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
             valid_why = f"inputs newer than {s} and changed or without a content baseline: " + ",".join(sorted(newer)[:6])
             break
         valid = s
+        synth_ok = synth_ok or s == "synth"
     else:
         valid_why = ""
     # a step the earlier plan reused must still have the content that plan recorded (a copy that changed an output is not trusted)
@@ -1248,6 +1253,8 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
             if s in prior["ck_id"] and s in IDX and IDX[s] <= IDX[valid] and cur_id.get(s) != prior["ck_id"][s]:
                 valid = STEPS[max(IDX[s] - 1, 0)]
                 valid_why = f"output of {s} differs from the content the earlier resume plan recorded"
+                if s == "synth":
+                    synth_ok = False           # a changed synthesis is never the kept synthesis of a .resume_from floorplan restart
                 break
     # record the content baseline of every input whose mtime is not newer than the last complete step (trusted unchanged), keeping earlier entries
     nb = dict(base)
@@ -1263,6 +1270,16 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
     except (OSError, ValueError):
         pass
     plan_sha = dict(nb)
+    # KV-PC-STUCK 12-15 (kv3_pc_v1__cl23f6a148: a die_bays.tcl fix, a floorplan input, past a CTS checkpoint): an operator's
+    # .resume_from floorplan restarts at floorplan on the kept synthesis when only floorplan-or-later inputs changed.  Without it the
+    # plan was None, and a plain make restart saw 4_cts.odb up to date and repeated the failing GRT on the old floorplan.
+    if IDX[valid] < IDX["floorplan"] and synth_ok and valid == "synth" and resume_cap(K) == "floorplan":
+        start, valid_why = "floorplan", f"--resume-from floorplan ({RESUME_FROM_FILE} / OT_RESUME_FROM) on the kept synthesis; " + (locals().get("valid_why") or "")
+        return {"schema": SCHEMA, "auto": True, "start": start, "reused_steps": ["synth"], "route_reuse": None, "resume_from": "floorplan",
+                "why": f"in-place restart: newest valid step synth ({valid_why})"[:600],
+                "source": {"host": os.uname().nodename, "kit": K, "attempt": None, "attempt_dir": K, "relay": False}, "links": [], "changed": [], "applied": time.time(), "applied_on": os.uname().nodename,
+                "n_link": 0, "n_copy": 0, "bytes_link": 0, "bytes_copy": 0, "markers_dropped": [], "keep_created": False, "keep_path": None, "source_checkpoint": {}, "fingerprints": None,
+                "input_sha": plan_sha, "ck_id": ck_identity(K, ck)}
     if IDX[valid] < IDX["floorplan"]:
         why_out["why"] = (f"checkpoint complete through {ck['upto']} but {locals().get('valid_why') or 'no step is valid'}")[:600]
         return None

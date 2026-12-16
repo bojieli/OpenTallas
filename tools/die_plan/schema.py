@@ -2375,6 +2375,13 @@ SCHEMA["properties"]["tap_reach"] = {"type": "object", "additionalProperties": F
 # FRAME-SHIFT (KV-DIEPLAN 12-05, frame_shift.py): {type: [dx, dw]} a row declared when it moved a type's contents east inside its widened frame
 SCHEMA["properties"]["frame_shift_um"] = {"type": "object", "additionalProperties": {
     "type": "array", "items": {"type": ["number", "array"]}, "minItems": 2, "maxItems": 3}}   # [dx, dw] or [dx, dw, [[x_cut, gap], ...]] (CUTS form)
+# TAPREBIND-1216 (tap_rebind.py): {type: {old tap name: {to: new tap name, from_um: [x, y]}}} an edit that renames a tap onto another
+# site records the remap; it covers OLD only while the base still has OLD at from_um (plan_gate_pre TAPREBIND)
+SCHEMA["properties"]["tap_remap"] = {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
+    "type": "object", "additionalProperties": False, "required": ["to", "from_um"], "properties": {
+        "to": {"type": "string", "minLength": 1},
+        "from_um": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "why": {"type": "string"}}}}}
 # GPL-TD (CLASS-OWNERS-B C-GPL-TD-INFLATION 11-26, gpl_td.py) and STREET-PG (C-STREET-R2 11-26, street_rule.plan_street_cfg): top-level
 # opt-in flags the generator / advisories already read; declared so PRE SCHEMA-UNKNOWN-KEY admits a plan that sets them (HEAD-EAST-R3
 # 11-26: the flag-ready probes used private plan copies and never met the schema check).  Value rules stay in gpl_td.spec.

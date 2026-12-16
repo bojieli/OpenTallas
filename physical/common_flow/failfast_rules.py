@@ -665,6 +665,8 @@ def ovf_line(d, stamp=True):
     hot = "hot=(%.0f,%.0f)-(%.0f,%.0f)um share=%d%%" % (tuple(h["box_um"]) + (h["share_pct"],)) if h else "hot=unlocated"
     cg = d.get("cong") or {}
     if cg.get("class"):
+        if cg.get("total") is not None:
+            hot += " cong_total=%d" % int(cg["total"])      # STALE-CLASSIFIER 12-16: readers check the class against the stop overflow
         hot += " cong_class=%s fix=%s" % (cg["class"], cg.get("fix"))
     return ("OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=%s rule=%s overflow=%d %s; %s; NEXT-ITERATION record %s (OVERFLOW-STOP)%s"
             % (d["type"], d["rule"], d["overflow"], hot, d["why"], NEXT_NAME, time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
@@ -701,7 +703,8 @@ def ovf_judge(work, t0=0.0, env=None, route=False, settle_s=20, now=None):
 #   DIE-WIDE       overflow in open area over a quarter of the die or more: grow the outline (S81 lepw x3.16 0; x2+M9 0).
 #   OPEN-HOTSPOT   a concentrated spot in open area with no packed-cell evidence: GRT discriminators (spread, widen) before a build.
 #   FLOW-SETTING   the route cannot pass by its own settings (DETAILED_ROUTE_END_ITERATION <= 1: 25827 shorts on HEAD East R).
-#   UNLOCATED      overflow without a readable report (class by layers only when possible).
+#   UNLOCATED      overflow without a readable report (class by layers only when possible), or a kit whose macros are unknown (macro LEFs,
+#                  no review/macros.tsv, placed ODB not readable: reason "macros unknown").
 CONG_BIN_UM = 8.0
 CONG_CHANNEL_MAX_UM = 120.0
 CONG_FACE_UM = 30.0
@@ -722,7 +725,54 @@ CONG_FIX = {
     "H-STARVED": {"fix": "grow-height", "gen_env": {}, "plan_row": "grow the outline in HEIGHT (y) only"},
     "UNLOCATED": {"fix": "none", "gen_env": {}},
     "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
+    # never given by cong_classify: what a READER of a stop line / NEXT_ITERATION record names a class these rules cannot give (cong_stale)
+    "STALE-CLASSIFIER": {"fix": "reclass", "gen_env": {},
+                         "plan_row": "tools/autopilot/reclass_next_iteration.py KIT (current rules); the kit's failfast_rules.py copy is older than its stops"},
 }
+CONG_LOW_TOTAL = 1000          # below this overflow: NOT-CONGESTED / FLOW-SETTING / LOCAL-DENSITY by detail-route evidence only
+CONG_LOW_ONLY = ("NOT-CONGESTED",)      # a class cong_classify gives only below CONG_LOW_TOTAL whatever else the kit says
+# (FLOW-SETTING is not in it: it also needs DETAILED_ROUTE_END_ITERATION <= 1, a real config defect a reader must keep seeing)
+STOP_CONG_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT [^\n]*?\boverflow=(\d+)\b[^\n]*?(?:\bcong_total=(\d+) )?\bcong_class=([A-Z][A-Z-]+)")
+
+
+def cong_stale(overflow, cls, total=None):
+    """STALE-CLASSIFIER 12-16: -> why a recorded class cannot come from these rules for this stop, or None.
+    cong_classify takes the stop's own overflow as its total.  A kit copy of this file older than 7b1ac74ebf7 (12-08) read the clock-only
+    'Total 0 / 0 / 0' table that ends the log of an ITERATION stop as the total and classed on it: NOT-CONGESTED, or LOCAL-DENSITY when
+    pack_check / DRT said packed, for 20k-140k overflow.  Such copies live on in kits bound to a 12-07 rt snapshot (KIT_RT_BIND) or
+    relaunched by hand without kit_flow_refresh (S81 dsdv_slice / pvso_entry / rs kits, 12-13..12-16).
+    total: the classifier's own total (NEXT_ITERATION.json cong.total, or cong_total= on a stop line from these rules on): a total below
+    CONG_LOW_TOTAL for a stop at or above it is stale whatever the class.  Without it only NOT-CONGESTED can be told apart."""
+    try:
+        ovf = int(overflow)
+    except (TypeError, ValueError):
+        return None
+    if ovf < CONG_LOW_TOTAL:
+        return None
+    try:
+        tot = int(total) if total is not None else None
+    except (TypeError, ValueError):
+        tot = None
+    if tot is not None and tot < CONG_LOW_TOTAL:
+        return "%s classed on total %d for a stop at overflow %d (the kit's failfast_rules.py copy predates 7b1ac74ebf7)" % (cls, tot, ovf)
+    if cls in CONG_LOW_ONLY:
+        return "%s with stop overflow %d: these rules give it only below %d (the kit's failfast_rules.py copy predates 7b1ac74ebf7)" % (
+            cls, ovf, CONG_LOW_TOTAL)
+    return None
+
+
+def cong_record_stale(rec):
+    """a NEXT_ITERATION.json record -> cong_stale of its stop overflow, class and classifier total"""
+    rec = rec or {}
+    return cong_stale(rec.get("overflow"), rec.get("cong_class"), (rec.get("cong") or {}).get("total"))
+
+
+def cong_stale_line(text):
+    """-> (class, why stale or None) of the first stop line in text that carries a class, or (None, None)"""
+    m = STOP_CONG_RE.search(text or "")
+    return (m[3], cong_stale(m[1], m[3], m[2])) if m else (None, None)
+
+
 CONG_AFTER_M9 = {
     "OVER-MACRO": {"fix": "widen-channel", "gen_env": {},
                    "plan_row": "widen channels at the obstructing macro and move the highest-demand crossings toward them"},
@@ -826,7 +876,8 @@ def cong_classify(f):
     """features -> {"class", "fix", "gen_env", "evidence", "shares", ...}.  f keys (all optional except total): total (final GRT overflow),
     layers {M2: ovf}, hv {H, V}, bins {(bx, by): ovf} on CONG_BIN_UM, markers, capped (report at its marker cap), die (W, H),
     macros [(x0, y0, x1, y1, master)], blocked {master: [layers]}, pins [(face, coordinate)], max_layer "M8", pack {verdict, hot_bins,
-    vertical_hot_bins}, drt0 (iteration-0 violations), drt_last / drt_iters (last completed iteration), drt_end_iter."""
+    vertical_hot_bins}, drt0 (iteration-0 violations), drt_last / drt_iters (last completed iteration), drt_end_iter, macros_unknown
+    (why the kit's macros could not be read: no spatial class, UNLOCATED)."""
     total = int(f.get("total") or 0)
     layers = {k: int(v) for k, v in (f.get("layers") or {}).items() if int(v) > 0}
     hv = f.get("hv") or {}
@@ -857,10 +908,10 @@ def cong_classify(f):
         return out
 
     end_it = f.get("drt_end_iter")
-    if end_it is not None and end_it <= 1 and total < 1000:
+    if end_it is not None and end_it <= 1 and total < CONG_LOW_TOTAL:
         ev.append("DETAILED_ROUTE_END_ITERATION = %d" % end_it)
         return done("FLOW-SETTING")
-    if total < 1000:
+    if total < CONG_LOW_TOTAL:
         last, iters = f.get("drt_last"), int(f.get("drt_iters") or 0)
         if last is not None and iters:
             ev.append("DRT %d violations after %d iterations" % (last, iters))
@@ -895,6 +946,13 @@ def cong_classify(f):
             ev.append("%d%% of the overflow on %s layers" % (100 * ash, "vertical (M3 M5 M7)" if axis == "V" else "horizontal (M2 M4 M6 M8)"))
             return done("V-STARVED" if axis == "V" else "H-STARVED")
         return done("UNLOCATED")
+    if f.get("macros_unknown"):
+        # CONG-MACROS-UNKNOWN 12-16: every class below reads where the overflow sits against the macros; without them a kit full of
+        # macros would be labelled by its open area (leaf1/F: H-STARVED with "macros 0% of the die").
+        ev.append(f["macros_unknown"])
+        if axis:
+            ev.append("%d%% of the overflow on %s layers (not a class: the macros are unknown)" % (100 * ash, "vertical" if axis == "V" else "horizontal"))
+        return done("UNLOCATED", reason="macros unknown")
     idx = collections.defaultdict(list)
     for i, a in enumerate(macros):
         for cx in range(int(a[0] // 100.0), int(a[2] // 100.0) + 1):
@@ -963,9 +1021,23 @@ def cong_classify(f):
     return done("OPEN-HOTSPOT")
 
 
-def cong_features(work, decision=None, macros_path=None):
+def macro_rows(path):
+    """macros.tsv rows -> [(x0, y0, x1, y1, master)] (header and unreadable rows skipped)"""
+    out = []
+    for i, ln in enumerate(_read_lines(path)):
+        t = ln.rstrip("\n").split("\t")
+        if i and len(t) >= 6:
+            try:
+                out.append((float(t[2]), float(t[3]), float(t[4]), float(t[5]), t[1]))
+            except ValueError:
+                pass
+    return out
+
+
+def cong_features(work, decision=None, macros_path=None, read_odb=False):
     """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out).  decision["log"] may be an
-    absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv."""
+    absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv.  Without that file a
+    kit with macro LEFs takes its macros from its placed ODB (odb_macros), else f["macros_unknown"] says why (never zero macros)."""
     f = {}
     if decision:
         f["total"] = decision.get("overflow")
@@ -1023,19 +1095,41 @@ def cong_features(work, decision=None, macros_path=None):
             f["pack"] = json.load(open(p))
         except (OSError, ValueError):
             pass
-    macros = []
-    for i, ln in enumerate(_read_lines(macros_path or os.path.join(work, "review", "macros.tsv"))):
-        t = ln.rstrip("\n").split("\t")
-        if i and len(t) >= 6:
-            try:
-                macros.append((float(t[2]), float(t[3]), float(t[4]), float(t[5]), t[1]))
-            except ValueError:
-                pass
+    mp = macros_path or os.path.join(work, "review", "macros.tsv")
+    macros = macro_rows(mp)
+    have_file = os.path.isfile(mp)
+    if macros:
+        f["macros_source"] = mp
+    else:
+        # CONG-MACROS-UNKNOWN 12-16: no macro rows is not "no macros".  A kit with macro LEFs and no macros file (or a file without a
+        # single macro row: a dump cut after its header) takes its macros from its placed database: the cache cong-macros wrote before
+        # the GRT (MACRO_CACHE), or offline (read_odb) the ODB itself -- only when a spatial class will be computed (overflow at or above
+        # 1000 with a report and a die size).  Neither = the spatial classes are not computed (cong_classify: UNLOCATED, "macros unknown").
+        why = kit_macro_evidence(work, cfg)
+        if not why:
+            if have_file:
+                f["macros_source"] = mp
+        elif int(f.get("total") or 0) >= 1000 and f.get("bins") and f.get("die"):
+            res = results_dir(work, stop_log)
+            got, src = macros_cache_read(res)
+            if got is None and read_odb:
+                got, src2 = odb_macros(work, res=res)
+                src = src2 if got is not None else "%s; %s" % (src, src2)
+            if got is None:
+                f["macros_unknown"] = "macros unknown: %s %s and the kit has macros (%s); %s" % (
+                    mp, "holds no macro rows" if have_file else "does not exist", "; ".join(why), src)
+            else:
+                macros, f["macros_source"] = got, src
     if macros:
         f["macros"] = macros
         bl = {}
-        for p in glob.glob(os.path.join(work, "macros", "*.lef")):
+        for p in glob.glob(os.path.join(glob.escape(work), "macros", "*.lef")):
             bl.update(lef_blocked_layers("".join(_read_lines(p))))
+        for t in config_macro_lefs(cfg):      # a platform macro LEF (fakeram) named in ADDITIONAL_LEFS; macros/*.lef win
+            lp = _kit_file(work, t)
+            if lp:
+                for k, v in lef_blocked_layers("".join(_read_lines(lp))).items():
+                    bl.setdefault(k, v)
         f["blocked"] = bl
     if f.get("die"):
         W, H = f["die"]
@@ -1051,10 +1145,225 @@ def cong_features(work, decision=None, macros_path=None):
     return f
 
 
-def cong_work(work, decision=None):
-    """kit work dir -> classification (never raises: a failure is class UNLOCATED with the error)"""
+# ---- macros of a kit without review/macros.tsv (CONG-MACROS-UNKNOWN 12-16)
+# The in-kit judge read review/macros.tsv only, and a kit without it was classified as if it had no macros: leaf1/F (epyc9
+# CODEX-VISUAL-1212/r8, 27 macros in its 3_place.odb) was H-STARVED with "macros 0% of the die"; pvso_entry__t1 C2 was H-STARVED and is
+# OVER-MACRO.  Now: macro evidence in the kit (macros/*.lef, a macro LEF in config.mk ADDITIONAL_LEFS) -> the block instances of the
+# kit's placed ODB, read by OpenROAD (read only, CONG_MACRO_DUMP_S at most; 5.5 s for leaf1/F's 333 MB 3_place.odb).  The in-kit judge
+# never starts OpenROAD itself (it runs while the congested GRT still holds its design, and the stop must not wait): grt183_make.sh puts
+# `failfast_rules.py cong-macros WORK` at the top of the container's global_route.tcl copy (placement final, no design loaded yet), which
+# writes MACRO_CACHE next to the ODB; the judge reads that file and checks it names the ODB as it is now (name, mtime, size).  No usable cache (an older grt183_make.sh, no OpenROAD, no placed ODB) = macros unknown.  The
+# offline verb cong-class reads the ODB itself.  OT_CONG_MACRO_DUMP = 0 (env or config.mk) = never start OpenROAD (macros unknown).
+STDCELL_LEF = re.compile(r"(^|/)(asap7sc\w*|sky130_fd_sc\w*|Nangate\w*|gf180mcu_fd_sc\w*|\w*tech\w*)[^/]*\.lef\)?$", re.I)
+VAR_ONLY = re.compile(r"^\$[({][A-Za-z_]\w*[)}]$")      # $(MACRO_LEFS): cannot be resolved here, so it may hold macros
+CONG_MACRO_DUMP_S = 90      # inside the `timeout 120` around cong-macros at the top of global_route.tcl (before the GRT loads its design)
+MACRO_CACHE = "ot_cong_macros.tsv"      # in the run's results dir; first line '# odb <file name> <mtime_ns> <size>', then macros.tsv columns
+PLACED_ODBS = ("3_place.odb", "3_5_place_dp.odb", "3_4_place_resized.odb", "3_3_place_gp.odb", "4_1_cts.odb", "4_cts.odb",
+               "2_floorplan.odb")      # macros are fixed from floorplan on; the first one present is read
+OPENROAD_BIN = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
+MACRO_DUMP_TCL = """read_db $::env(OT_CONG_MACRO_ODB)
+set b [ord::get_db_block]
+set u [expr {double([$b getDbUnitsPerMicron])}]
+set n 0
+foreach i [$b getInsts] {
+  if {![[$i getMaster] isBlock]} { continue }
+  set bb [$i getBBox]
+  puts "OT_MACRO\\t[$i getName]\\t[[$i getMaster] getName]\\t[expr {[$bb xMin] / $u}]\\t[expr {[$bb yMin] / $u}]\\t[expr {[$bb xMax] / $u}]\\t[expr {[$bb yMax] / $u}]"
+  incr n
+}
+puts "OT_MACRO_COUNT $n"
+"""
+
+
+def config_macro_lefs(config_text):
+    """ADDITIONAL_LEFS tokens of a config.mk that may be macro LEFs (continued lines, `override`, $(wildcard ...lef), bare $(VAR) read;
+    standard-cell and tech LEFs left out by name wherever they live -- a platform fakeram LEF is a macro)"""
+    text = re.sub(r"\\\n", " ", config_text)
+    out = []
+    for m in re.finditer(r"(?m)^\s*(?:override\s+)?(?:export\s+)?ADDITIONAL_LEFS\s*[?:+]?=(.*)$", text):
+        for t in re.findall(r"\$\(wildcard\s+[^)]*\)|\S+", m[1]):
+            if (re.search(r"\.lef\)?$", t) and not STDCELL_LEF.search(t)) or VAR_ONLY.match(t):
+                out.append(t)
+    return out
+
+
+def kit_macro_evidence(work, config_text=None):
+    """why the kit has hard macros: macros/*.lef, or possible macro LEFs in config.mk ADDITIONAL_LEFS; empty = none in sight"""
+    if config_text is None:
+        config_text = "".join(_read_lines(os.path.join(work, "config.mk")))
+    lefs = sorted(glob.glob(os.path.join(glob.escape(work), "macros", "*.lef")))
+    return ["macros/" + os.path.basename(p) for p in lefs[:3]] + ["config.mk ADDITIONAL_LEFS " + t for t in config_macro_lefs(config_text)[:3]]
+
+
+def _kit_file(work, token):
+    """a config.mk LEF path as a readable file: /work/... is the kit; $(VAR) / ${VAR} from the environment (PLATFORM_DIR in the flow)"""
+    t = re.sub(r"\$[({]([A-Za-z_]\w*)[)}]", lambda m: os.environ.get(m[1], "\0"), token)
+    if "\0" in t or "$" in t:
+        return None
+    if t.startswith("/work/"):
+        t = os.path.join(work, t[len("/work/"):])
+    return t if os.path.isfile(t) else None
+
+
+def _openroad():
+    for p in (os.environ.get("OPENROAD_EXE"), OPENROAD_BIN, *(os.path.join(d, "openroad") for d in os.environ.get("PATH", "").split(os.pathsep) if d)):
+        if p and os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return None
+
+
+def _die_with_parent():
+    """child side: SIGKILL when the judge dies (the watcher's `timeout 120` must not leave an OpenROAD holding a design behind)"""
     try:
-        return cong_classify(cong_features(work, decision))
+        import ctypes
+        ctypes.CDLL(None, use_errno=True).prctl(1, 9)       # PR_SET_PDEATHSIG, SIGKILL
+    except Exception:       # noqa: BLE001  (not Linux: the dump's own timeout still applies)
+        pass
+
+
+def _dump_off(work):
+    """OT_CONG_MACRO_DUMP = 0 in the environment or in config.mk ('export OT_CONG_MACRO_DUMP = 0')"""
+    if os.environ.get("OT_CONG_MACRO_DUMP", "").strip() == "0":
+        return True
+    m = re.findall(r"(?m)^\s*(?:export\s+)?OT_CONG_MACRO_DUMP\s*[?:]?=\s*(\S*)", "".join(_read_lines(os.path.join(work, "config.mk"))))
+    return bool(m) and m[-1] == "0"
+
+
+def results_dir(work, stop_log=None):
+    """the results dir of the run being judged: run/logs|reports/<p>/<d>/<v> of an absolute stop log -> run/results/<p>/<d>/<v>, else the
+    design of _dirs(work) (run/results/asap7/<design>/base)"""
+    if stop_log and os.path.isabs(stop_log):
+        d = os.path.dirname(stop_log)
+        # the kit as given and as resolved (reclass hands over a resolved log path; the kit may sit behind a symlinked parent)
+        for w, dd in ((work, d), (os.path.realpath(work), os.path.realpath(d))):
+            for part in ("logs", "reports"):
+                rel = os.path.relpath(dd, os.path.join(w, "run", part)).split(os.sep)
+                if len(rel) >= 3 and ".." not in rel:      # <platform>/<design>/<variant>[/deeper]
+                    return os.path.join(work, "run", "results", *rel[:3])
+    lg, rp = _dirs(work)
+    run_dir = lg or rp
+    return os.path.join(work, "run", "results", "asap7", os.path.basename(os.path.dirname(run_dir)), "base") if run_dir else None
+
+
+def placed_odb(res):
+    for name in PLACED_ODBS:
+        if res and os.path.isfile(os.path.join(res, name)):
+            return os.path.join(res, name)
+    return None
+
+
+def _odb_stamp(odb):
+    """name, mtime, size: the same inside the container (/work/...) and on the host"""
+    st = os.stat(odb)
+    return "%s %d %d" % (os.path.basename(odb), st.st_mtime_ns, st.st_size)
+
+
+def odb_macros(work, timeout=None, res=None):
+    """-> ([(x0, y0, x1, y1, master)], source) from the block instances of the kit's placed ODB, or (None, why not).  Read only."""
+    if _dump_off(work):
+        return None, "OT_CONG_MACRO_DUMP = 0: the placed database is not read"
+    res = res or results_dir(work)
+    odb = placed_odb(res)
+    if not odb:
+        return None, "no placed database (%s) in %s" % (", ".join(PLACED_ODBS), res or "run/results/asap7/*/base")
+    exe = _openroad()
+    if not exe:
+        return None, "no OpenROAD here to read %s (OPENROAD_EXE, %s, PATH)" % (odb, OPENROAD_BIN)
+    import subprocess
+    import tempfile
+    tcl = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".tcl", prefix="ot_cong_macros_", delete=False) as t:
+            t.write(MACRO_DUMP_TCL)
+            tcl = t.name
+        p = subprocess.run([exe, "-no_init", "-no_splash", "-exit", tcl], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=CONG_MACRO_DUMP_S if timeout is None else timeout,
+                           env=dict(os.environ, OT_CONG_MACRO_ODB=odb), preexec_fn=_die_with_parent)
+        out = p.stdout.decode(errors="replace")
+    except subprocess.TimeoutExpired:
+        return None, "reading %s took over %d s" % (odb, CONG_MACRO_DUMP_S if timeout is None else timeout)
+    except OSError as e:
+        return None, "could not run %s on %s: %s" % (exe, odb, e)
+    finally:
+        if tcl:
+            try:
+                os.unlink(tcl)
+            except OSError:
+                pass
+    macros, count = [], None
+    for ln in out.splitlines():
+        t = ln.split("\t")
+        if t[0] == "OT_MACRO" and len(t) == 7:
+            try:
+                macros.append((float(t[3]), float(t[4]), float(t[5]), float(t[6]), t[2]))
+            except ValueError:
+                pass
+        elif ln.startswith("OT_MACRO_COUNT"):
+            w = ln.split()
+            count = int(w[1]) if len(w) == 2 and w[1].isdigit() else None
+    if count is None or count != len(macros):
+        return None, "could not read the macros of %s (exit %s): %s" % (odb, p.returncode, " | ".join(out.strip().splitlines()[-3:])[:300])
+    return macros, "%s (%d block instances)" % (odb, count)
+
+
+def macros_cache_read(res):
+    """-> ([(x0, y0, x1, y1, master)], source) from MACRO_CACHE in a results dir, or (None, why not); the cache must name the placed ODB
+    as it is now (file name, mtime, size: the same in the container and on the host)"""
+    p = os.path.join(res, MACRO_CACHE) if res else None
+    lines = list(_read_lines(p)) if p else []
+    if not lines:
+        return None, "no %s in %s (written by grt183_make.sh before the GRT)" % (MACRO_CACHE, res)
+    odb = placed_odb(res)
+    try:
+        now = _odb_stamp(odb) if odb else None
+    except OSError:
+        now = None
+    head = lines[0].rstrip("\n")
+    if not head.startswith("# odb ") or head[len("# odb "):] != now:
+        return None, "%s is for '%s', the placed database now is '%s'" % (p, head[len("# odb "):], now)
+    macros = []
+    for i, ln in enumerate(lines[2:]):
+        t = ln.rstrip("\n").split("\t")
+        try:
+            macros.append((float(t[2]), float(t[3]), float(t[4]), float(t[5]), t[1]))
+        except (ValueError, IndexError):
+            return None, "%s row %d unreadable" % (p, i + 1)
+    return macros, "%s (%d block instances of %s)" % (p, len(macros), odb)
+
+
+def macros_cache_write(work):
+    """cong-macros verb (top of global_route.tcl via grt183_make.sh, before the GRT loads its design): a kit with macro LEFs and no macro row in review/macros.tsv -> MACRO_CACHE
+    from its placed ODB.  -> one status line; never raises"""
+    try:
+        if macro_rows(os.path.join(work, "review", "macros.tsv")) or not kit_macro_evidence(work):
+            return "OT_CONG_MACROS skip: review/macros.tsv has macros or the kit has no macro LEF"
+        # inside the GRT stage ORFS names the run's results dir itself (platform, design, variant); otherwise the design of the log dir
+        env_res = os.environ.get("RESULTS_DIR", "")
+        rw = os.path.realpath(work) + os.sep
+        res = env_res if env_res and os.path.isdir(env_res) and os.path.realpath(env_res).startswith(rw) else results_dir(work)
+        got, why = macros_cache_read(res)
+        if got is not None:
+            return "OT_CONG_MACROS current: " + why
+        got, src = odb_macros(work, res=res)
+        if got is None:
+            return "OT_CONG_MACROS unknown: " + src
+        odb = placed_odb(res)
+        tmp = os.path.join(res, MACRO_CACHE + ".tmp")
+        with open(tmp, "w") as f:
+            f.write("# odb %s\nname\tmaster\tx0\ty0\tx1\ty1\n" % _odb_stamp(odb))
+            for i, m in enumerate(got):
+                f.write("m%d\t%s\t%s\t%s\t%s\t%s\n" % (i, m[4], m[0], m[1], m[2], m[3]))
+        os.replace(tmp, os.path.join(res, MACRO_CACHE))
+        return "OT_CONG_MACROS written: %s" % src
+    except Exception as e:      # noqa: BLE001  (never stops the stage)
+        return "OT_CONG_MACROS error: %r" % (e,)
+
+
+def cong_work(work, decision=None, read_odb=False):
+    """kit work dir -> classification (never raises: a failure is class UNLOCATED with the error).  read_odb: may start OpenROAD on the
+    placed ODB when the macros are not in a file (offline only: cong-class)"""
+    try:
+        return cong_classify(cong_features(work, decision, read_odb=read_odb))
     except Exception as e:      # noqa: BLE001  (a classifier fault never changes a stop)
         return {"schema": "opentallas.cong_class.v1", "class": "UNLOCATED", "fix": "none", "gen_env": {}, "evidence": "classifier error: %r" % (e,)}
 
@@ -1191,7 +1500,12 @@ def main(argv=None):
         return 0
     if len(a) >= 2 and a[0] == "cong-class":
         # failfast_rules.py cong-class WORK: CONG-CLASS of a kit work dir from its own files (JSON; read-only)
-        print(json.dumps(cong_work(a[1]), indent=1))
+        print(json.dumps(cong_work(a[1], read_odb=True), indent=1))
+        return 0
+    if len(a) >= 2 and a[0] == "cong-macros":
+        # failfast_rules.py cong-macros WORK: the macros of a kit without review/macros.tsv from its placed ODB -> MACRO_CACHE (grt183_make.sh,
+        # before the GRT starts; the judge reads the cache, never the ODB)
+        print(macros_cache_write(a[1]))
         return 0
     if len(a) >= 2 and a[0] == "gate":
         # failfast_rules.py gate WORK [T0_EPOCH]: single-pass residual rule right after the first full route; exit 1 = refuse

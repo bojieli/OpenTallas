@@ -672,7 +672,11 @@ def layer_reservation(kit):
     got = signoff.m9_reservation_check(kit)
     if got['verdict'] == 'FAIL' and got.get('evidence_missing'):
         # LOG-OR-GEOMETRY 12-15: only the floorplan log is missing (a resume on another kit's floorplan); the export judges the keepouts
-        # from the routed database's die pad scan, so the launch is not refused here
+        # from the routed database's die pad scan, so the launch is not refused here -- unless that judgement cannot be made: it needs the
+        # unit's tap ports from plan_pins.json (TAP-PORTS 12-16)
+        if (got.get('tap_ports') or {}).get('names') is None:
+            return [got['reason'] + "; and the unit's tap ports cannot be read (no readable plan_pins.json), so the export cannot judge the "
+                    'keepouts from the routed database either (the export would refuse this route)']
         print(f"KIT_PREFLIGHT NOTE layer_reservation: {got['reason']}; the export will judge the keepouts from the routed database", flush=True)
         return []
     return [got['reason'] + ' (the export would refuse this route)'] if got['verdict'] == 'FAIL' else []

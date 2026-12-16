@@ -86,7 +86,6 @@ MINIMAL_ADVISORY = {"clock", "unconstrained"}
 ECO_MEM_GB = 64
 ECO_DISK_GB = 40
 MAX_ECO_INFLIGHT = 4
-RE_KEYS = re.compile(r"^(dp|kr)_(.+)$")
 
 
 # ------------------------------------------------------------------------------------------------ text inputs (pure)
@@ -117,18 +116,26 @@ def parse_registry(text):
     return out
 
 
+def _load_record_keys():
+    """tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool), loaded by path: beside this
+    file (a flat tool copy) or in ../fleet (a checkout).  No sys.path change, so no fleet module shadows one of ours."""
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    for p in (here / "record_keys.py", here.parent / "fleet" / "record_keys.py"):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location("record_keys", p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+    raise ImportError("record_keys.py not found beside %s or in ../fleet: deploy tools/fleet/record_keys.py with this tool" % here)
+
+
+RK = _load_record_keys()
+
+
 def rec_keys(name, top):
-    """= release_tree_plan.rec_keys: the names a record credits"""
-    ks = set()
-    for v in (top, name):
-        if not v:
-            continue
-        ks.add(v)
-        m = RE_KEYS.match(v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """= release_tree_plan.rec_keys (tools/fleet/record_keys.py): the names a record credits"""
+    return RK.rec_keys(top, name)
 
 
 def hold_hit(holds, die, names):

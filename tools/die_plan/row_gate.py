@@ -966,9 +966,12 @@ def gate(a):
                     with RN.in_tree(L):
                         rk, extra = tap_offset_cover.rekey(braw0, raw, plan.resolve(), (tree / a.base).resolve(), row_types, shifts)
                     R.setdefault("row_taps", {})["rekey"] = rk
+                rebind = {}                          # TAPOFF-REBIND: rows added / kept for a tap name the base had at another site (WARN)
                 with RN.in_tree(L):
-                    cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern, extra_known=extra)
-                R["row_taps"] = dict(R.get("row_taps") or {}, types=row_types, raw_repick=repick, tap_offset_cover=cover)
+                    cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern, extra_known=extra,
+                                                  base=(braw0, (tree / a.base).resolve()), rebind_out=rebind)
+                R["row_taps"] = dict(R.get("row_taps") or {}, types=row_types, raw_repick=repick, tap_offset_cover=cover,
+                                     **({"tap_rebind": rebind} if rebind else {}))
             if tap_types:
                 with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
                     repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)

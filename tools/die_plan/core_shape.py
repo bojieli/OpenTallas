@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 
 INDEX_SCHEMA = "opentallas.core_shape_index.v1"
 TOL_NM = 1
@@ -29,18 +30,26 @@ def nm(v):
     return int(round(float(v) * 1000))
 
 
+def _load_record_keys():
+    """tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool), loaded by path: beside this
+    file (a flat tool copy) or in ../fleet (a checkout).  No sys.path change, so no fleet module shadows one of ours."""
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    for p in (here / "record_keys.py", here.parent / "fleet" / "record_keys.py"):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location("record_keys", p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+    raise ImportError("record_keys.py not found beside %s or in ../fleet: deploy tools/fleet/record_keys.py with this tool" % here)
+
+
+RK = _load_record_keys()
+
+
 def rec_keys(top, name):
-    """module-name keys of one signed record (same rule as release_tree_plan.rec_keys)"""
-    ks = set()
-    for v in (top, name):
-        if not v:
-            continue
-        ks.add(v)
-        m = re.match(r"^(dp|kr)_(.+)$", v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """module-name keys of one signed record (release_tree_plan.rec_keys, tools/fleet/record_keys.py)"""
+    return RK.rec_keys(top, name)
 
 
 _SUFFIX = re.compile(r"_(cs\d+|bfp|lfp|r\d+|c\d+|native(_[ew])?|pin)$")
