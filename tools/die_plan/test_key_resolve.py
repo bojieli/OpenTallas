@@ -124,3 +124,41 @@ def test_gen_records_the_opt_in(monkeypatch):
     assert GP.kit_effective_env()["OT_KEY_RESOLVE"] == "1"
     monkeypatch.delenv("OT_KEY_RESOLVE")
     assert "OT_KEY_RESOLVE" not in GP.kit_effective_env()
+
+
+def _strip_wrappers_old(wrappers, names):
+    """the pre-1216 loop, kept here as the reference for strip_wrappers"""
+    out = set(names)
+    for w in wrappers:
+        pre = w + "."
+        for s in list(out):
+            if s.startswith(pre):
+                out.add(s[len(pre):])
+    return out
+
+
+def test_strip_wrappers_matches_the_old_loop():
+    import random
+    rng = random.Random(1216)
+    parts = ["a", "b", "c", "u_x", "u_y[0]", "g"]
+    for _ in range(300):
+        names = {".".join(rng.choice(parts) for _ in range(rng.randint(1, 5))) for _ in range(rng.randint(0, 40))}
+        wrappers = rng.sample(parts, rng.randint(0, len(parts)))
+        assert KR.strip_wrappers(wrappers, names) == _strip_wrappers_old(wrappers, names), (wrappers, names)
+
+
+def test_strip_wrappers_order_and_chains():
+    # b runs after a: a name a gives up that starts with "b." is stripped again; one that starts with "a." is not
+    assert KR.strip_wrappers(["a", "b"], {"a.b.x", "a.a.y"}) == {"a.b.x", "b.x", "x", "a.a.y", "a.y"}
+    # b ran before a: what a gives up is not stripped by b
+    assert KR.strip_wrappers(["b", "a"], {"a.b.x"}) == {"a.b.x", "b.x"}
+
+
+def test_flat_top_is_linear():
+    import time
+    n = 20000
+    mods = {"top": _mod({f"u_c{i}": "leaf" for i in range(n)}, top=True), "leaf": _mod(nets={"q": 2})}
+    t = time.time()
+    exact = KR.Design({"modules": mods}).names()[0]
+    assert time.time() - t < 10           # the old loop made about 1.2e9 prefix tests here
+    assert {"u_c7.q", "q", "q[]", "u_c7"} <= exact

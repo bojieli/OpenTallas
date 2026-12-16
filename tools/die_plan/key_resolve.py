@@ -47,6 +47,37 @@ def loose(name):
     return re.sub(r"_k([0-9]+)_([0-9]+)(?=\.|$)", r"_\1_\2", n)
 
 
+def strip_wrappers(wrappers, names):
+    """names plus every name with a leading wrapper instance taken off, wrappers in order.
+
+    Same result as, for each wrapper w in order, adding s[len(w)+1:] for every s
+    that starts with "w." at that time. A flat top has tens of thousands of top
+    instances (kv3_pv_v2ne: 58283 x 339644 names), so that loop took about
+    100 min at gen_lint. Here each name is indexed by its first component, so
+    the cost is linear in the number of names.
+    """
+    out = set(names)
+    todo = set(wrappers)
+    first = {}
+    for s in out:
+        h, dot, _ = s.partition(".")
+        if dot and h in todo:
+            first.setdefault(h, []).append(s)
+    for w in wrappers:
+        if w not in todo:
+            continue
+        todo.discard(w)                   # a name gained later that starts with "w." is not stripped again
+        for s in first.pop(w, ()):
+            t = s[len(w) + 1:]
+            if t in out:
+                continue
+            out.add(t)
+            h, dot, _ = t.partition(".")
+            if dot and h in todo:
+                first.setdefault(h, []).append(t)
+    return out
+
+
 class Design:
     """the elaborated design as yosys write_json writes it, hierarchical or flattened"""
 
@@ -106,13 +137,7 @@ class Design:
             walk(self.top, "", 0)
         # keys may leave the wrapper instance(s) of the top off (rs_place_all strips the first component)
         top_insts = [n for n in (self.mods.get(self.top, {}).get("cells") or {}) if not n.startswith("$")]
-        for w in top_insts:
-            pre = w + "."
-            for s in list(exact):
-                if s.startswith(pre):
-                    exact.add(s[len(pre):])
-            boxes |= {b[len(pre):] for b in boxes if b.startswith(pre)}
-            hard |= {b[len(pre):] for b in hard if b.startswith(pre)}
+        exact, boxes, hard = (strip_wrappers(top_insts, x) for x in (exact, boxes, hard))
         normed = {norm(s) for s in exact}
         lo = {}
         for s in exact:
