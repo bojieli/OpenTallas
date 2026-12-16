@@ -167752,3 +167752,4 @@ Verified 04:33 UTC with `ot-delete --dry`:
 - Still allowed (as intended): mgd/ outputs, e.g. mdrc10/out/drc/..d6a45e7b_retry/mgd/core_dsfd_node_LLfd.gds.
 Note: while the hold runs, a whole-entry delete of mdrc10 or mdrc is also refused, because they are ancestors of held dirs.
 The .keep files and READMEs stay as documentation. The .ot-keep-until ancestor-walk fix is being routed to a PR lane by COORD.
+- 2026-12-15 20:35 PST AUTO-EXPORT s81/col_h9_r0_p1__t1__pv697f40c9 (spool epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9/stage1_bf_20261216_035715/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p1__t1__pv697f40c9__ax_83bc475c5f (full record rtx-pro, metadata+display AGIdock), ODB sha 83bc475c5f82, record d3106326490a, TT None FF None, INDEX rows on both
