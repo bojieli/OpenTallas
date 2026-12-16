@@ -212,15 +212,18 @@ def band_reserves(raw, tn):
 
 
 def band_reach_gate(base, plan, gtypes, base_windows=None):
-    """BAND-REACH self-gate: every soft landing band of every grown type, measured from the REAL face window instead of the pin the
-    contract records.  Refuses what THIS ROW did -- a band it put over REACH_UM, an already-over band it made worse, or a recorded
-    pin_xy_um it pushed off its window -- and reports the same census of the row's input beside it, because a plan can (and the KV
-    base does) carry over-reach bands of its own that this row neither caused nor can fix.
+    """the landing-band census of every grown type, run on the row's INPUT and its OUTPUT so the row is judged on its own damage.
+    Returns (report, violations).  Two halves, and only ONE of them refuses:
 
-    Two halves.  REACH needs the window, so it can only measure a band the plan gives a window to.  BAND-AREA needs nothing: a
-    rigid move preserves area, so the row may not change any band's area at all, and that half covers the bands the first one
-    has to skip -- the monitor rings, whose placement is still "PROPOSED legal macro-free band; mapped anchoring pending", so
-    they have no mapped anchor a hop could be measured from (measured with KV-PV-REBUILD, 12-16)."""
+    BAND-AREA refuses.  shift_type is the row's only writer of landing band geometry and a rigid move preserves area exactly, so
+    any area change is the row's doing.  It needs no window, no pin and no face, which is what lets it cover the monitor rings --
+    whose placement is still "PROPOSED legal macro-free band; mapped anchoring pending", so they have no mapped anchor a hop
+    could honestly be measured from.  Comparing zero bands is itself a violation, never a pass.
+
+    BAND-REACH and STALE-PIN are measured and LISTED only.  Every band is measured from the REAL face window rather than the pin
+    the contract records, and the far hop is reported both ways, but the quantity cannot separate a real defect from a sound
+    band: two types score identically off a copied rect and a copied window while the netlist trace proves one of each, so the
+    measure contains no information a threshold could act on.  Blocking belongs on the traced run; this half feeds it the list."""
     wb = base_windows if base_windows is not None else _frame_shift().bus_windows(base)
     wn = _frame_shift().bus_windows(plan)
     rep = dict(reach_um=REACH_UM, measured=0, no_window=0, over_in=0, over_out=0, stale_in=0, stale_out=0,
@@ -255,9 +258,11 @@ def band_reach_gate(base, plan, gtypes, base_windows=None):
             rep["bands_seen"] += 1
             was = ai.get(bn)
             rsv = res.get(bn)
-            # the reserve ratio is REPORTED beside the delta, never gated on: over REFLOOR's 2,529 non-monitor bands it already
-            # runs 0.695x to 11.7x before any cut (kv3_hroot i_kvs_ctl_o_hroot_Q), so a 4x absolute test flags 207 bands.  It is
-            # tight only inside the monitor class (1.034x good vs 126x blown), which is where KV-PV-REBUILD measured it.
+            # the reserve ratio is REPORTED beside the delta, never gated on.  It is tight only inside the monitor class (1.034x
+            # good vs 126x blown, where KV-PV-REBUILD measured it); over REFLOOR's 2,529 non-monitor bands it already runs 0.695x
+            # to 11.7x before any cut (kv3_hroot i_kvs_ctl_o_hroot_Q).  Gating on it would refuse a CORRECT plan: at 4x, over
+            # these 49 cut types, the published row flags 97 bands and the re-derived, provably area-exact plan still flags 30
+            # (207 over the whole plan).  Measure it, report it, do not refuse on it -- COORD 12-16.
             if rsv and a > rsv * RESERVE_REPORT:
                 rep["over_reserve"] += 1
             if was is None:
