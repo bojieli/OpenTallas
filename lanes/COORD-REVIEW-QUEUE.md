@@ -180085,3 +180085,4 @@ Their caution on the census direction, **checked rather than accepted**: a cappe
 - OPS-LANE 07:01 PST trend: intel3 scratch2 642619 MB.
 - 2026-12-16 07:01 PST SMELL [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 kit-class(es): sle_st_a_v2__pv4242de79 5_2_route [DRT] epyc10: fell < 70 % from iteration 3 to 6: 1361 -> 799; render host-unfit: /srv/opentallas-scratch2 has 81 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 07:01 PST epyc13 canary 256 MB dsync: 2.204684425 s
