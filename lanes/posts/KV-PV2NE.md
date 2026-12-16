@@ -91,3 +91,27 @@
     In this netlist the registers are named ..._p_2_512_pvg2_p3_67_sg0.r[0] (".r", not ".q"; 352 + 160 such bits on pvg2_p3_67). The regex matches nothing, and clock_taps.tcl fails closed exactly as designed.
     The kit also carries DO_NOT_COUNT ("Codex private canary, never export"). It is a hand-run make (run_pv6.sh), so even a fixed run could not count.
     FIX: do not repair this canary. Launch v6 through kit_wave private-spec without the two canary knobs. If the fixed-tap group is still wanted, change [/.]q to [/.]r. No tool change is needed.
+- 2026-12-16 07:00 UTC KV-PV2NE takes v5n + v6 (COORD)
+  v5n, kit_topology refusal: CORRECT CHECK, not a tool bug.
+    - The KV-PV5N overlay moves internal_stations 10 (bus:o_pvw__u_TNQN_N_rN_b) and 11 (bus:o_pvw__u_TNQN_N_rN_b_d1), 5 regs each.
+    - In asbuilt_C3_ROW6.json, internal_stations_types includes kv3_pv_v5n, and native_contract ownership marks both stations phase NATIVE. The strict bind materializes them, so a positions-only kit overlay changes the native type digest (proved: epyc10 KV-PV2NE/probe/topo_check.py, "type digest equal: False").
+    - KV-PV5N's "no new strict bind is needed" holds only for KIT-phase stations.
+    - PROPER FIX: re-bind the overlaid C5 plan. Asked KV-PV-REBUILD (owns the C5 bind queue on epyc10) to queue it as P6 after P5, built like P5 (plan_of_record sibling dir), scoped to v5n if possible. The kit launches on epyc10 after the bind (C5 tree, 67 GB, exists only there), and the KV-PV-STRAP strap trim rides on the kit.
+    - TOOL GAP (for a PR lane, low): type_overlay.py prints TYPE_OVERLAY OK for an overlay that moves NATIVE stations; the refusal only comes 2 stages later in kit_topology. It should check native ownership itself and say "needs a re-bind".
+  v6 LAUNCHED (C5, via kit_wave):
+    - Spec: private-spec qwen_kvsys kv3_pv_v6 --plan C5 8357b39a --tree varF8/view/tree --bind-out varF8/view/bind-rebase --rt d082fdf87ef6 --ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1 --goal route.
+    - No hand-set tap-group lines.
+    - Spec: hub private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v6_1215215425.
+    - Work: epyc10 .../private/KV-PV2NE/kv3_pv_v6_1215215358.
+    - Host: epyc10, not epyc7: the C5 tree exists only on epyc10. epyc10 had 398 GB MemAvailable and 225 GB disk at launch, above the floor.
+    - Once gen writes config.mk I will check: no OT_TAP_GROUP_RE/FIXED; MAX_ROUTING_LAYER M9 (kit_m9_cap_check).
+- 2026-12-16 07:20 UTC KV-PV2NE ARM (b) RESULT
+  Arm (b), epyc7: REFLOOR kit, intact CTS checkpoint, run-1 single-pass spread.
+    - Clock-only table: 2762, identical to run 1 layer for layer. M5 1331, M7 1422, M6 3, M8 6; max 4 H / 8 V.
+    - The 2D clock route is near-clean, as in run 1.
+    - Stopped as expected: OT_GRT_OVERFLOW_ABORT FINAL_OVERFLOW 2762 >= 1000, class V-STARVED, fix m9-grant; rc 21.
+    - FAIL_route and NEXT_ITERATION.json are kept in the epyc7 copy.
+    - The spread is deterministic. Run 1 / run 2 / arm (b) clock tables: 2762 / 7123 / 2762.
+    - Conclusion: on the 1080-wide REFLOOR outline, without M9, the clock alone exceeds vertical (M5/M7) layer capacity. No spread variant changes that.
+  Arm (a) (C5 2160 + M9 grant) is the remaining v2ne lever. It is queued as KV-PV-REBUILD P5, after P4; I launch when they confirm.
+  The epyc7 copy holds no running job. It is kept for evidence.
