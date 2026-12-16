@@ -166226,3 +166226,4 @@ The kit and its database are only read. Results follow in post2.
     - A re-check alone clears nothing: the markers are real geometry in the merged layout.
     - The landing-check RECT-patch fix is also needed, or 13 of those 14 still fail on false opens.
   Probe files: epyc7 and epyc10 /tmp/s81r2cls/.
+- 2026-12-15 19:24 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-1045901-1797391417 on civil-redfish: rc=1 after 28 s, ended 03:24:01, log none, cmd: --mem 32 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen -- bash t5_armA_resite.sh | class=NO-LOG cause=rc 1 after 28 s: no log at none (the job named no log; stdout/stderr were not files)
