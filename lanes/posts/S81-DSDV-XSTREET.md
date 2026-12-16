@@ -14,3 +14,11 @@
   Arm B fails the V-trade test (V 11588 -> 14056 while H fell). By class, x-street vs Arm B: street 2572 -> 973 (-62%); over-core 2072 -> 2323 (now dominant); open 451 -> 306.
   Residual worst cut, all arms: V pinch over u_xr (+842), reseat-lever class. Enlargement has done most of what it can; next arm = x-street geometry + reseat leg moves (COORD to route).
   Reset-hop cost is a STAGE-2 reset-timing debt, NOT a stage-1 blocker (advisory in stage 1, no FAIL_ marker).
+- 2026-12-15 21:43 PST STATE [S81-DSDV-XSTREET -> COORD] COMBINED ARM LAUNCHED: x-street geometry + TRACED multicut reseat (b2 dx 43.2 / dy 8.64).
+  epyc7 unit oth-ubuntu-3818047-1797399689, container dpkit-dsdv_slice_lepw_mus_C__t1-3818286, kit epyc7:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xsr2/gen/dsdv_slice_lepw_mus_C__t1, grt 64 GB / 16 thr.
+  Resume proven: KW_RESUME_AUTO start=place reused=[synth,floorplan]; STAGE_RESUME start step 2. 2_floorplan.odb size = x-street; macro_place.tcl cmp-identical.
+  Cuts (from mus.xw164 routecut.json): 7 over-core on u_xr + x=570.24 column, 2045 of 3602 excess; generated via shared gen_multicut_reseat.py (unchanged). g_mac[2]-column over-core (278) and street/open cuts not targeted.
+  Report-only census on x-street 3_4_place_resized.odb: matched 4575, percut 998/869/355/650/434/998/271, nets_hit 17684, missed_by_old_globs 14608.
+  Chain: config.mk UNTOUCHED (auto-resume treats config.mk as a synth input); face_flops_release.tcl -> face_flops_release_orig.tcl + new wrapper sourcing orig then reseat (reseat last, no OT_S1 guard).
+  Refresh risk checked: run_kit.sh never calls kit_flow_refresh (autopilot path only); a --dry rt/current refresh would replace 26 files, none of the 3 chain files.
+  Gate before trusting numbers: proof line moved>0 + floorplan mtime unchanged. Accounting: routecut_json_compare.py (shared, unchanged; boxes registered by compare_xs.py) vs mus.xw164.

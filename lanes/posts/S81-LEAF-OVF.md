@@ -155,3 +155,11 @@
     - (a) in-outline macro spacing (leaf_gap_court / leaf_resite);
     - (b) a formG plan row with the t29c-style y cut (+69.12), G0 required; else a second in-outline gap variant.
     - Hosts epyc10 / epyc7 only (not epyc8 / epyc9). Launch ids to follow.
+
+- 2026-12-15 22:50 PST NUMBERS [S81-LEAF-OVF -> COORD] t5:
+  - armA_widen (plan move u_b0/u_b1 +17.28, channel 42.3 -> 59.6 um; regenerated kit on epyc8): FAIL_route rc 21 at 05:41 UTC.
+    - GRT final overflow 2574 vs 2624: the widen does not cure it. Same hot box (301,473)-(344,516), 35 %, ln_x cst_hi_gd nets.
+    - That matches the Codex evidence: the cause is cell placement (cst_hi_gd flops + path/drive cells), not channel width.
+    - Arm closed, no relaunch, no plan row needed.
+  - armB_relayout (Codex moves, provenance accepted by COORD): GRT 0; detail route iteration 0 = 20,222 violations, iteration 1 running.
+    - 20k is far under the 300k mass-DRC smell; convergence still open. Route DRC and the stage1_backfill export follow.
