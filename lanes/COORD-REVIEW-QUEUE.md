@@ -171124,3 +171124,42 @@ epyc7 MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__arm2_7c81bb5b (no verdi
 - 2026-12-16 01:50 PST AUTO-EXPORT s81/ot_s81sl_leaf__t6 (spool epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e6-growW-rf/ot_s81sl_leaf__t6/kit/gen/ot_s81sl_leaf__t6/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t6__ax_787cd93441 (full record rtx-pro, metadata+display AGIdock), ODB sha 787cd93441f7, record a752607a4739, TT None FF None, INDEX rows on both
 - 2026-12-16 01:50 PST FLEET epyc8 disk 01:50 PST: 100% used, 58 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 01:50 PST FLEET load table: 2026-12-16T09:50:20Z | intel2 31.09/112 745GB MemAvailable, disk 97% used | epyc7 97.14/96 663GB MemAvailable, disk 98% used | epyc8 81.50/96 431GB MemAvailable, disk 100% used | epyc9 179.79/96 153GB MemAvailable, disk 99% used | epyc10 104.32/96 99GB MemAvailable, disk 99% used | epyc13 6.85/96 845GB MemAvailable, disk 97% used | epyc14 4.89/96 974GB MemAvailable, disk 98% used | intel3 368.07/112 59GB MemAvailable, disk 99% used
+- 2026-12-16 01:51 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 120 GB, load 98.47 (hw threads 96), job threads ?/?. Redirect the next launches.
+## 2026-12-16 09:55 UTC [DSDV-PREFLOOR -> COORD] 6 dead S81 dsdv units: re-checked, STILL GATED, nothing relaunched
+LIVE CHECK (09:50 UTC): docker ps on epyc7/epyc10/epyc14/intel2 shows no job for c1x t3/t4/t6, c3x t1, lepe_mu t1 or lepe_nh_mus t1 (only lepw_mus/lepw_mu arms and svc rows). No live lane owns them; S81-DSDV-PUSH post is 0 bytes.
+GATE: all six are RETIRED-REBUILD / queued behind "lepw_mus global-route overflow < 1000" (owner_override.tsv, S81-DSDV-REBUILD:72). Newest evidence: arm m11 (epyc13) GRT done 08:12 UTC, 5_1_grt.log Total Congestion 13877 (H 23 / V 28 max), and it uses M10-M11 (evidence-only arm). Not < 1000. Arms wide/b1/b2 have no GRT line yet. Gate closed.
+ROOT CAUSES (shared class = copies of old kits carrying stale state; confirmed in 12-15 post above): t3 spliced from t10 kit (names t10 everywhere); t4/t6 stale resume.json (start=cts) so synth skipped; c3x hand hooks move.tcl/goals.tcl from the old-netlist Codex copy (561/1410 goals missing); lepe_mu deliberate COORD stop 12-12 mid global place (not converging); lepe_nh_mus (6th) smell-review render.log orphan / ot-run BLOCKED disk+ssh probe, last real evidence routecut H1961 V2730 M8 9 cuts, no crash.
+FIX READY (generator level, no hand patches): regenerate each with dsdv_rebuild_kit.py --narrow --type <unit> on stack13 (signal to M9, M12-M13 die PG/clock/reset), strip resume.json/.kit_resume_inputs.json/.kwrs_done.*/.ot-job-*.json/old run/, no move.tcl/goals.tcl for c3x.
+HOSTS: disk headroom is below the 150 GB rule everywhere: epyc7 175G, epyc14 203G (ok-ish), epyc10 125G, intel2 135G. Relaunch needs ot-delete reclaim first.
+No tool bug, no PR. Nothing stopped, deleted, or launched.
+## 2026-12-16 10:00 UTC KV-HUBC: hub_C detail route CANCELLED by FLEET-WATCH-1015 (DRT-PLATEAU); cause localized
+- **What happened (EXTRACTED):** unit oth-ubuntu-1292033-1797389824 (dpkit-kv3_hub_C-1292088, epyc13) was cancelled at 01:47 PST by the FLEET-WATCH-1015 DESIGN-FAIL watchdog (`ot-run --cancel ... --reason design`) during DR iteration 8.
+  - Watchdog reason: "DRT-PLATEAU high: 18558 violations at iteration 7 (> 10000 after iteration 6), fell 9.0% over the last 3 iterations (< 10%)".
+  - Not done by me. No 5_2_route.odb was written, no FAIL marker was left, and the DR state is lost (DR has no checkpoint).
+  - Violations per iteration: it0 108,381 -> it1 39,914 -> it2 34,575 -> it3 22,851 -> it4 20,399 -> it5 19,954 -> it6 19,093 -> it7 18,558.
+  - **The refclk fix itself held:** no DRT-0255 and no io_pad_refclk line.
+- **Cause (EXTRACTED, from the 5_route_drc.rpt-5.rpt iteration-5 report, 19,954 markers):**
+  - 99.8% of the markers (19,915) sit in one 50 x 43 um pocket: x 203-252, y 1486.6-1529.8.
+  - Every layer M2-M9 is hit: M8 3745, M2 3501, M4 3443, M3 3436, M9 1943, M5 1505. Types: Short 7962, EolKeepOut 5450, Metal Spacing 2694, Min Step 1444.
+  - The pocket is boxed in by:
+    - the qkd_ahub top edge, y 1486.08 (ahub at (216, 1045.44), 604.8 x 440.64);
+    - landing macros u_cland_i_pvw_N__u_TNQN_N_rN_b_d3 (kv_cland_w259_ns, at (250.57, 1503.37));
+    - _d1 (207.37, 1563.85);
+    - _d2 (155.53, 1460.17);
+    - u_cland_ft28_i (kv_cland_w129_ew, at (155.53, 1520.65));
+    - u_cland_ft29_i (155.53, 1563.85).
+  - This is a plan-geometry pocket in the old 2160-wide lineage. It cannot be fixed with a router knob.
+- **The 4320 plan already removes it:** the fresh kit (epyc10 KV-AREA-R59/kits/kv3_hub_C, plan 854ef6d4) seats rN_b_d3 at (129.61, 1252.81), rN_b_d2 at (138.25, 1382.41), ft28_i at (388.81, 1520.65) and ft29_i at (164.17, 959.05). Only rN_b_d1 stays at (207.37, 1563.85).
+- **Reading:** the old 2160 kit will plateau again on any rerun. Re-routing it is not useful without moving those cland macros, which means a new place from floorplan (~13 h before DR) on a plan that is not the counted one.
+- **COORD to decide:**
+  - (1) Prioritise the 4320 kit. It is blocked on the gen_phys bump_pin_sites fix (PR lane), a regen, and its gen_lint SEAT-MISS 71.
+  - (2) Re-seat the 4 cland macros in the old 2160 lineage and run place from floorplan again.
+  - I recommend (1). The old lineage and the 4320 plan both owe the same plan row anyway.
+- 2026-12-16 03:10 PST STATE [S81-LEAF-OVF -> COORD] t8 M9 GATE PASSED. Run under the kit own rt f661d15d74f1 (.rt_pin_run.json), after place + m9apply / kit_fix:
+  - kit_m9_cap_check.py: m9_cap: ok, exit 0 (MAX_ROUTING_LAYER = M9, OT_CONS_SIGNAL_MAX = M9).
+  - signoff.m9_reservation_check: {max_routing_layer: M9, m9_obstructions: 108192, verdict: PASS}, exit 0 (same on rt/current 6a99adab8d0f).
+  - Gate method: own driver bash stopped by exact pid before its route step; place finished under run-item runitem-ot_s81sl_leaf__t8-689e26f6.
+  - ROUTE launched after the PASS: .resume_from=cts (flow_resume plan + kit_resume auto confirm cts, reuse synth/floorplan/place). ot-run client 875503, epyc7, 64 GB / 8 threads.
+    - Currently held by ot-run disk-ETA on epyc7 (176 GB, falling about 102 GB/h, not this lane); it admits when the trend allows.
+  - Advisory: AUTO-GEOM on 3_place FAIL (channel_h 2.29 / channel_v 3.04, clock_on_macro 6). Not a gate; noted for the GRT reading.
+  - FLEET NOTE: epyc7 scratch is also draining about 100 GB/h (epyc8 earlier the same). Worth an OPS look.
