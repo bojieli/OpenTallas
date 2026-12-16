@@ -693,6 +693,19 @@ def test_spacing_only_deck_fail_keeps_stage1_with_a_mark_and_holds_signoff(tmp_p
     assert [k for k, _ in M.mark_classes(row)] == ["merged-deck-fail-spacing"] and M.no_valid_deck_count([row]) == 1
 
 
+def test_spacing_only_deck_fail_no_longer_drops_routed_through_the_old_entry_points(tmp_path):
+    """the behaviour through the functions main already had: column_deck_failed() + drop_deck_failed(c, failed) of classify_all"""
+    a, b = "a" * 64, "b" * 64
+    (tmp_path / "COLUMN-DECK.tsv").write_text("%s\tFAIL\t%s\n%s\tFAIL\t%s\n" % (a, SPACING, b, LANDING_OPEN))
+    failed = T.column_deck_failed(tmp_path)
+    assert failed == {b}
+    for sha, routed in ((a, True), (b, False)):
+        c = dict(die="s81", element="col_a", record="r" * 64, odb_sha256=sha, source="INDEX", plan="current", hash_bound=True, routed=True,
+                 routed_evidence=True, signed_off=False, reason="")
+        T.drop_deck_failed(c, failed)
+        assert c["routed"] is routed
+
+
 def test_landing_open_short_or_any_open_still_holds_stage1(tmp_path):
     a, b, c_, d = "a" * 64, "b" * 64, "c" * 64, "d" * 64
     held, marked = _deck(tmp_path, [(a, "FAIL", LANDING_OPEN), (b, "FAIL", SHORT), (c_, "OPEN", "MDRC-CORES 12-09 landing: open pin x"),
