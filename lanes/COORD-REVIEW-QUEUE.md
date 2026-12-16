@@ -170967,3 +170967,17 @@ Defects found, each needing a PR:
 - 2026-12-16 01:22 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/ot_s81sl_leaf__t8: CAUSE-CAP [owner COORD]: attempt 22 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type ot_
 - 2026-12-16 01:22 PST KIT-WAVE CAUSE-CAP-HELD -> HEAD-100: 2 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81_head/hd_mesh_e: CAUSE-CAP [owner HEAD-100]: attempt 4 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_me | s81_head/hd_spn_eshim_rx: CAUSE-CAP [owner HEAD-100]: attempt 5 failed on FLOW|geom|routed-not-signed: STAGEN NOT-ROUTED: die_bays: FAIL N of N and 1 automatic relaunch(es) of type hd_sp
 - 2026-12-16 01:22 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 1 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbn_q00__cl622f65d2: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on ROUTING|geom|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GR and 1 automatic relaunch(es) of type 
+## 2026-12-16 EXPORT-NOW: "~21 counted S81 column DBs only on epyc8": all already archived on AGIdock and sha-verified. 0 copies needed
+- **Inputs named by COORD do not exist.** No `e8_on_e14.sh` and no `VIEW-REBUILD-net1454-sweep.tsv` on the hub (~/coord), epyc14 or epyc8 (find, maxdepth 5). The only VIEW-REBUILD files are posts/VIEW-REBUILD.md, posts/VIEW-REBUILD-cfg7-6e0fd4d7-parents.tsv (no host column) and posts/VIEW-REBUILD-gapped-kits.txt.
+- **So I built the set from the counter's own data (read-only):**
+  - STAGE1-TALLY gives 205 counted (stage1=yes) S81 col_* parents. All 205 have an export-ledger entry.
+  - **33** of them have source host **epyc8** (ledger state done, INDEX status RTX-FULL-AGI-META).
+- **AGIdock check:** each of the 33 unit dirs /archive/opentallas-signed-1114/s81/<unit>__ax_<sha10>/ holds a 6_final.odb (1.5-1.8 GB) and the export record signoff.json.
+  - I hashed every 6_final.odb on AGIdock (nice/ionice, read-only): **33/33 MATCH** the tally's counted odb_sha256.
+- **Result: archived count needed = 0.** Every epyc8-sourced counted column parent already has its DB and record on AGIdock, verified against the tally today. Losing epyc8 copies would not lose any counted DB.
+- Why the sweep may have said "only on epyc8":
+  - With small-first exports, a failed rtx bulk copy is logged only in rtx-pro's rtx.log ("FAILED (record kept, row counted)"). The INDEX still says RTX-FULL.
+  - So "no rtx copy" can be true on rtx-pro for some units, but the AGIdock copy, where the owner rule 12-06 puts bulk, is present for all 33.
+  - If the sweep lane has a specific list of ~21, send it and I will check those names against this table.
+- Nothing launched, copied or edited.
+- 2026-12-16 01:22 PST AUTO-EXPORT s81/bk_sel__t2 (spool epyc13:/srv/opentallas-scratch2/claude/S81-LANE/bksel_pinfix/kit/stage1_bf_20261216_082359/signoff.json) RTX-FULL-AGI-META s81/bk_sel__t2__ax_bec3c91afb (full record rtx-pro, metadata+display AGIdock), ODB sha bec3c91afb56, record 439af1517e18, TT None FF None, INDEX rows on both
