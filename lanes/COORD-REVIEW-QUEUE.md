@@ -171164,3 +171164,9 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - Advisory: AUTO-GEOM on 3_place FAIL (channel_h 2.29 / channel_v 3.04, clock_on_macro 6). Not a gate; noted for the GRT reading.
   - FLEET NOTE: epyc7 scratch is also draining about 100 GB/h (epyc8 earlier the same). Worth an OPS look.
 - 2026-12-16 01:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 55 GB of 1007, scratch2 free 55 GB, load 372.24 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 01:52 PST: 195 running jobs, PROGRESSING 170, PLATEAU 0, SLOW 20, NO-PROGRESS 5, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 48.7 h job 48.7 h: no new meaningful log line for 48.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 19.2 h job 19.2 h: no new meaningful log line for 19.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc8 kv3_pv_v6ne s2close.queue stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/f3b8f859596b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 6.7 h job 6.7 h: no new meaningful log line for 6.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 mgd deck_pin stage 6.3 h job 6.4 h: no new meaningful log line for 6.3 h; last: /out/beol.lydrc: OK
