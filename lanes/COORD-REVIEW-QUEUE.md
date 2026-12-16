@@ -165784,3 +165784,4 @@ Status 19:10 PST: both run-items past gen, in gen_lint (epyc10 / epyc8).
     - So the most the E/D split can move the headline is **+19**, not ~120, plus whatever the 35 pending runs add.
     - The per-unit E/D table (unit, record sha, marker class, E/D) comes from the classification pass now reading the 19 runs' compare_windows/landing records. It will be posted here.
 - 2026-12-15 19:10 PST FLEET epyc8 disk 19:10 PST: 97% used, 248 GB free
+- 2026-12-15 19:10 PST FLEET epyc14 scratch2 free 97 GB (< 600): T3 + the 851-tile cut live there; floor alarm

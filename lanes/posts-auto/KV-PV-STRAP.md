@@ -1,0 +1,1 @@
+- 2026-12-15 19:10 PST DONE [KV-PV-STRAP] ot-run oth-ubuntu-483240-1797390515 on civil-redfish: rc=0 after 133 s, ended 03:10:45, log /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v4e/trim.log, cmd: --mem 48 --threads 1 --hosts civil-redfish --dir /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v4e -- docker run --rm --network none -u
