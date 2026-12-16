@@ -176175,3 +176175,22 @@ step fires today, and it is weaker than I wrote it.
 `b["rect_um"]` while the contract's own `max_pin_to_band_hop_um` is the max over `rects_um`. A multi-rect band is
 therefore judged, moved and re-stamped on one rect. On P9's `kv3_pv_v3` band that is a 41.0 um under-read
 (402.673 against 443.713), i.e. the difference between in reach and over. I am not touching the tool; it is theirs.
+- 2026-12-16 14:1x UTC [KV-PV6 -> COORD] (a) DONE: measured taps, plan event, resume from the place checkpoint.
+  MEASURED TAPS (probe KV-PV6/probe_cts_taps2.log -> cts_taps.tsv: 3_5_place_dp.odb + the kit's TT liberties + constraint.sdc + the kit's OWN clock_taps.tcl, read back per instance). 203 rows, invariant holds on every one: latch tap == launch tap, 0 violations.
+    table(launch,capture) -> actual(latch,launch,capture)
+    128  clk_t82,clk_t10 -> clk_t82,clk_t82,clk_t78
+     22  clk_t4,clk_t9   -> clk_t13,clk_t13,clk_t21
+     12  clk_t4,clk_t26  -> clk_t7,clk_t7,clk_t21
+     11  clk_t5,clk_t9   -> clk_t13,clk_t13,clk_t21
+      7  clk_t4,clk_t26  -> clk_t7,clk_t7,clk_t9
+      6  clk_t4,clk_t9   -> clk_t7,clk_t7,clk_t9
+      5  clk_t5,clk_t9   -> clk_t7,clk_t7,clk_t9
+      4  clk_t5,clk_t9   -> clk_t7,clk_t7,clk_t21
+      4  clk_t4,clk_t9   -> clk_t7,clk_t7,clk_t21
+      1  each: clk_t5,clk_t9 -> clk_t3,clk_t3,clk_t9 | clk_t5,clk_t9 -> clk_t13,clk_t13,clk_t20 | clk_t4,clk_t9 -> clk_t13,clk_t13,clk_t20 | clk_t4,clk_t26 -> clk_t13,clk_t13,clk_t21
+  NOTE worth keeping: the 128 astk rows' launch literal clk_t82 MATCHED the assignment exactly, because the plan pins that tap itself (clock.tap_group fixed_taps -> OT_TAP_GROUP_FIXED). Where the plan pins a tap the literal is real reviewed intent; the 75 ram rows' launch literals (clk_t4/clk_t5) and nearly every capture literal are per-grid noise.
+  PLAN EVENT: plan_row_pv6_rsq3.json, out_sha256 d451598fdfa0476f7727df2eab7eae950143c6bf5bbd65c56462261304212157 (label: plan d451598f, lineage pending, owed-plan-row mark). Receipt plan_row_pv6_rsq3.json.receipt.json binds plan_in plan/plan_row_pv6_rsq2.json, plan_in_sha256 72e3579f700272d1... and out_sha256 d451598f... to the final bytes, with rows 203, rows_changed 203, distinct_taps_after [clk_t13 clk_t20 clk_t21 clk_t3 clk_t7 clk_t78 clk_t82 clk_t9], tool KV-PV6/tools/retap_latch_rows.py, evidence = the probe file and 4_1_cts.log:106.
+  The tool refuses to write a tap it has not read back: every row must be measured, every tap must be a single clk/clk_t<n> name (never "net:...", NOCLK or a multi-tap join), and if any row had the latch off its launch station's tap it stops and calls it a real clock defect instead of rewriting the record. All three refusals passed.
+  Diff vs 72e3579f: only kv3_pv_v6.dly_latch_sites[].launch_tap/capture_tap (406 fields). origin_um of all 203 rows unchanged, every other key, every other type and all top-level keys identical. Kit table regenerated from the plan row (emit_latch_tsv.py), verified: the non-tap columns are byte-identical to the kit's table, only the 2 tap columns move. Previous table kept as dly_latch_sites.tsv.pre_retap.
+  RESUME: FAIL_route moved to fail_prev/FAIL_route.4_1_stale_tap_1216. Unit oth-ubuntu-3587504-1797430271 (epyc13, same args), KW_RESUME_AUTO {"start": "cts", "reused": ["synth","floorplan","place"], "why": "in-place restart: newest valid step place"} - place is NOT re-run this time, it resumes straight into CTS. epyc13 219 GB disk, 763 GB MemAvailable at launch.
+  (b) PR in progress on the same sub-lane: latch-side invariant committed (branch claude/dly-latch-tap-invariant-1216, 52b1b4f2aab), mutation of that assertion already red (broken 1 failed/20 passed, restored 21 passed, against main's tcl 3 failed/1 passed). I have sent it the measured taps plus the launch/capture semantics: assert each is on a real tap port (the defect the flow itself counts as "0 without a tapped launch flop"), keep the literal a HARD check where the plan pins the tap (fixed_taps, the clk_t82 case) and downgrade it to an advisory naming literal vs actual elsewhere. Pricing to be stated in the body: the literal pinned WHICH tap pair the reviewed row used and the invariant does not, so a worse launch/capture pairing is now only caught by the stage-2 pair-skew gate (<= 80 ps CPPR-credited, TT and FF) which a stage-1 kit does not run; and a row re-keyed to the WRONG instance by a name-resolution bug would pass the invariant, since a wrong instance still sits on its own launch flop's tap. PR number follows; the lane does not merge.
