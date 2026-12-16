@@ -376,11 +376,12 @@ CLOCK_TAP_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
 RESET_TAP_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
 
 
-def die_pads_of(block):
+def die_pads_of(block, unpadded=None):
     """CONTENT-KEEPOUT 12-08: the pads the die needs in a block under the added-layer rule, read from the database itself (never from
     a kit's keepout script): PG via-stack sites every 4.32 um (from 2.16, none within 4.411 of the S / N edge) on each vertical M7
     supply strap, and 0.4 um squares over the clock-tap and reset pins.  -> [(x0, y0, x1, y1, 'pg' | 'tap', net, bterm)] dbu
-    (net: the tap pin's net, bterm: its port name; both None for a PG site)"""
+    (net: the tap pin's net, bterm: its port name; both None for a PG site).  unpadded (a list): gets the clock / reset port names the
+    rule gives no pad (no M7 box more than 1 um inside the die), so a caller can tell such a port from a missing one (TAP-PORTS 12-16)"""
     u = block.getDefUnits()
     um = lambda v: int(round(v * u))
     die = block.getDieArea()
@@ -402,6 +403,7 @@ def die_pads_of(block):
         name = bt.getName()
         if name.startswith("strap_") or not (CLOCK_TAP_RE.search(name) or RESET_TAP_RE.search(name)):
             continue
+        n0 = len(out)
         for bp in bt.getBPins():
             for b in bp.getBoxes():
                 if b.getTechLayer() is not None and b.getTechLayer().getName() == "M7" and (
@@ -409,6 +411,8 @@ def die_pads_of(block):
                     x, y = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
                     out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap", bt.getNet().getName() if bt.getNet() is not None else None,
                                 name))
+        if unpadded is not None and len(out) == n0:
+            unpadded.append(name)
     return out
 
 
@@ -453,7 +457,8 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     if hasattr(S, "window"):
         S.window([(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in (i.getBBox() for i in block.getInsts() if i.getMaster().isBlock())])
     S.cover = {}                                  # (obstruction owner, net owner, layer) -> that net's pin rects on that instance
-    S.die_pads = die_pads_of(block) if os.environ.get("OT_DIE_PADS") == "1" else None
+    S.die_pads_unpadded = []
+    S.die_pads = die_pads_of(block, S.die_pads_unpadded) if os.environ.get("OT_DIE_PADS") == "1" else None
     via_cache = {}
 
     def via_boxes(v):
@@ -1045,6 +1050,7 @@ def main(argv):
     if a.die_pads:
         pads = getattr(S, "die_pads", None)
         stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
+        stats["die_pads"]["tap_unpadded_terms"] = sorted(set(getattr(S, "die_pads_unpadded", None) or ()))
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     pin_line, pin_bad = pin_count_verdict(stats, expected_pins(a.expect_pins, a.pins_json)) if "block_pins" in stats else (None, None)
     if pin_line:

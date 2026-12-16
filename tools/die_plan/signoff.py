@@ -2670,66 +2670,58 @@ TAP_PORT_CLOCK_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")              
 TAP_PORT_RESET_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)          # = odb_short_scan.RESET_TAP_RE
 TAP_SAME_UM = 0.05           # DIAGNOSTIC ONLY (listed_distinct / listed_not_port, never in a verdict): a plan tap and its track-snapped copy
 #                              differ by ~0.02 um (col_h9_r0_p5: y 154.44 / 154.46); the pad rule itself stays stack13.PAD_SAME_UM
-TAP_EDGE_BAND_UM = 0.5       # a plan pin centre within 1.0 .. 1.5 um of the die edge may or may not pass die_pads_of's 1 um BOX-edge rule
-DIE_AREA_RE = re.compile(r"(?m)^\s*(?:export\s+)?DIE_AREA\s*[:?]?=\s*(.*)$")
 
 
-def tap_ports(kit, cfg, taps=()):
-    """TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): the die tap pads the unit's OWN ports need, from the kit's plan_pins.json
-    under the rule odb_short_scan.die_pads_of applies to the routed database: M7 clock / reset ports (not strap_*) whose pin box lies
-    more than 1 um inside the die.  The plan has pin centres only, so a port whose centre is within TAP_EDGE_BAND_UM of that limit is
-    'edge' (the database may or may not pad it); 'names' are the ports it must pad.  The kit tap list (stack13_kit.json taps) is not
-    this: it lists a plan tap and its track-snapped copy twice and carries die-edge plan taps that are no port of the unit.
-    -> dict(names, edge, listed, listed_distinct, listed_not_port); names None when plan_pins.json or DIE_AREA cannot be read"""
-    pts = [tuple(map(float, t)) for t in taps if t is not None]
+def tap_ports(kit, cfg=None, taps=()):
+    """TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): the unit's OWN clock / reset tap ports, by name, from the kit's
+    plan_pins.json: every pin (not strap_*) whose name matches the database pad rule's clock / reset patterns.  Which of them gets a
+    pad is decided on the routed database (odb_short_scan.die_pads_of: an M7 box more than 1 um inside the die), never from plan
+    positions (a slice may move a pin).  The kit tap list (stack13_kit.json taps) is not this: it lists a plan tap and its
+    track-snapped copy twice and carries die-edge plan taps that are no port of the unit; it is summarised for diagnosis only.
+    -> dict(names, listed, listed_distinct, listed_not_port); names None when plan_pins.json cannot be read"""
+    taps = [t for t in (taps or ()) if t is not None]
     distinct = []
-    for p in pts:
+    for t in taps:
+        p = (float(t[0]), float(t[1]))
         if not any(abs(p[0] - q[0]) <= TAP_SAME_UM and abs(p[1] - q[1]) <= TAP_SAME_UM for q in distinct):
             distinct.append(p)
-    out = dict(names=None, edge=None, listed=len(list(taps)), listed_distinct=len(distinct), listed_not_port=None)
+    out = dict(names=None, listed=len(taps), listed_distinct=len(distinct), listed_not_port=None)
     try:
         d = json.loads((Path(kit) / "plan_pins.json").read_text())
         pins = d.get("pins", []) if isinstance(d, dict) else d
-        x0, y0, x1, y1 = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", DIE_AREA_RE.findall(cfg)[-1].split("#")[0])[:4]]
-        sure, edge, sites = set(), set(), []
-        for p in pins:
-            name = str(p.get("name", ""))
-            if p.get("layer") != "M7" or name.startswith("strap_") or not (TAP_PORT_CLOCK_RE.search(name) or TAP_PORT_RESET_RE.search(name)):
-                continue
-            x, y = float(p["x"]), float(p["y"])
-            inset = min(x - x0, x1 - x, y - y0, y1 - y)
-            if inset > 1.0 + TAP_EDGE_BAND_UM:
-                sure.add(name)
-            elif inset > 1.0:
-                edge.add(name)
-            else:
-                continue
-            sites.append((x, y))
-    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError):
+        rows = [p for p in pins if isinstance(p, dict)]
+    except (OSError, ValueError, TypeError, AttributeError):
         return out
+    names, sites = set(), []
+    for p in rows:
+        name = str(p.get("name", ""))
+        if name.startswith("strap_") or not (TAP_PORT_CLOCK_RE.search(name) or TAP_PORT_RESET_RE.search(name)):
+            continue
+        names.add(name)
+        try:
+            sites.append((float(p["x"]), float(p["y"])))
+        except (KeyError, TypeError, ValueError):
+            pass                                              # a record without coordinates still names its port
     near = lambda p: any(abs(p[0] - q[0]) <= TAP_SAME_UM and abs(p[1] - q[1]) <= TAP_SAME_UM for q in sites)
-    return dict(out, names=sorted(sure), edge=sorted(edge), listed_not_port=sum(not near(p) for p in distinct))
+    return dict(out, names=sorted(names), listed_not_port=sum(not near(p) for p in distinct))
 
 
 def tap_port_verdict(ports, dp):
-    """None when the routed database pads exactly the unit's tap ports, else why not.  ports: tap_ports(); dp: the scan's die_pads.
-    A scan with tap_terms (port names) is judged by name: every sure port padded, no padded port outside sure + edge.  An older scan
-    (counts only) is judged by count: sure <= tap_pads <= sure + edge (a port with two M7 boxes then fails closed; re-scan for names)."""
+    """None when the routed database holds exactly the unit's tap ports, else why not.  ports: tap_ports(); dp: the scan's die_pads
+    with tap_terms (padded port names) and tap_unpadded_terms (matching ports the pad rule gives no pad).  Every tap port of
+    plan_pins.json must be in the database (padded, or unpadded by the database's own rule), and no padded pin may be outside the
+    unit's ports.  A scan without port names (from before TAP-PORTS) is not judged: a count cannot tell a missing pad from a port
+    with two boxes, so the record must be scanned again."""
     names = (ports or {}).get("names")
     if names is None:
-        return "the unit's tap ports cannot be counted (no readable plan_pins.json / DIE_AREA in the kit)"
-    sure, edge = set(names), set(ports.get("edge") or ())
-    if isinstance(dp.get("tap_terms"), list):
-        db = set(dp["tap_terms"])
-        missing, extra = sorted(sure - db), sorted(db - sure - edge)
-        if missing or extra:
-            return "database tap pads vs the unit's tap ports (plan_pins.json): %d port(s) without a pad %s, %d padded pin(s) not a tap port %s" % (
-                len(missing), missing[:6], len(extra), extra[:6])
-        return None
-    n = dp.get("tap_pads")
-    if not isinstance(n, int) or not len(sure) <= n <= len(sure) + len(edge):
-        return "the database shows %s clock / reset tap pads, the unit has %d tap ports (plan_pins.json%s)" % (
-            n, len(sure), ", + %d near the die edge" % len(edge) if edge else "")
+        return "the unit's tap ports cannot be read (no readable plan_pins.json in the kit)"
+    if not (isinstance(dp.get("tap_terms"), list) and isinstance(dp.get("tap_unpadded_terms"), list)):
+        return "the die pad scan has no tap port names (a scan from before TAP-PORTS 12-16): re-sign to scan the database again"
+    plan, padded = set(names), set(dp["tap_terms"])
+    missing, extra = sorted(plan - padded - set(dp["tap_unpadded_terms"])), sorted(padded - plan)
+    if missing or extra:
+        return "database tap ports vs the unit's (plan_pins.json): %d port(s) not in the database %s, %d padded pin(s) not a tap port %s" % (
+            len(missing), missing[:6], len(extra), extra[:6])
     return None
 
 
@@ -2889,7 +2881,7 @@ def reservation_geometry(kit, check, scan, db_sha=None):
                     evidence="no signal / clock net of the routed database touches M9 (short_scan wire_layers, database %s): the die M9 reservation is "
                              "not needed; the kit has none (%s)" % (str(db_sha)[:12], str(check.get("reason"))[:120]))
     mode, dp = die_pad_rule(kit), scan.get("die_pads")
-    geom = dict(mode=mode, die_pads={k: v for k, v in dp.items() if k not in ("first", "tap_terms")} if dp else "NOT CHECKED",
+    geom = dict(mode=mode, die_pads={k: v for k, v in dp.items() if k not in ("first", "tap_terms", "tap_unpadded_terms")} if dp else "NOT CHECKED",
                 wire_layers=scan.get("wire_layers"), tech_top=scan.get("tech_top"))
     out = dict(check, geometry=geom)
 
@@ -2908,11 +2900,11 @@ def reservation_geometry(kit, check, scan, db_sha=None):
     if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
         # LOG-OR-GEOMETRY (EXPORT 12-15): the floorplan log is only the fast path.  Without it the keepout verdict is read from THIS routed
         # database: the die pad scan (PG via-stack sites and clock / reset tap pads found in the database itself, not in the kit's keepout
-        # script) PASSed in enforce mode on the database the record signs (sha256), on the kit's stack technology, padded exactly the unit's
-        # tap ports (tap_port_verdict: plan_pins.json under the database's own pad rule, by port name when the scan reports tap_terms; NOT the
-        # kit tap list, which double-lists snapped taps and carries die-edge non-port taps, TAP-PORTS 12-16), and no foreign signal metal on M8..M11
+        # script) PASSed in enforce mode on the database the record signs (sha256), on the kit's stack technology, holds exactly the unit's
+        # tap ports by name (tap_port_verdict: plan_pins.json vs the scan's tap_terms / tap_unpadded_terms; NOT the kit tap list, which
+        # double-lists snapped taps and carries die-edge non-port taps, TAP-PORTS 12-16), and no foreign signal metal on M8..M11
         # (odb_short_scan.die_pad_hits) in any pad.  The pad positions are the database's own (CONTENT-KEEPOUT 12-08), as for every
-        # enforce-mode kit.  Anything less keeps the FAIL: missing evidence is never a pass, and a tap port without a pad fails.
+        # enforce-mode kit.  Anything less keeps the FAIL: missing evidence is never a pass, and a tap port missing from the database fails.
         why = None
         if mode != "enforce" or not dp:
             why = "no die pad scan of the routed database"
@@ -2927,8 +2919,9 @@ def reservation_geometry(kit, check, scan, db_sha=None):
         if why:
             return dict(out, reason="%s; %s" % (check.get("reason"), why))
         return dict({k: v for k, v in out.items() if k != "reason"}, verdict="PASS",
-                    file_check=dict(verdict="FAIL", reason=check.get("reason")), evidence="routed database geometry (die pad scan of %s: %d PG stack sites and %d tap pads "
-                    "on M8..M11 free of foreign signal metal); %s absent" % (str(db_sha)[:12], dp["pg_pads"], dp["tap_pads"], check["evidence_missing"]))
+                    file_check=dict(verdict="FAIL", reason=check.get("reason")), evidence="routed database geometry (die pad scan of %s: %d PG stack sites and the tap pads "
+                    "of %d tap ports (%d pad boxes) on M8..M11 free of foreign signal metal; every tap port of plan_pins.json in the database); "
+                    "%s absent" % (str(db_sha)[:12], dp["pg_pads"], len(dp["tap_terms"]), dp["tap_pads"], check["evidence_missing"]))
     return out
 
 
@@ -3130,6 +3123,7 @@ def prior_geometry_results(disc):
     if not recs:
         return out
     sha = _sha_file(odb)
+    names_needed = bool(m9_reservation_check(kit).get("evidence_missing"))
     for f in reversed(recs):
         try:
             r = json.loads(f.read_text())
@@ -3142,6 +3136,8 @@ def prior_geometry_results(disc):
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
         # nor one without the pad map this kit needs (R25 B6)
         pads_ok = die_pad_rule(kit) is None or "own_net_excluded" in (ss.get("die_pads") or {})
+        # nor, for a kit whose keepouts are judged from the database (no floorplan log), one without tap port names (TAP-PORTS 12-16)
+        pads_ok = pads_ok and (not names_needed or all(isinstance((ss.get("die_pads") or {}).get(k), list) for k in ("tap_terms", "tap_unpadded_terms")))
         if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
