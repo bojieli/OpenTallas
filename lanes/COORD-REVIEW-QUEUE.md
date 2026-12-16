@@ -183269,3 +183269,23 @@ FAILED [AUTOPILOT 786e5396c7ca] 2026-12-16 10:29:54 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-16 10:59 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-2798871-1797430248 on loved-redfish: rc=21 after 17337 s, ended 18:59:43 env=wave+0, log /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/launch.log, cmd: --mem 128 --threads 8 --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1 --hosts epyc7 -- bash /srv/opentallas- | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=dsdv_slice_c1x_C__t1 rule=FINAL_OVERFLOW overflow=10881 hot=(344,172)-(387,215)um share=14% cong_class=OVER-MACRO fix=m9-grant; final global route overflow 10881 >= 1000: no repair or detailed route (-allow_congestion does not
 - 2026-12-16 11:00 PST FLEET epyc8 disk 11:00 PST: 99% used, 88 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 11:00 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- **t1 M9 RESULT (18:59 UTC). The M8 cap was holding t1 back, but t1 still fails the gate.** The watchdog
+  stopped the run: `OT_GRT_STOP grt_overflow: stage rc 143 -> 21`, `OT_GRT_OVERFLOW_ABORT rule=FINAL_OVERFLOW
+  overflow=10881 … cong_class=OVER-MACRO fix=m9-grant`, ot-run exit 21. No repair and no detailed route.
+  All metrics EXTRACTED from files this run wrote (mtime after the 14:10:48 UTC start):
+  - **GRT-0096 final table after iteration 10/10: Total Congestion 10,881** (Max H 23 / Max V 14).
+  - Final `congestion.rpt`: **5,648 H / 580 V markers, under the cap**, sums H 10,069 + V 812 = **10,881**.
+    This equals the table total, so it is exact. The abort line's 10,881 is the same number.
+  - Iteration-10 report: **12,512** (H 11,534 / V 978), uncapped. Single 10-iteration round, no NDR restart.
+  - **Matched comparison with the M8 run (both iteration 10 of a single round):** M8 **>= 42,908**
+    (H >= 24,725 / V >= 18,183, both directions at the 10,000-marker cap, so a lower bound) against M9
+    **12,512 exact**. **M9 cut overflow by at least 70.8%.** That is a lower bound on the improvement, because
+    M8's number is itself a lower bound.
+  - **By direction:** V fell from >= 18,183 to 978 (at least **94.6%**), as expected since M9 is a **vertical**
+    layer. H fell from >= 24,725 to 11,534 (at least 53%) and is now the whole residual problem: final H
+    10,069 against V 812.
+  - **What it means:** routing at the owner's M9 default gives at least a ~3.4x reduction, so the M8 kit was
+    leaving real capacity unused. **It does not make t1 routable:** 10,881 is still ~11x over the 1,000 gate,
+    and the placement fails AUTO-GEOM on 13 rules (below). This is routing on a failing placement. It
+    settles the M8-vs-M9 question and nothing more.
+- 2026-12-16 11:00 PST SMELL [SMELL-WATCH -> S81-DSDV-XSTREET; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mus_C__t1 5_1_grt [GRT] epyc8: overflow 25892 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 87 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
