@@ -30,14 +30,19 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
     pad relays on one site); any other displaced point never lands on a site already used by a staying or displaced point.  REACH: after the shift every hop
     that touches a displaced point -- a collector relay to its driver (q == d) and to the relays it drives, a raw-branch stage to its
     neighbours in the same list, a station register to its neighbours and the first / last register to the station's from_um /
-    to_um -- must be <= --max-hop-um (default 405, the collector reach rule; Manhattan); otherwise refused.  A displaced point whose
+    to_um -- must be <= --max-hop-um (default 405, the collector reach rule; Manhattan); otherwise refused.  The collector tree
+    itself is judged by collector_reach.type_findings (the G0 / bind rule: every active edge incl. relays driven by rst_root_n
+    against collector_tree.root, and every collector_local_sources / collector_children pin hop) on the type before and after
+    the move: any finding that is new, or whose hop grew, refuses.  A displaced rider must also stay out of clock.keepouts_um.  A displaced point whose
     hops are not modelled here (relay_sites, a raw-branch end stage, a reset consumer site that does not mirror a displaced relay)
     may only shift by up to --max-unmodeled-shift-um (default 0: refused unless the caller states the bound, which is receipted).  No legal spot inside the outline also refuses.  Every displaced point (path, from, to, k) is in
     the receipt.  Without --displace-riders the tool behaves exactly as before.
   * --stable-tap-names (KV-PV2NE 12-16, COORD: tap names are type clock ports the die tree binds to; a 178-name renumber of a
     density type is an interface change): instead of letting density / added-tap enumeration re-derive the names, the type's
     PRE-move tap_grid (names, order, sites; added taps folded in) is frozen as clock.tap_mode "explicit" (clock.taps non-core
-    rows, taps.explicit_tap_sites: frozen density coordinates, same CTS recipe).  A frozen tap that a moved core's new footprint
+    rows, taps.explicit_tap_sites).  tap_mode explicit alone would change the kit's CTS recipe (gen_phys._density: no
+    OT_TAP_REASSIGN_UM / post-GRT tap balance / density budget rows, tap cap 1500 -> 3000), so a frozen density type also gets
+    clock.tap_recipe "density" and an explicit clock.tap_max_sinks (the cap it had), exactly as tap_cohort_assign.py freezes.  A frozen tap that a moved core's new footprint
     covers (+ schema.type_tap_clear) keeps its NAME and is shifted by k x the --displace-riders offset to the nearest site that passes
     the explicit_tap_sites tests (outline, placement boxes incl. track_offset, keepouts, spacing to every other tap and core tap;
     refused without that offset or with no legal site).  explicit_tap_sites must accept the frozen table.  Refused for a type whose
@@ -177,6 +182,20 @@ def displaced_hops(rec, moved_paths):
     return out
 
 
+def collector_findings_new(t_before, rec_after, tn):
+    """collector_reach.type_findings (the G0 / bind rule) on the type before and after: findings that are new, or whose hop grew"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import collector_reach as CRCH
+    before = {(f["kind"], f["sid"], f["dst"]): f["hop_um"] for f in CRCH.type_findings(tn, t_before)}
+    out = []
+    for f in CRCH.type_findings(tn, rec_after):
+        old = before.get((f["kind"], f["sid"], f["dst"]))
+        if old is None or f["hop_um"] > old + 1e-6:
+            out.append(dict(f, why="new" if old is None else f"was {old} um"))
+    return out
+
+
 def unmodeled(rec, path):
     """True when displaced_hops has no hop model for this displaced point (its reach cannot be judged here)"""
     if path.startswith("relay_sites."):
@@ -301,6 +320,14 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405
                 if shift > max_unmodeled + 1e-6:
                     rep["refusals"].append(f"REACH: {d['path']} has no hop model here and shifts {shift:.3f} um "
                                            f"(> --max-unmodeled-shift-um {max_unmodeled})")
+        kos = [tuple(map(float, k)) for k in ((rec.get("clock") or {}).get("keepouts_um") or []) if isinstance(k, list) and len(k) == 4]
+        for d in rep["riders_displaced"]:
+            if any(inside(d["to"], k) for k in kos):
+                rep["refusals"].append(f"{d['path']} lands in clock.keepouts_um at {d['to']}")
+        cr = collector_findings_new(t, rec, tn)
+        rep["collector_reach_new"] = cr
+        for f in cr:
+            rep["refusals"].append(f"REACH: collector_reach {f['kind']} {f['src']} -> {f['dst']} {f['hop_um']} um ({f.get('why')})")
         hops = displaced_hops(rec, moved_paths)
         rep["displaced_hops_max_um"] = round(max((h for _a, _b, h in hops), default=0.0), 3)
         for a, b, h in hops:
@@ -408,9 +435,14 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
             final_xy[n] = (x, y)
         rows.append({"name": n, "xy": [round(x, 4), round(y, 4)]})
     ck = t.setdefault("clock", {})
+    was_density = ck.get("tap_mode") == "density" or ck.get("tap_recipe") == "density"
     ck["taps"] = [p for p in ck.get("taps", []) if p.get("kind") == "core"] + rows
     ck["tap_mode"] = "explicit"
     ck.pop("added_taps", None)
+    if was_density:
+        # gen_phys._density / _tap_cap: keep the density KIT recipe and the cap the type had (as tap_cohort_assign.py:565-568)
+        ck["tap_recipe"] = "density"
+        ck["tap_max_sinks"] = int(ck.get("tap_max_sinks") or 1500)
     if validate:
         import taps as TP
         TP.explicit_tap_sites(S.Plan(new, plan_path), tn)        # ValueError when the frozen table is not legal

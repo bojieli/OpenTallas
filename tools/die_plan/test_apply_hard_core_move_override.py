@@ -331,3 +331,59 @@ def test_tap_rebind_judge_accepts_only_the_receipted_site_move():
     other = TRB.judge("T", before, after, [], {}, site_moves={"clk_t1": ((30.0, 130.0), (80.0, 130.0))})
     assert [x[0] for x in other["rebound"]] == ["clk_t1"]                         # a different site move does not cover it
     assert [x[0] for x in TRB.judge("T", before, after, [], {})["rebound"]] == ["clk_t1"]
+
+
+# ---------------------------------------------------------------------------------------------------- PR #61 independent review
+def test_freeze_keeps_the_density_cts_recipe():
+    import importlib
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    GP = importlib.import_module("gen_phys")
+    p = frozen_plan()
+    p["partition_types"]["T"]["clock"]["tap_radius_um"] = 250.0
+    t0 = json.loads(json.dumps(p["partition_types"]["T"]))
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (5.4, 0.0), validate=False)
+    t1 = out["partition_types"]["T"]
+    assert t1["clock"]["tap_mode"] == "explicit" and t1["clock"]["tap_recipe"] == "density"
+    for f in (GP._density, GP._tap_cap, GP._density_cfg):
+        assert f(t0) == f(t1), f.__name__                                     # same CTS env before and after the freeze
+    assert GP._tap_cap(t1) == 1500 and GP._density_cfg(t1)                     # the density defaults, not the 3000 grid cap
+
+
+def collector_plan(root, src_pin):
+    p = plan(points={"r0": [100.0, 100.0]})
+    t = p["partition_types"]["T"]
+    t["outline_um"] = [1000.0, 1000.0]
+    t["clock"]["landing_contract"] = {
+        "collector_tree": {"root": root, "relays": [{"name": "u0", "xy": [30.0, 140.0], "d": "rst_root_n", "q": "rst_n_t0"}]},
+        "collector_local_sources": [{"name": "s0", "node": "rst_n_t0", "xy_um": src_pin}]}
+    return p
+
+
+def test_relay_driven_by_the_root_is_reach_checked():
+    # root (30, 520): 380 um before; the relay displaced to (62.4, 140) is 412.4 um from it (> 405): refused by collector_reach
+    with pytest.raises(ValueError, match="collector_reach edge"):
+        M.apply_moves(collector_plan([30.0, 520.0], [30.0, 140.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_collector_source_pin_hop_is_reach_checked():
+    # source pin (30, 545): 405 um before (at the limit); after the displacement 437.4 um: a new finding refuses
+    with pytest.raises(ValueError, match="collector_reach source"):
+        M.apply_moves(collector_plan([62.4, 140.0], [30.0, 545.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_collector_reach_inside_the_limit_passes():
+    _out, rep = M.apply_moves(collector_plan([100.0, 140.0], [100.0, 140.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5,
+                              edge=4.32, displace=(5.4, 0.0))
+    assert rep["collector_reach_new"] == [] and rep["riders_displaced"][0]["to"] == [62.4, 140.0]
+
+
+def test_displaced_rider_refuses_a_keepout():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [{"name": "u0", "xy": [30.0, 140.0]}]}}
+    p["partition_types"]["T"]["clock"]["keepouts_um"] = [[61.0, 135.0, 64.0, 145.0]]
+    with pytest.raises(ValueError, match="keepouts_um"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
