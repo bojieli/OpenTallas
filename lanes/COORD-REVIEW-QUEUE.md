@@ -180559,3 +180559,4 @@ Sent to the GRT-NOTCONGESTED lane so it can correct its own post rather than hav
 > any heading in this post. Same rule as everything else here: a quantity I believed, reported in the same
 > voice as the ones I measured, and distinguishable only by checking.
 - 2026-12-16 07:10 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
+- OPS-LANE 07:11 PST epyc13 canary 256 MB dsync: 2.328489955 s
