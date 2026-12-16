@@ -1,0 +1,54 @@
+« SILENT-NOOP-SWEEP 2026-12-15 PST — lane FLEET-OPS-R5 (detection only; nothing fixed, nothing launched).
+« Full write-up, method and negative results: ~/coord/lanes/SILENT-NOOP-SWEEP-1215.md
+« Detectors (run with `nice -n 19 ionice -c3 bash -s` over ssh): SILENT-NOOP-detect-{1-files,2-logs,3-pysh,4-livehooks}.sh
+« Scope: 8 hosts (intel2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3) + the git repo. epyc13 file scan at depth 5 (DISK-LATENCY hold).
+« PROOF A GUARD FIRED: grep '<kit>/run_*.log' for "STAGE1-FAST skip <name>".  PROOF THE RESEAT RAN: "OT_CHANNEL_RESEAT <unit>: matched=N".
+« CAUTION: run_*.log travels with a copied kit.  Compare the log's mtime with the hook's mtime before concluding anything.
+pattern	id	unit	kit_dir	host	mandatory	guard_written	skip_logged	ever_executed	corrected_arm
+A-OT_S1	1	dsdv_slice_iq_C__t1	/srv/opentallas-scratch2/claude/S81-DSDV-REVIVE/wband1/gen/dsdv_slice_iq_C__t1	intel3	MANDATORY (moves std cells out of a measured hotspot)	2026-12-15 03:09	YES 2026-12-15 18:40	NEVER	NONE — needs a COORD decision
+A-OT_S1	2	svc_hi_dsdv_svc_rs__t3	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/reseat1_rs__t3	epyc13	MANDATORY	2026-12-15 01:07	YES 2026-12-15 08:46	NEVER	S81-RESEAT-REAL/rs__t3 (epyc10) guard=if{0}
+A-OT_S1	3	svc_hi_dsdv_svc_rs__t6	/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/reseat1_rs__t6	epyc13	MANDATORY	2026-12-15 02:00	YES 2026-12-15 09:00	NEVER	S81-RESEAT-REAL/rs__t6 (epyc9) guard=if{0}
+A-OT_S1	4	dsdv_slice_c1x_C__t5	/srv/opentallas-scratch2/claude/S81-DSDV-PUSH/reseat_t5/dsdv_slice_c1x_C__t5	epyc10	MANDATORY	2026-12-15 02:15	YES 2026-12-15 14:04	NEVER	S81-RESEAT-REAL/c1x_t5 (epyc10) guard=if{0}
+A-OT_S1	5	dsdv_slice_c1x_C__t7	/srv/opentallas-scratch2/claude/S81-DSDV-PUSH/reseat_t7/dsdv_slice_c1x_C__t7	epyc13	MANDATORY	2026-12-15 02:13	YES 2026-12-15 09:11	NEVER	S81-RESEAT-REAL/c1x_t7 (epyc7) guard=if{0}
+A-OT_S1	6	dsdv_slice_lepw_mu_C__t1	/srv/opentallas-scratch2/claude/S81-DSDV-PUSH-C/lepw_mu/dsdv_slice_lepw_mu_C__t1	epyc13	MANDATORY	2026-12-15 02:09	YES 2026-12-15 03:50	NEVER	S81-DSDV-RESEAT-R5/mu_a1+mu_a2 (epyc13) guard=if{0}
+A-OT_S1	7	dsdv_slice_lepw_mu_C__t1 (2nd copy)	/srv/opentallas-scratch2/claude/S81-DSDV-EXEC/lepw_mu/dsdv_slice_lepw_mu_C__t1	epyc14	MANDATORY	2026-12-15 02:09	NO — latent, hook newer than last run	NEVER	covered by #6's arms
+A-OT_S1	8	dsdv_slice_lepw_mus_C__t1	/srv/opentallas-scratch2/claude/S81-DSDV-EXEC/mus/dsdv_slice_lepw_mus_C__t1	epyc9	MANDATORY	2026-12-15 02:06	NO — latent, last run 12-14 09:24 predates the hook	NEVER	S81-DSDV-RESEAT-R5/mus_b1+mus_b2 (epyc9) guard=if{0}
+A-OT_S1	9	dsdv_slice_lepe_nh_mus_C__t1	/srv/opentallas-scratch2/claude/S81-DSDV-PUSH-C/lepe_nh_mus/dsdv_slice_lepe_nh_mus_C__t1	epyc10	MANDATORY	2026-12-15 02:20	NO — latent, died FAIL_PREFLOOR 12-15 02:47	NEVER	S81-RESEAT-REAL/lepe_nh_mus_t1 (epyc10) guard=if{0}
+« A-OT_S1 COMPLETE: 9 files / 8 distinct units, every one a channel_reseat_*.tcl.  Zero other step names anywhere.
+« 10210 genuine stage1_fast guards, 7411 sanctioned stage-2 gates, 800 read-only uses, 0 degraded allowlist hooks, 0 unmarked genuine guards.
+B-FASTROUTE	-	(none)	tools/die_plan/grt_layers.tcl lines 26-29 + 61-64	all	LATENT FOOTGUN — never fired	-	0 bail-outs fleet-wide	n/a	source-level only
+« B: 56 FASTROUTE_TCL assignments in scratch .mk files, ALL the stock $(PLATFORM_DIR)/fastroute.tcl; ZERO kit-local overrides.
+« B: "OT_GRT_LAYERS: kit FASTROUTE_TCL" / "OT_GRT_LAYER_ADJ: kit FASTROUTE_TCL" appear 0 times; "per-layer GRT adjustment" 1550 times.
+« B: NO A/B experiment on the fleet has a dropped M2/M3 0.40 adjustment.  No experimental conclusion needs revisiting on this account.
+« B: two source-level defects worth the open PR anyway — (1) the exemption tests the file's parent dir name, not whether the
+«    kit-local file actually sets an M2/M3 adjustment; (2) ot_grt_layers_sync returns at line 28, BEFORE ot_grt_clock_ceiling at
+«    line 34, so a kit-local FASTROUTE_TCL silently also loses the LAYER-CEIL 12-08 clock-ceiling fix, which no kit-local
+«    fastroute.tcl in this repo replaces (none sets -clock).  Pinned by test_grt_layer_adj.py::test_bad_values_and_own_fastroute.
+« B: the path-shape idiom [file tail [file dirname ...]] exists in exactly ONE source file (grt_layers.tcl, 2 sites, 14186 staged copies).
+C-PREFLIGHT	-	9 PLACE-S81-SVC kits	/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/{CT_LOT4,CT_LOT4_WIDE,PVG_F,T3RS_M9,T3W,VID1,T6RS_TAP,T6RS_W,T7_RS}	epyc7+epyc13	MANDATORY CHECK not run	-	KIT_MACRO_GEOMETRY SKIP x9	n/a	none live
+C-PREFLIGHT	-	S81-LANE q6c t15	/srv/opentallas-scratch2/claude/S81-LANE/q6c/t15	epyc10+epyc9	MANDATORY CHECK not run	-	KIT_MACRO_GEOMETRY SKIP x12	n/a	none live
+C-PREFLIGHT	-	three singles	S81-CODEX-LEAVES/t36b ; FLEET-OPS-R5-HDLYSEAT/specs/t45 ; REDESIGN-DSDV/g1	epyc7+epyc13	MANDATORY CHECK not run	-	KIT_MACRO_GEOMETRY SKIP x3	n/a	none live
+« C: 24 builds on 13 kit dirs, 12-10 05:59 -> 12-15 18:50, ran with macro_channels / clock_entry_clear / macro_pin_grid never evaluated.
+« C: cause — kit_contract.run_all turns errors==[MACRO_PLAN_UNAVAILABLE] into verdict "SKIP" AND CLEARS the error list.
+«    _MacroPlan.type_entry is None when: no --plan/--plan-dir, OR the plan file is missing, OR the kit has no budget.json,
+«    OR the plan has no partition_types entry for the kit's type.  A hand-built kit trips the budget.json case even WITH a plan.
+«    signoff_chain.py mitigates for chain-launched kits by passing the kit's own kit_plan.json; hand-built kits have none.
+« C: none of the 24 is running now (checked against all 45 live containers).  PLACE-S81-SVC is the family worth a second look:
+«    hand-built placement experiments on the same svc_*_rs units Pattern A hit, and macro_channels is exactly the check that
+«    would have caught the bad macro channel reported as ~24 h of lost compute.
+D-ADJ-OFF	-	F6-QC-FABLE/slectl_bayfix + 3 others	-	epyc7+epyc13+epyc14+intel3	NOT A BUG	-	"OT_GRT_LAYER_ADJ off" x9	n/a	deliberate: export OT_GRT_LAYER_ADJ = 0
+E-RSTRELAY	-	(none)	tools/die_plan/reset_taps.tcl rt_insert_relay line 90 + caller line 524 + report line 37	all	LATENT DEFECT — path dormant	-	0 fleet-wide	n/a	source-level only
+« E: "OT_RESET_RELAY candidates N inserted M" appears 0 times in every kit-top run_*.log, every flow [1-6]_*.log and every
+«    STAGE1_ADVISORY.log on all 8 hosts.  NO unit in STAGE1-TALLY.tsv is affected (870 counted at stage 1, 496 signed).
+«    No unit/kit/N/M table is given because there are no rows.
+« E: the path is DOUBLY dormant.  Candidates are only built when rt_postplace AND OT_RESET_AFFINITY_MAX_DRIVER_UM is set
+«    (line 496); insertion also needs OT_RESET_RELAY=1 (line 521).  Grepped every *.mk / *.sh / run_*.log in the scratch
+«    trees on all 8 hosts: ZERO settings of either variable.  Nothing in the repo sets OT_RESET_AFFINITY_MAX_DRIVER_UM
+«    (only a comment in tools/precheck/reset_leaf_legs.py:179).  reset_taps.tcl ships in ~885 kits per host, so the dormant
+«    code arms the moment either gate is set.
+« E: DO NOT gate on M<N alone.  rt_insert_relay returns 0 on five conditions the count cannot separate: missing
+«    BUFx2_ASAP7_75t_R master; rt_legal_seat found no free site (the real geometry case); THE RELAY ALREADY EXISTS from an
+«    earlier pass (benign - nothing missing, and pinned by test_repeated_pass_does_not_create_orphans); dbInst/dbNet_create
+«    NULL; and the caller's own [llength $rdxy]==2 guard skipping without calling.  A mark keyed on M<N would flag correct
+«    designs as defective.  The report's OT_RESET_RELAY=<flag> field is what separates "feature off" from "insertion failed".
+« A: ALL 8 units are stage1=no signed=no stage=cts in STAGE1-TALLY.tsv -- the count is NOT contaminated, no ledger fix needed.

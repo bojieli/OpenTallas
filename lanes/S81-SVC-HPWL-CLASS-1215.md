@@ -1,0 +1,560 @@
+# S81 svc_lo PLACE-HPWL class — root cause, scope, remedy (FLEET-OPS-R5, 12-15)
+
+Lane answer to the COORD question "why does timing-driven resize inflate HPWL on svc_lo".
+
+## 0. Headline
+
+**The premise is wrong: `resize.tcl` never runs.** On every member of this class the 3_4 step dies on
+**line 5 of `resize.tcl`, which is the `PRE_RESIZE_TCL` hook** (`gp_noconverge_gate.tcl`), after 27-33 s,
+**before `repair_design` is reached**. The PLACE-HPWL gate measures the database as stage 3_4 *starts*,
+i.e. the global-placement result; the error text reads `Error: resize.tcl, 5 ...` only because the hook is
+sourced from that file. All of the HPWL growth happens inside **stage 3_3 global placement**.
+
+`svc_lo_dsdv_svc_rs_w__t1`, epyc10 `w_t1_cp2`, 12-15 06:49 rc 2 — the whole 3_4 log is 3,384 bytes:
+
+```
+source /work/gp_noconverge_gate.tcl
+PLACE-NOCONVERGE gate OK: no GPL-1010: placement converged before the Nesterov iteration cap
+PLACE-HPWL: global placement left at HPWL 8.1127e+07 um = 1.57 x its converged minimum (limit 1.3; ...)
+Error: resize.tcl, 5 PLACE-HPWL: ...
+Elapsed time: 0:33.31 min:sec.
+```
+
+Nothing about resize sizing, buffering or displacement is involved. No displacement cap is called for.
+
+## 1. Root cause
+
+`svc_lo_dsdv_svc_rs_*` runs **routability-driven global placement at a movable utilisation where the
+routability loop cannot reach its congestion target**. The run then spreads logic through the fragmented
+whitespace between FIRM macros in order to meet the `-overflow 0.2` target.
+
+`w__t1` (3_3_place_gp.log, 12,183 s of global placement):
+
+| fact | value |
+|---|---|
+| `OT_GPL_SPARSE movable util` | **6.608 % (threshold 5.000 %): GPL modes unchanged** |
+| GPL-0019 utilisation | 8.205 % |
+| GPL-0017 fixed instance area | 3,281,202 um2 |
+| GPL-0018 movable instance area | 93,135 um2 (fixed/movable **35.2 : 1**) |
+| routability iterations | 25 |
+| GPL-0089 | `Routability finished. Reverting to minimal observed routing congestion, could not reach target.` |
+| GPL-1012 | `Total routability artificial inflation: 73273.35 (+78.67 %)` |
+| GPL-0100 non-virtual timing repairs | **0** (only `iteration 1/2, virtual: true`) |
+
+Growth decomposition (comparing like overflow points):
+
+* 5.219e7 um at iter 650 / overflow 0.2966 -> 6.343e7 at iter 3130 / overflow 0.2945 — **+21.5 %**,
+  accumulated across 25 revert-and-inflate cycles;
+* 6.343e7 -> 8.113e7 in the last 52 iterations, overflow 0.2945 -> 0.1982 — **+27.9 %**, the final
+  density phase pushing cells out of the bins the FIRM macros fill.
+
+This failure mode is already written down in the repository, in the `OT_GPL_GUARD` comment block of
+`tools/die_plan/face_flops.tcl` (KV-101/PC 11-13):
+
+> "Between 2 and 5 % routability mode does not end in GPL-0305; **it fails silently**: the routability loop
+> cannot reach its target (GPL-0089, reverts to the minimum-congestion snapshot), the Nesterov run then
+> spreads the cells ... The congestion it chases there is FIRM pin-face ring strips and macro pin access,
+> which inflating 2-5 % of movable area cannot relieve."
+
+The threshold that protects against it is **5 %**. `svc_lo` sits at **6.6-7.4 %** — just above it.
+
+### Why the svc_hi sibling fails differently
+
+The two families straddle the threshold. That single number is the whole difference.
+
+| family | movable util (Tcl measure) | SPARSE verdict | PLACE-HPWL failures |
+|---|---|---|---|
+| `svc_lo_dsdv_svc_rs__*` | 6.6 - 7.4 % | **GPL modes unchanged** (routability ON) | 1.30 - 11.5 x on t1, t3, t5, t6, t7, w__t1 |
+| `svc_hi_dsdv_svc_*` | 1.7 - 4.1 % | routability-driven GPL **off**, timing-driven kept | **0 of 25** judgeable runs over 1.3 |
+
+So the lopsided fixed/movable ratio is necessary but not sufficient: `svc_hi` is just as lopsided
+(18-50 : 1) and never hits this class, because it falls into the sparse branch. The DPL diamond-search
+hang on `svc_hi_dsdv_svc_rs__t1` is a different defect.
+
+### A second entry path: the S81 leaves
+
+`ot_s81sl_leaf__*` sits at 0.4-1.4 % movable util — far *below* the threshold — but
+`gen_phys.gpl_sparse_util_cfg` exports `OT_GPL_SPARSE_UTIL = 0` for `ot_s81sl_leaf__*` /
+`ot_s81sl_kv_leaf__*` (S81-ROWS-R2/LEAF, 12-02), which turns the rule **off** and keeps routability-driven
+GPL on at any utilisation. Their logs print
+`OT_GPL_SPARSE movable util 1.018 % (rule off: routability-driven GPL stays on)` and they produce the
+worst ratios on the fleet (1.77 - 9.35 x). The 12-02 decision re-created, for the leaves, the failure the
+11-13 threshold change was made to prevent.
+
+### A third mechanism, once routability is off
+
+With routability off but **timing-driven kept**, GPL's second, non-virtual timing pass fires at overflow
+0.20 and explodes the result. `svc_lo_dsdv_svc_rs__t6`, kit `lo_rs__t6` (`OT_GPL_SPARSE_UTIL = 0.08`,
+routability off, 0 routability iterations): HPWL is flat and excellent to iteration 420
+(6.106e7 um at overflow 0.2119 = **1.06 x**), then 9.53e7 -> 1.69e8 -> **1.93e8 (3.36 x)** in 23 iterations.
+The mitigation designed for this (SPARSE EXIT, `OT_GPL_SPARSE_OVERFLOW = 0.25`, which moves the pass to
+overflow 0.30 and lets Nesterov settle it) is scoped in `gen_phys.gpl_sparse_overflow` to
+`tn.startswith("ot_s81sl_leaf")` only (FLOW-NOADV-R3, 11-20), so **no svc_lo kit ever receives it** —
+confirmed: `lo_rs__t6/gen/*/config.mk` carries `OT_GPL_SPARSE_UTIL = 0.08` and no
+`OT_GPL_SPARSE_OVERFLOW` line.
+
+Net: today there is no safe GPL configuration for `svc_lo` out of the box. Routability on -> mechanism 1;
+routability off -> mechanism 3.
+
+## 2. Is 1.3 the right gate for this family?
+
+**Both answers apply, to different members — and "the family needs a looser ratio" is not the fix.**
+
+* The **marginal band is a measurement defect, not physics.** `hpwl_segments` in
+  `tools/autopilot/gp_noconverge.py` latches its converged-row filter: once any row reaches overflow
+  <= 0.30, every later row counts for the rest of the log. A routability-driven run prints a table row at
+  overflow 0.59-0.74 at every revert (GPL-0087), 9-36 times per run, and the latch let those
+  overlapping-snapshot rows become the "converged minimum". Corrected readings:
+
+  | unit | kit | gate today | true | denominator the gate used |
+  |---|---|---|---|---|
+  | t3 | `dens_lot3c` | 1.308 STOP | **1.145** | revert row, overflow 0.6-0.7 |
+  | t5 | `dens_lot5` | 1.303 STOP | **1.291** | revert row |
+  | t5 | `dens_lot5_v2` | 1.325 STOP | **1.210** | iter 1510, **overflow 0.6948** |
+  | t7 | `dens_lot7`, `dens_gpl_lo7` | 1.325 STOP | **1.161** | revert row |
+  | w__t1 | `w_t1_cp2` | 1.570 STOP | 1.554 | iter 2890, **overflow 0.7365** |
+
+  Four kits were stopped on the measurement alone. Their real growth is inside the existing 1.3 limit.
+
+* **Raising the ratio is not the remedy for the rest.** 1.5 does not clear w__t1 (1.554), and t1 (5.5-11.5),
+  t6 (3.36), t7 `rowt7_cp` (10.5-13.0) and the leaves (1.9-9.4) are far beyond any defensible ratio. These
+  are real divergences and need the GPL configuration change, which takes them to ~1.0.
+
+* **The live t5 1.5-ratio arm has now answered the question, and the answer is no.** `hpwl15_lot5`
+  (epyc13, relaunched 12-16 02:07 UTC) passed at `limit 1.5` with 1.325, and what happened next is the
+  point:
+
+  | step | result |
+  |---|---|
+  | 3_4 resize | ran 21 min, **`RSZ-0038` inserted 551,976 buffers in 129,247 nets** |
+  | movable area | 93,135 um2 at GPL -> **242,169 um2** at DPL (x2.6) |
+  | 3_5 DPL | `DPL-0009 Utilization: 75.3 %`, `DPL-0005 Diamond search max displacement: +/- 28000 sites horizontally, +/- 10914 rows vertically` (the whole core — the kit sets no limit), `DPL-1101 Legalizing using diamond search` |
+  | since | **no log output from 02:48:26 to 03:17:11 UTC (29 min and counting)** |
+
+  That is the **same DPL diamond-search hang as the `svc_hi_dsdv_svc_rs__t1` sibling**, reached by relaxing
+  the gate instead of fixing the placement. The two classes have one upstream cause: a stretched global
+  placement whose repair buffers every long net, after which no displacement bound makes the result
+  legalisable. The 11-16 `face_flops.tcl` note predicted the shape exactly — "the second timing-driven
+  repair_design (kept, overflow ~0.19) buffers every stretched net ... KV kv3_pc_v1: 393,127 buffers on
+  119,844 nets"; t5 is 551,976 on 129,247.
+
+  So **a looser ratio buys a worse failure further downstream, after 21 min of resize and an open-ended
+  DPL.** Separately, with the corrected reading the same run is **1.210**, which passes at 1.3 unchanged —
+  so the arm never needed 1.5 either. And **`PLACE_DENSITY = 0.30` in it is inert**: the kit's 12-15 04:03
+  global placement already ran at `-density 0.3`, and the relaunch resumed from `3_3_place_gp.odb` without
+  re-running 3_3 (`read_db .../3_3_place_gp.odb`; the 3_3 logs are untouched at 12-15 04:03).
+
+## 3. Blast radius
+
+Replayed every `3_3_place_gp{,.tmp}.log` under `/srv/opentallas-scratch*/claude` on epyc7, epyc9, epyc10,
+epyc13: **1,806 logs, 668 unique runs, 658 judgeable.**
+
+Runs over 1.3 (corrected reading), i.e. the real class:
+
+Every run over 1.3 with routability reverts, i.e. the real class (ratio = corrected reading):
+
+| ratio | unit | kit | die | util % | reverts | gated? |
+|---|---|---|---|---|---|---|
+| 13.23 / 12.24 | `svc_lo_dsdv_svc_rs__t7` | `rowt7_cp/work` | s81 | 8.71 | 33 | **no verdict** |
+| 11.66 | `dsdv_slice_lepe_mu_C__t1` | `S81-DSDV-REBUILD/lepe_mu_rvnh_stopped` | s81 | 5.58 | 27 | **no verdict** |
+| 10.31 / 9.84 | `svc_lo_dsdv_svc_rs__t1` | `dens_gpl9_lo1` (**live**, epyc10) | s81 | 9.07 | 28 | **no verdict** |
+| 8.07 | `kv3_pv_v2ne` | `KV-DENSITY-FAM/kv3_pv_v2ne_1214184440` | qwen_kvsys | 1.44 | 27 | **gate off on die** |
+| 7.36 | `ot_s81sl_leaf__t75` | `PLACE-S81-LEAF/t75-rxsf-east-1209` | s81 | 0.99 | 17 | fired |
+| 6.96 / 6.25 / 5.47 | `svc_lo_dsdv_svc_rs__t1` | `PLACE-S81-SVC/kits/VID1`, `VID2`, `dens_gpl9_lo1` | s81 | 9.07 | 28-36 | **no verdict** |
+| 3.40 | `ot_s81sl_leaf__t2` | `S81-WIDEN-BIND/chanJ` | s81 | 1.44 | 24 | fired |
+| 3.58 | `ot_s81sl_leaf__t28` | `kw43-wave .../FLEET-OPS-R5-HDLYSEAT/..._1215073415` | s81 | 0.72 | 30 | fired |
+| 3.36 | `svc_lo_dsdv_svc_rs__t6` | `S81-SVC-EXEC/lo_rs__t6` | s81 | 5.27 | **0** (mechanism 3) | fired |
+| 3.00 | `kv3_pv_v4n` | `KV-DENSITY-FAM/kv3_pv_v4n_1215002344` | qwen_kvsys | 1.35 | 12 | **gate off on die** |
+| 1.93 | `ot_s81sl_leaf__t44__clf4ea6d4b` | `S81-WIDEN-BIND/chanJ` | s81 | 0.74 | 15 | fired |
+| 1.87 | `kv3_pv_v1n` | `KV-DENSITY-FAM/kv3_pv_v1n_1214184356` | qwen_kvsys | 1.85 | 20 | **gate off on die** |
+| 1.78 | `ot_s81sl_leaf__t56` | `S81-WIDEN-BIND/chanJ` | s81 | 0.94 | 27 | fired |
+| 1.55 | `svc_lo_dsdv_svc_rs_w__t1` | `w_t1_cp2` | s81 | 8.21 | 25 | fired |
+| 1.34 | `svc_lo_dsdv_svc_rs__t3` | `dens_lot3` | s81 | 9.16 | 19 | fired |
+
+**Scope answer: the class is at least 15 units on two dies, not 3.**
+
+* `svc_lo_dsdv_svc_rs`: **t1, t3, t5, t6, t7 and w__t1 — six of the seven members seen on the fleet.**
+  5 of 15 judgeable svc_lo runs exceed 1.3 (33 %), by far the highest rate of any family.
+* `ot_s81sl_leaf`: **t2, t28, t44, t56, t75** (6 of 125 runs, 4.8 %) — same mechanism, reached through the
+  12-02 `OT_GPL_SPARSE_UTIL = 0` override.
+* `dsdv_slice_lepe_mu_C__t1` at 11.66 x, util 5.58 % — the same "just above 5 %" band as svc_lo.
+* **Not only S81: `kv3_pv_v1n` / `v4n` / `v2ne` on the qwen_kvsys die** (KV-DENSITY-FAM, 12-14/12-15) show
+  the same revert-driven shape at 1.87 / 3.00 / 8.07 x with 12-27 reverts. `gen_phys.gpl_hpwl_ratio`
+  returns 1.3 only for `die == "s81"`, so **the gate never runs on the KV die** and these were never
+  reported. Worth a KV lane of its own.
+* `svc_hi`: **0 of 25.** `col`, `hc`, `kq`: none.
+
+**Not part of this class** (listed so they are not swept in): `opentallas_ot_s81_su_*` at 24-42 % util,
+`hd_tile` at 4.5 %, `kv3_sys_SD_v1` — 1.30-1.61 x with **0 reverts and 1-2 non-virtual repairs**. That is
+a repair-driven shape, read identically before and after the gate fix, and needs its own diagnosis.
+
+**The gate is blind to the worst of the class.** Of the 15, **nine runs covering four units** carried no
+PLACE-HPWL verdict: `svc_lo t7 rowt7_cp` (13.2), `dsdv_slice_lepe_mu_C__t1` (11.7) and `svc_lo t1`
+(5.5-10.3) had no `OT_GPL_HPWL_RATIO` in their kit or never reached 3_4, and the three `kv3_pv_*` runs are
+on a die the gate is not enabled for. Everything the gate did report sits at 1.3-9.4; everything above 10
+it never saw.
+
+## 4. Remedy
+
+### 4a. Per-unit parameters (measured, not inferred)
+
+Two config.mk lines per kit. Both halves are needed: the first drops the routability loop
+(mechanism 1), the second drops the timing-driven pass that replaces it (mechanism 3).
+
+```
+export OT_GPL_SPARSE_UTIL = 0.08      # 6.6-7.4 % movable util falls into the sparse branch
+export GPL_TIMING_DRIVEN  = 0         # the non-virtual pass at overflow 0.20 is what explodes t6
+```
+
+Apply to: `svc_lo_dsdv_svc_rs__t1`, `__t3`, `__t5`, `__t6`, `__t7`, `svc_lo_dsdv_svc_rs_w__t1`
+(measured Tcl utilisations 7.215, 7.432, 6.945, 4.496, 6.945, 6.608 % — 0.08 covers all six).
+
+**Evidence — same unit, same floorplan, same `-density 0.5`, the two kits differ by exactly one config line,
+`export GPL_TIMING_DRIVEN = 0` (COORD probe, 12-13; `diff` of the two config.mk files shows that line and
+nothing else):**
+
+| kit | GPL modes | PLACE-HPWL | flow reached |
+|---|---|---|---|
+| `S81-SVC-EXEC/lo_rs__t6` | routability off, **timing-driven kept** | **3.360 x STOP** | stops at 3_4 |
+| `S81-SVC-EXEC/lo_rs__t6_td0` | routability off, **timing-driven off** | **1.011 x OK** | 3_5 DPL (HPWL delta -0.0 %), 4_1 CTS, **5_1 GRT (live on epyc7)** |
+
+`lo_rs__t6_td0`'s GPL call is plain wirelength:
+`global_placement -density 0.5 -pad_left 0 -pad_right 0 -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05 -overflow 0.2`.
+
+**Honest caveats.**
+1. **The probe proves only the second line.** `t6`'s measured utilisation is 4.496 %, already *below* the
+   default 5 % threshold, so both `lo_rs__t6` and `lo_rs__t6_td0` were in the sparse branch anyway and the
+   `OT_GPL_SPARSE_UTIL = 0.08` line in them was not load-bearing. The A/B isolates `GPL_TIMING_DRIVEN = 0`
+   and nothing else. For t1 / t3 / t5 / t7 / w__t1 at 6.6-7.4 % the 0.08 line is what *reaches* that branch,
+   and that half rests on the family comparison (svc_hi, 1.7-4.1 % util, sparse branch, 0 of 25 failures)
+   plus the 11-13 threshold history — **not on a direct svc_lo measurement.** Each of the five needs the
+   pair applied and measured; t1 and t7 are the 9.8-13.2 x members and may not land at 1.0.
+2. Dropping timing-driven GPL has a known price (FLOW-21 canary, 11-01, S81 `hd_turn_a`: sign-off TT setup
+   -3.8 -> -36.4 ps, FF hold endpoints 109 -> 220). Under the standing any-cost-closure rule this is the
+   right trade for a unit that cannot get past place at all, but it is a cost, not free.
+3. `lo_rs__t6_td0` is **in GRT, not routed**: 2D overflow 1,029,140 at iteration 9/10 and still falling.
+   This recipe unblocks placement; routing congestion on this family stays an open, separate problem.
+
+Alternative worth one lane, not yet measured: extend `gen_phys.gpl_sparse_overflow`'s S81 default
+(`OT_GPL_SPARSE_OVERFLOW = 0.25`) beyond `ot_s81sl_leaf*` to the svc_lo types. That is the mechanism built
+for exactly mechanism 3 — it keeps the timing-driven pass but moves it to overflow 0.30 with
+`-keep_resize_below_overflow 0.35` and a reweight list, so the timing benefit is retained. It would avoid
+caveat 2. No svc_lo kit has ever run it.
+
+### 4b. Gate fix — PR #19 (do NOT merge without independent verification)
+
+`https://github.com/bojieli/OpenTallas/pull/19`, branch
+`claude/place-hpwl-converged-row-filter-1215-pr`, **three commits** off `main`, mergeable, CI green.
+
+A table row counts toward the converged minimum only when **its own** overflow is `<= HPWL_CONV_OVERFLOW`.
+A non-virtual repair switches that test off (its buffers and settle are the netlist the run ends on); a
+later routability revert switches it back on. Per-group rows never count. A segment that has a converged row
+still ends on its own last row, so the filter moves only the denominator.
+
+**Fleet A/B with the final module, epyc7 / epyc9 / epyc10, 555 judgeable runs:**
+
+```
+both PASS 527   both STOP 26   STOP -> PASS 2   PASS -> STOP 0
+runs where the new reading reads HIGHER than the latch: 0
+```
+
+An earlier pass over all four hosts (**658 judgeable**) gave `626 / 28 / 4 / 0`; the other two flips are t5
+`dens_lot5*` and t7 `dens_lot7` on epyc13, which did not finish the final pass. Those kits have 0 non-virtual
+repairs and no group rows, so the second review round cannot have changed them.
+
+**Two code-review rounds (high), four real defects, all fixed with tests:**
+
+| round | defect | would have shipped as |
+|---|---|---|
+| 1 | the per-row filter moved each non-final segment's **numerator** too | a 2.4 x pre-repair blow-up reading 1.0 and passing |
+| 1 | the "can only turn STOP into PASS" claim was therefore false | a kit the latch passed, newly stopped |
+| 1 | the monotonicity test was vacuous (one kept row per segment) | a false guarantee |
+| 2 | the repair switched the test off for the rest of the log | a no-op on the **18 of 356** logs that repair before reverting |
+| 2 | per-group rows were read as the run's overflow | an unconverged row as the minimum on **16 of 356** logs |
+
+Both rounds' findings were reproduced on real logs before fixing, and the monotonicity sweep now runs on the
+shape the flow actually produces (every log ends on a row; the exit is drawn from the measured 0.974-1.013 x
+final-row range, from 1,244 real gated runs).
+
+**Operational note from the review, for COORD:** `gen_phys.install_gp_noconverge_gate` copies
+`gp_noconverge.py` into each kit directory, so already-generated kits keep the 11-19 latch until they are
+**regenerated**. Relaunching the four marginal kits is not enough — they need fresh kits.
+
+## 4c. rs__t3 congestion: density or macro/channel? (COORD question, after the PR #16 reclassification)
+
+**Macro/layer, not density.** Specifically **V-STARVED**: the kit has no vertical routing headroom. The
+density recipe cannot touch it, and the live `dens_lot3d` run is the proof.
+
+### The density ladder is a controlled experiment, and it says "not density"
+
+Three kits, same unit, same floorplan, PLACE_DENSITY 0.35 / 0.30 / 0.27:
+
+| kit | PLACE_DENSITY | GPL-0019 util | first routability congestion | overflowed tiles | last congestion | GPL-1012 inflation | routability target |
+|---|---|---|---|---|---|---|---|
+| `dens_lot3` | 0.35 | 9.163 % | 1.7066 | 977,932 (7.05 %) | 1.2939 | +59.67 % | GPL-0089 not reached |
+| `dens_lot3c` | 0.30 | 9.163 % | 1.6619 | 972,931 (7.02 %) | 1.4163 | +52.26 % | GPL-0089 not reached |
+| `dens_lot3d` | 0.27 | 9.163 % | 1.6825 | 976,626 (7.04 %) | 1.4030 | +37.95 % | GPL-0089 not reached |
+
+A 23 % cut in target density moved the congestion by **1.4 %** (1.7066 -> 1.6825) and the overflowed-tile
+count by **0.01 points** (7.05 % -> 7.04 %). Movable utilisation is **identical at 9.163 %** in all three,
+because `PLACE_DENSITY` changes only the density target and the filler GPL injects, never the geometry. The
+final congestion is in fact *worse* at 0.27 (1.4030) than at 0.35 (1.2939). All three end GPL-0089
+"could not reach target" after inflating movable area by +38 % to +60 %.
+
+So the density recipe does nothing to the quantity it was adopted to fix — independently of whether the
+`pvso_entry__t2` arms that justified it were classified right. 0.27 is not even the classifier's
+LOCAL-DENSITY recipe, which is `PLACE_DENSITY 0.35` + `OT_GPL_SPARSE_UTIL 0`.
+
+### The mechanical cause: 3 vertical layers in a block that is twice as tall as it is wide
+
+```
+dens_lot3d/gen/svc_lo_dsdv_svc_rs__t3/config.mk:
+  export MIN_ROUTING_LAYER = M2
+  export MAX_ROUTING_LAYER = M8        <-- M9 not granted
+```
+
+asap7 directions (failfast_rules.py:691): **M2/M4/M6/M8 horizontal, M3/M5/M7/M9 vertical.** On M2-M8 the
+kit has **4 horizontal layers and only 3 vertical**, in a die of **1512 x 2980.8 um** — an aspect ratio of
+**1 : 1.97**, so the long routing spans are the vertical ones. Fewest layers on the axis that needs most.
+
+**Every other svc kit on the fleet already routes on M9.** `MAX_ROUTING_LAYER` across the `PLACE-S81-SVC`
+kits: `CT_LOT4`, `CT_LOT4_WIDE` (svc_lo **t4**), `PVG_F`, `T3RS_M9`, `T3W`, `t2_T2A..D`, `t2att_A..C`,
+`t3rs_w486` — **M9**. Only `dens_lot3*` (svc_lo t3) and `VID1` (svc_lo t1) are **M8**. The density ladder
+was run three times on a kit missing the layer its siblings have.
+
+### GRT confirms the axis
+
+Live `dens_lot3d`, `5_1_grt.tmp.log`:
+
+| GRT iteration | 2D overflow | H | V | V share |
+|---|---|---|---|---|
+| 1 | 9,443,524 | 764,010 | 8,679,514 | **0.919** |
+| 2 | 8,312,156 | 979,510 | 7,332,646 | **0.882** |
+| 3 | 7,402,315 | 1,048,660 | 6,353,655 | **0.858** |
+| 4 | 7,145,608 | 1,272,937 | 5,872,671 | 0.822 |
+| 5 | 6,698,631 | 1,322,179 | 5,376,452 | 0.803 |
+| 6 | 6,316,969 | 1,336,112 | 4,980,857 | 0.788 |
+
+`CONG_AXIS_SHARE = 0.85`, so iterations **1-3 classify V-STARVED** (0.919 / 0.882 / 0.858). The share then
+decays below the threshold only because GRT substitutes horizontal detours for the vertical tracks it cannot
+get — H *rises* 764 k -> 1,336 k while V falls. That is the router working around the shortage, not a change
+of cause. **This matters for PR #16's "classify from the current routing pass": classified on pass 6 this
+run returns no axis class (0.788); classified on pass 1 it is V-STARVED (0.919).** Recommend classifying
+from the first pass, or recording both.
+
+It will also not route: deltas are -1.89 M, -1.13 M, -0.91 M, -0.26 M, -0.45 M, -0.38 M against 6.3 M
+remaining, with 4 iterations left. Let it finish as COORD asked — it is clean evidence that density 0.27
+does not route — but do not wait on it.
+
+### Proposed macro/channel arm
+
+```
+export MAX_ROUTING_LAYER = M9
+OT_GEN_M9_GRANT = 1                    # CONG_FIX["V-STARVED"]["gen_env"], after the die M9 reservation
+```
+
+with the die-level row (`rows_kv_m9_grant.py` / `die.layer_budget.type_m9_grant`, PG / clock / reset tracks
+reserved first). This is the classifier's own prescription for V-STARVED and it has **measured same-family
+prior art**, recorded in `failfast_rules.py:667,692`:
+
+> "(die reservation first; OWNER '1 yes') clears it (**svc t4 157035 -> 617**, hg x4+M9 4, pv x3y+M9 0);
+> **widening alone stalls**." — and "svc t4 M3 / M5 / M7 157035 -> 617 with M9 **on the same outline**;
+> **x4 at M8 left 11021**".
+
+svc t4 is `svc_lo_dsdv_svc_rs__t4`, the one member of this family that does **not** appear anywhere in the
+PLACE-HPWL failure list — and it is one of the kits already on M9. Growing the outline fourfold while
+staying at M8 only reached 11,021; M9 on the unchanged outline reached 617.
+
+Owner cover exists: `owner-m9-yes-coord-stays-1206` ("spare M9 over own area after die reservation").
+
+Second arm, only if the die M9 budget is already spent: `CONG_AFTER_M9["V-STARVED"]` = **grow WIDTH in x
+only** (never height — the block is already 1 : 1.97 tall, and `H-STARVED`/grow-height is the wrong axis
+here). The record above says widening alone stalls, so treat this as the fallback, not the first arm.
+
+**Also apply to `svc_lo_dsdv_svc_rs__t1`**, whose `VID1` kit is the other M8 kit in the family and which
+shows the worst ratios on the fleet (9.84-11.50 x).
+
+Do not spend another arm on density for this unit.
+
+### STOP before launching the M9 arm: the S81 die plan does not grant M9
+
+COORD asked me to verify the die reservation leaves M9 for these types. **It does not.**
+`physical/die_plan/s81/die_plan.json`, `die.layer_budget`:
+
+```json
+"die_layers": ["M8", "M9"],
+"die_use":    ["clock_spine", "pg"],
+"partition_signal_max": "M7"
+```
+
+There is **no `type_m9_grant`** and no `type_m8_grant` entry, and the plan has **no die `clock` section at
+all**. Consequences:
+
+1. `m8_grant.grant_config` returns `None`, so `OT_GEN_M9_GRANT=1` is the only way in — and it is documented
+   as the switch "for A/B kits **without a plan event**", not a sanctioned die change.
+2. `m8_grant.check_m9_clock` is the **fail-closed precondition of every M9 grant** (PLAN-READERS-1 11-14).
+   Its refusal text is specific to this die: *"S81 die M9 use is the clock spine + PG and every type tap pin
+   sits on M9 (clock.layer M9): name the die route guides that carry the die clock
+   (`layer_budget.type_m9_grant.guide`, OpenROAD `write_guides` of the die clock route), or do not grant
+   M9."* With no guide named and no die clock section, a grant is **refused**; if forced, the type would
+   route over the clock spine legs.
+3. `M9-RESERVE 12-07`: a kit that routes M9 without carrying the die reservation as obstructions gets **no
+   stage-1 ROUTED record, no sign-off and no export** (`signoff.py:2716`).
+
+So the "other svc kits already run M9" precedent needs care. Spot-checked `T6RS_W` and
+`t5att-dens35-1214`: both are `MAX_ROUTING_LAYER = M9`, both carry an M9 obstruction in `pdn.tcl`, and
+neither carries an `M9 GRANT <hash>` header. `signoff.py` accepts "the `m8_grant.obstruction_tcl` of the
+`type_m9_grant`, **or the die PG bands**", so the die PG band is probably what satisfies them — but that is
+inference, not a verdict. **Run `signoff.py`'s M9-RESERVE check and `kit_m9_cap_check.py` across the svc
+family before following the precedent.**
+
+**The sanctioned route is the 13-layer stack, not an ad-hoc M9 grant.** `kit_m9_cap_check.py` is a G0 check
+carrying the OWNER rule "signals M2-M9", and its own hint names the fix:
+
+> "Fresh kits are generated with `MAX_ROUTING_LAYER = partition_signal_max` (default M7, M8 with
+> face_layers) ... Fix: plan `layer_budget.stack_layers = 13` (or `OT_GEN_STACK13=1` at generation), or for
+> a finished kit `lanes/evidence/S81-DSDV/tools/m9apply.py KIT`.
+> **NOTE: M9 is a VERTICAL layer, so raising the cap does not fix horizontal (H) overflow.**"
+
+That matches the owner's standing 13-layer decision (`owner-stack-13layers-1208`: M12-M13 thick die
+PG/clock/reset, M10-M11 signal at 124 nm pitch). Moving die PG/clock/reset up frees M8/M9 for type signals
+without contending with the clock spine. And the NOTE is why establishing the axis mattered: rs__t3 is
+**V-dominated (0.919)**, so added vertical capacity is the right lever — on an H-starved block it would have
+done nothing.
+
+**Recommended launch order for rs__t3 and the t1 `VID1` kit:**
+1. `kit_m9_cap_check.py` on both kits — the M8 cap is very likely already a G0 finding against the owner
+   M2-M9 rule, which makes this a compliance fix rather than a new experiment.
+2. Regenerate with `OT_GEN_STACK13=1` (or plan `layer_budget.stack_layers = 13`), not a bare
+   `OT_GEN_M9_GRANT=1`, so the die roles move to M12-M13 instead of sharing M9 with the clock spine.
+3. Confirm the regenerated kits carry the die M9 reservation obstructions (M9-RESERVE 12-07) before the
+   route, or the result cannot be recorded or signed.
+
+A bare `OT_GEN_M9_GRANT=1` without a plan row remains available as a fast A/B probe, but it will be refused
+by `check_m9_clock` unless a die clock guide file is named, and a probe that bypasses the reservation cannot
+produce a countable route.
+
+## 4d. Arm design: bound the repair and the legalizer (COORD item 2)
+
+The t5 arm proved the HPWL class and the DPL-hang class share one upstream cause. The chain, with the step
+that produced each number:
+
+```
+GPL spreads the placement (routability loop, GPL-0089 target never reached)
+  -> 3_4 repair_design buffers every stretched net      t5: RSZ-0038  551,976 buffers / 129,247 nets
+  -> movable area x2.6                                  t5: 93,135 -> 242,169 um2
+  -> 3_5 DPL diamond search, bound = the whole core     t5: +/- 28,000 sites x 10,914 rows, hung 29 min+
+```
+
+Each link has a knob, and the first two already have a designed recipe.
+
+### The recipe this builds on: SPARSE EXIT, `face_flops.tcl` (FABLE-FIX-S81-STRIP, 11-16)
+
+That note is the existing answer to "stop the repair buffering every stretched net". It already does two of
+the three things needed, and records what a healthy result looks like:
+
+> "A timing-driven call keeps its second, non-virtual pass: OpenROAD fires it at overflow 0.20, which an
+> exit at 0.25 never reaches ... So the call also gets `-timing_driven_net_reweight_overflow {64 R}` with
+> R = 100 x (V + 0.05), and `-keep_resize_below_overflow` is raised to V + 0.10 (pass at 0.30, buffers kept,
+> then Nesterov settles them down to 0.25). ... **Exit at 0.25: 1.026 x, detailed placement average
+> displacement 2.0 um, max 91.6 um.**"
+
+**That 91.6 um is the empirical size of a sane DPL bound** — and the current bound is 10,914 rows.
+
+### Arm A (first choice): the designed recipe, scoped to svc_lo. No code change.
+
+```make
+export OT_GPL_SPARSE_UTIL     = 0.08    # 6.6-7.4 % movable util enters the sparse branch (default 0.05 misses it)
+export OT_GPL_SPARSE_OVERFLOW = 0.25    # SPARSE EXIT; today gen_phys scopes the S81 default to ot_s81sl_leaf* only
+export DETAIL_PLACEMENT_ARGS  = -use_diamond_legalizer -max_displacement {200 200}
+```
+
+`OT_GPL_SPARSE_OVERFLOW` is the one that has never reached a svc_lo kit (section 5 item 2):
+`gen_phys.gpl_sparse_overflow` returns 0.25 only when `tn.startswith("ot_s81sl_leaf")` (FLOW-NOADV-R3
+11-20). Setting it in the kit env is enough for a probe; the proper fix is to widen that scope.
+
+This keeps the timing-driven pass (so it avoids the FLOW-21 cost of dropping it) and moves it to overflow
+0.30 where Nesterov can settle the buffers, which is exactly the t5 failure.
+
+### Arm B (measured on this family, costs timing): drop the GPL timing pass.
+
+```make
+export OT_GPL_SPARSE_UTIL = 0.08
+export GPL_TIMING_DRIVEN  = 0           # the one line between lo_rs__t6 (3.360 STOP) and lo_rs__t6_td0 (1.011 OK)
+export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {200 200}
+```
+
+Measured end to end on `svc_lo_dsdv_svc_rs__t6` (section 4a): 3.360 -> 1.011, and the flow reaches 5_1 GRT.
+Cost: FLOW-21 canary 11-01, S81 `hd_turn_a`, sign-off TT setup -3.8 -> -36.4 ps, FF hold endpoints
+109 -> 220. Acceptable at stage 1 under the any-cost rule; a real cost at stage 2.
+
+### Arm C: the legalizer bound, which belongs on every arm including the two above.
+
+```make
+export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {200 200}
+```
+
+- The knob is read by `tools/orfs_dpl_diamond.py`, which falls back to the whole core **only when the kit's
+  args do not name `-max_displacement`**: `set ca [[ord::get_db_block] getCoreArea]; set da "$da
+  -max_displacement {<dx um> <dy um>}"`. t5's `+/- 28000 sites x 10914 rows` is exactly 1512 um / 0.054 and
+  2946 um / 0.270, i.e. the core — confirming the kit sets none. **The fix is one config line, not a code
+  change.**
+- 200 um is **2.2 x the 91.6 um max displacement of the healthy 11-16 pilot** and 1/15 of the current x
+  bound. Generous, and bounded.
+- The value of bounding it is not that a stretched placement becomes legal — it will not. It is that
+  `check_placement` **fails in minutes instead of hanging for hours**, which is what the svc_hi sibling and
+  t5 are both doing right now. A bounded failure is a result; a hang is not.
+
+### On "skip the second repair_design at stage 1, since timing is stage 2"
+
+Sound in principle (owner: "stage 1 = exported detailed routing only; timing = stage 2"), but **bound it
+rather than skip it**: `repair_design` also fixes the max-slew and max-cap violations the detail router
+needs, and t5's own GPL pass reported `RSZ-0034 Found 40789 slew violations` / `RSZ-0036 19650 capacitance
+violations` before any repair. Removing it entirely risks trading a DPL hang for an unroutable netlist.
+
+The bound that exists for this is **`repair_design -max_wire_length`**, and the S81 value is already
+measured and authoritative: `tools/die_reach.py` / `results/arch/die_reach_1016.json` give **s81
+reach_um = 455.0**, under COORDINATOR STANDARD 1 (owner 10-16) — "a die generator's repair max wire length =
+that reach, never above it; a long unrelayed die wire must be a hard error, never silently buffered."
+
+There is **no knob for it on the place-stage repair today**: `gp_noconverge_gate.tcl` sets
+`set_max_fanout` (`OT_PLACE_MAX_FANOUT`, 32 on S81) and `set_max_transition`
+(`OT_PLACE_MAX_TRANSITION`, 320 ps) and nothing else, and the 3_4 call is a bare
+`repair_design -verbose -cap_margin 20 -slew_margin 50`. Adding `OT_PLACE_MAX_WIRE_LENGTH` to that hook,
+defaulting to the measured die reach on S81, is a small, well-precedented change — it mirrors
+`OT_PLACE_MAX_FANOUT` exactly. **I have not written it**: it is a second PR, and PR #19 should land and be
+verified first.
+
+Suggested order: Arm A and Arm B in parallel on rs__t3 and w__t1 (independent kits, one host each), Arm C
+on both, and the `OT_PLACE_MAX_WIRE_LENGTH` hook as a follow-up PR once #19 is merged.
+
+## 5. Mechanisms found inert (the "silently does nothing" list)
+
+1. `PLACE_DENSITY = 0.30` in the live `hpwl15_lot5` arm — inert twice: the kit's GPL already ran at
+   `-density 0.3`, and the relaunch resumed from the 3_3 ODB without re-running 3_3.
+2. `OT_GPL_SPARSE_OVERFLOW` (SPARSE EXIT, the 11-16 fix for mechanism 3) never reaches any `svc_lo` kit:
+   `gen_phys.gpl_sparse_overflow` scopes the S81 default to `ot_s81sl_leaf*` types.
+3. The `hpwl_segments` latch itself — a gate that reported a number computed from unplaced snapshot rows.
+4. `OT_GPL_HPWL_RATIO` absent from the kits carrying the worst ratios (`svc_lo t1`, `t7 rowt7_cp`,
+   `dsdv_slice_lepe_mu_C__t1`): the class's worst members were never gated, and the gate is off entirely on
+   the qwen_kvsys die, where `kv3_pv_v2ne` reached 8.07 x unreported.
+5. **For PR #16 (COORD item 3): classify a GRT stop from the FIRST congestion pass, or record both.**
+   rs__t3's vertical share of 2D overflow decays 0.919 -> 0.788 over GRT iterations 1-6 as the router
+   substitutes horizontal detours for the vertical tracks it cannot get. Against `CONG_AXIS_SHARE = 0.85`
+   that is V-STARVED on passes 1-3 and **no axis class at all** on pass 6. A classifier reading "the current
+   routing pass" therefore returns NOT-CONGESTED-by-axis on a block that is squarely vertical-starved, and
+   the prescribed fix is lost. The decay is the symptom, not a change of cause.
+6. The gate's own fix ships as a **per-kit copy**: `gen_phys.install_gp_noconverge_gate` does
+   `shutil.copyfile(.../autopilot/gp_noconverge.py, kd / "gp_noconverge.py")`. Verified on the failing kit —
+   `w_t1_cp2/.../gp_noconverge.py` is md5 `389255e22ade8197c189868f22c6bd8a`, dated Dec 10, byte-identical
+   to `main`. A relaunch of an existing kit keeps the 11-19 latch; the kit must be **regenerated**.
+
+## 6. Live jobs — observed only, not touched
+
+* `svc_lo_dsdv_svc_rs__t1`, epyc10 `dens_gpl9_lo1`, pid 2994929: still in 3_3 global placement,
+  **46,200 iterations**, overflow oscillating 0.39-0.49, HPWL ~7.9e8 um, 28 routability reverts. It is in
+  mechanism 1 and is not converging; the corrected reading on its finished sibling runs is 10.97-11.50 x.
+* `svc_lo_dsdv_svc_rs__t5`, epyc13 `hpwl15_lot5`: past the gate at limit 1.5, resize inserted 551,976
+  buffers, and 3_5 DPL has been silent in unbounded diamond search since 02:48 UTC (see section 2). This is
+  the arm to watch — and, on current evidence, the arm that shows a looser ratio is the wrong lever.
+* `svc_lo_dsdv_svc_rs__t6`, epyc7 `lo_rs__t6_td0`: in 5_1 GRT, iteration 10/10.

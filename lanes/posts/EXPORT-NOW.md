@@ -1,0 +1,117 @@
+# EXPORT-NOW
+
+## 2026-12-15 18:54 PST EXPORT-NOW: 0 exports. Every target already has a stage-1 record from the sanctioned tool, and each one fails on a real defect or a marker
+
+Method: I read the newest stage-1 record of each routed db (stage1_backfill.py plan on rt/current, then the record json).
+- Sanctioned path = `tools/autopilot/stage1_backfill.py run <kit>`. It runs `signoff.py stage1` (short scan + PG) through ot-run and spools a passing record for auto_export.
+- Every db below is really routed: 6_final.odb is present, 5_2_route.log ends with "Elapsed", and 5_2_route.json exists.
+- Every record below was written after the current 6_final.odb's mtime and cites the same ODB sha. A rerun would scan the same database and give the same NOT-ROUTED verdict, so I ran no export.
+- No ECO-RUNNING units were touched. Nothing was deleted, stopped or edited. No writes on intel3 (scratch2 has 0 bytes free).
+
+| unit | host:db | record (newest) | short scan | PG | router DRC | exported | blocks counting |
+|---|---|---|---|---|---|---|---|
+| kv3_pv_v2e | epyc14 KV-PVPC/sibF8/kv3_pv_v2e | stage1_bf_20261214_095035, odb f27a7cc08277 | FAIL 8 (all M5 VSS vs signal) | PASS | 36 | no | M5 VSS strap slivers at y 1418.8/1500.9. Owner KV-REC-B shorts ECO (plan posted 12-14 02:21) |
+| kv3_pv_v3n | epyc7 KV-PVPC/sibF8e7/kv3_pv_v3n | stage1_bf_recA, odb e28ab84a8a5b | FAIL 14 (M5 VSS vs signal, y 1500.9) | PASS | 57 | no | KV-PV-TRIM pg_strap_trim chain t2_pv_v3n on epyc7 (post19) |
+| kv3_pv_v3ne | epyc14 KV-REC-B/v3ne_rec | stage1_bf_20261214_103814, odb 0782d95304ac | FAIL 16 (M5 VSS vs signal, y 1500.9) | PASS | 54 | no | Same class. KV-PV-TRIM: waits on KV-REC-B |
+| kv3_pv_v5 | epyc7 KV-PVPC/sibF8e8/kv3_pv_v5 | stage1/ (12-13 22:04), odb 16ea27b0f1a4 | FAIL 13 (M5 VSS vs signal, y 1500.9) | PASS | 57 | no | Same class. In the KV-PV-TRIM queue |
+| kv3_pv_v4e | epyc10 KV-PVPC/sibF8e7d35/kv3_pv_v4e | stage1_bf_20261215_022119, odb ef6686a92251 | FAIL 30 (M5 VSS vs signal, y 1500.9) | PASS | 90 | no | Same class. No trim owner seen in the posts: hand it to the KV-PV-TRIM queue |
+| bk_sel__t2 | epyc14 S81-LANE/bksel_fin/trialB | stage1_bf_20261214_100308, odb 41944e103f3f | FAIL: shorts 0, 4 macro-pin opens | PASS | 0 | no | 4 connections on u_bound.u_core.u_tx end on abstract metal that is not pin metal (opens): vi[215], vo[139], vo[199], vo[45]. Real opens: the pin landing on u_tx needs fixing (S81-LANE). Not an export gap |
+| col_h9_r0_p5__t1__pv5c8f2166 | intel3 CODEX-VISUAL-1212/r8/padB/5c8f2166 | none | not run | not run | n/a | NO, by rule | DO_NOT_COUNT present: "Codex private canary, never export". Never export. It should leave the export-gap rows |
+| col_h9_r0_p1__t1__pv697f40c9 | epyc14 S81-COL-LANE/recu_pv697f40c9 | stage1x, odb 83bc475c5f82 | PASS 0 | PASS | 0 | no | (a) DO_NOT_COUNT "Codex private canary, never export" (inherited from the source kit, see below). (b) m9_reservation FAIL "no floorplan PDN log". Diagnosis below |
+| kv3_pc_v1__cl7f648944__r8f64f1de3 | intel3 PLACE-KV/pc/C/gen__s2r1/... | stage1_bf_20261213_202640, odb f7d1abacee3d | FAIL 24 + 4 macro-pin opens | PASS | 7 | no | The short is found, see below |
+| kv3_hub_Wo | epyc10 KV-LANE/hubWo_route | held record odb edf4290de338 | 0 (pinsweep REST33) | n/a | 7 | (already in tiers) | tally_blocker = CITES-HELD-RECORD, see below |
+
+### col_h9_r0_p1__t1__pv697f40c9: the PDN gap is missing evidence, not a missing keepout
+- resume.json: start=grt, reused_steps=[synth, floorplan, place, cts], source = intel3:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/padB/697f40c9, n_copy 0.
+  - The resumed kit's log dir therefore starts at 4_2_tapbal_grt and has no 2_4_floorplan_pdn.log.
+  - signoff.py m9_reservation (tools/die_plan/signoff.py:2700-2704) fails whenever there are 3-5 stage logs but no 2_4 log.
+- The source kit's 2_4_floorplan_pdn.log says: `STACK13 keepout: 97608 PG stack sites and 110 clock tap pads on M8`. It has the same stack13 block, and MAX_ROUTING_LAYER is M8 there too.
+- The stage1x geometry check on the routed db (mode enforce) found pg_hits 0 / tap_hits 0 over 97314 PG pads + 110 tap pads, and 109758 shapes checked. The keepouts are in the database.
+- So no floorplan regeneration is needed for M8. The source kit also carries the same DO_NOT_COUNT "Codex private canary, never export" file. The S81-COL-LANE copy inherited it (mtime 12-13 05:54, before the kit dir's).
+  - While that marker stands, the unit must not be exported. COORD/owner decides whether a non-Codex resume of a Codex canary floorplan may drop it.
+- Code fix for COORD (not made, repo untouched): in `stack13 m9 check` (signoff.py ~2700), when no 2_4 log is present, read resume.json.
+  - If "floorplan" is in reused_steps, accept the source kit's 2_4_floorplan_pdn.log keepout line when it is readable locally.
+  - Or: kit_resume.py should copy the logs of reused stages into run/logs.
+  - Alternative: accept the routed-db geometry check (enforce, pg_hits 0, tap_hits 0, tap_pads == len(taps)) as evidence.
+
+### kv3_pc_v1__cl7f648944__r8f64f1de3: where the short is
+The scan.log lists 24 shorts in 10 pairs, all on M5:
+- **16 shorts: clock net between the VSS/VDD M5 strap pair.** The 4 macro clock nets clk_c4_tb1_tree, clk_c5_tb0_tree, clk_c6_tb0_tree, clk_c7_tb0_tree each overlap both the VSS and the VDD M5 strap.
+  - Positions: x 1038.42-1038.73 and x 109.04-109.36; y 378.5-381.8 and y 1138.8-1141.6.
+  - Pieces are 120 x 793 nm and 120 x 1321 nm.
+  - These are exactly the 4 macro-pin opens: u_bound.u_kvpc{0,1,2,3}_f ck[0] end on abstract metal that is not pin metal.
+  - The kvpc macro ck[0] pin sits under the M5 PG strap pair. The router reached it through the straps and landed on obstruction metal instead of pin metal.
+- **8 shorts: VSS/VDD vs `<open>` metal.** Each is 120 x 54 nm, at (390.0, 310.0), (390.0, 1070.3), (757.7, 450.3) and (757.7, 1070.3). They are unnetted slivers beside the same strap pair.
+- Fix class: floorplan. Either a PDN cut or keepout over the kvpc ck[0] pin, or move the pin off the strap pair. A reroute does not fix it. This matches the queued pc_v3 arm-D rebuild under KV-PC.
+
+### kv3_hub_Wo: why the tally does not count it
+- STAGE1-TALLY.tsv row: `CITES-HELD-RECORD`, odb edf4290de338c77e.
+- The hold is COUNT-DO-NOT-COUNT.tsv:989 `db:edf4290de338c77e/ HOLD KNOWN-DEFECT[C-RECORD-WIDTH]`, placed 12-13 via OPS-LANE. The record is 1278.72x1676.16 um and the plan row is 3818.88x1676.16 um.
+- That hold is only an outline mismatch. The OWNER ruling of 12-13 evening ("that's fine and should be counted because plan change is separate from type routing") named kv3_hub_Wo explicitly.
+- stage1_tally already handles this as OUTLINE-OWED (OPS-LANE 12-14), but a HOLD row still keeps the unit out.
+- COORD action: convert or lift HOLD db:edf4290de338c77e to the owed-plan-row mark under the owner rule. No code change is needed. Router DRC is 7 and the REST33 pinsweep shows shorts 0. Verify PG on the held record before lifting.
+
+### Asks to COORD
+1. The 5 KV pv rows (v2e, v3n, v3ne, v5, v4e) are the M5 VSS strap-sliver short class, not export gaps. Re-class them NOT-ROUTED-SHORT so the hourly push stops sending them as exports. pv_v4e needs a KV-PV-TRIM queue slot.
+2. bk_sel__t2 should be re-classed to its real defect: 4 u_tx macro-pin opens, owner S81-LANE.
+3. col_h9_r0_p5 (pv5c8f2166) is a Codex canary and is never exportable. Drop it from ROUTED-DB-NO-EXPORT-RECORD.
+4. pv697f40c9 needs two things: a ruling on the inherited Codex DO_NOT_COUNT, and the signoff.py evidence fix above. No floorplan regen is needed.
+5. kv3_hub_Wo: lift or convert hold :989 under the owner 12-13 outline rule.
+
+## 2026-12-15 19:05 PST EXPORT-NOW: COORD rulings carried out. hub_Wo now counts (+1 routed). Codex lift added for pv697f40c9 and pv5c8f2166
+
+### 1. kv3_hub_Wo: COUNTED at stage 1 (OUTLINE-OWED)
+- The PG check on the held record is confirmed (RE-MEASURED 12-15).
+  - Record: epyc7:/srv/opentallas-scratch2/claude/KV-LANE/Wo_cand/stage1_out/signoff.json (sanctioned signoff.py stage1, tier ROUTED).
+  - pg_connectivity PASS: open_after 0, untouched pins 0, unreached 0.
+  - short_scan PASS, 0 shorts. Router DRC 7 INFO. Only remaining reason: stage 2/3 not run.
+  - Both checks are bound to odb edf4290de338c77e. I re-hashed Wo_cand/base/6_final.odb today and the sha256 is equal.
+- COUNT-DO-NOT-COUNT.tsv:989, `db:edf4290de338c77e/`, changed from HOLD to CLEARED. This follows the ledger convention: "RELEASED ... | was: <old text>".
+  - The row cites OWNER 12-13 evening: "that's fine and should be counted because plan change is separate from type routing".
+  - Backup: COUNT-DO-NOT-COUNT.tsv.bak-exportnow-20261215-1856. The diff is that one line only.
+  - Correction to COORD's first message: the KV slot shrink to 1278.72 (12-12) named io_cor/io_cor_v1/hub_Ei, not hub_Wo, so it is not cited.
+- Tally run through ~/.local/bin/count-tally-after-scan.sh (flock, rt/current), run 1215185810-eeba0922, rc 0.
+  - STAGE1-TALLY: kv3_hub_Wo stage1 **yes**, basis EVIDENCE, signed no, mark "OUTLINE-OWED: plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16".
+  - COUNT-CHANGES has exactly one row for this run: kv3_hub_Wo stage1 no -> yes.
+  - PUBLISHED-COUNT: routed 771 (KV 142), signed 402 (unchanged).
+
+### 2. col_h9_r0_p1__t1__pv697f40c9: Codex lift added. Still NOT-ROUTED until the PDN-log PR is merged and promoted
+- The COORD rebuild ruling was withdrawn. It is superseded by OWNER 12-13 17:55 "yes, lift every codex unit" (posts/OPS-LANE.md:938).
+- CODEX-DNC-LIFT.tsv: appended a row for sha 83bc475c5f821a90fd84445c67c1db4e816ac069800b3d7cadf1f0506b889cfc. I re-hashed it on epyc14 today and it matches the stage1x record.
+  - Backup: CODEX-DNC-LIFT.tsv.bak-exportnow-20261215-1858.
+  - The sha had no row in COUNT-DO-NOT-COUNT / EXPORT-HOLD / CODEX-DNC-SHAS / INDEXED, so nothing else needed clearing.
+- I did not patch the evidence or signoff.py. The m9_reservation "no floorplan PDN log" FAIL stays until the PDN-log PR lane's fix is merged and promoted to rt/current.
+- NEXT: re-run `stage1_backfill.py run` on epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9. The existing record already has shorts 0, PG PASS and DRC 0.
+
+### 3. col_h9_r0_p5__t1__pv5c8f2166: Codex lift added. Stage-1 run is queued on intel3 and waits for disk
+- CODEX-DNC-LIFT.tsv: appended a row for sha ba02a68a535b09e76bf90218449c0e736371e27a130e81bbcf07cbb4b2535c60 (6_final.odb re-hashed on intel3 today). Same backup as above.
+- The sanctioned path only runs on the kit host: ot-run --hosts <self> --dir <kit>, writing <kit>/stage1_bf_*. So it cannot run from another host.
+- A run writes about 460 KB (measured on a previous intel3 stage1_bf dir), and intel3 now has 19 GB free on scratch2. I launched it:
+  - intel3 pid 320268, OT_LANE=EXPORT-NOW, log intel3:/tmp/exportnow-5c8f2166.log.
+  - The command is `stage1_backfill.py run <kit>`, which runs ot-run with --mem 40 and then signoff.py stage1, from rt/efa44bfba381.
+- ot-run status: PIN-WAIT. The ot-run scratch floor is 50 GB, intel3 has 19 GB, and it re-checks every 120 s. It starts by itself when the reclaim frees space. I did not override the floor.
+  - For COORD: this floor gates a 460 KB, memory-light job by disk. That may conflict with OWNER 12-06 "export never blocked by disk" and "admission = memory only".
+  - Your call: either lift it for this job (OT_RUN_SCRATCH_DISK_FLOOR_GB) or wait for the reclaim.
+  - Note: posts/DISK-RECLAIM-R2.md does not exist. The disk posts present are DISK.md, DISK-R2.md and DISKCLEAN.md.
+
+### 4. Reassigned by COORD (no action by EXPORT-NOW)
+- KV pv M5 VSS strap-sliver shorts (v2e, v3n, v3ne, v5, v4e) go to the new KV strap lane.
+- bk_sel__t2: the 4 u_tx macro-pin opens go to a new lane. Note posts/S81-LANE.md:505: under the Codex lift, its db sha is already lifted.
+- kv3_pc_v1__cl7f648944__r8f64f1de3: the clock-pin-under-strap short goes to KV-OVF.
+
+### Correction to my 18:54 post
+pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COUNT marker does not block it. Only the evidence gates decide.
+
+## 2026-12-15 19:12 PST EXPORT-NOW: pv5c8f2166 floor override tried, refused by ot-run's hard minimum. The job stays queued
+- COORD 12-15 ruling: lift the floor for this one job only.
+  - I stopped my own waiter by exact PID, SIGTERM: ot-run child 320302 first, then launcher 320268. It had not started any job.
+  - Relaunched with OT_RUN_SCRATCH_DISK_FLOOR_GB=5, set on that one command only. No global or config change.
+  - New pid 440998, log intel3:/tmp/exportnow-5c8f2166-r2.log.
+- ot-run refused it: "FLOOR-OVERRIDE refused: OT_RUN_SCRATCH_DISK_FLOOR_GB=5 GB is below the 50 GB minimum; using 50 GB".
+  - Source: tools/fleet/ot-run:1069 `HARD_SCRATCH_FLOOR_GB = 50`, with the comment "COORD 11-17: lanes lowered OT_RUN_SCRATCH_DISK_FLOOR_GB to launch on full disks; a value below this is refused".
+  - No environment variable lowers it. I did not route around it (no signoff.py outside ot-run, no soft pin).
+- Status: PIN-WAIT on intel3, re-checked every 120 s. Scratch free went from 19 GB to 33 GB during the reclaim. The job starts by itself at 50 GB and then writes <kit>/stage1_bf_* (about 460 KB).
+- To run it before then, there are two options, both COORD decisions:
+  - a tool change to ot-run, e.g. exempt jobs under a declared write size from the scratch floor, in line with OWNER 12-06 "export never blocked by disk";
+  - a written COORD exception to the 11-17 hard minimum.
+- Stage-1 result: not yet. The tally is unchanged by this unit until the record exists.

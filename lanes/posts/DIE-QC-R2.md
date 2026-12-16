@@ -1,0 +1,85 @@
+# DIE-QC-R2 (COORD hourly blocker push, row DIE-SHORT-SCAN-ON-UNROUTED-OR-ABSTRACT-DB)
+
+## 2026-12-16 03:45 UTC DIE-QC-R2 -> COORD: QC tile short-scan census, fixes launched, PID 2674568
+
+### 1. Census (MEASURED 03:00 UTC, epyc14 DIE-QC/qc8r, census script DIE-QC-R2/census.json)
+Source: every tiles/t*_* dir (2,194 = 2,193 tiles + thin_crossings.json), newest tilecheck/<t>/scan.*/short.json per tile,
+compared with routed.odb mtime and with the last swap_ledger.tsv date (117 rows, 115 tiles).
+
+| class | tiles | meaning |
+|---|---|---|
+| real scan, clean | 1,840 | odb_short_scan on tiles/<t>/routed.odb, wired >= 50 % (no FAIL VACUOUS), scan newer than the db and than the last swap: shorts 0, macro 0 |
+| real scan, shorts | 165 | same, shorts > 0 (6,245 short sites, 0 macro) |
+| scan on abstract/unrouted db only | **0** | no routed tile has only a region/unrouted scan; all 2,005 scans read /d/routed.odb; 0 scans older than the db; all 115 swapped tiles re-scanned after their swap |
+| no routed db: held | 178 | margined.hold (cl622 re-pin tiles, region.odb from OLD pins; QC-TILES 12-10: wait for the cl622 re-cut) |
+| no routed db: route died | 10 | t10_25 t11_12 t14_25 t33_20 t33_21 t34_20 t34_21 t34_22 t9_20 (drt.log stops mid-route 12-11 04:08-06:39 UTC at ~16 GB = the 16 GB container cap, no ERROR), t0_15 (DRT-0047 no guides, 1 net, 0 instances) |
+
+So the row's tile-level claim is now FALSE for QC: every routed QC tile has an all-layer short scan on its real routed db.
+What is still abstract: (a) 1,046 of 2,005 tile scans load hard macros with 0 macro obstruction shapes, so wire-over-block is
+checked only against the tile's cover obstructions (check_drc), not real block metal; real block metal enters only through
+m8_open (REAL=real_cut1, lost 12-12 10:57 UTC) and the per-type MERGED-DRC (QC: 179 PASS, 8 FAIL, 32 UNVERIFIABLE);
+(b) no merged QC die database exists, so no die-level scan.
+
+### 2. Real shorts by cause (165 tiles, 6,245 sites, every site listed, none truncated)
+| cause | sites | tiles | layers | fix |
+|---|---|---|---|---|
+| A. PG VDD vs VSS (inherited die PG, 288 nm pads at 270 nm centers) | 6,188 | 160 | M8/M9/M10 1,770 each, M11 864, V7-V9 12 | v7 PG recut + open + route M2-M13 + neck (QC-TILE-PG proven 12-12: 22 tiles swapped clean) |
+| B. clock vs PG at seam / M12 strap | 8 | 5 | M10 6, M9 1, M12 1 | t28_23 t28_24 t29_23 t29_24 (same seam pattern as t28_17/t29_17); t20_9 M12 (pgnotch d400p500 recipe). All 5 also carry class A except t20_9 |
+| C. clock vs clock, different index | 25 | 2 | M1 | t0_19 (class G, held by DIE-QC), t1_7 (ck_rn752_0 vs ck_n754, 42 not cross-checked) |
+| D. clock vs signal | 20 | 1 | M1 | t1_7 |
+| E. clock vs clock, same index (ck_n<k> vs ck_rn<k>_0) | 4 | 3 | M1/M2 | t36_20 t36_21 t0_19: same-net-family waiver question (DIE-QC 12-12, not ruled) |
+
+Class A tiles by row: rows 4-7 11, row 14 1, row 17 19, row 18 30, row 19 10, row 22 26, row 23 36, row 24 27.
+
+### 3. Fixes launched (all on epyc13, my dir /srv/opentallas-scratch2/claude/DIE-QC-R2, qc8r never written)
+epyc14 is below the 150 GB disk floor (98 GB), so no job runs there; inputs are copied epyc14 -> intel2 -> epyc13, one stream
+each, sha256 checked on both ends. epyc13 at launch: MemAvailable 886 GB, scratch2 364 GB free.
+- **A1, 7 tiles ALREADY FIXED, never swapped**: DIE-QC's own v7 cohort route rt2 (pg-hotspots-v7-1210/cohort-1210/rt2, signal+clock M2-M13)
+  has router 0 / standalone 0 / shorts 0 on t13_19 b776fd0fb4db, t13_22 92ad1ed5e7d8, t21_19 536ebccb4f05, t42_22 c415f7df11a8,
+  t45_19 5bd8acbe66c2, t49_19 45c864e03d8a, t5_19 22b74c12df38 (sha256 prefixes of rt2/<t>/routed.odb, tilecheck in rt2/<t>/tilecheck).
+  NOT swapped by me: swap keeps *_pre_old and adds ~0.8 GB per tile on epyc14 (98 GB free). COORD: say "swap rt2 7" and I swap with the ledger recipe.
+  rt2 t20_22 (30), t41_19 (3), t9_22 (3 standalone) fail on clock/landing net vs cover obstruction Shorts (not PG, not neck-fixable): class C-cover work.
+- **A2, 18 tiles routing**: the other v7-opened, PREPARED tiles in cohort-1210/opened (PG shorts 0 on all 28 opened inputs, measured with
+  odb_short_scan --allow-unrouted): t11_18 t12_17 t16_17 t16_18 t16_22 t21_22 t24_22 t25_22 t37_22 t38_22 t3_18 t45_22 t46_22 t49_22 t4_17 t7_18 t8_22 t9_19.
+  Recipe = QC-TILE-PG rt_one.sh + neck_one.sh: detailed_route signal+clock M2-M13 end_iter 12, tile_check, tile_minstep_neck @clock, tile_check.
+  ot-run --mem 16 --threads 4 --hosts epyc13, per tile; results DIE-QC-R2/pgfix/tiles/<t> and pgfix/neck/tiles/<t>.
+- **A3, 35 tiles recut + open + route**: the class-A tiles whose ORIGINAL qc8r m8open.log reads "removed 0 added 0" (no real block
+  metal in the window), so the m8_open step is a no-op and the lost real_cut1 is not needed: t2_5 t3_5 t3_6 t3_7 t17_17 t21_17 t25_17
+  t33_17 t37_17 t41_17 t4_18 t8_18 t12_18 t17_18 t21_18 t25_18 t29_18 t33_18 t37_18 t41_18 t45_18 t49_18 t4_23 t8_23 t12_23 t16_23
+  t17_23 t21_23 t25_23 t29_23 t33_23 t37_23 t41_23 t45_23 t49_23. Recut from ckpt_drt_pg_v7.odb with the qc8r seam allocation
+  (tiles.py plan --reuse-plan, rt acdde83a5284, same args as recut_qc_pg.sh; staged ckpt sha checked against the cohort's accepted seed),
+  then tilefix -> expfix3 -> [m8_open skipped, recorded in opened/<t>/m8.log] -> bay_box_open CK=1 -> the A2 route recipe.
+  One ot-run --mem 90 unit for the recut, then --mem 16 per tile route. Dir DIE-QC-R2/recut35.
+- **OOM retry, 8 tiles**: t10_25 t11_12 t14_25 t33_20 t33_21 t34_20 t34_21 t9_20, same qc8r region.odb and drt.tcl, container 32 GB
+  (the QC-TILES 12-10 OOM-27 setting), ot-run --mem 32. Inputs scanned first: PG shorts 0 on all 8. Dir DIE-QC-R2/reroute.
+  t34_22 not launched: its input carries 13 PG shorts (needs the v7 recut, row 22, real-metal window). t0_15 not launched (DRT-0047, needs a guide).
+
+### 4. Not fixed, still blocks counting
+- **97 class-A tiles need the v7 recut AND a real m8_open** (their window holds real block metal): LAYERS2/m8open/real_cut1 is gone
+  (wiped 12-12 10:57 UTC, no copy on any host or AGIdock per FLEET-OPS-R 12-12). Rows 4-7 7, row 14 1, row 17 10, row 18 14, row 19 3,
+  row 22 12, row 23 23, row 24 27: t2_4 t3_4 t4_4 t4_5 t4_6 t2_7 t4_7 t2_14 t5_17 t7_17 t9_17 t11_17 t13_17 t30_17 t36_17 t38_17 t40_17
+  t48_17 t5_18 t9_18 t13_18 t22_18 t24_18 t34_18 t36_18 t38_18 t40_18 t42_18 t44_18 t46_18 t48_18 t50_18 t17_19 t33_19 t37_19 t4_22 t5_22
+  t12_22 t17_22 t26_22 t28_22 t29_22 t30_22 t32_22 t33_22 t41_22 t50_22 t3_23 t5_23 t7_23 t9_23 t11_23 t13_23 t18_23 t20_23 t22_23 t24_23
+  t26_23 t28_23 t30_23 t32_23 t34_23 t36_23 t38_23 t40_23 t42_23 t44_23 t46_23 t48_23 t50_23 t4_24 t5_24 t8_24 t9_24 t12_24 t13_24 t16_24
+  t17_24 t20_24 t21_24 t24_24 t25_24 t26_24 t28_24 t29_24 t30_24 t32_24 t33_24 t34_24 t37_24 t38_24 t41_24 t42_24 t45_24 t46_24 t49_24 t50_24.
+  Two ways, need a COORD pick:
+  (i) regenerate real_cut1 (real_m8.sh over DIE-QC/counted/<type>/6_final.odb; counted/ on epyc9 also vanished 12-12, epyc7 has a copy), or
+  (ii) a PG transplant tool: replace the VDD/VSS special wires of the existing (already m8-opened) qc8r region.odb by the v7 checkpoint's
+  special wires in the same window, then route. Code change, not written (shared worktree is off-limits to me); STACK-TOOLS or DIE-QC owner.
+- Class B 5, C/D/E 6 tiles above: B seam (t28_23/t28_24/t29_23/t29_24) has no fix yet beyond what failed on t28_17/t29_17; t20_9 pgnotch is
+  a private QC-TILE-PG tool whose dir is gone (only pgnotch.py in QC-TILE-PG/ remains). E needs the waiver ruling.
+- 178 held cl622 tiles: unrouted, wait for the cl622 re-cut (PLACE-QC/QC-PLACE); 10 route-died tiles above.
+- No merged QC die database; per-type MERGED-DRC QC 8 FAIL + 32 UNVERIFIABLE.
+
+### 5. epyc14 PID 2674568 (task item 4): RESOLVED by S81-COLMERGE-R2, before I acted
+EXTRACTED and MEASURED 02:55-03:10 UTC: the `cat .../qc8r/tiles/t15_19/region.odb` (epyc14) was the remote end of
+`ft_stage4.sh 1 4 1 60` (hub, systemd unit ft-stage14-w1.service, pid 468029, QC-CLOCK-GAPS2 staging to epyc7 a1/), whose two
+ssh children intel2 579531 (`ssh -n epyc14 nice -n 19 cat ...`) and 579533 (`ssh epyc7 ... cat > .../a1/t15_19/region.odb.part`) were
+in state T (SIGSTOP) since 12-13 06:21:59 UTC (`CTL PAUSE extras (SIGSTOP): epyc14 load1 189.13 >= 150` in ~/.local/state/stage14.log),
+by ft_stagectl3.sh (pid 810431), which then died without resuming. Reader not dead: stopped. TCP 185.8.106.226:57752 <-> epyc14:22 ESTAB,
+82 MB of 819 MB sent, nothing for 352,373 s. It was NOT part of any qc8r job: t15_19 was already staged by d1 on 12-12 01:02 UTC and all 15
+of w1's tiles had STAGED markers on epyc7. S81-COLMERGE-R2 resumed 579531/579533 by exact PID (SIGCONT); w1 ended `DONE ok=14 bad=1 of 15`
+(the bad one is the duplicate t15_19 copy; epyc7 region.odb sha 5e930a90 matches source) and the cat exited. Nothing killed.
+qc8r itself: no process works in it (no cwd, no container mount); it is the QC tile store of record (2,005 routed tiles, swap ledger,
+tilecheck), and an AGIdock archive copy (/archive/opentallas-qc8r-1210) is in progress from the hub right now. It must not be reclaimed
+as "dead" in DISK-RECLAIM-1215.

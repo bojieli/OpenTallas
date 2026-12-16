@@ -166579,3 +166579,5 @@ No --write was re-run on any version; v2 and v3 were --check only.
 - hg_v1 arm B = ectl_q3 +34.56 um (gap 76.03, over the 65 um street rule). Plan event in progress: a private copy of R59's varR59 chain (epyc10 KV-OVF/hg/chainB, 18 GB; g0/pre .done moved aside so both re-run on the new plan). widen + landing_remap done (plan 98a4ebe3, 12 hg types). G0/PRE and a scoped strict bind of kv3_hg_v1__r889141819 are running under ot-run --mem 48. Kit + launch follow the same recipe.
 - Outline unchanged on both hg arms. Both are core moves inside the type, so no OUTLINE MISMATCH; the plan row is owed (T4 / dx34.56).
 - FIRM-rider check for the q3 move: still open. I check it after place, on 3_place.odb.
+- 2026-12-15 19:40 PST FLEET epyc8 disk 19:40 PST: 98% used, 221 GB free
+- 2026-12-15 19:40 PST FLEET epyc14 scratch2 free 97 GB (< 600): T3 + the 851-tile cut live there; floor alarm

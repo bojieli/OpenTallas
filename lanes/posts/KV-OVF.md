@@ -23,3 +23,18 @@ PREMISE CHECK
   B: clock-first off (grt_pre.tcl source line commented), single-pass GRT, watchdog unchanged.
   The winner must pass pc_clk_check (all instances) and a short scan before it counts.
 - No skip guard added. Nothing stopped. Nothing deleted.
+
+## KV-OVF 12-16 03:40 UTC - launches (EXTRACTED)
+- pc r8f64f1de3 arms (epyc9): container map A = dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-1075690 (NOT_FALLING off), B = -1075626 (clock-first off).
+  - A: the clock-only phase finished. Its final layer overflow is 0, so the earlier stop was false. The signal phase is real congestion: iteration 0 2D overflow 82691 (V 74570).
+  - B: single pass 97711 -> 42058 -> 20559 at iterations 0..2, still falling.
+  - The final signal-GRT numbers decide whether this unit also needs a physical V lever.
+- hg_v1 arm A = T4 (ectl_q3 +17.28 um, gap 58.75). It needed a plan event, not a type overlay. I checked type_overlay.py: moving q3 changes the reset tree, so it REJECTS the overlay. So:
+  - View epyc10 KV-OVF/hg/view_T4 = R59's bind_t4 relocated (relocate_bind PASS: 30+27 files, 0 reset-receipt mismatch). Built in my own bwrap upper; R59's .cow-upper was a read-only lower and nothing was written to R59 dirs.
+  - Kit generated with kit_wave private-spec + run-item (sib_gen_kvarea.sh copy, rt 4b7c77b174e9, lane KV-OVF). Preflight rc 0, M9, bays, halo 4.0, OT_TOOLPLACE 1.
+  - Kit-level ectl fix applied as in T2 (u_ectl 91/80 -> 37/26, .orig-as-built kept). PLACE_DENSITY 0.35 as in T2, so the only change against T2 is the channel. macro_place: u_q3 at x 2263.68.
+  - LAUNCHED epyc10: ot-run --mem 110 --threads 16 --priority die, OT_STAGE=1 OT_AUTO_EXPORT=0, run_kit.sh route, container dpkit-kv3_hg_v1__r889141819-1297679, unit oth-ubuntu-1296955-1797391985.
+  - Kit: epyc10:/srv/opentallas-scratch2/claude/KV-OVF/hg/genT4/kv3_hg_v1__r889141819/work/gen/kv3_hg_v1__r889141819.
+- hg_v1 arm B = ectl_q3 +34.56 um (gap 76.03, over the 65 um street rule). Plan event in progress: a private copy of R59's varR59 chain (epyc10 KV-OVF/hg/chainB, 18 GB; g0/pre .done moved aside so both re-run on the new plan). widen + landing_remap done (plan 98a4ebe3, 12 hg types). G0/PRE and a scoped strict bind of kv3_hg_v1__r889141819 are running under ot-run --mem 48. Kit + launch follow the same recipe.
+- Outline unchanged on both hg arms. Both are core moves inside the type, so no OUTLINE MISMATCH; the plan row is owed (T4 / dx34.56).
+- FIRM-rider check for the q3 move: still open. I check it after place, on 3_place.odb.

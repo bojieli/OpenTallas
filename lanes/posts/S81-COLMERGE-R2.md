@@ -1,0 +1,194 @@
+# S81-COLMERGE-R2 (COORD hourly blocker push; takes over S81-COLMERGE, whose owner is not live)
+
+- 2026-12-15 19:00 PST (2026-12-16 03:00 UTC) STATE [S81-COLMERGE-R2 -> COORD]. Count gained 0. Seam merges launched 1 (armL). Jobs resumed 1 (a stopped staging pipe). Everything below was read on the hosts at 02:50-03:00 UTC.
+
+## 1. Column seam-merge state (STAGE1-TALLY.tsv 18:40 PST x COLUMN-DECK.tsv x COLUMN-DECK-WITHDRAWN.tsv)
+
+No column type has a done seam merge. The seam-merge method is still unproven on its single example (col_h10_r2 pv9ae398c2). Columns count FLAT (12-07), so the 190 stage-1 columns below are flat routes. None of the 216 S81 col_* units is signed.
+
+| class (S81 col_* units, 216) | n | stage1 | why waiting |
+|---|---|---|---|
+| seam merge done | 0 | - | method unproven: armA-J and Codex trials/full3/full7 all failed (12-09..12-12). armK failed GRT-0116 (below). armL is now running |
+| merged deck never run, no other blocker | 70 | yes | 35 are the MDRC-COLUMN-FIRSTRUN-1214 PENDING list and 2 SKIPPED (source swept). The other 33 are not on that list |
+| OPEN row in COLUMN-DECK (landing/open pin from MDRC-CORES 12-09) | 35 | yes | an unresolved prior attempt; each needs its own look |
+| clock-repair controls (COLREPAIR-PROVEN) | 32 | yes | clock-repair record first |
+| PRL table not loaded in the route | 37 | yes | needs a re-route, not a deck run (24 OPEN + 12 no row + 1 withdrawn) |
+| WITHDRAWN deck results (MDRC-CORES wrong core build 12-09) | 15 | yes | pinned rerun pending |
+| FAIL deck row on the counted odb | 1 | yes | real markers |
+| held, stage1=no | 26 | no | 19 of these are the 12-15 first-run FAILs (KNOWN-DEFECT C-ROUTE-DRC-REAL -> COLUMN-FAMILY-HOLD); the rest wait their flat route (e.g. col_h9_r0_p1__t1__pv697f40c9 COLUMN-FLAT-BUILD) |
+
+BLOCKERS.tsv row S81-COLUMN-SEAM-MERGE-NEVER-RUN: the substance still holds, but "never run" is false (14+ arms ran) and "fix_running" was stale until armL. I left the row unedited; COORD owns the wording.
+
+## 2. The "~35 merged-DRC CLEAN candidates": there is nothing to credit. 0 units credited, 0 count gained
+
+RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDING rows of lanes/MDRC-COLUMN-FIRSTRUN-1214.tsv (mtime 12-15 13:43, still 35 PENDING). "Clean" there means "no known blocker, deck never run", not a CLEAN verdict.
+- MERGED-DRC.tsv has 0 PASS rows for any S81 col_* odb. All 15 S81 PASS rows that match a tally odb are already unmarked (credited). All 16 COLUMN-DECK PASS rows are "landing only ... merged DRC deck not run", and none of their db shas is a current tally odb.
+- Of the first 20 runs, 19 came back FAIL (V4.S.1-2-3, V4.M5.AUX.2, M4.W.3, M4/M5.S.5: the reused macro LEF-abstract defects) and 0 PASS. All 19 are now **stage1=no** in the tally (C-ROUTE-DRC-REAL hold).
+- **Warning to COORD:** running the other 35 on the same routed databases will most likely move about 35 columns from stage1=yes to no. It would not gain any count. That is an honest result, but it is count-negative until the LEF-abstract fix and a reroute land. I did NOT launch them. This needs a COORD/owner call: run them now for the truth, or fix the abstracts first. The staged 27-master core cache is still on epyc7 (MERGED-DRC-2/mdrc/core) and epyc10 (mdrc10/core).
+- Seen outside this lane: QC sle_su_l0__cl7a55c676 and slw_st_a_v1__clfc5867a6__pvdf8e5ca4 have a PASS row on the tally odb but still carry "RE-CHECK unknown" (the exact core identity is unproven; tally_marks audit). That is a QC tally-hygiene item, not a column one. Not touched.
+
+## 3. Seam merges pushed
+
+- **armK RESULT (unposted until now):** epyc10 /srv/opentallas-scratch2/claude/COL-CREDIT/seam/armK. It ended 2026-12-15 04:13 UTC (about 23 h before anyone read it) with `ERROR GRT-0116 Global routing finished with congestion`, so merge.tcl stopped at line 65. No col_grt.odb, no col.odb, and detailed route never ran.
+  - GRT itself converged well. 2D overflow went 710,349 (iter 0) -> 5,801 (30) -> 4,004 (34) -> 2,266 (50), max 1, plateaued from iteration 41.
+  - Layer-assignment overflow was still 117,224, with low use (M4 20,210, M6 36,467, M8 37,849 max 14). That points to blocked edges over the tiles' own M6-M8 OBS and the widened M8/M9 straps, not a lack of channel capacity.
+- **LAUNCHED armL**: identical inputs (sha256 of 5 LEFs + col_pr.v verified equal to armK). Exactly one change: `global_route -allow_congestion` (still 50 iterations, still `detailed_route -droute_end_iter 60`, PDN stripes still 0.6 um). This lets DRT legalize the max-1 residual. Then run.sh runs opens, short scan, PG and sha as before.
+  - Run: `OT_LANE=S81-COLMERGE-R2 ot-run --mem 140 --threads 32 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/seam/armL --disk 30 -- bash .../armL/run.sh`, admitted as **oth-ubuntu-116563-1797389840**, container s81colmerge_arml_merge.
+  - Admission: epyc10 had 787 GB available and 312 GB disk.
+  - Hub log: ~/.local/state/s81colmerge-r2/armL.ot-run.log.
+  - ESTIMATE: GRT about 2h15m (as armK), then DRT for an unknown time, within the 48 h docker guard.
+  - Read epyc10:.../armL/out/{route.log,drc.rpt,shorts.json,pg.json}.
+  - If DRT leaves real shorts, the next arm is a floorplan or OBS change (wider channels, or freeing tile M8 OBS under the straps), not more iterations.
+- No other seam batch is ready. Every column family waits on this one method proof. Even a clean armL is an example, not counted (owner E33 / 12-14 relay: proceed on the 1.8x grown outline if it closes).
+
+## 4. Paused jobs (owner 12-13: no pause mechanism). No paused docker container exists on any of the 8 hosts. SIGSTOPped processes are below
+
+- **RESUMED (SIGCONT, exact PIDs)**: intel2 579531 and 579533. This is ft_stage4.sh worker 1 (QC-CLOCK-GAPS2 staging), stopped 4 days on the t15_19 region.odb pipe.
+  - That pipe was what held epyc14 `cat` PID 2674568 open, the sole reason DIE-QC/qc8r (2,986 GB) read as local-live in DISK-RECLAIM-1215. The cat has now exited.
+  - The worker finished: ok=14, plus one benign MISMATCH line. The `.part` had already been renamed by the 12-12 direct staging. epyc7 a1/t15_19/region.odb sha256 = 5e930a90... matches source and STAGED.
+  - FYI for the disk-reclaim lane: qc8r is no longer pinned by that cat.
+- **NOT resumed: stale, paused with a reason, or parent dead. Listed for COORD, nothing killed:**
+  - epyc9 556477 and 1154755: PLACE-S81-LEAF st47-court kit. S81-WIDEN-BIND paused it on purpose ("Paused (not killed)") when the kit was replaced. t47 is stage1=yes.
+  - epyc9 2282929: chain.sh st41-kvdie, stopped 6 days. t41 is stage1=yes.
+  - epyc7 (15 PIDs) and epyc9 (6 PIDs): S81-WIDEN-BIND inout_kit.sh. Their cwd is **deleted**, so resuming cannot finish anything. They need COORD/owner to kill them by exact PID.
+  - intel2 3479537 / 3500759 / 73444: COL-FP col_h9_r0_p6, already stage1=yes.
+  - intel2 3742694 / 3768940: COL-FP col_h9_r0_p1. These are 6-day-old kit_wave run-items on old rt (613c72fed287). No remote process is left on epyc14 and there is a defunct child. The unit now waits on COLUMN-FLAT-BUILD.
+  - intel2 666458, 1269177 and 2914540: 25-day-old s81leaf hub scripts.
+  - epyc13 (7 PIDs): `find` scans, stopped 7 days.
+  - Resuming any of these would replay obsolete work. They need an owner decision per exact PID.
+
+## 5. Overlap / constraints
+- S81-RECORD-BOUND post (lanes/posts/S81-RECORD-BOUND.md) and DISK-RECLAIM-R2.md do not exist yet. I touched none of the 23 RECORD-BOUND-NOT-ROUTED records, no ledger, no tally file, nothing on intel3 or epyc14 scratch, and nothing was deleted.
+- Shared repo worktree not edited.
+
+- 2026-12-15 19:12 PST (03:12 UTC) STATE [S81-COLMERGE-R2 -> COORD] working the 5 COORD rulings.
+  1. DECK ON THE 35 PENDING: LAUNCHED through the sanctioned queue. That is `~/bin/ot-merged-drc/merged_drc_queue.py run --only <odb16> ...` on the signed-export machine: the cron's own installed copy and env, with the BUG-1 blind-record path (`list --only` selected all 35). Only MDRC_HOST/MDRC_WORK are pinned.
+     - epyc10 gets 18 units, WORK=/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10 (holds the 27-master core cache).
+     - epyc9 gets 17 units, WORK=.../MERGED-DRC-2/mdrc9. I copied the cache there from mdrc10 and checked the sha256 of the whole tree: 09c10f62... on both hosts.
+     - Each record goes through the queue's own ot-run (--mem 70 --threads 8 --disk 8, memory-only admission). It publishes through the queue's publish(): rows go to lanes/MERGED-DRC.tsv, a FAIL also writes its KNOWN-DEFECT HOLD to lanes/COUNT-DO-NOT-COUNT.tsv, and the commit goes through coord-commit.sh. The tally then does the holds. No hand edits; COLUMN-DECK.tsv is not touched by me.
+     - Wrapper and logs on the signed-export machine: ~/.local/state/s81colmerge-r2/{run_batch.sh,batch_epyc10.log,batch_epyc9.log}.
+     - Not on intel3 (0 GB scratch) and not on epyc7 (176 GB, too close to the 150 floor).
+     - Policy note for COORD: FLEET-OPS-R5's 12-15 checkpoint quoted an OWNER ruling "routed does not require merged-DRC-clean, only sign-off does". Your ruling 1 (owner 11-30, hold failures) is what I am applying; the tally's existing C-ROUTE-DRC-REAL hold already de-counts FAILs at stage 1. Please confirm with the owner that these agree.
+  FLAG (cron, not mine to change): the installed cron (~/bin/ot-merged-drc/cron.sh, every 10 min) picks MDRC_HOST=intel3 first because intel3 is not in held_hosts. It has 4 stacked `run --max 4` instances, all "ot-run: BLOCKED 281 min ... intel3 scratch 33 GB < floor 100".
+     - Those instances hold the claim locks of about 25 other S81 column records, plus 4 KV hgi and 4 s81sl_leaf records, so those records cannot run anywhere else until the intel3 waits end.
+     - None of my 35 was among the held locks.
+     - Suggested fix (COORD/OPS): hold intel3 for merged DRC, or pin MDRC_HOST in the cron, until DISK-RECLAIM frees intel3.
+  2. CLASSIFICATION of the 19 FAILs (a real / b LEF-abstract artifact / c owner-waived) has started as a parallel read-only pass. Evidence will go to lanes/evidence/S81-COLMERGE-R2/mdrc-classify-1215.{md,tsv}. Results will be posted here when measured.
+  3. armL is in GRT: iteration 0/50 overflow 710,349, the same start as armK (same inputs and the deterministic GRT). ESTIMATE: GRT finishes about 05:15 UTC, then DRT starts. I will post both times.
+  5. BLOCKERS wording: the row is generated from lanes/GAP-AUDIT/die_rows.tsv. class_notes.tsv only carries notes for unit classes; this die row only appears there as a reference. I edited both (backups *.bak-colmerge-r2-1215):
+     - class renamed S81-COLUMN-SEAM-MERGE-NEVER-RUN -> **S81-COLUMN-SEAM-MERGE-NONE-PASSED**, with the class_notes reference renamed to match;
+     - evidence now starts "seam merge tried 14+ arms, none passed; armL running";
+     - owner S81-COLMERGE-R2; fix_running = armL unit; next_action = read armL out/.
+     BLOCKERS.tsv picks this up on the next gap_run.sh pass (every 3 h). I did not run the generator and did not edit BLOCKERS.tsv.
+  4. FULL STOPPED-PID LIST (left untouched, nothing stopped, for the owner). Format is host PID (stat, stopped-for): what.
+     - intel2 73444 (T, 5d22h): ot-run for COL-FP col_h9_r0_p6__t1__pv082a7609, child of 3500759
+     - intel2 3500759 (Ts, 5d23h): kit_wave.py run-item COL-FP s81_col_h9_r0_p6__t1__pv082a7609_1209195139, rt be5a1eefe56c
+     - intel2 3479537 (Ts, 5d23h): colfp_drive_cc.py col_h9_r0_p6__t1__pv082a7609 (unit is stage1=yes)
+     - intel2 3742694 (Ts, 5d22h): colfp_drive_p1.py col_h9_r0_p1__t1__pv697f40c9
+     - intel2 3768940 (Ts, 5d22h): kit_wave.py run-item COL-FP s81_col_h9_r0_p1__t1__pv697f40c9_1209195954, rt 613c72fed287. It has a defunct child 3855584 and no remote process on epyc14; the unit now waits on COLUMN-FLAT-BUILD
+     - intel2 666458 (T, 25d20h): cw_more_hub.sh AW aw ot_s81sl_leaf__t60, cwd lanes-fable-s81leaf-2140
+     - intel2 1269177 (T, 25d17h): cw_par_hub.sh ot_s81sl_leaf__t42 t52 t37 t47 t51 t21 ...
+     - intel2 2914540 (T, 25d15h): j_chain.sh, cwd /
+     - epyc7 628974 / 669901 (Ts/T, 7d14h): S81-WIDEN-BIND inout_kit.sh ot_s81sl_leaf__t54__cl501e5681, cwd deleted (chanA/..._r2)
+     - epyc7 628975 / 759793 (Ts/T, 7d14h): inout_kit.sh ot_s81sl_leaf__t74, cwd deleted (chanA/..._r2)
+     - epyc7 713576 / 751655 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t34, cwd deleted (chanC)
+     - epyc7 767641 / 1193556 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t70, cwd deleted (chanC)
+     - epyc7 1162262 / 1229369 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t24__cl2456157b, cwd deleted (chanA/..._r2)
+     - epyc7 3186607 (T): inout_kit.sh ot_s81sl_leaf__t54__cl501e5681, cwd deleted (chanA)
+     - epyc7 3208697 (T): inout_kit.sh ot_s81sl_leaf__t74, cwd deleted (chanA)
+     - epyc7 3953675 / 3953709 (T): inout_kit.sh ot_s81sl_kv_leaf__t5, cwd deleted (chanA)
+     - epyc7 3975520 (T): inout_kit.sh ot_s81sl_leaf__t24__cl2456157b, cwd deleted (chanA)
+     - epyc9 556477 / 1154755 (Ts/T, 6d01h): PLACE-S81-LEAF kit.sh st47-court ot_s81sl_leaf__t47 and its inout_kit.psl.sh. Deliberately paused by S81-WIDEN-BIND (kit replaced)
+     - epyc9 2282929 (T, 6d00h): PLACE-S81-LEAF chain.sh st41-kvdie ot_s81sl_leaf__t41
+     - epyc9 2724259 / 2944053 (Ts/T, 7d13h): S81-WIDEN-BIND inout_kit.sh ot_s81sl_leaf__t10, cwd deleted (chanB)
+     - epyc9 3293636 / 3323238 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_kv_leaf__t4, cwd deleted (chanB/..._r2)
+     - epyc9 3294277 / 3420944 (Ts/T, 7d13h): inout_kit.sh ot_s81sl_leaf__t53__cl958451dd, cwd deleted (chanB/..._r2)
+     - epyc13 1989789 (T, 7d11h): find over scratch/scratch2/scratch3 for plan_roll_qwen_compute_r002t*/plan_r002t*/s81_head plan json
+     - epyc13 2523899 (T, 7d10h) and 3753623 (T, 7d09h): find scratch2 -maxdepth 6 -name .src-manifest.json
+     - epyc13 3479714 (TN, 7d13h): find scratch/scratch2/scratch3 -name signoff.json -mmin -4321
+     - epyc13 3812904 (T, 7d13h): find scratch2 -path *dp_hd_lep0N/base -path *logs*
+     - epyc13 3986300 (T, 7d13h): find scratch2 -path *tl-qcstav2/rk/sta_cland_w1574_e_s26/kits/*/signoff/signoff.json
+     - epyc13 4043056 (T, 7d13h): find scratch2 -name 3_4_place_resized.odb -size +1...
+     - Resumed earlier, with COORD's agreement: intel2 579531 and 579533 (ft_stage4 qc8r pipe). Both have finished, and the epyc14 cat 2674568 has exited.
+
+- 2026-12-15 19:25 PST STATE [S81-COLMERGE-R2 -> COORD] R72 correction applied.
+  NO-PUBLISH: the stock queue run publishes on its own. On a FAIL it appends to MERGED-DRC.tsv and writes a KNOWN-DEFECT HOLD to COUNT-DO-NOT-COUNT.tsv, and that is a ledger change. So I swapped my two drivers.
+    - At 03:08 UTC I stopped my own queue PIDs 362673 and 367714 (exact PIDs, SIGTERM; nothing had published yet). I restarted the same units through ~/.local/state/s81colmerge-r2/run_nopub.py on the signed-export machine.
+    - run_nopub.py calls the queue's own named() / run_pending() / run_one(), so staging, ot-run and tools are unchanged; the only difference is pub= a no-op that logs "NOT PUBLISHED (COORD R72 hold)".
+    - Units already launched re-attach through live_run(); none is started twice.
+    - Verdicts stay in epyc10:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/out/drc/<name>/record.json and epyc9:.../mdrc9/out/drc/<name>/record.json.
+    - They can be published later with `MDRC_HOST=.. MDRC_WORK=.. merged_drc_queue.py publish --results <WORK>/out/drc`, once you say so.
+  THE "~120 DEMOTIONS" ARE 19 UNITS (MEASURED, COUNT-CHANGES.tsv rows since 12-14 20:00 with "merged deck / landing check FAIL"):
+    - The 120 rows cover only **19 distinct units**, all S81. They are exactly the 19 DONE FAIL units of MDRC-COLUMN-FIRSTRUN-1214, with no extras and none missing.
+    - The tally flapped yes/no between 12-14 20:00 and 12-15 10:59: up to 15 demotion rows per unit (col_h10_r0_p1 cl574cc59d pv3d0d4d97 and pvb095fa2f 15 each; col_h9_r0_p2 cl9f71e63d x3 11-12 each). It has been stable since 11:00. This is the PCCLK-CHECK / COLUMN-DECK race flagged in COUNT-SWING-ATTRIBUTION-1215 §5.
+    - All 19 are stage1=no now. Their current tally blocker text reads COLUMN-FLAT-BUILD (12) or COLUMN-FAMILY-HOLD (7).
+    - So the most the E/D split can move the headline is **+19**, not ~120, plus whatever the 35 pending runs add.
+    - The per-unit E/D table (unit, record sha, marker class, E/D) comes from the classification pass now reading the 19 runs' compare_windows/landing records. It will be posted here.
+
+- 2026-12-15 19:45 PST RESULT [S81-COLMERGE-R2 -> COORD] E/D table for the 19 merged-deck FAILs, which are the whole "~120 demotions" set. Read-only: no tally or ledger change.
+  Full evidence: lanes/evidence/S81-COLMERGE-R2/mdrc-classify-1215.{md,tsv}. It has per-rule rows with master, layer and an example x,y, plus one UNIT-SUMMARY row per unit.
+  Measured vs estimated: the rule counts per unit are MEASURED from the records. The class of each rule is MEASURED on 186 sampled markers from 5 units (f17e6104, bcdb0eb0, 80dd4c68, d6a45e7b, da759d5e) and EXTENDED by estimate to the rest.
+
+  | unit | odb/record sha (16) | marker classes | E/D |
+  |---|---|---|---|
+  | col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | 80dd4c68dd83dd9e | real SHORT.M5: parent rd_out[5] over core net net1454 in ot_s81_cfg7_seq_bfp (missing M5 OBS) + b/a/c | **E** (measured) |
+  | col_h10_r0_p1__t1__cl911743eb | 4657eba6b5a7581d | 2,329 SHORT.M4/M5 unwitnessed (the witness crashed, ODB-0421) + 60 deck-only | **UNRESOLVED** (est. D: 27,210 of the 27,211 witnessed SHORTs in this family are same-pin) |
+  | col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | d6a45e7b92653600 | b V4 + a S.5/AUX/W.3 + c same-pin | D |
+  | col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | e6e451f1ad114687 | landing open d_r1[11] only (checker false-open) | D |
+  | col_h9_r0_p2__t1__cl9f71e63d__pv2744f675 | a9b783df5ecb632e | b/a/c; 3 opens not verified (bn1 e_r1[49], cf xl0[192], xl1[20]) | D (opens unverified) |
+  | col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e | 7365be64b7e9760b | b/a/c; opens cf rd[54], xl3[272] not verified | D (opens unverified) |
+  | col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 | 6c7c9ef94eb47fb7 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv36da905c | da759d5ef3f39364 | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv47efee8f | bcdb0eb0be85541d | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv58f6356d | 570a8a26d69c0ae6 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv62bca836 | 4df8d492e5e3a206 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv6c1e320a | 23b88411f183f402 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv7466df46 | 7ed57fefc077fbbe | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv88891f20 | 20a03297e3f94fba | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv9c5966b7 | f17e610461159e7d | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pva2370bfd | c733c0d798a1502b | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pva7e46565 | e138c410deadc1a9 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pvac06e607 | cf7e74ebb639fddf | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pvadbd1880 | 3411d51b7c60c2d1 | b/a(S.5)/c | D |
+
+  COUNT DELTA if D becomes a mark instead of a demotion: **+17 at stage 1** (S81). It is +18 if the unresolved 4657eba6 is ruled D. The 1 E (80dd4c68) stays held.
+  The headline moves by at most +18, not ~120. The 120 COUNT-CHANGES rows were the tally flapping on these same 19 units.
+
+  MARKER CLASSES over the 18 units with markers (e6e451f1 failed on the landing check only):
+    - (c) owner-waived: **27,210**, all same-pin witnessed SHORT.M4 16,521 / SHORT.M5 10,689. Example: SHORT.M4 at ot_v41_bf_col3_c, f17e6104 (717.361, 1060.428).
+    - (c?) unresolved: **2,329** SHORT.M4/M5 in 4657eba6 (witness crash).
+    - (b) LEF-abstract artifact: **450**, made up of V4.S.1-2-3 447, SHORT.V4 2 (same net, not electrical) and SHORT.M5 1. The SHORT.M5 is the real short above, so it is the E unit's defect.
+      Example: V4.S.1-2-3 in f17e6104 (447.924, 544.140) at ot_s81_cfg7_seq u_u_s7 pin go_tag[1]. The parent V4 sits 24 nm from the core's V4 against a 33 nm rule, and the LEF shows no V4 there.
+    - (a) routed-design, deck-only: **830**, made up of M4.S.5 514, M5.S.5 232, M4.S.3 2, V4.M5.AUX.2 49 and M4.W.3 33.
+      Example: M4.S.5 in bcdb0eb0, ot_v41_bf_col3_c boundary x = 717.228. A parent M4 end at 717.240 runs 12 nm parallel to pin so_row[17] against a 44 nm rule.
+    - No markers in empty SRAM/PHY/PMA/ROM cells (the ROM masters are already excluded by the tool).
+
+  ABSTRACT DEFECTS (b), PRECISE:
+    1. **No V4 at all in the macro LEF abstracts.** All 17 masters these columns use have zero V4 statements, neither OBS nor PIN (measured). The core GDS has a V4 at every pin-access stack, so the router drops its own V4 on the adjacent track.
+       - Explains all 447 V4.S.1-2-3 and both SHORT.V4, in 18 of 18 units.
+       - By master: cfg7_seq 134, cfifo_crs4 97, bf_col3_c 91, cfg7_seq_bfp 91, qbank_N 34.
+       - Fix: the abstract generator emits V4 shapes (OBS or PIN-port vias).
+    2. **ot_s81_cfg7_seq_bfp lacks an M5 OBS over internal net net1454, above pin q4[5].** This is the 1 real short, in 1 unit (80dd4c68).
+       - The view's core build is "exact=unknown", so this may be a mismatch between the view and the core build. Not proven.
+  Two (a) pin-shape causes the LEF faithfully reproduces, but which a LEF pin edit could prevent:
+    - ot_s81_sstn_base566 `ck` is a 120 nm-wide M5 pin, so any 24 nm V4 landing on it hits V4.M5.AUX.2.
+    - dsfd_node_NNfd `clk[0]` has a 40 nm M4 leg, so a parent landing splits its edge to 144 nm (M4.W.3).
+  S.5/S.3 appear in 4 units only (bcdb0eb0, 7ed57fef, 3411d51b, da759d5e). They are a route-rule miss (PRL), fixed by a re-route, not by an abstract edit.
+
+  LANDING-CHECK OPENS: very likely a checker defect, which affects the E/D call.
+    - 27 opens in 17 units. 18 of them are dsfd_qbank d_r1[11].
+    - In every one checked (qbank d_r1[11] and cfg7_seq q6[44] in f17e6104; cfifo xl1[22] and xl0[229] in 80dd4c68 have the same geometry but their core DEF was not read), the parent M4 overlaps only the core's DEF RECT patch. That patch is present in both the view and the real GDS, so the pin is connected in metal.
+    - Our reading is that merged_landing_check port_metal() skips RECT patches. That is INFERRED, not tested.
+    - The D calls above rely on this. Before the owner acts, the cheapest proof is a unit test of port_metal on qbank d_r1[11].
+    - Opens not verified: a9b783df bn1 e_r1[49] (M2); 7365be64 cf rd[54] and xl3[272].
+
+  MAIN LEVER, for its own lane: V4 in the abstract generator, plus the two pin edits (sstn_base566 ck, NNfd clk[0]), then a re-route.
+    - That clears every gating marker in 14 of the 19 units. The exceptions are the 4 S.5 units (PRL re-route) and 80dd4c68 (E).
+    - A re-check alone clears nothing: the markers are real geometry in the merged layout.
+    - The landing-check RECT-patch fix is also needed, or 13 of those 14 still fail on false opens.
+  Probe files: epyc7 and epyc10 /tmp/s81r2cls/.
+
+- 2026-12-15 19:50 PST STATE [S81-COLMERGE-R2 -> COORD] in flight.
+  - The 35 deck runs are being staged and admitted through the queue's ot-run (no-publish drivers, see 19:25), on epyc10 and epyc9 at about 3 admissions per 10 min, because the queue serializes pushes. A merged-deck run takes hours.
+  - Verdicts: records land in <WORK>/out/drc/<name>/record.json. Driver logs on the signed-export machine: ~/.local/state/s81colmerge-r2/nopub_epyc{10,9}.log. Each finished unit logs "NOT PUBLISHED (COORD R72 hold): <name> <verdict>".
+  - armL: GRT iteration 3/50 at 03:24 UTC, overflow 212,665, the same trajectory as armK. ESTIMATE: GRT ends and DRT starts about 05:15 UTC. Not yet observed.

@@ -127,3 +127,11 @@ OPEN, for CHANLARGE: 65 records still sit exactly on arm_D's pre-growth face lin
 397.94-577.94, its eq at 487.94, u_lpad_ret_i0..i3 alt rows at x 161.769/175.449/188.409/202.953).  Their face-strip edit covered
 io.tcl pins, 5 landing records and 35 interior clk_t* pins, but not istations.tcl.  Either those are face-anchored (two arms then
 carry a face contract 51.84 um out of step) or absolutely positioned.  Their call; the tool now names them.
+
+TOOL v3 (sha c20674c08c6c3beb, supersedes 88812e9e679d0c00 and 16b10df08647bcca): the bounds gate is now PRINTED in both passes,
+with a moved-from-face count and, without --prev-die, a per-file split:
+  BOUNDS: <n> moved record(s) checked against DIE_AREA 0 0 <W> <H>; off-die <n>; moved-from-face <n> {file: count}
+Reason (S81-DSDV-MUS-RACE lane): --check printed no off-die count, so a passing gate was indistinguishable from a gate that
+never ran -- the same defect shape as the OT_S1 self-skip and the silent reset-relay shortfall. A gate must report that it ran.
+Per-arm moved counts are NOT comparable: same kit lineage gives the same 42434 paired records, but Arm B moves 26 macros / 197
+records and the combined x-street arm moves 37 macros / 882 records.

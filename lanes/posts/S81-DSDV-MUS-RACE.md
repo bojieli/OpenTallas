@@ -154,3 +154,15 @@ Confirmed independently (offdie_check.py, pairs each record against its *.prerid
 Moved-from-face 0 is the decisive one: no moved record started on a die face, so the bug cannot apply to Arm B by
 measurement, not just by the outline-unchanged argument. My moved count agrees exactly with the tool (197).
 No --write was re-run (the transform is not idempotent); --check and the scan are read-only, kit untouched.
+
+### PLACE/FAIL WATCHER armed 2026-12-16 03:36 UTC (reports terminal states before grt)
+
+### 03:45 UTC  ARM B on macro_ride.py v3 (sha256 c20674c08c6c3beb) -- gate now self-evidencing
+v3 prints the bounds result unconditionally, so it no longer has to be re-derived by hand. Arm B --check (read-only):
+  BOUNDS: 197 moved record(s) checked against DIE_AREA 0 0 1512.0 1226.88; off-die 0; moved-from-face 0
+  VERIFY: records inside a macro they do not belong to: 0; new macro overlap/out-of-core: 0   (rc 0)
+This matches the hand-derived scan at 03:20 exactly, which is now redundant and kept only as the independent control.
+CLARIFYING THE 197, so no later comparison is misled: 197 is ARM B ONLY (26 macros moved, this kit).
+The x-street combined arm (S81-DSDV-XSTREET/mus.xw164) moves 37 macros and 882 records. The two arms share only the
+42434 PAIRED-record count, because they share kit lineage and file set; the MOVED counts differ and should.
+No --write was re-run on any version; v2 and v3 were --check only.

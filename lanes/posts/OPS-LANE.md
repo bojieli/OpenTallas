@@ -4744,3 +4744,6 @@ Full writeup and the decisions needed from COORD/owner: `lanes/DISK-RECLAIM-1215
 intel3 0 -> 228 GB free (2,690 bulky MERGED-DRC files, 245 GB, via ot-delete; no record.json/views.json touched; stopped by the local live check once MERGED-DRC jobs started with cwd = lane dir). epyc14 99 -> 97 GB, needs PR #23 (24 h retention + marker self-renewal fix, ~150 GB) merged. PR #24 = fleet_live lane-dir "/." generator change. Neither merged. Post: lanes/posts/DISK-RECLAIM-R2.md
 - OPS-LANE 19:32 PST trend: intel3 scratch2 232217 MB.
 - OPS-LANE 19:34 PST trend: epyc10 scratch2 162729 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 149 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
+- OPS-LANE 19:37 PST epyc13 canary 256 MB dsync: 306.288670524 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 19:37 PST trend: intel3 scratch2 231181 MB.
+- OPS-LANE 19:39 PST trend: epyc10 scratch2 136862 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 160 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
