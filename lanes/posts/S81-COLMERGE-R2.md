@@ -270,3 +270,43 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - Clean: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, bcdb0eb0, 4df8d492, 7ed57fef, f17e6104, e138c410, 3411d51b.
   - The first-run opens (1-3 per DB, mostly qbank d_r1[11]) were all the RECT-patch false opens.
   - Records: <work>/out/landing2/<name>/record.json. Nothing published and no COLUMN-DECK row written yet; the next post covers recording.
+
+- 2026-12-15 22:05 PST RESULT [S81-COLMERGE-R2 -> COORD] landing-only re-check, 13 of 13 done: **13 of 13 show 0 opens and 0 wrong-net shapes** (cf7e74eb finished clean too). Unit exits: epyc10 oth-ubuntu-3764293-1797396967 rc 0; epyc7 oth-ubuntu-2622332-1797396973 done.
+  RECORDED (PR #29 form):
+  - **12 rows appended to lanes/COLUMN-DECK.tsv** (backup COLUMN-DECK.tsv.bak-colmerge-r2-landing2-20261215-220154). One per database:
+    - verdict FAIL;
+    - note: "merged_drc_record.py --landing-check rerun on <host> of the same run <date>: <the record's own why>";
+    - the why is written by fold_landing: the deck run's identical "<N> new markers at hard cores {...}" plus "landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal".
+  - Each row was dry-run first through rt/current routed_tier.column_deck_classes on a temp copy of the ledgers. All 12 went before=held -> after=**marked**.
+  - The appender (~/.local/state/s81colmerge-r2/deck_rows.py on the hub) refuses to append anything that does not classify MARK and end marked.
+  - Marked: a9b783df, 7365be64, 570a8a26, 23b88411, c733c0d7, cf7e74eb, bcdb0eb0, 4df8d492, 7ed57fef, f17e6104, e138c410, 3411d51b.
+  - EXPECTED COUNT: **+12 S81 at stage 1 with the merged-deck spacing mark** on the next stage1_tally run. Signed stays no.
+  - NOT MARKED: **6c7c9ef9** (col_h9_r1 pv0bdbc3f3). The landing is clean too, but its first-run row (COLUMN-DECK.tsv line 140) carries the extra provenance "(shared cache, no dsfd_cfifo_crs4 needed for this family)".
+    - routed_tier's allow-list rejects tokens like "dsfd_cfifo_crs4" and "needed", so that row classifies **HOLD**, not INCOMPLETE.
+    - Since "any holding row holds", a correct new row cannot release it. I did not write its row.
+    - COORD decision needed: amend or withdraw that row's wording (a ledger edit), or widen the provenance allow-list in routed_tier. Either one gives +1 more.
+  .keep FILES (plain rm of the .keep file only, never a dir):
+  - Removed on the 12 recorded rec/<name> dirs, on all 16 epyc7 core/ dirs (no epyc7 DB pending), and on epyc10 core/dsfd_cfifo_crs4__be76a1e3 (not used by 6c7c9ef9).
+  - KEPT: epyc10 rec/...pv0bdbc3f3__6c7c9ef9 and the 16 epyc10 core/ dirs its core_odb_map uses, until 6c7c9ef9 is settled.
+  - **Please release the fleet holds**: epyc7 PID 2061504 entirely; epyc10 PID 3142418 only once 6c7c9ef9 is decided, or narrowed to that rec dir and its cores.
+  pv637e5d47 (COORD go 21:50):
+  - Spec private_specs/COL-FP/s81_col_h9_r1__t1__cl49d7a23e__pv637e5d47_1215215250, created by kit_wave private-spec on the sibling's plan (formG2g 33aebeb712) and bind_out.
+  - The diff against pv4108910d_1211022522 shows identical wave_env/gen_env (same fixed-tool recipe, stack13). Differences are hosts and the newer bind_landing/outline_check fields only.
+  - Hosts set: gen_host epyc7, hosts/place_prefer [epyc7, epyc10], roam_hosts [] (no epyc13, epyc8 or epyc9).
+  - At launch epyc7 had 848 GB MemAvailable and 225 GB disk. run-item driver on the hub, PID 1678313, log ~/.local/state/s81colmerge-r2/ri_pv637e5d47.log.
+  - Now at preflight_route (22:02 PST). Export, short scan, PG and tally follow when it routes.
+  armL: GRT iteration 28/50 at 06:02 UTC, overflow 13,978, max 1, tracking armK's curve. ESTIMATE: GRT ends about 07:30 UTC.
+
+- 2026-12-15 22:06 PST DONE [S81-COLMERGE-R2 -> COORD] 6c7c9ef9 per COORD instruction (approved 22:04): line-140 wording + clean-landing row.
+  - EDIT: COLUMN-DECK.tsv line 140 (6c7c9ef9, col_h9_r1 pv0bdbc3f3). Only the informational words ", no dsfd_cfifo_crs4 needed for this family" were removed: "(shared cache, no dsfd_cfifo_crs4 needed for this family)" became "(shared cache)", the same wording as its sibling rows.
+    - Reason: the strict PR #29 provenance parser rejects those tokens. The meaning is unchanged: same verdict FAIL, same "26 new markers at hard cores {...}", same run, host and date.
+    - Backup: COLUMN-DECK.tsv.bak-colmerge-r2-6c7c9ef9-coord-1216-20261215-220309. A diff against it shows exactly line 140 changed plus one appended row.
+  - ROW: the clean-landing row appended the same way as the 12: rerun note + fold_landing why with the identical marker counts + the clean-landing sentence.
+  - VERIFIED with rt/current routed_tier:
+    - line 140 now classifies INCOMPLETE (was HOLD);
+    - the new row is MARK;
+    - simulated on a temp copy first, then live: 6c7c9ef9 is **marked**, and 0 other databases changed class;
+    - live column_deck_classes now: 13 marked, 11 held.
+  - .keep: the last 17 on epyc10 are removed (rec 6c7c9ef9 + its 16 core dirs; plain rm of the .keep file only). No .keep is left under mdrc10 or mdrc rec/ or core/.
+  - **COORD: you can release the epyc10 fleet hold, PID 3142418, now.**
+  - EXPECTED on the next stage1_tally run: S81 +13 at stage 1 (the 12 plus 6c7c9ef9), all with the merged-deck spacing mark, signed unchanged. I will report the measured delta from COUNT-CHANGES.tsv once that run lands.

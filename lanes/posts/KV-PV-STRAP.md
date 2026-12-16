@@ -75,3 +75,48 @@ Notes:
 
 ### Family fix status
 The plan overrides (post1) are written and receipted but NOT adopted. Next step is COORD's: choose pv-only or alltypes, then run a pilot build via kit_wave private-spec --plan <override> + run-item to prove 0 strap shorts at route. M6 rows are not moved by the halo (measured). If a pilot still shows M6-face markers (the KV-PV1 v1 case), the follow-up is a gen_phys code change: extend FACE_CUT to N/S faces for the die-wide M6 rows.
+
+## 2026-12-15 ~22:15 PST KV-PV-STRAP post3: outline check (R73), exports, v7e, pilot, tap compare
+
+### R73 outline check: all 9 DBs are 2160 x 1520.64 = the C5 row. None is 1080 / REFLOOR.
+Method:
+- Die area is the DIEAREA of 6_final.def. openroad wrote that DEF (read_db then write_def) from the exact trimmed 6_final.odb that the record hashes.
+- Kit plan sha is the plan_sha256 in the kit's bound_native_reset.json.
+- Plan rows are partition_types[T].outline_um in C5 (varF8 plan_row_KV-AREA-C5.json, 8357b39a) and in REFLOOR (plan_row_REFLOOR-KV.json, 5974a7f6).
+
+| unit | routed DB DIEAREA (um) | config.mk DIE_AREA | kit plan sha | C5 row outline | REFLOOR row outline | verdict |
+|---|---|---|---|---|---|---|
+| kv3_pv_v2e | 2160 x 1520.64 | 2160 x 1520.64 | 8357b39a (C5) | 2160 x 1520.64 | 1080 x 1520.64 | matches C5 |
+| kv3_pv_v3n | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v3ne | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v5 | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v4e | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v8 | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v6e | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v5ne | 2160 x 1520.64 | same | 8357b39a | 2160 | 1080 | matches C5 |
+| kv3_pv_v7e | 2160 x 1520.64 | same | **51f87052 (older lineage, not C5)** | 2160 | 1080 | outline matches C5; plan lineage differs |
+
+If the counter's plan of record is C5, no OUTLINE-MISMATCH mark is owed on any of the 9. Each would be a mismatch only if the counter compared against REFLOOR (1080). kv3_pv_v7e (sibP6 kit) was built from plan 51f87052, the same older lineage as KV-PV-TRIM's v2/v2n/v7. Its die is 2160, the same as C5, but its plan sha is not the C5 sha, so it may need an owed-plan-row / lineage mark under the 12-14 owner rule. That is COORD's call; I added no marks.
+
+### Exports
+- v6e: exported (record 67162aa5, counted ROUTED at the 21:41 PST tally).
+- v5, v3n, v7e: AGIdock meta done after the symlink workaround; the rtx-pro bulk copy is pending.
+- v2e, v3ne, v4e, v5ne, v8: waiting for their 2 h spool retry.
+- The tally runs via count-tally-after-scan.sh once all 9 are in exported_records.txt. Baseline at 21:41 PST: KV stage1 144.
+
+### kv3_pv_v7e (COORD item 3)
+Trim 14+14, STAGE1 ROUTED, shorts 0, PG PASS, router DRC 54, odb a6029367288a2116. Record: epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v7e/kit/stage1_bf_20261216_045719/signoff.json, spool 49273290528add5a.
+
+### Pilot (family fix)
+- The first run-item was refused with BIND-PLAN-MISMATCH, so I ran ONE strict bind of the alltypes C5 override: bind.py 3ced6e4b (the varF8 tool of record), the original varF8 arguments, elab and prepass from bind-rebase.
+- Result: 0 errors, plan sha b93ab4eb, relocated to view/tree as epyc10 .../KV-PV-STRAP/bind_c5halo3.
+- Pilot kv3_pv_v5: private-spec + run-item (spec at pilot_v5_c5halo_b), goal route. gen already emitted `define_pdn_grid -macro -name {core_pg_M5_h1296} ... -halo {1.296}` for the 8 cland cores.
+- PR #44 (type_overlay accepts pg_halo_um) has merged; further halo types use the overlay path.
+
+### Tap compare
+schema.tap_grid of all 93 types, C5 vs the alltypes override with both resolved from the same plan_of_record: 13495/13495 taps, digest 10384a1807a3a563 on both sides, 0 types differing. My first compare showed 45 differing types; that was a path-resolution artifact.
+
+### Relays
+- relay/kv3_pv_v6e: deleted via ot-delete (epyc9 df 144 -> 159 GB).
+- `.no_stage2` markers are now on every relay copy.
+- relay/kv3_pv_v8: waits for the v8 kit stage-2 job (its s2close output lives there).
