@@ -1,5 +1,6 @@
 """tests for apply_hard_core_move_override.py (KV-PV-REBUILD a3): TAP-NAME CHECK and the plan-level rider rules."""
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -390,9 +391,10 @@ def test_displaced_rider_refuses_a_keepout():
 
 
 # ---------------------------------------------------------------------------------------------------- DERIVEDNAME before OUT
-def stub_dd(lines):
+def stub_dd(lines, base_lines=()):
+    """derived_drop stand-in: `lines` for the output (called with a base), `base_lines` for PLAN_IN itself (called without one)"""
     m = types.ModuleType("derived_drop")
-    m.findings = lambda raw, plan_path, tree=None, classes=(), **k: list(lines)
+    m.findings = lambda raw, plan_path, tree=None, classes=(), **k: list(lines if k.get("base") else base_lines)
     return m
 
 
@@ -421,4 +423,74 @@ def test_derivedname_clean_is_receipted(tmp_path, monkeypatch):
     rc, _pin, out = run_main(tmp_path, monkeypatch)
     assert rc == 0 and out.exists()
     rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
-    assert rcpt["report"]["derivedname"] == {"lines": ["WARN RSTREACH other: info"], "refused": False}
+    dn = rcpt["report"]["derivedname"]
+    assert dn["lines"] == ["WARN RSTREACH other: info"] and dn["refused"] is False
+
+
+def test_derivedname_real_not_checked_and_budget_formats_refuse(tmp_path, monkeypatch):
+    for line in ("WARN DERIVEDNAME T: RESETCHAIN not checked (KeyError: 'x')",
+                 "WARN DERIVED summary: 0 of 1 type(s) checked, 1 not checked (budget 900 s; OT_DERIVED_BUDGET_S)"):
+        d = tmp_path / str(abs(hash(line)))
+        d.mkdir()
+        monkeypatch.setitem(sys.modules, "derived_drop", stub_dd([line]))
+        rc, _pin, out = run_main(d, monkeypatch)
+        assert rc == 2 and not out.exists(), line
+    assert M.derivedname_refusals(["WARN DERIVED summary: 1 of 1 type(s) checked, 0 not checked"]) == []
+
+
+def test_derivedname_fail_already_in_plan_in_does_not_refuse(tmp_path, monkeypatch):
+    # a die-wide relay FAIL that PLAN_IN already carries is not caused by the move
+    pre = ["FAIL DERIVEDNAME die: reset.die_relays stale (pre-existing)"]
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd(pre, pre))
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 0 and out.exists()
+
+
+def test_derivedname_clears_ot_derived_types(tmp_path, monkeypatch):
+    seen = []
+    m = types.ModuleType("derived_drop")
+
+    def findings(raw, plan_path, tree=None, classes=(), **k):
+        seen.append(os.environ.get("OT_DERIVED_TYPES"))
+        return []
+    m.findings = findings
+    monkeypatch.setitem(sys.modules, "derived_drop", m)
+    monkeypatch.setenv("OT_DERIVED_TYPES", "io_cor")
+    rc, _pin, _out = run_main(tmp_path, monkeypatch)
+    assert rc == 0 and seen == [None] and os.environ["OT_DERIVED_TYPES"] == "io_cor"
+
+
+def test_repair_rstnode_runs_the_remap_and_judges_again(tmp_path, monkeypatch):
+    calls = {"n": 0}
+    m = types.ModuleType("derived_drop")
+
+    def findings(raw, plan_path, tree=None, classes=(), **k):
+        calls["n"] += 1
+        if not k.get("base"):
+            return []                                       # PLAN_IN itself is clean
+        return [] if raw.get("_repaired") else ["FAIL DERIVEDNAME T: stale landing_raw_branches"]
+    m.findings = findings
+    lr = types.ModuleType("landing_remap")
+
+    def remap_plan(old, new, root, plan_dir, types_=None, *a, **k):
+        new["_repaired"] = True
+        return {"rstnodes": [{"type": "T", "finals_renamed": 0, "chains": [1, 2]}], "rstnode_unresolved": []}
+    lr.remap_plan = remap_plan
+    monkeypatch.setitem(sys.modules, "derived_drop", m)
+    monkeypatch.setitem(sys.modules, "landing_remap", lr)
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--repair-rstnode"])
+    assert rc == 0 and out.exists()
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["report"]["derivedname"]["repair"]["rstnodes"][0]["chains"] == [1, 2]
+    assert rcpt["report"]["derivedname"]["refused"] is False
+
+
+def test_derivedname_crash_is_a_clean_refusal(tmp_path, monkeypatch, capsys):
+    m = types.ModuleType("derived_drop")
+
+    def findings(*a, **k):
+        raise RuntimeError("solver blew up")
+    m.findings = findings
+    monkeypatch.setitem(sys.modules, "derived_drop", m)
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 2 and not out.exists() and "could not be checked" in capsys.readouterr().err
