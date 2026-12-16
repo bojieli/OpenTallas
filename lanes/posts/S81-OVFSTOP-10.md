@@ -539,6 +539,15 @@ Running now on **epyc7**, unit `oth-ubuntu-2798871-1797430248`, container
   `make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=8 **MAX_ROUTING_LAYER=M9**`.
   That is evidence the override reached the flow, but it is **not** the acceptance — the acceptance is GRT's own
   log line, below.
+- **t1's PLACEMENT FAILS AUTO-GEOM (checked 17:3x UTC, before the GRT result).** No verdict existed in the
+  kit, so I ran `rt/5bedadaebd82/tools/geom/auto_geom.py --no-grt` read-only on its `3_place.odb`
+  (485,585,120 b; the M9 rebuild reuses this placement unchanged) against the counter outline 1442.88x1226.88.
+  Output is in `epyc7:…/S81-OVFSTOP-10/t1_geom/`. **FAIL on 13 rules:** fill 0.0747 · empty 0.6876 ·
+  pin_reg_p90 242.65 · pin_reg_max 494.37 · **r2r 1435.05 vs <=405, r2r_count 7,613** · partial_face 2 ·
+  relay_collapse 2394 · channel_h 2.281 · channel_v 4.104 · col_v 4.956 · clock_tap_sinks 2973.
+  **So whatever this M9 run's GRT final is, it is routing of a FAIL placement.** It answers the narrow
+  question it was launched for (did the M8 cap hold t1 back, M8 vs M9 on the same placement). It cannot show
+  that t1 is close to routable. Like t9 and t15, t1 needs a placement/plan fix.
 - **ACCEPTANCE MET — 16:14:14 UTC.** `5_1_grt.tmp.log` (9,791 b, mtime 2026-12-16 16:14:14 UTC, written by
   this run — start 14:10:48 UTC), lines 191-192:
   `[INFO GRT-0020] Min routing layer: M2` / `[INFO GRT-0021] Max routing layer: M9`.
@@ -1208,6 +1217,11 @@ same conclusion, now on a matched pair).
    N is a lower bound, and on t10 it is about **10x** low. Quoting a residual refusal as "the final overflow"
    understates it by the same factor. **Use the GRT-0096 table's Total Congestion as the final figure.** It is
    the only uncapped total in the log.
+   **Correction to my own message to S81-DSDV-PREFLOOR:** I said CHANLARGE's Arm A
+   `OT_GRT_RESID_REFUSE total overflow 11278` was "likely capped". **That was a guess and it was wrong.** Its
+   report holds **5,429 H / 1,093 V markers**, well under the cap, and under the cap the residual total equals
+   the final-table total. **11,278 is sound as quoted.** The rule is "check the marker count", not "assume every
+   residual is capped". I speculated without the count, which is the error I was warning against.
 2. **The residual-allowance gate is correct today, but only by margin.** It compares that capped total against
    `OT_GRT_RESID_MAX` (canonical driver 5000; one lane uses 999). A capped direction holds 10,000 markers, each
    with congestion of at least 1, so any capped report sums to **at least 10,000**. That is above any allowance
