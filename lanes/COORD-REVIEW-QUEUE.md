@@ -170942,3 +170942,5 @@ Defects found, each needing a PR:
 - OPS-LANE 01:19 PST trend: epyc10 scratch2 130259 MB (floor 50 GB), epyc14 scratch2 213215 MB (floor 150 GB).
 - OPS-LANE 01:19 PST trend: intel3 scratch2 62643 MB.
 - 2026-12-16 01:20 PST FLEET epyc8 disk 01:20 PST: 100% used, 66 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:20 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 53 GB of 1007, scratch2 free 127 GB, load 130.24 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-16 01:20 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 61 GB, load 371.41 (hw threads 112), job threads ?/?. Redirect the next launches.
