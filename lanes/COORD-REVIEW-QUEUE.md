@@ -172236,3 +172236,4 @@ COUNTING: kv3_pc_v1__cl4ea58a5c__r877307f5d NOW COUNTS - STAGE1-TALLY 04:18 show
 - 2026-12-16 04:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 93 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 04:40 PST FLEET epyc8 disk 04:40 PST: 96% used, 307 GB free
 - 2026-12-16 04:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> d6b9851bd38e (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-16 04:40 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst glue 8706: u_d2_sys_face_emb_word_index.q -> u_embed_prov.g_rope.g_rope_ff.mem 409.1 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
