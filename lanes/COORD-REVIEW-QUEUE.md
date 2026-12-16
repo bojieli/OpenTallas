@@ -181899,3 +181899,13 @@ trivial or catastrophic depending on which half you look at.
 - 2026-12-16 08:00 PST FLEET epyc8 disk 08:00 PST: 98% used, 219 GB free
 - 2026-12-16 08:00 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 08:00 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-168665-1797436597 on loved-redfish: rc=1 after 223 s, ended 16:00:08, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qfd_dv_s5_ctl_repair4_leaf/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/qfd_dv_s5_ctl_repair4_leaf -- python3 -I /s | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 138 class_a 119 class_b 0 real 1 odb fe429fda1699 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5bedadaebd82 (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-168665-1797436597 after 0 s ./run.log: ot-heavy: die c
+- 2026-12-16 08:00 PST FLEET HOSTS TABLE 2026-12-16 08:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 552 / 1007 | 1072 | 104.66 / 96 | ? / ? | -
+  epyc8 | 419 / 1007 | 218 | 112.59 / 96 | ? / ? | -
+  epyc9 | 303 / 1007 | 252 | 120.24 / 96 | ? / ? | -
+  epyc10 | 123 / 1007 | 65 | 101.28 / 96 | ? / ? | -
+  epyc13 | 669 / 1007 | 138 | 37.72 / 96 | ? / ? | -
+  epyc14 | 939 / 1007 | 118 | 11.51 / 96 | ? / ? | -
+  intel3 | 979 / 1007 | 651 | 8.15 / 112 | ? / ? | -
+  intel2 | 817 / 1007 | 63 | 30.00 / 112 | ? / ? | -
