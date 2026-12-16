@@ -36,6 +36,10 @@ def main(argv=None):
                     continue                      # <lane>/ or <lane>/<entry>/ : read by the sweep
                 parts = dp[len(root):].strip(os.sep).split(os.sep)
                 entry = os.path.join(root, parts[0], parts[1]) if len(parts) > 1 else dp
+                if depth == 0:
+                    print("WRONG-LEVEL %s -> protects nothing (above every lane dir)" % os.path.join(dp, ".ot-keep-until"))
+                    rc = 1
+                    continue
                 print("WRONG-LEVEL %s -> not renewed by keep_renew; the entry %s is: %s" % (os.path.join(dp, ".ot-keep-until"), entry, verdict(entry)))
                 rc = 1
     for lane in a.lane:

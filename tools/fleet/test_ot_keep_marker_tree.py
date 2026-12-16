@@ -66,11 +66,13 @@ def test_lane_marker_holds_everything_below(monkeypatch, tmp_path):
     assert "keep marker" in (refuse(lane / "rec" / "unit_b" / "x.odb") or "")
 
 
-def test_marker_file_itself_may_be_deleted(monkeypatch, tmp_path):
+def test_valid_marker_file_is_held_by_its_own_dir(monkeypatch, tmp_path):
     _env(monkeypatch)
     lane, rec = _tree(tmp_path)
     m = _mark(rec, time.time() + 3600)
-    assert refuse(m) is None                                        # removing the marker releases the hold
+    assert "keep marker" in (refuse(m) or "")                       # a per-file bulk pass cannot drop the marker and then the tree
+    m.write_text("%d\n" % (time.time() - 5))
+    assert refuse(m) is None                                        # expired: deletable
 
 
 def test_expired_marker_above_or_below_does_not_refuse(monkeypatch, tmp_path):
@@ -129,6 +131,7 @@ def test_ancestor_lookup_cached_per_directory(monkeypatch, tmp_path):
         f = deep / ("f%03d" % i)
         f.write_text("x")
         files.append(f)
+    monkeypatch.setattr(G, "KEEP_CACHE_S", 3600)                    # a loaded host may take > 15 s for 200 calls
     reads, walks = [], []
     real_read = G._read_marker
     monkeypatch.setattr(G, "_read_marker", lambda mk: reads.append(mk) or real_read(mk))
@@ -178,13 +181,21 @@ def test_dir_named_like_a_marker_is_still_held(monkeypatch, tmp_path):
     assert "keep marker" in (refuse(rec / "sub" / G.KEEP_MARK) or "")
 
 
-def test_marker_file_under_a_held_dir_may_be_deleted(monkeypatch, tmp_path):
+def test_marker_scan_skipped_below_the_floor(monkeypatch, tmp_path):
     _env(monkeypatch)
     lane, rec = _tree(tmp_path)
-    _mark(lane, time.time() + 3600)
-    inner = _mark(rec / "sub", time.time() + 3600)
-    assert refuse(inner) is None                                    # releasing a narrower hold is never refused by a wider one
-    assert "keep marker" in (refuse(rec / "sub" / "log.txt") or "")
+    monkeypatch.setattr(G.os, "statvfs", lambda p: types.SimpleNamespace(f_bavail=10 * 2**30 // 4096, f_frsize=4096))
+    walks = []
+    monkeypatch.setattr(G.subprocess, "run", lambda cmd, *a, **k: walks.append(cmd))
+    assert refuse(rec) is None
+    assert not walks                                                # RECENT_MIN 0 and every marker void: no tree walk at all
+
+
+def test_inf_marker_holds_for_the_cap(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    (rec / G.KEEP_MARK).write_text("inf keep\n")
+    assert "keep marker" in (refuse(rec / "6_final.odb") or "")
 
 
 def test_scan_timeout_with_recent_rule_off_names_the_marker_scan(monkeypatch, tmp_path):

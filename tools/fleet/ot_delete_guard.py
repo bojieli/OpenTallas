@@ -924,7 +924,7 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     DISK-EPYC10 12-16: the same single walk also lists every .ot-keep-until below t; a valid one (same cap and floor as keep_marker_refusal) refuses t.
     A dir is walked even when the recent-write rule is off (minutes <= 0), so the descendant markers are always read."""
     mins = RECENT_MIN if minutes is None else minutes
-    want_marks = os.path.isdir(t) and not os.path.islink(t)
+    want_marks = os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
     if mins <= 0 and not want_marks:
         return None
     cap = RECENT_SCAN_S if timeout is None else timeout
@@ -1149,8 +1149,8 @@ def _read_marker(mk):
         until = float(first[0]) if first else None
     except (OSError, ValueError):
         return None
-    if until is not None and not math.isfinite(until):
-        return None                          # "nan" / "inf": garbage, like any other unparsable first word (nan would make the verdict raise)
+    if until is not None and math.isnan(until):
+        return None                          # "nan": garbage, like any other unparsable first word (it would make the verdict raise); "inf" -> the cap
     return until, st.st_mtime
 
 
@@ -1203,18 +1203,20 @@ def _cached_marker(d):
     return raw
 
 
+def _below_keep_floor(d):
+    try:
+        sv = os.statvfs(d)
+        return sv.f_bavail * sv.f_frsize / 2**30 < KEEP_DISK_FLOOR_GB
+    except OSError:
+        return True
+
+
 def ancestor_keep_refusal(t, now=None):
     """-> reason when a dir strictly above t, up to and including the lane dir (/srv/<scratch>/claude/<lane> = 4 components), holds a valid marker.
-    Deleting a marker file itself is how a hold is released: it is never refused by a marker.  The parent dir is read fresh, higher dirs through the
-    per-directory cache.  Every marker has the 48 h cap here, the lane dir's too (ot_sweep alone gives a lane marker 7 days, for skipping the lane)."""
+    A valid marker file is held by its own dir like any other file (a per-file bulk pass must not delete the marker first and then the tree it
+    held); a hold is released by removing the marker by hand or by expiry.  The parent dir is read fresh, higher dirs through the per-directory cache.  Every marker has the 48 h cap here, the lane dir's too (ot_sweep alone gives a lane marker 7 days, for skipping the lane)."""
     now = now or time.time()
     parts = t.rstrip("/").split("/")
-    if parts[-1] == KEEP_MARK:
-        try:
-            if stat_isreg(os.lstat(t).st_mode):
-                return None
-        except OSError:
-            return None
     for n in range(len(parts) - 1, 4, -1):
         d = "/".join(parts[:n])
         raw = _read_marker(os.path.join(d, KEEP_MARK)) if n == len(parts) - 1 else _cached_marker(d)
