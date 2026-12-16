@@ -183885,3 +183885,13 @@ FAILED [AUTOPILOT c099197f86c3] 2026-12-16 13:51:19 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 14:03 PST trend: epyc10 scratch2 29209 MB (floor 50 GB), epyc14 scratch2 119594 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-16 14:04 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): glue FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/glue/attempt_9/gen/glue; sle_ctl__cla4f6f12f FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_ctl__cla4f6f12f/attempt_12/gen/sle_ctl__cla4f6f12f
 - 2026-12-16 14:05 PST HOST-REPORT 2026-12-16 14:05 | tolera L7.62/112 units0 free248G | loved- L73.53/96 units24 free1188G | outgoi L57.74/96 units31 free10G | renewe L153.34/96 units42 free106G | civil- L40.00/96 units11 free29G | mighty L24.30/96 units16 free197G | exact- L15.33/96 units5 free117G | helped L1.21/112 units2 free632G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,18 h]
+- 2026-12-16 14:06 PST FLEET HOSTS TABLE 2026-12-16 14:06 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 253 / 1007 | 1190 | 71.65 / 96 | ? / ? | -
+  epyc8 | 455 / 1007 | 12 | 64.68 / 96 | ? / ? | -
+  epyc9 | 124 / 1007 | 105 | 150.68 / 96 | ? / ? | -
+  epyc10 | 520 / 1007 | 28 | 42.78 / 96 | ? / ? | -
+  epyc13 | 766 / 1007 | 235 | 23.48 / 96 | ? / ? | -
+  epyc14 | 913 / 1007 | 116 | 15.54 / 96 | ? / ? | -
+  intel3 | 993 / 1007 | 631 | 1.46 / 112 | ? / ? | -
+  intel2 | 937 / 1007 | 247 | 6.25 / 112 | ? / ? | -
