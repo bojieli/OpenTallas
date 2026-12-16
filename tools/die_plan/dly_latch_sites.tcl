@@ -163,6 +163,139 @@ namespace eval ot_dly_site {
         }
     }
 
+    # DLY-SEAT-CHECK (12-16, kv3_pv_v6): the seat judgement shared by `run place` and `validate`.  A seat can land on a fixed object
+    # when the table was recorded from an older macro arrangement (well-tap columns, FIRM station seats, macro footprints).
+    # rows needed -> dict y -> list of {rect site_width site_height orient}
+    proc row_sites {block needed} {
+        set sites {}
+        foreach row [$block getRows] {
+            set rect [box [$row getBBox]]
+            set y [lindex $rect 1]
+            if {[dict exists $needed $y]} {
+                set site [$row getSite]
+                dict lappend sites $y [list $rect [$site getWidth] [$site getHeight] [$row getOrient]]
+            }
+        }
+        return $sites
+    }
+
+    # fixed objects a seat may not touch: {box description} for block masters, FIRM/LOCKED/COVER instances, hard blockages.
+    # skip: dict of instance names that are never blockers (the table's own latches)
+    proc occupied_list {block skip} {
+        set occupied {}
+        foreach inst [$block getInsts] {
+            set m [$inst getMaster]
+            if {[$m isBlock] || [$inst getPlacementStatus] in {FIRM LOCKED COVER}} {
+                set n [$inst getName]
+                if {[dict exists $skip $n]} continue
+                lappend occupied [list [box [$inst getBBox]] "[$inst getPlacementStatus] [expr {[$m isBlock] ? "macro" : "instance"}] $n ([$m getName])"]
+            }
+        }
+        foreach blockage [$block getBlockages] {
+            if {![$blockage isSoft]} { lappend occupied [list [box [$blockage getBBox]] "hard blockage"] }
+        }
+        return $occupied
+    }
+
+    # "x 2125.656..2125.762 um (0.106 um) y 558.090..558.360 um (0.270 um)": the intersection of two boxes, in um
+    proc overlap_text {dbu a b} {
+        lassign $a x0 y0 x1 y1
+        lassign $b u0 v0 u1 v1
+        set lx [expr {max($x0,$u0)}]; set hx [expr {min($x1,$u1)}]
+        set ly [expr {max($y0,$v0)}]; set hy [expr {min($y1,$v1)}]
+        return [format "x %.3f..%.3f um (%.3f um) y %.3f..%.3f um (%.3f um)" [expr {double($lx)/$dbu}] [expr {double($hx)/$dbu}] \
+            [expr {double($hx-$lx)/$dbu}] [expr {double($ly)/$dbu}] [expr {double($hy)/$dbu}] [expr {double($hy-$ly)/$dbu}]]
+    }
+
+    # the one legal orientation of the row slot holding `area`, "" when none or several
+    proc seat_orient {sites area} {
+        lassign $area a b c d
+        if {![dict exists $sites $b]} { return "" }
+        set orientations {}
+        foreach slot [dict get $sites $b] {
+            lassign $slot rect step h orientation
+            lassign $rect lo _ hi top
+            if {$a >= $lo && $c <= $hi && $d <= $top && $d-$b==$h && ($a-$lo)%$step==0} {
+                lappend orientations $orientation
+            }
+        }
+        set orientations [lsort -unique $orientations]
+        if {[llength $orientations] != 1} { return "" }
+        return [lindex $orientations 0]
+    }
+
+    # -> list of problem messages (empty: seatable).  area = {x0 y0 x1 y1} in dbu.
+    proc seat_problems {dbu sites core occupied name area} {
+        lassign $area a b c d
+        lassign $core ca cb cc cd
+        if {$a<$ca || $b<$cb || $c>$cc || $d>$cd || ![dict exists $sites $b]} {
+            return [list "outside legal rows for $name"]
+        }
+        if {[seat_orient $sites $area] eq ""} { return [list "off-grid or ambiguous row for $name"] }
+        set hits {}
+        foreach r $occupied {
+            lassign $r rbox desc
+            if {[overlaps $area $rbox]} { lappend hits "$desc, overlap [overlap_text $dbu $area $rbox]" }
+        }
+        if {[llength $hits]} {
+            return [list "occupied or blocked row for $name at $a $b: blocked by [join $hits {; and by }]"]
+        }
+        return {}
+    }
+
+    # DLY-SEAT-CHECK: judge EVERY table row against the current block exactly as `run place` will, without moving anything,
+    # and die once listing all offenders (seat, blocker, overlap in um).  Meant to run BEFORE the spread (OT_DLY_SPREAD burns
+    # the place runtime; the old single die at the end of 3_5 cost the whole stage).  Rows whose instances are not in the
+    # block yet are skipped (the later checks own them).
+    proc validate {table} {
+        set block [ord::get_db_block]
+        set dbu [$block getDbUnitsPerMicron]
+        set f [open $table r]
+        set text [read $f]
+        close $f
+        variable leads
+        unset -nocomplain leads
+        set found {}; set skipped 0; set n 0
+        set rows {}; set needed {}; set own {}
+        foreach line [split [string trimright $text "\n"] "\n"] {
+            set fields [split $line "\t"]
+            if {[llength $fields] != 8} { lappend found "malformed table line: $line"; continue }
+            incr n
+            lassign $fields name master src dst tap dst_tap x_um y_um
+            if {[catch {resolve $block $name} r]} { lappend found $r; continue }
+            set i [$block findInst $r]
+            if {$i eq "NULL"} { incr skipped; continue }
+            set bad 0
+            foreach {v label} [list $x_um x $y_um y] {
+                if {![string is double -strict $v] || abs($v*$dbu-round($v*$dbu)) > 0.000001} {
+                    lappend found "invalid $label site for $r"; set bad 1
+                }
+            }
+            if {$bad} continue
+            set x [expr {round($x_um*$dbu)}]
+            set y [expr {round($y_um*$dbu)}]
+            set m [$i getMaster]
+            # the place pass restores the reviewed master first; judge with its footprint when the library has it
+            if {![catch {[ord::get_db] findMaster $master} tm] && $tm ne "NULL" && $tm ne ""} { set m $tm }
+            lappend rows [list $r $x $y [expr {$x+[$m getWidth]}] [expr {$y+[$m getHeight]}]]
+            dict set needed $y 1
+            dict set own $r 1
+        }
+        set sites [row_sites $block $needed]
+        set occupied [occupied_list $block $own]
+        set core [box [$block getCoreArea]]
+        foreach row $rows {
+            lassign $row name x y x1 y1
+            set area [list $x $y $x1 $y1]
+            foreach msg [seat_problems $dbu $sites $core $occupied $name $area] { lappend found $msg }
+            lappend occupied [list $area "peer seat $name"]
+        }
+        puts "OT_DLY_LATCH_SITE validate: [llength $rows] of $n seats judged, $skipped skipped (instance not in block), [llength $found] problem(s)"
+        if {[llength $found]} {
+            die_error "validate: [llength $found] seat problem(s), nothing moved:\n  [join $found "\n  "]"
+        }
+    }
+
     proc run {mode table} {
         if {$mode ni {place phase}} { die_error "unexpected mode $mode" }
         set block [ord::get_db_block]
@@ -222,51 +355,18 @@ namespace eval ot_dly_site {
             return
         }
 
-        set sites {}
-        foreach row [$block getRows] {
-            set rect [box [$row getBBox]]
-            set y [lindex $rect 1]
-            if {[dict exists $needed $y]} {
-                set site [$row getSite]
-                dict lappend sites $y [list $rect [$site getWidth] [$site getHeight] [$row getOrient]]
-            }
-        }
-        set occupied {}
-        foreach inst [$block getInsts] {
-            if {[[$inst getMaster] isBlock] || [$inst getPlacementStatus] in {FIRM LOCKED COVER}} {
-                lappend occupied [box [$inst getBBox]]
-            }
-        }
-        foreach blockage [$block getBlockages] {
-            if {![$blockage isSoft]} { lappend occupied [box [$blockage getBBox]] }
-        }
-
+        set sites [row_sites $block $needed]
+        set occupied [occupied_list $block {}]
         set core [box [$block getCoreArea]]
         set moves {}
         foreach row $rows {
             lassign $row name i x y
             set m [$i getMaster]
             set area [list $x $y [expr {$x+[$m getWidth]}] [expr {$y+[$m getHeight]}]]
-            lassign $area a b c d
-            lassign $core ca cb cc cd
-            if {$a<$ca || $b<$cb || $c>$cc || $d>$cd || ![dict exists $sites $y]} {
-                die_error "outside legal rows for $name"
-            }
-            set orientations {}
-            foreach slot [dict get $sites $y] {
-                lassign $slot rect step h orientation
-                lassign $rect lo _ hi top
-                if {$a >= $lo && $c <= $hi && $d <= $top && $d-$b==$h && ($a-$lo)%$step==0} {
-                    lappend orientations $orientation
-                }
-            }
-            set orientations [lsort -unique $orientations]
-            if {[llength $orientations] != 1} { die_error "off-grid or ambiguous row for $name" }
-            foreach r $occupied {
-                if {[overlaps $area $r]} { die_error "occupied or blocked row for $name at $x $y" }
-            }
-            lappend occupied $area
-            lappend moves [list $i $x $y [lindex $orientations 0]]
+            set bad [seat_problems $dbu $sites $core $occupied $name $area]
+            if {[llength $bad]} { die_error [lindex $bad 0] }
+            lappend occupied [list $area "peer seat $name"]
+            lappend moves [list $i $x $y [seat_orient $sites $area]]
         }
         foreach move $moves {
             lassign $move i x y orient
