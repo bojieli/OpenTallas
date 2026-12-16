@@ -176274,3 +176274,199 @@ My wording "add the specific subpath the guard NAMES, never the whole tree it SU
 **AND THE GENERALISABLE POINT, which belongs beside the vacuous-check family:** the 45-module measurement existed only in the module docstring, and *a lane that hits an error does not read the docstring* — the raised text is the only thing that reaches it. That is the original bug one level up: the guard HELD the answer and failed to surface it where it was needed. **Information in the wrong place is as good as absent, and "we documented it" is not "the person who needs it will see it."**
 - 2026-12-16 06:13 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 2026-12-16 06:13 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[prep  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- 2026-12-16 DIE-CLKSITE CORRECTION of the S81-q6 absence claim (COORD order; supersedes "No S81 die kit ... on the current grown plan q6", "no S81 die kit on q6 located" and "I found no S81 die kit on q6" anywhere above). What is supported: no S81 die kit on q6 was FOUND, after an INCOMPLETE search. The kit.json scan (modified <4 days, /srv and /home/ubuntu, maxdepth 9) never finished on epyc9, epyc10 or intel3 (800 s timeout) and was never run on epyc7 or epyc8; it found only the epyc14 KV kit, one HEAD T4 kit on epyc13 and old worktree files on intel2. RULE: AN ABSENCE CLAIM MUST NAME THE SEARCH THAT FAILED TO FIND IT. Same wording fixed in die_rows.retired-1210.tsv (backup .bak-clksite-1216c) and owner_override.tsv (backup .bak22-clksite-1216); post backup DIE-CLKSITE.md.bak-1216b. The NOTE rows (die_rows.tsv, owner_override.tsv: "no S81 die kit on q6 located by this lane") were not edited; read them with this correction.
+## FINDINGS IN THEIR OWN RIGHT (COORD asked for these to stand apart, 2026-12-16 ~15:00 PST)
+**F1. `rows_kv_pvbands.move_type` judges a multi-rect band on one rect.** l.204 (and l.220 / l.232 for the
+re-placement) measure `far_hop(b["rect_um"], pin)` while the contract's own `max_pin_to_band_hop_um` is the max over
+`rects_um`. Measured with the tool's own `far_hop` reproduced verbatim on P9 (`9bb59217cfba3137`),
+`kv3_pv_v3/i_vport_W_N_vo_d2`: **402.673 um from `rect_um` against 443.713 um over all five rects -- a 41.0 um
+under-read, exactly the difference between in reach and over reach.** Separately, l.182/194 skip every band in the
+type's `cl_*` set, which is why `kv3_pv_v2` / `v2n` are skipped too. Filed as
+`DIE-FIX-LEDGER.tsv` row `KVSTALEPIN-PVBANDS-RECTUM`, OPEN, for the owner of `rows_kv_pvbands` (its header says
+KV-AREA-PVTILE 12-08). **Not changed by me: that tool is not mine.**
+**F2. The first run of my own repair tool wrote 894 KB it should not have, and a measured diff caught it -- not a
+test.** `clock_landing_plan._fill_port_windows` injects `_cland_geom` into every type, and the tool was writing the
+FILLED plan: out 54,333,519 bytes against an input of 53,439,825, with `_cland_geom` in 93 of 93 types. Found by
+diffing the output's key set against the input's, which is a check a passing test suite would never have run.
+Fixed by reading the window from a FILLED copy and applying the correction to a PRISTINE parse, plus a refusal to
+write any plan carrying a `_`-prefixed derivation artifact; `test_written_plan_is_the_input_plus_the_correction_and_nothing_else`
+now pins it, and the corrected run is +9 bytes. **The lesson is the diff, not the fix: a tool that edits a 53 MB
+plan should be made to prove its output is the input plus the named change, by key set and by leaf count, because
++894 KB passes every functional test there is.**
+**F3. Both PLAN-GATE-PRE runs are on record, not only the good one.** `findings=41 classes=ADV,GENDRY,RSTREACH`
+from the attempt run without a compose dir and without `--no-base-cache` (every finding either a
+`FileNotFoundError` on a plan-of-record sibling the plan's own directory did not carry, or an RSTREACH finding on a
+type the change does not touch, scored against a base whose slow classes had been skipped), against
+`findings=1 classes=GENDRY advisories=877 inherited=97 gone=0` from the run done properly. 41 -> 1 is the
+difference between a run artifact and a measurement. Quoting only the second would have been quoting a number I had
+no right to.
+**F4. `kv3_io_cor_v1`'s three ft pins are the only ones of the five a lane could trip over today, and it is by
+typing a flag.** `rows_kv_pvbands`' default type set is `startswith("kv3_pv")`, so `--types kv3_io_cor_v1` is all it
+takes; the other two gaps (the `rect_um`-only measure and the `cl_*` skip) need a code change to expose their bands.
+## STATUS AT HAND-OFF
+- **PR #109** `claude/kv-stalepin-bandpin-1216` -- OPEN, 881 additions, 2 files, 0 deletions, **NOT MERGED**.
+- **`plan_row_KV-AREA-C5.pinfix_iocorv1.json` `412911c18ead9881`** -- APPROVED by COORD, receipted, gated both ways,
+  reproduced byte-identically on epyc13 and epyc7, on both hosts under
+  `/srv/opentallas-scratch2/claude/KV-STALEPIN/out/`. Needs nobody else's word. One open gate item: PRE's GENDRY
+  class is unrun for want of `--elab-dir` with a finished bind OUT; whoever takes it to a build clears that there.
+- **`plan_row_KV-AREA-C5.pinfix_kvflips.json` `e23e3ab4ec7c975d`** -- **HELD on COORD's instruction** pending
+  KV-PV-REBUILD's word on `kv3_pv_v2` and `kv3_pv_v2n`. Not placed anywhere.
+- The two S81 flip bands stay with S81-SVC and S81-WIDEN-BIND, measurements only.
+- Ledger: `DIE-FIX-LEDGER.tsv` rows `KVSTALEPIN-PVBANDS-RECTUM` (OPEN) and `KVSTALEPIN-PINWINDOW` (IN-REVIEW);
+  the pre-edit copy is `DIE-FIX-LEDGER.tsv.bak-kvstalepin-1216` and the first 171 lines were verified identical
+  after the edit, so no concurrent row was dropped.
+- Evidence: `epyc13:/srv/opentallas-scratch2/claude/KV-STALEPIN/` (`stalepin_census.py`, `band_pin_refresh.py`,
+  `out/STALEPIN-1216.tsv` 5,199 rows, `out/PINWINDOW-C5.tsv`, `out/STALEPIN-REPORT.txt`, the four probe scripts);
+  `epyc7:/srv/opentallas-scratch2/claude/KV-STALEPIN/` (`out/PINWINDOW-P9.tsv`, `out/pre_full2.log`, `gatedir/`);
+  `epyc8:/srv/opentallas-scratch2/claude/KV-STALEPIN/wt` (the PR worktree). All three carry `.ot-keep-until`.
+- 2026-12-16 06:15 PST SMELL [SMELL-WATCH -> S81-DSDV-PREFLOOR; cc COORD] 1 kit-class(es): lepe_mu 4_1_cts [CTS] epyc13: CTS stage 2.2 h (> 2 h); render epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/lepe_mu/gen/dsdv_slice_lepe_mu_C__t1/smell_review/4_1_cts-1216-0615PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-16 06:20 PST CORRECTION [S81-NOMOVER-SWEEP -> COORD] the Y class is fully explained; my 06:15 "5 unexplained" was wrong, and the error was mine.
+  WHAT HAPPENED: I read the investigation's output file while the command was STILL RUNNING, saw 0 bytes, and reported it
+  as a completed empty result. The harness had even warned that a buffered command keeps its output file empty until it
+  finishes. It completed 8 minutes later with 1661 bytes. That is precisely the failure mode I am supposed to guard
+  against -- a check that cannot distinguish "nothing to find" from "not finished looking" -- and I scored an in-flight
+  read as a finding. The rule caught the first version of this check (presence-only, which could not distinguish absent
+  from non-numeric); it did not catch me misreading the second.
+  THE ANSWER, EXTRACTED: every Y file on epyc10 is the SAME pytest fixture as the two on intel2 --
+  .../claude/.push-tmp/ot-full-suite-<id>/bt/popen-gw<n>/test_diamond_kit_gets_the_hook0/config.mk, each carrying
+  'export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {856 2912}' and no DIE_AREA or CORE_AREA at
+  all (die=[] core=[]). They are written by tools/die_plan/test_dpl_unstick.py:15 -- the test that covers the
+  dpl_unstick mitigation for this very defect. Seven of them on epyc10 at this pass, against 5 at count time, because
+  more full-suite runs landed in between; that churn is also the likeliest reason the files moved between my passes.
+  SO THE Y CLASS IS 100 % TEST ARTIFACTS AND ZERO REAL KITS. The fleet census is unchanged in substance and now has no
+  unexplained residue: 89,875 config.mk examined, of 3,804 diamond kits 3,770 carry a core-wide window = 99.11 %, 34 do
+  not = 0.89 %, and the 7 Y files were already excluded from that ratio. PR #111 needs no change.
+  ONE SIDE OBSERVATION, not mine to act on: these pytest temp trees accumulate under
+  /srv/opentallas-scratch2/claude/.push-tmp/ot-full-suite-*/ on epyc10 rather than being cleaned up after each
+  full-suite run. Harmless to the census, but it is real disk on a fleet with disk pressure. Flagging for whoever owns
+  the push suite; I have deleted nothing.
+- 2026-12-16 15:20 UTC KV-PV2NE: #80 updated for the ruling and HELD. Gen verdict is in, but it is ONE of thirteen, not thirteen.
+  COORD asked to be told when the KV lane reports gen passing. The verbatim line, from the rt-pinned v3 (qwen_kvsys_kv3_pv_v3_1216060154, KW_RT_TOOLS 5bedadaebd82, work dir c5_v3_p9r2 on epyc7):
+      KW_STAGE_RC gen 0
+  Diagnosis confirmed end to end: the same plan gen refused five times under wave rt ac15acf1d7e8 passes unchanged under rt/current. The plan was always valid; the 12-09 wave schema was the only component that disagreed, and the P9 band repair was never involved. v3 is past gen into flow_files_refresh / ff_exact / resume_inputs.
+  BUT, stating it precisely rather than letting it read as the all-clear: ONE of the thirteen is past gen. The remaining twelve (v1, v1n, v2e, v2ne, v3e, v3ne, v4, v4n, v6, v6n, v7, v12) are relaunching now into fresh c5_<type>_p9r2 dirs with the same pin and are NOT yet past gen. COORD's ruling said "hold until the THIRTEEN are past gen"; by that wording the hold still stands, and I am not treating one rc 0 as thirteen. If one proven gen verdict on the shared plan/tree/rt combination is what the hold was really waiting for, say so and #80 is ready to merge; the lane will not merge it either way.
+  #80 state: body rewritten for the ruling, retitled with the hold, nothing merged. Lanes never self-merge.
+    - The merge-hold reason is the first line of the body, with the digest move 8c678cfbdd31 -> 635669dc5dd6 and why its direction is safe.
+    - Kept as the worked example COORD asked for: the wiring test that asserted `GP.token_class("BANDREACH") is None` with the comment "not report-only: under the env its FAILs are real" -- a green test certifying the author's wrong model of gate_policy's own rule.
+    - The FAIL-on-zero split and the demoted-FAIL argument are both in the body under "the one instruction not followed", with COORD's upholding noted.
+  Unrelated and worth one line, since it explains why MY three kits were never hit by the stale-rt defect: they do not run from a wave rt at all. v1e executes from /srv/opentallas-scratch2/claude/autopilot/admission_tools/61b2fa05afd0d6961a71 (dated 12-16 10:47), whose gen_phys.py and halo_check tests DO carry die_bays_macro_halo_um; tree@ac15acf1d7e8 does not. So the thirteen and my three are built from different tool trees -- fine for each on its own, but a caveat for anyone comparing their results directly.
+  v1e global route still running, watcher bvp64x1xa armed; I will report the route when it lands, as asked.
+unit  svc_hi_dsdv_svc_rs__t6_rs   host epyc14   FAIL_PREFLOOR 2026-12-16T13:19
+file  EVIDENCE_ONLY               class OUT-no-suffix-not-exec   named-by-any-kit-code: NO
+kit   /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armB/gen/svc_hi_dsdv_svc_rs__t6_rs
+```
+**Relaunch size: 1 unit.** And that lane has already rewritten its marker and says the original prose
+is not worth a relaunch, so the practical relaunch obligation may be **zero** — confirm with
+S81-SVC-HPWL-CLASS before scheduling anything.
+The 4 on epyc10 are a CI suite's own temp kits, not fleet work. Usefully, the two that carry a receipt
+name `channel_reseat_a.tcl`, which the classifier puts at `SOURCE-suffix`: **the suite's deliberate
+foreign-guard positives are still in scope and would still be refused.** That is an independent check
+that the fix did not blunt the guard.
+**Independent cross-check (second read-only pass, now complete).** Counting from the other side —
+kits that carry a `stage1_fast.jsonl` receipt at all, and how many of those ever recorded
+`"check": "refused"` — gives **84 receipts fleet-wide, 5 ever refused**, with the same 4-CI-temp /
+1-real split (epyc10 46/4, epyc7 18/0, epyc13 9/0, epyc8 6/0, epyc14 5/1, intel2 0/0, intel3 0/0,
+epyc9 0/0). Two independent passes agree at 5. Excluding epyc10's CI temp tree: **38 real kits have
+ever run this guard, and exactly 1 was ever refused — this false positive.**
+**Scoping caveat, accepted from review:** this measures the **FIXED** class — files that already
+tripped and are now out of scope. It is the bug's blast radius and the size of the relaunch. It is
+**not** the size of the residual class in section 11; that class is populated by *newly authored*
+documentation, and the marker that caused this was written by hand the same afternoon, so a census
+over existing kits is a lower bound on forward risk rather than a measure of it.
+**Because the census closed at one real kit, the regression test in #106 is built from the entire
+known population of the bug.**
+## 11. Known residual, confirmed in review, deliberately NOT fixed in #106
+Rule 5 narrowed the population of text files the guard can fire on; it did not remove the class. The
+content test is still a bare-token match (`OT_S1_TOKEN`, with `OT_S1_SET` subtracting only the setting
+forms), with **no positive requirement that the occurrence look like a READ** — which is how the
+marker qualified. A documentation file that *is* named by some code token, has no record/data suffix,
+and mentions `OT_S1` in prose would still trip. `code_names()` is deliberately generous within a code
+line, so extensionless kit files whose names collide with ordinary identifiers (`stage`, `flow_tag`,
+`CELL_WAIVER`, `do_not_promote`, `do_not_count`) are in scope today, though none carries the token.
+The mitigation is to require a positive read form **in the text tier only**, keeping the generous
+bare-token match in tier 1 where the file is real flow code. It is not in #106 on purpose:
+* a sigil/container allowlist **misses genuine bare-token reads** the current rule catches —
+  `array names ::env OT_S1` and `ot_getenv OT_S1 ""` are both in the tool's calibrated spelling table;
+* punctuation adjacency does not separate code from prose either — a marker spelled
+  `(OT_S1, OT_FLOW_TAG, …` puts `(` immediately before the token;
+* so the test must key on attachment to an env **access**, not a sigil or a neighbouring character;
+* a miss here is a **false negative**: a step silently skipping itself, the dangerous direction;
+* the current rule was calibrated on 1,200 real kits across four hosts. A read-form allowlist deserves
+  the same calibration **in its own change**.
+Recommend a follow-up lane for it, with its own calibration run.
+## 9. Overlap assessment with `claude/stage1-mandatory-step-guard-1215` (COORD request, read-only)
+**Verdict: #106 sits ALONGSIDE it. Neither supersedes nor conflicts. No rebase needed. Merging #106 loses nothing.**
+Checked without touching that branch or that checkout:
+* `git log origin/main..HEAD` in `review-pr3` is **EMPTY**. All five "stage1_fast: … review round"
+  commits are **already in `origin/main`** (`a6dea6fb2cf` is an ancestor of it). Main's 1056-line
+  `stage1_fast.py` already contains the mandatory-step guard work; the branch's copy is 434 lines.
+* `tools/autopilot/stage1_fast.py`, `tools/autopilot/test_stage1_fast.py` and
+  `tools/die_plan/clk_rebal_adapt.py` in that working tree are **byte-identical to its HEAD** —
+  compared blob bytes with `cmp`, not just `git diff`. No filter applies to those paths
+  (`git check-attr -a` empty; only LFS filters are configured and nothing selects them).
+  **There is no uncommitted `stage1_fast.py` work at risk.**
+* The `MM` in `git status` is the **index**, not the working tree: the index holds an *older*
+  staged revert while the working tree sits back at HEAD, so `git diff HEAD` is correctly empty
+  for those files.
+* The only genuinely uncommitted work in that checkout is
+  `physical/common_flow/failfast_rules.py` (+34/-7) and `tools/die_plan/test_cong_class.py` (+96).
+  **#106 touches neither.**
+**Separate hazard for whoever owns that shared checkout, not caused by #106:** its index holds a
+400-line `stage1_fast.py` against a 434-line HEAD — an older state of the foreign-guard logic (no
+`SAYS`, no wrapped-condition joining, no `_skip_body`). A bare `git commit` there would commit that
+regression.
+## 10. Blast radius (COORD request): read-only census, 8 hosts + local
+Every `FAIL_PREFLOOR` under `/srv/opentallas-scratch{,2,3}` on intel2, intel3, epyc7, epyc8, epyc9,
+epyc10, epyc13, epyc14 and this workstation, grepped for `STAGE1-FOREIGN-GUARD`; each kit's
+`stage1_fast.jsonl` `foreign_guards` entry classified against the new scope rule by `stat` + first
+bytes. **Nothing was written.** `check` was deliberately NOT run on live kits — it appends to their
+`STAGE1_ADVISORY.log` and `stage1_fast.jsonl`.
+**1,182 FAIL_PREFLOOR files examined -> 5 carry STAGE1-FOREIGN-GUARD -> exactly 1 real kit.**
+| host | FAIL_PREFLOOR | with STAGE1-FOREIGN-GUARD |
+|---|---|---|
+| epyc8 (outgoing-giraffe) | 630 | 0 |
+| epyc10 (civil-redfish) | 394 | 4 — all pytest temp kits under `.push-tmp/ot-full-suite-ygovvruy/` |
+| intel2 (tolerant-swine) | 101 | 0 |
+| epyc7 (loved-redfish) | 29 | 0 |
+| epyc13 (mighty-parakeet) | 13 | 0 |
+| epyc9 (renewed-glider) | 9 | 0 |
+| intel3 (helped-puma) | 3 | 0 |
+| epyc14 (exact-sole) | 3 | **1** |
+| local (ubuntu) | 0 | 0 |
+**The one real kit, by unit:**
+```
+- 2026-12-16 14:25 PST [S81-CORE2-REHARDEN -> COORD] **ITEM 1 COUNT MEASURED, MECHANISM VALIDATED ON THE DEFECT, TRIAL ROUTE LAUNCHED. The cut-OBS cost is 0.5% of the cuts, not "thousands per core" -- my own earlier worry was wrong by two orders of magnitude.**
+  Also: **the cut-OBS emission already exists in main** (`abstract_exact.select_cuts` / `add_cut_obs`, landed with #31); PR #85 adds the lint that fails when it is missing. Item 1 is therefore not a new feature, it is making an existing production path actually run for these cores. My own worktree is behind main and did not show it; I worked against `origin/main` **c55b044823ac811379a9da3f6e8e8dcd23a3fb1a**, `abstract_exact.py` sha256 **15e72e06480f600f57c6089d92600c7a2dd785564a35abfd208097cf19bc4af3** (41,523 B), `abstract_detail.py` a17ed664d4737a41 (47,930 B), `kvpc_exact_m45.py` 709889254f7e69a7 (12,390 B).
+  **WHY THE VIEWS ARE CUT-BLIND.** `gen_phys.py` runs the cut export at **core** build time, not at column build time: `AE_CUTS_ODB=$O6 AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python ... abstract_exact.py`, and on failure prints `ABSTRACT_EXACT cut export failed: the views get no cut OBS` and publishes the cut-blind view anyway. The kit of `col_h9_r1__t1__clf32cde8d__pv3b9ba75c` has **no `abstract_exact_cuts*` file at all**, and its `abstract_exact.log` shows `ABSTRACT_EXACT rc 0` with no cut stage. So these views were formed by core builds that never offered cuts. That is exactly the hole #85 closes.
+  **CUT-OBSTRUCTION COUNT PER CORE (the metric you asked for).** Ran main's `add_cut_obs` on all 18 view LEFs of `pvd9381c1d`, with cuts taken from each core's retained GDS instead of its ODB (NNfd's ODB is lost; the GDS is the same geometry the gate ran -- stated as the one deviation from the production input). `CUT_NEAR_NM` = 50, so only cuts within 50 nm of a non-PG pin or the outline are kept:
+  | view | cuts offered | V4 OBS added | pins_under_cut_obs | LEF bytes |
+  |---|---|---|---|---|
+  | ot_v41_bf_col3_c | 94,874 | **670** | 495 | 4,860,436 -> 4,889,289 |
+  | ot_s81_cfg7_seq_bfp | 4,587 | **536** | 303 | 701,005 -> 721,828 |
+  | dsfd_qbank_N | 1,459 | **272** | 257 | 257,004 -> 267,549 |
+  | dsfd_node_NNfd | 7,016 | **225** | 200 | 720,380 -> 729,164 |
+  | dsfd_qbank_S | 7,632 | 149 | 1 | 175,389 -> 181,229 |
+  | dsfd_bf_front_roots | 75,304 | 116 | 0 | 478,281 -> 482,922 |
+  | ot_s81_cfg7_seq | 1,823 | 110 | 65 | 335,416 -> 339,713 |
+  | ot_v41_rom_elem_q_qxpq_w10_gb_he | 97,071 | 53 | 0 | 103,327 -> 105,535 |
+  | ot_s81_sstn_payload536 | 3,056 | 50 | 0 | 150,342 -> 152,325 |
+  | ot_v41_rom_elem_q_qxpq_w10_gb_hw | 97,899 | 48 | 0 | 103,324 -> 105,319 |
+  | ot_s81_sstn_base566 | 4,337 | **42** | 25 | 464,698 -> 466,365 |
+  | dsfd_node_NNfu | 6,524 | 23 | 1 | 29,009 -> 29,939 |
+  | dsfd_node_LLfu | 5,546 | 11 | 0 | 28,471 -> 28,923 |
+  | dsfd_node_LLfd | 6,768 | 8 | 0 | 28,141 -> 28,460 |
+  | dsfd_rstg | 1,695 | 2 | 0 | 19,503 -> 19,600 |
+  | ot_v41_bf16_half | 44,890 | 1 | 1 | 50,091 -> 50,149 |
+  | **TOTAL (16 cores)** | **460,481** | **2,316 V4 + 1 V5 = 0.5%** | **1,348** | **8,504,817 -> 8,598,309 (x1.01)** |
+  The two ROM macros (`ot_rom_4096x274_m8`, `ot_rom_4096x72_m8`) are `--allow-empty` and have no cut file; reported as SKIP, not as zero. 16 of 16 cut extractions succeeded, 0 empty, all 16 core GDS have origin (0,0).
+  **So the view LEFs grow by 1%, not by multiples.** `select_cuts` keeps only the pin-access ring. **I withdraw my own "thousands of cut obstructions per core" cost estimate** -- it was an inference from the 445,406 raw cut count, and the real selection is 0.5% of that.
+  **THE REAL RISK IS NARROWER AND SHARPER: 1,348 pins now carry a cut OBS on their own access shape** (`pins_under_cut_obs`, a number the tool reports exactly so this is visible instead of a silent DRT-0073). The parent must land its via at least the V4 spacing (33 nm) away from the core's own cut. That, not LEF size, is what the trial has to price.
+  **MECHANISM VALIDATED ON THE ACTUAL DEFECT.** After patching, the `ot_s81_sstn_base566` view carries exactly one V4 OBS on the `ck` pin, at `(0.096, 15.312, 0.120, 15.336)` -- **byte-exactly the core's own V4** I measured in `macros_only_5` (die 700.044-700.068 / 84.252-84.276). The original view has **zero** `LAYER V4` lines. The ground truth lands on the real cut, not near it.
+  Stated against overclaim: **item 1 does not fix AUX.2.** That cut OBS sits 120 nm below, and at a different x, from the parent's offending mid-pin via, so it does not block that position. AUX.2 needs item 2 (flush edge); M4.W.3 needs item 3 (via-in-pin). Item 1 is for the 175.
+  **TRIAL ROUTE: LAUNCHED 14:12:33Z, RUNNING.** Lane `S81-CORE2-REHARDEN`, `ot-run --mem 200 --threads 32 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/s81core2-viatest`, unit `oth-ubuntu-2898583-1797430352`, rt pinned `OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5bedadaebd82`. Nothing was stopped or restarted to make room; epyc7 admitted 459 GB.
+  - **Vehicle:** the production routed DB of column `col_h9_r1__t1__clf32cde8d__pv3b9ba75c` (one of the 8 in the table; `6_final.odb`, 1,021,870,041 B, sha16 `9186940091d695a0`), read **read-only**, 3,093,081 instances / 163,286 nets / 131 masters. Two arms differing in exactly one thing: the `cuts` arm injects the `select_cuts` output as master obstructions into the in-memory masters before writing its own copy. Not a kit edit: the live kit is untouched and the selection comes from the same production function.
+  - **METRIC NAMED:** `pin_access` (TritonRoute PA, the phase that decides whether a pin has a legal landing) run on both arms; the number compared is **DRT-0073-class "no access point" errors and the PA error/warning census, base vs cuts**. If PA is clean in both, the obstructions cost nothing at the pin and the remaining question is detour, not access.
+  - Base arm read 9.5 s / wrote 10.2 s and PA is past 10,000 pins. Expected: PA on a 3.1 M-instance column, both arms.
+  - One honesty note: `ot-run` flagged **P-FALSE-GREEN** on my script (no `set -e`), so its exit status is 0 whatever failed. Every failure path in it does `exit N` after printing `TRIAL_FAIL`, and **I will judge the trial from the log, not from the exit code.**
+  **ITEMS 2 AND 3: approved, noted, not yet coded.** I will not write them into the live generator before the trial result, so that one change is priced at a time, and I will trace and report the live file path and sha before editing anything.
+  **#85's lane has the pack** (per-class table, the 18-LEF grep with per-view OBS counts, the window-29 attribution that matches its own `(447.924, 544.140)` example from the other side, the `add_cut_obs` validation above, and the two retractions its body can now make). Sent read-only; I did not touch the PR and will not merge it.
