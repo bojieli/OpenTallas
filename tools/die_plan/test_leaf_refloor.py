@@ -111,6 +111,50 @@ class T(unittest.TestCase):
             self.assertEqual(c["bands"]["w"]["rect_um"], [10.0, 10.0, 20.0, 20.0])
             self.assertAlmostEqual(c["bands"]["u"]["rect_um"][1], 350.0 + s["dH"], places=3)
 
+    def _ft_kit(self, K, s, extra=()):
+        W0, H0 = s["outline_old_um"]
+        (K / "config.mk").write_text("export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 395.68\n")
+        (K / "macro_place.tcl").write_text("".join("place_macro -macro_name {u_bound.u_u_lf1_%s} -location {%.4f %.4f} -orientation R0 -exact\n" % (
+            c["inst"].replace("u_lf.", "").replace(".", "_").replace("[", "_").replace("]", ""), c["x"], c["y"]) for c in s["cores"]))
+        (K / "io.tcl").write_text("")
+        # fixed sites standing in the OLD footprint of every moved core, and a clear one
+        pts = [(c["x"] + c["w"] / 2, c["y"] + c["h"] / 2) for c in s["cores"] if c["dx"] or c["dy"]]
+        pts += list(extra)
+        (K / "ft_bit_sites.tcl").write_text("".join("dict set ff_bit_sites {f%d} {%.4f %.4f}\n" % (i, x, y) for i, (x, y) in enumerate(pts)))
+        return len(pts)
+
+    def test_kit_fixed_sites_not_stranded_under_moved_macro(self):
+        import re
+        _, _, s = sol(80)
+        self.assertTrue(any(c["dx"] or c["dy"] for c in s["cores"]))
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            # a site in the NEW footprint of a moved core (it stands in free room of the old floorplan)
+            c = next(c for c in s["cores"] if c["dx"] or c["dy"])
+            n = self._ft_kit(K, s, extra=[(c["nx"] + c["w"] / 2, c["ny"] + c["h"] / 2)])
+            R.apply_kit(s, str(K), False, [])
+            txt = (K / "ft_bit_sites.tcl").read_text()
+            sites = [(float(a), float(b)) for a, b in re.findall(r"\{([\d.]+) ([\d.]+)\}\n", txt)]
+            self.assertEqual(len(sites), n)
+            for x, y in sites:
+                for q in s["cores"]:
+                    self.assertFalse(q["nx"] + 1e-6 < x < q["nx"] + q["w"] - 1e-6 and q["ny"] + 1e-6 < y < q["ny"] + q["h"] - 1e-6, (x, y, q["inst"]))
+            self.assertEqual(len(set(sites)), len(sites))
+            p = K / "sol.json"; json.dump(s, open(p, "w"))
+            self.assertEqual(R.main(["kitcheck", str(p), str(K)]), 0)
+
+    def test_kitcheck_flags_site_under_macro_and_refuses_when_boxed_in(self):
+        _, _, s = sol(80)
+        c = s["cores"][0]
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_sites {a} {%.4f %.4f}\n" % (c["nx"] + 1, c["ny"] + 1))
+            p = K / "sol.json"; json.dump(s, open(p, "w"))
+            self.assertEqual(R.main(["kitcheck", str(p), str(K)]), 1)
+        box = [(0.0, 0.0, 600.0, 400.0)]
+        _, n, stuck = R.ft_resolve("dict set ff_bit_sites {a} {10.0 10.0}\n", box, 600.0, 400.0)
+        self.assertEqual((n, len(stuck)), (0, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

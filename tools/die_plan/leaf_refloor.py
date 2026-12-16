@@ -295,8 +295,83 @@ def apply_kit(sol, K, dry=False, log=None):
                 y += dH; cnt[1] += 1
             return "%s{%s %s}" % (q.group(1), tcl_fix(x), tcl_fix(y))
         fs = re.sub(r"(dict set ff_bit_sites \{[^}]*\} )\{([\d.]+) ([\d.]+)\}", ft, fs)
-        log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt)); wr("ft_bit_sites.tcl", fs)
+        log.append("ft_bit_sites.tcl: %d sites follow the E face, %d the N face" % tuple(cnt))
+        # a fixed record that now stands under a macro (a cut / move) is re-derived to the nearest free site, or the step refuses
+        fs, nre, stuck = ft_resolve(fs, macro_boxes(sol), W, H)
+        log.append("ft_bit_sites.tcl: %d fixed site(s) under a moved macro re-derived" % nre)
+        if stuck:
+            raise RuntimeError("leaf_refloor kit: %d fixed ft site(s) under a macro with no free site: %s" % (len(stuck), stuck[:10]))
+        wr("ft_bit_sites.tcl", fs)
     return mv
+
+
+FT_RE = r"(dict set ff_bit_sites (\{[^}]*\}) )\{([\d.]+) ([\d.]+)\}"
+
+
+def macro_boxes(sol):
+    """new footprints (x0, y0, x1, y1) of every core of a solution"""
+    return [(c["nx"], c["ny"], c["nx"] + c["w"], c["ny"] + c["h"]) for c in sol["cores"]]
+
+
+def _inside(x, y, boxes):
+    for b in boxes:
+        if b[0] + 1e-6 < x < b[2] - 1e-6 and b[1] + 1e-6 < y < b[3] - 1e-6:
+            return b
+    return None
+
+
+def ft_under_macros(text, boxes):
+    """[(name, x, y)] of every ff_bit_sites record whose site lies inside a macro footprint (the post-refloor check)"""
+    return [(m.group(2), float(m.group(3)), float(m.group(4))) for m in re.finditer(FT_RE, text)
+            if _inside(float(m.group(3)), float(m.group(4)), boxes)]
+
+
+def ft_resolve(text, boxes, W, H, sx=0.054, sy=0.27, halo=0.54):
+    """move every ff_bit_sites record inside a macro footprint to the nearest site outside all footprints (push out through the
+    closest edge, snapped to the site grid, then step clear of occupied sites).  -> (text, n moved, [(name, x, y) with no free site])"""
+    taken = {(round(float(m.group(3)), 3), round(float(m.group(4)), 3)) for m in re.finditer(FT_RE, text)}
+    stuck = []
+    cnt = [0]
+
+    def fix(q):
+        x, y = float(q.group(3)), float(q.group(4))
+        if not _inside(x, y, boxes):
+            return q.group(0)
+        px, py = x, y
+        for _ in range(40):
+            b = _inside(px, py, boxes)
+            if b is None:
+                break
+            ex = [(px - b[0] + halo, -1, 0), (b[2] - px + halo, 1, 0), (py - b[1] + halo, 0, -1), (b[3] - py + halo, 0, 1)]
+            d, ix, iy = min(ex, key=lambda e: e[0])
+            if ix:
+                px = math.floor((b[0] - halo) / sx) * sx if ix < 0 else math.ceil((b[2] + halo) / sx) * sx
+            else:
+                py = math.floor((b[1] - halo) / sy) * sy if iy < 0 else math.ceil((b[3] + halo) / sy) * sy
+        else:
+            px = None
+        if px is not None:
+            for _ in range(200):
+                if _inside(px, py, boxes) is None and (round(px, 3), round(py, 3)) not in taken:
+                    break
+                py += sy
+            else:
+                px = None
+        if px is None or not (0 < px < W and 0 < py < H) or _inside(px, py, boxes):
+            stuck.append((q.group(2), x, y))
+            return q.group(0)
+        taken.add((round(px, 3), round(py, 3)))
+        cnt[0] += 1
+        return "%s{%s %s}" % (q.group(1), tcl_fix(px), tcl_fix(py))
+    return re.sub(FT_RE, fix, text), cnt[0], stuck
+
+
+def cmd_kitcheck(a):
+    """kitcheck SOLUTION KIT: exit 1 when a fixed ft site of the kit lies inside a macro footprint of the solution"""
+    sol = json.load(open(a.solution)); f = os.path.join(a.kit, "ft_bit_sites.tcl")
+    bad = ft_under_macros(open(f).read(), macro_boxes(sol)) if os.path.exists(f) else []
+    print("LEAF_REFLOOR_KITCHECK", "FAIL" if bad else "PASS", len(bad), bad[:10])
+    return 1 if bad else 0
 
 
 
@@ -470,12 +545,13 @@ def main(argv=None):
     p = sp.add_parser("rows"); p.add_argument("solution")
     p = sp.add_parser("kit"); p.add_argument("solution"); p.add_argument("kit"); p.add_argument("--dry", action="store_true")
     p = sp.add_parser("check"); p.add_argument("solution"); p.add_argument("--gap", type=float)
+    p = sp.add_parser("kitcheck"); p.add_argument("solution"); p.add_argument("kit")
     a = ap.parse_args(argv)
     if a.cmd == "fit":
         d = load_cores(a.plan, a.cores, a.type)
         a.lock_w, a.lock_h = d["outline_um"]
         return cmd_solve(a)
-    return {"solve": cmd_solve, "rows": cmd_rows, "kit": cmd_kit, "survey": cmd_survey, "check": cmd_check}[a.cmd](a)
+    return {"solve": cmd_solve, "rows": cmd_rows, "kit": cmd_kit, "survey": cmd_survey, "check": cmd_check, "kitcheck": cmd_kitcheck}[a.cmd](a)
 
 
 if __name__ == "__main__":
