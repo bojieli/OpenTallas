@@ -25,11 +25,16 @@ carries and fails only a hop that is new or has grown:
 The plan file is never written and no caller's dict is touched: measure() takes a PATH and loads its own copy, which the window
 fills (which do mutate) are then free to fill in place.  10.4 s and 427 MB on C5 8357b39a (53 MB of plan, 2529 bands).
 
-MEASURED, so nobody retries it: the contract's own max_pin_to_band_hop_um is NOT this quantity and is no staleness test.  On
-C5 8357b39a, 662 of 2529 bands have a recorded hop that differs from the far hop recomputed from the plan's OWN recorded pin and
-rect, by up to 2030 um (kv3_hg_v3 i_kvs_hroot_Q_o_cN: 254.88 recorded vs 2285.3), with a perfectly on-face, in-window pin.  So
-the recorded number measures something else (nearest-part or per-pin, not far-corner-from-the-window) and a check that compared
-the two would fail 662 sound bands.  Only the real window is measured here; the recorded hop is reported as context, never judged.
+MEASURED, so nobody retries it: the contract's own max_pin_to_band_hop_um is no staleness test, because its reference point
+depends on which row last wrote it.  As first written by clock_landing_plan._storage_band it IS this quantity -- far corner from
+the port-window centre, the same formula -- but rows_kv_pvbands.move_type recomputes it from collector_local_sources pin_xy_um,
+and land_reach / leaf_rules / cb_rows_s4q7 each from their own reference point.  A row that recomputed from a stale or interior
+pin leaves a number that no longer means window-centre far hop.  Measured on C5 8357b39a: 662 of 2529 bands have a recorded hop
+differing from the far hop recomputed from the plan's OWN recorded pin and rect, by up to 2030 um (kv3_hg_v3
+i_kvs_hroot_Q_o_cN: 254.88 recorded vs 2285.3) with a perfectly on-face, in-window pin, so a check comparing the two would fail
+662 sound bands.  Only the real window is measured here; the recorded hop is reported as context, never judged.  (The field's
+provenance is worth fixing at its writers -- KV-PV-REBUILD's P9 composer rewrites rect, pin and hop in one hop against the
+_storage_band definition -- but that is a separate change from this gate.)
 """
 import json
 import sys
