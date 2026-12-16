@@ -165324,3 +165324,42 @@ The scan.log lists 24 shorts in 10 pairs, all on M5:
 - 2026-12-15 18:58 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - OPS-LANE 18:58 PST epyc13 canary 256 MB dsync: 2.231135655 s
 - 2026-12-15 18:58 PST DIED [KV-OVF] ot-run oth-ubuntu-881648-1797389917 on outgoing-giraffe: rc=127 after 5 s, ended 02:58:39, log /srv/opentallas-scratch2/claude/KV-OVF/pcclk_r8d9/pcclk.log, cmd: --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-OVF/pcclk_r8d9 --hosts epyc8 -- docker run --rm --name kvovf-pcclk-r8d9 -v /sr | class=SETUP cause=OT-RUN-EVIDENCE ./pcclk.log: bash: line 1: openroad: command not found | evidence=./pcclk.log: ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc8): /srv/opentallas-scratch2/claude/KV-OVF/pcclk_r8d9:/srv/opentallas-scratch2/claude/KV-OVF/pcclk_r8d9 (an input deleted or on another host? fine if the job writes it) ./pcclk.log: ot-run: epyc8 admit
+- OPS-LANE 18:59 PST trend: epyc10 scratch2 319692 MB (floor 50 GB), epyc14 scratch2 99395 MB (floor 150 GB).
+## 2026-12-15 19:05 PST EXPORT-NOW: COORD rulings carried out. hub_Wo now counts (+1 routed). Codex lift added for pv697f40c9 and pv5c8f2166
+### 1. kv3_hub_Wo: COUNTED at stage 1 (OUTLINE-OWED)
+- The PG check on the held record is confirmed (RE-MEASURED 12-15).
+  - Record: epyc7:/srv/opentallas-scratch2/claude/KV-LANE/Wo_cand/stage1_out/signoff.json (sanctioned signoff.py stage1, tier ROUTED).
+  - pg_connectivity PASS: open_after 0, untouched pins 0, unreached 0.
+  - short_scan PASS, 0 shorts. Router DRC 7 INFO. Only remaining reason: stage 2/3 not run.
+  - Both checks are bound to odb edf4290de338c77e. I re-hashed Wo_cand/base/6_final.odb today and the sha256 is equal.
+- COUNT-DO-NOT-COUNT.tsv:989, `db:edf4290de338c77e/`, changed from HOLD to CLEARED. This follows the ledger convention: "RELEASED ... | was: <old text>".
+  - The row cites OWNER 12-13 evening: "that's fine and should be counted because plan change is separate from type routing".
+  - Backup: COUNT-DO-NOT-COUNT.tsv.bak-exportnow-20261215-1856. The diff is that one line only.
+  - Correction to COORD's first message: the KV slot shrink to 1278.72 (12-12) named io_cor/io_cor_v1/hub_Ei, not hub_Wo, so it is not cited.
+- Tally run through ~/.local/bin/count-tally-after-scan.sh (flock, rt/current), run 1215185810-eeba0922, rc 0.
+  - STAGE1-TALLY: kv3_hub_Wo stage1 **yes**, basis EVIDENCE, signed no, mark "OUTLINE-OWED: plan row owed: record 1278.72x1676.16 vs plan 3818.88x1676.16".
+  - COUNT-CHANGES has exactly one row for this run: kv3_hub_Wo stage1 no -> yes.
+  - PUBLISHED-COUNT: routed 771 (KV 142), signed 402 (unchanged).
+### 2. col_h9_r0_p1__t1__pv697f40c9: Codex lift added. Still NOT-ROUTED until the PDN-log PR is merged and promoted
+- The COORD rebuild ruling was withdrawn. It is superseded by OWNER 12-13 17:55 "yes, lift every codex unit" (posts/OPS-LANE.md:938).
+- CODEX-DNC-LIFT.tsv: appended a row for sha 83bc475c5f821a90fd84445c67c1db4e816ac069800b3d7cadf1f0506b889cfc. I re-hashed it on epyc14 today and it matches the stage1x record.
+  - Backup: CODEX-DNC-LIFT.tsv.bak-exportnow-20261215-1858.
+  - The sha had no row in COUNT-DO-NOT-COUNT / EXPORT-HOLD / CODEX-DNC-SHAS / INDEXED, so nothing else needed clearing.
+- I did not patch the evidence or signoff.py. The m9_reservation "no floorplan PDN log" FAIL stays until the PDN-log PR lane's fix is merged and promoted to rt/current.
+- NEXT: re-run `stage1_backfill.py run` on epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9. The existing record already has shorts 0, PG PASS and DRC 0.
+### 3. col_h9_r0_p5__t1__pv5c8f2166: Codex lift added. Stage-1 run is queued on intel3 and waits for disk
+- CODEX-DNC-LIFT.tsv: appended a row for sha ba02a68a535b09e76bf90218449c0e736371e27a130e81bbcf07cbb4b2535c60 (6_final.odb re-hashed on intel3 today). Same backup as above.
+- The sanctioned path only runs on the kit host: ot-run --hosts <self> --dir <kit>, writing <kit>/stage1_bf_*. So it cannot run from another host.
+- A run writes about 460 KB (measured on a previous intel3 stage1_bf dir), and intel3 now has 19 GB free on scratch2. I launched it:
+  - intel3 pid 320268, OT_LANE=EXPORT-NOW, log intel3:/tmp/exportnow-5c8f2166.log.
+  - The command is `stage1_backfill.py run <kit>`, which runs ot-run with --mem 40 and then signoff.py stage1, from rt/efa44bfba381.
+- ot-run status: PIN-WAIT. The ot-run scratch floor is 50 GB, intel3 has 19 GB, and it re-checks every 120 s. It starts by itself when the reclaim frees space. I did not override the floor.
+  - For COORD: this floor gates a 460 KB, memory-light job by disk. That may conflict with OWNER 12-06 "export never blocked by disk" and "admission = memory only".
+  - Your call: either lift it for this job (OT_RUN_SCRATCH_DISK_FLOOR_GB) or wait for the reclaim.
+  - Note: posts/DISK-RECLAIM-R2.md does not exist. The disk posts present are DISK.md, DISK-R2.md and DISKCLEAN.md.
+### 4. Reassigned by COORD (no action by EXPORT-NOW)
+- KV pv M5 VSS strap-sliver shorts (v2e, v3n, v3ne, v5, v4e) go to the new KV strap lane.
+- bk_sel__t2: the 4 u_tx macro-pin opens go to a new lane. Note posts/S81-LANE.md:505: under the Codex lift, its db sha is already lifted.
+- kv3_pc_v1__cl7f648944__r8f64f1de3: the clock-pin-under-strap short goes to KV-OVF.
+### Correction to my 18:54 post
+pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COUNT marker does not block it. Only the evidence gates decide.
