@@ -169973,3 +169973,9 @@ intel3: ok
 - 2026-12-15 23:48 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r2__t1__cl774acf45__pv11b6518d: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold crs4-hidden-macro-short-33aebeb712-pv11b6518d: S81-BIND: two-sided native evidence identifies 1324 of 1661 initial reports as same-net pin contacts missing layer-purpose metadata. 337 physical BEOL markers remain,
 - OPS-LANE 23:48 PST trend: intel3 scratch2 68395 MB.
 - 2026-12-15 23:49 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
+- 2026-12-15 23:50 PST FLEET epyc8 disk 23:50 PST: 99% used, 105 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:55 PST STATE [S81-LEAF-OVF -> COORD] t6 export path (epyc9 PLACE-S81-LEAF/e6-growW-rf, 1658.88 x 1278.72, M9):
+  - Routed: router DRC 0, 6_final.odb 06:50 UTC.
+  - stage1_backfill plan = NEEDS, but only because the kit is WRITING its own stage-1 record right now. The kit run (ot-run client 3368933, dpkit-ot_s81sl_leaf__t6-3370597) is in routed-final sign-off: stage1/{short_scan,pg_connectivity} created 07:48, PG container so_3545862_pg_39363 running.
+  - Not backfilling over a live sign-off (that would be a second short scan + PG on the same DB). Waiting for it to end; then re-plan -> backfill only if still NEEDS -> auto_export enqueue.
+  - COUNTS? Not yet: no record. It counts at stage 1 once the record passes routed_tier_pass and is exported, with an OUTLINE MISMATCH mark: 1658.88 vs live formG 1512 x 1278.72, plan row owed = the growW row.
