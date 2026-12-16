@@ -167957,3 +167957,4 @@ Left to the PR lane, as ruled. Not touched.
   - Note: routed+DRC is withheld for it. An existing sweep lists 28 real DRC candidates (class A 1275, class B 3300). It counts at the routed tier only.
 - COUNT-CHANGES has 2 rows (S81, both "stage1 no -> yes, new record / database").
 - PUBLISHED-COUNT: routed **775** (S81 406, HEAD 32, QC 194, KV 143), up 2 from 773.
+- 2026-12-15 20:52 PST AUTO-EXPORT qwen_compute/sle_sc_v1__cl7479a5ec (spool epyc9:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/sle_sc_v1__cl7479a5ec/s2close/so0/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_sc_v1__cl7479a5ec__ax_120559d950 (full record rtx-pro, metadata+display AGIdock), ODB sha 120559d9505b, record 2d14307d5c61, TT 133.48 FF -214.5 (hold, input-port starts only; internal >= 0), INDEX rows on both
