@@ -863,3 +863,55 @@ def test_visible_inline_python_is_judged_not_assumed(tmp_path):
 def test_python_chooses_files_by_calling_a_glob(line, dynamic):
     """round 5 calibration: `import glob` in a heredoc body made the real STREET-STRUCT c1x5_a1 kit fall back"""
     assert F.dynamic_line(Path("a.py"), line) == dynamic
+
+
+# ---------------------------------------------------------------- PR #18 round 6 (12-16): symlinks, kit-root aliases, Python
+def test_s1_a_fix_behind_a_symlinked_directory_is_read(tmp_path):
+    """S1: KIT/fixes is a symlink to a directory elsewhere; the chain sources the fix by its literal name"""
+    out = tmp_path / "elsewhere"
+    out.mkdir()
+    (out / "ra.tcl").write_text(FIX)
+    k = _chained_kit(tmp_path, "k", CHAIN, {"chain.tcl": "source /work/fixes/ra.tcl\n"})
+    os.symlink(out, k / "fixes")
+    assert F.foreign_guards(k) == ["fixes/ra.tcl: " + SPELLINGS["canonical"].splitlines()[0]]
+    os.symlink(k, k / "loop")                                  # a link loop is walked once, never forever
+    assert F.foreign_guards(k) == ["fixes/ra.tcl: " + SPELLINGS["canonical"].splitlines()[0]]
+
+
+@pytest.mark.parametrize("root, refused", [("/./work", True), ("//work", True), ("@K@", True), ("/srv/elsewhere", False)])
+def test_r6_a_kit_rooted_glob_is_kit_rooted_however_spelled(tmp_path, root, refused):
+    """R6: a glob added to a shipped hook copy, rooted at the kit under any spelling, selects kit files"""
+    ship = Path(F._index()["icg_dont_touch.tcl"][0]).read_text()
+    assert "source $ot_pg_helper\n" in ship                    # the premise of this test
+    k = tmp_path / "k"
+    k.mkdir()
+    line = "set ot_pg_helper [lindex [glob %s/fixes/*] 0]\n" % root.replace("@K@", str(k))
+    (k / "config.mk").write_text("export DESIGN_NAME = k\nexport PRE_CTS_TCL = /work/icg_dont_touch.tcl\n")
+    (k / "icg_dont_touch.tcl").write_text(ship.replace("source $ot_pg_helper\n", line + "source $ot_pg_helper\n", 1))
+    (k / "fixes").mkdir()
+    (k / "fixes" / "ra.tcl").write_text(FIX)
+    assert bool(F.foreign_guards(k)) == refused
+
+
+@pytest.mark.parametrize("name, gen", [
+    ("P2 a glob alias, then exec of the opened file",
+     "import glob\nfind = glob.glob\nfor f in find('/work/fixes/*.py'):\n    code = open(f).read()\n    exec(code)\n"),
+    ("P3 listdir, then exec on the next line",
+     "import os\nfor f in os.listdir('/work/fixes'):\n    src = open('/work/fixes/' + f).read()\n    exec(src)\n"),
+    ("P4 importlib.import_module of a listed name",
+     "import os, sys, importlib\nsys.path.insert(0, '/work/fixes')\nfor f in os.listdir('/work/fixes'):\n"
+     "    importlib.import_module(f[:-3])\n"),
+])
+def test_p_python_running_computed_code_reaches_everything(tmp_path, name, gen):
+    k = _chained_kit(tmp_path, "k", CHAIN, {"chain.tcl": "exec python3 /work/gen.py\n", "gen.py": gen, "fixes/ra.py": PYFIX})
+    assert [g.split(":")[0] for g in F.foreign_guards(k)] == ["fixes/ra.py"], name
+
+
+@pytest.mark.parametrize("line, dynamic", [
+    ("find = glob.glob", True), ("from glob import glob as g", True), ("exec(code)", True),
+    ("importlib.import_module(name)", True), ("mod = __import__(name)", True),
+    ("exec(open('/work/flow.py').read())", False),             # a literal file: an edge, not a choice
+    ("json = __import__('json')", False), ("import glob", False),
+])
+def test_python_exec_import_and_glob_aliases(line, dynamic):
+    assert F.dynamic_line(Path("a.py"), line) == dynamic
