@@ -125,3 +125,19 @@ ACTION:
 - moves.tsv 563.760 4.320 -> 568.242 (4.482 um); MANIFEST sha e4f26b601172. Still only row 7 differs from main (3756 spots).
 - PR #20 die_bays on the hd_tile floorplan: rc 0, 3756/3756 reserved, 0 skipped. PR body updated.
 - PR #20 head unchanged at 6cce03b8ca4. Merge order: #45 then #20 (COORD).
+
+## KV-PC-STUCK 2026-12-15 ~22:55 PST - GAP-NOJOB-1216 items + GRT numbers
+(2) kv3_pc_v1__cl4ea58a5c__r877307f5d, db 044bb9c7b7e329d3 (epyc10 KV-PC-A1/..._rb1 6_final.odb, 12-14 12:16):
+  - PCCLK: PASS, 4/4 pcf instances reach the real pin (epyc10 unit oth-ubuntu-2215559-1797401628). Row appended to lanes/PCCLK-CHECK.tsv.
+  - Pin-pair: odb_short_scan --pins-only (rt 07ece47e1873, unit oth-ubuntu-2314196-1797401752): shorts 0, macro_overlaps 0, 9943 block pin shapes, 380293/380868 nets wired. Result in lanes/evidence/LAYERS2/pinsweep/results/044bb9c7...json.
+  - Backfill: stage1_backfill plan says OK. The existing record signoff_autopilot_1797256816530242273/signoff.json already has short_scan PASS (block_pin_shapes 9943), PG PASS, router DRC 0. It was exported 12-14 08:25 as RTX-FULL-AGI-META ..__ax_044bb9c7b7. No new export needed.
+  - Both missing evidences now exist; the next STAGE1-TALLY run should take the record. Timing (stage 2) is still TT -2779.7 / FF hold -424.9 ps.
+(1) kv3_pc__cl254f2e73__r872e39b5a: arm-D rebuild LAUNCHED on epyc7.
+  - Spec private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc__cl254f2e73__r872e39b5a_1215221948 (private-spec from the r8b4 template, dry_gen) -> DRY-PASS. Gen ran on epyc10, the only host with the varF8 tree.
+  - Prep: fixlef pcc 77bab846 / pcf c26dd00c (pin+size identical), 5 pin-face site drops (5/5 matched, 0 partial), PR #20 head die_bays.tcl + kit_resume.py.
+  - Kit moved to epyc7 (tar over ssh, tree sha 13839f657cdc both sides).
+  - Unit oth-ubuntu-1844710-1797404258, container dpkit-kv3_pc__cl254f2e73__r872e39b5a-1844831, route goal, log KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/otrun_route.out (epyc7).
+  - epyc7 at launch: MemAvailable 789 GB, scratch2 158 GB (just above the floor).
+GRT numbers (EXTRACTED):
+  - cl23f6a148 (die_bays fix): global route PASSED, no GRT-0183; final overflow total 1 (M3, 1 edge); wirelength 12.98 m um. Now in detail route.
+  - r8b421e514: global route overflow 0, wirelength 9.13 m um. Now in detail route.
