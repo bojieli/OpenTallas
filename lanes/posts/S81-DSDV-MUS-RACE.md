@@ -132,10 +132,15 @@ COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed rid
   rc 0); my record-paired classifier 0 BAD on all 9 files; negative control (pre-ride records + new macros) 126 BAD,
   proving the check discriminates. My first, unpaired checker passed the control too and is NOT relied on.
 - Restart: FAIL_route cleared, `echo floorplan > .resume_from`. ot-run unit oth-ubuntu-167560-1797389971,
-  container dpkit-dsdv_slice_lepw_mus_C__t1-125331 on epyc10, 64 GB / 16 thr. KW_RESUME_AUTO_DISCARD: "checkpoint
+  container dpkit-dsdv_slice_lepw_mus_C__t1-167940 on epyc10 (started 02:59:40Z), 64 GB / 16 thr. KW_RESUME_AUTO_DISCARD: "checkpoint
   reaches only synth; floorplan: missing/empty 2_floorplan.odb" -> no floorplan or place reused.
   Note rt/current moved between launches (efa44bfba381 -> 07ece47e1873); fleet-level, not a kit change.
 - Watcher: keys only on 5_1_grt.log; the pre-fix attempt never wrote any 5_1_grt artifact, so it cannot report
   a pre-fix result. The stopped launch's log is kept as evidence/armB_wide.prefix-stopped.otrun.log.
 - Pre-existing, NOT caused by either arm (x-street lane finding): 7 interior M7 spine pin points over u_cap, whose
   obstruction also reaches M7, e.g. (181.92, 519.072). Info only; look there if u_cap-area reset taps fail to route.
+
+### 03:10 UTC  CORRECTION (container identity)
+Arm B (mus.wide) is container dpkit-dsdv_slice_lepw_mus_C__t1-167940 on epyc10, started 02:59:40Z, unit oth-ubuntu-167560-1797389971.
+Container -125331 is the x-street arm (S81-DSDV-XSTREET/mus.xw164, unit oth-ubuntu-124743-1797389857): NEVER stop it as Arm B.
+Verified by docker inspect /work mounts; line 135 above corrected. Watcher and all Arm B evidence key on the mus.wide kit path, not on a container name.
