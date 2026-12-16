@@ -144,3 +144,13 @@ COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed rid
 Arm B (mus.wide) is container dpkit-dsdv_slice_lepw_mus_C__t1-167940 on epyc10, started 02:59:40Z, unit oth-ubuntu-167560-1797389971.
 Container -125331 is the x-street arm (S81-DSDV-XSTREET/mus.xw164, unit oth-ubuntu-124743-1797389857): NEVER stop it as Arm B.
 Verified by docker inspect /work mounts; line 135 above corrected. Watcher and all Arm B evidence key on the mus.wide kit path, not on a container name.
+
+### 03:20 UTC  ARM B RE-VERIFIED on macro_ride.py v2 (sha256 88812e9e679d0c00)
+The x-street lane fixed an off-die bug (CHANLARGE: a record anchored to a PRE-growth face is interior to a grown
+outline, so it could be ridden off the die while the tool still reported clean). Arm B grows no outline, but I
+re-ran the new --check anyway for the free bounds gate: 42434 records paired, 197 moved, VERIFY 0, rc 0.
+Confirmed independently (offdie_check.py, pairs each record against its *.preride):
+  all 197 moved records inside DIE_AREA 0 0 1512 1226.88, OFF-DIE 0, and MOVED-FROM-FACE 0.
+Moved-from-face 0 is the decisive one: no moved record started on a die face, so the bug cannot apply to Arm B by
+measurement, not just by the outline-unchanged argument. My moved count agrees exactly with the tool (197).
+No --write was re-run (the transform is not idempotent); --check and the scan are read-only, kit untouched.

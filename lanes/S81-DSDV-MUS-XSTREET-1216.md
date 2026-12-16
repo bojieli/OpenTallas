@@ -103,3 +103,27 @@ fwdclk_balance.tcl, ...). Stranded reset-tree nodes therefore bite in stage 2, n
 with rt_legal_seat (±80 sites on the 6 nearest rows), so a target inside a macro gets no seat rather than a FIRM overlap.
 landing_placement.tcl (FIRM) runs in stage 1.
 PRE-EXISTING (not caused by any arm): 7 interior M7 die-spine pin points over u_cap (obs_max M7), e.g. (181.92, 519.072).
+
+## TOOL BUG + FIX 12-16: off-die ride after an outline growth (macro_ride.py -> sha 88812e9e679d0c00)
+Reported with a reproducer by S81-DSDV-CHANLARGE (arm_D, dsdv_slice_lepw_mu_C__t1); confirmed independently on a copy of their
+files, their kit untouched.
+SYMPTOM: on a kit whose outline was grown BEFORE the ride step, a record anchored to the PRE-growth face is interior to the new
+outline, so it was ridden by its macro's delta and landed OFF THE DIE, while the gate still printed
+"new macro overlap/out-of-core: 0".  Measured: istations site y 1226.88 (pre-growth die top) ridden +103.68 -> 1330.56 on a
+1278.72 die.  Root cause: the docstring assumed no outline change; the code did not enforce it.
+FIX 1 (no flag needed, catches the class): every record the step MOVES is bounds-checked against the current DIE_AREA, in the main
+pass and in --check.  Off-die = hard VERIFY failure, so kits written by the old version are caught on re-verification.  Scoped to
+MOVED records on purpose: a naive out-of-core test over a whole kit returns tens of thousands of hits (prose scalars, and face
+pins that legitimately sit on the die edge outside CORE_AREA).
+FIX 2: optional --prev-die W,H (the pre-growth outline).  An EXACT old-face anchor takes the FACE delta instead of its macro's,
+and ONLY for records the step would otherwise move; other old-face records are WARNED, never silently moved.  Auto-detecting the
+old outline was rejected: it would guess, and guessing caused the bug.
+TWO ERRORS IN THE FIRST FIX, both found by testing, not reasoning:
+  - face test as ">= old face" swept up 6613 records already correctly placed at the new face / in the new strip; must be EXACT.
+  - letting a face anchor beat a macro for ALL face records would have silently moved 65 non-rider records: out of scope.
+ORDER OF OPERATIONS for a growth arm: grow the outline (leaf_refloor face rule, which owns the face) -> ride (this tool, with
+--prev-die) -> --check.  This step only ever carries riders of moved macros; the growth step owns face-anchored records.
+OPEN, for CHANLARGE: 65 records still sit exactly on arm_D's pre-growth face line y=1226.88 (u_ist_leafdn_o0_3 q[] row x
+397.94-577.94, its eq at 487.94, u_lpad_ret_i0..i3 alt rows at x 161.769/175.449/188.409/202.953).  Their face-strip edit covered
+io.tcl pins, 5 landing records and 35 interior clk_t* pins, but not istations.tcl.  Either those are face-anchored (two arms then
+carry a face contract 51.84 um out of step) or absolutely positioned.  Their call; the tool now names them.
