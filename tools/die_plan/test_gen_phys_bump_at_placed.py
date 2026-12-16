@@ -1,0 +1,78 @@
+"""BUMP-AT-PLACED 12-15 (KV-HUBC kv3_hub_C: io_pad_refclk[0] at the PLL's plan y while macro_grid_snap had moved the PLL
+1.08 um -> DRT-0421 / DRT-0255 at detail route): a bump die pin sits on its macro pin at the PLACED site, and
+kit_gen_lint bump_pin_at_macro fails a kit where it does not."""
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_phys as G           # noqa: E402
+import kit_gen_lint as GL      # noqa: E402
+import schema as S             # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+# one M4 (H, pitch 0.048) signal pin, centre y 4.308 in the macro frame: off the kit M4 track at origin y 25.92
+LEF = ("MACRO phy\n SIZE 8.64 BY 8.64 ;\n  PIN refclk\n    DIRECTION INPUT ;\n    PORT\n      LAYER M4 ;\n"
+       "        RECT 0.000 4.296 0.200 4.320 ;\n    END\n  END refclk\nEND phy\n")
+BUMPS = [dict(port="io_pad_refclk", inst="u_phy", module="phy", pin="refclk", dir="input", width=1)]
+PIN_Y = 4.308
+
+
+def _kit(tmp_path, origin_y):
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    (tmp_path / "m.lef").write_text(LEF)
+    (tmp_path / "m_tt.lib").write_text("library(phy) {}\n")
+    (tmp_path / "m_ff.lib").write_text("library(phy_ff) {}\n")
+    raw["partition_types"]["src"].setdefault("contents", []).append(
+        dict(inst="u_phy", module="phy", status="planned", lef="m.lef", lib="m_tt.lib", origin_um=[17.28, origin_y],
+             outline_um=[8.64, 8.64]))
+    return Path(G.write_type_kit(S.Plan(raw), "src", tmp_path / "kit", [], root=tmp_path, bump_ports=[dict(b) for b in BUMPS]))
+
+
+def _sites(kd):
+    macro = re.search(r"place_macro -macro_name \{u_phy\} -location \{(\S+) (\S+)\}", (kd / "macro_place.tcl").read_text())
+    bump = re.search(r"place_pin -pin_name \{io_pad_refclk\[0\]\} -layer (\S+) -location \{(\S+) (\S+)\}", (kd / "io.tcl").read_text())
+    return (float(macro[1]), float(macro[2])), (bump[1], float(bump[2]), float(bump[3]))
+
+
+def test_snapped_macro_bump_on_snapped_pin(tmp_path):
+    kd = _kit(tmp_path, 25.92)
+    rows = json.loads((kd / "macro_grid_snap.json").read_text())["macros"]
+    assert [(r["inst"], r["plan_um"], r["snapped_um"]) for r in rows] == [("u_phy", [17.28, 25.92], [17.28, 25.38])]
+    (mx, my), (ln, bx, by) = _sites(kd)
+    assert (mx, my) == (17.28, 25.38)
+    assert (ln, bx, by) == ("M4", 17.38, round(my + PIN_Y, 4))          # not the plan pin y 25.92 + 4.308 = 30.228
+    assert GL.bump_pin_at_macro(kd) == ([], True)
+
+
+def test_unsnapped_macro_unchanged(tmp_path):
+    kd = _kit(tmp_path, 25.38)                                            # on track: no snap, no receipt
+    assert not (kd / "macro_grid_snap.json").exists()
+    assert _sites(kd) == ((17.28, 25.38), ("M4", 17.38, 29.688))
+    assert GL.bump_pin_at_macro(kd) == ([], True)
+
+
+def test_lint_catches_bump_off_placed_pin(tmp_path):
+    kd = _kit(tmp_path, 25.92)
+    io = kd / "io.tcl"
+    # the main-branch defect: the bump at the plan pin (origin 25.92), the macro placed at the snapped 25.38
+    io.write_text(io.read_text().replace("-location {17.3800 29.6880}", "-location {17.3800 30.2280}"))
+    errs, applies = GL.bump_pin_at_macro(kd)
+    assert applies and len(errs) == 1, errs
+    assert "io_pad_refclk[0]" in errs[0] and "dy -0.54" in errs[0] and "macro_grid_snap moved u_phy" in errs[0]
+    rec = GL.lint(kd, yosys=False)
+    assert rec["checks"]["bump_pin_at_macro"]["verdict"] == "FAIL" and rec["verdict"] == "FAIL"
+    # wrong layer at the right place also fails
+    io.write_text(io.read_text().replace("-location {17.3800 30.2280}", "-location {17.3800 29.6880}")
+                  .replace("-layer M4 -location {17.3800 29.6880}", "-layer M5 -location {17.3800 29.6880}"))
+    errs, _ = GL.bump_pin_at_macro(kd)
+    assert len(errs) == 1 and "another layer" in errs[0], errs
+    # a bump pin io.tcl does not place at all
+    io.write_text("")
+    assert "io.tcl places no pin" in GL.bump_pin_at_macro(kd)[0][0]
+
+
+def test_lint_na_without_bumps(tmp_path):
+    (tmp_path / "budget.json").write_text(json.dumps({}))
+    assert GL.bump_pin_at_macro(tmp_path) == ([], False)

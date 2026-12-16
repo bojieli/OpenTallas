@@ -9432,7 +9432,12 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 f"OT_CLAND_AXIS WARNING {tn}: fill_axis='x' bypasses vertical pin-slot placement for {description}",
                 file=sys.stderr,
             )
-    bump_sites = bump_pin_sites(P, tn, bump_ports, macros, Path(root) if root else Path(__file__).resolve().parent.parent.parent) \
+    # BUMP-AT-PLACED 12-15 (KV-HUBC kv3_hub_C, DRT-0421 / DRT-0255 ~13 h into the flow): a bump pin sits on its macro pin
+    # where place_macro puts the macro, i.e. after OT_MACRO_MOVES and macro_grid_snap (which moves a macro up to
+    # SNAP_MAX_UM so its pins land on tracks), never at the plan origin.  kit_gen_lint bump_pin_at_macro re-checks the kit.
+    at_placed = {q["inst"]: (q["x"], q["y"], q["o"]) for q in (placed if macros else [])}
+    bump_macros = [(*m[:4], *at_placed.get(m[0], m[4:7])) for m in macros]
+    bump_sites = bump_pin_sites(P, tn, bump_ports, bump_macros, Path(root) if root else Path(__file__).resolve().parent.parent.parent) \
         if bump_ports else []
     io_text = io_tcl(P, tn, pins)
     for port, i, ln, cx, cy, pw, ph in bump_sites:
