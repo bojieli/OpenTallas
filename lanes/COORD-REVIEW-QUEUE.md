@@ -169731,3 +169731,4 @@ GRT numbers (EXTRACTED):
 - 2026-12-15 23:06 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 0 of 1; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-15 23:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-15 23:07 PST AUTO-EXPORT qwen_kvsys/kv3_pv (spool epyc8:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv/kit/stage1_bf_20261216_061824/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv__ax_0454f39f5e (full record rtx-pro, metadata+display AGIdock), ODB sha 0454f39f5e4f, record 59ae3732f803, TT None FF None, INDEX rows on both
+- OPS-LANE 23:07 PST trend: epyc10 scratch2 150799 MB (floor 50 GB), epyc14 scratch2 87599 MB (floor 150 GB). ALARM epyc14 below 90 GB;
