@@ -1,4 +1,4 @@
-# 2026-12-15 20:57 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-15 21:13 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -544,7 +544,7 @@ QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9bc0208c872be6cf5557d5
 QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	0	385027	385149	2949	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	0	393261	393381	2950	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	sle_sc_v1__cl115da35f	1c4c884634811b111b8fb399dde858f5e7be00e054def99a1e169738d09e0098	0	490967	491116	19816	-	-	0	EVIDENCE	record b2aa7858e3a7 | odb 1c4c88463481 (basis moved to the witness db) | pins-only scan 0 + PG PASS 12-10	pins-expected-unchecked
-QC	sle_sc_v1__cl7479a5ec	94cf8890512dd03e664ff78655483876a0032d5b89793202e70f3bdbefd78180	0	386282	386428	19798	-	-	1	EVIDENCE	-	pins-expected-unchecked
+QC	sle_sc_v1__cl7479a5ec	120559d9505b6acc2efc7f64d26b12b6c985fbe9bbfbdeb75f22a32279fcc80e	0	390497	390643	19798	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	sle_sc_v2	85583f4ccb19dc2fda76e1f7d0a8d3e26cd7de910dacc46bf72d48cce1b4f1c8	0	379965	380083	19276	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	sle_sc_v3	1d09c5f62d595b0f93c8ac631eeb715ddca69d375e246a5c648c85a52c187860	0	344478	344554	14766	-	-	1	EVIDENCE	-	pins-expected-unchecked
 QC	sle_st_a_v1__cl67389ecd	58d53b019fbd2fda3b99541cb7151d5e26a048a90ffdbef346719e0776235441	0	192675	193367	11214	-	-	0	EVIDENCE	-	pins-expected-unchecked

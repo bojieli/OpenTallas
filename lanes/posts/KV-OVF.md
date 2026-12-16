@@ -53,3 +53,25 @@ PREMISE CHECK
 - Disk: epyc10 scratch2 fell to ~131-145 GB free, below the floor; other lanes are writing too. Mine there:
   - chainB/out (18 GB; evidence copied to chainB/evidence) and view_A / view_B (unused hardlink views). ot-delete SKIPs all three while my arm A container runs under KV-OVF/hg, so they go when that frees.
   - Arm B gen was moved to scratch3 (item_disk_gb 8). Its first gen attempt (genB2, queued on disk, not built) was stopped by exact pids, my own.
+
+## KV-OVF 12-16 05:12 UTC - kv3_hg_v3 added (COORD push), premises checked (EXTRACTED)
+- PREMISE: "rt/current includes PRs #16, #32 and #35" is WRONG.
+  - rt/current = ffee479587ad (merge #27). It contains #16 but NOT #32 (reclass log path) and NOT #35 (watchdog skips the clock-only pass; that fixes the false-stop class I reported at 04:25).
+  - So I reclassed with origin/main 398689e (#35 head) instead: reclass_next_iteration.py 80aa259d / failfast_rules.py ba1b11cc, staged at /tmp/kvovf/m398.
+- Last production kit: epyc7 KV-HG-REBUILD/sibF8tp1/kv3_hg_v3 (T2 regen, TOOLPLACE 1, density 0.35, plan of record 8357b39a; stop 12-14 13:16, overflow 3203).
+- NOT a clock-pass false stop. The stop is FINAL_OVERFLOW on the SIGNAL pass. The clock-first phase 1 routed 6926 clock nets cleanly; the final table is Total 22/21/3203, from phase 2 with 563200 nets.
+- Class with main 398689e: OVER-MACRO / widen-channel (was LOCAL-DENSITY / spread-rows).
+  - Shares: macro 43%, channel 20%, open 36%.
+  - Worst macro is qkd_ectlk_q2, which blocks M1-M5; M6-M9 are free over it and routing already reaches M9, so the fix is geometry in the existing layer budget.
+  - Hot bin (2193,516)-(2236,559): the same ectl_q2|q3 spot as hg_v1. hg_v1 under 398689e is unchanged: CHANNEL / widen-channel.
+- Same two channel arms launched for hg_v3 on epyc10 scratch3. Kits use the same recipe as T2: ectl kit fix 91/80 -> 37/26 (.orig kept), density 0.35, M9, bays, halo 4.0, preflight rc 0.
+  - A: T4 (bind_t4 already covers kv3_hg_v3), q3 at x 2263.68, gap 58.75 um. Container dpkit-kv3_hg_v3-3884137, unit oth-ubuntu-3883674-1797397249.
+  - B: dx34.56 plan 98a4ebe3. New scoped strict bind bind_b3: 0 errors (G0 PASS / PRE PASS carried from the same chain plan). Relocate PASS. q3 at x 2280.96, gap 76.03 um. Container dpkit-kv3_hg_v3-22744, unit oth-ubuntu-21411-1797397856.
+  - FIRM riders: none under the moved q3 in either plan. The only point inside the box is q3's own clock tap, inside before the move as well.
+- Hosts: not epyc13 or epyc8.
+  - An epyc7 attempt for arm A was refused on disk: epyc7 /srv/opentallas-scratch3 is on the ROOT fs (59 GB). I cancelled my own queued ot-run by exact pid (never admitted). The 220 MB epyc7 copy at /srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4/kv3_hg_v3 is SKIPPED by ot-delete while the same path runs on epyc10, so it goes later.
+  - epyc10 at launch: MemAvailable 564 GB, scratch3 247 GB.
+- Running now (05:11 UTC):
+  - pc r8f64 A: DRT 40%, 70259 violations. pc r8f64 B: DRT 40%, 62837 violations.
+  - hg_v1 A: global place. hg_v1 B: PDN.
+  - hg_v3 A and B: synth/floorplan.
