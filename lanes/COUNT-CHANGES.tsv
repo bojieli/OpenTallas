@@ -1608,3 +1608,4 @@
 2026-12-16 02:41 run 1216024109-2cd5762c	S81	ot_s81sl_leaf__t5	stage1 no signed no	stage1 yes signed no	new record / database f9095e2b4271
 2026-12-16 03:41 run 1216034109-e64cf87b	S81	col_h9_r1__t1__cl49d7a23e__pv637e5d47	stage1 no signed no	stage1 yes signed no	new record / database e4001e521fd7
 2026-12-16 04:40 run 1216044059-7200b05f	KV	kv3_pc__cl254f2e73__r8b421e514	stage1 no signed no	stage1 yes signed no	new record / database 667f4b4c86b5
+2026-12-16 05:10 run 1216051057-438a3619	S81	col_h9_r0_p5__t1__pvb22875c0	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
