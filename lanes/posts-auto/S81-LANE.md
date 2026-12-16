@@ -214,3 +214,5 @@
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-16 07:24 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-4073424-1797434523 on renewed-glider: rc=0 after 156 s, ended 15:24:35, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st47-court/ot_s81sl_leaf__t47/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st47-court/ot_s81sl_leaf__t47/kit --hosts epyc9 -- bash -c [ -f /s
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-16 07:31 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-4174171-1797434746 on renewed-glider: rc=0 after 323 s, ended 15:31:05, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st47-court/ot_s81sl_leaf__t47/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st47-court/ot_s81sl_leaf__t47/kit --hosts epyc9 -- bash -c [ -f /s
+  [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
