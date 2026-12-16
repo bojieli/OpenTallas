@@ -1390,3 +1390,34 @@ instance being the check we trusted most.
 Sharpest form of it: **the branch this work sits on (`claude/stage1-mandatory-step-guard-1215`) modifies
 `tools/autopilot/stage1_fast.py` and `tools/autopilot/test_stage1_fast.py` -- and CI will never execute that test file.**
 The guard's real regression test today was arm B's launch refusing itself.
+
+### 8g. ARMS A/B OUTCOME -- both owed measurements are UNOBTAINABLE from these runs; one prediction of mine was wrong
+**Both runs were killed by the overflow stop during extra iteration 10/10, before the final GRT-0096 signal table printed:**
+```
+make[1]: *** [Makefile:585: do-5_1_grt] Terminated
+OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)
+```
+`grep -c GRT-0096` = **1** in each `5_1_grt.log` (the clock pass only).  No `5_1_grt.odb` was written.
+- **M2+M3 demand share before/after: UNOBTAINABLE.**  The only per-layer source is the final GRT-0096 table, which the stop
+  pre-empts; the per-iteration `congestion-N.rpt` files carry no layer field (established earlier).
+- **DRT iteration-0 violations: UNOBTAINABLE**, as predicted -- OVERFLOW-STOP 12-06, overflow >= 1,000 never goes to route.
+The de-rate line is confirmed for both: armA `M2=0.40 M3=0.40`; armB `M2=0.50 M3=0.50 M4=0.15 M5=0.15 M6=0.15 M7=0.15`.
+
+**What the arms did produce -- like-for-like 2D overflow** (same CTS checkpoint; identical phase 1: 5,632 clock nets, 497,200 signal nets):
+
+| iteration | armA (M2/M3 0.40) | armB (stronger) | change |
+|---|---|---|---|
+| 0 | 2,582,525 (H 171,087 / V 2,411,438) | 2,366,832 (H 147,782 / V 2,219,050) | -8.4 % |
+| 4 | 1,052,783 (H 295,446 / V 757,337) | 918,689 (H 270,273 / V 648,416) | -12.7 % |
+| 9 | 665,831 (H 187,739 / V 478,092) | 577,292 (H 168,383 / V 408,909) | -13.3 % |
+
+**This is not evidence of anything, and it contradicts my own prediction.**  I told COORD armB "should start from a higher
+overflow" because a stronger de-rate removes GRT capacity.  **That was wrong.**  The setting is not a pure strengthening: it
+*removes* capacity on M2/M3 (0.40 -> 0.50) but *adds* it on M4-M7, relaxing them from the ORFS 0.25 default to 0.15 -- four
+layers gain what two lose.  Lower GRT overflow is therefore at least partly **by construction**: the same trap as the retracted
+Arm 1, arriving from the opposite direction to the one I predicted.  The -13 % can be read as neither a routability result nor a
+mechanism result.  Both arms end ~577-666x above the 1,000 gate; neither came meaningfully closer to detailed route.
+
+**Watcher lesson:** both watchers waited on conditions the stop mechanism makes unreachable (a second GRT-0096; a DRT-0199 line),
+so they could only ever expire silently -- the armA watcher did exactly that after 6 h.  A watcher must also watch for the
+terminal event that pre-empts its target (`OT_GRT_STOP`, `FAIL_route`), or its silence is indistinguishable from "still running".
