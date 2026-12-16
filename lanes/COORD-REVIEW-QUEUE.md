@@ -169318,3 +169318,12 @@ intel3: ok
   - Expected for pv387d6579: stage1 yes, routed export with router DRC 0 and short scan 0. The old-db deck rows do not apply.
 - Tally: not re-run (no input changed). STAGE1-TALLY still shows pv387d6579 stage1 no (COLUMN-FLAT-BUILD), pv858fb2ba no (S81-COL-RECORD-MDRC-FAIL), pve3ab90e7 no (WAITS-FAMILY-ROUTE).
 - OPS-LANE 22:27 PST trend: epyc10 scratch2 171225 MB (floor 50 GB), epyc14 scratch2 91777 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+### Why pv387d6579 does not count yet: epyc10 pulls are slow and intermittent (CORRECTED 22:45 per COORD)
+- CORRECTION: my earlier text here claimed "rtx-pro has not pulled from epyc10 since 12-14 08:23 (~38 h)". That was **wrong**.
+  - I inferred it from the hub's ~/.local/state/ot-auto-export/rtx_done.jsonl.* files, which do not record every rtx-pro completion.
+  - COORD read rtx-pro's own ~/bin/ot-auto-export/rtx.log: epyc10 pulls completed tonight. kv3_pv_v4e, v7e and v3n done 22:05; v5 21:40; v6e 21:00.
+- Actual cause (COORD, from rtx.log): epyc10 is CPU-saturated (load ~200), and its ssh intermittently times out during the banner exchange. Some pulls fail on a cycle and are retried.
+  - Separately, three old s81 dsfd_node_LL* units fail every cycle with "This does not look like a tar archive" (investigated below).
+- At 22:26, ledger unit col_h9_r1__t1__clf32cde8d__pv387d6579__ax_ec409be14d is still meta. It should complete on a later cycle with no lane step.
+  - The next rtx-pro archive-index snapshot then carries its INDEX row, and the count-hub tally (:05/:35) judges it.
+  - Expected: stage1 yes. It is a routed export with router DRC 0 and short scan 0, and the old-db deck rows do not apply.
