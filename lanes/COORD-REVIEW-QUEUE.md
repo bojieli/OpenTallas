@@ -170229,3 +170229,4 @@ intel3: ot-disk-autoprune.service
   macro_ride v6: dry VERIFY 0 -> write once -> --check rc 0 (75 moved, 56 u_xr macro pins, off-core/off-die 0, straggler 0). Ride-1 .preride kept as .preride.r1.
   Floorplan redone (input changed). Stage-2 note: u_xr clock tap clk_c1 is a frozen die pin -> +69 um tap-to-pin wire.
   Gates: u_xr at 682.668 in the new 2_floorplan.odb (ODB query); proof line lepw_mus_xsx moved>0; then routecut vs u_xr-only (9114).
+- 2026-12-16 00:27 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 80 GB of 1007, scratch2 free 63 GB, load 371.54 (hw threads 112), job threads ?/?. Redirect the next launches.
