@@ -6826,3 +6826,4 @@
 - 2026-12-16 09:43 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 97 GB of 1007, scratch2 free 55 GB, load 139.78 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-16 09:43 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
 - 2026-12-16 09:45 PST FLEET hub scratch2 free is back above 60 GB (259 GB).
+- 2026-12-16 09:46 PST FLEET hub scratch2 free is back above 100 GB (259 GB).
