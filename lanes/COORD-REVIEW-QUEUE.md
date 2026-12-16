@@ -169728,3 +169728,4 @@ GRT numbers (EXTRACTED):
   intel2 | 749 / 1007 | 153 | 26.00 / 112 | ? / ? | -
 - OPS-LANE 23:05 PST epyc13 canary 256 MB dsync: 8.305377961 s
 - 2026-12-15 23:05 PST HOST-REPORT 2026-12-15 23:05 | tolera L24.29/112 units0 free154G | loved- L37.96/96 units13 free160G | outgoi L69.71/96 units29 free143G | renewe L225.27/96 units64 free126G | civil- L199.66/96 units54 free148G | mighty L59.99/96 units15 free291G | exact- L2.19/96 units3 free86G | helped L354.00/112 units95 free78G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 23:06 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 0 of 1; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
