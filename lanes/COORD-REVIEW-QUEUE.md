@@ -182937,3 +182937,37 @@ intel3: ok
 - OPS-LANE 09:30 PST trend: epyc10 scratch2 56585 MB (floor 50 GB), epyc14 scratch2 121930 MB (floor 150 GB).
 - 2026-12-16 09:30 PST SMELL [SMELL-WATCH -> S81-DSDV-RESEAT-R5; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mus_C__t1 5_1_grt [GRT] epyc9: overflow 21185 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mus_b2/dsdv_slice_lepw_mus_C__t1/smell_review/5_1_grt-1216-0930PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-16 09:31 PST RENDER [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 checkpoint render(s) started: kv3_pv_v3e PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3e_p9r2/gen/kv3_pv_v3e/vis_review/place-gp-1216-0930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+## THE RESIDUAL-REFUSE TOTAL IS CAPPED TOO — and the 90% claim re-checked against it (16:5x UTC 12-16)
+**Prompted by** S81-DSDV-PREFLOOR finding that OpenROAD prints a congestion table *before* the extra iterations
+as well as after. If t10's 709,605 had been the pre-iteration table, my "cap hides 90%" would have compared two
+different iterations. **It wasn't.** The t10 log has two `GRT-0096 Final congestion report` tables: line 287,
+the clock-only phase, Total 0; and line 1361, **after `extra iteration 10/10`**, Total **709,605**. So the
+709,605 is the real end-of-run table.
+**But that log carries a third number** straight after it, at line 1371:
+`OT_GRT_RESID_REFUSE total overflow 68380`. That could have broken the claim: if the residual came from the
+router itself, the true total would be ~68k, not ~710k. **It doesn't.** In `failfast_rules.py` (the kit's copy),
+`resid_work()` reads the final `congestion.rpt` and returns `parse_report(text)["total"]` (lines 460-466), which
+is the same marker file the cap truncates. Confirmed against the file: t10's `congestion.rpt` is **10000 H /
+10000 V markers, AT CAP, sums H 41181 + V 27199 = 68,380**, exactly the refuse total.
+| unit | GRT-0096 final table (uncapped) | `OT_GRT_RESID_REFUSE` total | final `congestion.rpt` sum | cap |
+|---|---|---|---|---|
+| t9 | **6410** | 6410 | 6410 | under |
+| t10 | **709,605** | 68,380 | 68,380 | **10000/10000** |
+On t9, where nothing is capped, all three agree, which establishes that the table total and the marker sum are
+**the same quantity**. On t10 they diverge because only the table escapes the cap. Like-for-like (final table
+vs final report), **the cap hides 641,225 of 709,605 = 90.4%** (my earlier 90.2% used the iteration-10 report;
+same conclusion, now on a matched pair).
+**Two consequences, both new:**
+1. **Every `OT_GRT_RESID_REFUSE total overflow N` line is a capped number.** Whenever the report is at the cap,
+   N is a lower bound, and on t10 it is about **10x** low. Quoting a residual refusal as "the final overflow"
+   understates it by the same factor. **Use the GRT-0096 table's Total Congestion as the final figure.** It is
+   the only uncapped total in the log.
+2. **The residual-allowance gate is correct today, but only by margin.** It compares that capped total against
+   `OT_GRT_RESID_MAX` (canonical driver 5000; one lane uses 999). A capped direction holds 10,000 markers, each
+   with congestion of at least 1, so any capped report sums to **at least 10,000**. That is above any allowance
+   below 10,000, so the gate refuses correctly. **If anyone ever sets `OT_GRT_RESID_MAX` >= 10,000, the gate
+   will start accepting truncated totals**, and a unit with ~700k real overflow could be passed to detail route
+   on the strength of a ~68k number. That is the "capped low number proves nothing" rule, latent inside a gate.
+- 2026-12-16 09:31 PST DIED [SIGNOFF-S81-KV] ot-run oth-ubuntu-1222990-1797438277 on loved-redfish: rc=1 after 4018 s, ended 17:31:32, log /srv/opentallas-scratch2/claude/SIGNOFF-S81-KV/gunit_t1_drc/run.log, cmd: --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNOFF-S81-KV/gunit_t1_drc -- env OT_HEAVY_STAGE=2 python3 -I /srv | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 398 class_a 320 class_b 0 real 32 odb 5f1d221a559b | evidence=./run.log: ot-run: epyc7 admits 234 GB (avail 435, reserve 0, fresh 0, peak 47.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 90/96 running 34 disk 1059 GB ./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5bedadaebd82 (curr
+- 2026-12-16 09:31 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: slw_st_a_v2 GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_st_a_v2__cl9f076a5c-2266443-grt-1216-0930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
