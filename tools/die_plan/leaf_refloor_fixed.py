@@ -64,13 +64,31 @@ class Grp:
 
 
 # ---- solution geometry -------------------------------------------------------------------------------------------------------
-def cores_of(sol):
-    """[(old box, new box, moved)] from x, y, w, h, dx, dy only"""
+MARGIN = (SX, SY)                         # one site around every macro's new footprint
+MP_RE = re.compile(r"-macro_name \{(\S+)\} -location \{(-?[\d.]+) (-?[\d.]+)\}")
+
+
+def mp_tail(inst):
+    t = inst.replace("].", "_").replace("[", "_").replace("]", "").replace(".", "_")
+    return re.sub(r"^u_lf_", "", t)
+
+
+def cores_of(sol, mp_new=None, mp_old=None, margin=(0.0, 0.0)):
+    """[(old box, new box, moved)].  With macro_place.tcl text the boxes come from the SNAPPED positions the kit really uses
+    (location + the solution's w x h); a core with no unique macro there falls back to the solution's x + dx.  The new box grows by `margin`."""
+    new_loc = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in MP_RE.finditer(mp_new or "")}
+    old_loc = {m.group(1): (float(m.group(2)), float(m.group(3))) for m in MP_RE.finditer(mp_old or "")}
     out = []
     for c in sol["cores"]:
         dx, dy = c.get("dx", 0.0), c.get("dy", 0.0)
-        out.append(((c["x"], c["y"], c["x"] + c["w"], c["y"] + c["h"]),
-                    (c["x"] + dx, c["y"] + dy, c["x"] + dx + c["w"], c["y"] + dy + c["h"]), bool(dx or dy)))
+        old = (c["x"], c["y"]); new = (c["x"] + dx, c["y"] + dy)
+        t = mp_tail(c["inst"])
+        cand = [n for n in new_loc if n.endswith("_" + t) or n.endswith("." + t)]
+        if len(cand) == 1:
+            new = new_loc[cand[0]]
+            old = old_loc.get(cand[0], (new[0] - dx, new[1] - dy))
+        out.append(((old[0], old[1], old[0] + c["w"], old[1] + c["h"]),
+                    (new[0] - margin[0], new[1] - margin[1], new[0] + c["w"] + margin[0], new[1] + c["h"] + margin[1]), bool(dx or dy)))
     return out
 
 
@@ -193,8 +211,8 @@ def core_area(config_text, W, H):
 
 
 class Engine:
-    def __init__(self, sol, core, groups):
-        self.cores, self.core, self.groups = cores_of(sol), core, groups
+    def __init__(self, sol, core, groups, cores=None):
+        self.cores, self.core, self.groups = cores if cores is not None else cores_of(sol), core, groups
         self.grid, self.baseline, self.why = {}, set(), {}
         for u, g in enumerate(groups):
             g.uid, g.idxs, g.plen = u, list(range(len(g.pts))), len(g.pts)
@@ -394,10 +412,10 @@ class Engine:
         return n
 
 
-def relocate_groups(sol, core, groups, baseline=None):
+def relocate_groups(sol, core, groups, baseline=None, cores=None):
     """relocate every group with a stranded cell or a new record overlap.
     -> dict(moved, refused, stranded_after, new_overlaps, outside_core, hops, max_hop_um, max_shift_um)"""
-    E = Engine(sol, core, groups)
+    E = Engine(sol, core, groups, cores)
     E.baseline = baseline if baseline is not None else E.overlap_pairs()
     moved, refused = [], []
     for g in groups:
@@ -442,13 +460,16 @@ def kit_relocate(sol, W, H, rd, exists, wr, log, rd0=None):
     if exists("istations.tcl"):
         t = rd("istations.tcl"); g, per = parse_ist(t); files["ist"] = (t, g); groups += g
     core = core_area(rd("config.mk") if exists("config.mk") else "", W, H)
+    # macro boxes from the rewritten macro_place.tcl (the snapped positions the kit places) plus one site of margin
+    cores = cores_of(sol, rd("macro_place.tcl") if exists("macro_place.tcl") else None,
+                     rd0("macro_place.tcl") if rd0 is not None and exists("macro_place.tcl") else None, MARGIN)
     base = None
     if rd0 is not None:           # record overlaps the unmodified kit already had are not new
         g0 = []
         if exists("ft_bit_sites.tcl"): g0 += parse_ft(rd0("ft_bit_sites.tcl"))
         if exists("istations.tcl"): g0 += parse_ist(rd0("istations.tcl"))[0]
-        base = Engine(sol, core, g0).overlap_pairs()
-    r = relocate_groups(sol, core, groups, base)
+        base = Engine(sol, core, g0, cores).overlap_pairs()
+    r = relocate_groups(sol, core, groups, base, cores)
     cnt = {}
     for g in r["moved"]:
         cnt[g.file] = cnt.get(g.file, 0) + 1
@@ -476,7 +497,7 @@ def scan(sol, W, H, texts):
     groups = []
     if "ft_bit_sites.tcl" in texts: groups += parse_ft(texts["ft_bit_sites.tcl"])
     if "istations.tcl" in texts: groups += parse_ist(texts["istations.tcl"])[0]
-    E = Engine(sol, core_area(texts.get("config.mk"), W, H), groups)
+    E = Engine(sol, core_area(texts.get("config.mk"), W, H), groups, cores_of(sol, texts.get("macro_place.tcl"), None, MARGIN))
     by, ex = {}, []
     for g in groups:
         for i in E.stranded(g):

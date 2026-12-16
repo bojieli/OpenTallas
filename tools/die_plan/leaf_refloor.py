@@ -311,7 +311,7 @@ def apply_kit(sol, K, dry=False, log=None):
 def cmd_kitcheck(a):
     """kitcheck SOLUTION KIT: exit 1 when a fixed record (ft_bit_sites / istations cell box) overlaps a MOVED macro's new footprint"""
     sol = json.load(open(a.solution))
-    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk") if os.path.exists(os.path.join(a.kit, f))}
+    texts = {f: open(os.path.join(a.kit, f)).read() for f in ("ft_bit_sites.tcl", "istations.tcl", "config.mk", "macro_place.tcl") if os.path.exists(os.path.join(a.kit, f))}
     r = LF.scan(sol, sol["outline_um"][0], sol["outline_um"][1], texts)
     print("LEAF_REFLOOR_KITCHECK", "FAIL" if r["stranded"] else "PASS", "stranded", r["stranded"], r["by_file"], "record_overlaps", r["rec_overlaps"], "outside_core", r["outside_core"], "max_hop_um", r["max_hop_um"], r["examples"])
     return 1 if r["stranded"] else 0

@@ -141,7 +141,14 @@ class T(unittest.TestCase):
             "place_macro -macro_name {u_bound.u_u_lf1_u_vq} -location {100.0000 100.0000} -orientation R0 -exact\n")
         (K / "io.tcl").write_text("")
 
-    def _stranded(self, K, sol):
+    def _stranded(self, K, sol, pre=False):
+        """pre: the kit's macro_place.tcl is not rewritten yet, so score against the solution's own geometry"""
+        if pre:
+            mp = K / "macro_place.tcl"; keep = mp.read_text(); mp.unlink()
+            try:
+                return self._stranded(K, sol)
+            finally:
+                mp.write_text(keep)
         r = []
         for f in ("kitcheck",):
             p = K / "sol.json"; json.dump(sol, open(p, "w"))
@@ -153,7 +160,7 @@ class T(unittest.TestCase):
         sol = self._sol()
         with tempfile.TemporaryDirectory() as t:
             K = Path(t); self._kit(K)
-            self.assertEqual(self._stranded(K, sol), 1)              # the unmoved kit has stranded records
+            self.assertEqual(self._stranded(K, sol, pre=True), 1)              # the unmoved kit has stranded records
             log = []
             R.apply_kit(sol, str(K), False, log)                      # no KeyError 'nx'
             self.assertEqual(self._stranded(K, sol), 0)
@@ -176,11 +183,11 @@ class T(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             K = Path(t); self._kit(K)
             (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_site_cells {ft0} {4.0 0.27}\ndict set ff_bit_sites {ft0,1,0} {197.0 250.0}\n")
-            self.assertEqual(self._stranded(K, sol), 1)
+            self.assertEqual(self._stranded(K, sol, pre=True), 1)
             (K / "ft_bit_sites.tcl").write_text("dict set ff_bit_site_cells {ft0} {4.0 0.27}\ndict set ff_bit_sites {ft0,1,0} {195.0 250.0}\n")
             (K / "vpw_bank_sites.tsv").write_text("inst\tx_um\ty_um\tbank_distance_um\n")
             (K / "istations.tcl").write_text("")
-            self.assertEqual(self._stranded(K, sol), 1)
+            self.assertEqual(self._stranded(K, sol, pre=True), 1)
             R.apply_kit(sol, str(K), False, [])
             self.assertEqual(self._stranded(K, sol), 0)
 
@@ -294,6 +301,32 @@ class T(unittest.TestCase):
             self.assertEqual(sorted((x.chain, x.order) for x in g), [(("xb", "u_ist_x"), k) for k in (0, 1, 2)])
             E = LF.Engine(sol, (4.32, 4.32, 595.68, 395.68), g)
             self.assertLessEqual(max(E.hop(x, x.pts) for x in g), 405.0)
+
+    def test_kit_macro_boxes_come_from_snapped_macro_place_with_margin(self):
+        """the kit's macro_place.tcl sits 0.108 / 0.024 um off the solution's x / y: a record in that sliver, or within one site of the
+        snapped edge, must be moved clear (the real place-time check refuses it)"""
+        import re
+        import leaf_refloor_fixed as LF
+        sol = self._sol()                                    # vq: x 100..200, moves +100 in y -> y 200..300 (solution geometry)
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            ft = "dict set ff_bit_site_cells {ft0} {1.404 0.27}\n"
+            ft += "dict set ff_bit_sites {ft0,1,0} {200.15 250.0}\n"       # right of the solution box (x 200), inside the snapped box (to 200.108)+margin
+            ft += "dict set ff_bit_sites {ft0,2,0} {150.0 300.04}\n"       # above the solution box (y 300) but under the snapped top 300.024 + margin
+            self._plain(K, ft)
+            (K / "macro_place.tcl").write_text(
+                "place_macro -macro_name {u_bound.u_u_lf1_u_vn_u_a} -location {300.1080 100.0240} -orientation R0 -exact\n"
+                "place_macro -macro_name {u_bound.u_u_lf1_u_vq} -location {100.1080 100.0240} -orientation R0 -exact\n")
+            R.apply_kit(sol, str(K), False, [])
+            mp = (K / "macro_place.tcl").read_text()
+            x0, y0 = map(float, re.search(r"u_vq\} -location \{([\d.]+) ([\d.]+)\}", mp).groups())
+            self.assertAlmostEqual(y0, 200.024, 3)
+            g = LF.parse_ft((K / "ft_bit_sites.tcl").read_text())
+            for grp in g:
+                for (x, y) in grp.pts:
+                    inside = (x0 - 0.054 < x + 1.404 and x < x0 + 100.0 + 0.054 and y0 - 0.27 < y + 0.27 and y < y0 + 100.0 + 0.27)
+                    self.assertFalse(inside, (grp.key, x, y))
+            self.assertEqual(R.main(["kitcheck", str(K / "sol.json") if (K / "sol.json").exists() else (json.dump(sol, open(K / "sol.json", "w")) or str(K / "sol.json")), str(K)]), 0)
 
 
 if __name__ == "__main__":
