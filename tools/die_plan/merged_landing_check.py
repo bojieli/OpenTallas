@@ -98,10 +98,33 @@ class Landing:
                     real_pins_checked=len({(r[2], r[3]) for r in self.real}), opens=len(opens), open_examples=opens[:20])
 
 
+def wire_patches(odb, wire):
+    """(tech layer, x0, y0, x1, y1) of every DEF `RECT` patch of a routed wire.  dbWirePathItr never returns these (only segments
+    and vias), so every reader of wire metal must add them here (S81-COLMERGE-R2 12-15: a parent M4 that lands only on the core's
+    `NEW M4 ( 34860 8508 ) RECT ( 0 -12 61 12 )` patch of qbank d_r1[11] was reported open in 17 columns)."""
+    D = odb.dbWireDecoder
+    dec, pt = D(), None
+    dec.begin(wire)
+    while True:
+        op = dec.next()
+        if op == D.END_DECODE:
+            return
+        if op == D.POINT:
+            pt = dec.getPoint()
+        elif op == D.POINT_EXT:
+            pt = dec.getPoint_ext()[:2]
+        elif op == D.RECT and pt is not None:
+            j = dec.getJunctionId()
+            a, b, c, d = (wire.getData(j + i) for i in range(4))
+            x, y = pt[0], pt[1]
+            yield dec.getLayer(), x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)
+
+
 def port_metal(odb, blk):
     """{port: [[layer, x0, y0, x1, y1] dbu from the die lower left]}: ALL metal of the net behind each signal block terminal of a core.
     The bterm rectangle alone is not the pin: an exact view also offers the internal wire of that net, and a parent landing there is
-    connected (counting only bterm rectangles reported 1153 false opens on one column)."""
+    connected (counting only bterm rectangles reported 1153 false opens on one column).  The wire's RECT patches count too
+    (wire_patches)."""
     die = blk.getDieArea()
     x0, y0 = die.xMin(), die.yMin()
     pitr, path, ps = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
@@ -131,6 +154,8 @@ def port_metal(odb, blk):
                             add(b.getTechLayer(), x + b.xMin(), y + b.yMin(), x + b.xMax(), y + b.yMax())
                     else:
                         add(s.getTechLayer(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+            for layer, a, b, c, d in wire_patches(odb, w):
+                add(layer, a, b, c, d)
         out[bt.getName()] = got
     return out
 
@@ -198,8 +223,7 @@ def main():
             vcache[key] = [(lname(s.getTechLayer()), s.xMin(), s.yMin(), s.xMax(), s.yMax()) for s in via.getBoxes()]
         return vcache[key]
 
-    D = odb.dbWireDecoder
-    pitr, path, pshape, decoder = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape(), D()
+    pitr, path, pshape = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
     for n in blk.getNets():
         net, use = n.getName(), n.getSigType()
         for bt in n.getBTerms():
@@ -233,21 +257,8 @@ def main():
                         chk.feed(layer, (x + a, y + b, x + c, y + d), net, use)
                 else:
                     chk.feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
-        decoder.begin(w)
-        pt = None
-        while True:
-            op = decoder.next()
-            if op == D.END_DECODE:
-                break
-            if op == D.POINT:
-                pt = decoder.getPoint()
-            elif op == D.POINT_EXT:
-                pt = decoder.getPoint_ext()[:2]
-            elif op == D.RECT and pt is not None:
-                j = decoder.getJunctionId()
-                a, b, c, d = (w.getData(j + i) for i in range(4))
-                x, y = pt
-                chk.feed(lname(decoder.getLayer()), (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)), net, use)
+        for layer, a, b, c, d in wire_patches(odb, w):
+            chk.feed(lname(layer), (a, b, c, d), net, use)
     out = chk.result()
     with open(os.environ["MLC_OUT"], "w") as fh:
         json.dump(out, fh, indent=1)

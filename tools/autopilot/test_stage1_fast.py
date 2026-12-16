@@ -67,3 +67,29 @@ def test_guard_runs_in_tcl(tmp_path):
     assert "exit 0\n}" in (k / "tapbal_grt.tcl").read_text()
     pg = "source %s\not_pg_macro_reach %%s %s\n" % (k / "pg_macro_reach.tcl", k)
     assert "FULL_floorplan" in run(on, pg % "floorplan") and "FULL_" not in run(on, pg % "place")
+
+
+@pytest.mark.parametrize("cut_export_ok", [True, False])
+def test_deferred_abstract_passes_the_core_cuts(tmp_path, monkeypatch, cut_export_ok):
+    """S81-COLMERGE-R2 12-15: the deferred exact abstract also exports the core's cuts and hands them to the form (cut OBS);
+    a failed cut export is said out loud and the form still runs"""
+    k = _kit(tmp_path)
+    (k / "run/results/asap7/dp_x/base/6_final.odb").write_text("")
+    (k / "run/results/asap7/dp_x/base/dp_x.lef").write_text("blanket\n")
+    seen = {}
+    monkeypatch.setattr(F.subprocess, "call", lambda argv: seen.setdefault("inner", argv[-1]) and 0)
+    F.abstract(k, "img")
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "openroad").write_text('#!/bin/bash\nif [ -n "$AE_CUTS_ODB" ]; then %s; echo "{}" > "$AE_CUTS_OUT"; exit 0; fi\n'
+                                   'touch %s/abstract_exact_b0.lef\n' % ("true" if cut_export_ok else "exit 3", k))
+    (bin_ / "python3").write_text('#!/bin/bash\necho "$@" >> %s/form_args\n' % k)
+    for f in ("openroad", "python3"):
+        (bin_ / f).chmod(0o755)
+    inner = seen["inner"].replace("/work", str(k))
+    r = subprocess.run(["bash", "-c", inner], env=dict(PATH="%s:/usr/bin:/bin" % bin_), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    args = (k / "form_args").read_text()
+    assert "abstract_exact.py form" in args and ("--cuts %s/abstract_exact_cuts.json" % k in args) == cut_export_ok
+    assert ("cut export failed" in r.stdout) != cut_export_ok
+    assert (k / "abstract_exact_cuts.json").is_file() == cut_export_ok        # kept beside the receipt

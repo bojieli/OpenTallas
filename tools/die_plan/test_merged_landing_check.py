@@ -166,3 +166,100 @@ echo done > "$r"
     r = subprocess.run(["bash", "-c", script], env=dict(env, KILL_C=""), capture_output=True, text=True)
     assert r.returncode == 0 and "OT_MGD_WIN_DONE" in r.stdout
     assert (tmp_path / "win" / "merged_b.lyrdb").read_text().strip() == "done"
+
+
+class _R:
+    """an odb box / path shape stand-in: layer name + rect"""
+
+    def __init__(self, layer, r):
+        self.layer, self.r = layer, r
+
+    def getTechLayer(self):
+        import types
+        return types.SimpleNamespace(getName=lambda: self.layer)
+
+    def isVia(self):
+        return False
+
+    def xMin(self):
+        return self.r[0]
+
+    def yMin(self):
+        return self.r[1]
+
+    def xMax(self):
+        return self.r[2]
+
+    def yMax(self):
+        return self.r[3]
+
+
+def _core_with_patch():
+    """qbank_N d_r1[11] (S81-COLMERGE-R2 12-15, f17e6104): the M5 pin and its M4 wire come back from the path iterator, the
+    `NEW M4 ( 34860 8508 ) RECT ( 0 -12 61 12 )` patch only from the wire decoder (checked on OpenROAD 26Q3: dbWirePathItr
+    returns no RECT patch)"""
+    import types
+
+    segments = [_R("M5", (34860, 8496, 34884, 8604)), _R("M4", (29988, 8496, 34872, 8520))]
+
+    class Itr:
+        def begin(self, w):
+            self.todo = [list(segments)]
+
+        def getNextPath(self, path):
+            if not self.todo:
+                return False
+            self.cur = self.todo.pop(0)
+            return True
+
+        def getNextShape(self, ps):
+            if not self.cur:
+                return False
+            ps.shape = self.cur.pop(0)
+            return True
+
+    class Dec:
+        END_DECODE, POINT, POINT_EXT, RECT = range(4)
+
+        def begin(self, w):
+            self.ops = [(Dec.POINT, (34860, 8508)), (Dec.RECT, 0)]
+
+        def next(self):
+            if not self.ops:
+                return Dec.END_DECODE
+            self.op = self.ops.pop(0)
+            return self.op[0]
+
+        def getPoint(self):
+            return list(self.op[1])
+
+        def getJunctionId(self):
+            return self.op[1]
+
+        def getLayer(self):
+            return _R("M4", None).getTechLayer()
+
+    data = [0, -12, 61, 12]
+    wire = types.SimpleNamespace(getData=lambda i: data[i])
+    net = types.SimpleNamespace(getWire=lambda: wire)
+    bpin = types.SimpleNamespace(getBoxes=lambda: [_R("M5", (34860, 8508, 34884, 8592))])
+    bt = types.SimpleNamespace(getNet=lambda: net, getSigType=lambda: "SIGNAL", getBPins=lambda: [bpin], getName=lambda: "d_r1[11]")
+    die = types.SimpleNamespace(xMin=lambda: 0, yMin=lambda: 0)
+    blk = types.SimpleNamespace(getDieArea=lambda: die, getBTerms=lambda: [bt])
+    odb = types.SimpleNamespace(dbWirePathItr=Itr, dbWirePath=types.SimpleNamespace, dbWirePathShape=types.SimpleNamespace,
+                                dbWireDecoder=Dec)
+    return odb, blk
+
+
+def test_port_metal_carries_the_wire_rect_patches():
+    odb, blk = _core_with_patch()
+    assert ["M4", 34860, 8496, 34921, 8520] in L.port_metal(odb, blk)["d_r1[11]"]
+
+
+def test_parent_landing_only_on_a_core_rect_patch_is_not_an_open():
+    """the parent M4 of d_r1[11] overlaps only the core's RECT patch (x 34884-34921): connected in metal, so no open"""
+    odb, blk = _core_with_patch()
+    real = [(layer, (a, b, c, d), "u_bn5", "d_r1[11]", "n") for layer, a, b, c, d in L.port_metal(odb, blk)["d_r1[11]"]]
+    chk = L.Landing([], real)
+    chk.feed("M4", (34900, 8496, 34946, 8520), "n", "SIGNAL")
+    assert chk.result()["opens"] == 0

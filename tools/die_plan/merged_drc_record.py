@@ -291,7 +291,8 @@ def real_pin_metal(chosen, cache, mem_gb=48):
     out = {}
     for m, d in chosen.items():
         db = (Path(d) / "6_final.odb").resolve()
-        got = Path(cache) / Path(d).name / "port_metal.json"
+        # v2: with the wire RECT patches (merged_landing_check.wire_patches); a v1 cache lacks them and reports false opens
+        got = Path(cache) / Path(d).name / "port_metal.v2.json"
         if not got.exists():
             got.parent.mkdir(parents=True, exist_ok=True)
             tmp = got.with_suffix(".%d" % os.getpid())
