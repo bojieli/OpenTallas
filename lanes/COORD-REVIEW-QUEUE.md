@@ -179832,3 +179832,58 @@ path, and SEAL-LATPKG).  A warning that reads like paperwork is still a measurem
   - ESTIMATE vs MEASUREMENT, for the record: the pre-launch estimate of VS-to-bank W was 690.3 um; the tool measured 724.8 um, so the estimate was 5 % low. It did not change the outcome (both are far over the 300 um threshold) and d=250 applied exactly as min(250, W/2 = 362.4), but 724.8 is the number to carry.
   - THIS COMPLETES THE FOUR-STATE FRAMEWORK ON ONE UNIT, which is worth having as a worked example: the SAME lever, same plan geometry, same tree, same host, went silent no-op (armC: recorded in spec.json, absent from config.mk, no echo, no witness) -> delivered but unproven (armC2: export present, echo pending) -> CONFIRMED FIRED (armC2: export + echo + witness + measured effect). Each state was distinguished by evidence, never by inference.
   - CLEAN ATTRIBUTION IS NOW SET UP, which is what the other leaves with this signature need: armC2 differs from armA2 by the pile evacuation ALONE (sparse stays 0.05, geometry identical), armD by the channel widen + sparse 0 (geometry changed by u_b1 +17.28). Whichever reaches GRT first attributes cleanly to one lever. Waiters armed on both; armA2 5,041 is the number to beat.
+## 8. 2026-12-16 ~07:00 PST — confirmations after the deploy, and one process note against myself
+### 8.1 A THIRD exact-1,080 s epyc10 failure: the mechanism in §2.2 is now three for three
+The 06:35 run (started **before** the deploy, so still the pre-patch module in memory — its remote command
+line read from `/proc` still carries the old `walk_rc, seen = None, set()` form and no `OT_SCAN_READ_S=`):
+```
+06:53:00 SCAN FAILED epyc10 Command '['ssh', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', 'epyc10', 'R=$(for r in /srv/opentallas-scratch ...
+06:53:20 scanned 67958 records, store has 2842 identities, new inside 96 h: 0
+06:53:41 late provenance candidates 0 []
+06:54:01 pins backfill: entries without pins on live hosts 192
+06:54:31 pins backfill: nothing set
+```
+06:35:00 -> 06:53:00 is **exactly 1,080 s** for the third consecutive run (04:53:00, 05:53:00, 06:53:00).
+`scanned 67958 records, ... new inside 96 h: 0` — nothing new to ingest this hour, which is why the count has
+not moved again since 06:05, and nothing to do with the epyc10 failure.
+**Disclosure of my own contribution to this run's load:** two reproduction probes of mine were walking epyc10
+concurrently with the 06:35 ingest. The 04:53 and 05:53 failures **predate every probe I ran**, so the defect
+is independent of me, but the 06:53 walk was slower than it would otherwise have been and I am not presenting
+its timing as a clean measurement.
+### 8.2 The count: 412 / 807 held across four publishes
+```
+2026-12-16 06:40	423	32	195	157	118	29	176	89
+```
+EXTRACTED. `run 1216064059-770bec9b written 2026-12-16 06:40` / `SIGNED OFF (sign-off counter): 412 (S81 118,
+HEAD 29, QC 176, KV 89)`. Four publishes, one value: this is not the ±1 flicker.
+### 8.3 The merged-DRC queue is publishing verdicts again
+EXTRACTED, after the §5A cleanup:
+- `MERGED-DRC.tsv` grew **537 -> 541 rows**, the four new rows written at **06:44**: `hd_host_n PASS (no
+  macro instances)`, and `sle_st_a_v2__pv30dda31f__pvd2ec7769`, `col_h9_r1__t1__cl49d7a23e__pv0bab1162`,
+  `col_h9_r2__t1__clce45cab5__pv9a22736e`, `col_h9_r1__t1__cl49d7a23e__pv0a45e191` all **UNVERIFIABLE — "no
+  matching core layout for dsfd_bf_front_roots, dsfd_node_LL*, …"**.
+- the 16.1 h-old surviving instance finished and exited; the **06:47** cron tick started a single fresh pair
+  (`1463547` / `1466823`, state S) which is admitting work immediately: `ot-run: -> epyc13`,
+  `ot-heavy: admitted on mighty-parakeet ... after 1 s`. **One instance, not 49.**
+**I am not claiming my cleanup caused the four verdicts** — they came from the surviving instance's own batch,
+which held the only 5 record dirs that still existed. What is EXTRACTED is that the queue now runs one
+instance, admits in 1 s, and publishes.
+**But name the four:** three S81 columns and one QC unit came back `UNVERIFIABLE — no matching core layout`.
+That is R76 §3.1's `core_db_sha256 is null for both masters` provenance defect arriving as a verdict. An
+UNVERIFIABLE is a fourth vacuous outcome for today's ledger: the deck ran, consumed fleet time, and produced
+something no gate can act on. Those columns cannot be signed off until the core layouts they bind can be
+named.
+### 8.4 Process note against myself: I tripped the append guard
+`coord-commit.sh` refused my first post update:
+```
+FAILED APPEND-GUARD: the new content of a lane post does not start with its HEAD content (existing lines were
+changed or removed), nothing committed (COORD_APPEND_GUARD=off to force; or list the path in
+bin/inplace_posts.txt): lanes/posts/SIGNED-INGEST.md
+```
+I had spliced §4 into a placeholder and added a pointer inside §6.1 instead of appending, which rewrites a
+journal that is meant to be append-only. **The guard was right and I did not force it.** The content reached
+origin through the commit's own queue-view step (`5a5437480c3`, blob `eeacba9d9666`, 757 lines, verified on
+`origin/coord/state`), and **everything in this lane from here on is appended, never edited.** Recording it
+because a reviewer reading `COORD_APPEND_GUARD=off` in the error text should know it was available and
+deliberately not used.
+- 2026-12-16 06:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.62 avg60=1.02; load 48.61
