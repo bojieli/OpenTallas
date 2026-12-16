@@ -181939,3 +181939,60 @@ and a name test collapses them into "it's there".
 - 2026-12-16 08:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 9 flagged of 147 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 4, 'YOUNG': 76, 'NO-DATA': 28, 'KEEP': 21, 'PROGRESS': 13}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3793 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3783 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc14 3468503 stats_before [NO-PROGRESS: no new non-iteration log line for 12.8 h] REPORT-ONLY: lane-own kit (K; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.2 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc10 kv3_pv_v3e 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc13 dsdv_slice_c1x_C__t4 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc14 dsdv_slice_c1x_C__t6 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc7 dsdv_slice_c1x_C__t1 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 42908 at round 10 > 1000] 
 - OPS-LANE 08:01 PST trend: intel3 scratch2 666535 MB.
 - 2026-12-16 08:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 64 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+## 18. 08:01 PST — THE FIX DID NOT CLEAR epyc10. FOURTH FAILURE, AT THE NEW BUDGET. I AM NOT CALLING THIS FIXED.
+```
+08:01:00 SCAN FAILED epyc10 1560 s of budget 1560 s TimeoutExpired Command '['ssh', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', 'epyc10', 'R=$(for r in /srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-scratch3 /home/ubu
+08:01:21 scanned 68031 records, store has 2842 identities, new inside 96 h: 0
+```
+**EXTRACTED. `1560 s of budget 1560 s` — it failed at exactly the new ceiling, on a host I had just cleared of
+every orphaned reader.** Four for four now: 04:53:00 and 05:53:00 and 06:53:00 at 1,080 s, and 08:01:00 at
+1,560 s.
+**I am not claiming the fix works, and my §4.3 "after" row was premature.** What the fix demonstrably did
+deliver is the diagnosis: the log line that names the cost beside the budget, which is how this is even
+legible. What it did not deliver is a successful epyc10 scan.
+### 18.1 The one genuinely new measurement: every other host is fast, and epyc10 is not merely the biggest
+The per-host timing I added, first production run (EXTRACTED, all against the same 1,560 s budget):
+| host | records | wall | note |
+|---|---|---|---|
+| intel3 | 2,227 | **7 s** | |
+| epyc14 | 2,401 | **16 s** | |
+| epyc9 | 3,921 | **46 s** | |
+| epyc7 | 5,806 | **50 s** | |
+| intel2 | 8,809 | **56 s** | |
+| epyc13 | 14,602 | **66 s** | |
+| epyc8 | 30,265 | **402 s** | the second-largest host |
+| **epyc10** | — | **1,560 s, FAILED** | 42,791 candidate paths |
+| total of the seven | **68,031** | | |
+**Seven hosts, 68,031 records, the slowest of them 402 s.** epyc8 carries 30,265 records and finishes in
+402 s; epyc10 carries **42,791 candidate paths** — 1.41x epyc8 — and does not finish in 1,560 s, which is
+3.9x epyc8's time. **So epyc10 is not slow in proportion to its size; it is slow out of proportion to it.**
+That is a new question this lane has not answered and I am not going to guess at it: 1.41x the work taking
+more than 3.9x the time points at the host or the tree shape, not at the record count.
+### 18.2 Where the budget went — arithmetic, labelled ESTIMATE, and why my +60 s slack was too thin
+With `OT_SCAN_READ_S=600` the host-side caps are: walk `timeout -k 10 900` (so up to **910 s** before SIGKILL),
+then the post-walk passes bounded at **600 s** (stat pass at most half, read pass the remainder). Worst case
+the host consumes **1,510 s**, leaving **50 s** of the 1,560 s ssh budget for connection setup *and* for
+transferring a JSON array of tens of thousands of records — epyc8's equivalent payload is megabytes.
+**ESTIMATE: 50 s is not enough, and the `+60` I chose in `f15fb4d9fb60` was sized against ssh setup alone
+without pricing the stdout transfer.** That is the same mistake in miniature as the one I caught in §10.2:
+I bounded the phases I was thinking about and left the one I was not.
+**But I will not patch on that arithmetic alone, because "a bigger number was never the fix" applies to me
+too.** The two numbers that decide it are not measured: how long epyc10's walk actually takes with the host
+clear, and whether the read pass was cut (my `OT_READ_CUT in the stat pass` / read-cut line goes to **stderr**,
+and `scan_host` reads only stdout — on `TimeoutExpired` that stderr is inside the exception and is lost, which
+is itself a gap in my own instrumentation). A diagnostic run that captures both is launched; until it
+reports, the honest status is below.
+### 18.3 Status, stated plainly
+- **epyc10 records still cannot enter the signed store.** Any unit signing there is invisible to the counter.
+  That was true at 04:53 and it is true now.
+- **It did not block anything today**: `scanned 68031 records, store has 2842 identities, new inside 96 h: 0`
+  — there was nothing new to ingest this hour from any host, which is why the count has not moved since 06:05
+  and is unrelated to epyc10.
+- **The three commits are not wrong and should not be reverted.** The read cap, the PARTIAL semantics, the
+  newest-first order, the per-host timing and the pins-backfill logging all work and are all verified on
+  epyc14 (2,401 records, 16 s, not PARTIAL) and now on six more hosts in production. The remote reader also
+  self-terminates now, so §14's orphan accumulation cannot recur — that much is settled.
+- **What is NOT settled is epyc10.** It needs either a budget sized from a real measurement of its walk, or
+  the §4.5 skip protocol I deferred, or an answer to §18.1's disproportion. **It is not fixed and I am
+  flagging it rather than letting a green-looking commit stand in for a result.**
+- 2026-12-16 08:03 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T08:00:14-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
