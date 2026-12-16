@@ -309,3 +309,117 @@ def test_fill_is_quiet_without_a_rebind(tmp_path, monkeypatch, capsys):
     out = {}
     C.fill(_plan(BASE_TAPS, core_y=102.8), tmp_path / "plan.json", base=(base_raw, base), rebind_out=out)
     assert "TAPOFF-REBIND" not in capsys.readouterr().out and out == {}
+
+
+# ------------------------------------------------------------------------------------------------- TAPREBIND-UNLOADABLE-1216
+def _goal_table_missing(*_a, **_k):
+    """what mis-staged tools raise (KV-PV-REBUILD: gen_phys imports autopilot/goal_table, not staged next to die_plan)"""
+    raise ModuleNotFoundError("No module named 'goal_table'", name="goal_table")
+
+
+def _changed(tmp_path):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS, core_y=102.8))
+    return plan, base
+
+
+def test_unloadable_plan_fails_naming_the_module(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.setattr(TRB, "solve_sites", _goal_table_missing)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    f = _fails(G.check_taprebind(str(plan), str(base)))
+    assert len(f) == 1 and f[0].startswith("FAIL TAPREBIND-UNCHECKED plan ") and "missing module 'goal_table'" in f[0]
+    import gate_policy as GP
+    assert GP.demote(f) == f                                                   # blocking, not report-only
+    monkeypatch.setenv("OT_PRE_TAPREBIND_UNCHECKED", "warn")                  # the explicit override demotes it
+    lines = G.check_taprebind(str(plan), str(base))
+    assert _fails(lines) == [] and any(x.startswith("WARN TAPREBIND-UNCHECKED plan ") for x in lines)
+
+
+def test_type_whose_solver_cannot_import_fails(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    why = ({}, set(), "ModuleNotFoundError: No module named 'goal_table'")
+    lines = TRB.findings(str(plan), str(base), solve=lambda raw, path, tns: {tn: why for tn in tns})
+    assert [x.split()[1] for x in _fails(lines)] == ["TAPREBIND-UNCHECKED"]
+    refuse = ({}, set(), "ValueError: added tap clk_t5 violates spacing")      # a solver refusal stays TAPOFF's finding
+    assert _fails(TRB.findings(str(plan), str(base), solve=lambda raw, path, tns: {tn: refuse for tn in tns})) == []
+
+
+def test_unreadable_base_fails(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    base.write_text("{ not json")
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    _sites(monkeypatch)
+    assert [x.split()[1] for x in _fails(G.check_taprebind(str(plan), str(base)))] == ["TAPREBIND-UNCHECKED"]
+
+
+def test_base_rejected_by_schema_warns_plan_fails_import_fails(tmp_path, monkeypatch):
+    """review PR#50: a BASE the current schema rejects (an older plan of record) is WARN; the same on the PLAN, or an import failure
+    on either side, is FAIL"""
+    plan, base = _changed(tmp_path)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+
+    def solve_on(bad_path, exc):
+        def solve(raw, path, tns):
+            if str(path) == str(bad_path):
+                raise exc
+            return {tn: ({}, set(), None) for tn in tns}
+        return solve
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ValueError("schema: unknown key 'old_key'")))
+    assert _fails(lines) == [] and lines[0].startswith("WARN TAPREBIND-UNCHECKED base ")
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(plan, ValueError("schema: unknown key 'k'")))
+    assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED plan ")
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ModuleNotFoundError("No module named 'goal_table'", name="goal_table")))
+    assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED base ") and "missing module 'goal_table'" in lines[0]
+
+
+def test_checker_crash_fails_even_with_the_override(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.setenv("OT_PRE_TAPREBIND_UNCHECKED", "warn")
+
+    def boom(*_a, **_k):
+        raise KeyError("judge bug")
+    monkeypatch.setattr(TRB, "findings", boom)
+    f = _fails(G.check_taprebind(str(plan), str(base)))
+    assert len(f) == 1 and "checker crash KeyError" in f[0]
+
+
+def test_whole_plan_unchecked_line_survives_the_scope():
+    names = {"kv3_pv_v4ne", "other"}
+    line = "FAIL TAPREBIND-UNCHECKED plan /p.json not loadable (ValueError: partition type other: bad); tap names not compared"
+    assert G.scope_lines([line], {"kv3_pv_v4ne"}, names) == [line]
+    per_type = "WARN TAPREBIND-UNCHECKED other: tap grid not solved (plan: ValueError: x)"
+    assert G.scope_lines([per_type], {"kv3_pv_v4ne"}, names) == []
+
+
+def test_import_error_messages():
+    assert "missing module 'goal_table'" in TRB.describe_error(ModuleNotFoundError("No module named 'goal_table'", name="goal_table"))
+    msg = TRB.describe_error(ImportError("cannot import name 'foo' from 'schema'", name="schema"))
+    assert "missing module" not in msg and "version skew" in msg
+
+
+def test_unchecked_line_names_the_importing_side(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+
+    def solve(raw, path, tns):
+        why = "ValueError: added tap violates spacing" if str(path) == str(plan) else "ModuleNotFoundError: No module named 'goal_table'"
+        return {tn: ({}, set(), why) for tn in tns}
+    f = _fails(TRB.findings(str(plan), str(base), solve=solve))
+    assert len(f) == 1 and "base: ModuleNotFoundError" in f[0]
+
+
+def test_unloadable_plan_through_the_pre_and_skip(tmp_path, monkeypatch):
+    """the PRE as the bind runs it: FAIL TAPREBIND-UNCHECKED; --skip TAPREBIND passes the class"""
+    plan, base = _changed(tmp_path)
+    monkeypatch.setattr(TRB, "solve_sites", _goal_table_missing)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    monkeypatch.setattr(G, "fork_map", lambda fn, items, jobs=None: {x: fn(x) for x in items})
+    others = [c for c in G.CLASSES if c != "TAPREBIND"]
+
+    def tb(fs):
+        return [x for x in fs if x.startswith(("FAIL ", "WARN ")) and "TAPREBIND" in x.split()[1]]
+    got = tb(G.check(str(tmp_path), str(plan), skip=others, remap=str(base)))
+    assert len(got) == 1 and got[0].startswith("FAIL TAPREBIND-UNCHECKED plan ") and "goal_table" in got[0]
+    assert tb(G.check(str(tmp_path), str(plan), skip=others + ["TAPREBIND"], remap=str(base))) == []

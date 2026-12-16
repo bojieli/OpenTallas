@@ -372,12 +372,12 @@ def test_missing_check_modules_warn_and_are_recorded(plan, monkeypatch, capsys):
     monkeypatch.setattr(builtins, "__import__", deny)
     _new, rec = TO.apply_validated(plan, OV)
     monkeypatch.undo()
-    assert [x["check"] for x in rec["skipped_checks"]] == ["collector_reach", "seam_hop"]
+    assert [x["check"] for x in rec["skipped_checks"] if x["check"] != "bind_owned"] == ["collector_reach", "seam_hop"]
     assert "collector_reach" not in rec["checks"] and "seam_hop" not in rec["checks"] and "rtl_projection" in rec["checks"]
     err = capsys.readouterr().err
     assert "WARN skipped check collector_reach" in err and "WARN skipped check seam_hop" in err
     _new, rec = TO.apply_validated(plan, OV)
-    assert rec["skipped_checks"] == [] and "seam_hop" in rec["checks"]
+    assert [x["check"] for x in rec["skipped_checks"]] == ["bind_owned"] and "seam_hop" in rec["checks"]
 
 
 # PLACE-GROUP (FABLE-FIX-CONE-SCATTER 11-22): place_regions rides in the overlay (kit-only key, no rebind)
@@ -617,3 +617,59 @@ def test_pg_halo_diff_path_guards(plan):
     del gone["partition_types"]["mid"]["hard_cores"][0]["pg_halo_um"]
     with pytest.raises(TO.OverlayError, match="removed"):
         TO.overlay_from_plans(new, gone, "mid")
+
+
+# BIND-OWNED-1216: stations the strict bind places (asbuilt.internal_stations_types, OUT bus) are in kit_topology's native
+# contract; moving one is a re-bind, not an overlay.  A KIT-owned station (type not selected) still overlays.
+def _station_plan(plan, tmp_path, owned):
+    plan["partition_types"]["mid"]["internal_stations"] = [dict(conn="bus:cfg_o", from_um=[10.0, 10.0], to_um=[100.0, 10.0],
+                                                                regs_um=[[40.0, 10.0], [70.0, 10.0]])]
+    ab = tmp_path / "asbuilt.json"
+    ab.write_text(json.dumps({"internal_stations_types": ["mid"] if owned else []}))
+    return str(ab)
+
+
+STN_OV = {"format": TO.FORMAT, "type": "mid", "internal_stations": {"0": {"regs_um": [[50.0, 12.0], [80.0, 12.0]]}}}
+
+
+def test_bind_owned_station_move_needs_rebind(plan, capsys, tmp_path):
+    ab = _station_plan(plan, tmp_path, True)
+    with pytest.raises(TO.NeedsRebind, match="NEEDS RE-BIND.*internal_stations\\[0\\] conn='bus:cfg_o'"):
+        TO.apply_validated(plan, STN_OV, asbuilt=ab)
+    p, o = tmp_path / "p.json", tmp_path / "o.json"
+    p.write_text(json.dumps(plan))
+    o.write_text(json.dumps(STN_OV))
+    assert TO.main(["check", str(p), str(o), "--asbuilt", ab]) == 3
+    assert "TYPE_OVERLAY NEEDS RE-BIND" in capsys.readouterr().out
+
+
+def test_kit_owned_station_move_still_overlays(plan, tmp_path):
+    ab = _station_plan(plan, tmp_path, False)
+    new, rec = TO.apply_validated(plan, STN_OV, asbuilt=ab)
+    assert "bind_owned" in rec["checks"] and new["partition_types"]["mid"]["internal_stations"][0]["regs_um"][0] == [50.0, 12.0]
+
+
+def test_unreadable_explicit_asbuilt_fails_closed(plan, tmp_path):
+    _station_plan(plan, tmp_path, True)
+    with pytest.raises(TO.OverlayError, match="bind_owned: cannot compute"):
+        TO.apply_validated(plan, STN_OV, asbuilt=str(tmp_path / "missing.json"))
+
+
+def test_no_asbuilt_context_skips_with_warn(plan, tmp_path, capsys):
+    """a die without canonical_topology_prepare gets no --asbuilt (kit_wave): kit_topology never runs, so the overlay passes"""
+    _station_plan(plan, tmp_path, True)
+    new, rec = TO.apply_validated(plan, STN_OV)
+    assert "bind_owned" not in rec["checks"] and any(x["check"] == "bind_owned" for x in rec["skipped_checks"])
+    assert "skipped check bind_owned" in capsys.readouterr().err
+
+
+def test_moved_list_names_only_bind_owned_stations(plan, tmp_path):
+    ab = _station_plan(plan, tmp_path, True)
+    plan["partition_types"]["mid"]["internal_stations"].append(dict(conn="bus:cfg_i", from_um=[10.0, 20.0], to_um=[100.0, 20.0],
+                                                                    regs_um=[[40.0, 20.0]]))
+    ov = {"format": TO.FORMAT, "type": "mid", "internal_stations": {"0": STN_OV["internal_stations"]["0"],
+                                                                    "1": {"regs_um": [[50.0, 20.0]]}}}
+    with pytest.raises(TO.NeedsRebind) as ei:
+        TO.apply_validated(plan, ov, asbuilt=ab)
+    msg = ei.value.errors[0]
+    assert "internal_stations[0]" in msg and "internal_stations[1]" not in msg

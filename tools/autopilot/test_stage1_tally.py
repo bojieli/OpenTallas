@@ -928,3 +928,20 @@ def test_landing_fail_is_a_decisive_non_pass_and_still_holds(tmp_path):
     u = dict(where="h:/d", die="S81", element="col_a", odb_sha=o, record="r1")
     line = Q.dnc_line(u, {"verdict": "LANDING-FAIL", "deck": "NOT-RUN", "why": "landing check: 0 parent shapes; 1 macro pins"}, "2026-12-15")
     assert "\tHOLD\t" in line and "merged deck NOT-RUN" in line and "DRC of its own DEF FAILS" not in line
+
+
+def test_marks_to_clear_handles_the_spacing_deck_fail_class_and_survives_unknown_classes(monkeypatch, capsys):   # hub publisher KeyError 12-15
+    import tally_marks as M
+    rows = [dict(die="S81", unit="col_a", stage1="yes", signed="no", equivalence="PENDING", owner="-",
+                 mdrc_recheck="merged deck FAIL, spacing/width/enclosure only (M4.W.3 2): routed, not routed+DRC, sign-off held"),
+            dict(die="KV", unit="k", stage1="yes", signed="no", equivalence="PENDING", owner="o1", router_drc="router DRC 3")]
+    text, summ, cnt = M.marks_to_clear(rows)
+    line = [l for l in text.split("\n") if "\tmerged-deck-fail-spacing\t" in l][0].split("\t")
+    assert (line[4], line[5]) == ("MDRC-CORES", "ECO") and cnt[("S81", "merged-deck-fail-spacing")] == 1
+    real = M.mark_classes
+    monkeypatch.setattr(M, "mark_classes", lambda r: real(r) + [("brand-new-class", "x")])
+    monkeypatch.setattr(M, "_warned", set())
+    text, summ, cnt = M.marks_to_clear(rows)                       # no KeyError: the publish goes on
+    assert cnt[("S81", "brand-new-class")] == 1 and cnt[("KV", "router-DRC>0")] == 1
+    assert "S81\tbrand-new-class\t1\tunclassified" in summ
+    assert capsys.readouterr().err.count("brand-new-class") == 1     # logged once, not per row

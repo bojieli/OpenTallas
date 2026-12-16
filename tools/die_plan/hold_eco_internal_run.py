@@ -876,7 +876,7 @@ def main(argv=None):
         print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
     os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
     env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
-    run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
+    res["final_signoff_rc"] = run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
     sj = out / "so_out" / "signoff.json"
     if not sj.is_file():
         return finish(3, "final sign-off wrote no signoff.json (so.log)")

@@ -26,6 +26,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
 """
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -66,6 +67,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "merged-deck-not-run": ("check-only", "merged-deck run on the counted database (MDRC-CORES)"),
     "PRL": ("re-route", "PRL table loaded in the route (COL-CREDIT / column family)"),
     "mdrc-recheck": ("check-only", "merged-DRC re-check result (MDRC-CORES)"),
+    "merged-deck-fail-spacing": ("ECO", "spacing/width/enclosure markers of the merged deck: repair, then merged-deck re-run (sign-off hold, not a stage-1 hold)"),
     "landing-withdrawn": ("check-only", "MDRC-CORES pinned rerun (wrong core build withdrawn)"),
     "open-pins-cfg7_seq": ("ECO", "view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)"),
     "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
@@ -84,12 +86,28 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "parameters-default": ("re-route", "rebuild with the die-bound leaf parameters"),
     "die-obligation": ("ECO", "die-side obligation (ties, relay, receipts) owned by the die lane"),
 }
+UNCLASSIFIED = ("unclassified", "mark class with no CLASS_FIX entry: add one to tools/autopilot/tally_marks.py")
+_warned = set()
+
+
+def class_fix(cls):
+    """(fix route, blocking item) of a mark class; an unknown class is counted under 'unclassified' and logged once, never fatal to the publish"""
+    fix = CLASS_FIX.get(cls)
+    if fix is None:
+        if cls not in _warned:
+            _warned.add(cls)
+            print("tally_marks: WARNING mark class %r has no CLASS_FIX entry; counted under 'unclassified'" % cls, file=sys.stderr)
+        return UNCLASSIFIED
+    return fix
+
+
 DIE_RANK = {"HEAD": 0, "QC": 1, "S81": 2, "KV": 3}
 MARK_OWNERS = {
     "merged-deck-not-run": "MDRC-CORES",
     "PRL": "COL-CREDIT",
     "mdrc-recheck": "MDRC-CORES",
     "landing-withdrawn": "MDRC-CORES",
+    "merged-deck-fail-spacing": "MDRC-CORES",
     "open-pins-cfg7_seq": "COL-CREDIT",
     "repair-controls-unproven": "COL-CREDIT",
     "archive-pending": "AUTO-EXPORT",
@@ -178,7 +196,7 @@ def marks_to_clear(rows):
     body = []
     for r in sorted(one, key=lambda x: (DIE_RANK.get(x["die"], 9), x["unit"])):
         for cls, state in mark_classes(r):
-            route, block = CLASS_FIX[cls]
+            route, block = class_fix(cls)
             fields = [
                 r["die"], r["unit"], cls, state.replace("\t", " ")[:200],
                 mark_owner(r, cls), route, block,
@@ -190,7 +208,7 @@ def marks_to_clear(rows):
     cnt = Counter()
     for _, cls, line in body:
         cnt[(line.split("\t")[0], cls)] += 1
-    summ = "die\tclass\tunits\tfix_route\n" + "".join("%s\t%s\t%d\t%s\n" % (d, c, n, CLASS_FIX[c][0]) for (d, c), n in sorted(cnt.items(), key=lambda kv: (DIE_RANK.get(kv[0][0], 9), -kv[1])))
+    summ = "die\tclass\tunits\tfix_route\n" + "".join("%s\t%s\t%d\t%s\n" % (d, c, n, class_fix(c)[0]) for (d, c), n in sorted(cnt.items(), key=lambda kv: (DIE_RANK.get(kv[0][0], 9), -kv[1])))
     return head + "".join(x[2] + "\n" for x in body), summ, cnt
 
 
@@ -214,7 +232,7 @@ def marks_progress(prev_text, cnt, stamp, jobs=None):
            "class\tbaseline_units\tbaseline_time\tunits_now\tcleared\tfix_route\tjob_id\tnote"]
     for cls in sorted(set(now) | set(base), key=lambda c: -now.get(c, 0)):
         b, bt, note = base.get(cls, (now.get(cls, 0), stamp, ""))
-        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), CLASS_FIX.get(cls, ("?",))[0], jobs.get(cls) or "no owner", note]))
+        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), class_fix(cls)[0], jobs.get(cls) or "no owner", note]))
     return "\n".join(out) + "\n"
 
 

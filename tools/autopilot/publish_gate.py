@@ -1017,7 +1017,7 @@ def dry_gen(cfg_text, die, item, kind, work_root, hub, gen_host, run_unit=True, 
     else:
         sp = KW.spec_for(cfg, die, item, hub, kind=kind)
         if not sp.get("gen_tools_manifest_sha"):
-            sp.update(KW.rt_tools_fields(cfg, die))
+            sp.update(KW.rt_tools_fields(cfg, die, **KW.rt_plan_kw(cfg, die, sp)))
     sp.update(dry_gen=True, gen_host=gen_host)
     if not prepare_place:
         sp["plan_visual_report_only"] = True            # OWNER 11-29: a plan / image review wait is reported, the dry gen generates on
