@@ -6937,3 +6937,5 @@
   2026-12-16 14:32:00 post-checkout flag=0 prev=8af67e5b7570 new=8af67e5b7570 user=ubuntu cwd=/home/ubuntu/coord cmd:[1933124 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-16 14:56 PST FLEET ALERT epyc8 scratch2 free 0 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
 - 2026-12-16 14:59 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.27 avg60=2.46; load 31.12
+- 2026-12-16 15:00 PST FLEET epyc8 disk 15:00 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 15:00 PST FLEET epyc14 scratch2 free 116 GB (< 150): fleet floor alarm
