@@ -165494,3 +165494,39 @@ Verified by docker inspect /work mounts; line 135 above corrected. Watcher and a
 3. Owed plan row (KV-AREA-R59): kv3_pv_v3 band i_vport_W_N_vo_d2 rects_um x1 2141.64 -> 2149.524 in both rects (rect_um = rects_um[0]). Outline unchanged.
 Next: report at 3_3 (whether the band fits), then place / CTS / GRT / route numbers.
 - 2026-12-15 19:04 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 391 GB, falling 62 GB/h, floor 50 GB in 5.5 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13 (written last hour): S81-DSDV-RESEAT-R5 4 GB/h; S81-DSDV-REBUILD 3 GB/h units oth-ubuntu-555626-1797387259; kw43-wave-1109n 2 GB/h units oth-ubuntu-4057683-1797319779,oth-ubuntu-908768-1797388575; KV-LANE 2 GB/h units oth-ubuntu-1292033-1797389824; S81-SVC-DSDV-LANE 1 GB/h units oth-ubuntu-461892-1797386869 (cron disk_rate.py; read-only)
+# KV-HUBC (kv3_hub_C, KV die): stage-1 route blocker
+- OPS-LANE 19:04 PST trend: epyc10 scratch2 315456 MB (floor 50 GB), epyc14 scratch2 99395 MB (floor 150 GB).
+- 2026-12-15 19:05 PST HOST-REPORT 2026-12-15 19:05 | tolera L38.47/112 units0 free160G | loved- L10.38/96 units6 free176G | outgoi L64.12/96 units25 free253G | renewe L43.11/96 units37 free357G | civil- L43.75/96 units15 free307G | mighty L28.20/96 units14 free357G | exact- L4.00/96 units3 free98G | helped L2.84/112 units2 free34G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+## 2026-12-15 19:05 PST (12-16 03:05 UTC) KV-HUBC: real cause of DRT-0255 on io_pad_refclk[0], fix applied, route resumed
+**Premises checked (EXTRACTED):**
+- The intel2 BLOCKERS.tsv / GAP-UNITS.tsv row reads DEAD-AFTER-GRT-FAIL-route, epyc13 KV-LANE/hubc_r1/kv3_hub_C, DRT-0255 on net io_pad_refclk[0], routeBox (1304730 929670)(1308720 933660). This matches hubc_resume_r59.log and 5_2_route.log. The run died at 90% of DR iteration 0 after 1 h 32 min, peak 62 GB.
+- The row also says "no job running until the bind lands". The 4320 bind has landed: KV-AREA-R59 bind_hubc, plan 854ef6d4, 0 errors. The fresh 4320 kit (epyc10 /srv/opentallas-scratch2/claude/KV-AREA-R59/kits/kv3_hub_C) stopped at gen_lint at 12-14 09:20 UTC (SEAT-MISS 71 of 18350 relay sites) and has not moved since. The owner ruled on 12-14 that the old lineage and the new forms run in parallel, so I resumed the old kit. Its outline is 2160 x 1676.16 against a plan width of 4320. That is an OUTLINE MISMATCH, which counts at stage 1 with an owed plan row.
+- epyc13 has no DISK-LATENCY line now, either in the hub held_hosts or in its own file. scratch2 has 365 GB free and MemAvailable is about 930 GB.
+**Real cause (EXTRACTED from the kit and the GRT DB):**
+- 5_2_route.log first prints `[WARNING DRT-0421] Term io_pad_refclk[0] has no pins on routing grid`, then DRT-0255 on the same net.
+- io.tcl:17881 places this die pin, a hard-IP bump pin meant to sit "on the macro pin", at (1306.812, 930.432), M4, 24x24 nm.
+- macro_place.tcl places u_bound.u_pll (qkd_pll_analog_model, R0) at (1306.800, 899.100). macro_grid_snap.json (KW-FIX-44) records the plan origin (1306.8, 900.18), 16 pins off track, snapped to (1306.8, 899.1).
+- The PLL LEF refclk pin is M4 (0, 30.240)-(0.024, 30.264). The macro pin therefore sits at y 929.340-929.364, and the die pin was 1.08 um above it.
+- At that height the die pin is off the M4 track ((930.432-0.024)/0.048 ends in .5). It is inside the macro footprint, in the 72 nm M4 slit west of the macro's M4 OBS (OBS covers M1-M3 fully and M4 from x 0.072). The router has no legal access, so it finds no path.
+- The die pin came from the plan origin, not the snapped one. tools/die_plan/gen_phys.py (main d3d13ac) calls `bump_pin_sites(P, tn, bump_ports, macros, ...)` with `macros`, which holds the plan x,y. The snapped `placed` list from `_MGS.snap_all` is never used for bump pins. Any kit whose bump-hosting macro gets snapped has this defect.
+- OpenROAD readback of 5_1_grt.odb confirms all of the above: PLL origin 1306.8 899.1 R0; macro pin box 1306800 929340 1306824 929364; old BTerm box 1306800 930420 1306824 930444, status FIRM.
+**Action (epyc13 kit, in place; no earlier step rerun):**
+- I wrote hubc_r1/refclk_fix/refclk_move.tcl outside the kit, with no OT_S1 guard. It reads 5_1_grt.odb, runs `place_pin io_pad_refclk[0] -layer M4` exactly on the placed macro pin box, checks that the boxes are equal, and writes a new DB.
+- Result: the new BTerm box is 1306800 929340 1306824 929364, identical to the macro pin box and on the M4 track ((y-24) mod 48 = 0). The net is dont_touch and has no wire. Unit oth-ubuntu-1268629-1797389753 (--mem 24) exited 0.
+- The patched DB is installed as run/results/asap7/dp_kv3_hub_C/base/5_1_grt.odb (sha256 a7b43657...). The original is kept at hubc_r1/refclk_fix/5_1_grt.odb.pre_refclk_1215 (sha256 ecf8af4d...). The old FAIL_route marker moved to the kit's fail_prev/FAIL_route.r59-1214; nothing was deleted.
+- With the die pin on the macro pin, DR lays no wire for this net. The kit's existing POST_DETAIL_ROUTE chain (ot_post_drt_prehook.tcl -> pad_abut_wire.tcl, PAD-ABUT-WIRE-1) adds the pin-to-pin segment.
+- I ran `echo route > kit/.resume_from`. KW_RESUME_AUTO reports {"start": "route", "reused": ["synth","floorplan","place","cts","grt"]}.
+**Launch:**
+- Host epyc13 (mighty-parakeet). Command: `ot-run --priority die --mem 64 --threads 16 --hosts epyc13 --dir <kit> -- bash hubc_r1/run_kit_stage1.sh <kit> route 64 16`.
+- Unit oth-ubuntu-1292033-1797389824, container dpkit-kv3_hub_C-1292088.
+- Log: epyc13:/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1/kv3_hub_C/hubc_resume_r60_refclk.log (route step log: run/logs/asap7/dp_kv3_hub_C/base/5_2_route.tmp.log).
+- First evidence: the new DR log shows 19315 terminals and no DRT-0421. The old log carried it for io_pad_refclk[0] at the same point.
+- Last run, DR iteration 0 had 105k violations at 90%. Whether DR converges is the next number; I will post it.
+**Code fix for COORD (I did not edit the shared repo):** in tools/die_plan/gen_phys.py, right before `bump_sites = bump_pin_sites(...)`, pass the snapped placements:
+```
+snap = {q["inst"]: (q["x"], q["y"], q["o"]) for q in (placed if macros else [])}
+bump_macros = [(m[0], m[1], m[2], m[3], *snap.get(m[0], m[4:7])) for m in macros]
+bump_sites = bump_pin_sites(P, tn, bump_ports, bump_macros, Path(root) if root else ...)
+```
+Also add a gen_lint check that each bump die pin box equals its macro pin box at the placed origin. Without it the defect surfaces only after place + CTS + GRT, about 13 h in.
+**Same defect in the fresh 4320 kit (KV-AREA-R59 owns it):** in epyc10 .../KV-AREA-R59/kits/kv3_hub_C/work/gen/kv3_hub_C, macro_grid_snap records plan (2386.8, 900.18) snapped to (2386.8, 899.1), but io.tcl:17939 still places io_pad_refclk[0] at (2386.812, 930.432). It will fail the same way in DR. Either regenerate after the gen_phys fix, or change that y to 929.3520 before place.
