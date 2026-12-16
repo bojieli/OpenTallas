@@ -170035,3 +170035,4 @@ intel3: ok
   Kept: dry-run evidence and both earlier overlay attempts in epyc7 KV-PV2NE/v1e/.
 - 2026-12-16 00:00 PST FLEET epyc8 disk 00:00 PST: 99% used, 104 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 00:00 PST FLEET epyc14 scratch2 free 85 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-16 00:00 PST RENDER [SMELL-WATCH -> explorer-store-r1; cc COORD] 1 checkpoint render(s) started: 2946804 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5/kit/vis_review/place-gp-1216-0000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
