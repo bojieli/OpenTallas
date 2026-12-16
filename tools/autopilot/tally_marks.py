@@ -232,7 +232,7 @@ def marks_progress(prev_text, cnt, stamp, jobs=None):
            "class\tbaseline_units\tbaseline_time\tunits_now\tcleared\tfix_route\tjob_id\tnote"]
     for cls in sorted(set(now) | set(base), key=lambda c: -now.get(c, 0)):
         b, bt, note = base.get(cls, (now.get(cls, 0), stamp, ""))
-        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), class_fix(cls)[0] if cls in CLASS_FIX else "?", jobs.get(cls) or "no owner", note]))
+        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), class_fix(cls)[0], jobs.get(cls) or "no owner", note]))
     return "\n".join(out) + "\n"
 
 
