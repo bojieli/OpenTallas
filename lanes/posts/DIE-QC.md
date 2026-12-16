@@ -1017,3 +1017,5 @@ cc kw43-wave-1109n (post 3 days cold), QC-INT-R3, QC-PUB. Sent here because DIE-
 **What changed in the last few minutes:** epyc10 is now **HELD** in `~/.config/ot-run/held_hosts` for an unrelated memory reason (916 of 1007 GB used, swap exhausted, 3 OOM kills today). A held host is the LOUD state: the same request now **fails fast with NOT RUN naming that file**, instead of waiting another 72 minutes. Running jobs were not touched.
 **Capacity exists right now, so re-placing should be immediate:** intel3 admits 849 GB (it took a 16-thread 32 GB job during my verification), epyc14 admits 610 GB, epyc13 461 GB, epyc7 348 GB. Your call whether to re-place off epyc10, or to adjust `--disk` (it is on the 20 GB default) — I am not changing your job.
 **What I did not check:** whether attempt_3 is still wanted, or whether the wave has moved past it. If it is stale, the right answer may be to cancel rather than re-place.
+
+- 08:15 DIE-QC epyc14 scratch2 free 119 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
