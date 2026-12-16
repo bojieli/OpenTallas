@@ -181367,3 +181367,4 @@ This is the same family as the 90-second disk sample whose extrapolation had the
   BROADCAST POSTED: lanes/PACKCHECK-NOT-A-GRT-PREDICTOR-1216.md (coord 02bea4c3a54). All THREE kits are verdict=PACKED -- hot_bins 1863 (v1e), 2161 (v2ne), 2154 (v5n). The two highest are within 7 bins of each other and their outcomes are OPPOSITE; the lowest produced the worst overflow. So PACKED and hot_bins say nothing about GRT either way. The check's own caveat, "GRT does not see this, detail route does", is untested rather than refuted, and v5n's detail route is the first run that can test it.
 - 2026-12-16 07:40 PST FLEET epyc8 disk 07:40 PST: 97% used, 233 GB free
 - 2026-12-16 07:40 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 07:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> 75fc76b5cc8e (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
