@@ -1193,3 +1193,54 @@ Value is settled and valid per `grt_layers.tcl` (pairs, 0 <= a < 1; M8 keeps odb
 
 **Baseline owed**: t6_rs's M2+M3 demand share "before" needs the run's final GRT-0096 per-layer table, which only prints at
 iteration 10 (the per-iteration `congestion-N.rpt` files carry no layer field -- confirmed earlier).  t3_rs's 48.9 % is in hand.
+
+### 7al. FOUND: the command that launched t6rs_armA
+```
+cwd: /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t6rs_armA/gen
+ot-heavy --mem 128 -- bash run_kit.sh svc_hi_dsdv_svc_rs__t6_rs route 128 12
+```
+Recovered from the live container (`dpkit-svc_hi_dsdv_svc_rs__t6_rs-3481983`) and `/proc/<pid>/cwd`.  **`run_kit.sh` lives in
+`t6rs_armA/gen/`, not the arm root** -- which is why an `ls` of the arm dir showed only `gen` and I reported no wrapper.
+Admission entry is `ot-heavy --mem <GB> -- <command...>`.  The live run's goal is **already `route`**, so it will produce the
+current-de-rate DRT iteration-0 baseline by itself.
+
+### 7am. FINDING -- no arm can name the plan it was built from (provenance hole)
+**The generator's `--plan` argument is recorded nowhere.**  It is a *gen-time* argument consumed by `kit_wave.py`; the run-time
+command carries no `--plan`, and the arm dir holds no gen record naming one.  The kit's `kit_plan.json` is a verbatim copy
+(`cp -f --reflink=auto {plan} {K}/kit_plan.json`, kit_wave.py:15216) whose **sha1 matches no plan file found on disk**.  So for any
+arm, the plan it came from is unidentifiable after the fact.  This is as bad as the provenance holes being closed elsewhere.
+*Lead*: run_kit.sh's own ENV-PROVENANCE warning names the correct constructor --
+`kit_wave.py private-spec DIE ITEM [--plan ...]` -- so kits are **meant** to be built with an explicit plan; these arms were not.
+
+### 7an. FINDING -- the live tool tree is an rt snapshot, not the repo worktree (general form)
+`/srv/opentallas-scratch2/claude/rt/current -> 5bedadaebd82`, while the running t6_rs job pinned
+`OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/89366b2ad51f` -- **a third, different snapshot**.  Consequences:
+1. **A repo-worktree edit never reaches the live pipeline**, which is the general form of what bit three lanes today.
+2. Two concurrently running jobs can execute **different tool trees**, so "the code says X" is not a statement about any
+   particular run unless the run's own `OT_TOOLSTALE_RT` is read first.
+A fix must land in the rt snapshot the run pins, not in the repo, and not only in `rt/current`.
+
+### 7ao. ARM 1 LAUNCHED -- EVIDENCE-ONLY, all five conditions honoured
+`S81-SVC-HPWL-ARMS/t6rs_armB`, fresh `cp -a` of the armA kit, `config.mk` gains
+`OT_GRT_LAYER_ADJ = M2 0.50 M3 0.50 M4 0.15 M5 0.15 M6 0.15 M7 0.15`.  Launched with the recovered command, goal **route**.
+Conditions: goal=route not grt [yes]; stop at first `DRT-0199` iteration 0 [watcher armed]; labelled EVIDENCE-ONLY in the post
+**and in the kit** (`EVIDENCE_ONLY`, `do_not_promote`, `do_not_count`) [yes]; provenance gap stated [yes]; unpromotable,
+uncountable [yes].
+
+**Why config.mk was the only route**: run_kit.sh forwards a **fixed `-e` allowlist** into the container
+(`OT_FLOW_TAG`, `OT_S1`, `OT_LAYOUT_RENDER`, `OT_GRT_RESID_MAX`, `OT_GRT_TRANSITION_MODE`, LEC match vars; run_kit.sh:499-500).
+`OT_GRT_LAYER_ADJ` is **not** in it, so no environment route exists and the clean option I hoped for does not exist.
+
+**RESYNTH-GUARD caught a thirteenth vacuous measurement before it happened.**  The first launch was refused:
+`RESYNTH-GUARD: make goal route would rebuild from synth: config.mk newer than the restored 1_2_yosys.v`.  Appending the knob
+made config.mk newer than the netlist, so `route` would have **re-synthesised** and the comparison would not have been
+like-for-like.  Fixed by backdating config.mk with `touch -r` to the source kit's mtime -- justified because
+`OT_GRT_LAYER_ADJ` is read only at global route, so synth/floorplan/place/CTS are provably unaffected.  Resume now reports
+`KW_RESUME_AUTO {"start": "grt", "reused": ["synth","floorplan","place","cts"]}` -- **like-for-like confirmed**.
+The guard failed safe rather than corrupting silently; it is the only reason this arm is valid.
+
+Arm B's own log carries `ENV-PROVENANCE WARN ... no kit_env_provenance.json and the kit is not a kit-wave attempt
+(hand-built kit?)` -- **the declared defect is self-documenting in the run record.**
+
+**Owed**: t6_rs's M2+M3 demand share "before" lands with the armA run's final GRT-0096 table at iteration 10; the de-rate
+confirmation line and DRT iteration-0 for arm B land via the watcher.

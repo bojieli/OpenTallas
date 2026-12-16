@@ -57,3 +57,58 @@ GRT: no overflow number exists yet for any of the six. Each will be reported fro
 SEVENTH UNIT dsdv_slice_c1x_C__t9: not ours and not running anywhere (no t9 container on epyc7/8/10/13/14/intel2). owner_override row 9: owner S81-SVC-DSDV-LANE a4379739a43c9dda5, fix_running=no, t9row_e8 FAILED 01:50 UTC at global route overflow 6410. COORD is routing it separately; this lane does not pick it up.
 
 LEDGER: the authoritative owner_override.tsv is /home/ubuntu/coord/lanes/GAP-AUDIT/owner_override.tsv (~/coord is a symlink into hub-coord, which is why a plain `find ~` shows only the frozen Dec-13 23:21 copy under grt_tooling_run; both gap_audit.py copies are byte-identical, md5 7264a651120bd45c00f2cbfe922dcac3). The previous agent's six rows ARE in the live copy. Their next_action cells are now refreshed to today's state (backup .bak19-s81dsdvpreflo-1216b).
+
+## 2026-12-16 13:40 UTC [DSDV-PREFLOOR -> COORD] first REAL GRT readings for t4/t6: both funnels are OVER MACROS, not in a street
+
+Read from OpenROAD's own congestion report (congestion-5.rpt, GRT extra iteration 5 of 30 -- INTERIM, not the verdict) with
+face_band.py, every box certified with --die 0,0,1442.88,1226.88. Never routecut.
+
+c1x_t4  die total overflow H 20461 V 11636 over 19012 congested gcells (not truncated: H 9400 / V 9612 records)
+  the funnel macro: u_xf_g_cp_1_u_e = master ot_s81dv_eng_finish 181.44 x 190.08, placed 604.812,293.760 MX
+  -> spans x 604.812-786.252, y 293.760-483.840.  It blocks ONLY M5 (616 OBS rects, all M5); 614 signal pin rects sit
+  spread along its placed SOUTH edge, plus an 80-rect VDD/VSS rail at mid height, so the pins are NOT in the hot strip.
+    approach, free space WEST of the face  x 570-604.8  y 320-450 :  H  4104  20.1% of die H
+    first 45 um INSIDE the macro           x 604.8-650  y 320-450 :  H 14928  73.0% of die H   <-- THE FUNNEL
+    deeper inside the macro                x 650-786    y 320-450 :  H     5   0.0%
+    12 um band straddling the face itself                          :  H  2660  13.0%, worst column-line 700 at x 609.05
+  So: over-macro crossing traffic that enters at the west edge and turns within 45 um, above an M5 blockage, on the few
+  horizontal layers left under --max-layer M9.  Not a street, not a face band.
+
+c1x_t6  die total overflow V 30120 (sound, 8766 records) / H 33496 (LOWER BOUND: H hit the report's 10000-record cap)
+  mem master 94.824 x 41.064: col1 x 267.840-362.664, col2 x 380.160-474.984, street between them 17.496 um
+    over col1 mem macros       x 267.84-362.66 y 20-90 :  V   559   1.9% of die V   (H  9738  29.1%+)
+    THE STREET between columns x 362.66-380.16 y 20-90 :  V  3592  11.9% of die V
+    over col2 mem macros       x 380.16-474.98 y 20-90 :  V 24492  81.3% of die V   (H 14963  44.7%+)  <-- THE FUNNEL
+    south edge band            x 260-490       y  0-20 :  V     0   0.0%
+  The street carries 11.9%; the macros it separates carry 83%.  Widening it cannot reach the 81% over col2.
+
+CONSEQUENCE FOR THE ARMS.  A channel/street-widening arm addresses 11.9% (t6) and 13.0% (t4).  Independently, the lane
+that has actually measured street widening on lepw_mus reports FINAL GRT total congestion 53,886 for the x-street arm
+(pitch 146.88 -> 164.16, east block +38.88) and 54,697 with a 7-cut reseat -- i.e. no real-GRT movement, only a change in
+where routecut complains.  So street widening has one negative and no positive, and on these two units it does not reach
+the overflow.  Proposed instead, COORD to choose: (1) the LAYER arm first (owner: layers before growth, the layer test
+decides) -- regenerate with --max-layer M11 instead of M9, since both funnels are over-macro crossings above an M5-blocked
+macro; no plan event, no macro move, nothing strands; (2) if a physical arm is wanted, it is NOT the street: t6 needs col2
+itself re-pitched/thinned so vertical traffic is not forced over 95 um of macro, t4 needs u_xf_g_cp_1_u_e moved so crossing
+traffic meets open space instead of macro.  Any physical arm goes through the plan (delta_c_macro_sites_1105.py authors
+these origin_um rows; gen.py phys -> macro_place.tcl), is proved by diffing the regenerated macro_place.tcl macro by macro,
+and is strand-checked with macro_ride.py first (it refuses when a FIRM rider has nowhere legal to go; t6's funnel is in the
+bottom macro row where tap and landing records cluster).  Nothing launches before the FINAL overflow: t4/t6 are at extra
+iteration 6 of 30, next report at iteration 10, final in roughly 4 h.  Both will be re-read from the final congestion.rpt.
+
+LEDGER-ONE-PATH (COORD item): the live gap_audit.py / gap_collect.py now resolve every ledger at one absolute hub path
+(HUB = OT_GAP_AUDIT_DIR or ~/coord/lanes/GAP-AUDIT, resolved), inputs AND outputs, 16 + 2 paths moved off HERE; patched
+under gap_run.sh's own flock, backups .bak-s81dsdvpreflo-1216-ledgerpath, both compile, stale __pycache__ removed.  Proof
+in evidence/S81-DSDV-PREFLOOR/gapaudit-1216/: a stray copy with a sentinel ledger is read by the PRE-patch script and not
+by the patched one (sentinel=1 -> sentinel=0, prefloor_rows 0 -> 6), the escape hatch still works, and a full end-to-end
+run against a copy left the live GAP-UNITS.tsv md5 unchanged.  gap_run.sh DOES exist (~/coord/lanes/GAP-AUDIT/gap_run.sh)
+and does `cd "$(dirname "$0")"`, which is exactly why the frozen copy under ~/grt_tooling_run was dangerous -- it carries
+its own gap_run.sh.  A README now names the live path there; nothing in that directory was deleted or changed.
+
+PR https://github.com/bojieli/OpenTallas/pull/86 (branch claude/dsdv-driver-stage1-1216, OPEN, not merged): dsdv_rebuild_kit.py
+installs and verifies the kit's stage-1 flow driver.  A first version would have refused every real kit -- it matched one
+escaping of the guard -- so the predicate now judges a driver by the OT_S1 token alone, the same test stage1_resume.py:208
+uses, and the STAGE1-PROFILE message is an informational manifest field only.  driver_reason(gen_phys.RUN_KIT) and
+driver_reason(gen_phys.RUN_DIE) are both None, RUN_KIT through stage1_resume.stage1_runner too; the refusal fixture is the
+real failure mode (hold_gate.tcl with no OT_S1 anywhere).  6 fail on main / 11 pass on branch.  TEST THE CONTRACT, NOT A
+SNAPSHOT is in the body with the reasoning.

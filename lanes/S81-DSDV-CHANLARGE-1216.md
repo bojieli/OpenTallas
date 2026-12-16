@@ -80,6 +80,59 @@ fact sit at y 683-808 against a box at y 233-311. The new code fails it and name
 
 `riderscan.py` did NOT comply when it printed per-file zeros, which is instance 2 above.
 
+### Two traps every lane applying this rule has now hit, 12-16
+
+**1. The exit code you read is not the one you think.** Three lanes, independently, in one night:
+- COORD measured `face_band` through `... | tail -2; echo $?` and read tail's status, so a traceback looked like a pass.
+- The reseat lane's first negative test "passed" from a Tcl syntax error, not from its guard, and its second matched 38
+  cells because the die corner it picked was not actually empty. Neither run was evidence the guard works.
+- The reseat lane's watch piped `face_band` through `| head -20`, so any exit code it read would have been head's.
+Mitigation now in use: every negative must FAIL WITH A CAUSE-SPECIFIC MESSAGE, so a negative that passes for the
+wrong reason is visible rather than inferred, and no exit code is read through a pipe (`PIPESTATUS`, or no pipe).
+
+**2. `git cat-file blob HEAD:<path> | gzip -dc | sha256sum` IS NOT FAIL-CLOSED.** Found by the plan-pin lane while
+rewriting PR #88's body. A bad path makes `git cat-file` fail, `gzip` emits nothing, and `sha256sum` still prints
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` -- the hash of EMPTY INPUT -- with a cheerful
+exit 0 from the last stage. A verification gate built on that pipe passes loudest exactly when the file is missing.
+Any gate shelling out to it must treat `e3b0c442...b855` or a non-zero `PIPESTATUS` as a FAILURE, and must assert on
+the EXPECTED hash rather than on "no mismatch found". This applies directly to the `adopted_plans.json` gate work.
+
+**3. A FLAGGED ITEM IS NOT AN EXAMINED ITEM.** Found by the plan-pin lane against its own work, 12-16. It had
+`fit_phy_pg_domains.py` in its deferred list, flagged as a known note-writer, and therefore never checked whether
+that writer truncates. Line 136 is `note + " <- " + raw["note"]` with NO slice, so it belongs to the unbounded-growth
+group it was separately reporting -- and it under-reported its own flag. This is a distinct failure from the rest of
+the catalogue: not a check that examined nothing, but a check that examined MEMBERSHIP and not the PROPERTY. Being on
+a list is not being measured. When a census flags an item, record which properties were actually evaluated on it, and
+treat the unevaluated ones as unknown rather than as covered by the flag.
+
+Corrected counts from that re-census, which supersede COORD's: the unbounded-growth group is EIGHT sites across SEVEN
+files (four on the `<-` chain: declare_physical_inst, drop_dead_istations, fit_phy_pg_domains, qc_s1_reach; plus four
+`|` chain sites). Only drop_face_shell_pins truncates, at [:200]. `hbm_split_phy_asbuilt.py` writes no note at all;
+`hbm_split_su_asbuilt.py` has two sites, not one; `sub_core_leaf_note` is a different key, correctly excluded.
+
+### Note-chain writers: three structural groups, 12-16
+
+COORD's binary split (fixed tag vs runtime payload) was WRONG and misrouted triage; the deferred set does carry fixed
+tags. The real boundary, from the plan-pin lane:
+- **(a) fixed tag, no payload** -- the ten converted in PR #88 (OPEN, unmerged).
+- **(b) fixed tag + runtime aggregate count** -- `qc_s1_reach`, `fit_phy_pg_domains`, `drop_dead_istations`.
+  Mechanically convertible. APPROVED as its own follow-up branch against main, format
+  `<TAG> <tool>@<sha12> in=<insha12> n=<count> argv=[...] <- ` so there is ONE parse shape across (a) and (b), and
+  so the three gain the bounded prefix that actually fixes their unbounded growth.
+- **(c) runtime tag and/or enumerated items** -- `declare_physical_inst`, `drop_face_shell_pins`, `hbm_split_*`.
+  Genuinely resists conversion (the tag itself may come from argv). DEFERRED: a format decision, not a lane call.
+A wrong boundary DESCRIPTION is worse than a wrong item, because it misroutes everything that arrives later.
+
+### Runtime path, 12-16
+
+`~/coord/lanes/tools/` EXISTS ONLY ON intel2. It is a PUBLICATION point, not a runtime path: invoking the hub path
+from a fleet host exits 2 (file not found), which after a multi-hour wait yields no reading at all. For fleet-host
+use the runtime path is `/tmp/face_band.py`. `face_band.py` sha256 `aa0039da9a0e34ba` is verified present at that
+path on ALL EIGHT hosts (epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel2, intel3) plus the hub publication copy.
+Readings taken on epyc14 before ~12:35 today came from the previous version (`a65a499d39553f6e`) and must not be
+mixed with later ones; whether the band math differs between those two versions is UNKNOWN, not "unchanged" -- the
+older file no longer exists anywhere reachable to diff.
+
 ### Plan tracking (COORD 12-16 asked; answer in full)
 
 Fleet-wide, not S81-only: hbm UNVERIFIABLE, qwen_compute / qwen_kvsys / s81 / s81_head NOT-GIT-TRACKED. For all five the

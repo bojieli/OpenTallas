@@ -106,3 +106,47 @@ epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P9_c5_pvreach/plan_row_
 13 receipted apply_hard_core_move_override hops on one base (hop/<type>.json, shas in the event receipt) + one composer hop (tools_p9_compose.py) that rewrites both band-record copies, max_pin_to_band_hop_um and pin_xy_um.
 Far hop before -> after: v7 1334.4->244.2, v12 1260.5->149.3, v4n d2 1202.7->152.9, v4n E_d1 932.8->236.3, v4 1202.7->205.8, v3e 1202.0->149.0, v3ne 1202.0->164.1, v2ne 1184.5->186.6, v2e 1184.5->172.0, v1 1171.6->145.6, v1n 1171.6->145.6, v6 1170.0->152.7, v6n 1170.0->152.7, v3 i_pvw 512.2->318.9. All < 402.84.
 Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (clk_t116, +8.64 um y). v4n / v12 / v2ne needed --repair-rstnode. kv3_pv_v8e deferred: wants landing_remap --resets anchor.
+
+### CORRECTION + P9 RECOMPOSED 12-16 05:35 PST: the "name-kept tap move" was the gate's refusal
+The entry above says "Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (clk_t116, +8.64 um y)" and reads it as benign. It was not. plan_gate_pre on sha 2c042f54149603c9 came back FAIL, one finding, on exactly that:
+
+    FAIL TAPREBIND kv3_pv_v2ne: 1 tap name(s) now name another site (> 0.1 um): clk_t116
+      (534.56,1441.82)->(534.56,1450.46) 8.64 um -- name-keyed records (clock.tap_offset /
+      tap_window per_port_ps rows, forwarded-clock exports) ...
+    PLAN-GATE-PRE FAIL ... findings=1 classes=TAPREBIND
+
+WHY I MISREAD IT. apply_hard_core_move_override's summary line says "TAP-NAME CHECK kv3_pv_v2ne: taps 136 -> 136; rebound 0", because --stable-tap-names is DEFINED to let a covered tap keep its name and shift, and the tool receipts that as a site move, not a rebind. The gate judges the same event by the stricter rule: a name that names a new site is a rebind whatever the receipt calls it. The receipt said so plainly in report/tap_freeze/site_moves (name clk_t116, from, to, k) and I quoted the tool's line instead. RULE for this lane from here: read the hop RECEIPT, not the tool's summary; quote the gate's verdict line, not a reading of it.
+
+ROOT CAUSE, worth propagating (sent to KV-AREA-BANDS before it searches seats for its 128 bands). kv3_pv_v2ne is clock.tap_mode = density: clock.taps holds 20 entries but the solved table is 136 taps from schema.tap_grid. The seat search read clock.taps, so it scored a seat whose footprint covers clk_t116 as tap-clear. freeze_taps' own coverage test is the footprint grown by schema.type_tap_clear(t) (per-type, default 8.64) -- clk_t116 sits 1.12 um outside the footprint in x and 6.28 um above it in y, so it is covered. --displace-riders was only ever supplying that covered tap's shift vector: the receipt shows riders_displaced 0, no rider ever needed moving.
+
+FIX. tools_p9_seat4.py (on epyc7 beside the other lane tools) = the old seat constraints + taps enumerated from schema.tap_grid + freeze_taps' coverage test. For v2ne a tap-clear seat exists at -1055.16,-64.8 (was -1062.72,-64.8); 415 other in-reach seats were rejected for covering a tap. Re-run of the hop at that seat: "STABLE-TAP-NAMES kv3_pv_v2ne: 136 taps frozen as tap_mode explicit; 0 name-kept site move(s)", rebound 0, no rider displacement, --displace-riders dropped from the step.
+
+P9 RECOMPOSED: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_P9_c5_pvreach/plan_row_KV-AREA-C5.pvreach.json sha256 9bb59217cfba3137 (+ .receipt.json), superseding 2c042f54149603c9. Same 13 types / 14 bands; the other 12 hops byte-identical; v2ne's band 186.6 -> 194.12 um, still 208 um inside the 402.84 reach.
+
+    PLAN-GATE-PRE PASS tree=. plan=.../plan_row_KV-AREA-C5.pvreach.json findings=0
+
+rc=0, WARN 85 all pre-existing classes, PASS START-SETTLE root_settle_cycles 796 >= ready bound 796. Strict bind launched on the passing plan.
+
+INDEPENDENT RE-MEASUREMENT (my own verifier, not the composer's numbers): 2624 bands in 93 used types, reach measured on 2529, 198 over 402.84 um in 51 types die-wide. ZERO of the 198 are in the 13 P9 types. The only PV types still over reach are kv3_pv_v8e ft0_i 530.48 (deferred, wants --resets anchor) and kv3_pv_v1e i_slg_E_N_rsp_d1 479.73 (KV-PV2NE). Cross-check with FRAME-CUTS' own run of this census: 73 over-reach bands in 49 types at REFLOOR, 213 in 64 after the cut; 213 - 14 repaired = 199 against my 198, so the two measurements agree to one band.
+
+### CAVEAT ON RECORD BEFORE v3's RESULT LANDS: v3 has a second band P9 does not repair
+kv3_pv_v3 i_vport_W_N_vo_d2 is NOT in the 14. Measured from its real port-window centre it is 402.316 um against the 402.84 reach -- in reach by 0.524 um, no margin. Its recorded pin is stale: recorded [2144.7134, 0.0] vs real window centre [2043.884, 0], 100.8 um apart, pin_class onface_STALE. Read from the recorded pin the same band measures 443.713 um, i.e. over; it passes today only because the hop is computed from the real window. 5 rects, no ring-child macro, so the hard-core re-seat P9 uses cannot repair it -- it needs its rects moved or its recorded pin corrected, which is a different tool and currently has no owner (lane requested from COORD). v3 is NOT held for it: 402.316 is genuinely in reach. But if v3's GRT disappoints after the rebuild, this band is the first confound to check, and that will be said rather than letting the result read as a clean negative.
+
+### v4n's BEFORE-PICTURE, MEASURED (not quoted)
+COORD's brief described "78% horizontal overflow piled on the south edge at the displaced bus" and flagged it UNVERIFIED. Measured instead from v4n's own surviving run, arm c1 = spec qwen_kvsys_kv3_pv_v4n_1215215808, kit epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c1_v4n_m9_p4/gen/kv3_pv_v4n/NEXT_ITERATION.json, iteration 10, verdict FAIL at grt (OT_GRT_STOP grt_overflow, rule ITER_OVERFLOW):
+- total overflow 23209; evidence "H 15478 V 7731" -> horizontal share 66.7%, NOT 78%. COORD's number is wrong in magnitude; the direction is right.
+- hotspot box_um [1591.0, 0.0, 1634.0, 43.0], share 42% -> the pile IS on the south edge, and that box is the OLD seat of the displaced ring child cl_i_vport_W_N_vo_d2 (census rect [1581.12, 21.6, 1669.68, ...], 1202.7 um from its real port window at x543.46). Hot nets u_bound.u_ist_o_vport_E_N_vo_d#_p_#, u_ist_o_vport_E_N_vo_#, u_ist_o_astk_E_... -- the vport bus the band serves.
+- cong_class CHANNEL, fix widen-channel, shares macro 0.394 / channel 0.529 / face 0.006 / open 0.071, worst channel gap 21.6 um, widen_axis y, macros 21.2% of the die, spread_frac 0.014.
+So the after-test for v4n is exact: does the 42% hotspot leave x1591-1634 / y0-43, does the 66.7% horizontal share fall, does 23209 fall. Note the classifier blames the 21.6 um channel, not the band: if the band repair alone does not move those three numbers, the bands were a real defect but NOT this unit's blocker, and that is what will be reported.
+
+### MONITOR BANDS: a near-miss of my own, and one real defect in v12
+My census leaves 95 bands unmeasured and all 95 are monitor_<n> -- FRAME-CUTS flagged the class. Measuring them against the contract pin pins["cland_dn_ready_<n>"] (cland_band_fit's own fallback) makes 9 of them read over reach, including kv3_pv_v12 monitor_0 at 923.96 um against a recorded 105.84. That reading is WRONG and was not reported as a defect: every monitor band carries placement = "PROPOSED legal macro-free band; mapped anchoring pending", so the band has no mapped anchor yet and imposing one is premature. The census is right to leave them unmeasured.
+The real invariant for the class is area, not reach: area_reserve_um2 is 216.513 for all 95, and 92 of the 95 rects are 223.9 um2 (8.64 x 25.92, correctly sized). Exactly 3 are blown to 28217.5 um2 = 126x their own reserve:
+- kv3_hub_C monitor_3  1088.64 x 25.92  [539.352, 43.2, 1627.992, 69.12]
+- kv3_hub_C monitor_4  1088.64 x 25.92  [539.352, 1607.04, 1627.992, 1632.96]
+- kv3_pv_v12 monitor_0  233.28 x 120.96  [846.072, 28.08, 1079.352, 149.04]   <- in the P9 set
+FRAME-CUTS found the first; the third is in the PV family and was outside what they checked (8 monitor bands of kv3_hub_C only). Sent to them for PR #89's scope, with the suggestion that the gate test be "rect area within tolerance of the band's own area_reserve_um2", which separates the 3 bad from the 92 good with a 126x margin and needs no anchor. kv3_pv_v12 is one of the counted five and launches last, so there is time for the fix to land first.
+
+### LAUNCH ORDER (COORD 12-16)
+v3 first (P8 fixes its placement blocker and it is the one type with a measured before/after), then the other seven open types (v1, v1n, v2ne, v3e, v4, v4n, v6), then the counted five (v2e, v3ne, v6n, v7, v12) with the layout_replace mark, their existing stage-1 records standing until the new ones land. Open = stage1 "no" in STAGE1-TALLY.tsv (04:40 run); counted = stage1 "yes" + basis EVIDENCE + signed "no", all five routed-with-DRC (36/54/75/37/39).
+Post-launch check to run per type, from KV-AREA-BANDS: diff landing_contract.json out of the built stage2_kit.tar.gz against the plan. They measured the kit's band rect byte-identical to the stale C5 rect on all 73 over-reach bands in the 7 records that still carry a stage2 kit, carrying the same stale max_pin_to_band_hop_um -- so the kit saw the moved rect and never re-checked the hop. That check is what proves the repair reached the kit and not just the plan (cf. the plan-file fragmentation lesson: die-plan changes that silently no-op because the live pipeline reads another copy).
