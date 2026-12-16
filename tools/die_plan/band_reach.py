@@ -39,7 +39,12 @@ _storage_band definition -- but that is a separate change from this gate.)
 far_hop is rounded to 0.1 um, deliberately: it keeps a finding line stable under float jitter, so PRE-DIFF inherits an unchanged
 hop instead of flapping.  It also means no comparison against max_pin_to_band_hop_um (written rounded to 3 decimals) is
 meaningful below 0.1 um -- at a 0.001 um tolerance the C5 split above collapses to 33 / 12 / 2484, which is this rounding and not
-the plans.  Anyone bucketing that field should recompute at full precision and state the tolerance beside the counts.
+the plans (819 bands differ by 0.00005-0.8998 um, so a 0.1-rounded comparand puts every one of them outside a 0.001 window).
+Anyone bucketing that field should recompute at full precision and state the tolerance beside the counts.  Read that collapse as
+an artifact and NOT as the class being small: KV-PV-REBUILD re-measured at full precision and the wrong-quantity count is 1049 at
+0.001 um, 1040 at 0.01, 1037 at 0.1, 1029 at 0.5 and 1016 at 1.0 -- about a thousand bands at any tolerance, and tightening it
+makes the count slightly worse, not better.  Their full-precision list is intel2:~/coord/lanes/evidence/kvpvrebuild-bandreach-1216/
+hopmismatch_C5.tsv.  Two independent implementations agree to within three bands on 2529.
 """
 import json
 import sys
