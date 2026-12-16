@@ -52,3 +52,28 @@ The defect was not the truncation.  Truncation happens.  The defect was that two
 `set -e` -- were both defeated by one pipe, so a hard crash of the generator became an informational line in the middle
 of a log that ended with `STATE CLEAN`.  Reference copy of the fixed helper:
 `~/coord/lanes/evidence/S81-DSDV-PREFLOOR/tools/` (`stage_plan2.sh`, `build_one.sh`).
+
+## A NAME-SHAPED SEARCH FOR AN ARTEFACT IS THE SAME ERROR AS A NAME-SHAPED SEARCH FOR A UNIT (added 2026-12-16 15:50 UTC)
+
+A fleet-wide AUTO-GEOM sweep over 102 kits searched for the placed checkpoint as:
+
+    find $KIT -maxdepth 8 -name '3_5_place_dp.odb'   # then '3_*place*.odb'
+
+and reported 48 kits as NO-PLACEMENT.  **Five of them had a genuine placed checkpoint named `placed.odb`** -- no
+`3_` prefix, no `place_dp` suffix -- so the glob missed it and the verdict population was understated by five.  The
+first of the five to be re-measured came back AUTO-GEOM FAIL at fill 0.093, i.e. it was a real result that a naming
+convention hid.  (COORD: "I told four lanes to find the placed ODB; none of us said how.")
+IF YOU ARE SWEEPING FOR PLACED CHECKPOINTS, SEARCH FOR ALL OF THESE, and treat anything else you find as a question
+rather than a miss:
+
+    find $KIT -maxdepth 8 \( -name '3_5_place_dp.odb' -o -name '3_*place*.odb' -o -name 'placed.odb' \) -print -quit
+
+AND THEN CHECK WHAT YOU FOUND, NOT THAT YOU FOUND SOMETHING.  The same sweep classified all 11 odb-bearing kits as
+"judgeable elsewhere"; only 5 were.  The other six carried `1_synth.odb` (x4) and `2_2_floorplan_macro.odb` (x2) --
+pre-placement checkpoints that the geometry checker cannot judge at all.  EXISTENCE OF AN ARTEFACT IS NOT THE ARTEFACT
+YOU NEED, which is the same distinction as a stage NAME versus a stage REACHED.
+AND DO NOT KEY A KIT BY (host, unit).  Re-deriving that cluster by host+unit turned 26 kits into 34 paths, because one
+host carries several kits for the same unit in different lane directories (epyc10 holds four `dsdv_slice_lepw_mus_C__t1`
+kits under F2-DSDV-FABLE, S81-DSDV-REBUILD, S81-DSDV-RESEAT-R5 and S81-DSDV-XSTREET).  THE KIT PATH IS THE IDENTIFIER;
+the unit name is a label several kits share.  I made this error in the join that was supposed to deliver the evidence
+for the previous two paragraphs.
