@@ -168450,3 +168450,17 @@ READING: y and x levers are complementary (the x-street arm carries these y move
 - 2026-12-15 21:49 PST DIED [STRAP-TRIM-PY] ot-run oth-ubuntu-2659876-1797397070 on loved-redfish: rc=137 after 3108 s, ended 05:49:36, log /srv/opentallas-scratch2/claude/STRAP-TRIM-PY/v3n/crop67000/crop.log, cmd: --mem 48 --threads 1 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/STRAP-TRIM-PY/v3n/crop67000 -- docker run --rm --network no | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./crop.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-2659876-1797397070 after 1 s ./crop.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./crop.log: Features included (+) or not (-): +GPU +GUI +Python ./crop.log: This program is licensed under the BSD-3 license. See the LICENSE file for details. ./crop
 - 2026-12-15 21:50 PST FLEET epyc8 disk 21:50 PST: 98% used, 195 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 21:50 PST FLEET epyc14 scratch2 free 94 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+## 2026-12-15 21:20 PST EXPORT-NOW: col_h9_r1__t1__cl49d7a23e__pv637e5d47 (epyc13), not exported: real shorts. Not an export gap
+All checks were read-only on epyc13. Nothing was written there.
+- **Kit:** epyc13:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/drive/h9r1/637e5d47/clear/col_h9_r1__t1__cl49d7a23e__pv637e5d47.
+  - It is a Codex reroute trial: the parent `clear/` holds reroute.tcl, trial.odb, in.odb and record.log.
+  - DO_NOT_COUNT "Codex private canary, never export" is present in both the kit dir and its parent `clear/`.
+  - The db sha cdb009ba98b6 is not in CODEX-DNC-LIFT.tsv, COUNT-DO-NOT-COUNT or EXPORT-HOLD.
+- **Record:** the kit has a stage-1 record, stage1_private/signoff.json (12-13 04:37, written after the 6_final.odb of 03:27, odb sha256 cdb009ba98b64ab6...).
+  - **Tier NOT-ROUTED.** Short scan **FAIL, 41 shorts (37 pairs)**, all signal/signal on M5-M8 and V7.
+  - Examples: M7 net115447|net115554 at (1282.58, 177.45); M7 net115450|u_bound.rst_rl_255; M6 u_bound.u_u_y_x2_4_0.i[391]|i[421..425]; M5 frame_int_i1[126]|[127] at (33.71, 0.26), at the die edge.
+  - Router DRC **268**. PG PASS. macro-pin opens 0. Die pads: tap_hits 0 / pg_hits 0, 99 tap pads.
+- **Stack:** config.mk has MAX_ROUTING_LAYER M8 and no STACK13 block, and the scan shows tech_top 9. So this is a 9-layer (old stack) database, not a stack13 one.
+- **Verdict:** not legitimately routed, so a real stage-1 defect. The Codex lift would not change that: evidence gates stay.
+  - I did no marker rename, no enqueue and no backfill. The tally is unchanged: STAGE1-TALLY says stage1 no, "COLUMN-FLAT-BUILD (waits its own flat route record)".
+- **For COORD:** please reclass the row from ROUTED-DB-NO-EXPORT-RECORD to NOT-ROUTED-SHORT, with owner S81-COL-LANE for a flat route or reroute of this unit. It should not come back as an export gap.
