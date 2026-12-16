@@ -192,6 +192,28 @@ def test_sparse_exit_overflow_added_to_sparse_kit_only():
 
 
 @needs_tcl
+def test_sparse_util_line_names_what_the_call_keeps():
+    """S81-SVC-HPWL-CLASS 12-16: t1 VID1 (GPL_TIMING_DRIVEN=0, no -timing_driven in its call) logged "timing-driven kept".  The line now
+    says timing-driven only when the call holds -timing_driven; the routability phrase and the util prefix (place_log_gate, adv_gpl_td)
+    are unchanged."""
+    out = _run(SPARSE)                                                       # timing-driven call
+    assert re.search(r"OT_GPL_SPARSE movable util 1\.000 % < 5\.000 %: routability-driven GPL off, timing-driven kept\n", out), out
+    out = _run(SPARSE, call="-density 0.5 -routability_driven -random_seed 1 -overflow 0.2")     # the VID1 call shape
+    line = [ln for ln in out.splitlines() if ln.startswith("OT_GPL_SPARSE movable util")][0]
+    assert "routability-driven GPL off" in line and "timing-driven kept" not in line and "timing-driven not in the call" in line, out
+    import place_log_gate
+    assert place_log_gate._UTIL.search(line).group(1) == "1.000"
+
+
+@needs_tcl
+def test_class_recipe_name_is_logged_only_when_set():
+    out = _run(SPARSE, env="set ::env(OT_GPL_RECIPE) svc_lo_sparse_exit; " + OVF)
+    assert out.index("OT_GPL_RECIPE svc_lo_sparse_exit:") < out.index("OT_GPL_SPARSE movable util"), out
+    assert f"CALL 1: {NOROUTE_X}\n" in out, out                              # the name changes no argument
+    assert "OT_GPL_RECIPE" not in _run(SPARSE, env=OVF)
+
+
+@needs_tcl
 def test_sparse_exit_overflow_off_is_the_old_call():
     for env in ("", "set ::env(OT_GPL_SPARSE_OVERFLOW) 0", 'set ::env(OT_GPL_SPARSE_OVERFLOW) ""'):
         out = _run(SPARSE, env=env)

@@ -34,9 +34,20 @@ KIT_FLAGS = {
     "OT_GPL_SPARSE_UTIL": {
         "set": "DEFAULT 0 (rule off: routability-driven GPL on at any utilisation) for die s81 types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* "
                "(gen_phys.gpl_sparse_util_cfg, 12-02); gen env / item_env OT_GPL_SPARSE_UTIL=<n> with n > 0 restores the sparse rule at n; "
+               "DEFAULT 0.10 for die s81 svc_lo dsdv service types svc_lo_dsdv_svc_rs(_w)__t<n> (gen_phys.GPL_SVC_LO_RE, S81-SVC-HPWL-CLASS 12-16); "
                "other dies and types: not exported, face_flops.tcl default 0.05",
         "budgets": (), "config": "OT_GPL_SPARSE_UTIL", "consumer": "face_flops.tcl",
-        "default": "0 on s81 leaf / kv_leaf types (routability-driven GPL on); 0.05 elsewhere (kit byte-identical)"},
+        "default": "0 on s81 leaf / kv_leaf types (routability-driven GPL on); 0.10 on s81 svc_lo dsdv service types; 0.05 elsewhere (kit byte-identical)"},
+    "OT_GPL_RECIPE": {
+        "set": "gen_phys.gpl_sparse_util_cfg writes it with a class default (svc_lo_sparse_exit for s81 svc_lo dsdv service types, S81-SVC-HPWL-CLASS "
+               "12-16); not written when the gen env sets OT_GPL_SPARSE_UTIL",
+        "budgets": (), "config": "OT_GPL_RECIPE", "consumer": "face_flops.tcl",
+        "default": "unset (no OT_GPL_RECIPE line); face_flops.tcl only logs it, no behaviour"},
+    "OT_GEN_SLEW_MARGIN": {
+        "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gen_slew_margin, S81-SVC-HPWL-CLASS 12-16); an explicit --slew-margin wins",
+        "budgets": (), "config": "SLEW_MARGIN", "consumer": "grt_maxwire.tcl",
+        "default": "unset: the R-FLOW default (50 on RFLOW_DIES, none elsewhere; kit byte-identical); ORFS repair_design reads SLEW_MARGIN "
+                   "at place 3_4, grt_maxwire.tcl post-GRT"},
     "OT_GPL_SPARSE_DENSITY": {
         "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
         "budgets": (), "config": "OT_GPL_SPARSE_DENSITY", "consumer": "face_flops.tcl", "default": "unset (density unchanged)"},

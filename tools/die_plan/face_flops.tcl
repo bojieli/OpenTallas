@@ -1490,7 +1490,14 @@ proc ot_gpl_sparse_util {blk} {
  if {$free <= 0} { return 1.0 }
  return [expr {$mov/$free}]
 }
-proc ot_gpl_sparse {} {
+# S81-SVC-HPWL-CLASS 12-16: the util line names what the CALL keeps.  It used to say "timing-driven kept" whatever the call held, so a
+# kit with GPL_TIMING_DRIVEN=0 (no -timing_driven in the call) logged a mode it never ran.  OT_GPL_RECIPE (gen_phys class recipe, e.g.
+# svc_lo_sparse_exit) is printed first, so a log shows which class default set the sparse threshold and exit.
+proc ot_gpl_sparse {{argl {}}} {
+ if {[info exists ::env(OT_GPL_RECIPE)] && $::env(OT_GPL_RECIPE) ne ""} {
+  puts "OT_GPL_RECIPE $::env(OT_GPL_RECIPE): class default sparse threshold / exit (gen_phys); OT_GPL_SPARSE_UTIL / OT_GPL_SPARSE_OVERFLOW in the gen env override"
+ }
+ set td [expr {[lsearch -exact $argl -timing_driven] >= 0 ? "timing-driven kept" : "timing-driven not in the call (GPL_TIMING_DRIVEN=0 or a plain call)"}]
  set thr 0.05
  if {[info exists ::env(OT_GPL_SPARSE_UTIL)] && $::env(OT_GPL_SPARSE_UTIL) ne ""} { set thr $::env(OT_GPL_SPARSE_UTIL) }
  set u [ot_gpl_sparse_util [ord::get_db_block]]
@@ -1500,7 +1507,7 @@ proc ot_gpl_sparse {} {
   return 0
  }
  if {$u < $thr} {
-  puts [format "OT_GPL_SPARSE movable util %.3f %% < %.3f %%: routability-driven GPL off, timing-driven kept" [expr {100.0*$u}] [expr {100.0*$thr}]]
+  puts [format "OT_GPL_SPARSE movable util %.3f %% < %.3f %%: routability-driven GPL off, %s" [expr {100.0*$u}] [expr {100.0*$thr}] $td]
   return 1
  }
  puts [format "OT_GPL_SPARSE movable util %.3f %% (threshold %.3f %%): GPL modes unchanged" [expr {100.0*$u}] [expr {100.0*$thr}]]
@@ -1596,7 +1603,7 @@ proc ot_gpl_guarded {args} {
  set modal [expr {[llength $plain] != [llength $args]}]
  if {!$modal && $ovf <= 0 && $sdens <= 0 && $spad <= 0} { return [uplevel 1 [list ::ot_gpl_native {*}$args]] }
  set call $args
- if {[ot_gpl_sparse]} {
+ if {[ot_gpl_sparse $args]} {
   if {$modal} {
    set ::env(GPL_ROUTABILITY_DRIVEN) 0
    set call [ot_gpl_noroute_args $args]

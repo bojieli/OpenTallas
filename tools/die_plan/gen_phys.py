@@ -3731,10 +3731,30 @@ def rflow_on(die=None):
     return die in RFLOW_DIES
 
 
-def rflow_margins(margins, die=None):
-    """(slew_pct, cap_pct) of a kit: the explicit --slew-margin / --cap-margin value, else the R-FLOW default (None
-    for a die plan outside RFLOW_DIES or with OT_RFLOW=0)."""
+def gen_slew_margin(env=None):
+    """GEN-SLEW-ENV (S81-SVC-HPWL-CLASS 12-16, COORD: its own knob, opt-in): gen env OT_GEN_SLEW_MARGIN (percent, 0 <= v < 100) is the
+    repair_design SLEW_MARGIN of a kit with no explicit --slew-margin, so a private-spec --ab / item_env can pilot it without a type_args
+    edit.  Unset / blank -> None (the R-FLOW default stands).  Measured on S81 svc_lo w__t1 (same GPL, arm D vs B): SLEW_MARGIN 0 cut the
+    3_4 repair from 358,532 to 220,255 buffers (-38.6 %); CAP_MARGIN 0 on top changed 220,255 -> 219,864.  Not a default: the R-FLOW 50 %
+    exists because repair to exactly the limit left routed TT max-slew violations, and the 0 % kits have not reached sign-off yet."""
+    v = (os.environ if env is None else env).get("OT_GEN_SLEW_MARGIN", "").strip()
+    if not v:
+        return None
+    try:
+        f = float(v)
+    except ValueError:
+        raise SystemExit(f"OT_GEN_SLEW_MARGIN={v!r}: a number (percent) required")
+    if not math.isfinite(f) or not 0 <= f < 100:
+        raise SystemExit(f"OT_GEN_SLEW_MARGIN={v!r}: a percent in [0, 100) required")
+    return f
+
+
+def rflow_margins(margins, die=None, env=None):
+    """(slew_pct, cap_pct) of a kit: the explicit --slew-margin / --cap-margin value, else gen env OT_GEN_SLEW_MARGIN (slew
+    only, gen_slew_margin), else the R-FLOW default (None for a die plan outside RFLOW_DIES or with OT_RFLOW=0)."""
     s, c = (tuple(margins) + (None, None))[:2] if margins else (None, None)
+    if s is None:
+        s = gen_slew_margin(env)
     if rflow_on(die):
         s = RFLOW["slew_margin"] if s is None else s
         c = RFLOW["cap_margin"] if c is None else c
@@ -11362,9 +11382,14 @@ def gpl_sparse_overflow(die=None, tn=None):
     # not every S81 type.  Archived signed slice_station kits (5 types with and without it, same cores): place WNS -128 ps mean with the
     # exit (-110 vs +117 on t8, 38 vs 128 on t42, 23 vs 129 on t40), wire +5 %, CTS WNS -19 ps; 5 of 13 with it have negative place WNS
     # against 1 of 32 without.  An explicit OT_GPL_SPARSE_OVERFLOW above still applies to any die and type.  tn=None keeps the die rule.
+    # S81-SVC-HPWL-CLASS 12-16 (COORD): the svc_lo dsdv service types (GPL_SVC_LO_RE) take the exit too.  Their movable utilisation
+    # (6.8-7.4 %) sits above the 5 % sparse default, so routability-driven GPL ran, reverted (GPL-0087/0089) and left HPWL 1.4-11 x the
+    # converged minimum; with the class sparse threshold (gpl_sparse_util_cfg) and no exit, the late Nesterov phase (overflow 0.25 -> 0.20)
+    # cost t5 +27 % and diverged on t1 VID1 (HPWL 6.35e7 at overflow 0.246 -> 2.56e8, PLACE-HPWL 4.04 x).  With the exit, w__t1 arm A
+    # legalised (DPL 2 h 10 min, max displacement 112.5 um) and went on to CTS.
     if str(die or "") != "s81":
         return None
-    if tn is not None and not str(tn).startswith("ot_s81sl_leaf"):
+    if tn is not None and not (str(tn).startswith("ot_s81sl_leaf") or GPL_SVC_LO_RE.match(str(tn))):
         return None
     return 0.25
 
@@ -11372,11 +11397,20 @@ def gpl_sparse_overflow(die=None, tn=None):
 def gpl_sparse_overflow_cfg(die=None, tn=None):
     """config.mk lines of the sparse exit (none when it is off)."""
     v = gpl_sparse_overflow(die, tn)
+    if not v:
+        return []
+    if str(die or "") == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and not os.environ.get("OT_GPL_SPARSE_OVERFLOW", "").strip():
+        return [f"# SVC-LO CLASS RECIPE (S81-SVC-HPWL-CLASS 12-16): sparse rule at {SVC_LO_SPARSE_UTIL} + SPARSE EXIT {v:g}: global placement stops",
+                "# before the late Nesterov phase that diverged on t1 VID1 (PLACE-HPWL 4.04 x); timing-driven GPL kept",
+                f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"]
     return [f"# SPARSE EXIT (FABLE-FIX-S81-STRIP): a sparse kit leaves global placement at overflow {v:g}, before the die-scale drift",
-            f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"] if v else []
+            f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"]
 
 
 GPL_ROUTE_LEAF_RE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+# S81-SVC-HPWL-CLASS 12-16: the svc_lo dsdv service types (svc_lo_dsdv_svc_rs__t1..t7, svc_lo_dsdv_svc_rs_w__t1) on die s81
+GPL_SVC_LO_RE = re.compile(r"^svc_lo_dsdv_svc_rs(_w)?__t\d+$")
+SVC_LO_SPARSE_UTIL = "0.10"     # the class reads 6.8-7.4 % movable util; 0.10 keeps every member on the sparse branch (COORD 12-16)
 
 
 def gpl_sparse_util_cfg(die=None, tn=None, env=None):
@@ -11385,10 +11419,15 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None):
     congestion feedback ran and t70 / t35 / kv_leaf t4 placed a 0.93-density cell pile beside an SRAM bank (GRT-0116, overflow 2203).  For die s81
     types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* config.mk now exports OT_GPL_SPARSE_UTIL = 0 (rule off, routability-driven GPL on whatever the
     utilisation; the GPL-0305 plain retry stays). An explicit OT_GPL_SPARSE_UTIL is exported for every type: n > 0 sets the sparse
-    threshold and 0 disables it. Other dies and types keep their existing default when the env is unset or blank."""
+    threshold and 0 disables it. Other dies and types keep their existing default when the env is unset or blank.
+    S81-SVC-HPWL-CLASS 12-16 (COORD): die s81 svc_lo dsdv service types (GPL_SVC_LO_RE, movable util 6.8-7.4 %) export
+    SVC_LO_SPARSE_UTIL (0.10) by default: under the 5 % face_flops default their routability-driven GPL reverted (GPL-0087/0089) and
+    left HPWL 1.4-11 x the converged minimum.  The class also takes the sparse exit (gpl_sparse_overflow)."""
     env = os.environ if env is None else env
     leaf = die == "s81" and GPL_ROUTE_LEAF_RE.match(str(tn or ""))
-    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or ("0" if leaf else "")
+    svc = die == "s81" and GPL_SVC_LO_RE.match(str(tn or ""))
+    given = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip()
+    v = given or ("0" if leaf else SVC_LO_SPARSE_UTIL if svc else "")
     if not v:
         return []
     try:
@@ -11398,6 +11437,10 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None):
     if not 0 <= r < float("inf"):
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}")
     line = f"export OT_GPL_SPARSE_UTIL = {v}"
+    if svc and not given:
+        return [f"# SVC-LO CLASS RECIPE (S81-SVC-HPWL-CLASS 12-16): sparse rule at {SVC_LO_SPARSE_UTIL} (class movable util 6.8-7.4 %; routability-driven",
+                "# GPL reverted and inflated HPWL under the 5 % default); OT_GPL_SPARSE_UTIL in the gen env overrides",
+                line, "export OT_GPL_RECIPE = svc_lo_sparse_exit"]
     if not leaf:
         return [line]
     return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",
