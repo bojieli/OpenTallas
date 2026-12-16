@@ -22,6 +22,10 @@ plans (the base seen in the candidate's declared frame, frame_shift.shifted_base
     plan_in (sha-verified), so every override hop contributes its remap, composed in order.  A remap target that is no tap of the
     candidate type is itself a finding.  Applying the remap to the name-keyed records is the caller's job (fwdclk_repoint, retap.py
     apply_rename, tap_offset_cover rekey/fill).
+  * SITE MOVE (KV-PV2NE 12-16, apply_hard_core_move_override.py --stable-tap-names): a tap NAME kept on purpose while its site
+    moved, recorded in an override receipt of PLAN's chain as report.tap_freeze.site_moves [{name, from, to}] with report.type.
+    It covers that name only when the base site is `from` and the candidate site is `to` (both within --tol-um); it is listed
+    (LIST TAPREBIND-SITEMOVE: the die clock tree must land on the new site), never silently passed.
 A type whose outline changed against the (frame-shifted) base is a reshape: the reshape tools (rigid_refloor / rows_kv_xgrow /
 rows_kv_hgstrip tap_renames) rename the name-keyed records themselves, so its rebinds are WARN TAPREBIND-RESHAPED
 ($OT_PRE_TAPREBIND_RESHAPED_BLOCK=1: FAIL).  A plan or base that cannot be loaded (or whose tap solver
@@ -151,6 +155,22 @@ def _receipt_remaps(rc):
     return out
 
 
+def chain_site_moves(chain):
+    """{type: {name: (from_xy, to_xy)}} of every receipt's report.tap_freeze.site_moves in PLAN's chain (newest wins per name)"""
+    out = {}
+    for _rp, rc in chain:
+        rep = rc.get("report") if isinstance(rc.get("report"), dict) else {}
+        tf = rep.get("tap_freeze") if isinstance(rep.get("tap_freeze"), dict) else {}
+        tn = rep.get("type")
+        for m in tf.get("site_moves") or []:
+            if not isinstance(tn, str) or not isinstance(m, dict) or not isinstance(m.get("name"), str):
+                continue
+            fx, tx = _xy(m.get("from")), _xy(m.get("to"))
+            if fx and tx:
+                out.setdefault(tn, {}).setdefault(m["name"], (fx, tx))
+    return out
+
+
 def receipt_chain(plan):
     """[(receipt path, receipt dict)] from PLAN back through every sha-verified override hop: PLAN.receipt.json whose out_sha256 is
     PLAN's sha256, then its plan_in (plan_in_sha256 must match the file) and that plan's receipt, ...  Newest first."""
@@ -210,17 +230,21 @@ def nearest_tap(xy, sites):
     return min(sites.items(), key=lambda kv: (abs(kv[1][0] - xy[0]) + abs(kv[1][1] - xy[1]), kv[0]))[0]
 
 
-def judge(tn, before, after, moves, remap, tol=TOL_UM, frame_dx=0.0):
+def judge(tn, before, after, moves, remap, tol=TOL_UM, frame_dx=0.0, site_moves=None):
     """-> dict(rebound, vanished, rode, remapped, bad_remap) for one type; remap {old: (new, from_xy or None)}.
     from_xy is the OLD site in the base plan's own frame or in the candidate's declared frame (frame_dx = the frame_shift dx between
     them).  A remap target must be the candidate tap nearest OLD's base site (retap.tap_map: Manhattan, ties by name; or
     Euclidean within tol) or OLD's site
     ridden with a moved core: a remap onto any other tap is FAIL TAPREBIND-REMAP."""
     r = tap_rebinds(before, after, tol)
-    res = dict(rebound=[], vanished=[], rode=[], remapped=[], bad_remap=[], added=r["added"])
+    res = dict(rebound=[], vanished=[], rode=[], remapped=[], bad_remap=[], added=r["added"], site_moved=[])
     for n, o, w, d in r["rebound"]:
         if rides(o, w, moves, tol):
             res["rode"].append(n)
+            continue
+        sm = (site_moves or {}).get(n)
+        if sm and _d(sm[0], o) <= tol and _d(sm[1], w) <= tol:
+            res["site_moved"].append((n, o, w, d))
             continue
         res["rebound"].append((n, o, w, d))
     res["vanished"] = list(r["removed"])
@@ -373,7 +397,9 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
                                  f"tap names not compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
     new_sites, old_sites = sides["plan"], sides["base"]
     remaps = plan_remaps(raw)
-    for tn, m in (receipt_remaps if receipt_remaps is not None else chain_remaps(receipt_chain(plan))).items():
+    chain = receipt_chain(plan)
+    site_moves = chain_site_moves(chain)
+    for tn, m in (receipt_remaps if receipt_remaps is not None else chain_remaps(chain)).items():
         for k, v in m.items():
             remaps.setdefault(tn, {}).setdefault(k, v)
     block_reshaped = env.get("OT_PRE_TAPREBIND_RESHAPED_BLOCK") == "1"
@@ -392,7 +418,11 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
                 warn.append(f"WARN TAPREBIND-UNCHECKED {tn}: tap grid not solved ({why}); tap names not compared")
             continue
         pt, bt = raw["partition_types"][tn], braw["partition_types"][tn]
-        res = judge(tn, os_, ns, core_moves(pt, bt), remaps.get(tn) or {}, tol, frame_dx=_frame_dx(raw, braw0, tn))
+        res = judge(tn, os_, ns, core_moves(pt, bt), remaps.get(tn) or {}, tol, frame_dx=_frame_dx(raw, braw0, tn),
+                    site_moves=site_moves.get(tn))
+        for n, o, w, d in res["site_moved"]:
+            warn.append(f"LIST TAPREBIND-SITEMOVE {tn}: {n} ({o[0]:g},{o[1]:g})->({w[0]:g},{w[1]:g}) {d:g} um, name kept by a "
+                        f"receipted --stable-tap-names freeze; die clock landings must follow the new site")
         n_rode += len(res["rode"])
         n_remapped += len(res["remapped"])
         for n, new, why in res["bad_remap"]:

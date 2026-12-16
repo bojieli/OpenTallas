@@ -75,3 +75,315 @@ def test_plan_in_is_not_mutated():
     M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
     assert p["partition_types"]["T"]["hard_cores"][0]["origin_um"] == [20.0, 150.0]
     assert p["partition_types"]["T"]["clock"]["taps"][0]["xy"] == [30.0, 160.0]
+
+
+# ---------------------------------------------------------------------------------------------------- --displace-riders (KV-PV2NE)
+def test_no_displace_keeps_the_old_refusal():
+    with pytest.raises(ValueError, match="inside the new footprint"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+
+
+def test_displaced_rider_lands_legally_and_is_receipted():
+    # A moves 20..60 x 150..180 -> 20..60 x 123..153; relay site (30, 140) is covered; +x steps of 5.4 reach x 62.4 > 60.5
+    out, rep = M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                             displace=(5.4, 0.0), max_unmodeled=40.0)
+    assert out["partition_types"]["T"]["relay_sites"]["r0"] == [62.4, 140.0]
+    assert rep["riders_displaced"] == [{"core": "A", "path": "relay_sites.r0", "from": [30.0, 140.0], "to": [62.4, 140.0], "k": 6,
+                                        "unmodeled_shift_um": 32.4}]
+
+
+def test_rider_with_no_legal_spot_refuses():
+    # one -x step of 27 um from (30, 140) lands at x 3.0, outside the outline less the 4.32 edge: no legal spot
+    with pytest.raises(ValueError, match="no legal spot"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(-27.0, 0.0))
+
+
+def test_non_rider_point_still_refuses_with_displace():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["pins"] = {"x": [30.0, 140.0]}            # not a rider class
+    with pytest.raises(ValueError, match="inside the new footprint"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+
+
+def test_displacement_reach_limit_refuses():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [
+        {"name": "u0", "xy": [30.0, 140.0], "d": "a", "q": "b"},
+        {"name": "u1", "xy": [30.0, 100.0], "d": "b", "q": "c"}]}}
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["displaced_hops_max_um"] == pytest.approx(72.4)          # |62.4-30| + |140-100|
+    with pytest.raises(ValueError, match="REACH"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0), max_hop=50.0)
+
+
+def test_no_rider_move_is_unchanged_by_displace():
+    a, ra = M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    b, rb = M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert a == b and rb["riders_displaced"] == [] and ra["riders_moved"] == rb["riders_moved"]
+
+
+def test_off_grid_displace_refuses():
+    with pytest.raises(ValueError, match="site grid"):
+        M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.41, 0.0))
+
+
+# ---------------------------------------------------------------------------------------------------- --stable-tap-names (KV-PV2NE)
+def frozen_plan():
+    p = plan()
+    p["partition_types"]["T"]["clock"] = {"tap_mode": "density", "added_taps": [{"name": "clk_t2", "xy": [150.0, 150.0]}],
+                                          "taps": [{"kind": "core", "xy": [30.0, 160.0]}]}
+    return p
+
+
+BEFORE = [("clk", 100.0, 100.0), ("clk_t1", 30.0, 130.0), ("clk_t2", 150.0, 150.0)]   # clk_t1 lies under A once A moves to y 123
+
+
+def test_freeze_keeps_every_name_and_order_and_shifts_only_covered_taps():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    moved = [tuple(m["new_rect_um"]) for m in rep["moves"]]
+    sm = M.freeze_taps(out, "plan.json", "T", BEFORE, moved, (5.4, 0.0), validate=False)
+    ck = out["partition_types"]["T"]["clock"]
+    assert ck["tap_mode"] == "explicit" and "added_taps" not in ck
+    rows = [p for p in ck["taps"] if p.get("kind") != "core"]
+    assert [r["name"] for r in rows] == ["clk", "clk_t1", "clk_t2"]                 # names and order unchanged
+    assert rows[0]["xy"] == [100.0, 100.0] and rows[2]["xy"] == [150.0, 150.0]      # uncovered taps keep their sites
+    assert len(sm) == 1 and sm[0]["name"] == "clk_t1" and sm[0]["from"] == [30.0, 130.0]
+    assert sm[0]["to"][0] > 60.0 + 8.64 and sm[0]["to"][1] == 130.0               # past A (x 60) + 8.64 clearance, same y
+    assert rows[1]["xy"] == sm[0]["to"]
+    assert [p for p in ck["taps"] if p.get("kind") == "core"] == [{"kind": "core", "xy": [30.0, 133.0]}]   # core tap rode with A
+
+
+def test_freeze_without_offset_refuses_a_covered_tap():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="lies under a moved core"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], None, validate=False)
+
+
+def test_freeze_with_no_legal_site_refuses():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="no legal site"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (-27.0, 0.0), validate=False)
+
+
+def test_freeze_with_nothing_covered_moves_no_site():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    before = [("clk", 100.0, 100.0), ("clk_t1", 150.0, 100.0)]
+    assert M.freeze_taps(out, "plan.json", "T", before, [tuple(m["new_rect_um"]) for m in rep["moves"]], None, validate=False) == []
+
+
+def test_rider_classes():
+    for p in ("clock.landing_contract.collector_tree.relays[12].xy", "clock.landing_raw_branches[3].stages[4].xy_um",
+              "internal_stations[19].regs_um[2]", "relay_sites.u_pv_u_T1Q0_6_r0.b[256]", "reset.consumer_sites_um[13]"):
+        assert M.rider_class(p), p
+    for p in ("clock.taps[11].xy", "pins.x", "reset.tap_um", "internal_stations[19].from_um"):
+        assert not M.rider_class(p), p
+
+
+# ---------------------------------------------------------------------------------------------------- main() (PR #60 follow-up 3a)
+import hashlib
+import json
+import types
+
+
+def stub_schema(moving):
+    """schema stand-in for main(): tap_grid = clk (100, 100) fixed, clk_t2 (70, 150) fixed, and clk_t1 = 50 um east of core A's
+    origin + 5 when `moving` (outside A, so a move rebinds it without riding), else fixed at (150, 50)"""
+    m = types.ModuleType("schema")
+
+    class Plan:
+        def __init__(self, raw, path=None):
+            self.raw, self.types = raw, raw["partition_types"]
+    m.Plan = Plan
+
+    def tap_grid(P, tn):
+        a = next(h for h in P.types[tn]["hard_cores"] if h["inst"] == "A")
+        x, y = a["origin_um"]
+        t1 = (x + 50.0, y + 5.0) if moving else (150.0, 50.0)
+        return [("clk", 100.0, 100.0), ("clk_t1", t1[0], t1[1]), ("clk_t2", 70.0, 150.0)]
+    m.tap_grid = tap_grid
+    m.validate = lambda *a, **k: []
+    return m
+
+
+def run_main(tmp_path, monkeypatch, extra=(), moving=False, out_name="out.json"):
+    monkeypatch.setitem(sys.modules, "schema", stub_schema(moving))
+    pin = tmp_path / "plan.json"
+    pin.write_text(json.dumps(plan()))
+    out = tmp_path / out_name
+    rc = M.main([str(pin), str(out), "--type", "T", "--move", "A=0,-27", "--why", "test", *extra])
+    return rc, pin, out
+
+
+def test_main_dry_writes_nothing(tmp_path, monkeypatch):
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--dry"])
+    assert rc == 0 and not out.exists() and not (tmp_path / "out.json.receipt.json").exists()
+
+
+def test_main_refuses_an_existing_out(tmp_path, monkeypatch):
+    (tmp_path / "out.json").write_text("{}")
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 2 and out.read_text() == "{}"
+
+
+def test_main_writes_plan_and_receipt(tmp_path, monkeypatch):
+    rc, pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 0
+    new = json.loads(out.read_text())
+    assert new["partition_types"]["T"]["hard_cores"][0]["origin_um"] == [20.0, 123.0]
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["out_sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert rcpt["plan_in_sha256"] == hashlib.sha256(pin.read_bytes()).hexdigest()
+    assert rcpt["report"]["moves"][0]["inst"] == "A" and rcpt["report"]["tap_check"]["rebound"] == []
+
+
+def test_main_tap_name_rebind_refuses_with_exit_2(tmp_path, monkeypatch, capsys):
+    rc, _pin, out = run_main(tmp_path, monkeypatch, moving=True)
+    assert rc == 2 and not out.exists()
+    assert "TAP-NAME CHECK" in capsys.readouterr().err
+
+
+def test_main_self_remap_fails_the_gate_judge(tmp_path, monkeypatch, capsys):
+    # clk_t1 moves (70, 155) -> (70, 128); the after tap nearest its old site is clk_t2 (70, 150): OLD: OLD is no valid remap
+    rm = tmp_path / "remap.json"
+    rm.write_text(json.dumps({"clk_t1": "clk_t1"}))
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tap-remap", str(rm)], moving=True)
+    assert rc == 2 and not out.exists()
+    assert "tap_rebind.judge" in capsys.readouterr().err
+
+
+def test_main_remap_to_the_nearest_tap_passes_the_judge(tmp_path, monkeypatch):
+    rm = tmp_path / "remap.json"
+    rm.write_text(json.dumps({"clk_t1": "clk_t2"}))
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tap-remap", str(rm)], moving=True)
+    assert rc == 0 and out.exists()
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["report"]["tap_check"]["remap"] == {"clk_t1": "clk_t2"}
+
+
+# ---------------------------------------------------------------------------------------------------- PR #61 review fixes
+def test_unmodeled_rider_refuses_without_a_stated_bound():
+    with pytest.raises(ValueError, match="no hop model"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_displaced_riders_never_share_a_site_unless_they_started_on_one():
+    pts = {"r0": [30.0, 140.0], "r1": [35.4, 140.0], "r2": [30.0, 140.0]}       # r0 / r2 co-sited, r1 lands where r0 would
+    out, rep = M.apply_moves(plan(points=pts), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                             displace=(5.4, 0.0), max_unmodeled=60.0)
+    rs = out["partition_types"]["T"]["relay_sites"]
+    assert rs["r0"] == rs["r2"]                                                   # co-sited points move together
+    assert rs["r1"] != rs["r0"]                                                   # a different point steps past the taken site
+    assert all(v[0] > 60.5 for v in rs.values())
+
+
+def test_displaced_rider_never_lands_on_a_staying_point():
+    pts = {"r0": [30.0, 140.0], "keep": [62.4, 140.0]}                            # (62.4, 140) is the first legal step for r0
+    out, _rep = M.apply_moves(plan(points=pts), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                              displace=(5.4, 0.0), max_unmodeled=60.0)
+    assert out["partition_types"]["T"]["relay_sites"]["r0"] == [67.8, 140.0]
+
+
+def test_station_end_hop_is_reach_checked():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["internal_stations"] = [{"from_um": [10.0, 140.0], "to_um": [190.0, 190.0], "regs_um": [[30.0, 140.0]]}]
+    _out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["displaced_hops_max_um"] == pytest.approx(max(62.4 - 10.0, (190 - 62.4) + 50.0))
+    with pytest.raises(ValueError, match="REACH"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0), max_hop=100.0)
+
+
+def test_driver_relay_without_xy_is_not_a_crash():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [
+        {"name": "u0", "d": "a", "q": "b"}, {"name": "u1", "xy": [30.0, 140.0], "d": "b", "q": "c"}]}}
+    _out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["riders_displaced"][0]["path"] == "clock.landing_contract.collector_tree.relays[1].xy"
+
+
+def test_freeze_steps_past_a_site_too_close_to_another_tap():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    moved = [tuple(m["new_rect_um"]) for m in rep["moves"]]
+    free = M.freeze_taps(json.loads(json.dumps(out)), "plan.json", "T", BEFORE, moved, (5.4, 0.0), validate=False)[0]["to"]
+    before = BEFORE + [("clk_t3", free[0] + 2.0, 130.0)]                         # an existing tap 2 um from that first site
+    sm = M.freeze_taps(out, "plan.json", "T", before, moved, (5.4, 0.0), validate=False)
+    assert sm[0]["to"][0] >= free[0] + 2.0 + 8.64 - 1e-6                         # stepped past clk_t3's 8.64 um clearance
+
+
+def test_freeze_refuses_view_taps():
+    p = frozen_plan()
+    p["partition_types"]["T"]["clock"]["view_taps"] = [["clk", 100.0, 100.0]]
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="view_taps"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (5.4, 0.0), validate=False)
+
+
+def test_tap_rebind_judge_accepts_only_the_receipted_site_move():
+    import importlib.util as IU
+    spec_ = IU.spec_from_file_location("tap_rebind_t", HERE / "tap_rebind.py")
+    TRB = IU.module_from_spec(spec_)
+    spec_.loader.exec_module(TRB)
+    before = {"clk": (100.0, 100.0), "clk_t1": (30.0, 130.0)}
+    after = {"clk": (100.0, 100.0), "clk_t1": (70.2, 130.0)}
+    ok = TRB.judge("T", before, after, [], {}, site_moves={"clk_t1": ((30.0, 130.0), (70.2, 130.0))})
+    assert ok["rebound"] == [] and [x[0] for x in ok["site_moved"]] == ["clk_t1"]
+    other = TRB.judge("T", before, after, [], {}, site_moves={"clk_t1": ((30.0, 130.0), (80.0, 130.0))})
+    assert [x[0] for x in other["rebound"]] == ["clk_t1"]                         # a different site move does not cover it
+    assert [x[0] for x in TRB.judge("T", before, after, [], {})["rebound"]] == ["clk_t1"]
+
+
+# ---------------------------------------------------------------------------------------------------- PR #61 independent review
+def test_freeze_keeps_the_density_cts_recipe():
+    import importlib
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    GP = importlib.import_module("gen_phys")
+    p = frozen_plan()
+    p["partition_types"]["T"]["clock"]["tap_radius_um"] = 250.0
+    t0 = json.loads(json.dumps(p["partition_types"]["T"]))
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (5.4, 0.0), validate=False)
+    t1 = out["partition_types"]["T"]
+    assert t1["clock"]["tap_mode"] == "explicit" and t1["clock"]["tap_recipe"] == "density"
+    for f in (GP._density, GP._tap_cap, GP._density_cfg):
+        assert f(t0) == f(t1), f.__name__                                     # same CTS env before and after the freeze
+    assert GP._tap_cap(t1) == 1500 and GP._density_cfg(t1)                     # the density defaults, not the 3000 grid cap
+
+
+def collector_plan(root, src_pin):
+    p = plan(points={"r0": [100.0, 100.0]})
+    t = p["partition_types"]["T"]
+    t["outline_um"] = [1000.0, 1000.0]
+    t["clock"]["landing_contract"] = {
+        "collector_tree": {"root": root, "relays": [{"name": "u0", "xy": [30.0, 140.0], "d": "rst_root_n", "q": "rst_n_t0"}]},
+        "collector_local_sources": [{"name": "s0", "node": "rst_n_t0", "xy_um": src_pin}]}
+    return p
+
+
+def test_relay_driven_by_the_root_is_reach_checked():
+    # root (30, 520): 380 um before; the relay displaced to (62.4, 140) is 412.4 um from it (> 405): refused by collector_reach
+    with pytest.raises(ValueError, match="collector_reach edge"):
+        M.apply_moves(collector_plan([30.0, 520.0], [30.0, 140.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_collector_source_pin_hop_is_reach_checked():
+    # source pin (30, 545): 405 um before (at the limit); after the displacement 437.4 um: a new finding refuses
+    with pytest.raises(ValueError, match="collector_reach source"):
+        M.apply_moves(collector_plan([62.4, 140.0], [30.0, 545.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(5.4, 0.0))
+
+
+def test_collector_reach_inside_the_limit_passes():
+    _out, rep = M.apply_moves(collector_plan([100.0, 140.0], [100.0, 140.0]), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5,
+                              edge=4.32, displace=(5.4, 0.0))
+    assert rep["collector_reach_new"] == [] and rep["riders_displaced"][0]["to"] == [62.4, 140.0]
+
+
+def test_displaced_rider_refuses_a_keepout():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [{"name": "u0", "xy": [30.0, 140.0]}]}}
+    p["partition_types"]["T"]["clock"]["keepouts_um"] = [[61.0, 135.0, 64.0, 145.0]]
+    with pytest.raises(ValueError, match="keepouts_um"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
