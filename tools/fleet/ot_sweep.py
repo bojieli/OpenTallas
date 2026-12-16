@@ -10,6 +10,7 @@ import argparse, glob, json, os, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
+import ot_marker as M                    # MARKER-READ-1216: the one safe marker read (FIFO, byte, non-directory and message rules)
 import pre_delete_export as PX
 
 LANE_KEEP_MAX_S = 7 * 86400
@@ -66,24 +67,22 @@ def _marker_live(mp, now):
     """OPS-LANE 12-14 (COORD B1): an unexpired .ot-keep-until is read as written (first line epoch, at most 48 h past the file mtime), with NO
     free-disk floor: the guard's 150 GB floor "voids markers on a nearly full disk, which is when the sweep runs hardest".
     COORD 12-16: EXPLICIT markers only (G.marker_is_explicit, the raw[2] test ot_delete_guard.recent_write_refusal already applies).  The fork held
-    a tree for ANY marker with a first-line epoch, which on this fleet means the keep_renew AUTO markers (204 of 400 sampled on epyc10, 11 bare
-    epochs) -- holding trees for those is what PR #37 decided against the same morning.
+    a tree for ANY marker with a first-line epoch, which on this fleet means the keep_renew AUTO markers -- measured on epyc10, 538 of 578 markers
+    at depth 2-4 are AUTO keep_renew and 522 of those live, so this restriction drops about 93 % of what the fork refused on (COORD census 12-16,
+    superseding the 400-marker sample quoted when PR #90 was opened) -- and holding trees for those is what PR #37 decided against the same morning.
     -> True (live explicit marker), False (absent / expired / not explicit / garbage), None (PRESENT but unreadable: cannot tell, R-90 12-16)."""
-    try:
-        # G.open_regular, never a bare open(): PR #63 hardened every marker read against this.  A FIFO at .ot-keep-until blocks open() FOR EVER
-        # (the guard's own epyc10 39-minute hang), and MARKER_SCAN_S cannot save the pass because the cap is only checked between os.walk steps,
-        # outside the window the hang happens in.  text=True also means errors="replace", so a non-UTF-8 marker cannot raise UnicodeDecodeError
-        # out of run() -- and G._read_marker reads that same file fine, so a bare open() made the two disagree about what a marker is.
-        line = G.open_regular(mp, text=True).readline()
-    except FileNotFoundError:
+    # MARKER-READ-1216: ot_marker.read_marker_line is the one safe read (FIFO rule, byte rule).  Never a bare open() here: that is the mistake this
+    # function made twice in one review round, and PR #63 had already fixed the same class in the guard three weeks earlier.
+    line, mtime, state = M.read_marker_line(mp)
+    if state == M.ABSENT:
         return False
-    except OSError:
-        return None                      # NotRegular is an OSError: an unreadable / non-regular marker is never read as "no marker"
+    if state != M.OK or mtime is None:
+        return None                      # present but unreadable / non-regular: never read as "no marker"
     try:
         if not G.marker_is_explicit(line):
             return False
-        return min(int(line.split()[0]), int(os.path.getmtime(mp)) + 48 * 3600) > now
-    except (OSError, ValueError, IndexError):
+        return min(int(line.split()[0]), int(mtime) + M.KEEP_MAX_S) > now
+    except (ValueError, IndexError):
         return False
 
 
@@ -100,27 +99,26 @@ def marker_below(cp, now, depth=4, cap_s=None, stats=None):
     cap = MARKER_SCAN_S if cap_s is None else cap_s
     st = stats if stats is not None else {}
     st["dirs"], st["markers"], t0, err = 0, 0, time.time(), []
-    # a plain file / symlink entry holds no marker tree, and os.walk would report it through onerror as NotADirectoryError: not "cannot tell".
-    # A mode-000 DIRECTORY still passes this (isdir stats it through the readable parent) and is caught by the walk below.
+    # rule 3 (ot_marker): a plain file / symlink entry holds no marker tree, and os.walk would report it through onerror as NotADirectoryError,
+    # which must not read as "cannot tell".  A mode-000 DIRECTORY still passes this (isdir stats it through the readable parent) and is caught below.
     if not os.path.isdir(cp) or os.path.islink(cp):
         return None
-    # one format application per message: a path may itself contain '%' (an entry named 100%done made a pre-built template raise TypeError)
-    def unreadable(what):
-        return "keep-marker scan failed (%s): cannot tell whether a %s at or below %s holds it (retried next pass)" % (what, G.KEEP_MARK, cp)
+    def unreadable(what):                # rule 4 (ot_marker.cannot_tell): one format application, because a path may itself contain '%'
+        return M.cannot_tell(cp, what)
     for d, dirs, _f in os.walk(cp, followlinks=False, onerror=err.append):
         if err:
             return unreadable(type(err[0]).__name__)
         st["dirs"] += 1
         if time.time() - t0 > cap:
-            return "keep-marker scan did not finish in %g s: cannot tell whether a %s at or below %s holds it (retried next pass)" % (cap, G.KEEP_MARK, cp)
-        mp = os.path.join(d, G.KEEP_MARK)
+            return "keep-marker scan did not finish in %g s: cannot tell whether a %s at or below %s holds it (retried next pass)" % (cap, M.KEEP_MARK, cp)
+        mp = os.path.join(d, M.KEEP_MARK)
         if os.path.exists(mp):
             st["markers"] += 1
             live = _marker_live(mp, now)
             if live is None:
-                return "keep-marker scan failed (unreadable marker): cannot tell whether %s holds this entry (retried next pass)" % mp
+                return M.cannot_tell(mp, "unreadable marker")
             if live:
-                return "keep marker %s at or below %s (owner's explicit hold, no free-disk floor, max 48 h)" % (G.KEEP_MARK, d)
+                return "keep marker %s at or below %s (owner's explicit hold, no free-disk floor, max 48 h)" % (M.KEEP_MARK, d)
         if d.count("/") - base >= depth:
             dirs[:] = []
     if err:                              # a mode-000 cp yields nothing at all: os.walk reports it only through onerror
