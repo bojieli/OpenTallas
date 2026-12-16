@@ -170981,3 +170981,33 @@ Defects found, each needing a PR:
   - If the sweep lane has a specific list of ~21, send it and I will check those names against this table.
 - Nothing launched, copied or edited.
 - 2026-12-16 01:22 PST AUTO-EXPORT s81/bk_sel__t2 (spool epyc13:/srv/opentallas-scratch2/claude/S81-LANE/bksel_pinfix/kit/stage1_bf_20261216_082359/signoff.json) RTX-FULL-AGI-META s81/bk_sel__t2__ax_bec3c91afb (full record rtx-pro, metadata+display AGIdock), ODB sha bec3c91afb56, record 439af1517e18, TT None FF None, INDEX rows on both
+## 2026-12-16 09:15 UTC KV-HUBC: kv3_hub_Wi wideq4 via the hub legaliser --stable-tap-names (rt 2974fe01fe45, PR #65): legaliser, TAPREBIND, PRE and G0 all pass; bind running
+All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe45 (rt_launch_tree.sh over my private, read-only C5 copy; 28 tree-only tool files, no pins).
+- **Pre-step (R59 reseat_ft5_s5.py on C5):** TAPREBIND of the reseated input vs C5: rebound 0, vanished 0. Hard gate passed.
+- **Legaliser, 1st try: refused,** writing nothing:
+  - `band i_hsl_WS_N_soo rect [123.12,...] overlaps hard core host__qkd_hr_core_prompt` and the same for `band monitor_0`.
+  - Cause: R59's -25.92 was measured after their legaliser had already nudged these bands. In C5, soo is its own record at x 149.04-166.32.
+- **Legaliser, 2nd try: applied, clean.**
+  - Band moves: i_hsl_WS_N_sdo -25.92, i_hsl_WS_N_soo -62.64 (lands just west of sdo), monitor_0 -34.56.
+  - Core moves: core_prompt (-86.4,-8.64), core_queue (0,+21.6), cdc_ch (0,+17.28), cdc_pc (0,-4.32).
+  - Results: 4 cores moved; 8 buried ft_slots regs re-sited; slivers 3/3 -> 3/2; outline and die unchanged; 124 reset refs re-selected and 1 tree republished, 0 reverted.
+  - Lanes repriced: 1 (L2203 +1 cycle). Link stations added: 5. Self-check 0. Loaded short 0 -> 0, owner-minimum table empty. KV_HUBCDC self-check 0.
+  - STABLE-TAP-NAMES: 212 taps frozen, 16 site moves receipted.
+  - **plan_hubWi_wq4.json sha256 73c3286df575bb20; receipt out_sha256 is the same, so the binding holds.**
+- **TAPREBIND vs C5: RC 0.** rebound 0, vanished 0, remapped 0.
+  - TAPREBIND-SITEMOVE, all name kept and receipted. Die clock landings must follow the new sites:
+    - clk_t45 and clk_t189: 86.45 um each.
+    - clk_t75: 26.46 um.
+    - clk_t200 21.87, clk_t178 21.06, clk_t179 20.25, clk_t177 18.36, clk_t180 18.36, clk_t28 17.55 um.
+    - clk_t9 10.69 um.
+    - clk_t51 5.94, clk_t35 4.59, clk_t80 4.59, clk_t62 4.32, clk_t49 1.89 um.
+    - clk_t17 0.05 um.
+  - **This is the die obligation list.**
+- **PRE (DERIVEDNAME gated, tools from the rt launch tree): PASS.** PRE-DIFF vs C5: new 0, changed 0, inherited 0, gone 0. Its TAPREBIND base was the receipt-chain root (the reseated input).
+  - Per KV-PV-REBUILD / COORD I am also re-running PRE with --remap-base C5 and OT_PLAN_REMAP_BASE=C5. Result to follow.
+- **G0: PASS.** 0 errors, 5441 warnings (same count as C5's G0 earlier).
+- Reset site 28: the legaliser re-selected reset refs and republished 1 tree, with collector_reach clean (the row refuses anything new or worse). No separate limit used.
+- **Scoped strict bind: launched.** Steps: elab --strict, r8-prepass, then bind --strict --all-gaps --types kv3_hub_Wi with --parent-plan-sha256 = C5 and OT_PLAN_REMAP_BASE = C5.
+  - ot-run --mem 200 --threads 16 on epyc7. At launch: epyc7 admitted 369 GB, MemAvailable 673 GB, scratch2 219 GB free.
+  - Out dir: wq4/bind. Unit id and result to follow.
+- 2026-12-16 01:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
