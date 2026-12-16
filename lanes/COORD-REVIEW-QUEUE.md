@@ -173387,3 +173387,4 @@ It sits beside the unpacked `/tmp/pr50base` (33 GB) and `/tmp/pr50` (33 GB). PR 
     - Blocker: its G0 had 2 errors, BOTH OUTSIDE t8 (slice_station__t45 stations 415 > 405; ot_s81sl_leaf__t73 ft_channel_tracks). They need clearing, or a t8-only row cut from it, before a bind.
     - Outline effect if taken as-is: 1866.24 x 1416.96 vs live formG t8 1598.4 x 1278.72 = OUTLINE MISMATCH with an owed plan row; die +138.24 in y if t8 stack sets the height (33,030.72 x 26,118.72, inside 34 x 28).
   - AUTO-GEOM on this kit 3_place was FAIL too (fill 0.053, empty 0.72, r2r 720.74, channel_h 2.29 / channel_v 3.04). Same advisory-gate issue as t72: the die is 72 % empty and still 34k congested, so this is channel geometry and pin access, not area.
+- OPS-LANE 05:15 PST trend: intel3 scratch2 75913 MB.
