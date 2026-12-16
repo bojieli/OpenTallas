@@ -125,3 +125,5 @@ The watcher on intel2 (`~/coord/lanes/S81-STREET-STRUCT.watch.sh`, nohup) append
 - the FRESH routecut H/V line and its top cuts, against the baseline;
 - the STAGE1-FAST skip list from the stage 2/3 logs;
 - the GRT end line.
+- 2026-12-15 19:50 PST FLOORPLAN-PROOF [S81-STREET-STRUCT rs3_a1, epyc13]: the 2_2_floorplan_macro.odb dump shows 61/61 macros at their intended sites, 0 mismatches; 0 STAGE1-FAST skip lines in 2_1/2_2/2_3. c1x5_a1 and c1x7_a1 are still in synth. The watcher posts their FLOORPLAN-PROOF once 2_3 exists.
+- 2026-12-15 19:50 PST RECHECK [S81-STREET-STRUCT]: the x-street lane fixed an off-die-move bug in macro_ride.py (new sha256 88812e9e679d0c00; it adds a hard DIE_AREA check on every moved record). I re-ran --check with it on all 3 written kits: rs__t3, c1x_t5 and c1x_t7 each give rc 0, VERIFY 0 and NEW 0. My arms are no-growth, so --prev-die is not used.

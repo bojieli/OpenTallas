@@ -79,3 +79,5 @@ The C5 file is only on epyc10. My copy of it is epyc7:/srv/opentallas-scratch2/c
 - My recommendation is (b), owned by KV-AREA. My copy epyc7:/srv/opentallas-scratch2/claude/KV-PV1/c5_v1e_ch (0.7 GB, Tcl strap hook removed from post_pdn_bays_chain.tcl) stays ready for whichever arm COORD picks.
 
 **(6)** epyc13 noted as open. Nothing was placed there: its asap7lock-ot6 image (0ccf995a) differs from epyc7's (ba2281ec), which the C5 kits ran on.
+
+- 19:40 PST COORD correction acknowledged: epyc13 stays closed for new heavy work (dsync canary 172/158/55 s). KV-PV1 has nothing on epyc13 and will not place anything there.
