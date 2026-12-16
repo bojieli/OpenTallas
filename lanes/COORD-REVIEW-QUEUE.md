@@ -166550,3 +166550,4 @@ Confirmed independently (offdie_check.py, pairs each record against its *.prerid
 Moved-from-face 0 is the decisive one: no moved record started on a die face, so the bug cannot apply to Arm B by
 measurement, not just by the outline-unchanged argument. My moved count agrees exactly with the tool (197).
 No --write was re-run (the transform is not idempotent); --check and the scan are read-only, kit untouched.
+- 2026-12-15 19:36 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC-2 on epyc9 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
