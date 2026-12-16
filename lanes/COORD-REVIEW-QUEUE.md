@@ -183098,3 +183098,4 @@ one.
 - OPS-LANE 10:04 PST epyc13 canary 256 MB dsync: 2.158331533 s
 - 2026-12-16 10:05 PST HOST-REPORT 2026-12-16 10:05 | tolera L12.42/112 units0 free248G | loved- L148.47/96 units36 free1014G | outgoi L66.38/96 units34 free138G | renewe L147.10/96 units47 free185G | civil- L138.07/96 units23 free58G | mighty L20.99/96 units15 free136G | exact- L5.00/96 units5 free120G | helped L7.55/112 units3 free631G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,14 h]
 - OPS-LANE 10:06 PST trend: epyc10 scratch2 58557 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
+- 2026-12-16 10:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
