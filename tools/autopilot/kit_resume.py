@@ -151,7 +151,10 @@ VAR_STAGE = {}
 for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_RATIO CORE_MARGIN IO_CONSTRAINTS PDN_TCL "
                               "MACRO_PLACEMENT_TCL MACRO_PLACEMENT PRE_FLOORPLAN_TCL POST_FLOORPLAN_TCL TAPCELL_TCL "
                               "MACRO_PLACE_HALO MACRO_PLACE_CHANNEL FOOTPRINT_TCL MAKE_TRACKS IO_PLACER_H IO_PLACER_V "
-                              "PLACE_PINS_ARGS"),
+                              "PLACE_PINS_ARGS "
+                              # KV-PC-STUCK 12-15: the PDN stage hooks (die_bays.tcl via post_pdn_bays_chain.tcl) run in 2_4_floorplan_pdn;
+                              # unlisted they fell to synth, so a die_bays fix voided a valid CTS checkpoint and re-synthesised
+                              "PRE_PDN_TCL POST_PDN_TCL"),
                 ("place", "PLACE_DENSITY PLACE_DENSITY_LB_ADDON GPL_TIMING_DRIVEN GPL_ROUTABILITY_DRIVEN "
                           "MIN_PLACE_STEP_COEF MAX_PLACE_STEP_COEF CELL_PAD_IN_SITES_GLOBAL_PLACEMENT "
                           "PRE_GLOBAL_PLACE_TCL POST_GLOBAL_PLACE_TCL PRE_DETAIL_PLACE_TCL POST_DETAIL_PLACE_TCL "

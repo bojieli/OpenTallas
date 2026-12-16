@@ -63,3 +63,12 @@ def test_dependency_classifier_prefers_exact_name_and_rejects_dotted_prefix():
     assert result["paired.tcl"] == "grt"
     assert result["paired.py"] == "synth"
     assert result["internal.tcl"] == "synth"
+
+
+def test_pdn_hooks_are_read_at_floorplan_not_synth():
+    """KV-PC-STUCK 12-15 (kv3_pc_v1__cl23f6a148): a die_bays.tcl fix voided the CTS checkpoint because POST_PDN_TCL was unlisted"""
+    texts = {"post_pdn_bays_chain.tcl": "source /work/die_bays.tcl\n", "die_bays.tcl": "puts bays\n", "rtl/top.sv": "module top; endmodule\n"}
+    config = {"POST_PDN_TCL": "/work/post_pdn_bays_chain.tcl", "VERILOG_FILES": "/work/rtl/top.sv"}
+    stages = KR.classify(texts, list(texts), config)
+    assert stages["post_pdn_bays_chain.tcl"] == "floorplan" and stages["die_bays.tcl"] == "floorplan"
+    assert stages["rtl/top.sv"] == "synth"
