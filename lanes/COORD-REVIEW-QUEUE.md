@@ -169165,3 +169165,4 @@ Columns: unit | die | last failure class (GAP class | tally blocker) | current o
   - That is the 12 plus 6c7c9ef9, all "stage1 no -> yes, signed no".
   - The units: pv2744f675, pvabc9823e (col_h9_r0_p2 cl9f71e63d) and pv0bdbc3f3, pv47efee8f, pv58f6356d, pv62bca836, pv6c1e320a, pv7466df46, pv9c5966b7, pva2370bfd, pva7e46565, pvac06e607, pvadbd1880 (col_h9_r1 cl49d7a23e).
   - No S81 unit went the other way in that run. The +1 KV in the same run is not from this lane.
+- 2026-12-15 22:12 PST FLEET die-memwatch: intel3 MemAvailable 7% (78 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-2475019-1797394033;ot-heavy-exit oth-ubuntu-295719-1797397330;ot-heavy-exit oth-ubuntu-3757660-1797396138;]; largest resident containers: otc-2859447-12626 528.9MiB;otc-2871518-32669 221.1MiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
