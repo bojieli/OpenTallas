@@ -489,13 +489,28 @@ REPORT_MARKER_CAP = 20000      # FastRoute writes at most this many markers: a f
 NEXT_NAME = "NEXT_ITERATION.json"
 
 
-def ovf_scan(lines):
-    """-> (points [(iteration, overflow)] of the routing pass still running after the last table, total of the last table or None)"""
-    pts, final = [], None
+# FLOW-CLKGRT clock-first GRT (tools/die_plan/grt_clock_first.tcl) runs the first full global_route as two routes in one log: a CLOCK-ONLY
+# pass (its own congestion iterations and final table), then the signal pass.  The clock pass is short-lived and resolves its own transient
+# edge overflow (KV-OVF 12-16, kv3_pc_v1__cl7f648944__r8f64f1de3: 14 single-NDR-clock edges, 2D overflow 4158 at iteration 10, NOT_FALLING
+# stop; the pass itself ended with layer overflow 0 and both resumed arms reached signal final 174 / 535).  So the iteration rules (ITER_OVERFLOW,
+# NOT_FALLING) never read clock-pass points; the clock pass is judged only on its own final table (FINAL_OVERFLOW).  The window is from the
+# 'installed' line (printed when grt_pre.tcl sources the hook) to the clock pass's final table or the 'phase 1:' line, whichever comes first.
+# Trade-off: a clock pass is not stopped early, it runs its own congestion iterations (GLOBAL_ROUTE_ARGS -congestion_iterations, 10 by
+# default) and is then judged on its final table.  While that window is open the congestion-<N>.rpt fallback is not read either.  A stop on
+# the clock pass's final table is located from its own report (<report>_clock_first.rpt), never from a signal-pass report.
+GCF_INSTALLED = "OT_GRT_CLOCK_FIRST installed"
+GCF_SIGNAL = "OT_GRT_CLOCK_FIRST phase 1:"
+
+
+def ovf_scan(lines, detail=False):
+    """-> (points [(iteration, overflow)] of the routing pass still running after the last table, total of the last table or None);
+    detail=True adds two items: True when that last table closed the clock-only pass of clock-first GRT, True when the log ends inside
+    the clock-only pass.  Clock-only pass points are never returned (they are not the signal route)."""
+    pts, final, final_clock, clock = [], None, False, False
     for ln in lines:
         if "OT congestion iteration" in ln:
             m = OVF_ITER_RE.search(ln)
-            if m:
+            if m and not clock:
                 n = int(m[1])
                 if pts and n <= pts[-1][0]:
                     pts = []
@@ -504,7 +519,12 @@ def ovf_scan(lines):
             m = OVF_TOTAL_RE.match(ln.rstrip("\n"))
             if m:
                 final, pts = int(m[1]), []      # the table ends the pass: its total is the verdict, the loop points are spent
-    return pts, final
+                final_clock, clock = clock, False
+        elif ln.lstrip().startswith(GCF_INSTALLED):
+            clock, pts = True, []
+        elif ln.lstrip().startswith(GCF_SIGNAL):
+            clock, pts = False, []
+    return (pts, final, final_clock, clock) if detail else (pts, final)
 
 
 def ovf_iter_decide(pts, c):
@@ -580,14 +600,19 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
         logs = sorted(logs, key=os.path.getmtime)[-1:]
     else:
         logs = sorted(_fresh(glob.glob(os.path.join(lg, "*grt*.log")), t0), key=os.path.getmtime)
-    d = None
+    d, in_clock = None, False
     for p in logs:
-        pts, final = ovf_scan(_read_lines(p))
-        d = ovf_final_decide(final, c) or (None if route else ovf_iter_decide(pts, c))
+        pts, final, final_clock, open_clock = ovf_scan(_read_lines(p), detail=True)
+        in_clock = in_clock or open_clock
+        d = ovf_final_decide(final, c)
+        if d and final_clock:
+            d["pass"] = "clock"
+            d["why"] = "clock-only pass of clock-first GRT: " + d["why"]
+        d = d or (None if route else ovf_iter_decide(pts, c))
         if d:
             d["log"] = os.path.basename(p)
             break
-    if not d and not route:
+    if not d and not route and not in_clock:      # clock-only pass running: its reports are not the signal route
         now = time.time() if now is None else now
         pts = []
         for n, _mt, p in reports_now(rp, t0, settle_s, now):
@@ -606,6 +631,8 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
     base = os.path.basename(os.path.dirname(lg))
     d["type"] = re.sub(r"^(dp|hc)_", "", base)
     reps = _grt_reports(rp, 0.0 if route else t0)
+    if d.get("pass") == "clock":      # the clock pass's own final report; never a signal-pass report
+        reps = sorted(_fresh(glob.glob(os.path.join(rp or "/nonexistent", "*_clock_first.rpt")), 0.0 if route else t0), key=os.path.getmtime)
     if d["iteration"] is not None:
         exact = "congestion-%d.rpt" % d["iteration"]
         reps = [p for p in reps if os.path.basename(p) == exact]
@@ -620,7 +647,7 @@ def ovf_record(work, d, c, now=None):
         d["cong"] = cong_work(work, d)      # CONG-CLASS: the kind of congestion and its fix (the wave launches the next attempt with gen_env)
     rec = {"schema": "opentallas.next_iteration.v1", "type": d["type"], "work": work, "rule": d["rule"], "overflow": d["overflow"],
            "cong_class": d["cong"].get("class"), "fix": d["cong"].get("fix"), "cong": d["cong"],
-           "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"],
+           "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"], "pass": d.get("pass", "signal"),
            "kept": "placed / CTS databases under run/results", "action": "widen the floorplan at the hot spot and launch the next iteration; "
            "never relaunch the same inputs", "thresholds": {k: v for k, v in c.items() if k.startswith("OT_GRT_ABORT")},
            "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(now))}
