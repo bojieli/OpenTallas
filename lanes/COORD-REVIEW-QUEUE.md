@@ -171279,3 +171279,17 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - Action, before place (run in 2_1 floorplan): the kit's dly_latch_sites.tsv columns 3-4 were re-spelled .r\[0\]$_DFF_P_ -> .q$_DFF_P_ (203 rows). All other columns are byte-identical, and the original is kept as dly_latch_sites.tsv.pre_rspell (sha 68501e7b -> a8cb42f2, mtime kept). All 406 launch/capture names are verified present in the netlist. No restart; unit oth-ubuntu-3246123-1797415095 keeps running.
   - Owed plan row: b02f02f7's dly_latch_sites must carry the q spelling (= 31d47963 / b02f02f7 with --spelling q). For COORD/tooling: dly_latch_sites.tcl resolve() should accept both .q$_DFF_P_ and .r\[0\]$_DFF_P_ for an ot_dp_dly_keep D1 stage, like the tap_group regex does (q|r). Code fix described only; I did not edit the repo.
 - 2026-12-16 02:05 PST HOST-REPORT 2026-12-16 02:05 | tolera L34.48/112 units0 free134G | loved- L77.13/96 units28 free136G | outgoi L91.10/96 units27 free52G | renewe L177.35/96 units47 free133G | civil- L93.17/96 units33 free109G | mighty L9.21/96 units14 free284G | exact- L7.74/96 units7 free200G | helped L373.89/112 units90 free54G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,6 h]
+- 2026-12-16 10:2x UTC [KV-PV6] PLAN EVENT (COORD): latch rows re-spelled to q, with receipt.
+  - New plan row: epyc10 KV-PV6/plan/plan_row_pv6_rsq.json, sha256 97e0b6b09ed4e2fdf98aa3339604dba86d65eac7edcc7a154983371305d65a5a (label: plan 97e0b6b0, lineage pending, owed-plan-row mark).
+  - Receipt: plan_row_pv6_rsq.json.receipt.json. plan_in b02f02f75b0a0625, out 97e0b6b0, tool KV-PV6/tools/respell_latch_q.py, evidence = the epyc13 kit synth netlist.
+  - Diff vs b02f02f7: only kv3_pv_v6.dly_latch_sites[].launch/capture (406 fields, .r\[0\]$_DFF_P_ -> .q$_DFF_P_). Every other key and type is identical. The latch rows are now byte-equal to KV-PV6-FRESH 7edc8240's rows.
+  - Lineage: 8357b39a (C5) -> 31d47963 (tap_group + latch re-key) -> b02f02f7 (+128 astk seats -> _sg2) -> 97e0b6b0 (latch q spelling).
+  - KIT <-> PLAN MAPPING for the running unit oth-ubuntu-3246123-1797415095 (kit epyc13 /srv/opentallas-scratch2/claude/KV-PV6/gen_rs/work/gen/kv3_pv_v6):
+    - Generated from bind/plan b02f02f7 (bindpv6rs, provenance stamped b02f02f7).
+    - One in-run edit, COORD-accepted for this run only: dly_latch_sites.tsv re-spelled q (original kept as .pre_rspell, sha 68501e7b -> a8cb42f2).
+    - After that edit, the kit's three repaired tables equal plan 97e0b6b0 exactly (EXTRACTED, field by field):
+      - dly_latch_sites.tsv: 203 of 203 rows (latch, master, launch, capture, launch_tap, capture_tap, origin) match, 0 differ.
+      - istations.tcl: 128 of 128 astk seats present.
+      - config.mk: OT_TAP_GROUP_RE and _FIXED equal the plan tap_group.
+    - So the running kit is plan 97e0b6b0 as generated from b02f02f7. A reproduction = strict per-type rebind on 97e0b6b0 + the same gen; I have not launched one (not needed for this run).
+  - No more hand edits to running kits (COORD). The PR lane owns resolve() q|r + the gen_lint latch-name check against synth.
