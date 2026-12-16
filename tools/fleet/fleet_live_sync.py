@@ -44,6 +44,7 @@ import glob, re, socket, subprocess, time
 SRV = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+")
 LANE = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/([^/]+)$")
 DOT = DOT_LANES_HERE
+CLIENT = re.compile(r"(^|[\s/])ot-run(\s|$)")     # the ot-run program itself (argv path or an `ssh host '... ot-run ...'` string)
 
 
 def client_path(p):
@@ -59,8 +60,10 @@ for p in glob.glob("/proc/[0-9]*"):
         continue
     if "ot-fleet-hold" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
-    elif "ot-run" in c:
+    elif CLIENT.search(c):
         out.update(client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
+    elif "ot-run" in c:
+        out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form
 dk = "none"
 try:
     ps = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=DOCKER_TIMEOUT)

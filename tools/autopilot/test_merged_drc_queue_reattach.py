@@ -59,6 +59,7 @@ def test_live_record_is_reattached_not_resubmitted(monkeypatch):
 
 def test_new_run_is_normal_priority_without_deadline(monkeypatch):
     hosts(monkeypatch, {Q.HUB: [""], Q.HOST: [""]})
+    monkeypatch.setattr(Q, "stage_hold", lambda name: None)
     monkeypatch.setattr(Q, "push", lambda *a: None)
     monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {})
     monkeypatch.setattr(Q, "exact_offer", lambda *a, **k: ([], {}))
