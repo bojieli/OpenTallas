@@ -6510,3 +6510,5 @@
 - 2026-12-15 19:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-15 19:07:11	lanes/NOPROG.tsv(58752->18873)	NOPROG-FIX-1115: NOPROG.tsv refresh	1277446	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
 - 2026-12-15 20:00 PST FLEET epyc8 disk 20:00 PST: 98% used, 207 GB free
 - 2026-12-15 20:00 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 20:10 PST FLEET epyc8 disk 20:10 PST: 98% used, 180 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 20:10 PST FLEET epyc14 scratch2 free 90 GB (< 600): T3 + the 851-tile cut live there; floor alarm
