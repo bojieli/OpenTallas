@@ -707,3 +707,79 @@ def test_deferred_abstract_passes_the_core_cuts(tmp_path, monkeypatch, cut_expor
     assert "abstract_exact.py form" in args and ("--cuts %s/abstract_exact_cuts.json" % k in args) == cut_export_ok
     assert ("cut export failed" in r.stdout) != cut_export_ok
     assert (k / "abstract_exact_cuts.json").is_file() == cut_export_ok        # kept beside the receipt
+
+
+# ---------------------------------------------------------------- PR #18 round 4 (12-16): run-time file choice anywhere
+CHAIN = "export PRE_DETAIL_PLACE_TCL = /work/chain.tcl\n"
+
+
+@pytest.mark.parametrize("name, cfg, files", [
+    ("B2 glob mixed with a literal in a foreach list", CHAIN,
+     {"chain.tcl": "foreach f [concat /work/face.tcl [glob /work/fixes/*.tcl]] {\n  source $f\n}\n", "face.tcl": "puts x\n"}),
+    ("B3 glob mixed with env in a foreach list", CHAIN,
+     {"chain.tcl": "foreach f [concat $::env(OT_X) [glob /work/fixes/*.tcl]] {\n  source $f\n}\n"}),
+    ("B4 a literal variable reassigned from a glob", CHAIN,
+     {"chain.tcl": "set f /work/face.tcl\nsource $f\nset f [lindex [glob /work/fixes/*.tcl] 0]\nsource $f\n", "face.tcl": "puts x\n"}),
+    ("C2 config.mk $(wildcard) in a hook variable", "export PRE_DETAIL_PLACE_TCL = $(wildcard /work/fixes/*.tcl)\n", {}),
+    ("D1 python runs openroad on a globbed file", CHAIN,
+     {"chain.tcl": "exec python3 /work/gen.py\n",
+      "gen.py": "import glob, subprocess\nfor f in glob.glob('/work/fixes/*'):\n    subprocess.call(['openroad', '-exit', f])\n"}),
+    ("D2 a shell loop runs openroad on fixes/*", CHAIN,
+     {"chain.tcl": "exec bash /work/go.sh\n", "go.sh": "for f in /work/fixes/*.tcl; do openroad -exit $f; done\n"}),
+])
+def test_a_run_time_file_choice_anywhere_reaches_everything(tmp_path, name, cfg, files):
+    """round 4: the six false negatives -- a guarded fix the flow really runs, chosen at run time, must refuse"""
+    k = _chained_kit(tmp_path, "k", cfg, dict(files, **{"fixes/ra.tcl": FIX}))
+    assert [g.split(":")[0] for g in F.foreign_guards(k)] == ["fixes/ra.tcl"], name
+
+
+def test_a_line_added_to_a_shipped_copy_gets_no_exemption(tmp_path):
+    """round 4 F1 / F2: only lines the shipped text carries word for word are shipped mechanisms"""
+    ship = (Path(__file__).resolve().parents[1] / "die_plan" / "face_flops_release.tcl").read_text()
+    live = "export PRE_DETAIL_PLACE_TCL = /work/face_flops_release.tcl\n"
+    for added in ("\nset fl [glob /work/fixes/*.tcl]\nforeach f $fl {\n  source $f\n}\n",      # F2
+                  "\nsource $::fx\n"):                                                          # F1
+        k = _chained_kit(tmp_path, "k%d" % len(added), live, {"face_flops_release.tcl": ship + added, "fixes/ra.tcl": FIX})
+        assert [g.split(":")[0] for g in F.foreign_guards(k)] == ["fixes/ra.tcl"]
+    k = _chained_kit(tmp_path, "pristine", live, {"face_flops_release.tcl": ship, "fixes/ra.tcl": FIX})
+    assert F.foreign_guards(k) == []                                       # the pristine copy reaches no fix
+
+
+@pytest.mark.parametrize("path, line, dynamic", [
+    ("a.tcl", "set n [expr {$x*2}]", False),                                # arithmetic, not a path pattern
+    ("a.py", 'log("openroad exited with %d" % rc)', False),                 # a message, not a spawn
+    ("a.py", "subprocess.run(['openroad', '-exit', str(K / 'flow.tcl')])", False),   # literal file argument
+    ("a.sh", "echo \"openroad $f\"", False),                                # quoted text
+    ("a.tcl", "set fh [open $p]; eval [read $fh]", True),
+])
+def test_dynamic_line_is_specific(path, line, dynamic):
+    assert F.dynamic_line(Path(path), line) == dynamic
+
+
+@pytest.mark.parametrize("path, line, dynamic", [
+    # real shipped data globs from the hub's 130 kits: they select logs / libraries / databases, never code
+    ("failfast_rules.py", 'for p in sorted(glob.glob(os.path.join(lg, "5_2_route*.log")), key=os.path.getmtime)[-1:]:', False),
+    ("corners.tcl", "foreach f [lsort [glob $L/asap7sc7p5t_*_RVT_${C}_nldm_*.lib*]] { read_liberty $f }", False),
+    ("kwrs.tcl", "if {[llength [glob -nocomplain $::env(RESULTS_DIR)/*.odb]]} { puts x }", False),
+    ("run_kit.sh", 'RG_O=$(ls -tr "$K"/run/results/asap7/*/base/1_*.v 2>/dev/null | head -1)', False),
+    ("lec_async.sh", 'python3 - "$1" "${2:-all}" <<\'PYID\'', False),
+    ("istations.tcl", 'if {![string match "*${inst}/*" $nm]} continue', False),
+    ("corners.tcl", "if {[string match /OpenROAD-flow-scripts/* $f]} { continue }", False),   # a match pattern, no file list
+    ("chain.tcl", "foreach f [exec ls /work/fixes/*.tcl] { source $f }", True),
+    # what can select code is dynamic
+    ("gen.py", "for f in glob.glob('/work/fixes/*'):", True),
+    ("chain.tcl", "foreach f [glob /work/fixes/*.tcl] { source $f }", True),
+    ("chain.tcl", "set fl [glob $pattern]", True),                         # opaque: no pattern to judge by
+    ("config.mk", "export PRE_DETAIL_PLACE_TCL = $(wildcard /work/fixes/*.tcl)", True),
+    ("go.sh", "for f in /work/fixes/*.tcl; do openroad -exit $f; done", True),
+])
+def test_only_a_choice_that_can_select_code_is_dynamic(path, line, dynamic):
+    assert F.dynamic_line(Path(path), line) == dynamic
+
+
+def test_a_launcher_starting_a_host_tool_by_variable_is_not_dynamic():
+    """the runner's own `python3 -I "$S1F" apply "$K"` runs on the host, outside the flow; its path patterns still count"""
+    line = 'if [ -n "$S1" ] && [ -f "$S1F" ]; then python3 -I "$S1F" apply "$K" || true; fi'
+    assert F.dynamic_line(Path("run_kit.sh"), line, launcher=True) is False
+    assert F.dynamic_line(Path("go.sh"), line) is True
+    assert F.dynamic_line(Path("run_kit.sh"), "for f in /work/fixes/*.tcl; do x; done", launcher=True) is True

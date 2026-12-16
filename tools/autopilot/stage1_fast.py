@@ -262,7 +262,9 @@ def _named_in_config(kit):
 
 def _code_file(p, fn, rel, named):
     """is this a file the flow can execute: a code suffix, config.mk, a file config.mk names, or a #! script"""
-    if p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk" or rel in named:
+    if p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk":
+        return True
+    if rel in named and not p.suffix:                # a hook config.mk names without a suffix; never its .sv / .lef inputs
         return True
     if p.suffix:
         return False
@@ -310,17 +312,82 @@ ENV_TARGET = re.compile(r"\$(?:::)?env\(")          # `source $::env(X)`: X is a
 LITERAL_VARS = re.compile(r"(?:^|[;{\[]\s*)(?:set|foreach)\s+(\w+)\s+(.*)")
 
 
+# constructs that pick files at RUN time, anywhere in a reached file (round 4): a glob (Tcl / Python), make $(wildcard /
+# $(shell, a path pattern (/x/*.tcl), and `eval [read ...]`.  Any of them on a line the shipped text of that file does not
+# carry makes the file "may run anything" -- the reachability walk then reaches every file of the kit.
+DYNAMIC = re.compile(r"\bglob\b|\$\((?:wildcard|shell)\b|\beval\s+\[read\b")          # used on assignments too
+GLOB_WORD = re.compile(r"\bglob\b")
+MAKE_DYN = re.compile(r"\$\((?:wildcard|shell)\b")
+EVAL_READ = re.compile(r"\beval\s+\[read\b")
+# a path pattern that selects CODE: *.tcl / *.sh / *.py, or a whole directory (`/work/fixes/*`).  Never a library or result
+# pattern (`asap7sc7p5t_*RVT_*.lib`, `base/1_*.v`), and never inside quoted text in Tcl / shell (`string match "*x/*"`)
+CODE_GLOB = re.compile(r"\*[\w.-]*\.(?:tcl|sh|bash|py)\b|/\*(?=[\s\"');]|$)")
+RUNS_TOOL = re.compile(r"\b(?:openroad|tclsh|python3?)\b")
+SH_TOOL_CMD = re.compile(r"(?:^|[;&|]\s*|\b(?:do|then|else)\s+)(?:openroad|tclsh|python3?)\b(?!\s+-(?:c\b|\s|$))")
+PY_SPAWN = re.compile(r"\b(?:subprocess\.\w+|os\.system|os\.exec\w*|Popen)\s*\(")
+TCL_EXEC = re.compile(r"\bexec\s+(?:openroad|tclsh|python3?)\b")
+
+
+CODE_EXT = {"tcl", "sh", "bash", "py"}
+PATTERN_SPLIT = re.compile(r"[\s\"')\[\];,]+")
+DYN_HINT = ("*", "glob", "$(", "eval", "openroad", "tclsh", "python")
+
+
+def selects_code(line):
+    """can a glob / wildcard on this line select a file that is RUN: a pattern ending in a code extension, a bare `*`
+    (a whole directory), or no `*` at all (an opaque pattern in a variable).  `*.lib*`, `*.log`, `*.odb` select data."""
+    patterns = [tok for tok in PATTERN_SPLIT.split(line) if "*" in tok]
+    if not patterns:
+        return True
+    for tok in patterns:
+        exts = re.findall(r"\.([A-Za-z]\w*)", tok[tok.index("*"):])     # what the pattern ends in (`*.lib*` -> lib)
+        if not exts or exts[-1].lower() in CODE_EXT:
+            return True
+    return False
+
+
+TCL_LISTS_FILES = re.compile(r"\bexec\b|\bls\b")     # a Tcl path pattern selects files only via glob (above) or exec ls
+
+
+def dynamic_line(path, line, launcher=False):
+    """does this code line choose what runs at run time: a glob, make $(wildcard / $(shell, a path pattern selecting code,
+    `eval [read ...]`, or openroad / tclsh / python started on an argument that is not a literal file name
+    (`openroad -exit $f`, `subprocess.call(['openroad', '-exit', f])`; `python3 -` / `-c` run inline code)"""
+    if not any(h in line for h in DYN_HINT):
+        return False
+    suffix = Path(path).suffix.lower()
+    bare = QUOTED.sub('""', line)
+    if suffix == ".py":
+        return (bool(GLOB_WORD.search(line)) and selects_code(line)) or (
+            bool(PY_SPAWN.search(line)) and bool(RUNS_TOOL.search(line)) and not LITERAL_NAME.search(line))
+    if suffix == ".mk" or Path(path).name == "config.mk":
+        return bool(MAKE_DYN.search(line) and selects_code(line)) or bool(CODE_GLOB.search(line))
+    if suffix in (".sh", ".bash"):
+        # a launcher starts tools on the HOST by variable (`python3 -I "$S1F" apply`): outside the flow, so only its
+        # path patterns count
+        return bool(CODE_GLOB.search(bare)) or (not launcher and bool(SH_TOOL_CMD.search(bare)) and not LITERAL_NAME.search(line))
+    if suffix in (".tcl", ""):
+        return ((bool(GLOB_WORD.search(bare)) and selects_code(line)) or bool(EVAL_READ.search(bare))
+                or (bool(CODE_GLOB.search(bare)) and bool(TCL_LISTS_FILES.search(bare)))      # not `string match /x/* $f`
+                or (bool(TCL_EXEC.search(bare)) and not LITERAL_NAME.search(line)))
+    return False
+
+
 def literal_vars(text):
     """Tcl variables a file sets (set / foreach) from an expression holding a literal file name: `set ioh [file join ...
     io_hold.tcl]`.  A `source $ioh` then targets that literal, which is already an edge of the reachability walk."""
-    out = set()
+    good, bad = set(), set()
     for ln in code_lines(text):
         for var, rest in LITERAL_VARS.findall(ln):
             # from a literal file name, or from a config.mk variable (`foreach hook $::env(OT_CORE_PRE_FLOORPLAN_TCL)`:
-            # its /work files are roots already)
-            if LITERAL_NAME.search(rest) or ENV_TARGET.search(rest.split(";", 1)[0]):
-                out.add(var)
-    return out
+            # its /work files are roots already) -- and EVERY assignment so: one glob / computed assignment anywhere
+            # (`set f [lindex [glob ...] 0]`, `foreach f [concat lit [glob ...]]`) leaves the variable unresolved
+            head = rest.split(";", 1)[0]
+            if (LITERAL_NAME.search(rest) or ENV_TARGET.search(head)) and not DYNAMIC.search(rest):
+                good.add(var)
+            else:
+                bad.add(var)
+    return good - bad
 
 
 def unresolved_source(path, line, resolved=frozenset()):
@@ -379,15 +446,18 @@ def reachable(kit, files, texts):
             except OSError:
                 continue
         path = files[rel] if rel in files else Path(rel)
-        copy, resolved = None, literal_vars(text) if "source" in text else set()
+        resolved = literal_vars(text) if "source" in text else set()
+        shipped = None
+        launcher = is_launcher(path, text)
         for ln in code_lines(text):
-            # a `source $var` whose variable the file sets from a literal name targets that literal (an edge below); in
-            # a COPY of a shipped file any `source $var` targets a shipped mechanism.  A glob-driven source anywhere, or
-            # another dynamic source in a file nothing shipped, may source anything
-            if unresolved_source(path, ln, resolved):
-                if copy is None:
-                    copy = is_shipped_copy(path.name, text)
-                if not copy or re.search(r"\bglob\b", ln):
+            # a `source $var` whose variable the file sets ONLY from literal names targets those literals (edges below).
+            # A dynamic source, or any run-time file choice (dynamic_line), may run anything -- unless the line is one
+            # the SHIPPED text of this file carries word for word (a shipped mechanism: a copy's own lines, never lines
+            # added to it)
+            if unresolved_source(path, ln, resolved) or dynamic_line(path, ln, launcher):
+                if shipped is None:
+                    shipped = set().union(*(lines for _, lines in _copies(path.name)))
+                if ln not in shipped:
                     return set(files), outside
             for m in re.findall(r"/work/([^\s'\"$()\]};]+)", ln):
                 todo += sorted(by_name.get(os.path.basename(os.path.normpath(m)), ()))
