@@ -167449,3 +167449,36 @@ t36_21), and they need a clock reroute.
 - 2026-12-15 20:20 PST FLEET epyc8 disk 20:20 PST: 98% used, 168 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - OPS-LANE 20:20 PST trend: epyc10 scratch2 270831 MB (floor 50 GB), epyc14 scratch2 89435 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-15 20:20 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+# DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
+## df
+- Start (03:58 UTC): 88 GB free. Fell to a low of 67 GB at about 04:07 (-3 GB/min, measured over 90 s).
+- After the COORD stop of the S81-COLMERGE-R2 epyc10 batch: 76-96 GB (other sessions were also deleting).
+- End (04:21 UTC): **316 GB free** (96% used). Target was 250 GB, so the KV-PV-REBUILD C5 arms can launch.
+## Top writers (files modified in the last 3.5 h: about 255 GB total)
+| lane dir | GB written, last 3.5 h | rate measured 04:05 | note |
+|---|---|---|---|
+| MERGED-DRC-2/mdrc10 | 134.9 | 0.5 GB/min | S81-COLMERGE-R2, about 18 merged-deck runs at 4-5 GB of mgd/ each; batch stopped by COORD |
+| KV-PV-STRAP (v2e, v3ne, v4e, v5ne) | 39.1 | flat | about 10 GB per kit; short_scan containers so_* |
+| KV-LANE/hubWo_route | 10.7 | 2 GB/min (one-shot) | see below |
+| S81-LEAF-OVF (t72, t5, t36) | 9.4 | <0.1 GB/min | |
+| S81-DSDV-REBUILD/mus.wide, S81-DSDV-XSTREET/mus.xw164 | 4.3, 3.8 | flat | |
+| S81-DSDV-CHANLARGE/arm_A | 1.4 | 0.56 GB/min burst | |
+No runaway loop. The fastest single writer was container **otc-1671962-23463**, an openroad fill-refill `write_db` to
+`/srv/opentallas-scratch2/claude/KV-LANE/hubWo_route/work/gen/kv3_hub_Wo/s2close/i0_setup/eco/ins/route/hei_routed.odb.1`
+(7.2 GB at 04:05 from a 3.85 GB input; whole job dir 56 GB). It is a one-shot write, not an iterating dump. Not stopped.
+## Deleted (ot-delete only, guards on; manifests in epyc10:~/.local/state/delete-manifests/2026-12-16/)
+1. **Merged-DRC terminal runs, 35.3 GB, 325 files.** Only the .gds/.odb under mgd/ (merged GDS, macros_only.gds, witness_parent.odb) of 11 idle runs whose record.json verdict is FAIL/ERROR:
+   - mdrc10/out/drc/s81__col_h9_r1__t1__cl49d7a23e__{pv0bdbc3f3,pv36da905c,pv58f6356d,pv6c1e320a,pv88891f20,pva2370bfd,pvac06e607}* (FAIL)
+   - s81__col_h9_r0_p2__t1__cl9f71e63d__{pv2744f675,pvabc9823e}* (FAIL), s81__col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97__d6a45e7b_retry (FAIL), s81__col_h9_r2__pve3ab90e7__f7a1bd49_base (ERROR)
+   - Kept: record.json, views, logs, net_ownership.json, net_witness.json and all json. The stopped non-terminal runs were NOT touched.
+   - The guard blocked these until the batch stop cleared mdrc10 from the fleet live list.
+2. **Stage-ODB intermediates, 144.4 GB, 352 files**, by stage_odb_cap rules: 5_3_fillcell after 5_route; 5_route and 6_1_fill after 6_final+6_final.v; 2_[1-4], 3_[1-5], 4_1_cts after their boundary ODB. Only files with nlink=1. Skipped: kits with .keep_stage_odbs, and paths under KV-AREA/hgiland/c5land/varF8, KV-PV-REBUILD, frozen or keep dirs. 6_final, 5_2_route and the boundary ODBs were never candidates. By lane:
+   kw43-wave-1109n/runs 58.7 (152 files) | CODEX-VISUAL-1212/r8 23.5 | AUTO-CLOSE/snap 21.6 | KV-DISPATCH/s14c 15.3 | FLEET-TRIAGE/shm-moved-1207 5.9 | KV-PC/mv 4.0 | S81-DSDV-PUSH/reseat_t5 3.8 | KV-SIGNOFF-LANE/sysc_regen2 2.6 | CODEX-S81-WALL-1212/t22 1.4 | KV-AREA-R59/deadwork_aad524cf_old 1.4 | KV-PV3E-F8/sibR59c 1.3 | CODEX-VISUAL-1212/r3 1.3 | smaller: S81-LANE/q6c, ONE-CLK, S81-DSDV-PUSH/splice_t3, PC-REBUILD/..r8422a4b86_rb1 (one 0.4 GB intermediate stage ODB, not 6_final and not one of the counted r87bd89c1f/r8c6505067 kits), QC-INT-R2-COLLX, HEAD-LEP0N, CODEX-AK, KV-ECTLK-EX, CODEX3-SPINE.
+   - The guard refused 172 more files (166 under live processes, 6 named by remote clients). 2 failed with EACCES (REP-KV/runs/hgcol_o{2,4}/…/2_4_floorplan_pdn.odb, docker-owned) and were left in place.
+   - Full list: epyc10:/tmp/disk_epyc10_stage_deleted.txt and /tmp/disk_epyc10_stage_del.log, /tmp/disk_epyc10_mdrc_del.log.
+## Not touched (protected or live)
+- PC-REBUILD rb1 kits (r87bd89c1f 67 GB, r8c6505067 47 GB): .ot-keep-until, counted DBs.
+- COL-CREDIT/cfg7 (181 GB): .ot-keep-until.
+- KV-OVF/hg view_A and view_B2 (69 GB each): written 03:56-03:59, live binds.
+- S81-STREET-STRUCT/c1x5_a1 (1.1 GB, no container): keep marker until +48 h. c1x7_a1 was already gone.
+- S81-DSDV-CHANLARGE arm_C/arm_D: not on epyc10 (only arm_A, live).
