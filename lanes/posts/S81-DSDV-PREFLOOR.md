@@ -1,4 +1,29 @@
 # S81-DSDV-PREFLOOR — lane post
+> ## LABEL ON EVERY ROUTING NUMBER IN THIS POST (added 2026-12-16 15:31 UTC)
+>
+> **EVERY GRT / CONGESTION FIGURE BELOW IS THE ROUTING OF A FAIL-GEOM PLACEMENT.**  Measured with
+> `tools/geom/auto_geom.py` -- the same check the autopilot runs as its gate BEFORE route -- read-only against each
+> unit's own `3_5_place_dp.odb`:
+>
+>     c1x_t4  AUTO-GEOM FAIL  fill=0.0468 (floor 0.15)  empty=0.6902 (ceiling 0.5)  r2r=1696.36 (limit 405)
+>                             r2r_count=19869 (limit 0)  partial_face=2  relay_collapse=4184  channel_h=FAIL
+>     c1x_t6  AUTO-GEOM FAIL  fill=0.0593  empty=0.6085  r2r=2038.28  r2r_count=17774  pin_reg_p90=38.34
+>                             pin_reg_max=358.31  partial_face=1  relay_collapse=4807  channel_h=FAIL
+>
+> For scale, the `ot_s81sl_leaf__t15` case that prompted this check was called a bad placement on r2r_count **347**.
+> These are 19,869 and 17,774, at 4.2x the register-to-register reach limit, with fill at a third of its floor.
+>
+> SO: the congestion analysis in this post is a SOUND MEASUREMENT OF A PLACEMENT THAT WOULD HAVE BEEN REFUSED BEFORE
+> ROUTE.  The funnel is real and correctly characterised; it is also a property of a 4.7%-fill placement with ~20k r2r
+> violations, so **a channel width, a macro move and a routing layer are all the wrong variable**.  The cause is that
+> these kits were hand-built by `dsdv_rebuild_kit.py` instead of through `kit_wave`, and therefore NEVER MET THE
+> AUTO-GEOM GATE -- which is exactly what the `ENV-PROVENANCE FAIL` line on every one of my launches was saying.
+> MY PRE-REGISTERED BAND (t4 H 10-12k at iteration 30) IS WITHDRAWN AS UNTESTABLE, NOT SCORED A MISS: a band on a
+> routability metric measured against a placement that fails its own gate is not a prediction about anything.
+> The decisive experiment is now Arm 2 run 1 -- a null-edit regeneration through the real kit_wave chain, which WILL
+> meet the gate.  Its FIRST reported output is the geom verdict, before any funnel signature, and a pass on geom will
+> not be reported as a pass on the funnel question.
+
 > ## CORRECTION TO THIS POST'S OWN TIMESTAMPS (verified 2026-12-16 15:05 UTC)
 >
 > **The entry headings below run AHEAD of the real clock, by up to 3 h 45 m in the later ones.  Do not correlate them

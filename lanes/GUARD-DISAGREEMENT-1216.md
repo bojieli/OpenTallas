@@ -258,3 +258,39 @@ yet".
 THE UNCOMFORTABLE PART: I wrote this while telling another lane that a watcher must distinguish its terminal states, and
 the bug is that mine could not distinguish ITS OWN SUCCESS from nothing at all.  Knowing the class does not exempt the
 tool you write next.
+
+## THE MOST SEDUCTIVE MEMBER OF THE CLASS: A REAL NUMBER THAT ANSWERS A DIFFERENT QUESTION (added 2026-12-16 15:31 UTC)
+
+Four instances from one day, put together because the pattern is more useful than any of them alone.  In each, a tool
+returned a CORRECT, CHECKABLE, NON-EMPTY value, and the value answered a question nobody had asked.  None of them is a
+bug.  Every one of them was about to be quoted as evidence.
+
+1. **A verified sha256 for the wrong plan** (issue #119).  Six kits' manifests record `plan` and `plan_sha256` for
+   plan_s81_trim_die.json -- verified, unchanged since 12-08, and SEALED FLEET-WIDE on the strength of that record.
+   It is the TAP source.  The geometry descends from plan_s81_formG2g_nonsvc_1203.json, which no manifest names.
+   A VERIFIED SHA ON THE WRONG FILE READS AS PROOF.
+2. **A version floor that would have read as a disk floor.**  Hunting the rt promotion stall, `kit_wave.json`'s
+   `min_rt` is `"6d2e187f0d65"`; the disk floor is `OT_RT_MIN_FREE_GB`.  Two different floors, one word.  I caught
+   it ONLY because the value was obviously a sha rather than a number -- had it been an integer I would have reported it
+   as the threshold, with a real setting quoted as evidence.
+3. **A bare `ls` answering truthfully about the home directory** (instance 11).  `ls $(find ...)` collapses to `ls`
+   when find matches nothing, returns a non-empty listing, and a waiter reported DONE_GRT citing `wl1-base.log` and
+   `wpf-gate` as evidence of a GRT log.
+4. **A utilisation figure that is not the fill measure** (12-16, the costliest).  Checking whether this lane's units
+   were in t15's under-fill class, the flow log says `Design area 601433 um^2 34% utilization` -- reassuring against
+   t15's fill of 0.019, and I was ONE STEP from reporting "not in the under-fill class".  auto_geom's actual fill for
+   that unit is **0.0468**, and the placement FAILS.  Utilisation and fill are different measures; the log's number was
+   true and irrelevant.
+
+WHAT MAKES THIS FAMILY DIFFERENT FROM INSTANCES 1-9: there is no disagreement to detect.  The producer is right, the
+consumer is right, the value is right, and the only wrong thing is the QUESTION the reader believes it answers.  No
+emptiness check, no truncation check, no sha verification and no cross-tool comparison catches it, because every one of
+those confirms the value rather than its referent.
+THE ONLY DEFENCES THAT WORK, all cheap:
+- Name the quantity's DEFINITION at the point of quotation, not its value alone ("fill, as auto_geom measures it"
+  rather than "34% utilisation").
+- When a number supports the story you are telling, check its definition BEFORE quoting it -- the convenient direction
+  is where this family hides.  A quantity that agrees with the expectation gets checked less than one that contradicts
+  it (S81-OVFSTOP-10's distillation, from a zero overflow on an 88.8%-empty die).
+- Prefer the tool that OWNS the question over the log that happens to print a nearby number.  Running auto_geom took
+  two minutes and overturned a conclusion I had built from a proxy.
