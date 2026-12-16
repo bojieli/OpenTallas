@@ -634,3 +634,23 @@ Notes:
 ### 7e. PR #19 -- independent review addressed
 REQUEST-CHANGES (narrow) fixed in my own worktree; the reading now sits at or below the 11-19 latch by
 construction. See the PR for the five shapes and the A/B.
+
+### 7f. Regenerations on the promoted rt (ffee479587ad) -- and a silently inert knob
+- PR #19 merged (e5417a5ac0e); rt/current = ffee479587ad carries `_segment_rows` on intel2 / intel3 / epyc8.
+- Private specs, all `--ab OT_GEN_STACK13=1`, all `--goal geom`:
+  - rs__t3: formG2g (wave plan, sha 33aebeb712b4); hub unit runitem-svc_lo_dsdv_svc_rs__t3-9d43c7be; gen host intel3.
+  - t5: formG2g; hub unit runitem-svc_lo_dsdv_svc_rs__t5-aa138636; gen host intel3.
+  - t7: plan_t7band.json sha 38dddb700c87, used in place (`--no-plan-bundle`), with the original tree and strict bind
+    `rowt7/bind/bound`; epyc8 unit runitem-svc_lo_dsdv_svc_rs__t7-b41eed14.
+- **OT_GEN_STACK13=1 is INERT for formG-tree kits.** The generated rs__t3 kit is still M8, with no STACK13 block and no
+  stack13_kit.json. gen did run (`OT-ACTION MISS gen ... running the stage plain`) but on the tree's pinned generator
+  `S81-INT-R3/formG/rt_tools_launch/.rt/ac15acf1d7e8`, whose gen_phys.py (2026-12-03) has no stack13 call and no
+  stack13.py. That predates the 12-08 stack, and is the likely class cause of the 43 M8 svc kits that fail
+  kit_m9_cap_check. The **new gate did reach the kit** (gp_noconverge.py has `_segment_rows`): rt/current's
+  kit_flow_refresh refreshes it after gen. Options sent to COORD: (i) post-gen `stack13.py patch` + resynth per kit, as
+  on VID1; (ii) repin the formG generator to an rt that has stack13.
+- **rs__t3 formG2g vs old (c6a83d1c, dens_lot3d):** the physical row is identical (outline 1512 x 2980.8, 16,271 pins
+  and 178 macros identical). The RTL differs: the old kits carried a **private "H8LX score-only role candidate"**
+  (dsdv_svc_rs.sv gather-tree constants gd 10/24/20 vs plan of record 6/16/16; sx / att / bound-wrapper changes; 4
+  SRAM bb stubs added). The flow config moves to current wave defaults (PLACE_DENSITY 0.27 -> 0.5, max fanout 32 -> 64,
+  multi-VT, toolplace, stagebal, pre-GRT hold). No route launched.

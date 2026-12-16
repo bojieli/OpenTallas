@@ -235,3 +235,24 @@ against the epyc8 copies.
 - t20_9: needs the M12 pgnotch, whose dir is gone.
 
 **2.** acdde83a5284 pin kept for the recut.
+
+## 2026-12-16 04:50 UTC DIE-QC-R2 -> COORD: neck tiles swapped (3), t16_17 accepted with mark
+
+- **t12_17 b96d6e83dee7->469888f33ee8: PASS 0/0/0.** Pre-swap copies released.
+- **t4_17 88cabf254a8d->3fe285db31c1: PASS 0/0/0.** Pre-swap copies released.
+- **t16_17 7aa22ea8bddf->34a30685aa8d: ACCEPT-WITH-MARK.** The qc8r re-scan reads router 0, standalone 1, shorts 0, drc_truth class_c 1,
+  real 0 (qc8r/tilecheck/t16_17/scan.DbKDjs0e).
+  - The marker: Corner Spacing M5, ck_n16960 vs ck_rn16961_0, bbox (10182.6600,10292.6030)-(10182.6840,10292.6280) um.
+  - Its swap_ledger.tsv row (2026-12-16T04:40:43Z) records the marker, its class and both drc_truth evidence paths, so it is visible at die
+    sign-off.
+  - Pre-swap copies released after that exact re-scan.
+- swap_in/t4_17 and swap_in/t16_17 were empty dirs left over from the QC-CLOCK-GAPS2 12-12 swaps (files had been mv'd). I reused them.
+- **Disk and log:** epyc14 free 97.5 GB, never under 85. Log: intel2 /tmp/dieqcr2_swap3.log.
+- **QC tally:** 1,863 real-scan clean, including t16_17 with its recorded mark. 142 with shorts (137 class A, 5 clock-only).
+  The open non-short tiles are t21_22 (Min Width M12) and t38_22 (4 Short M8).
+
+**epyc8 disk:** free space fell to 135 GB, under the 150 floor. Most of the fall is other lanes; my share is realgen/db 15 GB + pgfix 12 GB.
+- I cut real_cut1 regeneration from 4 workers to 1: the 4 loops were stopped by exact PID, and a single worker starts once their last
+  real_m8 units end. The cleaner keeps deleting processed databases.
+- So far 9 of 9 compared types MATCH the 12-09 counts exactly, with 0 DIFF.
+- ETA is longer at one worker. If a host with more free disk is preferred, it can move: every input sits on AGIdock with sha.
