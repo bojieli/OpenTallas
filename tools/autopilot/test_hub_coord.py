@@ -154,7 +154,7 @@ def test_missing_required_ledger_refuses(tmp_path, monkeypatch, gone):
     _fill(hub / "lanes", skip=(gone,))
     with pytest.raises(hub_coord.CoordError) as e:
         hub_coord.check_ledgers(hub)
-    assert gone in str(e.value) and "refusing to publish" in str(e.value)
+    assert gone in str(e.value) and str(e.value).startswith("NOT PUBLISHED -- ")
 
 
 def test_present_ledgers_with_no_record_report_rather_than_pass_silently(tmp_path, monkeypatch):
@@ -209,6 +209,111 @@ def test_missing_ledger_still_refuses_with_the_floor_disabled(tmp_path, monkeypa
     _fill(hub / "lanes", skip=("COUNT-DO-NOT-COUNT.tsv",))
     with pytest.raises(hub_coord.CoordError):
         hub_coord.check_ledgers(hub)
+
+
+# ------------------------------------------------- actionable refusals (COORD 12-16, decision 2)
+
+def _trigger(kind, tmp_path, monkeypatch):
+    """raise each refusal for real, at its own raise site -- never a hand-written message fixture"""
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    if kind == "absent-tree":
+        return lambda: hub_coord.resolve(None, default=str(tmp_path / "gone")), None
+    if kind == "no-lanes":
+        (tmp_path / hub_coord.HUB_NAME).mkdir()
+        return lambda: hub_coord.resolve(None, default=str(tmp_path / hub_coord.HUB_NAME)), None
+    if kind == "not-the-hub":
+        stale = _hub(tmp_path, "coord")
+        _fill(stale / "lanes")
+        return lambda: hub_coord.resolve(None, default=str(stale)), None
+    if kind == "missing-ledger":
+        hub = _hub(tmp_path)
+        _fill(hub / "lanes", skip=("COUNT-DO-NOT-COUNT.tsv",))
+        return lambda: hub_coord.check_ledgers(hub), "COUNT-DO-NOT-COUNT.tsv"
+    if kind == "collapsed-ledger":
+        hub = _hub(tmp_path)
+        _fill(hub / "lanes", rows=1047)
+        hub_coord.record_rows(hub)
+        (hub / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(28)))
+        return lambda: hub_coord.check_ledgers(hub), "COUNT-DO-NOT-COUNT.tsv"
+    raise AssertionError(kind)
+
+
+REFUSALS = ("absent-tree", "no-lanes", "not-the-hub", "missing-ledger", "collapsed-ledger")
+
+
+@pytest.mark.parametrize("kind", REFUSALS)
+def test_every_refusal_is_actionable(kind, tmp_path, monkeypatch):
+    """COORD 12-16: "a loud refusal nobody can act on becomes a loud refusal somebody suppresses".
+    Every refusal must say WHICH thing failed, WHERE it looked, WHAT it EXPECTED, WHY it matters and
+    the one-step FIX -- so the reader fixes it in one step instead of opening an investigation.
+    Parametrized over every raise site and triggered for real, so a new raise site that forgets a
+    field fails here rather than being discovered by whoever is on call."""
+    call, _ = _trigger(kind, tmp_path, monkeypatch)
+    with pytest.raises(hub_coord.CoordError) as e:
+        call()
+    msg = str(e.value)
+    assert msg.startswith("NOT PUBLISHED -- "), msg
+    for field in hub_coord.REFUSAL_FIELDS:
+        assert ("\n  %-8s: " % field) in msg, "refusal %r has no %s line:\n%s" % (kind, field, msg)
+        assert msg.split("\n  %-8s: " % field, 1)[1].splitlines()[0].strip(), \
+            "refusal %r has an EMPTY %s line:\n%s" % (kind, field, msg)
+
+
+@pytest.mark.parametrize("kind", REFUSALS)
+def test_every_refusal_names_an_absolute_path_and_the_hub(kind, tmp_path, monkeypatch):
+    """WHERE has to be a path the reader can cd to, and the hub has to be named so a wrong-tree run is
+    obvious from the message alone rather than from reading the source"""
+    call, _ = _trigger(kind, tmp_path, monkeypatch)
+    with pytest.raises(hub_coord.CoordError) as e:
+        call()
+    msg = str(e.value)
+    where = msg.split("\n  %-8s: " % "WHERE", 1)[1].splitlines()[0]
+    assert "/" in where and str(tmp_path) in where, "WHERE names no absolute path under the tree: %s" % where
+    assert hub_coord.HUB_COORD in msg, "the refusal never names the hub (%s):\n%s" % (hub_coord.HUB_COORD, msg)
+
+
+@pytest.mark.parametrize("kind", ("missing-ledger", "collapsed-ledger"))
+def test_ledger_refusals_name_the_offending_ledger_in_which_and_expected(kind, tmp_path, monkeypatch):
+    """naming "a ledger" is not actionable; naming COUNT-DO-NOT-COUNT.tsv and its full path is"""
+    call, ledger = _trigger(kind, tmp_path, monkeypatch)
+    with pytest.raises(hub_coord.CoordError) as e:
+        call()
+    msg = str(e.value)
+    which = msg.split("\n  %-8s: " % "WHICH", 1)[1].splitlines()[0]
+    expected = msg.split("\n  %-8s: " % "EXPECTED", 1)[1].splitlines()[0]
+    assert ledger in which, "WHICH does not name the ledger: %s" % which
+    assert ledger in expected, "EXPECTED does not name the ledger: %s" % expected
+    assert str(tmp_path) in msg.split("\n  %-8s: " % "WHERE", 1)[1].splitlines()[0]
+
+
+@pytest.mark.parametrize("kind", REFUSALS)
+def test_expected_and_fix_give_the_reader_somewhere_to_go(kind, tmp_path, monkeypatch):
+    """A refusal whose EXPECTED names the very path it just rejected reads as a contradiction --
+    "expected a tree named 'hub-coord', i.e. <the thing that is not hub-coord>" -- and sends the
+    reader in a circle.  EXPECTED must name either the hub or a concrete file, and FIX must always
+    name the hub: the hub is a FACT, not a test seam, so it is spelled from the constant rather than
+    from the overridable `default`.  (A FIX that says "compare the rejected tree AGAINST the hub" is
+    correct and wanted; this is not a ban on mentioning the rejected tree.)"""
+    call, _ = _trigger(kind, tmp_path, monkeypatch)
+    with pytest.raises(hub_coord.CoordError) as e:
+        call()
+    msg = str(e.value)
+    expected = msg.split("\n  %-8s: " % "EXPECTED", 1)[1].splitlines()[0]
+    fix = msg.split("\n  %-8s: " % "FIX", 1)[1].splitlines()[0]
+    assert hub_coord.HUB_COORD in expected or ".tsv" in expected or ".json" in expected, \
+        "EXPECTED points at no hub and no concrete file, so there is nowhere to go: %s" % expected
+    assert hub_coord.HUB_COORD in fix, "FIX does not name the hub: %s" % fix
+
+
+def test_collapse_refusal_states_both_numbers_and_the_threshold(tmp_path, monkeypatch):
+    """the measured case must be readable off the message: 28 found, 1047 recorded, 523 required"""
+    call, _ = _trigger("collapsed-ledger", tmp_path, monkeypatch)
+    with pytest.raises(hub_coord.CoordError) as e:
+        call()
+    msg = str(e.value)
+    assert "28 rows now" in msg and "1047 recorded" in msg
+    assert ">= 523 rows" in msg and "50% of the 1047" in msg
 
 
 # ---------------------------------------------------------------- stray copy

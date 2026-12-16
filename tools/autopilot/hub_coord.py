@@ -71,6 +71,18 @@ class CoordError(RuntimeError):
     """the run must stop: no number is produced"""
 
 
+# COORD 12-16: "a loud refusal nobody can act on becomes a loud refusal somebody suppresses".  Every
+# refusal names WHICH thing failed, WHERE it looked, WHAT it expected and the one-step FIX, so the
+# reader can act rather than open an investigation.  One formatter, so no raise site can drift.
+REFUSAL_FIELDS = ("WHICH", "WHERE", "EXPECTED", "WHY", "FIX")
+
+
+def _refusal(headline, which, where, expected, why, fix):
+    body = "".join("  %-8s: %s\n" % (k, v) for k, v in
+                   zip(REFUSAL_FIELDS, (which, where, expected, why, fix)))
+    return CoordError("NOT PUBLISHED -- %s\n%s" % (headline, body.rstrip("\n")))
+
+
 def resolve(flag=None, env=COORD_ENV, default=HUB_COORD):
     """-> Path of the coord tree to read ledgers from and write outputs to.
 
@@ -82,21 +94,37 @@ def resolve(flag=None, env=COORD_ENV, default=HUB_COORD):
     than quietly obeyed.
     """
     asked = flag or os.environ.get(env) or ""
+    source = "--coord" if flag else ("$" + env) if asked else "the built-in hub default"
+    hatch = "pass --coord <tree> or set %s=<tree> to use another tree deliberately" % env
     path = Path(asked or default)
     try:
         real = path.resolve(strict=True)
     except OSError:
-        raise CoordError(
-            "coord tree %s does not exist (asked for by %s)" % (path, "--coord" if flag else env if asked else "the built-in hub default")
-            + ("" if asked else "; %s is the live hub and exists only on intel2 -- pass --coord or set %s to run anywhere else" % (default, env)))
+        raise _refusal(
+            "the coord tree does not exist",
+            "the coord tree itself, asked for by %s" % source,
+            "%s (hub: %s)" % (path, HUB_COORD),
+            "%s to exist and hold a lanes/ directory (the hub tree is %s)" % (path, HUB_COORD),
+            "every count ledger and every published output lives under <coord>/lanes",
+            "%s is the live hub and exists only on intel2; %s" % (HUB_COORD, hatch))
     if not (real / "lanes").is_dir():
-        raise CoordError("coord tree %s has no lanes/ directory: refusing to publish from it" % real)
+        raise _refusal(
+            "the coord tree has no lanes/ directory",
+            "%s/lanes, asked for by %s" % (real, source),
+            "%s (from %s; hub: %s)" % (real, path, HUB_COORD),
+            "%s/lanes to be a directory (the hub tree is %s)" % (real, HUB_COORD),
+            "every count ledger and every published output lives under <coord>/lanes",
+            "%s is the live hub and exists only on intel2; %s" % (HUB_COORD, hatch))
     if not asked and real.name != HUB_NAME:
-        raise CoordError(
-            "coord tree %s resolved to %s, which is not the hub (%s): refusing to publish. "
+        raise _refusal(
+            "the default-resolved coord tree is not the hub",
+            "the coord tree itself (no %s given, no --coord passed)" % env,
+            "%s, which resolved to %s (hub: %s)" % (path, real, HUB_COORD),
+            "a tree named %r, i.e. %s" % (HUB_NAME, HUB_COORD),
             "~/coord is a symlink to the hub on intel2 but a stale real directory on the hub/rtx-pro "
-            "box and absent on the epycs, so a default-resolved run off intel2 reads the wrong "
-            "ledgers. Pass --coord or set %s to use another tree deliberately." % (path, real, default, env))
+            "box (28-row hold list against 1047 live) and absent on the epycs, and resolve() cannot "
+            "tell a stale real directory from the hub",
+            "run the count on intel2, where %s exists; or %s" % (HUB_COORD, hatch))
     return real
 
 
@@ -144,10 +172,16 @@ def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, toler
         else:
             counts[name] = n
     if missing:
-        raise CoordError(
-            "required count ledgers missing from %s: %s -- refusing to publish. A missing hold or "
-            "exclude list is not an empty one; it would publish a larger, cleaner count than the "
-            "truth." % (lane, ", ".join(missing)))
+        raise _refusal(
+            "%d required count ledger(s) missing" % len(missing),
+            ", ".join(missing),
+            "%s (hub lanes: %s/lanes)" % (lane, HUB_COORD),
+            "these files to exist: " + ", ".join(str(lane / n) for n in missing),
+            "a missing hold or exclude list is not an empty one -- it publishes a larger, cleaner "
+            "count than the truth, and the number is indistinguishable from a good one",
+            "if %s is not the hub tree, drop --coord / unset %s so the run resolves %s; if it IS the "
+            "hub tree, restore the file(s) from the coord git history before republishing"
+            % (lane.parent, COORD_ENV, HUB_COORD))
     if os.environ.get(FLOOR_ENV) == "0":
         return ["count ledger shrink floor disabled by %s=0 (deliberate dry run)" % FLOOR_ENV]
     try:
@@ -156,13 +190,19 @@ def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, toler
         return ["count ledger row floor: no record in %s yet, nothing to compare; %s will be written "
                 "after this publish (%s)" % (lane / floor_file, floor_file,
                                              ", ".join("%s %d" % kv for kv in sorted(counts.items())))]
-    collapsed = ["%s %d rows now, %d recorded" % (n, counts[n], known[n])
-                 for n in sorted(counts) if isinstance(known.get(n), int) and counts[n] < known[n] * (1.0 - tolerance)]
+    floor = {n: int(known[n] * (1.0 - tolerance)) for n in counts if isinstance(known.get(n), int)}
+    collapsed = [n for n in sorted(floor) if counts[n] < floor[n]]
     if collapsed:
-        raise CoordError(
-            "required count ledgers collapsed in %s: %s -- refusing to publish. Either this is not "
-            "the hub tree, or a live ledger was truncated; neither may produce a number. Check the "
-            "tree, then update %s deliberately if the drop is real." % (lane, "; ".join(collapsed), floor_file))
+        raise _refusal(
+            "%d required count ledger(s) collapsed" % len(collapsed),
+            ", ".join("%s (%d rows now, %d recorded)" % (n, counts[n], known[n]) for n in collapsed),
+            ", ".join(str(lane / n) for n in collapsed) + " (hub lanes: %s/lanes)" % HUB_COORD,
+            ", ".join("%s >= %d rows (%d%% of the %d recorded in %s)"
+                      % (n, floor[n], int(100 * (1.0 - tolerance)), known[n], floor_file) for n in collapsed),
+            "either this is not the hub tree, or a live ledger was truncated; neither may produce a "
+            "number, because a count published from a short hold list looks exactly like a good one",
+            "compare %s against %s/lanes; if the drop is real, update %s deliberately, or set %s=0 "
+            "for one dry run" % (lane, HUB_COORD, lane / floor_file, FLOOR_ENV))
     return []
 
 
