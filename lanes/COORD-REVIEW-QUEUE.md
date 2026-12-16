@@ -183105,3 +183105,5 @@ one.
 - 2026-12-16 10:10 PST FLEET epyc8 disk 10:10 PST: 99% used, 136 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - OPS-LANE 10:11 PST trend: epyc10 scratch2 58557 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
 - 2026-12-16 10:10 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
+- OPS-LANE 10:12 PST trend: intel3 scratch2 645518 MB.
+- 2026-12-16 10:12 PST DONE 10:12 hourly: 641 any / 506 current (+0 / +0 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
