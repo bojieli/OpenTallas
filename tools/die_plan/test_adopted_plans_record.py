@@ -104,6 +104,19 @@ def test_summary_counts_are_the_size_of_what_was_examined():
     assert s["record_errors"] == {}
 
 
+def test_an_all_lost_file_is_vacuous_and_must_not_pass():
+    """Every entry lost => live == 0, so `n_verifiable_somewhere == live` is satisfied by 0 == 0 and the gate would
+    report success having examined nothing. That is the shape this gate exists to reject, so it is asserted against
+    separately: a file in this state means no die has a plan of record left, which is a fleet problem, not a pass."""
+    lost = {d: dict(path=f"/srv/gone/{d}.json", hosts=[], lost=True, sha256_prefix="c9ac33ae")
+            for d in ("s81", "qwen_compute", "qwen_kvsys", "s81_head", "hbm")}
+    s = AP.summarise(lost, host_names={"epyc8"}, exists={d: False for d in lost})
+    assert s["record_errors"] == {}, "each entry is individually well-formed; the file as a whole is what is wrong"
+    assert s["n_entries"] - s["n_lost"] == 0 and s["n_verifiable_somewhere"] == 0
+    assert s["n_verifiable_somewhere"] == s["n_entries"] - s["n_lost"], "the old pair of assertions is satisfied"
+    assert not s["n_verifiable_somewhere"] >= 1, "and the added assertion is what catches it"
+
+
 def _write_plan(p, obj):
     data = json.dumps(obj).encode()
     if str(p).endswith(".gz"):

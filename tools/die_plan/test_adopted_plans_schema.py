@@ -53,7 +53,7 @@ def test_record_form(die):
     assert AP.check_record(die, PLANS[die]) == []
 
 
-def test_gate_is_not_vacuous():
+def test_gate_is_not_vacuous(request):
     """COORD-RULE-VACUOUS-CHECK-1216: report the size examined, and fail when nothing could ever be examined."""
     s = AP.summarise(PLANS)
     assert s["n_entries"] == len(PLANS)
@@ -64,8 +64,21 @@ def test_gate_is_not_vacuous():
     assert s["n_verifiable_somewhere"] == live, (
         f"{live - s['n_verifiable_somewhere']} of {live} live entries name no host, so no host can ever verify them "
         f"and they skip everywhere -- exactly how all four pointers went stale")
-    print(f"adopted_plans: {s['n_entries']} entries ({s['n_lost']} lost), {s['n_here']} readable on this host, "
-          f"{s['n_skipped']} on other hosts, {s['n_verifiable_somewhere']} verifiable somewhere")
+    # The two assertions above are both satisfied by an all-lost file: live would be 0, 0 == 0 passes, and the gate
+    # would report success having examined nothing -- the very shape it exists to reject. Require a live entry.
+    assert s["n_verifiable_somewhere"] >= 1, (
+        f"all {s['n_entries']} entries are marked lost, so there is no plan of record left for any host to verify and "
+        f"this gate would pass having examined nothing; a die whose plan is lost needs its plan of record re-established")
+    line = (f"adopted_plans: {s['n_entries']} entries ({s['n_lost']} lost), {s['n_here']} readable on this host, "
+            f"{s['n_skipped']} on other hosts, {s['n_verifiable_somewhere']} verifiable somewhere")
+    # Report the size on a PASSING run too. A bare print is captured and swallowed on green, which is the same defect
+    # as the sibling tool that "printed no count": the number exists but nobody sees it. The terminal reporter writes
+    # outside capture, so the count is on screen without -s; print stays as the fallback under another runner.
+    reporter = request.config.pluginmanager.getplugin("terminalreporter")
+    if reporter is not None:
+        reporter.write_line(line)
+    else:
+        print(line)
 
 
 @pytest.mark.parametrize("die", sorted(PLANS))
