@@ -298,27 +298,32 @@ def test_the_wrapper_sources_a_staged_routecut_and_leaves_a_kit_without_one_alon
     assert p.returncode == 0 and "OT_ROUTECUT" not in (s / "cts.tcl").read_text()
 
 
-def test_the_forward_does_not_disturb_the_stage1_retrofit():
+ANCHOR_PAIR = "-e HUID=$(id -u) -e HGID=$(id -g)"       # the -e pair stage1_resume.py's CORE_EDITS[1] anchors on
+
+
+def test_the_forward_never_splits_the_stage1_anchor_pair():
     """stage1_resume.py retrofits a pre-12-06 runner by exact-string edits, two of which anchor on the -e list
-    (EDITS[1] on the gen_phys form, CORE_EDITS[1] on `-e HUID=... -e HGID=... -w ... "$IMAGE"`).  Inserting inside
-    either pair would silently break the retrofit, which is why the forward goes BEFORE -e HUID everywhere.
+    (EDITS[1] on the gen_phys form, CORE_EDITS[1] on `-e HUID=... -e HGID=... -w ... "$IMAGE"`).  Wedging the forward
+    between -e HUID and -e HGID would silently break that retrofit, which is why it goes BEFORE the pair everywhere.
 
-    What is asserted is invariance, not an anchor count and not an empty fatal list.  Measured on this tree: already
-    retrofitted runners (gen_phys.RUN_KIT, run_kit_kv.sh) are returned untouched by stage1_runner's `if "OT_S1" in
-    text:` early-out and report no fatal edits, while the S81-legacy / QC / HBM runners already report fatal edits on
-    main -- they are not the template CORE_EDITS targets.  So the only honest contract is that this change moves
-    nothing either way."""
-    sys.path.insert(0, str(REPO / "tools/autopilot"))
-    import stage1_resume as R  # noqa: PLC0415
+    This asserts contiguity, NOT an invariance of stage1_runner's fatal list, because the invariance form was measured
+    INERT -- it passes on the very misplacement it was meant to catch:
 
+        gen_phys.RUN_KIT   OT_S1=True  fatal_correct=0  fatal_WEDGED=0   detects misplacement: False
+        legacy modern      OT_S1=False fatal_correct=6  fatal_WEDGED=6   detects misplacement: False
+
+    0 either way for the OT_S1 runners because `if "OT_S1" in text:` returns them untouched, and 6 either way for the
+    S81-legacy / QC / HBM runners because CORE_EDITS[1] already misses them for unrelated reasons.  The early-out that
+    makes retrofitted runners SAFE is the same thing that makes that check BLIND, so the contract has to name the
+    property the placement rule actually protects.  An empty-fatal-list form would be worse still: it fails on main."""
     runners = {k: v for k, v in _tree((".py", ".sh"), (WRAP_LINE,)).items() if k not in EXEMPT}
     assert len(runners) >= 4, "no live kit runner discovered: this check proves nothing"
     for rel, text in sorted(runners.items()):
         if FORWARD not in text:                       # forwarded by a sibling run_kit*.sh, checked under its own path
             continue
-        bare = text.replace(FORWARD + " ", "")
-        assert FORWARD not in bare, rel               # the removal must really undo the insertion
-        assert R.stage1_runner(text)[2] == R.stage1_runner(bare)[2], rel
+        assert "-e HUID=$(id -u) " + FORWARD not in text, (
+            "%s wedges the forward between -e HUID and -e HGID, splitting the CORE_EDITS anchor" % rel)
+        assert ANCHOR_PAIR in text, "%s no longer carries the -e HUID/-e HGID pair unbroken" % rel
 
 
 def test_stage_grt183_is_what_puts_the_gate_in_a_kit(tmp_path):
