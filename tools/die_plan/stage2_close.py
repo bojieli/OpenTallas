@@ -100,26 +100,66 @@ def signoff_error(so_log, so):
     return ""
 
 
+def _d(v):
+    return v if isinstance(v, dict) else {}
+
+
+def load_record(so):
+    """-> (record dict | None, gap).  gap '' = a readable object record, or no sign-off of its own at all (the unit tests).  Otherwise the
+    reason the record cannot be trusted: truncated / not JSON, not an object, the path cannot be read (permission, a directory, a dangling
+    link), or timing tables / a sign-off log with no record beside them (#57: such a record never reaches PASS)."""
+    so = Path(so)
+    sj = so / "signoff.json"
+    try:
+        j = json.loads(sj.read_text())
+    except ValueError:
+        return None, "signoff.json unreadable (truncated or not JSON)"
+    except OSError as e:
+        try:
+            present = os.path.lexists(sj)               # a dangling link is present but unreadable
+            tables = any((so / x).is_file() for x in ("tt/ep_tt.tsv", "ff/ep_ff.tsv", "tt/sta.log", "ff/sta.log"))
+        except OSError:                                 # the directory itself cannot be searched (root-owned container output)
+            return None, "signoff.json unreadable (%s)" % type(e).__name__
+        if present:
+            return None, "signoff.json unreadable (%s)" % ("a directory" if sj.is_dir() else type(e).__name__)
+        if tables:
+            return None, "no signoff.json beside the timing tables (the record was never written)"
+        return None, ""
+    if not isinstance(j, dict):
+        return None, "signoff.json is not a record (%s)" % type(j).__name__
+    return j, ""
+
+
 def short_fail(so):
     """the number of shorts when the sign-off's own short scan FAILed (0 = pass or no scan): timing alone never closes such a database"""
-    try:
-        j = json.loads((Path(so) / "signoff.json").read_text())
-    except (OSError, ValueError):
+    j, _gap = load_record(so)
+    if j is None:
+        return 0                                    # an untrusted record is a measurement gap (measurement_gap), which blocks PASS / KEEP
+    s = _d(_d(j.get("checks")).get("short_scan") or j.get("short_scan"))
+    if s.get("verdict") != "FAIL":
         return 0
-    s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
-    return int(s.get("shorts") or 1) if s.get("verdict") == "FAIL" else 0
+    try:
+        return int(s.get("shorts") or 1)
+    except (TypeError, ValueError):
+        return 1
 
 
 def measurement_gap(so, internal_ends=None):
-    """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census."""
-    try:
-        j = json.loads((Path(so) / "signoff.json").read_text())
-    except (OSError, ValueError):
-        return ""                                   # no record of its own (the unit tests): nothing to judge
-    s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
+    """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census.
+    R73 follow-up (12-16): a sign-off that exits normally but leaves an unreadable, truncated or non-object signoff.json, or timing tables
+    with no record beside them, is NOT measured: its clean tables must never reach PASS (before, both read as '' and could close)."""
+    j, gap = load_record(so)
+    if j is None:
+        return gap                                  # '' only when there is no sign-off of its own at all (the unit tests)
+    for k in ("checks", "internal_hold"):
+        if j.get(k) is not None and not isinstance(j[k], dict):
+            return "signoff.json %s is not an object" % k
+    s = _d(j.get("checks")).get("short_scan") or j.get("short_scan") or {}
+    if not isinstance(s, dict):
+        return "signoff.json short_scan is not an object"
     if s and s.get("verdict") not in ("PASS", "FAIL"):
         return "short scan %s" % (s.get("verdict") or "NOT RUN")
-    h = j.get("internal_hold") or {}
+    h = _d(j.get("internal_hold"))
     if h.get("complete") is False:
         return "internal FF hold census incomplete (%s)" % str(h.get("reason") or "")[:80]
     n = h.get("violators")
@@ -575,10 +615,8 @@ def wide_hold_table(so, d, guard):
 
 
 def verdict_of(so):
-    try:
-        return json.loads((Path(so) / "signoff.json").read_text()).get("verdict")
-    except (OSError, ValueError):
-        return None
+    j, _gap = load_record(so)
+    return j.get("verdict") if j is not None else None
 
 
 KILL_RC = (137, 143, -9, -15)   # SIGKILL / SIGTERM (shell 128+n, or subprocess -n): memory or docker kill, not a design result
@@ -606,10 +644,12 @@ def killed_signoff(so, rc=None):
         if not log.is_file() or signoff_error(log, so):
             return ""
         return "sign-off %s (rc %s, killed)" % ("wrote no signoff.json" if isinstance(e, OSError) else "left an unreadable signoff.json", rc)
-    for name, c in sorted((j.get("checks") or {}).items()):
+    if not isinstance(j, dict):                     # an object-less record is a measurement gap (measurement_gap), not a kill
+        return ""
+    for name, c in sorted(_d(j.get("checks")).items()):
         if isinstance(c, dict) and c.get("verdict") == "NOT RUN" and _KILL_RE.search(str(c.get("reason") or "")):
             return "%s NOT RUN (%s)" % (name, str(c.get("reason"))[:120])
-    for r in j.get("reasons") or []:
+    for r in (j.get("reasons") if isinstance(j.get("reasons"), list) else []):
         if "NOT RUN" in str(r) and _KILL_RE.search(str(r)):
             return str(r)[:160]
     return ""
@@ -891,13 +931,12 @@ def matching_signoff(kit, routed, given=None):
     cands = [Path(given)] if given else sorted((p.parent for p in Path(kit).glob("signoff*/signoff.json")), key=lambda p: -p.stat().st_mtime)
     sha = None
     for so in cands:
-        try:
-            rec = json.loads((so / "signoff.json").read_text())
-        except (OSError, ValueError):
+        rec, _gap = load_record(so)
+        if rec is None:
             continue
         if not ((so / "tt" / "ep_tt.tsv").is_file() and (so / "ff" / "ep_ff.tsv").is_file()):
             continue
-        want = (rec.get("inputs") or {}).get("odb_sha256")
+        want = _d(rec.get("inputs")).get("odb_sha256")
         if not want:
             continue
         sha = sha or odb_sha256(routed)
@@ -1027,7 +1066,9 @@ def run(a):
                 wait_for_memory(64)
             sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
                env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
-            if read_signoff(so)[1] or signoff_error(out / "so0.log", so):
+            if signoff_error(out / "so0.log", so):
+                break
+            if read_signoff(so)[1] and not load_record(so)[1]:  # #57 review: tables AND a trusted record; a record lost to a kill is run again
                 break
     ff, tt = read_signoff(so)
     if not tt and not (kit / "constraint.sdc").is_file() and not (base / "6_final.sdc").is_file():
@@ -1183,6 +1224,8 @@ def run(a):
         if step == "pads" and can_affinity(kit, base, a.name):
             tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
             st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
+        if keep and load_record(so2)[1]:                            # #57 review: the step's record itself is untrusted: never kept
+            keep, why = False, "the step's record is not readable: %s" % load_record(so2)[1]
         if keep and measurement_gap(so2) and not measurement_gap(so):
             keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
         if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
