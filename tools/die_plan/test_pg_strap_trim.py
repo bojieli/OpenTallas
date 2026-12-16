@@ -1,12 +1,15 @@
 """KV-STRUCT-TOOLS 12-13: pg_strap_trim planning, Tcl rendering and the hard gates.  The OpenROAD integration test builds a
 small database whose VSS M5 straps start at y 66.684 um with a VIA56 under the start (the real pv geometry), runs the
 generated trim.tcl and stats.tcl, and gates the result; it is skipped only when no `openroad` binary is on PATH."""
+import copy
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -76,9 +79,10 @@ class Sites(unittest.TestCase):
 class Plan(unittest.TestCase):
     def test_plan_writes_kit_and_refuses_overwrite(self):
         d = Path(tempfile.mkdtemp()) / "u"
-        names = T.plan(d, T.sites_from_scan(SCAN), "post")
+        names = T.plan(d, T.sites_from_scan(SCAN), "post", engine="tcl")
         self.assertEqual(names, ["drc.tcl", "plan.json", "run.sh", "sites.txt", "stats.tcl", "trim.tcl"])
         self.assertIn("472836 66684 472860 66719", (d / "sites.txt").read_text())
+        self.assertIn("-exit /work/stats.tcl", (d / "run.sh").read_text())
         tcl = (d / "trim.tcl").read_text()
         self.assertIn("read_db /in/6_final.odb", tcl)
         self.assertIn("$sy1+51", tcl)
@@ -165,12 +169,283 @@ class Gate(unittest.TestCase):
         self.assertIn("pre_route_trim_changed_nothing", T.gate_dir(d, "pre")["reasons"])
 
 
+# ------------------------------------------------------------------ python engine on a synthetic in-memory database
+class _Named:
+    def __init__(self, name):
+        self.name = name
+
+    def getName(self):
+        return self.name
+
+
+class _Box:
+    def __init__(self, sw, x0, y0, x1, y1, layer=None, via=None, shape="STRIPE"):
+        self.sw, self.r, self.layer, self.via, self.shape = sw, (x0, y0, x1, y1), layer, via, shape
+
+    def xMin(self):
+        return self.r[0]
+
+    def yMin(self):
+        return self.r[1]
+
+    def xMax(self):
+        return self.r[2]
+
+    def yMax(self):
+        return self.r[3]
+
+    def isVia(self):
+        return self.via is not None
+
+    def getTechVia(self):
+        return self.via
+
+    def getBlockVia(self):
+        return None
+
+    def getTechLayer(self):
+        return self.layer
+
+    def getWireShapeType(self):
+        return self.shape
+
+
+class _SWire:
+    def __init__(self):
+        self.boxes = []
+
+    def getWires(self):
+        return list(self.boxes)
+
+
+class _Net(_Named):
+    def __init__(self, name):
+        super().__init__(name)
+        self.sws = [_SWire()]
+
+    def getSWires(self):
+        return list(self.sws)
+
+
+class _Inst:
+    def __init__(self, x, y):
+        self.o = (x, y)
+
+    def getOrigin(self):
+        return list(self.o)
+
+
+class _Block:
+    def __init__(self, nets, insts=()):
+        self.nets, self.insts = nets, list(insts)
+
+    def getNets(self):
+        return list(self.nets)
+
+    def getInsts(self):
+        return list(self.insts)
+
+    def findNet(self, name):
+        return next((n for n in self.nets if n.getName() == name), None)
+
+
+class FakeOdb:
+    """The slice of the OpenROAD `odb` python module the engine uses; read_db / write_db go through `self.files`."""
+
+    def __init__(self):
+        self.files = {}
+        fake = self
+
+        class dbDatabase:
+            @staticmethod
+            def create():
+                return types.SimpleNamespace(block=None, getChip=lambda: types.SimpleNamespace(getBlock=lambda: fake._blk))
+        self.dbDatabase = dbDatabase
+        self._blk = None
+
+    def read_db(self, db, path):
+        self._blk = copy.deepcopy(self.files[path])
+
+    def write_db(self, db, path):
+        self.files[path] = copy.deepcopy(self._blk)
+
+    @staticmethod
+    def dbSBox_destroy(b):
+        b.sw.boxes.remove(b)
+
+    @staticmethod
+    def dbSBox_create(sw, layer, x0, y0, x1, y1, shape):
+        sw.boxes.append(_Box(sw, x0, y0, x1, y1, layer=layer, shape=shape))
+
+
+M5, VIA = _Named("M5"), _Named("VIA56_3_2_66_58")
+
+
+def fixture_block():
+    """The Integration DEF in memory: three VSS M5 straps (two start at y 66684 with a VIA56 under the start, one at
+    y 100000) and one VDD M5 strap."""
+    vss, vdd = _Net("VSS"), _Net("VDD")
+    sw = vss.sws[0]
+    for x, y0 in ((472836, 66684), (477156, 66684), (481476, 100000)):
+        sw.boxes.append(_Box(sw, x - 12, y0, x + 12, 1500000, layer=M5))
+        sw.boxes.append(_Box(sw, x - 30, y0, x + 30, y0 + 228, via=VIA))
+    vdd.sws[0].boxes.append(_Box(vdd.sws[0], 489988, 66684, 490012, 1500000, layer=M5))
+    return _Block([vss, vdd])
+
+
+class PythonEngine(unittest.TestCase):
+    """Runs the generated strap_engine.py (the exact text plan() writes) against FakeOdb."""
+
+    def run_engine(self, blk, sites, mode="trim"):
+        d = Path(tempfile.mkdtemp())
+        (d / "sites.txt").write_text("".join("%d %d %d %d\n" % s for s in sites))
+        fake = FakeOdb()
+        fake.files["/in/6_final.odb"] = blk
+        out = []
+        env = {"ST_MODE": mode, "ST_SITES": str(d / "sites.txt")}
+        src = T.render_py_engine()
+        g = {"__name__": "strap_engine"}
+        old = sys.modules.get("odb"), sys.modules.get("openroad")
+        sys.modules["odb"] = fake
+        sys.modules["openroad"] = types.SimpleNamespace(get_db=fake.dbDatabase.create)
+        try:
+            with unittest.mock.patch.dict("os.environ", env, clear=True), \
+                    unittest.mock.patch("builtins.print", lambda *a, **k: out.append(" ".join(map(str, a)))):
+                exec(compile(src, "strap_engine.py", "exec"), g)
+        finally:
+            for name, mod in zip(("odb", "openroad"), old):
+                if mod is None:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = mod
+        return "\n".join(out) + "\n", fake.files.get("/out/trim.odb"), g
+
+    def gate(self, before, after, log, mode="post"):
+        d = Path(tempfile.mkdtemp()) / "u"
+        d.mkdir()
+        for k, v in {"trim.log": log, "stats_before.txt": T.census(before), "stats_after.txt": T.census(after),
+                     "short_scan2.json": '{"shorts": 0}', "pg_conn.log": "PGCHK VERDICT PASS\n",
+                     "drc_before.rpt": "", "drc_after.rpt": ""}.items():
+            (d / k).write_text(v)
+        return T.gate_dir(d, mode)
+
+    def test_census_matches_tcl_stats(self):
+        """SB / SA are the stats.tcl outputs of the Integration DEF before / after the two-site trim."""
+        self.assertEqual(T.census(fixture_block()), SB)
+        log, after, _ = self.run_engine(fixture_block(), T.sites_from_scan(SCAN))
+        self.assertEqual(T.census(after), SA)
+        self.assertEqual([ln for ln in log.splitlines() if "CAND" in ln or ln.startswith(("SITES", "TRIMMED"))],
+                         GOOD_LOG.splitlines())
+
+    def test_one_strap_over_two_sites_cuts_past_both(self):
+        """KV-PV-STRAP 12-15: two shorts under one strap.  The strap starts past the higher site, its via goes, and both
+        sites are credited (the Tcl engine credits only site 0 and reports site 1 SITE_UNMATCHED)."""
+        sites = [(472830, 66684, 472836, 66719), (472840, 66684, 472846, 66760)]
+        before = fixture_block()
+        log, after, _ = self.run_engine(before, sites)
+        self.assertIn("STRAPCAND 472824 66684 472848 1500000 new 66811 site 0 sites 0,1", log)
+        self.assertIn("VIACAND VIA56_3_2_66_58 472806 66684 472866 66912 site 0 sites 0,1", log)
+        self.assertIn("TRIMMED_STRAPS 1 DESTROYED_VIAS 1 SITES 2", log)
+        self.assertNotIn("SITE_UNMATCHED", log)
+        m5 = sorted(b.r for b in after.findNet("VSS").sws[0].boxes if not b.isVia())
+        self.assertEqual(m5[0], (472824, 66811, 472848, 1500000))
+        g = self.gate(before, after, log)
+        self.assertEqual(g["GATE"], "PASS", g["reasons"])
+        self.assertEqual((g["sites"], g["vias_destroyed"], g["straps_recreated"]), (2, 1, 1))
+
+    def test_short_without_strap_reported_nothing_cut(self):
+        before = fixture_block()
+        log, after, _ = self.run_engine(before, [(900000, 66684, 900024, 66719)])
+        self.assertIn("SITE_UNMATCHED 0 900000 66684 900024 66719", log)
+        self.assertIn("TRIMMED_STRAPS 0 DESTROYED_VIAS 0 SITES 1", log)
+        self.assertNotIn("CAND", log)
+        self.assertEqual(T.census(after), T.census(before))
+        g = self.gate(before, after, log)
+        self.assertEqual(g["GATE"], "FAIL")
+        self.assertIn("sites_unmatched 0", g["reasons"])
+
+    def test_no_short_no_change(self):
+        before = fixture_block()
+        log, after, _ = self.run_engine(before, [])
+        self.assertIn("TRIMMED_STRAPS 0 DESTROYED_VIAS 0 SITES 0", log)
+        self.assertEqual(T.census(after), T.census(before))
+        log, after, _ = self.run_engine(before, [(472836, 66684, 472860, 66719)], mode="dry")
+        self.assertIsNone(after)                                   # dry never writes ...
+        self.assertIn("DRY_STRAPS 1 DESTROYED_VIAS 1 SITES 1", log)
+        self.assertNotIn("TRIMMED_STRAPS", log)                    # ... and never reads as a finished trim
+
+    def test_strap_starting_outside_the_100nm_window_is_left(self):
+        # site y0 101 nm above the strap start: Tcl rule sy0 - 100 <= yMin <= sy0 fails -> unmatched
+        log, _, _ = self.run_engine(fixture_block(), [(472836, 66785, 472860, 66819)])
+        self.assertIn("SITE_UNMATCHED 0", log)
+        log, _, _ = self.run_engine(fixture_block(), [(472836, 66784, 472860, 66819)])   # exactly 100 nm: matched
+        self.assertIn("STRAPCAND 472824 66684 472848 1500000 new 66870 site 0", log)
+
+    def test_stats_mode(self):
+        fake_dir = Path(tempfile.mkdtemp())
+        fake = FakeOdb()
+        fake.files["/x.odb"] = fixture_block()
+        out = []
+        T.engine_main(fake, {"ST_MODE": "stats", "ST_ODB": "/x.odb", "ST_OUT": str(fake_dir / "s.txt")},
+                      dict(odb="/in/6_final.odb"), emit=out.append)
+        self.assertEqual((fake_dir / "s.txt").read_text(), SB)
+        with self.assertRaises(SystemExit):
+            T.engine_main(fake, {"ST_MODE": "census"}, {}, emit=out.append)
+
+    def test_plan_default_engine_is_python(self):
+        d = Path(tempfile.mkdtemp()) / "u"
+        names = T.plan(d, T.sites_from_scan(SCAN), "post")
+        self.assertEqual(names, ["drc.tcl", "plan.json", "run.sh", "sites.txt", "strap_engine.py"])
+        sh = (d / "run.sh").read_text()
+        self.assertEqual(sh.count("-python -exit /work/strap_engine.py"), 3)          # stats before / after + trim
+        self.assertIn("ST_MODE=trim", sh)
+        self.assertNotIn("stats.tcl", sh)
+        self.assertEqual(json.loads((d / "plan.json").read_text())["engine"], "python")
+        compile((d / "strap_engine.py").read_text(), "strap_engine.py", "exec")
+        d2 = Path(tempfile.mkdtemp())
+        self.assertEqual(T.main(["plan", str(d2 / "k"), "--band", "66.684:66.719", "--engine", "tcl"]), 0)
+        self.assertTrue((d2 / "k" / "trim.tcl").exists())
+
+
+class GateMultiSite(unittest.TestCase):
+    def test_one_via_covering_two_sites_passes_post_gate(self):
+        """The post gate's one-via-per-site rule counts covered sites, not via lines (main: `vias 1 != sites 2`)."""
+        log = ("SITES 2\nSTRAPCAND 472824 66684 472848 1500000 new 66811 site 0 sites 0,1\n"
+               "VIACAND VIA56_3_2_66_58 472806 66684 472866 66912 site 0 sites 0,1\n"
+               "TRIMMED_STRAPS 1 DESTROYED_VIAS 1 SITES 2\n")
+        sa = SB.replace("VSS/M5\t3\t7596304", "VSS/M5\t3\t%d" % (7596304 + 66811 - 66684)).replace(
+            "VIA56_3_2_66_58\t3\t3330356", "VIA56_3_2_66_58\t2\t%d" % (3330356 - (472806 + 66684 + 472866 + 66912)))
+        g = T.gate_dir(Gate.work(None, **{"trim.log": log, "stats_after.txt": sa}))
+        self.assertEqual(g["GATE"], "PASS", g["reasons"])
+        # Tcl log: both vias on site 0 -> site 1 is not cleared
+        g = T.gate_dir(Gate.work(None, **{"trim.log": GOOD_LOG.replace("site 1", "site 0")}))
+        self.assertIn("via_site_cover_missing 1", g["reasons"])
+        self.assertIn("strap_site_cover_missing 1", g["reasons"])
+        # a via over sites 0,1 whose strap covers site 0 only: site 1's strap start never moved
+        g = T.gate_dir(Gate.work(None, **{"trim.log": log.replace("site 0 sites 0,1\nVIACAND", "site 0\nVIACAND"),
+                                          "stats_after.txt": sa}))
+        self.assertEqual(g["reasons"], ["strap_site_cover_missing 1"])
+        # one site under the vias of two straps: both straps move, site 0 is credited twice -> fine
+        two = GOOD_LOG.replace("VIA56_3_2_66_58 477126 66684 477186 66912 site 1",
+                               "VIA56_3_2_66_58 477126 66684 477186 66912 site 0 sites 0,1")
+        self.assertEqual(T.gate_dir(Gate.work(None, **{"trim.log": two}))["GATE"], "PASS")
+        # more vias than sites
+        three = GOOD_LOG.replace("TRIMMED", "STRAPCAND 1 66684 2 1500000 new 66770 site 1\n"
+                                 "VIACAND VIA56_3_2_66_58 1 66684 2 66912 site 1\nTRIMMED")
+        self.assertIn("vias 3 > sites 2", T.gate_dir(Gate.work(None, **{"trim.log": three}))["reasons"])
+
+    def test_unreadable_scan_fails_not_crashes(self):
+        g = T.gate_dir(Gate.work(None, **{"short_scan2.json": '{"shorts": 0, "si'}))
+        self.assertIn("scan_unreadable", g["reasons"])
+
+
 @unittest.skipUnless(shutil.which("openroad"), "no openroad binary")
 class Integration(unittest.TestCase):
-    def run_or(self, w, tcl, env=None):
+    def run_or(self, w, tcl, env=None, python=False):
         import os
         e = dict(os.environ, **(env or {}))
-        r = subprocess.run(["openroad", "-no_init", "-exit", tcl], cwd=w, env=e, capture_output=True, text=True, timeout=300)
+        cmd = ["openroad", "-no_init"] + (["-python"] if python else []) + ["-exit", tcl]
+        r = subprocess.run(cmd, cwd=w, env=e, capture_output=True, text=True, timeout=300)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
 
@@ -184,7 +459,51 @@ class Integration(unittest.TestCase):
         tcl = T.render_trim_tcl().replace("/in/", str(w) + "/").replace("/work/", str(w) + "/").replace("/out/", str(w) + "/")
         (w / "trim.tcl").write_text(tcl)
         (w / "stats.tcl").write_text(T.STATS_TCL)
+        (w / "strap_engine.py").write_text(T.render_py_engine())
         return w
+
+    def py(self, w, mode, odb, out):
+        return self.run_or(w, "strap_engine.py", dict(ST_MODE=mode, ST_ODB=str(w / odb), ST_OUT=str(w / out),
+                                                      ST_SITES=str(w / "sites.txt")), python=True)
+
+    @staticmethod
+    def cands(log):
+        return [ln for ln in log.splitlines() if ln.startswith(("STRAPCAND", "VIACAND", "SITE_UNMATCHED", "TRIMMED"))]
+
+    def test_python_engine_equals_tcl_engine(self):
+        """Same database, same sites: identical stats files before and after, identical candidate lines, and the Tcl
+        engine's census of the python output equals its census of its own output."""
+        for sites in (T.sites_from_scan(SCAN), T.band_sites(["66.684:66.719"]), [(900000, 66684, 900024, 66719)], []):
+            w = self.build(sites)
+            self.stats(w, "6_final.odb", "tcl_before.txt")
+            self.py(w, "stats", "6_final.odb", "py_before.txt")
+            self.assertEqual((w / "py_before.txt").read_text(), (w / "tcl_before.txt").read_text())
+            tl = self.run_or(w, "trim.tcl")
+            pl = self.py(w, "trim", "6_final.odb", "py_trim.odb")
+            self.assertEqual(self.cands(pl), self.cands(tl), sites)
+            self.stats(w, "trim.odb", "tcl_after.txt")
+            self.stats(w, "py_trim.odb", "tcl_after_of_py.txt")
+            self.py(w, "stats", "py_trim.odb", "py_after.txt")
+            self.assertEqual((w / "tcl_after_of_py.txt").read_text(), (w / "tcl_after.txt").read_text())
+            self.assertEqual((w / "py_after.txt").read_text(), (w / "tcl_after.txt").read_text())
+
+    def test_two_sites_under_one_strap_python_cuts_tcl_leaves(self):
+        """The one documented difference: Tcl credits site 0 only (new start 66770, still under site 1's top 66800, so
+        the second short stays) and reports site 1 unmatched; python starts the strap past both (66851) and passes."""
+        sites = [(472830, 66684, 472836, 66719), (472840, 66684, 472846, 66800)]
+        w = self.build(sites)
+        tl = self.run_or(w, "trim.tcl")
+        self.assertIn("SITE_UNMATCHED 1", tl)
+        self.assertIn("new 66770 site 0", tl)
+        self.stats(w, "6_final.odb", "stats_before.txt")
+        (w / "trim.log").write_text(self.py(w, "trim", "6_final.odb", "trim.odb"))
+        self.assertIn("new 66851 site 0 sites 0,1", (w / "trim.log").read_text())
+        self.stats(w, "trim.odb", "stats_after.txt")
+        for k, v in {"pg_conn.log": "PGCHK VERDICT PASS\n", "short_scan2.json": '{"shorts": 0}', "drc_before.rpt": "",
+                     "drc_after.rpt": ""}.items():
+            (w / k).write_text(v)
+        g = T.gate_dir(w, "post")
+        self.assertEqual(g["GATE"], "PASS", g["reasons"])
 
     def stats(self, w, db, out):
         self.run_or(w, "stats.tcl", dict(ST_ODB=str(w / db), ST_OUT=str(w / out)))
