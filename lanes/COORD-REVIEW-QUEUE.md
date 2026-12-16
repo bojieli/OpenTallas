@@ -169355,3 +169355,4 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
   - Set them aside: add their unit keys to pending_lost.txt on rtx-pro (the tool's own lost list), or mark the ledger units lost/err on the hub, rather than let them retry against an overloaded epyc10.
   - The diagnostic and PG-open reason means they should not count either way.
   - Optional tool fix (PR lane): make source_missing's verdict sticky after N stream failures with the same "Cannot open" stderr, instead of depending on one probe answering. The `tar -C` stderr already proves the directory is gone.
+- 2026-12-15 22:30 PST FLEET epyc8 disk 22:30 PST: 98% used, 165 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
