@@ -100,6 +100,55 @@ def test_route_gate_exit_status(tmp_path):
     assert subprocess.run([sys.executable, "-I", ff, "ovf-route-gate", str(k2)]).returncode == 0
 
 
+# ---- clock-first GRT (grt_clock_first.tcl): the clock-only pass is not the signal route (KV-OVF 12-16, kv3_pc_v1__cl7f648944__r8f64f1de3)
+GCF_ON = "OT_GRT_CLOCK_FIRST installed: the first full global_route routes the clock nets first and keeps them"
+GCF_SIG = "OT_GRT_CLOCK_FIRST phase 1: 4767 clock nets routed in 227 s; phase 2: 376463 other nets, 110729 clock runs reserved"
+# the measured clock-only pass of the false stop (14 single-NDR-clock edges at iteration 10); NOT_FALLING fires on it without the markers
+CLOCK_PASS = [it(0, 10148), it(1, 4191), it(2, 2407), it(3, 2663), it(4, 4750), it(5, 2679), it(6, 1192), it(7, 298), it(8, 6203),
+              it(9, 6814), it(10, 4158)]
+
+
+def test_scan_skips_the_clock_only_pass():
+    assert R.ovf_scan([GCF_ON, "global_route -allow_congestion"] + CLOCK_PASS) == ([], None)
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 82691), it(1, 27951)], detail=True) == \
+        ([(0, 82691), (1, 27951)], 0, True)          # signal pass running: the last table is still the clock pass's own
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(1500)], detail=True) == ([], 1500, True)
+    assert R.ovf_scan([GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(10, 174), total(174)], detail=True) == ([], 174, False)
+    assert R.ovf_scan(CLOCK_PASS)[0][-1] == (10, 4158)                                  # no markers: read as before
+
+
+def test_clock_first_transient_clock_pass_overflow_does_not_stop(tmp_path):
+    k = kit(tmp_path, [GCF_ON, "global_route -congestion_iterations 10 -allow_congestion"] + CLOCK_PASS)
+    assert R.ovf_judge(str(k), 0.0, env={}, settle_s=0) is None and not (k / "NEXT_ITERATION.json").exists()
+    assert R.judge(str(k), 0.0, env={}, settle_s=0) == []
+    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 82691), it(5, 558), it(10, 174), total(174)])
+    assert R.ovf_judge(str(k2), 0.0, env={}, settle_s=0) is None
+    assert R.ovf_judge(str(k2), 0.0, env={}, route=True) is None
+
+
+def test_clock_first_diverging_signal_pass_still_stops(tmp_path):
+    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000), it(5, 9000), it(10, 8000)])
+    line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    assert line and "rule=NOT_FALLING" in line and "overflow=8000" in line
+    k2 = kit(tmp_path / "b", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(0, 90000), it(10, 30000)])
+    assert "rule=ITER_OVERFLOW" in R.ovf_judge(str(k2), 0.0, env={}, settle_s=0)
+    k3 = kit(tmp_path / "c", [GCF_ON] + CLOCK_PASS + [total(0), GCF_SIG, it(10, 900), total(1965)], name="5_1_grt.log")
+    assert "rule=FINAL_OVERFLOW" in R.ovf_judge(str(k3), 0.0, env={}, route=True)      # the signal FINAL gate is unchanged
+
+
+def test_clock_first_clock_pass_judged_on_its_own_final_table(tmp_path):
+    k = kit(tmp_path, [GCF_ON] + CLOCK_PASS + [total(1500), GCF_SIG, it(0, 500)])
+    line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    assert "rule=FINAL_OVERFLOW" in line and "overflow=1500" in line and "clock-only pass" in line
+
+
+def test_non_clock_first_log_unchanged(tmp_path):
+    k = kit(tmp_path, ["global_route -congestion_iterations 10"] + CLOCK_PASS)
+    rec_line = R.ovf_judge(str(k), 0.0, env={}, settle_s=0)
+    assert "rule=NOT_FALLING" in rec_line and "overflow=4158" in rec_line
+    assert json.loads((k / "NEXT_ITERATION.json").read_text())["rule"] == "NOT_FALLING"
+
+
 def _wrapper_kit(tmp_path, log):
     """kit dir + fake ORFS scripts dir for grt183_make.sh"""
     k = kit(tmp_path, ["old"], name="1_synth.log")
@@ -128,6 +177,13 @@ def test_wrapper_kills_a_running_route_and_writes_the_record(tmp_path):
     assert "OT_GRT_STOP grt_overflow" in p.stdout and (k / "NEXT_ITERATION.json").is_file()
     assert "OT_GRT_ABORT gate" in (s / "global_route.tcl").read_text()
     assert (s / "detail_route.tcl").read_text().splitlines()[0].startswith("source %s/grt_ovf_route_gate.tcl" % k)
+
+
+def test_wrapper_does_not_stop_the_clock_only_pass(tmp_path):
+    k, s, _out, body = _wrapper_kit(tmp_path, [GCF_ON] + CLOCK_PASS)
+    p = run_wrapper(k, s, body + "; sleep 4", env={"OT_GRT_EARLY_SETTLE_S": "0"})
+    assert p.returncode == 0 and "OT_GRT_STOP" not in p.stdout, p.stdout + p.stderr
+    assert not (k / "NEXT_ITERATION.json").exists()
 
 
 def test_wrapper_no_residual_retry_for_a_congested_route(tmp_path):
