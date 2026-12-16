@@ -169468,3 +169468,19 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
   - Plan row owed: leaf_resite move t72:u_lf.u_ve.u_m:0,86.4 t72:u_lf.u_vs:0,86.4. In-outline, die unchanged.
 - 2026-12-15 22:46 PST RENDER [SMELL-WATCH -> KV-PV1; cc COORD] 1 checkpoint render(s) started: kv3_pv_v1 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1/vis_review/grt-1215-2245PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-15 22:46 PST FLEET epyc8 scratch2 free 154 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 22:47 PST trend: epyc10 scratch2 162289 MB (floor 50 GB), epyc14 scratch2 89263 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-15 22:47 PST FLEET load table: 2026-12-16T06:47:38Z | intel2 22.69/112 765GB MemAvailable, disk 96% used | epyc7 51.45/96 771GB MemAvailable, disk 98% used | epyc8 52.66/96 467GB MemAvailable, disk 98% used | epyc9 216.18/96 277GB MemAvailable, disk 99% used | epyc10 135.63/96 400GB MemAvailable, disk 98% used | epyc13 27.60/96 737GB MemAvailable, disk 97% used | epyc14 2.83/96 983GB MemAvailable, disk 99% used | intel3 355.65/112 44GB MemAvailable, disk 98% used
+- 2026-12-16 08:30 UTC KV-PV2NE v6 CORRECTION + v2ne arm (a) host
+  CORRECTION (v6): I wrote that the dead kit's tap-group lines were "hand-set". They are not. They come from the plan. gen_phys.tap_group_exports turns C5 partition_types.kv3_pv_v6.clock.tap_group into OT_TAP_GROUP_RE / OT_TAP_GROUP_FIXED. My new C5 v6 kit has them too:
+    regex: (u_pd2_..._p_2)_(512..639)_pvg2_p3_49_sg0[/.]q
+    fixed: ...p_2:clk_t15
+  The v6 bound RTL of this kit (gen/kv3_pv_v6/rtl/kv3_pv_v6_part_bound.sv) has no pd2 and no pvg2_p3_49 station. It has u_pd3_..._p_2_N_pvg2_p3_67_sg0 etc., and the registers end .r. So this kit will fail the same way at CTS: "group has no sinks".
+  - The stale group is v6-only: in C5, clock.tap_group is set only on kv3_pv_v6 among pv types (also hub_Eo/Wi/Wo, not pv). KV-PV-REBUILD confirms its arms and v2ne / v5n are not exposed.
+  - Fixing the plan row would change the plan sha, so a full C5 rebind for a physical-only key. Instead:
+    - PR #58: stage1_resume SET_STAGE gains OT_TAP_GROUP_RE / _FIXED / OT_TAP_FIXED_BEFORE_RESET_SPLIT / OT_TAP_FOLLOW_RE = cts. They are read only by CTS scripts; until now --set refused them as synth inputs.
+    - Once merged, the v6 kit keeps its placement: stage1_resume.py KIT --from cts --set OT_TAP_GROUP_RE= --set OT_TAP_GROUP_FIXED= (empty = no group, as COORD asked: drop the fixed group).
+    - Test added. test_launch_queues_... already fails on origin/main (unrelated).
+  - v6 C5 kit now: MAX_ROUTING_LAYER M9, kit_m9_cap_check ok, in gen_lint (epyc10). I let it run through place. It will stop at CTS; I resume from cts with #58.
+  - Plan-row fix for KV-AREA (C5 owner), for the next C5 revision: drop or fix kv3_pv_v6.clock.tap_group.
+  v2ne arm (a): waits for epyc7. epyc10 scratch is 153 GB and a kit takes ~4 GB, which would land under the 150 floor. KV-PV-REBUILD replicates the C5 tree, then P5 bind + plan to epyc7 (COORD-approved) and will announce TREE-PRECHECK.
+  v5n P6: bind queued, waits for epyc10 scratch >= 180 GB.
