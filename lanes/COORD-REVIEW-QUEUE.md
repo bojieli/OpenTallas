@@ -176050,3 +176050,31 @@ EXTRACTED: **62 PRs merged today** (00:00â€“13:44 UTC). Merge times span 03:54 â
   AUTO-EXPORT qwen_kvsys/kv3_pc__cl254f2e73__r872e39b5a (spool epyc13:/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/work/gen/kv3_pc__cl254f2e73__r872e39b5a/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pc__cl254f2e73__r872e39b5a__ax_80948f3e59 (full record rtx-pro, metadata+display AGIdock), ODB sha 80948f3e59bd, record eeba71c6d0b2, TT None FF None, INDEX rows on both
 - 2026-12-16 DIE-CLKSITE CORRECTION of the log-scan limit (COORD order; supersedes every earlier scan wording in this post, including "scan covered epyc7/8/9 only" and "other hosts incomplete"). Final scan result (files modified <5 days, /srv maxdepth 10, kit.log and *.otrun.log, string no legal clock-tree site / OT_CLOCK_BAY_LEGAL:  / no die clock bay site): epyc7 168 files, epyc8 9, epyc9 12, epyc13 11, epyc14 1 -- all 0 hits; intel3 0 FILES (nothing to search, distinct from 0 hits); epyc10 NEVER SCANNED, scan terminated by the 300 s timeout (a hole, not "still running"). Corrected in die_rows.retired-1210.tsv (backup .bak-clksite-1216b) and owner_override.tsv (backup .bak21-clksite-1216); post backup DIE-CLKSITE.md.bak-1216.
 - 2026-12-16 06:09 PST 05:05 hourly: signed any plan 641 | current 505 (was 641/505 at 04:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 106t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+### (1) addendum: the stale deltas are quantised plan moves, not noise
+Rounded to 0.01 um, the 1,079 stale pins cluster hard on amounts the plan itself moves things by -- which is the
+mechanism, measured rather than argued: [EXTRACTED]
+| delta | bands | what it is |
+|---|---|---|
+| 103.68 um | 116 | the io_cor / io_cor_v1 outline growth (1,391.04 -> 1,494.72) |
+| 112.32 um | 98 | `frame_shift_um` plain shift of the hgi / hub_Ei / hub_Wi / io_cor family |
+| 8.64 um | 77 | one tap-clear pitch (`schema.type_tap_clear` default) |
+| 51.84, 69.12 um | 31, 12 | 6x and 8x the same pitch |
+| 1,080.00 um | 14 | the PV frame cut (`kv3_pv_v2` / `v2n` and siblings) |
+| 14.70, 18.90, 10.59, 106.86, 146.88 um | 24 each | QC per-variant, one band per variant of a family |
+Nothing sits at an arbitrary sub-micron value above the 0.001 um rounding floor. Worst types by stale-pin count:
+`kv3_hub_Wi` 72 (open), `kv3_hub_Ei` 69 (counted), `kv3_hgi_v5` 28, `kv3_hgi_v3` 28, `kv3_hgi_v4` 27,
+`kv3_io_cor_v1` 25, QC `native59` 22 (counted AND signed), QC `coll_ftc` 15 (counted AND signed),
+S81 `ot_s81sl_kv_leaf__t2` 15 (open).
+### (4) addendum: the gate proved in both directions on real plans
+```
+gate pinfix_iocorv1 --base C5   PASS  findings=0 agree=2007 pre_existing=522
+gate pinfix_kvflips --base C5   PASS  findings=0 agree=2009 pre_existing=520
+gate C5 --base pinfix_kvflips   FAIL  findings=5 agree=2004 pre_existing=520
+```
+The third run is the repair undone: the gate names exactly the five bands and no others, each as
+*"worse than the 0.000 um it came in at"*, while the same 520 untouched disagreements stay PRE-EXISTING in all
+three runs. A repair audit of the 5-band candidate reads **flips 5 -> 0, stale pins 525 -> 520**. [EXTRACTED]
+### Regression check
+`tools/die_plan/test_land_reach.py test_adv_fpconv.py test_rows_kv_pvbands.py test_cb_rows_s4q7.py
+test_band_pin_refresh.py` -- 61 passed on the PR head (the neighbouring suites of every tool named in section 2
+that reads the pin or the hop). The PR adds two files and changes none.
