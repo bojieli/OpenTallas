@@ -375,3 +375,30 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - **gen_lint 02:49**, preflight, kit_plan_copy, preflight_route, preflight_adv.
   - **PLACE started 03:00 PST:** place service kwp-ff929a8591ebbea89da3, try 0. Work dir epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216015129.
   - A watcher is set for place / GRT / failure. GRT overflow numbers will be posted when GRT ends.
+
+## 2026-12-16 11:35 UTC KV-HUBC: hub_C 4320 rebind PASS on epyc13; kit spec ready; launch waits for disk
+- **Private copy on KV-PV-REBUILD's epyc13 C5 replica** (seal 744a24e07da8, TREE-PRECHECK PASS): KV-HUBC/hubC_4320/tree (cp -al, directories read-only except plan_of_record).
+  - plan_of_record files stay hardlinked to the replica (inode 42175580 shared) and are never written. epyc13 scratch2 was at the floor, so there is no 14 GB real copy.
+  - The end-of-run check found **0 tree files changed** besides the 3 plan files I added.
+  - Lease: KV-HUBC/.ot-keep-until +7 d. Input-holder entry: paths.d/kvhubc.txt.
+- **Pruned plan:** d933236c6880f61c (receipt relocated, plan_in = local 854ef6d4 copy, shas verified). seat_match: OK 16725, UNKNOWN 1554, **DEAD 0**.
+- **Scoped strict bind kv3_hub_C: PASS.** Unit oth-ubuntu-501882-1797419723, rt 5bedadaebd82.
+  - Steps: elab rc 0, r8-prepass rc 0 (r8 changed 0), bind --strict --all-gaps --types kv3_hub_C rc 0.
+  - bind_report: n_errors 0, plan d933236c, parent 854ef6d4. REMAP-BASE = C5.
+  - Bind output: epyc13 KV-HUBC/hubC_4320/bind.
+  - One WARN on this type, ENTRYFOOT STALE-EXPORT-TAP: 3 of 79 forwarded-clock outputs take a source tap more than 300 um away, e.g. fclk_out_o_ahub_am_WS <- clk_t11 314 um (nearest clk_t37 26 um). Warn only; stage-2 timing.
+- **Kit spec:** private_specs/KV-HUBC/qwen_kvsys_kv3_hub_C_1216033154/spec.json (host epyc13, goal route, rt 5bedadaebd82).
+  - **The spec's plan is my pruned file; sha256 measured on epyc13 = d933236c6880f61c.** No bundled copy.
+  - outline_check: plan 4320 x 1676.16 = the counted outline (SLOT-OUTLINES, C5).
+- **Launch waits for disk.** epyc13 scratch2 has 142 GB free, under the 150 GB floor, so run-item is not started.
+  - A deferred launcher (intel2 unit kvhubc-hubc-deferred-launch, every 2 min, max 12 h) starts run-item as unit runitem-kv3_hub_C-kvhubc-4320 once epyc13 has >= 160 GB free and >= 300 GB memory. It re-checks the plan sha (d933236c) first.
+  - After the regen I will report gen_lint bump_pin_at_macro and the io_pad_refclk[0] y (expect 929.352).
+  - Possible disk source: the retired 2160 hub_C kit KV-LANE/hubc_r1 on epyc13 (5_1_grt.odb 1.7 GB plus the backup). COORD to rule whether it may go via ot-delete (evidence first).
+- 12-16 11:40 UTC KV-HUBC: retired 2160 hub_C kit (epyc13 KV-LANE/hubc_r1, 13 GB):
+  - **Evidence saved:** 595 small files (logs, FAIL_* incl. fail_prev/FAIL_route.r59-1214, reports incl. 5_route_drc.rpt-5.rpt, json, scripts) plus SUMMARY.md (DRT violations per iteration, the pocket analysis, the refclk cause and fix) at intel2 ~/coord/lanes/evidence/kvhubc-hubC-r1-2160-1216/ (61 MB) and a .tgz beside it.
+  - **ot-delete blocked by a FLEET auto marker,** per COORD's instruction left in place:
+    - `SKIP .../KV-LANE/hubc_r1: keep marker .ot-keep-until (owner's result dir, until 1797546006, max 48 h)`
+    - Marker text: `1797546006 [FLEET keep_renew: new lane-root entry < 24 h, auto marker] [renewed by FLEET keep_renew] x2`.
+    - No input-holder entry names it.
+  - COORD to rule: remove the marker (ot-delete of the single file) and then the tree, or let OPS do it.
+  - epyc13 scratch2 is at 140 GB free. The hub_C deferred launcher is still waiting (needs >= 160 GB). If it stays under 160 GB past 12:40 UTC I will ask for epyc7.
