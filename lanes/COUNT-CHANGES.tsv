@@ -1595,3 +1595,8 @@
 2026-12-15 22:41 run 1215224111-9c065891	KV	kv3_pv_v3n	stage1 no signed no	stage1 yes signed no	new record / database 0e8e51be34e7
 2026-12-15 22:41 run 1215224111-9c065891	KV	kv3_pv_v4e	stage1 no signed no	stage1 yes signed no	new record / database d5cedea3b555
 2026-12-15 22:41 run 1215224111-9c065891	KV	kv3_pv_v7e	stage1 no signed no	stage1 yes signed no	new record / database a6029367288a
+2026-12-15 23:11 run 1215231103-9b61411f	QC	sle_sc_v1__cl7479a5ec	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 120559d9505b
+2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v2e	stage1 no signed no	stage1 yes signed no	new record / database fb1910d6309c
+2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v3ne	stage1 no signed no	stage1 yes signed no	new record / database b292c0e790b3
+2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v5ne	stage1 no signed no	stage1 yes signed no	new record / database 2bb0d3530d5c
+2026-12-15 23:11 run 1215231103-9b61411f	KV	kv3_pv_v8	stage1 no signed no	stage1 yes signed no	new record / database a680015b3b2d

@@ -1,4 +1,4 @@
-# 2026-12-15 22:43 exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256
+# 2026-12-15 23:11 exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256
 qwen_compute	cbf_q00__cl1b5a6458	2b1bd399b2b97b248ca2bd37953c67a29ac8083563c86650f842709757116c19
 qwen_compute	cbf_q00__cl1b5a6458	cb2d3ac1c21554ae616a252e0cddd2d656a977e51a797b6edc82661f3d50af4b
 qwen_compute	cbf_q01	ba8a826d1a4d39788002fcd726e1cd51ccb39a5db0d162e7edf513e4141d5adb
@@ -57,6 +57,7 @@ s81	ot_s81sl_kv_leaf__t5	a1b045225f8614110f26a08c6f5ac675119f7d142dc7654b83e022e
 s81	ot_s81sl_leaf__t11	cd7735e68b1c19400e504a8a32559752303485d0895de7e2eafced1f9b6223cc
 s81	ot_s81sl_leaf__t39	a954227c1ff1ea00a018803b803456bbbd9502816bad2bd9fbff325df57dcaaa
 s81	ot_s81sl_leaf__t60	ac88192da180859d937fa6203e69b6c3c3bc82b97ff77730e4d14177f88ce839
+s81	ot_s81sl_xrt1	912d8d579524f9bec7cddf6259fe04f2d643492a285b75201e1135ebcdc67f58
 s81	serdes__t3	191ac3089cd8129ec80370c73f5921d2c85c3779a24473848bec7985e21627b3
 s81	serdes__t3	2953740b98bc318a93230d10a16b725771fdd69002f8c2555b6e2adf804d4268
 s81	serdes__t3	d67ae497258d6b549d2c4b6616524cbe019c3cd720a2e5ad24f0e89803ef4368
