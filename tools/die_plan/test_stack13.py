@@ -245,11 +245,11 @@ def ported_kit(tmp_path, log=True):
 
 
 def pad_scan(k, **pads):
-    dp = dict(dict(pg_pads=97314, tap_pads=3, tap_terms=["arst_n", "clk_t0", "clk_t1"], tap_unpadded_terms=[], shapes_checked=5000,
-                   pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    dp = dict(dict(pg_pads=97314, tap_pads=3, tap_terms=["arst_n", "clk_t0", "clk_t1"], tap_unpadded_terms=[], tap_edge_terms=[],
+                   shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
     if dp["tap_terms"] is None:                                        # a scan from before TAP-PORTS: counts only
-        dp.pop("tap_terms")
-        dp.pop("tap_unpadded_terms")
+        for key in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms"):
+            dp.pop(key)
     return dict(verdict="PASS", shorts=0, odb_sha256=SHA, tech_top=13, die_pads=dp, wire_layers={"M8": 10, "M9": 4})
 
 
@@ -326,7 +326,8 @@ def m9(rec):
 def test_a_double_listed_kit_tap_list_is_judged_on_the_units_tap_ports(tmp_path):
     k = ported_kit(tmp_path, log=False)
     c = SO.m9_reservation_check(k)
-    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(names=["arst_n", "clk_t0", "clk_t1"], listed=5, listed_distinct=4, listed_not_port=1), c
+    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(names=["arst_n", "clk_t0", "clk_t1"], m7=["arst_n", "clk_t0", "clk_t1"], listed=5,
+                                                         listed_distinct=4, listed_not_port=1), c
     rec = guard(k, pad_scan(k))
     assert rec["verdict"] == "SIGNED OFF" and m9(rec)["verdict"] == "PASS", m9(rec)
     assert "of 3 tap ports (3 pad boxes)" in m9(rec)["evidence"]
@@ -346,9 +347,21 @@ def test_a_genuinely_missing_tap_port_still_fails(tmp_path, scan_kw, why):
     assert rec["verdict"] == "NOT SIGNED" and why in m9(rec)["reason"], m9(rec)
 
 
-def test_a_port_the_database_rule_does_not_pad_is_not_missing(tmp_path):
-    k = ported_kit(tmp_path, log=False)                                 # e.g. a slice moved clk_t1 to within 1 um of the die edge
-    assert guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0"], tap_unpadded_terms=["clk_t1"], tap_pads=2))["verdict"] == "SIGNED OFF"
+def test_an_m7_tap_port_that_lost_its_m7_pin_fails(tmp_path):
+    k = ported_kit(tmp_path, log=False)                                 # REVIEW #41: clk_t1 is an M7 tap port of the plan
+    rec = guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0"], tap_unpadded_terms=["clk_t1"], tap_pads=2))   # moved off M7 / no pins
+    assert rec["verdict"] == "NOT SIGNED" and "1 M7 tap port(s) with no M7 pin in the database ['clk_t1']" in m9(rec)["reason"], m9(rec)
+
+
+def test_an_m7_tap_port_in_the_edge_band_or_a_non_m7_port_may_go_unpadded(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    # clk_t1's M7 box sits within 1 um of the die edge (e.g. moved by a slice): the database rule gives it no pad
+    assert guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0"], tap_unpadded_terms=["clk_t1"], tap_edge_terms=["clk_t1"],
+                             tap_pads=2))["verdict"] == "SIGNED OFF"
+    (k / "plan_pins.json").write_text(json.dumps({"pins": PORTS + [dict(name="ck_c0", x=50.0, y=50.0, layer="M5")]}))
+    assert SO.m9_reservation_check(k)["tap_ports"]["m7"] == ["arst_n", "clk_t0", "clk_t1"]
+    assert guard(k, pad_scan(k, tap_unpadded_terms=["ck_c0"]))["verdict"] == "SIGNED OFF"         # the plan puts ck_c0 on M5
+    assert guard(k, pad_scan(k))["verdict"] == "NOT SIGNED"                                       # ...but it must still exist
 
 
 def test_uncountable_tap_ports_keep_the_fail_and_preflight_refuses_them(tmp_path):
@@ -449,6 +462,6 @@ def test_the_scan_names_the_ports_its_rule_gives_no_pad():
         def getBTerms(self):
             return [BTerm("clk_t0", Box("M7", 20000, 20000, 20100, 20100)), BTerm("clk_t1", Box("M7", 500, 40000, 600, 40100)),
                     BTerm("arst_n", Box("M5", 60000, 60000, 60100, 60100)), BTerm("d_in", Box("M7", 30000, 30000, 30100, 30100))]
-    unpadded = []
-    pads = OSS.die_pads_of(Block(), unpadded)
-    assert [p[6] for p in pads] == ["clk_t0"] and unpadded == ["clk_t1", "arst_n"]
+    unpadded, edge = [], []
+    pads = OSS.die_pads_of(Block(), unpadded, edge)
+    assert [p[6] for p in pads] == ["clk_t0"] and unpadded == ["clk_t1", "arst_n"] and edge == ["clk_t1"]   # arst_n has no M7 box
