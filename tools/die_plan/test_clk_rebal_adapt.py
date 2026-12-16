@@ -36,6 +36,19 @@ class T(unittest.TestCase):
         self.assertEqual(S1F.mandatory_steps("subtree_balance.tcl", bal),
                          ["TOOL-SINKLAT: CLK-REBAL sink-latency rebalance (never skipped in stage 1)"])
         self.assertTrue(os.path.getsize(self.K + "/sink_latency.tcl") > 1000)
+    def test_mark_is_written_when_the_hunk_is_already_there(self):
+        '''a re-run, or a kit adapted before the mark existed, must still get the mark: without it stage1_fast
+        guards the top of subtree_balance.tcl and the rebalance is skipped while the run reports a baseline'''
+        A.adapt(self.K, self.g, REF)
+        bal = open(self.K + "/subtree_balance.tcl").read().replace(A.MARK, "")       # as a pre-mark kit looks
+        open(self.K + "/subtree_balance.tcl", "w").write(bal)
+        self.assertEqual(S1F.mandatory_steps("subtree_balance.tcl", bal), ["sinklat_*"])   # legacy cover only
+        A.adapt(self.K, self.g, REF)
+        again = open(self.K + "/subtree_balance.tcl").read()
+        self.assertEqual(again.count(A.MARK), 1)
+        self.assertEqual(again.count('string match "sinklat_*"'), bal.count('string match "sinklat_*"'))
+        self.assertLess(again.index("STAGE1-MANDATORY"), again.index('string match "sinklat_*"'))
+
     def test_source_kit_untouched(self):
         A.adapt(self.K, self.g, REF)
         self.assertNotIn("sinklat", open(self.src + "/config.mk").read().lower())

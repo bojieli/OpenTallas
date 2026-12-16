@@ -26,13 +26,19 @@ def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
     i = [n for n, l in enumerate(r) if 'string match "sinklat_*"' in l][0]
     hunk, anchor = r[i:i + 7], r[i - 1]
     kb = open(K + "/subtree_balance.tcl").read()
+    # TOOL-SINKLAT is the whole point of a CLK-REBAL kit: mark it so the stage-1 fast profile
+    # (tools/autopilot/stage1_fast.py) does not guard the top of this file and skip the rebalance with it.  The mark is
+    # written whether or not this call splices the hunk, so a re-run and a kit adapted before the mark existed get it too.
     if "sinklat_*" not in kb:
         lines = kb.splitlines(True)
         idx = [n for n, l in enumerate(lines) if l == anchor]
         assert len(idx) == 1, "subtree_balance anchor matches %d times" % len(idx)
-        # TOOL-SINKLAT is the whole point of a CLK-REBAL kit: mark it so the stage-1 fast profile
-        # (tools/autopilot/stage1_fast.py) does not guard the top of this file and skip the rebalance with it
         lines[idx[0] + 1:idx[0] + 1] = [MARK] + hunk
+        W(K + "/subtree_balance.tcl", "".join(lines))
+    elif MARK not in kb:
+        lines = kb.splitlines(True)
+        at = [n for n, l in enumerate(lines) if 'string match "sinklat_*"' in l][0]
+        lines.insert(at, MARK)
         W(K + "/subtree_balance.tcl", "".join(lines))
     return prev
 

@@ -68,6 +68,37 @@ def test_a_mandatory_step_chained_into_a_hook_keeps_the_whole_file(tmp_path):
     assert rec["kept"] == r["kept"] and "tap_balance.tcl" in rec["guarded"] and rec["foreign_guards"] == []
 
 
+def test_a_step_chained_in_after_an_earlier_apply_takes_its_guard_back_off(tmp_path):
+    """the launcher applies at every launch, and a kit is patched (or cp -al copied) between launches"""
+    k = _kit(tmp_path)
+    f = k / "subtree_balance.tcl"
+    F.apply(k)
+    assert F.BEGIN in f.read_text()
+    f.write_text("# STAGE1-MANDATORY TOOL-SINKLAT\n" + f.read_text())     # clk_rebal_adapt patches the guarded kit
+    r = F.apply(k)
+    assert r["kept"] == ["subtree_balance.tcl: TOOL-SINKLAT; stale guard above it removed"]
+    assert F.BEGIN not in f.read_text() and "FULL_subtree_balance" in f.read_text()
+
+
+def test_legacy_kits_without_the_marker_are_covered(tmp_path):
+    """kits generated before the marker: the arm-D trunk (12-04 on) and the CLK-REBAL hunk"""
+    k = _kit(tmp_path, "ot_z__t1")
+    (k / "tapbal_grt.tcl").write_text("# CLK-ARMD-ADOPT (plan clock.htree): region trunk\nputs FULL_tapbal_grt\n")
+    (k / "subtree_balance.tcl").write_text('if {[string match "sinklat_*" $n]} {}\nputs FULL_subtree_balance\n')
+    r = F.apply(k)
+    assert r["kept"] == ["subtree_balance.tcl: sinklat_*", "tapbal_grt.tcl: CLK-ARMD-ADOPT"]
+    assert "subtree_balance.tcl" not in r["applied"] and "tapbal_grt.tcl" not in r["applied"]
+    assert "tap_balance.tcl" in r["applied"]                               # the unmarked balance hooks still skip
+    assert "FULL_tapbal_grt" in (k / "tapbal_grt.tcl").read_text() and F.BEGIN not in (k / "tapbal_grt.tcl").read_text()
+
+
+def test_a_stage_1_only_script_is_not_a_foreign_guard(tmp_path):
+    """the negated test is the opposite of a skip: that script runs ONLY in stage 1"""
+    k = _kit(tmp_path)
+    (k / "s1_only_probe.tcl").write_text('if {![info exists ::env(OT_S1)]} {\n  return\n}\not_probe\n')
+    assert F.apply(k, dry=True)["foreign_guards"] == []
+
+
 def test_a_fix_step_that_guards_itself_is_named(tmp_path):
     """RESEAT-GUARD-BUG 12-15: the guard hand-copied into channel_reseat_*.tcl, which no stage profile sanctions"""
     k = _kit(tmp_path)

@@ -81,13 +81,17 @@ STAGE_DB = {"place": ("3_5_place_dp.odb", "3_place.odb"), "cts": ("4_cts.odb", "
 # clock trunk and its 4_cts.sdc write at the end of tapbal_grt.tcl; clk_rebal_adapt.py puts the TOOL-SINKLAT hunk into
 # subtree_balance.tcl).  A marked file keeps its full code and is named in the receipt.
 MANDATORY_MARK = "STAGE1-MANDATORY"
-LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT",)}      # markers written into kits before the marker protocol
+# markers the kits generated before the marker protocol carry instead: the column pre-GRT FF hold hook, the arm-D clock
+# trunk (gen_phys.install_htree since 12-04) and the CLK-REBAL rebalance hunk (clk_rebal_adapt.py)
+LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT", "CLK-ARMD-ADOPT"), "subtree_balance.tcl": ("sinklat_*",)}
 # Scripts whose own OT_S1 self-skip is sanctioned: the optional hooks (this tool writes them), the repeat PG macro-reach
 # check, and the post-GRT timing repairs / hold adapter that ARE stage 2 under the owner's stage rule and ship with the
 # gate (tools/die_plan/core_*_repair.tcl, tools/grt_nonport_hold.tcl; stage1_resume.gate_core_hooks adds it to old kits).
 SANCTIONED = frozenset(HOOKS) | {"pg_macro_reach.tcl", "core_final_repair.tcl", "core_drv_repair.tcl", "grt_nonport_hold.tcl"}
-OT_S1_TEST = re.compile(r"info exists ::env\(OT_S1\)")
-LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)([ \t]+\d+)?[ \t]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
+OT_S1_TEST = re.compile(r"(?<!!)\[info exists ::env\(OT_S1\)\]")   # not the negated form: that script runs ONLY in stage 1
+LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)\b[^;{}]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
+COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before LEAVE
+LEAVE_WINDOW = 8                                                            # lines after the test that may carry the leave
 
 
 def done_stages(kit):
@@ -113,10 +117,10 @@ def guard(name, stub, group=""):
 def mandatory_steps(name, text):
     """-> the mandatory steps another tool chained into this optional hook file (so the file is left alone).
 
-    A tool that splices such a step in writes a '# STAGE1-MANDATORY <tag>' line (MANDATORY_MARK); older kits carry a
-    per-file marker (LEGACY_MANDATORY)."""
+    A tool that splices such a step in writes a '# STAGE1-MANDATORY <tag>' line (MANDATORY_MARK); a kit generated before
+    the protocol carries only the step's own per-file marker (LEGACY_MANDATORY), which is read when no tag is there."""
     out = [ln.split(MANDATORY_MARK, 1)[1].strip(" :#-") or "(untagged)" for ln in text.splitlines() if MANDATORY_MARK in ln]
-    return out + [m for m in LEGACY_MANDATORY.get(name, ()) if m in text]
+    return out or [m for m in LEGACY_MANDATORY.get(name, ()) if m in text]
 
 
 def foreign_guards(kit):
@@ -141,10 +145,22 @@ def foreign_guards(kit):
         body = re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
         lines = body.splitlines()
         for i, ln in enumerate(lines):
-            if OT_S1_TEST.search(ln) and any(LEAVE.search(n) for n in lines[i:i + 5]):
+            if OT_S1_TEST.search(ln) and any(LEAVE.search(COMMENT.sub("", n)) for n in lines[i:i + LEAVE_WINDOW]):
                 out.append("%s: %s" % (f.name, ln.strip()))
                 break
     return out
+
+
+def strip_guard(text):
+    """this tool's guard block removed (the same region kit_resume.py normalises away)"""
+    return re.sub(r"(?ms)^[ \t]*%s\b.*?^[ \t]*%s[^\n]*\n?" % (re.escape(BEGIN), re.escape(END)), "", text)
+
+
+def write_new(path, text):
+    """new inode, like rewrite() but for a file that need not exist: a `cp -al` source kit is never written through"""
+    tmp = path.with_name(path.name + ".s1tmp%d" % os.getpid())
+    tmp.write_text(text)
+    os.replace(tmp, path)
 
 
 def rewrite(path, text):
@@ -198,15 +214,21 @@ def apply(kit, balance="auto", dry=False):
         if until in done or not f.is_file() or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)):
             continue
         text = f.read_text()
-        if BEGIN in text:
-            continue
         # a mandatory step chained into this optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81
-        # 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass)
+        # 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl, so a column never loses that pass).
+        # The mark is read BEFORE the already-guarded short-circuit: a tool may chain the step in after an earlier
+        # apply guarded the file (the launcher applies at every launch), and that guard then has to come back out.
         marks = mandatory_steps(name, text)
         if name == "tapbal_grt.tcl" and not marks and is_column(kit):
             marks = ["column pre-GRT FF hold hook (SIGN-S81)"]
         if marks:
+            if BEGIN in text:
+                if not dry:
+                    rewrite(f, strip_guard(text))
+                marks.append("stale guard above it removed")
             kept.append("%s: %s" % (name, "; ".join(marks)))
+            continue
+        if BEGIN in text:
             continue
         if not dry:
             rewrite(f, guard(name, stub, group) + text)
@@ -234,7 +256,7 @@ def apply(kit, balance="auto", dry=False):
         applied.append("abstract_exact (deferred)")
     foreign = foreign_guards(kit)
     if applied and not dry:
-        (kit / FLAG).write_text("stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+        write_new(kit / FLAG, "stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     if (applied or kept or foreign) and not dry:
         # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
         # read as a fix result is checked against it without re-reading the flow logs
@@ -246,8 +268,8 @@ def apply(kit, balance="auto", dry=False):
             for g in foreign:
                 fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
                          "its result is the unchanged baseline, not a fix): %s\n" % g)
-        (kit / RECEIPT).write_text(json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), balance="kept" if keep else "skipped",
-                                                   guarded=applied, kept=kept, foreign_guards=foreign), indent=1) + "\n")
+        write_new(kit / RECEIPT, json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), balance="kept" if keep else "skipped",
+                                                 guarded=applied, kept=kept, foreign_guards=foreign), indent=1) + "\n")
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
                 applied=applied, kept=kept, foreign_guards=foreign)
 
