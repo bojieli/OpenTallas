@@ -169738,3 +169738,25 @@ GRT numbers (EXTRACTED):
 - 2026-12-15 23:09 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_running' with no hold naming it
 - 2026-12-15 23:10 PST FLEET epyc8 disk 23:10 PST: 99% used, 140 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 23:10 PST FLEET epyc14 scratch2 free 86 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+## 2026-12-15 23:15 PST KV-PV-STRAP post4: tally delta, GAP-NOJOB kv3_pv / kv3_pv_v12, relays, open items
+### Tally (count-tally-after-scan.sh, after the 23:05 count-hub scan; ran 23:11:03)
+KV stage1 went from 144 (21:41 baseline) to 153. 8 of the +9 are this lane's units; v6e was already in the baseline.
+| unit | before (21:41) | after (23:11) | record |
+|---|---|---|---|
+| kv3_pv_v2e | not counted | ROUTED | 54d257e3474f44ed |
+| kv3_pv_v3n | not counted | ROUTED | 9ae874c990e1ee4f |
+| kv3_pv_v3ne | not counted | ROUTED | 54c7847013f5f421 |
+| kv3_pv_v5 | not counted | ROUTED | 154ea002c7e856c0 |
+| kv3_pv_v4e | not counted | ROUTED | 9a277808c9888581 |
+| kv3_pv_v8 | not counted | ROUTED | 1e6bab9150ecf032 |
+| kv3_pv_v5ne | not counted | ROUTED | 4496b4536d489f3c |
+| kv3_pv_v7e | not counted | ROUTED | 49273290528add5a |
+| kv3_pv_v6e | ROUTED | ROUTED | 67162aa550f2d693 |
+### GAP-NOJOB-1216: kv3_pv and kv3_pv_v12 (epyc8, C5 plan 8357b39a)
+Both had the same strap-sliver class on their plain routed DB (the stage-1 DB; the s2close ECO DBs are stage-2 work and were not used). Trim used the rt/current python engine (pg_strap_trim.py --engine python, PR #46): read 31-34 s, total about 70 s each.
+- kv3_pv (KV-LANE/prod2/sibF8e7): 8 slivers at y 1500.924. Trim 8+8, STAGE1 ROUTED, shorts 0, PG PASS, router DRC 39, odb 0454f39f5e4f6e04. Record epyc8:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv/kit/stage1_bf_20261216_061824/signoff.json. Exported (record 59ae3732 is in exported_records.txt); it counts at the next scan.
+- kv3_pv_v12 (KV-PVPC/sibF8e7t1200): 12 slivers at y 654.204 and 66.684. Trim 12+12, STAGE1 ROUTED, shorts 0, PG PASS, router DRC 39, odb 2f0f815a31e288a7. Record epyc8:.../KV-PV-STRAP/kv3_pv_v12b/kit/stage1_bf_20261216_061832/signoff.json, spool b18b820286e863b9. The export is queued.
+### Open (handover)
+- Pilot kv3_pv_v5 on the C5 + pg_halo override (strict bind bind_c5halo3, spec epyc10 .../KV-PV-STRAP/pilot_v5_c5halo_b) is running toward route, about a day. When it routes, read its stage-1 short scan at the cland N/S faces; the expected result is 0 VSS/VDD strap shorts. Further halo types use the PR #44 type-overlay path.
+- Exporter fix (auto_export.py `tar cf` to `tar chf`, lines 1220/2574) is with the #36 lane.
+- kv3_pv / kv3_pv_v12 tally check after the 23:35 scan.
