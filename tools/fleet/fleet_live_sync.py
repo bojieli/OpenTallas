@@ -44,7 +44,24 @@ import glob, re, socket, subprocess, time
 SRV = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+")
 LANE = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/([^/]+)$")
 DOT = DOT_LANES_HERE
-CLIENT = re.compile(r"(^|[\s/])ot-run(\s|$)")     # the ot-run program itself (argv path or an `ssh host '... ot-run ...'` string)
+SHELL_RUN = re.compile(r"(^|&&|;|\|\||\|)\s*(\w+=\S*\s+)*(\S*/)?ot-run\s")      # `... && VAR= ot-run --x` inside one shell string
+
+
+def is_client(c):
+    """the program run IS ot-run: argv[0], or the script of an interpreter (python3 [-I] .../ot-run), or a command at the start of a shell
+    string handed to ssh / sh -c.  A cmdline that only mentions it (grep ot-run <lane>, ot-run-follow, tail .../ot-run.log) is not a client."""
+    a = [x for x in c.split("\n") if x]
+    if not a:
+        return False
+    base = lambda x: x.rsplit("/", 1)[-1]
+    if base(a[0]) == "ot-run":
+        return True
+    if base(a[0]).startswith("python"):
+        script = next((x for x in a[1:] if not x.startswith("-")), "")
+        return base(script) == "ot-run"
+    if base(a[0]) in ("ssh", "sh", "bash"):
+        return any(SHELL_RUN.search(x) for x in a[1:])
+    return False
 
 
 def client_path(p):
@@ -60,7 +77,7 @@ for p in glob.glob("/proc/[0-9]*"):
         continue
     if "ot-fleet-hold" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
-    elif CLIENT.search(c):
+    elif is_client(c):
         out.update(client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
     elif "ot-run" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form

@@ -198,15 +198,19 @@ def test_fleet_merge_keeps_silent_hosts_forever(tmp_path):
     assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
 
 
-def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes():
+def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes(tmp_path):
     assert F.DOT_LANES == ("MERGED-DRC",) and repr(F.DOT_LANES) in F.EXPORT_PY
     # unique lane names: the export reads this machine's real /proc, where real clients may name the real lanes
     src = F.EXPORT_PY.replace("DOT = %r" % (F.DOT_LANES,), "DOT = ('ZZT-DOT',)")
     L = "/srv/opentallas-scratch2/claude/ZZT-DOT"
-    sleep = [sys.executable, "-c", "import time; time.sleep(60)"]
+    # argv[0] of each stand-in is the program name given (exec -a); the process itself only sleeps
+    stub = ["bash", "-c", 'exec -a "$0" %s -c "import time; time.sleep(60)" "$@"' % sys.executable]
+    script = tmp_path / "bin" / "ot-run"                                              # python3 -I .../ot-run: the hub client form
+    script.parent.mkdir()
+    script.write_text("import time; time.sleep(60)\n")
 
     def export(*argvs):
-        procs = [subprocess.Popen(sleep + a) for a in argvs]
+        procs = [subprocess.Popen(a[1:] if a[0] == "RAW" else stub + a) for a in argvs]
         try:
             for p in procs:                                                           # every client visible in /proc before the export reads it
                 for _ in range(100):
@@ -220,7 +224,7 @@ def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes():
         finally:
             for p in procs:
                 p.kill()
-    lines = export(["ot-run", "--dir", L, "--", "rec", "--odb", L + "/rec/j1/6_final.odb", "--out", L + "/out/drc/j1"],
+    lines = export(["RAW", sys.executable, "-I", str(script), "--dir", L, "--", "rec", "--odb", L + "/rec/j1/6_final.odb", "--out", L + "/out/drc/j1"],
                    ["ot-run", "--dir", "/srv/opentallas-scratch3/claude/ZZT-DOT/"],
                    ["ot-run", "--dir", "/srv/opentallas-scratch2/claude/ZZT-OTHER", "/srv/opentallas-scratch2/claude/ZZT-DOT-2"])
     assert L + "/." in lines and L not in lines                                       # ot-run client: the lane dir only
@@ -235,6 +239,10 @@ def test_export_writes_a_dot_lane_dir_only_for_ot_run_clients_of_dot_lanes():
     assert L in lines and L + "/." not in lines
     lines = export(["ssh", "intel2", "cd / && OT_RUN_PRIO_ENV= ot-run --dir %s -- x" % L])   # the queue's ssh form is a client
     assert L + "/." in lines and L not in lines
+    lines = export(["grep", "ot-run", L])                                             # COORD review: a word match is not a client
+    assert L in lines and L + "/." not in lines
+    lines = export(["bash", "-c", "tail -f %s/ot-run.log; grep ot-run %s" % (L, L)])
+    assert L in lines and L + "/." not in lines
 
 
 def test_dot_lane_dir_keeps_the_lane_and_named_jobs_frees_idle_children(monkeypatch, tmp_path):

@@ -780,8 +780,14 @@ def hold_dirs(name):
     return ["%s/rec/%s" % (WORK, name), "%s/core-exact/%s" % (WORK, name), "%s/out/drc/%s" % (WORK, name), "%s/core" % WORK, "%s/tool" % WORK]
 
 
-def stage_hold(name, wait_s=None, poll_s=None):
-    """start the hold and wait (at most HOLD_WAIT_S) until HOST's fleet list names rec/<name>; -> the holder process (release with release_hold)"""
+class HoldNotVisible(RuntimeError):
+    """the staging hold never showed in HOST's fleet list (or its holder died): nothing is pushed, the record stays pending for the next pass"""
+
+
+def stage_hold(name, wait_s=None, poll_s=None, required=True):
+    """start the hold and wait (at most HOLD_WAIT_S) until HOST's fleet list names rec/<name>; -> the holder process (release with release_hold).
+    COORD review 12-16: staging unprotected is never the fallback.  required: a holder that dies or a list that never shows it raises
+    HoldNotVisible (the holder is released first); not required (re-attach to a run that already lives): a distinct warning, the hold stays up."""
     argv = [sys.executable, "-I", hold_tool()]
     for d in hold_dirs(name):
         argv += ["--dir", d]
@@ -789,16 +795,25 @@ def stage_hold(name, wait_s=None, poll_s=None):
     p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     end = time.time() + (HOLD_WAIT_S if wait_s is None else wait_s)
     probe = "grep -Fqx %s %s && echo held || true" % (shlex.quote(hold_dirs(name)[0]), FLEET_LIST_ON_HOST)
+    last = "no probe answered"
     while True:
+        if p.poll() is not None:
+            last = "holder exited rc %s" % p.returncode
+            break
         try:
             if "held" in sh(HOST, probe, timeout=120):
                 return p
-        except (subprocess.SubprocessError, OSError):
-            pass
+            last = "%s's fleet list does not name it yet" % HOST
+        except (subprocess.SubprocessError, OSError) as e:
+            last = "probe of %s failed: %s: %s" % (HOST, type(e).__name__, str(e)[:200])
         if time.time() >= end:
-            print("MDRC hold for %s not yet in %s's fleet list after %d s: staging anyway (the hold stays up)" % (name, HOST, wait_s or HOLD_WAIT_S), flush=True)
-            return p
+            break
         time.sleep(HOLD_POLL_S if poll_s is None else poll_s)
+    if required:
+        release_hold(p)
+        raise HoldNotVisible("MDRC HOLD-NOT-VISIBLE %s: not staged, retried next pass (%s)" % (name, last))
+    print("MDRC HOLD-NOT-VISIBLE %s: re-attached run continues, the hold stays up (%s)" % (name, last), flush=True)
+    return p
 
 
 def release_hold(p):
@@ -817,7 +832,11 @@ def run_one(u, units):
     host = live_run(name)
     if host:
         print(time.strftime("%H:%M"), name, "already running (seen on %s): re-attached, no second run" % host, flush=True)
-        wait_run(name)
+        held = stage_hold(name, required=False)   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
+        try:
+            wait_run(name)
+        finally:
+            release_hold(held)
         return finish(u, units, name, True)
     # view_sources.py only adds flags and exact picks: a runner copy without it runs as before (older cron hand list)
     missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
@@ -964,7 +983,11 @@ def run_pending(todo, units, most, one=None, pub=None):
 
     def work(u, lock):
         with lock:
-            rec = one(u, units)
+            try:
+                rec = one(u, units)
+            except HoldNotVisible as e:
+                print(time.strftime("%H:%M"), e, flush=True)
+                return
             print(time.strftime("%H:%M"), name_of(u), rec and rec.get("verdict"), flush=True)
             if rec and rec.get("verdict") != "ERROR":
                 with serial:

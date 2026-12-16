@@ -73,3 +73,50 @@ def test_stage_hold_names_every_staged_path_and_waits_for_the_host_list(monkeypa
     finally:
         Q.release_hold(p)
     assert p.poll() is not None
+
+
+def test_a_hold_never_visible_fails_the_job_before_any_push(monkeypatch):
+    # COORD review 12-16: staging unprotected is never the fallback
+    def lost(host, cmd, stdin=None, timeout=900):
+        raise subprocess.TimeoutExpired("ssh", 120)
+    monkeypatch.setattr(Q, "sh", lost)
+    with pytest.raises(Q.HoldNotVisible) as e:
+        Q.stage_hold(NAME, wait_s=0, poll_s=0)
+    assert "TimeoutExpired" in str(e.value) and "not staged" in str(e.value)       # the last probe error is named
+    events = []
+    _stub(monkeypatch, events)
+    monkeypatch.setattr(Q, "sh", lost)
+    monkeypatch.setattr(Q, "HOLD_WAIT_S", 0)
+    monkeypatch.setattr(Q, "push", lambda *a, **k: events.append("push"))
+    with pytest.raises(Q.HoldNotVisible):
+        Q.run_one(UNIT, [])
+    assert "push" not in events and ("submit", None) not in events
+
+
+def test_a_holder_that_dies_at_once_is_noticed(monkeypatch, tmp_path):
+    dead = tmp_path / "ot-fleet-hold"
+    dead.write_text("import sys; sys.exit(3)\n")
+    monkeypatch.setattr(Q, "hold_tool", lambda: str(dead))
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: time.sleep(0.5) or "")
+    with pytest.raises(Q.HoldNotVisible) as e:
+        Q.stage_hold(NAME, wait_s=30, poll_s=0)
+    assert "holder exited rc 3" in str(e.value)
+
+
+def test_reattach_warns_and_keeps_the_hold_when_the_list_does_not_show_it(monkeypatch, capsys):
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, stdin=None, timeout=900: "")
+    p = Q.stage_hold(NAME, wait_s=0, poll_s=0, required=False)
+    try:
+        assert p.poll() is None and "HOLD-NOT-VISIBLE" in capsys.readouterr().out
+    finally:
+        Q.release_hold(p)
+
+
+def test_the_run_loop_leaves_a_hold_failure_pending(monkeypatch, tmp_path):
+    monkeypatch.setattr(Q, "STATE", tmp_path)
+
+    def one(u, units):
+        raise Q.HoldNotVisible("MDRC HOLD-NOT-VISIBLE x: not staged, retried next pass (probe failed)")
+    published = []
+    assert Q.run_pending([UNIT], [], 1, one=one, pub=published.append) == 1
+    assert published == []
