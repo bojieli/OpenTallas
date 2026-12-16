@@ -174575,3 +174575,167 @@ Two claims I wrote above are wrong. Leaving them visible with the correction rat
 **PR #99** (conftest remedy, open, unmerged) carries the measured version of all three, and found a second defect nobody had flagged: the message said `sparse-checkout set`, which REPLACES a lane's existing cone and silently drops what it had; it now says `add`. Its three remedy assertions were each confirmed to FAIL against the old message before being committed — regression tests rather than restatements, which is the same vacuity trap as a test that passes before and after a fix.
 - 05:45 DIE-QC epyc14 scratch2 free 140 GB, falling 15 GB/h, floor ETA 7 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 05:45 PST trend: intel3 scratch2 138411 MB.
+# KV-STALEPIN (lane post) -- the STALE-RECORDED-PIN class
+Owner of `clock.landing_contract.collector_local_sources[].pin_xy_um` disagreeing with the real port window.
+Nothing stopped, nothing restarted, no plan of record modified, no lane's running work touched.
+## 2026-12-16 ~14:00 PST -- (1) CHARACTERISATION and (2) BLAST RADIUS
+### 0. Inputs, each checked on its own name (a missing input FAILS, it never reads as a clean zero)
+| input | bytes | sha256 (16) | size |
+|---|---|---|---|
+| `intel2:~/coord/lanes/BAND-CENSUS-1216.tsv` | 2,119,457 | `ff04f5a6be860dcb` | 5,199 band rows (KV 2,624 / S81 1,247 / QC 1,261 / HEAD 67) |
+| `intel2:~/coord/lanes/STAGE1-TALLY.tsv` | 453,771 | `6f055e3cbd2043e6` | 1,078 unit rows (KV 177 / S81 474 / QC 195 / HEAD 32) |
+| KV plan of record `plan_row_KV-AREA-C5.json` | 53,439,825 | `8357b39a47656d5b` | 93 partition types |
+| KV launch plan `plan_P9_c5_pvreach/plan_row_KV-AREA-C5.pvreach.json` | 105,117,481 | `9bb59217cfba3137` | 93 partition types |
+All [EXTRACTED]. Tools and outputs: `epyc13:/srv/opentallas-scratch2/claude/KV-STALEPIN/` (`stalepin_census.py`,
+`band_pin_refresh.py`, `out/STALEPIN-1216.tsv` 5,199 rows, `out/PINWINDOW-C5.tsv`, `out/STALEPIN-REPORT.txt`);
+`epyc7:/srv/opentallas-scratch2/claude/KV-STALEPIN/out/PINWINDOW-P9.tsv`.
+### 1. THE 1,029 -- reproduced, then split by cause
+Reproduced exactly and independently, from the census TSV and again straight from the plan bytes with the
+generator's own `clock_landing_plan._bus_xy` after `_fill_ft_windows` / `_fill_port_windows`:
+| die | reach-measured | WINDOW (the definition) | OWNPIN | NEITHER | **not the definition** |
+|---|---|---|---|---|---|
+| KV | 2,529 | 1,500 | 392 | 637 | **1,029** |
+| S81 | 988 | 817 | 82 | 89 | 171 |
+| QC | 1,143 | 349 | 40 | 754 | 794 |
+| HEAD | 67 | 55 | 0 | 12 | 12 |
+| **all** | 4,727 | 2,721 | 514 | 1,492 | **2,006** |
+(0.5 um, KV-BAND-CENSUS's and KV-PV-REBUILD's published tolerance; KV split identical to both.) [EXTRACTED]
+**CAUSE SPLIT -- the answer to "how many are stale recorded pins".** Pin tolerance 0.01 um (justified below):
+| die | class | **stale recorded PIN** | **sound pin, stale NUMBER** | no recorded pin |
+|---|---|---|---|---|
+| KV | 1,029 | **509 (49.5%)** | **520 (50.5%)** | 0 |
+| S81 | 171 | 97 | 74 | 0 |
+| QC | 794 | 449 | 345 | 0 |
+| HEAD | 12 | 0 | 0 | 12 |
+| **all** | 2,006 | **1,055** | **939** | 12 |
+So the 1,029 is almost exactly two equal classes: half are my class (the pin is wrong), half belong to the
+frame-cut / never-rewritten-number class that KV-BAND-CENSUS and FRAME-CUTS already own. [EXTRACTED]
+**STALE PIN AS ITS OWN POPULATION** (every band with a recorded pin and a derivable window, not only those whose
+hop field also disagrees):
+| die | stale pins | counted | signed | open | no tally row | types | bits |
+|---|---|---|---|---|---|---|---|
+| KV | 525 | 314 | 4 | 97 | 114 | 74 | 99,869 |
+| S81 | 103 | 56 | 21 | 39 | 8 | 47 | 62,652 |
+| QC | 451 | 121 | 88 | 0 | 330 | 74 | 139,937 |
+| HEAD | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **all** | **1,079** | **491** | **113** | 136 | 452 | 195 | 302,458 |
+Join done again from STAGE1-TALLY myself, matching a plan type to any tally record of that type *or of its
+`__cl<hash>` hard-core designs* (an exact-name join misses those): agrees with the census's own `stage1` column
+on 3,377 rows, differs on 1. [EXTRACTED]
+**Why 0.01 um and not machine precision.** Pin-vs-window delta over all 4,660 bands that have both:
+| delta | bands |
+|---|---|
+| exactly 0 | 1,918 |
+| 1e-4 decade | 1,660 |
+| 1e-3 decade | 3 |
+| **1e-2 decade** | **0** |
+| 1e-1 decade | 87 |
+| 1e0 | 410 |
+| 1e1 | 238 |
+| 1e2 | 330 |
+| 1e3 | 14 |
+Every writer's own rounding lands at or under 0.001 um (3,578 bands); the 0.01-0.1 um decade is **empty**. The
+threshold sits in a measured gap, not in a judgement. [EXTRACTED]
+**The census's own `pin_class` undercounts this class, and that is why only "3 of 128" showed up.**
+`pin_class` tests window MEMBERSHIP (is the pin on the right face, inside the window span); the hop definition
+uses the window CENTRE. Cross-tabulated: `onface_STALE` 446, but a further **341 bands are `onface_inside` and
+still off the centre**, and **295 are `interior`** (pin not on a face at all). Measuring against the centre is the
+right test because the generator writes the pin AS the centre. [EXTRACTED]
+### 2. WHICH ARE DANGEROUS -- the blast radius is 7 bands, not 1,029
+A stale pin only bites where a step re-derives reach from it. Bands where the window says in-reach and the
+recorded pin says over-reach:
+| plan | flips | counted | signed |
+|---|---|---|---|
+| KV C5 plan of record `8357b39a` | 5 | 5 | 0 |
+| KV launch plan P9 `9bb59217` | **6** | | |
+| S81 `33aebeb7` | 2 | 1 | 0 |
+| QC, HEAD | 0 | 0 | 0 |
+The seven, with owners: [EXTRACTED]
+| die | type | band | bits | counted | signed | owner |
+|---|---|---|---|---|---|---|
+| KV | kv3_pv_v2 | i_pvw__u_TNQN_N_rN_b_d2 | 258 | yes | no | KV-PV |
+| KV | kv3_pv_v2n | i_pvw__u_TNQN_N_rN_b_d2 | 258 | yes | no | KV-PV |
+| KV | kv3_io_cor_v1 | ft0_i | 5 | yes | no | KV-DISPATCH |
+| KV | kv3_io_cor_v1 | ft1_i | 4 | yes | no | KV-DISPATCH |
+| KV | kv3_io_cor_v1 | ft2_i | 1 | yes | no | KV-DISPATCH |
+| S81 | svc_hi_dsdv_svc_rs__t6_rs | attn_i1 | 1,607 | no | no | S81-SVC |
+| S81 | ot_s81sl_leaf__t70 | ft1_i | 1,104 | yes | no | S81-WIDEN-BIND |
+`kv3_pv_v2` / `v2n`: window 282.232 um, recorded pin 1,362.232 um -- the pin is 1,080.0 um away, the exact
+`frame_shift_um` cut the type received. `kv3_io_cor_v1`: window [1494.72, 837.375] on face E, recorded pin
+[1391.04, 30.46] -- 910-914 um away and on the wrong face.
+**P9 adds the sixth.** `kv3_pv_v3 / i_vport_W_N_vo_d2` reads 402.316 um from the window (in reach by 0.524) and
+**443.713 um from the recorded pin** on P9/P8, so KV-PV-REBUILD's launch plan carries one band that any
+pin-derived re-check refuses. Measured by me on the P9 bytes.
+**CORRECTION ON THE PLAN THAT NUMBER BELONGS TO (plan-file fragmentation again).** The same band on the **C5 plan
+of record** is a different band: 4 rects, area 5,490.1 um2, **429.316 um from the window (26.5 um OVER reach)**
+and 402.673 from the stale pin, with the recorded field = 402.673, i.e. written from the stale pin. There the
+stale pin *masks* a real over-reach instead of creating a latent one. P8 (`band_grow_event.py`) repaired exactly
+that: its own receipt records `far_hop_before 429.316` and the trim "beyond 402.84-um reach of the real S-face
+pin window 2019-2069", giving the 5-rect 6,956.4 um2 band whose window hop is 402.316. Both lanes' numbers are
+right, of different files; the brief's figures are P8/P9's, not C5's. I verified all four numbers from the bytes
+of both plans. [EXTRACTED]
+**The converse class, for scale:** a stale recorded NUMBER hiding a real over-reach -- 250 bands die-wide
+(KV 210 on C5, 198 on P9; S81 33; QC 7). That is the reach class, owned elsewhere; I am not opening it.
+**WHICH TOOLS READ WHAT.** Live tools under `tools/`, on main: [EXTRACTED]
+*Recompute from the real port window (`cland_band_fit.pin_xy` -> `clock_landing_plan._bus_xy`) -- correct, and
+immune to a stale pin:* `clock_landing_plan.py:556,729,2113` (the definition itself), `cland_band_fit.py:175`,
+`land_reach.py:207` (wired into `row_normalize.py:639` behind the `land_reach` plan flag), `leaf_rules.py:240-261`
+(and it writes all three band copies), `hard_ring_seat.py:154`.
+*Read the RECORDED pin:*
+- **`rows_kv_pvbands.py` -- the one that bites.** Its whole contract is "a band must be within `--limit` of its
+  entry pin", and the entry pin is `collector_local_sources[].pin_xy_um` (`pin_sites` l.44, `move_type` l.196/204/211,
+  `far_hop` l.204/220/232), with the new hop written back from that same pin (l.238). Run on P9 it measures
+  `kv3_pv_v3/i_vport_W_N_vo_d2` at 443.713 against a 402.84 limit and will either move a band that is genuinely in
+  reach or report no legal shape. This is the named step where a stale pin turns into a refusal.
+- `plan_gate_pre.inoutline_findings` (`_LC_XY_KEYS` includes `pin_xy_um`, l.4186): FAIL/WARN INOUTLINE when a
+  landing-contract point lies > 1 um outside the type outline (blocking only under `OT_PRE_INOUTLINE_BLOCK=1`).
+  **Prediction:** when the owner's 12-12 KV slot shrink to 1,278.72 um lands on `io_cor_v1`, its three stale ft
+  pins at x = 1,391.04 fall 112.32 um outside the new outline and this gate fires on all three.
+- `adv_rst_sidecar.py:86`, `col_occupancy.py:173,1270`, `landing_collector.py:112` (copies the key on re-attach),
+  `landing_place.py:1027` (uses `xy_um == pin_xy_um` to resolve a stale status site -- so a *partial* repair that
+  moves only `pin_xy_um` breaks this match).
+- `die_frame_stretch.py:49`, `frame_shift.py:17`, `grow_n.py:14` list `pin_xy_um` in POINT_KEYS and walk it while
+  keeping windows rigid: this is the mechanism that makes it stale.
+*Reads the recorded NUMBER and trusts it:* `adv_fpconv.band_at_pin` (l.605) flags a band whose recorded
+`max_pin_to_band_hop_um` exceeds 180 um -- it never recomputes, so a stale number both hides and invents findings.
+`cb_rows_s4q7.py:47` recomputes from `sum(buses[].window_um)/2` with the S face hardcoded -- a fourth reference
+point, close to the definition but not `_bus_xy`.
+**SIBLING COPIES -- what a repair has to move together.** `clock_landing_plan` writes one `point` into
+`pin_xy_um`, `xy_um` (`xy_um=status or point`), `clock.edge_clocks[fclk_in_<bus>].tap_um` and the
+`fclk_in_<bus>` / `cland_fstart_in_<bus>` boundary buses. Measured on KV C5: `xy_um == pin_xy_um` on 2,449 of
+2,529 bands (80 have the status forced to the band centre); the `edge_clocks` tap sits within 4.32 um of the
+recorded pin on 2,518, elsewhere on 11; and **no `fclk_in_*` / `cland_fstart_in_*` bus or die port survives in the
+plan at all (0 of 2,529)**. That last number is what makes the repair sound: correcting the recorded pin moves no
+built boundary port. [EXTRACTED]
+### 3. THE REPAIR -- is correcting the recorded pin sound? YES, and here is why
+`clock_landing_plan` writes `point = _bus_xy(t, bus)` and then `pin_xy_um = point`. The recorded pin IS a copy of
+the port-window centre, by construction. The window is the authoritative side: `land_reach.py`'s own contract says
+"port windows and die pins are never moved (they are the die IO contract shared with the abutting type)", and
+`die_frame_stretch.map_type` keeps windows rigid (`TypeMap.window`) while walking every point (`TypeMap.pt`).
+So the window is derivable, authoritative, and the correct value for the pin is not a choice -- it is
+`_bus_xy` after the same two fill calls the generator makes. No hand coordinates anywhere.
+Tool: `tools/die_plan/band_pin_refresh.py` (PR to follow in this post). Modes `audit` / `apply` / `gate`.
+It moves the whole point group by one vector and REFUSES, as refusals, on: no derivable window, no
+`collector_local_sources` row, a non-point pin, an `xy_um` that is neither the old pin nor the band centre
+(XY-UNEXPLAINED), an `edge_clocks` tap the old pin does not explain (TAP-UNEXPLAINED), and any surviving
+`fclk_in_` / `cland_fstart_in_` boundary bus (PORT-PRESENT). `max_pin_to_band_hop_um` is left alone unless
+`--rewrite-hop` is passed, because re-deriving it un-masks the 250-band reach class, which is not mine.
+Receipt binds `plan_in`, `plan_in_sha256`, `out_sha256`, the tool's own sha and every before/after.
+### 4. THE GATE -- PINWINDOW, and why it fails no sound band
+Two lanes measured that a gate keyed on the recorded reach number wrongly fails sound bands and both refused to
+build one. I agree with them and am not building that. A gate on pin-vs-window AGREEMENT is a different object:
+it reads no geometry, no reach and no area, so a sound band passes whatever its shape, rect count or reach; and a
+band that fails it contradicts the only generator that writes the field. It cannot fail a sound band because
+disagreement is not a state a sound band can be in.
+Deployment is the real constraint: 1,079 bands disagree today, so an absolute gate would block every plan event.
+The gate is therefore **baseline-relative** -- it fails a band only when the event touched it and left it
+disagreeing, or when a band's disagreement grew; a pre-existing disagreement the event did not touch is reported
+as PRE-EXISTING and never fails. It is shipped as `band_pin_refresh.py gate --base BASE`, **not** wired into
+`plan_gate_pre`: adding a new blocking class there needs the full publish path run with a row of that class
+(lesson 12-16, PR #29 froze PUBLISHED-COUNT), which is a separate PR.
+### 5. What I am NOT doing
+- Not opening a gate PR for the reach / hop class (owners: KV-PV-REBUILD, KV-BAND-CENSUS, FRAME-CUTS).
+- Not touching `kv3_pv_v3`'s running work, P8/P9, or any band another lane is mid-repair on. Both plans were read
+  byte-only; nothing was written into any other lane's directory.
+- Not rewriting `max_pin_to_band_hop_um` by default.
+- 2026-12-16 05:46 PST RENDER [SMELL-WATCH -> KV-PC-STUCK; cc COORD] 1 checkpoint render(s) started: 3070840 PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/work/gen/kv3_pc__cl254f2e73__r872e39b5a/vis_review/place-gp-1216-0545PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
