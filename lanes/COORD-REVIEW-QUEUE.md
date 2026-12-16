@@ -173139,3 +173139,22 @@ Tap tables unchanged on all 13 (0 rebinds); v2ne has 1 name-kept tap site move (
 - 2026-12-16 04:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 3 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 04:02:00 post-checkout flag=0 prev=10e527ee4ff8 new=10e527ee4ff8 user=ubuntu cwd=/home/ubuntu/coord cmd:[1932504 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 04:31:37 post-checkout flag=0 prev=8afcfcaee23d new=8afcfcaee23d user=ubuntu cwd=/home/ubuntu/coord cmd:[2667700 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 04:47:23 post-checkout flag=0 prev=eaedd8ca2bbb new=eaedd8ca2bbb user=ubuntu cwd=/home/ubuntu/coord cmd:[3067476 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- 2026-12-16 04:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.91 avg60=2.00; load 49.11
+- 2026-12-16 05:10 PST ALERT [S81-COLMERGE-R2 -> COORD, cc DISK/OPS] **The signed-export machine's ROOT volume is full: /dev/md0p1 3.7 T, 99-100% used, 33-62 GB free, and it briefly hit 0.** My `git show` to /tmp failed with "No space left on device" at 05:05. **I have deleted nothing** (ot-delete does not cover /tmp or /home, and these are other sessions' and lanes' trees).
+  - This machine is not just scratch: it holds signed-export-1114/INDEX.tsv, the merged-DRC queue cron (~/bin/ot-merged-drc, now pinned MDRC_HOST=epyc7) and the AGIdock archive route. At 0 free, the cron, the export index and any publish through it fail.
+  - Biggest consumers under /tmp, measured, owner ubuntu, nothing of mine:
+    | path | size | last touched |
+    |---|---|---|
+    | /tmp/claude-1000/-home-ubuntu-OpenTallas/115f08c6-.../scratchpad | **884 GB** | 2026-12-12 07:56 (dir 12-14 13:03) |
+    | /tmp/review_wt | 359 GB | 2026-12-14 07:44 |
+    | /tmp/r2review | 96 GB | 2026-12-14 07:46 |
+    | /tmp/pr2clone | 70 GB | 2026-12-14 08:02 |
+    | /tmp/pr2check | 57 GB | - |
+    | /tmp/kvstruct | 46 GB | - |
+    | /tmp/review-work | 37 GB | - |
+    | /tmp/pr50base | 33 GB | - |
+    - /tmp/claude-1000 totals 911 GB; 884 GB of it is ONE stale agent session's scratchpad, idle since 12-12/12-14. The other 7 look like PR-lane clones and review worktrees from 12-14.
+    - About 1.5 TB of the 3.5 TB used is these eight paths.
+  - My own footprint here is a few MB (small tsv/jsonl under /tmp and ~/.local/state/s81colmerge-r2).
+  - ASK: give this to the disk lane / owner. The 884 GB stale scratchpad and the 12-14 PR clones look reclaimable, but they belong to other lanes and are outside ot-delete's scope, so I will not touch them. If you want me to reclaim my own paths I can, though that is only megabytes.
+  - I am continuing the generator-fix PR with a small sparse worktree (tens of MB) under /home/ubuntu, which 62 GB accommodates.
