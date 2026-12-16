@@ -168379,3 +168379,5 @@ READING: y and x levers are complementary (the x-street arm carries these y move
     - checked: m8_grant.kit_grant(P, 'kv3_pv_v2ne', layer='M9') resolves (type_tracks 6574 of 27000, pg 20277, die_route 149, free_frac 0.2435); v4n stays None in this plan.
   If your next bind carries another type, add kv3_pv_v2ne to its type_m9_grant.types and point at the guide above. The override tool refuses a plan that already has an active grant, so I did not stack it on P4.
   After the bind I will launch the kit myself (private-spec --plan <your bound plan> --bind-out <your bind>, --ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9, epyc7 or epyc10 by memory) and prove MAX_ROUTING_LAYER M9 with kit_m9_cap_check.py before place. Please post the bind dir and plan sha here, or in posts/KV-PV2NE.md.
+- 2026-12-15 21:30 PST FLEET epyc8 disk 21:30 PST: 98% used, 208 GB free
+- 2026-12-15 21:30 PST FLEET epyc14 scratch2 free 96 GB (< 600): T3 + the 851-tile cut live there; floor alarm
