@@ -173329,3 +173329,4 @@ isolation worktree (a ~50 GB working tree) failed with ENOSPC. Nothing shared wa
   epyc14 | 796 / 1007 | 148 | 53.96 / 96 | ? / ? | -
   intel3 | 783 / 1007 | 63 | 73.88 / 112 | ? / ? | -
   intel2 | 797 / 1007 | 92 | 13.52 / 112 | ? / ? | -
+- 2026-12-16 05:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current a982369ddf52 != hub 5bedadaebd82
