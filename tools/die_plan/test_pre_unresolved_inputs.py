@@ -69,3 +69,49 @@ def test_start_settle_without_a_sidecar_fails_unless_skipped(tmp_path):
     p.write_text(json.dumps(raw))
     assert G.check_startsettle(tree, str(p))[0].startswith("PASS START-SETTLE n/a")        # not a wavefront plan: nothing to check
     assert "STARTSETTLE" in G.CLASSES and "ASBUILT" in G.CLASSES                           # --skip accepts them (argparse choices)
+
+
+# ------------------------------------------------------------------------------------------------- code review round 1
+def test_another_dies_as_built_in_the_tree_does_not_count(tmp_path):
+    """the tree-wide asbuilt glob must not judge a plan copied out of its tree on ANOTHER die's as-built"""
+    tree, p = _outside(tmp_path)
+    nb = Path(tree) / "physical" / "die_plan" / "other_die" / "plan_of_record" / "native_bind"
+    nb.mkdir(parents=True)
+    (nb / "asbuilt_run7.json").write_text(json.dumps({"base": str(tree)}))
+    assert "INPUT-NO-ASBUILT" in _fail_kinds(G.check_inputs(tree, str(p)))
+
+
+def test_damaged_as_built_next_to_the_plan_is_a_named_fail(tmp_path):
+    tree, p = _outside(tmp_path)
+    nb = p.parent / "plan_of_record" / "native_bind"
+    nb.mkdir(parents=True)
+    (nb / "asbuilt_run1.json").write_text('{"base": "half-writ')
+    f = [x for x in G.check_inputs(tree, str(p)) if x.startswith("FAIL")]
+    assert len(f) == 1 and f[0].startswith("FAIL INPUT-NO-ASBUILT") and "cannot be read" in f[0]
+    raw = json.loads(p.read_text())
+    raw.setdefault("reset", {})["release"] = "wavefront"
+    p.write_text(json.dumps(raw))
+    assert G.check_startsettle(tree, str(p))[0].startswith("FAIL START-SETTLE-UNCHECKED the as-built found")
+
+
+def test_plans_own_asbuilt_section_gives_start_settle_its_sidecar(tmp_path):
+    tree, p = _outside(tmp_path)
+    sc = tmp_path / "side.json"
+    sc.write_text(json.dumps({"collector": {}}))
+    raw = json.loads(p.read_text())
+    raw.setdefault("reset", {})["release"] = "wavefront"
+    raw["asbuilt"] = {"base": str(tree), "clock_landing_table": str(sc)}
+    p.write_text(json.dumps(raw))
+    f = G.check_startsettle(tree, str(p))
+    assert not any("no landing sidecar" in x for x in f), f                    # the embedded as-built names the sidecar
+
+
+def test_live_pre_recheck_keeps_unchecked_for_a_missing_sidecar(tmp_path):
+    import live_pre_recheck as LPR
+    p = tmp_path / "plan.json"
+    p.write_text("{}")
+    line = "FAIL START-SETTLE-UNCHECKED no landing sidecar (--sidecar or as-built clock_landing_table): x"
+    v, _ = LPR.recheck_die("kv", {"plan": str(p)}, check=lambda *a: [line])
+    assert v == "UNCHECKED"
+    v, _ = LPR.recheck_die("kv", {"plan": str(p)}, check=lambda *a: ["FAIL START-SETTLE root settle 64 < bound 1734"])
+    assert v == "FAIL"

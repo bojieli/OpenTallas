@@ -529,15 +529,22 @@ def check_inputs(tree, plan, sidecar=None, asbuilt=None, want_list=False, requir
             out.append(f"FAIL INPUT-MISSING {what} {p}")
     raw = _load(plan)
     out += check_bind_assets(raw, tree, plan, _SCOPE)
-    if asbuilt:
+    if isinstance(asbuilt, dict):
+        ab, mdir = asbuilt, Path(plan).resolve().parent
+    elif asbuilt:
         ab, mdir = _load(asbuilt), Path(asbuilt).resolve().parent
     else:
-        ab, how = resolve_asbuilt(plan, raw, tree)
+        ab, how, err = own_asbuilt(plan, raw)
+        if err:
+            return out + [f"{UNRESOLVED_INPUT_LEVEL} INPUT-NO-ASBUILT {plan}: the as-built found for it cannot be read ({err}); pass "
+                          f"--asbuilt AB.json, or --skip ASBUILT to run without it"]
         mdir = Path(how).resolve().parent if ab is not None and how and Path(how).is_file() else Path(plan).resolve().parent
+        if ab is not None:
+            out.append(f"LIST INPUT-ASBUILT {how}")
     if not isinstance(ab, dict):
         lvl = "FAIL" if require_asbuilt else UNRESOLVED_INPUT_LEVEL if not waive_asbuilt else "WARN"
         return out + [f"{lvl} INPUT-NO-ASBUILT {plan} has no as-built (no `asbuilt` section, no --asbuilt manifest, no asbuilt_run*.json "
-                      f"under the plan dir or {tree}/physical/die_plan/*): its sidecar, RTL roots, bind models and netlist are not "
+                      f"under the plan dir): its sidecar, RTL roots, bind models and netlist are not "
                       f"checked (a plan placed outside its source tree loses its plan-relative inputs); pass --asbuilt AB.json, or "
                       f"--skip ASBUILT to run without them"]
     base, paths = manifest_paths(ab, mdir, tree)
@@ -1984,6 +1991,20 @@ def resolve_asbuilt(plan, raw, tree=None, asbuilt=None):
     return None, ""
 
 
+def own_asbuilt(plan, raw, asbuilt=None):
+    """PRE-UNRESOLVED-FAIL-1216: the as-built of THIS plan for the classes that must not judge it against another one: --asbuilt (path
+    or dict), its own asbuilt section, or an asbuilt_run*.json under its own plan dir.  No tree-wide glob (resolve_asbuilt's last
+    fallback takes the newest as-built of ANY die under --tree: a KV plan copied out of its tree would be judged on the S81 one).
+    -> (as-built dict or None, path-or-how, error-or-None); an as-built that cannot be read is an error, never a crash."""
+    try:
+        ab, how = resolve_asbuilt(plan, raw, None, asbuilt)
+    except Exception as e:  # noqa: BLE001 - a truncated / half-written as-built is a named finding, not a traceback
+        return None, "", f"{type(e).__name__}: {str(e)[:200]}"
+    if ab is not None and not isinstance(ab, dict):
+        return None, how, f"as-built {how} is not a JSON object"
+    return ab, how, None
+
+
 def check_istprice(tree, plan, asbuilt=None, max_list=10):
     """FAIL ISTPRICE per over-cycle lane (see ISTPRICE in the module doc); the as-built is resolved here when none is given"""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -2074,7 +2095,7 @@ def startsettle_sidecar(tree, sidecar=None, asbuilt=None):
     """the landing sidecar START-SETTLE reads (--sidecar, else the as-built clock_landing_table), None when there is none"""
     sc = sidecar
     if not sc and asbuilt:
-        ab = _load(asbuilt) or {}
+        ab = asbuilt if isinstance(asbuilt, dict) else (_load(asbuilt) or {})    # a dict: the plan's own asbuilt section
         t = ab.get("clock_landing_table")
         if t:
             sc = str(t if os.path.isabs(t) else Path(tree) / t)
@@ -2101,12 +2122,19 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
     raw0 = _load(plan) if Path(plan).is_file() else None
     if max_release is None and isinstance(raw0, dict) and (raw0.get("reset") or {}).get("release") != "wavefront":
         return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
-    if not asbuilt:
-        _ab, _how = resolve_asbuilt(plan, raw0 or {}, tree)
-        asbuilt = _how if _ab is not None and _how and Path(_how).is_file() else None
-    sc = startsettle_sidecar(tree, sidecar, asbuilt)
+    if not asbuilt and not sidecar:
+        _ab, _how, _err = own_asbuilt(plan, raw0 or {})
+        if _err:
+            return [f"{UNRESOLVED_INPUT_LEVEL} START-SETTLE-UNCHECKED the as-built found for the plan cannot be read ({_err}); "
+                    f"pass --sidecar / --asbuilt, or --skip STARTSETTLE"]
+        asbuilt = _how if _ab is not None and _how and Path(_how).is_file() else _ab
+    try:
+        sc = startsettle_sidecar(tree, sidecar, asbuilt)
+    except Exception as e:  # noqa: BLE001
+        return [f"{UNRESOLVED_INPUT_LEVEL} START-SETTLE-UNCHECKED as-built not readable ({type(e).__name__}: {str(e)[:160]}); "
+                f"pass --sidecar / --asbuilt, or --skip STARTSETTLE"]
     if not sc:
-        return ["FAIL START-SETTLE-UNCHECKED no landing sidecar (--sidecar or as-built clock_landing_table): the START settle bound is "
+        return [f"{UNRESOLVED_INPUT_LEVEL} START-SETTLE-UNCHECKED no landing sidecar (--sidecar or as-built clock_landing_table): the START settle bound is "
                 "not checked; pass --sidecar / --asbuilt, or --skip STARTSETTLE to run without it"]
     try:
         doc = json.loads(Path(sc).read_text())
@@ -2127,9 +2155,9 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
         have = int(((doc.get("count_aligned") or {}).get("root_settle_cycles")) or 64)
         bud = ((doc.get("collector") or {}).get("boot_budget") or {})
     except Exception as e:  # noqa: BLE001
-        return [f"FAIL START-SETTLE-UNCHECKED not run: {type(e).__name__}: {str(e)[:200]} (--skip STARTSETTLE to run without it)"]
+        return [f"{UNRESOLVED_INPUT_LEVEL} START-SETTLE-UNCHECKED not run: {type(e).__name__}: {str(e)[:200]} (--skip STARTSETTLE to run without it)"]
     if need is None:
-        return [f"FAIL START-SETTLE-UNCHECKED sidecar {sc} has no collector boot_budget local_registered_depths: the START settle bound "
+        return [f"{UNRESOLVED_INPUT_LEVEL} START-SETTLE-UNCHECKED sidecar {sc} has no collector boot_budget local_registered_depths: the START settle bound "
                 f"is not checked (--skip STARTSETTLE to run without it)"]
     out = []
     if have < need:
@@ -3431,13 +3459,20 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     if _stop:
         return findings + [_stop, _pt.line()]
     warmed_plans = {}
+    # PRE-UNRESOLVED-FAIL-1216: START-SETTLE's as-built is resolved ONCE (the plan's own), so the reset-tree prewarm selects the same
+    # STARTSETTLE types the check then solves (an as-built found only inside check_startsettle meant ~460 serial tree solves)
+    _ss_asbuilt = asbuilt
+    if not asbuilt and not sidecar and "STARTSETTLE" not in skip:
+        _a, _h, _e = own_asbuilt(plan, _load(plan) or {})
+        if not _e and _a is not None:
+            _ss_asbuilt = _h if _h and Path(_h).is_file() else _a
     _warm = (os.environ.get("OT_RESET_TREE_CACHE", "1") != "0" and os.environ.get("OT_PRE_RESET_PREWARM", "1") != "0"
              and ("PYTEST_CURRENT_TEST" not in os.environ or os.environ.get("OT_PRE_RESET_PREWARM") == "on"))
     if _warm:                                            # RESET-TREE-CACHE-1124: every reset tree the classes below solve, once, in a pool
         _pt.mark("RESETWARM")
         try:
             _sel = reset_solve_types(tree, plan, _load(plan), skip, landremap_base=rb, derived_base=rb or baseline,
-                                     sidecar=sidecar, asbuilt=asbuilt)
+                                     sidecar=sidecar, asbuilt=_ss_asbuilt)
             _sel = scope_selection(_sel, _SCOPE)
             findings.append(reset_prewarm(tree, plan, _sel, landremap_base=rb, warmed_plans=warmed_plans))
         except Exception as e:  # noqa: BLE001 - the classes solve on demand
@@ -3501,7 +3536,7 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
     findings += check_monleg(plan)
     _pt.mark("STARTSETTLE")
     if "STARTSETTLE" not in skip:                        # START-SETTLE-1124: root settle >= collector ready bound
-        findings += check_startsettle(tree, plan, sidecar, asbuilt)
+        findings += check_startsettle(tree, plan, sidecar, _ss_asbuilt)
     _pt.mark("DEADIN")
     if "DEADIN" not in skip:                             # DEADIN-1122: bind dead-input proof checks, before the elab
         findings += check_deadin(tree, plan, asbuilt)

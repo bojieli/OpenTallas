@@ -43,3 +43,20 @@ def test_any_missing_input_crash_is_a_fail_verdict(tmp_path, monkeypatch, capsys
     assert rc == 1 and rep["verdict"] == "FAIL" and rep["findings"][0]["check"] == "input_missing"
     assert "landing_r8.json" in rep["summary"]["missing_input"]
     assert "G0 FAIL: 1 errors (missing input" in capsys.readouterr().out
+
+
+def test_an_os_error_after_the_verdict_does_not_overwrite_it(tmp_path, monkeypatch):
+    """only reading inputs is guarded: a BrokenPipe while printing (check.py plan | head) is not turned into 'input not found'"""
+    p = _outside_plan(tmp_path)
+
+    def verdict(*_a, **_k):
+        raise BrokenPipeError(32, "Broken pipe")
+    monkeypatch.setattr(G0, "run", lambda *a, **k: (None, {}))
+    monkeypatch.setattr(G0, "_verdict", verdict)
+    out = tmp_path / "g0c"
+    try:
+        G0.main([str(p), "--out", str(out), "--quiet"])
+        raise AssertionError("BrokenPipeError swallowed")
+    except BrokenPipeError:
+        pass
+    assert not (out / "g0_report.json").exists()
