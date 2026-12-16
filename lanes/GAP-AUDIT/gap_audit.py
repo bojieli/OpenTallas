@@ -26,12 +26,19 @@ def tier_records(unit):
             _TIERS = {}
     return _TIERS.get(unit, [])
 HERE = Path(__file__).resolve().parent
+HUB = Path(os.environ.get("OT_GAP_AUDIT_DIR") or (Path.home() / "coord/lanes/GAP-AUDIT")).resolve()
+# LEDGER-ONE-PATH 12-16 (S81-DSDV-PREFLOOR; a lane read a FROZEN FULL COPY of this directory and reported three-day-old
+# ownership): every ledger these scripts read, and every file they write, lives at HUB, never beside the script.  The copy
+# under ~/grt_tooling_run/lanes/GAP-AUDIT (frozen 12-13 23:21) carries a byte-identical gap_audit.py and gap_run.sh next to
+# a stale owner_override.tsv, and gap_run.sh does `cd "$(dirname "$0")"`, so running it there republished GAP-UNITS /
+# BLOCKERS from the stale ledger while looking like a correct run.  A plain `find ~` shows only that copy, because ~/coord
+# is a symlink and find does not follow it.  OT_GAP_AUDIT_DIR overrides HUB for tests and a deliberate dry run on a copy.
 
 def _load_aliases():
     """lanes/OWNER-ALIAS.tsv: name <tab> die (S81/HEAD/QC/KV or *) <tab> alias target <tab> live agent id"""
     out, ids = {}, {}
     try:
-        for ln in open(HERE.parent / "OWNER-ALIAS.tsv"):
+        for ln in open(HUB.parent / "OWNER-ALIAS.tsv"):
             f = ln.rstrip("\n").split("\t")
             if ln.startswith("#") or len(f) < 3:
                 continue
@@ -44,7 +51,7 @@ def _load_aliases():
 ALIASES, ALIAS_IDS = _load_aliases()
 ALIAS_TARGETS = {v[0] for v in ALIASES.values()}
 COORD = Path.home() / "coord"
-RAW = HERE / "raw"
+RAW = HUB / "raw"
 HOSTNAME = {"tolerant-swine": "intel2", "mighty-parakeet": "epyc13", "exact-sole": "epyc14", "helped-puma": "intel3"}
 CHAIN = ["none", "bind", "kit", "synth", "floorplan", "place", "cts", "grt", "route", "final"]
 RANK = {s: i for i, s in enumerate(CHAIN)}
@@ -88,7 +95,7 @@ def load():
     units = {r["unit"]: r for r in rows(COORD / "lanes/STAGE1-TALLY.tsv") if r.get("stage1") == "no" and r.get("die") != "HBM"}
     # 12-11 COORD: units retired by their owner (hand-kept retired_units.tsv) are not open; dirs are kept, never deleted here
     try:
-        ret = {l.split("\t")[1] for l in (HERE / "retired_units.tsv").read_text().split("\n") if l.strip() and not l.startswith("#") and len(l.split("\t")) > 1}
+        ret = {l.split("\t")[1] for l in (HUB / "retired_units.tsv").read_text().split("\n") if l.strip() and not l.startswith("#") and len(l.split("\t")) > 1}
     except OSError:
         ret = set()
     for u in list(ret):
@@ -170,7 +177,7 @@ def err_class(text):
 
 def main():
     units, wave, conts, kits, hosts, clients = load()
-    live = {l.split()[0] for l in (HERE / "live_lanes.txt").read_text().split("\n") if l.strip() and not l.startswith("#")} if (HERE / "live_lanes.txt").exists() else set()
+    live = {l.split()[0] for l in (HUB / "live_lanes.txt").read_text().split("\n") if l.strip() and not l.startswith("#")} if (HUB / "live_lanes.txt").exists() else set()
     M = Matcher(units)
     alias = {}   # (host, dir) -> unit from the type_status scan and the scheduler (lane kits whose path has no type name)
     for l in (COORD / "lanes/TYPE-STATUS.tsv").read_text(errors="replace").split("\n"):
@@ -202,7 +209,7 @@ def main():
     for l in clients:
         for u in M.find(l):
             per[u]["clients"] += 1
-    prev = {r["unit"]: r for r in rows(HERE / "prev_units.tsv")}
+    prev = {r["unit"]: r for r in rows(HUB / "prev_units.tsv")}
     noprog = {}
     for l in (COORD / "lanes/NOPROG.tsv").read_text(errors="replace").split("\n") if (COORD / "lanes/NOPROG.tsv").exists() else []:
         f = l.split("\t")
@@ -328,7 +335,7 @@ def main():
                         jobs_running=len(running), jobs_running_codex=sum(1 for a in running if a["codex"]), jobs_running_production=sum(1 for a in running if not a["codex"]), jobs_paused=len(paused), hub_clients=p["clients"], kit_dirs_exist=exist, kit_dirs_gone=gone, attempts=attempts,
                         wave=wstat, wave_fail_rows=len(wfail), tally_stage=t.get("stage"), tally_blocker=t.get("blocker"), tally_owner=t.get("owner"),
                         lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", owner_id=alias_id, owner_was=",".join(sorted(set(alias_used))), vs_prev=changed))
-    ovr = [l.split("\t") for l in (HERE / "owner_override.tsv").read_text().split("\n") if l and not l.startswith("#")] if (HERE / "owner_override.tsv").exists() else []
+    ovr = [l.split("\t") for l in (HUB / "owner_override.tsv").read_text().split("\n") if l and not l.startswith("#")] if (HUB / "owner_override.tsv").exists() else []
     for r in out:
         r["ovr_lane"] = r["ovr_fix"] = r["ovr_next"] = ""
         for o in ovr:
@@ -339,11 +346,11 @@ def main():
                 break
     cols = list(out[0].keys())
     stamp = time.strftime("%Y-%m-%d %H:%M %Z")
-    (HERE / "GAP-UNITS.tsv").write_text("# GAP-UNITS %s: one row per open unit of STAGE1-TALLY (%d), first blocker from host probes (raw/) + scheduler rows; generated by lanes/GAP-AUDIT/gap_audit.py\n" % (stamp, len(out))
+    (HUB / "GAP-UNITS.tsv").write_text("# GAP-UNITS %s: one row per open unit of STAGE1-TALLY (%d), first blocker from host probes (raw/) + scheduler rows; generated by lanes/GAP-AUDIT/gap_audit.py\n" % (stamp, len(out))
                                          + "\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
     # ---- classes
-    notes = {r["class"]: r for r in rows(HERE / "class_notes.tsv")}
-    seen = {r["class"]: r["first_seen"] for r in rows(HERE / "first_seen.tsv")}
+    notes = {r["class"]: r for r in rows(HUB / "class_notes.tsv")}
+    seen = {r["class"]: r["first_seen"] for r in rows(HUB / "first_seen.tsv")}
     groups = defaultdict(list)
     for r in out:
         groups[(r["class"], r["die"], r.get("ovr_lane", ""))].append(r)
@@ -368,7 +375,7 @@ def main():
         brow.append(dict(**{"class": cls}, units=len(g), die=die, evidence=ev, first_seen=seen[key], owner=own, fix_running=fix,
                          next_action=("; ".join("%s: %s" % (r["unit"].replace("ot_s81sl_leaf__", "").replace("kv3_", ""), r["ovr_next"]) for r in g if r.get("ovr_next")) if any(r.get("ovr_next") for r in g) else "") or n.get("next_action") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units",
                          owner_original="; ".join("%s %d" % kv for kv in was.most_common(4))))
-    for r in rows(HERE / "die_rows.tsv"):
+    for r in rows(HUB / "die_rows.tsv"):
         key = r["class"] + "|" + r["die"]
         seen.setdefault(key, r.get("first_seen") or stamp)
         brow.append(dict(**{"class": r["class"]}, units=r["units"], die=r["die"], evidence=r["evidence"], first_seen=seen[key], owner=r["owner"],
@@ -396,18 +403,18 @@ def main():
         if st == "route":
             rl[(lane_of(" ".join(c["dirs"])) or "?", "open-unit" if id(c) in matched else "not-an-open-unit")] += 1
     route_txt = "; ".join("%s %s %d" % (k[0], k[1], v) for k, v in rl.most_common(40))
-    (HERE / "ROUTE-CONTAINERS.txt").write_text("detail-route containers by lane dir and whether the kit maps to an open unit of STAGE1-TALLY (%s)\n" % stamp + "\n".join("%d\t%s\t%s" % (v, k[0], k[1]) for k, v in rl.most_common()) + "\n")
+    (HUB / "ROUTE-CONTAINERS.txt").write_text("detail-route containers by lane dir and whether the kit maps to an open unit of STAGE1-TALLY (%s)\n" % stamp + "\n".join("%d\t%s\t%s" % (v, k[0], k[1]) for k, v in rl.most_common()) + "\n")
     target = COORD / "lanes/BLOCKERS.tsv"
     text = ("# BLOCKERS %s (lane GAP-AUDIT; generated by lanes/GAP-AUDIT/gap_run.sh = gap_collect.py + gap_audit.py; do not edit, edit class_notes.tsv / die_rows.tsv / live_lanes.txt there). "
             "Open units %d (STAGE1-TALLY). Per unit: lanes/GAP-AUDIT/GAP-UNITS.tsv. Unit classes are read from processes, kit directories and the queue, not from lane posts. Unowned first.\n"
             "# FLEET at probe: containers %d, paused %d | stage mix: %s | %s\n" % (stamp, len(out), nc, np_, mixs, hl)
             + "\t".join(bc) + "\n" + "\n".join("\t".join(str(b[c]).replace("\t", " ").replace("\n", " ") for c in bc) for b in brow) + "\n")
     if "--dry" in sys.argv:
-        target = HERE / "BLOCKERS.dry.tsv"
+        target = HUB / "BLOCKERS.dry.tsv"
     tmp = str(target) + ".tmp"; Path(tmp).write_text(text); os.replace(tmp, target)
-    (HERE / "first_seen.tsv").write_text("class\tfirst_seen\n" + "\n".join("%s\t%s" % kv for kv in sorted(seen.items())) + "\n")
+    (HUB / "first_seen.tsv").write_text("class\tfirst_seen\n" + "\n".join("%s\t%s" % kv for kv in sorted(seen.items())) + "\n")
     if "--dry" not in sys.argv:
-        (HERE / "prev_units.tsv").write_text("\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
+        (HUB / "prev_units.tsv").write_text("\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
     st = Counter((r["die"], r["state"]) for r in out)
     print(stamp, "units", len(out), dict(Counter(r["state"] for r in out)))
     print("RUNNING units with only Codex-tagged jobs (CODEX in name/args/dir; not production):", sum(1 for r in out if r["state"]=="RUNNING" and r["jobs_running_production"]==0), "; units with a production job running:", sum(1 for r in out if r["jobs_running_production"]>0))
