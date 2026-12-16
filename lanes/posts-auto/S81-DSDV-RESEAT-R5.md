@@ -1,0 +1,1 @@
+- 2026-12-15 22:33 PST DONE [S81-DSDV-RESEAT-R5] ot-run oth-ubuntu-2011945-1797392317 on mighty-parakeet: rc=0 after 10493 s, ended 06:33:25, log /srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/xrt1_rfjtall/core_build.launch.log, cmd: --mem 32 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/xrt1_rfjtall -- bash /srv/opentallas-scratch2/
