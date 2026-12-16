@@ -21,7 +21,14 @@ every partition that uses it and must not be used by a partition that does not c
 Idempotent: plan["kv_pcgrow"] records the parameters; same parameters = copy through, other parameters = violation.
 SELF-GATES (exit non-zero): lattice; no hard core crosses a cut; type cut lists consistent; no overlap / nothing outside the die; abutting
 pairs keep abutting; N/S windows of types/ports are not stretched (width kept); E/W windows identical; other types byte-identical;
-hard cores shift uniformly by the cuts below them; hops over 405 um after the station re-fit; monitor relays placed.
+hard cores shift uniformly by the cuts below them; hops over 405 um after the station re-fit; monitor relays placed;
+BAND-REACH (KV-PV-REBUILD 12-16): every soft landing band of a grown type measured from the REAL face window, not the pin the
+contract records.  The plan's own reach check reads collector_local_sources pin_xy_um, so when a cut threw the band and that pin
+together the check passed on a stale pin while the real bus window stayed put (kv3_pv_v4n i_vport_W_N_vo_d2: 543 bits with no
+register for ~1,070 um; 213 bad bands over 64 types).  This gate re-derives the window (frame_shift.bus_windows: the type's own
+buses[] / ft_slots[], else the die PORT mapped into the type frame) and refuses the row when it puts a band's far hop over
+405 - 2.16 = 402.84 um, makes an already-over band worse, or pushes a recorded pin_xy_um off its real window.  It gates the row's
+OWN damage: the same census on the base of this row is reported beside it, because 73 bands of the KV base were already over.
 """
 import copy, json, math, os, re, sys
 from pathlib import Path
@@ -29,6 +36,20 @@ from pathlib import Path
 G = 8.64
 EPS = 1e-6
 KEY = "kv_pcgrow"
+REACH_UM = 405 - 2.16          # cland_band_fit.REACH: the collector reach rule less one site row
+HOP_TOL = 1e-3
+_FS = None
+
+
+def _frame_shift():
+    """frame_shift, imported lazily (main() binds its own local FS): the siblings of this directory are importable only once it
+    is on sys.path, so the module-level census helpers cannot import it at import time."""
+    global _FS
+    if _FS is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import frame_shift
+        _FS = frame_shift
+    return _FS
 
 
 def r6(v):
@@ -99,6 +120,91 @@ def collector_piecewise(side, gtypes, fx):
         for k in ("collector_root_xy", "reset_entry_um"):
             pt(t.get(k))
     return n
+
+
+def far_hop(rects, p):
+    """the quantity max_pin_to_band_hop_um is defined as (clock_landing_plan._storage_band, rows_kv_pvbands.far_hop): Manhattan
+    from the entry pin to the band's FAR corner, over every rect of a multi-rect band.  The ring entry has no register before it."""
+    return max(max(abs(x - p[0]) for x in (r[0], r[2])) + max(abs(y - p[1]) for y in (r[1], r[3])) for r in rects)
+
+
+def window_pin(g, w, h):
+    """the real entry pin of a bus: the centre of its type-local face window (clock_landing_plan._bus_xy)"""
+    lo, hi = g["window_um"]
+    at = (float(lo) + float(hi)) / 2.0
+    if g["face"] in ("N", "S"):
+        return (at, 0.0 if g["face"] == "S" else float(h))
+    return (0.0 if g["face"] == "W" else float(w), at)
+
+
+def band_census(raw, tn, wins):
+    """{band: (far hop from the REAL window, pin class, pin, window)} for every soft landing band of type tn.  pin class, as the
+    KV-PV-REBUILD census: interior (the recorded pin is not on the bus's face at all) / onface_inside / onface_STALE (on the face
+    but outside the window it is supposed to be the centre of).  Bands with no resolvable window are returned as None."""
+    t = (raw.get("partition_types") or {}).get(tn) or {}
+    w, h = t.get("outline_um") or (0.0, 0.0)
+    lc = ((t.get("clock") or {}).get("landing_contract")) or {}
+    srcs = {q.get("name"): q for q in lc.get("collector_local_sources") or [] if isinstance(q, dict)}
+    out = {}
+    for bn, b in (lc.get("bands") or {}).items():
+        if not isinstance(b, dict) or not _frame_shift().numlist(b.get("rect_um"), (4,)):
+            continue
+        g = (wins or {}).get(bn)
+        if not g:
+            out[bn] = None                      # monitor_* rings and anything whose window the plan does not resolve
+            continue
+        p = window_pin(g, w, h)
+        rects = [r for r in (b.get("rects_um") or [b["rect_um"]]) if _frame_shift().numlist(r, (4,))] or [b["rect_um"]]
+        q = (srcs.get(bn) or {}).get("pin_xy_um")
+        cls = "none"
+        if _frame_shift().numlist(q, (2,)):
+            lo, hi = g["window_um"]
+            onface = (abs(q[1] - (0.0 if g["face"] == "S" else h)) < 1e-3 if g["face"] in ("N", "S")
+                      else abs(q[0] - (0.0 if g["face"] == "W" else w)) < 1e-3)
+            at = q[1] if g["face"] in ("E", "W") else q[0]
+            cls = "interior" if not onface else ("onface_inside" if lo - 1e-3 <= at <= hi + 1e-3 else "onface_STALE")
+        out[bn] = (r6(far_hop(rects, p)), cls, list(q) if _frame_shift().numlist(q, (2,)) else None, [r6(g["window_um"][0]), r6(g["window_um"][1])])
+    return out
+
+
+def band_reach_gate(base, plan, gtypes, path=None, base_windows=None):
+    """BAND-REACH self-gate: every soft landing band of every grown type, measured from the REAL face window instead of the pin the
+    contract records.  Refuses what THIS ROW did -- a band it put over REACH_UM, an already-over band it made worse, or a recorded
+    pin_xy_um it pushed off its window -- and reports the same census of the row's input beside it, because a plan can (and the KV
+    base does) carry over-reach bands of its own that this row neither caused nor can fix."""
+    wb = base_windows if base_windows is not None else _frame_shift().bus_windows(base, path)
+    wn = _frame_shift().bus_windows(plan, path)
+    rep = dict(reach_um=REACH_UM, measured=0, no_window=0, over_in=0, over_out=0, stale_in=0, stale_out=0, worst=[], broke=[], pins=[])
+    viol = []
+    for tn in sorted(gtypes):
+        bef, aft = band_census(base, tn, wb.get(tn)), band_census(plan, tn, wn.get(tn))
+        for bn in sorted(aft):
+            a = aft[bn]
+            if a is None:
+                rep["no_window"] += 1
+                continue
+            rep["measured"] += 1
+            b = bef.get(bn)
+            rep["over_out"] += a[0] > REACH_UM + HOP_TOL
+            rep["stale_out"] += a[1] == "onface_STALE"
+            rep["over_in"] += bool(b and b[0] > REACH_UM + HOP_TOL)
+            rep["stale_in"] += bool(b and b[1] == "onface_STALE")
+            rep["worst"].append([a[0], tn, bn, a[1], (b[0] if b else None)])
+            if a[0] > REACH_UM + HOP_TOL and (b is None or a[0] > b[0] + HOP_TOL):
+                rep["broke"].append(dict(type=tn, band=bn, far_hop_um=a[0], was_um=(b[0] if b else None), window_um=a[3],
+                                         recorded_pin_xy_um=a[2], pin_class=a[1]))
+            if a[1] == "onface_STALE" and (b is None or b[1] != "onface_STALE"):
+                rep["pins"].append(dict(type=tn, band=bn, recorded_pin_xy_um=a[2], window_um=a[3], far_hop_um=a[0]))
+    rep["worst"] = sorted(rep["worst"], reverse=True)[:12]
+    if rep["broke"]:
+        viol.append(f"{len(rep['broke'])} landing bands over the {REACH_UM} um reach measured from the real port window "
+                    f"(worst {rep['broke'][0]['type']}.{rep['broke'][0]['band']} {max(d['far_hop_um'] for d in rep['broke'])} um)")
+    if rep["pins"]:
+        viol.append(f"{len(rep['pins'])} recorded pin_xy_um outside the real port window "
+                    f"({rep['pins'][0]['type']}.{rep['pins'][0]['band']} pin {rep['pins'][0]['recorded_pin_xy_um']} "
+                    f"window {rep['pins'][0]['window_um']})")
+    rep["broke"], rep["pins"] = rep["broke"][:10], rep["pins"][:10]
+    return rep, viol
 
 
 def tap_view(R, S, raw, types, tn, path):
@@ -214,6 +320,7 @@ def main(argv):
     old_types = {tn: copy.deepcopy(pt[tn]) for tn in gtypes}
     saved_r6 = FS.r6
     tstat = {}
+    base_windows = FS.bus_windows(base, pin)        # one pass over the ports for every grown type (RING-WINDOW)
 
     def fx(tn, x):
         w = old_types[tn]["outline_um"][0]
@@ -235,13 +342,20 @@ def main(argv):
                 if EPS < xt < w - EPS and hc["origin_um"][0] < xt < hc["origin_um"][0] + hc["outline_um"][0]:
                     viol.append(f"{tn}: cut {xt} crosses hard core {hc['inst']}")
         st = {}
+        # RING-WINDOW: the landing rings follow their face window, so the window map is carried along the per-cut loop (the
+        # type-local window of a KV bus lives on the die PORT, not in the type, so shift_type cannot re-derive it between cuts).
+        wins = copy.deepcopy(base_windows.get(tn) or {})
         for xt, amt in sorted(tlist[tn], reverse=True):
             thr = (xt - 1e-3) if xt >= w - EPS else (-1e-4 if xt <= EPS else xt)
             FS.r6 = (lambda v, amt=amt, thr=thr: v if (v - amt) >= thr - 1e-9 else r6(v - amt))
             try:
-                FS.shift_type(t, amt, amt, st)
+                FS.shift_type(t, amt, amt, st, windows=wins, tname=tn)
             finally:
                 FS.r6 = saved_r6
+            mvw = (lambda v, amt=amt, thr=thr: r6(v + amt) if v >= thr - 1e-9 else r6(v))
+            for g in wins.values():
+                if g.get("face") in ("N", "S"):
+                    g["window_um"] = FS.rigid_window(g["window_um"], mvw)
         # ft slot registers on the west face stay on it; east face rides (it did: threshold W - 1e-3)
         for sl in t.get("ft_slots") or []:
             for rg in sl.get("regs_um") or []:
@@ -439,6 +553,8 @@ def main(argv):
     rep["die_relays_stale"] = R.drop_stale_die_relays(plan)
     if rep["hops_over_final"]:
         viol.append(f"{len(rep['hops_over_final'])} lanes over 405 um after the re-fit")
+    rep["band_reach"], brv = band_reach_gate(base, plan, gtypes, pin, base_windows)
+    viol += brv
     try:
         import reach_relay_plan as RRP
         import reset_tree as RT
