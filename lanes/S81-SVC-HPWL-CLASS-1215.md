@@ -751,3 +751,30 @@ will show whether fewer cells shortens it.
   - Recipe: stack13 t5 inputs + arm A (OT_GPL_SPARSE_UTIL 0.10, OT_GPL_SPARSE_OVERFLOW 0.25, timing-driven kept, whole-core DPL).
   - Checks: rt cdbc1cca968a; kit_m9_cap_check OK; m9_reservation_check PASS (stack 13).
 - For comparison, t5_s13place (arm B) PLACE-HPWL = 1.273 x.
+
+### 7p. t5 arm D launched; KEEP confirmed; rs__t3 / t5 arm-B place results (COORD 12-16)
+- **t5 arm D (arm B + SLEW_MARGIN 0)**:
+  - Run: epyc14 unit `oth-ubuntu-3174245-1797416689`, dir S81-SVC-HPWL-ARMS/t5_armD/gen, goal route, fresh. The ot-run
+    client runs on localhost, log /tmp/hpwlclass/t5A/t5D.otrun.log. Gate: scratch2 196 GB, MemAvailable 965 GB.
+  - Inputs: the same verified stack13 t5_s13place inputs.
+  - Effective config.mk: OT_GPL_SPARSE_UTIL 0.10, GPL_TIMING_DRIVEN 0, SLEW_MARGIN 0 (was 50, one line replaced), CAP_MARGIN 20,
+    DPL `{1512 2947}`, MAX_ROUTING_LAYER M9, STACK13 intact.
+  - M9 checks (rt 06fc4a57dfd5): kit_m9_cap_check OK; m9_reservation_check PASS, stack 13.
+  - t5 now runs three arms at once:
+    - A: epyc13, oth-ubuntu-3496764-1797415899
+    - B: epyc7, t5_s13place, goal place
+    - D: epyc14
+  - Watcher: /tmp/hpwlclass/watch_t5.sh. It reports the 3_3 SPARSE / SPARSE EXIT lines, the 3_4 PLACE-HPWL, the `repair_design`
+    args (D must show -slew_margin 0) and RSZ-0038, then 3_5 DPL args / end / max displacement, then the CTS, GRT and DRT ends.
+- **KEEP confirmed**: after the first noprog tick following the keep.tsv push (10:30 UTC), all 13 running svc containers show
+  verdict KEEP. Every host's policy/keep.tsv carries both rows.
+  - epyc7: rs__t3, t5_s13place, t7, VID1 t1, arm D, arm E
+  - epyc8: arm B
+  - epyc9: arm C
+  - epyc13: arm A, t5 arm A
+  - epyc14: arms F, G, t5 arm D
+- **Place results on stack13 with the arm-B recipe (OT_GPL_SPARSE_UTIL 0.08, GPL_TIMING_DRIVEN 0)**:
+  - rs__t3: PLACE-HPWL **1.019 x** (limit 1.3; segment re-armed after a routability revert).
+  - t5: PLACE-HPWL **1.273 x** (re-armed after a routability revert); RSZ-0038 **514,777 buffers in 125,262 nets**.
+  - For comparison: the old t5 hpwl15_lot5 inserted 551,976 buffers, and w__t1 on arm B inserted 358k. **Arm B does not cut
+    t5's buffers**, which is why t5 arms A and D run in parallel.
