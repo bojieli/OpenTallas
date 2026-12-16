@@ -183433,3 +183433,5 @@ intel3: ok
 - 2026-12-16 11:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 11:02:00 post-checkout flag=0 prev=840c62cf653d new=840c62cf653d user=ubuntu cwd=/home/ubuntu/coord cmd:[1320154 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-16 11:55 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
 - OPS-LANE 11:55 PST epyc13 canary 256 MB dsync: 2.911036067 s
+- OPS-LANE 11:57 PST trend: epyc10 scratch2 25596 MB (floor 50 GB), epyc14 scratch2 121716 MB (floor 150 GB). ALARM epyc10 below 35 GB;
+- OPS-LANE 11:57 PST trend: intel3 scratch2 648648 MB.
