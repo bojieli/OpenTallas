@@ -165226,3 +165226,4 @@ COORD/x-street lane flagged that the y re-pitch moves SRAMs onto FIRM-placed rid
 - OPS-LANE 18:49 PST trend: epyc10 scratch2 324620 MB (floor 50 GB), epyc14 scratch2 100450 MB (floor 150 GB).
 - 2026-12-15 18:50 PST FLEET epyc8 disk 18:50 PST: 97% used, 261 GB free
 - 2026-12-15 18:50 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 18:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=14.99 avg60=15.32; load 20.29
