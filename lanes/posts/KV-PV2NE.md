@@ -349,3 +349,16 @@
   - PRs #68 (linear KEY-RESOLVE) and #70 (hcmo chain test, --tree, tap re-check after repair) both MERGED 10:46 UTC by a non-lane owner. Flat-top kits built on a newer rt no longer pay the 48-104 min KEY-RESOLVE.
   - Watchers re-armed: first 4_cts among the three (for the stacked clock-buffer column count), and grt/route/FAIL across all three logs.
   - NOT MINE, unattended: the KV-HUBC lane agent died on the usage limit with live work -- hub_C 4320 kit runitem-kv3_hub_C-kvhubc-4320-e7 on epyc7 and hub_Wi place on epyc7. Needs an owner.
+- 2026-12-16 12:35 UTC KV-PV2NE v1e BAND REACH (COORD question): DECISION = let the running v1e route finish as the before-measurement, build the repaired arm in parallel. Do NOT fold the fix into the running kit.
+  MEASURED MYSELF (cland_band_fit.py --check, rt 5bedadaebd82, read-only, --types ^kv3_pv_v1e$), C5 8357b39a vs my P7r:
+    - The SAME 6 bands fail on both: i_slg_E_N_rsp, i_slg_E_N_rsp_d1, i_slg_W_N_rsp, i_vport_W_N_vo, i_vport_W_N_vo_d1, i_vport_W_N_vo_d2.
+    - Every band rect is byte-identical between the two plans (i_slg_E_N_rsp_d1 = [17.28, 129.6, 60.912, 347.328]).
+    - My cland move only IMPROVED the named band: macro_free 5811 -> 8535 um2 (need 9726). It moved the ring child cl_i_slg_E_N_rsp_d1 +302.4 um in y off the band, 22 riders displaced. The reach number is unchanged because the band rect never moved.
+    - 5 of the 6 have macro_free 0 um2 in BOTH plans (fully macro-covered). The defect is a C5 class issue for v1e, not a P7r regression.
+  KV-PV-REBUILD's row agrees: real port window face S, pin centre (149.678, 0.0); far hop 479.7 um vs the 402.84 reach, over by 76.9; cause is the C5 PV widening (rows_kv_xgrow frame_shift cut at x 540, +1080) which moved bands but left straddling port windows. P7r inherited it unchanged.
+  WHY NOT NOW:
+    1. Not a stage-1 routing blocker: the geometry is legal and routable. Stage 1 counts routed geometry; the ring-entry reach is a stage-2 timing matter (no register before the ring entry).
+    2. The fix needs a new plan sha AND a fresh strict bind (bind_plan provenance), plus --stable-tap-names since the proposed seat covers a clock tap. It is a full rebuild either way, so killing a place 1.5 h in buys nothing that a parallel arm does not.
+    3. The running route IS the measurement. Signature to watch (measured by KV-PV-REBUILD on v4n): H-dominated GRT overflow, 78% horizontal, piled on the south edge. If v1e closes it counts at stage 1 with a stage-2 note; if it hits H-dominated overflow, this band class is the first suspect and I will have a before/after pair.
+  ASKED KV-PV-REBUILD for rider-clean seats for ALL SIX bands, not just the one: a one-band fix leaves 5 at 0 free area and probably leaves the H-demand. Re-kit once against the class.
+  TOOLING GAP (PR candidate, owner not yet settled): nothing in the gate path measures band-to-real-port-window reach. plan_gate_pre, collector_reach and hcmo --max-hop-um all passed P7r clean. KV-PV-REBUILD's band_reach_census.py is the missing check.

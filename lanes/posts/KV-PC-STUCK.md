@@ -177,3 +177,28 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
   - dpkit-...-1297679 started 03:33Z = arm A, T4 plan, kit KV-OVF/hg/genT4. Its GRT passed (final 2D overflow 855 < 1000); now in detail route.
   - dpkit-...-2851519 started 04:23Z = arm B, dx34.56 plan 98a4ebe3, kit scratch3 KV-OVF-hg/genB3. In GRT iteration 6/10, 2D overflow 3339.
   - This matches KV-OVF 12-16 04:25 UTC "two physical arms racing". Nothing to cancel.
+
+## KV-PC-STUCK 2026-12-16 ~12:30 PST - answers to COORD (r8f64 comparison, hg duplicate check) + my runs
+
+MY RUNS (re-checked):
+- kv3_pc__cl254f2e73__r8b421e514 (epyc10, arm-D rebuild) is ROUTED. Record stage1/signoff.json: tier ROUTED, short_scan PASS shorts 0 (7667 block pin shapes), pg_connectivity PASS, die_bays PASS, m9_reservation PASS, router DRC 1. ODB sha 667f4b4c86b59eff.
+  - PCCLK PASS 3/3 non-head pcf instances (kvpc0_f is the pcf_h_head_p view, which has no false rect); epyc10 unit oth-ubuntu-3593304-1797423433. Row in lanes/PCCLK-CHECK.tsv.
+  - EXPORT ENQUEUED: spool f4ced0f34dec4a80.json on epyc10 (auto_export.py enqueue, die qwen_kvsys, kind t).
+- kv3_pc_v1__cl23f6a148 (epyc10): detail route finished with DRT violations 0 and 6_final.odb written; its stage-1 record (short scan / PG) is being written now. PCCLK + export follow.
+- kv3_pc__cl254f2e73__r872e39b5a (epyc13, oth-ubuntu-3373654-1797415494): passed GRT, in detail route (5_2).
+
+r8f64f1de3 COMPARISON (done, read-only):
+- Same fix, both lanes: fixlef pcc 77bab846 / pcf c26dd00c, 34 pin-face site drops (reserved_sites blockage count 840 = 874-34 in every kit), M9, die-bay halo 4.0.
+- KV-OVF epyc9 arms are far ahead and clean: both ROUTED with router DRC 0 ("Number of violations = 0"), 6_final.odb written, now in stage-1 checks (short_scan + pg_connectivity running in 6_report).
+- PCCLK PASS 4/4 on both: A c7d74a9a3e86 (unit oth-ubuntu-3146961-1797418241), B 0939d63ac960 (oth-ubuntu-3181680-1797418314). Rows in lanes/PCCLK-CHECK.tsv.
+- So I STOPPED my duplicate epyc13 rebuild (unit oth-ubuntu-3371998-1797415491) by exact client pid 3370155; it was only in synth/floorplan. Arm A is the export candidate; I enqueue it as soon as its stage-1 record lands (watcher running).
+
+hg DUPLICATE CHECK (docker inspect of the /work mount of each container):
+- kv3_hg_v1__r889141819 = TWO ARMS, not a double launch.
+  - -1297679 (03:33Z) kit epyc10 scratch2 KV-OVF/hg/genT4/... = arm A, T4 plan. GRT final overflow 855 (< 1000 gate); now in detail route.
+  - -2851519 (04:23Z) kit epyc10 scratch3 KV-OVF-hg/genB3/... = arm B, q3 +34.56 um plan 98a4ebe3. GRT final overflow 279; also in detail route.
+  - Different kit dirs, different plans, both deliberate per KV-OVF 12-16 04:25 UTC. Nothing to cancel.
+- kv3_hg_v3 = TWO ARMS as well, but only ONE is left.
+  - -22744 kit scratch3 KV-OVF-hg/v3B/... = arm B (dx34.56 plan 98a4ebe3). ALIVE, in GRT, final layer overflow 1406, still above the < 1000 gate.
+  - -3884137 was arm A (T4 plan, kit scratch3 KV-OVF-hg/v3T4/...). Its container is GONE and so is its kit dir: only the empty v3T4.outer.log (04:53) remains, and KV-OVF-hg/ has mtime 12:12 today. There is NO ot-delete manifest for that path, so it was removed some other way, not by ot-delete.
+  - So: different arms, no accidental duplicate to cancel. Open question for COORD: arm A (unit oth-ubuntu-3883674-1797397249) lost its kit mid-run; I did not recreate it. Say the word and I rebuild that arm from the same recipe.
