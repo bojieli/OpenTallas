@@ -180876,3 +180876,47 @@ list above.
 - OPS-LANE 07:21 PST trend: intel3 scratch2 670130 MB.
 - 2026-12-16 07:21 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-1773991-1797391403 on mighty-parakeet: rc=3 after 43095 s, ended 15:21:32, log /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w/s2close.log, cmd: --mem 48 --threads 16 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w -- env OT_HEAVY_STAGE=2 OT_LANE=SIGN-Q | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./s2close.log: S2CLOSE 3 FAILED: clock: pair dump failed (/srv/opentallas-scratch2/claude/SIGN | evidence=./s2close.log: + /usr/bin/python3 -I /srv/opentallas-scratch3/claude/rt-data/07ece47e1873/tools/die_plan/hold_eco_internal_run.py --base /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-VIEWFIX/hd_lep0N_w_1207041211/gen/hd_le
 - OPS-LANE 07:21 PST epyc13 canary 256 MB dsync: 2.178411273 s
+> `hub-git-sync coord: FAILED since 2026-12-10 22:42 PST: non-log local edits (COMMIT them; never git
+> checkout/restore/stash this checkout) in the hub checkout, not touched; the append logs were committed and
+> synced first: autopilot/OWNERS.tsv autopilot/kit_wave_stages.tsv autopilot/tick_hosts.tsv
+> lanes/GAP-AUDIT/owner_override.tsv`
+**The hub checkout sync has been failing for six days** on four uncommitted files, all of which are being
+actively rewritten (mtimes 06:36-07:18 today). It runs as `autopilot.service`'s `ExecStartPre`, so every
+autopilot tick reports it and continues. Whoever owns `autopilot/OWNERS.tsv`, `kit_wave_stages.tsv`,
+`tick_hosts.tsv` and `lanes/GAP-AUDIT/owner_override.tsv` needs to commit them; the message itself says never
+to checkout/restore/stash that tree, so nobody else can clear it.
+## 15. Correction to §11.3 within the hour: the "unambiguous success" did not last either
+Re-checked the two `kit_wave.py run-item` processes a few minutes after reporting them as progressing:
+```
+pid 3500759 EXITED
+pid 3768940 EXITED
+```
+They woke, computed for a short while (`+1.91 s` and `+1.03 s` CPU in the 45 s settle window) and then
+terminated. **EXTRACTED. So nothing among the 39 resumed into sustained work**: 18 exited instantly, these 2
+exited within minutes, 8 returned to a `sleep 120` poll loop, 2 epyc13 `find` scans are still running, and 3
+PLACE-S81-LEAF chains for `ot_s81sl_leaf__t47` / `t41` remain awake in `do_wait` (556477 `Ss`, 2282929 `S`,
+1154755 `S`, all still alive).
+I did not establish *why* they exited and I am not guessing. **The §11.4 conclusion stands and strengthens:
+the leaf and column families need a relaunch by their lanes, not a resume.** The resume was still the right
+action — it was the only way to find this out, and leaving 39 processes frozen under an owner rule that
+withdrew pausing was not an option — but it bought far less than the census suggested it might.
+## 15A. COORD ruling: `ft_priosync_loop.sh` STAYS RUNNING — recorded as a known no-op, not a thing to fix
+It writes only `never_pause` and `priority`, never `off`; it has pushed nothing in 200 log lines; and
+`never_pause` may still be read elsewhere. Stopping a 4.4-day process for no measured benefit is the wrong
+trade on a fleet whose rule is resume-never-restart. **Status: known no-op. Do not open it again without a
+measured reason.**
+## 15B. HOW TO READ THE 2,400 s FIGURE — restated at COORD's instruction, because §14 changes it
+§10.1 reports that the pre-fix epyc10 scan **still raised `TimeoutExpired` with the budget raised to 2,400 s**,
+and concludes that a bigger number was never the fix. That conclusion holds — 1,080 s failed three times
+unaided, at 04:53:00, 05:53:00 and 06:53:00, before any probe of mine existed. **But the 2,400 s number itself
+is contaminated and must not be quoted as a clean measurement of epyc10's scan cost.** §14 is why: while that
+reproduction ran, epyc10 was also carrying up to four ORPHANED uncapped readers from previous timed-out ingest
+scans, plus the hourly ingest's own scan, plus **the remote halves of my own two probes** — which I did not
+know were accumulating until I went looking, and which appear by pid and age in the §14 census. The honest
+statement is: **the old scan did not fit in 2,400 s under the contention that the failure itself was
+creating.** A clean single-run figure for epyc10 has not been measured and I am not going to invent one; the
+07:35 run's `scan ok epyc10 ... <wall> s of budget 1560 s` line will be the first measurement taken with the
+host clear.
+## 16. One incidental defect, named not chased (not my lane)
+Seen repeatedly in the hub journal while looking for the run-items' exit, EXTRACTED:
+- 2026-12-16 07:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
