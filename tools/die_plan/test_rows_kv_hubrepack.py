@@ -384,3 +384,110 @@ class DesignedMoves(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StableTapNames(unittest.TestCase):
+    """--stable-tap-names (KV-PV2NE 12-16): names frozen on the legalised output, covered taps re-sited, receipt read by tap_rebind"""
+
+    def setUp(self):
+        import types as _t
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        self.saved = sys.modules.get("schema")
+        stub = _t.ModuleType("schema")
+
+        class Plan:
+            def __init__(self, raw, path=None):
+                self.raw, self.types = raw, raw["partition_types"]
+        stub.Plan = Plan
+        stub.tap_grid = lambda P, tn: [(n, x, y) for n, x, y in P.raw["_test_taps"]]     # the pre-move density solve
+        stub.type_tap_clear = lambda t: 8.64
+        stub.bare_hard_single_tap = lambda t: False
+        sys.modules["schema"] = stub
+
+    def tearDown(self):
+        if self.saved is None:
+            sys.modules.pop("schema", None)
+        else:
+            sys.modules["schema"] = self.saved
+        self.d.cleanup()
+
+    def plans(self):
+        t = dict(outline_um=[400.0, 400.0], clock=dict(tap_mode="density", added_taps=[dict(name="clk_t2", xy=[300.0, 300.0])]),
+                 hard_cores=[dict(inst="m", outline_um=[50.0, 50.0], origin_um=[20.0, 20.0])])
+        orig = {"partition_types": {"H": t}, "_test_taps": [["clk", 200.0, 200.0], ["clk_t1", 110.0, 40.0], ["clk_t2", 300.0, 300.0]]}
+        out = json.loads(json.dumps(orig))
+        out["partition_types"]["H"]["hard_cores"][0]["origin_um"] = [80.0, 20.0]       # the legaliser moved m over clk_t1
+        out["partition_types"]["H"]["clock"]["added_taps"] = [dict(name="clk_t3", xy=[300.0, 300.0])]   # and renumbered
+        return orig, out
+
+    def test_flag_is_parsed_and_off_by_default(self):
+        R.parse_args(["a", "b", "c"])
+        self.assertEqual(R.STABLE_TAPS, [])
+        R.parse_args(["a", "b", "c", "--stable-tap-names"])
+        self.assertEqual(R.STABLE_TAPS, [True])
+        R.parse_args(["a", "b", "c"])
+
+    def test_names_frozen_only_covered_tap_moves_recipe_kept(self):
+        import apply_hard_core_move_override as HC
+        orig, out = self.plans()
+        real = HC.freeze_taps
+        HC.freeze_taps = lambda *a, **k: real(*a, **dict(k, validate=False))         # no placement helpers in a unit test
+        try:
+            freeze, bad = R.stable_tap_names(orig, out, str(self.root / "p.json"), ["H"], self.root)
+        finally:
+            HC.freeze_taps = real
+        self.assertEqual(bad, [])
+        ck = out["partition_types"]["H"]["clock"]
+        rows = [p for p in ck["taps"] if p.get("kind") != "core"]
+        self.assertEqual([r["name"] for r in rows], ["clk", "clk_t1", "clk_t2"])
+        self.assertEqual(rows[0]["xy"], [200.0, 200.0])
+        self.assertEqual(rows[2]["xy"], [300.0, 300.0])
+        self.assertEqual(ck["tap_mode"], "explicit")
+        self.assertEqual(ck["tap_recipe"], "density")
+        self.assertNotIn("added_taps", ck)
+        sm = freeze["H"]["site_moves"]
+        self.assertEqual([m["name"] for m in sm], ["clk_t1"])
+        x, y = sm[0]["to"]
+        self.assertFalse(80.0 - 8.64 < x < 130.0 + 8.64 and 20.0 - 8.64 < y < 70.0 + 8.64)   # clear of the moved core
+        self.assertLessEqual(abs(x - 110.0) + abs(y - 40.0), R.STABLE_TAP_RADIUS_UM)
+
+    def test_a_tap_with_no_site_in_reach_refuses(self):
+        import apply_hard_core_move_override as HC
+        orig, out = self.plans()
+        real = HC.freeze_taps
+        HC.freeze_taps = lambda *a, **k: real(*a, **dict(k, validate=False, nearest_um=1.0))
+        try:
+            _freeze, bad = R.stable_tap_names(orig, out, str(self.root / "p.json"), ["H"], self.root)
+        finally:
+            HC.freeze_taps = real
+        self.assertTrue(bad and "no legal site" in bad[0])
+
+    def test_new_collector_reach_finding_refuses(self):
+        import apply_hard_core_move_override as HC
+        orig, out = self.plans()
+        real_f, real_c = HC.freeze_taps, HC.collector_findings_new
+        HC.freeze_taps = lambda *a, **k: real_f(*a, **dict(k, validate=False))
+        HC.collector_findings_new = lambda t0, t1, tn: [dict(kind="edge", src="a", dst="b", hop_um=500.0, why="new")]
+        try:
+            _freeze, bad = R.stable_tap_names(orig, out, str(self.root / "p.json"), ["H"], self.root)
+        finally:
+            HC.freeze_taps, HC.collector_findings_new = real_f, real_c
+        self.assertTrue(bad and "collector_reach edge" in bad[0])
+
+    def test_receipt_binds_the_written_plan_and_tap_rebind_reads_its_site_moves(self):
+        import hashlib
+        import tap_rebind as TRB
+        pin, pout = self.root / "in.json", self.root / "out.json"
+        pin.write_text("{}")
+        pout.write_text('{"x": 1}')
+        sm = [dict(name="clk_t1", **{"from": [110.0, 40.0], "to": [140.0, 40.0]}, k=1)]
+        R.write_receipt(str(pin), str(pout), str(self.root / "rep.json"), {"H": dict(mode="explicit", taps=3, site_moves=sm)})
+        rc = json.loads((self.root / "out.json.receipt.json").read_text())
+        self.assertEqual(rc["out_sha256"], hashlib.sha256(pout.read_bytes()).hexdigest())
+        self.assertEqual(rc["plan_in_sha256"], hashlib.sha256(pin.read_bytes()).hexdigest())
+        got = TRB.chain_site_moves(TRB.receipt_chain(str(pout)))
+        self.assertEqual(got, {"H": {"clk_t1": ((110.0, 40.0), (140.0, 40.0))}})
+        before = {"clk_t1": (110.0, 40.0)}
+        self.assertEqual([x[0] for x in TRB.judge("H", before, {"clk_t1": (140.0, 40.0)}, [], {}, site_moves=got["H"])["site_moved"]],
+                         ["clk_t1"])

@@ -24,6 +24,7 @@ plans (the base seen in the candidate's declared frame, frame_shift.shifted_base
     apply_rename, tap_offset_cover rekey/fill).
   * SITE MOVE (KV-PV2NE 12-16, apply_hard_core_move_override.py --stable-tap-names): a tap NAME kept on purpose while its site
     moved, recorded in an override receipt of PLAN's chain as report.tap_freeze.site_moves [{name, from, to}] with report.type.
+    A multi-type row receipt (rows_kv_hubrepack.py --stable-tap-names) carries a top-level "tap_freeze": {TYPE: {site_moves}}.
     It covers that name only when the base site is `from` and the candidate site is `to` (both within --tol-um); it is listed
     (LIST TAPREBIND-SITEMOVE: the die clock tree must land on the new site), never silently passed.
 A type whose outline changed against the (frame-shifted) base is a reshape: the reshape tools (rigid_refloor / rows_kv_xgrow /
@@ -160,14 +161,19 @@ def chain_site_moves(chain):
     out = {}
     for _rp, rc in chain:
         rep = rc.get("report") if isinstance(rc.get("report"), dict) else {}
+        blocks = []
         tf = rep.get("tap_freeze") if isinstance(rep.get("tap_freeze"), dict) else {}
-        tn = rep.get("type")
-        for m in tf.get("site_moves") or []:
-            if not isinstance(tn, str) or not isinstance(m, dict) or not isinstance(m.get("name"), str):
-                continue
-            fx, tx = _xy(m.get("from")), _xy(m.get("to"))
-            if fx and tx:
-                out.setdefault(tn, {}).setdefault(m["name"], (fx, tx))
+        if isinstance(rep.get("type"), str):
+            blocks.append((rep["type"], tf))                     # apply_hard_core_move_override.py: one type per receipt
+        top = rc.get("tap_freeze") if isinstance(rc.get("tap_freeze"), dict) else {}
+        blocks += [(tn, b) for tn, b in top.items() if isinstance(b, dict)]   # rows_kv_hubrepack.py: {type: {site_moves}}
+        for tn, b in blocks:
+            for m in b.get("site_moves") or []:
+                if not isinstance(m, dict) or not isinstance(m.get("name"), str):
+                    continue
+                fx, tx = _xy(m.get("from")), _xy(m.get("to"))
+                if fx and tx:
+                    out.setdefault(tn, {}).setdefault(m["name"], (fx, tx))
     return out
 
 

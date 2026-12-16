@@ -19,6 +19,14 @@ stages are added where a hop passes reach); LEF content macros (SRAM, PLL) are m
       KV_HUBREPACK_JOBS        legalizer processes (default 5)
       KV_HUBREPACK_SOLVE_ONLY  1 = solve and report the gaps only, write the content moves + positions without street_rule (offline)
       OT_KVS_TOOLS             die_plan tools directory (default ./tools/die_plan)
+      --stable-tap-names (argument; KV-PV2NE 12-16, COORD for KV-HUBC hub_Wi): the legaliser re-derives density taps, so the names of
+               a moved hub (clock ports the die tree binds to) shift.  With this flag every applied type's PRE-move tap_grid is frozen
+               on the output as clock.tap_mode explicit (tap_recipe density and tap_max_sinks kept), and only a tap that a MOVED core's
+               new footprint covers moves, name kept, to the nearest legal site within STABLE_TAP_RADIUS_UM
+               (apply_hard_core_move_override.freeze_taps, the same function and rules as that tool).  collector_reach.type_findings
+               runs on every applied type before / after: a new or worse finding refuses.  PLAN_OUT.receipt.json (out_sha256 = the
+               written plan) carries "tap_freeze": {type: {mode, taps, site_moves}}; tap_rebind.py check reads it and lists exactly
+               those moves as TAPREBIND-SITEMOVE.  Without the flag nothing changes.
 """
 import copy
 import json
@@ -840,12 +848,20 @@ def regen_chain_sites(t0, t):
     return done
 
 
+STABLE_TAP_RADIUS_UM = 200.0                 # --stable-tap-names: nearest legal site search radius for a covered tap
+STABLE_TAPS = []                             # set by parse_args: [True] with --stable-tap-names
+
+
 def parse_args(argv):
-    """PLAN_IN PLAN_OUT REPORT [--plan-dir DIR] -> (pin, pout, report); anything else is refused.  Sets PLAN_DIR."""
+    """PLAN_IN PLAN_OUT REPORT [--plan-dir DIR] [--stable-tap-names] -> (pin, pout, report); anything else is refused.  Sets PLAN_DIR
+    and STABLE_TAPS."""
     pos, pdir, rest = [], None, list(argv)
+    STABLE_TAPS[:] = []
     while rest:
         a = rest.pop(0)
-        if a == "--plan-dir" and rest:
+        if a == "--stable-tap-names":
+            STABLE_TAPS[:] = [True]
+        elif a == "--plan-dir" and rest:
             pdir = rest.pop(0)
         elif a.startswith("--plan-dir="):
             pdir = a.split("=", 1)[1]
@@ -854,7 +870,7 @@ def parse_args(argv):
         else:
             pos.append(a)
     if len(pos) != 3:
-        raise SystemExit("KV_HUBREPACK: want PLAN_IN PLAN_OUT REPORT [--plan-dir DIR], got %s" % pos)
+        raise SystemExit("KV_HUBREPACK: want PLAN_IN PLAN_OUT REPORT [--plan-dir DIR] [--stable-tap-names], got %s" % pos)
     PLAN_DIR[:] = []
     if pdir is not None:
         if not Path(pdir).is_dir():
@@ -974,6 +990,38 @@ def reprice_lane_table(plan, plan_path):
     return out
 
 
+def stable_tap_names(orig, out, pin, types, root):
+    """--stable-tap-names on the legalised output `out` (in place): -> ({type: tap_freeze record}, [refusal lines])"""
+    import apply_hard_core_move_override as HC
+    freeze, bad = {}, []
+    for tn in types:
+        t0, t1 = orig["partition_types"][tn], out["partition_types"][tn]
+        o0 = {h["inst"]: h for h in t0.get("hard_cores") or []}
+        moved = [HC.rect(h) for h in t1.get("hard_cores") or []
+                 if h["inst"] in o0 and list(map(float, h["origin_um"])) != list(map(float, o0[h["inst"]]["origin_um"]))]
+        try:
+            before = HC.tap_list(orig, pin, tn)
+            sm = HC.freeze_taps(out, pin, tn, before, moved, None, nearest_um=STABLE_TAP_RADIUS_UM)
+        except (ValueError, KeyError, TypeError, ImportError) as e:
+            bad.append("%s: --stable-tap-names refused: %r" % (tn, e))
+            continue
+        for f in HC.collector_findings_new(t0, t1, tn):
+            bad.append("%s: collector_reach %s %s -> %s %s um (%s)" % (tn, f["kind"], f["src"], f["dst"], f["hop_um"], f["why"]))
+        freeze[tn] = dict(mode="explicit", taps=len(before), site_moves=sm, moved_cores=len(moved))
+        print("KV_HUBREPACK STABLE-TAP-NAMES", tn, "taps", len(before), "frozen; site moves", len(sm),
+              ["%s %s->%s" % (m["name"], m["from"], m["to"]) for m in sm[:6]], flush=True)
+    return freeze, bad
+
+
+def write_receipt(pin, pout, report, freeze):
+    """PLAN_OUT.receipt.json bound to the written plan (tap_rebind.py reads its tap_freeze through the receipt chain)"""
+    import apply_hard_core_move_override as HC
+    rc = {"schema": "opentallas.rows_kv_hubrepack.v1", "tool": "rows_kv_hubrepack.py", "plan_in": str(Path(pin).resolve()),
+          "plan_in_sha256": HC.sha256_file(pin), "out": str(Path(pout).resolve()), "out_sha256": HC.sha256_file(pout),
+          "report": str(Path(report).resolve()), "tap_freeze": freeze}
+    Path(str(pout) + ".receipt.json").write_text(json.dumps(rc, indent=1) + "\n")
+
+
 def main(argv):
     pin, pout, report = parse_args(argv)
     root = Path.cwd()
@@ -982,6 +1030,7 @@ def main(argv):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     EXTRA_ROOTS[:] = [str(plan_dir_of(pin, root))]
     plan = json.loads(Path(pin).read_text())
+    orig = copy.deepcopy(plan) if STABLE_TAPS else None
     types = [t for t in (os.environ.get("KV_HUBREPACK_TYPES") or ",".join(HUBS)).split(",") if t in plan["partition_types"]]
     if not types and not os.environ.get("KV_HUBREPACK_TARGETS"):
         raise SystemExit("KV_HUBREPACK: no hub type in the plan")
@@ -1109,6 +1158,16 @@ def main(argv):
     rec["tap_types"] = applied
     rec["intended_drops"] = ["partition_types.%s.clock.added_taps* # TAP-ADDED-RENUMBER: the legaliser renumbers the added taps" % t
                              for t in applied]
+    if STABLE_TAPS:
+        out = json.loads(Path(pout).read_text())
+        freeze, sbad = stable_tap_names(orig, out, pin, applied, root)
+        rec["tap_freeze"] = freeze
+        if sbad:
+            Path(report).write_text(json.dumps(rec))
+            raise SystemExit("KV_HUBREPACK --stable-tap-names refused: %s" % sbad[:6])
+        Path(pout).write_text(json.dumps(out, indent=1) + "\n")
+        write_receipt(pin, pout, report, freeze)
+        rec["intended_drops"] = []                     # the names are kept: nothing renumbered
     Path(report).write_text(json.dumps(rec))
     for tn, s in solved.items():
         print("KV_HUBREPACK", tn, "applied", (s.get("legalizer") or {}).get("applied"), "loaded short", s["loaded_before"], "->",

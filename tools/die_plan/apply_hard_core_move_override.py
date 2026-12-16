@@ -387,11 +387,29 @@ def tap_site_legal(q, W, H, clear, boxes, taken, eps=1e-8):
             and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
 
 
-def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True):
+NEAREST_STEP_UM = 0.054                     # the site pitch: nearest-site search ring step
+
+
+def nearest_sites(x, y, radius, step=NEAREST_STEP_UM):
+    """candidate sites around (x, y) in rings of growing Manhattan distance (step multiples), up to radius; ties in a fixed order"""
+    n = int(radius / step)
+    for d in range(1, n + 1):
+        ring = []
+        for i in range(-d, d + 1):
+            j = d - abs(i)
+            ring.append((i, j))
+            if j:
+                ring.append((i, -j))
+        for i, j in sorted(ring):
+            yield d, (round(x + i * step, 4), round(y + j * step, 4))
+
+
+def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True, nearest_um=None):
     """--stable-tap-names: write the PRE-move tap list `before` into `new` as clock.tap_mode explicit (in place).  A tap inside a
     moved core's new footprint grown by the tap clearance is shifted by k x displace (name kept) to the first site that passes
-    explicit_tap_sites' tests.  -> [site moves]; ValueError.  validate=False (unit tests without the placement helpers): boxes are
-    the hard-core rects grown by clear and the final table is not re-validated."""
+    explicit_tap_sites' tests; with displace None and nearest_um set (rows_kv_hubrepack: its legaliser has no single offset), to
+    the nearest such site within nearest_um (Manhattan rings on the site pitch).  -> [site moves]; ValueError.  validate=False
+    (unit tests without the placement helpers): boxes are the hard-core rects grown by clear, no final re-validation."""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     import schema as S
@@ -416,20 +434,27 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
     rows, site_moves = [], []
     for n, x, y in before:
         if n in covered:
-            if displace is None:
+            if displace is None and not nearest_um:
                 raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) lies under a moved core; give --displace-riders for its shift")
             placed = {s_["name"] for s_ in site_moves}           # covered taps already shifted (others are not on a site yet)
             taken = core_xy + [xy for m, xy in final_xy.items() if m != n and (m not in covered or m in placed)]
             spot = None
-            for k in range(1, DISPLACE_MAX_STEPS + 1):
-                q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
-                if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
-                    break
-                if tap_site_legal(q, W, H, clear, boxes, taken):
-                    spot = (k, q)
-                    break
+            if displace is not None:
+                for k in range(1, DISPLACE_MAX_STEPS + 1):
+                    q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
+                    if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
+                        break
+                    if tap_site_legal(q, W, H, clear, boxes, taken):
+                        spot = (k, q)
+                        break
+            else:
+                for k, q in nearest_sites(x, y, nearest_um):
+                    if tap_site_legal(q, W, H, clear, boxes, taken):
+                        spot = (k, q)
+                        break
             if spot is None:
-                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site along k x {displace}")
+                how = f"along k x {displace}" if displace is not None else f"within {nearest_um} um"
+                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site {how}")
             site_moves.append({"name": n, "from": [x, y], "to": list(spot[1]), "k": spot[0]})
             x, y = spot[1]
             final_xy[n] = (x, y)
