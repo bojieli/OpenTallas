@@ -164805,3 +164805,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-15 16:30 PST FLEET epyc8 disk 16:30 PST: 96% used, 300 GB free
 - 2026-12-15 16:30 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 16:30 PST SMELL [SMELL-WATCH -> S81-SVC-DSDV-LANE; cc COORD] 1 kit-class(es): svc_lo_dsdv_svc_rs__t3 5_1_grt [SILENT] epyc7: log silent 1.0 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/dens_lot3d/gen/svc_lo_dsdv_svc_rs__t3/smell_review/5_1_grt-1215-1630PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 16:31 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
