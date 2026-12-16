@@ -3,9 +3,8 @@ give the same keys for every record shape, including the top-less run names (_sy
 import importlib.util, pathlib, sys
 
 T = pathlib.Path(__file__).resolve().parent.parent
-for d in ("fleet", "autopilot", "die_plan"):
-    if str(T / d) not in sys.path:
-        sys.path.append(str(T / d))
+if str(T / "autopilot") not in sys.path:          # ownership imports its sibling loopgaps
+    sys.path.append(str(T / "autopilot"))
 
 
 def _load(name, rel):
@@ -59,7 +58,7 @@ def test_core_shape_matches_counter():
 
 def test_one_rule():
     # the three tools use the counter's module, not a copy
-    import record_keys
+    shared = str(T / "fleet" / "record_keys.py")
     for m in (own, ar, cs):
-        assert m.RK.rec_keys is record_keys.rec_keys or m.RK.__file__ == record_keys.__file__
-    assert rtp.record_keys.__file__ == record_keys.__file__
+        assert m.RK.__file__ == shared
+    assert rtp.record_keys.__file__ == shared
