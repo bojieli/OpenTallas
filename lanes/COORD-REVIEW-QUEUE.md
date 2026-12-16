@@ -169948,3 +169948,5 @@ intel3: ok
 - OPS-LANE 23:43 PST trend: intel3 scratch2 69374 MB.
 - 23:44 DIE-QC epyc14 scratch2 free 85 GB, falling 1 GB/h, floor ETA 55 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 23:45 PST epyc13 canary 256 MB dsync: 2.458899411 s
+- 2026-12-15 23:45 PST SMELL [SMELL-WATCH -> S81-DSDV-REBUILD, S81-LANE; cc COORD] 1 kit-class(es): mus.m11 5_1_grt [GRT] epyc13: overflow 15475 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-REBUILD/mus.m11/gen/dsdv_slice_lepw_mus_C__t1/smell_review/5_1_grt-1215-2345PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-DSDV-REBUILD -> S81-LANE (stood down; chain S81-DSDV-REBUILD > S81-LANE)
