@@ -171713,3 +171713,5 @@ intel3: ot-disk-autoprune.service
   - CORRECTION 11:42 UTC: an input-holder entry also names it: epyc13 ~/.local/state/ot-input-holder/paths.d/kvlane.txt:1 `/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1	hub_C kit (CTS running)` (stale: nothing runs there). It is KV-LANE's file, which I did not edit; the delete needs that line dropped as well as the marker ruling.
 - OPS-LANE 03:35 PST trend: intel3 scratch2 37257 MB.
 - 2026-12-16 03:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc8: rt/current cdbc1cca968a != hub 5bedadaebd82
+- OPS-LANE 03:36 PST trend: epyc10 scratch2 157778 MB (floor 50 GB), epyc14 scratch2 176411 MB (floor 150 GB).
+- OPS-LANE 03:37 PST epyc13 canary 256 MB dsync: 4.646318508 s
