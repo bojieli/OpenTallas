@@ -177,3 +177,84 @@ def test_rider_classes():
         assert M.rider_class(p), p
     for p in ("clock.taps[11].xy", "pins.x", "reset.tap_um", "internal_stations[19].from_um"):
         assert not M.rider_class(p), p
+
+
+# ---------------------------------------------------------------------------------------------------- main() (PR #60 follow-up 3a)
+import hashlib
+import json
+import types
+
+
+def stub_schema(moving):
+    """schema stand-in for main(): tap_grid = clk (100, 100) fixed, clk_t2 (70, 150) fixed, and clk_t1 = 50 um east of core A's
+    origin + 5 when `moving` (outside A, so a move rebinds it without riding), else fixed at (150, 50)"""
+    m = types.ModuleType("schema")
+
+    class Plan:
+        def __init__(self, raw, path=None):
+            self.raw, self.types = raw, raw["partition_types"]
+    m.Plan = Plan
+
+    def tap_grid(P, tn):
+        a = next(h for h in P.types[tn]["hard_cores"] if h["inst"] == "A")
+        x, y = a["origin_um"]
+        t1 = (x + 50.0, y + 5.0) if moving else (150.0, 50.0)
+        return [("clk", 100.0, 100.0), ("clk_t1", t1[0], t1[1]), ("clk_t2", 70.0, 150.0)]
+    m.tap_grid = tap_grid
+    m.validate = lambda *a, **k: []
+    return m
+
+
+def run_main(tmp_path, monkeypatch, extra=(), moving=False, out_name="out.json"):
+    monkeypatch.setitem(sys.modules, "schema", stub_schema(moving))
+    pin = tmp_path / "plan.json"
+    pin.write_text(json.dumps(plan()))
+    out = tmp_path / out_name
+    rc = M.main([str(pin), str(out), "--type", "T", "--move", "A=0,-27", "--why", "test", *extra])
+    return rc, pin, out
+
+
+def test_main_dry_writes_nothing(tmp_path, monkeypatch):
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--dry"])
+    assert rc == 0 and not out.exists() and not (tmp_path / "out.json.receipt.json").exists()
+
+
+def test_main_refuses_an_existing_out(tmp_path, monkeypatch):
+    (tmp_path / "out.json").write_text("{}")
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 2 and out.read_text() == "{}"
+
+
+def test_main_writes_plan_and_receipt(tmp_path, monkeypatch):
+    rc, pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 0
+    new = json.loads(out.read_text())
+    assert new["partition_types"]["T"]["hard_cores"][0]["origin_um"] == [20.0, 123.0]
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["out_sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert rcpt["plan_in_sha256"] == hashlib.sha256(pin.read_bytes()).hexdigest()
+    assert rcpt["report"]["moves"][0]["inst"] == "A" and rcpt["report"]["tap_check"]["rebound"] == []
+
+
+def test_main_tap_name_rebind_refuses_with_exit_2(tmp_path, monkeypatch, capsys):
+    rc, _pin, out = run_main(tmp_path, monkeypatch, moving=True)
+    assert rc == 2 and not out.exists()
+    assert "TAP-NAME CHECK" in capsys.readouterr().err
+
+
+def test_main_self_remap_fails_the_gate_judge(tmp_path, monkeypatch, capsys):
+    # clk_t1 moves (70, 155) -> (70, 128); the after tap nearest its old site is clk_t2 (70, 150): OLD: OLD is no valid remap
+    rm = tmp_path / "remap.json"
+    rm.write_text(json.dumps({"clk_t1": "clk_t1"}))
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tap-remap", str(rm)], moving=True)
+    assert rc == 2 and not out.exists()
+    assert "tap_rebind.judge" in capsys.readouterr().err
+
+
+def test_main_remap_to_the_nearest_tap_passes_the_judge(tmp_path, monkeypatch):
+    rm = tmp_path / "remap.json"
+    rm.write_text(json.dumps({"clk_t1": "clk_t2"}))
+    rc, _pin, out = run_main(tmp_path, monkeypatch, ["--tap-remap", str(rm)], moving=True)
+    assert rc == 0 and out.exists()
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["report"]["tap_check"]["remap"] == {"clk_t1": "clk_t2"}

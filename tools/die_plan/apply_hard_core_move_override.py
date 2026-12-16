@@ -349,6 +349,18 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
     return site_moves
 
 
+def judge_remap(plan, new, tn, before, after, remap, tol, skip=()):
+    """tap_rebind.judge (the PR #42 / #50 gate rule) on the TAP-NAME CHECK sites with remap {OLD: NEW}; name-kept site moves of a
+    --stable-tap-names freeze (skip) are not judged as rebinds.  -> judge's dict(rebound, vanished, rode, remapped, bad_remap)"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import tap_rebind as TR
+    moves = TR.core_moves(new["partition_types"][tn], plan["partition_types"][tn])
+    b = {n: xy for n, xy in before.items() if n not in skip}
+    aft = {n: xy for n, xy in after.items() if n not in skip}
+    return TR.judge(tn, b, aft, moves, {o: (w, None) for o, w in (remap or {}).items()}, tol)
+
+
 def parse_offset(s):
     dx, comma, dy = s.partition(",")
     if not comma:
@@ -461,7 +473,18 @@ def main(argv=None):
             print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: --tap-remap maps {', '.join(bad[:12])} to tap names that do not exist "
                   f"after the move", file=sys.stderr)
             return 2
+        # KV-PV2NE 12-16 (PR #60 follow-up 1): the remap must also satisfy the PR #42 / #50 gate's own judge, not just name a tap
+        # that exists: a self-remap (OLD: OLD) of a rebound name, or a target that is not the tap nearest OLD's old site (or OLD's
+        # site ridden with its moved core), would pass the name check and FAIL tap_rebind.py check later.
+        judged = judge_remap(plan, new, a.type, tb, ta, remap, a.tap_tol_um, skip=sm)
+        if judged["rebound"] or judged["vanished"] or judged["bad_remap"]:
+            why = ([f"{n} still rebound" for n, *_ in judged["rebound"]] + [f"{n} vanished" for n in judged["vanished"]]
+                   + [f"{n} -> {w}: {r}" for n, w, r in judged["bad_remap"]])
+            print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: --tap-remap does not satisfy tap_rebind.judge: {'; '.join(why[:12])}",
+                  file=sys.stderr)
+            return 2
         rep["tap_check"]["remap"] = remap
+        rep["tap_check"]["judged"] = {"remapped": len(judged["remapped"]), "rode": len(judged["rode"])}
     if a.dry:
         print("DRY: nothing written")
         return 0
