@@ -171293,3 +171293,5 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
       - config.mk: OT_TAP_GROUP_RE and _FIXED equal the plan tap_group.
     - So the running kit is plan 97e0b6b0 as generated from b02f02f7. A reproduction = strict per-type rebind on 97e0b6b0 + the same gen; I have not launched one (not needed for this run).
   - No more hand edits to running kits (COORD). The PR lane owns resolve() q|r + the gen_lint latch-name check against synth.
+- OPS-LANE 02:06 PST epyc13 canary 256 MB dsync: 3.563046970 s
+- 2026-12-16 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
