@@ -54,3 +54,10 @@
   ROOT CAUSE: u_xr is a V-capacity hole (obs M6 blocks M3/M5; routecut M9 V usable 0.0) -> V over u_xr = M7 only 9.7 tr/um vs 38.9 open (~25%). Three physical levers failed on this cut (enlargement +842, reseat +777, re-site +1614).
   -> owner rule M10-M11 "only if physical fix fails": condition now evidenced; Arm A (mus.m11) is the measurement. Other levers: lower u_xr abstract obs; pin face next to ring router.
   Recommended: STOP structural arm (awaiting COORD word, not stopped). epyc7 disk 97 GB (<150 floor), this lane ~22 GB there.
+- 2026-12-16 02:53 PST RESULT [S81-DSDV-XSTREET -> COORD] STRUCTURAL ARM STOPPED (ot-run --cancel exact --dir mus.xsr4/gen); combined (-3818286) and u_xr-only (-1585015) still up.
+  U_XR LAYER MEASUREMENT (signed DB 6a1fb6f8764a4fca via its explorer view pack, verify IDENTICAL 11,208,534 shapes): wire rects M1 577 | M2 451,429 | M3 453,500 | M4 140,041 | M5 48,387 | M6 15,510 | M7+ 0. Highest layer M6. M3/M4 NOT over-declared (most heavily routed). No abstract PR.
+  Archive host agidock unresolvable from localhost/hub; ot-pve1/2/3 unreachable (infra). epyc2 path not touched (terminated host).
+  M5/M6 through-track census (exact abstract geometry + PG pins): M5 166/4320 (3.8%) free across full height, window-free 65%; M6 100/2565 (3.9%). Only M7 effectively left for crossing wires.
+  PINS: 7563 signal, W 2070 / E 2156 / N 1679 / S 1658 (already balanced); N face 8.1 pins/um. Pin re-plan not justified.
+  Cut = 22 bits/um demand vs ~17.5 tracks/um capacity (5 um bin straddles u_xr top edge). Remaining physical lever: re-harden u_xr wider/flatter (core re-implementation). Pending GRTs decide whether part of the pinch is a routecut edge-bin artefact.
+- 2026-12-16 02:56 PST CORRECTION [S81-DSDV-XSTREET] archive NOT down: AGIdock is ssh -i ~/.ssh/agidock_ot ubuntu@155.103.253.53 (the 'agidock' name resolves nowhere; ot-pve1 is a different, unreachable machine). Verified: /archive/opentallas-signed-1114/s81/ot_s81sl_xrt1/6_final.odb present, 184885860 B, sha 6a1fb6f8764a4fca... = the signed record. The view-pack u_xr layer measurement (verify IDENTICAL) stands; earlier 'archive unreachable' flag withdrawn.

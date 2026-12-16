@@ -98,12 +98,20 @@ three levers fail on the same u_xr pinch (enlargement +842, u_xr-only reseat +77
 options are COORD's: the M10-M11 exception, a lower-obstruction u_xr abstract, or the tall xrt1 view (which adds no
 vertical layers over u_xr, so it will not relieve cut 2). If an M11 arm is wanted, base it on arm A's geometry.
 
-COORD 12-16: no M11 arm yet (lepw_mus's m11 arm still showed congestion 13877). Next step is a regenerated u_xr
-abstract, owned by the lepw_mus lane `aa8122b115846ad98`; this lane then re-runs arm A on it from a fresh inputs-only
-copy (full flow from synth). Measured OBS in `macros/ot_s81sl_xrt1.lef` (sha c1f0a4ab6350), as % of the 34040 um2
-footprint: M1-M4 one blanket rect each (100%); M5 36951 rects (12.5%); M6 12333 rects (6.8%). M4 is the lever for the
-horizontal cut 1 (freeing it adds ~+1700 tracks over the span vs +488 needed); M3 and a merged M5 are the levers for
-the vertical cut 2. The swap is the LEF (and the libs, if pins change) in `macros/`, with `config.mk` untouched.
+COORD 12-16: no M11 arm yet (lepw_mus's m11 arm still showed congestion 13877). Measured OBS in
+`macros/ot_s81sl_xrt1.lef` (sha c1f0a4ab6350), as % of the 34040 um2 footprint: M1-M4 one blanket rect each (100%);
+M5 36951 rects (12.5%); M6 12333 rects (6.8%). **The "regenerated abstract" plan is DROPPED**: the lepw_mus lane
+measured u_xr's signed routed database and M3 (453k wire rects) and M4 (140k) carry dense real routing, so the blankets
+are honest; M5/M6 are already exact shapes with <4% of tracks clear end to end.
+
+Next lever (COORD): u_xr's PIN PLAN, i.e. spread bus pins over more faces. Per-face census on this type (u_xr at
+440.748, 69.276): W 2072 pins / 151.1 um = 13.71/um (M4/M6); E 2156 / 151.2 = 14.26/um (M4/M6); N 1679 / 194.4 =
+8.64/um (M3/M5); S 1693 / 100.1 = 16.91/um (M3/M5). **Cut 1 is the WEST face** (sw_d bus) and **cut 2 the NORTH face**:
+the north one matches the lepw_mus class, the west one does not. Both cut lines sit in the gcell straddling a u_xr
+edge, where routecut prices supply at the over-macro rate, so a pin spread lowers demand but not that supply. Density
+alone does not predict a cut: S is densest and has none, N is sparsest and has one. If a re-pinned xrt1 view is
+produced (same view lineage), re-run arm A on it from a fresh inputs-only copy, full flow from synth, and confirm in
+the floorplan before trusting the number.
 
 Arm B confirms arm A: the street cut is gone in both, and doubling the width changed nothing material. The H/V totals
 moved in opposite directions (placement variance). **Street widening saturated at +8.64 um per street.** Geometry

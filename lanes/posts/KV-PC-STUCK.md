@@ -164,3 +164,16 @@ GRT numbers (EXTRACTED):
   - epyc7 oth-ubuntu-1844710-1797404258 (r872, client pid 1840675; it had run ~3 h)
   - Both clients are gone and no epyc7 container remains.
 - Nothing more from this lane on epyc7 today.
+
+## KV-PC-STUCK 2026-12-16 ~02:50 PST - r8f64f1de3 duplicate check + hg_v1 two containers (COORD; I now own the KV pc/hg rows of KV-OVF)
+r8f64f1de3, compared read-only:
+  - KV-OVF arms A/B (epyc9 KV-OVF/pc_r8f64_{A,B}) are the SAME fix as my relaunch: same fixlef LEFs (pcc 77bab846, pcf c26dd00c), same 34 pin-face site drops (reserved_sites blockages 840 = 874 - 34 in both), M9, die-bays halo 4.0.
+  - Both arms are ROUTED, router DRC 0 ("Number of violations = 0"), and are now in 6_report. Their stage-1 record (short scan + PG) is written by the flow next.
+  - PCCLK PASS 4/4 on both 6_final.odb: A c7d74a9a3e86 (unit oth-ubuntu-3146961-1797418241), B 0939d63ac960 (unit oth-ubuntu-3181680-1797418314). Rows appended to lanes/PCCLK-CHECK.tsv.
+  - So epyc9 is further along and routed clean. I STOPPED my epyc13 unit oth-ubuntu-3371998-1797415491 by exact client pid 3370155 (argv checked). Its container is gone; it was in synth/floorplan.
+  - Export: arm A (clock-first kept, standard flow) is my pick. When its stage-1 record shows short scan 0 + PG PASS, I enqueue it with auto_export.py enqueue (die qwen_kvsys). A watcher on epyc9 is running. Arm B stays as the backup record.
+  - r872e39b5a on epyc13 (oth-ubuntu-3373654-1797415494) is unaffected and still running.
+kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /work mounts):
+  - dpkit-...-1297679 started 03:33Z = arm A, T4 plan, kit KV-OVF/hg/genT4. Its GRT passed (final 2D overflow 855 < 1000); now in detail route.
+  - dpkit-...-2851519 started 04:23Z = arm B, dx34.56 plan 98a4ebe3, kit scratch3 KV-OVF-hg/genB3. In GRT iteration 6/10, 2D overflow 3339.
+  - This matches KV-OVF 12-16 04:25 UTC "two physical arms racing". Nothing to cancel.

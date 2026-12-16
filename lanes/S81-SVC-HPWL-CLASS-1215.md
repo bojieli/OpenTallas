@@ -811,3 +811,25 @@ will show whether fewer cells shortens it.
 - **rs__t3** (stack13, arm B): 427,740 buffers in 83,123 nets.
 - **Per-type recipe PR scope (COORD)**: SPARSE EXIT 0.25 as the class default; SLEW_MARGIN as its own knob; fix the
   "timing-driven kept" print.
+
+### 7s. svc_hi t6_rs (2.30 x) and pvso_entry t1_rs (1.38 x) relaunched on arm A (COORD 12-16)
+- **svc_hi_dsdv_svc_rs__t6_rs**:
+  - Run: epyc14 unit oth-ubuntu-3481833-1797418108, dir S81-SVC-HPWL-ARMS/t6rs_armA/gen, goal route.
+  - Source: the S81-NOMOVER stack13 kit, inputs only.
+  - Why it diverged: its old 3_3 was already sparse (util 1.764 %, timing-driven, `-overflow 0.2`, no exit) -- the late-phase class.
+  - Recipe: OT_GPL_SPARSE_UTIL 0.10 + OT_GPL_SPARSE_OVERFLOW 0.25, timing-driven kept. Checks: STACK13 intact; M9 cap OK;
+    M9 reservation PASS.
+- **svc_hi_dsdv_svc_pvso_entry__t1_rs**:
+  - Not running on a fixed recipe: the 12-15 production kit (M8, no stack13) logged util 5.330 % > 5 % "GPL modes unchanged",
+    so routability-driven GPL ran -> 1.38 x.
+  - Run: epyc13 unit oth-ubuntu-62318-1797418403, dir S81-SVC-HPWL-ARMS/t1rs_armA2/gen, goal route.
+  - Inputs: the production kit + post-gen stack13 patch (formG2g plan sha 33aebeb712b4; the plan dir's inputs/ copied beside the plan
+    so reset_tree resolves inputs/core_pins). Patch: M9, die_reservation_removed {M8: 5328}, 263 clock taps.
+  - Recipe: the same arm A. Checks: M9 cap OK; M9 reservation PASS.
+  - Caveat: its GRT wall (ITER_OVERFLOW in one 43 um column) and the 147 macros above the plan rows are floorplan issues arm A
+    does not fix.
+- **Arms F and G in 3_5**:
+  - F: `detailed_placement -use_diamond_legalizer -max_displacement "1512 2947"`.
+  - G: `detailed_placement -max_displacement "1512 2947"` (non-diamond). DPL-0005 prints for both modes; G's proof is the absence
+    of DPL-1101.
+- **t7** (arm B): 402,230 buffers.

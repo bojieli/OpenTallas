@@ -309,3 +309,10 @@ STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, sign
   - So "no rtx copy" can be true on rtx-pro for some units, but the AGIdock copy, where the owner rule 12-06 puts bulk, is present for all 33.
   - If the sweep lane has a specific list of ~21, send it and I will check those names against this table.
 - Nothing launched, copied or edited.
+
+## 2026-12-16 02:57 PST EXPORT-NOW: AGIdock reachability (read-only)
+- The archive is up. The export tools reach AGIdock by IP: `ubuntu@155.103.253.53`, key ~/.ssh/agidock_ot. This is the AGI constant in auto_export.py, and it is the route I used for the 33-DB hash check, run from intel2.
+- Now (~02:55 PST): ssh works from rtx-pro (this host) and from intel2, answering as vm-3mx02ghccp. epyc7 TCP 22 is open. intel2 ping is 54 ms.
+- The failing target is a different host: **ot-pve1 155.103.252.242**. intel2 ping gets 100% loss, and epyc7 TCP 22 fails. The name "agidock" does not resolve from intel2, but the tools never use that name.
+- Exports are not queuing or failing on AGIdock: hub drain AGIdock exports at 02:48:48 and 02:54:48, rtx-pro rtx.log "rtx done" at 02:50:13 and "rtx bulk ok" at 02:52:48. The hub drain log has 0 "No route"/AGIdock errors in the last 6 h.
+- Whatever lepw_mus needs from ot-pve1 / "agidock" by name, it is not the export archive path. Point it at 155.103.253.53 with the agidock_ot key.
