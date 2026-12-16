@@ -323,3 +323,11 @@
     - Read-only on the real hierarchies: the whole key_resolve.run takes 9.3 s (v5n) and 10.7 s (v2ne).
     - Code review is running. I won't merge it myself.
     - Every KV flat-top kit pays this on every gen_lint until the PR merges.
+- 2026-12-16 09:55 UTC KV-PV2NE PRs (lanes never self-merge):
+  #68 key_resolve linear: review round 1 done (dotted wrapper names, timing bound). Re-timed on the real hierarchies: v5n 8.0 s, v2ne 12.0 s, same records.
+  #70 (#66 follow-up COORD asked for):
+    - reviewer chain test;
+    - --tree exported as OT_REPO_ROOT (must exist; restored after the run);
+    - --max-hop-um help fix.
+    The review raised a pre-existing gap: the rstnode repair ran after the TAP-NAME CHECK. Taps are now re-checked after the repair, and the tool refuses if any tap moved. P7r was unaffected: the tap_rebind check ran on its final bytes.
+  Live: v5n gen_lint 56 min / v2ne 94 min in old key_resolve, left running. P7r strict bind is running under KV-PV-REBUILD.
