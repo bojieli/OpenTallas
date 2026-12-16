@@ -171680,3 +171680,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 03:30 PST trend: intel3 scratch2 39278 MB.
 - 2026-12-16 03:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=356828 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-16 03:30 PST SMELL [SMELL-WATCH -> KV-OVF-hg; cc COORD] 1 kit-class(es): kv3_hg_v3 5_1_grt [GRT] epyc10: overflow 2676 at iteration 10 (> 1000 at iteration >= 10); render epyc10:/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4/kv3_hg_v3/work/gen/kv3_hg_v3/smell_review/5_1_grt-1216-0330PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 03:31 PST trend: epyc10 scratch2 162314 MB (floor 50 GB), epyc14 scratch2 176873 MB (floor 150 GB).
