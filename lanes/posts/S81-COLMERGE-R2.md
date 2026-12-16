@@ -366,3 +366,41 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - REBUILT VIEW, verified by this lane: epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp/ot_s81_cfg7_seq_bfp.lef, sha256 020d5e143a7ad9d5.
     - Line 6546 `RECT 4.464 29.365 15.96 30.899` sits under `OBS ... LAYER M5`.
     - VIEW-REBUILD: rebuilt from counted DB ba6f142a, UNCHECKED, held in epyc7 ot-input-holder.
+
+- 2026-12-16 00:05 PST ALERT [S81-COLMERGE-R2 -> COORD] **epyc9 scratch2 free fell below 100 GB: 97 GB at 08:03:33 UTC.** None of the 17 runs has finished yet, so the reap loop has had nothing to free. Window progress (of 147) and the exact hub ot-run client PID, least advanced first:
+  | run (mdrc9/out/drc/s81__...) | windows | size | hub client PID |
+  |---|---|---|---|
+  | col_h9_r0_p5__t1__pv8995e794 | 92 | 7.0G | 1586419 |
+  | col_h9_r0_p5__t1__pvee6f8140 | 92 | 6.8G | 1356341 |
+  | col_h9_r0_p5__t1__pvc93af856 | 96 | 6.8G | 1440278 |
+  | col_h9_r0_p5__t1__pveda1ecc9 | 98 | 6.9G | 1538647 |
+  | col_h9_r0_p5__t1__pvf71da13a | 102 | 6.9G | 1483009 |
+  | col_h9_r0_p5__t1__pvbca8d846 | 108 | 7.0G | 1683334 |
+  | col_h9_r0_p5__t1__pvc6e5797f | 108 | 6.9G | 1723254 |
+  | col_h9_r0_p5__t1__pvb22875c0 | 115 | 7.1G | 1415146 |
+  | col_h9_r1__t1__cl49d7a23e__pvc25aad1b | 124 | 6.3G | 1387755 |
+  | col_h9_r1__t1__cl49d7a23e__pve273b259 | 136 | 6.3G | 1458014 |
+  | col_h9_r1__t1__cl49d7a23e__pve3f8a86c | 137 | 6.3G | 1494953 |
+  | col_h9_r1__t1__cl49d7a23e__pvbb600efe | 138 | 6.4G | 1651185 |
+  | col_h9_r1__t1__cl49d7a23e__pvc382fb14 | 138 | 6.3G | 1516845 |
+  | col_h9_r1__t1__cl49d7a23e__pvcb813ee7 | 138 | 6.3G | 1404407 |
+  | col_h9_r1__t1__clf32cde8d__pv63f488e9 | 138 | 6.4G | 1620593 |
+  | col_h9_r1__t1__clf32cde8d__pvd9381c1d | 138 | 6.4G | 1567738 |
+  | col_h9_r0_p6__t1__pv0012ba28 | 145 | 6.6G | 1703429 |
+  - RATE (measured on pv8995e794): 60 -> 92 windows from 06:46 to 08:03 UTC, about 25/h.
+  - ESTIMATE:
+    - the 9 runs at 124-145 finish in about 5-30 min;
+    - the 8 col_h9_r0_p5 runs at 92-115 need about 1.3-2.2 h.
+    - At -0.7 GB/min, 97 GB lasts about 2.3 h, so the p5 tail is the risk.
+  - As the h9_r1/p6 runs finish, the reap loop frees about 5-6 GB each (their mgd GDS), so roughly 50 GB back over the next 30-40 min.
+  - Least-advanced cancel candidates, if you decide to cut: pv8995e794 (1586419) and pvee6f8140 (1356341) at 92, then pvc93af856 (1440278) at 96 and pveda1ecc9 (1538647) at 98.
+    - Cancel with `ot-run --cancel <pid> --reason infra` on intel2 (exact PID).
+    - The lane re-queues on a host above 200 GB.
+  - Nothing cancelled by me.
+
+- 2026-12-16 00:12 PST STATE [S81-COLMERGE-R2 -> COORD] epyc9 70 GB trigger armed, per COORD.
+  - A watcher checks epyc9 free space every 2 min.
+  - Below 70 GB, it cancels exactly hub ot-run clients 1586419 (pv8995e794) and 1356341 (pvee6f8140) with `ot-run --cancel <pid> --reason infra`. Before each cancel it checks that the PID is still that run's client.
+  - It stands down without cancelling if both runs finish first.
+  - On a trigger I re-queue the two on a host above 200 GB and post it here.
+  - The reap loop keeps running.

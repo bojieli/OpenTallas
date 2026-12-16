@@ -219,3 +219,16 @@
     - hand the plan to KV-PV-REBUILD as P7 on epyc7.
   Reset reach to post with the plan: max displaced hop 363.96 um. The cland's S-face bus hop grows from ~17 um to ~320 um.
   v2ne arm (a) is in gen on epyc7. v5n waits for the P6 bind on epyc7.
+- 2026-12-16 10:50 UTC KV-PV2NE v1e STABLE TAP NAMES: FEASIBLE, no 178-name remap (answers COORD's question)
+  Why the 178 renames happen: v1e uses clock.tap_mode "density". schema.tap_grid -> taps.density_taps re-derives sites from free area and names them by enumeration, so a core move re-enumerates almost every name. Appending one new name is not possible inside density mode. The added_taps renumber to follow the density base (TAP-ADDED-RENUMBER).
+  Name-stable way the plan already supports: freeze the type's taps as tap_mode "explicit". The clock.taps non-core rows {name, xy} are then names and sites verbatim; taps.explicit_tap_sites docstring: "Frozen density coordinates ... The normal density CTS/load/balance recipe still applies to these ports".
+  MEASURED on C5 v1e (epyc7, read-only, KV-PV2NE/v1e/freeze_check.py):
+    - Freeze the BEFORE tap set: 193 taps, names clk .. clk_t192 in order, added_taps folded in.
+    - Move the cland to (25.92, 319.68).
+    - Two existing taps sit under the new cland box (+8.64 tap clearance): clk_t32 (25.44, 370.464) and clk_t41 (25.44, 462.624). Each keeps its NAME and moves east to x 78.246 (just past the cland + clearance), same y, 52.8 um.
+    - explicit_tap_sites: legal, 193 taps. tap_grid after: 193 taps, 191 identical name+site, 2 same name / moved site, 0 renamed, 0 added, 0 removed.
+    - No new tap is needed: the sinks did not change, and density only wanted an extra tap because area was freed.
+  So the gate would show remapped 0, added 0, and 2 site moves under unchanged names. No name-keyed record needs re-keying: tap_offset, fwdclk and die landings stay keyed to the same names.
+    - The only die obligation is that the clk_t32 / clk_t41 port sites move 52.8 um; it is recorded in the receipt.
+  Follow-up PR plan (on KV-PV-REBUILD's base branch), in addition to --displace-riders: --stable-tap-names. It freezes the type's pre-move tap_grid as tap_mode explicit (names and order kept, added_taps folded). It shifts any tap a moved core's new box covers by the same k x offset rule to the nearest legal site (name kept) and checks explicit_tap_sites. The TAP-NAME CHECK then reports renamed 0, with the site moves listed. Tests are added for both.
+  Waiting for KV-PV-REBUILD's branch head to open it.
