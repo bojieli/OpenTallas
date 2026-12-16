@@ -1,45 +1,100 @@
-"""keep_renew and the merged-DRC queue roots (FLEET 12-16): an entry marker on MERGED-DRC*/out or MERGED-DRC-2/mdrc was renewed for ever (a live run always
-writes there) and, once it carried lane text, held every finished run's mgd/ below it.  Now: no marker on the root, run dirs marked one by one while live.
+"""keep_renew and the merged-DRC queue roots (PR #67).  An entry marker on a queue root was renewed for ever and held every finished run's bulk.  Now the root
+gets no marker; rec/, PASS runs and runs without a final verdict get EXPLICIT markers (the guard propagates those below the dir); a FAIL / ERROR run gets
+none, so its mgd/ is reclaimable.  Layouts: epyc7 MERGED-DRC-2/mdrc/out/drc/<run>, intel3 MERGED-DRC/out/drc/<run>, epyc9 MERGED-DRC/mdrc9/drc/<run>.
 Also: a removed marker bumps its dir's own mtime and must not make an old entry look new."""
 import json, os, sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_keep_renew import NOW, _at, _run  # noqa: E402
+import test_ot_keep_marker_tree as T  # noqa: E402
+
+LAYOUTS = {
+    "epyc7": ("MERGED-DRC-2", "mdrc", "out/drc", "out/rec"),
+    "intel3": ("MERGED-DRC", "out", "drc", "rec"),
+    "mdrc9": ("MERGED-DRC", "mdrc9", "drc", "rec"),
+}
+MK = ".ot-keep-until"
 
 
-def _run_dir(root, lane, entry, run, verdict, record="ok"):
-    d = root / lane / entry / run
-    (d / "mgd").mkdir(parents=True)
-    f = d / "mgd" / "big.gds"
-    f.write_text("x")
-    _at(f, 1)
-    if record == "ok" and verdict:
-        (d / "record.json").write_text(json.dumps({"verdict": verdict}))
-    elif record == "garbage":
-        (d / "record.json").write_text("{not json")
-    return d
+def _tree(root, layout, verdicts):
+    lane, entry, drc, rec = LAYOUTS[layout]
+    base = root / lane / entry
+    runs = {}
+    for name, v in verdicts.items():
+        d = base / drc / name
+        (d / "mgd").mkdir(parents=True)
+        f = d / "mgd" / "big.gds"
+        f.write_text("x")
+        _at(f, 30)
+        if v == "garbage":
+            (d / "record.json").write_text("{not json")
+        elif v:
+            (d / "record.json").write_text(json.dumps({"verdict": v}))
+        runs[name] = d
+    (base / rec).mkdir(parents=True)
+    (base / rec / "x.json").write_text("x")
+    for d in (base / "core", base / "tool"):
+        d.mkdir()
+        (d / "f").write_text("x")
+    return base, base / rec, runs
 
 
-def test_queue_root_gets_no_entry_marker_and_a_finished_run_none(tmp_path):
-    done = _run_dir(tmp_path, "MERGED-DRC-2", "mdrc", "done", "FAIL")
-    live = _run_dir(tmp_path, "MERGED-DRC-2", "mdrc", "live", None)
-    out = _run(tmp_path, "--apply")
-    root = tmp_path / "MERGED-DRC-2" / "mdrc"
-    assert not (root / ".ot-keep-until").exists()                    # main: a marker on the queue root
-    assert not (done / ".ot-keep-until").exists()
-    assert (live / ".ot-keep-until").exists()                        # the live run is marked individually
-    assert out["added"] == 1
+def _guard(monkeypatch, tmp_path):
+    T._env(monkeypatch)
+    monkeypatch.setenv("OT_GUARD_KEEP_FLOOR_GB", "0")
+    monkeypatch.setattr(T.G, "KEEP_DISK_FLOOR_GB", 0.0)
+    T.G._KEEP_CACHE.clear()
 
 
-def test_queue_root_marker_not_renewed_and_unreadable_record_is_live(tmp_path):
-    bad = _run_dir(tmp_path, "MERGED-DRC", "out", "bad", None, record="garbage")
-    pend = _run_dir(tmp_path, "MERGED-DRC", "out", "pend", "PENDING")
-    m = tmp_path / "MERGED-DRC" / "out" / ".ot-keep-until"
-    m.write_text("%d lane hold\n" % (NOW + 2 * 3600))
-    before = m.read_text()
+@pytest.mark.parametrize("layout", sorted(LAYOUTS))
+def test_markers_land_on_evidence_only(tmp_path, layout):
+    base, rec, runs = _tree(tmp_path, layout, {"p": "PASS", "f": "FAIL", "e": "ERROR", "live": None, "bad": "garbage", "pend": "PENDING"})
     _run(tmp_path, "--apply")
-    assert m.read_text() == before                                   # not renewed: it lapses by itself
-    assert (bad / ".ot-keep-until").exists() and (pend / ".ot-keep-until").exists()      # fail closed
+    assert not (base / MK).exists()                                  # main: an entry marker on the queue root
+    for n in ("core", "tool"):
+        assert not (base / n / MK).exists()                          # not runs
+    for n in ("p", "live", "bad", "pend"):                           # PASS, live, unreadable and other records: protected
+        assert (runs[n] / MK).exists(), n
+    assert (rec / MK).exists()
+    assert not (runs["f"] / MK).exists() and not (runs["e"] / MK).exists()
+
+
+@pytest.mark.parametrize("layout", sorted(LAYOUTS))
+def test_guard_fail_error_bulk_reclaimable_evidence_protected(monkeypatch, tmp_path, layout):
+    claude = tmp_path / "srv" / "scratch2" / "claude"
+    base, rec, runs = _tree(claude, layout, {"p": "PASS", "f": "FAIL", "e": "ERROR", "live": None, "bad": "garbage"})
+    _run(claude, "--apply")
+    _guard(monkeypatch, tmp_path)
+    assert T.refuse(runs["f"] / "mgd" / "big.gds") is None and T.refuse(runs["f"] / "mgd") is None
+    assert T.refuse(runs["e"] / "mgd" / "big.gds") is None
+    for n in ("p", "live", "bad"):                                   # evidence: the whole run, below the run dir
+        assert "keep marker" in (T.refuse(runs[n] / "mgd" / "big.gds") or ""), n
+    assert "keep marker" in (T.refuse(rec / "x.json") or "")
+
+
+def test_evidence_marker_is_renewed_and_root_marker_not(tmp_path):
+    base, rec, runs = _tree(tmp_path, "epyc7", {"p": "PASS"})
+    root_m = base / MK
+    root_m.write_text("%d merged-DRC evidence, running/finished runs\n" % (NOW + 2 * 3600))
+    before = root_m.read_text()
+    _run(tmp_path, "--apply")
+    pm = runs["p"] / MK
+    assert int(pm.read_text().split()[0]) > NOW + 46 * 3600
+    assert root_m.read_text() == before                              # the root marker lapses by itself
+    pm.write_text("%d merged-DRC evidence (keep_renew, PASS run)\n" % (NOW - 3600))      # lapsed: renewed even though nothing was written for 30 h
+    _run(tmp_path, "--apply")
+    assert int(pm.read_text().split()[0]) > NOW + 46 * 3600
+
+
+def test_owner_marker_on_a_fail_run_stays_absolute(monkeypatch, tmp_path):
+    claude = tmp_path / "srv" / "scratch2" / "claude"
+    base, rec, runs = _tree(claude, "intel3", {"f": "FAIL"})
+    (runs["f"] / MK).write_text("%d owner: keep for the report\n" % (NOW + 3600))
+    _run(claude, "--apply")                                          # keep_renew neither removes nor weakens it
+    _guard(monkeypatch, tmp_path)
+    assert "keep marker" in (T.refuse(runs["f"] / "mgd" / "big.gds") or "")
 
 
 def test_removed_marker_does_not_make_an_old_entry_new_again(tmp_path):
@@ -50,26 +105,10 @@ def test_removed_marker_does_not_make_an_old_entry_new_again(tmp_path):
     _at(f, 40)
     os.utime(d, (NOW, NOW))                                          # the dir's own mtime, as a marker removal leaves it
     out = _run(tmp_path, "--apply")
-    assert out["added"] == 0 and not (d / ".ot-keep-until").exists()
+    assert out["added"] == 0 and not (d / MK).exists()
     g = tmp_path / "LANE" / "fresh"
     g.mkdir()
     h = g / "o.db"
     h.write_text("x")
     _at(h, 2)
     assert _run(tmp_path, "--apply")["added"] == 1
-
-
-def test_guard_fleet_marked_root_frees_finished_run_owner_marker_stays_absolute(monkeypatch, tmp_path):
-    import time
-    import test_ot_keep_marker_tree as T
-    T._env(monkeypatch)
-    lane = tmp_path / "srv" / "scratch2" / "claude" / "MERGED-DRC-2"
-    run = lane / "mdrc" / "done" / "mgd"
-    run.mkdir(parents=True)
-    (run / "a.gds").write_text("x")
-    root_mk = lane / "mdrc" / ".ot-keep-until"
-    root_mk.write_text("%d [FLEET keep_renew: new lane-root entry < 24 h, auto marker] [renewed by FLEET keep_renew]\n" % (time.time() + 3600))
-    assert T.refuse(run / "a.gds") is None                           # a fleet auto marker on the root holds only its own dir
-    T.G._KEEP_CACHE.clear()
-    root_mk.write_text("%d owner: keep for export\n" % (time.time() + 3600))
-    assert "keep marker" in (T.refuse(run / "a.gds") or "")        # an owner / lane marker is absolute
