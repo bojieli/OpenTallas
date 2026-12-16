@@ -100,7 +100,7 @@ NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(O
 IF = re.compile(r"[ \t]*(\}[ \t]*)?(else)?if\b")                            # only an `if` can skip the script
 LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)\b[^;{}]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
 COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before LEAVE
-LEAVE_WINDOW = 8                                                            # lines of the if-block that may carry the leave
+LEAVE_WINDOW = 8                                                            # lines after the test that may carry the leave
 
 
 def done_stages(kit):
@@ -169,14 +169,18 @@ def _self_skip(lines, i):
         return False
     if LEAVE.search(first):                              # one line: if {...} { ...; return }
         return True
-    depth = first.count("{") - first.count("}")
-    for ln in lines[i + 1:i + LEAVE_WINDOW]:
-        if depth <= 0:
-            return False                                 # the block closed without leaving
+    if not first.rstrip().endswith("{"):                 # the block does not open here (a condition split over lines)
+        return False
+    depth = 1                                            # the brace this line ends with; the condition braces are closed
+    for ln in lines[i + 1:i + 1 + LEAVE_WINDOW]:
         text = COMMENT.sub("", ln)
+        if depth == 1 and text.lstrip().startswith("}"):
+            return False                                 # `}`, `} else {`, `} elseif ...`: this block ended, no leave
         if LEAVE.search(text):
             return True
         depth += text.count("{") - text.count("}")
+        if depth <= 0:
+            return False
     return False
 
 
@@ -246,7 +250,8 @@ def apply(kit, balance="auto", dry=False):
         raise SystemExit("STAGE1-FAST REFUSED: %s has no config.mk" % kit)
     stage = (kit / "stage").read_text().split()[:1] if (kit / "stage").is_file() else []
     if (os.environ.get("OT_STAGE") or (stage[0] if stage else "1")) in ("2", "3"):
-        return dict(kit=str(kit), applied=[], note="stage 2/3 kit: unchanged")
+        # a stage-2/3 run sets no OT_S1, so no guard of this profile can fire in it and nothing is scanned
+        return dict(kit=str(kit), step=current_step(kit), applied=[], kept=[], foreign_guards=[], note="stage 2/3 kit: unchanged")
     done, keep, applied, kept = done_stages(kit), keep_balance(kit, balance), [], []
     for name, (until, stub, group) in HOOKS.items():
         f = kit / name
@@ -278,6 +283,10 @@ def apply(kit, balance="auto", dry=False):
         text = f.read_text()
         marks = mandatory_steps("pg_macro_reach.tcl", text)
         if marks:
+            if BEGIN in text:                      # as in the loop above: the guard inside the proc comes back out
+                if not dry:
+                    rewrite(f, strip_guard(text))
+                marks.append("stale guard in it removed" if not dry else "stale guard in it, removed on apply")
             kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks))
         m = None if marks else re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
         if m and BEGIN not in text:
@@ -300,14 +309,13 @@ def apply(kit, balance="auto", dry=False):
     if (applied or kept or foreign) and not dry:
         # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
         # read as a fix result is checked against it without re-reading the flow logs
-        with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
-            if applied:
-                fh.write("STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied)))
-            for k in kept:
-                fh.write("STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k)
-            for g in foreign:
-                fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
-                         "its result is the unchanged baseline, not a fix): %s\n" % g)
+        lg = kit / "STAGE1_ADVISORY.log"
+        lines = ["STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied))] if applied else []
+        lines += ["STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k for k in kept]
+        lines += ["STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
+                  "its result is the unchanged baseline, not a fix): %s\n" % g for g in foreign]
+        # appended through a temp file, like the receipt: the advisory log of a cp -al source kit is not this kit's
+        write_new(lg, (lg.read_text() if lg.is_file() else "") + "".join(lines))
         rec = kit / RECEIPT
         write_new(rec, (rec.read_text() if rec.is_file() else "")      # appended through a temp file: a cp -al source keeps its own
                   + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), step=current_step(kit), balance="kept" if keep else "skipped",

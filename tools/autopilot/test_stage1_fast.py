@@ -132,7 +132,32 @@ def test_reading_ot_s1_is_not_a_foreign_guard(tmp_path):
         'set iters [expr {[info exists ::env(OT_S1)] ? 30 : 60}]\nputs "iters $iters"\not_route $iters\nreturn\n')
     (k / "mode_proc.tcl").write_text(
         'proc ot_mode {} {\n  if {[info exists ::env(OT_S1)]} {\n    set m fast\n  } else {\n    set m full\n  }\n  return $m\n}\n')
+    (k / "mode_else_return.tcl").write_text(   # the leave is in the ELSE branch: this block does not skip the script
+        'if {[info exists ::env(OT_S1)]} {\n  set m fast\n} else {\n  set m full\n  return\n}\not_work $m\n')
     assert F.apply(k, dry=True)["foreign_guards"] == []
+
+
+def test_a_guard_in_an_elseif_branch_is_named(tmp_path):
+    """the condition braces are not block braces: `} elseif {...} {` opens the block the leave sits in"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_t61.tcl").write_text(
+        'if {[info exists ::env(OT_FULL)]} { ot_full\n'
+        '} elseif {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
+        '  puts "STAGE1-FAST skip channel_reseat_t61.tcl"\n  return\n}\not_channel_reseat t61\n')
+    assert F.apply(k, dry=True)["foreign_guards"] == [
+        'channel_reseat_t61.tcl: } elseif {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {']
+
+
+def test_a_mandatory_step_in_pg_macro_reach_loses_the_guard_too(tmp_path):
+    """the second PG check is guarded inside its proc; a step chained into that file is mandatory all the same"""
+    k = _kit(tmp_path)
+    F.apply(k)
+    f = k / "pg_macro_reach.tcl"
+    assert F.BEGIN in f.read_text()
+    f.write_text("# STAGE1-MANDATORY PG-SLIVER-REPAIR\n" + f.read_text())
+    r = F.apply(k)
+    assert r["kept"] == ["pg_macro_reach.tcl: PG-SLIVER-REPAIR; stale guard in it removed"]
+    assert F.BEGIN not in f.read_text() and "FULL_$stage" in f.read_text()
 
 
 def test_a_fix_step_that_guards_itself_is_named(tmp_path):
