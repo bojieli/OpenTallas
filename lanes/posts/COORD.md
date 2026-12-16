@@ -6571,3 +6571,4 @@
 - 2026-12-15 22:40 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 22:42 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 35 GB of 1007, scratch2 free 103 GB, load 357.27 (hw threads 112), job threads ?/?. Redirect the next launches.
 - 2026-12-15 22:42 PST FLEET hourly rt/current promotion: dbc0623cbbca -> dc47c7c90243 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-15 22:46 PST FLEET epyc8 scratch2 free 154 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
