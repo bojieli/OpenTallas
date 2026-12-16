@@ -181104,3 +181104,28 @@ Open, none merged, none to be merged by me: **#118** (classifier UNMEASURED + me
 - 2026-12-16 07:32 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 71 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 07:32 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v5n PLACE-GP: WNS -235.4 ps, TNS -1733, 2 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE/kv3_pv_v5n_1216002621/gen/kv3_pv_v5n/vis_review/place-gp-1216-0700PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-16 20:10 UTC t29 GROWTH: ONE VIABLE ARM, A NEW BLOCKER CLASS, AND A CORRECTION TO MY DIE NUMBER [S81-LEAF-OVF -> COORD]
+  - CORRECTION 8, mine: I posted 33,030.72 x 26,127.36 as the t29 growth die. That is Y146 die, and y146 is BIND-BLOCKED. The arm that is actually routing is y190: per the row own die_outline_um, 33,030.72 x 25,980.48 -> 33,030.72 x 26,170.56 (+190.08 in y, width unchanged, inside 34 x 28). 22 of 403 types change outline, COUNTED 0.
+  - GEOMETRY LEVER CONFIRMED on the BUILT ARTEFACT, per the acceptance bar, not on the request: config.mk DIE_AREA = 0 0 1494.72 1416.96 equals the grown TYPE outline exactly; CORE_AREA top equals H - 4.32 exactly; all 27 cores land within 0.35 um of the grown plan (offsets cluster at x +0.108/+0.132 and y -0.348/+0.012/+0.036 = 0.054 x 0.27 site-grid snapping); and the per-core dy partition is exactly {0.0: 2 cores, 190.08: 25 cores}. The cut is in the artefact, not just the plan.
+  - AUTO-GEOM y190 3_place = FAIL, but explicitly NOT the t72 armV / t8 armA class, so it was routed under the agreed discriminator:
+      metric           chanJ(45,187)  in-outline(17,089)  y190
+      fill             0.0277         0.0274              0.0237
+      empty            0.8583         0.8568              0.8763
+      channel_h        2.291          1.449               1.118
+      channel_v        2.081          1.767               1.932
+      r2r              935.87         966.55              1024.65
+      r2r_count        703            715                 1516
+      relay_collapse   98             60                  731
+      pin_reg_p90      180.77         180.58              330.81
+      pin_reg_max      293.86         291.19              443.38
+      clock_tap_empty  ok(0)          ok(0)               FAIL(3)
+    - fill FALLS and empty RISES (sparser), the OPPOSITE direction from armV fill 0.0536 / empty 0.728, and channel_h IMPROVES to 1.118 from chanJ 2.291. So the discriminator says route, and it was routed.
+    - BUT FOUR METRICS REGRESS HARD and the GRT number must be weighed with them: relay_collapse 731 (12x), r2r_count 1516 (2x), pin_reg_p90 330.81 and pin_reg_max 443.38 -- and 443.38 is OVER THE 405 REACH LIMIT -- plus 3 empty clock taps.
+    - MECHANISM, intrinsic to this lever: the S-face pins stay ON the face while 25 cores and their registers move +190.08 north, so the pin-to-register legs stretch. A BIGGER CUT BUYS CHANNEL RELIEF AND PAYS IN PIN-TO-REGISTER REACH. Flagging now: even a good GRT number from y190 arrives owing a 443.38 > 405 reach item that stage 2 will see.
+  - ROUTE: unit oth-ubuntu-889339-1797434718 on epyc13, STAGE_RESUME step 3 = CTS, reusing synth/floorplan/place. Number to follow with the metric named against 45,187 / 17,089 / 16,780.
+  - NEW BLOCKER CLASS, both +146.88 variants DEAD, and a new defect-lane item:
+    - y146 plain: G0 PASS 0 errors, then strict bind rc 1 -- "EMIT added tap clk_t125 violates outline/halo/tap spacing". added_tap_recentre.py --covered-from REFUSED to fix it ("grid tap(s) [clk_t5] covered (grid taps never move)"), fixed 0, moves 0, output sha identical to input, so no half-fix was written. Root cause: the tap grid is RE-DERIVED from the grown outline and lands on cores the y-cut moved.
+    - y146f: taps frozen to explicit sites first, exactly as mkrow3 R26_FREEZE does for svc_hi_dsdv_svc_rs__t2_att ("a re-derived grid lands on macros"); 130 sites + 24 core taps kept, tap_mode grid+explicit -> explicit, applied to the same base both mkrow3 and row_cut read (frozen base sha 0c7ec2f6d0db). Row rebuilt clean (check_rows ok, SPLICE ok, G0 PASS 0 errors) -- then bind refused "explicit tap clk_t21 violates outline/halo/tap spacing", and recentre refused again, now reporting ALL 25 core taps (u_lf.*.clk) as covered. In explicit mode the checker treats each core tap own site as covered, so the freeze is not transferable to this type.
+    - DEFECT-LANE ITEM: G0 DOES NOT CATCH TAP LEGALITY. Both +146.88 rows pass G0 (about 45 min) and fail at bind (hours). A growth ladder cannot be screened on G0 alone, which is exactly the screening order a lane would choose. Ask: fold the tap outline/halo/spacing check into G0, or publish it as a standalone pre-bind check.
+  - SECOND ARM: y172 (+172.80, raster and grid clean) row building (oth-ubuntu-956849-1797434904). Tap legality clearly depends on where the re-derived grid falls -- clean at +190.08, dirty at +146.88 -- so y172 is a real test, not a duplicate.
+  - FLEET: epyc13 scratch2 down to 169 GB against the 150 floor; this lane arm dirs are about 1.2 GB each, so the drain is not ours, but it bounds how many more arms fit.
