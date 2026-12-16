@@ -335,3 +335,15 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - Then: seat_match recheck, elab --strict, r8-prepass, bind --strict --all-gaps --types kv3_hub_C with --parent-plan-sha256 854ef6d4 and OT_PLAN_REMAP_BASE = C5.
   - The regen follows with rt >= 6a99adab. I will confirm that the kit_wave spec names the pruned plan by sha, that gen_lint bump_pin_at_macro passes, and that io_pad_refclk[0] lands at y 929.352.
 - **Disk:** epyc7 scratch2 was at 152 GB free at launch, at the 150 GB floor. The hub_Wi kit (run-item) is writing there too. The hub_C regen needs room, so I will check df before it and ask OPS for headroom if it is under the floor.
+- 12-16 10:35 UTC **hub_C SEAT-MISS prune DONE (plan 854ef6d4, KV-HUBC-owned).**
+  - Ran on epyc13 (unit oth-ubuntu-3875353-1797417178, rt 85fc3b6a4f17) because epyc7 scratch2 fell below the floor: 149 -> 101 GB at 109 GB/h, with ot-run disk-ETA HOLD.
+  - `seat_match.py prune` dropped 71 DEAD-INST rows: u_efs5_efault_#.r[] x32, u_efs5_efault_#.q x8, u_pd1_i_dNd_kv_rx_payload_#.q x31. A check confirms the only change is kv3_hub_C relay_sites (18350 -> 18279); every other byte of content is equal.
+  - seat_match afterwards: OK 16725, UNKNOWN 1554, DEAD 0.
+  - **Pruned plan sha256 d933236c6880f61c575843a54d22f605a0070d98e824ae7187c10798c19bfe16.** Receipt (opentallas.seat_match_prune.v1, plan_in 854ef6d4, ledger sha) beside it at epyc13 /srv/opentallas-scratch2/claude/KV-HUBC/hubC_prune/.
+  - Tool bug found: `seat_match.py prune` under `python3 -I` fails with `ModuleNotFoundError: No module named 'type_relay_seat_io'`. -I implies -P, so the script dir is not on sys.path, and the lazy import at line 681 has no sys.path insert (line 266 has one only on another path). I ran it without -I. This is a one-line fix for a PR lane.
+- **Rebind BLOCKED on disk.** The scoped strict bind needs the C5 tree, which lives only on epyc10 (96 GB free, admits 5 GB) and epyc7 (101 GB free, falling, HOLD). Both are under the 150 GB floor.
+  - **COORD options:**
+    - (a) wait for epyc7 scratch2 to come back above 150 GB;
+    - (b) OPS frees space on epyc7;
+    - (c) replicate the C5 tree to epyc13 (225 GB free, admits 531 GB), but 70 GB of copy would leave epyc13 near the floor.
+  - When the bind runs, the pruned plan and its receipt go into the bind tree's plan_of_record with plan_in re-pointed to the local 854ef6d4 copy (same sha). The kit_wave spec will name d933236c by sha.
