@@ -59,11 +59,55 @@ def test_dir_containing_marked_subdir_refused(monkeypatch, tmp_path):
     assert refuse(rec / "6_final.odb") is None                      # a file beside (not below) the marked subdir
 
 
-def test_lane_marker_holds_everything_below(monkeypatch, tmp_path):
+def test_lane_root_marker_does_not_propagate(monkeypatch, tmp_path):
+    """COORD 12-16: keep_renew renews lane markers; propagating them would freeze a whole lane for every cleaner.  Only ot_sweep reads them."""
     _env(monkeypatch)
     lane, rec = _tree(tmp_path)
     _mark(lane, time.time() + 3600)
+    assert G.is_lane_root(str(lane))
+    for p in (lane / "rec" / "unit_b" / "x.odb", rec / "6_final.odb", rec / "sub", rec, lane / "rec"):
+        assert refuse(p) is None, p
+    _mark(lane / "rec", time.time() + 3600)                         # an entry-level marker (one below the lane dir) does propagate
+    G._KEEP_CACHE.clear()                                           # (a marker written mid-pass is seen within KEEP_CACHE_S)
     assert "keep marker" in (refuse(lane / "rec" / "unit_b" / "x.odb") or "")
+
+
+def test_nested_claude_dir_is_not_a_lane_root(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    inner = rec / "claude" / "run1"
+    inner.mkdir(parents=True)
+    (inner / "x.odb").write_text("db")
+    assert not G.is_lane_root(str(inner))
+    _mark(inner, time.time() + 3600)
+    assert "keep marker" in (refuse(inner / "x.odb") or "")
+
+
+def test_mdrc_rec_and_core_dirs_stay_held(monkeypatch, tmp_path):
+    """DISK-EPYC10 layout: MERGED-DRC-2/<work>/{rec/<name>,core/<x>} each carry a 48 h marker; <work> carries a keep_renew entry marker.
+    Every DB file, the rec/ and core/ parents and <work> are refused; the lane dir's marker alone holds nothing."""
+    _env(monkeypatch)
+    claude = tmp_path / "srv" / "opentallas-scratch2" / "claude"
+    lane = claude / "MERGED-DRC-2"
+    work = lane / "mdrc10"
+    recs = [work / "rec" / ("db%02d" % i) for i in range(7)]
+    cores = [work / "core" / ("c%02d" % i) for i in range(17)]
+    for d in recs + cores:
+        d.mkdir(parents=True)
+        (d / "6_final.odb").write_text("db")
+        _mark(d, time.time() + 40 * 3600)
+    (work / "mgd").mkdir()
+    (work / "mgd" / "witness_parent.odb").write_text("gds")
+    for d in recs + cores:
+        assert "keep marker" in (refuse(d / "6_final.odb") or ""), d
+        assert "keep marker" in (refuse(d) or ""), d
+    assert "keep marker" in (refuse(work / "rec") or "")
+    assert "keep marker" in (refuse(work / "core") or "")
+    assert "keep marker" in (refuse(work) or "")                    # contains held dirs
+    assert refuse(work / "mgd" / "witness_parent.odb") is None       # mgd/ is free to clear
+    _mark(work, time.time() + 40 * 3600)                            # keep_renew entry marker: now mgd/ is held too
+    G._KEEP_CACHE.clear()
+    assert "keep marker" in (refuse(work / "mgd" / "witness_parent.odb") or "")
 
 
 def test_valid_marker_file_is_held_by_its_own_dir(monkeypatch, tmp_path):
@@ -143,7 +187,7 @@ def test_ancestor_lookup_cached_per_directory(monkeypatch, tmp_path):
     anc = [r for r in reads if os.path.dirname(r) not in fileset]  # the per-file exact-target read is the pre-existing check
     parent = [r for r in anc if os.path.dirname(r) == str(deep)]   # the file's own dir: read fresh every call
     higher = [r for r in anc if os.path.dirname(r) != str(deep)]
-    ndirs = len(str(deep).split("/")) - 5                           # dirs above deep, up to the 4-component dir (the lane dir on /srv/<scratch>/claude/<lane>)
+    ndirs = len(str(deep).split("/")) - len(str(lane).split("/")) - 1   # dirs above deep, strictly below the lane dir
     assert len(parent) == len(files)
     assert len(higher) == ndirs                                     # each higher dir read once for 200 files
     assert not [c for c in walks if c and c[0] == "find"]           # RECENT_MIN 0 and file targets: no find at all

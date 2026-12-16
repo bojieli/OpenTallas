@@ -954,8 +954,8 @@ def recent_write_refusal(t, minutes=None, timeout=None):
             hit = rec[1:]
         elif rec.startswith("K"):
             d = os.path.dirname(rec[1:])
-            if d.rstrip("/") == t.rstrip("/"):
-                continue                     # t's own marker: keep_marker_refusal's (it ran first)
+            if d.rstrip("/") == t.rstrip("/") or is_lane_root(d):
+                continue                     # t's own marker: keep_marker_refusal's (it ran first); a lane dir's: ot_sweep only (COORD 12-16)
             km = _marker_reason(d, _read_marker(rec[1:]), now, where=" below, on %s" % d)
             if km:
                 ev.update(result="keep-marker", secs=round(time.time() - t0, 1))
@@ -1123,7 +1123,8 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
     ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
-    DISK-EPYC10 12-16 on the target, any dir above it up to the lane dir, or any dir below a dir target; 48 h cap, 20 GB floor), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    DISK-EPYC10 12-16 on the target, any dir above it strictly below the lane dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
+    marker only makes ot_sweep skip the lane), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
     EVID.clear()
@@ -1182,7 +1183,7 @@ def keep_marker_refusal(t, now=None, max_s=None):
 
 
 # DISK-EPYC10 12-16: a marker held only its own dir as an exact target: `ot-delete rec/<name>/6_final.odb` and `ot-delete rec/` both passed a marked
-# rec/<name>/.  A marker now also holds every path BELOW its dir (ancestor walk up to the lane dir, here) and every dir ABOVE it (descendant markers, found by
+# rec/<name>/.  A marker now also holds every path BELOW its dir (ancestor walk strictly below the lane dir: a lane dir's own marker stays ot_sweep's only, COORD 12-16) and every dir ABOVE it (descendant markers, found by
 # the one tree walk recent_write_refusal already does).  Same cap and floor as the target's own marker.  Bulk callers (ot-autoclean per-file deletes) call
 # refuse() once per file: the ancestor lookups are cached per directory for KEEP_CACHE_S, so a deep tree costs one lstat per directory, not per file.
 # A marker written during a long bulk pass is seen within KEEP_CACHE_S for the dirs above the file being deleted (the file's own dir and a dir target's
@@ -1211,13 +1212,30 @@ def _below_keep_floor(d):
         return True
 
 
+def _lane_root_n(parts):
+    """number of leading path parts that make the lane dir: <...>/claude/<lane> at the OUTERMOST 'claude' component (a nested 'claude' dir inside a
+    lane is not a lane root), else the 4-component dir (/srv/<scratch>/claude/<lane> = parts[:5])"""
+    for i, c in enumerate(parts):
+        if c == "claude" and i + 1 < len(parts):
+            return i + 2
+    return 5
+
+
+def is_lane_root(d):
+    parts = d.rstrip("/").split("/")
+    return len(parts) == _lane_root_n(parts)
+
+
 def ancestor_keep_refusal(t, now=None):
-    """-> reason when a dir strictly above t, up to and including the lane dir (/srv/<scratch>/claude/<lane> = 4 components), holds a valid marker.
+    """-> reason when a dir strictly above t and strictly below the lane dir (/srv/<scratch>/claude/<lane>) holds a valid marker.
+    COORD 12-16 (PR #37): the lane dir's own marker is NOT propagated.  keep_renew renews lane markers, so a lane marker would freeze a whole lane's space
+    for every cleaner; it keeps only its ot_sweep meaning (skip the lane, 7 days).  Entry-level and deeper markers propagate.
     A valid marker file is held by its own dir like any other file (a per-file bulk pass must not delete the marker first and then the tree it
-    held); a hold is released by removing the marker by hand or by expiry.  The parent dir is read fresh, higher dirs through the per-directory cache.  Every marker has the 48 h cap here, the lane dir's too (ot_sweep alone gives a lane marker 7 days, for skipping the lane)."""
+    held); a hold is released by removing the marker by hand or by expiry.  The parent dir is read fresh, higher dirs through the per-directory cache.
+    Every marker has the 48 h cap."""
     now = now or time.time()
     parts = t.rstrip("/").split("/")
-    for n in range(len(parts) - 1, 4, -1):
+    for n in range(len(parts) - 1, max(_lane_root_n(parts), 4), -1):
         d = "/".join(parts[:n])
         raw = _read_marker(os.path.join(d, KEEP_MARK)) if n == len(parts) - 1 else _cached_marker(d)
         r = _marker_reason(d, raw, now, where=" on %s" % d)
