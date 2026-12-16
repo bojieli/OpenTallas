@@ -6706,3 +6706,4 @@
 - 2026-12-16 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 313 GB free
 - 2026-12-16 04:36 PST FLEET bigproc epyc10 04:36 PST: POOL parent pid 2037060 has 24 'python3' workers outside ot-run; parent cmd: /srv/opentallas-scratch2/claude/mq-gate/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline())) (outside ot-run; reported only, nothing stopped)
 - 2026-12-16 04:40 PST FLEET epyc8 disk 04:40 PST: 96% used, 307 GB free
+- 2026-12-16 04:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> d6b9851bd38e (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
