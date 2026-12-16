@@ -34,6 +34,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -592,16 +593,17 @@ def killed_signoff(so, rc=None):
     SIGNED.  A record that says why it failed (an error of its own) is a design / tool result and stays a step failure.
     rc = the exit status of the sign-off process that should have written the record.  With no (or an unreadable) record it is a kill ONLY
     when rc is a kill signal: signoff.py's own refusals (e.g. 'signoff: no SDC') print no error line the log check knows, and must never be
-    retried as infrastructure (#52 review follow-up)."""
+    retried as infrastructure (#52 review follow-up).  rc None (a RESULT.json from a runner older than final_signoff_rc) keeps the old rule:
+    a log with no error line of its own.  A missing log is never a kill (nothing says what happened)."""
     so = Path(so)
     try:
         j = json.loads((so / "signoff.json").read_text())
     except (OSError, ValueError) as e:              # no record, or one cut short by the kill: the process must have been killed
-        if rc not in KILL_RC:
+        if rc is not None and rc not in KILL_RC:
             return ""
         log = Path(str(so) + ".log")                # a re-measure's own log (so_out_retryN.log), else the ECO runner's so.log
         log = log if log.is_file() else so.parent / "so.log"
-        if log.is_file() and signoff_error(log, so):
+        if not log.is_file() or signoff_error(log, so):
             return ""
         return "sign-off %s (rc %s, killed)" % ("wrote no signoff.json" if isinstance(e, OSError) else "left an unreadable signoff.json", rc)
     for name, c in sorted((j.get("checks") or {}).items()):
@@ -647,7 +649,8 @@ def next_retry_dir(parent):
 def remeasure_killed(kit, name, image, res, eco_dir, so, tries=INFRA_TRIES, need_gb=64, run=None, wait=None, judge=None):
     """re-run the ECO database's own minimal sign-off while the record says only that a subprocess was killed; each try writes a NEW
     directory (so_out_retryN: a record is never overwritten) after the host has need_gb free.  -> (so, rc, attempts [{attempt, why, db, so}])
-    rc 0 = SIGNED, 1 = measured but not signed, 3 = still killed / nothing to re-measure.  The ECO database itself is never touched."""
+    rc 0 = SIGNED, 1 = measured but not signed, 3 = still killed / nothing to re-measure, 4 = the re-measure was refused (no record, not a
+    kill: attempts[-1]['refused'] says why).  The ECO database itself is never touched."""
     run = run or sh
     wait = wait or wait_for_memory
     judge = judge or signed_by_tool
@@ -669,41 +672,74 @@ def remeasure_killed(kit, name, image, res, eco_dir, so, tries=INFRA_TRIES, need
         rc_s = run(HR.signoff_cmd(HERE.parent.parent, routed, kit, name, new, image), str(new) + ".log", env=env, cwd=str(HERE.parent.parent))
         so = new
         why = killed_signoff(so, rc_s)
-        if not why:
-            res["final_routed_db"] = str(routed / "6_final.odb")         # the database just measured, never a stale path
-            return so, (0 if judge(so) else 1), attempts
+        if why:
+            continue
+        if not (so / "signoff.json").is_file():                     # refused (no SDC, bad kit ...): a real result of its own, not a kill
+            attempts[-1]["refused"] = "re-measure wrote no record (rc %s, %s)" % (rc_s, signoff_error(str(so) + ".log", so) or "no error line")
+            return so, 4, attempts
+        res["final_routed_db"] = str(routed / "6_final.odb")             # the database just measured, never a stale path
+        return so, (0 if judge(so) else 1), attempts
     return so, 3, attempts
 
 
-def remeasure_checkpoints(s2close_json, image="openroad/orfs:latest", run=None, wait=None, judge=None, need_gb=64):
+def remeasure_checkpoints(s2close_json, image=None, run=None, wait=None, judge=None, need_gb=64, tries=INFRA_TRIES):
     """`stage2_close.py remeasure`: measure again every ECO database an earlier run left in S2CLOSE.json infra_checkpoints (its sign-off was
-    killed).  Each checkpoint gets a new so_out_retryN beside its killed record; S2CLOSE.json is never rewritten: the results go to
-    INFRA_REMEASURE.json beside it.  A checkpoint whose database is gone is reported, not guessed.  -> the list of results"""
+    killed), up to `tries` times each (wait for memory first), each try into a new so_out_retryN beside the killed record, with the image the
+    run signed with (S2CLOSE.json sign_image) unless one is given.  S2CLOSE.json is never rewritten: INFRA_REMEASURE.json beside it keeps one
+    entry per invocation (earlier entries are kept) and is written after every checkpoint, so a later error loses nothing.  A checkpoint
+    whose database is gone reads NO DATABASE; a refused sign-off NO RECORD (rc N); an exception ERROR.  -> this invocation's results"""
     run, wait, judge = run or sh, wait or wait_for_memory, judge or signed_by_tool
     f = Path(s2close_json)
     rec = json.loads(f.read_text())
-    kit, name, out = Path(rec["kit"]), rec["name"], []
+    kit, name = Path(rec["kit"]), rec["name"]
+    image = image or rec.get("sign_image") or "openroad/orfs:latest"
+    out_f = f.parent / "INFRA_REMEASURE.json"
+    try:
+        runs = json.loads(out_f.read_text()).get("runs") or []
+    except (OSError, ValueError, AttributeError):
+        runs = []
+    entry = {"s2close": str(f), "image": image, "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "results": []}
+    runs.append(entry)
+
+    def save():
+        out_f.write_text(json.dumps({"runs": runs}, indent=1) + "\n")
+
     for ck in rec.get("infra_checkpoints") or []:
-        r = dict(ck)
-        db = Path(ck.get("db") or "")
-        if not db.is_file():
-            r.update(result="NO DATABASE (%s)" % (ck.get("db") or "none recorded"))
-            out.append(r)
-            continue
-        eco_dir = db.parents[5] if len(db.parents) > 5 and db.parents[3].name == "results" and db.parents[4].name == "so_run" else db.parent
-        new = next_retry_dir(eco_dir)
-        wait(need_gb)
-        env = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
-        env.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")
-        rc_s = run(HR.signoff_cmd(HERE.parent.parent, db.parent, kit, name, new, image), str(new) + ".log", env=env, cwd=str(HERE.parent.parent))
-        why = killed_signoff(new, rc_s)
-        r.update(signoff=str(new), rc=rc_s, result=("STILL KILLED: %s" % why) if why else ("SIGNED" if judge(new) else "NOT SIGNED"))
-        if not why:
-            ff, tt = read_signoff(new)
-            r["measured"] = summary(classify(ff, tt)) if tt else None
-        out.append(r)
-    (f.parent / "INFRA_REMEASURE.json").write_text(json.dumps({"s2close": str(f), "results": out}, indent=1) + "\n")
-    return out
+        r = dict(ck, attempts=[])
+        entry["results"].append(r)
+        try:
+            db = Path(ck.get("db") or "")
+            if not db.is_file():
+                r["result"] = "NO DATABASE (%s)" % (ck.get("db") or "none recorded")
+                continue
+            par = db.parents
+            eco_dir = par[5] if len(par) > 5 and par[3].name == "results" and par[4].name == "so_run" else db.parent
+            for _k in range(tries):
+                new = next_retry_dir(eco_dir)
+                wait(need_gb)
+                env = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
+                env.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")
+                rc_s = run(HR.signoff_cmd(HERE.parent.parent, db.parent, kit, name, new, image), str(new) + ".log", env=env,
+                           cwd=str(HERE.parent.parent))
+                r["attempts"].append({"signoff": str(new), "rc": rc_s})
+                r["signoff"] = str(new)
+                why = killed_signoff(new, rc_s)
+                if why:
+                    r["result"] = "STILL KILLED: %s" % why
+                    continue
+                if not (new / "signoff.json").is_file():
+                    r["result"] = "NO RECORD (rc %s, %s)" % (rc_s, signoff_error(str(new) + ".log", new) or "no error line")
+                    break
+                r["result"] = "SIGNED" if judge(new) else "NOT SIGNED"
+                ff, tt = read_signoff(new)
+                r["measured"] = summary(classify(ff, tt)) if tt else None
+                break
+        except (Exception, SystemExit) as e:                    # noqa: BLE001 - one bad checkpoint never loses the others' results
+            r["result"] = "ERROR: %s: %s" % (type(e).__name__, str(e)[:200])
+        finally:
+            save()
+    save()
+    return entry["results"]
 
 
 def killed_pairs(info, out):
@@ -965,7 +1001,7 @@ def run(a):
     out.mkdir(parents=True, exist_ok=True)
     steps_allowed = a.steps.split(",")
     rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
-           "equivalence": "PENDING", "steps": []}
+           "equivalence": "PENDING", "steps": [], "sign_image": a.sign_image}
 
     def finish(code, verdict):
         if (kit / "RECORD_NOTE.txt").is_file():
@@ -1131,6 +1167,11 @@ def run(a):
                                                "routed ECO database is kept for a re-measure: %s" % (len(attempts), ck["why"], ck["db"]))
                 print("S2CLOSE step", it, step, st["result"], flush=True)
                 continue
+            if rc_r == 4:
+                tried.add(step)
+                st["result"] = failed[step] = "step failed: %s" % attempts[-1]["refused"]
+                print("S2CLOSE step", it, step, st["result"], flush=True)
+                continue
             so2, rc = so_r, rc_r
             st["remeasure"] = {"rc": rc_r, "signoff": str(so_r)}       # eco_rc / eco_why above stay the runner's own; this is what was judged
         ff2, tt2 = read_signoff(so2)
@@ -1195,7 +1236,8 @@ def main(argv=None):
     r.add_argument("--hei-allow-congestion", type=int, default=0, metavar="N", help="ECO routes (pads, setup): tolerate up to N global-route congestion overflows (a single capacity-0 gcell artefact) instead of dying with GRT-0116; detail route and the DRC check decide (0 = off)")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     m = sp.add_parser("remeasure", help="measure again the ECO databases a run left in S2CLOSE.json infra_checkpoints (killed sign-offs)")
-    m.add_argument("s2close", help="the S2CLOSE.json of the run"); m.add_argument("--sign-image", default="openroad/orfs:latest")
+    m.add_argument("s2close", help="the S2CLOSE.json of the run")
+    m.add_argument("--sign-image", default=None, help="default: the image the run signed with (S2CLOSE.json sign_image), else openroad/orfs:latest")
     p = sp.add_parser("plan")
     p.add_argument("--signoff", required=True); p.add_argument("--pairs"); p.add_argument("--amax", type=float, default=300.0)
     p.add_argument("--target", type=float, default=8.0)
@@ -1208,9 +1250,12 @@ def main(argv=None):
         return run(a)
     if a.cmd == "remeasure":
         res = remeasure_checkpoints(a.s2close, a.sign_image)
+        if not res:
+            print("S2CLOSE REMEASURE nothing to re-measure (no infra_checkpoints)", flush=True)
+            return 0
         for r in res:
             print("S2CLOSE REMEASURE", r.get("step"), r.get("db"), r.get("result"), flush=True)
-        return 0 if res and all(r.get("result") == "SIGNED" for r in res) else 1
+        return 0 if all(r.get("result") == "SIGNED" for r in res) else 1
     ff, tt = read_signoff(a.signoff)
     c = classify(ff, tt)
     rows, unpaid = pad_plan(c["hold_internal"], tt)

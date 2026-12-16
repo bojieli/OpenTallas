@@ -38,7 +38,8 @@ def test_killed_signoff_names_only_a_kill(tmp_path):
     (e / "so.log").write_text("SIGNOFF starting\n")
     assert "killed" in S2.killed_signoff(e / "so_out", rc=137)
     assert "killed" in S2.killed_signoff(e / "so_out", rc=-9)                       # subprocess reports the signal as -9
-    assert S2.killed_signoff(e / "so_out") == ""                                    # exit status unknown: never a kill
+    assert "killed" in S2.killed_signoff(e / "so_out")                             # exit status unknown (older runner): the old log rule
+    assert S2.killed_signoff(tmp_path / "nolog" / "so_out", rc=137) == ""         # no log at all: never a kill
     r = tmp_path / "refused"                                                        # signoff.py's own refusal, no error line it knows
     r.mkdir()
     (r / "so.log").write_text("signoff: no SDC\n")
@@ -173,7 +174,7 @@ def test_remeasure_checkpoints_measures_each_kept_eco_into_a_new_dir(tmp_path):
     assert calls == [(base, eco_dir / "so_out_retry1")]
     assert res[0]["result"] == "SIGNED" and res[1]["result"].startswith("NO DATABASE")
     assert json.loads(f.read_text()) == rec                                         # the run's record is never rewritten
-    assert json.loads((tmp_path / "INFRA_REMEASURE.json").read_text())["results"][0]["signoff"] == str(eco_dir / "so_out_retry1")
+    assert json.loads((tmp_path / "INFRA_REMEASURE.json").read_text())["runs"][0]["results"][0]["signoff"] == str(eco_dir / "so_out_retry1")
 
 
 def test_remeasure_only_when_the_runner_left_only_the_measurement_open():
@@ -203,3 +204,76 @@ def test_a_stale_final_routed_db_is_replaced_by_the_measured_one(tmp_path):
     res = {"final_routed_db": str(tmp_path / "gone" / "6_final.odb")}
     S2.remeasure_killed(tmp_path / "kit", "dp_u", "img", res, eco_dir, eco_dir / "so_out", run=run, wait=lambda g: 0, judge=JUDGE)
     assert res["final_routed_db"] == str(base / "6_final.odb")
+
+
+def _signed_run(cmd, log, **kw):
+    out = Path(cmd[cmd.index("--out") + 1])
+    out.mkdir(parents=True)
+    (out / "signoff.json").write_text(json.dumps({"verdict": "SIGNED", "checks": {"short_scan": {"verdict": "PASS"}}}))
+    return 0
+
+
+def test_a_refused_remeasure_is_rc4_with_its_reason_not_measured(tmp_path):
+    eco_dir = tmp_path / "eco"
+    _eco_db(eco_dir)
+    _killed_record(eco_dir / "so_out")
+
+    def run(cmd, log, **kw):
+        Path(log).write_text("signoff: no SDC\n")
+        return 1
+
+    so, rc, att = S2.remeasure_killed(tmp_path / "kit", "dp_u", "img", {}, eco_dir, eco_dir / "so_out", run=run, wait=lambda g: 0, judge=JUDGE)
+    assert rc == 4 and "rc 1" in att[-1]["refused"] and len(att) == 1
+
+
+def _s2close(tmp_path, cks, image=None):
+    f = tmp_path / "S2CLOSE.json"
+    rec = {"name": "dp_u", "kit": str(tmp_path / "kit"), "infra_checkpoints": cks}
+    if image:
+        rec["sign_image"] = image
+    f.write_text(json.dumps(rec))
+    return f
+
+
+def test_remeasure_uses_the_runs_image_retries_kills_and_keeps_history(tmp_path):
+    eco_dir = tmp_path / "eco"
+    base = _eco_db(eco_dir)
+    f = _s2close(tmp_path, [{"step": "pads", "db": str(base / "6_final.odb")}], image="img:run")
+    seen, n = [], [0]
+
+    def run(cmd, log, **kw):
+        seen.append(cmd[cmd.index("--image") + 1])
+        n[0] += 1
+        if n[0] == 1:
+            _killed_record(Path(cmd[cmd.index("--out") + 1]))                       # killed again once, then signs
+            return 137
+        return _signed_run(cmd, log)
+
+    res = S2.remeasure_checkpoints(f, run=run, wait=lambda g: 0, judge=JUDGE)
+    assert seen == ["img:run", "img:run"] and res[0]["result"] == "SIGNED" and len(res[0]["attempts"]) == 2
+    S2.remeasure_checkpoints(f, run=_signed_run, wait=lambda g: 0, judge=JUDGE)
+    assert len(json.loads((tmp_path / "INFRA_REMEASURE.json").read_text())["runs"]) == 2   # the earlier entry is kept
+
+
+def test_remeasure_reports_no_record_and_isolates_errors(tmp_path):
+    a, b = tmp_path / "a" / "eco", tmp_path / "b" / "eco"
+    da, db_ = _eco_db(a), _eco_db(b)
+    f = _s2close(tmp_path, [{"db": str(da / "6_final.odb")}, {"db": str(db_ / "6_final.odb")}])
+    n = [0]
+
+    def run(cmd, log, **kw):
+        n[0] += 1
+        if n[0] == 1:
+            Path(log).write_text("signoff: no SDC\n")
+            return 1
+        raise SystemExit("kit has no constraint.sdc")
+
+    res = S2.remeasure_checkpoints(f, "img", run=run, wait=lambda g: 0, judge=JUDGE)
+    assert res[0]["result"].startswith("NO RECORD (rc 1") and res[1]["result"].startswith("ERROR: SystemExit")
+    saved = json.loads((tmp_path / "INFRA_REMEASURE.json").read_text())["runs"][0]["results"]
+    assert [r["result"][:5] for r in saved] == ["NO RE", "ERROR"]
+
+
+def test_remeasure_cli_with_nothing_to_do_is_success(tmp_path):
+    f = _s2close(tmp_path, [])
+    assert S2.main(["remeasure", str(f)]) == 0
