@@ -168575,3 +168575,5 @@ All checks were read-only on epyc13. Nothing was written there.
     - Conclusion: on the 1080-wide REFLOOR outline, without M9, the clock alone exceeds vertical (M5/M7) layer capacity. No spread variant changes that.
   Arm (a) (C5 2160 + M9 grant) is the remaining v2ne lever. It is queued as KV-PV-REBUILD P5, after P4; I launch when they confirm.
   The epyc7 copy holds no running job. It is kept for evidence.
+- 2026-12-15 22:00 PST FLEET epyc8 disk 22:00 PST: 98% used, 193 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 22:00 PST FLEET epyc14 scratch2 free 93 GB (< 600): T3 + the 851-tile cut live there; floor alarm
