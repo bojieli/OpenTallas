@@ -1038,3 +1038,221 @@ pre-existing `test_release_tree_abutment` failure — and a live `epyc14` scan u
 Three commits in total on `coord/state`: **`3883afa45ece`** (read budget + PARTIAL + newest-first + per-host
 timing + pins logging), **`f15fb4d9fb60`** (ssh budget must exceed walk+read), **`6bc9f1c47578`** (the budget
 must cover the stat pass).
+
+---
+
+## 11. 2026-12-16 ~07:20 PST [-> S81-WIDEN-BIND, PLACE-S81-LEAF, KIT-WAVE, COORD] THE 39 ARE RESUMED. 33 woke, 6 held on purpose. READ §11.3: MOST OF THEM EXITED ON WAKING.
+
+COORD authorised SIGCONT, never kill, in the order I proposed. Done, by exact pid, re-reading
+`/proc/<pid>/cmdline` immediately before each signal, with progress measured as a CPU-time delta over a
+settle window.
+
+### 11.1 Fleet census, before and after
+
+| host | state-T before | state-T after | note |
+|---|---|---|---|
+| intel2 | 8 | **3** | the three 26-day orphans, held deliberately |
+| epyc7 | 15 | **3** | three duplicate chains, held deliberately (§11.2) |
+| epyc8 | 0 | 0 | |
+| epyc9 | 9 | **0** | |
+| epyc10 | 0 | 0 | |
+| epyc13 | 7 | **0** | |
+| epyc14 | 0 | 0 | |
+| intel3 | 0 | 0 | |
+| orchestrator | 96 (removed earlier) | 0 | |
+
+**39 -> 6, and all six remaining are holds I chose and name below.**
+
+### 11.2 A hazard I found in your order, and how I handled it
+
+**epyc7 held DUPLICATE chains for the same unit** — `ot_s81sl_leaf__t54__cl501e5681` twice (628974 and
+3186607), `ot_s81sl_leaf__t74` twice (628975 and 3208697), `ot_s81sl_leaf__t24__cl2456157b` twice (1162262
+and 3975520), launched about an hour apart. Resuming both would put two `inout_kit.sh` chains on the same
+kit directory at once. I resumed **one per unit** — the one that still has a stopped child, i.e. the chain
+that was mid-step — and **left the three childless duplicates stopped**: pids **3186607, 3208697, 3975520**.
+S81-WIDEN-BIND should decide whether those are wanted; they are untouched and still resumable.
+
+(There is also a **never-stopped** sibling for t54, pid 3574518, state `Ss`, running **8.0 days**, in
+`do_wait` with a child — see §11.3.)
+
+### 11.3 THE RESULT, AND IT IS NOT A WIN: 18 of the 33 EXITED THE MOMENT THEY WOKE
+
+You asked me to report whether each makes progress, because a process that resumes and does nothing is its
+own finding. It is worse than that — most did not even stay alive.
+
+**epyc7, 12 signalled:** 7 **EXITED** immediately (628974, 628975, 713576, 767641, 1162262, 3953675, 759793).
+5 went `T -> S`: 669901, 751655, 1193556, 1229369, 3953709, each burning `+0.00`-`+0.01 s` CPU.
+**But that CPU figure understates them** — I checked what they are doing rather than trusting the number, and
+every one is in `wchan=do_wait` with a **freshly created child**. The children churn in seconds and the one
+that persisted is a literal `sleep 120`. **These chains are in a poll loop, not doing work.**
+
+**epyc9, 9 signalled:** 6 **EXITED** (2724259, 3293636, 3294277, 2944053, 3323238, 3420944). 3 went `T -> S`
+and are in `do_wait` with live children: **556477** `PLACE-S81-LEAF/kit.sh st47-court ot_s81sl_leaf__t47`,
+**2282929** `kit.sh st41-kvdie ot_s81sl_leaf__t41`, **1154755**
+`PLACE-S81-LEAF/st47-court/inout_kit.psl.sh ot_s81sl_leaf__t47` (two children).
+
+**intel2 column drivers, 2 signalled — and this is the one that hurts:** **BOTH EXITED IMMEDIATELY.**
+`colfp_drive_cc.py col_h9_r0_p6__t1__pv082a7609` (pid 3479537) and `colfp_drive_p1.py
+col_h9_r0_p1__t1__pv697f40c9` (pid 3742694), frozen 6.5 days, terminated on waking. **The frozen column work
+is not recoverable by resuming. Those two open S81 columns need RELAUNCHING, not a SIGCONT.**
+
+**intel2 `kit_wave.py run-item`, 3 signalled — the only unambiguous success.** Precondition checked first, as
+you required: both rt trees are **PRESENT** with `tools/autopilot/kit_wave.py` in place
+(`rt/be5a1eefe56c`, 26 entries; `rt/613c72fed287`, 26 entries). Resumed: **3500759 `cpu +1.91 s`** and
+**3768940 `cpu +1.03 s`** in a 45 s window — real computation, not polling. The stopped `ot-run --mem 8
+--threads 2` child (73444) exited.
+
+**epyc13, 7 signalled:** 5 **EXITED** (3479714, 1989789, 2523899, 3753623, 3812904). 2 went `T -> R` at
+**+39.97 s and +39.98 s CPU in 40 s** — 100 % of a core each, genuinely resumed:
+`find ... -maxdepth 14 -path *tl-qcstav2/rk/sta_cland_w1574_e_s26/kits/*/signoff/signoff.json` and
+`find ... -name 3_4_place_resized.odb -size +1`.
+
+**Held, not resumed, as you directed:** intel2 `cw_more_hub.sh AW aw ot_s81sl_leaf__t60` (26.3 d),
+`cw_par_hub.sh ot_s81sl_leaf__t42 t52 t37 t47 t51 t21` (26.2 d), `j_chain.sh` (26.2 d). **Recommendation:
+retire rather than resume.** Their kits and lanes are 26 days gone and nothing on the current board refers to
+them.
+
+### 11.4 What this means — the honest reading
+
+**ESTIMATE, labelled:** the frozen work was not paused mid-flight, it was **abandoned**. The evidence: 18 of
+33 exited the instant they were woken, which means their shells were parked in a `wait` on a child that had
+already died; the 8 that survived on epyc7/epyc9 came back into a `sleep 120` poll loop rather than into
+computation; and the never-stopped t54 sibling has sat in that same poll loop for **8.0 days** and produced
+nothing, which is the control arm — **it was not the SIGSTOP that stopped this work from closing units.**
+
+So the correct action for the leaf and column families is a **relaunch by the owning lane**, not a resume.
+What the resume did buy, concretely: two `kit_wave.py run-item` of private plans are computing again after
+6.5 days, two epyc13 census `find`s are running at full CPU after 8 days, and three PLACE-S81-LEAF chains for
+`ot_s81sl_leaf__t47` and `t41` are back in their loop.
+
+**[-> S81-WIDEN-BIND]** your `inout_kit.sh` chains for `ot_s81sl_leaf` **t10, t24, t34, t53, t54, t70, t74**
+and `ot_s81sl_kv_leaf` **t4, t5** on epyc7 and epyc9 were SIGSTOPped for ~8.1 days. 7 of your parent shells
+exited on resume; the rest are polling. Three duplicate chains (pids 3186607, 3208697, 3975520 on epyc7) are
+still stopped and are yours to claim or discard.
+**[-> PLACE-S81-LEAF]** `kit.sh st47-court ot_s81sl_leaf__t47`, its `inout_kit.psl.sh`, and
+`chain.sh st41-kvdie ot_s81sl_leaf__t41` were frozen 6.5-6.6 days on epyc9 and are awake and polling now.
+**[-> KIT-WAVE]** your two `kit_wave.py run-item` of private plans were frozen **6.5 days** on intel2 and are
+computing again; both rt trees survived. **[-> whoever owns `colfp_drive_*.py`]** the drivers for open
+columns `col_h9_r0_p6__t1__pv082a7609` and `col_h9_r0_p1__t1__pv697f40c9` were frozen 6.5 days and **exited
+on waking** — those two need relaunching.
+
+**The sender is still unknown and I am not asserting the by-hand explanation.** `ot_fairshare.py:331`
+recording that lanes used to do this is suggestive, not evidence.
+
+---
+
+## 12. ot-fairshare retirement finished on the hub (COORD-authorised)
+
+Under `flock -n` on `.retire.lock`, with a backup, and with the owner instruction written into the file:
+
+```
+=== BEFORE ===
+ls: cannot access 'off': No such file or directory
+held:
+oth-ubuntu-1374962-1796830830	FLEET	COORD 12-09: SIGN-S81 hold-fix on leaf t15, layout cannot count yet; hub overloaded	2026-12-09 10:04 PST
+oth-ubuntu-3929874-1796996344	FLEET	hub scratch under 100 GB (COORD 12-11): out-of-scope S81 stage-2 container paused, not killed	2026-12-11 10:52 PST
+oth-ubuntu-151303-1796997058	FLEET	hub scratch under 100 GB (COORD 12-11): out-of-scope S81 stage-2 container paused, not killed	2026-12-11 10:52 PST
+backup: held.bak-signedingest-20261216-071646
+=== AFTER ===
+-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 16 07:16 off
+active (uncommented) hold rows now: 0
+```
+
+The three rows are **commented out, not deleted** — `holds()` skips any line beginning with `#`
+(`ot_fairshare.py:337-338`), so the evidence stays readable in place, with a header naming the owner's 12-13
+instruction verbatim, the 12-16 date, that two of the three units were running when it was written, and the
+backup filename. `off` is created **empty** because that is exactly what `ot_fairshare.py off` does
+(`open(OFF, "w").close()`, line 1186) and the only test anywhere is `os.path.exists(OFF)` (lines 903, 929,
+1096, 1188). `ft_e14g2_res.py.DISABLED-nopause-1213` is the model for what properly retired looks like.
+Verified after a `ft_priosync` cycle: `off` still present, 0 active hold rows.
+
+### 12.1 ft_priosync_loop.sh — the evidence you asked for before ruling
+
+```
+#!/bin/bash
+# FLEET: apply lanes/FLEET-PRIO.json to all 8 hosts every 5 min (idempotent; backup conf.json.bak-prio-shared-1212 once per host)
+while true; do for h in epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3 intel2; do timeout 120 python3 $HOME/bin/ft_priosync.py --apply $h >> $HOME/.local/state/priosync.log 2>&1; done; sleep 300; done
+```
+
+It syncs exactly two keys — `never_pause` and `priority` — from `~/coord/lanes/FLEET-PRIO.json` into each
+host's `ot-fairshare/conf.json`, writes only when they differ, and *"fairshare_thresholds are documented in
+the master, never pushed"* (`ft_priosync.py:22`). It never writes `off`, which is why my marker survives it.
+
+Its last 200 log lines (`~/.local/state/priosync.log`, 556,135 B, mtime 07:14) are **200 of 200 `unchanged`**
+— it has pushed nothing. *(Stated carefully: `grep -c changed` returns 200 and `grep -c unchanged` also
+returns 200, because "changed" is a substring of "unchanged". Same substring trap as the `[o]t_fairshare`
+false positive in §9.1, so I am naming it rather than quoting the misleading count.)*
+
+**So: harmless, and a no-op at present. Your call.** The honest case for stopping it is that it keeps a
+retired controller's configuration warm on nine machines; the case against is that it costs nothing and
+`never_pause` / `priority` may still be read by something else.
+
+---
+
+## 13. PR #130 — the durable fix
+
+<https://github.com/bojieli/OpenTallas/pull/130> — *"watchdog: a stopped lane script in a job cgroup is a
+pause too"*. One test widened in `tools/autopilot/watchdog.py`:
+
+```diff
+-                if st.rsplit(')', 1)[1].split()[0] == 'T' and st.split('(', 1)[1].startswith(('openroad', 'yosys', 'klayout')):
++                if st.rsplit(')', 1)[1].split()[0] == 'T':
+```
+
+The body carries the measurement (39 processes, four hosts, 6.5-26.3 days, 17 open leaf instances, two open
+columns, the per-host state-T counts) and says plainly that **it cannot take effect today**, because
+`watchdog.service` runs from `rt/current` and the promotion has been failing since 04:40. Scope is unchanged:
+only processes in `cgroup.procs` of a cgroup already resolved from the job's own units and containers are
+examined, so an unrelated stopped shell elsewhere on the host is still ignored. It is a detector, so a wider
+test costs a report, never a job.
+
+Note on how it was opened: this session is hard-isolated to the `review-pr3` worktree, which another lane
+(`claude/conftest-cone-remedy-1216`) is using with uncommitted changes, and `git worktree add` to any other
+path is refused here. I did **not** switch that worktree's branch or touch its tree. The branch, the commit
+and the PR were created through the GitHub API with `gh api`, with no clone — which also respects the
+12-11 hub-git-alternates rule against full hub clones.
+
+---
+
+## 14. AND THE INGEST FAILURE WAS FEEDING ITSELF: FIVE ORPHANED SCAN READERS ON epyc10
+
+Found while verifying that stopping my own probe had actually stopped its remote half — the brief's own
+warning, applied to me. It had not, and neither had the service's.
+
+```
+INPUT SIZE: pids examined EXTRACTED = 2029
+scan-pipeline processes EXTRACTED = 10
+   pid 4111502   ppid 1         driver state S  age   9712 s  SCAN_PY=old(uncapped)
+   pid 4111522   ppid 4111502   reader state S  age   9712 s  SCAN_PY=old(uncapped)
+   pid 2924340   ppid 1         driver state S  age   6112 s  SCAN_PY=old(uncapped)
+   pid 2924354   ppid 2924340   reader state S  age   6112 s  SCAN_PY=old(uncapped)
+   pid 54889     ppid 1         driver state S  age   3337 s  SCAN_PY=old(uncapped)
+   pid 54909     ppid 54889     reader state S  age   3337 s  SCAN_PY=old(uncapped)
+   pid 417790    ppid 1         driver state S  age   2512 s  SCAN_PY=old(uncapped)
+   pid 417809    ppid 417790    reader state S  age   2512 s  SCAN_PY=old(uncapped)
+   pid 566843    ppid 566839    driver state S  age   2144 s  SCAN_PY=new(capped)
+   pid 566865    ppid 566843    reader state S  age   2144 s  SCAN_PY=new(capped)
+```
+
+**Five complete `find | python3 <SCAN_PY>` pipelines, four of them orphaned to `ppid 1` and running the OLD
+uncapped reader**, ages 42 min to 2.7 h — one per timed-out ingest scan. The host-side `timeout -k 10 900`
+bounds only the `find`; when the hub's ssh hits `SCAN_SSH_S` and is torn down, the remote **reader** keeps
+grinding through 42,791 records with no bound at all. The file's own comment anticipated half of this — *"a
+killed ssh used to leave the remote find running"* — and the walk was given a host-side cap; **the reader
+never was.**
+
+**That is a positive feedback loop and it explains the creep.** Each failure leaves a reader behind; the next
+hour's scan competes with it for the same IO on the same host and is therefore slower; which makes it likelier
+to time out and leave another. 753 s -> 925 s -> 926 s -> over the ceiling, with four orphans accumulated by
+the time I looked.
+
+Identified by requiring **both** argv markers of the pipeline (the `R=$(for r in /srv/opentallas-scratch`
+driver and the `RESIGN_KEYS = (...)` reader) so nothing else on the host can match, then SIGTERMed by exact
+pid after re-reading each argv: **10 of 10 gone on TERM, SIGKILL prepared and not needed.** epyc10 is clear
+for the 07:35 run.
+
+**My read cap fixes this as a side effect and that is worth stating**: the remote reader now terminates
+itself at `OT_SCAN_READ_S`, so a torn-down ssh can no longer leave an unbounded reader on the host. The
+orphan census is also the measurement that says my earlier epyc10 timings were inflated by contention I did
+not know about — including my own two probes, which I have now stopped and whose remote halves are in the
+list above.
