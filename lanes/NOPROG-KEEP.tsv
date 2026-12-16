@@ -25,3 +25,5 @@ qwen_compute_qc_r002m_1201_ttclk/items/slw_su_l1__clcc9d0155/attempt_5/	QC-FIX	F
 qwen_compute_qc_r002m_1201_ttclk/items/sle_st_a_v2__pv4242de79/attempt_3/	QC-FIX	FABLE-REVIEW 12-03: DRT at 6 violations (a10 was SIGTERMed), let DRT END so the residue can be route-ECOed
 COL-STUCK37/	COL-STUCK37	private resume of the 37 column CTS-stops (pregrt_ff_hold healthy pass 5.7 h, TAP-EQ arm A 368 min), keep through GRT/route (COORD order 12-05)
 col_h	COL-CREDIT	S81 flat columns 12-07: late GRT iterations take >35 min with no log line; converging runs (overflow 11 at 46/50) were cancelled as no-progress; owner wants flat columns run to a verdict today
+S81-SVC-HPWL-ARMS/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo arms A-G + DPL-hang relaunches; whole-core 3_5 DPL is single-threaded and silent ~2-4 h at 100% CPU (arm A: 7786 s, legalised); keep through CTS/GRT/DRT to a verdict, lane watches
+S81-SVC-STACK13/	S81-SVC-HPWL-CLASS-1215	COORD 12-16: svc_lo stack13 rs__t3/t5/t7 place + VID1 route; same silent 3_5 DPL; keep to a verdict, lane watches

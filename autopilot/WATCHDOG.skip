@@ -29,3 +29,6 @@ s29q103S4Q9N46R6V4/items/sle_st_b_v2__clfde1249e/
 # QC-INT-R3c 11-29: sle_fe_v1 sign-off abstract_exact is silent for hours but cpu busy (old O(n*m) script); keep
 qc_2100_combined_77f2_1126/items/sle_fe_v1__cl1cbb7497/
 qc_2100_combined_77f2_1126/items/sle_fe_v1__cl8210183c/
+# S81-SVC-HPWL-CLASS-1215 (COORD 12-16): svc_lo arms + stack13 kits; whole-core 3_5 DPL silent 2-4 h at 100% CPU is not a hang (arm A 7786 s, legalised); lane watches
+S81-SVC-HPWL-ARMS/
+S81-SVC-STACK13/
