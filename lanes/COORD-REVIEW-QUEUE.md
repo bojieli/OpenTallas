@@ -175448,3 +175448,33 @@ changed nothing in either; carrying the arm forward is their call or needs expli
   I recommend (a) now plus (b) as a PR, and will not touch the check until you rule.
 - 2026-12-16 06:05 PST HOST-REPORT 2026-12-16 06:05 | tolera L9.63/112 units0 free80G | loved- L45.01/96 units26 free1149G | outgoi L91.88/96 units32 free246G | renewe L152.55/96 units49 free302G | civil- L122.11/96 units31 free95G | mighty L47.53/96 units25 free224G | exact- L24.69/96 units13 free120G | helped L25.26/112 units12 free0G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,10 h]
 - 2026-12-16 06:05 PST DIED [S81-SVC-HPWL-ARMS] ot-run oth-ubuntu-2446323-1797412320 on ubuntu: rc=2 after 17635 s, ended 06:05:43, log /tmp/hpwlclass/armFG/armG.otrun.log, cmd: --mem 64 --dir /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/armG --hosts epyc14 --priority die -- bash run svc_lo_dsdv_svc_rs_w__t1 rou | class=SETUP cause=KIT_PREFLIGHT SKIP macro_pin_grid place_macro by instance name: no plan contents (pass --plan or --plan-dir) t
+- 2026-12-16 DIE-CLKSITE FINISHED in die_rows.tsv (COORD authorised). THE die_rows.tsv EDIT IS THE ONE THAT TAKES EFFECT; the owner_override.tsv rows (backup owner_override.tsv.bak20-clksite-1216) only carry the evidence (gap_audit.py override loop 366-373 decorates source=units rows only). die_rows.tsv backup die_rows.tsv.bak-clksite-1216; lines 15 -> 17 (header+13 rows -> header+15: retired DIE-CLOCK-PLACEHOLDER-NO-LEGAL-SITES, added KV-DIE-TAP-LEG-REACH, KV-DIE-NOTE-RESET-SPINE-UNBOUND, S81-DIE-NOTE-DETAIL-ROUTE-NEVER-RUN-Q6, all owner NONE so they list unowned-first); every row has 8 fields (17 x 8). Retired row + evidence + limits appended to die_rows.retired-1210.tsv (3 fields). PROOF: OT_GAP_AUDIT_DIR copies + gap_audit.py --dry: BEFORE-edit copy BLOCKERS.dry.tsv has 1 DIE-CLOCK row, 0 new rows; AFTER-edit copy has 0 DIE-CLOCK row and 1 each of the three new rows; live GAP-UNITS.tsv md5 05a5eea98ae31a20d4bf710e1881eaea before and after, live BLOCKERS.tsv untouched (05:20). Tree for test_clock_bay_legal.py 16/16: worktree review-pr3 HEAD a6dea6fb2cf, not rt/current/OT_TOOLSTALE_RT. Limits unchanged: scan covered epyc7/8/9 only; no S81 die kit on q6.
+- OPS-LANE 06:06 PST trend: intel3 scratch2 642890 MB.
+- 2026-12-16 06:06 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 77 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+## 2026-12-16 15:25 UTC [DSDV-PREFLOOR] baseline GRT iteration 5 -> 10: totals fall hard, the funnels' SHARE does not move
+Second reading of both baselines, same boxes, same tool, same metric -- congestion-N.rpt per-gcell sums, metric (c) of the
+three, NOT the log's final-congestion-table total.  Still interim: iteration 10 of 30.
+c1x_t4  (congested gcells 19012 -> 11786)
+                                    iter 5              iter 10            change
+  die total                     H 20461  V 11636    H 15894  V  4476    H -22.3%  V -61.5%
+  over-macro x 604.8-650        H 14928  = 73.0%    H 11441  = 72.0%    share -1.0 pt
+  approach-west x 570-604.8     H  4104  = 20.1%    H  3630  = 22.8%    share +2.7 pt
+c1x_t6  (congested gcells 18766 -> 15967; H TRUNCATED at the 10000-record cap in BOTH reports, so H is a lower bound twice)
+                                    iter 5              iter 10            change
+  die total                     V 30120  H 33496    V  8877  H 16028    V -70.5%
+  over-col2-mem x 380.16-474.98 V 24492  = 81.3%    V  7126  = 80.3%    share -1.0 pt
+  street x 362.66-380.16        V  3592  = 11.9%    V   916  = 10.3%    share -1.6 pt
+THE FINDING: the absolute overflow falls steeply -- t6's V by 70%, t4's V by 62%, t4's H by 22% -- and the funnels' share
+of it DOES NOT MOVE.  72.0% against 73.0% on t4's over-macro strip, 80.3% against 81.3% over t6's col2, from two
+independent iterations with 2-3x different totals.  So the diagnosis is iteration-independent: the extra iterations relieve
+congestion roughly proportionally everywhere, including inside the funnel, rather than draining the funnel into the
+surrounding area.  That is the opposite of what a "GRT just needs more iterations on a local pinch" reading would predict,
+and it is the strongest evidence yet that these two are structural rather than scheduling.  It also means the arm decision
+does not depend on which iteration anyone reads, which was my main worry in quoting iteration 5 at all.
+EXPECTATION SETTING, stated now so it cannot be back-fitted later: extrapolating the fall to iteration 30 puts t4's H
+around 10-12 k and t6's V around 3-5 k on metric (c).  The <1000 gate is on metric (a), the log's final-congestion-table
+total, so these are not directly comparable -- but on the one unit where both are known (the OVFSTOP lane's t9) the final
+table total and the final per-gcell sum were EQUAL (6410 = H 5223 + V 1187), and its iteration-10 sum was 7479, i.e. the
+final came in 14% under iteration 10.  If that correspondence holds here, NEITHER BASELINE CLEARS THE GATE, and the layer
+arms are being measured against two units that fail it by one to two orders of magnitude.  I will report both arms against
+their own baselines on metric (c) box for box, and on metric (a) as well once each run writes its final 5_1_grt.log.
