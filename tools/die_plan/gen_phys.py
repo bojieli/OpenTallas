@@ -3136,10 +3136,13 @@ def _lef_macro_pins(lef, module):
 
 
 def _orient_rect(o, w, h, x0, y0, x1, y1):
+    # the 8 DEF orients, as kit_contract._place_rect (kit_gen_lint bump_pin_at_macro re-checks with it): an
+    # OT_MACRO_MOVES orient now reaches here (BUMP-AT-PLACED 12-15), so the rotated ones are supported too
     f = {"R0": lambda x, y: (x, y), "MX": lambda x, y: (x, h - y), "MY": lambda x, y: (w - x, y),
-         "R180": lambda x, y: (w - x, h - y)}.get(o)
+         "R180": lambda x, y: (w - x, h - y), "R90": lambda x, y: (h - y, x), "R270": lambda x, y: (y, w - x),
+         "MXR90": lambda x, y: (y, x), "MYR90": lambda x, y: (h - y, w - x)}.get(o)
     if f is None:
-        raise ValueError(f"bump pin placement: macro orient {o} not supported (R0/MX/MY/R180)")
+        raise ValueError(f"bump pin placement: macro orient {o} not supported (R0/MX/MY/R180/R90/R270/MXR90/MYR90)")
     (a, b), (c, d) = f(x0, y0), f(x1, y1)
     return min(a, c), min(b, d), max(a, c), max(b, d)
 

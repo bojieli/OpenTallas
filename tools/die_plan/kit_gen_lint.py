@@ -205,9 +205,12 @@ def bump_pin_at_macro(kd):
     mp = kit_contract._kfile(kd, cfg.get("MACRO_PLACEMENT_TCL", "") or "/")
     sites = {}
     if mp is not None and mp.is_file():
+        # gen_phys place_macro form; a native_sram_paths wrapper keeps that body (its projection renames instances only)
         for m in _PLACE_MACRO.finditer(mp.read_text(errors="replace")):
             name = m[1].strip("{}").replace("\\[", "[").replace("\\]", "]")
             sites[name] = (float(m[2]), float(m[3]), m[4] or "R0")
+    if not sites and mp is not None and mp.is_file():
+        return [], False                  # another placement form (KV static sites): sites not readable here, NA
     snap = kd / "macro_grid_snap.json"
     snapped = ({r["inst"]: r for r in json.loads(snap.read_text()).get("macros", []) if r.get("snapped_um")}
                if snap.is_file() else {})
@@ -244,7 +247,7 @@ def bump_pin_at_macro(kd):
             dx, dy = round((near[0] + near[2]) / 2 - cx, 4), round((near[1] + near[3]) / 2 - cy, 4)
             why = (f"; macro_grid_snap moved {inst} {snapped[inst]['plan_um']} -> {snapped[inst]['snapped_um']}"
                    if inst in snapped else "")
-            errs.append(f"bump {b['port']}[{i}] {ln} at ({cx:g}, {cy:g}) is not on {inst}.{key} at its placed site "
+            errs.append(f"bump {b['port']}[{i}] {ln} at ({cx:g}, {cy:g}) is not on {inst}.{key} (staged kit LEF) at its placed site "
                         f"({x:g}, {y:g}) {o}: macro pin is {'on ' + ln if same else 'on another layer'} "
                         f"dx {dx:g} dy {dy:g} um away{why} (DRT-0421 / DRT-0255 at detail route)")
     return errs, True

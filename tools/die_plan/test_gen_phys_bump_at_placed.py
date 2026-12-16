@@ -76,3 +76,17 @@ def test_lint_catches_bump_off_placed_pin(tmp_path):
 def test_lint_na_without_bumps(tmp_path):
     (tmp_path / "budget.json").write_text(json.dumps({}))
     assert GL.bump_pin_at_macro(tmp_path) == ([], False)
+
+
+def test_lint_na_on_other_placement_form(tmp_path):
+    kd = _kit(tmp_path, 25.92)
+    (kd / "macro_place.tcl").write_text("foreach {master sites} {phy {{17.28 25.38 R0}}} { }\n")
+    assert GL.bump_pin_at_macro(kd) == ([], False)
+
+
+def test_all_def_orients_agree_with_lint_geometry():
+    import kit_contract as KC
+    r, w, h = (0.0, 4.296, 0.2, 4.32), 8.64, 6.48
+    for o in ("R0", "MX", "MY", "R180", "R90", "R270", "MXR90", "MYR90"):
+        x0, y0, x1, y1 = G._orient_rect(o, w, h, *r)
+        assert (x0 + 10, y0 + 20, x1 + 10, y1 + 20) == KC._place_rect(r, 10, 20, o, w, h), o
