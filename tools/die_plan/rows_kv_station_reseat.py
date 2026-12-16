@@ -17,7 +17,12 @@ ft_slots[slot].regs_um[index] entry (the register count is unchanged); reset_loc
 (the one at `from`; refused if none or more than one).  No other byte of the plan's content changes: the clock record (tap names,
 sites, added_taps) is untouched, so tap_rebind sees no rebind from this row.
 
-Writes PLAN_OUT (json indent 1, trailing newline) and PLAN_OUT.receipt.json bound to the written bytes:
+A `to` strictly inside a hard-core footprint of the type also refuses: every hard_cores entry and every contents / physical_parts
+macro with a lef and an origin (rows_kv_hubrepack.macros_of's set), box = origin_um + track_offset_um, outline_um with width and
+height swapped for R90 / R270 / MXR90 / MYR90.
+
+Writes PLAN_OUT in the compact form reseat_ft5_s5.py used (separators (",", ":") and a trailing newline), so a re-run of the ft5 spec on
+C5 reproduces that script's output byte for byte, and PLAN_OUT.receipt.json bound to the written bytes:
     {schema, tool, plan_in, plan_in_sha256, out, out_sha256, type, why, moves: [{kind, slot?, index?, from, to}], utc}
 tap_rebind.receipt_chain follows it through plan_in (sha-verified) like any other override hop.  Never touches PLAN_IN; refuses an
 existing PLAN_OUT."""
@@ -50,6 +55,43 @@ def _xy(v, what):
     return [float(v[0]), float(v[1])]
 
 
+ROT = ("R90", "R270", "MXR90", "MYR90")
+
+
+def core_boxes(t):
+    """[(name, x0, y0, x1, y1)] of the type's hard-core footprints (hard_cores + placed contents / physical_parts macros)"""
+    out = []
+
+    def add(name, rec):
+        try:
+            w, h = (float(v) for v in rec["outline_um"])
+            x, y = (float(v) for v in rec["origin_um"])
+        except (KeyError, TypeError, ValueError):
+            return
+        dx, dy = (float(v) for v in (rec.get("track_offset_um") or [0.0, 0.0]))
+        if rec.get("orient", "R0") in ROT:
+            w, h = h, w
+        out.append((name, x + dx, y + dy, x + dx + w, y + dy + h))
+
+    for hc in t.get("hard_cores") or []:
+        if isinstance(hc, dict):
+            add(hc.get("inst", "?"), hc)
+    for c in t.get("contents") or []:
+        if not isinstance(c, dict):
+            continue
+        for cc in [c] + list(c.get("physical_parts") or []):
+            if isinstance(cc, dict) and cc.get("lef") and "origin_um" in cc:
+                add(cc.get("physical_inst", cc.get("inst", "?")), cc)
+    return out
+
+
+def _in_core(xy, boxes, eps=1e-6):
+    for name, x0, y0, x1, y1 in boxes:
+        if x0 + eps < xy[0] < x1 - eps and y0 + eps < xy[1] < y1 - eps:
+            return name
+    return None
+
+
 def apply(plan, spec, tol=0.01):
     """-> (new plan, [move records], [refusals]); the input plan is not modified"""
     tn = spec.get("type")
@@ -60,8 +102,19 @@ def apply(plan, spec, tol=0.01):
         return out, moves, ["type %r not in the plan" % (tn,)]
     W, H = t.get("outline_um") or (None, None)
 
+    boxes = core_boxes(t)
+
     def inside(xy):
         return W is None or (0.0 <= xy[0] <= float(W) and 0.0 <= xy[1] <= float(H))
+
+    def bad_target(what, to):
+        """refusal text for a target outside the outline or inside a hard-core footprint, else None"""
+        if not inside(to):
+            return "%s: target %s outside the outline %sx%s" % (what, to, W, H)
+        core = _in_core(to, boxes)
+        if core:
+            return "%s: target %s lies inside hard core %s" % (what, to, core)
+        return None
 
     slots = {s.get("name"): s for s in t.get("ft_slots") or [] if isinstance(s, dict)}
     for i, m in enumerate(spec.get("ft_regs") or []):
@@ -79,8 +132,9 @@ def apply(plan, spec, tol=0.01):
         if not _near(regs[k], frm, tol):
             refused.append("ft_regs[%d]: %s regs_um[%d] is %s, not %s" % (i, m.get("slot"), k, regs[k], frm))
             continue
-        if not inside(to):
-            refused.append("ft_regs[%d]: target %s outside the outline %sx%s" % (i, to, W, H))
+        why = bad_target("ft_regs[%d]" % i, to)
+        if why:
+            refused.append(why)
             continue
         regs[k] = to
         moves.append({"kind": "ft_reg", "slot": m.get("slot"), "index": k, "from": frm, "to": to})
@@ -95,8 +149,9 @@ def apply(plan, spec, tol=0.01):
         if len(hit) != 1:
             refused.append("reset_local_taps[%d]: %d local taps at %s (want exactly 1)" % (i, len(hit), frm))
             continue
-        if not inside(to):
-            refused.append("reset_local_taps[%d]: target %s outside the outline %sx%s" % (i, to, W, H))
+        why = bad_target("reset_local_taps[%d]" % i, to)
+        if why:
+            refused.append(why)
             continue
         lt[hit[0]] = to
         moves.append({"kind": "reset_local_tap", "from": frm, "to": to})
@@ -122,7 +177,7 @@ def main(argv=None):
     if refused:
         print("ROWS-KV-STATION-RESEAT REFUSED:\n  " + "\n  ".join(refused), file=sys.stderr)
         return 2
-    pout.write_text(json.dumps(out, indent=1) + "\n")
+    pout.write_text(json.dumps(out, separators=(",", ":")) + "\n")     # reseat_ft5_s5.py's byte form
     rc = {"schema": SCHEMA, "tool": "rows_kv_station_reseat.py", "plan_in": str(pin.resolve()), "plan_in_sha256": sha256_file(pin),
           "out": str(pout.resolve()), "out_sha256": sha256_file(pout), "type": spec.get("type"), "why": spec.get("why"),
           "spec": str(Path(a.spec).resolve()), "moves": moves, "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
