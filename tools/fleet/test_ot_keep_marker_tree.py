@@ -1,0 +1,143 @@
+"""DISK-EPYC10 12-16: in the default (running-only) guard a valid .ot-keep-until holds its dir as a TREE: a file or subdir below it, and any dir above it
+(up to the lane dir), is refused.  Expired markers, the 48 h cap and the free-disk floor behave exactly as for the exact-target marker; .keep stays ignored."""
+import os, sys, time, types
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_delete_guard as G
+
+
+def _env(monkeypatch):
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
+    monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
+    monkeypatch.setattr(G, "fleet_refusal", lambda t: None)
+    monkeypatch.setattr(G, "counted_db_refusal", lambda t: None)
+    monkeypatch.setattr(G, "spool_refusal", lambda t: None)
+    monkeypatch.setattr(G, "_KEEP_CACHE", {}, raising=False)
+
+
+def _tree(tmp_path):
+    lane = tmp_path / "srv" / "scratch2" / "claude" / "LANE"
+    rec = lane / "rec" / "unit_a"
+    rec.mkdir(parents=True)
+    (rec / "6_final.odb").write_text("db")
+    (rec / "sub").mkdir()
+    (rec / "sub" / "log.txt").write_text("log")
+    (lane / "rec" / "unit_b").mkdir()
+    (lane / "rec" / "unit_b" / "x.odb").write_text("db")
+    return lane, rec
+
+
+def _mark(d, until, age=0):
+    m = d / G.KEEP_MARK
+    m.write_text("%d lane hold\n" % until)
+    if age:
+        os.utime(m, (time.time() - age, time.time() - age))
+    return m
+
+
+def refuse(p):
+    return G.refuse(str(p), ptext="")
+
+
+def test_file_and_subdir_under_marked_dir_refused(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec, time.time() + 3600)
+    assert "keep marker" in (refuse(rec / "6_final.odb") or "")
+    assert "keep marker" in (refuse(rec / "sub") or "")
+    assert "keep marker" in (refuse(rec / "sub" / "log.txt") or "")
+    assert "keep marker" in (refuse(rec) or "")                      # the exact target, as before
+
+
+def test_dir_containing_marked_subdir_refused(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec / "sub", time.time() + 3600)
+    assert "keep marker" in (refuse(rec) or "")
+    assert "keep marker" in (refuse(lane / "rec") or "")
+    assert refuse(lane / "rec" / "unit_b") is None                  # a sibling tree is not held
+    assert refuse(rec / "6_final.odb") is None                      # a file beside (not below) the marked subdir
+
+
+def test_lane_marker_holds_everything_below(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(lane, time.time() + 3600)
+    assert "keep marker" in (refuse(lane / "rec" / "unit_b" / "x.odb") or "")
+
+
+def test_marker_file_itself_may_be_deleted(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    m = _mark(rec, time.time() + 3600)
+    assert refuse(m) is None                                        # removing the marker releases the hold
+
+
+def test_expired_marker_above_or_below_does_not_refuse(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec, time.time() - 5)
+    _mark(rec / "sub", time.time() - 5)
+    assert refuse(rec / "6_final.odb") is None
+    assert refuse(rec / "sub" / "log.txt") is None
+    assert refuse(lane / "rec") is None
+
+
+def test_cap_still_applies_above_and_below(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec, time.time() + 99 * 86400, age=49 * 3600)            # asks for 99 days, written 49 h ago: past the 48 h cap
+    _mark(rec / "sub", time.time() + 99 * 86400, age=49 * 3600)
+    assert refuse(rec / "6_final.odb") is None
+    assert refuse(lane / "rec") is None
+
+
+def test_floor_still_applies_above_and_below(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(rec, time.time() + 3600)
+    _mark(rec / "sub", time.time() + 3600)
+    monkeypatch.setattr(G.os, "statvfs", lambda p: types.SimpleNamespace(f_bavail=10 * 2**30 // 4096, f_frsize=4096))   # 10 GB < 20 GB floor
+    assert refuse(rec / "6_final.odb") is None
+    assert refuse(lane / "rec") is None
+
+
+def test_unmarked_paths_unchanged_and_keep_still_ignored(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    (rec / ".keep").write_text("")                                  # OWNER 12-06: .keep holds nothing in the default path
+    for p in (rec / "6_final.odb", rec / "sub", rec, lane / "rec"):
+        assert refuse(p) is None
+
+
+def test_recent_write_rule_unchanged(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    monkeypatch.setattr(G, "RECENT_MIN", 15)
+    lane, rec = _tree(tmp_path)
+    assert "written in the last" in (refuse(rec) or "")
+    assert "written in the last" in (refuse(rec / "6_final.odb") or "")
+
+
+def test_ancestor_lookup_cached_per_directory(monkeypatch, tmp_path):
+    """bulk per-file deletes: one marker read per directory, not per file (and no tree walk for a file target)"""
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    deep = rec / "d1" / "d2" / "d3" / "d4" / "d5" / "d6" / "d7" / "d8"
+    deep.mkdir(parents=True)
+    files = []
+    for i in range(200):
+        f = deep / ("f%03d" % i)
+        f.write_text("x")
+        files.append(f)
+    reads, walks = [], []
+    real_read = G._read_marker
+    monkeypatch.setattr(G, "_read_marker", lambda mk: reads.append(mk) or real_read(mk))
+    real_run = G.subprocess.run
+    monkeypatch.setattr(G.subprocess, "run", lambda cmd, *a, **k: walks.append(cmd) or real_run(cmd, *a, **k))
+    for f in files:
+        assert refuse(f) is None
+    fileset = {str(f) for f in files}
+    anc = [r for r in reads if os.path.dirname(r) not in fileset]  # the per-file exact-target read is the pre-existing check
+    ndirs = len(str(deep).split("/")) - 5 + 1                       # deep .. the 4-component dir (the lane dir on /srv/<scratch>/claude/<lane>)
+    assert len(anc) == ndirs                                        # each ancestor dir read once for 200 files
+    assert not [c for c in walks if c and c[0] == "find"]           # RECENT_MIN 0 and file targets: no find at all

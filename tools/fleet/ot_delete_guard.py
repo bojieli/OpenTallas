@@ -920,25 +920,44 @@ RECENT_SCAN_S = float(os.environ.get("OT_GUARD_RECENT_SCAN_S", "900"))
 def recent_write_refusal(t, minutes=None, timeout=None):
     """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
     DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
-    lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass."""
+    lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass.
+    DISK-EPYC10 12-16: the same single walk also lists every .ot-keep-until below t; a valid one (same cap and floor as keep_marker_refusal) refuses t.
+    A dir is walked even when the recent-write rule is off (minutes <= 0), so the descendant markers are always read."""
     mins = RECENT_MIN if minutes is None else minutes
-    if mins <= 0:
+    want_marks = os.path.isdir(t) and not os.path.islink(t)
+    if mins <= 0 and not want_marks:
         return None
     cap = RECENT_SCAN_S if timeout is None else timeout
     t0 = time.time()
     ev = EVID.setdefault("recent", {})
     ev.update(mins=mins, cap_s=cap)
+    cmd = ["find", t]
+    if want_marks:
+        cmd += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
+    if mins > 0:
+        cmd += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
     try:
-        r = subprocess.run(["find", t, "-mmin", "-%g" % mins, "-print", "-quit"], capture_output=True, text=True, timeout=cap)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
     except subprocess.TimeoutExpired:
         ev.update(result="timeout", secs=round(time.time() - t0, 1))
         return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
     except Exception as e:  # noqa: BLE001
         ev.update(result="error %s" % type(e).__name__, secs=round(time.time() - t0, 1))
         return "recent-write scan failed (%s): cannot tell whether a job still writes here" % type(e).__name__
-    hit = r.stdout.strip()
+    hit, now = "", time.time()
+    for rec in r.stdout.split("\0"):
+        if rec.startswith("R") and not hit:
+            hit = rec[1:]
+        elif rec.startswith("K"):
+            d = os.path.dirname(rec[1:])
+            if d.rstrip("/") == t.rstrip("/"):
+                continue                     # t's own marker: keep_marker_refusal's (it ran first)
+            km = _marker_reason(d, _read_marker(rec[1:]), now, where=" below, on %s" % d)
+            if km:
+                ev.update(result="keep-marker", secs=round(time.time() - t0, 1))
+                return km
     ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
-    if hit:
+    if hit and mins > 0:
         return "written in the last %g min: %s" % (mins, hit[:200])
     return None
 
@@ -1115,30 +1134,78 @@ KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more t
 KEEP_DISK_FLOOR_GB = float(os.environ.get("OT_GUARD_KEEP_FLOOR_GB", "20"))
 
 
-def keep_marker_refusal(t, now=None, max_s=None):
-    """-> reason when <t>/.ot-keep-until (first line: epoch seconds the owner wants it kept until, optional text after) is valid: not expired,
-    not older than KEEP_MAX_S counted from the file's mtime, and the filesystem has at least KEEP_DISK_FLOOR_GB free.  Never raises."""
-    import time as _t
-    now = now or _t.time()
-    mk = os.path.join(t, KEEP_MARK)
+def _read_marker(mk):
+    """-> (until or None for "no first-line epoch", mtime) of a regular marker file, or None (absent, not a regular file, unreadable, garbage)"""
     try:
         st = os.lstat(mk)
         if not stat_isreg(st.st_mode):
             return None
         first = open(mk).readline().split()
-        until = float(first[0]) if first else st.st_mtime + KEEP_MAX_S
+        return (float(first[0]) if first else None), st.st_mtime
     except (OSError, ValueError):
         return None
-    until = min(until, st.st_mtime + (KEEP_MAX_S if max_s is None else max_s))
+
+
+def _marker_reason(d, raw, now, max_s=None, where=""):
+    """the R34-1209 verdict on the marker of dir d: expiry, the KEEP_MAX_S cap from the file's mtime and the KEEP_DISK_FLOOR_GB floor"""
+    if raw is None:
+        return None
+    until, mtime = raw
+    cap = mtime + (KEEP_MAX_S if max_s is None else max_s)
+    until = cap if until is None else min(until, cap)
     if now >= until:
         return None
     try:
-        sv = os.statvfs(t)
+        sv = os.statvfs(d)
         if sv.f_bavail * sv.f_frsize / 2**30 < KEEP_DISK_FLOOR_GB:
             return None
     except OSError:
         return None
-    return "keep marker %s (owner's result dir, until %d, max 48 h)" % (KEEP_MARK, int(until))
+    return "keep marker %s%s (owner's result dir, until %d, max 48 h)" % (KEEP_MARK, where, int(until))
+
+
+def keep_marker_refusal(t, now=None, max_s=None):
+    """-> reason when <t>/.ot-keep-until (first line: epoch seconds the owner wants it kept until, optional text after) is valid: not expired,
+    not older than KEEP_MAX_S counted from the file's mtime, and the filesystem has at least KEEP_DISK_FLOOR_GB free.  Never raises."""
+    import time as _t
+    now = now or _t.time()
+    return _marker_reason(t, _read_marker(os.path.join(t, KEEP_MARK)), now, max_s)
+
+
+# DISK-EPYC10 12-16: a marker held only its own dir as an exact target: `ot-delete rec/<name>/6_final.odb` and `ot-delete rec/` both passed a marked
+# rec/<name>/.  A marker now also holds every path BELOW its dir (ancestor walk up to the lane dir, here) and every dir ABOVE it (descendant markers, found by
+# the one tree walk recent_write_refusal already does).  Same cap and floor as the target's own marker.  Bulk callers (ot-autoclean per-file deletes) call
+# refuse() once per file: the ancestor lookups are cached per directory for KEEP_CACHE_S, so a deep tree costs one lstat per directory, not per file.
+KEEP_CACHE_S = float(os.environ.get("OT_GUARD_KEEP_CACHE_S", "15"))
+_KEEP_CACHE = {}                 # dir -> (monotonic time read, _read_marker result)
+
+
+def _cached_marker(d):
+    now = time.monotonic()
+    hit = _KEEP_CACHE.get(d)
+    if hit is not None and now - hit[0] < KEEP_CACHE_S:
+        return hit[1]
+    if len(_KEEP_CACHE) > 100000:
+        _KEEP_CACHE.clear()
+    raw = _read_marker(os.path.join(d, KEEP_MARK))
+    _KEEP_CACHE[d] = (now, raw)
+    return raw
+
+
+def ancestor_keep_refusal(t, now=None):
+    """-> reason when a dir strictly above t, up to and including the lane dir (/srv/<scratch>/claude/<lane> = 4 components), holds a valid marker.
+    Deleting the marker file itself is how a hold is released: its own dir does not refuse it."""
+    now = now or time.time()
+    parts = t.rstrip("/").split("/")
+    for n in range(len(parts) - 1, 4, -1):
+        d = "/".join(parts[:n])
+        mk = os.path.join(d, KEEP_MARK)
+        if mk == t:
+            continue
+        r = _marker_reason(d, _cached_marker(d), now, where=" on %s" % d)
+        if r:
+            return r
+    return None
 
 
 def stat_isreg(mode):
@@ -1283,7 +1350,7 @@ def _refuse_running_only(target, ptext=None):
     sr_ = sealed_refusal(t)
     if sr_:
         return sr_
-    km_ = keep_marker_refusal(t)
+    km_ = keep_marker_refusal(t) or ancestor_keep_refusal(t)
     if km_:
         return km_
     cd_ = counted_db_refusal(t)
