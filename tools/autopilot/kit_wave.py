@@ -14802,9 +14802,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                    'if printf "%s\n" "$overlay_help" | grep -q -- --prepared-type-overlay; then '
                    f"overlay_receipt={q(prepared_ov)}; fi; "
                    + (f'asb=; if python3 -I tools/die_plan/type_overlay.py apply --help 2>/dev/null | grep -q -- --asbuilt; '
-                      f"then asb={q(str(kr['asbuilt']))}; fi; " if isinstance(kr, dict) and kr.get("asbuilt") else "")
+                      f"then asb={q(str(kr['asbuilt']))}; fi; " if sp.get("canonical_topology_prepare") and isinstance(kr, dict) and kr.get("asbuilt") else "")
                    + f"python3 -I tools/die_plan/type_overlay.py apply {q(plan)} {ovp} --out {q(plan_ov)} "
-                   + ('${asb:+--asbuilt "$asb"} ' if isinstance(kr, dict) and kr.get("asbuilt") else "") +
+                   + ('${asb:+--asbuilt "$asb"} ' if sp.get("canonical_topology_prepare") and isinstance(kr, dict) and kr.get("asbuilt") else "") +
                    '${overlay_receipt:+--prepared-receipt "$overlay_receipt"}; }')
         rc, txt = run("type_overlay", otrun(8, 2, W, prepare, gh, roam=False, action="type_overlay"))
         if rc:

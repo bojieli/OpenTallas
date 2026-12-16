@@ -39,7 +39,7 @@ core tap names for the base and the overlaid plan and REJECTS the overlay unless
 BIND-OWNED (1216): an overlay that changes kit_topology.native_contract(type) (stations the strict bind places, i.e.
 asbuilt.internal_stations_types OUT buses, clock landing, straps, leaf reset rules) is not an overlay: exit 3,
 "TYPE_OVERLAY NEEDS RE-BIND".  Pass --asbuilt (the die's manifest) so the bind's own selection is known; without it the
-plan's inline asbuilt (if any) is used.
+check is skipped with a WARN (kit_wave passes --asbuilt only for dies with canonical_topology_prepare).
 CORE-SHAPE FREEZE (COORD 11-11): cores move/rotate only, no outline changes.  Outline, buses/ports, partitions, die ports, lanes, latency, clock/reset declarations, other types: always REJECTED.
 """
 import argparse
@@ -98,13 +98,15 @@ def bind_owned_errors(base, new, tn, plan_path=None, asbuilt=None):
     the overlaid plan; else one line naming what moved.  Raises on a context the contract cannot be computed in (the caller
     records the check as skipped)."""
     import kit_topology as KT
-    a = KT.native_contract(base, asbuilt, plan_path)["types"][tn]
-    b = KT.native_contract(new, asbuilt, plan_path)["types"][tn]
+    ca, cb = KT.native_contract(base, asbuilt, plan_path), KT.native_contract(new, asbuilt, plan_path)
+    a, b = ca["types"][tn], cb["types"][tn]
     if a == b:
         return []
     t0, t1 = base["partition_types"][tn], new["partition_types"][tn]
     s0, s1 = t0.get("internal_stations") or [], t1.get("internal_stations") or []
-    moved = [f"internal_stations[{i}] conn={r0.get('conn')!r}" for i, (r0, r1) in enumerate(zip(s0, s1)) if r0 != r1]
+    owned = {i for i, o in enumerate(ca["ownership"].get(tn) or []) if o.get("phase") == "NATIVE"}   # bind-placed rows only
+    moved = [f"internal_stations[{i}] conn={r0.get('conn')!r}" for i, (r0, r1) in enumerate(zip(s0, s1))
+             if r0 != r1 and i in owned]
     if len(s0) != len(s1):
         moved.append(f"internal_stations count {len(s0)} -> {len(s1)}")
     moved += [f"{k} changed" for k in ("count_straps", "id_straps", "buses") if t0.get(k) != t1.get(k)]
@@ -800,6 +802,9 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None, asbuilt=None):
     if errs:
         raise OverlayError(errs)
     try:
+        if not asbuilt:         # kit_wave passes --asbuilt only where kit_topology runs (canonical_topology_prepare)
+            raise LookupError("no --asbuilt: the bind context is unknown (die without canonical_topology_prepare, or a caller "
+                              "that has none); bind-owned moves are not checked")
         owned = bind_owned_errors(raw, new, tn, plan_path, asbuilt)
     except Exception as exc:
         if asbuilt:             # an explicit bind context that cannot be read must not let a bind-owned move through
