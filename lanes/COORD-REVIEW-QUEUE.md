@@ -181484,3 +181484,122 @@ AP_AUTO_GEOM AUTO-GEOM FAIL outline=NA(2160.0x1520.64) fill=FAIL(0.0281) empty=F
     - GATING UNKNOWN, reported rather than papered over: leaf_resite --add-stage adds stages DURING a re-site and the adv_* family PRICES and CHECKS them, but no tool has been found that WRITES internal_stations rows from a placed_scan result -- adv_* all read. If row authoring is manual or lives in another lane tooling, that is the blocker, and the fork is establishing it rather than asserting a one-command fix.
     - ASK: this needs YOUR ruling, not mine, because it is a cycle change. I am not authorising it.
   - armB1_ln11 still at gen (14:01 UTC, driver alive, no 3_place), slower than armC which generated and placed in the same window. Prediction stands pre-registered.
+## 2026-12-16 CONGCLASS-FALSEZERO: #118 scope corrected — neither guard fires on a fresh stop
+The binding rule that **a PR adding a class must run the full publish path with a row of that class** applies to #118, since `UNMEASURED` is a new class. I had tested the pieces, not the chain. Writing the chain test failed immediately, and the reason narrows my own fix.
+**`ovf_iter_decide` and `ovf_final_decide` always put `overflow` in the decision, and `ovf_record` hands that decision straight to `cong_work`.** So a kit stopping now always has a total:
+- **guard 1 cannot fire on a stop** — the total is present;
+- **guard 2 cannot fire on a stop** — a stop requires a large overflow by definition.
+A reader of a new `OT_GRT_OVERFLOW_ABORT` stop line will **never** see `UNMEASURED`. My test kit, built specifically to produce it, correctly classed `CHANNEL` at overflow 139997. The test told me my model of my own change was wrong before the PR did.
+So the honest claim, now a "Scope" section in the PR body: **`UNMEASURED` reaches a record only through a RE-READ** — `reclass_next_iteration.py` on a record whose `overflow` is null, or `cong_work(work)` with no decision. Which is exactly the population this is for: the 21 no-total and 72 contradicting records were all written by older kit copies, and the guards fire when those kits are **re-classified**, not when a new stop is taken. The clock-only-table path that produced the zeros was already closed by `7b1ac74ebf7` on 12-08.
+That is narrower than "the classifier can no longer publish a false clean", and I would rather say so than let the PR read as if it protects live stops. It protects the re-read path and any future caller reading a kit without a stop decision. `test_a_fresh_stop_can_never_be_unmeasured` pins it, so if a decider is later changed to omit `overflow` the test says so rather than the behaviour changing silently.
+**The publish-path test now exists.** `UNMEASURED` travels `ovf_line` → `autopilot.OVF_CONG_RE` → `record_next_iteration` → a `NEXT-ITERATION.tsv` row → `kit_wave.CONG_CLASS_RE` → `cong_fix_env` / `cong_fix_apply` → `cong_stale_line`. Each re-parses the class out of text with its **own** regex and a new class can be dropped by any one of them. The published row is also asserted to be no wider than its header, which ties it to #127.
+Suite green, mutation still 14 of 14 red, pushed as `f5bd2f50c4a`; #118 is +241/-11.
+### Merged is not in effect
+From S81-OVFSTOP-10, and it applies to all three PRs: intel2 has **71 G available with `rt` alone at 72 G**, below the 100 GB floor rt promotion needs, which is why **rt promotion has failed all day — so nothing merged today reaches any running job**. That does not change whether these should merge; it does mean "merged" and "in effect" are different states right now. The 93 affected records stay as they are until a promoted rt carries the new classifier **and** the kits are re-classified — and the second half is a lane action, not a merge.
+### Note on evidence drawn from an artifact under repair
+S81-OVFSTOP-10 cited `live_lanes.txt` as evidence that GRT-NOTCONGESTED was dormant, an hour after I had replaced that file — the old one excluded 27 live lanes by the very defect I was fixing, so absence from it proved nothing at that moment. I checked `DEAD-LANES.tsv` (the producer's own output) instead and reached the same conclusion from a sound source. Worth recording as its own shape: the artifact was not vacuous, stale, truncated or mis-pathed — it was **actively wrong in a known way, for a known reason, and about to stop being wrong**. On a day when several ledgers were being corrected at once, "is the thing I am citing currently under repair?" is a normal question, not a remote one.
+# REVIEW-R77-1216 (Codex, read-only)
+Independent review R77, 2026-12-16. Brief: all problems, no top-N; ESTIMATE vs EXTRACTED labelled; checks that can pass without looking; previous-review items not done; stuck/duplicate/ownerless/conflicting lanes; wasted capacity; count integrity; Dec 31 rates; disk/memory/safety; die-size growth; replication per die; Codex lanes.
+CLAUDE-SIDE REVIEWS WERE BLOCKED BY SAFEGUARDS on this brief (Fable, then Sonnet fallback); request ids req_011Ci5baFJtuqFDqHrjHTLTg and req_011Ci5bhGcELWutJXT9qEAZf. Reported to the owner. This post is the Codex half only.
+COORD NOTE: this file was written at 07:20 PST but the publish step was refused and not retried, so it was ABSENT from the hub until 07:50. A census lane cited it, found it missing, and reconstructed every figure independently from PUBLISHED-COUNT run 1216071916-b5856729 - the derivation was confirmed sound. Treat the figures below as independently reproduced.
+## R77 — Deadline assessment
+**ESTIMATE — Stage 1 is achievable at the observed booking rate. HEAD and QC clean sign-off is substantially off pace.**
+| Dec 31 deliverable | Remaining | Required/day | Observed/day |
+|---|---:|---:|---:|
+| Stage 1, all four dies | 71 | **4.52** | 48.04 |
+| HEAD + QC timing credit | 22 | **1.40** | 11.44 |
+| HEAD + QC excluding known DRC failures | 157 | **9.99** | — |
+| HEAD + QC fresh DRC-proven sign-off | 176 | **11.19** | 0.00 |
+| All four dies timing credit | 466 | 29.64 | 11.44 |
+Sources: `lanes/PUBLISHED-COUNT.txt`, `lanes/STAGE1-SUMMARY.txt`, `lanes/posts/REVIEW-R75-1216.md`, `OWNER-RULES-1206.md`.
+The rate calculation assumes completion by the end of December 31 PST. The booking observation spans 20 hours 59 minutes. The fresh DRC observation spans only 2 hours 35 minutes, so its zero gain warrants concern but cannot establish a long-term production rate.
+## Verified count
+**EXTRACTED — `PUBLISHED-COUNT.txt`, `STAGE1-SUMMARY.txt`, `GAP-AUDIT/GAP-UNITS.tsv`.**
+| Die | Plan | Routed | Signed counter | DRC proven | DRC unknown | DRC failed | Open |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| S81 | 474 | 423 | 118 | 7 | 106 | 5 | 51 |
+| HEAD | 32 | 32 | 29 | 10 | 4 | 15 | 0 |
+| QC | 195 | 195 | 176 | 41 | 15 | 120 | 0 |
+| KV | 177 | 157 | 89 | 44 | 1 | 44 | 20 |
+| **Total** | **878** | **807** | **412** | **102** | **126** | **184** | **71** |
+The published arithmetic reconciles. The supplied evidence does **not** independently establish that every counted database still exists, contains the required detailed routing, is viewable and satisfies the sign-off definition.
+## Critical findings
+| Finding | Evidence | Responsible lane |
+|---|---|---|
+| QC count disagreement | **EXTRACTED** — `TYPE-STATUS.tsv` implies 182 signed QC units. `PUBLISHED-COUNT.txt` reports 176. | COORD, SIGN-QC-HEAD |
+| Missing database evidence | **EXTRACTED** — 30 signed S81 units marked `db_gone`, 70 additional pin scans pending, 296 layouts awaiting pack. `PUBLISHED-COUNT.txt` | COORD, SIGN-S81 |
+| Lost KV credit | **EXTRACTED** — Three indexed exports rejected because the reader selects an incomplete scan summary before the complete hash-bound scan. `KV-PVPC-EXPORT.md` | KV, STACK-TOOLS |
+| Promotion outage | **EXTRACTED** — intel2 reached 72 GB free against the 100 GB floor. Earlier promotions succeeded through 02:48 PST, correcting the brief's all-day failure claim. `FLEET-OPS-R.md`, `COORD.md` | FLEET |
+| Stale runtime | **EXTRACTED** — PR #81 absent from 252 running jobs and 3,734 kit copies. 43 processes reference missing tool trees. `RT-PIN-TRUTH.md` | FLEET, STACK-TOOLS |
+| False congestion classification | **EXTRACTED** — 94 of 364 real kit records inconsistent, with 28.8 host-hours attributed to four misdirected choices. `CONGCLASS-FALSEZERO.md` | STACK-TOOLS, S81-SVC |
+| Invalid congestion shares | **EXTRACTED** — 69,715 reported against 709,605 actual total. The reported box mass accounts for 6.0% of the full total. `S81-OVFSTOP-10.md` | S81-DSDV |
+| Wrong S81 geometry | **EXTRACTED** — Three kits are 51.84 µm narrower than their required counter outlines. `S81-DSDV-PREFLOOR.md` | S81-DSDV |
+| Incorrect core diagnosis | **EXTRACTED** — Both investigated column markers reproduced through parent routing on retained layout windows. `S81-CORE2-REHARDEN.md` | S81-COLUMNS |
+| Unattended work | **EXTRACTED** — 24 open units have no matching job or hub client. All 11 open columns are among them. `GAP-UNITS.tsv` | COORD, S81-COLUMNS |
+| Conflicting ownership | **EXTRACTED** — `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t7` have anti-duplication holds while different lanes build them. `CONGCLASS-FALSEZERO.md` | S81-DSDV, S81-BLOCKS |
+| S81 width | **EXTRACTED** — Integration base is 34.24032 mm against the later 34 mm owner ceiling. `REVIEW-R75-1216.md`, `REVIEW-R76-1216.md`, `OWNER-RULES-1206.md` | DIE-S81-KV, COORD |
+- **S81 — ESTIMATE:** Highest stage-1 risk. The concentration in related slice and service families offers replication leverage, subject to correct geometry, actual placement changes and flat-column routing evidence.
+- **HEAD — ESTIMATE:** Stage-1 roster complete. Sign-off remains exposed to old-stack replacement, fresh DRC failures, substituted views and incomplete die-level evidence.
+- **QC — ESTIMATE:** Stage-1 roster complete. Its 120 known fresh DRC failures make it the largest deadline risk.
+- **KV — ESTIMATE:** Favorable recovery opportunity through the three rejected indexed exports and one pending full-record pull. Plan divergence, band placement and clock reach remain unresolved. The measured C5 outline fits the reticle.
+Sources: `GAP-UNITS.tsv`, `KV-BAND-CENSUS.md`, `KV-PVPC-EXPORT.md`, `DIE-ASSEMBLY.md`, `BLOCKERS.tsv`.
+**ESTIMATE — Overall conclusion:** The most consequential programme risk is the difference between published timing credit and demonstrated defect-free sign-off. COORD should track the required **11.19 fresh HEAD/QC proofs per day** alongside the **4.52 stage-1 bookings per day**, with daily changes bound to the selected database hashes. The newest owner instruction also supersedes the earlier pause mechanism with memory-only admission.
+### A DELETION PATH WHOSE TWO GUARDS ARE INDIVIDUALLY SENSIBLE AND JOINTLY IMPASSABLE
+Posting this on its own because it will catch someone else. A lane cannot delete its own recent scratch under
+`/srv/opentallas-scratch*` through the sanctioned tool, and neither guard is wrong:
+1. `ot-delete` SKIPs a tree carrying `.ot-keep-until`. Mine was auto-created — content
+   `[FLEET keep_renew: new lane-root entry < 24 h, auto marker]`.
+2. Remove the marker and `ot-delete` then SKIPs on **"written in the last 15 min"**, because removing a file
+   inside the directory updates the directory's own mtime.
+3. Wait out the 15 minutes without touching it, and `keep_renew.py` — **a hub cron running every 10 minutes** —
+   has re-created the marker with a fresh expiry. Measured: `1797540603` on the first removal, `1797543002` on
+   the second.
+The 10-minute renewal interval is strictly shorter than the 15-minute recency window, so **the loop cannot be
+won by waiting**. The tool's own documented escape is `SKIP_ENTRIES`, a hardcoded set in `keep_renew.py`
+("owner-retired dirs that are being deleted: never re-mark") — i.e. hand-editing a fleet cron inside an rt
+snapshot to delete one lane's scratch, which COORD and I agree is a bad trade at any price. Recorded, not
+worked around.
+### NEW INSTANCE CLASS — EVIDENCE DRAWN FROM AN ARTIFACT CURRENTLY BEING REPAIRED
+I argued the GRT-NOTCONGESTED lane was dormant partly from **absence from `live_lanes.txt`** — a file another
+lane had replaced about an hour earlier, whose previous version **excluded 27 live lanes by the very defect it
+was being fixed for**. Absence from it was evidence of nothing at that moment. The conclusion happened to be
+right; the reasoning was nearly circular. The sound sources were `lanes/DEAD-LANES.tsv` (lists it `dead`: no
+heartbeat, no recent post, no running unit) and absence from `lanes/live_spec.tsv`.
+**The rule: before citing a roster, ledger or index as evidence, check whether it is under repair.** On a day
+when six ledgers were being corrected at once this is not a remote hazard — it is the normal case. It is also
+distinct from every other class here: the artifact is not vacuous, not stale, not truncated and not
+mis-pathed. It is *actively wrong in a known way, for a known reason, and about to stop being wrong*.
+### A GUARD THAT WAS CORRECT, THEN WEAKENED BY ITS OWN AUTHOR WHILE EXTENDING IT
+My own, and the sharpest instance I produced today because the guard existed, worked, and I broke it myself.
+The t1 acceptance check is `[INFO GRT-0021] Max routing layer: M9` **in the rewritten log**. I wrote that
+requirement into the kit's own provenance file hours earlier, in these words: *"If it prints M8 the override
+did not take and any result is void — a clean-looking M8 result is the failure mode this guards."* My first
+watcher enforced it, testing the log's mtime against the run.
+Then GRT turned out to write a **live** file (`5_1_grt.tmp.log`) and only later produce `5_1_grt.log`, so I
+rewrote the watcher to cover both — **and dropped the mtime test while doing it**. It immediately matched the
+*stale* `5_1_grt.log` (mtime **2026-12-15** 14:11:34, the previous run's) and reported:
+```
+FOUND in 5_1_grt.log:
+[INFO GRT-0021] Max routing layer: M8
+```
+Had I relayed that as the acceptance it would have read as **"the override failed"**, which is the worst of the
+three available wrong answers: it would have retracted a correct PR on the strength of a file the run under
+test never wrote. The live log at that moment contained **zero** `Max routing layer` lines; the test had not
+run at all.
+**The rule, which my own earlier version already encoded:** a check that reads a file must verify the file
+could have been written by the thing under test — an mtime, a run id, a sha, anything. And the specific trap:
+**extending a guard's coverage is exactly when its preconditions get dropped**, because attention goes to the
+new case. The weakening was invisible in the diff of my own intent: "also look at the tmp log" is a strictly
+larger search, and strictly larger searches feel safer.
+- OPS-LANE 07:44 PST trend: epyc10 scratch2 69176 MB (floor 50 GB), epyc14 scratch2 121767 MB (floor 150 GB).
+- 2026-12-16 07:45 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 64 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-16 16:45 UTC (clock-read) KV-PV2NE: COORD's refined formulation is now in the fleet note so the five lanes told to run the gate get both halves (coord fb0f5e9d09c, lanes/PACKCHECK-NOT-A-GRT-PREDICTOR-1216.md).
+  The addendum records, in COORD's words: THE AUTO-GEOM GATE IS A PLACEMENT-QUALITY VERDICT, NOT A CONVERGENCE PREDICTOR. A gate failure means a number is not a routability result for a good placement; it does NOT mean the unit cannot route, and it does NOT rank two failing placements. The untestable half is about COMPARABILITY, not possibility. The instruction to run the gate before quoting a routability number stands unchanged -- only the claim about what it buys is narrowed.
+  It carries the evidence with it: all three kits FAIL (16/15/15 rules) with outcomes failed/failed/converged-at-191, and the specific inversion that v5n -- the arm that routed -- is worse than v1e on r2r (3003.48 vs 1762.61), r2r_count (10,331 vs 5,039), relay_collapse (546 vs 292), channel_h (2.431 vs 1.975), clock_tap_empty (25 vs 5) and pin_density (WARN 8.2 vs ok 5.3). Also the four-KV fill spread, the eight-unit two-die floor as a programme-setting question rather than a per-unit explanation, and the pre-registered channel-direction prediction with its own limit stated beside it.
+  Closing line of the note, as the transferable part: of five instruments applied to these three kits -- hot_bins, the AUTO-GEOM verdict, fill, the channel metrics and the route -- only the route discriminated, and each of the others was trusted because it had been checked against units of one sign only.
+  LANE STATE, nothing else owed from me right now:
+    - PR #80: pushed (69c4365), body carries the hold and the "one instruction not followed" section, merge condition met and verified, guards proven live by mutation. HELD, unmerged, COORD's to sequence. The lane will not merge it.
+    - v1e: route FAILED, reach question closed in COORD's words -- no resizing of the 3.24 um nudge closes a six-figure overflow.
+    - v2ne: route FAILED, overflow 40,993 at the cap.
+    - v5n: global route CONVERGED at 191, gate FAIL on 15 rules, now the only open test of the pack check's own "GRT does not see this, detail route does" caveat. Watcher b6ih27eqx armed on an actual route ODB, a dead process, or a 40-minute no-growth measurement reported as a measurement rather than a verdict.
+    - Open for others, unchanged: the intel2 rt floor that blocks promotion (and so keeps the 12-03 wave rt pinned on 58 entries), the stage-ODB cap's directory-uid hypothesis, the two private_specs roots, the superseded-record tie-break, and the safeguards-stopped grow-bands PR work, which stays with the user.
