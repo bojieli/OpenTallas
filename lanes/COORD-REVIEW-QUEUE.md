@@ -171093,3 +171093,5 @@ epyc7 MERGED-DRC-2/mdrc/out/drc/s81__ot_s81sl_leaf__t74__arm2_7c81bb5b (no verdi
     The review raised a pre-existing gap: the rstnode repair ran after the TAP-NAME CHECK. Taps are now re-checked after the repair, and the tool refuses if any tap moved. P7r was unaffected: the tap_rebind check ran on its final bytes.
   Live: v5n gen_lint 56 min / v2ne 94 min in old key_resolve, left running. P7r strict bind is running under KV-PV-REBUILD.
 - 2026-12-16 01:41 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 133 GB, load 117.64 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-16 01:41 PST FLEET hourly rt/current promotion: c7f702d5e481 -> 81b13b632dff (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- 2026-12-16 01:41 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 56 GB of 1007, scratch2 free 57 GB, load 370.16 (hw threads 112), job threads ?/?. Redirect the next launches.
