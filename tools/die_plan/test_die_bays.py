@@ -482,3 +482,53 @@ def test_an_existing_list_still_fails_a_count_mismatch(tmp_path):
     good = B.spot_count_gate(["die_clock"] * 199, str(lst))
     assert B.spots_status(good) == "MATCH" and B.decide(5, 10, 5, good, 0) == ("PASS", "")
     assert B.spots_status(B.spot_count_gate(["die_clock"] * 3, expected=4)) == "MISMATCH"       # --expect counts as a list
+
+
+PINS = r"""
+# BAY-PIN 12-15: one interior pin (M7, 32 x 768 nm) and one edge pin, as io.tcl places them
+proc bt_in {m} { return bp_in }
+proc bt_edge {m} { return bp_edge }
+proc bp_in {m} { return bx_in }
+proc bp_edge {m} { return bx_edge }
+proc bx_in {m} { return [dict get [list xMin $::pin_x0 yMin $::pin_y0 xMax [expr {$::pin_x0 + 32}] yMax [expr {$::pin_y0 + 768}]] $m] }
+proc bx_edge {m} { return [dict get {xMin 50000 yMin 215808 xMax 50032 yMax 216000} $m] }
+"""
+
+
+def _run_pins(d, pin, clear=None):
+    d.mkdir()
+    (d / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(d)
+    mock = MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "")
+    if pin:
+        mock = mock.replace("getInsts { return $::mock_insts }", "getInsts { return $::mock_insts } getBTerms { return {bt_in bt_edge} }")
+        mock = PINS + "set ::pin_x0 %d\nset ::pin_y0 %d\n" % pin + mock
+    (d / "mock.tcl").write_text(mock)
+    chain = d / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{d}/"))
+    env = dict(os.environ, RESULTS_DIR=str(d), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
+    env.pop("DIE_BAYS_EXTRA", None)
+    env.pop("DIE_BAYS_PIN_CLEAR_UM", None)
+    if clear is not None:
+        env["DIE_BAYS_PIN_CLEAR_UM"] = clear
+    r = subprocess.run([shutil.which("tclsh"), str(d / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    return B.read_tsv(d / "die_bays.tsv"), r.stdout
+
+
+@pytest.mark.parametrize("clear", [None, "0"])
+def test_bays_keep_clear_of_an_interior_block_pin(tmp_path, clear):
+    """known bad (kv3_pc_v1__cl23f6a148 12-14): a bay's M1-M9 obstruction on the interior die-tap pin clk_t159 -> GRT-0183"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    free, _ = _run_pins(tmp_path / "free", None)
+    b = free[len(free) // 2]                                   # a lattice bay of the pin-free run: put the pin in its middle
+    pin = (int((b[0] + b[2]) // 2), int(b[1]))
+    bays, out = _run_pins(tmp_path / "pin", pin, clear)
+    near = [x for x in bays if x[0] - 1000 < pin[0] + 32 and pin[0] < x[2] + 1000 and x[1] - 1000 < pin[1] + 768 and pin[1] < x[3] + 1000]
+    if clear == "0":                                           # old flow: the bay stays on the pin (the test bites)
+        assert near and "interior_pin_shapes=0" in out
+    else:
+        assert not near, near
+        assert "interior_pin_shapes=1 clear_um=1.0" in out     # the edge pin is not an obstacle
+        assert len(bays) == len(free)                           # the bay moved, it was not lost

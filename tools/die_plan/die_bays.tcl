@@ -59,6 +59,32 @@ foreach net [$blk getNets] {
     }
   }
 }
+# BAY-PIN 12-15 (KV-PC-STUCK, kv3_pc_v1__cl23f6a148: GRT-0183 "boxed in" on clk_t159, gcell capacity 0 / usage 300): an
+# interior block pin (io.tcl "interior: die spine tap", M7) is an obstacle.  A bay's M1..top obstruction sat right on it and
+# left its gcell no track to leave by.  Every pin shape that does not touch the die edge keeps DIE_BAYS_PIN_CLEAR_UM (default
+# 1.0 um) of free space to every bay; edge pins are unchanged (the bays live in the core).  DIE_BAYS_PIN_CLEAR_UM=0 = old flow.
+set ot_pclr 1.0
+if {[info exists ::env(DIE_BAYS_PIN_CLEAR_UM)] && [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)] ne ""} {
+  set ot_pclr [string trim $::env(DIE_BAYS_PIN_CLEAR_UM)]
+  if {![string is double -strict $ot_pclr] || $ot_pclr < 0} { error "OT_DIE_BAYS: DIE_BAYS_PIN_CLEAR_UM '$ot_pclr' is not a number >= 0" }
+}
+set ot_npin 0
+if {$ot_pclr > 0} {
+  set ot_pc [ot_um $ot_pclr]
+  set ot_da [$blk getDieArea]
+  set ot_dx0 [$ot_da xMin]; set ot_dy0 [$ot_da yMin]; set ot_dx1 [$ot_da xMax]; set ot_dy1 [$ot_da yMax]
+  foreach bt [$blk getBTerms] {
+    foreach bp [$bt getBPins] {
+      foreach bx [$bp getBoxes] {
+        set a [$bx xMin]; set b [$bx yMin]; set c [$bx xMax]; set d [$bx yMax]
+        if {$a <= $ot_dx0 || $b <= $ot_dy0 || $c >= $ot_dx1 || $d >= $ot_dy1} continue
+        ot_add [expr {$a - $ot_pc}] [expr {$b - $ot_pc}] [expr {$c + $ot_pc}] [expr {$d + $ot_pc}]
+        incr ot_npin
+      }
+    }
+  }
+}
+puts "OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=$ot_npin clear_um=$ot_pclr"
 # the kit's clock landing bands / windows (landing_placement.tcl, placed at global place, after this hook) and its fixed
 # placement seats are obstacles too: a bay inside a ring band stops placement ("OT_CLAND band ... overlaps hard placement
 # blockage", S81 leaves t54__cl501e5681 / t74), and a bay on a landing window or seat takes its sites
