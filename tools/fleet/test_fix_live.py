@@ -13,6 +13,7 @@ a spelling.  The cases that matter:
 import importlib.machinery
 import importlib.util
 import json
+import os
 import pathlib
 import subprocess
 
@@ -97,7 +98,7 @@ def test_a_run_pinned_after_the_fix_is_live_and_one_pinned_before_is_not(tmp_pat
     lines = {l.split()[1 if l.split()[0] != "LIVE" else 1]: l.split()[0] for l in out.out.splitlines() if l.split()}
     assert [l.split()[0] for l in out.out.splitlines() if "otrun-h1-1" in l] == ["LIVE"]
     assert [l.split()[0] for l in out.out.splitlines() if "otrun-h1-2" in l] == ["NOT-LIVE"]
-    assert "examined 2 run(s) of 2 record file(s)" in out.err
+    assert "examined 2 run record(s) of 2 found" in out.err
     assert lines  # the rows carry the run name
 
 
@@ -232,6 +233,106 @@ def test_alive_is_undecidable_without_a_pid_and_never_reported_alive(tmp_path):
     import os as _os
     assert m.alive({"pid": _os.getpid(), "pid_start": m.pid_start(_os.getpid())}) is True
     assert m.alive({"pid": _os.getpid(), "pid_start": -1}) is False      # a reused pid is not the original run
+
+
+def specs(tmp_path, *entries):
+    """write private specs; each entry is (lane/dir, tools_rt, die, item). -> the spec root"""
+    root = tmp_path / "private_specs"
+    for rel, pin, die, item in entries:
+        d = root / rel
+        d.mkdir(parents=True, exist_ok=True)
+        body = {"die": die, "item": item, "plan": "p.json", "src": "/srv/tree"}
+        if pin:
+            body["tools_rt"] = pin
+            body["tools_sha"] = os.path.basename(str(pin).rstrip("/")) + "0" * 28
+        (d / "spec.json").write_text(json.dumps(body, indent=1))
+    return root
+
+
+def test_a_spec_pinned_before_the_fix_is_not_live_and_one_after_is(tmp_path, repo, capsys):
+    """THE gap --specs closes: a spec freezes its own tools_rt at creation, and no run record answers for it.
+    On 12-16, 592 specs carried a 13-day-old snapshot whose schema rejected a key two later gates required."""
+    m = load()
+    p, sha = repo
+    rt = tmp_path / "rt"
+    for n in ("base", "after"):
+        (rt / sha[n][:12] / "tools").mkdir(parents=True)
+    root = specs(tmp_path,
+                 ("KV-PV-REBUILD/kv3_pv_v3_1216054746", str(rt / sha["base"][:12]), "qwen_kvsys", "kv3_pv_v3"),
+                 ("KV-PV-REBUILD/kv3_pv_v3_1216060154", str(rt / sha["after"][:12]), "qwen_kvsys", "kv3_pv_v3"))
+    rc = run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root))
+    o = capsys.readouterr()
+    assert rc == 1, o.err
+    assert [l.split()[0] for l in o.out.splitlines() if "1216054746" in l] == ["NOT-LIVE"]
+    assert [l.split()[0] for l in o.out.splitlines() if "1216060154" in l] == ["LIVE"]
+    assert "qwen_kvsys/kv3_pv_v3" in o.out                 # the row names the item, so it is actionable
+    assert "examined 2 private spec(s) of 2 found" in o.err
+
+
+def test_a_spec_with_no_tools_rt_is_UNKNOWN_not_live(tmp_path, repo, capsys):
+    """absent tools_rt means the tree runs its own tools: no rt snapshot answers for it, so it is never LIVE."""
+    m = load()
+    p, sha = repo
+    root = specs(tmp_path, ("L/a_1", "", "s81", "gunit__t1"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root)) == 0
+    o = capsys.readouterr().out
+    assert "UNKNOWN" in o and "runs its own tools" in o and "LIVE " not in o
+
+
+def test_a_spec_pinned_to_a_pruned_snapshot_is_GONE(tmp_path, repo, capsys):
+    m = load()
+    p, sha = repo
+    root = specs(tmp_path, ("L/a_2", f"/srv/opentallas-scratch2/claude/rt/{sha['after'][:12]}", "s81", "x__t1"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root)) == 1
+    o = capsys.readouterr().out
+    assert "GONE" in o and "materialize it, or repoint the pin" in o and "LIVE " not in o
+
+
+def test_no_specs_and_no_spec_dir_are_both_errors_not_passes(tmp_path, repo, capsys):
+    m = load()
+    p, sha = repo
+    empty = tmp_path / "private_specs_empty"
+    empty.mkdir()
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(empty)) == 2
+    assert "nothing to check is not a pass" in capsys.readouterr().err
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(tmp_path / "nope")) == 2
+    assert "no spec directory exists" in capsys.readouterr().err
+
+
+def test_specs_report_their_own_size_and_count_unreadable(tmp_path, repo, capsys):
+    m = load()
+    p, sha = repo
+    rt = tmp_path / "rt"
+    (rt / sha["after"][:12] / "tools").mkdir(parents=True)
+    root = specs(tmp_path, ("L/a_3", str(rt / sha["after"][:12]), "qwen_kvsys", "kv3_hg"))
+    (root / "L" / "broken").mkdir(parents=True)
+    (root / "L" / "broken" / "spec.json").write_text("{not json")
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root), "--json") == 0
+    o = capsys.readouterr()
+    row = json.loads(o.out.strip())
+    assert row["bytes"] == (root / "L" / "a_3" / "spec.json").stat().st_size > 0
+    assert row["verdict"] == "LIVE" and row["state"] == "spec"
+    assert "1 unreadable" in o.err
+
+
+def test_running_only_is_refused_for_specs(tmp_path, repo, capsys):
+    """a spec has no client process; silently ignoring the flag would answer a different question than asked."""
+    m = load()
+    p, sha = repo
+    root = specs(tmp_path, ("L/a_4", "", "s81", "y__t1"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root), "--running-only") == 2
+    assert "means nothing for a spec" in capsys.readouterr().err
+
+
+def test_spec_selection_matching_nothing_is_an_error(tmp_path, repo, capsys):
+    m = load()
+    p, sha = repo
+    rt = tmp_path / "rt"
+    (rt / sha["after"][:12] / "tools").mkdir(parents=True)
+    root = specs(tmp_path, ("L/a_5", str(rt / sha["after"][:12]), "qwen_kvsys", "kv3_hg"))
+    assert run(m, "--fix", sha["fix"], "--repo", str(p), "--specs", "--spec-dirs", str(root),
+               "--run", "no-such-item") == 2
+    assert "none matched the selection" in capsys.readouterr().err
 
 
 def test_bad_repo_or_bad_fix_is_a_usage_error(tmp_path, repo, capsys):

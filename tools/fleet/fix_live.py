@@ -43,6 +43,15 @@ import sys
 
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 RECORD_DIR = os.path.expanduser(os.environ.get("OT_STATUS_DIR", "~/.local/state/ot-status"))
+# RT-PIN-TRUTH 12-16: a private spec freezes its OWN tools_rt at creation, from the item's src-tree gen pin, the
+# scheduler's rt, or an explicit --rt (private_rt_fields: "--rt ... instead of the scheduler's rt or the item's
+# src-tree gen pin").  A run record cannot answer for a spec, and on 12-16 that gap cost a day: 592 specs carried a
+# 13-day-old snapshot whose schema rejected a key two later gates required, and two readers reasoned about where the
+# pin came from FROM THE CODE and both got it wrong.  Reading the artifact is what settled it, so --specs reads it.
+SPEC_DIRS = [p for p in os.environ.get(
+    "OT_SPEC_DIRS",
+    os.path.expanduser("~/coord/autopilot/private_specs")
+    + ":/srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs").split(":") if p]
 REPO = os.environ.get("MQ_REPO", "/srv/opentallas-scratch2/claude/mq1/repo")
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlPath=none"]
 
@@ -130,6 +139,39 @@ def read_records(directory, run=None):
     return recs, len(files), unreadable
 
 
+def read_specs(dirs, sel=None):
+    """Private specs as records: the spec's own frozen tools_rt is the pin.  -> (records, n_files, n_unreadable).
+    A spec with no tools_rt runs the tree's own tools and is reported UNKNOWN, never LIVE."""
+    out, nfiles, bad = [], 0, 0
+    missing = []
+    for d in dirs:
+        if not os.path.isdir(d):
+            missing.append(d)
+            continue
+        for root, _, names in os.walk(d):
+            if "spec.json" not in names:
+                continue
+            p = os.path.join(root, "spec.json")
+            nfiles += 1
+            try:
+                raw = open(p, "rb").read()
+                s = json.loads(raw)
+                if not isinstance(s, dict):
+                    raise ValueError
+            except (OSError, ValueError):
+                bad += 1
+                continue
+            rel = os.path.relpath(root, d)
+            rec = dict(name=rel, host="", state="spec", pid=None, rt_pinned=str(s.get("tools_rt") or ""),
+                       cmd=f"{s.get('die') or '?'}/{s.get('item') or '?'}", _file=p, _bytes=len(raw), _alive=None)
+            if sel and sel not in rel and sel not in rec["cmd"] and sel not in p:
+                continue
+            out.append(rec)
+    if missing and nfiles == 0:
+        raise InputError(f"no spec directory exists ({', '.join(missing)}): nothing to check is not a pass")
+    return out, nfiles, bad
+
+
 def judge(rec, fix, repo, host="", exists=None):
     """-> one row: verdict, the main commit this run executes, and the size of the record it came from."""
     pin = rec.get("rt_pinned") or ""
@@ -140,11 +182,19 @@ def judge(rec, fix, repo, host="", exists=None):
                alive=live, rt_pinned=pin, rt_commit=sha, bytes=rec.get("_bytes", 0),
                cmd=(rec.get("cmd") or "")[:120])
     if not sha:
-        row.update(verdict="UNKNOWN", why="no rt pin recorded for this run" if not pin else f"pin {pin!r} is not an rt/<sha> path")
+        if pin:
+            row.update(verdict="UNKNOWN", why=f"pin {pin!r} is not an rt/<sha> path")
+        elif rec.get("state") == "spec":
+            row.update(verdict="UNKNOWN", why="spec records no tools_rt: the tree runs its own tools, so no rt snapshot answers for it")
+        else:
+            row.update(verdict="UNKNOWN", why="no rt pin recorded for this run")
         return row
     if exists is False:
+        what = "spec" if rec.get("state") == "spec" else "run"
         row.update(verdict="GONE", why=f"pinned tree {pin} no longer exists on {row['host'] or 'this host'}: "
-                                       "the run executes a deleted tool tree, and no promotion can reach it")
+                                       f"the {what} names a deleted tool tree, and no promotion can reach it"
+                                       + (" (ot-tools-sync materialize it, or repoint the pin)" if what == "spec"
+                                          else ", so it needs a relaunch"))
         return row
     try:
         live = is_ancestor(repo, fix, sha)
@@ -154,6 +204,45 @@ def judge(rec, fix, repo, host="", exists=None):
     row.update(verdict="LIVE" if live else "NOT-LIVE",
                why=f"{fix[:12]} is{'' if live else ' not'} an ancestor of main {sha}")
     return row
+
+
+SPEC_SCRIPT = (
+    "import json,os,sys\n"
+    "dirs=[p for p in os.environ.get('OT_SPEC_DIRS','').split(':') if p]\n"
+    "out=[];n=0;bad=0;missing=[]\n"
+    "for d in dirs:\n"
+    "    if not os.path.isdir(d): missing.append(d); continue\n"
+    "    for root,_,names in os.walk(d):\n"
+    "        if 'spec.json' not in names: continue\n"
+    "        p=os.path.join(root,'spec.json');n+=1\n"
+    "        try:\n"
+    "            b=open(p,'rb').read();s=json.loads(b)\n"
+    "            if not isinstance(s,dict): raise ValueError\n"
+    "        except Exception: bad+=1;continue\n"
+    "        pin=str(s.get('tools_rt') or '')\n"
+    "        out.append({'name':os.path.relpath(root,d),'host':'','state':'spec','pid':None,'rt_pinned':pin,\n"
+    "                    'cmd':str(s.get('die') or '?')+'/'+str(s.get('item') or '?'),'_file':p,'_bytes':len(b),\n"
+    "                    '_alive':None,'_exists':os.path.isdir(pin) if pin else None})\n"
+    "print(json.dumps({'records':out,'files':n,'unreadable':bad,'missing':missing}))\n")
+
+
+def remote_specs(host, sel=None, spec_dirs=None):
+    """read a host's private specs over ssh.  -> (records, n_files, n_unreadable, 0)"""
+    dirs = ":".join(spec_dirs or SPEC_DIRS)
+    r = subprocess.run([*SSH, host, f"OT_SPEC_DIRS={shlex.quote(dirs)} python3 -I -c {shlex.quote(SPEC_SCRIPT)}"],
+                       capture_output=True, text=True)
+    if r.returncode or not r.stdout.strip():
+        raise InputError(f"{host}: reading private specs failed (rc {r.returncode}): {r.stderr.strip()[:200]}")
+    try:
+        d = json.loads(r.stdout.splitlines()[-1])
+    except ValueError:
+        raise InputError(f"{host}: private specs came back unparseable: {r.stdout[:200]!r}")
+    if d["files"] == 0 and d.get("missing"):
+        raise InputError(f"{host}: no spec directory exists ({', '.join(d['missing'])}): nothing to check is not a pass")
+    recs = d["records"]
+    if sel:
+        recs = [x for x in recs if sel in (x.get("name") or "") or sel in (x.get("cmd") or "")]
+    return recs, d["files"], d["unreadable"], 0
 
 
 def remote_records(host, run=None, running_only=False):
@@ -205,6 +294,11 @@ def main(argv=None):
     ap.add_argument("--fix", required=True, help="the commit that carries the fix (any git-resolvable rev of --repo)")
     ap.add_argument("--repo", default=REPO, help=f"a clone that has main's history (default {REPO})")
     ap.add_argument("--records", default=RECORD_DIR, help="local ot-status record directory")
+    ap.add_argument("--specs", action="store_true",
+                    help="judge PRIVATE SPECS instead of run records: a spec freezes its own tools_rt at creation "
+                         "(from the item's src-tree gen pin, the scheduler's rt, or an explicit --rt), which no run "
+                         "record can answer for")
+    ap.add_argument("--spec-dirs", default="", help=f"colon-separated spec roots (default {':'.join(SPEC_DIRS)})")
     ap.add_argument("--hosts", default="", help="comma-separated hosts to read over ssh instead of the local records")
     ap.add_argument("--run", default="", help="only runs whose name or command contains this")
     ap.add_argument("--running-only", action="store_true",
@@ -218,31 +312,42 @@ def main(argv=None):
             raise InputError(f"--repo {a.repo} is not a directory")
         fix = git(a.repo, "rev-parse", "--verify", f"{a.fix}^{{commit}}", check=True).stdout.strip()
 
+        if a.running_only and a.specs:
+            raise InputError("--running-only is about a run's client process; it means nothing for a spec")
+        spec_dirs = [p for p in a.spec_dirs.split(":") if p] or SPEC_DIRS
+        what = "private spec" if a.specs else "run record"
+
         rows, files, unreadable, stale, scanned = [], 0, 0, 0, []
         if a.hosts:
             for h in [x.strip() for x in a.hosts.split(",") if x.strip()]:
-                recs, n, bad, st = remote_records(h, a.run or None, a.running_only)
+                if a.specs:
+                    recs, n, bad, st = remote_specs(h, a.run or None, spec_dirs)
+                else:
+                    recs, n, bad, st = remote_records(h, a.run or None, a.running_only)
                 files += n
                 unreadable += bad
                 stale += st
                 scanned.append(f"{h}:{n}")
                 rows += [judge(r, fix, a.repo, host=h, exists=r.get("_exists")) for r in recs]
         else:
-            recs, files, unreadable = read_records(a.records, a.run or None)
-            for r in recs:
-                r["_alive"] = alive(r)
-            stale = sum(1 for r in recs if r.get("state") == "running" and r["_alive"] is not True)
-            if a.running_only:
-                recs = [r for r in recs if r.get("state") == "running" and r["_alive"] is True]
+            if a.specs:
+                recs, files, unreadable = read_specs(spec_dirs, a.run or None)
+            else:
+                recs, files, unreadable = read_records(a.records, a.run or None)
+                for r in recs:
+                    r["_alive"] = alive(r)
+                stale = sum(1 for r in recs if r.get("state") == "running" and r["_alive"] is not True)
+                if a.running_only:
+                    recs = [r for r in recs if r.get("state") == "running" and r["_alive"] is True]
             scanned.append(f"local:{files}")
             for r in recs:
                 pin = r.get("rt_pinned") or ""
                 rows.append(judge(r, fix, a.repo, exists=os.path.isdir(pin) if pin else None))
 
         if files == 0:
-            raise InputError(f"no run records found ({', '.join(scanned)}): nothing to check is not a pass")
+            raise InputError(f"no {what}s found ({', '.join(scanned)}): nothing to check is not a pass")
         if not rows:
-            raise InputError(f"{files} record file(s) read, none matched the selection: nothing to check is not a pass")
+            raise InputError(f"{files} {what}(s) read, none matched the selection: nothing to check is not a pass")
     except InputError as e:
         print(f"fix_live: {e}", file=sys.stderr)
         return 2
@@ -255,10 +360,12 @@ def main(argv=None):
             print(json.dumps(r, sort_keys=True))
         else:
             print(f"{r['verdict']:<9} {r['host'] or '-':<18} {r['run']:<34} main={r['rt_commit'] or '-':<13} "
-                  f"state={r['state'] or '-':<8} record={r['bytes']}B  {r['why']}")
+                  f"state={r['state'] or '-':<12} {'spec' if a.specs else 'record'}={r['bytes']}B  "
+                  + (f"{r['cmd']}  " if a.specs else "") + r["why"])
     print(f"fix {fix[:12]}: " + ", ".join(f"{v}={counts[v]}" for v in sorted(counts))
-          + f"  (examined {len(rows)} run(s) of {files} record file(s) [{' '.join(scanned)}]; "
-            f"{unreadable} unreadable; {stale} record(s) say running with no live client)", file=sys.stderr)
+          + f"  (examined {len(rows)} {what}(s) of {files} found [{' '.join(scanned)}]; {unreadable} unreadable"
+          + ("" if a.specs else f"; {stale} record(s) say running with no live client)") + (")" if a.specs else ""),
+          file=sys.stderr)
     return 1 if counts.get("NOT-LIVE") or counts.get("GONE") else 0
 
 
