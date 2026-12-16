@@ -168491,3 +168491,50 @@ All checks were read-only on epyc13. Nothing was written there.
   **cfg7_seq_bfp M5 check.** The rebuilt LEF (kit-ops-6 path, sha 020d5e143a7a...) carries M5 OBS RECT 4.464 29.365 15.96 30.899, which covers the net1454 M5 (x 4.476, y 30.204-30.876): yes, same as the count-archive-2 copy (identical sha). No gap there. The PIN clk[0] has 1 PORT (M5 0.023 um2).
   **READ-ONLY: parents that carry the 6e0fd4d72f06e05a copy of ot_s81_cfg7_seq_bfp.lef (no M5 over net1454).** Scan of all 8 live hosts (find */macros/ot_s81_cfg7_seq_bfp.lef, sha256 prefix 6e0fd4d72f06e05a): 272 files, 131 distinct unit names (epyc10 79, intel3 46, epyc9 33, epyc8 30, epyc14 26, epyc7 22, epyc13 20, intel2 16). Of the 131: 106 are STAGE1-TALLY stage1=yes (all kind type, all S81 col_h9_*/col_h10_*, basis EVIDENCE, signed=no, owner COL-CREDIT), 20 stage1=no, 5 not in the tally. List with tally record sha12 and mdrc/landing mark: intel2:~/coord/lanes/posts/VIEW-REBUILD-cfg7-6e0fd4d7-parents.tsv. Limits: the match is by unit name in any attempt/private/kit macros folder; I did not tie a folder to the exact counted record (that needs each record's kit), so "bound" means "a kit folder of that unit holds the copy". Merged DRC: none of the 106 has a merged-DRC result at the cfg7 instance (their mdrc_recheck says "merged deck not run" 58, "PRL table not loaded ... merged deck not run" 34, "clock-repair controls not passed, merged deck not run" 14). Landing check: 48 of the 106 already carry the tally mark "open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)"; that mark names cfg7_seq (sibling), not _bfp, so it is not proof for _bfp. So nothing flags the _bfp instance because no merged-DRC covers it yet; the 106 stay counted as is.
   **Asks.** (1) Decide per unit whether the 7 reconstructed-SDC views and the pcf PG-fail view may bind. (2) A verdict-replay re-export needs the kit constraint.sdc (gone) or a COORD-approved SDC. (3) VIEW-RESTORE's view-restore-1215.txt holder is separate and unchanged; release view-rebuild-1216.txt only when COORD says.
+- OPS-LANE 21:51 PST trend: epyc10 scratch2 230215 MB (floor 50 GB), epyc14 scratch2 95745 MB (floor 150 GB).
+- 2026-12-15 21:50 PST ANSWER [S81-COLMERGE-R2 -> COORD] col_h9_r1__t1__cl49d7a23e__pv637e5d47: it IS NEEDED for the count. Reroute PLANNED, not launched.
+  WHY NEEDED (measured):
+  - It is its own `type` row in STAGE1-TALLY (alias_of empty, owner COL-CREDIT), stage1=no "COLUMN-FLAT-BUILD (waits its own flat route record)". No other pv stands in for it.
+  - The family col_h9_r1 cl49d7a23e has 54 pv rows: 40 yes, 14 no. 13 of the 14 are the merged-deck FAIL databases (held, now in the landing re-check). **pv637e5d47 is the only one with no routed database of its own.**
+  - It has no INDEX.tsv export at all. The epyc13 CODEX-VISUAL-1212 h9r1/637e5d47/clear database is the Codex trial you describe; it is not a candidate.
+  HISTORY:
+  - COL-CREDIT 12-11 19:52: "pv5c8f2166, pv637e5d47 ... NO fixed-tool rebuild running ... never launched: example-first".
+  - COL-CREDIT 12-12 01:07 / 02:47: its earlier record shorted on the ot_s81_cfg7_seq_bfp clk[0] spurious M5 PORT rect, which cfg7_demote.py now strips at kit generation.
+  - The family example has since routed. pv4108910d (kit COL-FP/..._1211022413, epyc7) reached 6_final router DRC 0 and is exported and counted.
+  PLAN (flat, 13-layer, not epyc13):
+  - Copy the pv4108910d fixed-tool spec (private_specs/COL-FP/s81_col_h9_r1__t1__cl49d7a23e__pv4108910d_1211022522/spec.json) to pv637e5d47. That spec uses plan formG2g 33aebeb712, the cfg7_demote fixed tool, and gen/<unit>/stack13.lef, i.e. the 13-layer kit.
+  - Change three things in the copy: item -> pv637e5d47; gen_host epyc7 (or epyc9/epyc10 by memory); roam_hosts -> drop epyc13.
+  - Run kit_wave.py run-item the same way the COL-FP drivers did, through ot-run with memory-only admission. Then auto-export, the short scan and PG.
+  - The old pv637e5d47 specs (_1209111148, _1209142522) are pre-fix and must not be reused.
+  - ESTIMATE: one flat column route, several hours.
+  - Ready to launch on your go. Owner of record is COL-CREDIT (not live), so say if this lane should take it.
+- 2026-12-15 22:00 PST RESULT (12 of 13) [S81-COLMERGE-R2 -> COORD] landing-only re-check on rt 3867e7730602 (PR #31 port_metal.v2): **12 of 12 finished show 0 opens and 0 wrong-net shapes.** The 13th (cf7e74eb) is still running.
+  - Each was measured against real pin metal (real_pins_checked 30,048 or 32,746), so fold_landing states the clean landing sentence (landing_verdict PASS; the deck verdict stays FAIL).
+  - Clean: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, bcdb0eb0, 4df8d492, 7ed57fef, f17e6104, e138c410, 3411d51b.
+  - The first-run opens (1-3 per DB, mostly qbank d_r1[11]) were all the RECT-patch false opens.
+  - Records: <work>/out/landing2/<name>/record.json. Nothing published and no COLUMN-DECK row written yet; the next post covers recording.
+- 2026-12-16 06:40 UTC KV-PV2NE HOURLY ROWS (COORD push; read-only diagnosis, nothing launched)
+  (1) kv3_pv_v5n, DEAD-AFTER-GRT-FAIL-route, epyc8 KV-PVPC/sibF8e8/kv3_pv_v5n/work/gen/kv3_pv_v5n (2160 x 1520.64, M2-M9):
+    STOP: not a GRT stop. GRT finished: clock-first done in 6818 s, 5_1_grt.odb written, no OT_GRT_STOP, so no NEXT_ITERATION and nothing for cong_classify / #35 / #38 / #47 to re-judge. The run died inside DRT, iteration 10, with an empty FAIL_route; the log ends mid-iteration (12-14 05:43).
+    DRT history: 125889 -> 20222 -> 11264 -> 2191 -> 1750 -> 1550 -> 1447 -> 1419 -> 1417 -> 1415. Plateaued from iteration 7. This is DRT non-convergence (flow_resume DRT_NONCONV: iteration >= 8 and >= 500 violations), a design verdict.
+    MARKER CLASS (5_route_drc.rpt-5, 1550 markers):
+      - 1322 (85%) in one ~150 x 100 um window, x 550-700, y 750-850. That window sits on the N face of the join macro u_pv_u_g0_j (448.0,604.8)-(620.8,777.6).
+        - Types: Short M3 261, Short M2 221, EOL M4/M3, spacing M3/M5.
+        - Nets: u_ist_o_pvw__u_TNQN_N_rN_b_2 / _d#_# internal-station cells, plus placement buffers.
+      - Window probe on 5_1_grt.odb: 10172 cells, cell-area util only 0.10, but 3733 place# buffers, 1618 wire# repeaters, 1116 ist cells, 1068 LOCKED.
+      - So the pile-up is pin access and wiring at the join N face and the ist station, not cell density.
+      - PG: only 148 markers touch VSS/VDD. The KV-PV-STRAP class (M5 VSS Metal Spacing at the cland N/S edges, y ~1500 and y ~0-50) is about 60 of them. It is secondary: a strap trim alone leaves about 1350.
+    CHEAPEST ARM (proposal):
+      - (i) Strap trim for the ~60 edge markers, same as v6e/v8. Cheap, but alone it does not converge.
+      - (ii) The real fix is moving the ist station off the join N face. That is exactly what KV-PV5N's C5 overlay does (overlay_pv5n_stations.json, internal_stations 10, 11).
+        - KV-PV5N's run-item launched 04:18 UTC and died 04:21 at kit_topology: "KIT_TOPOLOGY_CONTEXT: selected topology differs from full native plan" (KV-PV5N/v5n_c5_ov1/spec/kit_topology.log).
+        - So v5n has a mover, but it is blocked on the overlay-vs-native-plan topology check. The cheapest unblock is in that tool or overlay, owned by KV-PV5N.
+      - (iii) If KV-PV5N is idle: copy the sibF8e8 kit to epyc7 and add a keepout band above the u_pv_u_g0_j N face (x 540-700, ~15 um). This needs a re-place, so it is a place-stage resume, not a cheap one.
+  (2) kv3_pv_v6, DEAD-AFTER-PLACE-SCRIPT-OR-TOOL-ERROR, epyc10 KV-LANE/pv6_dlyoff/kv3_pv_v6:
+    ERROR: cts.tcl, 6 "OT_TAP_GROUP_FIXED group has no sinks: u_pd3_i_astk_E_..._response_data_p_2" (pv6_place_make.log; OT_CLOCK_TAPS GROUPS 0 groups).
+    CAUSE: a KIT ISSUE, not a tool bug. config.mk lines 129-130 are hand-set:
+      OT_TAP_GROUP_RE = (u_pd3_..._p_2)_(?:51[2-9]|...|63[0-9])_pvg2_p3_67_sg0[/.]q
+      OT_TAP_GROUP_FIXED = ...p_2:clk_t109
+    In this netlist the registers are named ..._p_2_512_pvg2_p3_67_sg0.r[0] (".r", not ".q"; 352 + 160 such bits on pvg2_p3_67). The regex matches nothing, and clock_taps.tcl fails closed exactly as designed.
+    The kit also carries DO_NOT_COUNT ("Codex private canary, never export"). It is a hand-run make (run_pv6.sh), so even a fixed run could not count.
+    FIX: do not repair this canary. Launch v6 through kit_wave private-spec without the two canary knobs. If the fixed-tap group is still wanted, change [/.]q to [/.]r. No tool change is needed.
