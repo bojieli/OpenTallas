@@ -232,3 +232,29 @@ asserts this came from the kit's own macro_place.tcl)`, face_band b5e951a14beec3
 COROLLARY FOR EVERY MEASUREMENT TOOL ON THIS FLEET: a default that encodes geometry, a path, a threshold or a plan is a
 silent assumption about the thing being measured.  Print which one was used and where it came from, or the tool cannot
 distinguish a measurement from a coincidence.
+
+**11. `ls $(find ...)` -- a waiter that reports a FALSE TERMINAL STATE when it finds nothing (this lane, 12-16, in a tool
+written minutes after preaching the rule).**
+Written to wait for the t4 null-edit regeneration to reach GRT, exiting on EITHER the output appearing OR the driver
+vanishing -- the two-terminal-state design the CHANLARGE lane had just demonstrated, because a watcher that only greps
+for success is silent through a crash.  The success test was:
+
+    G=$(ssh HOST "ls \$(find DIR -name '5_1_grt.log' -o -name 'congestion*.rpt' | head -1)")
+    if [ -n "$G" ]; then echo "DONE_GRT"; exit 0; fi
+
+WHEN find MATCHES NOTHING the command substitution is empty, so the remote command collapses to a BARE `ls`, which lists
+the remote HOME DIRECTORY and returns non-empty.  `$G` is then a directory listing, `[ -n "$G" ]` is true, and the
+waiter announces DONE_GRT.  It did: it fired ONE MINUTE after being armed, on a run that was in its lint stage, and its
+"evidence" was a listing of unrelated files (`wl1-base.log`, `wpf-gate`, `x`).  Had I not read the output, I would have
+gone looking for a funnel signature in a kit that did not exist yet and reported its absence as a finding.
+WHY IT BELONGS IN THIS NOTE: "nothing found" and "found it" RENDER IDENTICALLY, which is instance 9's rule (a zero must
+carry the size of what was examined) arriving in a control-flow test instead of a measurement -- and instance 10's
+(a measurement of the wrong thing passes every test of whether it measured something), since the listing was a real,
+non-empty, truthful answer to a question nobody asked.
+FIX: never `ls $(find ...)`.  Ask find for the path itself and test that string -- `find DIR \( -name A -o -name B \)
+-print -quit` -- parenthesising the `-o` so the terms bind to the path, and letting an empty result be empty.  Verified
+by running the corrected form against the live directory: no output, rc 1, which is the right answer for "not there
+yet".
+THE UNCOMFORTABLE PART: I wrote this while telling another lane that a watcher must distinguish its terminal states, and
+the bug is that mine could not distinguish ITS OWN SUCCESS from nothing at all.  Knowing the class does not exempt the
+tool you write next.
