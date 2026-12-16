@@ -2659,3 +2659,4 @@ RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN
 - 2026-12-15 19:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current efa44bfba381 != hub 07ece47e1873
 - 2026-12-16 00:37 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc14: rt/current 260259e31427 != hub 3b5f8918d843. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
 - 2026-12-16 00:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc14: rt/current 260259e31427 != hub 3b5f8918d843
+- 2026-12-16 02:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc8: rt/current cdbc1cca968a != hub 06fc4a57dfd5 ; epyc9: rt/current 31513ef79136 != hub 06fc4a57dfd5. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
