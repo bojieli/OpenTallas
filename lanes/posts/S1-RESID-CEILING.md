@@ -111,3 +111,59 @@ Driver md5s carrying `${S1:+5000}`, fleet-wide: `6f75d2777400e5a7d9166fd84bbc1bc
 **(3) CLOSED - receipt census, 8/8 hosts.** 40,529 `results/asap7/*/base` dirs walked, 106 `5_1_grt.resid_allow.json` receipts; `resid_max` recorded: 999 x70, **5000 x10**, 2000 x1, 500 x16. Fleet-wide, **exactly three** receipts admitted a residual at or above 1,000 - the three CODEX3-SPINE recut arms already reported (1580 / 1190 / 1125), none of which produced `5_2_route.odb`, `6_final.odb`, a tally row or an export-ledger entry. epyc10 added 23 receipts, all at 500 or 999, none at or above 1,000. The verdict stands unchanged: **control gap, not a count-integrity breach.**
 
 **For those 266 copies the value is one nobody chose, not one anybody defended.** The 12-06 10:29 PST decision to use 5,000 was real and was argued for; it was revoked by the owner's OVERFLOW-STOP at 20:26 PST the same day. What survives on the fleet is not that argument, it is a frozen copy of the sentence that lost it - each of those drivers still carries the superseded justification comment ("candidates 97..3,700") in its own text, and `stage1_runner`'s `if "OT_S1" in text: return` guarantees none of them is ever looked at again.
+
+- 2026-12-16 06:1x PST PR [S1-RESID-CEILING -> COORD] items 1-3 shipped as PR #104 (https://github.com/bojieli/OpenTallas/pull/104) (NOT merged). EXTRACTED.
+  Branch `claude/s1-resid-ceiling-1216`, six files, built on `origin/main` in a scratch extract (local `.git` is 196 GB so no clone; the `review-pr3` worktree belongs to the stage1-fast lane and its branch was not switched).
+  1. `physical/die_plan/qwen_kvsys/cores/harden/run_kit_kv.sh:60` `${S1:+5000}` -> `${S1:+999}` -- the only 5,000 left at HEAD, byte-identical to 62 fleet copies.
+  2. `stage1_resume.py`: the `if "OT_S1" in text: return` early-out now REPAIRS a stale stage-1 knob (`S1_ENV_DEFAULTS`, `s1_env_repair`, `stage1_runner(text, notes=None)`) and prints it plus writes it to `STAGE1_ADVISORY.log`. A correct runner is still returned byte-identical and silent.
+  3. `failfast_rules.py`: `CONFIG_WINS = ("OT_GRT_RESID_MAX",)` -- the kit's own `config.mk` settles the ceiling above the generic driver default. A lane that leaves `config.mk` silent still steers through the env on purpose (QC-PLACE cl622 arm A, 1999).
+  Tests assert the contract on BOTH paths a template reaches a kit by: `as written` (the checked-in text a generator copies verbatim) and `as emitted by stage1_runner`. The first mutation run caught that checking only the emitted text let change 2's repair MASK a stale source value -- the test was strengthened and re-mutated.
+
+  LOCAL COUNTS, baseline and after, same five-file suite:
+  | | tests | passed | failed | skipped |
+  |---|---|---|---|---|
+  | baseline, unmodified origin/main | 74 | 71 | 1 | 2 |
+  | with this change | 79 | 76 | 1 | 2 |
+  The one failure is PRE-EXISTING on origin/main: `test_stage1_resume.py::test_launch_queues_the_new_client_then_stops_the_old_unit`. I did not cause it and I am not masking it -- it fails identically before and after, it is in the `stage1_fast` guard path the stage1-fast lane owns, and I left it failing rather than touch it from this branch.
+
+  MUTATION TESTS (condition broken in the SOURCE, suite run, restored):
+| mutation (in the source) | passed | failed | which assertion caught it |
+|---|---|---|---|
+| none (my change, unmutated) | 76 | 1 | only the pre-existing failure -- **green** |
+| `run_kit_kv.sh` back to `${S1:+5000}` | 74 | 3 | `test_committed_kv_core_runner_has_the_switch_and_post_is_stage2`, `test_every_runner_template_emits_the_documented_residual_ceiling` |
+| early-out returns `text` again instead of `s1_env_repair(text, notes)` | 74 | 3 | `test_already_stage1_runner_has_its_stale_knob_repaired_and_reported`, `test_main_prints_and_logs_the_knob_repair` |
+| `CONFIG_WINS` guard removed from `config_values` (env beats config again) | 75 | 2 | `test_config_mk_settles_the_residual_ceiling_above_the_driver_env` |
+| the OVERFLOW-STOP clamp disabled (`if False:`) | 73 | 4 | `test_config_mk_settles_the_residual_ceiling_above_the_driver_env`, `test_stage1_ceiling_refuses_the_measured_spine_overflows`, `test_thresholds_and_residual_clamp` |
+| a NEW runner template added that forwards no knob and is not exempt | 75 | 2 | `test_every_runner_template_emits_the_documented_residual_ceiling` |
+| the knob stripped from every template, so nothing emits it | 72 | 5 | `test_already_stage1_runner_has_its_stale_knob_repaired_and_reported`, `test_every_runner_template_emits_the_documented_residual_ceiling`, `test_main_prints_and_logs_the_knob_repair`, `test_stage1_grt0116_retry_limit_and_render_reach_the_container` |
+| none (sources restored byte-identically) | 76 | 1 | only the pre-existing failure -- **green** |
+
+Every row carries the one pre-existing `origin/main` failure in its failed count. `M5` is the threat model from the silent-no-op
+sweep: a sixth runner added tomorrow that a list-based test would never look at. `M1` is the one that mattered most -- the first
+mutation run showed it **passing**, because change 2 repairs the value before the emitted text is read, so the test was
+strengthened to assert the checked-in text as well and re-mutated. That is the whole reason the `as written` half exists.
+
+
+  CI DOES NOT COVER ANY OF THIS: `.github/workflows/ci.yml` runs `tests/abi3`, `tests/qwen3`, `tests/sim` only -- never `tools/autopilot`, `tools/die_plan`, `tools/fleet` or `physical/common_flow`. A green check on the PR says nothing about these changes; the counts above are the only evidence they will ever have. Said so in the PR body too.
+
+  FOLLOW-UP I AM NOT CHANGING HERE (COORD's call): `tools/autopilot/noprog_watchdog.py:466` `GRT_RESID_MAX = 500`, commented "= grt183_make.sh OT_GRT_RESID_MAX". It is a mirror of the 500 DEFAULT, not of the 999 stage-1 ceiling, so a stage-1 kit sitting at 600-999 overflow is judged a congestion failure by the watchdog while grt183_make.sh continues it. Changing it alters cancellation behaviour, so it does not belong in this PR.
+
+- 2026-12-16 06:2x PST FILED + PR BODY [S1-RESID-CEILING -> COORD] watchdog disagreement filed not taken; M1 worked example in #104. EXTRACTED.
+  **Instance 7 of `lanes/GUARD-DISAGREEMENT-1216.md`** (appended; heading count six -> seven, instances 1-6 untouched; `DIE-FIX-LEDGER.tsv` row 171 updated to "7 instances", 11 columns unchanged, backup `.bak-s1residceiling-1216`). The entry is stronger than I first drafted it, because I checked the consequence instead of assuming it: **this disagreement sits on a CANCEL path, not a label path.**
+  - `noprog_watchdog.py:466` `GRT_RESID_MAX = 500`, commented "= grt183_make.sh OT_GRT_RESID_MAX" -- it mirrors the 500 DEFAULT (`failfast_rules.py:55`), not the 999 every stage-1 runner passes (`gen_phys.py:12010`, `run_kit_kv.sh:60`).
+  - `:469-472` `grt_resid_range()` is the ONLY thing between a residual run and the stuck evaluation; `:1526` `ev = "" if grt_resid_range(rounds_) else grt_stuck(...)`; `:1536` sets `GRT_STUCK`; `:1263` `BAD_VERDICTS` includes it with the comment "GRT_LABEL is deliberately NOT here: it never cancels; **GRT-STUCK does**".
+  - So a stage-1 kit ending 600-999 overflow is outside the watchdog's range and handed to `grt_stuck` at the moment `grt183_make.sh` is legitimately continuing it.
+  - HONEST BOUNDS, stated in the entry: `grt_stuck` needs 3 rounds without improvement AND 6.0 h in the stage, three spares can still rescue it (`grt_early`, `grt_repair_progress`, `grt_stuck_spare`), and **I found no run actually cancelled in that band** -- the exposure is from the code, not from a victim. That is why it is filed and not fixed.
+  - Recommended fix for whoever takes it: not a new constant but a read of `failfast_rules.config_values()` against the kit's own `config.mk`, so watchdog and flow cannot drift a third time.
+
+  **M1 as a worked example in #104's body** (section "Worked example: M1, the mutation that passed"), with the before/after transcript rather than the rule stated abstractly:
+  ```
+  first run,  M1 (run_kit_kv.sh reverted to ${S1:+5000}):  75 passed / 2 failed
+    test_every_runner_template_emits_the_documented_residual_ceiling ... PASSED  <- source was broken
+  re-run after strengthening, same mutation:               74 passed / 3 failed
+    test_every_runner_template_emits_the_documented_residual_ceiling ... FAILED
+  ```
+  The point made in the body: the flaw was NOT "snapshot instead of contract" -- the test already called the real predicate on the real templates. It was **testing one of the two paths a template reaches a kit by**. `run_kit_kv.sh` is copied into a kit verbatim by the core-kit generator (62 byte-identical fleet copies prove it) AND passed through `stage1_runner()` on a retrofit; only the second was covered, and the repair sits on that path. Two rules recorded in the ledger as the consequence-1 refinement: *a contract test can be masked by the very fix it guards*, so mutation-test a check in the same commit as its fix; and *assert every path a producer's output reaches a consumer by, not the one your own tool owns*.
+  Also added to #104's "Not in this PR": the watchdog chain in one paragraph with the file:line references, so a reviewer sees it was filed rather than missed.
+
+  #104 verified still OPEN, `mergedAt: null`, 6 files, +178/-8. Not merged by me, and `review-pr3` is still on `claude/stage1-mandatory-step-guard-1215` with my six files unmodified there.
