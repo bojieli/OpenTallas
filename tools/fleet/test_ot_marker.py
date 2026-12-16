@@ -148,6 +148,53 @@ def test_rule4_a_percent_in_the_path_does_not_raise(tmp_path):
     assert S._cls(msg) == "scan-unfinished"          # worded so the sweep's histogram classes it as a scan that could not answer
 
 
+# ---- the 48 h cap has ONE home (COORD pattern A: a shipped default asserted nowhere) ----
+
+def test_keep_max_s_has_a_single_home_and_is_asserted():
+    """keep_renew.marker_left_s carried a bare 172800 -- a THIRD hand-written copy of this cap, asserted nowhere.  The value is now defined once and
+    every other module aliases it, so a drift between two copies cannot happen silently."""
+    import ot_delete_guard as G
+    assert M.KEEP_MAX_S == 48 * 3600
+    # == and not `is`: ot_delete_guard loads ot_marker BY PATH (it is itself loaded by path), so it holds a SECOND module instance with its own
+    # equal int.  Harmless -- ot_marker is constants and pure functions -- but a test that monkeypatches one instance will not affect the other.
+    assert G.KEEP_MAX_S == M.KEEP_MAX_S
+    assert G.open_regular.__module__ == M.open_regular.__module__ == "ot_marker"
+    # keep_renew is deliberately NOT imported: it is a script, not a module -- importing it runs the whole audit against KEEP_RENEW_ROOT (the real
+    # /srv root by default) and prints to stdout, which is why test_keep_renew.py only ever invokes it through subprocess.
+    defs = []
+    for f in _tracked_py():
+        if f.name.startswith("test_"):
+            continue
+        try:
+            src = f.read_text(errors="replace")
+        except OSError:
+            continue
+        for node in ast.walk(ast.parse(src)) if src.strip() else []:
+            if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "KEEP_MAX_S" for t in node.targets):
+                seg = ast.get_source_segment(src, node.value) or ""
+                if "KEEP_MAX_S" not in seg:             # an alias is fine; a fresh literal is a second source of truth
+                    defs.append("%s:%d KEEP_MAX_S = %s" % (f.name, node.lineno, seg))
+    assert defs == ["ot_marker.py:26 KEEP_MAX_S = 48 * 3600"], defs
+
+
+def test_no_shipped_module_hard_codes_the_cap_in_seconds():
+    """172800 / 48*3600 spelled out where the marker cap is meant: the form that made the third copy invisible"""
+    bad = []
+    for f in _tracked_py():
+        if f.name in {"ot_marker.py"} or f.name.startswith("test_"):
+            continue
+        try:
+            src = f.read_text(errors="replace")
+        except OSError:
+            continue
+        if M.KEEP_MARK not in src and "KEEP_MARK" not in src:
+            continue                                    # only modules that deal with markers: 48 h means other things elsewhere
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, ast.Constant) and node.value == 172800:
+                bad.append("%s:%d" % (f.name, node.lineno))
+    assert not bad, "the marker cap is hard-coded again instead of using ot_marker.KEEP_MAX_S: " + ", ".join(bad)
+
+
 # ---- DISCOVERY: no call site may read a marker outside the helper ----
 
 def _tracked_py():
