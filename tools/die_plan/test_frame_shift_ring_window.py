@@ -40,12 +40,14 @@ def _pv_plan():
          "hard_cores": [{"inst": "cl_" + BUS, "origin_um": [630.72, 267.84], "outline_um": [88.56, 54.864]}],
          "clock": {"taps": [], "landing_contract": {
              "bands": {BUS: _band([630.72, 267.84, 719.28, 322.704], 352.256),
-                       SIB: dict(_band([982.8, 241.92, 1071.36, 296.784], 239.264), hard_core="cl_" + SIB)},
+                       SIB: dict(_band([982.8, 241.92, 1071.36, 296.784], 239.264), hard_core="cl_" + SIB,
+                                 rects_um=[[982.8, 241.92, 1020.0, 296.784], [1030.0, 241.92, 1071.36, 296.784]])},
              "collector_local_sources": [
                  dict(name=BUS, node="rst_n_t8", tap=8, xy_um=[543.4576, 0.0], pin_xy_um=[543.4576, 0.0],
                       band=_band([630.72, 267.84, 719.28, 322.704], 352.256)),
                  dict(name=SIB, node="rst_n_t9", tap=9, xy_um=[1014.0432, 0.0], pin_xy_um=[1014.0432, 0.0],
-                      band=dict(_band([982.8, 241.92, 1071.36, 296.784], 239.264), hard_core="cl_" + SIB))]}}}
+                      band=dict(_band([982.8, 241.92, 1071.36, 296.784], 239.264), hard_core="cl_" + SIB,
+                                rects_um=[[982.8, 241.92, 1020.0, 296.784], [1030.0, 241.92, 1071.36, 296.784]]))]}}}
     return {"die": {"outline_um": [12000.0, 24000.0]}, "partitions": [{"name": "pv_N_4", "type": TN, "orient": "MX",
                                                                       "origin_um": [ORIGIN, 18403.2]}],
             "partition_types": {TN: t}, "lanes": [], "latency": {"lanes": {}},
@@ -169,6 +171,31 @@ def test_the_pin_anchor_is_read_in_the_input_frame_not_after_the_walker_moved_it
     assert lc["pins"][0]["xy_um"] == [1970.08, 2.656]                                   # the pin itself took the same step
 
 
+def test_a_multi_rect_band_moves_every_rect_with_the_window():
+    """a band may be split into rects_um, and a multi-rect band IS its rects: cland_band_fit, the reach census and
+    rows_kv_pvbands all measure `rects_um or [rect_um]`.  Leaving them behind splits the band in two, so they are in the ring
+    walk -- and the SIB ring here straddles nothing, so its rects must take the window's full +1080 along with its rect_um.
+    (COORD 12-16: `RING_RECTLIST_KEYS = set()` was the one mutant the reviewer could not kill -- this is the branch it names.)"""
+    raw = _pv_plan()
+    t = _apply(raw, FS.bus_windows(raw)[TN])
+    lc = t["clock"]["landing_contract"]
+    assert lc["bands"][SIB]["rect_um"] == [2062.8, 241.92, 2151.36, 296.784]
+    assert lc["bands"][SIB]["rects_um"] == [[2062.8, 241.92, 2100.0, 296.784], [2110.0, 241.92, 2151.36, 296.784]]
+    assert lc["collector_local_sources"][1]["band"]["rects_um"] == lc["bands"][SIB]["rects_um"]
+    # and the gap between the two rects is preserved, i.e. they moved as one body rather than each by its own x
+    got = lc["bands"][SIB]["rects_um"]
+    assert round(got[1][0] - got[0][2], 6) == 10.0
+
+
+def test_the_contract_keeps_its_key_order():
+    """holding the ring records out and putting them back must not rewrite the contract's JSON: popping bands (index 0) and
+    collector_local_sources (index 3) and re-appending them moved both to the end of every shifted contract (COORD 12-16)."""
+    raw = _pv_plan()
+    before = list(raw["partition_types"][TN]["clock"]["landing_contract"].keys())
+    t = _apply(raw, FS.bus_windows(raw)[TN])
+    assert list(t["clock"]["landing_contract"].keys()) == before
+
+
 def test_a_ring_whose_replicas_disagree_gets_no_window():
     raw = _pv_plan()
     raw["partitions"].append({"name": "pv_N_9", "type": TN, "orient": "MX", "origin_um": [ORIGIN + 8.64, 18403.2]})
@@ -181,7 +208,8 @@ def test_a_ring_whose_replicas_disagree_gets_no_window():
 def test_ring_window_mutants_are_killed():
     import inspect
     src = inspect.getsource(FS)
-    muts = {"ring moved by its own x": ('lc, held, pins = _ring_hold(t)', 'lc, held, pins = (None, None, None)'),
+    muts = {"ring moved by its own x": ('lc, held, pins, order = _ring_hold(t)', 'lc, held, pins, order = (None, None, None, None)'),
+            "multi-rect band left behind": ('RING_RECTLIST_KEYS = {"rects_um"}', 'RING_RECTLIST_KEYS = set()'),
             "window ignored": ('return exact6(mv(a) - a), "window"', 'pass'),
             "window anchored on its high edge": ('return float(win[0]) if numlist(win, (2,)) else None',
                                                 'return float(win[1]) if numlist(win, (2,)) else None'),
@@ -202,9 +230,11 @@ def test_ring_window_mutants_are_killed():
         except ValueError:
             refused = True
         return (lc["bands"][BUS]["rect_um"], lc["collector_local_sources"][0]["pin_xy_um"],
-                lc["bands"][SIB]["rect_um"], mod.rigid_window([518.7296, 568.1856], mod.cut_fn(DECL[2])), refused)
+                lc["bands"][SIB]["rect_um"], lc["bands"][SIB].get("rects_um"),
+                mod.rigid_window([518.7296, 568.1856], mod.cut_fn(DECL[2])), refused)
     good = run(FS)
     assert good == ([630.72, 267.84, 719.28, 322.704], [543.4576, 0.0], [2062.8, 241.92, 2151.36, 296.784],
+                    [[2062.8, 241.92, 2100.0, 296.784], [2110.0, 241.92, 2151.36, 296.784]],
                     [518.7296, 568.1856], True)
     for name, (a, b) in muts.items():
         assert src.count(a) == 1, name

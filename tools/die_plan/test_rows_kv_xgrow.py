@@ -1,5 +1,6 @@
 """KV-GATES 12-06: rows_kv_xgrow takes the whole Plan for a recentred type (AttributeError '_P' has no attribute 'parts' on kv3_hub_C /
 kv3_sys_c) and keeps the two-attribute view otherwise."""
+import copy
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -61,17 +62,20 @@ def test_band_census_measures_from_the_real_window_not_the_recorded_pin():
         == (200.0, "onface_inside")
 
 
-def test_band_reach_gate_refuses_a_planted_over_reach_band():
+def test_band_reach_gate_lists_an_over_reach_band_but_does_not_refuse_it():
+    """REACH is report-only (COORD 12-16): the quantity cannot separate a real defect from a sound band, because kv3_hg
+    i_kvs_hroot_Q_o_cN and kv3_hg_v1p6's copy of it score identically at 1547.1 um off a copied rect and a copied window, yet
+    the netlist trace proves one real and one sound.  The list is still produced, in full, for the traced run to block on."""
     rep, viol = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(OVER_REACH, [550.0, 0.0]), ["T"])
-    assert len(viol) == 1 and "over the 402.84 um reach" in viol[0]
+    assert viol == [] and "report-only" in rep["reach_class"]
     assert rep["broke"] == [dict(type="T", band="b", far_hop_um=600.0, was_um=200.0, window_um=[500.0, 600.0],
                                  recorded_pin_xy_um=[550.0, 0.0], pin_class="onface_inside")]
     assert (rep["measured"], rep["over_in"], rep["over_out"], rep["no_window"]) == (1, 0, 1, 0)
 
 
-def test_band_reach_gate_refuses_a_planted_stale_pin():
+def test_band_reach_gate_lists_a_stale_pin_but_does_not_refuse_it():
     rep, viol = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(IN_REACH, [1630.0, 0.0]), ["T"])
-    assert len(viol) == 1 and "outside the real port window" in viol[0]
+    assert viol == []          # report-only: 60 of 74 such refusals were ft*_i pins 3.5-8.4 um off a narrow window
     assert rep["pins"] == [dict(type="T", band="b", recorded_pin_xy_um=[1630.0, 0.0], window_um=[500.0, 600.0],
                                 far_hop_um=200.0, far_hop_from_recorded_pin_um=1280.0)]
     assert (rep["stale_in"], rep["stale_out"]) == (0, 1)
@@ -92,7 +96,8 @@ def test_band_area_half_refuses_a_stretched_band_and_needs_no_window():
     row's own damage.  Measured: the corrected map leaves all 1,471 bands of the 49 cut types at exactly 1.0x."""
     rep, viol = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(STRETCHED, [550.0, 0.0]), ["T"])
     assert any("resized by a row that may only translate them" in v for v in viol)
-    assert rep["resized"] == [dict(type="T", band="b", area_um2=25000.0, was_um2=5000.0, factor=5.0)]
+    assert rep["resized"] == [dict(type="T", band="b", area_um2=25000.0, was_um2=5000.0, factor=5.0,
+                                   area_reserve_um2=None, over_reserve_x=None)]
     # a pure translation of the same body passes both halves
     ok, okv = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(OVER_REACH, [550.0, 0.0]), ["T"])
     assert ok["resized"] == [] and ok["areas"] == 1 and not any("resized" in v for v in okv)
@@ -132,11 +137,26 @@ def test_main_only_uses_frame_shift_names_that_exist():
     assert not re.search(r"\bFS\(\)", src) and X._frame_shift().__name__ == "frame_shift"
 
 
-def test_band_reach_gate_skips_a_band_whose_window_nothing_resolves():
+def test_the_reach_half_skips_a_band_whose_window_nothing_resolves_but_the_area_half_still_measures_it():
+    """with no ports and no type-local window every band resolves no_window, so the REACH census measures nothing.  That must
+    not read as a pass (COORD 12-16: the earlier version of this very test asserted the vacuous pass).  The area half needs no
+    window, so it still compares the band and the gate still has something to say."""
     raw = _gate_plan(OVER_REACH, [550.0, 0.0])
     raw["ports"] = []
     rep, viol = X.band_reach_gate(raw, raw, ["T"])
-    assert not viol and (rep["measured"], rep["no_window"]) == (0, 1)
+    assert (rep["measured"], rep["no_window"]) == (0, 1)
+    assert (rep["bands_seen"], rep["areas"]) == (1, 1) and viol == []      # measured for area, unchanged, so nothing to refuse
+
+
+def test_a_gate_that_compared_no_band_at_all_refuses_instead_of_passing():
+    """VACUOUS-PASS: zero bands compared means the gate did not run.  A row whose bands it cannot see is unexamined, not clean."""
+    raw = _gate_plan(OVER_REACH, [550.0, 0.0])
+    raw["ports"] = []
+    empty = copy.deepcopy(raw)
+    empty["partition_types"]["T"]["clock"]["landing_contract"]["bands"] = {}
+    rep, viol = X.band_reach_gate(raw, empty, ["T"])
+    assert (rep["bands_seen"], rep["areas"], rep["measured"]) == (0, 0, 0)
+    assert len(viol) == 1 and "the gate did not run" in viol[0] and "BAND-AREA measured 0" in viol[0]
 
 
 def test_collector_mask_child_count_is_not_a_point_list():
