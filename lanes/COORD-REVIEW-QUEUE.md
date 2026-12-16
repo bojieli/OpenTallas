@@ -171814,3 +171814,15 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 04:05 PST trend: intel3 scratch2 40101 MB.
 - 2026-12-16 04:04 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_kv3_pv_v4: FAILED: clock: RESTORE: no gain: margin -969.91 -> -969.91, failing ends 4827 -> 4840; register: register loop wrote no certified acl.odb (rc 4, /srv/opentallas-scratch2/claude/KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/s2close/i1_register.log); setup: step failed: incremental route failed (ins/route.log) (4638 setup ends, 42 internal hold ends still open) | timed from fresh (no record of this database) | first {"tt_wns_ps": -1012.18, "setup_ends_below_gate": 4629, "internal_hold_wns_ps": -416.71, "internal_hold_ends": 6959, "port_hold_ends_parent": 809, "passed": false} | final {"tt_wns_ps": -1011.91, "setup_ends_below_gate": 4638, "internal_hold_wns_ps": -96.0, "internal_hold_ends": 42, "port_hold_ends_parent": 807, "passed": false} | steps: setup -> step failed: incremental route failed (ins/route.log); register -> register loop wrote no certified acl.odb (rc 4, /srv/opentallas-scratch2/claude/KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/s2close/i1_register.log); clock -> RESTORE: no gain: margin -970.18 -> -970.18, failing ends 11588 -> 11628; pads -> KEEP: margin -970.18 -> -969.91, failing ends 11588 -> 4827; clock -> RESTORE: no gain: margin -969.91 -> -969.91, failing ends 4827 -> 4840; pads -> KEEP: margin -969.91 -> -969.91, failing ends 4827 -> 4680 (/srv/opentallas-scratch2/claude/KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4/s2close/S2CLOSE.json)
 - 2026-12-16 04:05 PST HOST-REPORT 2026-12-16 04:05 | tolera L22.44/112 units0 free105G | loved- L110.63/96 units33 free200G | outgoi L74.81/96 units27 free327G | renewe L123.47/96 units48 free126G | civil- L131.13/96 units40 free140G | mighty L33.80/96 units19 free179G | exact- L28.85/96 units12 free160G | helped L318.06/112 units87 free36G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,8 h]
+- OPS-LANE 04:06 PST trend: epyc10 scratch2 147314 MB (floor 50 GB), epyc14 scratch2 163834 MB (floor 150 GB).
+- 2026-12-16 04:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 04:07 PST FLEET HOSTS TABLE 2026-12-16 04:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 580 / 1007 | 201 | 93.63 / 96 | ? / ? | -
+  epyc8 | 539 / 1007 | 332 | 70.59 / 96 | ? / ? | -
+  epyc9 | 264 / 1007 | 125 | 125.66 / 96 | ? / ? | -
+  epyc10 | 147 / 1007 | 143 | 138.11 / 96 | ? / ? | -
+  epyc13 | 787 / 1007 | 178 | 30.91 / 96 | ? / ? | -
+  epyc14 | 869 / 1007 | 159 | 31.11 / 96 | ? / ? | -
+  intel3 | 291 / 1007 | 38 | 311.72 / 112 | ? / ? | -
+  intel2 | 852 / 1007 | 103 | 22.14 / 112 | ? / ? | -
