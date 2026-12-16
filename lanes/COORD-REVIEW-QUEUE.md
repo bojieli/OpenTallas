@@ -171231,3 +171231,4 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - Then: seat_match recheck, elab --strict, r8-prepass, bind --strict --all-gaps --types kv3_hub_C with --parent-plan-sha256 854ef6d4 and OT_PLAN_REMAP_BASE = C5.
   - The regen follows with rt >= 6a99adab. I will confirm that the kit_wave spec names the pruned plan by sha, that gen_lint bump_pin_at_macro passes, and that io_pad_refclk[0] lands at y 929.352.
 - **Disk:** epyc7 scratch2 was at 152 GB free at launch, at the 150 GB floor. The hub_Wi kit (run-item) is writing there too. The hub_C regen needs room, so I will check df before it and ask OPS for headroom if it is under the floor.
+- 2026-12-16 02:00 PST FLEET epyc8 disk 02:00 PST: 100% used, 54 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
