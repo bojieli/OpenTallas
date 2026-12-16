@@ -190,14 +190,20 @@ def _ring_walk(o, fn, depth=0):
 
 
 def _ring_hold(t):
-    """take the ring records out of the type so the per-x map never sees them -> (landing_contract, {key: records}) or (None, None)"""
+    """take the ring records out of the type so the per-x map never sees them, and snapshot the contract pins while they are
+    still in the INPUT frame (the walker moves them before the rings go back, and under two cuts a pin read afterwards reports
+    the wrong displacement) -> (landing_contract, {key: records}, pins) or (None, None, None)"""
     lc = ((t.get("clock") or {}).get("landing_contract")) or {}
     held = {}
     if isinstance(lc.get("bands"), dict):
         held["bands"] = lc.pop("bands")
     if isinstance(lc.get("collector_local_sources"), list):
         held["collector_local_sources"] = lc.pop("collector_local_sources")
-    return (lc, held) if held else (None, None)
+    if not held:
+        return None, None, None
+    pins = [dict(p, xy_um=list(p["xy_um"])) for p in (lc.get("pins") or [])
+            if isinstance(p, dict) and numlist(p.get("xy_um"), (2,))]
+    return lc, held, pins
 
 
 def _ring_pin_anchor(bus, pins):
@@ -236,7 +242,7 @@ def _ring_dx(bus, recs, mv, windows, w0, tname, pins=None):
         f"(frame_shift.bus_windows) or keep the cut clear of the window (RING-WINDOW)")
 
 
-def _ring_release(lc, held, mv, windows, w0, st, tname):
+def _ring_release(lc, held, pins, mv, windows, w0, st, tname):
     """put the ring records back, each ring translated rigidly by the displacement of its window"""
     rings = {}
     for bn, b in (held.get("bands") or {}).items():
@@ -245,7 +251,7 @@ def _ring_release(lc, held, mv, windows, w0, st, tname):
         if isinstance(q, dict) and q.get("name"):
             rings.setdefault(q["name"], []).append(q)
     for bn in sorted(rings):
-        d, how = _ring_dx(bn, rings[bn], mv, windows, w0, tname, lc.get("pins"))
+        d, how = _ring_dx(bn, rings[bn], mv, windows, w0, tname, pins)
         if d:
             for rec in rings[bn]:
                 _ring_walk(rec, lambda x, d=d: exact6(x + d))
@@ -262,7 +268,7 @@ def shift_type(t, dx, dw, stat=None, cuts=None, windows=None, tname=None):
     from -- its band and recorded entry pin take that window's rigid displacement, not the map of their own x (RING-WINDOW)."""
     cuts = [list(c) for c in (cuts or [])]
     w0 = float(t["outline_um"][0])
-    lc, held = _ring_hold(t)                       # the recursive uniform call below then sees no ring record either
+    lc, held, pins = _ring_hold(t)                 # the recursive uniform call below then sees no ring record either
     if cuts:
         gap = sum(float(g) for _, g in cuts)
         st = shift_type(t, dx, dw - gap, stat)
@@ -281,7 +287,7 @@ def shift_type(t, dx, dw, stat=None, cuts=None, windows=None, tname=None):
                 b["window_um"] = rigid_window(b["window_um"], f)
         t["outline_um"] = [r6(t["outline_um"][0] + gap), t["outline_um"][1]]
         if held:
-            _ring_release(lc, held, lambda x: f(x + float(dx)), windows, w0, st, tname)
+            _ring_release(lc, held, pins, lambda x: f(x + float(dx)), windows, w0, st, tname)
         return st
     w, h = t["outline_um"]
     st = stat if stat is not None else {}
@@ -299,7 +305,7 @@ def shift_type(t, dx, dw, stat=None, cuts=None, windows=None, tname=None):
             b["window_um"] = rigid_window(b["window_um"], lambda x: r6(_mv(x, dx)))
     t["outline_um"] = [r6(w + dw), h]
     if held:
-        _ring_release(lc, held, lambda x: r6(_mv(x, dx)), windows, w0, st, tname)
+        _ring_release(lc, held, pins, lambda x: r6(_mv(x, dx)), windows, w0, st, tname)
     return st
 
 

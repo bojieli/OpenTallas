@@ -156,6 +156,19 @@ def test_a_monitor_ring_lands_from_its_contract_pin_and_keeps_its_size():
     assert FS._ring_pin_anchor("monitor_3", fresh) == 543.648 and FS._ring_pin_anchor("monitor_9", fresh) is None
 
 
+def test_the_pin_anchor_is_read_in_the_input_frame_not_after_the_walker_moved_it():
+    """kv3_hg's declaration has TWO cuts ([[654.001, 1270.08], [968.001, 1270.08]]).  A pin between them takes 1270.08, but the
+    walker has already moved it by then, and the moved pin reads as east of BOTH cuts: 2540.16.  So the anchor is snapshotted."""
+    cuts = [[654.001, 1270.08], [968.001, 1270.08]]
+    t = {"outline_um": [1136.0, 500.0],
+         "clock": {"landing_contract": {"bands": {"monitor_0": {"rect_um": [700.0, 10.0, 708.64, 36.0]}},
+                                        "pins": [{"name": "cland_dn_ready_0", "xy_um": [700.0, 2.656]}]}}}
+    FS.shift_type(t, 0.0, sum(g for _, g in cuts), cuts=cuts, tname="kv3_hg")
+    lc = t["clock"]["landing_contract"]
+    assert lc["bands"]["monitor_0"]["rect_um"] == [1970.08, 10.0, 1978.72, 36.0]       # +1270.08, not +2540.16
+    assert lc["pins"][0]["xy_um"] == [1970.08, 2.656]                                   # the pin itself took the same step
+
+
 def test_a_ring_whose_replicas_disagree_gets_no_window():
     raw = _pv_plan()
     raw["partitions"].append({"name": "pv_N_9", "type": TN, "orient": "MX", "origin_um": [ORIGIN + 8.64, 18403.2]})
@@ -168,7 +181,7 @@ def test_a_ring_whose_replicas_disagree_gets_no_window():
 def test_ring_window_mutants_are_killed():
     import inspect
     src = inspect.getsource(FS)
-    muts = {"ring moved by its own x": ('lc, held = _ring_hold(t)', 'lc, held = (None, None)'),
+    muts = {"ring moved by its own x": ('lc, held, pins = _ring_hold(t)', 'lc, held, pins = (None, None, None)'),
             "window ignored": ('return exact6(mv(a) - a), "window"', 'pass'),
             "window anchored on its high edge": ('return float(win[0]) if numlist(win, (2,)) else None',
                                                 'return float(win[1]) if numlist(win, (2,)) else None'),
