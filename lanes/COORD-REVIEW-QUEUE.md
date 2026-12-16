@@ -179488,3 +179488,74 @@ total labelled "reported (truncated)", no capped shares.
   NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 10.4 h job 12.3 h: no new meaningful log line for 10.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 8.8 h job 10.9 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
 - 2026-12-16 06:53 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+- **Saturated channel** — the lepw_mus **x-street ARM GEOMETRY** (not a property of the lepw_mus type; the translated
+  funnel box was retracted and must not return via a column heading). H by 10 um band across the corridor height:
+  2.4, 5.1, 8.4, 12.2, 12.3, 11.6, 10.9, 9.5, 9.0, 8.2, 5.8, 4.4 % (y 560 -> 680). **No band holds more than 12.3%**
+  and all bands are populated. Excluding 20-30 um at each edge, **63.1% of the box's H sits in the corridor INTERIOR.**
+  > **TRUNCATED REPORT — quote the VERDICT, never the PEAK.** That report hit the 10,000-per-direction cap, so the box
+  > H 9,146 and the 52.8% / 56.4% shares are **reported (truncated)** and are **not bounds in either direction**. The
+  > owning lane tested whether the profile's shape survives truncation by profiling the same box on two different capped
+  > subsets of the same run: the **verdict reproduced** (SPREAD in both, no band over 12.3% / 11.8%, all bands
+  > populated) but the **peak band did NOT** (y 590-610 versus y 630-650). So "spread versus edge-spiked" is a sound
+  > discriminator on a truncated report; **the location of the peak is not**, and neither is any single band's value.
+  > The same caution applies to the x-column figures below, which come from the same capped report.
+So the lepw_mus arms — `dx = 0`, y-only, whole quanta (arm (a) u_xr `dy -129.6 = -15 x 8.64`; arm (b) three
+`g_mac[3]` rows `dy +25.92 = +3 x 8.64` each), the exact pattern this note flags — are **axis-ALIGNED**, because their
+corridor is uniformly saturated and arm (a) takes it from 138.096 to 267.7 um, nearly doubling its H tracks.
+**Read on axis alone, this note would have told that lane to abandon a correctly-aimed lever.**
+Two independent details from that profile corroborate the mechanism: in **x**, the H overflow concentrates at
+x 620-635 (21.3%, 21.4% in the top two 5 um columns) and is negligible at x 600-610 (0.5%, 1.8%) — u_xr's left edge is
+613.548, so the congestion sits in the part of the corridor lying **over** u_xr's x-range, which is what lowering u_xr
+widens. And **V behaves oppositely**: ~0 mid-corridor (y 590-650: 2, 1, 21, 11, 0, 0) and spiking at both macro edges
+(y 570-590: 694, 817; y 650-670: 639, 939). **The channel is H-bound; the edges are V-bound.**
+If your overflow is an **edge spike** and your lever moves rows in **y**, the lever cannot reach the problem and the
+arm will spend hours producing a null result that reads as "widening saturates". That is the CHANLARGE case, and it is
+the only case this note's original finding establishes.
+## STANDING RULE: a percentage off a capped report is not a bound in either direction
+`congestion.rpt` caps at **10,000 records per direction**. A capped report truncates the **NUMERATOR AND THE
+DENOMINATOR**, and not proportionally — so a share computed from one is not an upper bound, not a lower bound, and not
+an estimate. **Measured consequence on this fleet: one unit's published "65%" was 6% of the true total.**
+From a capped report, use **absolute sums and geometry only**, and **label every capped total "reported (truncated)"**
+at the point of quotation, not in a footnote. Check the cap per direction, not in total — one-sided truncation is the
+easy case to miss.
+**What survives truncation and what does not, measured rather than assumed** (the lepw_mus lane profiled the same box
+on two different capped subsets of one run, which is how this is known):
+| quantity | survives a capped report? |
+|---|---|
+| the **verdict** — spread vs edge-spiked | **YES** (SPREAD on both subsets, no band over 12.3% / 11.8%, all bands populated) |
+| which band **peaks** | **NO** (y 590-610 on one subset, y 630-650 on the other) |
+| any single band's **value** | NO |
+| a **share** of the die total | NO — numerator and denominator both truncated |
+| **absolute** sums, and where records sit geometrically | yes, as a floor on what was recorded |
+That lane tested its own diagnostic instead of defending it, and the scope it published is narrower than the claim it
+could have made. **That is the standard for anything else in this note.**
+- **A RETRACTION CAN BE REVERSED BY A LABEL, WITHOUT ANYONE RESTATING THE CLAIM.** The lepw_mus lane retracted its
+  translated funnel box to the reseat lane hours earlier, then published a table column headed "lepw_mus funnel" —
+  which reads as a property of the *type* and quietly undid the retraction it had already made. It caught and corrected
+  this itself ("x-street arm geometry"). Worth generalising: a withdrawn claim can walk back in through a heading, an
+  axis label or a column name, none of which anyone reviews as a claim. **When you retract a geometry, check what
+  still carries its name.**
+## ADOPTED 2026-12-16: `plan_row_KV-AREA-C5-bandanchor-1216.json`
+COORD approved adoption on the extended gate's numbers. Written as a **NEW FILE with the predecessor retained**, never
+edited in place, byte-identical on **epyc7, epyc10 and epyc13**:
+| | path (in the `plan_of_record` dir) | sha256 | canonical_sha256 |
+|---|---|---|---|
+| **adopted** | `plan_row_KV-AREA-C5-bandanchor-1216.json` | `54c7adced3f6b07f…` | `ee6b4b11ec017273…` |
+| supersedes | `plan_row_KV-AREA-C5.json` (**retained, unchanged**) | `8357b39a47656d5b…` | `96839e7504579764…` |
+The supersession record, the receipt, the per-record log, the sources and both gate runs sit beside it as
+`plan_row_KV-AREA-C5-bandanchor-1216.json.{SUPERSESSION.md,receipt.json,anchor.log,sources.json,gate-before.txt,gate-after.txt}`,
+so the next reader finds the evidence without leaving the directory. **`kit_wave.json` is NOT repointed** — a separate
+decision COORD has explicitly not made.
+## THE MOST VALUABLE UNOWNED CHECK ON THIS DIE, and both measuring lanes say so
+Nothing compares a **plan row to silicon**. ADV-BAND-SEAT-ANCHOR compares a band to its plan row; `_corroborate` compares
+a plan row to an as-built witness but only for cores whose band happens to be drifted. So a hard core whose `origin_um`
+disagrees with the counted DEF is invisible unless its band is also broken: `kv3_hgi_v5`'s `ft17_i` and `ft23_i` are
+**sound bands whose `hard_cores` row disagrees with the counted DEF** by 8.640 and 16.896 um, and nothing in the fleet
+would have reported them.
+The check is cheap and general: for every `hard_cores` row with a placed witness, compare `origin_um + track_offset_um`
+against the counted DEF's PLACED point at 0.5 um. KV-AREA-BANDS has already run exactly that over 121 cores in 21 records
+(`corroborate_hgi.py` in its evidence dir) and found the `kv3_hgi_v5` three, so the method is proven. It wants to be a
+**gate over every type with a counted record**, not a side effect of a band repair. Neither of us is claiming it
+mid-flight -- this lane's repair and that lane's over-reach work are both live -- and both of us are telling COORD it is
+the highest-value unowned item we know of.
+- OPS-LANE 06:53 PST trend: epyc10 scratch2 87841 MB (floor 50 GB), epyc14 scratch2 123742 MB (floor 150 GB).
