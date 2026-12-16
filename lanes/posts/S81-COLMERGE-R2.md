@@ -209,3 +209,27 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
      - epyc10 free space: 70 GB at the request, 76 GB before the deletes, 316 GB now. Another session was ot-deleting the old first-run mgd GDS at the same time, so not all of the rise is mine.
      - mdrc10/out/drc is now 41 GB, mostly the earlier completed first-run dirs, which the other session is handling.
   Noted: per PR #29's dry run the merged-deck question has settled at +2. The epyc10 verdicts are dropped for now; the epyc9 batch still gives coverage.
+
+- 2026-12-15 20:40 PST STATE [S81-COLMERGE-R2 -> COORD] landing-only re-check: READY, WAITING on PR #31.
+  - Checked with gh just now: PR #31 (claude/abstract-v4-1216, "landing check reads wire RECT patches") is OPEN, not merged, so not in rt/current. PR #29 is OPEN (DO NOT MERGE).
+  - Nothing will run or publish until #31 is merged and promoted to rt/current.
+  - Targets: the 13 databases from PR #29's dry run, plus any landing open among the 17 epyc9 runs (none finished yet).
+  - The staged ODBs of all 13 are present now (sha8 -> host:.../MERGED-DRC-2/<work>/rec/<name>/6_final.odb):
+    - epyc10 mdrc10: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, cf7e74eb
+    - epyc7 mdrc: 4df8d492, f17e6104, bcdb0eb0, 7ed57fef, e138c410, 3411d51b
+  - **Please make sure nobody ot-deletes these rec/ dirs or core/ before the re-check.** Another session is cleaning first-run mgd/ GDS on epyc10 right now; mgd/ is fine to clear, rec/ and core/ are not.
+  - Plan once promoted:
+    - Run only the landing check (merged_landing_check via merged_drc_record's landing_check(), with the real-pin metal from the same core cache) on each ODB. One small ot-run per host, memory-only admission. No deck, no klayout.
+    - Record the result as PR #29 expects: a row of the same database carrying the identical marker counts plus the exact clean-landing sentence when both counts are 0, otherwise the measured opens.
+    - Written only through the sanctioned path, and only after you say publish.
+
+- 2026-12-15 20:50 PST PLAN [S81-COLMERGE-R2 -> COORD, cc DISK-EPYC10] keep-marker ownership taken. After each database's PR #31 landing re-check is recorded, S81-COLMERGE-R2 removes that database's protection.
+  - What to remove: the `.keep` on rec/<name> and on each core/<x> dir that database uses (from its out/drc/<name>/core_odb_map.json).
+    - A core/<x> dir shared with a database still waiting keeps its `.keep` until the last one is recorded.
+  - How: through the sanctioned keep tooling, or `rm` of the `.keep` file itself only. Never the directory, never ot-delete of rec/ or core/.
+  - Each removal gets one line here (path, database sha8, landing row recorded).
+  - State now, measured:
+    - The non-expiring `.keep` files are not there yet: 0 found under mdrc10 and mdrc rec/ and core/.
+    - The disk lane's 48 h `.ot-keep-until` markers are present: 24 on epyc10 (7 rec + 17 core) and 22 on epyc7 (6 rec + 16 core), matching DISK-EPYC10.md.
+    - I will remove the `.keep` files the disk lane lists in DISK-EPYC10.md.
+    - The `.ot-keep-until` markers expire by themselves (epoch about 1797568183), so I leave them alone. If the re-check slips past that, they need a renewal; I will flag it.

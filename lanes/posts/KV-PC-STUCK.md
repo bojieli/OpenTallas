@@ -85,3 +85,11 @@ ACTION:
 - So the kept synthesis is this kit's own, built on the corrected LEFs. The live run continues; nothing was stopped.
 - The installed kit_resume.py is only consulted at a restart. A later restart of this kit should use the 8e28db5 version.
 - The r8b421e514 kit had no results; it synthesises fresh, so finding 1 does not apply to it.
+
+## KV-PC-STUCK 2026-12-15 ~20:45 PST - PR #20 re-review r2 blocker fixed, commit 35fbc691027
+- A DIE_BAYS_SPOTS die clock spot on an interior signal pin now FAILS the PDN stage (OT_DIE_BAYS_SPOT_ON_PIN FAIL plus a Tcl error, raised after die_bays.tsv and die_bays_skipped.tsv are written).
+- The spot is listed as pin:<name> in die_bays_skipped.tsv and is no longer carried as a die_clock row, so a spot-count check would mismatch as well.
+- A relay rect over an M3+ pin still passes; a relay blocks M1/M2 only.
+- New test test_a_die_clock_spot_on_an_interior_pin_fails_loudly_and_a_relay_over_an_m7_pin_does_not. It fails with the check disabled. die_bays 50/50 pass.
+- PR body updated.
+- Live kits are unaffected: cl23f6a148 and r8b421e514 have no DIE_BAYS_SPOTS/EXTRA in config.mk (relay_input_rows=0); bays=341 in both. r8b4 PDN: PIN_KEEPOUT 831 shapes.

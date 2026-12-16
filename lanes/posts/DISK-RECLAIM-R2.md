@@ -219,3 +219,8 @@ Commit 1 `f791106a68a` brings `intel2:~/bin/keep_renew.py` and `keep_renew_all.s
 ## COORD review round 1 (12-16), fixed, back for review
 - PR #23 9dc5a081343: max(mtime,ctime) (repro23 head renewed=1); lane-level marker unconditional again; 1 h idle cache (never in a marker last hour); body fixed (200 s/run + 30 s/entry). epyc14 re-measured with ctime: still 14 entries / 150.2 GB.
 - PR #24 2ac5d0b1eac+33336a6b9be: merged_drc_queue holds rec/<job>, core-exact/<job>, out/drc/<job>, core, tool with ot-fleet-hold from before the first push to run end (waits for the build host list); ot-fleet-hold shipped via tool-files; exact ot-run client match; test names in body now exist.
+
+## 12-16 04:30 UTC: PR #23 merged; cron line 45 repointed
+- Backup: ~/.local/state/crontab.bak-disk-reclaim-r2-1216 (58 lines). Line 45 now runs rt/current/tools/fleet/keep_renew_all.sh when present, else rt/ffee479587ad (built tree of merged main; rt/current = 09783a0f75a0 predates #23).
+- First in-tree run 20:30:04 PST: all 8 hosts answered (no FAILED), renewed 0 / added 5 (epyc10 NEWDIR). 28 markers on entries idle > 24 h were not renewed and lapse within 6 h (epyc7 8, epyc8 13, epyc10 4, epyc13 1, epyc14 1, hub 1), incl. epyc8 regen-views-1213/* and epyc4views-1114/*, epyc7 kit-ops-6/s81views: the guard live-process/input-holder checks still apply.
+- PR #24 round 2 pushed 604eb907067 (fail closed on hold, hold on re-attach, exact client match).
