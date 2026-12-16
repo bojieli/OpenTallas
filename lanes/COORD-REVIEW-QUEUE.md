@@ -182908,3 +182908,6 @@ FAILED [AUTOPILOT 41c93b382078] 2026-12-16 09:17:40 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-16 09:19 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 49 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 09:20 PST FLEET epyc8 disk 09:20 PST: 98% used, 187 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 09:20 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 09:20 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbf_q00__cl870de686 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=cbf_q00__cl870de686 rule=FINAL_OVERFLOW overflow=1435 hot=(43,1075)-(86,1118)um sha) job 41c93b382078
+- OPS-LANE 09:20 PST trend: epyc10 scratch2 56617 MB (floor 50 GB), epyc14 scratch2 121150 MB (floor 150 GB).
+- 2026-12-16 09:21 PST FLEET epyc8 scratch2 free 182 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
