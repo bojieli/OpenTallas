@@ -18,7 +18,7 @@ TINY = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for k in ("OT_RFLOW", "OT_PLACE_MAX_FANOUT", "OT_GEN_M8_GRANT"):
+    for k in ("OT_RFLOW", "OT_PLACE_MAX_FANOUT", "OT_GEN_M8_GRANT", "OT_GEN_SLEW_MARGIN"):
         monkeypatch.delenv(k, raising=False)
 
 
@@ -134,3 +134,21 @@ def test_gen_max_wire_env_pilots_a_pitch_without_type_args():
     for bad in ("x", "-5", "nan"):
         with pytest.raises(SystemExit):
             gen_phys.rflow_max_wire_um(None, "s81_head", env={"OT_GEN_MAX_WIRE_UM": bad})
+
+
+def test_gen_slew_margin_is_its_own_opt_in_knob(tmp_path, monkeypatch):
+    """S81-SVC-HPWL-CLASS 12-16 (COORD): OT_GEN_SLEW_MARGIN pilots repair_design SLEW_MARGIN without a type_args edit (w__t1: 0 cut the
+    3_4 buffers 38.6 %); unset keeps the R-FLOW default, an explicit --slew-margin wins, CAP_MARGIN is untouched, bad values refuse."""
+    assert gen_phys.gen_slew_margin({}) is None and gen_phys.gen_slew_margin({"OT_GEN_SLEW_MARGIN": " "}) is None
+    assert gen_phys.rflow_margins(None, "s81", {}) == (50.0, 20.0)
+    assert gen_phys.rflow_margins(None, "s81", {"OT_GEN_SLEW_MARGIN": "0"}) == (0.0, 20.0)
+    assert gen_phys.rflow_margins((30, None), "s81", {"OT_GEN_SLEW_MARGIN": "0"}) == (30, 20.0)
+    assert gen_phys.rflow_margins(None, "hbm", {"OT_GEN_SLEW_MARGIN": "10"}) == (10.0, None)
+    for bad in ("x", "-1", "100", "nan", "inf"):
+        with pytest.raises(SystemExit):
+            gen_phys.gen_slew_margin({"OT_GEN_SLEW_MARGIN": bad})
+    monkeypatch.setenv("OT_GEN_SLEW_MARGIN", "0")                 # the gen env reaches config.mk through write_type_kit
+    _, c = kit(tmp_path)
+    assert (c["SLEW_MARGIN"], c["CAP_MARGIN"]) == ("0", "20")
+    _, c = kit(tmp_path / "explicit", margins=(35.0, None))
+    assert c["SLEW_MARGIN"] == "35"
