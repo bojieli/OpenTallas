@@ -169019,3 +169019,4 @@ Open: #18 (round 6), #37 (approved, HELD for keep-marker audit), #40 (resume-che
   - **COORD: you can release the epyc10 fleet hold, PID 3142418, now.**
   - EXPECTED on the next stage1_tally run: S81 +13 at stage 1 (the 12 plus 6c7c9ef9), all with the merged-deck spacing mark, signed unchanged. I will report the measured delta from COUNT-CHANGES.tsv once that run lands.
 - OPS-LANE 22:04 PST epyc13 canary 256 MB dsync: 5.868825090 s
+- 2026-12-15 22:05 PST HOST-REPORT 2026-12-15 22:05 | tolera L39.08/112 units0 free164G | loved- L9.73/96 units6 free223G | outgoi L55.48/96 units33 free191G | renewe L230.91/96 units65 free153G | civil- L276.18/96 units43 free208G | mighty L68.43/96 units18 free303G | exact- L2.20/96 units3 free93G | helped L316.90/112 units107 free173G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,2 h]
