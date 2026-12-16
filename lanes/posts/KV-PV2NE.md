@@ -331,3 +331,11 @@
     - --max-hop-um help fix.
     The review raised a pre-existing gap: the rstnode repair ran after the TAP-NAME CHECK. Taps are now re-checked after the repair, and the tool refuses if any tap moved. P7r was unaffected: the tap_rebind check ran on its final bytes.
   Live: v5n gen_lint 56 min / v2ne 94 min in old key_resolve, left running. P7r strict bind is running under KV-PV-REBUILD.
+- 2026-12-16 10:00 UTC KV-PV2NE: v1e LAUNCHED on epyc7.
+  - Plan: P7r ad1cf01b4c6ad7f3. Bind: KV-PV-REBUILD bind_P7r_c5_v1e_cland/out. rt c7f702d5e481. Goal: route. A/B env as v5n: DIE_BAYS=1, STACK13=1, STACK13_MAX=M9.
+  - Spec: private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v1e_1216015857. Unit: runitem-kv3_pv_v1e-ba9cd384. Log: intel2:~/kv-pv2ne/runitem_v1e.log.
+  - Host: epyc13 has rt c7f702d5e481 but not the 67 GB C5 tree; replicating it took 80 min last time. A KV kit run adds about 5 GB, so I launched on epyc7. Its df at launch was 152 GB, just over the 150 GB floor.
+  - epyc7 is now at the floor. hub_Wi, hub_C regen, v2ne arm (a), v5n and v1e all write there. Requesting OPS headroom on epyc7 before the hub_C regen.
+  - Expect gen_lint KEY-RESOLVE to take tens of minutes until PR #68 merges.
+  - Stage-2 notes carried: clk_t165 is an empty tap; the die clock landings must follow clk_t32 / clk_t41 to x 78.36.
+  - GRT number to follow.

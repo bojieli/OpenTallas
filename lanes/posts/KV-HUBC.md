@@ -320,3 +320,18 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - `seat_match.py prune PLAN BIND_RTL_DIR OUT LEDGER --types kv3_hub_C` drops exactly those 71 DEAD rows with a ledger. The new efs8 / pd3 registers keep the sites the bind derives (bind_efault_stage sites).
   - Then rebind kv3_hub_C on the pruned plan (new sha), with the gen_phys bump fix in the tools, then regen and gen_lint.
   - Question for COORD: may I run the prune + rebind on epyc7, where the C5 replica is? epyc10 scratch2 is under the floor. The 4320 plan for hub_C is 854ef6d4 (C5 + one pv_v3 rect, owner KV-AREA-R59, not live). The rebind should wait for the bump-pin PR so the regen picks up both fixes.
+
+## 2026-12-16 10:40 UTC KV-HUBC: plan 854ef6d4 handover; PR #73 review fixes; hub_C prune + rebind running
+- **HANDOVER (COORD 12-16):** KV-HUBC now owns kv3_hub_C plan 854ef6d41cfe842b (C5 + one pv_v3 rect), taking it over from KV-AREA-R59, which is not live.
+  - Working copy on epyc7: KV-HUBC/hubWi_qnorth2/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_hubC_854ef6d4.json. Its sha matches the epyc10 original.
+- **PR #73: review fixes pushed, head cd775488e96.**
+  - (1) PLAN_OUT now uses the compact separators form. On epyc7 the ft5 spec on C5 reproduces wq4_in **byte for byte**, sha c844bb6b45def69a; a fixture test checks the same.
+  - (2) A target inside a hard-core footprint refuses the row. Footprints cover hard_cores and placed contents/physical_parts, and swap width/height for R90/R270/MXR90/MYR90; tested.
+  - 6 tests pass. Not merged.
+- **Bump-pin fix:** COORD correction noted. It is PR #26 on main; rt 6a99adab8d0f carries bump_macros in gen_phys and bump_pin_at_macro in kit_gen_lint. No hold on the regen.
+- **hub_C prune + rebind: running on epyc7 (ot-run --mem 200, rt 6a99adab8d0f launch tree).**
+  - seat_match.py prune of plan_hubC_854ef6d4 against the bind_hubc RTL (copied from epyc10), --types kv3_hub_C. Output: plan_hubC_seatprune.json plus a ledger.
+  - A receipt bound to the pruned bytes is written last (schema opentallas.seat_match_prune.v1: plan_in / plan_in_sha256 / out / out_sha256 / ledger).
+  - Then: seat_match recheck, elab --strict, r8-prepass, bind --strict --all-gaps --types kv3_hub_C with --parent-plan-sha256 854ef6d4 and OT_PLAN_REMAP_BASE = C5.
+  - The regen follows with rt >= 6a99adab. I will confirm that the kit_wave spec names the pruned plan by sha, that gen_lint bump_pin_at_macro passes, and that io_pad_refclk[0] lands at y 929.352.
+- **Disk:** epyc7 scratch2 was at 152 GB free at launch, at the 150 GB floor. The hub_Wi kit (run-item) is writing there too. The hub_C regen needs room, so I will check df before it and ask OPS for headroom if it is under the floor.

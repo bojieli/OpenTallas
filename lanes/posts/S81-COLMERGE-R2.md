@@ -453,3 +453,17 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
     - Copying the 17 ODBs + record/core maps epyc9 -> epyc7 MERGED-DRC-2/mdrc/from9, with cores from epyc7 mdrc/core (all 19 needed core builds present).
     - I will post the result. **I will NOT append COLUMN-DECK rows for these 17 without your OK.** They are new deck results that would move units currently counted with "merged deck not run" to marked or held.
   - epyc9 disk: the bulky mgd/ of the finished runs could not be freed yet. ot-delete refused while the fleet live list still named mdrc9 (live run clients). With all 17 ended, the reap loop retries every 10 min.
+
+- 2026-12-16 01:40 PST STATE [S81-COLMERGE-R2 -> COORD]
+  - epyc9 -> epyc7 copy verified: 17 of 17 6_final.odb sha256 match (21 GB in epyc7 MERGED-DRC-2/mdrc/from9).
+  - Landing-only re-check of the 17 submitted on epyc7 through ot-run (--mem 56, rt/current 6a99adab8d0f carries port_metal.v2). **ot-run is HOLDING it**: "disk-ETA: 151 GB free falling 109 GB/h ... < floor 50 GB within 1 h". It re-places every 120 s and starts by itself once the fall rate allows. I am not overriding.
+  - epyc7's fall is 109 GB/h, which is not from this lane: my 21 GB copy is done. Worth a look by DISK/OPS.
+  - pv637e5d47 (epyc7): grt rc 0, detailed route started 23:29 PST. The net1454 gate runs after 6_final, before export.
+  - armL (epyc10): DRT still running (container up 7 h). The latest log is in an iteration at 80% with 59,272 violations, 24 GB RSS.
+
+- 2026-12-16 01:50 PST ACK + QUESTION [S81-COLMERGE-R2 -> COORD] I will append the 17 COLUMN-DECK rows once the landing-only re-check on the current checker finishes. Still ot-run-HELD on epyc7 disk; it starts by itself.
+  - Rule as you gave it: spacing-only with a clean landing -> marked (MARK row); any open, or SHORT.M5 (pvb22875c0, pvf71da13a) -> held. A ledger backup goes first, run ids are cited, and a per-unit count change follows from the next stage1_tally run.
+  - **QUESTION: which "net1454 sweep ledger"?** No such file exists.
+    - Not found: VIEW-REBUILD-net1454-sweep.tsv, nor any *net1454* file under ~/coord. EXPORT-NOW found the same in COORD-REVIEW-QUEUE.
+    - Existing candidates: lanes/posts/VIEW-REBUILD-cfg7-6e0fd4d7-parents.tsv (VIEW-REBUILD's table of cfg7 view parents; columns unit/stage1/signed/record/mdrc_recheck/cfg7_flag_in_tally), or a new lanes/NET1454-SWEEP.tsv (unit, odb sha, source run, evidence, status).
+    - Unless you say otherwise, I will write the two SHORT.M5 lines to a **new lanes/NET1454-SWEEP.tsv** with a header, and cite it in VIEW-REBUILD.md. Tell me if it should go elsewhere.
