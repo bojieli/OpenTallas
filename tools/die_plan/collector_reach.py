@@ -24,7 +24,9 @@ TOL = 1e-6
 
 
 def type_findings(tn, t, reach=REACH_UM):
-    """[dict(type, kind, src, dst, hop_um)] over the active edges of one type's collector tree (empty = fine / no tree)."""
+    """[dict(type, kind, src, dst, hop_um, sid)] over the active edges of one type's collector tree (empty = fine / no tree).
+    sid identifies the finding's source: local[i] / child[i] (index in collector_local_sources / collector_children) for a
+    source hop, the node name for an edge.  type_overlay matches findings on it (children have no name: src "?")."""
     lc = ((t.get("clock") or {}).get("landing_contract") or {})
     tree = lc.get("collector_tree")
     if not isinstance(tree, dict) or tree.get("hard") or not tree.get("relays"):

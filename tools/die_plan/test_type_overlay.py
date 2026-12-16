@@ -175,7 +175,7 @@ def test_collector_reach_inherited_from_plan_passes_and_is_reported(plan, capsys
     assert rec["inherited_findings"] == [{"check": "collector_reach", "finding": "source src_a->rst_n_t1 432.000um exceeds 405",
                                           "base": "source src_a->rst_n_t1 432.000um exceeds 405"}]
     assert "collector_reach INHERITED from plan, not introduced by this overlay" in capsys.readouterr().err
-    assert "collector_reach(1 inherited)" in rec["checks"] and "collector_reach" not in rec["checks"]
+    assert "collector_reach" in rec["checks"] and rec["checks_inherited"] == {"collector_reach": 1}
     # a better (still over) hop is inherited too, with the bound plan's value in the report
     _new, rec = TO.apply_validated(plan, _move_relay([100.0, 420.0]))
     assert [(x["finding"], x["base"]) for x in rec["inherited_findings"]] == [
@@ -241,6 +241,18 @@ def test_collector_reach_children_are_matched_per_child_not_by_size(plan):
     with pytest.raises(TO.OverlayError) as ei:
         TO.apply_validated(plan, _move_relay([100.0, 252.0]))
     assert ei.value.errors == ["collector_reach: source ?->rst_n_t1 480.000um exceeds 405 [new]"]
+
+
+def test_collector_reach_without_sid_falls_back_to_absolute(plan, monkeypatch, capsys):
+    """an older collector_reach.py (findings without sid) cannot tell children apart: absolute check, with a WARN"""
+    _collector(plan, 0.0)
+    import collector_reach as CR
+    real = CR.type_findings
+    monkeypatch.setattr(CR, "type_findings", lambda tn, t, reach=CR.REACH_UM: [
+        {k: v for k, v in r.items() if k != "sid"} for r in real(tn, t, reach)])
+    with pytest.raises(TO.OverlayError, match=r"432\.000um exceeds 405 \[new\]"):
+        TO.apply_validated(plan, _move_relay(R0))
+    assert "carry no sid" in capsys.readouterr().err
 
 
 def test_base_relative_pairs_by_key_count_and_metric():

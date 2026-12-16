@@ -605,7 +605,7 @@ def g0_new(old_e, new_e):
 # (G0-DRIFT-1125), per source (kind, sid, src, dst).  An overlay is rejected for a finding only when that finding is NEW
 # (its key is new, or the key occurs more often than in the bound plan) or WORSE (a larger hop than the bound plan's, by
 # any amount).  A finding that the bound plan already has, no worse, is INHERITED: printed as a WARN on stderr, listed in
-# the receipt (inherited_findings) and marked in its checks ("collector_reach(N inherited)"), never an overlay error.
+# the receipt (inherited_findings, counted per check in checks_inherited), never an overlay error.
 # Schema errors stay absolute (validate_overlay step 1).  Real case: kv3_pv_v5n on plan_row_KV-AREA-C5 8357b39a has 12 collector
 # source hops of 1170-2538 um (limit 405) in the plan itself; a no-op overlay at the bound positions got the same 12 and
 # was refused, so every overlay on the type was refused, a pure station move included.
@@ -692,19 +692,24 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
         keys = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
         errs.append(f"RTL inputs change with the placement ({', '.join(keys)}): reset tree / tap names / reset-gate taps "
                     "must be identical to the bound plan's; this is a plan event, not an overlay")
-    # 3. collector_reach on the type itself, against the bound plan's: a new over-reach hop (kind, src, dst) or a longer
-    #    one is rejected; a hop the bound plan already has, no longer, is inherited
+    # 3. collector_reach on the type itself, against the bound plan's, matched per source on (kind, sid, src, dst): a new
+    #    over-reach hop or a longer one is rejected; a hop the bound plan already has, no longer, is inherited.  The sid is
+    #    required: collector_children have no name (src "?"), so without it children would pair by size, not identity.
     try:
         import collector_reach as CR
     except ImportError:         # a wave source older than SEAM-HOP-1 has no collector_reach rule (bind enforces it)
         CR = None
         _skip(skipped, "collector_reach", "module collector_reach.py is not in this source")
     if CR:
-        rej, inh = base_relative(CR.type_findings(tn, base["partition_types"][tn]),
-                                 CR.type_findings(tn, new["partition_types"][tn]),
-                                 # sid names the source (collector_children have no name: all would be "?")
-                                 key=lambda r: (r["kind"], r.get("sid", r["src"]), r["src"], r["dst"]),
-                                 metric=lambda r: r["hop_um"])
+        f_old = CR.type_findings(tn, base["partition_types"][tn])
+        f_new = CR.type_findings(tn, new["partition_types"][tn])
+        if all("sid" in r for r in f_old + f_new):
+            rej, inh = base_relative(f_old, f_new, key=lambda r: (r["kind"], r["sid"], r["src"], r["dst"]),
+                                     metric=lambda r: r["hop_um"])
+        else:                   # a collector_reach without per-source ids: absolute, as before BASE-RELATIVE-1215
+            print("TYPE_OVERLAY WARN collector_reach findings carry no sid (older collector_reach.py): checked against "
+                  "the absolute limit, not the bound plan", file=sys.stderr)
+            rej, inh = [(r, None) for r in f_new], []
         for r, b in rej:
             errs.append(f"collector_reach: {_cr_text(r, CR.REACH_UM)}"
                         + (" [new]" if b is None else f" (worse than the bound plan's {b['hop_um']:.3f}um)"))
@@ -759,8 +764,7 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
         n = {}
         for x in inherited:
             n[x["check"]] = n.get(x["check"], 0) + 1
-        # a check that passed only on inherited findings does not read as clean
-        rec["checks"] = [f"{c}({n[c]} inherited)" if c in n else c for c in rec["checks"]]
+        rec["checks_inherited"] = n     # a check that passed only on inherited findings does not read as clean
     return new, rec
 
 
@@ -769,7 +773,7 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
 # individual gen invocations still validate their own overlay by default.
 _PREPARED_TYPE_OVERLAY = "kit-wave-prepared-type-overlay.v1"
 _PREPARED_TOOLS = ("type_overlay.py", "gen.py", "gen_phys.py", "schema.py",
-                   "reset_tree.py", "check.py", "cbc_rules.py")
+                   "reset_tree.py", "check.py", "cbc_rules.py", "collector_reach.py", "seam_hop.py")
 _PREPARED_ENV = ("OT_REPO_ROOT", "OT_PLAN_ROOT", "OT_CBC_REACH_UM",
                  "OT_RESET_HOP_CAP_UM", "OT_FT_IN_BUDGET", "OT_RESETPUB_SOLVE")
 
