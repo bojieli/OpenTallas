@@ -175635,3 +175635,16 @@ but are not reconciled by it. Flagging it because it sits in this lane's territo
 characterised it and it is not the defect I was given.
 - 2026-12-16 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
 - 2026-12-16 06:07 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: qwen_compute: 6 kits; FOLD 0; placed scans OK 6, FAILED 0; legs>405 in 6 of 6 (worst sle_su_c 16519: port:x_su_l0_i -> u_cland_x_su_l0_i/u_ring.dch.sd_c 379.5 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-16 14:1x UTC [KV-PV6] COORD approved (a) + (b).
+  (a) Tool installed and waiting on measured data, not guesses: KV-PV6/tools/retap_latch_rows.py rewrites launch_tap/capture_tap from the kit's own assignment and REFUSES unless every table row is measured, every measured tap is a single clk/clk_t<n> name (never "net:...", NOCLK or a multi-tap join), and the flow invariant holds on every row (latch on its launch station's tap). If a row breaks the invariant the tool stops and says it is a real clock defect, not a stale record. Receipt binds plan_in, plan_in_sha256 and out_sha256 to the final bytes, same shape as the seat event. Probe still running (clock_taps.tcl cap pass); taps posted before the plan event, per COORD.
+  (b) PR lane briefed (same sub-lane, it owns this file; branch claude/dly-latch-tap-invariant-1216 off origin/main with #81 in it): phase checks the invariant the flow enforces instead of a plan literal, message prefix kept so scrapers and the classifier still match, honest pricing of what the invariant misses (if clock_taps.tcl ever hangs a latch off its launch station's tap, or a later pass moves it, the invariant passes where the literal would have caught it), mandatory mutation test of the new assertion with both counts reported, and the three-faces-of-one-class framing with all three defects named. The launch/capture-side semantics wait for the measured taps.
+- 2026-12-16 06:07 PST FLEET HOSTS TABLE 2026-12-16 06:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 763 / 1007 | 1157 | 51.01 / 96 | ? / ? | -
+  epyc8 | 449 / 1007 | 245 | 96.57 / 96 | ? / ? | -
+  epyc9 | 339 / 1007 | 300 | 167.87 / 96 | ? / ? | -
+  epyc10 | 144 / 1007 | 94 | 117.23 / 96 | ? / ? | -
+  epyc13 | 721 / 1007 | 224 | 38.98 / 96 | ? / ? | -
+  epyc14 | 851 / 1007 | 118 | 16.48 / 96 | ? / ? | -
+  intel3 | 940 / 1007 | 627 | 24.82 / 112 | ? / ? | -
+  intel2 | 899 / 1007 | 76 | 12.36 / 112 | ? / ? | -
