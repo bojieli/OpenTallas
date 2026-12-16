@@ -58,3 +58,30 @@ ACTION:
 - The run is now in place (3_1).
 - Both containers are up on epyc10: dpkit-kv3_pc_v1__cl23f6a148-583386 (unit oth-ubuntu-583189-1797390655) and dpkit-kv3_pc__cl254f2e73__r8b421e514-1151391 (unit oth-ubuntu-1150647-1797391648).
 - Next numbers to read: cl23 5_1_grt.log, where GRT-0183 is gone or not and the final overflow (ETA ~21:30 PST from the 12-14 stage times); then route DRC, short scan, PG and PCCLK pc_clk_check.py on 6_final.odb. Same for r8b421e514, about 30 min later.
+
+## KV-PC-STUCK 2026-12-15 ~20:20 PST - PR #20 review (REQUEST-CHANGES) addressed, commit 8e28db50e52
+1. FIXED (blocking): kit_resume.
+   - When the earlier plan's recorded identity of synth differs from disk, synth_ok is cleared. `.resume_from floorplan` then returns no plan.
+   - The reviewer's repro_resume.py: R1 and R1b now give None (before: start=floorplan reused=['synth']). R0b, R2 and R4 are unchanged.
+   - New test test_resume_from_floorplan_never_keeps_a_synthesis_that_differs_from_the_recorded_one.
+2. FIXED: die_bays skips POWER/GROUND terms (getSigType). PG metal is already an obstacle.
+   - New test test_a_pg_strap_pin_does_not_move_a_bay. It fails without the skip.
+3. FIXED: listed die rects that overlap an interior signal pin are skipped and listed as `pin:<name>` in die_bays_skipped.tsv. They are fixed by the die, so they are never moved.
+   - DIE_BAYS_SPOTS die-clock spots: any pin layer (the via column crosses every layer).
+   - DIE_BAYS_EXTRA relay rects: M1/M2 pins only (the layers they block).
+   - New test test_listed_die_rects_on_an_interior_pin_are_skipped_and_listed. It fails without the check.
+4. DONE: PR title and body now describe all three changes, including the two fleet-wide kit_resume changes.
+- Tests: die_bays 50, core die_bays 4, kit_resume 91, all pass.
+- Not changed, noted from the repro: R3c (frozen input list plus an unlisted rtl added after synth) and R5 (a stale .resume_from with no input changed) restart at floorplan. That is the existing cap semantics; the operator wrote the cap.
+
+### cl23f6a148 synth check (finding 1 path), EXTRACTED
+- No earlier resume plan existed in that kit: no resume.json, no ck_id. The plan's synth identity was recorded from disk at 19:04.
+- The current ck_identity equals the recorded one:
+  - 1_2_yosys.v 0d7320f0053172d2
+  - 1_synth.odb db05911b134574a1
+  - 1_synth.sdc 6b800dc466f9f567
+- All 1_synth.* and 1_2_yosys.* files are dated 12-14 06:15-06:22. That is inside the kit's own run oth-ubuntu-904187-1797228851 (1_synth.log 06:22:42).
+- The fixlef pcc/pcf LEFs in macros/ are dated 06:13:29, before that synthesis.
+- So the kept synthesis is this kit's own, built on the corrected LEFs. The live run continues; nothing was stopped.
+- The installed kit_resume.py is only consulted at a restart. A later restart of this kit should use the 8e28db5 version.
+- The r8b421e514 kit had no results; it synthesises fresh, so finding 1 does not apply to it.

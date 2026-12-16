@@ -81,3 +81,45 @@ The C5 file is only on epyc10. My copy of it is epyc7:/srv/opentallas-scratch2/c
 **(6)** epyc13 noted as open. Nothing was placed there: its asap7lock-ot6 image (0ccf995a) differs from epyc7's (ba2281ec), which the C5 kits ran on.
 
 - 19:40 PST COORD correction acknowledged: epyc13 stays closed for new heavy work (dsync canary 172/158/55 s). KV-PV1 has nothing on epyc13 and will not place anything there.
+
+## KV-PV1 2026-12-15 20:15 PST: kv3_pv_v1n added (COORD hourly push). Diagnosis, reclass, launch.
+
+**The two BLOCKERS records are two different kits:**
+- (a) **C5, counted:** epyc9:/srv/opentallas-scratch2/claude/KV-PV-DESTACK/pv1n_grt/kv3_pv_v1n, plan 8357b39a, DIE 4320 x 1520.64.
+  - GRT watchdog stop 12-14 11:40 UTC: overflow 95375 at iteration 10 (H 28533, V 66842).
+  - Hot spot (2193-2236, 688-731) um, just east of the 2160 seam street; nets vport_W ramld.
+- (b) **REFLOOR:** epyc10 KV-DENSITY-FAM kv3_pv_v1n_1214184356, plan 5974a7f6. It is not a GRT stop: FAIL_PLACE_NOCONVERGE, GPL hit the 7564-iteration cap with overflow 0.1405. This is the run in S81-SVC-HPWL-CLASS-1215 at HPWL ratio 1.87 with 20 routability reverts. That kit forced OT_GPL_SPARSE_UTIL=0 at density 0.35.
+
+**Reclass of (a)** with current rules (rt 07ece47e1873, `--out -`): stays **LOCAL-DENSITY / spread-rows**.
+- Shares: 98.4% open, 1.4% over macros, 0.1% in channels.
+- Cells are packed: 5197 hot bins.
+- No macro, channel or pin face holds the overflow.
+
+**Stretched-GPL class?** Not on the C5 kit.
+- Its 3_3 GPL ran `-density 0.5` with routability-driven OFF (OT_GPL_SPARSE movable util 0.679% < 5%), 0 reverts.
+- The stretched-GPL shape belongs to the REFLOOR kit (b), where the sparse-util override forced routability on.
+- The C5 failure is plain clumping at density 0.5.
+- Note: the NEXT_ITERATION record's config line says PLACE_DENSITY 0.35, but the log and config.mk say 0.5. The record misreports it.
+
+**Cland-under-strap?** Yes, latent in v1n C5. It would hit DRT once GRT passes.
+- My face probe on its 2_floorplan.odb finds 5 cland N faces 36 nm under the M6 VSS row: astk_E w257_ns at 1500828, and pvw TNQN b/d1/d2/d3 w259_ns at 66588. This is the same mechanism as v1's 111-marker DRT stall.
+- slg_E_N_rsp_d1 (w1057_ew) is at 84 nm, but its pins are on the E/W faces, so it was left alone.
+- C5 v1e has no ns cland face within 100 nm of M6 (nearest ns face: 948 nm). v1e does not share this mechanism.
+
+**Fix and launch: C5 v1n, both levers.**
+- Clean copy: epyc9:/srv/opentallas-scratch2/claude/KV-PV1/c5_v1n/kv3_pv_v1n/work/gen/kv3_pv_v1n. Synth and its logs only; no later results, reports, FAIL markers or resume files carried over.
+- Cland nudge: the 5 macros y -2.160 (same rule as v1).
+  - Rider check (macro_ride_kvpv1.py, sha 452f5ef1, with the size shim from the old 2_floorplan masters): VERIFY 0. Write changed 4 files (landing bands, pdn/stack13/reset_taps attached points). --check passed.
+- PLACE_DENSITY 0.5 -> 0.35 via `stage1_resume.py --from floorplan --set PLACE_DENSITY=0.35`. It is recorded in stage1_config_changes.jsonl, and routability-driven GPL stays off, as on the C5 baseline.
+- Unit oth-ubuntu-2806712-1797393588, container dpkit-kv3_pv_v1n-2807478, epyc9. Same image as the earlier C5 v1n run (564af5a3). Preflight PASS. --mem 128 (the earlier GRT peaked at 91 GB). Disk 162 GB before launch; the earlier run used 6.4 GB.
+
+**Tool bug found (FLOW / stage1_resume owners):**
+- `stage1_resume.py var_stage()` imports kit_resume, but under `python3 -I` the script dir is not on sys.path. The ImportError is swallowed, so every RUNNER_VARS variable (PLACE_DENSITY, CELL_PAD_IN_SITES_GLOBAL_PLACEMENT, ...) is refused as "first affects synth".
+- I ran stage1_resume.py without -I so that it resolves correctly ("first read at place").
+- Fix: insert HERE into sys.path before the import.
+
+**Status 20:15:**
+- C5 v1 nudge (epyc7): in 3_3 global place.
+- C5 v1n (epyc9): admitted, past preflight.
+- REFLOOR v1 (epyc10) / v1e (epyc8): gen_lint / place.
+- Fleet disk is shrinking: epyc10 scratch2 is now 92 GB, below the 150 floor. My REFLOOR v1 run is there; I did not add anything to epyc10. Nothing on epyc13.
