@@ -656,6 +656,12 @@ LANDING_OPEN = ("merged_drc_record.py --need-all-cores --landing-check run 2026-
 SHORT = "col_y: 47 new markers at hard cores {'V4.S.1-2-3': 42, 'SHORT.M5': 1, 'V4.M5.AUX.2': 3, 'M4.W.3': 1}"
 
 
+def _counter(*shas, die="s81", unit="col_a"):
+    """a counter cache whose own signed records of the unit stand on these databases (None = a record without a database sha)"""
+    return {"plans": {"p": {"die": die, "signed_types": {unit: ["h:/r%d/signoff.json SIGNED-NO-TAG" % i for i in range(len(shas))]}}},
+            "signed_records": [{"path": "/r%d/signoff.json" % i, "scan_host": "h", "odb_sha": x} for i, x in enumerate(shas)]}
+
+
 def _deck(tmp_path, rows):
     (tmp_path / "COLUMN-DECK.tsv").write_text("# db_sha256 PASS|FAIL|OPEN note\n" + "".join("%s\t%s\t%s\n" % r for r in rows))
     return T.column_deck_classes(tmp_path)
@@ -694,6 +700,14 @@ ADVERSARIAL = [
     SPACING_NO_LANDING + "; 10 open pins",
     SPACING_NO_LANDING + "; no open pins measured",
     SPACING_NO_LANDING + "; LVS mismatch on net clk",
+    "3 new markers at hard cores {'M4.S.1': 2, 'M4.S.1': 3}",          # repeated class (a dict literal would keep the last)
+    "1 new markers at hard cores {'M4.S.1\\n': 1}",                    # escape inside the class
+    "١ new markers at hard cores {'M4.S.1': 1}",                   # non-ASCII digit
+    SPACING_NO_LANDING + "; dangling stub on clk",                    # re-review: the remaining text is an allow-list too
+    SPACING_NO_LANDING + "; bridged to VDD",
+    SPACING_NO_LANDING + "; unrouted clk_t3",
+    SPACING_NO_LANDING + "; broken via stack",
+    SPACING_NO_LANDING + "; deck truncated at M7",
     SPACING_NO_LANDING + " {'M4.S.1': 1}",
     "19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W",
     "18 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}",                 # counts do not add up
@@ -707,6 +721,16 @@ def test_anything_not_in_the_allow_list_holds():
     assert T.deck_row_class("FAIL", SPACING_NO_LANDING + "; landing check: open pins not measured (no real pin metal checked)")[0] == "HOLD"
     assert T.deck_row_class("fail", "1 new markers at hard cores {'M4.S.5': 1}; " + CLEAN_LANDING)[0] == "HOLD"
     assert T.deck_row_class("FAIL", SPACING, withdrawn=True)[0] == "HOLD"
+
+
+def test_raw_row_shapes_hold(tmp_path):
+    """re-review (adv29r2): a tab inside the note, unknown verdict spellings and an upper-case sha never slip past the hold"""
+    a = "a" * 64
+    for row in ("%s\tFAIL\t%s\t1 open pin x\n" % (a, SPACING), "%s\tFAILED\t%s\n" % (a, LANDING_OPEN), "%s\tLANDING_FAIL\tx\n" % a,
+                "%s\topen\tlanding: open pin x\n" % a, "%s\tFAIL\t%s\n" % (a.upper(), LANDING_OPEN), "%s \tFAIL\t%s\n" % (a, LANDING_OPEN)):
+        (tmp_path / "COLUMN-DECK.tsv").write_text(row)
+        held, marked = T.column_deck_classes(tmp_path)
+        assert a in held and not marked, row
 
 
 def test_landing_fail_rows_hold_and_the_clean_landing_must_be_in_the_same_row(tmp_path):
@@ -753,7 +777,7 @@ def test_spacing_only_deck_fail_keeps_stage1_with_a_mark_and_holds_signoff(tmp_p
     assert (c["routed"], c["routed_evidence"], c["routed_drc"], c["signed_off"], c["tier"]) == (True, True, False, False, "ROUTED")
     assert c["deck_mark"].startswith("merged deck FAIL, spacing/width/enclosure only (M4.W.3 2, V4.M5.AUX.2 2, V4.S.1-2-3 15)")
     monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
-    row = S.tally([c], {})[0]
+    row = S.tally([c], _counter(a))[0]
     assert (row["stage1"], row["basis"], row["signed"]) == ("yes", S.EVIDENCE, "no")          # stage 1 kept, sign-off held
     import tally_marks as M
     M.apply([row], tmp_path)
@@ -804,11 +828,12 @@ def test_review_fixes_on_the_deck_mark(tmp_path, monkeypatch):
     clean_signed = dict(die="s81", element="col_a", record="c" * 64, odb_sha256=b, source="INDEX", routed_evidence=True, signed_off=True,
                         generated="2026-12-01")
     marked_rec = dict(lifted, generated="2026-12-15", routed_timing_evidence=True)
-    row = S.tally([marked_rec, clean_signed], {})[0]
+    row = S.tally([marked_rec, clean_signed], _counter(a, b))[0]
     assert row["odb_sha256"] == a and row["deck_mark"] and row["signed"] == "yes"          # cites the marked database, signed on the clean one
-    assert S.tally([marked_rec], {})[0]["signed"] == "no"
-    unsigned_marked = dict(marked_rec, deck_signed=False)                                  # the counter's sign-off is on no deck-FAIL record
-    assert S.tally([unsigned_marked], {})[0]["signed"] == "yes"
+    assert S.tally([marked_rec], _counter(a))[0]["signed"] == "no"
+    assert S.tally([marked_rec], _counter(b))[0]["signed"] == "yes"                         # the counter signs the unit on another database
+    assert S.tally([marked_rec], _counter(a, None))[0]["signed"] == "yes"                   # a counter record of unknown database: kept
+    assert S.tally([marked_rec], {})[0]["signed"] == "yes"                                  # no counter record named: nothing to hold
 
 
 def test_an_electrical_hold_drops_the_signed_tier_too(tmp_path, monkeypatch):
@@ -826,8 +851,26 @@ def test_an_electrical_hold_drops_the_signed_tier_too(tmp_path, monkeypatch):
                  routed_evidence=True, routed_timing_evidence=True, signed_off=False, reason="", generated="2026-12-15")
     T.drop_deck_failed(rec_a, held, marked)
     monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
-    row = S.tally([rec_a, rec_b], {})[0]
+    row = S.tally([rec_a, rec_b], _counter(b))[0]
     assert (row["stage1"], row["signed"], bool(row["deck_mark"])) == ("yes", "no", True)
+
+
+def test_a_signed_record_still_in_the_store_keeps_the_signoff(tmp_path, monkeypatch):
+    """re-review of PR 29 (blocker): an old exported signed record on a held database plus the CURRENT signed record on a clean database
+    that is still in the signed store (source STORE, not exported) -> the unit stays signed; only the counter's own records decide"""
+    a, b = "a" * 64, "b" * 64
+    held, marked = _deck(tmp_path, [(a, "FAIL", LANDING_OPEN)])
+    old = dict(die="s81", element="col_a", record="o" * 64, odb_sha256=a, source="INDEX", plan="current", hash_bound=True, routed=True,
+               routed_evidence=True, signed_off=True, tier=T.SO, reason="", generated="2026-12-01")
+    store = dict(die="s81", element="col_a", record="s" * 64, odb_sha256=b, source="STORE", routed=True, routed_evidence=True, signed_off=True,
+                 tier=T.SO, reason="", generated="2026-12-14")
+    for c in (old, store):
+        T.drop_deck_failed(c, held, marked)
+    assert old["signed_off"] is False and store["signed_off"] is True
+    monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
+    assert S.tally([old, store], _counter(b))[0]["signed"] == "yes"
+    assert S.tally([old, store], _counter(a, b))[0]["signed"] == "yes"
+    assert S.tally([old, store], _counter(a))[0]["signed"] == "no"
 
 
 def test_landing_fail_index_hold_resolves(tmp_path):

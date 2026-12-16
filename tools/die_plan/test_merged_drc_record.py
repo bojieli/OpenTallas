@@ -130,13 +130,15 @@ def test_a_deck_fail_states_its_landing_result_clean_or_not():
     """the 12-15 hub records (deck FAIL with spacing markers) kept landing opens out of `why`; the tally needs the stated result"""
     why = "19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}"
     for opens, state in ((0, "PASS"), (1, "OPEN")):
-        rec = dict(verdict="FAIL", why=why, landing={"violations": 0, "opens": opens})
+        rec = dict(verdict="FAIL", why=why, landing={"violations": 0, "opens": opens, "pins": 54085, "real_pins_checked": 30048})
         assert M.fold_landing(rec) == "FAIL" and (rec["deck"], rec["landing_verdict"]) == ("FAIL", state)
         assert rec["why"] == why + "; landing check: 0 parent shapes on a macro pin of another net; %d macro pins whose net never reaches " \
                                    "the real pin metal" % opens
     rec = dict(verdict="PASS", why=None, landing={"violations": 2, "opens": 0})
     assert M.fold_landing(rec) == "LANDING-FAIL" and (rec["deck"], rec["landing_verdict"]) == ("PASS", "SHORT")
-    for land in ({"violations": 0, "opens": 0, "real_pins_checked": 0}, {"violations": 0}):     # opens never measured: never "0 opens"
+    for land in ({"violations": 0, "opens": 0, "real_pins_checked": 0}, {"violations": 0}, {"violations": 0, "opens": 0},
+                 {"violations": 0, "opens": 0, "real_pins_checked": 12}, {"violations": 0, "opens": 0, "pins": 54085, "real_pins_checked": 3000}):
+        # opens never measured, or real pins absent / implausibly few: never "0 opens"
         rec = dict(verdict="FAIL", why=why, landing=land)
         assert M.fold_landing(rec) == "FAIL" and rec["landing_verdict"] == "NOT-MEASURED" and "macro pins whose net" not in rec["why"]
     rec = dict(verdict="FAIL", why=why)                                   # no landing run: nothing stated, nothing invented
@@ -148,7 +150,7 @@ def test_a_clean_landing_leaves_the_deck_verdict_alone(tmp_path, monkeypatch):
     p = tmp_path / "parent"
     p.mkdir()
     monkeypatch.setattr(M, "extract", lambda odb, out, *, views_only=False: p)
-    monkeypatch.setattr(M, "landing_check", lambda odb, out, mem_gb=48, real=None: {"violations": 0, "opens": 0})
+    monkeypatch.setattr(M, "landing_check", lambda odb, out, mem_gb=48, real=None: {"violations": 0, "opens": 0, "real_pins_checked": 500})
     (p / "views.json").write_text(json.dumps({"design": "example", "views": {"ot_core_missing": dict(view(), insts=1)}}))
     M.main(["--landing-check", "--need-all-cores", "--odb", str(tmp_path / "unused.odb"), "--def", "x.def", "--out", str(tmp_path / "o")])
     rec = json.loads((tmp_path / "o" / "record.json").read_text())

@@ -519,27 +519,51 @@ def drop_diebay_unread(result, gates, passed):
 # open out of a deck FAIL's `why`, and 13 of the 15 spacing-only databases of 12-15 had 1-3 landing opens in their landing.json.
 DECK_MARK_CLASS = re.compile(r"^(?:M\d+\.[SW]\.\d+|V\d+\.S\.\d+(?:-\d+)*|V\d+\.M\d+\.(?:AUX|EN|ENC)\.\d+)$")
 DECK_CLEAN_LANDING = "landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal"
-_DECK_MARKERS = re.compile(r"(\d+) new markers at hard cores (\{[^{}]*\})")
+_DECK_MARKERS = re.compile(r"\b([0-9]+) new markers at hard cores (\{[^{}]*\})")
+_DECK_PAIR = re.compile(r"'([A-Za-z0-9.\-]+)': ([0-9]+)")       # the exact repr merged_drc_record writes: ASCII class, ASCII count
 _DECK_LANDING_COUNTS = (re.compile(r"(\d+) parent shapes? on a macro pin"), re.compile(r"(\d+) macro pins? whose net never reaches"))
 _DECK_DEFECT_WORDS = re.compile(r"short|open|float|connect|resolv|wrong|lvs|mismatch|antenna|missing|error|crash|fail|not run|measured|"
                                 r"withdr|violat|gating|marker|\bnets?\b|\bpins?\b", re.I)
 _DECK_COUNTED_PHRASE = re.compile(r"\b\d+\s+[A-Za-z]")
+# re-review of PR 29: the remaining (provenance) text is an ALLOW-LIST of tokens too, the defect words above are only a second net
+_DECK_TOKEN = re.compile(r"[^\s,;:()\[\]{}]+")
+_DECK_PROVENANCE_WORDS = frozenset((
+    "merged_drc_record.py", "--need-all-cores", "--landing-check", "--rom-only-empty", "run", "rerun", "re-run", "on", "shared", "cache",
+    "local-copy", "stage", "new", "row", "rows", "in", "of", "the", "same", "a", "first-run", "batch", "synced", "from", "no", "and",
+    "after", "retry", "landing.json", "record.json", "lanes/merged-drc.tsv", "lanes/column-deck.tsv", "merged-drc.tsv", "dry", "scenario", "b"))
+_DECK_PROVENANCE_FORMS = (
+    re.compile(r"^col_[a-z0-9_]+$"),                                   # the unit
+    re.compile(r"^(?:epyc|intel|gold|ot-gold)\d+$"),                   # the host
+    re.compile(r"^\d+-master$"),                                       # "(shared 27-master cache)"
+    re.compile(r"^\d{1,2}-\d{1,2}$"),                                  # "12-15"
+    re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$"),                    # a lane tag: FLEET-OPS-R5, MDRC-CORES
+)
+
+
+def _deck_provenance_only(rest):
+    """True when every token of the text left of a FAIL note is a known provenance word or form"""
+    for tok in _DECK_TOKEN.findall(rest):
+        tok = tok.strip(".'\"")
+        if tok and tok.lower() not in _DECK_PROVENANCE_WORDS and not any(rx.match(tok) for rx in _DECK_PROVENANCE_FORMS):
+            return False
+    return True
 _DECK_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b")
 
 
 def deck_markers(note):
     """-> (N, {class: count}) of the one "<N> new markers at hard cores {...}" of a COLUMN-DECK note, or None when the note has none, more
     than one dict, or a dict that does not read as {str: int}"""
-    import ast
     note = str(note or "")
     found = _DECK_MARKERS.findall(note)
     if len(found) != 1 or note.count("{") != 1 or note.count("}") != 1:
         return None
-    try:
-        d = ast.literal_eval(found[0][1])
-    except (ValueError, SyntaxError):
+    body = found[0][1][1:-1]
+    pairs = _DECK_PAIR.findall(body)
+    # the dict must be exactly those pairs (nothing else, no escapes, no repeated class) and every count positive
+    if not pairs or ", ".join("'%s': %s" % p for p in pairs) != body.strip() or len({k for k, _ in pairs}) != len(pairs):
         return None
-    if not isinstance(d, dict) or not d or not all(isinstance(k, str) and type(v) is int and v > 0 for k, v in d.items()):
+    d = {k: int(v) for k, v in pairs}
+    if not all(v > 0 for v in d.values()):
         return None
     return int(found[0][0]), d
 
@@ -557,7 +581,7 @@ def deck_mark_text(note):
         return ""
     rest = _DECK_MARKERS.sub(" ", note).replace(DECK_CLEAN_LANDING, " ")
     rest = _DECK_DATE.sub(" ", rest)
-    if _DECK_DEFECT_WORDS.search(rest) or _DECK_COUNTED_PHRASE.search(rest):
+    if _DECK_DEFECT_WORDS.search(rest) or _DECK_COUNTED_PHRASE.search(rest) or not _deck_provenance_only(rest):
         return ""
     return "merged deck FAIL, spacing/width/enclosure only (%s): routed, not routed+DRC, sign-off held" % ", ".join(
         "%s %d" % kv for kv in sorted(marks.items()))
@@ -579,12 +603,12 @@ def deck_row_class(verdict, note, withdrawn=False):
         if "landing only" in note and (withdrawn or "FULL-PINNED" in note or "PINNED-BUILDS" in note):
             return None, ""
         return "HOLD", "landing check open pin"
-    if v.upper() == "LANDING-FAIL":
-        return "HOLD", "landing check short / open pin (LANDING-FAIL)"
-    if v.upper() != "FAIL":
+    if v == "PASS" or v in ("UNVERIFIABLE", "ERROR", "NA", "STATIC", "NOT-RUN"):        # decide nothing, as on main
         return None, ""
-    if v != "FAIL" or withdrawn:
-        return "HOLD", "deck FAIL (%s)" % ("result withdrawn" if withdrawn else "verdict spelled %r" % v)
+    if v == "LANDING-FAIL":
+        return "HOLD", "landing check short / open pin (LANDING-FAIL)"
+    if v != "FAIL" or withdrawn:                         # any other spelling ('fail', 'FAILED', 'LANDING_FAIL', 'open', ...) holds
+        return "HOLD", "deck result %s" % ("withdrawn" if withdrawn else "with unknown verdict %r" % v)
     text = deck_mark_text(note)
     if text:
         return "MARK", text
@@ -614,9 +638,10 @@ def column_deck_classes(lanes):
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
     held, marked, runs, incomplete = {}, {}, defaultdict(set), []
     for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
+        f = [f[0].strip().lower()] + f[1:]
         if not HEX64.match(f[0]):
             continue
-        note = f[2] if len(f) > 2 else ""
+        note = "\t".join(f[2:])                              # a tab inside the note keeps its later columns in the note
         cls, why = deck_row_class(f[1], note, f[0] in withdrawn)
         if cls == "HOLD":
             held.setdefault(f[0], why)
@@ -652,6 +677,7 @@ def drop_deck_failed(result, failed, marked=None):
     sha = result.get("odb_sha256") or ""
     if sha in failed:
         # review of PR 29: a stage-1 hold drops the signed tier too (main kept SIGNED-OFF on a held database), whatever an earlier gate said
+        result["deck_hold"] = True
         if result.get("signed_off"):
             result.update(signed_off=False, deck_signed=True)
         if result.get("tier") == SO:
@@ -989,7 +1015,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark", "deck_signed", "deck_hold")
 
 
 def to_tsv(items):

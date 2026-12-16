@@ -240,11 +240,32 @@ def legacy_picks(path):
         return set()
 
 
+def counter_signed_dbs(cache):
+    """-> {(die, type or design): [database sha256 or None, ...]} of the records the counter signs each unit on (plans[..].signed_types /
+    signed_designs name them by "<scan host>:<path>"; cache signed_records carries their odb_sha)"""
+    by_path = {}
+    for r in cache.get("signed_records") or []:
+        p = str(r.get("path") or "")
+        key = p if p.startswith("origin/") or ":" in p.split("/", 1)[0] else "%s:%s" % (r.get("scan_host") or r.get("host") or "", p)
+        by_path.setdefault(key, set()).add(r.get("odb_sha") or None)
+    out = defaultdict(list)
+    for e in (cache.get("plans") or {}).values():
+        for d in (e.get("signed_types") or {}, e.get("signed_designs") or {}):
+            for name, paths in d.items():
+                for x in paths or ():
+                    shas = by_path.get(str(x).split(" ", 1)[0]) or {None}
+                    out[(e.get("die"), name.split("#", 1)[0])].extend(shas)
+    return out
+
+
 def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None, legacy_pick=frozenset()):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     aliases = aliases or {}
-    by_name, signed_by_name, deck_signed = defaultdict(list), defaultdict(list), set()
+    by_name, signed_by_name = defaultdict(list), defaultdict(list)
+    # DECK-MARK 12-15: the databases a merged-deck FAIL holds or marks (any source: INDEX or signed-store records)
+    deck_dbs = {c.get("odb_sha256") for c in items if c.get("odb_sha256") and (c.get("deck_mark") or c.get("deck_hold") in YES)}
+    counter_dbs = counter_signed_dbs(cache)
     for c in items:
         if c.get("source", "INDEX") != "INDEX":
             continue
@@ -256,8 +277,6 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 by_name[(die, name)].append(c)
             if c.get("signed_off") in YES and not is_held(c, held):
                 signed_by_name[(die, name)].append(c)
-            if c.get("deck_signed") in YES:          # DECK-MARK 12-15: a signed record whose database a merged-deck FAIL holds or marks
-                deck_signed.add((die, name))
     out = []
     units = plan_units(cache)
     for die, short in DIES:
@@ -298,9 +317,11 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
             # DECK-MARK 12-15: a spacing-only merged-deck FAIL on the cited database is a stage-1 mark and a sign-off hold (OWNER 11-30)
             deck_mark = best.get("deck_mark", "") if basis else ""
-            # sign-off held (OWNER 11-30 merged DRC): a signed record of the unit stands on a database a merged-deck FAIL marks or holds
-            # (routed_tier.drop_deck_failed cleared its signed_off and set deck_signed) and no other signed record of the unit remains
-            deck_held_signoff = any((die, n) in deck_signed for n in u["names"]) and not any(signed_by_name.get((die, n)) for n in u["names"])
+            # sign-off held (OWNER 11-30 merged DRC) only when the COUNTER'S OWN signed records of the unit all name a database a
+            # merged-deck FAIL holds or marks (re-review of PR 29: an exported record is not the counter's; a signed record still in
+            # the store, or one whose database is unknown, keeps the sign-off)
+            own = [x for n in u["names"] for x in counter_dbs.get((die, n), ())]
+            deck_held_signoff = bool(own) and all(x and x in deck_dbs for x in own)
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] and not deck_held_signoff else "no",
                             outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),

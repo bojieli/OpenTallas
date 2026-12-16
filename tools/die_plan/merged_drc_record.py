@@ -372,7 +372,10 @@ def fold_landing(rec):
     rec["deck"] = {"UNVERIFIABLE": "NOT-RUN"}.get(verdict, verdict)
     # a clean landing is stated only when both counts were measured against real pin metal: no "opens" key (v1 report) or no real pin
     # checked (no core pin metal given) is "not measured", never "0 opens" (the stage-1 tally reads the stated counts)
-    measured = "violations" in land and "opens" in land and (land.get("real_pins_checked") is None or land.get("real_pins_checked", 0) > 0)
+    # re-review of PR 29: real_pins_checked must be present and plausible (at least 100 pins and a tenth of the pins in the view)
+    real, pins = land.get("real_pins_checked"), land.get("pins")
+    measured = ("violations" in land and "opens" in land and isinstance(real, int) and real >= 100
+                and (not isinstance(pins, int) or real * 10 >= pins))
     said = ("landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
         bad or 0, opens or 0)) if measured or bad or opens else "landing check: open pins not measured (no real pin metal checked)"
     if land:
