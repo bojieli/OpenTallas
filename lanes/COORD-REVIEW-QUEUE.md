@@ -164833,3 +164833,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-15 16:50 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 16:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=19.54 avg60=20.86; load 2.67
 - 2026-12-15 16:51 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; S81-SERDES-1207 1 GB/h units oth-ubuntu-3699002-1797373669; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
+- OPS-LANE 16:51 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
