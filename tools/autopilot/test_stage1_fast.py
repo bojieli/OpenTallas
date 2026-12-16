@@ -134,6 +134,10 @@ def test_reading_ot_s1_is_not_a_foreign_guard(tmp_path):
         'proc ot_mode {} {\n  if {[info exists ::env(OT_S1)]} {\n    set m fast\n  } else {\n    set m full\n  }\n  return $m\n}\n')
     (k / "mode_else_return.tcl").write_text(   # the leave is in the ELSE branch: this block does not skip the script
         'if {[info exists ::env(OT_S1)]} {\n  set m fast\n} else {\n  set m full\n  return\n}\not_work $m\n')
+    (k / "mode_nested_proc.tcl").write_text(   # the leave belongs to a proc defined in the block
+        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  set mode fast\n  proc h {} { return 1 }\n}\n')
+    (k / "s1_branch.tcl").write_text(          # a stage-1 BRANCH: it does work and returns, it does not skip
+        'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  ot_stage1_variant\n  return\n}\not_stage2_variant\n')
     assert F.apply(k, dry=True)["foreign_guards"] == []
 
 
@@ -146,6 +150,36 @@ def test_a_guard_in_an_elseif_branch_is_named(tmp_path):
         '  puts "STAGE1-FAST skip channel_reseat_t61.tcl"\n  return\n}\not_channel_reseat t61\n')
     assert F.apply(k, dry=True)["foreign_guards"] == [
         'channel_reseat_t61.tcl: } elseif {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {']
+
+
+def test_a_wholesale_copy_of_the_guard_block_is_named(tmp_path):
+    """markers and all: strip_guard would have removed the evidence and called the kit clean"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_w515.tcl").write_text(F.guard("channel_reseat_w515.tcl", "", "balance") + "ot_channel_reseat w515\n")
+    assert F.apply(k, dry=True)["foreign_guards"] == [
+        "channel_reseat_w515.tcl: carries a copy of this tool's own # STAGE1-FAST-BEGIN block"]
+
+
+def test_a_guard_whose_condition_is_wrapped_is_named(tmp_path):
+    """a reformatted copy is the same copy"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_split.tcl").write_text(
+        'if {[info exists ::env(OT_S1)] &&\n    $::env(OT_S1) ne ""} {\n  return\n}\not_channel_reseat split\n')
+    assert F.apply(k, dry=True)["foreign_guards"] == [
+        'channel_reseat_split.tcl: if {[info exists ::env(OT_S1)] &&']
+
+
+def test_a_marked_hook_of_a_finished_stage_still_loses_its_guard(tmp_path):
+    """a relaunch applies again with the previous attempt's databases on disk, and then redoes those steps"""
+    k = _kit(tmp_path)
+    F.apply(k)
+    f = k / "tapbal_grt.tcl"
+    assert F.BEGIN in f.read_text()
+    (k / "run/results/asap7/dp_x/base/5_1_grt.odb").write_text("")      # the attempt reached GRT before it died
+    f.write_text("# STAGE1-MANDATORY CLK-ARMD-ADOPT\n" + f.read_text())
+    r = F.apply(k)
+    assert r["kept"] == ["tapbal_grt.tcl: CLK-ARMD-ADOPT; stale guard above it removed"]
+    assert F.BEGIN not in f.read_text() and "FULL_tapbal_grt" in f.read_text()
 
 
 def test_a_mandatory_step_in_pg_macro_reach_loses_the_guard_too(tmp_path):

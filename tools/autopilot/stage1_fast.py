@@ -98,8 +98,9 @@ OT_S1_TEST = re.compile(r"\[info exists ::env\(OT_S1\)\]|\$::env\(OT_S1\)[ \t]*n
 NEGATED = re.compile(r"!\s*\[info exists ::env\(OT_S1\)\]|\[info exists ::env\(OT_S1\)\][ \t]*(==[ \t]*0|eq[ \t]*\"?0)"
                      r"|\$::env\(OT_S1\)[ \t]*eq[ \t]*\"\"")      # the inverse: that script runs ONLY in stage 1
 IF = re.compile(r"[ \t]*(\}[ \t]*)?(else)?if\b")                            # only an `if` can skip the script
-LEAVE = re.compile(r"(^|;|\{)[ \t]*(return|exit)\b[^;{}]*(;|\})?[ \t]*$")   # a line whose last statement leaves the script
-COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before LEAVE
+LEAVE = re.compile(r"(return|exit)\b[^;{}]*$")                              # a statement that leaves the script
+SAYS = re.compile(r"(#|puts\b|set\b)")                                      # a statement that only announces or sets a stub
+COMMENT = re.compile(r";[ \t]*#.*$")                                        # a Tcl trailing comment, dropped before the scan
 LEAVE_WINDOW = 8                                                            # lines after the test that may carry the leave
 
 
@@ -150,8 +151,11 @@ def foreign_guards(kit):
             continue
         if not OT_S1_TEST.search(text):
             continue
-        # this tool's own guards are marked; anything else that tests OT_S1 and then leaves is a foreign skip
-        lines = strip_guard(text).splitlines()
+        if BEGIN in text:
+            # only the files above carry this tool's markers: in any other script the block itself is the copy
+            out.append("%s: carries a copy of this tool's own %s block" % (f.name, BEGIN))
+            continue
+        lines = text.splitlines()
         for i, ln in enumerate(lines):
             if OT_S1_TEST.search(ln) and not NEGATED.search(ln) and _self_skip(lines, i):
                 out.append("%s: %s" % (f.name, ln.strip()))
@@ -160,28 +164,46 @@ def foreign_guards(kit):
 
 
 def _self_skip(lines, i):
-    """True when the OT_S1 test on line i is an `if` whose OWN block leaves the script (return / exit).
+    """True when the OT_S1 test on line i is an `if` whose OWN block does nothing but say so and leave.
 
-    Block-scoped on purpose: a script that only reads OT_S1 to pick a mode and happens to return a few lines later is
-    not a self-skip, and must not be reported as a fix that did not run."""
+    Two things keep this off the many scripts that just READ OT_S1: the block is the `if`'s own (its end -- `}`,
+    `} else {`, `} elseif ...` -- stops the scan), and its body may hold only comments, puts, set and the leave.  A
+    block that calls anything else is a stage-1 BRANCH that does work and returns, not a step skipping itself."""
     first = COMMENT.sub("", lines[i])
     if not IF.match(first):
         return False
-    if LEAVE.search(first):                              # one line: if {...} { ...; return }
-        return True
-    if not first.rstrip().endswith("{"):                 # the block does not open here (a condition split over lines)
+    k = i                                                # a condition wrapped over lines: join it back together
+    while (not first.rstrip().endswith("{") and first.count("{") > first.count("}")
+           and k + 1 < len(lines) and k - i < 3):
+        k += 1
+        first += " " + COMMENT.sub("", lines[k]).strip()
+    open_at = first.rfind("{")
+    if open_at < 0:
         return False
-    depth = 1                                            # the brace this line ends with; the condition braces are closed
-    for ln in lines[i + 1:i + 1 + LEAVE_WINDOW]:
+    tail = first[open_at + 1:].strip()
+    if tail.endswith("}"):                               # one line: if {...} { ...; return }
+        return _skip_body(tail[:-1].split(";"))
+    body = [tail] if tail else []
+    for ln in lines[k + 1:k + 1 + LEAVE_WINDOW]:
         text = COMMENT.sub("", ln)
-        if depth == 1 and text.lstrip().startswith("}"):
-            return False                                 # `}`, `} else {`, `} elseif ...`: this block ended, no leave
-        if LEAVE.search(text):
-            return True
-        depth += text.count("{") - text.count("}")
-        if depth <= 0:
-            return False
-    return False
+        if text.lstrip().startswith("}"):
+            break                                        # `}`, `} else {`, `} elseif ...`: this block ends here
+        body += text.split(";")
+    return _skip_body(body)
+
+
+def _skip_body(statements):
+    """True when the statements say something and leave, and do nothing else (the shape of a skip stub)"""
+    left = False
+    for s in statements:
+        s = s.strip()
+        if not s or s == "}":
+            continue
+        if LEAVE.match(s):
+            left = True
+        elif not SAYS.match(s):
+            return False                                 # real work: a branch, not a skip
+    return left
 
 
 def strip_guard(text):
@@ -255,7 +277,7 @@ def apply(kit, balance="auto", dry=False):
     done, keep, applied, kept = done_stages(kit), keep_balance(kit, balance), [], []
     for name, (until, stub, group) in HOOKS.items():
         f = kit / name
-        if until in done or not f.is_file():
+        if not f.is_file():
             continue
         text = f.read_text()
         # a mandatory step chained into this optional hook keeps the WHOLE file: the guard sits above it (SIGN-S81
@@ -273,8 +295,8 @@ def apply(kit, balance="auto", dry=False):
                 marks.append("stale guard above it removed" if not dry else "stale guard above it, removed on apply")
             kept.append("%s: %s" % (name, "; ".join(marks)))
             continue
-        if (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)) or BEGIN in text:
-            continue
+        if until in done or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)) or BEGIN in text:
+            continue      # nothing to ADD (the stage is past, the pass is kept, or the guard is already there)
         if not dry:
             rewrite(f, guard(name, stub, group) + text)
         applied.append(name)
@@ -309,17 +331,21 @@ def apply(kit, balance="auto", dry=False):
     if (applied or kept or foreign) and not dry:
         # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
         # read as a fix result is checked against it without re-reading the flow logs
-        lg = kit / "STAGE1_ADVISORY.log"
-        lines = ["STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied))] if applied else []
-        lines += ["STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k for k in kept]
-        lines += ["STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
-                  "its result is the unchanged baseline, not a fix): %s\n" % g for g in foreign]
-        # appended through a temp file, like the receipt: the advisory log of a cp -al source kit is not this kit's
-        write_new(lg, (lg.read_text() if lg.is_file() else "") + "".join(lines))
+        # appended in place, NOT rewritten through a temp file: the flow of a running container appends its own
+        # STAGE1-PROFILE lines here (tee -a), and `host --apply` runs beside it -- a rewrite would drop them
+        with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
+            if applied:
+                fh.write("STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied)))
+            for k in kept:
+                fh.write("STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k)
+            for g in foreign:
+                fh.write("STAGE1-FAST FOREIGN GUARD (a step this profile never sanctioned skips itself under OT_S1; "
+                         "its result is the unchanged baseline, not a fix): %s\n" % g)
         rec = kit / RECEIPT
         write_new(rec, (rec.read_text() if rec.is_file() else "")      # appended through a temp file: a cp -al source keeps its own
-                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), step=current_step(kit), balance="kept" if keep else "skipped",
-                                    guarded=applied, kept=kept, foreign_guards=foreign)) + "\n")
+                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
+                                    balance="kept" if keep else "skipped", guarded=applied, kept=kept,
+                                    foreign_guards=foreign)) + "\n")      # kit: a record a cp -al copy inherited names its source
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
                 applied=applied, kept=kept, foreign_guards=foreign)
 
