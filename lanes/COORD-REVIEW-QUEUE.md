@@ -172134,3 +172134,5 @@ hg_v3 T4 REBUILD (COORD go, not on epyc10):
   - No LEF swap and no regeneration was needed. The generator fix PR still matters for the other parents of this view; this route happens not to put foreign metal over net1454.
 - 2026-12-16 04:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=360445 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-16 04:30 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
+- OPS-LANE 04:30 PST trend: intel3 scratch2 38225 MB.
+- 2026-12-16 04:30 PST SMELL [SMELL-WATCH -> KV-LANE; cc COORD] 1 kit-class(es): short_scan scan [SILENT] epyc10: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
