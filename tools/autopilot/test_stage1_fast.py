@@ -759,10 +759,12 @@ def test_dynamic_line_is_specific(path, line, dynamic):
 @pytest.mark.parametrize("path, line, dynamic", [
     # real shipped data globs from the hub's 130 kits: they select logs / libraries / databases, never code
     ("failfast_rules.py", 'for p in sorted(glob.glob(os.path.join(lg, "5_2_route*.log")), key=os.path.getmtime)[-1:]:', False),
-    ("corners.tcl", "foreach f [lsort [glob $L/asap7sc7p5t_*_RVT_${C}_nldm_*.lib*]] { read_liberty $f }", False),
+    # round 5: a wildcard in the extension may match code (`*.lib*` matches x.lib.tcl): dynamic, unless the line is the
+    # shipped text word for word (reachable() exempts those)
+    ("corners.tcl", "foreach f [lsort [glob $L/asap7sc7p5t_*_RVT_${C}_nldm_*.lib*]] { read_liberty $f }", True),
     ("kwrs.tcl", "if {[llength [glob -nocomplain $::env(RESULTS_DIR)/*.odb]]} { puts x }", False),
     ("run_kit.sh", 'RG_O=$(ls -tr "$K"/run/results/asap7/*/base/1_*.v 2>/dev/null | head -1)', False),
-    ("lec_async.sh", 'python3 - "$1" "${2:-all}" <<\'PYID\'', False),
+    ("lec_async.sh", 'python3 - "$1" "${2:-all}" <<\'PYID\'', True),          # round 5: inline code runs too
     ("istations.tcl", 'if {![string match "*${inst}/*" $nm]} continue', False),
     ("corners.tcl", "if {[string match /OpenROAD-flow-scripts/* $f]} { continue }", False),   # a match pattern, no file list
     ("chain.tcl", "foreach f [exec ls /work/fixes/*.tcl] { source $f }", True),
@@ -783,3 +785,81 @@ def test_a_launcher_starting_a_host_tool_by_variable_is_not_dynamic():
     assert F.dynamic_line(Path("run_kit.sh"), line, launcher=True) is False
     assert F.dynamic_line(Path("go.sh"), line) is True
     assert F.dynamic_line(Path("run_kit.sh"), "for f in /work/fixes/*.tcl; do x; done", launcher=True) is True
+
+
+# ---------------------------------------------------------------- PR #18 round 5 (12-16): regex gaps, text turned into code
+SHFIX = 'if [ -n "$OT_S1" ]; then exit 0; fi\necho ran\n'
+PYFIX = 'import os, sys\nif os.environ.get("OT_S1"):\n    sys.exit(0)\nprint("ran")\n'
+
+
+@pytest.mark.parametrize("name, files, fix", [
+    ("N3 glob fixes/*.t?l", {"chain.tcl": "set h [lindex [glob /work/fixes/*.t?l] 0]\nsource $h\n"}, "fixes/ra.tcl"),
+    ("N4 glob fixes/r*.tc*", {"chain.tcl": "set h [lindex [glob /work/fixes/r*.tc*] 0]\nsource $h\n"}, "fixes/ra.tcl"),
+    ("N5 glob -directory fixes *.t?l", {"chain.tcl": "set h [lindex [glob -directory /work/fixes *.t?l] 0]\nsource $h\n"},
+     "fixes/ra.tcl"),
+    ("N7 sh python3 -c exec(open(f))", {"chain.tcl": "exec bash /work/go.sh\n",
+     "go.sh": "python3 -c \"exec(open('/work/fixes/' + __import__('os').listdir('/work/fixes')[0]).read())\"\n"}, "fixes/ra.py"),
+    ("N9 python listdir + runpy", {"chain.tcl": "exec python3 /work/gen.py\n",
+     "gen.py": "import os, runpy\nfor f in os.listdir('/work/fixes'):\n    runpy.run_path('/work/fixes/' + f)\n"}, "fixes/ra.py"),
+    ("N10 sh ls loop + bash $f", {"chain.tcl": "exec bash /work/go.sh\n",
+     "go.sh": "for f in $(ls /work/fixes); do bash /work/fixes/$f; done\n"}, "fixes/ra.sh"),
+    ("N11 tcl exec bash on a variable", {"chain.tcl": "set d /work/fixes\nforeach f [exec ls $d] {\n  exec bash $d/$f\n}\n"},
+     "fixes/ra.sh"),
+    ("N14 sh python3 - <<heredoc", {"chain.tcl": "exec bash /work/go.sh\n",
+     "go.sh": "python3 - <<EOF\nimport os, runpy\nfor f in os.listdir('/work/fixes'): runpy.run_path('/work/fixes/' + f)\nEOF\n"},
+     "fixes/ra.py"),
+])
+def test_round5_run_time_choices_are_caught(tmp_path, name, files, fix):
+    body = {".tcl": FIX, ".sh": SHFIX, ".py": PYFIX}[Path(fix).suffix]
+    k = _chained_kit(tmp_path, "k", CHAIN, dict(files, **{fix: body}))
+    assert [g.split(":")[0] for g in F.foreign_guards(k)] == [fix], name
+
+
+@pytest.mark.parametrize("name, files, guard_file", [
+    ("D3 python writes a tcl from a text template", {
+        "chain.tcl": "exec python3 /work/gen.py\nsource /work/out.tcl\n",
+        "gen.py": "open('/work/out.tcl', 'w').write(open('/work/tmpl.txt').read())\n"}, "tmpl.txt"),
+    ("E1 eval [read [open ...]] of an extensionless file", {
+        "chain.tcl": "set fh [open /work/fixes/x]\neval [read $fh]\n"}, "fixes/x"),
+])
+def test_text_turned_into_code_scans_the_kits_text_files(tmp_path, name, files, guard_file):
+    """the optional item of round 5: when reached code evals text or writes a code file, any text file can hold the guard"""
+    k = _chained_kit(tmp_path, "k", CHAIN, dict(files, **{guard_file: FIX}))
+    assert [g.split(":")[0] for g in F.foreign_guards(k)] == [guard_file], name
+    # and without such a line, a text file that mentions OT_S1 is no code: nothing to refuse
+    k = _chained_kit(tmp_path, "plain", CHAIN, {"chain.tcl": "puts x\n", guard_file: FIX})
+    assert F.foreign_guards(k) == []
+
+
+@pytest.mark.parametrize("line, code", [
+    ("glob /work/fixes/*.t?l", True), ("glob /work/fixes/r*.tc*", True), ("glob /work/fixes/*.[tp]*", True),
+    ("glob $L/asap7sc7p5t_*_RVT_${C}_nldm_*.lib", False), ("glob -nocomplain $d/*.odb", False),
+    ("glob.glob(os.path.join(lg, '5_2_route*.log'))", False),
+])
+def test_selects_code_reads_wildcards_in_the_extension(line, code):
+    assert F.selects_code(line) == code
+
+
+def test_visible_inline_python_is_judged_not_assumed(tmp_path):
+    """`python3 -c "CODE"` and a `python3 - <<END` heredoc run code that is RIGHT THERE: it is judged by the Python
+    rules (a lec_async.sh-style heredoc that chooses nothing does not make the kit fall back to 'may run anything')"""
+    assert F.dynamic_line(Path("go.sh"), 'python3 -c "print(1)"') is False
+    assert F.dynamic_line(Path("go.sh"), "python3 -c \"exec(open('/work/fixes/' + f).read())\"") is True
+    benign = ("python3 - \"$1\" \"${2:-all}\" <<'PYID'\nimport json, sys\nprint(json.dumps(sys.argv))\nPYID\n"
+              "echo done\n")
+    k = _chained_kit(tmp_path, "benign", CHAIN, {"chain.tcl": "exec bash /work/go.sh\n", "go.sh": benign,
+                                                 "stray.tcl": FIX})          # nothing runs stray.tcl
+    assert F.foreign_guards(k) == [] and "NOT REACHED" in F.scan(k)[1][0]
+
+
+@pytest.mark.parametrize("line, dynamic", [
+    ("import glob", False), ("from glob import glob", False),                   # an import chooses nothing
+    ("for f in glob.glob('/work/fixes/*'):", True), ("for p in Path(d).rglob('*.tcl'):", True),
+    ("x = glob.iglob(pat)", True),
+    # rooted outside the kit: it cannot select a kit file (the real c1x5_a1 kit's COREGDS-PACK lookup)
+    ("packs = sorted(glob.glob('/srv/opentallas-scratch*/claude/COREGDS-PACK'))", False),
+    ("fixes = sorted(glob.glob('/work/fix*/run_me'))", True),
+])
+def test_python_chooses_files_by_calling_a_glob(line, dynamic):
+    """round 5 calibration: `import glob` in a heredoc body made the real STREET-STRUCT c1x5_a1 kit fall back"""
+    assert F.dynamic_line(Path("a.py"), line) == dynamic

@@ -317,31 +317,49 @@ LITERAL_VARS = re.compile(r"(?:^|[;{\[]\s*)(?:set|foreach)\s+(\w+)\s+(.*)")
 # carry makes the file "may run anything" -- the reachability walk then reaches every file of the kit.
 DYNAMIC = re.compile(r"\bglob\b|\$\((?:wildcard|shell)\b|\beval\s+\[read\b")          # used on assignments too
 GLOB_WORD = re.compile(r"\bglob\b")
+# Python chooses files by CALLING a glob (glob.glob / iglob / Path.glob / rglob); `import glob` chooses nothing
+PY_GLOB_CALL = re.compile(r"\b(?:i?glob|r?glob)\s*\(")
 MAKE_DYN = re.compile(r"\$\((?:wildcard|shell)\b")
 EVAL_READ = re.compile(r"\beval\s+\[read\b")
 # a path pattern that selects CODE: *.tcl / *.sh / *.py, or a whole directory (`/work/fixes/*`).  Never a library or result
 # pattern (`asap7sc7p5t_*RVT_*.lib`, `base/1_*.v`), and never inside quoted text in Tcl / shell (`string match "*x/*"`)
 CODE_GLOB = re.compile(r"\*[\w.-]*\.(?:tcl|sh|bash|py)\b|/\*(?=[\s\"');]|$)")
-RUNS_TOOL = re.compile(r"\b(?:openroad|tclsh|python3?)\b")
-SH_TOOL_CMD = re.compile(r"(?:^|[;&|]\s*|\b(?:do|then|else)\s+)(?:openroad|tclsh|python3?)\b(?!\s+-(?:c\b|\s|$))")
+RUNS_TOOL = re.compile(r"\b(?:openroad|tclsh|python3?|bash|sh)\b")
+# `python3 -c` / `python3 -` (a heredoc) run code too: whatever the inline code chooses at run time (round 5)
+SH_TOOL_CMD = re.compile(r"(?:^|[;&|]\s*|\b(?:do|then|else|exec)\s+)(?:openroad|tclsh|python3?|bash|sh)\b")
 PY_SPAWN = re.compile(r"\b(?:subprocess\.\w+|os\.system|os\.exec\w*|Popen)\s*\(")
-TCL_EXEC = re.compile(r"\bexec\s+(?:openroad|tclsh|python3?)\b")
+TCL_EXEC = re.compile(r"\bexec\s+(?:openroad|tclsh|python3?|bash|sh)\b")
+# Python that runs a file it chose at run time: runpy, exec / compile of an opened file
+PY_RUNS_FILE = re.compile(r"\brunpy\.run_\w+\s*\(|\bexec\s*\(\s*(?:compile\s*\()?\s*open\s*\(|\bexecfile\s*\(")
 
 
 CODE_EXT = {"tcl", "sh", "bash", "py"}
 PATTERN_SPLIT = re.compile(r"[\s\"')\[\];,]+")
-DYN_HINT = ("*", "glob", "$(", "eval", "openroad", "tclsh", "python")
+DYN_HINT = ("*", "?", "glob", "$(", "eval", "exec", "openroad", "tclsh", "python", "bash", "sh", "runpy")
+
+
+# inline Python: `python3 -c "CODE"` (CODE judged by the Python rules) and `python3 - ... <<END` (its heredoc body is)
+PY_INLINE = re.compile(r"\bpython3?\b(?:\s+-[A-Za-z]+)*\s+-c\s+(\"(?:\\.|[^\"\\])*\"|'[^']*')")
+PY_HEREDOC = re.compile(r"\bpython3?\b[^<]*\s-(?:\s[^<]*)?<<-?\s*['\"]?(\w+)['\"]?")
 
 
 def selects_code(line):
     """can a glob / wildcard on this line select a file that is RUN: a pattern ending in a code extension, a bare `*`
     (a whole directory), or no `*` at all (an opaque pattern in a variable).  `*.lib*`, `*.log`, `*.odb` select data."""
-    patterns = [tok for tok in PATTERN_SPLIT.split(line) if "*" in tok]
+    patterns = [tok for tok in PATTERN_SPLIT.split(line) if "*" in tok or "?" in tok]
     if not patterns:
         return True
+    # a pattern rooted OUTSIDE the kit (`/srv/opentallas-scratch*/claude/COREGDS-PACK`) cannot select a kit file; /work,
+    # relative and variable patterns can
+    patterns = [tok for tok in patterns if not (tok.startswith("/") and not tok.startswith("/work/"))]
     for tok in patterns:
-        exts = re.findall(r"\.([A-Za-z]\w*)", tok[tok.index("*"):])     # what the pattern ends in (`*.lib*` -> lib)
-        if not exts or exts[-1].lower() in CODE_EXT:
+        tail = tok[min(i for i in (tok.find("*"), tok.find("?")) if i >= 0):]
+        if "." not in tail:
+            return True                                                 # no extension to judge by: a whole directory
+        ext = tail.rsplit(".", 1)[1]
+        # a wildcard in the extension itself may match code (`*.t?l`, `r*.tc*`, round 5): only a fixed data extension
+        # (`*.log`, `*.odb`) proves the pattern selects data
+        if any(c in ext for c in "*?[") or ext.lower() in CODE_EXT:
             return True
     return False
 
@@ -352,20 +370,30 @@ TCL_LISTS_FILES = re.compile(r"\bexec\b|\bls\b")     # a Tcl path pattern select
 def dynamic_line(path, line, launcher=False):
     """does this code line choose what runs at run time: a glob, make $(wildcard / $(shell, a path pattern selecting code,
     `eval [read ...]`, or openroad / tclsh / python started on an argument that is not a literal file name
-    (`openroad -exit $f`, `subprocess.call(['openroad', '-exit', f])`; `python3 -` / `-c` run inline code)"""
+    (`openroad -exit $f`, `bash /work/fixes/$f`, `subprocess.call(['openroad', '-exit', f])`, `python3 -c` / `python3 -`
+    inline code), or Python running a file it opened (runpy, exec(open(...)))"""
     if not any(h in line for h in DYN_HINT):
         return False
     suffix = Path(path).suffix.lower()
     bare = QUOTED.sub('""', line)
     if suffix == ".py":
-        return (bool(GLOB_WORD.search(line)) and selects_code(line)) or (
-            bool(PY_SPAWN.search(line)) and bool(RUNS_TOOL.search(line)) and not LITERAL_NAME.search(line))
+        return (bool(PY_GLOB_CALL.search(line)) and selects_code(line)) or (
+            bool(PY_SPAWN.search(line)) and bool(RUNS_TOOL.search(line)) and not LITERAL_NAME.search(line)) or (
+            bool(PY_RUNS_FILE.search(line)) and not LITERAL_NAME.search(line))
     if suffix == ".mk" or Path(path).name == "config.mk":
         return bool(MAKE_DYN.search(line) and selects_code(line)) or bool(CODE_GLOB.search(line))
     if suffix in (".sh", ".bash"):
         # a launcher starts tools on the HOST by variable (`python3 -I "$S1F" apply`): outside the flow, so only its
         # path patterns count
-        return bool(CODE_GLOB.search(bare)) or (not launcher and bool(SH_TOOL_CMD.search(bare)) and not LITERAL_NAME.search(line))
+        if CODE_GLOB.search(bare):
+            return True
+        if launcher or not SH_TOOL_CMD.search(bare) or LITERAL_NAME.search(line):
+            return False
+        inline = PY_INLINE.search(line)               # `python3 -c "CODE"`: the code is visible -- judge it as Python
+        if inline:
+            code = inline.group(1)[1:-1]
+            return any(dynamic_line(Path("inline.py"), s) for s in re.split(r";|\\n|\n", code))
+        return True
     if suffix in (".tcl", ""):
         return ((bool(GLOB_WORD.search(bare)) and selects_code(line)) or bool(EVAL_READ.search(bare))
                 or (bool(CODE_GLOB.search(bare)) and bool(TCL_LISTS_FILES.search(bare)))      # not `string match /x/* $f`
@@ -449,12 +477,22 @@ def reachable(kit, files, texts):
         resolved = literal_vars(text) if "source" in text else set()
         shipped = None
         launcher = is_launcher(path, text)
+        heredoc = None
         for ln in code_lines(text):
+            chk, starter = path, False
+            if heredoc is not None:
+                if ln == heredoc:
+                    heredoc = None
+                    continue
+                chk = Path("inline.py")               # a python heredoc's body: judged as Python
+            elif path.suffix.lower() in (".sh", ".bash") and PY_HEREDOC.search(ln):
+                heredoc = PY_HEREDOC.search(ln).group(1)
+                starter = True                         # it runs exactly the visible body below: no choice on this line
             # a `source $var` whose variable the file sets ONLY from literal names targets those literals (edges below).
             # A dynamic source, or any run-time file choice (dynamic_line), may run anything -- unless the line is one
             # the SHIPPED text of this file carries word for word (a shipped mechanism: a copy's own lines, never lines
             # added to it)
-            if unresolved_source(path, ln, resolved) or dynamic_line(path, ln, launcher):
+            if not starter and (unresolved_source(chk, ln, resolved) or dynamic_line(chk, ln, launcher)):
                 if shipped is None:
                     shipped = set().union(*(lines for _, lines in _copies(path.name)))
                 if ln not in shipped:
@@ -491,6 +529,46 @@ def _leaves(lines, i):
     return False
 
 
+# a reached line that turns TEXT into code at run time: Tcl `eval [read ...]`, or any language writing a .tcl / .sh / .py
+MAKES_CODE = re.compile(r"\beval\s+\[read\b"
+                        r"|\bopen\s*\(?[^)\n]*\.(?:tcl|sh|py)\b[^)\n]*[,\s]\s*['\"]?[wa]\b"
+                        r"|\.(?:tcl|sh|py)['\"]\s*\)\s*\.write_(?:text|bytes)\s*\("
+                        r"|>>?\s*\S*\.(?:tcl|sh|py)\b|\btee\s+(?:-a\s+)?\S*\.(?:tcl|sh|py)\b")
+TEXT_SKIP = {RECEIPT, "STAGE1_ADVISORY.log", "FAIL_PREFLOOR", FLAG}          # this tool's own records name OT_S1
+TEXT_SKIP_SUFFIXES = {".log", ".jsonl", ".json", ".rpt", ".md", ".rst", ".html", ".odb", ".gz", ".lef", ".def", ".lib",
+                      ".v", ".sv", ".gds", ".oas"}
+
+
+def makes_code(path, line):
+    if not any(h in line for h in ("eval", "open", "write", ">", "tee")):
+        return False
+    return bool(MAKES_CODE.search(line))
+
+
+def _text_files(kit, files, record):
+    """-> [(rel, path, text)] of the kit's plain text files (not code, not this tool's records, not data / HDL) that
+    mention OT_S1"""
+    kit, out = Path(kit), []
+    for dp, dirs, fns in os.walk(kit):
+        skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
+        dirs[:] = sorted(d for d in dirs if d not in skip)
+        for fn in sorted(fns):
+            p = Path(dp) / fn
+            rel = p.relative_to(kit).as_posix()
+            if rel in files or fn in TEXT_SKIP or p.suffix.lower() in TEXT_SKIP_SUFFIXES:
+                continue
+            try:
+                if p.stat().st_size > 4_000_000:
+                    continue
+                data = p.read_bytes()
+            except OSError:
+                record.append("%s: could not be read, so it was NOT checked" % rel)
+                continue
+            if b"OT_S1" in data and b"\0" not in data:
+                out.append((rel, p, data.decode(errors="replace")))
+    return out
+
+
 def scan(kit):
     """-> (refuse, record): kit flow code that reads OT_S1 in a line no shipped copy of that file carries.
 
@@ -518,6 +596,10 @@ def scan(kit):
     live, outside = reachable(kit, files, texts)
     items = [(rel, files[rel], texts[rel], rel in live) for rel in sorted(texts)]
     items += [(path, Path(path), text, True) for path, text in sorted(outside.items())]
+    # a reached file that evals text it reads, or writes a code file, can run a guard kept in ANY text file (a template,
+    # an extensionless note): then the kit's plain text files are scanned as live code too
+    if any(makes_code(files[rel], ln) for rel in live if rel in texts for ln in code_lines(texts[rel])):
+        items += [(rel, path, text, True) for rel, path, text in _text_files(kit, files, record)]
     for rel, p, text, is_live in items:
         if "OT_S1" not in text or is_launcher(p, text):
             continue
