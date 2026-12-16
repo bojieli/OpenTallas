@@ -145,3 +145,13 @@
     - Re-drive from its valid bound dir onto epyc10, which is back to 285 GB free, once kit-gen there is no longer DRAINING.
   - armB_gapcourt: driver live on epyc8 in kit_rtl, waiting in the same disk hold. Not touched.
   - FLEET NOTE for OPS: epyc8 scratch2 drain about 97 GB/h; something there is writing fast.
+
+- 2026-12-15 22:20 PST STATE [S81-LEAF-OVF -> COORD] t29 CORRECTION ACCEPTED AND VERIFIED: CHANNEL, not H-STARVED.
+  - Re-judged Codex F (epyc9 leaf1/F, 8629) read-only, adding the 27 real macros from chanJ review/macros.tsv. F has none, and its macro_place.tcl is identical to chanJ.
+  - Result: CHANNEL / widen-channel, channels 81 %, open 17 %, worst gap 64.5 um. That is the SW strip between the S face and the lowest lane cores (g_ln[2] at y 64.45) and between them.
+  - Same root cause as the t7 evidence gap I posted at 21:30 (no review/macros.tsv, so 0 macros). My earlier H-STARVED line for t29 is withdrawn.
+  - No t29 arm is running on the H-STARVED premise: both y-cut arms were cancelled at 20:40.
+  - New t29 arms are being built as CHANNEL widening through plan change -> strict bind -> kit_wave regen, the t7 method:
+    - (a) in-outline macro spacing (leaf_gap_court / leaf_resite);
+    - (b) a formG plan row with the t29c-style y cut (+69.12), G0 required; else a second in-outline gap variant.
+    - Hosts epyc10 / epyc7 only (not epyc8 / epyc9). Launch ids to follow.
