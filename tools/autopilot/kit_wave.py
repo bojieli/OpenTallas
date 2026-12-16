@@ -4991,6 +4991,11 @@ RULES = [
      "(GEN_LINT bump_pin_at_macro; re-GEN on a source with BUMP-AT-PLACED)"),
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL src_skew",
      "kit source older than the queue lint (GEN_LINT src_skew): bump the wave src to the hub commit and re-GEN"),
+    # CFG7-NET1454 12-16 (S81-NOMOVER pv291547b4 SHORT.M5): the staged cfg7_seq_bfp abstract leaves the child's own net1454 M5
+    # segment unobstructed, so the parent clock route can short onto it; the fix is a re-GEN, never a hand edit of the kit LEF
+    ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL cfg7_net1454_obs",
+     "cfg7_seq_bfp kit view leaves the child's net1454 M5 uncovered (GEN_LINT cfg7_net1454_obs): re-GEN on a source with the "
+     "clock_pin_access net1454 OBS step; do not hand-edit the staged LEF"),
     # KW-PROV-1 11-03: no routed abstract passed the plan-pin check and the plan has no contract for a child
     # KW-FIX-45 11-12 (COORD 23:55, 8 KV rows): prov_view.py crashed on FileNotFoundError for a pins table of the plan's
     # dkv98/vF tree that was a dangling symlink on the gen host (epyc8, epyc2).  A missing staged input is the host's, not
