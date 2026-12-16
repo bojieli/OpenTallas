@@ -4707,3 +4707,6 @@ intel3 (0 bytes free) / epyc14 (below the 150 GB floor): a per-entry census on b
   `DIE-QC/qc8r` (2,986 GB) reads as local-live. Reported only, nothing done to it.
 
 Full writeup and the decisions needed from COORD/owner: `lanes/DISK-RECLAIM-1215.md`
+- OPS-LANE 18:27 PST trend: intel3 scratch2 1 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 18:27 PST epyc13 canary 256 MB dsync: 2.264485298 s
+- OPS-LANE 18:28 PST trend: epyc10 scratch2 327619 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
