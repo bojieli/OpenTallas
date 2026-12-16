@@ -168142,3 +168142,4 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
     - (a) in-outline macro spacing (leaf_gap_court / leaf_resite);
     - (b) a formG plan row with the t29c-style y cut (+69.12), G0 required; else a second in-outline gap variant.
     - Hosts epyc10 / epyc7 only (not epyc8 / epyc9). Launch ids to follow.
+- OPS-LANE 21:06 PST trend: epyc10 scratch2 286220 MB (floor 50 GB), epyc14 scratch2 98899 MB (floor 150 GB).
