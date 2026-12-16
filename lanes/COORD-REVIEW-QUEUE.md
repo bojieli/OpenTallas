@@ -170335,3 +170335,30 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - 2026-12-16 00:35 PST DIED [KV-HUBC] ot-run oth-ubuntu-1752542-1797410096 on loved-redfish: rc=2 after 11 s, ended 08:35:04, log /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/probe_-43.2_0,4.32.log, cmd: --mem 16 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2 -- env DW=-43.2 DR=0,4.32 bash probe_wN.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./probe_-43.2_0,4.32.log: REACH: hop clock.landing_contract.collector_tree.relays[774].xy -> c; job log tail: ./probe_-43.2_0,4.32.log: host__qkd_hr_core_prompt: plan point clock.landing_reader_start.branches.i_hsl_WS_N_soo.stages[8].xy_um = (184.68, 637.2) lies inside the new footprint (+0.5 um halo) ./probe_-43.2_0,4.32.log: host__qkd_hr_core_pro
 - 2026-12-16 00:35 PST DIED [KV-HUBC] ot-run oth-ubuntu-1782851-1797410127 on loved-redfish: rc=2 after 10 s, ended 08:35:33, log /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/probe_q4_0,4.32.log, cmd: --mem 16 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2 -- env DR=0,4.32 MOVES=--move host__qkd_hr_co | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./probe_q4_0,4.32.log: REACH: reset.consumer_sites_um[28] has no hop model here and shifts 17.; job log tail: ./probe_q4_0,4.32.log: host__qkd_hr_cdc_ch: plan point ft_slots[0].regs_um[3] = (1040.022, 1524.39) lies inside the new footprint (+0.5 um halo) ./probe_q4_0,4.32.log: host__qkd_hr_cdc_ch: plan point ft_slots[1].regs_um[3] = (1064.262, 1524
 - 2026-12-16 00:35 PST DIED [KV-HUBC] ot-run oth-ubuntu-1792438-1797410136 on loved-redfish: rc=2 after 11 s, ended 08:35:44, log /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/probe_q4_0,-4.32.log, cmd: --mem 16 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2 -- env DR=0,-4.32 MOVES=--move host__qkd_hr_c | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./probe_q4_0,-4.32.log: host__qkd_hr_cdc_pc: plan point ft_slots[6].regs_um[2] = (1047.2732, 6; job log tail: ./probe_q4_0,-4.32.log: ot-run: -> epyc7 ./probe_q4_0,-4.32.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/3b5f8918d843 (current; TOOLSTALE reference for the whole run) ./probe_q4_0,-4.32.log: ot-he
+- OPS-LANE 00:35 PST epyc13 canary 256 MB dsync: 2.550262338 s
+## 2026-12-16 08:45 UTC KV-HUBC: kv3_hub_Wi re-derive from C5 with apply_hard_core_move_override.py --stable-tap-names (rt 3538a281d360 / 3b5f8918d843). BLOCKED: no tested form passes
+- Launch tree: epyc7 KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@3538a281d360, made with rt_launch_tree.sh over my private C5 copy. It has the same form as tree@07ece47e1873 (28 tree-only tool files, no pins).
+- **Chain run (south first, as approved), step h2s, core_prompt 0,-8.64 with displace 0,-4.32: REFUSED.**
+  - 40 covered points that are not a displaceable rider class: clock.landing_reader_start.branches.* stages (ft0..ft21_i, i_hsl_*, i_kvs_ctl_*, i_pll_locked, i_seq__u_core_kst, i_serdes_*) and 4 clock.landing_writer_start.branches.ft* stages.
+  - First example: `host__qkd_hr_core_prompt: plan point clock.landing_reader_start.branches.ft0_i.stages[1].xy_um = (345.78, 517.86) lies inside the new footprint (+0.5 um halo)`.
+  - Nothing was written. The approved 86.4 bound was never reached.
+- **Dry probes from C5:**
+| Probe | Displace | Result |
+|---|---|---|
+| core_prompt -86.4,0 | -4.32,0 | REACH raw_branches[32] st3->st4 431.4 um > 405; reset.consumer_sites_um[180] shifts 86.4 (unmodeled) |
+| core_prompt -86.4,0 | 0,+4.32 | REACH collector_reach rst_cx_8 -> rst_cx_7 411.1 um (new); relays[675]->[676] 469.4 um |
+| core_prompt -64.8,0 | -4.32,0 | REACH raw_branches[32] 409.8 um |
+| core_prompt -64.8,0 | 0,+4.32 | the same three collector REACH findings |
+| core_prompt -43.2,0 | -4.32,0 | refused: covered non-rider points (7 landing_reader_start stages, 1 ft_slots, plus taps) |
+| core_queue +21.6 + cdc_ch +17.28 (qnorth4 part) | 0,+4.32 | 5 ft_slots points covered; reset.consumer_sites_um[28] shifts 17.28 (unmodeled) |
+| cdc_pc -4.32 (qnorth4 part) | 0,-4.32 | 2 ft_slots points covered |
+- **Reading:**
+  - The override tool displaces only collector relays, raw-branch stages, station regs, relay_sites and reset consumers. It refuses any other covered point: landing_reader_start / landing_writer_start branch stages and ft_slots registers.
+  - Every hub_Wi core move tested covers such points. R59's wide row and my qnorth rows went through the hub legalizer (rows_kv_hubrepack), which re-seats them; that is why they built.
+  - So neither the wide row nor qnorth4 can be expressed through this tool today.
+- **COORD options:**
+  - (1) PR lane: extend apply_hard_core_move_override.py --displace-riders to landing_reader_start / landing_writer_start stages and ft_slots regs, with hop models (same reach rule). Then rerun the chain.
+  - (2) PR lane: give rows_kv_hubrepack's legalizer the --stable-tap-names freeze and a receipt of name-kept tap site moves, so tap_rebind accepts its output.
+  - (3) Something else you name.
+  - qnorth4 also needs a bound ruling for reset.consumer_sites_um[28] (17.28 um) whichever route is taken.
+- Nothing was bound or launched. The hub_C detail route on epyc13 is still running.
