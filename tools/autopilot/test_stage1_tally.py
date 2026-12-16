@@ -646,9 +646,11 @@ def test_tally_no_longer_grants_stage1_to_a_no_pin_pair_scan_record(monkeypatch)
 
 # DECK-MARK 12-15: a merged-deck FAIL made only of spacing / width / via-enclosure markers is a stage-1 MARK and a sign-off HOLD; a
 # landing open, a short or any open still holds stage 1 (OWNER 12-06 stages + four tiers, 12-09 marks, 11-30 merged DRC for sign-off).
-SPACING = ("merged_drc_record.py --need-all-cores --landing-check run 2026-12-15 on epyc10 (shared cache), col_h9_r1__t1__cl49d7a23e__pv6c1e320a: "
-           "19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}; new row in lanes/MERGED-DRC.tsv")
-WIDE = "col_x: 264 new markers at hard cores {'M4.S.5': 182, 'M5.S.5': 66, 'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 12, 'M4.W.3': 2}"
+CLEAN_LANDING = "landing check: 0 parent shapes on a macro pin of another net; 0 macro pins whose net never reaches the real pin metal"
+SPACING_NO_LANDING = ("merged_drc_record.py --need-all-cores --landing-check run 2026-12-15 on epyc10 (shared cache), "
+                      "col_h9_r1__t1__cl49d7a23e__pv6c1e320a: 19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}")
+SPACING = SPACING_NO_LANDING + "; " + CLEAN_LANDING                                  # the form merged_drc_record writes from 12-15
+WIDE = "col_x: 264 new markers at hard cores {'M4.S.5': 182, 'M5.S.5': 66, 'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 12, 'M4.W.3': 2}; " + CLEAN_LANDING
 LANDING_OPEN = ("merged_drc_record.py --need-all-cores --landing-check run 2026-12-15 on epyc10, col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f: "
                 "0 parent shapes on a macro pin of another net; 1 macro pins whose net never reaches the real pin metal")
 SHORT = "col_y: 47 new markers at hard cores {'V4.S.1-2-3': 42, 'SHORT.M5': 1, 'V4.M5.AUX.2': 3, 'M4.W.3': 1}"
@@ -673,6 +675,18 @@ def test_deck_row_classes():
     assert T.deck_row_class("OPEN", "MDRC-CORES 12-09 landing: open pin u_u_bn5 d_r1[11]")[0] == "HOLD"
     assert T.deck_row_class("OPEN", "MDRC-CORES 12-09 FULL-PINNED landing only (pv1)") == (None, "")      # provisional, unchanged
     assert T.deck_row_class("PASS", SPACING) == (None, "")
+    assert T.deck_landing_clean(SPACING) and not T.deck_landing_clean(SPACING_NO_LANDING) and not T.deck_landing_clean(LANDING_OPEN)
+
+
+def test_spacing_only_deck_fail_needs_a_stated_clean_landing(tmp_path):
+    """the 12-15 hub rows name the spacing markers only: merged_drc_record left the landing open out of a deck FAIL's why (13 of 15 such
+    databases had 1-3 opens in landing.json).  Without a stated clean landing the database stays held; a later row of the same database that
+    states it (clean -> mark, open -> hold) decides."""
+    a, b, c_ = "a" * 64, "b" * 64, "c" * 64
+    held, marked = _deck(tmp_path, [(a, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING),
+                                    (c_, "FAIL", SPACING_NO_LANDING), (c_, "FAIL", SPACING_NO_LANDING + "; " + LANDING_OPEN)])
+    assert held[a].startswith("spacing-only deck FAIL, landing result not recorded") and set(marked) == {b}
+    assert held[c_] == "electrical: 1 macro pins whose net never reaches"
 
 
 def test_spacing_only_deck_fail_keeps_stage1_with_a_mark_and_holds_signoff(tmp_path, monkeypatch):

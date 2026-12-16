@@ -126,6 +126,20 @@ def test_landing_open_with_the_deck_not_run_is_landing_fail_not_fail(tmp_path, m
         assert "1 macro pins whose net never reaches" in rec["why"] and rec["deck_why"]
 
 
+def test_a_deck_fail_states_its_landing_result_clean_or_not():
+    """the 12-15 hub records (deck FAIL with spacing markers) kept landing opens out of `why`; the tally needs the stated result"""
+    why = "19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}"
+    for opens, state in ((0, "PASS"), (1, "OPEN")):
+        rec = dict(verdict="FAIL", why=why, landing={"violations": 0, "opens": opens})
+        assert M.fold_landing(rec) == "FAIL" and (rec["deck"], rec["landing_verdict"]) == ("FAIL", state)
+        assert rec["why"] == why + "; landing check: 0 parent shapes on a macro pin of another net; %d macro pins whose net never reaches " \
+                                   "the real pin metal" % opens
+    rec = dict(verdict="PASS", why=None, landing={"violations": 2, "opens": 0})
+    assert M.fold_landing(rec) == "LANDING-FAIL" and (rec["deck"], rec["landing_verdict"]) == ("PASS", "SHORT")
+    rec = dict(verdict="FAIL", why=why)                                   # no landing run: nothing stated, nothing invented
+    assert M.fold_landing(rec) == "FAIL" and rec["why"] == why and "landing_verdict" not in rec
+
+
 def test_a_clean_landing_leaves_the_deck_verdict_alone(tmp_path, monkeypatch):
     import json
     p = tmp_path / "parent"

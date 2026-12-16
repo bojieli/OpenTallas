@@ -512,6 +512,9 @@ def drop_diebay_unread(result, gates, passed):
 # via-enclosure classes is a physical-DRC result: a stage-1 MARK (routed stays; routed+DRC and sign-off are withheld).  A demonstrated
 # ELECTRICAL defect -- a landing-check open pin, a parent shape on a pin of another net, any SHORT class, an unresolved short, or a FAIL
 # whose marker classes cannot be read -- still holds stage 1, like the CFG7-clock-open / pin-short holds.
+# The mark needs a STATED clean landing result for the database (a COLUMN-DECK note "0 parent shapes on a macro pin ...; 0 macro pins
+# whose net never reaches ..."): merged_drc_record used to leave a landing open out of a deck FAIL's `why`, so a spacing-only note says
+# nothing about opens (dry run 12-15: 13 of 15 such databases had 1-3 landing opens in their landing.json).  Without it: held.
 DECK_MARK_CLASS = re.compile(r"^(?:[MV]\d+\.[SW](?:\.[\w-]+)?|V\d+\.M\d+\.(?:AUX|EN|ENC)(?:\.[\w-]+)?)$")
 _DECK_ELECTRICAL = (re.compile(r"short", re.I), re.compile(r"\bopens?\b|\bopen pins?\b", re.I))
 _DECK_COUNTED_ELECTRICAL = (re.compile(r"(\d+) parent shapes? on a macro pin"), re.compile(r"(\d+) macro pins? whose net never reaches"),
@@ -548,6 +551,13 @@ def deck_electrical(note):
     return ""
 
 
+def deck_landing_clean(note):
+    """True when a COLUMN-DECK note states the landing check's two counts and both are 0"""
+    note = str(note or "")
+    counts = [rx.findall(note) for rx in _DECK_COUNTED_ELECTRICAL[:2]]
+    return all(counts) and all(int(n) == 0 for c in counts for n in c)
+
+
 def deck_row_class(verdict, note, withdrawn=False):
     """one COLUMN-DECK row -> ("HOLD", why) | ("MARK", why) | (None, "")"""
     verdict, note = str(verdict or "").strip(), str(note or "")
@@ -574,18 +584,23 @@ def deck_row_class(verdict, note, withdrawn=False):
 
 def column_deck_classes(lanes):
     """lanes/COLUMN-DECK.tsv (MDRC-CORES / merged_drc_record rows) -> (held {db sha256: why}, marked {db sha256: why}).  Any holding row
-    of a database holds it; a database is marked only when no row of it holds."""
+    of a database holds it; a spacing-only FAIL is a mark only when some row of the database states a clean landing result, else held."""
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
-    held, marked = {}, {}
+    held, marked, clean = {}, {}, set()
     for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
         if not HEX64.match(f[0]):
             continue
-        cls, why = deck_row_class(f[1], f[2] if len(f) > 2 else "", f[0] in withdrawn)
+        note = f[2] if len(f) > 2 else ""
+        cls, why = deck_row_class(f[1], note, f[0] in withdrawn)
         if cls == "HOLD":
             held.setdefault(f[0], why)
         elif cls == "MARK":
             marked.setdefault(f[0], why)
+        if deck_landing_clean(note):
+            clean.add(f[0])
+    for k in [k for k in marked if k not in held and k not in clean]:
+        held[k] = "spacing-only deck FAIL, landing result not recorded (an open pin is not ruled out)"
     return held, {k: v for k, v in marked.items() if k not in held}
 
 

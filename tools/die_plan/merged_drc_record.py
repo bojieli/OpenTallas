@@ -359,6 +359,31 @@ def candidates(master, core_dirs):
     return out
 
 
+def fold_landing(rec):
+    """the landing-check result into the record (in place) -> the final verdict.
+    DECK-MARK 12-15 (S81-RECORD-BOUND): the deck's own result and the landing check's are recorded apart.  A measured short / open
+    outranks a missing layout or a clean deck, but the deck is never called FAIL for it: the record is LANDING-FAIL (a decisive non-PASS,
+    so it still holds), `deck` keeps the deck's own result (PASS / NA / NOT-RUN) and deck_why the deck's own reason.  A deck FAIL keeps
+    FAIL and states the landing result, clean or not, beside its markers: the stage-1 tally marks a spacing-only deck FAIL only with a
+    stated clean landing (routed_tier.column_deck_classes)."""
+    verdict = rec.get("verdict")
+    land = rec.get("landing") or {}
+    bad, opens = land.get("violations"), land.get("opens")
+    rec["deck"] = {"UNVERIFIABLE": "NOT-RUN"}.get(verdict, verdict)
+    said = "landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
+        bad or 0, opens or 0)
+    if land:
+        rec["landing_verdict"] = "+".join(k for k, n in (("SHORT", bad), ("OPEN", opens)) if n) or "PASS"
+    if (bad or opens) and verdict in ("PASS", "NA", "UNVERIFIABLE"):
+        deck_said = {"PASS": "merged deck PASS", "NA": "merged deck not needed (NA)", "UNVERIFIABLE": "merged deck not run"}[verdict]
+        rec.update(deck_why=rec.get("why"))
+        verdict = "LANDING-FAIL"
+        rec.update(verdict=verdict, why="%s; %s%s" % (said, deck_said, ": %s" % rec["deck_why"] if rec.get("deck_why") else ""))
+    elif land and verdict == "FAIL":
+        rec.update(why="%s; %s" % (rec.get("why"), said))
+    return verdict
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--odb", required=True)
@@ -395,24 +420,7 @@ def main(argv=None):
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)
-        land = rec.get("landing") or {}
-        bad, opens = land.get("violations"), land.get("opens")
-        # DECK-MARK 12-15 (S81-RECORD-BOUND): the deck's own result and the landing check's are recorded apart.  A measured short / open
-        # outranks a missing layout or a clean deck, but the deck is never called FAIL for it: the record is LANDING-FAIL (a decisive
-        # non-PASS, so it still holds), `deck` keeps the deck's own result (PASS / NA / NOT-RUN) and deck_why the deck's own reason.
-        rec["deck"] = {"UNVERIFIABLE": "NOT-RUN"}.get(verdict, verdict)
-        if land:
-            rec["landing_verdict"] = "+".join(k for k, n in (("SHORT", bad), ("OPEN", opens)) if n) or "PASS"
-        if bad or opens:
-            said = "landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
-                bad or 0, opens or 0)
-            if verdict in ("PASS", "NA", "UNVERIFIABLE"):
-                deck_said = {"PASS": "merged deck PASS", "NA": "merged deck not needed (NA)", "UNVERIFIABLE": "merged deck not run"}[verdict]
-                rec.update(deck_why=rec.get("why"))
-                verdict = "LANDING-FAIL"
-                rec.update(verdict=verdict, why="%s; %s%s" % (said, deck_said, ": %s" % rec["deck_why"] if rec.get("deck_why") else ""))
-            elif verdict == "FAIL":                 # the deck's markers stay the verdict; the landing result is not hidden behind them
-                rec.update(why="%s; %s" % (rec.get("why"), said))
+        verdict = fold_landing(rec)
         (out / "record.json").write_text(json.dumps(rec, indent=1))
         print("MDRC_RECORD", verdict, json.dumps({k: rec.get(k) for k in ("design", "why")}))
         return 0 if verdict in ("PASS", "NA") else 1
