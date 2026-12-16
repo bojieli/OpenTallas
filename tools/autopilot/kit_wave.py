@@ -1942,6 +1942,51 @@ def flow_refresh_root(sp, tsrc):
     return RT_CURRENT, False
 
 
+# STACK13-POSTGEN 12-16 (FORMG-GEN-PIN option (b)): a bind-pinned gen on a whole rt older than stack13 (S81 formG: ac15acf1d7e8; QC: 171a54152144)
+# ignored OT_GEN_STACK13=1, so `--ab OT_GEN_STACK13=1` kits silently came out M8.  After gen, a row that asked for stack13 runs rt/current's
+# stack13_postgen.py on the kit (the root the flow refresh reads, flow_refresh_root): PRESENT (the generator applied it) / PATCHED (stack13.patch
+# with the plan's taps, then kit_m9_cap_check + signoff.m9_reservation_check) go on; anything else REFUSES the kit (FAIL stage stack13_postgen).
+STACK13_POSTGEN_TOOL = "tools/die_plan/stack13_postgen.py"
+STACK13_MAX_LAYERS = ("M9", "M10", "M11")
+
+
+def stack13_requested(sp):
+    """'' when the row does not ask for stack13 at gen, else the max routing layer it asks for (gen env OT_GEN_STACK13=1, OT_GEN_STACK13_MAX
+    or stack13's default M9).  A max layer stack13 does not allow is returned as given: the post-gen step refuses it loudly."""
+    env = sp.get("gen_env") or {}
+    if str(env.get("OT_GEN_STACK13", "")).strip() != "1":
+        return ""
+    return str(env.get("OT_GEN_STACK13_MAX") or "M9").strip() or "M9"
+
+
+def stack13_postgen_cmd(root, kit, plan, T, max_layer):
+    """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
+    q = shlex.quote
+    tool = f"{str(root).rstrip('/')}/{STACK13_POSTGEN_TOOL}"
+    miss = f"STACK13_POSTGEN FAIL {kit}: no {STACK13_POSTGEN_TOOL} under {root} on this host: OT_GEN_STACK13=1 cannot be applied after gen"
+    return (f"if [ -f {q(tool)} ]; then python3 -I {q(tool)} {q(kit)} --plan {q(plan)} --type {q(T)} --max-layer {q(max_layer)}; "
+            f"else echo {q(miss)}; exit 3; fi")
+
+
+def stack13_postgen_verdict(rc, txt):
+    """(ok, line): ok only for rc 0 AND a last 'STACK13_POSTGEN PRESENT|PATCHED' line; a missing line is a refusal too (fail closed)"""
+    lines = re.findall(r"(?m)^STACK13_POSTGEN \S+[^\n]*", txt or "")
+    line = lines[-1] if lines else ""
+    ok = rc == 0 and line.split()[1:2] in (["PRESENT"], ["PATCHED"])
+    if not line:
+        line = f"STACK13_POSTGEN FAIL no verdict line (rc {rc}): " + " ".join((txt or "").split())[-400:]
+    return ok, line
+
+
+def stack13_postgen_step(sp, kit, plan, T, root, run_cmd):
+    """-> (ok, line).  Not asked for (stack13_requested ''): (True, '') and nothing runs.  run_cmd(command) -> (rc, text)."""
+    mx = stack13_requested(sp)
+    if not mx:
+        return True, ""
+    rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx))
+    return stack13_postgen_verdict(rc, txt)
+
+
 def pin_refuse(spec_path, sp, why):
     """CONFOUND-CTL: a flow_refresh_pin spec that cannot run pinned -> result.json FAIL (stage pin) and rc 2, before anything is built"""
     print(f"KW_STAGE pin {now_s()} :: REFUSED {why}", flush=True)
@@ -14752,6 +14797,16 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if rc:
             return fail("gen", txt + "\nGEN_NO_KIT: gen.py exit 0 but wrote no kit for this type (hard type? see gen --hard-wrappers)")
         flow_refresh("gen")
+        # STACK13-POSTGEN 12-16: a row that asked for stack13 (OT_GEN_STACK13=1) never goes on as an M8 kit; the plan gen read (overlay included).
+        # Measured on a copy of S81 svc_lo_dsdv_svc_rs__t3 with the 403-type formG plan: 12 s, 1.2 GB peak.
+        _s13ok, _s13 = stack13_postgen_step(sp, K, plan_ov, T, flow_refresh_root(sp, tsrc)[0], lambda c: run(
+            "stack13_postgen", otrun(4, 2, W, c, gh, roam=False, action="stack13_postgen")))
+        if _s13:
+            print(f"KW_{_s13}", flush=True)
+            res["stack13_postgen"] = _s13[:400]
+        if not _s13ok:
+            return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not routed): OT_GEN_STACK13=1 was requested and the kit is not a stack13 kit: {_s13}",
+                        f"{G}:{K}/stack13_postgen.json")
     if sp.get("prov_views"):
         # KW-PROV-1 marker: the kit carries provisional_views.json (autopilot classify turns its SIGNED into
         # LOCAL_PASS_NEEDS_PARENT = WAIT-PARENT until every child view is FINAL) and W/gen/PROVENANCE.json says
