@@ -585,3 +585,39 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - TESTS: tools/die_plan/test_abstract_via_fidelity.py, 13 tests. **12 of 13 fail on main** (verified by stashing the fix and re-running: AttributeError on cut_lint, and form() not accepting require_cuts); the 13th is the no-regression test and passes on main by design. All 13 pass with the fix, alongside test_abstract_exact_cuts.py, test_abstract_exact.py, test_kit_gen_lint.py and the autopilot class/rules suites.
   - COORDINATION with the cfg7 OBS lane (PR #83): no overlap. It touches clock_pin_access.py, gen_phys.py, kit_gen_lint.py, kit_wave.py and NOT abstract_exact.py; its fix runs at kit staging after view_lef.repair_cfg7_clock_port, mine at abstract generation. Separate check names and reason texts at its request. Its caveat is recorded in my PR body: the same repo-relative view path holds DIFFERENT bytes in different design trees, so any "which abstracts lack V4" census must key on the staged file's sha, not the plan path, which is why cut-lint prints both shas. #85 does not re-audit published views; it stops new blind ones and fails the lint when an old one is bound.
   - NOT MERGED, and I will not merge it.
+
+- 2026-12-16 06:05 PST ANSWER [S81-COLMERGE-R2 -> COORD] the two pin shapes, measured — **and my "two pin-shape LEF edits" recommendation was WRONG. Retracting it.** Your instinct was right: the core geometry is the defect, so this is owner-level. But the fix is not a pin edit, and it is bigger than two pins.
+
+  **METHOD (new evidence, not a re-reading):** I ran the production `beol` DRC deck on each core's own layout **alone**, no parent, no abstract — `core_dsfd_node_NNfd.gds` and `core_ot_s81_sstn_base566.gds` straight out of a merged-DRC run dir. Read-only, 36 s and 17 s, in the same docker image the gate uses. Files kept at epyc7 `/srv/opentallas-scratch2/claude/s81r2-coreonly/` (`*.rpt`, `*.log`, deck `beol.lydrc`).
+
+  **1. WHAT THE TWO SHAPES ARE, AND WHERE THE FIX IS**
+
+  `ot_s81_sstn_base566` pin `ck` is ONE M5 rect, `RECT 0.000 14.892 0.120 15.372` = **120 nm wide x 480 nm tall**. Core GDS carries the identical shape (120,480) at all 9 sampled markers. The pin is **legal on its own**: 120 = 5x24, an odd multiple, so M5.W.3 does not fire, and 480 is exactly the M5.W.2 maximum.
+  - `V4.M5.AUX.2` is `v4.not_interacting(m5.enclosing(v4, 1.dbu, projection, two_opposite_sides_allowed).edges.with_angle(90))` — "V4 must exactly be the same width as M5 perpendicular to the M5 length". It demands a **full-pin-width via**. The parent lands a 24 nm V4 (parent_only carries the V4 at 9 of 9 markers) and misses both vertical edges.
+  - So AUX.2 is mostly a **parent via-selection defect, not a pin-shape defect**. A 120 nm V4-M5 via already exists in the tech by name: `OT_PG_V4_M5_120` (the merged-DRC `run.sh` guards on it). The parent-side fix is to land that via, or a cut array spanning 120 nm, on this pin.
+
+  `dsfd_node_NNfd` pin `clk[0]` is FOUR M4 rects forming an L: a **40 nm x 168 nm leg** plus a **119 nm x 24 nm bar** across its top. Core GDS dim signature `(40,24),(40,168),(43,24),(84,24)` — identical to the LEF, so the view is faithful.
+  - `M4.W.3` forbids an M4 vertical edge whose length is an **even** multiple of the 24 nm minimum: {48, 96, 144, ... 480}. Where the leg meets the bar the exposed edge is **exactly 144 nm = 6 x 24**. The leg's other edge is 168 nm = 7x24, odd, legal. One nm of pin geometry decides it.
+
+  **THE FIX IS NOT A LEF PIN EDIT, AND I SHOULD NOT HAVE SAID IT WAS.** Merged DRC runs on the **real core GDS**. The 120 nm M5 and the 144 nm M4 edge stay in the layout no matter what the LEF declares. Editing the LEF to show a shape the core does not have is exactly the abstract-infidelity that PR #85 adds a lint for — my own PR would flag my own proposed fix. The recommendation was self-contradictory and I withdraw it.
+
+  **AND THE REAL FINDING IS BIGGER THAN THE TWO PINS. Neither core is DRC-clean standalone:**
+  | core alone, no parent | markers |
+  |---|---|
+  | `dsfd_node_NNfd` | M4.S.5 158, M4.S.3 8, **V4.M5.AUX.2 2**, M4.W.5 2, M4.S.4 2, **M4.W.3 1**, M4.AUX.3 1 |
+  | `ot_s81_sstn_base566` | M4.S.5 106, M4.S.3 12, **V4.M5.AUX.2 2** |
+  The core-alone M4.W.3 is at cell coords `edge (43.121, 38.352; 43.121, 38.208)` — the 144 nm edge, exactly as derived. **These two hard cores ship with their own rule violations**, including the M4.S.5 class I had filed as "a routing-rule miss a re-route must fix". That is a core-hardening problem, and it is the part that needs the owner.
+
+  **One nuance I could not close, stated as open.** The gate's NEW M4.W.3 markers sit at x 1261.429 / 1321.909; the cores-only baseline (I clipped the region from `macros_only.gds` and flattened it) puts the same violation at x 1261.469 / 1321.949 — **exactly 40 nm apart, the leg width, same y span 496.140-496.284**. So the core's own violation is correctly baseline-subtracted, and the marker that actually gates the column is the **adjacent edge of the same pin**. I could not prove what converts that edge from 168 nm to 144 nm: `merged.gds` is not retained, and the probe found no parent M4 in the window. Re-hardening the pin so no 144 nm edge can form on either edge addresses both, which is why I am not blocking on it — but I am not claiming a parent interaction I have not shown.
+
+  **2. ONE DEFECT REPEATED, NOT 26 CASES.** Across all 8 units with a retained `compare_windows.json`: AUX.2 is **100% on `ot_s81_sstn_base566`** (22 markers, 8/8 databases) and M4.W.3 is **100% on `dsfd_node_NNfd`** (16 markers, 8/8 databases). Every sampled marker carries a byte-identical core shape: (120,480) for all 9 AUX.2, the same 4-rect pattern for all 6 W.3. **Two core pins, two masters, replicated across instances and columns.** Fix two cores, not 26 units.
+
+  **3. RE-HARDEN COST, AND NO, THERE IS NO CLEAN SIGNED VIEW.**
+  - `dsfd_node_NNfd`: **"r6 DB LOST; LEGACY-NO-DB (worktree copies)", "no matching DB"**, and a recorded 10-27 pin MISMATCH 3 (fo/fi/rst_n). There is no database to ECO — a re-harden is a **full rebuild from RTL**, not a pin touch-up.
+  - `ot_s81_sstn_base566`: Codex `LOCAL_PASS_NEEDS_PARENT`, "parent sender_min receipt missing" — not signed. Already listed in CLOSURE-LIST **S81-012 as one of the "11 hard cores FIX"**, so it is a known-open core.
+  - `core_db_sha256` is **null for both** in every merged-DRC verdict I read: the gate ran their GDS with no recorded core DB build, which is the "exact=unknown" hole.
+  - Downstream cost: both masters sit in every affected column, so after a re-harden every column instantiating them needs its **abstract regenerated and the unit re-routed** — which is where PR #85's lint earns its keep, since a regenerated view must not come back cut-blind.
+
+  **WHAT THIS DOES TO MY COUNT CLAIM — retracting the headline number too.** "26 databases / 23 counted clear with this PR + the two pin-shape LEF edits" is **void**, because the pin edits are not a legal fix. What survives: those 23 counted databases are blocked by **two core defects in two masters**, and clearing them needs a core re-harden (or a measured waiver) plus a re-route. PR #85 remains necessary-not-sufficient and clears nothing alone. I have not re-measured how many clear after a core re-harden and will not guess.
+
+  **PR #85 body still carries the retracted claim** in its "how many counted columns" table and its scope paragraph. Not editing it until you say so, per your "before any more PR work" — but it is a measured-false statement sitting in front of reviewers, so I would like to correct it next.

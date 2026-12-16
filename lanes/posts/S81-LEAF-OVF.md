@@ -407,3 +407,13 @@
     - Blocker: its G0 had 2 errors, BOTH OUTSIDE t8 (slice_station__t45 stations 415 > 405; ot_s81sl_leaf__t73 ft_channel_tracks). They need clearing, or a t8-only row cut from it, before a bind.
     - Outline effect if taken as-is: 1866.24 x 1416.96 vs live formG t8 1598.4 x 1278.72 = OUTLINE MISMATCH with an owed plan row; die +138.24 in y if t8 stack sets the height (33,030.72 x 26,118.72, inside 34 x 28).
   - AUTO-GEOM on this kit 3_place was FAIL too (fill 0.053, empty 0.72, r2r 720.74, channel_h 2.29 / channel_v 3.04). Same advisory-gate issue as t72: the die is 72 % empty and still 34k congested, so this is channel geometry and pin access, not area.
+
+- 2026-12-16 14:45 UTC FOR THE DEFECT PR LANE [S81-LEAF-OVF -> COORD] A third item, now evidenced twice in this lane, and it cost two multi-hour runs:
+  (3) THE AUTO-GEOM PRE-ROUTE GATE IS ADVISORY, so a kit with a known-bad placement routes anyway and produces a congestion number that cannot be attributed to the change under test.
+    - t72 armV: AUTO-GEOM FAIL on 3_place (fill 0.0536, empty 0.728, r2r 1947.46 over 1,739 nets, relay_collapse 183, channel_h 2.6, channel_v 3.25); the driver recorded kit rc 0 and routed. Result 57,298, which we then had to discount.
+    - t8 armA_m9live: AUTO-GEOM FAIL on 3_place (fill 0.053, empty 0.72, r2r 720.74, channel_h 2.29, channel_v 3.04); run-item passed place regardless. Result 33,801, same caveat.
+    - Both dies are over 70 % EMPTY and still 34-57k congested, so in both cases the placement, not the area, is implicated.
+    - Ask: either make AUTO-GEOM FAIL block a stage-1 ROUTING arm by default (an opt-out for deliberate probes), or have it print one loud line that the resulting overflow is not attributable. Today a lane only finds out by reading geom/place-<hash> after the fact.
+    - Interim lane rule, already applied to the t72 and t8 next arms: block on AUTO-GEOM, report the numbers, do not route.
+  - Recap of the other two still-open items: leaf_resite --reach leaving bit_sites_um at the old stage (check does not catch it, kit_topology rejects); leaf_refloor kit path stranding FIRM records on a cut.
+  - And for the record, the two I withdrew: the macros-0 % and stop-log-rename reports are both already fixed on main (#38, #32) and were artefacts of stale cached tool copies.

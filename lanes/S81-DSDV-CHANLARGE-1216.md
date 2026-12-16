@@ -123,6 +123,61 @@ tags. The real boundary, from the plan-pin lane:
   Genuinely resists conversion (the tag itself may come from argv). DEFERRED: a format decision, not a lane call.
 A wrong boundary DESCRIPTION is worse than a wrong item, because it misroutes everything that arrives later.
 
+### MACRO ORIGIN: read macro_place.tcl, NEVER kit_plan.json, 12-16
+
+A 4th instance of the known plan-file fragmentation, now at the macro-origin level, and the most dangerous one yet
+because both sources parse fine and both return a plausible rectangle.
+
+For `dsdv_slice_lepw_mus_C__t1` the u_xr hard core sits at:
+- `macro_place.tcl` line 3 -- `place_macro -macro_name {u_bound.u_u_s_0S_u_sl_u_xr} -location {613.5480 354.3960}
+  -orientation R0 -exact`. This is the FLOORPLAN INPUT: `config.mk:75 export MACRO_PLACEMENT_TCL = /work/macro_place.tcl`,
+  consumed at `2_2_floorplan_macro`. **AUTHORITATIVE.**
+- `kit_plan.json` `partition_types[...].hard_cores` inst `u_c.u_xr` -- `origin_um [440.64, 69.12]`. **DIVERGENT.**
+
+The gap is ~173 um in x and ~285 um in y -- enough to put a face band on open die instead of a macro face, and it would
+surface as a plausible percentage, never as an error. Verified by COORD across FOUR independent arms
+(`mus.raisecol3`, `mus.xsr`, `mus.xsr2`, `mus.xsr3` on epyc7) plus the reseat lane's `mus_t3` on epyc14: every single
+`kit_plan.json` says `[440.64, 69.12]`, so the divergence is SYSTEMATIC, not a stale copy in one arm.
+Kit-to-ODB fidelity proven separately by the lepw_mus lane: moving u_xr +69.12 in `macro_place.tcl` produced
+`682.668 354.396 LOCKED` in the resulting `2_floorplan.odb` -- exactly 613.548 + 69.12. The kit's origins reach the
+database verbatim; the plan's do not reach it at all.
+
+**Rule: take macro ORIGIN from `macro_place.tcl` (via `config.mk MACRO_PLACEMENT_TCL`). Take macro SIZE from
+`kit_plan.json` `hard_cores[].outline_um`, which agrees (207.36 x 164.16).** Do not derive a band or box geometry
+from the plan's origin.
+
+COORD's own near-miss, recorded because the reasoning was wrong in an instructive way: COORD independently found the
+contradiction and was one step from broadcasting that five arms were measuring a rectangle ~333 um from the real
+macro. That conclusion followed validly from `kit_plan.json` and was FALSE, because the plan is the divergent source.
+What prevented it was asking the owning lane for provenance instead of acting on its own read. Having the right
+contradiction is not the same as knowing which side of it is wrong, and a confident, specific, wrong escalation is
+more expensive than a slow one.
+
+### Routecut is usable for LARGE structural moves, 12-16
+
+Correction from the lepw_mus lane, which supersedes its own earlier broadcast that routecut moved opposite to GRT.
+The earlier claim was a METRIC error: `5_1_grt.log` prints both a final-table "Total Congestion" and an
+`OT_GRT_RESID_REFUSE` 2D figure that appears ONLY when a run refuses, and the lane had compared its arms' final-table
+numbers against the baseline's resid number. Like-for-like on the final table:
+
+| | routecut | GRT final-table total |
+|---|---|---|
+| nrw13 baseline | 21,708 | 128,762 |
+| x-street | 9,593 (-56%) | **53,886 (-58%)** |
+| combined | 10,269 | 54,697 |
+
+Routecut and GRT AGREE on the large geometry change. Routecut's real limitation is RESOLUTION, not direction: a 7%
+routecut gap corresponds to a 1.5% GRT gap, so it cannot choose between close arms. **Quote the metric name beside
+every overflow number; the resid line's ABSENCE is evidence of nothing.** Consequence for this lane: channel
+enlargement is a large structural move, so routecut is a usable early indicator on arms A-D, and the x-street arm is
+a 58% real-GRT win rather than the null previously reported.
+
+Also retracted by that lane: the `funnel_c0` box it had given the reseat lane. Verified on disk, on c0/nrw13 geometry
+the SRAM columns sit at x 77.76 / 224.64 / 371.52 / 518.4, so column 3 ABUTS u_xr with no x-overlap; the funnel exists
+only inside the 51.5 um overlap its own x-street move created. The funnel is x-street-specific, NOT a general
+lepw_mu/lepw_mus feature. Derive a box from the type's own final congestion report, never by translating another
+type's box.
+
 ### Runtime path, 12-16
 
 `~/coord/lanes/tools/` EXISTS ONLY ON intel2. It is a PUBLICATION point, not a runtime path: invoking the hub path
