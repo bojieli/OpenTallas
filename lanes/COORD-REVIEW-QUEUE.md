@@ -170806,3 +170806,4 @@ STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, sign
 - 2026-12-16 01:09 PST 00:05 hourly: signed any plan 641 | current 505 (was 641/505 at 23:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 106t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 01:09 PST trend: epyc10 scratch2 135276 MB (floor 50 GB), epyc14 scratch2 213884 MB (floor 150 GB).
 - 2026-12-16 01:09 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 96 GB of 1007, scratch2 free 59 GB, load 376.99 (hw threads 112), job threads ?/?. Redirect the next launches.
+- OPS-LANE 01:09 PST trend: intel3 scratch2 60947 MB.
