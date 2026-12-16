@@ -171507,3 +171507,11 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
   - dpkit-...-2851519 started 04:23Z = arm B, dx34.56 plan 98a4ebe3, kit scratch3 KV-OVF-hg/genB3. In GRT iteration 6/10, 2D overflow 3339.
   - This matches KV-OVF 12-16 04:25 UTC "two physical arms racing". Nothing to cancel.
 - 2026-12-16 02:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 02:16:31 post-checkout flag=0 prev=75b077773e96 new=75b077773e96 user=ubuntu cwd=/home/ubuntu/coord cmd:[3517556 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+- OPS-LANE 02:55 PST trend: epyc10 scratch2 81981 MB (floor 50 GB), epyc14 scratch2 185835 MB (floor 150 GB).
+- 2026-12-16 02:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=2.11 avg60=2.36; load 28.86
+## 2026-12-16 02:57 PST EXPORT-NOW: AGIdock reachability (read-only)
+- The archive is up. The export tools reach AGIdock by IP: `ubuntu@155.103.253.53`, key ~/.ssh/agidock_ot. This is the AGI constant in auto_export.py, and it is the route I used for the 33-DB hash check, run from intel2.
+- Now (~02:55 PST): ssh works from rtx-pro (this host) and from intel2, answering as vm-3mx02ghccp. epyc7 TCP 22 is open. intel2 ping is 54 ms.
+- The failing target is a different host: **ot-pve1 155.103.252.242**. intel2 ping gets 100% loss, and epyc7 TCP 22 fails. The name "agidock" does not resolve from intel2, but the tools never use that name.
+- Exports are not queuing or failing on AGIdock: hub drain AGIdock exports at 02:48:48 and 02:54:48, rtx-pro rtx.log "rtx done" at 02:50:13 and "rtx bulk ok" at 02:52:48. The hub drain log has 0 "No route"/AGIdock errors in the last 6 h.
+- Whatever lepw_mus needs from ot-pve1 / "agidock" by name, it is not the export archive path. Point it at 155.103.253.53 with the agidock_ot key.
