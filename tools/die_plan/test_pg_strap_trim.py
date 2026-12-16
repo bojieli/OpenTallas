@@ -369,8 +369,10 @@ class PythonEngine(unittest.TestCase):
         log, after, _ = self.run_engine(before, [])
         self.assertIn("TRIMMED_STRAPS 0 DESTROYED_VIAS 0 SITES 0", log)
         self.assertEqual(T.census(after), T.census(before))
-        log, after, _ = self.run_engine(before, [], mode="dry")
-        self.assertIsNone(after)                                   # dry never writes
+        log, after, _ = self.run_engine(before, [(472836, 66684, 472860, 66719)], mode="dry")
+        self.assertIsNone(after)                                   # dry never writes ...
+        self.assertIn("DRY_STRAPS 1 DESTROYED_VIAS 1 SITES 1", log)
+        self.assertNotIn("TRIMMED_STRAPS", log)                    # ... and never reads as a finished trim
 
     def test_strap_starting_outside_the_100nm_window_is_left(self):
         # site y0 101 nm above the strap start: Tcl rule sy0 - 100 <= yMin <= sy0 fails -> unmatched
@@ -415,9 +417,26 @@ class GateMultiSite(unittest.TestCase):
             "VIA56_3_2_66_58\t3\t3330356", "VIA56_3_2_66_58\t2\t%d" % (3330356 - (472806 + 66684 + 472866 + 66912)))
         g = T.gate_dir(Gate.work(None, **{"trim.log": log, "stats_after.txt": sa}))
         self.assertEqual(g["GATE"], "PASS", g["reasons"])
-        # the same site credited by two vias is still rejected
+        # Tcl log: both vias on site 0 -> site 1 is not cleared
         g = T.gate_dir(Gate.work(None, **{"trim.log": GOOD_LOG.replace("site 1", "site 0")}))
-        self.assertTrue(any(r.startswith("vias 2 != sites 2") for r in g["reasons"]), g["reasons"])
+        self.assertIn("via_site_cover_missing 1", g["reasons"])
+        self.assertIn("strap_site_cover_missing 1", g["reasons"])
+        # a via over sites 0,1 whose strap covers site 0 only: site 1's strap start never moved
+        g = T.gate_dir(Gate.work(None, **{"trim.log": log.replace("site 0 sites 0,1\nVIACAND", "site 0\nVIACAND"),
+                                          "stats_after.txt": sa}))
+        self.assertEqual(g["reasons"], ["strap_site_cover_missing 1"])
+        # one site under the vias of two straps: both straps move, site 0 is credited twice -> fine
+        two = GOOD_LOG.replace("VIA56_3_2_66_58 477126 66684 477186 66912 site 1",
+                               "VIA56_3_2_66_58 477126 66684 477186 66912 site 0 sites 0,1")
+        self.assertEqual(T.gate_dir(Gate.work(None, **{"trim.log": two}))["GATE"], "PASS")
+        # more vias than sites
+        three = GOOD_LOG.replace("TRIMMED", "STRAPCAND 1 66684 2 1500000 new 66770 site 1\n"
+                                 "VIACAND VIA56_3_2_66_58 1 66684 2 66912 site 1\nTRIMMED")
+        self.assertIn("vias 3 > sites 2", T.gate_dir(Gate.work(None, **{"trim.log": three}))["reasons"])
+
+    def test_unreadable_scan_fails_not_crashes(self):
+        g = T.gate_dir(Gate.work(None, **{"short_scan2.json": '{"shorts": 0, "si'}))
+        self.assertIn("scan_unreadable", g["reasons"])
 
 
 @unittest.skipUnless(shutil.which("openroad"), "no openroad binary")

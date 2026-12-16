@@ -294,7 +294,9 @@ def engine_main(odb, env, params, emit=print, new_db=None):
     for k in range(len(sites)):
         if k not in hit:
             emit("SITE_UNMATCHED %d %s" % (k, " ".join(str(v) for v in sites[k])))
-    emit("TRIMMED_STRAPS %d DESTROYED_VIAS %d SITES %d" % (len(straps), len(vias), len(sites)))
+    # a dry run must not look like a finished trim to the gate
+    emit("%s %d DESTROYED_VIAS %d SITES %d" % ("TRIMMED_STRAPS" if mode == "trim" else "DRY_STRAPS", len(straps),
+                                               len(vias), len(sites)))
     if mode == "trim":
         odb.write_db(db, env.get("ST_OUT", params["out"]))
         emit("WRITE_SECONDS %d" % (time.time() - t0))
@@ -495,11 +497,20 @@ def gate_dir(work, mode="post", margin=MARGIN_DBU):
         if log["done"] and log["done"][2] != log["sites"]:
             r.append("sites_count_mismatch")
         if mode == "post":
-            # one via per site; a via (and its strap) may cover several sites (python engine: `sites K,L`)
-            cover = collections.Counter(k for ks in log["via_sites"] for k in ks)
-            if log["sites"] is None or len(log["via_sites"]) != len(log["vias"]) or \
-                    any(cover[k] != 1 for k in range(log["sites"])) or set(cover) - set(range(log["sites"])):
-                r.append("vias %d != sites %s" % (len(log["vias"]), log["sites"]))
+            # every site lies under a destroyed via AND a moved strap, and there are no more vias than sites (Tcl: one
+            # site per line, so this is exactly one via per site; python: a box may credit several, `sites K,L`)
+            n = log["sites"] or 0
+            if len(log["via_sites"]) != len(log["vias"]) or len(log["strap_sites"]) != len(log["straps"]):
+                r.append("cand_site_parse_mismatch")
+            if len(log["vias"]) > n:
+                r.append("vias %d > sites %d" % (len(log["vias"]), n))
+            for kind in ("via", "strap"):
+                got = {k for ks in log[kind + "_sites"] for k in ks}
+                miss = sorted(set(range(n)) - got)
+                if miss:
+                    r.append("%s_site_cover_missing %s" % (kind, ",".join(map(str, miss[:20]))))
+                if got - set(range(n)):
+                    r.append("%s_site_out_of_range" % kind)
         if mode == "post" and len(log["straps"]) != len(log["vias"]):
             # pv_v6e: destroying the VIA56 alone left all 7 shorts; the strap start must move too
             r.append("via_only_or_strap_missing straps %d vias %d" % (len(log["straps"]), len(log["vias"])))
@@ -523,10 +534,16 @@ def gate_dir(work, mode="post", margin=MARGIN_DBU):
         if ss is None:
             r.append("scan_missing")
         else:
-            s = json.loads(ss)
-            g["shorts"] = s.get("shorts")
-            if s.get("shorts") != 0:
-                r.append("shorts %s" % s.get("shorts"))
+            try:
+                s = json.loads(ss)
+            except ValueError:
+                s = None
+            if not isinstance(s, dict):
+                r.append("scan_unreadable")
+            else:
+                g["shorts"] = s.get("shorts")
+                if s.get("shorts") != 0:
+                    r.append("shorts %s" % s.get("shorts"))
         db, da = rd("drc_before.rpt"), rd("drc_after.rpt")
         if db is None or da is None:
             r.append("drc_missing")
