@@ -180924,3 +180924,13 @@ Seen repeatedly in the hub journal while looking for the run-items' exit, EXTRAC
 - 2026-12-16 07:23 PST DIED [KV-PV6] ot-run oth-ubuntu-3587504-1797430271 on mighty-parakeet: rc=21 after 4361 s, ended 15:23:48, log /srv/opentallas-scratch2/claude/KV-PV6/route_resume2.out, cmd: --mem 64 --threads 16 --priority die --disk 12 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV6/gen_rs/work/gen/kv3_pv_v6 -- bash | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./run_route.log: [WARNING GRT-0115] Global routing finished with congestion. Check the congestion regions in the DRC Viewer. ./run_route.log: [INFO GRT-0303] Global routing runtime = 00:20:07 ./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_pv_v6 rule=FINAL_OVERFLOW over
 - OPS-LANE 07:23 PST trend: epyc10 scratch2 76615 MB (floor 50 GB), epyc14 scratch2 119316 MB (floor 150 GB).
 - 2026-12-16 07:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-PV-REBUILD on epyc7 wrote 37 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-16 07:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 235G; epyc14 99% 117G; epyc9 96% 283G; epyc10100% 74G; epyc7 86% 1.1T; intel3 81% 655G;
+# UNIT-FAIL 2026-12-16 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-tools-follow.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
