@@ -169708,3 +169708,5 @@ Full per-marker table: `KEEP-MARKER-AUDIT.tsv` next to this post (host, class, l
 GRT numbers (EXTRACTED):
   - cl23f6a148 (die_bays fix): global route PASSED, no GRT-0183; final overflow total 1 (M3, 1 edge); wirelength 12.98 m um. Now in detail route.
   - r8b421e514: global route overflow 0, wirelength 9.13 m um. Now in detail route.
+- 2026-12-15 23:00 PST FLEET epyc8 disk 23:00 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 23:00 PST FLEET epyc14 scratch2 free 86 GB (< 600): T3 + the 851-tile cut live there; floor alarm
