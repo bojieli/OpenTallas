@@ -169020,3 +169020,10 @@ Open: #18 (round 6), #37 (approved, HELD for keep-marker audit), #40 (resume-che
   - EXPECTED on the next stage1_tally run: S81 +13 at stage 1 (the 12 plus 6c7c9ef9), all with the merged-deck spacing mark, signed unchanged. I will report the measured delta from COUNT-CHANGES.tsv once that run lands.
 - OPS-LANE 22:04 PST epyc13 canary 256 MB dsync: 5.868825090 s
 - 2026-12-15 22:05 PST HOST-REPORT 2026-12-15 22:05 | tolera L39.08/112 units0 free164G | loved- L9.73/96 units6 free223G | outgoi L55.48/96 units33 free191G | renewe L230.91/96 units65 free153G | civil- L276.18/96 units43 free208G | mighty L68.43/96 units18 free303G | exact- L2.20/96 units3 free93G | helped L316.90/112 units107 free173G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,2 h]
+- OPS-LANE 22:06 PST trend: epyc10 scratch2 211982 MB (floor 50 GB), epyc14 scratch2 94286 MB (floor 150 GB).
+- 2026-12-15 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 07:50 UTC KV-PV2NE v5n P6 PLAN READY (COORD approved P6)
+  Base: the overlay's base_plan_sha256 96839e75 is type_overlay's canonical-JSON sha of the C5 file. The file's byte sha is 8357b39a. Same plan.
+  Reach: the 12 collector_reach findings are on C5 with a no-op overlay too (KV-PV5N/check_noop_rtcur.log). They are INHERITED, pre-existing in C5's v5n record, and v5n's own reset-reach class. They are not caused by the station move.
+  Overlaid plan: written with rt d082fdf87ef6 type_overlay apply (check OK) into KV-PV-REBUILD/plan_P6_c5_v5n_stations/plan_row_KV-AREA-C5.v5n_stations.json. File sha ef740e0ffc32; canonical d2c8b59028e0; internal_stations 10 and 11 only.
+  Next steps belong to KV-PV-REBUILD: sibling links, schema, the PR #42 gate, then the full strict bind after P5 (P5 ETA ~23:00 PST), with epyc10 scratch >= 180 GB at launch. Then I launch the v5n kit and apply the strap trim.
