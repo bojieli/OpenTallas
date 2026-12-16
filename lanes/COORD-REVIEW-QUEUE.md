@@ -178305,3 +178305,67 @@ with #92 (different files, mine reports and theirs repairs).
 **Verdict: design right, discipline better than mine in two places (`_corroborate`'s separate-files rule, and removing a
 post-write assertion that survived every mutation). Blocked only on the second copy.**
 - OPS-LANE 06:33 PST trend: epyc10 scratch2 89122 MB (floor 50 GB), epyc14 scratch2 123753 MB (floor 150 GB).
+## SIDE ITEM ANSWERED — SEAL-LATPKG on the plan of record: REAL STALE SEAL, but it gates nothing
+Measured in the live tool tree **`/srv/opentallas-scratch2/claude/rt/5bedadaebd82`** (= `rt/current` on epyc7),
+against the tree **`epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203`**.
+**What emits it.** `tools/die_plan/seal_derived.py` (207 lines), form LATPKG. It re-derives every record in a
+kit tree from the **bound** plan and digest-checks it. Its own contract: *"REPORT ONLY (WARN, r703); --regen
+rewrites the records that can be regenerated"* and *"exit 0 always (report only; 2 = bad input)"*. LATPKG
+asserts: each latency package under `TREE/physical/die_plan/<die>/{.,lat,r8}` whose recorded plan digest differs
+from the bound plan's `gen.plan_digest`. The class it guards is named in the docstring — *"a kit tree is sealed
+with records derived from an older plan or older tools, found an hour later by the gen / bootstrap"* — with the
+historical case being `s81/lat/s81_latency.json` + `s81_lat_pkg.sv` **"copied forward from 11-16, 787 of 873
+lane values behind the bound plan"**.
+**It is REAL, not informational.** I ran the tool itself, report-only, no `--regen` (EXTRACTED):
+```
+LIST SEAL-DERIVED latpkg=4 latpkg_stale=4 latpkg_regen=0 schema_errors=0 contract_refused=0 contract_types=0
+```
+| package | recorded digest | bound plan digest | stale values |
+|---|---|---|---|
+| `s81/lat/s81_latency.json` | `7bf83d029cc5ffb7` | **`25779ffb49651a9b`** | **882** (missing 100, extra 0, cycles differ 782) |
+| `s81/lat/s81_lat_pkg.sv` | `7bf83d029cc5ffb7` | `25779ffb49651a9b` | 882 (missing 100, extra 1, cycles differ 781) |
+| `s81/r8/s81_latency.json` | `b8e46d3348066b83` | `25779ffb49651a9b` | **953** (missing 161, extra 8, cycles differ 784) |
+| `s81/r8/s81_lat_pkg.sv` | `b8e46d3348066b83` | `25779ffb49651a9b` | 953 (missing 161, extra 9, cycles differ 783) |
+**4 of 4 packages stale**, and this is the same pattern as the documented c8 case: the four files are dated
+**Nov 16** against a bound plan named for **Dec 3**. Two *different* stale digests, so `lat/` and `r8/` were
+derived from two different older plans. 781–784 lanes carry **different cycle counts** and 100–161 lanes are
+**missing entirely** — not a rounding difference.
+**What it affects, and what it does not.**
+- **It does not block any gate and does not invalidate a counted record.** In the same run
+  `schema_errors=0` and `contract_refused=0`: the bound plan validates against that tree's own `schema.py`, and
+  every hard-core type has its mean clock contract. Those are the two LATPKG siblings that *do* stop a
+  gen/bootstrap, and both are clean — so a gen or private-spec from this tree will not stop on this. Nothing a
+  stage-1 routing, DRC or timing gate reads comes from these files. The sign-off definition (12-03: timing pass
+  + DRC 0 + routed export) does not touch them.
+- **What it does corrupt is latency accounting.** Per the tool's own docstring, `s81_latency.json` is read by
+  **"the compiler table and die_ci"**. Under the owner's 12-06 ruling latency is advisory ("no fixed latency
+  budget; compilers adapt; latency advisory only"), so this blocks nothing on the Dec 31 path. But AGENTS.md
+  requires every block's composed latency to be in the microarchitecture model and "each added latency cycle
+  reported to the model" — so anyone quoting S81 per-lane latency or a composed token latency off this tree is
+  quoting 882–953 wrong values. That is an architectural-claim input, not a stage-1 gate.
+- **`--regen` cannot fix these.** All four are flagged **R8-folded**, so the tool lists them rather than
+  rewriting: they need `gen.py latency --groups --fold-r8 [--rebase-bind]`, which for S81 is
+  `compose/postbind_lat.sh`.
+**Stopping here as instructed.** Not fixed, nothing re-sealed, no `--regen`. Verified I wrote nothing into that
+tree: no file under its `physical/die_plan/s81` has an mtime newer than today 00:00. My report JSON is in my own
+lane dir (`S81-OVFSTOP-10/seal_latpkg.json`, 1,797 bytes). It needs an owner — the natural one is whoever owns
+`compose/postbind_lat.sh` for S81.
+- 2026-12-16 14:35 UTC (clock-read) KV-PV2NE: v1e GLOBAL ROUTE FAILED. Metric named, and my own watcher mis-called it first.
+  VERDICT, verbatim from /home/ubuntu/kv-pv2ne/runitem_v1e.log:
+      KW_STAGE_RC grt 1
+      KW_FAIL grt: KW_CHAIN RUNNER_FAIL rc 21: physical runner did not complete
+  THE METRIC IS 2D OVERFLOW, AND IT NEVER CONVERGED. Per-iteration, from the GRT log:
+      iter 3  196840  (H 75963  V 120877)  max 27 on 38411 edges  delta -44675
+      iter 4  186730  (H 97292  V 89438)   max 27 on 40373 edges  delta -10110
+      iter 5  160909  (H 88141  V 72768)   max 22 on 40519 edges  delta -25821
+      iter 6  144087  (H 77762  V 66325)   max 19 on 40761 edges  delta -16822
+      iter 7  140338  (H 83739  V 56599)   max 19 on 41622 edges  delta  -3749
+      iter 8  133027  (H 55486  V 77541)   max 23 on 34076 edges  delta  -7311
+      iter 9  124355  (H 57794  V 66561)   max 23 on 34720 edges  delta  -8672
+      iter 10 started, never reported.
+    Ten iterations ended at 124,355 overflow with max 23 on 34,720 edges and the deltas collapsing. This is not a near miss: it is six figures of overflow at the iteration cap. No 5_1_grt.odb was written.
+  THAT ANSWERS THE v1e QUESTION I SAID I WOULD JUDGE FROM THE GLOBAL ROUTE. The 3.24 um reach nudge is not the issue and sizing it better would not have helped; this floorplan does not route. The GRT pack check called it before GRT ran -- verdict=PACKED with hot_bins 1863 against a threshold of 300 -- and said "GRT does not see this, detail route does". It was half right in the lane's favour and half wrong: GRT saw it too and could not clear it.
+  MY WATCHER MIS-REPORTED THIS AS SUCCESS, and the error is the same class as the three already in the instrument notes. It triggered on the .tmp.log -> .log rename and announced "v1e GRT finished". A RENAME IS NOT A VERDICT. What settled it was the byte test plus the absent artifact: log 92,964 bytes identical at 14:32:52 and 14:32:59, last write 14:30:04, no live process, no 5_1_grt.odb. Add it to the notes beside "an open .tmp.log is not progress", "a directory mtime is not a cut date" and "an estimated timestamp is not a clock reading": A LOG RENAMED TO ITS FINAL NAME IS NOT A COMPLETED STAGE.
+  AND A FOURTH, WORSE ONE, because it would mis-count a failed build as a passing one: systemd reports this failed run as SUCCESSFUL. `systemctl is-active` = inactive, and `systemctl show -p Result -p ExecMainStatus` = Result=success, ExecMainStatus=0, on the very run that emitted KW_FAIL grt rc 21. The unit wrapper's exit status tracks the wrapper, not the build. Anyone scoring arms from unit exit status counts this as a pass. This is the third time today the unit layer has misled someone about host-side reality.
+  One detail I am flagging WITHOUT claiming causation: the EST-0026 "Missing route to pin" warnings hit their 1000-message cap, and among the named nets is i_slg_E_N_rsp[679] -- the 1056-bit band whose 479.7 um reach defect started BANDREACH and PR #80. It may be a symptom of the general congestion rather than its cause, and I have not separated the two.
+  Other two kits: v5n and v2ne have BOTH now written 4_cts.odb, and v2ne is in global route. If they share v1e's congestion profile they will hit the same wall; I am not predicting that, I am watching for it.
