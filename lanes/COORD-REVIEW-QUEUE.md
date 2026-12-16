@@ -174389,3 +174389,165 @@ ARM 2 (physical) is prepared but NOT launched, per instruction, until final GRT:
 - Related, from the same work: a stale `EXEMPT` key (`tools/die_plan/core_flow.py`, matching neither marker) meant the checks never looked at that file at all. A key matching no marker is worse than no key, because it reads as "considered and dismissed". Deleted, with a test that stops the list rotting that way again.
 ## Host choice for a wave: COMPLETENESS BEATS HEADROOM (COORD 12-16)
 Recorded because I got this wrong in a recommendation today. Asked where thirteen held KV rebuilds should go, I ranked candidate hosts by free space (epyc8 291 GB, epyc7 201 GB, epyc13 188 GB against a 180 GB bind floor). That is the same error the KV lane had already made and corrected this afternoon: **epyc7 looked best on headroom and its copy of the wave tree was INCOMPLETE, so a launch failed at the pre-gen check before any work was done.** A host that clears the floor but cannot pass the pre-gen check is not a destination. The questions that decide a wave's host are the per-bind requirement (measured peak, conservative floor, or total for all thirteen) and which hosts hold a COMPLETE wave tree — free space is a necessary condition, not a ranking.
+# PUBLISH-PATH-TRUTH -- 2026-12-16
+## HEADLINE: NO PUBLISHED COUNT WAS EVER WRONG. The defect is real, latent, and loaded.
+**(2) first, because it is the question that matters.** I looked for evidence that a tally or
+publish ever ran outside intel2 and found a decisive negative, by contract and not by snapshot.
+`stage1_tally.write()` opens `<coord>/lanes/.tally.lock` with mode `"w"` *before* anything else can
+fail -- before `count_inputs.commit`, before the cache is read, before any row is computed. Any
+entry into `write()` on any host therefore leaves a `.tally.lock` behind, even for a run that
+crashed one line later.
+EXTRACTED, all 9 hosts probed: `~/coord/lanes/.tally.lock` exists **only on intel2**
+| COUNT-REVOKED.tsv | 155 | 2026-11-09 01:13 | 198 |
+| *other 54* | MISSING | - | 2-2013 |
+epyc7/9/10/13/14 and intel3 hold **0 of 56**. epyc8 holds 0 inputs and 1 stray output.
+### Caches and record store (EXTRACTED)
+| label | intel2 | hub/rtx-pro | other 7 |
+|---|---|---|---|
+| `release_tree_plan_cache.json` | 86341053 B, sha12 **1ebc1f12a4ee**, 2026-12-16 05:17 | **85605893 B, sha12 8cc56c0295e1, 2026-12-16 05:00** | MISSING |
+| `agidock_archive_index.json` | 25325328 B, 43cdd351bc04, 05:20 | **MISSING** | MISSING |
+| `signed-store/records/` | DIR, 256 shards | **DIR, 256 shards** (2026-11-12) | MISSING |
+| COUNT-DO-NOT-COUNT.tsv | 28 | 2026-11-11 05:44 | 1047 |
+e2fdb9cc819b70c5 2026-12-06 22:17 coord/tools/tier-stage2-1206/tools/autopilot/stage1_tally.py
+7fa8a9b2a63bf7a3 2026-12-08 13:19 coord/tools/count-unified-1206/tools/autopilot/stage1_tally.py
+md5 791d60c26391bdd9b5d08743ab1d6225, mtime 2026-12-10 02:39:58) and is the only file in that
+directory. It is a **copy, not a publish**: its own header stamps `# 2026-12-09 18:05`, 8h41m
+before its mtime; intel2's tracked `STAGE1-SERIES.tsv` line 75 is `2026-12-09 18:05` (that run
+happened on intel2); and there is no `.tally.lock` beside it. Someone scp'd a tally to epyc8 for
+reference. It is not a second published number -- but it is a stray OUTPUT in a default-resolved
+path, which is exactly the shape the fix must close.
+## (1) FULL CENSUS OF THE PUBLISH PATH -- 9 hosts x 84 paths, read-only
+Host aliases (EXTRACTED): epyc7=loved-redfish epyc8=outgoing-giraffe epyc9=renewed-glider
+epyc10=civil-redfish epyc13=mighty-parakeet epyc14=exact-sole intel2=tolerant-swine
+intel3=helped-puma hub/rtx-pro=`ubuntu` (RTX PRO 6000, 155.103.252.95).
+### How each path is resolved (EXTRACTED from source)
+| What | Resolution | Host-dependent? |
+|---|---|---|
+| 41 count ledgers (`count_inputs.INPUTS`) | `Path(coord)/"lanes"/NAME` | YES |
+| 11 publish-hash inputs (`PUBLISH_INPUTS`) | `Path(lanes)/NAME` | YES |
+| `TYPE-STATUS`, `CLASS-OWNERS`, `RECORD-PICK-LEGACY`, all `tally_marks` tables | `Path(coord)/"lanes"/NAME` | YES |
+| **all 18 outputs** incl. `PUBLISHED-COUNT.txt` | `Path(coord)/"lanes"/NAME` | YES |
+| `--coord` | `argparse` default `Path.home()/"coord"` (usage line says `--coord ~/coord`) | YES |
+| counter cache | `--cache` default `Path.home()/".local/state/fleet-viz/release_tree_plan_cache.json"` | YES |
+| archive index (`routed_tier`) | `--index` default same dir | YES |
+| exported records | `Path(coord)/"signed-store"/"records"/<rid[:2]>/<rid>.json.gz` | YES |
+| wave alias credit | `Path(coord)/"autopilot"/kit_wave{,_state}.json` | YES |
+| `count_hourly.py` | `COUNT_COORD` / `COUNT_CACHE` / `COUNT_STATE` env, **default still `~/coord`** | YES |
+Not one of them is an absolute path. Every single one is `$HOME`-relative.
+### What `~/coord` resolves to, per host (EXTRACTED)
+| host | `~/coord` | `~/coord/lanes` | `/srv/.../hub-coord` | `rt/current` |
+|---|---|---|---|---|
+| intel2 | **SYMLINK -> /srv/opentallas-scratch2/claude/hub-coord** | DIR, 1830 entries | DIR (only host) | -> rt/5bedadaebd82 |
+| hub/rtx-pro | **REAL DIR**, 395 entries | DIR, **1032 entries** | **MISSING** | **MISSING** |
+| epyc7 | REAL DIR, 1 entry | **MISSING** | MISSING | -> 5bedadaebd82 |
+| epyc8 | REAL DIR, 2 entries | DIR, 1 entry | MISSING | -> 5bedadaebd82 |
+| epyc9 | REAL DIR, 2 entries | DIR, 4 entries | MISSING | -> 5bedadaebd82 |
+| epyc10 | REAL DIR, 2 entries | DIR, 1 entry (handoff/) | MISSING | -> 5bedadaebd82 |
+| epyc13 | REAL DIR, 1 entry | **MISSING** | MISSING | -> 5bedadaebd82 |
+| epyc14 | REAL DIR, 1 entry | DIR, 1 entry (evidence/) | MISSING | -> 5bedadaebd82 |
+| intel3 | **MISSING** | MISSING | MISSING | -> 5bedadaebd82 |
+**`/srv/opentallas-scratch2/claude/hub-coord` is NOT a shared mount. It exists on intel2 and
+nowhere else.** An absolute-path default is therefore correct only on intel2; on every other host
+the right behaviour is to refuse, not to guess.
+### The hold list, per host (the measured defect, re-verified)
+| host | exists | rows | md5 | sha12 (what `inputs:` would print) | CFG7-CLOCK-OPEN | mtime |
+|---|---|---|---|---|---|---|
+| intel2 | FILE | **1047** | 311859f914f1f12fe1579d71845e4055 | fe925aaa175a | **105** | 2026-12-15 22:51 |
+| hub/rtx-pro | FILE | **28** | 216a2cc28ccf902dc6c2fe72c7c8820d | **6cec00e8d5a2** | **0** | **2026-11-11 05:44** |
+| epyc7/8/9/10/13/14, intel3 | **MISSING** | - | - | **`absent`** | - | - |
+### Ledger coverage, per host
+intel2 holds 52 of the 56 probed ledgers (4 genuinely absent there too and treated as empty:
+`PWR-PRECHECK.tsv`, `S81-DRC-SWEEP-RESULTS.tsv`, `S81-SIGNED-DB-GONE-30.tsv`,
+`DIE-KEEPOUT-VIOLATED.tsv` -- each a finding in its own right, see "missing is not blank" below).
+The **hub/rtx-pro box holds exactly 2 of 56**, and that is the loaded gun:
+| hub ledger | rows | mtime | intel2 rows |
+|---|---|---|---|
+082d97c3f8b0f2a5 2026-12-14 01:20 coord/tools-patched/089f41bea057-outline1214/.../stage1_tally.py
+```
+plus 133 rt releases. Live release is `e5099be8384a3b27`; none of the three match it.
+**F3 -- the patched-copy drift check is silently disabled on the hub.** `_patched_copy_drift`
+resolves `rt/current` (env `OT_RT_CURRENT`, else `/srv/opentallas-scratch2/claude/rt/current`) and
+returns `""` on `OSError`, commented "missing in a dev/test sandbox is normal, not an error".
+`rt/current` is **MISSING on the hub/rtx-pro box** (present on all 8 build hosts). So on the one
+host with a stale ledger and a fresh cache, the guard that would flag a stale tool cannot
+distinguish "no drift" from "cannot check" -- a failing check by the lane's own rule.
+**F4 -- "missing is not blank" is wired into the tool.** `tally_marks.py` docstring: *"All inputs
+are optional tables under `<coord>`; a missing one marks nothing."* `input_hashes` records a missing
+input as the string `absent` and publishes anyway. `held_note` swallows `OSError` on the hold list
+and returns `""`. `write()` prints "alias credit skipped" on missing wave files and keeps going.
+Every one of these turns an absent ledger into a silently smaller, more favourable count.
+**F5 -- `routed_tier.py --rate-row` is a second publish entry point** (it calls
+`stage1_tally.write(items, a.cache, a.coord, a.rate_row)`), with the same `--coord` default and the
+same `~/.local/state/fleet-viz` cache/index defaults. Any fix that covers only `stage1_tally`'s
+`main()` leaves this door open.
+**F6 -- `count_hourly.py` already has the env convention to reuse**: `COUNT_COORD`, `COUNT_CACHE`,
+`COUNT_STATE`, `COUNT_COMMIT`, `COUNT_LEDGER` -- but its defaults are `~/coord` and `$HOME/.local`
+too, so it carries the same defect. The fix should adopt `COUNT_COORD` rather than invent a name.
+## (3)/(4) THE FIX -- the tool IS in the repo, so this is a PR, not a hub patch
+`origin/main:tools/autopilot/stage1_tally.py` hashes **e5099be8384a3b27**, byte-identical to
+`rt/current/tools/autopilot/stage1_tally.py` and to the `TOOLS (written by)` line of the live
+published count. The repo is the source of truth for the live tool; no in-place hub patch is needed
+or wanted. Same for `routed_tier.py` (1588cb31c735239a) and `tally_marks.py` (0a5d2a7aa4e21b3d).
+Shape, adopting agent a22811fbdf84e79a4's method from today's gap_audit fix plus the correction my
+census forced on it (`.resolve()` cannot tell a stale real `~/coord` from the hub symlink, so
+defaulting through `~/coord` is not safe on this fleet):
+1. one resolver, precedence **explicit flag > `COUNT_COORD` env > absolute hub default**, with
+   argparse `default=None` so an unpassed `--coord` never beats the env;
+2. default the **absolute** `/srv/opentallas-scratch2/claude/hub-coord`, not `~/coord`;
+3. **refuse, loudly, naming the path**, when the resolved directory is not the hub and no env
+   override was given -- failing closed, on every host but intel2;
+4. a plausibility floor: a `COUNT-DO-NOT-COUNT.tsv` with 28 rows where 1047 is current **stops the
+   run**; a required ledger that is missing stops the run. No number is produced;
+5. **outputs covered as well as inputs**, so a stray copy can neither publish privately nor
+   republish over the live count;
+6. `routed_tier.py --rate-row` resolved through the same helper.
+Proof pattern: stray-copy sentinel (copy the tool to /tmp, plant a sentinel ledger row, show
+pre-patch reads the stray and patched reads the hub, with a positive live row count, and the env
+hatch still redirecting); contract-level unit tests parametrized over every input and output path;
+every guard mutation-tested with red/green counts reported; and md5 of the live
+`PUBLISHED-COUNT.txt` and `COUNT-DO-NOT-COUNT.tsv` captured before and after to prove nothing live
+was touched.
+Read-only throughout. No tally run, no ledger written, no process stopped or restarted.
+PR to follow; I will not merge it.
+| `autopilot/kit_wave.json` | 78417 rows, 2026-12-16 01:08 | **50299 rows, 2026-11-13** | MISSING |
+run 1216051843-1e63dbce written 2026-12-16 05:18; counter scan 2026-12-16 05:12
+inputs: ... COUNT-DO-NOT-COUNT.tsv=fe925aaa175a ...
+TOOLS (written by): release 5bedadaebd82; stage1_tally.py e5099be8384a3b27
+```
+`fe925aaa175a` is sha256[:12] of intel2's live **1047-row** hold list. The stale hub copy hashes
+`6cec00e8d5a2`; a missing one records the literal string `absent`. Neither marker appears in the
+live header, and the tool named is the release, not a patched copy. The published number was
+produced against the full hold list.
+One near-miss worth naming: **epyc8 `~/coord/lanes/STAGE1-TALLY.tsv`** exists (192581 B, 1080 rows,
+(0 bytes, 2026-12-16 05:18:42). Likewise `.tally.scan`, `.tally.last`, `PUBLISHED-COUNT.txt`,
+`STAGE1-SUMMARY.txt`, `STAGE1-TALLY.tsv`, `COUNT-CHANGES.tsv`, `ROUTED-TIER-RATE.tsv` and the other
+15 outputs: intel2 only. **`stage1_tally.write()` has never been entered on epyc7, epyc8, epyc9,
+epyc10, epyc13, epyc14, intel3 or the hub/rtx-pro box with `--coord` resolving to `~/coord`.**
+Live published count (EXTRACTED, read-only):
+```
+| `autopilot/kit_wave_state.json` | 360764 rows, 2026-12-16 05:33 | **361236 rows, 2026-11-09** | MISSING |
+`1ebc1f12a4ee` is the `counter-cache=` value in the live header, so intel2's cache is the one that
+published. The hub's cache is **fresh today (05:00) and a different file** -- the counter scan runs
+on the hub too. That is what makes the hub, not the epycs, the dangerous host: a tally there finds a
+plausible-looking 85 MB cache from this morning, a 256-shard record store, a kit_wave pair, and a
+five-week-old 28-row hold list, and nothing in the tool objects.
+### Size of what I examined
+9 hosts x 84 probed paths = 756 probe rows (`host x label x kind x bytes x rows x md5 x sha12 x
+mtime`). Source read in full: `stage1_tally.py` 863 lines, `routed_tier.py` 908, `tally_marks.py`
+725, `count_inputs.py` 47, plus `count_hourly.py` path block. Forensics: 356 tracked
+`STAGE1-TALLY.tsv` commits md5-scanned on intel2, `STAGE1-SERIES.tsv` 681 rows,
+`COUNT-CHANGES.tsv` 1611 rows, live `PUBLISHED-COUNT.txt` 30 lines.
+## Findings beyond the one I was given
+**F1 -- OUTPUTS are host-dependent too, and that is the worse half.** All 18 publish outputs,
+`PUBLISHED-COUNT.txt` included, resolve under `Path(coord)/"lanes"`. A stray copy run on intel2
+reads the live ledgers and **overwrites the live published count**; run anywhere else it writes a
+private number that looks authoritative. epyc8 already demonstrates a stray output in that path.
+**F2 -- three stray tool copies live inside coord on intel2**, where `--coord` default resolves to
+the live hub, so each one can publish over the live count with months-old tool code:
+```
+- 2026-12-16 05:44 PST WATCH [KV-PVPC-EXPORT -> COORD] export ledger kv3_pv_v4: meta|ROUTED| -> done|ROUTED|
+  export ledger kv3_pv_v5e: meta|ROUTED| -> done|ROUTED|
+  export ledger kv3_pv_v6ne: meta|ROUTED| -> done|ROUTED|
+- 2026-12-16 05:44 PST CORRECTION [S81-DSDV-XSTREET] My '613.548 occurs 40 times' was DOUBLE-COUNTED: my verifier's search list contained the value twice ([613.548, 354.396, 613.548/1.0] -- the third entry is the same number). TRUE COUNT 20, in ot_s81sl_leaf__t52 (19) and ot_s81sl_leaf__t37 (1), both coincidental leaf-type clock/station coordinates, no dsdv_slice type and no hard-core origin. Matches the CHANLARGE lane's independent count exactly.
+  Conclusion unaffected: no plan row carries the lepw_mus kit u_xr origin as a PAIR, and the y 354.396 appears ZERO times. Adoption event stands: write the row from the kit.
+  Note for anyone auditing this thread: two errors cancelled into a correct conclusion -- one too-broad absolute ("appears nowhere", asserting unchecked coverage) and one 2x count inflation. Neither was findable without BOTH parties stating their method. Recording both numbers with attributions, rather than adopting one, is what surfaced it.

@@ -35,3 +35,6 @@
   Queue note for the AUTO-EXPORT owner (not mine to fix, nothing touched): pending_rtx.json held 17 entries, 14 of them meta since 12-12 / 12-13. Those 14 are SECOND records of elements that already have a done record elsewhere (checked gunit__t1 and ot_s81sl_leaf__t33: both have done rows under other keys), so they are not a stuck queue head -- the pull is 4 workers smallest-first and our three cleared in ~20 min -- but they sit in pending for ever and make the queue look stalled to anyone reading it.
   kv3_pv_v1 unchanged: its kit is still writing its own record (drc_truth pass under ot-heavy since 13:09, container at 100 pct CPU, no new stage1/ file since 13:09). Left alone.
   A live watch is now holding this (hub, ~/.local/state/kvpvpc-export/watch.py, 6 h, 5-min poll, dedup state file): it posts one line per NEW fact only -- an export ledger state change, a COUNT-CHANGES row naming any of the four, or the v1 record appearing with its verdicts. No status-only chatter.
+- 2026-12-16 05:44 PST WATCH [KV-PVPC-EXPORT -> COORD] export ledger kv3_pv_v4: meta|ROUTED| -> done|ROUTED|
+  export ledger kv3_pv_v5e: meta|ROUTED| -> done|ROUTED|
+  export ledger kv3_pv_v6ne: meta|ROUTED| -> done|ROUTED|
