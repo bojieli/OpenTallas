@@ -17,7 +17,7 @@ WARN = "edited after route, DRC not re-measured"
 # writes 5_2_route.odb after the hooks, while the DRC count in 5_2_route.json was taken before them.
 AUDIT_HOOKS = {
     "f08607e60d53c8a58954ba050c437e3331a2b1ab3eb708090cbb3219a55f2c72": "physical/s81_bf_root_phase/check_placement.tcl",
-    "a67683bc22d7ea930e1281efc32124ee7b9fa9af980abdbcf662fcdafd4b9d33": "tools/die_plan/core_clock_overpass_audit.tcl",
+    "279968a717180931e61debd46c2a348b1f70f850bba501a043a8b8d409199e96": "tools/die_plan/core_clock_overpass_audit.tcl",
     "4303011a36908eeec918f96b399a9fe9145563e3b1e71c79673a6099f6e09a7b": "tools/ref_tile/signal_layer_audit.tcl",
     "e46a99392a927e8b086fbd158a7cc92f24e4256c74129c5506dd2e9ba13d65ed": "physical/qwen_corridor_gate/write_def.tcl",
 }

@@ -64,13 +64,52 @@ def ends(p):
     return tuple(sorted(x for x in ((p.get("src") or {}).get("part"), (p.get("dst") or {}).get("part")) if x))
 
 
+REQUIRED_KEYS = ("id", "width", "old_window_um", "new_window_um")
+
+
+def _is_window(w):
+    return (isinstance(w, (list, tuple)) and len(w) == 2
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in w))
+
+
+def check_patch_rows(patch):
+    """shape check before anything else: a list of rows, each with every required key, well-formed windows, an integer width
+    and a unique id -> ValueError('REFUSED: ...'), never a KeyError / TypeError traceback"""
+    if not isinstance(patch, list) or not patch:
+        raise ValueError(f"REFUSED: the patch must be a non-empty JSON list of rows, got {type(patch).__name__}")
+    errs, seen = [], set()
+    for n, e in enumerate(patch):
+        if not isinstance(e, dict):
+            errs.append(f"patch row {n}: not an object ({type(e).__name__})")
+            continue
+        tag = f"patch row {n} (id {e.get('id')!r})"
+        miss = [k for k in REQUIRED_KEYS if k not in e]
+        if miss:
+            errs.append(f"{tag}: missing required key(s) {', '.join(miss)}")
+            continue
+        if not isinstance(e["id"], str) or not e["id"]:
+            errs.append(f"{tag}: id must be a non-empty string")
+        elif e["id"] in seen:
+            errs.append(f"{tag}: duplicate patch id {e['id']}")
+        else:
+            seen.add(e["id"])
+        if isinstance(e["width"], bool) or not isinstance(e["width"], int):
+            errs.append(f"{tag}: width {e['width']!r} is not an integer")
+        for k in ("old_window_um", "new_window_um"):
+            if not _is_window(e[k]):
+                errs.append(f"{tag}: {k} {e[k]!r} is not a [lo, hi] pair of numbers")
+    if errs:
+        raise ValueError("REFUSED:\n  " + "\n  ".join(errs[:40]))
+
+
 def apply_patch(plan, patch, drop_segments=False, resolve=None):
     """resolve: optional port -> die-frame [lo, hi] for ports without an explicit window_um (geometry from the type bus
     declaration, schema.Plan._resolve_port); an unpatched port on the cut whose window cannot be resolved refuses."""
+    check_patch_rows(patch)
     ports = plan["ports"]
     idx = {}
     for i, p in enumerate(ports):
-        idx.setdefault(p["id"], []).append(i)
+        idx.setdefault(p.get("id"), []).append(i)
     errs, rows = [], []
     pair = None
     for e in patch:
@@ -80,7 +119,7 @@ def apply_patch(plan, patch, drop_segments=False, resolve=None):
             continue
         p = ports[hits[0]]
         w = p.get("window_um")
-        if not w or abs(float(w[0]) - e["old_window_um"][0]) > TOL or abs(float(w[1]) - e["old_window_um"][1]) > TOL:
+        if not _is_window(w) or abs(float(w[0]) - e["old_window_um"][0]) > TOL or abs(float(w[1]) - e["old_window_um"][1]) > TOL:
             errs.append(f"{e['id']}: stale patch: plan window {w} != old_window_um {e['old_window_um']}")
         if int(p.get("width") or 0) != int(e["width"]):
             errs.append(f"{e['id']}: width {e['width']} != plan width {p.get('width')}")
@@ -110,21 +149,25 @@ def apply_patch(plan, patch, drop_segments=False, resolve=None):
         errs.append("link order along the cut changes (new windows are not in the old order)")
     pids = {r["id"] for r in rows}
     for q in ports:
-        if q["id"] in pids or ends(q) != pair:
+        if q.get("id") in pids or ends(q) != pair:
             continue
         qw = q.get("window_um")
+        src = "plan"
         if not qw and resolve is not None:
+            src = "resolved"
             try:
                 qw = resolve(q)
             except Exception:
                 qw = None
-        if not qw:
-            errs.append(f"unpatched port {q['id']} on the same cut has no resolvable window_um; overlap cannot be checked")
+        if not _is_window(qw):
+            errs.append(f"unpatched port {q.get('id')} on the same cut has no resolvable window_um ({qw!r}); "
+                        "overlap cannot be checked")
             continue
         q0, q1 = (float(v) for v in qw)
         for r in rows:
             if r["new"][0] < q1 - TOL and q0 < r["new"][1] - TOL:
-                errs.append(f"{r['id']}: new window {r['new']} overlaps unpatched port {q['id']} {q['window_um']} on the same cut")
+                errs.append(f"{r['id']}: new window {r['new']} overlaps unpatched port {q.get('id')} {src} window "
+                            f"[{q0}, {q1}] on the same cut")
     if errs:
         raise ValueError("REFUSED:\n  " + "\n  ".join(errs[:40]))
     out = json.loads(json.dumps(plan))
