@@ -164,7 +164,7 @@ def test_present_ledgers_with_no_record_report_rather_than_pass_silently(tmp_pat
     hub = _hub(tmp_path)
     _fill(hub / "lanes", rows=1047)
     notes = hub_coord.check_ledgers(hub)
-    assert notes and "nothing to compare" in notes[0]
+    assert any("NO-BASELINE" in n for n in notes), notes
 
 
 def test_collapsed_ledger_refuses(tmp_path, monkeypatch):
@@ -174,21 +174,22 @@ def test_collapsed_ledger_refuses(tmp_path, monkeypatch):
     lanes = hub / "lanes"
     _fill(lanes, rows=1047)
     hub_coord.record_rows(hub)
-    assert json.loads((lanes / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"] == 1047
+    assert json.loads((lanes / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"]["last"] == 1047
     (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(28)))
     with pytest.raises(hub_coord.CoordError) as e:
         hub_coord.check_ledgers(hub)
-    assert "28 rows now, 1047 recorded" in str(e.value)
+    assert "28 rows now, 1047 at the last publish" in str(e.value)
 
 
-def test_small_drop_is_allowed(tmp_path, monkeypatch):
-    """holds do get lifted in bulk: the floor guards collapse, not ordinary shrinkage"""
+def test_a_bulk_lift_is_allowed(tmp_path, monkeypatch):
+    """reviewer finding 4: the owner has already ordered one bulk hold lift (12-13, every codex unit).
+    Halving the hold list is ordinary work landing, not a collapse, and must not refuse a good publish."""
     monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
     hub = _hub(tmp_path)
     _fill(hub / "lanes", rows=1000)
     hub_coord.record_rows(hub)
-    (hub / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(900)))
-    assert hub_coord.check_ledgers(hub) == []
+    (hub / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(500)))
+    assert not [n for n in hub_coord.check_ledgers(hub) if "collapsed" in n]
 
 
 def test_floor_escape_hatch(tmp_path, monkeypatch):
@@ -254,11 +255,11 @@ def test_the_committed_baseline_is_the_one_the_run_checked(tmp_path, monkeypatch
     _fill(lanes, rows=1200, skip=())                           # ledgers grow between runs
     for n in hub_coord.REQUIRED_LEDGERS:
         (lanes / n).write_text("".join("r%d\n" % i for i in range(1200)))
-    assert hub_coord.check_ledgers(hub) == []                  # checked against the OLD baseline
+    hub_coord.check_ledgers(hub)                               # checked against the OLD baseline
     assert (lanes / hub_coord.FLOOR_FILE).read_bytes() == gated_on, "check_ledgers must not rewrite it"
     hub_coord.record_rows(hub)                                 # only now does the baseline move
     assert (lanes / hub_coord.FLOOR_FILE).read_bytes() != gated_on
-    assert json.loads((lanes / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"] == 1200
+    assert json.loads((lanes / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"]["last"] == 1200
 
 
 # ------------------------------------------------- actionable refusals (COORD 12-16, decision 2)
@@ -362,8 +363,8 @@ def test_collapse_refusal_states_both_numbers_and_the_threshold(tmp_path, monkey
     with pytest.raises(hub_coord.CoordError) as e:
         call()
     msg = str(e.value)
-    assert "28 rows now" in msg and "1047 recorded" in msg
-    assert ">= 523 rows" in msg and "50% of the 1047" in msg
+    assert "28 rows now" in msg and "1047 at the last publish" in msg and "1047 at most ever" in msg
+    assert ">= 104 rows" in msg and "10% of the 1047" in msg
 
 
 # ---------------------------------------------------------------- stray copy
@@ -569,3 +570,212 @@ def test_count_hourly_does_not_swallow_a_refusal_from_the_tier_report():
     assert "except hub_coord.CoordError:" in src
     i, j = src.index("except hub_coord.CoordError:"), src.index("tier report skipped")
     assert i < j, "the CoordError re-raise must come before the catch-all that swallows it"
+
+
+# ------------- direction-aware floor and the three states (COORD 12-16, reviewer finding 4)
+
+def _seeded(tmp_path, rows=1000):
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=rows)
+    hub_coord.record_rows(hub)
+    return hub
+
+
+def _set(hub, name, rows):
+    (hub / "lanes" / name).write_text("".join("r%d\n" % i for i in range(rows)))
+
+
+def _refused(hub):
+    try:
+        hub_coord.check_ledgers(hub)
+    except hub_coord.CoordError as e:
+        return str(e)
+    return None
+
+
+def test_growth_never_refuses(tmp_path, monkeypatch):
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path)
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 5000)
+    assert _refused(hub) is None
+
+
+@pytest.mark.parametrize("rows", (900, 700, 500, 300, 150, 101))
+def test_a_decline_short_of_collapse_never_refuses(rows, tmp_path, monkeypatch):
+    """the wedge case: the hold list legitimately shrinks as holds are lifted, and TYPE-STATUS shrinks
+    by design.  Anything above a tenth of the last publish is work landing, not a defect."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path)
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", rows)
+    assert _refused(hub) is None, "a %d-row drop from 1000 refused a good publish" % (1000 - rows)
+
+
+def test_a_gradual_decline_to_near_zero_never_wedges(tmp_path, monkeypatch):
+    """THE finding-4 case end to end: a ledger that empties over many publishes must never wedge, and
+    `last` following the ledger down is what makes each step legal.  A high-water basis would have
+    refused from the second step on and then refused for ever."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path)
+    for rows in (600, 300, 150, 80, 40, 20, 10, 5, 2, 1):
+        _set(hub, "COUNT-DO-NOT-COUNT.tsv", rows)
+        assert _refused(hub) is None, "wedged at %d rows" % rows
+        hub_coord.record_rows(hub)                     # each step publishes successfully
+    assert json.loads((hub / "lanes" / hub_coord.FLOOR_FILE).read_text())["COUNT-DO-NOT-COUNT.tsv"] \
+        == {"max": 1000, "last": 1}                    # max is reported, never enforced
+
+
+def test_a_one_step_collapse_still_refuses(tmp_path, monkeypatch):
+    """and the measured defect is still caught: 1047 -> 28 in one step"""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path, rows=1047)
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 28)
+    msg = _refused(hub)
+    assert msg and "collapsed in one step" in msg and "28 rows now, 1047 at the last publish" in msg
+
+
+def test_a_refusal_does_not_wedge_the_next_run(tmp_path, monkeypatch):
+    """reviewer finding 4's second half: record_rows only runs after a success, so a false refusal used
+    to repeat for ever.  One deliberate dry run must clear it, and the run after must pass on its own."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path, rows=1000)
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 30)
+    assert _refused(hub), "a one-step collapse should refuse"
+    monkeypatch.setenv(hub_coord.FLOOR_ENV, "0")       # the operator confirms the drop, once
+    hub_coord.check_ledgers(hub)
+    hub_coord.record_rows(hub)
+    monkeypatch.delenv(hub_coord.FLOOR_ENV)
+    assert _refused(hub) is None, "still refusing after the drop was confirmed and published"
+
+
+def test_an_emptied_ledger_refuses_at_any_size(tmp_path, monkeypatch):
+    """a fraction says nothing about a 15-row file, so TOO-SMALL-TO-JUDGE would leave it unguarded.
+    Going to zero is a collapse at every size, and that is the rule that covers the small ledgers."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path, rows=1000)
+    _set(hub, "SIGNED-EXCLUDE.tsv", 20)                 # small, below MIN_TO_JUDGE
+    hub_coord.record_rows(hub)
+    _set(hub, "SIGNED-EXCLUDE.tsv", 2)                  # a 90% drop, but too small to judge by fraction
+    assert _refused(hub) is None
+    (hub / "lanes" / "SIGNED-EXCLUDE.tsv").write_text("")
+    msg = _refused(hub)
+    assert msg and "emptied" in msg and "SIGNED-EXCLUDE.tsv" in msg
+    assert "to hold at least one row" in msg
+
+
+@pytest.mark.parametrize("name", sorted(hub_coord.SHRINK_EXEMPT))
+def test_exempt_ledgers_may_empty_completely(name, tmp_path, monkeypatch):
+    """TYPE-STATUS.tsv lists the types NOT YET signed off: it empties as the programme succeeds, so a
+    floor on it refuses the publish exactly when we win.  Exempt, and the reason is in the note."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _seeded(tmp_path, rows=1000)
+    (hub / "lanes" / name).write_text("")
+    notes = hub_coord.check_ledgers(hub)
+    assert any("EXEMPT-BY-DESIGN" in n and name in n for n in notes), notes
+    assert any(hub_coord.SHRINK_EXEMPT[name][:30] in n for n in notes), "the exemption gives no reason"
+
+
+def test_every_required_ledger_is_reported_in_exactly_one_state(tmp_path, monkeypatch):
+    """COORD 12-16: "the failure we keep finding is a state that reports as one of the other two".  So
+    every required ledger lands in exactly one state and none of them is silent."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    _set(hub, "SIGNED-EXCLUDE.tsv", 20)                 # too small to judge
+    hub_coord.record_rows(hub)
+    _set(hub, "DIE-BOUND.tsv", 1200)                    # grown; checked
+    notes = hub_coord.check_ledgers(hub)
+    text = " | ".join(notes)
+    for name in hub_coord.REQUIRED_LEDGERS:
+        if name in hub_coord.SHRINK_EXEMPT:
+            assert "EXEMPT-BY-DESIGN" in text and name in text
+        elif name == "SIGNED-EXCLUDE.tsv":
+            assert "TOO-SMALL-TO-JUDGE" in text and name in text
+    assert "NO-BASELINE" not in text                    # everything was seeded
+
+
+def test_no_baseline_is_a_reported_state_not_a_pass(tmp_path, monkeypatch):
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    notes = hub_coord.check_ledgers(hub)
+    text = " | ".join(notes)
+    assert "NO-BASELINE" in text
+    for name in hub_coord.REQUIRED_LEDGERS:
+        if name not in hub_coord.SHRINK_EXEMPT:
+            assert name in text, "%s passed with no baseline and no note" % name
+
+
+# ------------------- baseline type handling (COORD 12-16, reviewer finding 3)
+
+@pytest.mark.parametrize("value,readable", [
+    (1000, True), (1000.0, True), ("1000", True), (" 1000 ", True),
+    (True, False), (False, False), (None, False), ([1000], False), ("lots", False), ({}, False),
+])
+def test_baseline_values_are_read_or_reported_never_silently_dropped(value, readable, tmp_path, monkeypatch):
+    """reviewer finding 3: isinstance(v, int) silently dropped "1047" and 1047.0, and silently ACCEPTED
+    True -- bool subclasses int, so `true` gave a floor of 0 and a gate that reports as armed while
+    permitting everything.
+
+    The baseline here holds EVERY required ledger, and the assertions are about the ONE UNDER TEST.
+    The first draft of this test wrote a baseline with a single key and asserted that the word
+    "NO-BASELINE" appeared anywhere in the notes -- which the other eight ledgers guaranteed on every
+    run, so the assertion could not fail and two mutations walked past it.  Assert the state of the
+    thing under test, never the presence of a word in the whole report."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    base = {n: 1000 for n in hub_coord.REQUIRED_LEDGERS}
+    base["COUNT-DO-NOT-COUNT.tsv"] = value
+    (hub / "lanes" / hub_coord.FLOOR_FILE).write_text(json.dumps(base))
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 5)              # a collapse, if the baseline can be read at all
+    if readable:
+        msg = _refused(hub)
+        assert msg and "collapsed" in msg, "a readable baseline of %r did not arm the check" % (value,)
+        return
+    notes = hub_coord.check_ledgers(hub)
+    unreadable = [n for n in notes if "unreadable and IGNORED" in n]
+    assert unreadable, "baseline value %r was dropped with no note at all: %s" % (value, notes)
+    assert "COUNT-DO-NOT-COUNT.tsv" in unreadable[0], \
+        "the note does not name the ledger whose baseline could not be read: %s" % unreadable[0]
+    assert repr(value) in unreadable[0] or str(value) in unreadable[0], \
+        "the note does not say what the unusable value was: %s" % unreadable[0]
+    # and it must not be quietly treated as armed: no CHECKED line may claim this ledger
+    checked = [n for n in notes if "CHECKED" in n and "COUNT-DO-NOT-COUNT.tsv" in n]
+    assert not checked, "a ledger with an unreadable baseline was reported as CHECKED: %s" % checked
+
+
+@pytest.mark.parametrize("raw", ("[]", '"text"', "123", "null"))
+def test_a_baseline_that_is_not_an_object_is_reported_not_crashed(raw, tmp_path, monkeypatch):
+    """reviewer finding 3: a list or string top level used to raise an uncaught AttributeError from
+    known.get(), which is a crash rather than a refusal -- and a crash in the hourly driver is a gap."""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    (hub / "lanes" / hub_coord.FLOOR_FILE).write_text(raw)
+    notes = hub_coord.check_ledgers(hub)
+    assert any("NO BASELINE" in n for n in notes), notes
+    assert any("collapse check is OFF" in n for n in notes), "a disarmed check must say so"
+
+
+def test_unparseable_baseline_json_is_reported_not_crashed(tmp_path, monkeypatch):
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    (hub / "lanes" / hub_coord.FLOOR_FILE).write_text("{not json")
+    notes = hub_coord.check_ledgers(hub)
+    assert any("not readable JSON" in n for n in notes), notes
+
+
+def test_the_legacy_bare_int_baseline_is_still_read(tmp_path, monkeypatch):
+    """the live baseline was seeded in the bare-int form under COORD approval; it must keep working
+    and be migrated on the next publish, not silently ignored"""
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1000)
+    (hub / "lanes" / hub_coord.FLOOR_FILE).write_text(json.dumps({n: 1000 for n in hub_coord.REQUIRED_LEDGERS}))
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 20)
+    assert "collapsed" in (_refused(hub) or ""), "the legacy baseline did not arm the check"
+    _set(hub, "COUNT-DO-NOT-COUNT.tsv", 1000)
+    hub_coord.record_rows(hub)
+    migrated = json.loads((hub / "lanes" / hub_coord.FLOOR_FILE).read_text())
+    assert migrated["COUNT-DO-NOT-COUNT.tsv"] == {"max": 1000, "last": 1000}

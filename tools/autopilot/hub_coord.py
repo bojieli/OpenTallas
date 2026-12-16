@@ -52,8 +52,29 @@ CACHE_ENV = "COUNT_CACHE"
 NONHUB_ENV = "COUNT_COORD_ALLOW_NONHUB"
 FLOOR_ENV = "COUNT_LEDGER_FLOOR"   # set to 0 to disable the shrink floor for a deliberate dry run
 FLOOR_FILE = ".count-ledger-rows.json"
-SHRINK_TOLERANCE = 0.5             # a required ledger may lose up to half its rows (holds get lifted
-                                   # in bulk); 28 rows where 1047 is current is a 97% collapse
+
+# PUBLISH-PATH-TRUTH 12-16 (reviewer finding 4).  The first draft refused any drop past 50% of a
+# high-water mark, which gets this exactly backwards: ALL THREE of the big required ledgers shrink
+# LEGITIMATELY, and the owner has already ordered one bulk hold lift (12-13, every codex unit).  Worse,
+# because record_rows only runs after a success, one false refusal wedged every later run too.  A gate
+# that refuses the publish precisely when the programme succeeds is worse than no gate.
+#
+# So the floor is DIRECTION-AWARE and measured against the LAST PUBLISHED count, not a high-water mark:
+#   * growth never refuses;
+#   * a gradual decline never refuses, so a ledger that empties as work lands cannot wedge the publish;
+#   * a ONE-STEP collapse refuses -- which is the actual signature of both failures we care about, a
+#     wrong tree (28 where 1047 was) and a truncation.
+# max is still recorded, for attribution in the message, but it is not the basis of the check.
+COLLAPSE_FRACTION = 0.1            # a single step to under a tenth of the last published count
+MIN_TO_JUDGE = 100                 # below this a fraction says nothing; only "emptied" applies
+
+# Ledgers whose shrinkage to zero is a legitimate END STATE, not a defect.  Named, with the reason,
+# because an unexplained exemption is the same silence this lane exists to remove.
+SHRINK_EXEMPT = {
+    "TYPE-STATUS.tsv": "lists the types NOT YET signed off, so it empties as the programme succeeds -- "
+                       "a floor here would refuse the publish exactly when we win",
+    "EXPORT-HOLD.tsv": "export holds are lifted in bulk and zero is the goal, not a defect",
+}
 
 # Ledgers without which the published count is WRONG, not merely incomplete: every one of them can
 # only ever remove credit (holds, revocations, exclusions, obligations) or decide which record a unit
@@ -167,7 +188,63 @@ def _rows(path):
         return None
 
 
-def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, tolerance=SHRINK_TOLERANCE):
+def _count(value):
+    """-> the value as a row count, or None when it cannot be read as one.
+
+    PUBLISH-PATH-TRUTH 12-16 (reviewer finding 3): the first draft used isinstance(v, int), which
+    silently dropped "1047" and 1047.0 -- disarming the gate for that ledger with no note at all --
+    and silently ACCEPTED True, because bool subclasses int in Python, giving a floor of 0 and a gate
+    that reports as armed while permitting everything.  bool is therefore rejected first and on
+    purpose; everything unreadable is reported by the caller, never dropped."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def _baseline(lane, floor_file):
+    """-> ({ledger: (max_rows, last_rows)}, notes).  Accepts the legacy bare-int form as both values.
+    Anything unreadable is REPORTED, never silently skipped: a baseline that quietly covers fewer
+    ledgers than it appears to is the shape of every defect on this lane."""
+    try:
+        raw = json.loads((lane / floor_file).read_text())
+    except OSError:
+        return {}, []
+    except ValueError as e:
+        return {}, ["count ledger baseline %s is not readable JSON (%s): treated as NO BASELINE, so the "
+                    "collapse check is OFF for every ledger until the next successful publish rewrites it"
+                    % (lane / floor_file, e)]
+    if not isinstance(raw, dict):
+        return {}, ["count ledger baseline %s holds %s, not an object: treated as NO BASELINE, so the "
+                    "collapse check is OFF for every ledger until the next successful publish rewrites it"
+                    % (lane / floor_file, type(raw).__name__)]
+    out, bad = {}, []
+    for name, value in raw.items():
+        if isinstance(value, dict):
+            mx, last = _count(value.get("max")), _count(value.get("last"))
+        else:
+            mx = last = _count(value)                 # legacy: one bare number meant both
+        if last is None:
+            bad.append("%s=%r" % (name, value))
+            continue
+        out[name] = (mx if mx is not None else last, last)
+    notes = []
+    if bad:
+        notes.append("count ledger baseline %s: %d entr%s unreadable and IGNORED, so those ledgers have no "
+                     "collapse check this run: %s" % (lane / floor_file, len(bad),
+                                                      "y is" if len(bad) == 1 else "ies are", ", ".join(sorted(bad))))
+    return out, notes
+
+
+def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, fraction=COLLAPSE_FRACTION):
     """Fail closed on a missing or collapsed required ledger.  -> a list of human-readable notes
     (possibly empty) when the run may go ahead; raises CoordError when it may not.
 
@@ -177,11 +254,16 @@ def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, toler
       A. a required ledger that does not exist stops the run UNCONDITIONALLY, on the first run and
          every run after.  This is what catches the hub's absent 54-of-56 ledgers and the epycs'
          absent hold list; neither can ever be read as "no holds".
-      B. a required ledger that has lost more than `tolerance` of its recorded row count stops the
-         run.  The record is kept in lanes/<floor_file>, written by `record_rows` after a successful
-         publish.  With no record there is genuinely nothing to compare, and that is REPORTED in the
-         returned notes rather than passed over in silence -- gate A has already refused the
-         dangerous case, so gate B is only ever guarding against later shrinkage.
+      B. a required ledger that COLLAPSED IN ONE STEP relative to the last published count stops the
+         run -- see COLLAPSE_FRACTION.  Growth and gradual decline never refuse, so a ledger that
+         empties as work lands cannot wedge the publish.
+
+    Gate B reports EVERY required ledger in exactly one state, and that is the point: the failure this
+    lane keeps finding is a state that reports as one of the other two.
+      CHECKED             compared against the last published count
+      EXEMPT-BY-DESIGN    named in SHRINK_EXEMPT, with the reason
+      TOO-SMALL-TO-JUDGE  last count under MIN_TO_JUDGE, so a fraction means nothing; "emptied" still applies
+      NO-BASELINE         nothing recorded yet, or the record was unreadable (also reported on its own)
     """
     lane = lanes(coord)
     counts, missing = {}, []
@@ -203,42 +285,67 @@ def check_ledgers(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE, toler
             "hub tree, restore the file(s) from the coord git history before republishing"
             % (lane.parent, COORD_ENV, HUB_COORD))
     if os.environ.get(FLOOR_ENV) == "0":
-        return ["count ledger shrink floor disabled by %s=0 (deliberate dry run)" % FLOOR_ENV]
-    try:
-        known = json.loads((lane / floor_file).read_text())
-    except (OSError, ValueError):
-        return ["count ledger row floor: no record in %s yet, nothing to compare; %s will be written "
-                "after this publish (%s)" % (lane / floor_file, floor_file,
-                                             ", ".join("%s %d" % kv for kv in sorted(counts.items())))]
-    floor = {n: int(known[n] * (1.0 - tolerance)) for n in counts if isinstance(known.get(n), int)}
-    collapsed = [n for n in sorted(floor) if counts[n] < floor[n]]
-    if collapsed:
+        return ["count ledger collapse check disabled by %s=0 (deliberate dry run); gate A still applied"
+                % FLOOR_ENV]
+    known, notes = _baseline(lane, floor_file)
+    state, refuse = {}, []
+    for name in required:
+        cur = counts[name]
+        if name in SHRINK_EXEMPT:
+            state.setdefault("EXEMPT-BY-DESIGN", []).append("%s (%d rows; %s)" % (name, cur, SHRINK_EXEMPT[name]))
+            continue
+        if name not in known:
+            state.setdefault("NO-BASELINE", []).append("%s (%d rows)" % (name, cur))
+            continue
+        mx, last = known[name]
+        floor = int(last * fraction)
+        if cur == 0 and last > 0:                       # emptied: refuses at ANY size, fraction or not
+            refuse.append((name, cur, last, mx, 1, "emptied"))
+        elif last >= MIN_TO_JUDGE and cur < floor:
+            refuse.append((name, cur, last, mx, floor, "collapsed in one step"))
+        elif last < MIN_TO_JUDGE:
+            state.setdefault("TOO-SMALL-TO-JUDGE", []).append(
+                "%s (%d rows, last %d < %d: only 'emptied' applies)" % (name, cur, last, MIN_TO_JUDGE))
+        else:
+            state.setdefault("CHECKED", []).append("%s (%d rows, last %d, floor %d)" % (name, cur, last, floor))
+    if refuse:
         raise _refusal(
-            "%d required count ledger(s) collapsed" % len(collapsed),
-            ", ".join("%s (%d rows now, %d recorded)" % (n, counts[n], known[n]) for n in collapsed),
-            ", ".join(str(lane / n) for n in collapsed) + " (hub lanes: %s/lanes)" % HUB_COORD,
-            ", ".join("%s >= %d rows (%d%% of the %d recorded in %s)"
-                      % (n, floor[n], int(100 * (1.0 - tolerance)), known[n], floor_file) for n in collapsed),
+            "%d required count ledger(s) %s" % (len(refuse), "/".join(sorted({r[5] for r in refuse}))),
+            ", ".join("%s (%d rows now, %d at the last publish, %d at most ever)" % (n, c, l, m)
+                      for n, c, l, m, _f, _w in refuse),
+            ", ".join(str(lane / r[0]) for r in refuse) + " (hub lanes: %s/lanes)" % HUB_COORD,
+            ", ".join("%s >= %d rows (%d%% of the %d at the last publish)" % (n, f, int(100 * fraction), l)
+                      if w != "emptied" else "%s to hold at least one row (it held %d at the last publish)" % (n, l)
+                      for n, _c, l, _m, f, w in refuse),
             "either this is not the hub tree, or a live ledger was truncated; neither may produce a "
-            "number, because a count published from a short hold list looks exactly like a good one",
-            "compare %s against %s/lanes; if the drop is real, update %s deliberately, or set %s=0 "
-            "for one dry run" % (lane, HUB_COORD, lane / floor_file, FLOOR_ENV))
-    return []
+            "number, because a count published from a short hold list looks exactly like a good one. "
+            "A gradual decline does NOT reach here -- only a one-step collapse does, so this is not a "
+            "ledger shrinking as work lands",
+            "compare %s against %s/lanes; if the drop is real and deliberate, run once with %s=0 and the "
+            "next successful publish rewrites the baseline, so this does not wedge later runs"
+            % (lane, HUB_COORD, FLOOR_ENV))
+    for kind in ("EXEMPT-BY-DESIGN", "TOO-SMALL-TO-JUDGE", "NO-BASELINE"):
+        if state.get(kind):                             # CHECKED is the quiet, expected case
+            notes.append("count ledger collapse check, %s (%d): %s" % (kind, len(state[kind]), "; ".join(state[kind])))
+    return notes
 
 
 def record_rows(coord, required=REQUIRED_LEDGERS, floor_file=FLOOR_FILE):
-    """remember the row counts a successful publish was produced from, so a later collapse is caught"""
+    """remember the row counts a successful publish was produced from, so a later collapse is caught.
+
+    `last` is the basis of the check and follows the ledger in BOTH directions, which is what keeps a
+    ledger that legitimately empties from wedging the publish for ever.  `max` only ever grows and is
+    reported, never enforced: it is there so a refusal can say how far the file has come down."""
     lane = lanes(coord)
     counts = {n: _rows(lane / n) for n in required}
     if any(v is None for v in counts.values()):
         return
-    try:
-        known = json.loads((lane / floor_file).read_text())
-    except (OSError, ValueError):
-        known = {}
-    if not isinstance(known, dict):
-        known = {}
-    known.update(counts)
+    known, _notes = _baseline(lane, floor_file)
+    out = {n: {"max": max(v[0], counts[n]) if n in counts else v[0], "last": counts.get(n, v[1])}
+           for n, v in known.items()}
+    for n, c in counts.items():
+        if n not in out:
+            out[n] = {"max": c, "last": c}
     tmp = str(lane / floor_file) + ".tmp"
-    Path(tmp).write_text(json.dumps(known, sort_keys=True, indent=1) + "\n")
+    Path(tmp).write_text(json.dumps(out, sort_keys=True, indent=1) + "\n")
     os.replace(tmp, lane / floor_file)
