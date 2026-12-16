@@ -229,3 +229,5 @@ READING: y and x levers are complementary (the x-street arm carries these y move
 ARM m11 (epyc13) global route reported 12-16 08:12 UTC:
     [WARNING GRT-0115] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
     ODB_PRESENT
+
+GRT watcher timed out after 14 h (m11 done=1, wide done=0); check the arms by hand.
