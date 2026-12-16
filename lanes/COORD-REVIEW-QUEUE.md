@@ -171425,3 +171425,4 @@ intel3: ot-disk-autoprune.service
   - **hub_Wi:** run-item stays in kit_rtl until epyc7 recovers (~195 GB to be freed from ~12:10 UTC). Left untouched.
 - OPS-LANE 02:34 PST trend: intel3 scratch2 48732 MB.
 - 2026-12-16 02:35 PST FLEET watch: epyc10 MemAvailable 6.9% (line 10%, level 1). Top 3 by memory: 89 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985;73 GB /dpkit-kv3_hg_v3-3884137 paused=false oth-ubuntu-3883674-1797397249;73 GB /dpkit-kv3_hg_v3-22744 paused=false oth-ubuntu-21411-1797397856; No action by me.
+- OPS-LANE 02:35 PST trend: epyc10 scratch2 98766 MB (floor 50 GB), epyc14 scratch2 196082 MB (floor 150 GB).
