@@ -182307,3 +182307,5 @@ intel3: ok
       armE    cap 0.25  -> used 0.25   image 0ccf995aeaef   CLEAN against armA2 (one variable)   placing on epyc13
       armF    cap 1.0   -> used 0.5    image ba2281ec34eb   DIRECTIONAL only (density AND image differ)   kit front-end on epyc7
   - Every GRT number from these carries "measured on a failing placement" plus image id, per the owner 12-16 ruling.
+- OPS-LANE 08:36 PST trend: intel3 scratch2 653482 MB.
+- 2026-12-16 08:37 PST FLEET bigproc intel2 08:37 PST: BIG pid 4076806 ppid 4076799 PSS 24.3 GB cgroup /user.slice/user-1000.slice/session-11382960.scope cmd: /usr/lib/git-core/git pack-objects --delta-base-offset --honor-pack-keep .git/objects/pack/.tmp-4076799-pack --keep-true-parents --non-empty --all --reflog --indexed-obje | parent: /usr/bin/git -C /srv/opentallas-scratch2/claude/moved/home__ubuntu__OpenTallas repack -A -d (outside ot-run; reported only, nothing stopped)
