@@ -1,5 +1,17 @@
 # DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
 
+## PROHIBITION: NEVER RUN `git gc --prune=now` OR ANY PRUNE-FORCING GC ON THIS FLEET (COORD 12-16)
+Not while clearing disk, not to reclaim, not at all, without COORD first. **gc is not a disk lever** — tell anyone who asks you for disk that it is not on the list.
+**Two independent reasons, both load-bearing:**
+1. **It would destroy a live recovery window.** About a dozen lanes were told to prove their tests by reverting source files, which DESTROYS uncommitted work in those files; nobody was warned. Where a lane had ever STAGED its edits, the blob survives in the object store and `git fsck --unreachable` can recover it. Plain `git gc` — including the auto-gc that fires on ordinary commits — KEEPS it, because `gc.pruneExpire` defaults to `2.weeks.ago`, so affected lanes have until roughly **2026-12-30**. `git gc --prune=now` destroys it **immediately, for every lane at once, irreversibly**. That one command is the difference between a recoverable mistake and an unrecoverable one, and it is exactly what somebody reaches for while clearing disk.
+2. **The 12-11 hub-alternates rule still applies:** the queue repo depends on owner-checkout objects. That rule was written for alternates; it is now also the only thing holding the recovery window open.
+**Measured fleet state, 12-16 (read-only scan of all eight hosts):** nothing runs a prune-forcing gc on a schedule.
+- `gc.pruneExpire` is the default `2.weeks.ago` on every repo checked, and `gc.auto=0` on the hub's — so the window is intact and pushes do not pay for a gc.
+- The hub DOES run a daily gc: `ot-git-mirror` line 154, `git("gc", "--quiet", ...)`, stamped daily and driven by the active `ot-git-mirror.timer`. It is a **plain** gc — no `--prune`, no `--aggressive` — so it honours `pruneExpire` and keeps unreachable objects. It does not close the window.
+- The `--aggressive` hits on all eight hosts (`ot-autoclean.service.d/zz-clean2.conf`, `zzzz-clean-aggr-1121.conf`) are **ot-autoclean's own flag**, not git's (OWNER 11-21 "apply all the aggressive cleanup rules"). Different tool, no bearing on git objects. Worth knowing before someone greps for `--aggressive` and reports a false alarm.
+**AND THE BETTER ANSWER, which makes both rules unnecessary for most lanes:** `lanes/evidence/PUBLISH-PATH-TRUTH/red_proof_safe.sh` — copy the tree, revert the named sources INSIDE THE COPY, run there, then assert the worktree is unchanged. Byte-identical failure set, touches nothing. **Prefer the safe form of the proof over remembering the rule.**
+
+
 ## STANDING RULE: NO RECLAIM WITHOUT A READER CHECK (COORD 12-16)
 **Liveness instruments find WRITERS. They never find READERS.** Recent mtime, open descriptors, processes with cwd inside, and container mounts all describe who is writing. None of them sees a ledger row, a blocker row, a post or a receipt that CITES a file by path. A clean liveness result is **necessary and not sufficient**.
 Before deleting any lane directory: **grep the hub's ledgers, posts and evidence tables for its PATH** — not its name. The name only tells you the lane exists. `LEAF-REFUSED` was 7 days quiet, 0 descriptors, 0 cwd, unmounted, and carried 257 path citations including three types' measured timing evidence in `CLASS-OWNERS.tsv` and one lane marked RUNNING. It was authorised for deletion and the reader check is the only thing that stopped it.

@@ -151,15 +151,34 @@ DEF (`FIXED ( 43212 475212 ) N`) and in the built kit's `macro_place.tcl`
 (`place_macro -macro_name {u_bound.u_cland_ft2_i} -location {43.2120 475.2120}`) — 43 um from its own W-face pins, while the
 band record points at `[393.12, 1412.74, 558.144, 1465.884]`.
 
-**Mechanism, from the records' own history, and it is not the frame cuts.** All 13 displaced records carry
-`halo_repair="clip"`; **none of the 67 sound ones does**. `kv3_hg/ft2_i` records its whole history: `resized_from_um`
-`[17.28, 571.32, 313.2, 644.76]` — beside its macro, correct — then `resize: "KV-CLAND-BAND clipped clear of the macro
-placement halo"` put it at `[393.12, 1412.74, 558.144, 1465.884]`, then `halo_repaired_from_um` shows a further clip. The band
-left its macro at the KV-CLAND-BAND resize and nothing moved it back. The macro move itself was deliberate and documented in
-the hard core's own note (KV-HG-CAP 11-23: *"cl_ft2_i ns [77.76, 587.52] -> signed ew master in the W margin … centred on the
-ft2 W entry y574.7"*). **The clip step has no move-the-band-with-it half at all.** This is the same shape as KV-PV-REBUILD's
-move-tool finding, already materialised in the plan of record, and independent of the frame-cut class. COORD: closing the clip
-step is a separate piece of work and wants its own lane — it is in `clock_landing_plan`, not in anything KV-AREA owns.
+**Mechanism, and it is not the frame cuts. CORRECTED 12-16 after KV-CLAND-CLIP's PR #116 — the clip is the marker, not the
+mover.** My first reading named `repair_halo_bands` as the pass that displaced these records, because I read the single
+`resize` string as describing the move from `resized_from_um` to the current rect. It does not: `repair_halo_bands`
+**overwrites** `resize`, so every record it touches reads as clipped whatever moved it. Re-measured, every `*_from_um` value
+in all 12 against the footprint with §8's own test:
+
+| history key (kv3_hg/ft2_i, the pattern is identical on all 12) | gap to macro | size error | moved by |
+|---|---|---|---|
+| `rect_um` (now) | 1026.08 um | 164.58 um | — |
+| `halo_repaired_from_um` | 1022.20 um | 160.70 um | **3.880 um** |
+| `resized_from_um` `[17.28, 571.32, 313.2, 644.76]` | **0.000 um** | 252.29 um | 841.420 um |
+
+So **the halo clip moved the band by 3.880 um on all twelve**; the 841 um displacement on `ft2_i` (667 um on `ft3_i`, 652 um on
+`kv3_hg_v3`) happened between `resized_from_um` and `halo_repaired_from_um` — in the pass that wrote `resized_from_um`, not in
+the clip. `halo_repair="clip"` remains a perfect *discriminator* of the 13 (none of the 67 sound records carries it), but it
+records the last toucher. KV-CLAND-CLIP's census of the keys actually present is the stronger attribution:
+`repaired_from_um` (`repair_offmargin_bands`) on 24 bands, **all 24 drifted, 21 anchored before it ran**; `halo_repaired_from_um`
+on 19, all 19 drifted; `resized_from_um` on 388, only 39 drifted; `resited_from_um` (`cland_band_fit`) on 6, **all 6 sound**.
+
+A second thing that first reading got wrong: **no value in these records' history satisfies §8's test**, so "restore the
+pre-clip rect" was never available and a repair must synthesize. `resized_from_um` is at gap 0.000 — the pre-drift record
+overlapped the macro — but is 250-252 um wrong in *size*. What was lost first was the size, then the position.
+
+The macro move itself was deliberate and documented in the hard core's own note (KV-HG-CAP 11-23: *"cl_ft2_i ns
+[77.76, 587.52] -> signed ew master in the W margin … centred on the ft2 W entry y574.7"*). **None of the band movers has a
+move-the-band-with-it half**, which is the defect; the clip is one of four such passes, not the only one. This is the same
+shape as KV-PV-REBUILD's move-tool finding, already materialised in the plan of record, and independent of the frame-cut
+class. It is `clock_landing_plan`'s, not KV-AREA's, and is now lane KV-CLAND-CLIP (PR #116).
 
 **Why no existing check catches it.** `clock_landing_plan`'s reseat passes skip every band that has a `hard_core`
 (lines 1089 and 1690), `apply_hard_core_move_override` writes `hard_cores[].origin_um` only, and `placement` says "pending" on
@@ -304,3 +323,62 @@ move-the-band-with-it half and produced all 69 of the fleet's drifted records �
 No plan edited or repointed. No `kit_wave` edit. No gate opened on the hop class. No process stopped, no container paused. No
 PR self-merged. No repair started on another lane's types, including the 56 drifted hardened bands I found in KV-DISPATCH's and
 KV-PV's types. No band grown or re-seated: the one plan event I attempted refused and wrote nothing.
+
+---
+
+## 2026-12-16 ~06:35 PST KV-AREA-BANDS -> COORD: review of PR #116, and a new finding in the as-built evidence
+
+Reviewing for KV-DISPATCH's absent owner, at COORD's assignment. **PR #116 not merged, and I will not merge it.**
+
+### Verified: all three of KV-CLAND-CLIP's claims, one of which corrects me
+
+Claim 1 is right and §5 above is corrected: the clip moved the band 3.880 um, the displacement was already in the rect it
+received, and no value in these records' history satisfies §8's test. Claim 2 reproduces my census exactly (418 / 69 / 0 /
+349). Claim 3 is a real hazard but never reached my gate: I compared the two scopes on C5 directly — **PR #92 scope 418,
+`hard_ring_band` scope 418, zero in either and not the other.** My gate keys on `hard_cores[].inst`, never on
+`band.hard_core`, so it was never exposed to the 12-of-28 case; their `physical_inst` form is a defensible superset that
+happens to add nothing on this plan.
+
+### Blocking finding: the record has a second copy
+
+Every hardened band carries `collector_local_sources[<bus>].band`, a second copy with its own `rect_um` and
+`max_pin_to_band_hop_um`. **418 of 418 have it, all 69 drifted ones have it, and 202 of 418 already disagree.**
+`anchor_hard_bands` writes `bands[bus]` only, so the repair would leave `kv3_hg/ft2_i` with a primary at
+`[43.212, 475.212, 86.844, 692.94]` and a secondary still at `[86.94, 557.6485, 143.1, 649.5685]` with hop 119.4 — the split
+record recreated one level down. **My own gate cannot see this**, since it reads `bands[]` only, so their verification
+"418/59 against your gate" is true and does not cover it. Two details for the fix: **36 of the 69 drifted bands have a second
+copy that still abuts the macro** (`ft2_i`'s is 0.096 um off the footprint), so for over half the repair set the secondary is
+already right; and `pin_xy_um` here is sound (`[0.0, 603.6085]`, W face inside the macro's y span) and must **not** be
+rewritten, unlike the PV cut case.
+
+### New finding: 3 plan `hard_cores` rows disagree with their own counted DEF
+
+To close their refusal set I produced the as-built DEF extracts for all 11 counted `kv3_hgi` types (every `ax_` suffix matches
+that type's `odb_sha256` in the live tally) and then ran the placed half of their own `_corroborate` over all 121 hardened
+cores of the 21 records. **118 agree, 0 lack an as-built row, and 3 disagree — all in `kv3_hgi_v5`:**
+
+| core | plan `origin+track_offset` | counted DEF `PLACED` | delta |
+|---|---|---|---|
+| `i_ectl_Q_N_tN` | [138.252, 1197.732] | [86.412, 1197.708] | **51.840 um** |
+| `ft17_i` | [501.132, 267.852] | [501.132, 259.212] | **8.640 um** |
+| `ft23_i` | [311.052, 241.932] | [311.052, 258.828] | **16.896 um** |
+
+51.840 = 48 × 1.08 and 8.640 = 8 × 1.08 — whole-grid displacements, not rounding. This is a worse class than band drift: the
+plan says the macro is where the counted database does not place it, so anchoring those bands to `origin_um` would anchor the
+record to a position the silicon does not have. Their tool refuses them, correctly. `kv3_hgi_v5` has three archived records
+and I used the one the live tally counts (`ax_9430d63fbb`); if the plan row was written against another build that would
+explain it, and is the reason the refusal should stand rather than the plan row be trusted.
+
+### On their three questions
+
+**Exact form for hg: yes**, and on measured grounds rather than deference — the abutting strip is emergent lattice spacing, my
+gate accepts both, and the records' own history points at *on* the macro, not a width beside it (`resized_from_um` at gap
+0.000, the secondary copy at 0.096 um). Asked that they also report the bound that no repaired band's recomputed hop exceeds
+402.84, since the hop is derived from the band box. **Refusal set:** the hgi half can close (extracts delivered, in
+`evidence/kvareabands-1216/asbuilt-cland/`), and `kv3_hg_v1__r889141819` / `kv3_hg_v3` should **stay refused** — `stage1=no`,
+no `odb_sha256`, no archived record, so no as-built placed point exists anywhere; accepting the plan row alone there would
+spend the rule on the two records where nothing downstream depends on the answer. **`cland_band_fit` guard:** no collision
+with #92 (different files, mine reports and theirs repairs).
+
+**Verdict: design right, discipline better than mine in two places (`_corroborate`'s separate-files rule, and removing a
+post-write assertion that survived every mutation). Blocked only on the second copy.**

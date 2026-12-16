@@ -444,3 +444,27 @@ been filed as proof a working guard was inert), the fixture-vacuity case pre-emp
 revert. Also recorded in the notes from other lanes: **equal byte counts are not evidence of equal content** (two
 logs at identical size, coincidentally truncated by a warning cap), and **a sweep that selects one record per key
 cannot detect a duplicate** (`head -1` hid a double launch by construction).
+
+### 2026-12-16 ~06:45 PST addendum: rules 1 and 3 refined, gc prohibition added
+
+`~/coord/lanes/MUTATION-DISCIPLINE-1216.md` is now 200 lines. Three changes:
+
+- **Rule 1 gains the fleet-wide prohibition: NEVER RUN `git gc --prune=now`, OR ANY PRUNE-FORCING GC.** It decides
+  whether a destructive revert is recoverable. Verified in a throwaway repo rather than asserted: staged edits
+  survive a `git checkout HEAD --` as an unreachable blob and come back intact via `git fsck --unreachable` +
+  `git cat-file -p`; plain gc keeps them two weeks; `--prune=now` takes them to zero for every lane on the host at
+  once. **Important refinement the test exposed: UNSTAGED work leaves no object at all and is not recoverable** --
+  so the habit is `git add -A` before any destructive proof, not "fsck will save me". Proof script:
+  `lanes/evidence/kvbandcensus-1216/verify_recovery.sh`.
+- Rule 1 now cites **both** safe forms, since a lane holding one will not look for the other: the `cp`-aside form
+  (protects one file) and `lanes/evidence/PUBLISH-PATH-TRUTH/red_proof_safe.sh` (copies the tree, reverts in the
+  copy, and asserts the worktree unchanged with `git status --porcelain` as step 4 of the proof).
+- **Rule 3 gains: ASSERT THE POSTCONDITION YOU MEAN, NOT THE STRICTEST ONE AVAILABLE, BECAUSE AN OVER-STRICT CHECK
+  TRAINS YOU TO IGNORE IT.** A verifier that cries wolf gets dismissed, and the dismissal is what lets the real
+  failure through -- worse than a missing check. The worked instance is this lane publishing these notes: a script
+  verified five patched PR comments by `cmp` and reported five MISMATCHes that were all successful patches
+  differing by one trailing newline GitHub appends.
+
+Rule 7 now leads with the generalisation rather than the instance: **if the defect is "more than one of these", any
+sampling upstream of the count makes the check incapable of finding it -- count first, then sample.** That applies
+to every census run here.

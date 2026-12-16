@@ -592,6 +592,60 @@ for `FAIL_*` without checking mtime.
 The **uncapped re-measurement per funnel unit** (t29, t8, t4_att, t7, t10) before any width is proposed. No
 widths proposed. I have not touched `plan_s81_trim_die.json` or any shared plan.
 
+## SIDE ITEM ANSWERED — SEAL-LATPKG on the plan of record: REAL STALE SEAL, but it gates nothing
+
+Measured in the live tool tree **`/srv/opentallas-scratch2/claude/rt/5bedadaebd82`** (= `rt/current` on epyc7),
+against the tree **`epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203`**.
+
+**What emits it.** `tools/die_plan/seal_derived.py` (207 lines), form LATPKG. It re-derives every record in a
+kit tree from the **bound** plan and digest-checks it. Its own contract: *"REPORT ONLY (WARN, r703); --regen
+rewrites the records that can be regenerated"* and *"exit 0 always (report only; 2 = bad input)"*. LATPKG
+asserts: each latency package under `TREE/physical/die_plan/<die>/{.,lat,r8}` whose recorded plan digest differs
+from the bound plan's `gen.plan_digest`. The class it guards is named in the docstring — *"a kit tree is sealed
+with records derived from an older plan or older tools, found an hour later by the gen / bootstrap"* — with the
+historical case being `s81/lat/s81_latency.json` + `s81_lat_pkg.sv` **"copied forward from 11-16, 787 of 873
+lane values behind the bound plan"**.
+
+**It is REAL, not informational.** I ran the tool itself, report-only, no `--regen` (EXTRACTED):
+
+```
+LIST SEAL-DERIVED latpkg=4 latpkg_stale=4 latpkg_regen=0 schema_errors=0 contract_refused=0 contract_types=0
+```
+
+| package | recorded digest | bound plan digest | stale values |
+|---|---|---|---|
+| `s81/lat/s81_latency.json` | `7bf83d029cc5ffb7` | **`25779ffb49651a9b`** | **882** (missing 100, extra 0, cycles differ 782) |
+| `s81/lat/s81_lat_pkg.sv` | `7bf83d029cc5ffb7` | `25779ffb49651a9b` | 882 (missing 100, extra 1, cycles differ 781) |
+| `s81/r8/s81_latency.json` | `b8e46d3348066b83` | `25779ffb49651a9b` | **953** (missing 161, extra 8, cycles differ 784) |
+| `s81/r8/s81_lat_pkg.sv` | `b8e46d3348066b83` | `25779ffb49651a9b` | 953 (missing 161, extra 9, cycles differ 783) |
+
+**4 of 4 packages stale**, and this is the same pattern as the documented c8 case: the four files are dated
+**Nov 16** against a bound plan named for **Dec 3**. Two *different* stale digests, so `lat/` and `r8/` were
+derived from two different older plans. 781–784 lanes carry **different cycle counts** and 100–161 lanes are
+**missing entirely** — not a rounding difference.
+
+**What it affects, and what it does not.**
+- **It does not block any gate and does not invalidate a counted record.** In the same run
+  `schema_errors=0` and `contract_refused=0`: the bound plan validates against that tree's own `schema.py`, and
+  every hard-core type has its mean clock contract. Those are the two LATPKG siblings that *do* stop a
+  gen/bootstrap, and both are clean — so a gen or private-spec from this tree will not stop on this. Nothing a
+  stage-1 routing, DRC or timing gate reads comes from these files. The sign-off definition (12-03: timing pass
+  + DRC 0 + routed export) does not touch them.
+- **What it does corrupt is latency accounting.** Per the tool's own docstring, `s81_latency.json` is read by
+  **"the compiler table and die_ci"**. Under the owner's 12-06 ruling latency is advisory ("no fixed latency
+  budget; compilers adapt; latency advisory only"), so this blocks nothing on the Dec 31 path. But AGENTS.md
+  requires every block's composed latency to be in the microarchitecture model and "each added latency cycle
+  reported to the model" — so anyone quoting S81 per-lane latency or a composed token latency off this tree is
+  quoting 882–953 wrong values. That is an architectural-claim input, not a stage-1 gate.
+- **`--regen` cannot fix these.** All four are flagged **R8-folded**, so the tool lists them rather than
+  rewriting: they need `gen.py latency --groups --fold-r8 [--rebase-bind]`, which for S81 is
+  `compose/postbind_lat.sh`.
+
+**Stopping here as instructed.** Not fixed, nothing re-sealed, no `--regen`. Verified I wrote nothing into that
+tree: no file under its `physical/die_plan/s81` has an mtime newer than today 00:00. My report JSON is in my own
+lane dir (`S81-OVFSTOP-10/seal_latpkg.json`, 1,797 bytes). It needs an owner — the natural one is whoever owns
+`compose/postbind_lat.sh` for S81.
+
 ## Workstation disk note (not mine to clear)
 
 `/` on this workstation is at **93% (256 GB free of 3.7 TB)**. `/home/ubuntu/.claude/jobs/7fb75b18/tmp` holds
