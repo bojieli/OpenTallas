@@ -160,3 +160,22 @@
     - before place: macro channels measured directly (geometry preflights cannot measure pv kits yet);
     - on 4_cts, before GRT: the NDR-column census for the GRT-0229 class.
   Counts at stage 1 without an outline mark (C5 outline).
+- 2026-12-16 08:40 UTC KV-PV2NE v1e (COORD hourly; KV-PV1 read first, no duplicate work: KV-PV1 runs REFLOOR v1/v1e and C5 v1n; for C5 v1e it only posted the "channel lever not cheap" analysis, 12-15 item 5)
+  UNIT: C5 kv3_pv_v1e, the counted outline 2160 x 1520.64, M9, PLACE_DENSITY 0.5. Kit epyc7 KV-PVPC/sibF8e7/kv3_pv_v1e: GRT watchdog stop ITER_OVERFLOW 22265 at iteration 10 (H 17726, V 4539). The REFLOOR v1e (epyc8 KV-PV1 por_1215, ITER_OVERFLOW 67272) is the off-outline copy.
+  RECLASS with current rules (rt f661d15d74f1, which has #35/#38/#47): OVER-MACRO / widen-channel. The record said LOCAL-DENSITY / spread-rows.
+    - Shares: macro 82.7%, channel 15.2%, pin face 0.2%, open 1.9%.
+    - Worst master: kv_cland_w1057_ew_94a44, blanket OBS M1-M5, so only M6-M9 cross it.
+  NOT v3e's PIN-FACE W (face share 0.2%). NOT the strap/cland-under-M6 class (KV-PV1: no ns cland face within 100 nm of M6 on C5 v1e).
+  MECHANISM (congestion-10.rpt by macro, 22265 total):
+    - 12976 over cland cl_i_slg_E_N_rsp_d1 (x 25.9-69.6, y 17.3-235.0), 5933 over pvg1_p1 (x 95.4-475.6, y 172.8-362.9), 3356 elsewhere.
+    - Hot bins are H at x 50-100, y 150-250.
+    - The 1057-bit OUT bus o_slg_W_N_rsp_p has its 1057 W-face pins at x 0.1, y 166.0-290.2. The cland sits in front of y 166-235 of that span, so the bus wires (u_ist_o_slg_W_N_rsp_p, u_bout_o_slg_W_N_rsp_p) must cross the cland on M6/M8 only, then squeeze through the 26 um channel to pvg1_p1.
+    - The cland's own bus i_slg_E_N_rsp_d1 lands from the S face (pins x 3-208, y 0).
+  CHEAPEST ARM ON C5:
+    - A positions-only overlay is NOT possible. I tried moving the cland north out of the pin span with type_overlay check on C5 (overlays KV-PV2NE/v1e/ov_v1e_cland{,_b}.json):
+      - y 300.24: refused, the density added tap clk_t169 at (37.8, 297.0) violates the halo.
+      - y 315.36: refused, "RTL inputs change with the placement (reset_gate_taps, reset_tree, taps) ... this is a plan event, not an overlay" (and 8.64 lattice).
+    - So the cheapest real arm is a v1e PLAN EVENT on C5: move cl_i_slg_E_N_rsp_d1 north along the W strip to a lattice origin y >= 319.68 (37 x 8.64). The W strip x 26-69, y 300-1019 holds no macro (next added taps at y 666+). Regenerate v1e's reset tree / taps with the plan generator, run a full C5 strict bind (same queue as P5/P6, epyc7), then the kit on epyc7.
+    - Cost: same class as P5/P6, about 1 bind. The S-face bus hop to the cland grows from ~17 um to ~320 um (< 405), which is stage-2 timing only.
+    - Owner: the plan row is KV-AREA's (C5). The bind would be KV-PV-REBUILD's queue. Not started: needs a COORD go and a plan-row owner.
+    - Alternatives, both dearer: KV-PV1's (b) W-face outline growth (plan regen + bind); M10/M11 is owner-exception only.
