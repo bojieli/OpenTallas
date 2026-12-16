@@ -180198,3 +180198,187 @@ lands in the release, the coord tree resolves, and the gate accepts a live-shape
   shim to the repo's own code rather than a fork of it -- but the only reason I can say that is that
   the shim was 349 bytes and I opened it instead of trusting its name.
 - 2026-12-16 07:05 PST HOST-REPORT 2026-12-16 07:05 | tolera L21.25/112 units0 free73G | loved- L87.22/96 units35 free1102G | outgoi L59.88/96 units32 free240G | renewe L143.94/96 units50 free297G | civil- L134.88/96 units29 free82G | mighty L36.31/96 units23 free189G | exact- L9.16/96 units8 free121G | helped L1.97/112 units2 free655G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,11 h]
+The orchestrator carries the kill switch (`off`, 0 B, **2026-12-12 22:18:34**) and no `held`, no
+`state.json`. `~/coord/lanes/FAIRSHARE-STATUS.txt` (170 B, 12-13 01:06) reads, EXTRACTED:
+> `RETIRED 2026-12-13 (OWNER 12-13: no pause mechanism): ot-fairshare and its hub timer are off; this file is
+> no longer updated. Launch gate = ot-run memory admission only.`
+### 9.2 Every other SIGSTOP-bearing component, checked individually
+`grep -rl` over `/usr/local/lib/ot-heavy`, `/usr/local/bin`, `~/bin`, `~/.local/bin` and
+`rt/current/tools` (**INPUT SIZES EXTRACTED: 6 / 73 / 134 / 122 / 21,842 files**) found nine files. Each
+one, decided rather than listed:
+| component | verdict |
+|---|---|
+| `tools/autopilot/watchdog.py` (its timer **is** active) | **DETECTOR, not sender.** Line 332-337 reads `/proc/<pid>/stat` and returns True when state is `T` for openroad/yosys/klayout. The word SIGSTOP is in a comment. |
+| `tools/closure_loop/closure_loop.py` (**running**, pid 2662623, `daemon --interval 60`) | **DETECTOR.** Lines 1581/1596 log `STOPPED ADMISSION WAITER ... (state T: SIGSTOPped, it will never admit`. No send. |
+| `tools/w17_D1_compile_ownership_handoff.py` | **self-contained test harness.** The `os.kill(proc.pid, signal.SIGSTOP)  # not the worker process group` is on its own `make` child inside a `TemporaryDirectory`. Its docstring: *"No engine compiler, frontend, simulator or production process is launched/stopped."* Not running. |
+| `tools/w13_owner_watch.py` | `pidfd_send_signal(fd, SIGSTOP)`, per-pid — but not running anywhere. |
+| `~/bin/ft_stagectl.sh`, `ft_stagectl2.sh`, `ft_stagectl3.sh` | **real senders** (`systemctl --user kill -s STOP ft-stage14-*`) but **not running**, and `systemctl --user list-units "ft-stage14*"` returns **0 loaded units**. Gone. |
+| `~/bin/ft_chainsb_thaw.sh` | mentions SIGSTOP in a log string only; not running. |
+| `/usr/local/bin/queqiaod`, `/usr/local/bin/driftline` (both **running**) | **not job supervisors.** They are the QUIC tunnel daemons; their `SIGSTOP` strings come from the Go and Rust runtime signal-name tables (`SIGSTOP: stop, unblockable` next to `SIGCHLD`, `SIGTTIN`, `SIGXFSZ`). I checked the binaries with `strings` because my source greps used `--binary-files=without-match` and would have skipped them. |
+`~/.config/ot-run/held_hosts` is **1 byte** — no host is held.
+**Verdict: no component on the orchestrator sends SIGSTOP to an arbitrary pid.** The remaining explanation
+for the 96 is the one `ot_fairshare.py:331` itself records as history — *"lanes froze / SIGSTOPped their own
+units"* — i.e. a lane or an operator, by hand. I cannot evidence that and I am not asserting it.
+### 9.3 But the retired mechanism is only HALF retired, and the hub is the half that is not
+This is a real finding even though it is not the sender. On **intel2**, EXTRACTED:
+- there is **no `off` file** in `~/.config/ot-fairshare/` and `conf.json` has **no `off` key** (keys:
+  `factor, host_hold, hub_hold_gb, hub_pause_gb, hub_release_gb, hub_resume_gb, max_pause_s, mem_hold_gb,
+  mem_pause_gb, mem_pause_max, mem_paused_max, mem_release_gb, mem_resume_gb, never_pause, paused_hold_gb,
+  paused_release_gb, priority, resume_max`). The switch the orchestrator carries was never thrown here.
+- `conf.json` was **rewritten today at 06:54**, by `~/bin/ft_priosync_loop.sh` — **still running**, pid
+  4004521, **377,259 s (4.4 days)**. It only writes config (no SIGSTOP), so it freezes nothing, but it keeps
+  a retired controller's configuration warm.
+- `~/.config/ot-fairshare/held` still lists **3 holds** (12-09 and 12-11, two of them *"out-of-scope S81
+  stage-2 container paused, not killed"*), and **two of the three named units are running right now** —
+  `oth-ubuntu-151303-1796997058` (state S, 436,111 s = 5.0 d) and `oth-ubuntu-1374962-1796830830` (state S,
+  602,338 s = 7.0 d). The holds are stale paperwork against live work.
+- one component was retired properly and shows what that looks like:
+  `~/bin/ft_e14g2_res.py.DISABLED-nopause-1213`.
+**Recommendation to COORD (not done, per your instruction to come to you before disabling anything): put the
+`off` marker in intel2's `~/.config/ot-fairshare/`, clear the three stale `held` rows, and decide whether
+`ft_priosync_loop.sh` should still be running 4.4 days after the controller it configures was retired.**
+### 9.4 Fleet-wide SIGSTOP census — I should have run this before concluding anything, so here it is
+Read from `ps` + `/proc` on every host, count printed first so a zero is a zero and not "nothing to check":
+| host | processes | **state T** | oldest |
+|---|---|---|---|
+| intel2 | 2,062 | **8** | 2,275,790 s = **26.3 d** |
+| epyc7 | 2,186 | **15** | 702,539 s = **8.1 d** |
+| epyc8 | 1,825 | 0 | — |
+| epyc9 | 1,840 | **9** | 698,800 s = **8.1 d** |
+| epyc10 | 2,031 | 0 | — |
+| epyc13 | 1,773 | **7** | 698,028 s = **8.1 d** |
+| epyc14 | 1,315 | 0 | — |
+| intel3 | 1,243 | 0 | — |
+| orchestrator | 1,175 | 0 of this class (**96 removed under ruling 2**) | — |
+**39 processes are still SIGSTOPped on four hosts**, 6.5 to 26.3 days old. So the orchestrator's 96 were not
+an isolated event, and whatever does this has done it at least four separate times.
+### 9.5 LOUD: THE FROZEN WORK IS ON THE OPEN STAGE-1 UNITS
+This is the part that matters for Dec 31, and it is why §9 ended up bigger than the hypothesis it set out to
+test. The 39 stopped processes are not background noise — they name the exact families GAP-UNITS lists as
+**open**:
+**epyc7, 15 processes, all `S81-WIDEN-BIND/inout_kit.sh`, ~8.1 days:**
+`ot_s81sl_leaf__t54__cl501e5681`, `ot_s81sl_leaf__t74`, `ot_s81sl_leaf__t24__cl2456157b`,
+`ot_s81sl_leaf__t34`, `ot_s81sl_leaf__t70`, `ot_s81sl_kv_leaf__t5`
+**epyc9, 9 processes, ~6.5-8.1 days:**
+`S81-WIDEN-BIND/inout_kit.sh` for `ot_s81sl_leaf__t10`, `ot_s81sl_leaf__t53__cl958451dd`,
+`ot_s81sl_kv_leaf__t4`; `PLACE-S81-LEAF/kit.sh st47-court ot_s81sl_leaf__t47` and its
+`inout_kit.psl.sh`; `chain.sh st41-kvdie ot_s81sl_leaf__t41`
+**intel2, 8 processes:**
+`colfp_drive_cc.py col_h9_r0_p6__t1__pv082a7609` (**6.5 d**), `colfp_drive_p1.py
+col_h9_r0_p1__t1__pv697f40c9` (**6.5 d**), two `kit_wave.py run-item` of private plans (**6.5 d**, from
+`rt/be5a1eefe56c` and `rt/613c72fed287`), an `ot-run --mem 8 --threads 2` child of one of them, and three
+orphans at **26.2-26.3 days**: `cw_more_hub.sh AW aw ot_s81sl_leaf__t60`, `cw_par_hub.sh ot_s81sl_leaf__t42
+ot_s81sl_leaf__t52 ot_s81sl_leaf__t37 ot_s81sl_leaf__t47 ot_s81sl_leaf__t51 ot_s81sl_leaf__t21`,
+`j_chain.sh`
+**epyc13, 7 processes, 7.9-8.1 days:** all `find` census scans, including one for
+`dp_hd_lep0N/base` and one for `sta_cland_w1574_e_s26/kits/*/signoff/signoff.json`.
+That is **seventeen distinct `ot_s81sl_leaf` / `ot_s81sl_kv_leaf` instances** (t10, t21, t24, t34, t37, t41,
+t42, t47, t51, t52, t53, t54, t60, t70, t74, kv_leaf t4, kv_leaf t5) plus **two open S81 columns**
+(`col_h9_r0_p6`, `col_h9_r0_p1`) with frozen work against them. R76 §2.2's open-unit census lists leaves
+(`ot_s81sl_leaf` 4, `ot_s81sl_kv_leaf` 1) and 11 columns among S81's 51 open units, and the owner's
+example-first rule says one routed `ot_s81sl_leaf` example would close about four of them.
+**ESTIMATE, and I label it as one: work on the open S81 leaf and column families has been frozen rather than
+running for between 6.5 and 8.1 days, on three hosts, and nobody noticed because a stopped process looks
+identical to a running one in every count on the board.** `watchdog.py` already contains the detector
+(§9.2) — *"a lane's SIGSTOP leaves the cgroup running: a stopped tool process is a pause too"* — but it only
+tests for `openroad`, `yosys` and `klayout` in `cgroup.procs`, so a stopped `inout_kit.sh`, `kit.sh`,
+`chain.sh`, `colfp_drive_*.py` or `kit_wave.py run-item` passes it silently.
+**I have NOT resumed any of the 39 and I am bringing it to you, as instructed.** Reasons to decide rather
+than act: they belong to other lanes (S81-WIDEN-BIND, PLACE-S81-LEAF, KIT-WAVE); two of the intel2 ones name
+`rt/be5a1eefe56c` and `rt/613c72fed287` trees whose survival after 6.5 days I have not checked, and a
+`kit_wave.py run-item` resumed against a missing rt tree could do harm; and the three 26-day orphans
+(`ppid 1`) predate anything on the current board. **My recommendation: resume (SIGCONT), never kill, in this
+order — the two `colfp_drive_*.py` column drivers and the epyc7/epyc9 leaf `inout_kit.sh` chains first
+(these are the Dec 31 count), the epyc13 `find` scans next (harmless, and they are someone's census), the
+two `kit_wave.py run-item` only after their rt trees are confirmed present, and the three 26-day orphans
+last or not at all.** And the cheap durable fix is one line in `watchdog.py`: widen the `startswith(('openroad',
+'yosys', 'klayout'))` test so a stopped lane script counts as a pause too — that is a code change, so it
+reaches hosts through the frozen rt promotion and will not take effect today.
+---
+## 10. The pre-fix epyc10 measurement, and a hole I then found in my own fix by watching it
+### 10.1 Raising the budget alone would NEVER have worked
+The pre-fix reproduction, with `SCAN_SSH_S` raised from 1,080 s to **2,400 s** and nothing else changed:
+```
+SCAN_WALK_S EXTRACTED = 900
+SCAN_SSH_S  EXTRACTED = 1080
+SCAN_ROOTS  EXTRACTED = /srv/opentallas-scratch /srv/opentallas-scratch2 /srv/opentallas-scratch3 /home/ubuntu/scratch-root
+RESULT host=epyc10 FAILED after 2400 s: TimeoutExpired: Command '['ssh', '-o', 'ConnectTimeout=10', ...
+```
+**EXTRACTED: the old scan does not fit in 2,400 s either.** The walk cannot exceed 910 s (its own
+`timeout -k 10 900`), so the record read alone was consuming more than 1,490 s. **A bigger number was never
+the fix; the read needed a cap.** (Load disclosure: two probes of mine plus the hourly ingest were walking
+epyc10 together, so this is an upper bound under today's contention, not a clean single-run figure. It is
+still decisive, because the clean figure can only be smaller than 2,400 s by some amount I have not measured,
+and 1,080 s failed three times unaided.)
+### 10.2 The hole, found in my own fix, by watching my own probe
+The `OT_SCAN_READ_S=60` reproduction on epyc10 was **still running at 1,442 s** — with a 60 s read cap and a
+910 s walk cap it should have returned by ~980 s. The reason is a defect in my first patch: I armed the
+deadline for **pass 2 only**, leaving **pass 1 — stat every one of 42,791 candidates — unbounded**. So
+`walk + stat` could still exceed `SCAN_SSH_S` and raise `TimeoutExpired`: the exact failure the fix exists to
+remove, reintroduced one layer down.
+Fixed in **`6bc9f1c47578`**: `OT_SCAN_READ_S` now starts the moment `sys.stdin.read()` returns — which is
+precisely when the walk has reached EOF — and covers **both** post-walk passes, with the stat pass capped at
+**half** of it so the read pass is always left at least half. A cut stat pass also sets `OT_READ_RC=124` and
+writes `OT_READ_CUT in the stat pass: <n> paths kept` to stderr.
+Worth stating plainly: **pass 1 costs no more stats than the old code did.** Old: `os.stat(dirname)` +
+`os.path.getsize(p)`. New: `os.stat(dirname)` + `os.stat(p)` — the same two, with size and mtime taken from
+one call. The only change is that they are all paid up front, which is what made an unbounded pass 1
+dangerous.
+Re-verified after this third commit: `ast.parse` clean, **110 passed / 1 failed** — the same single
+pre-existing `test_release_tree_abutment` failure — and a live `epyc14` scan unchanged at **2,401 records in
+17 s, PARTIAL False**, with `SCAN_SSH_S` now correctly **1,560** under the drop-in's `OT_SCAN_READ_S=600`.
+Three commits in total on `coord/state`: **`3883afa45ece`** (read budget + PARTIAL + newest-first + per-host
+timing + pins logging), **`f15fb4d9fb60`** (ssh budget must exceed walk+read), **`6bc9f1c47578`** (the budget
+must cover the stat pass).
+- OPS-LANE 07:06 PST trend: intel3 scratch2 670130 MB.
+## 9. THE SIGSTOP CAUSE — COORD's fairshare hypothesis TESTED AND REFUTED, and a bigger finding underneath it
+COORD's hypothesis: the pause mechanism the owner ordered off on 12-13 is still running and still freezing
+work. It fits the evidence (per-process, targeted, parents stopped while children stayed in S, no sender in
+`signals.log`, no debugger, no cgroup freeze). I tested it before believing it. **It is not the sender.** But
+the search turned up something worse than the merged-DRC pile-up, in §9.5.
+### 9.1 ot_fairshare is off, holds nothing, and runs nowhere
+```
+=== any host running ot_fairshare / ot-fairshare ===
+intel2: ps|cron|timer = 0 | 0 | 0
+epyc7:  ps|cron|timer = 0 | 0 | 0
+epyc8:  ps|cron|timer = 0 | 0 | 0
+epyc9:  ps|cron|timer = 0 | 0 | 0
+epyc10: ps|cron|timer = 0 | 0 | 0
+epyc13: ps|cron|timer = 0 | 0 | 0
+epyc14: ps|cron|timer = 0 | 0 | 0
+intel3: ps|cron|timer = 0 | 0 | 0
+```
+**A correction I have to make against my own first measurement in this section.** My initial check reported
+**2** matches on the orchestrator and I nearly reported that as the smoking gun. It was a false positive on
+my own shell: `ps -eo cmd | grep "[o]t_fairshare"` — the `[o]t` trick stops grep matching its *own* command
+line, but **not** the wrapping `bash -c` that carries the same text. Re-done by reading
+`/proc/<pid>/cmdline` and requiring `ot_fairshare.py` / `ot-fairshare` to be an argv **element** that is not
+inside a shell `-c` string:
+```
+INPUT SIZE: processes read EXTRACTED = 1175
+processes genuinely running ot_fairshare EXTRACTED = 0
+CONF_DIR /home/ubuntu/.config/ot-fairshare exists EXTRACTED = True
+   off                           0 B  mtime 2026-12-12 22:18:34
+```
+> ## CORRECTION TO THIS POST'S OWN TIMESTAMPS (verified 2026-12-16 15:05 UTC)
+>
+> **The entry headings below run AHEAD of the real clock, by up to 3 h 45 m in the later ones.  Do not correlate them
+> with logs.  Use the file mtimes instead, which are authoritative.**
+> I was tracking elapsed time by my own estimate instead of reading the clock, and the error grew through the session.
+> Measured anchors, from the artefacts themselves (`TZ=UTC stat`):
+>
+>     real 13:44:04 UTC   lanes/FLEET-COPY-TRUNCATION-1216.md            (its own header says "14:30 UTC")
+>     real 14:34:50 UTC   evidence/.../arm2-control-1216/t6_nulledit_mpdiff.txt   (reported under a "17:20 UTC" heading)
+>     real 14:51:35 UTC   evidence/.../tools/mpdiff.py  (republished)     (announced under a "16:55 UTC" heading)
+>     real 14:51:36 UTC   lanes/GUARD-DISAGREEMENT-1216.md               (same)
+>     real 14:54:52 UTC   this post, immediately before the header above  (header says "18:40 UTC")
+>
+> So: the ORDER of the entries is correct and their CONTENT is unaffected -- every measurement, md5, sha and record
+> count in this post was read from a tool or a file, not from a clock -- but the absolute times in the headings are not
+> evidence and should not be used to reconstruct a sequence against anyone else's log.  The two run timestamps that DO
+> matter were read from the runs themselves and are sound: the two units died at 12:19 and 12:29 UTC (from their own
+> `run_grt.log`), and the relaunches and arms carry their ot-heavy unit ids, which encode their start epochs.
+> It is the same failure as everything else in this post, applied to myself: a quantity I believed rather than measured,
+> reported with the same confidence as the ones I had measured, and distinguishable only by checking.  I found it by
+> running `date -u` for an unrelated reason -- I had concluded a 12-minute lint stage had been running for four hours.
+- 2026-12-16 07:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
