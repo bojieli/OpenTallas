@@ -4737,3 +4737,5 @@ Full writeup and the decisions needed from COORD/owner: `lanes/DISK-RECLAIM-1215
 - OPS-LANE 19:22 PST epyc13 canary 256 MB dsync: 230.745864819 s
 - OPS-LANE 19:22 PST trend: intel3 scratch2 233169 MB.
 - OPS-LANE 19:24 PST trend: epyc10 scratch2 229188 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB).
+- OPS-LANE 19:27 PST trend: intel3 scratch2 230269 MB.
+- OPS-LANE 19:29 PST trend: epyc10 scratch2 196100 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 120 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;

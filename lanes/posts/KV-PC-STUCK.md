@@ -38,3 +38,16 @@ ACTION:
 - Spec: ~/coord/autopilot/private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc__cl254f2e73__r8b421e514_1215192153. The first spec (host civil-redfish) gave NOT-RUN SETUP: the image id table knows only the name epyc10.
 - Site drops (rows_kv_pcdrop.py rt 07ece47e1873, access 2.0 um, read-only on the varF8 plan): 5 reserved_sites dropped (kvpc0_f W, kvpc3_f W, 3 x kvpc3 W), self-check 0. Kept 197 sites and 126 islands. Files in epyc10 KV-PC-STUCK/rowdrop_r8b4/.
 - Next: bind fixlef pcc 77bab846 / pcf c26dd00c in macros/ before synth (head views pcc_h_head_p / pcf_h_head_p stay as generated; KV-PC 12-08 measured them clean), apply the drops, install the PR #20 die_bays.tcl, then the route launch on epyc10.
+
+## KV-PC-STUCK 2026-12-15 ~19:30 PST - r8b421e514 LAUNCHED (arm-D private kit)
+- run-item preflight DRY-PASS (gen_lint 0, preflight 0). Spec: ~/coord/autopilot/private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc__cl254f2e73__r8b421e514_1215192153/spec.json (private-spec + dry_gen).
+- Kit: epyc10:/srv/opentallas-scratch2/claude/KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/work2/gen/kv3_pc__cl254f2e73__r8b421e514. It had no results, so the LEFs were bound before synthesis.
+- macros/ fixlef: qkd_kvs_pcc.lef 77bab8463bc6149051fd8e19b62af7c993c074d7873510440632000cfdb6bd10 and qkd_kvs_pcf.lef c26dd00c525392b0f7d1f73028c9b4fb6601c91e42b722fa9034c42cd5bf8aee. PIN+SIZE lines are identical to the generated views (generated copies in macros/_gen_orig).
+- The head views qkd_kvs_pcc_h_head_p (dab80c40) and qkd_kvs_pcf_h_head_p (872a9e53) are as generated.
+- Site drops (pc_rowdrop.py): 5 of 5 matched; removed 5 blockages, 35 obstructions and 5 pg-cut windows; 0 partial. Originals in KV-PC-STUCK/r8b4_kit_orig/.
+- die_bays.tcl and kit_resume.py are the PR #20 versions.
+- LAUNCH: epyc10 unit oth-ubuntu-1150647-1797391648, `OT_LANE=KV-PC-STUCK OT_RUN_NO_SPILL=1 OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 ot-run --priority die --hosts epyc10 --mem 64 --threads 16 --disk 40 --dir $K -- bash work2/gen/run_kit.sh $K route 64 16`, log KV-PC-STUCK/kv3_pc__cl254f2e73__r8b421e514/otrun_route.out.
+- Host at launch: MemAvailable 593 GB, scratch2 208 GB free.
+- Advisory: ENV-PROVENANCE FAIL. The flow labels it paperwork in stage 1. It appears because the kit was edited after run-item, as in KV-PC's kits.
+- ETA: not measured. The cl23 arm-D took ~3 h synth to GRT; the detail route is many hours.
+- The wave hold on the PC items (kit_wave.json hold_items, KV-PC 12-09) is NOT lifted by me. This is a private kit; the hold owner (KV-PC/KV-LANE) decides on the wave rows.
