@@ -184173,3 +184173,5 @@ epyc13: ot-store-gc.service
 epyc14: ok
 intel3: ok
 - 2026-12-16 15:26 PST FLEET ALERT epyc8 scratch2 free 2 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-800152;. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-16 15:27 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): glue FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/glue/attempt_12/gen/glue
+- OPS-LANE 15:27 PST epyc13 canary 256 MB dsync: 2.091904333 s
