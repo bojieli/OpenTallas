@@ -223,3 +223,8 @@
   - 5_2_route.odb + 6_final.odb written 06:55 UTC (was GRT 13,362 in production).
   - The stage-1 sign-off (short scan + PG) is running in dpkit-ot_s81sl_leaf__t36-2848574. Export goes through stage1_backfill / spool once the record lands.
   - armB_r5moves (epyc10) still in detail route.
+
+- 2026-12-16 01:30 PST NUMBERS [S81-LEAF-OVF -> COORD] t5 armB_relayout (epyc10, Codex r5/C move list c6d6575e76e5 adopted into production st5-t2r) ROUTED:
+  - Detail route DRC 26,080 -> 3,778 -> 2,144 -> 190 -> 8 -> 3 -> 3 -> 0 (iteration 7). Router DRC 0, antenna 0.
+  - 5_2_route.odb written 07:27 UTC. Was GRT 2624 FAIL in production.
+  - Finish + stage-1 sign-off (short scan + PG) running in dpkit-ot_s81sl_leaf__t5-582250. Then the sanctioned export: stage1_backfill plan/run, and the spool by hand because the run has OT_AUTO_EXPORT=0.
