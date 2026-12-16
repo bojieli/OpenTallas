@@ -254,6 +254,14 @@ def test_hook_goes_after_the_grt_tap_prepass_when_the_kit_runs_it(tmp_path):
     assert tb.index("clock_htree.tcl") > tb.index("pinreg_pad.tcl") and tb.index("clock_htree.tcl") < tb.index("write_db")
     assert "OT_HTREE_WRITE_SDC" in tb and (kd / "cts_post.tcl").read_text() == before_cts
     assert (kd / "clock_htree.tcl").exists()
+    # tapbal_grt.tcl is an OPTIONAL stage-1 step for stage1_fast.py, and the trunk is not: a guard at the top of the
+    # file would skip the trunk and its 4_cts.sdc with it, and the run would report that kit as a plain CTS result
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("stage1_fast", HERE.parent / "autopilot" / "stage1_fast.py")
+    S1F = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(S1F)
+    assert S1F.HOOKS["tapbal_grt.tcl"][2] in S1F.OPTIONAL_GROUPS
+    assert S1F.mandatory_steps("tapbal_grt.tcl", tb) == ["CLK-ARMD-ADOPT: arm-D clock trunk + 4_cts.sdc (never skipped in stage 1)"]
 
 
 def test_hook_goes_into_cts_post_without_the_prepass(tmp_path):

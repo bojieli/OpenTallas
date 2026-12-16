@@ -5169,7 +5169,10 @@ def install_htree(P, tn, t, kd):
         line = "check_placement\nfile copy -force $::env(RESULTS_DIR)/4_cts.odb $::env(RESULTS_DIR)/4_cts_plc.odb\n"
         body = hook.read_text()
         assert body.count(line) == 1, "tapbal_grt.tcl: check_placement / 4_cts_plc line"
+        # STAGE1-MANDATORY (tools/autopilot/stage1_fast.py): the trunk and its 4_cts.sdc write are the kit's clock, not
+        # an optional balance pass, so the stage-1 fast profile must not guard the top of this file and skip them too
         hook.write_text(body.replace(line, "# CLK-ARMD-ADOPT (plan clock.htree): region trunk after every tap-port balance\n"
+                                     "# STAGE1-MANDATORY CLK-ARMD-ADOPT: arm-D clock trunk + 4_cts.sdc (never skipped in stage 1)\n"
                                      "set ::env(OT_HTREE_WRITE_SDC) $::env(RESULTS_DIR)/4_cts.sdc\nset ::env(OT_HTREE_PG) 1\n"
                                      "source [file join $tg_dir clock_htree.tcl]\n" + line))
     else:
@@ -12010,6 +12013,9 @@ case "$PT$CPUS" in *[!0-9]*) ;; *)
 esac
 # KWRS-END
 S1F="${OT_TOOLSTALE_RT:-/srv/opentallas-scratch2/claude/rt/current}/tools/autopilot/stage1_fast.py"   # KWRS
+# RESEAT-GUARD-BUG 12-15: refuse a stage-1 kit whose own code reads OT_S1 in a line no shipped source carries -- a step that   # KWRS
+# skips itself would make this run report the unchanged baseline as its result (stage1_fast.py check / LAUNCH_CHECK)   # KWRS
+if [ -n "$S1" ]; then if [ -f "$S1F" ]; then python3 -I "$S1F" check "$K"; S1C=$?; if [ $S1C = 3 ]; then if [ "${OT_S1_FOREIGN_OK:-0}" = 1 ]; then echo "STAGE1-FAST FOREIGN GUARD launched anyway (OT_S1_FOREIGN_OK=1)" | tee -a "$K"/STAGE1_ADVISORY.log; else echo "FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: kit code reads OT_S1 in a line no shipped source carries, so a step can skip itself and the run would report the unchanged baseline as its result (stage1_fast.jsonl names the lines; OT_S1_FOREIGN_OK=1 launches anyway)" | tee -a "$K"/FAIL_PREFLOOR; exit 10; fi; elif [ $S1C != 0 ]; then echo "STAGE1-FAST CHECK DID NOT RUN (rc $S1C): foreign guards were NOT checked for this launch" | tee -a "$K"/STAGE1_ADVISORY.log; fi; else echo "STAGE1-FAST CHECK DID NOT RUN ("$S1F" missing): foreign guards were NOT checked for this launch" | tee -a "$K"/STAGE1_ADVISORY.log; fi; fi   # KWRS
 if [ -n "$S1" ] && [ "${OT_S1_FAST:-1}" != 0 ] && [ -f "$S1F" ]; then python3 -I "$S1F" apply "$K" || true; fi   # KWRS
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
   -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \

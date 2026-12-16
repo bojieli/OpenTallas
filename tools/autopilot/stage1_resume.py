@@ -349,6 +349,14 @@ def bound_leaf_affinity(kit, rt=None):
     return True
 
 
+def _stage1_fast():
+    """stage1_fast.py beside this file (python3 -I puts no script directory on sys.path)"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import stage1_fast
+    return stage1_fast
+
+
 def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mode="eco", priority="die"):
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
@@ -358,7 +366,10 @@ def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mod
         inner += stage2_eco_inner(kit, runner, mem, threads, rt)
     else:
         if stage == 1:
-            inner.append("python3 -I %s apply %s || true" % (shlex.quote(str(rt / "autopilot" / "stage1_fast.py")), shlex.quote(kit)))
+            s1f = shlex.quote(str(rt / "autopilot" / "stage1_fast.py"))
+            # RESEAT-GUARD-BUG 12-15: a kit whose own code can skip a step under OT_S1 is refused, not launched
+            inner.append(_stage1_fast().LAUNCH_CHECK.format(s1f=s1f, kit=shlex.quote(kit)))
+            inner.append("python3 -I %s apply %s || true" % (s1f, shlex.quote(kit)))
         inner.append("OT_STAGE=%d bash %s %s %s %d %d; rc=$?" % (stage, shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
     if stage == 1:
         inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))
