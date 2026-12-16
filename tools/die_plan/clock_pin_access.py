@@ -4,8 +4,9 @@
 Rule A  RECONCILE  (cfg7_seq_bfp: the bound LEF advertised an extra 11.496 x 1.534 um M5 port the signed child does not have; the
         parent clock net landed on it, i.e. on a contact the child's routed net988 occupies).  A PORT rectangle of a clock pin on a
         layer for which the signed child ODB has pin shapes is kept only as the real BTerm shape: a rectangle equal to / inside a
-        real shape stays, one that covers a real shape is cut back to it, one that touches none is removed.  Layers without real
-        shapes (upper metals of an advertised stack) are never touched.
+        real shape stays, one that covers a real shape is cut back to it, one that touches none is removed; the cut-off / removed
+        rectangle is emitted as OBS on the same layer (the signed child's own net runs there: cfg7_seq_bfp net1454 M5, as the counted
+        view 020d5e14 carries).  Layers without real shapes (upper metals of an advertised stack) are never touched.
             clock_pin_access.py reconcile --lef in.lef --pins pins.json --out out.lef [--pin NAME ...]
         pins.json = {"pin": {"pin": [[layer, x0, y0, x1, y1] nm, ...]}} (the signed child BTerm shapes; build5 cfg_clock_pin.json shape).
 Rule B  ENTRY  (clk_c6 -> sstn_base566 ck: M5 pin 0.120 x 0.480 um, wider than the 0.048 M5 track width): ONE entry, centred on the
@@ -39,7 +40,7 @@ def reconcile_pin(text, pin, shapes):
     for layer, x0, y0, x1, y1 in shapes:
         real.setdefault(layer, []).append((x0, y0, x1, y1))
     layer = None
-    out, rep = [], dict(kept=0, cut=0, removed=0)
+    out, rep, obs = [], dict(kept=0, cut=0, removed=0), []
     for ln in body.splitlines(keepends=True):
         s = ln.split()
         if s[:1] == ["LAYER"]:
@@ -53,17 +54,50 @@ def reconcile_pin(text, pin, shapes):
                 out.append(ln)
             elif ov:
                 rep["cut"] += 1
+                obs.append((layer, ln))
                 pre = ln[:ln.index("RECT")]
                 mask = " ".join(s[1:-5]) + " " if s[1:-5] else ""
                 for r in ov:
                     out.append("%sRECT %s%.3f %.3f %.3f %.3f ;\n" % (pre, mask, r[0] / 1000, r[1] / 1000, r[2] / 1000, r[3] / 1000))
             else:
                 rep["removed"] += 1
+                obs.append((layer, ln))
             continue
         out.append(ln)
     if not any(re.match(r"\s*RECT", l) for l in out):
         raise ValueError("pin %s would have no geometry left" % pin)
-    return text[:m.start(2)] + "".join(out) + text[m.end(2):], rep
+    return _add_obs(text[:m.start(2)] + "".join(out) + text[m.end(2):], obs), rep
+
+
+def _add_obs(text, obs):
+    """the false port area is still metal the router must not land on (the signed child's own net runs under it: cfg7_seq_bfp
+    net1454 M5): every removed / cut-back port rectangle is emitted as OBS on the same layer, as the counted view 020d5e14 has
+    (OBS M5 4.464 29.365 15.96 30.899).  Appended to the macro OBS block (created before END <macro> when there is none);
+    a rectangle already in the OBS block of that layer is not added twice."""
+    if not obs:
+        return text
+    m = re.search(r"^[ \t]*OBS[ \t]*$", text, re.M)
+    if m:
+        e = re.compile(r"^[ \t]*END[ \t]*$", re.M).search(text, m.end())
+        if not e:
+            raise ValueError("OBS without END")
+        at, head, tail = e.start(), "", ""
+        have = text[m.end():e.start()]
+    else:
+        e = list(re.finditer(r"^END[ \t]+\S+[ \t]*$", text, re.M))
+        if not e:
+            raise ValueError("no END <macro> to add OBS before")
+        at, have = e[-1].start(), ""
+        head, tail = "  OBS\n", "  END\n"
+    add, seen = "", set()
+    for layer, ln in obs:
+        rect = " ".join(ln.replace(";", " ").split()[1:])
+        key = (layer, rect)
+        if key in seen or ("RECT %s ;" % rect) in " ".join(have.split()):
+            continue
+        seen.add(key)
+        add += "    LAYER %s ;\n      RECT %s ;\n" % (layer, rect)
+    return text[:at] + head + add + tail + text[at:]
 
 
 def plan_entry(pin_rect, blocked, wide_nm=WIDE_NM, pitch=M6_PITCH, off=M6_OFF, search=8):
