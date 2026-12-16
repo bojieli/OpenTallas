@@ -46,5 +46,13 @@ def install(kd, row, type_name, spread, lockup):
     (kd / "dly_latch_sites.tsv").write_text("\n".join(lines) + "\n")
     commands = "source /work/dly_latch_sites.tcl\not_dly_site::run {} /work/dly_latch_sites.tsv\n"
     phase.write_text(prior.replace(marker, marker + commands.format("phase"), 1))
-    with (kd / "face_flops_release.tcl").open("a") as hook:
-        hook.write(commands.format("place"))
+    release = kd / "face_flops_release.tcl"
+    text = release.read_text()
+    # DLY-SEAT-CHECK: judge every seat BEFORE the spread (it burns the place runtime); without a spread hook, just ahead of the seating
+    check = "source /work/dly_latch_sites.tcl\not_dly_site::validate /work/dly_latch_sites.tsv\n"
+    spread = "source /work/dly_spread.tcl\n"
+    if spread in text:
+        text = text.replace(spread, check + spread, 1)
+    else:
+        text += ("" if text.endswith("\n") or not text else "\n") + check
+    release.write_text(text + commands.format("place"))
