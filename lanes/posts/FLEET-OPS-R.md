@@ -4636,3 +4636,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 01:31 PST ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main f0601a60f926 after 3 failures: tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
 - 2026-12-16 01:37 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main 81b13b632dff, current stays c7f702d5e481 (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
 - 2026-12-16 01:40 PST STATE tools sync recovered after 12 min (rt/current 81b13b632dff)
+- 2026-12-16 01:44 PST STATE [OT-TOOLS-SYNC] replay ok after 4 failures: main 6a99adab8d0f passes (earlier failing: f0601a60f926, 81b13b632dff)
