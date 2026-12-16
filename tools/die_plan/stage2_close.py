@@ -577,6 +577,106 @@ def verdict_of(so):
         return None
 
 
+KILL_RC = (137, 143)            # SIGKILL / SIGTERM of a container: memory or docker kill, not a design result
+INFRA_TRIES = 2                 # re-measures of one ECO database whose sign-off was killed
+_KILL_RE = re.compile(r"\brc[ =:]*(137|143)\b")
+
+
+def killed_signoff(so):
+    """-> why, when an ECO's sign-off record is incomplete ONLY because a subprocess of it was killed (rc 137 / 143), else ''.
+    SIGN-QC-HEAD-R2 12-15 (R73): an OOM kill of the short scan or of the record left 'short scan NOT RUN' and the step RESTOREd a routed,
+    DRC-0 pad ECO (sle_sc_v1__cl7479a5ec, slw_stm_v1__cle34a73c3, sle_stm_v2__cl55be2264 on 12-12); the same database re-measured later
+    SIGNED.  A record that says why it failed (an error of its own) is a design / tool result and stays a step failure."""
+    so = Path(so)
+    try:
+        j = json.loads((so / "signoff.json").read_text())
+    except (OSError, ValueError) as e:              # no record, or one cut short by the kill: killed only when the log names no error
+        log = Path(str(so) + ".log")                # a re-measure's own log (so_out_retryN.log), else the ECO runner's so.log
+        log = log if log.is_file() else so.parent / "so.log"
+        if not log.is_file() or signoff_error(log, so):
+            return ""
+        return "sign-off %s and logged no error (killed)" % ("wrote no signoff.json" if isinstance(e, OSError) else "left an unreadable signoff.json")
+    for name, c in sorted((j.get("checks") or {}).items()):
+        if isinstance(c, dict) and c.get("verdict") == "NOT RUN" and _KILL_RE.search(str(c.get("reason") or "")):
+            return "%s NOT RUN (%s)" % (name, str(c.get("reason"))[:120])
+    for r in j.get("reasons") or []:
+        if "NOT RUN" in str(r) and _KILL_RE.search(str(r)):
+            return str(r)[:160]
+    return ""
+
+
+def eco_routed_base(res, eco_dir):
+    """the base directory holding the ECO's routed database: the runner's final_routed_db, else the one its sign-off staged (a runner whose
+    sign-off died before it wrote final_routed_db), else None"""
+    if res.get("final_routed_db") and Path(res["final_routed_db"]).is_file():
+        return Path(res["final_routed_db"]).parent
+    hits = sorted(Path(eco_dir).glob("so_run/results/*/*/base/6_final.odb"))
+    return hits[0].parent if len(hits) == 1 else None
+
+
+def remeasure_allowed(rc, res):
+    """the runner's own result leaves only the measurement open: it measured (rc 0 / 1), or its one rc-3 reason is the missing record.
+    Any other rc 3 is the runner's verdict on the ECO itself and is never replaced by a re-measure."""
+    return rc in (0, 1) or str(res.get("why") or "").startswith("final sign-off wrote no signoff.json")
+
+
+def signed_by_tool(so):
+    """the runner's own judgement of a record (hold_eco_internal_run: signoff.py verdict rc 0 = SIGNED)"""
+    sj = Path(so) / "signoff.json"
+    if not sj.is_file():
+        return False
+    return subprocess.run([sys.executable, "-I", str(HERE / "signoff.py"), "verdict", str(sj)], capture_output=True).returncode == 0
+
+
+def next_retry_dir(parent):
+    """the next so_out_retryN that does not exist yet: an earlier retry record (a resumed run in the same tree) is never written into"""
+    n = 1
+    while (Path(parent) / ("so_out_retry%d" % n)).exists() or Path(str(Path(parent) / ("so_out_retry%d" % n)) + ".log").exists():
+        n += 1
+    return Path(parent) / ("so_out_retry%d" % n)
+
+
+def remeasure_killed(kit, name, image, res, eco_dir, so, tries=INFRA_TRIES, need_gb=64, run=None, wait=None, judge=None):
+    """re-run the ECO database's own minimal sign-off while the record says only that a subprocess was killed; each try writes a NEW
+    directory (so_out_retryN: a record is never overwritten) after the host has need_gb free.  -> (so, rc, attempts [{attempt, why, db, so}])
+    rc 0 = SIGNED, 1 = measured but not signed, 3 = still killed / nothing to re-measure.  The ECO database itself is never touched."""
+    run = run or sh
+    wait = wait or wait_for_memory
+    judge = judge or signed_by_tool
+    so, attempts = Path(so), []
+    why = killed_signoff(so)
+    if not why:
+        return so, None, attempts
+    for k in range(tries):
+        routed = eco_routed_base(res, eco_dir)
+        if routed is None:
+            attempts.append({"attempt": k + 1, "why": why, "db": None, "so": None})
+            break
+        new = next_retry_dir(so.parent)
+        attempts.append({"attempt": k + 1, "why": why, "db": str(routed / "6_final.odb"), "so": str(new)})
+        print("S2CLOSE INFRA-RETRY sign-off killed (%s): re-measure %d of %d of %s" % (why, k + 1, tries, routed), flush=True)
+        wait(need_gb)
+        env = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")           # the environment the runner gives its final sign-off of an edited db
+        env.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")
+        run(HR.signoff_cmd(HERE.parent.parent, routed, kit, name, new, image), str(new) + ".log", env=env, cwd=str(HERE.parent.parent))
+        so = new
+        why = killed_signoff(so)
+        if not why:
+            res["final_routed_db"] = str(routed / "6_final.odb")         # the database just measured, never a stale path
+            return so, (0 if judge(so) else 1), attempts
+    return so, 3, attempts
+
+
+def killed_pairs(info, out):
+    """True when the clock pair dump stopped because its container was killed (rc 137 / 143 in the rc or in its log)"""
+    if info.get("rc") in KILL_RC:
+        return True
+    try:
+        return bool(_KILL_RE.search(Path(out, "dump.log").read_text(errors="replace")[-4000:]))
+    except OSError:
+        return False
+
+
 def setup_changes(eco_dir):
     """the setup repair's change list summarised for the stage-2 record: counts by kind and EVERY VT change (COORD 12-09)"""
     f = Path(eco_dir) / "ins" / "setup_repair.tsv"
@@ -945,10 +1045,17 @@ def run(a):
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "setup_repair_insert.tcl", corner="tt")
         elif step == "clock":
             ok, info = pairs_dump(kit, base, so, d / "pairs")
+            if not ok and killed_pairs(info, d / "pairs"):          # R73: a killed dump is infrastructure: once more after memory is back
+                print("S2CLOSE INFRA-RETRY pair dump killed (rc %s): once more in %s" % (info.get("rc"), d / "pairs_retry"), flush=True)
+                wait_for_memory(64)
+                ok, info2 = pairs_dump(kit, base, so, d / "pairs_retry")
+                info = dict(info2, infra_retry={"first_rc": info.get("rc"), "dir": str(d / "pairs_retry")})
             st["pairs"] = info
             if not ok:
-                tried.add("clock"); st["result"] = failed["clock"] = "pair dump failed (%s/pairs/dump.log)" % d; continue
-            crow, clock_info = clock_plan(d / "pairs", a.amax, a.target)
+                pd = d / ("pairs_retry" if "infra_retry" in info else "pairs")
+                kind = "INFRA-RETRY: pair dump killed" if killed_pairs(info, pd) else "pair dump failed"
+                tried.add("clock"); st["result"] = failed["clock"] = "%s (%s/dump.log)" % (kind, pd); continue
+            crow, clock_info = clock_plan(d / ("pairs_retry" if "infra_retry" in info else "pairs"), a.amax, a.target)
             st["clock"] = clock_info
             if not crow:
                 tried.add("clock"); st["result"] = failed["clock"] = "clock solve moves no sink (margin %s -> %s)" % (clock_info["margin_before"], clock_info["margin_predicted"]); continue
@@ -972,7 +1079,21 @@ def run(a):
         st["eco_rc"], st["eco_why"], st["eco_attempts"] = rc, res.get("why"), res.get("attempt")
         if step == "setup":
             st["setup"].update(setup_changes(Path(res.get("dir") or (d / "eco"))))
-        so2 = Path(res.get("dir") or (d / "eco")) / "so_out"
+        eco_dir = Path(res.get("dir") or (d / "eco"))
+        so2 = eco_dir / "so_out"
+        so_r, rc_r, attempts = remeasure_killed(kit, a.name, a.sign_image, res, eco_dir, so2) if remeasure_allowed(rc, res) else (so2, None, [])
+        if attempts:                                    # R73: the sign-off of this ECO was killed: re-measured, the ECO itself kept
+            st["infra_retry"] = attempts
+            if rc_r == 3:
+                ck = {"step": step, "iter": it, "db": attempts[-1]["db"], "why": attempts[-1]["why"]}
+                rec.setdefault("infra_checkpoints", []).append(ck)
+                tried.add(step)
+                st["result"] = failed[step] = ("INFRA-RETRY: the sign-off of this ECO was killed %d time(s) (%s); not a design result: the "
+                                               "routed ECO database is kept for a re-measure: %s" % (len(attempts), ck["why"], ck["db"]))
+                print("S2CLOSE step", it, step, st["result"], flush=True)
+                continue
+            so2, rc = so_r, rc_r
+            st["remeasure"] = {"rc": rc_r, "signoff": str(so_r)}       # eco_rc / eco_why above stay the runner's own; this is what was judged
         ff2, tt2 = read_signoff(so2)
         if rc not in (0, 1) or not tt2:
             tried.add(step); st["result"] = failed[step] = "step failed: %s" % res.get("why"); continue
