@@ -166860,3 +166860,4 @@ I grouped the tally by die and unit, counted the `stage1` and `signed` flags sep
 # Part 2: Fable 5.2 read-only review
 Full text: lanes/posts/REVIEW-R72-1215-fable.md (written verbatim by the Fable reviewer).
 - OPS-LANE 19:55 PST trend: epyc10 scratch2 94719 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 131 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
+- 2026-12-15 19:55 PST FLEET COORD-GUARD refusal (size/append guard refused a post; add a legit in-place path to ~/coord/bin/inplace_posts.txt): 1 new line(s) in /home/ubuntu/coord/lanes/COORD-GUARD-REFUSALS.tsv: 2026-12-15 19:07:11	lanes/NOPROG.tsv(58752->18873)	NOPROG-FIX-1115: NOPROG.tsv refresh	1277446	/usr/bin/python3 -I /home/ubuntu/.local/lib/noprog/noprog_stage.py tick  	size-guard: new size under 50% of HEAD
