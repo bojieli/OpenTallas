@@ -4746,7 +4746,8 @@ def auto_export_enqueue(signoff, rec):
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
     One small file in ~/.local/state/ot-auto-export/spool/; never fails or changes the sign-off.  OT_AUTO_EXPORT=0
     turns off the hook. A DO_NOT_COUNT file in the report directory or its parent also excludes a private report
-    from archive discovery. OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
+    from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
+    (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
         # before, every macro block waited for the 6-hourly scan to be exported at all.
@@ -4760,8 +4761,20 @@ def auto_export_enqueue(signoff, rec):
         import socket
         signoff = os.path.realpath(str(signoff))
         report = Path(signoff).parent
+        codex_lift = None
         if any((d / "DO_NOT_COUNT").is_file() for d in (report, report.parent)):
-            return None
+            # EXPORT-NOW 12-15 (OWNER 12-13 "yes, lift every codex unit"): a Codex private-canary marker no longer excludes a record whose
+            # database sha256 is in lanes/CODEX-DNC-LIFT.tsv (tools/die_plan/codex_lift.py, the one reader).  Any other marker still does,
+            # and so does a kit copy without the module.
+            try:
+                import codex_lift as _CL
+                hit = _CL.codex_lift_hit(str(report), rec, _CL.read_lift())
+            except ImportError:
+                hit = None
+            if not hit:
+                return None
+            codex_lift = {k: hit.get(k) for k in ("db_sha", "unit", "ref", "file", "line", "markers")}
+            print(f"AUTO_EXPORT Codex DO_NOT_COUNT lifted: {_CL.citation(hit)}")
         sha = hashlib.sha256(Path(signoff).read_bytes()).hexdigest()
         # EXPORT-GATE 12-12 (COORD): lanes/EXPORT-HOLD.tsv (hub; a host copy in ~/.local/state/ot-auto-export/EXPORT-HOLD.tsv or $OT_EXPORT_HOLD) names records
         # (sha256 prefix) and "signed-db:<db sha prefix>" databases that must not be spooled until the owner rules.  Same reader as auto_export.export_hold.
@@ -4783,6 +4796,8 @@ def auto_export_enqueue(signoff, rec):
                    name=rec.get("name"), generated=rec.get("generated"), queued=datetime.datetime.now().astimezone().isoformat(),
                    die=os.environ.get("OT_EXPORT_DIE") or None, element=os.environ.get("OT_EXPORT_ELEMENT") or None,
                    kind=os.environ.get("OT_EXPORT_KIND") or None)
+        if codex_lift:                 # audit: the spool row says the record was queued under the Codex lift (the drain re-checks it)
+            row["codex_lift"] = codex_lift
         p = os.path.join(spool, sha[:16] + ".json")
         tmp = "%s.tmp%d" % (p, os.getpid())
         Path(tmp).write_text(json.dumps(row))

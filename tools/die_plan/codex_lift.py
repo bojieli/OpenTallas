@@ -1,0 +1,117 @@
+"""codex_lift: the OWNER 12-13 Codex lift on the export paths (EXPORT-NOW 12-15).
+
+OWNER 2026-12-13 17:55 PST "yes, lift every codex unit" (posts/OPS-LANE.md:938): the lift is recorded per database sha256 in
+lanes/CODEX-DNC-LIFT.tsv (hub), one row per database:
+
+    <db sha256, 64 hex> <TAB> <unit> <TAB> <written lift reference>        ('#' lines are comments)
+
+A record whose kit dir carries the Codex DO_NOT_COUNT marker ("Codex private canary, never export") is accepted by the export
+paths (signoff.py auto_export_enqueue, auto_export.py enqueue / host probe / drain) only when
+  - EVERY DO_NOT_COUNT marker beside the record (report dir and its parent) is that Codex marker and names no defect, and
+  - the record's database sha256 (inputs.odb_sha256 / short scan odb_sha256, all present values equal) has a row in the lift file.
+Any other marker, a marker that also names a defect, a database not in the file, or no readable lift file: refused as before.
+The evidence gates (short scan, PG, DRC, stage-1 checks) are not touched here; they still decide.
+
+The ONE reader of the lift file for the export paths: signoff.py imports it, auto_export.py imports it and embeds this module's
+source in its host probe (so only os / re / json here, no repo imports).  The drain re-checks the hashed database against the
+lifted sha and writes the lift row (file:line, unit, reference) into the exported INDEX row and ledger unit.
+
+File lookup: $OT_CODEX_DNC_LIFT if set (only that file), else ~/coord/lanes/CODEX-DNC-LIFT.tsv (hub), else the host copy
+~/.local/state/ot-auto-export/CODEX-DNC-LIFT.tsv; the first readable file is used.
+"""
+import os
+import re
+
+LIFT_NAME = "CODEX-DNC-LIFT.tsv"
+CODEX_MARKER_RE = r"\A\s*Codex private canary, never export\b"
+# a DO_NOT_COUNT text that names a real defect (auto_export.marker_defect blocks on the same words, plus canary / never export)
+DEFECT_RE = r"KNOWN-DEFECT|unpowered|open[^.\n]{0,40}(power|supply)|power[- ]rail|PG[- ]OPEN|NOT EQUIVALENT|\bshort(s|ed)?\b"
+_SHA_RE = r"[0-9a-f]{64}"
+
+
+def lift_paths():
+    env = os.environ.get("OT_CODEX_DNC_LIFT")
+    if env:
+        return [env]
+    h = os.path.expanduser("~")
+    return [os.path.join(h, "coord/lanes", LIFT_NAME), os.path.join(h, ".local/state/ot-auto-export", LIFT_NAME)]
+
+
+def read_lift(path=None):
+    """-> {db sha256: dict(sha, unit, ref, file, line)} from the first readable lift file ({} when none is readable).
+    A row whose first column is not a full 64-hex sha256 is ignored (no prefix matching); the first row of a sha wins."""
+    for p in ([path] if path else lift_paths()):
+        try:
+            fh = open(p, errors="replace")
+        except OSError:
+            continue
+        out = {}
+        with fh:
+            for n, ln in enumerate(fh, 1):
+                if not ln.strip() or ln.startswith("#"):
+                    continue
+                c = ln.rstrip("\n").split("\t")
+                s = c[0].strip()
+                if re.fullmatch(_SHA_RE, s) and s not in out:
+                    out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
+                                  file=p, line=n)
+        return out
+    return {}
+
+
+def record_db_sha(rec):
+    """the database sha256 a record names: inputs.odb_sha256 and the short scan's odb_sha256.  '' when none, or when they differ."""
+    if not isinstance(rec, dict):
+        return ""
+    inp = rec.get("inputs") if isinstance(rec.get("inputs"), dict) else {}
+    ch = rec.get("checks") if isinstance(rec.get("checks"), dict) else {}
+    vals = []
+    for src in (inp, ch.get("short_scan"), rec.get("short_scan")):
+        v = src.get("odb_sha256") if isinstance(src, dict) else None
+        if v is not None:
+            vals.append(v)
+    if not vals or any(not isinstance(v, str) or not re.fullmatch(_SHA_RE, v) for v in vals) or len(set(vals)) != 1:
+        return ""
+    return vals[0]
+
+
+def is_codex_marker(text):
+    """the Codex private-canary marker, naming no defect besides"""
+    if not isinstance(text, str):
+        return False
+    m = re.match(CODEX_MARKER_RE, text, re.I)
+    return bool(m) and not re.search(DEFECT_RE, text[m.end():], re.I)
+
+
+def dnc_markers(report_dir):
+    """[(path, text)] of the DO_NOT_COUNT files in report_dir and its parent (the dirs both export entry points look at)"""
+    out = []
+    for d in (report_dir, os.path.dirname(report_dir)):
+        p = os.path.join(d, "DO_NOT_COUNT")
+        if os.path.isfile(p):
+            try:
+                with open(p, errors="replace") as fh:
+                    out.append((p, fh.read(4000)))
+            except OSError:
+                out.append((p, ""))
+    return out
+
+
+def codex_lift_hit(report_dir, rec, lift):
+    """-> None, or the lift row + dict(db_sha, markers) when the record's DO_NOT_COUNT markers are all the Codex marker and its
+    database sha256 is lifted.  None when there is no marker at all (nothing to lift)."""
+    markers = dnc_markers(report_dir)
+    if not markers or not all(is_codex_marker(t) for _p, t in markers):
+        return None
+    db = record_db_sha(rec)
+    row = (lift or {}).get(db) if db else None
+    if not row:
+        return None
+    return dict(row, db_sha=db, markers=[p for p, _t in markers])
+
+
+def citation(row):
+    """one-line audit text of a lift row for INDEX src / logs (no tabs or newlines)"""
+    ref = re.sub(r"[\t\r\n]+", " ", str(row.get("ref") or "")).replace("[", "(").replace("]", ")")
+    return "CODEX-LIFT[db %s, %s:%s %s: %s]" % (str(row.get("db_sha") or row.get("sha") or "")[:16], os.path.basename(str(row.get("file") or LIFT_NAME)),
+                                               row.get("line", "?"), row.get("unit") or "-", ref[:200])
