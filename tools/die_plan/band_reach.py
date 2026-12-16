@@ -24,18 +24,37 @@ findings() returns one line per band, keyed `<type>/<band>` so PRE-DIFF inherits
                  genuinely INTERIOR pin is legal and is only counted (filtering on stale pins alone under-counted 4 of 17 PV
                  bands).
 
-SEVERITY: WARN by default, FAIL when $OT_PRE_BANDREACH_BLOCK=1 -- the INOUTLINE pattern, and for the same reason.  C5 8357b39a
-itself carries 213 over-reach bands in 64 types and 225 stale pins; inheritance only exists when a --base is passed, and
-form_replay.py runs `plan_gate_pre.py check --tier block` with --baseline-plan but NO --base, letting its verdict gate the whole
-replay.  Blocking by default would therefore fail every C5-lineage form replay on 400+ findings this class only reports and does
-not fix.  Switch it on for a gate path that passes --base (the canonical row gate always does), where PRE-DIFF inherits the
-pre-existing lines and only a band that is NEWLY over reach blocks.
+SEVERITY: REPORT-ONLY, always (COORD ruling 12-16).  It refuses on nothing, emits no FAIL line, and the class is filed in
+gate_policy.REPORT_ONLY so it could not block even if one appeared.  There is deliberately NO env flag to turn blocking on:
+"blocking under a flag" is the same defect as blocking by default, because someone eventually sets the flag.
 
-LINE TEXT is deliberately free of the measured hop, the window and the pin.  PRE-DIFF fails a line whose class+subject matches
-the base with ANY other text, so a hop that IMPROVED from 760 to 560 um (still over reach) would have blocked the row, as would
-a replan that merely re-recorded max_pin_to_band_hop_um.  The blocking signal is therefore membership -- this band is over reach
--- and the magnitude lives in the LIST lines and the --tsv, which PRE-DIFF does not judge.  The trade is deliberate and worth
-stating: a band already over reach whose hop grows does NOT block; a band newly over reach does.
+The reason is not run-time cost and not the false-positive rate -- it is that THE MEASURE CONTAINS NO INFORMATION THAT COULD
+SEPARATE A REAL BAND FROM A SOUND ONE.  i_kvs_hroot_Q_o_cN scores IDENTICALLY at 1547.1 um in kv3_hg, where it is REAL, and in
+kv3_hg_v1p6, where it is SOUND -- off a copied rect and a copied window.  No threshold on such a number can be right (the #89
+lane's argument; three lanes reached it independently on their own rows).  Measured read-only on the real C5 plan: 213 bands
+over reach, and of the 106 inside the ten counted records the split is 57 real / 49 sound -- 49 false positives, including every
+ft2_i, ft3_i and u_ctl_qo hardened band, all sound in all ten records.  C5 8357b39a also carries 225 stale pins, and
+form_replay.py runs `plan_gate_pre.py check --tier block` with --baseline-plan but NO --base, so a blocking default would have
+failed every C5-lineage form replay on 400+ findings this class only reports and cannot fix.
+
+BANDREACH-VACUOUS, and an open question for COORD.  COORD's 12-16 ruling says both "it must never refuse" and "zero bands
+examined must FAIL".  Those cannot both hold here, and the conflict is structural, not a wording quibble: once the class is
+filed in gate_policy.REPORT_ONLY, the `all` tier rewrites its findings to WARN REPORT-ONLY and the `block` tier does not run it
+at all, so a FAIL line emitted for a vacuous run is demoted or never produced -- a check that looks like it blocks and cannot,
+which is the very pattern the vacuous-check rule exists to stop.  What is implemented is therefore the strongest honest
+version: WARN BANDREACH-VACUOUS, emitted when the plan declares measurable bands and the run measured none, with the declared
+and measured counts on the SUMMARY line of every run.  Two things this deliberately does NOT do, both needing a ruling:
+  - it does not FAIL a plan that has NO measurable band.  Taken literally, "zero examined must FAIL" would refuse every
+    band-free plan, which is most of S81 -- the same fleet-wide refusal that the blocking default would have caused.
+    "Declared bands but measured none" is the broken-check condition; "no bands" is simply inapplicable.
+  - it does not smuggle the FAIL in under another class.  If COORD wants a vacuous BANDREACH run to actually stop a gate, it
+    has to be a finding of a class that blocks; say so and it moves there, rather than being a FAIL that no tier honours.
+
+LINE TEXT is deliberately free of the measured hop, the window and the pin: PRE-DIFF treats a line whose class+subject matches
+the base with ANY other text as CHANGED, so a hop that IMPROVED from 760 to 560 um (still over reach) would read as a new
+finding, as would a replan that merely re-recorded max_pin_to_band_hop_um.  The WARN line therefore carries membership only --
+this band is over reach -- while BOTH hop numbers, the measured far hop and the hop the plan records, are reported in full on
+the LIST BANDREACH-HOP lines and in the --tsv, which PRE-DIFF does not judge, so a traced run gets the whole list.
 
 MEASURED, so nobody retries it: max_pin_to_band_hop_um is no staleness test, because its reference point depends on which row
 last wrote it.  As first written by clock_landing_plan._storage_band it IS this quantity -- far corner from the port-window
@@ -71,7 +90,6 @@ if str(HERE) not in sys.path:
 
 REACH = 405 - 2.16
 ON_FACE_TOL = 1e-3
-BLOCK_ENV = "OT_PRE_BANDREACH_BLOCK"
 
 
 def far_hop(rect, pin):
@@ -103,7 +121,10 @@ STALE = ("onface_STALE", "offface_STALE")
 
 
 def measure(plan_path, all_types=False):
-    """-> (rows, notes) for the plan at plan_path.  Read-only: loads its own copy, writes nothing.
+    """-> (rows, notes, declared) for the plan at plan_path.  Read-only: loads its own copy, writes nothing.
+
+    declared counts the bands this check is MEANT to measure (non-monitor, with a rect), so the caller can tell a plan with no
+    such bands -- nothing to measure, not a defect -- from a run that had bands and measured none, which is a vacuous pass.
 
     notes are plain strings for the caller to report as LIST, never as *-UNCHECKED: a window fill that cannot run is a
     coverage limit (some bands stay unmeasurable), not a crashed check.  promote_crashes turns any WARN line naming an
@@ -129,7 +150,7 @@ def measure(plan_path, all_types=False):
         C._fill_port_windows(raw, str(plan_path), table)
     except Exception as e:  # noqa: BLE001 - ditto
         notes.append(f"port-window fill did not run ({type(e).__name__}); bands needing it stay unmeasured")
-    rows, unmeasured = [], 0
+    rows, unmeasured, declared = [], 0, 0
     for tn, t in (raw.get("partition_types") or {}).items():
         if not all_types and tn not in used:
             continue
@@ -139,6 +160,7 @@ def measure(plan_path, all_types=False):
         for bn, b in (lc.get("bands") or {}).items():
             if bn.startswith("monitor_") or not b.get("rect_um"):
                 continue
+            declared += 1          # a band this check is MEANT to measure; declared > 0 with no rows is a vacuous run
             try:
                 geom = C._bus_geom(t, bn)
                 pin = C._bus_xy(t, bn)
@@ -160,13 +182,16 @@ def measure(plan_path, all_types=False):
                 used=tn in used))
     if unmeasured:
         notes.append(f"{unmeasured} band(s) have no type-local port window and were not measured")
-    return rows, notes
+    return rows, notes, declared
 
 
-def lines(rows, notes=(), env=None):
-    """BANDREACH / BANDREACH-PIN lines for rows already measured.  FAIL only under $OT_PRE_BANDREACH_BLOCK=1; else WARN."""
+def lines(rows, notes=(), env=None, declared=None):
+    """BANDREACH / BANDREACH-PIN lines for rows already measured.  Always WARN: this class refuses on nothing (COORD 12-16).
+
+    declared (from measure) splits the two zero-row cases.  Pass it; omitted, the vacuous case cannot be detected and only the
+    count is reported."""
     env = os.environ if env is None else env
-    lvl = "FAIL" if env.get(BLOCK_ENV) == "1" else "WARN"
+    lvl = "WARN"
     out = []
     over = sorted((r for r in rows if r["far_hop"] > REACH), key=lambda r: (r["type"], r["band"]))
     for r in over:
@@ -186,20 +211,29 @@ def lines(rows, notes=(), env=None):
                    f"{round(r['far_hop'] - REACH, 1):g}; window {r['window'][0]:g}-{r['window'][1]:g}; "
                    f"pin {r['pin'][0]:g},{r['pin'][1]:g}; the plan records "
                    f"{'none' if r['recorded_hop'] is None else r['recorded_hop']}")
-    # ALWAYS emitted, even with nothing measured: a check that examined nothing must not read like a clean one
-    # (COORD's vacuous-check rule).  A LIST line, so PRE-DIFF never judges the count itself.
-    out.append(f"LIST BANDREACH-SUMMARY {len(rows)} band(s) measured, {len(over)} over {REACH:g} um in "
-               f"{len({r['type'] for r in over})} type(s), {len(stale)} stale pin(s), "
+    # A run that measured NOTHING while the plan declared bands is a vacuous pass: the check did not do its job, which is a
+    # different fact from "no band is over reach" and must not read like it (COORD's vacuous-check rule).  It is reported as
+    # the loudest line this class is allowed to emit -- see BANDREACH-VACUOUS in the module doc for why that is a WARN and
+    # not a FAIL, and what it would take to make it actually block.
+    if declared and not rows:
+        out.append(f"{lvl} BANDREACH-VACUOUS the plan declares {declared} measurable band(s) and this run measured 0 of them: "
+                   f"the check did not run on anything, so its silence is not evidence that any band is within reach")
+    # ALWAYS emitted, even with nothing measured and even on a plan with no bands at all, so a check that examined nothing
+    # never reads like a clean one.  A LIST line, so PRE-DIFF never judges the count itself.
+    out.append(f"LIST BANDREACH-SUMMARY {len(rows)} band(s) measured"
+               + ("" if declared is None else f" of {declared} declared")
+               + f", {len(over)} over {REACH:g} um in {len({r['type'] for r in over})} type(s), {len(stale)} stale pin(s), "
                f"{sum(1 for r in rows if r['pin_class'] == 'interior')} interior pin(s) (legal, counted only)"
-               + (f"; {lvl} blocks" if lvl == "FAIL" else f"; report only (${BLOCK_ENV}=1 makes them FAIL)"))
+               + ("; no measurable band in this plan, nothing to check" if declared == 0 else "")
+               + "; report only, this class refuses on nothing")
     out += [f"LIST BANDREACH-LIMIT {n}" for n in notes]
     return out
 
 
 def findings(plan_path, all_types=False, env=None):
     """measure the plan at plan_path and return its finding lines"""
-    rows, notes = measure(plan_path, all_types=all_types)
-    return lines(rows, notes, env=env)
+    rows, notes, declared = measure(plan_path, all_types=all_types)
+    return lines(rows, notes, env=env, declared=declared)
 
 
 TSV_KEYS = ["die", "type", "band", "bits", "face", "window", "pin", "rect", "rects", "far_hop", "limit_um",
@@ -223,9 +257,9 @@ def main(argv=None):
         return 2
     rows = []
     for p in plans:
-        r, notes = measure(p, all_types=all_types)           # measured ONCE per plan; the lines are derived from these rows
+        r, notes, declared = measure(p, all_types=all_types)  # measured ONCE per plan; the lines are derived from these rows
         rows += r
-        for ln in lines(r, notes):
+        for ln in lines(r, notes, declared=declared):
             print(ln)
     if tsv:
         with open(tsv, "w") as f:

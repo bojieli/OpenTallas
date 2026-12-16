@@ -49,11 +49,12 @@ BANDREACH (KV-PV2NE 12-16, COORD; band_reach.py): WARN BANDREACH <type>/<band> w
   its REAL port window (clock_landing_plan._bus_xy after the window fills, not the pin the contract records) exceeds
   405 - 2.16 = 402.84 um, and WARN BANDREACH-PIN <type>/<band> when the recorded collector_local_sources pin_xy_um is not inside
   the band's own port window -- on the right face outside it, or on another face entirely (the band changed face and the source
-  kept the old pin).  An INTERIOR recorded pin is legal and is only counted.  Both become FAIL under $OT_PRE_BANDREACH_BLOCK=1
-  (the INOUTLINE pattern): C5 8357b39a itself carries 213 over-reach bands in 64 types and 225 stale pins of 2529 bands, and
-  form_replay.py runs `check --tier block` with --baseline-plan but no --base, so blocking by default would fail every
-  C5-lineage form replay on findings this class only reports.  Set it for a path that passes --base (the canonical row gate
-  always does), where PRE-DIFF inherits the pre-existing lines.  Nothing else in the gate path measured this: PRE,
+  kept the old pin).  An INTERIOR recorded pin is legal and is only counted.  REPORT-ONLY always, filed in
+  gate_policy.REPORT_ONLY, no FAIL line and no env flag that turns blocking on (COORD 12-16): the measure cannot separate a
+  real band from a sound one -- i_kvs_hroot_Q_o_cN scores identically at 1547.1 um in kv3_hg where it is REAL and kv3_hg_v1p6
+  where it is SOUND -- so no threshold on it can be right; 49 of the 106 bands in the ten counted records are false positives.
+  A vacuous run (bands declared, none measured) gets WARN BANDREACH-VACUOUS; band_reach.py's doc has the open question about
+  making that actually block.  Nothing else in the gate path measured this: PRE,
   collector_reach (which judges the collector tree's edges, not band-to-entry-pin) and apply_hard_core_move_override
   --max-hop-um all passed kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window,
   76.9 over.  The measured hop is deliberately NOT in the finding text (PRE-DIFF fails any text change, so an IMPROVED hop would
@@ -2810,8 +2811,8 @@ def check_softreach(plan, bind_dir):
 def check_bandreach(plan):
     """BANDREACH (KV-PV2NE 12-16, COORD): a soft clock-landing ring band whose far hop to its REAL port window is over
     402.84 um, and a recorded collector_local_sources pin_xy_um outside that window (band_reach.py has the rule and the
-    evidence).  Reads the plan only, ~10 s on the 53 MB C5 plan.  WARN unless $OT_PRE_BANDREACH_BLOCK=1; see the module
-    doc for why it is not blocking by default (form_replay runs --tier block without --base, and C5 carries 213 of these).
+    evidence).  Reads the plan only, ~10 s on the 53 MB C5 plan.  REPORT-ONLY always: WARN lines, no FAIL and no flag, and the
+    class is in gate_policy.REPORT_ONLY so it cannot block (COORD 12-16; the measure cannot separate real from sound).
     Why it is its own class: plan_gate_pre, collector_reach and apply_hard_core_move_override --max-hop-um all passed
     kv3_pv_v1e's P7r plan while its 1056-bit i_slg_E_N_rsp_d1 band sat 479.7 um from its real window."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))

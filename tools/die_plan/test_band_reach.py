@@ -15,7 +15,9 @@ import band_reach as BR  # noqa: E402
 import pre_diff as PD  # noqa: E402
 
 W, H = 2000.0, 1000.0
-BLOCK = {BR.BLOCK_ENV: "1"}
+# the flag this class used to block under.  Kept ONLY so the tests can prove setting it does nothing (COORD 12-16: not
+# blocking-under-a-flag that someone will set).  band_reach.py no longer reads any env.
+DEAD_BLOCK_ENV = {"OT_PRE_BANDREACH_BLOCK": "1"}
 
 
 def _plan(rect, window=(100.0, 200.0), face="S", recorded=None, bits=1056, rects=None, band="i_b", ports=()):
@@ -114,9 +116,16 @@ def test_unused_types_are_skipped_unless_all_types(tmp_path):
 
 
 def test_a_bus_with_no_window_is_counted_not_guessed(tmp_path):
-    out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], window=None))
-    assert _fails(out) == []
+    """The windowless band must produce no finding of its own -- never a guessed window.  A SECOND, measurable band is in
+    the fixture on purpose: with only the windowless one the run measures nothing and is vacuous, which is a true but
+    different finding, and asserting its absence here would have tested the wrong thing."""
+    p = _plan([140.0, 0.0, 160.0, 30.0])                       # in reach, measurable: keeps the run non-vacuous
+    p["partition_types"]["t"]["clock"]["landing_contract"]["bands"]["i_nowin"] = dict(
+        rect_um=[500.0, 0.0, 600.0, 10.0], max_pin_to_band_hop_um=12.5)
+    out = _run(tmp_path, p, "nowin.json")
+    assert _fails(out) == []                                   # no band finding, and no VACUOUS: one band WAS measured
     assert any("1 band(s) have no type-local port window" in x for x in out)
+    assert any(x.startswith("LIST BANDREACH-SUMMARY 1 band(s) measured of 2 declared") for x in out)
 
 
 # ----------------------------------------------------------------- the pin sub-class
@@ -160,34 +169,37 @@ def test_pin_class_on_each_face():
 
 
 # ----------------------------------------------------------------- severity and PRE-DIFF
-def test_warn_by_default_and_fail_under_the_env(tmp_path):
-    """form_replay runs --tier block WITHOUT --base, so blocking by default would fail every C5-lineage replay"""
+def test_this_class_refuses_on_nothing_under_any_env(tmp_path):
+    """COORD 12-16: report-only, and NOT blocking-under-a-flag.  The measure cannot separate a real band from a sound one
+    (i_kvs_hroot_Q_o_cN scores identically at 1547.1 um where it is REAL and where it is SOUND), so no threshold is right."""
     warn = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "w.json")
     assert any(x.startswith("WARN BANDREACH t/i_b") for x in warn)
     assert [x for x in warn if x.startswith("FAIL")] == []
-    assert any("report only" in x and BR.BLOCK_ENV in x for x in warn)
-    block = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "b.json", env=BLOCK)
-    assert any(x.startswith("FAIL BANDREACH t/i_b") for x in block)
+    assert any("refuses on nothing" in x for x in warn)
+    # the old flag is gone, not merely defaulted off: setting it must change nothing at all
+    assert _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "b.json", env=DEAD_BLOCK_ENV) == warn
+    assert "OT_PRE_BANDREACH_BLOCK" not in Path(BR.__file__).read_text()
 
 
 def test_an_improved_hop_does_not_change_the_line(tmp_path):
     """PRE-DIFF blocks on CHANGED, so a hop that merely improved must not alter the finding text"""
-    worse = _run(tmp_path, _plan([500.0, 0.0, 700.0, 10.0]), "worse.json", env=BLOCK)
-    better = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "better.json", env=BLOCK)
-    fw = [x for x in worse if x.startswith("FAIL BANDREACH t/")]
-    fb = [x for x in better if x.startswith("FAIL BANDREACH t/")]
+    worse = _run(tmp_path, _plan([500.0, 0.0, 700.0, 10.0]), "worse.json")
+    better = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "better.json")
+    fw = [x for x in worse if x.startswith("WARN BANDREACH t/")]
+    fb = [x for x in better if x.startswith("WARN BANDREACH t/")]
     assert fw == fb                                        # identical: PRE-DIFF inherits, never blocks an improvement
     assert [x for x in worse if x.startswith("LIST BANDREACH-HOP")] != \
            [x for x in better if x.startswith("LIST BANDREACH-HOP")]      # the magnitude is still reported
 
 
-def test_pre_diff_inherits_a_base_band_and_blocks_a_new_one(tmp_path):
-    """C5 itself carries 213 over-reach bands, so a lane building on it must inherit them"""
-    base = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "base.json", env=BLOCK) if x.startswith("FAIL")]
-    same = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "same.json", env=BLOCK) if x.startswith("FAIL")]
-    better = [x for x in _run(tmp_path, _plan([500.0, 0.0, 550.0, 10.0]), "bet.json", env=BLOCK) if x.startswith("FAIL")]
-    fresh = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], band="i_c"), "new.json", env=BLOCK)
-             if x.startswith("FAIL")]
+def test_pre_diff_inherits_a_base_band_and_sees_a_new_one(tmp_path):
+    """C5 itself carries 213 over-reach bands, so a report built on it must inherit them rather than re-listing them.
+    Nothing here blocks any more; the property under test is that the DIFF stays readable."""
+    base = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "base.json") if x.startswith("WARN")]
+    same = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0]), "same.json") if x.startswith("WARN")]
+    better = [x for x in _run(tmp_path, _plan([500.0, 0.0, 550.0, 10.0]), "bet.json") if x.startswith("WARN")]
+    fresh = [x for x in _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], band="i_c"), "new.json")
+             if x.startswith("WARN")]
     for rows, what in ((same, "an unchanged band"), (better, "an improved hop")):
         d = PD.diff(rows, base)
         assert d["inherited"] and not d["new"] and not d["changed"], what
@@ -208,9 +220,15 @@ def test_gate_wiring_registers_the_class():
     import gate_policy as GP
     import plan_gate_pre as PGP
     assert "BANDREACH" in PGP.CLASSES
-    assert GP.token_class("BANDREACH") is None          # not report-only: under the env its FAILs are real
-    assert GP.token_class("BANDREACH-PIN") is None
-    assert GP.demote(["FAIL BANDREACH t/i_b: x"]) == ["FAIL BANDREACH t/i_b: x"]
+    # COORD 12-16: the CLASS must be registered report-only, not merely default to WARN.  gate_policy's rule is that a class
+    # absent from REPORT_ONLY blocks, so this assertion is the one that keeps the fleet safe if a FAIL line ever reappears.
+    assert GP.token_class("BANDREACH") == "BANDREACH"
+    assert GP.token_class("BANDREACH-PIN") == "BANDREACH"
+    assert GP.token_class("BANDREACH-VACUOUS") == "BANDREACH"
+    assert GP.token_class("BANDREACH-UNCHECKED") == "BANDREACH"
+    assert GP.demote(["FAIL BANDREACH t/i_b: x"]) != ["FAIL BANDREACH t/i_b: x"]
+    assert not any(x.startswith("FAIL") for x in GP.demote(["FAIL BANDREACH t/i_b: x"]))
+    assert "BANDREACH" in GP.SKIP_IN_BLOCK               # and the block tier does not even run it
 
 
 def test_cli_tsv_argument_handling(tmp_path, capsys):
@@ -224,19 +242,33 @@ def test_cli_tsv_argument_handling(tmp_path, capsys):
     assert BR.main(["--tsv", str(out)]) == 2            # and the tsv path is not mistaken for a plan
 
 
-def test_the_summary_is_always_emitted_even_with_nothing_measured(tmp_path):
-    """COORD's vacuous-check rule: a run that examined nothing must not read like a clean run"""
+def test_a_plan_with_no_band_at_all_is_not_a_defect(tmp_path):
+    """"zero examined must FAIL" read literally would refuse every band-free plan -- most of S81.  Nothing to measure is
+    not the same fact as a check that measured nothing, and only the second is a defect."""
     empty = _plan([140.0, 0.0, 160.0, 30.0])
     empty["partition_types"]["t"]["clock"]["landing_contract"]["bands"] = {}
     out = _run(tmp_path, empty, "e.json")
-    assert any(x.startswith("LIST BANDREACH-SUMMARY 0 band(s) measured") for x in out)
+    assert any(x.startswith("LIST BANDREACH-SUMMARY 0 band(s) measured of 0 declared") for x in out)
+    assert any("nothing to check" in x for x in out)
+    assert not any("BANDREACH-VACUOUS" in x for x in out)
     assert _fails(out) == []
+
+
+def test_a_run_that_measured_none_of_its_declared_bands_is_reported_as_vacuous(tmp_path):
+    """COORD's vacuous-check rule, the case that IS a defect: the plan declares a band this check is meant to measure and
+    the run measured none of them, so the absence of a finding proves nothing about reach."""
+    out = _run(tmp_path, _plan([500.0, 0.0, 600.0, 10.0], window=None), "v.json")
+    assert any(x.startswith("WARN BANDREACH-VACUOUS") and "declares 1 measurable band" in x for x in out)
+    assert any(x.startswith("LIST BANDREACH-SUMMARY 0 band(s) measured of 1 declared") for x in out)
+    # it is a WARN, not a FAIL: a FAIL here would be demoted by the class's own report-only registration and block nothing,
+    # which is the very "check that looks like it blocks and cannot" the rule exists to stop.  See the module doc.
+    assert [x for x in out if x.startswith("FAIL")] == []
 
 
 def test_the_die_name_is_carried_for_the_census_merge_key(tmp_path):
     f = tmp_path / "d.json"
     f.write_text(json.dumps(_plan([500.0, 0.0, 600.0, 10.0])))
-    rows, _notes = BR.measure(str(f))
+    rows, _notes, _declared = BR.measure(str(f))
     assert [r["die"] for r in rows] == ["d"]
     p = _plan([500.0, 0.0, 600.0, 10.0])
     p["die"] = {"outline_um": [4000.0, 2000.0], "reach_um": 405.0}       # no name: blank, never a guess from the path
