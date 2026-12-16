@@ -168436,3 +168436,5 @@ READING: y and x levers are complementary (the x-street arm carries these y move
   Chain: config.mk UNTOUCHED (auto-resume treats config.mk as a synth input); face_flops_release.tcl -> face_flops_release_orig.tcl + new wrapper sourcing orig then reseat (reseat last, no OT_S1 guard).
   Refresh risk checked: run_kit.sh never calls kit_flow_refresh (autopilot path only); a --dry rt/current refresh would replace 26 files, none of the 3 chain files.
   Gate before trusting numbers: proof line moved>0 + floorplan mtime unchanged. Accounting: routecut_json_compare.py (shared, unchanged; boxes registered by compare_xs.py) vs mus.xw164.
+- 21:44 DIE-QC epyc14 scratch2 free 94 GB, falling 5 GB/h, floor ETA 12 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 21:44 PST epyc13 canary 256 MB dsync: 7.481728833 s
