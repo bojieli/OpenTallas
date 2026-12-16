@@ -1352,10 +1352,12 @@ def stat_isreg(mode):
 # FLEET 12-11 (COORD, after the kit_start_b / sweep audit: an evidence tarball never holds the routed DB, so a tree delete is irreversible): a tree that
 # holds the routed database of a COUNTED unit (STAGE1-TALLY.tsv stage1=yes, odb_sha256) is refused until that sha is archived (exported_records.txt = the
 # INDEX / AGIdock sha list).  counted_dbs.txt is built on the hub by counted_dbs.py and pushed with the other guard lists; its header says whether the rule is
-# on ("# enabled 1"): off or missing = no change from the 12-06 running-only rule.  An unreadable / stale list or INDEX never blocks (fail open) but writes an
-# alert line that the hub collects and posts; a pending sha is only searched for in files named *.odb (>= 1 MiB), hashed once per (path, size, mtime).
+# on ("# enabled 1"): the header value is informational, the rule always refuses.  A MISSING or UNPARSEABLE list / INDEX fails CLOSED (any *.odb is refused, with
+# an alert); a STALE but parseable one is still used (only matching shas are refused: the counted set only grows and the archive index only gains shas, so a
+# stale pair can only over-refuse) with an alert once it is older than LIST_WARN_AGE_H.  A pending sha is only searched for in files named *.odb (>= 1 MiB),
+# hashed once per (path, size, mtime).
 COUNTED_LIST = os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt")
-COUNTED_MAX_AGE_H = float(os.environ.get("OT_GUARD_COUNTED_MAX_AGE_H", "48"))
+LIST_WARN_AGE_H = float(os.environ.get("OT_GUARD_LIST_WARN_AGE_H", "12"))      # either list older than this: alert (the list is still used)
 GUARD_ALERTS = os.path.expanduser("~/.local/state/ot-delete-guard/alerts.log")
 ODB_SHA_CACHE = os.path.expanduser("~/.local/state/ot-delete-guard/odb_sha_cache.json")
 
@@ -1383,24 +1385,38 @@ def guard_alert(msg, path=None, now=None):
 
 
 def load_counted(path=None, now=None):
-    """-> (enabled, {odb_sha256: unit}) or (None, reason) when the list is missing, unreadable or older than COUNTED_MAX_AGE_H"""
+    """-> (enabled, {odb_sha256: unit}, built_epoch) or (None, reason, None) when the list is missing, unreadable or has no '# built' header.  Age is NOT
+    checked here: a stale parseable list is still used by counted_db_refusal (which alerts)."""
     now = time.time() if now is None else now
     try:
         with open(path or COUNTED_LIST) as f:
             head = f.readline()
             m = re.match(r"# built (\d+)(?: enabled (\d))?", head)      # enabled: 0 off, 1 REFUSE, 2 WARN (alert line, delete proceeds)
             if not m:
-                return None, "counted_dbs.txt has no '# built <epoch>' header"
-            if now - int(m.group(1)) > COUNTED_MAX_AGE_H * 3600:
-                return None, "counted_dbs.txt older than %g h" % COUNTED_MAX_AGE_H
+                return None, "counted_dbs.txt has no '# built <epoch>' header", None
             out = {}
             for ln in f:
                 a = ln.rstrip("\n").split("\t")
                 if re.fullmatch(r"[0-9a-f]{64}", a[0]):
                     out[a[0]] = a[1] if len(a) > 1 else ""
-            return int(m.group(2) or 0), out
+            return int(m.group(2) or 0), out, int(m.group(1))
     except OSError as e:
-        return None, "counted_dbs.txt unreadable: %s" % e.strerror
+        return None, "counted_dbs.txt unreadable: %s" % e.strerror, None
+
+
+def _load_exported_any(path=None):
+    """-> (set of exported sha256, built_epoch) of the archive index whatever its age, or (None, None) when missing / unreadable / no header"""
+    try:
+        with open(path or EXPORTED_LIST) as f:
+            m = re.match(r"# built (\d+)", f.readline())
+            if not m:
+                return None, None
+            return {ln.split("\t")[0].strip() for ln in f if re.match(r"[0-9a-f]{64}", ln)}, int(m.group(1))
+    except OSError:
+        return None, None
+
+
+COUNTED_HASH_MAX_BYTES = int(float(os.environ.get("OT_GUARD_COUNTED_HASH_MAX_GB", "64")) * (1 << 30))   # uncached bytes one delete may hash
 
 
 def _file_sha256(p, st, cache):
@@ -1416,25 +1432,88 @@ def _file_sha256(p, st, cache):
     return cache[key]
 
 
+def _odb_files(t):
+    """regular *.odb files of t (t itself when it is one), as (name, path, lstat)"""
+    if os.path.isfile(t) and not os.path.islink(t):
+        walk = [(os.path.dirname(t), [], [os.path.basename(t)])]
+    else:
+        walk = os.walk(t)
+    for dp, dn, fn in walk:
+        for f in fn:
+            if not f.endswith(".odb"):
+                continue
+            p = os.path.join(dp, f)
+            try:
+                st = os.lstat(p)
+            except FileNotFoundError:
+                continue
+            except OSError:
+                yield f, p, None
+                continue
+            if stat.S_ISREG(st.st_mode):
+                yield f, p, st
+
+
+def _save_sha_cache(cp, cache):
+    try:
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        tmp = cp + ".tmp%d" % os.getpid()
+        json.dump(cache, open(tmp, "w"))
+        os.replace(tmp, cp)
+    except OSError:
+        pass
+
+
+def warm_odb_cache(roots, cache_path=None):
+    """hash every *.odb under roots into the sha cache so a delete never has to hash on demand; -> number of newly hashed files"""
+    cp = cache_path or ODB_SHA_CACHE
+    try:
+        cache = json.load(open(cp))
+    except (OSError, ValueError):
+        cache = {}
+    n = 0
+    for r in roots:
+        for f, p, st in _odb_files(r):
+            if st is None or st.st_size < (1 << 20):
+                continue
+            k = len(cache)
+            try:
+                _file_sha256(p, st, cache)
+            except OSError:
+                continue
+            n += len(cache) - k
+    _save_sha_cache(cp, cache)
+    return n
+
+
 def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_path=None):
-    """-> reason when t holds a *.odb whose sha256 is a counted unit's database that is NOT in the archive index; None otherwise (also when the rule is
-    off, nothing counted is pending, or a list cannot be read: then an alert line is written, never a silent pass)."""
-    if os.environ.get("OT_GUARD_COUNTED_DB") == "0" or not os.path.isdir(t) or os.path.islink(t):
+    """-> reason when t (a tree, or a single file) holds a *.odb that must not be deleted: its sha256 is a counted unit's database that is NOT in the archive
+    index (exported_records.txt).  BLOCKING and FAIL-CLOSED: a missing / unparseable counted list or archive index refuses any *.odb (a stale parseable one is used, with an
+    alert past LIST_WARN_AGE_H), a file that cannot
+    be read or hashed within the per-delete byte bound (warm the cache: counted_dbs.py --warm) is refused, the list header's off / warn values (0, 2) no
+    longer weaken the rule, and there is no environment override: the only release is the same sha in the archive index."""
+    if not os.path.lexists(t) or os.path.islink(t):
         return None
-    mode = 1                      # explicit counted= argument (tests, callers): refuse unless the list header says WARN
+    files = list(_odb_files(t))
+    if not files:
+        return None
+    first = files[0]
+    now = time.time()
     if counted is None:
-        on, c = load_counted()
+        on, c, built = load_counted()
         if on is None:
-            guard_alert("counted-db guard FAIL-OPEN: " + c, alert_path)
-            return None
-        if not on:
-            return None
-        mode, counted = on, c
+            guard_alert("counted-db guard FAIL-CLOSED: " + c, alert_path)
+            return "counted-db guard cannot read the counted-database list (%s): %s is refused (fail closed)" % (c, first[1])
+        counted = c
+        if now - built > LIST_WARN_AGE_H * 3600:
+            guard_alert("counted-db guard: counted_dbs.txt is %.1f h old (> %g h); still used, matching shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
     if exported is None:
-        exported = load_exported()
+        exported, built = _load_exported_any()
         if exported is None:
-            guard_alert("counted-db guard FAIL-OPEN: exported_records.txt missing or stale (archive index unreadable)", alert_path)
-            return None
+            guard_alert("counted-db guard FAIL-CLOSED: exported_records.txt missing or unparseable (archive index unreadable)", alert_path)
+            return "counted-db guard cannot read the archive index (exported_records.txt missing or unparseable): %s is refused (fail closed)" % first[1]
+        if now - built > LIST_WARN_AGE_H * 3600:
+            guard_alert("counted-db guard: exported_records.txt is %.1f h old (> %g h); still used, unarchived counted shas refused" % ((now - built) / 3600, LIST_WARN_AGE_H), alert_path)
     pending = {s_: u for s_, u in counted.items() if s_ not in exported}
     if not pending:
         return None
@@ -1445,37 +1524,30 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
         cache = {}
     before = len(cache)
     hit = None
-    for dp, dn, fn in os.walk(t):
-        for f in fn:
-            if not f.endswith(".odb"):
-                continue
-            p = os.path.join(dp, f)
-            try:
-                st = os.lstat(p)
-                if not stat.S_ISREG(st.st_mode) or st.st_size < (1 << 20):
-                    continue
-                sh = _file_sha256(p, st, cache)
-            except FileNotFoundError:
-                continue
-            except OSError:
-                hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
+    budget = COUNTED_HASH_MAX_BYTES
+    for f, p, st in files:
+        if st is None:
+            hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
+            break
+        if st.st_size < (1 << 20):
+            continue                                  # no routed database is under 1 MiB
+        if "%s|%d|%d" % (p, st.st_size, st.st_mtime_ns) not in cache:
+            budget -= st.st_size
+            if budget < 0:
+                hit = "counted-db guard cannot verify %s within the %g GiB hash bound (fail closed; warm the sha cache with counted_dbs.py --warm)" % (p, COUNTED_HASH_MAX_BYTES / (1 << 30))
                 break
-            if sh in pending:
-                hit = "counted unit %s database %s (sha256 %s) is not archived (not in exported_records.txt): %s" % (pending[sh] or "?", f, sh[:12], p)
-                break
-        if hit:
+        try:
+            sh = _file_sha256(p, st, cache)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
+            break
+        if sh in pending:
+            hit = "counted unit %s database %s (sha256 %s) is not archived (not in exported_records.txt): %s" % (pending[sh] or "?", f, sh[:12], p)
             break
     if len(cache) != before:
-        try:
-            os.makedirs(os.path.dirname(cp), exist_ok=True)
-            tmp = cp + ".tmp%d" % os.getpid()
-            json.dump(cache, open(tmp, "w"))
-            os.replace(tmp, cp)
-        except OSError:
-            pass
-    if hit and mode == 2:           # WARN (COORD 12-11, OWNER 12-06 radical cleanup): the delete proceeds, the alert names the path, unit and sha
-        guard_alert("counted-db WARN (delete not blocked): " + hit, alert_path)
-        return None
+        _save_sha_cache(cp, cache)
     return hit
 
 
