@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent))
 import dly_sites_check as d
 
@@ -72,6 +74,56 @@ def test_cli_exit_codes(tmp_path):
     assert subprocess.run([sys.executable, script, str(o), str(n)], capture_output=True).returncode == 0
     t.write_text(row("u_bound.u_fl_pd2_nothing_sg1", "u_bound.u_pd2_nothing_sg0", "u_bound.u_pd2_nothing_sg1") + "\n")
     assert subprocess.run([sys.executable, script, str(t), str(n), "--allow-resolvable"], capture_output=True).returncode == 1
+
+
+def seat(name, x, y, master="DLLx1_ASAP7_75t_R"):
+    return "\t".join([name, master, "s", "d", "clk_t4", "clk_t9", str(x), str(y)])
+
+
+S1 = "u_bound.u_fl_pd4_ram_pdram_3_16_sg1/q$_DLATCH_N_"
+S2 = "u_bound.u_fl_pd4_ram_pdram_3_17_sg1/q$_DLATCH_N_"
+
+
+def test_geom_clean_table():
+    rows = [seat(S1, "2125.062", "558.090"), seat(S2, "2129.760", "562.680")]
+    assert d.seat_findings(rows, macros=[("u_bound.ram", 100, 100, 50, 50)], relays=[("u_rrl_1/q", 2100.0, 558.090)]) == []
+
+
+def test_geom_macro_overlap_names_blocker_and_um():
+    got = d.seat_findings([seat(S1, "2125.062", "558.090")], macros=[("u_bound.ram0", 2125.5, 558.0, 50, 50)])
+    assert len(got) == 1
+    assert S1 in got[0] and "macro u_bound.ram0" in got[0]
+    assert "x 2125.500..2125.872 um (0.372 um) y 558.090..558.360 um (0.270 um)" in got[0]
+
+
+def test_geom_seat_overlapping_seat_and_relay_site():
+    rows = [seat(S1, "2125.062", "558.090"), seat(S2, "2125.116", "558.090")]
+    got = d.seat_findings(rows, relays=[("u_rrl_7/q", 2125.800, 558.090)])
+    assert any("other seat " + S1 in g and "x 2125.116..2125.872 um (0.756 um)" in g for g in got)
+    assert any("plan relay_site u_rrl_7/q" in g and "x 2125.800..2125.872 um (0.072 um)" in g for g in got)
+    assert d.seat_findings([seat(S1, "1.000", "1.000"), seat(S2, "1.810", "1.000")]) == []      # abutting seats are clear
+
+
+def test_geom_unknown_master_is_an_error():
+    with pytest.raises(ValueError, match="unknown master"):
+        d.seat_findings([seat(S1, "1", "1", master="DLLx9_ASAP7_75t_R")])
+
+
+def test_geom_cli(tmp_path):
+    t, mp, plan = tmp_path / "t.tsv", tmp_path / "macro_place.tcl", tmp_path / "plan.json"
+    script = str(Path(d.__file__))
+    t.write_text(seat(S1, "2125.062", "558.090") + "\n")
+    mp.write_text("place_macro -macro_name {u_bound.ram0} -location {2125.5000 558.0000} -orientation R0\n")
+    plan.write_text('{"partition_types": {"pv": {"relay_sites": {"u_rrl_7/q": [2125.8, 558.09]}}}}')
+    run = lambda *a: subprocess.run([sys.executable, script, "geom", str(t), *a], capture_output=True, text=True)
+    r = run()
+    assert r.returncode == 0 and "DLY_SITES_GEOM PASS" in r.stdout
+    r = run("--macro-place", str(mp), "--macro-size", "u_bound.ram0=50x50")
+    assert r.returncode == 1 and "macro u_bound.ram0" in r.stdout and "0.372 um" in r.stdout
+    r = run("--plan", str(plan), "--type", "pv")
+    assert r.returncode == 1 and "plan relay_site u_rrl_7/q" in r.stdout
+    assert run("--master-width", "x").returncode == 2
+    assert subprocess.run([sys.executable, script, "geom"], capture_output=True).returncode == 2
 
 
 def _spell_net(*names):
