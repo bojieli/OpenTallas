@@ -6519,3 +6519,4 @@
 - 2026-12-15 20:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 98% 172G; epyc14 99% 88G; epyc9 99% 124G; epyc10 96% 314G; epyc7 98% 159G; intel3 93% 245G;
 - 2026-12-15 20:30 PST FLEET epyc8 disk 20:30 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 20:30 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 20:35 PST FLEET bigproc intel2 20:35 PST: POOL parent pid 3626508 has 23 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)

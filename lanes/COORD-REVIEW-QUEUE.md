@@ -167753,3 +167753,5 @@ Verified 04:33 UTC with `ot-delete --dry`:
 Note: while the hold runs, a whole-entry delete of mdrc10 or mdrc is also refused, because they are ancestors of held dirs.
 The .keep files and READMEs stay as documentation. The .ot-keep-until ancestor-walk fix is being routed to a PR lane by COORD.
 - 2026-12-15 20:35 PST AUTO-EXPORT s81/col_h9_r0_p1__t1__pv697f40c9 (spool epyc14:/srv/opentallas-scratch2/claude/S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9/stage1_bf_20261216_035715/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p1__t1__pv697f40c9__ax_83bc475c5f (full record rtx-pro, metadata+display AGIdock), ODB sha 83bc475c5f82, record d3106326490a, TT None FF None, INDEX rows on both
+- OPS-LANE 20:35 PST trend: epyc10 scratch2 312028 MB (floor 50 GB), epyc14 scratch2 99053 MB (floor 150 GB).
+- 2026-12-15 20:35 PST FLEET bigproc intel2 20:35 PST: POOL parent pid 3626508 has 23 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
