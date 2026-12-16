@@ -164949,3 +164949,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-15 17:50 PST FLEET epyc8 disk 17:50 PST: 97% used, 282 GB free
 - 2026-12-15 17:50 PST FLEET epyc14 scratch2 free 99 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-15 17:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=15.37 avg60=17.32; load 3.31
+- OPS-LANE 17:51 PST trend: intel3 scratch2 1 MB. ALARM intel3 below 20 GB;
