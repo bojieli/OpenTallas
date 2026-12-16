@@ -170773,3 +170773,26 @@ Read-only throughout: nothing was launched, stopped, edited, pushed, commented o
 ---
 *R74, Fable 5.2, read-only. Nothing started, stopped, deleted, edited, pushed, commented or merged.*
 - 2026-12-16 01:03 PST DIED [KV-HUBC] ot-run oth-ubuntu-3327316-1797411755 on loved-redfish: rc=1 after 46 s, ended 09:03:16, log /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2/wq4_run.out, cmd: --mem 32 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_qnorth2 -- env RT=2974fe01fe45 bash wideq4_run.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./wq4/gates/taprebind_in.log: LIST TAPREBIND types 1 vs base /srv/opentallas-scratch2/claude/K; job log tail: ./wq4/gates/taprebind_in.log: TAP-LIMIT-INFO kv3_hub_Wi: grid+explicit tap clk_t203 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides) ./wq4/gates/taprebind_in.log: TAP-LIMIT-INFO kv3_hub_Wi: grid+explicit t
+- OPS-LANE 01:04 PST trend: epyc10 scratch2 138665 MB (floor 50 GB), epyc14 scratch2 214411 MB (floor 150 GB).
+- OPS-LANE 01:04 PST trend: intel3 scratch2 54798 MB.
+## 2026-12-16 EXPORT-NOW: R74 check, dsfd_node_LLd/LLfd/LLfu: what the counter credits (read-only, no ledger edits)
+**Result: no unit is counted on the demoted diagnostic record.** The R74 premise does not hold.
+- The demoted records (SIGNOFF-DIAGNOSTIC-REF.json 11-27, epyc10 LEC-R2/archived_n6_1126, native/ db deleted) are all tier **NOT-ROUTED** in tiers.tsv ("hashless record") and are not credited:
+  - LLd 0e654ef057c9 / odb d68ed7431adf
+  - LLfd 2237431c07ab / odb 08a0b4869b85
+  - LLfu 62ff9b48a574 / odb 486a264b03a4
+STAGE1-TALLY credits these records (stage1 yes, signed yes, basis EVIDENCE, signed_record = record):
+| unit | record | odb sha256 | source (spool) | AGIdock / rtx copy |
+|---|---|---|---|---|
+| dsfd_node_LLd | 4b00224bb4ca | 932488f00d60 | epyc7 S81-REGDROP/lld_native_kits/dsfd_node_LLd_rn_pg1126/dsfd_node_LLd_rn/signoff/signoff.json, R-MINIMAL SIGNED 11-27 01:47 | s81/dsfd_node_LLd__ax_932488f00d: full 6_final.odb (sha256 re-hashed today = 932488f00d60...), def.zst, spef.zst, v, libs, signoff.json. INDEX status RTX-FULL-AGI-META |
+| dsfd_node_LLfd | 0673fecd0116 | f9cb03b476b4 | epyc7 S81-INT-R3-SEAM/work/genout3/dsfd_node_LLfd_rn/signoff/signoff.json, SIGNED 11-27 19:29 | s81/dsfd_node_LLfd__ax_f9cb03b476: full copy, sha re-hashed = f9cb03b476b4..., RTX-FULL-AGI-META |
+| dsfd_node_LLfu | 58632840934a | db095894cb86 | epyc7 S81-INT-R3-SEAM/work/genout_fu/dsfd_node_LLfu_rn/signoff/signoff.json, SIGNED 11-27 19:42 | s81/dsfd_node_LLfu__ax_db095894cb: full copy, sha re-hashed = db095894cb86..., RTX-FULL-AGI-META |
+- None of the three counted signoff.json files has a diagnostic key or reasons. DRC 0, antenna 0 and PG PASS in each. The databases are safe in the archive even though the epyc10 diagnostic copies are gone.
+**One real question on LLd (not the R74 one).** The credited LLd record 4b00224bb4ca has `hold_ff` verdict **PASS with WNS -53.46 ps, TNS -5159.69 ps**, and `io_hold_parent NOT RUN`.
+- tiers.tsv carries ff_ps -53.46 with signed_off True.
+- The count rule wants internal FF >= 0. From the record alone I cannot tell whether the -53.46 is internal or masked IO-only hold.
+- A second signed LLd record exists in tiers: **da1572354c21 / odb 625a3c960387** (epyc13 S81-NNCORE/lld/x4/kit/signoff_min, TT 38.95, **FF +5.38, LEC EQUIVALENT**).
+- If the -53.46 is internal, COORD should switch the credited LLd record to da1572354c21. That is a record pick, not a count change. Owner: whoever keeps RECORD-PICK. I made no edit.
+- LLfd (FF +11.15) and LLfu (FF +9.07) are clean on timing.
+- Side note: S81-PAD-CENSUS.tsv:212 lists the credited LLd db 932488f00d60 as "no-short_scan".
+- 2026-12-16 00:0x PST SIGN-QC-HEAD-R2 [-> COORD] S81 dsfd_node_LLd side task: CREDIT STANDS, nothing re-pointed (read-only, EXTRACTED from AGIdock s81/dsfd_node_LLd__ax_932488f00d/signoff.json, record 4b00224bb4ca, db 932488f00d60). The FF -53.46 ps / TNS -5159.69 is IO-only: hold_ff violators 127, local_raw_verdict FAIL, port_only_needs_parent true, port_start_ports [a, b, rst_n]; corners.ff.std_min_start port 127, reg 0, other 0, nonport_n 0, core_n 0, core_wns 0; internal_hold complete true, wns 0.0, violators 0. All 127 ends start at input ports a / b / rst_n (parent-owned boundary hold; io_hold basis ff_hold_port_start_only; advisory io_hold_parent NOT RUN, die STA obligation). The count rule (internal FF >= 0) is met. TT +47.69, DRC 0. The alternative record da1572354c21 (db 625a3c960387) is also signed (TT +38.95, FF +5.38 with 0 port ends, internal 0); left as is, no re-point needed. Open item for the die, not the count: the boundary hold on a / b / rst_n of the counted db must close at S81 die STA (sender_min mode).
