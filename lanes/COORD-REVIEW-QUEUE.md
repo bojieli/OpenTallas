@@ -182988,3 +182988,4 @@ same conclusion, now on a matched pair).
   question it was launched for (did the M8 cap hold t1 back, M8 vs M9 on the same placement). It cannot show
   that t1 is close to routable. Like t9 and t15, t1 needs a placement/plan fix.
 - 2026-12-16 09:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 48 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-16 09:36 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 49 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
