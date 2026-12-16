@@ -170471,3 +170471,4 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
   v2ne arm (a) and v5n: running on epyc7 (gen_lint).
 - 2026-12-16 01:00 PST FLEET epyc8 disk 01:00 PST: 100% used, 68 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 01:00 PST FLEET epyc14 scratch2 free 210 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-16 01:00 PST SMELL [SMELL-WATCH -> COORD; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 4_1_cts [CTS] epyc9: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 109 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
