@@ -18,6 +18,8 @@ def test_null_top_mif_run_name_maps_to_module():
     ks = rtp.rec_keys(dict(top=None, name="kq_qfd_dv_s8_crh_rp1_mif1"))
     assert ks == frozenset({"kq_qfd_dv_s8_crh_rp1_mif1", "qfd_dv_s8_crh_rp1"})
     assert "x" in rtp.rec_keys(dict(top=None, name="kq_x_mif12"))
+    # the kit run of a MIF build (k<x>_<module>_mif<N>_synth<M>) links to the module too, not only to <module>_mif<N>
+    assert "qfd_dv_s8_crh_rp1" in rtp.rec_keys(dict(top=None, name="kq_qfd_dv_s8_crh_rp1_mif1_synth0"))
 
 
 def test_mif_key_is_exact_module_only():
