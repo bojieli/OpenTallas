@@ -183016,3 +183016,4 @@ same conclusion, now on a matched pair).
 - 09:45 DIE-QC epyc14 scratch2 free 120 GB, falling -1 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 09:45 PST trend: epyc10 scratch2 56688 MB (floor 50 GB), epyc14 scratch2 121930 MB (floor 150 GB).
 - 2026-12-16 09:45 PST FLEET hub scratch2 free is back above 60 GB (259 GB).
+- 2026-12-16 09:46 PST SMELL [SMELL-WATCH -> S81-DSDV-RESEAT-R5; cc COORD] 1 kit-class(es): mus_t2 5_1_grt [GRT] epyc10: overflow 22421 at iteration 10 (> 1000 at iteration >= 10); render host-unfit: /srv/opentallas-scratch2 has 55 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
