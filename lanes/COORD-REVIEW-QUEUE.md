@@ -171046,3 +171046,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:29 PST trend: epyc10 scratch2 139619 MB (floor 50 GB), epyc14 scratch2 211447 MB (floor 150 GB).
 - OPS-LANE 01:29 PST trend: intel3 scratch2 61315 MB.
 - 2026-12-16 01:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=349594 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-16 01:30 PST FLEET epyc8 disk 01:30 PST: 100% used, 61 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
