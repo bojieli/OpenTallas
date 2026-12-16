@@ -171636,3 +171636,5 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
   - epyc7 pid 1658195 257 h lane COL-BFT (last post 233 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 256 h lane CODEX-H2 (last post 251 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 256 h lane QC-WAVE (last post 254 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- OPS-LANE 03:17 PST epyc13 canary 256 MB dsync: 5.285960740 s
+- 2026-12-16 03:17 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v3e 3_3_place_gp [SILENT] epyc10: log silent 1.0 h (> 1 h); render epyc10:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_b2_v3e_m9_ot6drt_p1/gen/kv3_pv_v3e/smell_review/3_3_place_gp-1216-0317PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
