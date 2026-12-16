@@ -6757,3 +6757,5 @@
 - 2026-12-16 07:00 PST FLEET epyc8 disk 07:00 PST: 97% used, 241 GB free
 - 2026-12-16 07:00 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
 - 2026-12-16 07:01 PST FLEET die-memwatch: epyc10 MemAvailable 7% (72 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1207984-1797419273;ot-heavy-exit oth-ubuntu-1296955-1797391985;ot-heavy-exit oth-ubuntu-1615800-1797400698;ot-heavy-exit oth-ubuntu-184267-1797398041;]; largest resident containers: prd-s2eco-dp_kv3_hub_Wo-842062 98.31GiB;dpkit-kv3_pv_v3e-2889409 43.09GiB;dpkit-kv3_pv_v4n-1579792 47.09GiB;dpkit-kv3_pv_v5-1235775 56.46GiB;dpkit-kv3_pv_v4n-3704366 41.93GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
+- 2026-12-16 07:10 PST FLEET epyc8 disk 07:10 PST: 97% used, 239 GB free
+- 2026-12-16 07:10 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
