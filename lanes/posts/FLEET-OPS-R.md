@@ -4806,3 +4806,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 09:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 38 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 1)
 - 2026-12-16 09:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 31 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 09:50 PST STATE tools sync recovered after 320 min (rt/current d53c90453385)
+- 2026-12-16 10:04 PST FLEET HOSTS TABLE 2026-12-16 10:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 203 / 1007 | 1013 | 148.09 / 96 | ? / ? | -
+  epyc8 | 423 / 1007 | 139 | 69.87 / 96 | ? / ? | -
+  epyc9 | 287 / 1007 | 184 | 146.87 / 96 | ? / ? | -
+  epyc10 | 157 / 1007 | 57 | 138.90 / 96 | ? / ? | -
+  epyc13 | 751 / 1007 | 135 | 23.84 / 96 | ? / ? | -
+  epyc14 | 929 / 1007 | 119 | 4.70 / 96 | ? / ? | -
+  intel3 | 961 / 1007 | 630 | 6.08 / 112 | ? / ? | -
+  intel2 | 908 / 1007 | 252 | 13.39 / 112 | ? / ? | -
