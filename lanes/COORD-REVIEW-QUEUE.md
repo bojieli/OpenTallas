@@ -178487,3 +178487,90 @@ a halo obstacle". That is a deliberate behaviour change, called out in the PR.
 - 2026-12-16 06:38 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - OPS-LANE 06:38 PST trend: epyc10 scratch2 89119 MB (floor 50 GB), epyc14 scratch2 123743 MB (floor 150 GB).
 - 2026-12-16 06:39 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+## ITEM 4 ANSWERED, AND IT INVALIDATES SHARES I PUBLISHED EARLIER TODAY — READ THIS BEFORE QUOTING ANY OF THEM
+COORD was right to make me establish this first. The answer is worse than "there is no knob".
+### There is no flow knob, and the cap is silent
+- The flow passes OpenROAD's `global_route -congestion_report_file` **straight through**. The only wrapper
+  that touches it (`grt_clock_first.tcl:152-153`) merely renames the clock-first phase's file; it sets no count
+  limit, and `global_route` has no max-markers argument. The `10000`s in the kit's own files are
+  `OT_FF_DRT_MAX_VIOL` and `CONG_DRT_LATE` — detail-route failfast thresholds, unrelated.
+- The cap is in **OpenROAD's own marker writer**, and it is **silent**: a capped report carries **no truncation
+  notice of any kind** (grep for limit / truncat / "max violation" / "more violation" over a 10,187,385-byte
+  capped report: **0 hits**). It simply stops mid-stream.
+So "uncapped" is not reachable by raising a flow limit. COORD's framing is correct.
+### But the fallback denominator does not exist either — and t10 proves how bad this is
+I compared each funnel unit's **GRT log final-table Total Congestion** (uncapped) against its **capped report
+per-gcell sums**. For four of five, the only `Total` row in the whole log is the **clock-only phase-1** table,
+which reads **0 / 0 / 0** — the full phase-2 run was killed by the watchdog before writing a final table:
+| unit | final-table rows | final-table Total Congestion | capped report sum | cap state |
+|---|---|---|---|---|
+| ot_s81sl_leaf__t29 | 1 | **0** (clock-only) | 56,583 | H AT CAP |
+| dsdv_slice_c1x_C__t8 | 1 | **0** (clock-only) | 47,229 | H+V AT CAP |
+| svc_hi_dsdv_svc_rs__t4_att | 1 | **0** (clock-only) | 44,784 | H+V AT CAP |
+| dsdv_slice_c1x_C__t7 | 1 | **0** (clock-only) | 60,546 | H+V AT CAP |
+| **dsdv_slice_c1x_C__t10** | **2** | **709,605** (real phase-2) | **69,715** | H+V AT CAP |
+**t10 is the one unit with a real phase-2 final table, and it shows the capped report captures 69,715 of
+709,605 — 9.8%. The cap hides 639,890, or 90.2% of the overflow.**
+**Consequence, stated plainly because I published the affected numbers myself:** a box share computed off a
+capped report is **not a lower bound on the true share** — both numerator and denominator are truncated, so it
+can err in either direction. On t10 the box I reported as "H 65.0% / V 55.5%" sums to 42,641 absolute, which
+against the **true** total of 709,605 is **6.0%**, not ~61%. **A share off a capped report overstated by
+roughly tenfold on the one unit where the truth is knowable.**
+- **WITHDRAWN as shares:** the percentages I gave for t10, and in strictness for every H+V-capped unit (t1, t5,
+  t7, t8, kv512_C__t1, t4_att, t6) and the capped direction of t3 and t29. What survives is the **absolute box
+  sums**, which remain genuine lower bounds, and the **geometry** (which macros bound each box), which does not
+  depend on the total at all.
+- **UNAFFECTED and still exact:** `dsdv_slice_c1x_C__t9` (2,930 H / 645 V markers, final table 6410 =
+  per-gcell sum 5223+1187 exactly) and `dsdv_slice_iq_C__t1` (4,109 H / 1,532 V, `report_capped: false`).
+  **These two remain the only units in the bucket with trustworthy shares**, which raises t9's value further.
+### Fourth instance of the misreporting class, and it is the mechanism behind the false zero
+For a watchdog-killed unit **the only `Total` row in the log is the clock-only 0 / 0 / 0**. CONGCLASS-FALSEZERO
+reproduced in code that `cong_features()` takes `total` from "the LAST 'Total' row of the GRT log" — I have now
+confirmed the artifact side of that on **four units independently** (t29, t8, t4_att, t7, plus t1 earlier): the
+last row genuinely is the clock-only zero. That is why `cong.total` is 0 beside an `evidence` field carrying
+tens of thousands. It also means a reader scoring these runs off the final table alone sees
+**"Total Congestion 0"** on a unit with 47,000+ overflow.
+### Proposed form, since the windowed one is not available either
+The report is written for the whole die, so there is no window argument to narrow. Honest options, in order:
+1. **A marker-cap knob in the patched OpenROAD.** The project already maintains OpenROAD patches
+   (`ORPATCH_FLAG_KNOBS`, `OT_DRT_TOP_WRONGWAY` = patch 80, etc.), so this is precedented and is the **only**
+   route to exact whole-die shares on a unit that does not converge. Small, self-contained, and it fixes the
+   measurement for the whole dead class rather than one unit.
+2. **Until then, quote absolute box sums and geometry, never shares** — and label every total "reported
+   (truncated) total", never "die overflow". The five funnel units' *geometry* findings stand on their own:
+   each box is bounded by named macros from the kit's own `macro_place.tcl`, and that is what a
+   channel-widening decision actually needs.
+3. **Do not spend a run on re-measuring the five.** A re-run reproduces the same cap. The measurement that
+   would change the answer is (1).
+I therefore **recommend cancelling the uncapped re-measurement of the five funnel units as specified**, and
+replacing it with the patch in (1). No re-measurement launched.
+## FLEET NOTE — A UNIT'S EXIT STATUS IS NOT THE BUILD'S VERDICT (three instances, all found 12-16)
+Written at COORD's request. All three are ways the **unit / wrapper layer misreports host-side reality**, and
+each one, read naively, turns a failure or an active job into a clean result.
+1. **`Result=success` / `ExecMainStatus=0` on a run that emitted `KW_FAIL grt rc 21`.** The wrapper's status
+   tracks the wrapper, not the flow inside it. **Anyone scoring arms from unit exit status counts a failure as
+   a pass.** (Measured by another lane today.)
+2. **A hub unit being gone does not mean the work stopped.** Absence of the unit is not absence of the job.
+3. **`0 scopes stopped` does not mean nothing is running.** The count reports what the stop acted on, not what
+   exists.
+**The only verdicts are the flow's own `KW_` lines and the artifacts.** Corollaries from my own shift, which are
+the same shape one layer down:
+- A **unit exit code is not a verdict** even when it is 0: `run_kit.sh` exits 0 on the clock-only phase while
+  the real route was killed (see item 4 above — `Total Congestion 0` from the clock-only table on units
+  carrying 47,000+ overflow).
+- A **`FAIL_*` marker is not a verdict of the current run**: `rsync -a` carried a 12-15 `FAIL_route` (`make exit
+  21`) into my t1 M9 copy. `run_kit.sh` quarantines stale *reports* but not stale `FAIL_*` markers.
+- An **absent record is not a clean record**: `odb_short_scan` writes an all-zero `die_pads` block when
+  `OT_DIE_PADS` is unset (issue #115) — the only one of the set that can manufacture a PASS on a
+  count-integrity check.
+- And the one I committed myself three times today: **never pipe a listing you are about to draw a negative
+  conclusion from.** `find … | head -5` hid `tools/autopilot/kit_resume.py` behind five worktree copies;
+  `list(stats.keys())[:14]` hid the `die_pads` key as the 15th; `docker ps | grep … | head -1` hid the main t1
+  container behind its render child. Each was caught only by re-running without the pipe — the same class I
+  have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
+  command's status, so a `FAIL` line can sit under a green exit).
+## TRAP: importing `keep_renew` WALKS THE REAL SCRATCH ROOT (12-16)
+`tools/fleet/keep_renew.py` is a **script, not a module** — all its work happens at import. A lane that does `import keep_renew` to call one helper will, on import, **scan the real `/srv` scratch root and print to stdout**, on whatever host it is running on. It is read-only with APPLY false by default, so the instance found today did no harm, but the shape is dangerous on a fleet where several lanes run suites concurrently on build hosts: an import in a test is enough to start a full tree walk against live scratch.
+- Invoke it through `subprocess`, as `test_keep_renew.py` does, or
+- set `KEEP_RENEW_ROOT` to a fixture **before** importing it.
+Related, for anyone writing tests against the marker helpers: the guard loads `ot_marker` **by path**, so a second module instance exists with its own equal copies of the constants. `==` works; `is` does not; and monkeypatching one instance does **not** affect the other. Harmless for constants and pure functions, worth knowing before someone spends an hour debugging a patch that appears to do nothing.
