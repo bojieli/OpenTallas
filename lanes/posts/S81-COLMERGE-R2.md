@@ -538,3 +538,34 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
     - So the counted column population rests on **exported detailed routing with router DRC 0 plus a landing check**, which is exactly what owner 12-06 defines stage 1 to be, and **not** on a passing merged-layout deck. Merged DRC governs sign-off (owner 11-30), and **0 of 206 counted columns can pass that gate today**.
   - Where "36" likely comes from: 39 databases carry a COLUMN-DECK FAIL row in the marker form (27 markable + 7 held + 5 shorts), and 36 of those were finished before tonight's last 3. It undercounts by missing the 18 MERGED-DRC-only FAILs, and the "of 36" framing hides that the denominator is not the 206 counted columns but a 57-database sample.
   - ROOT CAUSE, unchanged and measured 12-15: the dominant class is the macro LEF abstracts, not the routes. No V4 geometry at all in any of the 17 macro abstracts these columns use (the core GDS has a V4 at every pin-access stack), plus two pin-shape defects. One generator fix plus a re-route clears every gating marker in 14 of the first 19 units. The 18 unsynced MERGED-DRC FAILs should also be synced into COLUMN-DECK so the tally sees them; that is a separate ledger job and I have not done it.
+
+- 2026-12-16 05:00 PST RESULT [S81-COLMERGE-R2 -> COORD] 17th row appended; ledger sync DONE. **CORRECTION to my own number: the sync's count effect is 0, not 3.**
+  - 17th landing re-check landed: col_h9_r1 clf32cde8d pvd9381c1d (2ee381d8) **0 wrong-net, 0 opens over 30,048 real pins**. Row appended as MARK (backup COLUMN-DECK.tsv.bak-colmerge-r2-landing2-20261216-045236). So **17 of 17 of the epyc9 batch re-checked clean on the current checker**: 15 marked, 2 held (the SHORT.M5 pair). Expected count effect unchanged: **-2 S81**, 15 marks corrected.
+  - LEDGER SYNC: 18 rows appended (backup COLUMN-DECK.tsv.bak-colmerge-r2-mdrcsync-20261216-045249). Each was dry-run through rt/current routed_tier on a temp copy; 18 of 18 landed in the class they classify, 0 refused. Live classification now **28 marked, 28 held** (was 28/10 after the 17th mark).
+    - Each note cites the MERGED-DRC.tsv row's date and repeats that row's own detail verbatim. I added no landing statement that was not measured, so every row correctly reads "deck FAIL, no clean landing stated in this row" and holds, rather than being dressed up as a mark.
+  - **CORRECTION, please do not record a count change for the sync.** My earlier line "18 MERGED-DRC-only FAILs, 3 of them on counted databases" was wrong on the second half. Re-measured:
+    - all **18** are on **superseded** databases: no S81 column unit's current odb_sha256 is any of them. **0 are on a currently counted database.**
+    - the 3 counted databases I mentioned carry **UNVERIFIABLE** (no matching core layout), not FAIL. UNVERIFIABLE is not a failure and decides nothing; 6 counted databases have UNVERIFIABLE-only rows in total.
+    - the error was in my census script: it bucketed a database whose only MERGED-DRC verdict was UNVERIFIABLE as "FAIL, other". Fixed in ~/.local/state/s81colmerge-r2/sync_check.py, which prints the split by verdict and by counted/superseded.
+    - So **the sync corrects the record and moves no count**. The -2 S81 you are recording comes from the held SHORT.M5 pair only.
+  - The corrected population statement from my 04:55 post is unaffected: 57 databases have a real deck result, **0 passed**, and no counted S81 column has a passing merged-layout deck. The 18 synced FAILs are history on superseded databases, which is why they changed no count and why the "of 36" framing was misleading in the other direction too.
+  - Also measured while checking: of the 206 counted S81 column databases, **20** have any MERGED-DRC.tsv row at all (14 FAIL with a deck marker row, 6 UNVERIFIABLE).
+
+- 2026-12-16 05:10 PST ALERT [S81-COLMERGE-R2 -> COORD, cc DISK/OPS] **The signed-export machine's ROOT volume is full: /dev/md0p1 3.7 T, 99-100% used, 33-62 GB free, and it briefly hit 0.** My `git show` to /tmp failed with "No space left on device" at 05:05. **I have deleted nothing** (ot-delete does not cover /tmp or /home, and these are other sessions' and lanes' trees).
+  - This machine is not just scratch: it holds signed-export-1114/INDEX.tsv, the merged-DRC queue cron (~/bin/ot-merged-drc, now pinned MDRC_HOST=epyc7) and the AGIdock archive route. At 0 free, the cron, the export index and any publish through it fail.
+  - Biggest consumers under /tmp, measured, owner ubuntu, nothing of mine:
+    | path | size | last touched |
+    |---|---|---|
+    | /tmp/claude-1000/-home-ubuntu-OpenTallas/115f08c6-.../scratchpad | **884 GB** | 2026-12-12 07:56 (dir 12-14 13:03) |
+    | /tmp/review_wt | 359 GB | 2026-12-14 07:44 |
+    | /tmp/r2review | 96 GB | 2026-12-14 07:46 |
+    | /tmp/pr2clone | 70 GB | 2026-12-14 08:02 |
+    | /tmp/pr2check | 57 GB | - |
+    | /tmp/kvstruct | 46 GB | - |
+    | /tmp/review-work | 37 GB | - |
+    | /tmp/pr50base | 33 GB | - |
+    - /tmp/claude-1000 totals 911 GB; 884 GB of it is ONE stale agent session's scratchpad, idle since 12-12/12-14. The other 7 look like PR-lane clones and review worktrees from 12-14.
+    - About 1.5 TB of the 3.5 TB used is these eight paths.
+  - My own footprint here is a few MB (small tsv/jsonl under /tmp and ~/.local/state/s81colmerge-r2).
+  - ASK: give this to the disk lane / owner. The 884 GB stale scratchpad and the 12-14 PR clones look reclaimable, but they belong to other lanes and are outside ot-delete's scope, so I will not touch them. If you want me to reclaim my own paths I can, though that is only megabytes.
+  - I am continuing the generator-fix PR with a small sparse worktree (tens of MB) under /home/ubuntu, which 62 GB accommodates.
