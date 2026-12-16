@@ -176125,3 +176125,53 @@ An argument for promoting #90 the moment the path is unblocked, not an action to
 ## LIVENESS INSTRUMENTS FIND WRITERS, NOT READERS — and evidence value is neither (12-16)
 The sharpest lesson of the day, because it is the one that would have cost real work. `CODEX-VISUAL-1212` (186 GB) looked like a textbook reclaim candidate: a dated directory, four days old, named for a finished visual pass, **mounted by no running container**. Every liveness instrument I have — recent mtime, open descriptors, processes with cwd inside, container mounts — would have cleared it. It is load-bearing: the DIE-CLKSITE lane measured the current KV die clock evidence out of `CODEX-VISUAL-1212/r8/kvdie/proto` within the hour (9,806 clock cells, 0 illegal, the tree.json recount, the tap-leg reach numbers) and wrote a blocker row from it today.
 So: a quiet directory can be the only copy of something a ledger row cites. **A clean liveness result is necessary and not sufficient; confirm the owner.** And the corollary that caught two candidates the other way: names are not evidence in either direction — `AUTO-CLOSE`, which reads like closed work, turned out to be the single most active directory on the host at 26 open descriptors and 16 processes with cwd inside.
+### FULL-CLASS PLAN-GATE-PRE, run properly -- the result, whatever it says
+Promised above; here it is. Compose dir symlinking all 334 plan-of-record siblings so `pins/` and `cores/` resolve,
+`OT_PRE_INPUT_STOP=0` so no class is skipped, `--no-base-cache` so the BASE is measured the same way. 270 s,
+115 distinct classes exercised. [EXTRACTED]
+```
+PLAN-GATE-PRE FAIL tree=. plan=.../plan_row_KV-AREA-C5.pinfix_iocorv1.json
+               findings=1 classes=GENDRY advisories=877
+               base=physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json inherited=97 gone=0
+FAIL GENDRY-SKIPPED 1 changed type(s) were NOT generated, so nothing is proven for them: kv3_io_cor_v1
+     (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT)
+```
+**One finding, and it is not a defect in the plan: it is the proof class saying it could not run.** Every other
+class passes, 97 findings inherited from the base, 0 gone, 877 advisories. `kv3_io_cor_v1` is a kit-RTL type, so
+GENDRY needs `--elab-dir` pointing at a finished bind OUT of the changed type to re-generate it and compare; there
+is no such bind for this candidate.
+I am NOT launching that bind on my own: a strict bind is ~40-60 min and ~320 GB (KV-PV-REBUILD finding 5), it is a
+non-routing launch, and the owner's 12-13 standing instruction is stage-1 routing of open units first with no new
+big non-routing launches. So the plan candidate stands at: **every class PASS except GENDRY, which is unrun for
+want of a bind OUT**, and that is exactly what a consumer of this candidate needs to know. Whoever takes it to a
+build runs the bind anyway, and GENDRY clears itself there.
+The earlier `findings=41` run quoted in the caveat above is superseded: it was the run without the compose dir and
+without `--no-base-cache`. 41 -> 1 is the difference between a run artifact and a measurement, and I am leaving
+both on record rather than only the good one.
+---
+## CORRECTION 2026-12-16 ~14:45 PST -- I OVERSTATED (2). No live step refuses on the 7 today.
+My 14:00 post said `rows_kv_pvbands` "run on P9 measures kv3_pv_v3's band at 443.713 against a 402.84 limit and
+will either move a band that is genuinely in reach or find no legal shape". **That is wrong.** I read the tool's
+docstring and its `far_hop` definition and did not check which rect it hands it. Measured against the source and
+both plans, with `rows_kv_pvbands.far_hop` reproduced verbatim: [EXTRACTED]
+| band | from the recorded pin, ALL rects | what `move_type` actually reads | acts? | why not |
+|---|---|---|---|---|
+| P9 `kv3_pv_v3/i_vport_W_N_vo_d2` | **443.713** (over) | `far_hop(b["rect_um"], pin)` = **402.673** (under, by 0.167) | **NO** | l.204 measures only `b["rect_um"]`, never `rects_um`: every multi-rect band is under-measured, and this one's first rect is its nearest |
+| `kv3_pv_v2` / `v2n` `i_pvw__u_TNQN_N_rN_b_d2` | 1,362.232 (over) | 1,362.232 (over) | **NO** | the band is its own `cl_i_pvw__u_TNQN_N_rN_b_d2` ring child, and l.182/194 skip every band in the type's `cl_*` set |
+| `kv3_io_cor_v1` `ft0_i` / `ft1_i` / `ft2_i` | 953.792 / 956.896 / 952.768 (over) | the same (single-rect, no ring child) | **not by default** | the default type set is `startswith("kv3_pv")`; `kv3_io_cor_v1` is outside it -- but `--types kv3_io_cor_v1` makes it act TODAY |
+**So the accurate statement is: no live step refuses on any of the five KV flip bands as the tools stand, and in
+every case the reason is a coverage gap in the one tool that reads the field, not the band being sound.** Two of
+those gaps are already on other lanes' lists (KV-PV-REBUILD reported the `cl_*` skip; the `rect_um`-only measure is
+new here and I am handing it to them rather than touching their tool). The moment either gap is closed, these bands
+become refusals.
+That makes the class **latent, not live** -- and it makes COORD's call to do `kv3_io_cor_v1` first better founded
+than my own argument for it was: of the three gaps sparing these bands, io_cor_v1's is a CLI flag rather than a code
+fix, so it is the only one of the five a lane could trip over today by typing `--types`. The `plan_gate_pre`
+INOUTLINE exposure on the 12-12 slot shrink is unaffected by this correction and stands.
+**What does NOT change:** the 1,079 / 509 / 520 counts, the seven flip bands and their measurements, the
+pin-is-a-copy-of-the-window soundness argument, the repair, the receipts, and the gate. Only the claim about which
+step fires today, and it is weaker than I wrote it.
+**NEW TOOL DEFECT, for KV-PV-REBUILD / whoever owns `rows_kv_pvbands`:** `move_type` l.204 and l.220/232 measure
+`b["rect_um"]` while the contract's own `max_pin_to_band_hop_um` is the max over `rects_um`. A multi-rect band is
+therefore judged, moved and re-stamped on one rect. On P9's `kv3_pv_v3` band that is a 41.0 um under-read
+(402.673 against 443.713), i.e. the difference between in reach and over. I am not touching the tool; it is theirs.
