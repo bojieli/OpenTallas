@@ -327,7 +327,8 @@ if {[info exists ::env($ot_var)]} {
         if {$x0 < $kc && $ka < $x1 && $y0 < $kd && $kb < $y1} { set why pin:$pn; break }
       }
     }
-    if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock"} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
+    # a die clock spot on a pin is NOT carried as a die_clock row (the spot count then mismatches) and fails the stage below
+    if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock" && ![string match pin:* $why]} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
     # An abutting fixed tap spanning the relay row supplies its placement halo.
     # Keep the exact relay rectangle and its routing obstructions.
     set left [expr {$x0 - $ot_halo}]
@@ -390,6 +391,15 @@ foreach r $skipped {
   puts $f [format "%s\t%.3f\t%.3f\t%.3f\t%.3f\t%s" $kind [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}] $why]
 }
 close $f
+# PR #20 review: the die drops a via column through every listed die clock spot; one on an interior signal pin would short the
+# pin's metal, and no kit readback sees block pin shapes.  Fail the stage LOUDLY (both tsv files are written first) so the die
+# planner re-sites the spot or the plan moves the pin.
+set ot_spin {}
+foreach r $skipped { lassign $r kind x0 y0 x1 y1 why; if {$kind eq "die_clock" && [string match pin:* $why]} { lappend ot_spin [format "%s %.3f %.3f %.3f %.3f" $why [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}]] } }
+if {[llength $ot_spin]} {
+  puts "OT_DIE_BAYS_SPOT_ON_PIN FAIL [llength $ot_spin] die clock spot(s) on an interior signal pin: [join $ot_spin {; }]"
+  error "OT_DIE_BAYS: [llength $ot_spin] die clock spot(s) on an interior signal pin (die_bays_skipped.tsv reason pin:*): re-site the spot in the die plan or move the pin"
+}
 puts "OT_DIE_BAYS_TAP_HALO clipped=$ot_tap_halos"
 puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"
 # DIE-BAYS-HALO record (kit side): how many bays stand within OT_REF (4.0 um, the COORD margin) of a fixed macro, listed in die_bays_halo.tsv with the gap

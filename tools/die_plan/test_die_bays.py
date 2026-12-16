@@ -501,7 +501,7 @@ proc M5 {m} { return M5 }
 """
 
 
-def _run_pins(d, pin, clear=None, spots=None, relays=None):
+def _run_pins(d, pin, clear=None, spots=None, relays=None, fail=False):
     d.mkdir()
     (d / "config.mk").write_text("export DESIGN_NAME = x\n")
     assert B.patch(d)
@@ -523,6 +523,9 @@ def _run_pins(d, pin, clear=None, spots=None, relays=None):
             f.write_text("".join("%g %g %g %g\n" % r for r in rects))
             env[var] = str(f)
     r = subprocess.run([shutil.which("tclsh"), str(d / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    if fail:
+        assert r.returncode != 0, r.stdout
+        return r
     assert r.returncode == 0, r.stderr
     return B.read_tsv(d / "die_bays.tsv"), r.stdout
 
@@ -557,18 +560,22 @@ def test_a_pg_strap_pin_does_not_move_a_bay(tmp_path):
     assert on_strap and set(bays) >= set(on_strap)              # bays next to the strap stay where they were
 
 
-def test_listed_die_rects_on_an_interior_pin_are_skipped_and_listed(tmp_path):
-    """PR #20 review: DIE_BAYS_SPOTS (via column, every layer) on a signal pin is skipped as pin:<name>; a relay (M1/M2) over an M7 pin is not"""
+def test_a_die_clock_spot_on_an_interior_pin_fails_loudly_and_a_relay_over_an_m7_pin_does_not(tmp_path):
+    """PR #20 review r2: a DIE_BAYS_SPOTS spot (the die's via column, every layer) on a signal pin must not pass the kit: the stage
+    fails, the spot is listed as pin:<name> and is NOT carried as a die_clock row (so a spot-count check would mismatch too)"""
     if not shutil.which("tclsh"):
         pytest.skip("no tclsh")
     pin = (100000, 100000)
     spot = (99.0, 99.9, 102.24, 100.71)                         # um, over the pin
     relay = (99.0, 100.2, 102.24, 100.47)
-    _, out = _run_pins(tmp_path / "s", pin, spots=[spot], relays=[relay])
+    r = _run_pins(tmp_path / "s", pin, spots=[spot], relays=[relay], fail=True)
+    assert "OT_DIE_BAYS_SPOT_ON_PIN FAIL 1" in r.stdout and "die clock spot(s) on an interior signal pin" in r.stderr
     sk = (tmp_path / "s" / "die_bays_skipped.tsv").read_text().split("\n")
     assert any(l.startswith("die_clock\t") and l.endswith("pin:clk_in") for l in sk), sk
-    assert not any(l.startswith("relay\t") for l in sk), sk
+    assert not any(l.startswith("relay\t") for l in sk), sk     # a relay blocks M1/M2 only: over an M7 pin it stays
+    rows = (tmp_path / "s" / "die_bays.tsv").read_text().split("\n")
+    assert not any(l.endswith("\tdie_clock") for l in rows), rows
+    _, out = _run_pins(tmp_path / "r", pin, relays=[relay])     # the relay alone passes
     assert "relay_rects=1 relay_rects_skipped=0" in out
-    _, out0 = _run_pins(tmp_path / "s0", pin, clear="0", spots=[spot])  # old flow: the spot is reserved on the pin
-    sk0 = (tmp_path / "s0" / "die_bays_skipped.tsv").read_text()
-    assert "pin:" not in sk0
+    _, out0 = _run_pins(tmp_path / "s0", pin, clear="0", spots=[spot])  # old flow: the spot is reserved on the pin, no check
+    assert "pin:" not in (tmp_path / "s0" / "die_bays_skipped.tsv").read_text()
