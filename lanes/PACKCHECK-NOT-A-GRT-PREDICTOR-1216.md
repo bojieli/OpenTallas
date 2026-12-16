@@ -122,3 +122,26 @@ Two further details worth keeping, because they are how it nearly got filed:
 What stayed open, deliberately: the single-bus cases (`i_attnh_i0_p` 1078 vs 1007, `i_astk_W__` 1025 vs 129) have **not**
 been re-run against their own types' `DESIGN_NAME` modules. If any survives that comparison it is a real finding and the
 issue narrows rather than closes. Dissolving the aggregate is not licence to close the parts not measured.
+
+---
+
+# Addendum 3: which failure mode gets checked (credit: the pinscan author, KV-PV-REBUILD)
+
+The sharpest statement of everything above, and it is not mine. The same tool, in the same hour, failed in both
+directions and only one of the two was ever noticed:
+
+> A tool whose failure mode is **SILENCE** gets checked. A tool whose failure mode is a **PLAUSIBLE NUMBER** does not.
+
+`pinscan` refused loudly on three missing bound files -- `MISSING INPUT io.tcl=True bound_sv=False`, rc 0 -- and those
+three were noticed immediately, by everyone, including the lanes quoting its output. The same tool silently narrowed its
+own denominator, counting 16,951 of 17,211 `place_pin` lines because its regex required braces, and printed the smaller
+number as though it were the pin table. Nobody noticed for hours, and it survived into the author's own corrected
+rewrite, because 16,951 is a perfectly plausible number.
+
+This is why the file-choice error was findable at all. A tool that guessed on an absent input would have reported the
+S81 column as catastrophically unbacked -- 1,584 pins against zero parsed ports -- and that would have been filed as a
+fleet-wide defect before anyone opened `config.mk`. The refusal is what kept the premise checkable.
+
+Practical form, for anyone writing a check: make the failure mode loud, and **report the denominator next to the
+verdict**. Every instrument in this note failed by producing a plausible number -- `hot_bins` 1863, an AUTO-GEOM FAIL
+line, a 4.6 % fill, `EXCESS 5 (2548 pins)` -- and none of them failed by going quiet.
