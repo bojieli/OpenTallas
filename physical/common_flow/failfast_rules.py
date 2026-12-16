@@ -936,8 +936,9 @@ def cong_classify(f):
     return done("OPEN-HOTSPOT")
 
 
-def cong_features(work, decision=None):
-    """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out)"""
+def cong_features(work, decision=None, macros_path=None):
+    """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out).  decision["log"] may be an
+    absolute path (reclass_next_iteration.py hands over the log it found); macros_path replaces WORK/review/macros.tsv."""
     f = {}
     if decision:
         f["total"] = decision.get("overflow")
@@ -952,9 +953,9 @@ def cong_features(work, decision=None):
     if m:
         f["drt_end_iter"] = int(m[-1])
     lg, rp = _dirs(work)
-    if lg:
-        stop_log = decision.get("log") if decision else None
-        logs = ([os.path.join(lg, stop_log)] if stop_log else
+    stop_log = decision.get("log") if decision else None
+    if lg or (stop_log and os.path.isabs(stop_log)):
+        logs = ([os.path.join(lg or "", stop_log)] if stop_log else
                 sorted(glob.glob(os.path.join(lg, "5_1_grt*.log")), key=os.path.getmtime))
         # An iteration stop has no completed layer assignment for the stopped pass.
         # Its log can already contain a final table from a clock-only routing pass.
@@ -970,7 +971,7 @@ def cong_features(work, decision=None):
                     layers = {}
                 elif m:
                     layers[m[1]] = int(m[4])
-        for p in sorted(glob.glob(os.path.join(lg, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
+        for p in sorted(glob.glob(os.path.join(lg or "/nonexistent", "5_2_route*.log")), key=os.path.getmtime)[-1:]:
             done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
             if done_:
                 f["drt0"], f["drt_last"], f["drt_iters"] = done_[0], done_[-1], len(done_)
@@ -989,7 +990,7 @@ def cong_features(work, decision=None):
         except (OSError, ValueError):
             pass
     macros = []
-    for i, ln in enumerate(_read_lines(os.path.join(work, "review", "macros.tsv"))):
+    for i, ln in enumerate(_read_lines(macros_path or os.path.join(work, "review", "macros.tsv"))):
         t = ln.rstrip("\n").split("\t")
         if i and len(t) >= 6:
             try:
