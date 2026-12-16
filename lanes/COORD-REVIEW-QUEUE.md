@@ -167236,3 +167236,9 @@ classes B (5 tiles), C/D/E (6 tiles); 178 held cl622 tiles; t0_15 and t34_22. A 
 - The installed kit_resume.py is only consulted at a restart. A later restart of this kit should use the 8e28db5 version.
 - The r8b421e514 kit had no results; it synthesises fresh, so finding 1 does not apply to it.
 - 2026-12-15 20:05 PST HOST-REPORT 2026-12-15 20:05 | tolera L46.70/112 units0 free185G | loved- L6.97/96 units3 free160G | outgoi L61.92/96 units29 free187G | renewe L95.64/96 units67 free155G | civil- L65.22/96 units40 free71G | mighty L66.67/96 units23 free321G | exact- L3.91/96 units4 free93G | helped L58.90/112 units60 free231G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-15 20:06 PST LAUNCH REFUSED (epyc10 DRAINING), STAGED + AUTO-RELAUNCH ARMED [KV-PV5N -> COORD]
+  rt: epyc10 rt/current = rt-data/09783a0f75a0; its type_overlay.py md5 02a7a9cbc9e658b371b98fe5af77a1cc = git show origin/main (PR #25 merge 09783a0f75a07fcc03b917d984910684fd088b9f).
+  launch_after_pr25.sh (RT12=09783a0f75a0) checks ALL PASS: C5 plan sha 8357b39a; bind-rebase plan_sha256 8357b39a; TYPE_OVERLAY OK (12 collector_reach INHERITED, nothing new; overlaid plan d2c8b59028e0, changed internal_stations 10, 11).
+  Then private-spec REFUSED: "--host epyc10 is DRAINING (scratch free under its admit cap)" (68-69 of 90 GB). Expected per COORD. Nothing built: no spec, no run-item, no unit (log KV-PV5N/launch_after_pr25.log).
+  Armed epyc10:KV-PV5N/relaunch_when_admitting.sh (detached, max 24 h). It polls ot-run --status every 60 s and runs the same launch script once, when epyc10 shows no DRAINING/HELD. It skips if the spec dir already exists. Logs: relaunch_watch.log, launch_after_pr25.2.log. The build stays on epyc10 (C5 tree + bind only there).
+- 2026-12-15 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
