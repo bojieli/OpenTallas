@@ -33,6 +33,10 @@ REPORT_ONLY = {
     "FENCEGEOM": "fence shape lint",
     "STRAPREACH": "strap reach estimator",
     "SOFTREACH": "soft-cell reach estimator",
+    # COORD 12-16: not merely an estimator -- the measure cannot separate real from sound (i_kvs_hroot_Q_o_cN scores
+    # identically at 1547.1 um where it is REAL and where it is SOUND), so no threshold on it can be right.  49 of the 106
+    # bands in the ten counted records are false positives.  Never move this back to blocking.
+    "BANDREACH": "band reach estimator; the measure carries no real-vs-sound information, report only",
     "MONLEG": "monitor leg estimator",
     "RSTPIN": "reset pin reach, report only",
     "RSTNAMES": "reset name list, report only",
@@ -46,7 +50,7 @@ BLOCKING_ADV = ("ADV-SITE-OFF-OUTLINE", "ADV-PHASE-BIND")
 # classes whose run is skipped in the block tier (the others in REPORT_ONLY cost seconds or share a pass with a blocking class)
 SKIP_IN_BLOCK = ("ADVISORY", "TREEPRE", "ABSPATH", "TOOLSTALE", "ROWS", "R8STALE", "R8BOUND", "DEPTH", "RSTREACH", "TAPREACH",
                  "STALETABLE", "STNINV", "INOUTLINE", "STNXREF", "HALOCORNER", "FTSITE", "FENCEGEOM", "STRAPREACH",
-                 "SOFTREACH", "RSTPIN", "RSTNAMES", "LATPKG", "ABSTRACT-BLANKET-OBS")
+                 "SOFTREACH", "RSTPIN", "RSTNAMES", "LATPKG", "ABSTRACT-BLANKET-OBS", "BANDREACH")
 # LATENCY-ADVISORY (OWNER 12-06: the latency calendar is done last; a stage added anywhere changes these counts): the latency-pricing PRE
 # classes are report-only unless OT_LATENCY_STRICT=1.  Structural classes (SCHEMA, INPUT, GEOM, ROWSINK, RELAYSINK, LANDREMAP, GENDRY ...) still block.
 LATENCY_ONLY = {
