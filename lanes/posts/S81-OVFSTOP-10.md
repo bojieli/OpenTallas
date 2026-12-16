@@ -539,6 +539,25 @@ Running now on **epyc7**, unit `oth-ubuntu-2798871-1797430248`, container
   `make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=8 **MAX_ROUTING_LAYER=M9**`.
   That is evidence the override reached the flow, but it is **not** the acceptance — the acceptance is GRT's own
   log line, below.
+- **t1 M9 RESULT (18:59 UTC). The M8 cap was holding t1 back, but t1 still fails the gate.** The watchdog
+  stopped the run: `OT_GRT_STOP grt_overflow: stage rc 143 -> 21`, `OT_GRT_OVERFLOW_ABORT rule=FINAL_OVERFLOW
+  overflow=10881 … cong_class=OVER-MACRO fix=m9-grant`, ot-run exit 21. No repair and no detailed route.
+  All metrics EXTRACTED from files this run wrote (mtime after the 14:10:48 UTC start):
+  - **GRT-0096 final table after iteration 10/10: Total Congestion 10,881** (Max H 23 / Max V 14).
+  - Final `congestion.rpt`: **5,648 H / 580 V markers, under the cap**, sums H 10,069 + V 812 = **10,881**.
+    This equals the table total, so it is exact. The abort line's 10,881 is the same number.
+  - Iteration-10 report: **12,512** (H 11,534 / V 978), uncapped. Single 10-iteration round, no NDR restart.
+  - **Matched comparison with the M8 run (both iteration 10 of a single round):** M8 **>= 42,908**
+    (H >= 24,725 / V >= 18,183, both directions at the 10,000-marker cap, so a lower bound) against M9
+    **12,512 exact**. **M9 cut overflow by at least 70.8%.** That is a lower bound on the improvement, because
+    M8's number is itself a lower bound.
+  - **By direction:** V fell from >= 18,183 to 978 (at least **94.6%**), as expected since M9 is a **vertical**
+    layer. H fell from >= 24,725 to 11,534 (at least 53%) and is now the whole residual problem: final H
+    10,069 against V 812.
+  - **What it means:** routing at the owner's M9 default gives at least a ~3.4x reduction, so the M8 kit was
+    leaving real capacity unused. **It does not make t1 routable:** 10,881 is still ~11x over the 1,000 gate,
+    and the placement fails AUTO-GEOM on 13 rules (below). This is routing on a failing placement. It
+    settles the M8-vs-M9 question and nothing more.
 - **t1's PLACEMENT FAILS AUTO-GEOM (checked 17:3x UTC, before the GRT result).** No verdict existed in the
   kit, so I ran `rt/5bedadaebd82/tools/geom/auto_geom.py --no-grt` read-only on its `3_place.odb`
   (485,585,120 b; the M9 rebuild reuses this placement unchanged) against the counter outline 1442.88x1226.88.
