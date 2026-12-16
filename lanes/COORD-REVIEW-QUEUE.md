@@ -182911,3 +182911,5 @@ FAILED [AUTOPILOT 41c93b382078] 2026-12-16 09:17:40 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-16 09:20 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbf_q00__cl870de686 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=cbf_q00__cl870de686 rule=FINAL_OVERFLOW overflow=1435 hot=(43,1075)-(86,1118)um sha) job 41c93b382078
 - OPS-LANE 09:20 PST trend: epyc10 scratch2 56617 MB (floor 50 GB), epyc14 scratch2 121150 MB (floor 150 GB).
 - 2026-12-16 09:21 PST FLEET epyc8 scratch2 free 182 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 09:22 PST trend: intel3 scratch2 644335 MB.
+- 2026-12-16 09:22 PST FLEET fleet-watch ALERT epyc10: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 55 GB, load 132.61 (hw threads 96), job threads ?/?. Redirect the next launches.
