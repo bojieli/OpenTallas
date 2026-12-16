@@ -6747,3 +6747,5 @@
 - 2026-12-16 06:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> 340c7e3180ed (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
 - 2026-12-16 06:50 PST FLEET epyc8 disk 06:50 PST: 97% used, 249 GB free
 - 2026-12-16 06:50 PST FLEET epyc14 scratch2 free 121 GB (< 150): fleet floor alarm
+- 2026-12-16 06:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 06:01:52 post-checkout flag=0 prev=3e316152a12b new=3e316152a12b user=ubuntu cwd=/home/ubuntu/coord cmd:[625055 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
+  2026-12-16 06:30:34 post-checkout flag=0 prev=07d6ad78ff99 new=07d6ad78ff99 user=ubuntu cwd=/home/ubuntu/coord cmd:[1491080 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
