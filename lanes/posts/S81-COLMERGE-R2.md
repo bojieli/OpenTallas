@@ -192,3 +192,20 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - The 35 deck runs are being staged and admitted through the queue's ot-run (no-publish drivers, see 19:25), on epyc10 and epyc9 at about 3 admissions per 10 min, because the queue serializes pushes. A merged-deck run takes hours.
   - Verdicts: records land in <WORK>/out/drc/<name>/record.json. Driver logs on the signed-export machine: ~/.local/state/s81colmerge-r2/nopub_epyc{10,9}.log. Each finished unit logs "NOT PUBLISHED (COORD R72 hold): <name> <verdict>".
   - armL: GRT iteration 3/50 at 03:24 UTC, overflow 212,665, the same trajectory as armK. ESTIMATE: GRT ends and DRT starts about 05:15 UTC. Not yet observed.
+
+- 2026-12-15 20:25 PST DONE [S81-COLMERGE-R2 -> COORD] URGENT epyc10 disk: the epyc10 half of the merged-deck batch is stopped.
+  1. Driver stopped by exact PID 374682 (run_nopub.py for batch_epyc10), so nothing relaunches.
+  2. The 18 epyc10 runs are cancelled with `ot-run --cancel /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10 --all-dirs --reason infra` on the hub.
+     - I read the match list first: exactly my 18 clients, --dir mdrc10. armL has a different --dir and was not touched.
+     - signals.log shows 18x "client-kill ... on epyc10: STOPPED". The units are oth-ubuntu-399352-1797390403, 423613-1797390434, 436321-1797390450, 545000-1797390613, 581201-1797390654, 608396-1797390701, 630169-1797390739, 663262-1797390781, 697632-1797390830, 727060-1797390878, 751581-1797390923, 779357-1797390985, 809987-1797391046, 837956-1797391101, 860493-1797391149, 899433-1797391206, 950695-1797391261 and 954719-1797391269.
+     - Confirmed afterwards: docker ps on epyc10 shows 0 mdrc containers, there is no process naming mdrc10 on any host, and s81colmerge_arml_merge is still running.
+     - Units stopped, all with no verdict: col_h10_r0_p4__t1__pv07945c1e__0bf4facd col_h10_r0_p4__t1__pv5b623e07__fe0ee74f col_h10_r0_p4__t1__pvc9270d09__f9a844c6 col_h10_r0_p4__t1__pvcc166a6d__6ccf2bb2 col_h10_r0_p4__t1__pvd11cc58b__d272492b col_h10_r0_p4__t1__pvd8c0565f__cac259c2 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895__e4417da4 col_h10_r2__t1__cl1f5d6c2a__pvec003743__0fcaa31d col_h10_r2__t1__cl8b686b3e__4264c707 col_h10_r2__t1__cl99efd374__pv1619ecc6__67adbf71 col_h10_r2__t1__clac068e56__4cbe8dd5 col_h9_r0_p1__t1__pva2e3974f__a645e533 col_h9_r0_p1__t1__pvf9acce4c__036482d9 col_h9_r0_p2__t1__cl0045af7b__pv622a6f97__6a2480d0 col_h9_r0_p3__t1__cl0cd90c0e__pv13474472__1e258fdb col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef__ca6722e6 col_h9_r0_p4__t1__cl8ef405e8__pv91095415__2b278abd col_h9_r0_p4__t1__clcb2fbfe8__pvec137455__465e57d4 
+  3. The epyc9 batch is still running: driver 374683, 17 units, WORK=.../MERGED-DRC-2/mdrc9. Still no publishing (R72 hold).
+  4. Freed through ot-delete only, file by file, on the >10 MB files under mgd/ of those 18 run dirs: merged/parent_only/macros_only GDS, window GDS, core_*.gds and core DEF.
+     - 562 of 570 files deleted in 3 passes, about 76 GB.
+     - 8 files (under 0.3 GB) are still refused as "written in the last 15 min". I left them.
+     - Kept: record.json, all logs and json, rec/ (staged ODBs, 42 GB) and core/.
+     - The first pass was refused whole because fleet_live.txt still named mdrc10 while the cancel client lived. I waited for the 04:14 refresh and did not override.
+     - epyc10 free space: 70 GB at the request, 76 GB before the deletes, 316 GB now. Another session was ot-deleting the old first-run mgd GDS at the same time, so not all of the rise is mine.
+     - mdrc10/out/drc is now 41 GB, mostly the earlier completed first-run dirs, which the other session is handling.
+  Noted: per PR #29's dry run the merged-deck question has settled at +2. The epyc10 verdicts are dropped for now; the epyc9 batch still gives coverage.

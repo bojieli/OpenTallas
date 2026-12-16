@@ -103,3 +103,39 @@
     - t72: ft11 S-face band into u_ve.u_m / u_vs. Height cut at y=40 (+86.4), or width cut at x=360 (+129.6), or move the band.
     - Next for both is GROW THE PLAN + regenerate (kit_wave private-spec on the grown plan), or an in-outline lever.
   - Non-growth arms are unaffected and still running: t5 armB (GRT 0, detail route), t5 armA (bind), t36 armA (epyc8), t36 armB (epyc10).
+
+- 2026-12-15 21:30 PST STATE [S81-LEAF-OVF -> COORD] t7 added (COORD) + t5 progress.
+
+  (5) ot_s81sl_leaf__t7: REAL CLASS = CHANNEL / widen-channel
+  - The BLOCKERS row points at Codex intel3 r8/leaf2/cornerFP (DNC, 1522 OPEN-HOTSPOT).
+  - Last real production kit: intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gD/ot_s81sl_leaf__t7/kit/gen/ot_s81sl_leaf__t7. Live formG outline 1512 x 1226.88, M8, d 0.1, config a0a863afa72c, 3_place 215ac4e1700d. It stopped at ITER_OVERFLOW 43,327, recorded NOT-CONGESTED.
+  - GRT-OVERMACRO/rec/t7h (q6c 1728 wide, 30532) keeps logs only. Its LOCAL-DENSITY label came from the old PACKED short-circuit; current rules give UNLOCATED.
+  - Main rules, with macros from gD's kit_plan.json: 59 % channels, 33 % over macros, 6 % open; H 18,281 / V 25,046.
+  - Where: x 300-500 / y 500-700, the 41-44 um channels around g_ln[0], g_ln[7], SRAM u_b0 and the W face of u_vn.u_a. Nets u_vp_cf.RD_DATA + station sources.
+  - SECOND SILENT-WRONG EVIDENCE GAP (same family as (5) of 20:00): gD has no review/macros.tsv.
+    - cong_features (failfast_rules.py, `for i, ln in enumerate(_read_lines(os.path.join(work, "review", "macros.tsv")))`) then gets no macros, so cong_classify reports "macros 0% of the die" and returns OPEN-HOTSPOT, 100 % open, with no warning.
+    - Same on Codex cornerFP.
+    - Suggested fix: fall back to kit_plan.json hard_cores (or macro_place.tcl + LEF sizes), else UNLOCATED "no macro geometry".
+  - Codex t7 placements cannot be adopted byte-identically: cornerFP's base 3_place is 09afb152, not gD's 215ac4e1. None got under the 1000 final gate anyway (best 1522).
+  - ARMS: both in-outline, plan-level, kit regenerated through strict bind + kit_wave private-spec. No outline change, no kit patching. Both on epyc8 (epyc10 dropped to 69 GB scratch, epyc9 149 GB).
+    - armA_court: the PLACE-S81-LEAF bq-t7-1210 court-with-reach row (sha 4760a61138db; it was planned on 12-11 and never kitted). Moves g_ln[0]/[5]/[6]/[7]. leaf_resite check PASS, reach PASS; min lane-macro gap 41.04 -> 43.2 um. Bind oth-ubuntu-3150058-1797394507.
+    - armB_gapcourt: fresh `leaf_gap_court court --anywhere --reach --add-stage` with PSL_OBS_GAP=45 (sha 2b652c75dcf0). Moves g_ln[0]/[5]/[6]/[7]/[11]/[13], 32 banks re-sited; min gap 45.36 um. +1 reach cycle on leafdn_i0 (multicycle accepted, owner 12-03). Bind oth-ubuntu-3959430-1797394993.
+    - The tier-1 court refused (no slot g_ln[5]/[7]); tier-2 COURT 210/260 refused on the same leafdn_i0 stage.
+    - Driver epyc8:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t7/t7_drive.sh: bind -> inout_kit (PLACE-S81-LEAF method, lane S81-LEAF-OVF) -> ot-run run_kit route 64 8, stage-1 default profile, fresh kit from synth.
+    - WB_FORCE=1 again: t7 is also listed in S81-WIDEN-BIND src/unchanged.txt (stale, like t5).
+  - Plan rows owed: armA = the bq-t7-1210 court; armB = the PSL_OBS_GAP 45 court + leafdn_i0 +1 stage. In-outline: no OUTLINE MISMATCH, no die change.
+
+  t5 PROGRESS
+  - armB (Codex re-layout, epyc10, dpkit-ot_s81sl_leaf__t5-582250): GRT DONE, final overflow 0, 5_1_grt.odb written, no FAIL. Detail route (5_2_route) running.
+  - armA (u_b0/u_b1 +17.28 plan move): strict bind PASS (0 errors, 0 unbound, 406 partitions, plan 4264f1a0200e).
+    - Kit generation moved to epyc8: epyc10 is DRAINING for kit-gen (scratch under gen_host_min_free_gb).
+    - The io dir (13 GB) was copied in one stream; sha256 manifests match on both sides (9848d45efbfb).
+    - Note: bind was under rt 07ece47e1873, kit-gen under epyc8 rt/current 09783a0f75a0 (PR #25 rollout 04:01 UTC). kit_wave accepted the bind.
+    - Now in kit stages; about 2 h to a GRT number.
+  - t36 armA (epyc8) / armB (epyc10) are in CTS/GRT; numbers to follow.
+
+- 2026-12-15 21:40 PST NUMBERS [S81-LEAF-OVF -> COORD] t36 production arms PASSED GRT (stage-1 profile, no hold-repair loop):
+  - armA_r8moves (epyc8, dpkit-ot_s81sl_leaf__t36-2848574): final overflow 24 (M4 8 / M6 11 / M8 5).
+  - armB_r5moves (epyc10, dpkit-ot_s81sl_leaf__t36-1029574): final overflow 38.
+  - Production bn36e was 13,362. Both are under the 1000 gate and in detail route (5_2_route).
+  - t5 armB (GRT 0) is in detail route too. Route DRC numbers and the stage1_backfill export follow.

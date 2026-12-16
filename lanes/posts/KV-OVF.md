@@ -38,3 +38,18 @@ PREMISE CHECK
 - hg_v1 arm B = ectl_q3 +34.56 um (gap 76.03, over the 65 um street rule). Plan event in progress: a private copy of R59's varR59 chain (epyc10 KV-OVF/hg/chainB, 18 GB; g0/pre .done moved aside so both re-run on the new plan). widen + landing_remap done (plan 98a4ebe3, 12 hg types). G0/PRE and a scoped strict bind of kv3_hg_v1__r889141819 are running under ot-run --mem 48. Kit + launch follow the same recipe.
 - Outline unchanged on both hg arms. Both are core moves inside the type, so no OUTLINE MISMATCH; the plan row is owed (T4 / dx34.56).
 - FIRM-rider check for the q3 move: still open. I check it after place, on 3_place.odb.
+
+## KV-OVF 12-16 04:25 UTC - numbers + both hg arms live (EXTRACTED)
+- pc kv3_pc_v1__cl7f648944__r8f64f1de3: BOTH ARMS CLEARED THE GRT GATE. The 12-14 stop was a false stop.
+  - A (NOT_FALLING off, clock-first kept): signal GRT final overflow 174 (< 1000). Now in detailed route, 10% with 7933 violations, container -1075690.
+  - B (clock-first off): final layer overflow 535 (< 1000). Now in detailed route, container -1075626.
+  - First to route with DRC 0 wins. The winner then needs pc_clk_check (all u_kvpc*_f ck[0] on a real pin) plus a short scan before it counts. Both arms use the corrected LEF-CLK-DEMOTE pcc/pcf views, the same as arm D r8d9, which already passes 4/4.
+- Watchdog finding for FLOW / GRT tooling: failfast_rules NOT_FALLING is applied to the CLOCK-ONLY pass of grt_clock_first.tcl. On this kit that pass has 14 single-net NDR edges (usage 300), which GRT resolves itself by disabling NDR on 13 nets: clock-phase final layer overflow 0. The watchdog should ignore or skip the clock-only phase. Every kit with OT_GRT_CLOCK_FIRST=1 can be false-stopped this way. Not patched here: I don't edit the shared repo.
+- hg kv3_hg_v1__r889141819, two physical arms racing on epyc10 (outline unchanged; owed plan rows T4 e6fa3554 / dx34.56 98a4ebe3):
+  - A: T4, q3 at x 2263.68, gap 58.75 um. Container dpkit-...-1297679, in floorplan PDN.
+  - B: q3 +34.56 at x 2280.96, gap 76.03 um. Plan event done privately: widen + landing_remap, G0 PASS 0 errors, PRE PASS 0 findings, scoped strict bind 0 errors, relocate PASS. Kit on epyc10 scratch3 KV-OVF-hg/genB3 (preflight rc 0, ectl kit fix, density 0.35, M9). Container dpkit-...-2851519, unit oth-ubuntu-2850817-1797394977.
+  - FIRM-rider check of both plans: no station, relay, ft or strap site lies under the moved q3. The only point inside the q3 box is clock.taps[3] at (2354.4, 604.8). That is q3's own core clock tap, and it was inside q3 before the move as well.
+  - Gate for both arms: GRT final < 1000, then route. Each arm's NEXT_ITERATION gets reclassed with main rules if it stops.
+- Disk: epyc10 scratch2 fell to ~131-145 GB free, below the floor; other lanes are writing too. Mine there:
+  - chainB/out (18 GB; evidence copied to chainB/evidence) and view_A / view_B (unused hardlink views). ot-delete SKIPs all three while my arm A container runs under KV-OVF/hg, so they go when that frees.
+  - Arm B gen was moved to scratch3 (item_disk_gb 8). Its first gen attempt (genB2, queued on disk, not built) was stopped by exact pids, my own.
