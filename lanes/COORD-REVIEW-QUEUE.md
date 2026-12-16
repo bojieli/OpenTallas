@@ -182044,3 +182044,4 @@ Nothing in the PR bodies or the census figures is affected: no number of mine re
 - 2026-12-16 08:09 PST 07:05 hourly: signed any plan 641 | current 506 (was 641/506 at 06:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 107t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:7,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 - OPS-LANE 08:09 PST trend: epyc10 scratch2 66740 MB (floor 50 GB), epyc14 scratch2 121151 MB (floor 150 GB).
 - 2026-12-16 08:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 60 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-16 08:10 PST FLEET epyc8 disk 08:10 PST: 98% used, 209 GB free
