@@ -753,6 +753,27 @@ access), which belongs to the cut-1 owner, not to CHANLARGE.**
 
 **Not established:** whether either arm beat the un-widened design -- no valid (a) baseline exists for this unit.
 
+### COORD's own watch never reported arm A, 12-16 -- one more instance, in the instrument that waited for the result
+
+`grt_watch.sh` decided an arm had ENDED when `ps ... | grep -c 'CHANLARGE/arm_A'` reached 0. Arm A's ot-run exited
+(rc 2, refused) over an hour before the watch finished, but the count never reached 0: **another lane's 7.5-hour
+`grep -l keep_renew` scan on epyc10 carried this arm's path in its argv** and matched. The watch closed reporting
+"1/2 arms ended" and would never have reported A. The finals were caught only because separate wait loops checked
+for the final `5_1_grt.log` first. A liveness test that cannot tell "my job is running" from "some process mentions my
+path" is a vacuous check; this one also failed in the dangerous direction — silence that looks like "still running".
+
+Its readout had a second defect: the running copy still globbed `congestion-*.rpt`, so it profiled
+`congestion-10.rpt` instead of the final `congestion.rpt`. **The completeness check exposes it**: that file sums to
+11,616 + 1,813 = 13,429 against arm B's final total of 12,704, so it is an intermediate snapshot, not the final state.
+COORD's published finals come from `congestion.rpt`, which sums exactly to 12,704.
+
+Fixed: END is now ot-run's own exit line in `launch.log`; the band reading prefers `congestion.rpt`. Tested against the
+real failure, not a synthetic one: on arm A the OLD detector reads proc-count 1 -> MISSED, the NEW reads 1 exit line ->
+ENDED; arm B ENDED under both.
+
+The `keep_renew` scan itself (epyc10, `grep -l keep_renew` over `.ot-keep-until` files, ~7.5 h) is another lane's
+process and was NOT touched — fleet rule: never pattern-kill fleet clients. Flagged for its owner as a possible hang.
+
 ### COMPLETENESS CHECK, and a correction to face_band's own label, 12-16
 
 From the lepw_mus lane, **verified independently on both CHANLARGE finals**: on a COMPLETE congestion report the
