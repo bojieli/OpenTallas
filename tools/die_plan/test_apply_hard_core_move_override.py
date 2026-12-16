@@ -387,3 +387,38 @@ def test_displaced_rider_refuses_a_keepout():
     p["partition_types"]["T"]["clock"]["keepouts_um"] = [[61.0, 135.0, 64.0, 145.0]]
     with pytest.raises(ValueError, match="keepouts_um"):
         M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+
+
+# ---------------------------------------------------------------------------------------------------- DERIVEDNAME before OUT
+def stub_dd(lines):
+    m = types.ModuleType("derived_drop")
+    m.findings = lambda raw, plan_path, tree=None, classes=(), **k: list(lines)
+    return m
+
+
+def test_derivedname_fail_refuses_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd(["FAIL DERIVEDNAME T: stale landing_raw_branches -- 13 chain(s)"]))
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 2 and not out.exists() and not (tmp_path / "out.json.receipt.json").exists()
+    err = capsys.readouterr().err
+    assert "DERIVEDNAME" in err and "landing_remap.py" in err and "--resets rstnode" in err
+
+
+def test_derivedname_not_checked_refuses(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd(["WARN DERIVEDNAME not checked: KeyError: 'x'"]))
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 2 and not out.exists()
+
+
+def test_derivedname_dry_also_refuses(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd(["FAIL DERIVEDNAME T: x"]))
+    rc, _pin, _out = run_main(tmp_path, monkeypatch, ["--dry"])
+    assert rc == 2
+
+
+def test_derivedname_clean_is_receipted(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "derived_drop", stub_dd(["WARN RSTREACH other: info"]))
+    rc, _pin, out = run_main(tmp_path, monkeypatch)
+    assert rc == 0 and out.exists()
+    rcpt = json.loads((tmp_path / "out.json.receipt.json").read_text())
+    assert rcpt["report"]["derivedname"] == {"lines": ["WARN RSTREACH other: info"], "refused": False}

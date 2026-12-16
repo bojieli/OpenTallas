@@ -50,6 +50,12 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
     then sees no renamed, added or removed name; the shifted taps are reported as name-kept site moves, not as rebinds, and need no
     --tap-remap.  The receipt records them (report.tap_freeze.site_moves: name, from, to); tap_rebind.py check reads them from the
     receipt chain and accepts exactly those moves (LIST TAPREBIND-SITEMOVE, a die clock obligation), any other rebind still FAILs.
+  * DERIVEDNAME (KV-PV2NE 12-16, COORD: C5 kv3_pv_v1e P7 passed this tool and the tap gate, then plan_gate_pre refused the bind:
+    the displaced riders re-solve the reset tree, reset relays are named by enumeration (rst_rl_626..629 -> 637..640), and 13
+    landing_raw_branches chains still named the old relays): before OUT is written (also on --dry) the moved type is judged by
+    plan_gate_pre's own DERIVEDNAME check (derived_drop.findings, classes DERIVEDNAME, base = PLAN_IN, scope = the type).  A FAIL,
+    or a check that could not run ("not checked"), refuses; the repair it names (landing_remap.py --resets rstnode) runs on OUT
+    afterwards as its own receipted hop.  Recorded in the receipt (report.derivedname).
 Footprints: origin_um is the bounding-box lower-left in the type frame for every orient (matches place_macro -location); R90 / R270 /
 MXR90 / MYR90 swap width and height.  Never touches PLAN_IN.  Writes OUT and OUT + ".receipt.json" (sha256 in / out, every move with
 old / new rect, edge gaps, nearest-core clearance, rider census, --why, UTC).
@@ -57,6 +63,7 @@ This is not a publish / adopt step for the die plan of record and changes no oth
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -449,6 +456,21 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
     return site_moves
 
 
+def derivedname_lines(new, plan, plan_path, tn, tree=None):
+    """plan_gate_pre DERIVEDNAME (derived_drop.findings) on the output plan `new`, base = PLAN_IN `plan`, scope = {tn} -> lines.
+    tree: the repository tree plan-relative inputs resolve under (default $OT_REPO_ROOT, else this tool checkout)."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import derived_drop as DD
+    tree = tree or os.environ.get("OT_REPO_ROOT") or str(HERE.parents[1])
+    return DD.findings(new, plan_path, tree, ["DERIVEDNAME"], base=plan, scope={tn})
+
+
+def derivedname_refusals(lines):
+    """the lines that refuse: a DERIVEDNAME FAIL, or the class not checked (a solver crash never passes silently)"""
+    return [x for x in lines if x.startswith("FAIL DERIVEDNAME") or ("DERIVEDNAME" in x and "not checked" in x)]
+
+
 def judge_remap(plan, new, tn, before, after, remap, tol, skip=()):
     """tap_rebind.judge (the PR #42 / #50 gate rule) on the TAP-NAME CHECK sites with remap {OLD: NEW}; name-kept site moves of a
     --stable-tap-names freeze (skip) are not judged as rebinds.  -> judge's dict(rebound, vanished, rode, remapped, bad_remap)"""
@@ -592,6 +614,20 @@ def main(argv=None):
             return 2
         rep["tap_check"]["remap"] = remap
         rep["tap_check"]["judged"] = {"remapped": len(judged["remapped"]), "rode": len(judged["rode"])}
+    # DERIVEDNAME (plan_gate_pre's own check): stale generated reset / tap names in the moved type refuse here, not at the bind
+    try:
+        dn = derivedname_lines(new, plan, a.plan_in, a.type)
+    except (ImportError, KeyError, TypeError, ValueError, OSError) as e:
+        print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: DERIVEDNAME could not be checked ({e!r})", file=sys.stderr)
+        return 2
+    bad = derivedname_refusals(dn)
+    rep["derivedname"] = {"lines": dn[:40], "refused": bool(bad)}
+    print(f"DERIVEDNAME {a.type}: {len(dn)} line(s), {len(bad)} refusing")
+    if bad:
+        print("APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: plan_gate_pre DERIVEDNAME on the output:\n  " + "\n  ".join(bad[:12])
+              + "\n  (the moved type re-solves its reset tree / taps: run landing_remap.py PLAN_IN OUT OUT2 --types "
+              + a.type + " --resets rstnode on the output as its own hop, or change the move)", file=sys.stderr)
+        return 2
     if a.dry:
         print("DRY: nothing written")
         return 0
