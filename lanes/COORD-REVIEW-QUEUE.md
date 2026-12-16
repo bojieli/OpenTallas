@@ -167634,3 +167634,72 @@ Deleting mgd/ outputs is still fine. rec/<name> (staged 6_final.odb) and the cor
 - PR #24 round 2 pushed 604eb907067 (fail closed on hold, hold on re-attach, exact client match).
 - 2026-12-15 20:31 PST RENDER [SMELL-WATCH -> S81-LEAF-OVF; cc COORD] 1 checkpoint render(s) started: ot_s81sl_leaf__t36 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36/armB_r5moves/kit/gen/ot_s81sl_leaf__t36/vis_review/place-gp-1215-2030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - 2026-12-15 20:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 128 containers {'NO-PROGRESS': 5, 'YOUNG': 63, 'NO-DATA': 25, 'KEEP': 23, 'PROGRESS': 12}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3806 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3752 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.3 h] REPORT-ONLY: lane-own kit (A; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 13.8 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass)
+## .keep files (COORD 12-16): owner lane S81-COLMERGE-R2. Remove after the PR #31 landing re-check for this DB is recorded
+46 dirs: the 13 rec/<name> dirs plus the core/ dirs their core_odb_map.json uses (17 on epyc10 = civil-redfish, 16 on epyc7 = loved-redfish). Each has `.keep` and a `KEEP-README.txt` that names the owner, the removal condition, and which DBs use the dir. A shared core dir stays until the re-check is recorded for every DB listed. The 48 h .ot-keep-until markers are also in place.
+To remove: `rm <dir>/.keep <dir>/KEEP-README.txt` (and `.ot-keep-until`).
+**WARNING: these .keep files do NOT protect anything from ot-delete or ot-sweep under the current guard (see the defect below). Only ot-autoclean reads .keep, and even it can expire them (--keep-expire-h / --c-old-keep-h).**
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_bf_front_roots__cf4bae45/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_cfifo_crs4__be76a1e3/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfd__576f0b77/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfu__5230e052/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_NNfd__7446189f/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_NNfu__3eeff6b0/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_qbank_N__7aed6bb4/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_qbank_S__21dc0752/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_rstg__4491a8aa/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_cfg7_seq__470743d7/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_cfg7_seq_bfp__ba6f142a/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_sstn_base566__f13e2df9/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_s81_sstn_payload536__4508bc7c/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_bf16_half__3f6755b8/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_bf_col3_c__92287216/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r0_p2__t1__cl9f71e63d__pv2744f675__a9b783df/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e__7365be64/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv58f6356d__570a8a26/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv6c1e320a__23b88411/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pva2370bfd__c733c0d7/.keep
+- civil-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pvac06e607__cf7e74eb/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_bf_front_roots__cf4bae45/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_LLfd__576f0b77/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_LLfu__5230e052/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_NNfd__7446189f/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_node_NNfu__3eeff6b0/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_qbank_N__7aed6bb4/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_qbank_S__21dc0752/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/dsfd_rstg__4491a8aa/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_cfg7_seq__470743d7/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_cfg7_seq_bfp__ba6f142a/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_sstn_base566__f13e2df9/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_s81_sstn_payload536__4508bc7c/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_bf16_half__3f6755b8/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_bf_col3_c__92287216/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_rom_elem_q_qxpq_w10_gb_he__8096babd/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/core/ot_v41_rom_elem_q_qxpq_w10_gb_hw__45250970/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv47efee8f__bcdb0eb0/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv62bca836__4df8d492/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv7466df46__7ed57fef/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pv9c5966b7__f17e6104/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pva7e46565__e138c410/.keep
+- loved-redfish:/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc/rec/s81__col_h9_r1__t1__cl49d7a23e__pvadbd1880__3411d51b/.keep
+## GUARD DEFECT (for a PR): keep markers do not protect files or subtrees under a kept dir
+Code: rt/current/tools/fleet/ot_delete_guard.py.
+- `refuse()` (line ~1099) runs only `_refuse_running_only()` unless `OT_GUARD_LEGACY=1` (OWNER 12-06 "NO hold-back rule").
+- `_refuse_running_only()` (line ~1276) checks `keep_marker_refusal(t)` on the EXACT target only: `os.path.join(t, ".ot-keep-until")`. No ancestor walk.
+- `keep_refusal()` (the `.keep` ancestor + nested walk, line 652) is called only from `_refuse()` (legacy path, line 1316). In default mode `.keep` is ignored entirely.
+- So for a single-file target, the parent dir's `.ot-keep-until` or `.keep` is never seen. ot-delete's file mode (FLOW-OPS-1000) goes through the same `refuse()`.
+Exact repro on epyc10 (16 Dec, about 04:35 UTC), with `.ot-keep-until` (valid, 48 h) AND `.keep` written in both dirs:
+```
+R=/srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9
+ot-delete --dry $R
+#  SKIP ...: keep marker .ot-keep-until (owner's result dir, until 1797568183, max 48 h)
+ot-delete --dry $R/6_final.odb
+#  WOULD-DELETE .../rec/s81__col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3__6c7c9ef9/6_final.odb
+ot-delete --dry /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/core/dsfd_node_LLfd__576f0b77/6_final.odb
+#  WOULD-DELETE .../core/dsfd_node_LLfd__576f0b77/6_final.odb
+ot-delete --dry /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc10/rec
+#  SKIP ...: written in the last 15 min   <- only the transient recent-write rule; no keep reason once 15 min pass
+```
+Expected: the file deletes and the parent `rec/` delete are refused with a keep reason. Suggested fix: in `_refuse_running_only`, check `keep_marker_refusal` on every ancestor of the target up to the lane-entry dir, plus a nested-marker check for directory targets (as `nested_keep` does), keeping the 48 h cap and the disk floor. The other option is to re-enable `keep_refusal` (.keep) in the default path; the owner's 12-06 rule removed it on purpose, so that needs an owner decision.
