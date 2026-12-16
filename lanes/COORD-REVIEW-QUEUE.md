@@ -178410,3 +178410,4 @@ Not while clearing disk, not to reclaim, not at all, without COORD first. **gc i
 Rule 7 now leads with the generalisation rather than the instance: **if the defect is "more than one of these", any
 sampling upstream of the count makes the check incapable of finding it -- count first, then sample.** That applies
 to every census run here.
+- 2026-12-16 06:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 72 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
