@@ -265,6 +265,14 @@ def _near(name, pool_prefixes):
     return sorted(p for p in pool_prefixes.get(pre, ()))[:3]
 
 
+_FLOP_SPELL = re.compile(r"^(.*_sg[0-9]+)\.(?:q|r\[0\])(\$_DFF_P_)$")
+
+
+def _flop_alts(n):
+    m = _FLOP_SPELL.match(n)
+    return [x for x in (m[1] + ".q" + m[2], m[1] + ".r[0]" + m[2]) if x != n] if m else []
+
+
 def latch(kit, netlist=None, cols=(0, 2, 3), bracket_odb=True):
     kit = Path(kit)
     tbl = kit / "dly_latch_sites.tsv"
@@ -283,8 +291,22 @@ def latch(kit, netlist=None, cols=(0, 2, 3), bracket_odb=True):
             continue
         for c in cols:
             want.setdefault(plain_name(f[c]), []).append((no, c + 1, f[c]))
-    found = netlist_has(net, want)
-    absent = [n for n in want if n not in found]
+    # DLY-SITE-SPELL: dly_latch_sites.tcl resolve() maps a dly_keep flop name to its other spelling (.q / .r[0]); judge the same way
+    alts = {n: _flop_alts(n) for n in want}
+    probe = set(want)
+    for a in alts.values():
+        probe.update(a)
+    found = netlist_has(net, probe)
+    absent = []
+    for n in want:
+        if n in found:
+            continue
+        hit = [a for a in alts[n] if a in found]
+        if len(hit) == 1:
+            continue
+        if len(hit) > 1:
+            err.append("line %d col %d: %s resolves to two instances (%s)" % (want[n][0][0], want[n][0][1], want[n][0][2], " and ".join(hit)))
+        absent.append(n)
     for n in absent[:20]:
         no, col, raw = want[n][0]
         err.append("line %d col %d: %s is not an instance of %s" % (no, col, raw, net.name))
