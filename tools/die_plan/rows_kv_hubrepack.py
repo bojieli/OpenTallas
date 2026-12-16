@@ -15,7 +15,12 @@ stages are added where a hop passes reach); LEF content macros (SRAM, PLL) are m
   env KV_HUBREPACK_TYPES       comma list (default the five hubs)
       KV_HUBREPACK_RESET_RESEL street_rule reset_resel (default 1)
       --plan-dir DIR (argument)  sidecar directory; needed when PLAN_IN is not beside them (a gate's work/ directory)
-      KV_HUBREPACK_TARGETS     JSON {type: {inst: [dx, dy]}}: designed moves instead of the solver (used by rows_kv_hgiland.py)
+      KV_HUBREPACK_TARGETS     JSON {type: {inst: [dx, dy]}}: designed moves instead of the solver (used by rows_kv_hgiland.py).
+                               A key "band:NAME" (COORD 12-16, KV-HUBC hub_Wi / R59 wide) shifts landing band
+                               clock.landing_contract.bands[NAME] (rect_um / rects_um) by [dx, dy] BEFORE the legaliser, so the
+                               legaliser, the tap freeze, collector_reach and the receipt all see the moved band.  A band move is
+                               refused unless every moved rect stays inside the outline, off every hard core's FINAL footprint and
+                               off every other band rect (overlaps already in the input plan excepted); the receipt records it.
       KV_HUBREPACK_JOBS        legalizer processes (default 5)
       KV_HUBREPACK_SOLVE_ONLY  1 = solve and report the gaps only, write the content moves + positions without street_rule (offline)
       OT_KVS_TOOLS             die_plan tools directory (default ./tools/die_plan)
@@ -27,6 +32,13 @@ stages are added where a hop passes reach); LEF content macros (SRAM, PLL) are m
                runs on every applied type before / after: a new or worse finding refuses.  PLAN_OUT.receipt.json (out_sha256 = the
                written plan) carries "tap_freeze": {type: {mode, taps, site_moves}}; tap_rebind.py check reads it and lists exactly
                those moves as TAPREBIND-SITEMOVE.  Without the flag nothing changes.
+  rows_kv_hubrepack.py finalize PLAN_IN PLAN_OUT [--types T,..]   (COORD 12-16: the receipt binds the FINAL file bytes)
+               The LAST write of a row: a caller that edits PLAN_OUT after the legaliser (R59 / KV-HUBC rows_kv_hubcdc.py band
+               shifts, a re-indent) runs this after its edits.  On the final plan it re-derives, per frozen type, the name-kept site
+               moves against PLAN_IN (tap names must be identical; every moved tap's old site must lie under a moved core's final
+               footprint + tap clearance), re-validates the explicit table, re-runs collector_reach (new or worse refuses), and
+               rewrites PLAN_OUT.receipt.json with out_sha256 = sha256(PLAN_OUT).  tap_rebind.py check FAILs (TAPREBIND-RECEIPT) a
+               plan whose receipt does not bind its bytes.  The --stable-tap-names row itself ends with this step.
 """
 import copy
 import json
@@ -848,6 +860,7 @@ def regen_chain_sites(t0, t):
     return done
 
 
+BAND_MOVES = {}                              # {type: [band move records]} of KV_HUBREPACK_TARGETS "band:NAME" keys
 STABLE_TAP_RADIUS_UM = 200.0                 # --stable-tap-names: nearest legal site search radius for a covered tap
 STABLE_TAPS = []                             # set by parse_args: [True] with --stable-tap-names
 
@@ -1001,7 +1014,7 @@ def stable_tap_names(orig, out, pin, types, root):
                  if h["inst"] in o0 and list(map(float, h["origin_um"])) != list(map(float, o0[h["inst"]]["origin_um"]))]
         try:
             before = HC.tap_list(orig, pin, tn)
-            sm = HC.freeze_taps(out, pin, tn, before, moved, None, nearest_um=STABLE_TAP_RADIUS_UM)
+            sm = HC.freeze_taps(out, pin, tn, before, moved, None, nearest_um=STABLE_TAP_RADIUS_UM, resite_illegal=True)
         except (ValueError, KeyError, TypeError, ImportError) as e:
             bad.append("%s: --stable-tap-names refused: %r" % (tn, e))
             continue
@@ -1013,12 +1026,122 @@ def stable_tap_names(orig, out, pin, types, root):
     return freeze, bad
 
 
+def band_rects(t):
+    """{band name: [rects]} of the type's landing bands"""
+    lc = ((t.get("clock") or {}).get("landing_contract") or {})
+    return {n: [list(map(float, r)) for r in (b.get("rects_um") or ([b["rect_um"]] if b.get("rect_um") else []))]
+            for n, b in (lc.get("bands") or {}).items() if isinstance(b, dict)}
+
+
+def apply_band_moves(t, moves):
+    """shift landing bands of t in place: moves {NAME: [dx, dy]} -> [record]; SystemExit on an unknown band"""
+    bands = (((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {})
+    recs = []
+    for name, (dx, dy) in moves.items():
+        b = bands.get(name)
+        if not isinstance(b, dict) or not (b.get("rect_um") or b.get("rects_um")):
+            raise SystemExit("KV_HUBREPACK band move: no landing band %s with a rect" % name)
+        old = band_rects(t)[name]
+        sh = lambda r: [round(r[0] + dx, 4), round(r[1] + dy, 4), round(r[2] + dx, 4), round(r[3] + dy, 4)]
+        if b.get("rect_um"):
+            b["rect_um"] = sh(b["rect_um"])
+        if b.get("rects_um"):
+            b["rects_um"] = [sh(r) for r in b["rects_um"]]
+        recs.append(dict(band=name, offset_um=[dx, dy], **{"from": old, "to": band_rects(t)[name]}))
+    return recs
+
+
+def _ov(a, b, eps=1e-6):
+    return a[0] < b[2] - eps and b[0] < a[2] - eps and a[1] < b[3] - eps and b[1] < a[3] - eps
+
+
+def band_move_findings(t0, t1, names, core_rects):
+    """landing / G0-equivalent checks of moved bands on the final layout: inside the outline, off every hard core footprint, off every
+    other band (an overlap the input plan already had is not new) -> [lines]"""
+    W, H = (float(v) for v in t1["outline_um"])
+    b0, b1, bad = band_rects(t0), band_rects(t1), []
+    for n in names:
+        for r in b1.get(n, []):
+            if r[0] < -1e-6 or r[1] < -1e-6 or r[2] > W + 1e-6 or r[3] > H + 1e-6:
+                bad.append("band %s rect %s leaves the outline" % (n, r))
+            for inst, c in core_rects.items():
+                if _ov(r, c):
+                    bad.append("band %s rect %s overlaps hard core %s %s" % (n, r, inst, [round(v, 3) for v in c]))
+            for m, rs in b1.items():
+                if m == n:
+                    continue
+                for o in rs:
+                    if _ov(r, o) and not any(_ov(r0, o0) for r0 in b0.get(n, []) for o0 in b0.get(m, [])):
+                        bad.append("band %s rect %s overlaps band %s %s" % (n, r, m, o))
+    return bad
+
+
+def finalize(pin, pout, report=None, types=None, tol=0.1):
+    """re-derive and receipt the name-kept tap site moves of PLAN_OUT against PLAN_IN on the FINAL plan (the last write) -> (freeze,
+    [refusal lines]).  Types: the given ones, else every type whose output is a frozen explicit table that differs from the input."""
+    import apply_hard_core_move_override as HC
+    base, final = json.loads(Path(pin).read_text()), json.loads(Path(pout).read_text())
+    if types is None:
+        types = [tn for tn, t in final["partition_types"].items()
+                 if (t.get("clock") or {}).get("tap_mode") == "explicit" and tn in base["partition_types"]
+                 and (base["partition_types"][tn].get("clock") or {}).get("tap_mode") != "explicit"]
+    freeze, bad = {}, []
+    for tn in types:
+        t0, t1 = base["partition_types"][tn], final["partition_types"][tn]
+        try:
+            b = HC.tap_list(base, pin, tn)
+            a = HC.tap_list(final, pin, tn)           # explicit mode: taps.explicit_tap_sites re-validates the frozen table
+        except (ValueError, KeyError, TypeError, ImportError) as e:
+            bad.append("%s: finalize: taps not solved: %r" % (tn, e))
+            continue
+        if [n for n, _x, _y in b] != [n for n, _x, _y in a]:
+            bad.append("%s: finalize: tap names / order differ from PLAN_IN (%d -> %d): not a name-kept freeze" % (tn, len(b), len(a)))
+            continue
+        o0 = {h["inst"]: h for h in t0.get("hard_cores") or []}
+        moved = [HC.rect(h) for h in t1.get("hard_cores") or []
+                 if h["inst"] in o0 and list(map(float, h["origin_um"])) != list(map(float, o0[h["inst"]]["origin_um"]))]
+        clear = 8.64
+        try:
+            import schema as S
+            clear = float(S.type_tap_clear(t1))
+        except (ImportError, AttributeError):
+            pass
+        grown = [(r[0] - clear, r[1] - clear, r[2] + clear, r[3] + clear) for r in moved]
+        try:                                            # the FINAL layout's obstacles (pad_ram halos, new stations / cores, keepouts)
+            from placement_obstacles import placement_boxes
+            fboxes = list(placement_boxes(t1, halo=clear).values())
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError):
+            fboxes = [(r[0] - clear, r[1] - clear, r[2] + clear, r[3] + clear) for r in (HC.rect(h) for h in t1.get("hard_cores") or [])]
+        fboxes += [(k[0] - clear, k[1] - clear, k[2] + clear, k[3] + clear) for k in ((t1.get("clock") or {}).get("keepouts_um") or [])]
+        sm = []
+        for (n, x0, y0), (_n, x1, y1) in zip(b, a):
+            if ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 <= tol:
+                continue
+            if not any(HC.inside((x0, y0), g) for g in grown + fboxes):
+                bad.append("%s: finalize: tap %s moved (%g,%g)->(%g,%g) but its old site is legal in the final layout (under no moved "
+                           "core or obstacle)" % (tn, n, x0, y0, x1, y1))
+                continue
+            sm.append(dict(name=n, **{"from": [x0, y0], "to": [x1, y1]}))
+        bm = {n: dict(**{"from": r0, "to": band_rects(t1).get(n)}) for n, r0 in band_rects(t0).items() if band_rects(t1).get(n) != r0}
+        if bm:
+            crects = {h["inst"]: HC.rect(h) for h in t1.get("hard_cores") or []}
+            bad += ["%s: %s" % (tn, x) for x in band_move_findings(t0, t1, list(bm), crects)]
+        for f in HC.collector_findings_new(t0, t1, tn):
+            bad.append("%s: collector_reach %s %s -> %s %s um (%s)" % (tn, f["kind"], f["src"], f["dst"], f["hop_um"], f["why"]))
+        freeze[tn] = dict(mode="explicit", taps=len(a), site_moves=sm, moved_cores=len(moved), band_moves=bm)
+    if not bad:
+        write_receipt(pin, pout, report, freeze)
+    return freeze, bad
+
+
 def write_receipt(pin, pout, report, freeze):
     """PLAN_OUT.receipt.json bound to the written plan (tap_rebind.py reads its tap_freeze through the receipt chain)"""
     import apply_hard_core_move_override as HC
     rc = {"schema": "opentallas.rows_kv_hubrepack.v1", "tool": "rows_kv_hubrepack.py", "plan_in": str(Path(pin).resolve()),
           "plan_in_sha256": HC.sha256_file(pin), "out": str(Path(pout).resolve()), "out_sha256": HC.sha256_file(pout),
-          "report": str(Path(report).resolve()), "tap_freeze": freeze}
+          "report": str(Path(report).resolve()) if report else None, "tap_freeze": freeze,
+          "note": "plan_in = the row's PLAN_IN (the tap-name base); the legaliser read PLAN_IN + content moves / pad_ram / ft windows "
+                  "(<PLAN_IN stem>_hubrepack_in.json beside it)"}
     Path(str(pout) + ".receipt.json").write_text(json.dumps(rc, indent=1) + "\n")
 
 
@@ -1040,6 +1163,20 @@ def main(argv):
         for tn, mv in json.loads(Path(given).read_text()).items():
             check_refs(plan, [tn], root)
             t = plan["partition_types"][tn]
+            bmv = {k[5:]: v for k, v in mv.items() if k.startswith("band:")}
+            mv = {k: v for k, v in mv.items() if not k.startswith("band:")}
+            if bmv:
+                t0b = copy.deepcopy(t)
+                brec = apply_band_moves(t, bmv)
+                fin = {h["inst"]: (lambda o: (o[0], o[1], o[0] + (h["outline_um"][1] if h.get("orient", "R0") in ("R90", "R270", "MXR90", "MYR90") else h["outline_um"][0]),
+                                               o[1] + (h["outline_um"][0] if h.get("orient", "R0") in ("R90", "R270", "MXR90", "MYR90") else h["outline_um"][1])))(
+                       [h["origin_um"][0] + (mv.get(h["inst"]) or [0, 0])[0], h["origin_um"][1] + (mv.get(h["inst"]) or [0, 0])[1]])
+                       for h in t.get("hard_cores") or []}
+                bb = band_move_findings(t0b, t, list(bmv), fin)
+                if bb:
+                    raise SystemExit("KV_HUBREPACK band move refused (%s): %s" % (tn, bb[:6]))
+                BAND_MOVES[tn] = brec
+                print("KV_HUBREPACK band moves", tn, [(r["band"], r["offset_um"]) for r in brec], flush=True)
             origin = {h["inst"]: h["origin_um"] for h in t["hard_cores"]}
             targets[tn] = {i: [round(origin[i][0] + d[0], 4), round(origin[i][1] + d[1], 4)] for i, d in mv.items()}
             W, H = t["outline_um"]
@@ -1158,16 +1295,7 @@ def main(argv):
     rec["tap_types"] = applied
     rec["intended_drops"] = ["partition_types.%s.clock.added_taps* # TAP-ADDED-RENUMBER: the legaliser renumbers the added taps" % t
                              for t in applied]
-    if STABLE_TAPS:
-        out = json.loads(Path(pout).read_text())
-        freeze, sbad = stable_tap_names(orig, out, pin, applied, root)
-        rec["tap_freeze"] = freeze
-        if sbad:
-            Path(report).write_text(json.dumps(rec))
-            raise SystemExit("KV_HUBREPACK --stable-tap-names refused: %s" % sbad[:6])
-        Path(pout).write_text(json.dumps(out, indent=1) + "\n")
-        write_receipt(pin, pout, report, freeze)
-        rec["intended_drops"] = []                     # the names are kept: nothing renumbered
+    rec["band_moves"] = BAND_MOVES
     Path(report).write_text(json.dumps(rec))
     for tn, s in solved.items():
         print("KV_HUBREPACK", tn, "applied", (s.get("legalizer") or {}).get("applied"), "loaded short", s["loaded_before"], "->",
@@ -1176,8 +1304,55 @@ def main(argv):
         raise SystemExit("KV_HUBREPACK not applied: %s" % bad)
     if rec["self_check"]:
         raise SystemExit("KV_HUBREPACK self-check failed: %s" % {t: "%d finding(s), first: %s" % (len(v), v[0]) for t, v in rec["self_check"].items()})
+    if STABLE_TAPS:                                    # after every other refusal: a receipt is only ever written for a row that passed
+        out = json.loads(Path(pout).read_text())
+        had_added = [t for t in applied if (orig["partition_types"][t].get("clock") or {}).get("added_taps")]
+        freeze, sbad = stable_tap_names(orig, out, pin, applied, root)
+        fbad = []
+        if not sbad:
+            Path(pout).write_text(json.dumps(out, indent=1) + "\n")
+            freeze, fbad = finalize(pin, pout, report, list(freeze))  # the receipt is written by the finalize step (last write)
+        rec["tap_freeze"] = freeze
+        if sbad or fbad:
+            # never leave the renumbered (unfrozen) legalised plan at PLAN_OUT: keep it aside as evidence
+            Path(pout).replace(str(pout) + ".refused")
+            Path(report).write_text(json.dumps(rec))
+            raise SystemExit("KV_HUBREPACK --stable-tap-names refused (PLAN_OUT moved to %s.refused): %s" % (pout, (sbad + fbad)[:6]))
+        # the names are kept, but freeze_taps still drops clock.added_taps (folded into the explicit table): declared for COMPOSEDROP
+        rec["intended_drops"] = ["partition_types.%s.clock.added_taps* # STABLE-TAP-NAMES: folded into the frozen explicit table" % t
+                                 for t in had_added]
+        Path(report).write_text(json.dumps(rec))
     return rc
 
 
+def finalize_main(argv):
+    """rows_kv_hubrepack.py finalize PLAN_IN PLAN_OUT [--types T,..]: the last write of a caller that edited PLAN_OUT"""
+    pos, types = [], None
+    rest = list(argv)
+    while rest:
+        a = rest.pop(0)
+        if a == "--types" and rest:
+            types = [t for t in rest.pop(0).split(",") if t]
+        elif a.startswith("-"):
+            raise SystemExit("KV_HUBREPACK finalize: unknown argument %s" % a)
+        else:
+            pos.append(a)
+    if len(pos) != 2:
+        raise SystemExit("KV_HUBREPACK finalize: want PLAN_IN PLAN_OUT [--types T,..], got %s" % pos)
+    tools = Path(os.environ.get("OT_KVS_TOOLS") or Path.cwd() / "tools" / "die_plan")
+    sys.path.insert(0, str(tools))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    freeze, bad = finalize(pos[0], pos[1], None, types)
+    for tn, f in freeze.items():
+        print("KV_HUBREPACK FINALIZE", tn, "taps", f["taps"], "site moves", len(f["site_moves"]), flush=True)
+    if bad:
+        print("KV_HUBREPACK FINALIZE REFUSED (no receipt written):", *bad[:12], sep="\n  ", file=sys.stderr)
+        return 2
+    print("KV_HUBREPACK FINALIZE OK receipt", pos[1] + ".receipt.json", flush=True)
+    return 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["finalize"]:
+        sys.exit(finalize_main(sys.argv[2:]))
     sys.exit(main(sys.argv[1:]))

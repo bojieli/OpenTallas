@@ -157,9 +157,11 @@ def _receipt_remaps(rc):
 
 
 def chain_site_moves(chain):
-    """{type: {name: (from_xy, to_xy)}} of every receipt's report.tap_freeze.site_moves in PLAN's chain (newest wins per name)"""
+    """{type: {name: (from_xy, to_xy)}} of every receipt's site moves in PLAN's chain, composed OLDEST hop first (as chain_remaps):
+    a later hop that moves the tap on from where an earlier hop left it extends that move (root `from`, newest `to`); a later hop that
+    does not start there replaces it (its `from` is then not the root site, so the judge does not let it cover a base rebind)"""
     out = {}
-    for _rp, rc in chain:
+    for _rp, rc in reversed(chain):
         rep = rc.get("report") if isinstance(rc.get("report"), dict) else {}
         blocks = []
         tf = rep.get("tap_freeze") if isinstance(rep.get("tap_freeze"), dict) else {}
@@ -172,8 +174,13 @@ def chain_site_moves(chain):
                 if not isinstance(m, dict) or not isinstance(m.get("name"), str):
                     continue
                 fx, tx = _xy(m.get("from")), _xy(m.get("to"))
-                if fx and tx:
-                    out.setdefault(tn, {}).setdefault(m["name"], (fx, tx))
+                if not (fx and tx):
+                    continue
+                cur = out.setdefault(tn, {}).get(m["name"])
+                if cur and _d(cur[1], fx) <= TOL_UM:
+                    out[tn][m["name"]] = (cur[0], tx)          # chained: root from, newest to
+                else:
+                    out[tn][m["name"]] = (fx, tx)
     return out
 
 
@@ -201,6 +208,25 @@ def receipt_chain(plan):
             break
         p = Path(nxt)
     return chain
+
+
+def receipt_mismatch(plan):
+    """a FAIL line when PLAN has its own receipt (PLAN.receipt.json) that does not bind PLAN's bytes (out_sha256 != file sha256):
+    the plan was rewritten after the receipt (a caller edit after the tool), so the receipt's remaps / site moves certify another
+    file.  None when there is no receipt or it binds.  (The receipt chain itself still stops there: nothing it says is used.)"""
+    rp = Path(str(plan) + RECEIPT_SUFFIX)
+    if not rp.is_file():
+        return None
+    try:
+        rc = json.loads(rp.read_text())
+    except (OSError, ValueError) as e:
+        return f"FAIL TAPREBIND-RECEIPT {rp}: unreadable ({e}); its tap remaps / site moves cover nothing"
+    got = _sha(plan)
+    if not isinstance(rc, dict) or rc.get("out_sha256") != got:
+        return (f"FAIL TAPREBIND-RECEIPT {rp}: out_sha256 {str((rc or {}).get('out_sha256'))[:12]} does not bind {plan} "
+                f"(sha256 {got[:12]}): the plan was edited after its receipt was written; re-run the tool's finalize step as the "
+                f"last write (rows_kv_hubrepack.py finalize / the override tool), its remaps and site moves cover nothing until then")
+    return None
 
 
 def chain_root(chain):
@@ -494,6 +520,9 @@ def main(argv=None):
         print("TAPREBIND no base: pass --base", file=sys.stderr)
         return 2
     lines = findings(a.plan, base, a.tol_um, a.types)
+    stale = receipt_mismatch(a.plan)
+    if stale:
+        lines = [stale] + lines
     for x in lines:
         print(x)
     return 1 if any(x.startswith("FAIL ") for x in lines) else 0
