@@ -489,11 +489,20 @@ REPORT_MARKER_CAP = 20000      # FastRoute writes at most this many markers: a f
 NEXT_NAME = "NEXT_ITERATION.json"
 
 
+CLOCK_FIRST_MARK = "OT_GRT_CLOCK_FIRST installed"
+
+
 def ovf_scan(lines):
-    """-> (points [(iteration, overflow)] of the routing pass still running after the last table, total of the last table or None)"""
-    pts, final = [], None
+    """-> (points [(iteration, overflow)] of the routing pass still running after the last table, total of the last table or None)
+    KV-PV2NE 12-15: under grt_clock_first.tcl the first full global_route prints TWO GRT-0096 tables, the clock-only pass (phase 1)
+    and then the signal pass (phase 2).  The clock-only table is not the route's final verdict: kv3_pv_v2ne was stopped on its
+    clock-only total 2762 (FINAL_OVERFLOW >= 1000) before a single signal net was routed.  The first table after the
+    "OT_GRT_CLOCK_FIRST installed" line is that clock-only table: it ends the iteration points it closes but sets no final."""
+    pts, final, clock_pass = [], None, False
     for ln in lines:
-        if "OT congestion iteration" in ln:
+        if CLOCK_FIRST_MARK in ln:
+            clock_pass = True
+        elif "OT congestion iteration" in ln:
             m = OVF_ITER_RE.search(ln)
             if m:
                 n = int(m[1])
@@ -502,7 +511,9 @@ def ovf_scan(lines):
                 pts.append((n, int(m[3])))
         elif ln.startswith("Total"):
             m = OVF_TOTAL_RE.match(ln.rstrip("\n"))
-            if m:
+            if m and clock_pass:
+                clock_pass, pts = False, []     # the clock-only pass of clock-first routing: not the verdict
+            elif m:
                 final, pts = int(m[1]), []      # the table ends the pass: its total is the verdict, the loop points are spent
     return pts, final
 

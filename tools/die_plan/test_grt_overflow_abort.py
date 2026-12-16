@@ -64,6 +64,24 @@ def test_scan_takes_the_running_pass_and_last_table():
     assert R.ovf_scan([it(10, 1200), total(500)]) == ([], 500) and R.ovf_scan([it(10, 5000), total(1965)])[1] == 1965
 
 
+def test_clock_first_clock_only_table_is_not_the_verdict():
+    # KV-PV2NE 12-15: clock-only table 2762 printed, the signal pass not yet routed -> no final verdict yet
+    mark = "OT_GRT_CLOCK_FIRST installed: the first full global_route routes the clock nets first and keeps them"
+    assert R.ovf_scan([mark, it(9, 3000), total(2762)]) == ([], None)
+    assert R.ovf_scan([mark, total(2762), it(1, 900)]) == ([(1, 900)], None)
+    # the signal pass table that follows is the verdict, and later tables still count
+    assert R.ovf_scan([mark, total(2762), it(10, 40), total(1965)])[1] == 1965
+    assert R.ovf_scan([mark, total(2762), total(30), total(1200)])[1] == 1200
+    # without clock-first the first table is the verdict, as before
+    assert R.ovf_scan([total(2762)]) == ([], 2762)
+
+
+def test_clock_first_clock_only_table_does_not_stop_the_route(tmp_path):
+    mark = "OT_GRT_CLOCK_FIRST installed: the first full global_route routes the clock nets first and keeps them"
+    k = kit(tmp_path, [mark, total(2762), it(1, 5000)])
+    assert R.ovf_judge(str(k), route=True, env={}) is None
+
+
 def test_final_overflow_blocks_even_with_allow_congestion(tmp_path):
     k = kit(tmp_path, ["global_route -allow_congestion -congestion_iterations 10", total(0), total(1294)],
             reports={"congestion.rpt": rpt([(1294, 100.0, 100.0)])}, config="export GLOBAL_ROUTE_ARGS = -allow_congestion\n")
