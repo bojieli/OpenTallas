@@ -4685,3 +4685,25 @@ Next: confirm w517_n_200 reaches state=done + INDEX row on the next pass; otherw
 - OPS-LANE 18:17 PST trend: intel3 scratch2 1 MB. ALARM intel3 below 20 GB;
 - OPS-LANE 18:17 PST epyc13 canary 256 MB dsync: 10.441451304 s
 - OPS-LANE 18:18 PST trend: epyc10 scratch2 333818 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
+- OPS-LANE 18:22 PST trend: intel3 scratch2 1 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 18:23 PST trend: epyc10 scratch2 328878 MB (floor 50 GB), epyc14 scratch2 100653 MB (floor 150 GB).
+
+## DISK-RECLAIM-1215 (2026-12-16 UTC)
+
+intel3 (0 bytes free) / epyc14 (below the 150 GB floor): a per-entry census on both hosts shows
+**0 deletable bytes** under the ot-delete guard. Nothing was deleted; no guard alerts raised.
+
+- The keep-until window the owner decided to shorten holds **21 GB of 3.3 TB** on intel3 (1.59 TB is
+  fleet-live on the bare `MERGED-DRC` lane dir, 0.92 TB is the sealed `kw43-wave-1109n/runs`,
+  0.81 TB is genuinely running work) and **179 GB** on epyc14, where it is material.
+- PR #15 (per-job MERGED-DRC retirement) frees nothing: `live_usage_refusal` / `fleet_refusal` are
+  ancestor-based on the lane dir, so every `out/drc/<job>` and `rec/<job>` is refused while any job
+  names the lane. Measured: 0 of 151 durably-recorded candidates (276 GB) deleted. Its two
+  code-review findings are fixed and pushed (`e4cdb9d8dec`); not merged.
+- Real retention mechanism, traced: `intel2:~/bin/keep_renew.py`, hub crontab every 10 min,
+  renews to **now + 47 h** (30 h for new lane-root entries, 48 h "recently written" test) — not a
+  24 h window, and not in the repo.
+- Also: epyc14 PID 2674568 is a 4-day-old blocked `cat` of one `region.odb` that is the sole reason
+  `DIE-QC/qc8r` (2,986 GB) reads as local-live. Reported only, nothing done to it.
+
+Full writeup and the decisions needed from COORD/owner: `lanes/DISK-RECLAIM-1215.md`
