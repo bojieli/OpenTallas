@@ -601,11 +601,12 @@ def g0_new(old_e, new_e):
     return new, drift
 
 
-# BASE-RELATIVE-1215 (KV-PV5N): the schema and collector_reach findings are matched against the bound plan's, as G0 is
-# (G0-DRIFT-1125).  An overlay is rejected for a finding only when that finding is NEW (its key is new, or the key occurs
-# more often than in the bound plan) or WORSE (a larger hop than the bound plan's, by any amount).  A finding that the
-# bound plan already has, no worse, is INHERITED: printed as a WARN on stderr and listed in the receipt
-# (inherited_findings), never an overlay error.  Real case: kv3_pv_v5n on plan_row_KV-AREA-C5 8357b39a has 12 collector
+# BASE-RELATIVE-1215 (KV-PV5N): collector_reach findings are matched against the bound plan's, as G0 is
+# (G0-DRIFT-1125), per source (kind, sid, src, dst).  An overlay is rejected for a finding only when that finding is NEW
+# (its key is new, or the key occurs more often than in the bound plan) or WORSE (a larger hop than the bound plan's, by
+# any amount).  A finding that the bound plan already has, no worse, is INHERITED: printed as a WARN on stderr, listed in
+# the receipt (inherited_findings) and marked in its checks ("collector_reach(N inherited)"), never an overlay error.
+# Schema errors stay absolute (validate_overlay step 1).  Real case: kv3_pv_v5n on plan_row_KV-AREA-C5 8357b39a has 12 collector
 # source hops of 1170-2538 um (limit 405) in the plan itself; a no-op overlay at the bound positions got the same 12 and
 # was refused, so every overlay on the type was refused, a pure station move included.
 def base_relative(old, new, key, metric=lambda f: 0.0):
@@ -675,15 +676,13 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
                 errs.append(f"CORE-SHAPE FREEZE: {key} {r0.get('inst')} outline_um changed")
     if base["partition_types"][tn]["outline_um"] != new["partition_types"][tn]["outline_um"]:
         errs.append("CORE-SHAPE FREEZE: type outline_um changed")
-    # 1. schema + local consistency, only this type (and the ports/lanes touching it); an error the bound plan already
-    #    has with the same text is inherited (the gen kit step still validates the overlaid plan itself)
+    # 1. schema + local consistency, only this type (and the ports/lanes touching it).  Stays ABSOLUTE (not base-relative):
+    #    S.validate stops after a structural error, so an inherited one would hide every semantic check of the overlaid
+    #    plan, and gen validates the overlaid plan again (gen_phys scope_errors_typed) and would refuse it anyway.
     e_new = S.scope_errors_typed(S.validate(new), [tn], new)
     if e_new:
-        e_old = S.scope_errors_typed(S.validate(base), [tn], base)
-        rej, inh = base_relative(e_old, e_new, key=lambda e: e)
-        errs += [f"schema: {e} [new]" for e, _b in rej]
-        for e, b in inh:
-            _inherit(inherited, "schema", e, b)
+        e_old = set(S.scope_errors_typed(S.validate(base), [tn], base))
+        errs += [f"schema: {e}" + ("" if e in e_old else " [new]") for e in e_new]
     # 2. EQ by construction
     try:
         a, b = rtl_projection(base, tn, plan_path), rtl_projection(new, tn, plan_path)
@@ -703,7 +702,9 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
     if CR:
         rej, inh = base_relative(CR.type_findings(tn, base["partition_types"][tn]),
                                  CR.type_findings(tn, new["partition_types"][tn]),
-                                 key=lambda r: (r["kind"], r["src"], r["dst"]), metric=lambda r: r["hop_um"])
+                                 # sid names the source (collector_children have no name: all would be "?")
+                                 key=lambda r: (r["kind"], r.get("sid", r["src"]), r["src"], r["dst"]),
+                                 metric=lambda r: r["hop_um"])
         for r, b in rej:
             errs.append(f"collector_reach: {_cr_text(r, CR.REACH_UM)}"
                         + (" [new]" if b is None else f" (worse than the bound plan's {b['hop_um']:.3f}um)"))
@@ -755,6 +756,11 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
            "skipped_checks": skipped, "g0_metric_drift": drift}
     if inherited:               # absent on a clean plan: its receipt stays byte-identical
         rec["inherited_findings"] = inherited
+        n = {}
+        for x in inherited:
+            n[x["check"]] = n.get(x["check"], 0) + 1
+        # a check that passed only on inherited findings does not read as clean
+        rec["checks"] = [f"{c}({n[c]} inherited)" if c in n else c for c in rec["checks"]]
     return new, rec
 
 

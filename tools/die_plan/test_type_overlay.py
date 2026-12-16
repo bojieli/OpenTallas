@@ -175,6 +175,7 @@ def test_collector_reach_inherited_from_plan_passes_and_is_reported(plan, capsys
     assert rec["inherited_findings"] == [{"check": "collector_reach", "finding": "source src_a->rst_n_t1 432.000um exceeds 405",
                                           "base": "source src_a->rst_n_t1 432.000um exceeds 405"}]
     assert "collector_reach INHERITED from plan, not introduced by this overlay" in capsys.readouterr().err
+    assert "collector_reach(1 inherited)" in rec["checks"] and "collector_reach" not in rec["checks"]
     # a better (still over) hop is inherited too, with the bound plan's value in the report
     _new, rec = TO.apply_validated(plan, _move_relay([100.0, 420.0]))
     assert [(x["finding"], x["base"]) for x in rec["inherited_findings"]] == [
@@ -211,19 +212,35 @@ def test_collector_reach_clean_plan_unchanged(plan):
         TO.apply_validated(plan, _move_relay([100.0, 0.0]))
 
 
-def test_schema_errors_of_the_bound_plan_are_inherited_new_ones_rejected(plan, capsys):
-    """the selected type's schema error the bound plan already has (same text, same count) is inherited; one more is new"""
+def test_schema_errors_stay_absolute(plan):
+    """schema is NOT base-relative: a structural error stops S.validate before its semantic checks, so inheriting it would
+    hide them, and gen re-validates the overlaid plan anyway.  A pre-existing error still rejects (untagged); a new one is [new]"""
     mid = plan["partition_types"]["mid"]
     mid["contents"].append(copy.deepcopy(mid["contents"][0]))
-    old = S.scope_errors_typed(S.validate(plan), ["mid"], plan)
-    assert any("duplicate content" in e for e in old)
-    _new, rec = TO.apply_validated(plan, OV)
-    assert {x["check"] for x in rec["inherited_findings"]} == {"schema"}
-    assert "schema INHERITED from plan" in capsys.readouterr().err
-    # a schema error the overlay introduces (place_regions kind hard) is still rejected, as [new]
+    with pytest.raises(TO.OverlayError) as ei:
+        TO.apply_validated(plan, OV)
+    assert any("duplicate content" in e and not e.endswith("[new]") for e in ei.value.errors)
     new = TO.apply_overlay(plan, {**OV, "place_regions": [{"name": "x", "inst_re": "a", "kind": "hard"}]})
     errs = TO.validate_overlay(plan, new, "mid")
-    assert errs and all(e.startswith("schema: ") and e.endswith(" [new]") and "duplicate content" not in e for e in errs)
+    assert any(e.startswith("schema: ") and e.endswith(" [new]") for e in errs)
+
+
+def test_collector_reach_children_are_matched_per_child_not_by_size(plan):
+    """collector_children carry no name (src "?"): a child that newly over-reaches must not inherit ANOTHER child's
+    pre-existing, longer finding.  Child A at 500 um (over), child B at 300 um (under) on rst_n_t1; the overlay swaps
+    them (A 320, B 480): B is new and rejected although 480 < 500."""
+    # root (100, 350); relay rst_n_t1 at R0 = (100, 432), edge 82 um; child A pin 500 um below it, child B 300 um above
+    plan["partition_types"]["mid"]["clock"]["landing_contract"] = {
+        "collector_tree": {"root": [100.0, 350.0], "relays": [{"q": "rst_n_t1", "d": "rst_root_n", "xy": list(R0)}]},
+        "collector_children": [{"index": 0, "node": "rst_n_t1", "status_pins_xy_um": [[100.0, -68.0]]},
+                               {"index": 1, "node": "rst_n_t1", "status_pins_xy_um": [[100.0, 732.0]]}]}
+    import collector_reach as CR
+    assert [(r["src"], r["sid"], r["hop_um"]) for r in CR.type_findings("mid", plan["partition_types"]["mid"])] == [
+        ("?", "child[0]", 500.0)]
+    # relay to (100, 252): edge 98, child A 320 (fixed), child B 480 (new)
+    with pytest.raises(TO.OverlayError) as ei:
+        TO.apply_validated(plan, _move_relay([100.0, 252.0]))
+    assert ei.value.errors == ["collector_reach: source ?->rst_n_t1 480.000um exceeds 405 [new]"]
 
 
 def test_base_relative_pairs_by_key_count_and_metric():
