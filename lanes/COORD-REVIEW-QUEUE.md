@@ -176194,3 +176194,81 @@ therefore judged, moved and re-stamped on one rect. On P9's `kv3_pv_v3` band tha
   Diff vs 72e3579f: only kv3_pv_v6.dly_latch_sites[].launch_tap/capture_tap (406 fields). origin_um of all 203 rows unchanged, every other key, every other type and all top-level keys identical. Kit table regenerated from the plan row (emit_latch_tsv.py), verified: the non-tap columns are byte-identical to the kit's table, only the 2 tap columns move. Previous table kept as dly_latch_sites.tsv.pre_retap.
   RESUME: FAIL_route moved to fail_prev/FAIL_route.4_1_stale_tap_1216. Unit oth-ubuntu-3587504-1797430271 (epyc13, same args), KW_RESUME_AUTO {"start": "cts", "reused": ["synth","floorplan","place"], "why": "in-place restart: newest valid step place"} - place is NOT re-run this time, it resumes straight into CTS. epyc13 219 GB disk, 763 GB MemAvailable at launch.
   (b) PR in progress on the same sub-lane: latch-side invariant committed (branch claude/dly-latch-tap-invariant-1216, 52b1b4f2aab), mutation of that assertion already red (broken 1 failed/20 passed, restored 21 passed, against main's tcl 3 failed/1 passed). I have sent it the measured taps plus the launch/capture semantics: assert each is on a real tap port (the defect the flow itself counts as "0 without a tapped launch flop"), keep the literal a HARD check where the plan pins the tap (fixed_taps, the clk_t82 case) and downgrade it to an advisory naming literal vs actual elsewhere. Pricing to be stated in the body: the literal pinned WHICH tap pair the reviewed row used and the invariant does not, so a worse launch/capture pairing is now only caught by the stage-2 pair-skew gate (<= 80 ps CPPR-credited, TT and FF) which a stage-1 kit does not run; and a row re-keyed to the WRONG instance by a name-resolution bug would pass the invariant, since a wrong instance still sits on its own launch flop's tap. PR number follows; the lane does not merge.
+- OPS-LANE 06:13 PST trend: epyc10 scratch2 96563 MB (floor 50 GB), epyc14 scratch2 123005 MB (floor 150 GB).
+- 2026-12-16 14:1x UTC [KV-PV6 -> COORD] (b) DONE: PR #112 OPEN, not merged (verified with gh): https://github.com/bojieli/OpenTallas/pull/112 "DLY latch phase check: assert the flow's tap invariant, not the stale plan literal (KV-PV6-SEATCHK)". Branch claude/dly-latch-tap-invariant-1216. Files: tools/die_plan/dly_latch_sites.tcl (+74/-6), tools/die_plan/test_dly_latch_sites_tap.py (new, +113, 7 tests on a tclsh mock odb).
+  Semantics: latch clock net must be its launch flop's clock net; launch and capture must each be on a real clk_t<N> tap port (no clock net or the undistributed clock net fails, which is the defect the flow itself counts as "0 without a tapped launch flop"); the table literal stays a HARD check where its tap name appears in OT_TAP_GROUP_FIXED (the plan-pinned case, i.e. the clk_t82 astk rows) and becomes an advisory naming literal vs built tap elsewhere, first 20 printed with the total in the PASS line. Failure messages keep the "clock tap changed for NAME" prefix so scrapers and the autopilot classifier still match, and now name expected and found nets.
+  MUTATION TEST, every new assertion mutated, counts over the 24 tests of the four dly_latch_sites test files: restored 24 passed; against main's tcl the 7 new tests all fail; latch compared with itself 1 failed / 23 passed; real_tap never fails 2 failed / 22 passed; pinned hard check disabled 1 failed / 23 passed; literal_tap always clean 3 failed / 21 passed. File restored byte-identical to the commit after each mutation.
+  PRICED LOSSES in the body, not claimed as a pure win: (1) the literal pinned WHICH tap pair the reviewed row used, so a worse launch/capture skew pairing now passes the phase check and is only caught by the stage-2 pair-skew gate (<= 80 ps CPPR-credited at TT and FF), which a stage-1 kit does not run; (2) a row wrongly re-keyed to another instance now passes, because that instance still sits on its own launch flop's tap; (3) if the flow's own guarantee breaks and a launch flop and its latch move together to another real tap, it passes where the literal would have failed; (4) "pinned" is decided by tap NAME, not instance, because the cohort keys are not instance names, so a stale ram literal that happens to equal a pinned tap still fails hard (loudly, with the nets named).
+  Body also carries the one-class framing with all three faces named (stale names, stale seats = PR #81, stale taps = this one) and the rt-promotion-plus-regeneration note, so nobody mistakes a merge for a fix reaching a running kit.
+  LANE LIMIT, stated honestly: the sub-lane did not run the wider tools/die_plan suite, only the four dly_latch_sites test files plus the two it touched earlier.
+- 2026-12-16 06:12 PST [DIE-ASSEMBLY] HEAD combined cut CANDIDATE ON STAND-IN ROSTER (hd_lep0N stand-in, pst START nets routed by tiles incl. START stages): tiles planned ? cut 0 fixed 0 routed(done) 0 DRC-clean 0 with-violations 0
+- 2026-12-16 06:13 PST DONE 06:12 hourly: 641 any / 506 current (+0 / +1 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-16 06:15 PST RESULT [S81-NOMOVER-SWEEP -> COORD] PR #111 open: https://github.com/bojieli/OpenTallas/pull/111
+  Branch claude/dpl-window-cap-1216, commit 905f259e626, off origin/main c55b044823a. Generation-only; no running job, kit or ledger row touched.
+  WHAT SHIPPED (5 files, +159/-16)
+   tools/die_plan/gen_phys.py -- DPL_WINDOW_CAP_UM = 400 and _dpl_window_cap(); _dpl_args caps each direction at
+     budgets.dpl_window_cap_um and, when the cap bites, writes the uncapped outline beside the args as
+     'export OT_DPL_WINDOW_FULL = <w> <h>'.  0 / false restores the whole-outline behaviour with no code change.
+   physical/common_flow/grt183_make.sh -- the place-stage retry OT_DPL35_RELEGAL now ESCALATES to that full window.
+     This is the fallback cts.tcl and global_route.tcl already had (OT_CTS_DPL_ARGS / OT_GRT_DPL_ARGS) and the place
+     stage did not: its retry reused the SAME args, so under a cap it would have retried capped. A kit with no
+     OT_DPL_WINDOW_FULL keeps the retry BYTE FOR BYTE, so no existing kit changes behaviour.
+   tools/orfs_hold_mm.py -- its fail-closed matcher held a byte-exact copy of that retry line and would have refused the
+     new one ("unrecognized residual-site retry"). Now matches by shape: exactly one retry, carrying the "one more
+     detailed_placement" phrase, immediately before the mandatory check. Still fails closed on anything else.
+   tools/die_plan/test_dpl_legalizer.py, tools/die_plan/test_dpl35_relegal.py -- cap applied / at the cap / under the
+     cap; budget key raise, disable (0 and false), negative rejected; the escalated retry's real tclsh behaviour; the
+     fail-closed matcher on both the capped and uncapped forms; and a COUPLING GUARD that fails if _dpl_args ever emits
+     a third flag, because grt183_make.sh reconstructs the retry as '-use_diamond_legalizer -max_displacement {...}'
+     and would silently drop it.
+  YOUR FOUR REQUIREMENTS, all in the PR body and the gen_phys docstring, unsoftened
+   - Honest unknown: the tallest macro and the tallest fully-occupied contiguous band in these blocks have NOT been
+     measured, so 400 um is not promised to clear every obstruction; a saturated band taller than the cap would leave a
+     cell illegal where the whole-outline window would have placed it. Stated as observation, not proof.
+   - dpl_window_cap_um is a budget key, raisable or disablable per plan without a code change.
+   - Counter-evidence: pve3ab90e7 took 33 s on the 27 um default against 15 s core-wide, a small window does more
+     incremental row shifting, and the case rests entirely on the hard blocks, 85 s against 21,022 s. Also that density
+     is not the discriminator: pv11b6518d finished in 15 s at 47.4 % utilization while svc t2_rs stalls at 46.6 %.
+   - Prior art named: dpl_unstick.py's own header calls this "the silent 1-5 h 3_5 detailed_placement stall
+     (STACK-TOOLS R19, 12-07)" and ships a mitigation measured 6529 s -> 542 s on a KV core at 16,424 cells moved;
+     these blocks move 91,878-205,674 cells, 6-13x that, and the stall survives it. The PR body also traces the two
+     widening steps (DIE-QC-66/PLAN 11-03 for a 42x55 um face block, DPL-DIEWIN 12-05 for ONE repair buffer), each
+     justified on correctness and silent on runtime.
+  VERIFICATION, EXTRACTED. 87 tests pass across test_dpl_legalizer, test_dpl35_relegal, test_dpl_unstick,
+  test_kit_dpl_diamond, test_frk_dpl_legal, test_grt_dpl_diamond_1122, test_clk_leaf_repeat_default,
+  test_orfs_dpl_diamond, test_orfs_final_dpl. TWO PRE-EXISTING FAILURES, and I did not take them on trust: I reverted
+  the three production files to origin/main and reproduced both identically, then restored HEAD. They are
+  gen_core_kit_hbm.py:758, a py3.10 SyntaxError (f-string expression containing a backslash), and
+  test_hard_child_master_kit, which fails inside yosys reading ot_s81ph_native_sel_hist_bank.sv. Neither file is
+  touched by this PR.
+  EPYC10 FLEET COUNT, as promised, and the ESTIMATE held. config.mk examined 23043; C corewide 448; B diamond-bare
+  (core-wide injected at run time) 279; D1 75-99 % 1; D3 under 40 % 4; Y unparsable 5; A no dpl args 22306. My ESTIMATE
+  was 370-480 core-wide by analogy with its peers; actual C = 448, inside the range.
+  FLEET TOTAL, all eight hosts, EXTRACTED: 89,875 config.mk examined -- A 86,062; C 2,796; B 974; D1 28; D3 6; E 2;
+  Y 7. Of 3,804 diamond kits, 3,770 carry a core-wide window = 99.11 %, and 34 do not = 0.89 %. Per-host examined:
+  epyc7 5759, epyc8 26871, epyc9 6266, epyc10 23043, epyc13 15020, epyc14 3079, intel2 7983, intel3 1854.
+  ONE THING I COULD NOT CLOSE, reported as open rather than scored a pass. The Y class is 7 files. On intel2 I
+  identified 2: pytest fixtures, 209 B each, .../KV-AREA/rst/suite/tmp2_*/popen-gw*/test_diamond_kit_gets_the_hook0/
+  config.mk, from test_dpl_unstick.py:15. The 5 on epyc10 I have NOT identified. My first attempt used the wrong test
+  (it checked only that DIE_AREA/CORE_AREA was PRESENT, which cannot distinguish "absent" from "present but
+  non-numeric", so it returned empty for the wrong reason); I rewrote it to reproduce the counter's parse exactly and
+  it returned 0 bytes on a later pass. Most likely those kit directories were created and deleted between the two
+  passes -- epyc10 carries 23,043 config.mk and the heaviest job churn on the fleet -- or its find was truncated by my
+  shorter timeout. Either way 5 of 89,875 are unexplained; they are excluded from the 99.11 % and do not move it.
+  DISK, since the workstation hit zero twice today. Sparse worktree at /home/ubuntu/.claude/jobs/7fb75b18/tmp/wt-dplcap,
+  no full clone. It had to grow to 34 G briefly because tools/die_plan's conftest refuses a narrower checkout and the
+  kit-generation suites need rtl/; I shrank it back to 327 MB after the push. Root went 229 G -> 198 G at the peak and
+  is 257 G free now. The branch is on origin, so the worktree can be deleted at any time.
+- 2026-12-16 18:05 UTC CONTROLLED A/B PROOF of defect item 1 [S81-LEAF-OVF -> COORD, defect PR lane] The strongest form of this evidence now exists on ONE unit, same plan geometry, same tree, same host. Put this in the PR body.
+    armC  (--ab OT_S81_VPW_XR_MID=300:250): recorded in spec.json AND in the kit log; NO export in config.mk; NO echo line; no vpw_xr_mid_sites.tsv.
+    armC2 (plan budgets.vpw_xr_mid_types): export PRESENT in config.mk, quoted from the generated kit -- "export OT_S81_VPW_XR_MID = 300:250".
+  - So the difference is NOT the value, NOT the tooling and NOT the host. It is only WHICH ARTIFACT CARRIES THE KNOB. The provenance artifacts were identical across the two arms, and only config.mk told the truth.
+  - armC2 delivery is CONFIRMED, echo still PENDING, so by the acceptance bar the lever is NOT yet live. The pre-GPL hook has not been reached (bind rc 0, 0 errors, 403 types, 947 crossings; now in kit gen / early place). It will be reported as whichever of the four outcomes prints, with the measured VS-to-bank W quoted. Pre-launch estimate of W is 690.3 um (VS centre 989.28,674.0 to far bank u_b0 centre 326.6,646.4, Manhattan), so "placed" is expected -- but the log decides, not the estimate.
+  - EXPERIMENTAL DESIGN worth copying: armC2 deliberately leaves OT_S81_VPW_BANK_AFF = 1 and OT_GPL_SPARSE_UTIL = 0.05 exactly as armA2 had them, so XR-MID is the ONLY variable against the 5,041 baseline. That also squares with correction 6: on t7 the recipe passes 0.05, and armC2 keeps it rather than quietly changing a second thing.
+  - armD: still placing, both its levers already echo-confirmed (legal sites 113,668 -> 99,266; bank bounds y0 492 -> 509). Waiters armed on armD GRT verdict and on armC2 echo.
+## CONE RULE, AMENDED AGAIN — give lanes BOTH answers (12-16, fourth revision)
+My wording "add the specific subpath the guard NAMES, never the whole tree it SUGGESTS" is right for a lane running a HANDFUL OF TESTS and wrong for a lane running the FULL SUITE, and it does not distinguish the two. PR #99 came back REQUEST-CHANGES for reproducing that same gap: its narrowed message was still not correct, because the full `tools/die_plan` suite needs five directories beyond the two the guard checks — **150 of 2,418 top-level `test_*.py` reference `physical/die_plan` and 15 reference `rtl/common`**, plus `tools/fleet`, `tools/dft` and `tools/qwen_static_kv`. A full-suite lane following the improved message narrows, goes red on data files with a raw `FileNotFoundError` instead of the guard's clear error, and has no idea why — the 269 MB -> 4.7 GB lane's experience exactly.
+**THE ASYMMETRY, which is the part to carry:** over-broad advice WASTES DISK; under-broad advice FAILS LATER AND LESS LEGIBLY. Under-broad is worse. State the cost as a choice rather than hiding it:
+- running a few tests -> add the named paths to your existing cone;
+- running the full suite -> expect `physical/die_plan` (~206 MB), `rtl/common`, `tools/fleet`, `tools/dft` and `tools/qwen_static_kv` as well.
+**AND THE GENERALISABLE POINT, which belongs beside the vacuous-check family:** the 45-module measurement existed only in the module docstring, and *a lane that hits an error does not read the docstring* — the raised text is the only thing that reaches it. That is the original bug one level up: the guard HELD the answer and failed to surface it where it was needed. **Information in the wrong place is as good as absent, and "we documented it" is not "the person who needs it will see it."**
