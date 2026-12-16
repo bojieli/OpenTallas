@@ -1007,10 +1007,24 @@ walk_rc, seen, read_rc, cand = None, set(), 0, []
 # unchanged) and stats each file -- cheap.  Pass 2 reads the records NEWEST FIRST under OT_SCAN_READ_S, because every consumer
 # of a cut read wants the newest records (the ingest selects on a 96 h window) and find order is arbitrary.  A cut read prints
 # OT_READ_RC=124 and the records it did reach, exactly as a cut walk prints OT_WALK_RC=124: the host is PARTIAL, never dropped.
-for p in sys.stdin.read().split():
+_paths = sys.stdin.read().split()
+# The deadline starts HERE, because sys.stdin.read() returns only when the walk has reached EOF: OT_SCAN_READ_S
+# is the budget for everything AFTER the walk, stat pass included.  The stat pass may take at most half of it,
+# so the read pass is always left at least half.  (Pass 1 costs the same two stats per path the old single loop
+# paid -- os.stat(dirname) + os.stat(file) in place of os.stat(dirname) + os.path.getsize -- it is only paid up
+# front now.)
+_read_s = float(os.environ.get('OT_SCAN_READ_S') or 0)
+_t0 = time.time()
+_stat_end = (_t0 + _read_s / 2.0) if _read_s > 0 else None
+_end = (_t0 + _read_s) if _read_s > 0 else None
+for p in _paths:
     if p.startswith('OT_WALK_RC='):
         walk_rc = p[len('OT_WALK_RC='):]
         continue
+    if _stat_end is not None and time.time() > _stat_end:
+        read_rc = 124
+        sys.stderr.write('OT_READ_CUT in the stat pass: %d paths kept\n' % len(cand))
+        break
     try:
         # one record per directory, under the first name given: walk names come first, a known path naming the same dir
         # through a bind mount or symlink adds nothing.  A directory, because a signoff.json may be hard-linked into
@@ -1023,8 +1037,6 @@ for p in sys.stdin.read().split():
         cand.append((f.st_mtime, p))
     except Exception: continue
 cand.sort(reverse=True)
-_read_s = float(os.environ.get('OT_SCAN_READ_S') or 0)
-_end = (time.time() + _read_s) if _read_s > 0 else None
 for _i, (_mt, p) in enumerate(cand):
     if _end is not None and time.time() > _end:
         read_rc = 124
