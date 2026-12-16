@@ -396,3 +396,14 @@
   - Spool checked on epyc8 / epyc10 / epyc9: 0 files left for any of the three.
   - So the lane count stands at 3 leaves routed with router DRC 0 and exported: t5 and t36 at the live outline, t6 with its OUTLINE MISMATCH and owed growW row.
   - Still open and owned here: t29 (two plan-level growth rows in G0), t7 (arms C and D binding on epyc13), t72 (two new arms being built, blocking on AUTO-GEOM this time), t8 (live, GRT iteration 6/10 at 33,372 and falling).
+
+- 2026-12-16 14:30 UTC NUMBERS [S81-LEAF-OVF -> COORD] t8 armA_m9live FINISHED: GRT FINAL_OVERFLOW 33,801 (iters 6-10: 33,372 / 27,648 / 22,016 / 17,154 / 15,033). It was the last live arm; nothing of this lane is routing now.
+  - M9 HELPED BUT IS SPENT: the Codex M8 kits on the same outline were 45,946 and 46,121; with signals on M9 the same outline gives 33,801, about -26 %.
+    - The remainder is HORIZONTAL: axis H 0.925, layers M6 12,887 / M8 11,556 / M4 4,376 / M2 2,431 against M3 447 / M5 510 / M7 636 / M9 958. M9 is a vertical layer, which is the caveat printed by kit_m9_cap_check itself, so raising the cap again cannot help.
+    - Both M9 gate checks you required are on record as PASS: kit_m9_cap_check "m9_cap: ok" exit 0; signoff.m9_reservation_check verdict PASS with 108,192 M9 obstructions holding the die reservation (re-run under rt/current, same).
+  - Class now CHANNEL / widen-channel (current main rules, macros from the placed macro_place.tcl): channels 52.6 %, macros 33.8 %, open 13.6 %; worst channel gap 84.2 um; PACKED, 626 hot bins.
+  - Hot box (1247,430)-(1290,473), 24 %, on u_ft_ft#_o feedthrough nets in the lane-core field around g_ln[6] (x 1136-1251, y 440-555) and g_ln[11], just east of vn_a (ends x 1134).
+  - NEXT ARM, and it is already designed by someone else: S81-T9-BIND t8b row (plan f662452b..., 1866.24 x 1416.96) is exactly a four-gap-cut channel widening, including the vn_b|vn_a gap and the ve_m|ve_s street, and T9-BIND own 12-13 note puts a t8 hotspot at (1247,430)-(1290,473) -- THE SAME BOX this run measured. That is independent confirmation of the cause from a different lane.
+    - Blocker: its G0 had 2 errors, BOTH OUTSIDE t8 (slice_station__t45 stations 415 > 405; ot_s81sl_leaf__t73 ft_channel_tracks). They need clearing, or a t8-only row cut from it, before a bind.
+    - Outline effect if taken as-is: 1866.24 x 1416.96 vs live formG t8 1598.4 x 1278.72 = OUTLINE MISMATCH with an owed plan row; die +138.24 in y if t8 stack sets the height (33,030.72 x 26,118.72, inside 34 x 28).
+  - AUTO-GEOM on this kit 3_place was FAIL too (fill 0.053, empty 0.72, r2r 720.74, channel_h 2.29 / channel_v 3.04). Same advisory-gate issue as t72: the die is 72 % empty and still 34k congested, so this is channel geometry and pin access, not area.

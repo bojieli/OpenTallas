@@ -17,7 +17,7 @@ those rows into `K/macro_place.tcl` (`place_macro … -exact`), which `config.mk
 > Every gate, lint, scan or test must report the size of what it examined, and must FAIL -- not skip, not pass, not
 > print zero -- when that size is zero or unreadable.
 
-Seven independent instances in one night, all reading as success:
+Nine independent instances in one night, all reading as success (8 and 9 below the fold):
 1. `test_adopted_plans_schema.py` skipping on "not on this host", so a path that exists NOWHERE skips on every host
    forever and a stale pointer is indistinguishable from "this is not a build host".
 2. This lane's face-band scan printing "istations.tcl: 0 record(s) follow the N face" because its regex could not see
@@ -33,8 +33,52 @@ Also the OT_S1 self-skip (`STAGE1-FAST skip <fix>.tcl` then `return`), which is 
 than a check: the run reports an unchanged baseline AS IF it were a fix result.
 
 Required in every PR brief this lane delegates from now on. COORD is putting it to the owner as a repo rule.
-`face_band.py` already complies (zero parsed records -> message naming the format risk, exit 2). `riderscan.py` did
-NOT when it printed per-file zeros, which is instance 2 above.
+
+### Refinement, 12-16: ASK AT WHICH GRANULARITY THE VACUOUS ZERO CAN HIDE
+
+Gate per INPUT, not per RUN. A healthy total can mask the one input you actually care about reading zero.
+
+Proven by test, not asserted, by the lepw_mus lane on `macro_ride.py`: a gate on the total parsed-record count would
+have caught NEITHER historical defect, because `kit_plan.json` always contributes coordinates (3,111 records even
+with every other file emptied), while the actual defect was each time ONE file silently parsing nothing as the rest
+parsed fine. v8 therefore gates per file -- a file holding coordinate-looking numbers from which no form parsed a
+single record fails as a blind parser -- verified with a synthetic file in a format the parser cannot see, plus a
+clean control. Per-FORM zeros stay informational, since a kit with no rects is honest.
+
+So the rule's question is asked at every level the data is divided at: per run, per input file, per pattern, per cut,
+per region. The reseat lane's generator applies the same shape -- it fails on `matched == 0` PER CUT, not only in
+total, which is the "cut aimed at nothing" case that a healthy total hides.
+
+### Instance 9, and a correction to this record
+
+This record previously claimed "`face_band.py` already complies (zero parsed records -> message naming the format
+risk, exit 2)". That was true of the PARSE and false of the TOOL -- exactly the granularity error above. Its face
+lines printed "band sum N over M gcells", so an empty band was visible; its `--box` line printed only overflow and
+percentages, so a mistyped or off-die box rendered as `H 0 (0.0%) V 0 (0.0%)` -- identical to "no overflow here" --
+and exited 0. Found by the lepw_mus lane while four lanes were about to pass boxes in two different geometries.
+
+Fixed 12-16 (`face_band.py`, sha256 `aa0039da9a0e34ba`, hub + all four build hosts' `/tmp` copies):
+- the `--box` line now reports "over N gcells" per direction, as the face lines always did;
+- malformed, non-numeric, wrong-arity and inside-out boxes are hard failures, not a reported zero (a swapped
+  `X0,X1,Y0,Y1` ordering lands in the inside-out case and used to print a clean zero);
+- a region that examined ZERO gcells is certified or failed, never printed bare. Because the report lists
+  CONGESTED gcells only, a clean corner and an off-die typo are indistinguishable from the report alone, so the
+  caller must assert `--die X0,Y0,X1,Y1`; absent it the tool fails closed. The assertion is itself checked against
+  the report's own records, so a die from the wrong geometry fails too.
+- an UNREADABLE report (missing, permission-denied, a directory) now fails with a message rather than a traceback:
+  "this is not 'no congestion', it is no data".
+
+Deliberately still a REPORT, not a gate: a band or box sum drawn from a successfully parsed, non-truncated report
+and proven on-die. That zero cannot have been produced by blindness -- the parse size is proven by the die total,
+the region is proven on-die -- and an empty band IS the finding being measured. Failing it would make the tool
+unable to express its own answer.
+
+Verified on a real report (`SIGN-S81/.../congestion-5.rpt`): with the default u_xr geometry, which does not apply to
+that unit, the old code printed `BOX street-above-u_xr ... H 0 (0.0%) V 0 (0.0%)` and exited 0, while the records in
+fact sit at y 683-808 against a box at y 233-311. The new code fails it and names the mismatch. With a correct
+`--die 0,0,1512,1226.88` and a box over the real hotspot: `H 52 over 45 gcells (96.3%)`, exit 0.
+
+`riderscan.py` did NOT comply when it printed per-file zeros, which is instance 2 above.
 
 ### Plan tracking (COORD 12-16 asked; answer in full)
 

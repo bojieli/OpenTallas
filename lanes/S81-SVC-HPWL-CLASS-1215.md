@@ -1149,3 +1149,47 @@ growth is plan-edit + regenerate (never a kit face-patch, per the 12-16 lesson).
 **Owed before I edit**: which plan file the live pipeline actually reads -- the plan-file fragmentation failure has hit 3x and
 die-plan edits silently no-op.  And S81 width is a pending owner item, so +139 um on this slot needs its die-level effect
 stated (flat columns: likely +139 um of die width unless the column has slack).
+
+### 7aj. ARM 2 PLAN TRACE -- path + sha BEFORE any edit (COORD 12-16).  Do not edit: it is not a plan row.
+**Live tool tree**: `/srv/opentallas-scratch2/claude/rt/current` -> `5bedadaebd82` (a snapshot).  **Not the repo worktree** --
+a repo edit does not reach the live pipeline.
+
+| file | sha1 |
+|---|---|
+| kit's plan `.../t6rs_armA/gen/svc_hi_dsdv_svc_rs__t6_rs/kit_plan.json` | **9c5828c1ee18333fe569fa9f8d6070c6bd3675e0** |
+| candidate upstream `/srv/opentallas-scratch2/claude/S81-DSDV-EXEC/plandir/plan_s81_trim_die.json` | **36e0f9baba233e1d3cbdd1a164d38800b18f947d** |
+
+**The shas DO NOT MATCH -- the obvious upstream plan is a different file from the one this kit was built from.**  Editing it
+would have been the fourth silent no-op, exactly as predicted.  kit_wave.py copies the real plan in verbatim
+(`cp -f --reflink=auto {plan} {K}/kit_plan.json`, kit_wave.py:15216), so the kit's copy is the only authoritative artifact I can
+name with a sha; the generator's own `--plan` argument is the upstream truth and is not recorded in the arm dir.
+
+**And the width is not a row.**  `die.outline_um = [33030.72, 25980.48]` is the **whole S81 die** (33.03 x 25.98 mm, `die.name
+= s81`).  The unit's 656.64 appears **2,298 times**, as `partition_types.<col_*>.hard_cores[N].origin_um[1]` -- macro origin
+coordinates inside column partition types.  So **+138.8 um is a column replan, not a plan edit**: every hard_core origin in the
+affected partition types moves.  Changing those numbers is the 12-16 face-patch at scale.  It needs the plan **generator**
+re-run with a new width parameter.
+
+**Die-level number, honestly bounded**: S81 is 33,030.72 um wide; a 138.8 um widening of one column with no slack gives
+~33,169.5 um (**+0.42 %**).  But the plan note reads "one 1442.88 x 1226.88 lattice, MY-mirrored halves, frames as MX r0/..." --
+**column types repeat across the lattice, so a change to a repeated type multiplies.**  A single trustworthy figure needs the
+generator; inventing one is how the owner gets a wrong number.
+
+### 7ak. ARM 1 (stronger de-rate) -- not launched; two mechanics blockers and one correction that makes it cheap
+Value is settled and valid per `grt_layers.tcl` (pairs, 0 <= a < 1; M8 keeps odb 0.25):
+`OT_GRT_LAYER_ADJ = "M2 0.50 M3 0.50 M4 0.15 M5 0.15 M6 0.15 M7 0.15"`.
+
+1. **The `grt` goal never runs DRT.**  `grt) m=$(up 4)` vs `route) m="$(up 3) do-5_2_route do-5_3_fillcell ..."`, and run_kit.sh's
+   own header: *"grt is a measurement screen through standard GRT repair/policy, never DRT, abstract or signoff."*  Judging on
+   DRT iteration-0 violations therefore needs goal **route**.
+2. **Correction -- it is cheap after all.**  DRT iteration-0 violations print **early** in detailed routing, not at the end; that
+   is why the calibration used them.  The arm does **not** need t3_rs's 14 h 44 m -- only GRT plus DRT's first iteration.  A
+   same-day answer is real if the run is stopped once `DRT-0199 ... iteration 0` prints.
+3. **No `kit_env_provenance.json` on the arm kit**, and run_kit.sh carries an ENV-PROVENANCE guard that exists because
+   *"7+ private kits ran on hand-written env subsets"* (FLOW-PROC-A 11-21).  Hand-editing the knob into a copied kit's config.mk
+   is that anti-pattern.  Clean route is the run environment (`grt_layers.tcl` reads `::env(OT_GRT_LAYER_ADJ)`), but **no working
+   arm template exists in this lane to copy**: armF/armG `gen/` are empty, t5_armD's `run_kit.sh`/`flow_tag` read back empty, and
+   t6rs_armA holds only `gen/` -- its launch wrapper is not in the arm dir.
+
+**Baseline owed**: t6_rs's M2+M3 demand share "before" needs the run's final GRT-0096 per-layer table, which only prints at
+iteration 10 (the per-iteration `congestion-N.rpt` files carry no layer field -- confirmed earlier).  t3_rs's 48.9 % is in hand.
