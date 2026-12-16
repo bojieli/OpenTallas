@@ -518,6 +518,14 @@ def run_kit(modern, lint_checkpoint=False, pg_internal_bridge=False):
         t = t.replace('  if [ \\$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then \\$M do-finish && \\$M do-generate_abstract; rc=\\$?; fi; \\\n', '  if [ \\$rc = 0 ] && [ $GOAL = route ]; then \\$M do-finish; rc=\\$?; fi; \\\n  if [ \\$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then \\$M do-generate_abstract; rc=\\$?; fi; \\\n', 1)
         t = t.replace("; rc=0; ", "; rc=0; " + "if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; ", 1)
         t = t.replace("  chown -R ", "  if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait /work '$NAME' '$GOAL' \\$rc; fi; chown -R ", 1)
+        # ROUTECUT-FORCE 12-16: OT_ROUTECUT_FORCE sets the pre-CTS routing supply/demand gate (routecut.tcl) for ONE run --
+        # 'OT_ROUTECUT_FORCE=report run_kit.sh ...' makes a 'export OT_ROUTECUT = stop' kit report-and-continue without a
+        # config.mk edit (a synth-stage resume input: editing it discards the placement checkpoint).  routecut.tcl reads it
+        # after make's own config.mk export, which is why plain OT_ROUTECUT cannot do this.  Unset stays unset.  Modern only:
+        # a --legacy-flow kit carries no grt183_make.sh / routecut.tcl (core_flow.stage_grt183 runs under core_flow.apply).
+        # It goes BEFORE -e HUID so stage1_resume.py's CORE_EDITS anchor (that -e pair plus -w ...) still matches verbatim.
+        t = t.replace('-v "$K":/work \\\n  -e HUID=', '-v "$K":/work \\\n  -e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}" -e HUID=', 1)
+        assert "OT_ROUTECUT_FORCE" in t, "RUN_KIT docker-run -e anchor changed"
     if modern and lint_checkpoint:
         lint = "python3 -I /work/rtl_lint.py /work"
         checkpoint_lint = (

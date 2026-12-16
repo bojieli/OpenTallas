@@ -1,11 +1,17 @@
-"""CHECK-ROUTECUT: a narrow street over capacity is flagged and named; the same street under capacity, or with a free detour, is silent."""
+"""CHECK-ROUTECUT: a narrow street over capacity is flagged and named; the same street under capacity, or with a free detour, is silent.
+ROUTECUT-FORCE 12-16: and routecut.tcl resolves its mode config.mk -> OT_ROUTECUT -> OT_ROUTECUT_FORCE, last one wins."""
+import os
+import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 np = pytest.importorskip("numpy")
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 import routecut as R  # noqa: E402
 
 LAYERS = ["M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]
@@ -88,3 +94,81 @@ def test_obstruction_halves_the_layer_above(tmp_path):
     assert caps["M6"][inside] == pytest.approx(0.5 * dens["M6"] * 5)
     assert caps["M7"][inside] == pytest.approx(dens["M7"] * 5)
     assert v[inside] == pytest.approx(dens["M7"] * 5)
+
+
+# ----- ROUTECUT-FORCE 12-16: the mode routecut.tcl hands routecut.py, and how a host sets it for one run
+
+REPO = HERE.parents[1]
+FORWARD = '-e OT_ROUTECUT_FORCE="${OT_ROUTECUT_FORCE:-}"'
+# stands in for routecut.py: echoes the --mode it was given and exits FAKE_RC (3 = a FAIL verdict)
+FAKE_RC_PY = 'import os, sys\nprint("ROUTECUT_FAKE " + " ".join(sys.argv[1:]))\nsys.exit(int(os.environ.get("FAKE_RC", "0")))\n'
+
+
+def rc_kit(tmp_path, cfg=""):
+    """a kit dir as grt183_make.sh sources it: routecut.tcl, a config.mk, a placed ODB and the fake check"""
+    k = tmp_path / "work"
+    (k / "run").mkdir(parents=True)
+    (k / "config.mk").write_text(cfg)
+    (k / "routecut.tcl").write_bytes((HERE / "routecut.tcl").read_bytes())
+    (k / "routecut.py").write_text(FAKE_RC_PY)
+    (k / "run" / "3_place.odb").write_text("odb")
+    return k
+
+
+def rc_run(k, env=None):
+    e = dict(os.environ, RESULTS_DIR=str(k / "run"), REPORTS_DIR=str(k / "rep"))
+    for v in ("OT_ROUTECUT", "OT_ROUTECUT_FORCE", "FAKE_RC"):
+        e.pop(v, None)                                      # a host value must not decide this test
+    e.update(env or {})
+    return subprocess.run(["tclsh", str(k / "routecut.tcl")], env=e, capture_output=True, text=True, timeout=60)
+
+
+def rc_mode(p):
+    m = re.search(r"ROUTECUT_FAKE .*--mode (\S+)", p.stdout)
+    return m.group(1) if m else None
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+@pytest.mark.parametrize("cfg,env,mode", [
+    ("", {}, "report"),                                                                  # 1. the default
+    ("export OT_ROUTECUT = stop\n", {}, "stop"),                                         # 2. config.mk
+    ("override export OT_ROUTECUT := stop\n", {}, "stop"),
+    ("", {"OT_ROUTECUT": "stop"}, "stop"),                                               # 3. env
+    ("export OT_ROUTECUT = stop\n", {"OT_ROUTECUT": "report"}, "report"),
+    # 4. the force: it must beat config.mk AND the OT_ROUTECUT that ORFS make re-exports from that same config.mk
+    ("export OT_ROUTECUT = stop\n", {"OT_ROUTECUT_FORCE": "report"}, "report"),
+    ("export OT_ROUTECUT = stop\n", {"OT_ROUTECUT": "stop", "OT_ROUTECUT_FORCE": "report"}, "report"),
+    ("", {"OT_ROUTECUT": "report", "OT_ROUTECUT_FORCE": "stop"}, "stop"),                # and in the other direction
+    ("export OT_ROUTECUT = stop\n", {"OT_ROUTECUT_FORCE": ""}, "stop"),                   # empty (the "${VAR:-}" idiom) = unset
+])
+def test_mode_precedence_force_is_read_last(tmp_path, cfg, env, mode):
+    p = rc_run(rc_kit(tmp_path, cfg), env)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert rc_mode(p) == mode
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_force_report_keeps_a_stop_kit_going_and_says_so(tmp_path):
+    """The measured defect: config.mk says stop, make re-exports it, so a FAIL verdict ended the kit before CTS and the
+    placement an arm exists to measure never reached GRT.  OT_ROUTECUT_FORCE=report writes the same report and continues."""
+    k = rc_kit(tmp_path, "export OT_ROUTECUT = stop\n")
+    fail = {"OT_ROUTECUT": "stop", "FAKE_RC": "3"}                     # as the container sees it: make exported the kit's stop
+    p = rc_run(k, fail)
+    assert p.returncode != 0 and "ROUTECUT FAIL" in p.stderr
+    p = rc_run(k, dict(fail, OT_ROUTECUT_FORCE="report"))
+    assert p.returncode == 0 and "ROUTECUT FAIL" not in p.stdout + p.stderr
+    assert "ROUTECUT: mode report forced by OT_ROUTECUT_FORCE (config.mk / OT_ROUTECUT said stop)" in p.stdout
+    assert rc_mode(p) == "report"                                       # the check still ran and still wrote its report
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_force_0_skips_the_check_like_ot_routecut_0(tmp_path):
+    p = rc_run(rc_kit(tmp_path), {"OT_ROUTECUT_FORCE": "0"})
+    assert p.returncode == 0 and rc_mode(p) is None
+
+
+def test_gen_phys_forwards_the_force_into_the_container():
+    """an in-kit config.mk edit is not an option (it is a synth-stage resume input), so the knob must cross docker run"""
+    line, = [x for x in (REPO / "tools/die_plan/gen_phys.py").read_text().splitlines()
+             if x.lstrip().startswith("-e HUID=$(id -u)") and "LEC_MATCH_DOCKER" in x]   # the kit runner's docker run
+    assert FORWARD in line
