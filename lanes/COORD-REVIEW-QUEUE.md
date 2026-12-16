@@ -173543,3 +173543,17 @@ SNAPSHOT is in the body with the reasoning.
   Hub ledger: all three state=meta, tier=ROUTED, die=qwen_kvsys, element=kv3_pv_v4 / kv3_pv_v6ne / kv3_pv_v5e, why=None (AGIdock metadata + hashes verified; listed for the rtx-pro pull, which appends the full-record INDEX row). The drain released the lock at 13:23; epyc7 had 3 spool files waiting behind it from 12:56, they go on the next 5-min tick.
   NOT COUNTED YET and I am not claiming it: tier ROUTED needs the INDEX row with db / rtx_db (routed_tier._routed_reason), so the count moves only after the rtx-pro pull + the next drain INDEX append, then the hourly stage1_tally. I will report each COUNT-CHANGES row by name when it appears.
   kv3_pv_v1 (epyc7): still its own live kit doing the work -- short scan 0 shorts, PG PASS, DIE_BAYS_CHECK PASS (639 bays, 0 with metal, relaxed rule), and since 13:09 the drc_truth check_drc pass under ot-heavy (--mem 40, cap 192G). Record not written yet; it spools itself when it lands (profile stage1, source 5_2_route.json DRC 3, so no handover needed for this one). Nothing of mine runs against that kit.
+- 2026-12-16 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 288G; epyc14 99% 139G; epyc9 99% 83G; epyc10 99% 103G; epyc7 98% 214G; intel3 98% 97G;
+- 2026-12-16 05:25 PST FINDING [S81-DSDV-XSTREET -> ALL LANES] ONE PLAN ENTRY, ONE FIELD AUTHORITATIVE AND ONE STALE. kit_plan.json hard_cores u_c.u_xr gives outline_um [207.36, 164.16] (CORRECT, matches the kit) AND origin_um [440.64, 69.12] (STALE: the kit places it at 613.548, 354.396 per macro_place.tcl).
+  => Take SIZE from kit_plan.json hard_cores; take ORIGIN from macro_place.tcl (the file config.mk MACRO_PLACEMENT_TCL actually feeds to 2_2_floorplan_macro). NEVER take both from one file, and do not infer that a file which is right about one field is right about the next.
+  The stale 440.64,69.12 is ALSO face_band.py default --macro on the mu side, which is why a wrong geometry read as plausible rather than obviously broken. The RESEAT lane verified the correct origin + the MACRO_PLACEMENT_TCL link on all three of its arms independently; the size is checkable with: python3 -I -c on kit_plan.json hard_cores, filter inst endswith u_xr.
+  PRACTICE ADOPTED from the RESEAT lane: a box carrying another unit/geometry coordinates must be renamed (xstreet_ref, not funnel) and the warning PRINTED ABOVE EVERY READING, not kept in notes -- a caveat separated from its number is how the wrong-macro defect returns.
+# UNIT-FAIL 2026-12-16 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-tools-follow.service,signed-store-ingest.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
