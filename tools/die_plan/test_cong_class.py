@@ -14,6 +14,9 @@ import failfast_rules as R  # noqa: E402
 B = R.CONG_BIN_UM
 DIE = (1000.0, 1000.0)
 MAC = [(100.0, 100.0, 400.0, 900.0, "pair"), (460.0, 100.0, 760.0, 900.0, "pair")]      # two macros, a 60 um channel between them
+PACK = {"verdict": "PACKED", "hot_bins": 852, "vertical_hot_bins": 308}                 # cl19's pack_check verdict
+KV_DIE = (1494.72, 1520.64)                                                             # the KV pv slot
+PV_BLOCKED = {"pv_pair": ["M1", "M2", "M3", "M4", "M5"]}                                # a pv pair blocks M1-M5, leaving M6-M9
 
 
 def bins(x0, y0, x1, y1, v=10):
@@ -56,12 +59,103 @@ def test_die_wide_open_area_and_capped_report():
 
 
 def test_packed_cells_under_a_clean_global_route():
-    c = R.cong_classify(dict(total=1294, die=DIE, bins=bins(450, 590, 510, 660), pack={"verdict": "PACKED", "hot_bins": 852, "vertical_hot_bins": 308}))
+    # cl19: the overflow IS the interior packed cluster (no macro, channel or pin face holds it), so PACKED still names it.
+    c = R.cong_classify(dict(total=1294, die=DIE, bins=bins(450, 590, 510, 660), pack=PACK))
     assert c["class"] == "LOCAL-DENSITY" and c["gen_env"] == {"OT_GPL_SPARSE_UTIL": "0"} and c["config"]["PLACE_DENSITY"] == "0.35"
+    assert c["shares"] == {"macro": 0.0, "channel": 0.0, "face": 0.0, "open": 1.0} and c["packed_cells"] is True
     assert R.cong_classify(dict(total=0, drt0=482850))["class"] == "LOCAL-DENSITY"
     assert R.cong_classify(dict(total=0, drt0=165140, drt_last=14000, drt_iters=5))["class"] == "LOCAL-DENSITY"
     assert R.cong_classify(dict(total=0, drt0=165140, drt_last=5, drt_iters=49))["class"] == "NOT-CONGESTED"      # col_h9_r1 routed to 5
     assert R.cong_classify(dict(total=0, drt0=33571))["class"] == "NOT-CONGESTED"
+
+
+# CONG-CLASS-PACKED 12-15.  pack_check reads the PLACED database and the detail / global ratio reads the router's own violations: both say
+# the cells are too tight, neither says WHERE the overflow is, so neither may stand in for the congestion report.  Two measured KV kits,
+# re-classified off line with the old PACKED short-circuit bypassed, prove it.
+def kv3_pv_v3e():
+    """kv3_pv_v3e, PACKED, overflow 67455: shares macro 0.0 channel 0.01 face 0.747 open 0.243.  81 % of the overflow sits in the 30 um WEST
+    face strip (x <= 30: 54644; x <= 43: 92.5 %) with the E/S/N strips at 0.0 %, and that face carries 8496 pins against the east face's 1075.
+    pack_check's own worst windows -- (627,570), (399,741), (1425,1368) -- are all interior, nowhere near the overflow."""
+    b = {}
+    b.update(bins(0, 0, 32, 1520, 100))               # the west pin-face strip
+    b.update(bins(704, 400, 756, 800, 3))             # the 60 um channel between the pv pairs
+    b.update(bins(1200, 400, 1400, 800, 18))          # open area east of the pairs
+    return dict(total=67455, die=KV_DIE, max_layer="M9", hv={"H": 40000, "V": 27455}, bins=b, blocked=PV_BLOCKED,
+                macros=[(300.0, 200.0, 700.0, 1300.0, "pv_pair"), (760.0, 200.0, 1160.0, 1300.0, "pv_pair")],
+                pins=[("W", float(y)) for y in range(0, 1520, 2)] + [("E", float(y)) for y in range(0, 1520, 16)])
+
+
+def kv3_pv_v4ne():
+    """kv3_pv_v4ne, PACKED: shares macro 0.484 channel 0.481 face 0.024 open 0.01 -- 96.5 % over the pv macros and their inter-macro channels.
+    Its hot spot, tracked as mid-die, is within 15.6 um of the NORTH die edge (die height 1520.64)."""
+    b = {}
+    b.update(bins(400, 1200, 600, 1504, 50))          # over the north pv pair body, up to 12.6 um from the north edge
+    b.update(bins(704, 1200, 756, 1504, 177))         # the 60 um inter-macro channel
+    b.update(bins(0, 300, 32, 500, 24))               # a little on the west pin face
+    b.update(bins(1200, 300, 1300, 400, 6))           # a little open area
+    return dict(total=97996, die=KV_DIE, max_layer="M9", hv={"H": 50000, "V": 47996}, bins=b, blocked=PV_BLOCKED,
+                macros=[(300.0, 900.0, 700.0, 1512.0, "pv_pair"), (760.0, 900.0, 1160.0, 1512.0, "pv_pair")],
+                pins=[("W", float(y)) for y in range(0, 1520, 2)])
+
+
+def test_packed_never_stands_in_for_the_congestion_report():
+    """A PACKED verdict must not change where the overflow is: the class is the same with and without it."""
+    for build in (kv3_pv_v3e, kv3_pv_v4ne):
+        plain, packed = R.cong_classify(build()), R.cong_classify(dict(build(), pack=PACK))
+        assert packed["class"] == plain["class"] and packed["shares"] == plain["shares"]
+        assert packed["fix"] == plain["fix"] and packed["packed_cells"] is True
+        assert "pack_check PACKED" in packed["evidence"]
+
+
+def test_packed_pin_face_kit_is_classified_on_its_face_not_on_the_pack_verdict():
+    c = R.cong_classify(dict(kv3_pv_v3e(), pack=PACK))
+    assert c["class"] == "PIN-FACE" and c["fix"] == "spread-face-pins" and c["face"] == "W" and c["gen_env"] == {}
+    assert c["shares"]["face"] >= 0.7 and c["shares"]["macro"] == 0.0        # not the interior density the PACKED label claimed
+    assert "lengthen the face" in c["plan_row"]
+
+
+def test_packed_over_macro_kit_widens_its_channels_instead_of_lowering_density():
+    c = R.cong_classify(dict(kv3_pv_v4ne(), pack=PACK))
+    assert c["class"] == "OVER-MACRO" and c["fix"] == "widen-channel" and c["also"] == "CHANNEL" and c["gen_env"] == {}
+    assert c["shares"]["macro"] + c["shares"]["channel"] >= 0.95           # growth and density recipes are both contraindicated here
+    assert c["free_layers_over_macro"] == ["M6", "M7", "M8", "M9"]
+
+
+def test_packed_still_names_overflow_left_in_open_standard_cell_area():
+    """The genuine LOCAL-DENSITY case survives: nothing structural holds the overflow, so the packed cells explain it."""
+    for ev in ({"pack": PACK}, {"drt0": 496959}):                           # pack_check, or the detail / global ratio (cl19: 383 times)
+        c = R.cong_classify(dict(total=1294, die=KV_DIE, bins=bins(600, 560, 760, 600), **ev))
+        assert c["class"] == "LOCAL-DENSITY" and c["fix"] == "spread-rows" and c["shares"]["open"] == 1.0
+    wide = R.cong_classify(dict(total=67455, die=KV_DIE, bins=bins(0, 0, 1494, 800), pack=PACK))
+    assert wide["class"] == "LOCAL-DENSITY" and wide["also"] == "DIE-WIDE"  # die-wide AND packed: spread the rows, and the spread is recorded
+
+
+def test_a_capped_report_never_flips_packed_cells_to_grow_outline():
+    """A truncated report says nothing about packing: same hot spot, capped or not, same class (review of PR 16)."""
+    spot = dict(total=150000, die=KV_DIE, bins=bins(600, 560, 760, 600), pack=PACK)
+    for capped in (False, True):
+        c = R.cong_classify(dict(spot, capped=capped))
+        assert c["class"] == "LOCAL-DENSITY" and c["fix"] == "spread-rows"
+    assert R.cong_classify(dict(spot, capped=True))["also"] == "DIE-WIDE"
+    del spot["pack"]
+    assert R.cong_classify(dict(spot, capped=True))["class"] == "DIE-WIDE"          # unpacked: unchanged
+
+
+def test_overflow_over_macros_is_never_called_local_density():
+    """over, but free layers to spare on a die-wide spread: OVER-MACRO is skipped and the kit is DIE-WIDE, packed or not."""
+    g = dict(total=67455, die=KV_DIE, max_layer="M9", hv={"H": 1, "V": 1}, bins=bins(0, 0, 1494, 1000),
+             macros=[(100.0, 100.0, 1400.0, 900.0, "big")], blocked={"big": ["M1"]})
+    plain, packed = R.cong_classify(g), R.cong_classify(dict(g, pack=PACK))
+    assert plain["shares"]["macro"] >= 0.4 and plain["spread_frac"] >= R.CONG_DIEWIDE_FRAC
+    assert plain["class"] == packed["class"] == "DIE-WIDE" and packed["packed_cells"] is True
+    assert "no macro, channel or pin face holds the overflow" not in packed["evidence"]
+
+
+def test_packed_cells_is_always_on_the_record():
+    assert R.cong_classify(dict(total=0, pack=PACK))["packed_cells"] is True                       # total < 1000, pack_check
+    assert R.cong_classify(dict(total=0, drt0=482850))["packed_cells"] is True                     # total < 1000, mass DRC
+    assert R.cong_classify(dict(total=0, drt0=33571))["packed_cells"] is False                     # NOT-CONGESTED
+    assert R.cong_classify(f(bins=bins(150, 200, 350, 800)))["packed_cells"] is False              # OVER-MACRO, no evidence
 
 
 def test_flow_setting_and_unlocated():
