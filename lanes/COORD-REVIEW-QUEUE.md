@@ -183895,3 +183895,5 @@ FAILED [AUTOPILOT c099197f86c3] 2026-12-16 13:51:19 PST AUTOPILOT -> KIT-WAVE-12
   epyc14 | 913 / 1007 | 116 | 15.54 / 96 | ? / ? | -
   intel3 | 993 / 1007 | 631 | 1.46 / 112 | ? / ? | -
   intel2 | 937 / 1007 | 247 | 6.25 / 112 | ? / ? | -
+- OPS-LANE 14:07 PST epyc13 canary 256 MB dsync: 2.306481179 s
+- 2026-12-16 14:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
