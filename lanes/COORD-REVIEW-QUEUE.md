@@ -170008,3 +170008,4 @@ intel3: ok
     - Cost: same class as P5/P6, about 1 bind. The S-face bus hop to the cland grows from ~17 um to ~320 um (< 405), which is stage-2 timing only.
     - Owner: the plan row is KV-AREA's (C5). The bind would be KV-PV-REBUILD's queue. Not started: needs a COORD go and a plan-row owner.
     - Alternatives, both dearer: KV-PV1's (b) W-face outline growth (plan regen + bind); M10/M11 is owner-exception only.
+- OPS-LANE 23:55 PST epyc13 canary 256 MB dsync: 3.665822463 s
