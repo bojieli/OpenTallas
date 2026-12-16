@@ -103,8 +103,11 @@ def bind_owned_errors(base, new, tn, plan_path=None, asbuilt=None):
     if a == b:
         return []
     t0, t1 = base["partition_types"][tn], new["partition_types"][tn]
-    moved = [f"internal_stations[{i}] conn={r0.get('conn')!r}" for i, (r0, r1) in enumerate(zip(
-        t0.get("internal_stations") or [], t1.get("internal_stations") or [])) if r0 != r1]
+    s0, s1 = t0.get("internal_stations") or [], t1.get("internal_stations") or []
+    moved = [f"internal_stations[{i}] conn={r0.get('conn')!r}" for i, (r0, r1) in enumerate(zip(s0, s1)) if r0 != r1]
+    if len(s0) != len(s1):
+        moved.append(f"internal_stations count {len(s0)} -> {len(s1)}")
+    moved += [f"{k} changed" for k in ("count_straps", "id_straps", "buses") if t0.get(k) != t1.get(k)]
     return ["NEEDS RE-BIND: the overlay changes what the strict bind places for type " + tn
             + (" (" + ", ".join(moved) + ")" if moved else "") + "; kit_topology native contract "
             + a[:12] + " -> " + b[:12] + " (kit_topology would refuse it as 'selected topology differs from full native plan'); "
@@ -799,6 +802,9 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None, asbuilt=None):
     try:
         owned = bind_owned_errors(raw, new, tn, plan_path, asbuilt)
     except Exception as exc:
+        if asbuilt:             # an explicit bind context that cannot be read must not let a bind-owned move through
+            raise OverlayError(f"bind_owned: cannot compute the native contract with --asbuilt {asbuilt} "
+                               f"({type(exc).__name__}: {exc})")
         owned = []
         _skip(skipped, "bind_owned", f"{type(exc).__name__}: {exc}")
     if owned:

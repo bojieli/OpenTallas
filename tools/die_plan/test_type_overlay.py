@@ -647,3 +647,9 @@ def test_kit_owned_station_move_still_overlays(plan, tmp_path):
     ab = _station_plan(plan, tmp_path, False)
     new, rec = TO.apply_validated(plan, STN_OV, asbuilt=ab)
     assert "bind_owned" in rec["checks"] and new["partition_types"]["mid"]["internal_stations"][0]["regs_um"][0] == [50.0, 12.0]
+
+
+def test_unreadable_explicit_asbuilt_fails_closed(plan, tmp_path):
+    _station_plan(plan, tmp_path, True)
+    with pytest.raises(TO.OverlayError, match="bind_owned: cannot compute"):
+        TO.apply_validated(plan, STN_OV, asbuilt=str(tmp_path / "missing.json"))
