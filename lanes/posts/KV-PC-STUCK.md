@@ -250,3 +250,33 @@ BAND CENSUS ANSWER (KV-BAND-CENSUS a5b4b5473ce4aae5d, read-only):
   - Separate finding it is reporting to COORD: 10 of 22 hg_v3 bands exceed the 402.84 um reach (worst i_kvs_hroot_Q_o_cN at 2285 um), and on hg it is the band RECT that moved while the recorded hop stayed stale (the inverse of the PV class). Plan-repair item for KV-AREA; not a route blocker.
 
 COUNTING: kv3_pc_v1__cl4ea58a5c__r877307f5d NOW COUNTS - STAGE1-TALLY 04:18 shows stage1 yes, basis EVIDENCE, record 75f9876640ba, db 044bb9c7b7e3. That is the pin-pair + PCCLK work from the GAP-NOJOB push. r8b421e514 export is enqueued (spool f4ced0f34dec4a80) and waits for the hub drain; cl23f6a148 stage-1 short scan is still running.
+
+## KV-PC-STUCK 2026-12-16 ~05:10 PST - ectl 37/26 blast radius, COORD questions 1-4 (read-only, nothing changed)
+
+1. WHICH COUNTED RECORDS WERE BUILT WITH 37/26
+  Scope first: of the 21 counted KV hg/hgi units, only the 10 hg ones can be affected. NO hgi type instantiates ectl at all (plan C5 8357b39a, hard_cores + contents: kv3_hgi, _v1__cl141fc26e, _v1__cl42bc8b12, _v2__cl2862d491, _v2__cle0015330, _v3, _v4, _v5, _v6, _v7, _v8 = 0 ectl cores each; every kv3_hg* type has 5). So 11 of the 21 are out of scope.
+  The 10 counted hg units (all stage1=yes, basis EVIDENCE), record sha / db sha, parameters as built:
+    kv3_hg                      5ef3ad47efdd / d6155a12ebbd   37/26
+    kv3_hg_v1__r88f4bfb40       141db28c6bf3 / 023767de79c3   37/26
+    kv3_hg_v1__r8dffc461a       ac88fb55f5d9 / 1c4ad10f235b   37/26
+    kv3_hg_v1p2                 9b68a6e87b88 / 8ab4362a15e9   37/26
+    kv3_hg_v1p3__r81da466fe     b85cd579ae17 / 274f22209e2d   37/26
+    kv3_hg_v1p3__r838481cd7     38715e41a20d / 3b56dff4343b   37/26
+    kv3_hg_v1p3__r8c662a835     3fb31b6a4d71 / bd1554528d09   37/26
+    kv3_hg_v1p4                 5e41e55653e4 / d5ae5850a5cd   37/26
+    kv3_hg_v1p5                 f7cee6f92fc0 / 887054d84a9c   37/26
+    kv3_hg_v1p6                 3019f00bad1f / a880334283f4   37/26
+  Basis for "37/26" on all ten: no hg kit CAN be built at 91/80. There are two independent elaboration guards - qkd_ectl3_kiss_st_cols.sv line 31 against localparams CORE_QK=37 / CORE_RL=26, and qkd_ectlk_columns.sv line 113 ("if QK_ISSUE_AGE != 37 || RESPONSE_LAT != 26"). My plan-faithful regeneration of kv3_hg_v3 at 91/80 fails gen_lint on exactly that guard (epyc10 unit oth-ubuntu-3960012-1797424188). So any hg database that exists was necessarily built at 37/26; 91/80 has never produced a database.
+  Direct file evidence where the kit survives (each has the generated original kept as *.orig-as-built, differing only in that one line): epyc7 KV-HG/sib_cur/kv3_hg_v1p2, epyc7 KV-HG/sib_cur_d35/kv3_hg_v1p2, epyc7 KV-LANE/hg3_r838/kv3_hg_v1p3__r838481cd7, epyc7 KV-HG-REBUILD/sibF8tp1/kv3_hg_v3, epyc10 KV-OVF/hg/genT4 + scratch3 genB3 (kv3_hg_v1__r889141819, not counted), epyc10 scratch3 KV-OVF-hg/v3B (kv3_hg_v3, not counted). Full-fleet sweep for *.orig-as-built still running; I will append any further hits.
+
+2. SIGNED OFF: none. All 21 rows (10 hg + 11 hgi) read signed=no in STAGE1-TALLY 04:18. The divergence touches stage-1 routed credit only, no sign-off.
+
+3. WHAT THE DIVERGENCE CHANGES PHYSICALLY: nothing a stage-1 route depends on.
+  - qkd_ectl3_kiss_st_cols.sv is a 41-line shim: the parameters are passed down (line 35) and otherwise only feed the guard. Its header states "Same port ABI as qkd_ectl3_kiss_st".
+  - Below it, qkd_ectlk_columns.sv line 109 records that the q0..q3 column NETLISTS ARE BUILT at QK 37 / RL 26 ("signed views kvhg1_views_1116, q*_m10_p2 mem.json params"). The ectl columns are bound hard cores, so the kit flattens no parameterised logic for them.
+  - Therefore cell count, port list and timing arcs of the built block are what the signed views are; the edit is what makes the instantiation LEGAL against those views. There is no 91/80 physical variant to compare against, because 91/80 cannot elaborate.
+  - The divergence is at the latency/model level, not the layout level: the plan lane table asks RESPONSE_LAT 80 (-> QK 91 by RL+11), the built cores implement RL 26 / QK 37. Anything that consumes the plan latency table for hg (uarch composed-latency, krsp round trip) describes a block that was not built. Stage-1 routing, DRC, short scan and PG are unaffected.
+
+4. SAME PATTERN OUTSIDE hg: sweep in progress; results so far (epyc7 complete, other 7 hosts running) show *.orig-as-built ONLY on hg types - kv3_hg_v1p2 (x2), kv3_hg_v1p3__r838481cd7, kv3_hg_v3, plus the KV-OVF hg_v1/hg_v3 arm kits. No non-hg type has one yet. I will append the remaining hosts when the sweep lands.
+
+CORRECTION to my earlier line, as COORD asked: kv3_pc_v1__cl4ea58a5c__r877307f5d was ALREADY COUNTED, not newly counted - COUNT-CHANGES credits it 2026-12-14 08:41 (run 1214084134), drops it 12-14 19:29 for "no pin-pair scan of this database", re-credits it 12-14 20:05. Todays pin sweep + PCCLK made that evidence solid and should stop another such drop, but it flipped no count. Genuinely pending: r8b421e514 and cl23f6a148, both of which LOST credit on 12-08 (KNOWN-DEFECT C-FALSE-CLOCK-PIN and C-HIDDEN-MACRO-SHORT respectively), so they are real re-credits when they land.

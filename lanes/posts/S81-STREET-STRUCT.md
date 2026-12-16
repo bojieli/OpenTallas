@@ -158,3 +158,4 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
     2. V wires at y=1590.0 over 260.0-400.0 um: +686 tracks (150%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_1_u_c: 2058 bits vs 1372 tracks;
     3. H wires at x=400.0 over 535.0-655.0 um: +582 tracks (141%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_3_u_c: 1997 bits vs 1414 tracks; 
   stage 2/3 STAGE1-FAST skip lines (flow-standard; none is the macro move):       1 cell_census.tcl 
+- 2026-12-16 04:44 PST END [S81-STREET-STRUCT rs3_a1] ot-run: RAN on epyc13 (unit oth-ubuntu-1423895-1797390287): exit 21; GRT: [INFO GRT-0096] Final congestion report:

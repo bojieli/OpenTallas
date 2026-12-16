@@ -925,3 +925,68 @@ With the bound eliminated and CAP_MARGIN touching 0.18 % of cells, the only rema
 and F (3,760 s, epyc14) is **the host**.  G runs on epyc14 at D's cell count and decides it: near an hour -> host, much faster
 than F -> legalizer mode.  No epyc7-vs-epyc14 re-run launched (COORD: wall time, not closure).
 Arm B: still in DPL on epyc8 at ~6 h 20 m, measured busy.
+
+### 7y. CORRECTION + t6_rs V-dominance measurement (COORD 12-16)
+**Correction**: the "0 / 0 / 0 final congestion" I reported for t6_rs was the **clock-only pass**, not the signal route.
+The kit sets `OT_GRT_CLOCK_FIRST = 1`; the GRT-0096 table at log line 2443 precedes the `phase 1:` line at 2451, and
+physical/common_flow/failfast_rules.py treats `OT_GRT_CLOCK_FIRST phase 1:` as the end of the clock window, so a table inside
+it closes the clock pass (5,632 clock nets, 322,401 um, 1 min). The signal route is 497,200 nets and is still iterating.
+COORD retracted the "closest to counting" line to the owner.
+
+**Signal-route congestion is falling, and is vertically dominated:**
+
+| iter | 2D overflow | H | V | max edge | congested edges | mean/edge |
+|---|---|---|---|---|---|---|
+| 0 | 2,582,525 | 171,087 | 2,411,438 | 209 | 393,130 | 6.6 |
+| 1 | 2,025,196 | 186,980 | 1,838,216 | 41 | 301,820 | 6.7 |
+| 2 | 1,410,123 | 213,144 | 1,196,979 | 42 | 241,368 | 5.8 |
+| 3 | 1,094,279 | 204,778 | 889,501 | 43 | 208,194 | 5.3 |
+
+**Measured on the M9 question:**
+- **M9 is VERTICAL** (this kit's stack13.lef: M1 V, M2 H, M3 V, M4 H, M5 V, M6 H, M7 V, M8 H, M9 V): it can relieve V.
+- **Nothing shuts signal nets out of M9**: MIN M2 / MAX M9, no ROUTING_LAYER_ADJUSTMENT, no OT_GRT_NET_LAYERS; and
+  `OT_PG_TRACK_TRUTH add 2844 temporary GRT obstructions M5=1346/8076 M6=1344/9408 M7=154/1078` -- **none on M8/M9**.
+  GRT reports M9 Resource 29,832,576 (about M8's 29,916,797), i.e. essentially fully available.
+- **M9 is nevertheless the idle vertical layer** in the clock pass: M3 123,624 / M5 100,021 / M7 18,923 / **M9 381** (0.00 %).
+  M7 is thin: only 1,078 tracks against M5's 8,076.
+  Caveat: that is the clock-only pass; the signal pass's per-layer table is not printed yet.
+- **Spread vs pile is NOT yet answered**: 208,194 congested edges at mean 5.3 / max 43 looks broad-and-shallow rather than a
+  few deep boxes, but edge count is not spatial extent. face_band.py (sha verified a65a499d39553f6e) needs the congestion
+  .rpt, which `-congestion_report_iter_step 5` writes at iteration 5; the run is on iteration 4 and no .rpt exists yet.
+  A waiter is armed for the .rpt and the signal final table. Nothing launched.
+
+### 7z. CORRECTION: `M7=154/1078` is tracks BLOCKED, not M7 supply -- no M7 supply defect
+My 7y line "only 1,078 M7 tracks against M5's 8,076" reads as supply and is wrong; it is the **blocked** count.
+pg_track_truth.tcl (main, ~line 211) builds the counters as `incr cnt($ln); incr ntr($ln) [expr {$kmax - $kmin + 1}]`
+-- stripes and the tracks each stripe covers -- and the header says `layer=stripes/tracks`:
+
+| layer | dir | stripes | tracks removed |
+|---|---|---|---|
+| M5 | V | 1,346 | 8,076 |
+| M6 | H | 1,344 | 9,408 |
+| M7 | V | 154 | 1,078 |
+
+**M7 lost the least; M5 is the vertical layer with the big cut.**  GRT Resource (capacity) is ample and even on the
+vertical layers: M3 37,881,254 | M5 34,677,575 | M7 30,254,908 | M9 29,832,576 = **132.6M vertical**.  M7 holds 87 % of
+M5's resource, in line with M8 (29.92M) and M9 (29.83M).  So there is no supply defect to chase on M7, and the
+"supply rather than router/placement" framing does not hold.
+
+**What survives is a UTILISATION anomaly**: 132.6M vertical capacity across four layers, M9 unobstructed and idle at
+0.00 %, yet the signal route is 82 % V-starved.  Either the demand is spatially concentrated (needs the .rpt) or the
+router is not promoting nets to M9.  Nothing launched; the rs__t3 extension of this idea is withdrawn with the premise.
+
+### 7aa. No via/net-class cap; and the "M9 idle vs V-starved" comparison is INVALID (2D vs 3D, different passes)
+**Via stack / promotion (COORD question):** no restriction, confirmed live:
+- GRT log: `OT_GRT_LAYERS: odb signal range = config M2-M9 (no change)` (grt_layers.tcl re-applies `set_routing_layers -signal`
+  when the odb range drifts; it found none).  Signal nets really hold M2-M9 at route time.
+- No NDR / net-class rule on signal nets: the only NDR line in the GRT log is `clock NDR loss in clock-only phase: 0 nets`.
+- No max-via-layer / setMaxRoutingLayer anywhere in the kit tcl.
+
+**Withdrawal of my own anomaly:** the two numbers are not comparable.
+- "M9 0.00 %" is the GRT-0096 per-layer table: **3D, post-layer-assignment**, and from the **clock-only** pass (5,632 nets).
+- "82 % V" is the GRT-913x line: **2D overflow**, FastRoute's pre-layer-assignment 2D grid, from the **signal** pass.
+A 2D vertical overflow aggregates all vertical layers' capacity into one grid, so it cannot show which layer carries load, nor
+that M9 "sits idle".  Different pass, different measurement space.  I asserted the utilisation anomaly as established; it is not.
+The **signal pass's own GRT-0096 3D per-layer table** is what settles it (M7 / M9 demand + usage vs resource).  Until then there is
+no evidence M9 is under-used by signal nets -- only by clock nets -- and the "router declines to promote" branch has no supporting
+measurement, since it rested on the comparison now withdrawn.  Nothing launched.

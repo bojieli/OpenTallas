@@ -7394,3 +7394,5 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797424204	/srv/opentallas-scratch2/claude/S81-RESEAT-LADDER/t4_dx15	?	t4_dx15	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 126 GB free (< 150 GB scratch floor: draining)	S81-RESEAT-LADDER
 1797424204	/srv/opentallas-scratch2/claude/S81-RESEAT-LADDER/t4_dx5	?	t4_dx5	4_1_cts	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 126 GB free (< 150 GB scratch floor: draining)	S81-RESEAT-LADDER
 1797424204	/srv/opentallas-scratch2/claude/KV-LANE/hubWo_route/work/gen/kv3_hub_Wo/s2close/i0_setup/eco/so_out/short_scan	?	short_scan	scan	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-LANE
+1797425104	/srv/opentallas-scratch2/claude/S81-RESEAT-LADDER/t4_dx5	?	t4_dx5	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 115 GB free (< 150 GB scratch floor: draining)	S81-RESEAT-LADDER
+1797425104	/srv/opentallas-scratch2/claude/S81-LANE/kvt2f/gen/ot_s81sl_kv_leaf__t2	?	ot_s81sl_kv_leaf__t2	1_2_yosys	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	S81-LANE
