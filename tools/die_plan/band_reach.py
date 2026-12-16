@@ -35,6 +35,11 @@ i_kvs_hroot_Q_o_cN: 254.88 recorded vs 2285.3) with a perfectly on-face, in-wind
 662 sound bands.  Only the real window is measured here; the recorded hop is reported as context, never judged.  (The field's
 provenance is worth fixing at its writers -- KV-PV-REBUILD's P9 composer rewrites rect, pin and hop in one hop against the
 _storage_band definition -- but that is a separate change from this gate.)
+
+far_hop is rounded to 0.1 um, deliberately: it keeps a finding line stable under float jitter, so PRE-DIFF inherits an unchanged
+hop instead of flapping.  It also means no comparison against max_pin_to_band_hop_um (written rounded to 3 decimals) is
+meaningful below 0.1 um -- at a 0.001 um tolerance the C5 split above collapses to 33 / 12 / 2484, which is this rounding and not
+the plans.  Anyone bucketing that field should recompute at full precision and state the tolerance beside the counts.
 """
 import json
 import sys
