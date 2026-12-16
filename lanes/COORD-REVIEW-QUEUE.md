@@ -179449,3 +179449,41 @@ Stated as numbers so the next person does not diagnose a queue as a stall:
 **That is design, not defect.** Two consecutive publishes showing the same number mean nothing; the count
 moves in hourly steps by construction.
 - 2026-12-16 06:52 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-4148450-1797431972 on mighty-parakeet: rc=1 after 769 s, ended 14:52:18, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29g/y146f/io/bind.log, cmd: --mem 64 --threads 8 --disk 30 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29g/y146f/io -- bash /srv/opentallas-scrat | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: EMIT ot_s81sl_leaf__t29: ot_s81sl_leaf__t29: explicit tap clk_t21 violates outline | evidence=./bind.log: bind: svc arrival {'verdict': 'FAIL', 'adoption_ok': False, 'conditions': ['ROOT_GO_UNPROVEN'], 'misaligned_nodes': 13, 'torn_words': 3} ./bind.log: bind: TYPE_RECEIPT PARTIAL (1 types refused, 402 clean) ./bind.log: BIND_ALL_ERRORS 2 error(s) on 1 type(s); classes EMIT=1, LF_CS_DEPTH=1;
+## ITEM 3 — MARKER-CAP KNOB: specified, but it CANNOT be built on this fleet, and I will not land an inert knob
+Authorised by COORD. I traced the whole mechanism and it is precedented exactly as COORD said — but the build
+step is not reachable from here, and the honest deliverable is the specification plus the blocker.
+**The mechanism, confirmed.** `gen_phys.ORPATCH_FLAG_KNOBS` (line 296) is a table of
+`(env var, value regex, meaning)` that the **patched OpenROAD binary** reads; `ORPATCH_PROFILES` bundles an
+image with a knob set. The directly analogous precedent is **`OT_GRT_ITER_LOG` (patch 71, ot5)** —
+*"stock GRT log without the per-iteration / per-layer overflow lines"* — i.e. a knob that changes GRT's
+**reporting**, which is exactly the shape needed here. Patch 80 (`OT_DRT_TOP_WRONGWAY`, ot6) is the other
+precedent COORD named.
+**Specification, ready for whoever owns the image builds:**
+| field | value |
+|---|---|
+| env var | `OT_GRT_CONG_MARKER_CAP` |
+| value regex | `[0-9]+` |
+| meaning | congestion report writes at most this many markers **per direction** (stock default 10000); `0` = unlimited |
+| patch / image | next patch number (81) on a new tag, e.g. `openroad/orfs:asap7lock-ot7` |
+| `kit_resume` mapping | `RUNNER_VARS["OT_GRT_CONG_MARKER_CAP"] = "grt"` — it changes only the GRT report, so a change must resume at grt, never fall through `VAR_STAGE.get(var, "synth")` |
+| acceptance | a report written with the knob raised must carry **more than 10,000 markers in a direction**, and its per-gcell sum must equal the GRT final table's Total Congestion on a unit that completes phase 2 — the identity I verified holds on t9 (6410 = 5223 + 1187) |
+**BLOCKER: the C++ change cannot be made or built here.**
+- **No OpenROAD source anywhere on the fleet** — no source tree under `/srv/opentallas-scratch2`, and the
+  `openroad/orfs:asap7lock-ot6` image carries **no source either** (`/OpenROAD-flow-scripts/tools/OpenROAD`
+  absent, no `*.cpp` under `grt`, `/usr/local/src` empty of it). The images ot1–ot6 exist as built artefacts
+  only.
+- So patch 81 must be authored and the image rebuilt by whoever builds `openroad/orfs:asap7lock-ot*`. That is
+  the gating step and it is not this lane's.
+**I am deliberately NOT landing the `ORPATCH_FLAG_KNOBS` entry yet.** A knob whose patch does not exist is an
+**inert knob** — it would parse, validate, thread through gen and look implemented, while the binary ignores it
+and reports remain capped. That is the "21 inert guards in 14 PRs" failure in its purest form, and it would be
+worse than the current state because the next lane would believe the cap had been lifted and publish shares
+again. The knob entry and the `kit_resume` mapping should land **together with the image**, with the acceptance
+check above run against a real over-10,000-marker report.
+**Interim, already in force as fleet policy** (see the fleet note below): absolute sums and geometry only, every
+total labelled "reported (truncated)", no capped shares.
+- 2026-12-16 06:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 06:52 PST: 132 running jobs, PROGRESSING 114, PLATEAU 0, SLOW 14, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 24.2 h job 24.2 h: no new meaningful log line for 24.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 11.7 h job 11.7 h: no new meaningful log line for 11.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 10.4 h job 12.3 h: no new meaningful log line for 10.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 8.8 h job 10.9 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
