@@ -171792,3 +171792,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-16 03:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 2 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 03:01:37 post-checkout flag=0 prev=07d29d422962 new=07d29d422962 user=ubuntu cwd=/home/ubuntu/coord cmd:[455936 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 03:18:22 post-checkout flag=0 prev=a8f44e9a4834 new=a8f44e9a4834 user=ubuntu cwd=/home/ubuntu/coord cmd:[862575 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-16 03:55 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.40 avg60=1.02; load 28.32
+- OPS-LANE 03:55 PST trend: intel3 scratch2 33593 MB.
