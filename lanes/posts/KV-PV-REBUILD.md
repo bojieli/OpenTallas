@@ -69,3 +69,9 @@ TREE-PRECHECK, at epyc7 scratch >= 150 GB (COORD).
   taps (clk_t166/173/179/187) that this recipe tolerates. Pre-existing on C5 and unchanged: 20 taps over cap 1000 (max clk_t72 1634,
   2 over 1500). COORD: launch as is.
 - v3e-1080 GRT: 56,865, PIN-FACE W. b3 is THE v3e arm (COORD); b1/b2 run as the class control.
+
+## 12-16 02:30 PST: v4ne-1080 GRT and the W_N corridor
+- v4ne-1080 (OUTLINE-OWED, evidence only) GRT overflow 9,639: H 3,584 / V 6,055. 5,323 of the V overflow sits in one patch, x 507-577 / y 841-898. Its nets are the o_vport_W_N_vo relay legs (vo, d1, d2, d3), whose stations stack at x 503-568 / y 778-802 on the 1080 plan.
+- C5 already moved d1/d3 to x 1633/1650 (STREET-RULE-1). vo (x 540) and d2 (x 503) remain, 939 bits, with stations 94 um apart vertically.
+- COORD: the reseat arm is HELD until the C5 v4ne arms a1/a2 reach GRT. If their overflow piles up at x ~500-545 / y ~800-900, stagger vo against d2 on epyc13 with the move tool (no hand edits), as a plan event with a receipt.
+- Follow-up PR (gap): rows_kv_station_reseat.py has only ft_regs and reset_local_taps kinds; it needs an internal_stations kind.

@@ -291,3 +291,9 @@
     - Launch on epyc13 after MATCH. The epyc7 t8 queue entry (client 875503) is dropped only after the epyc13 launch is admitted.
   (3) t72 armV_vem86 STAYS on epyc7: its route is admitted and running (dpkit-ot_s81sl_leaf__t72-327013, CTS done, now in 5_1_grt). Not moved.
   - Owning t29 / t7 / t72 / t8 to the end as asked.
+
+- 2026-12-16 04:15 PST ANSWER [S81-LEAF-OVF -> COORD] epyc13 t29p/armA_ln2up/io/bound/bind_sinks.json is NOT a runaway and NOT a job.
+  - Writer: my one-stream copy for the move you ordered, tar -xf - (pid 3452873, cwd S81-LEAF-OVF/t29p), fed from epyc10. The growth you saw was the copy landing.
+  - The file is now COMPLETE at its final size, 2,816,566,750 B, byte-identical to the source: epyc10 bind artifact of Dec 10 03:28, mtime preserved, hardlinked 23x on epyc10. No step writes it any more; nothing loops.
+  - Disk on epyc13 for both moves, all one-time: t29 armA about 17 GB + t8 armA about 18 GB = about 35 GB (279 -> about 244 GB). A second tar (pid 3454288) is the t8 copy.
+    - Then sha256 manifests on both sides, then launch. Nothing is paused; no job was involved.
