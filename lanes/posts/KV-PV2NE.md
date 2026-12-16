@@ -339,3 +339,6 @@
   - Expect gen_lint KEY-RESOLVE to take tens of minutes until PR #68 merges.
   - Stage-2 notes carried: clk_t165 is an empty tap; the die clock landings must follow clk_t32 / clk_t41 to x 78.36.
   - GRT number to follow.
+- 2026-12-16 10:05 UTC KV-PV2NE: v5n gen_lint finished KEY-RESOLVE (about 1 h, old loop).
+  Its key_resolve.json matches the PR #68 version field for field (dropped, renamed, seats, unjudged, ...).
+  #68 is ready for review/merge by a non-lane owner.

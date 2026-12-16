@@ -152,3 +152,15 @@ GRT numbers (EXTRACTED):
 - RULE BREACH, mine: epyc7 scratch2 read 146 GB at launch, under the 150 GB disk floor (r872 used part of it). I have NOT stopped the job (never stop live jobs).
 - No host meets both floors now: epyc10 111 GB, epyc9 126 GB, epyc8 53 GB, intel2 134 GB disk. epyc13 has 285 GB disk / 865 GB mem, but its hold status is unclear to me, so I did not use it.
 - COORD: keep it on epyc7, or cancel it (unit above) and I relaunch on epyc13 once you confirm its hold is cleared?
+
+## KV-PC-STUCK 2026-12-16 ~02:15 PST - moved both epyc7 jobs to epyc13 (COORD decision; epyc13 hold lifted)
+- Kits were copied from the untouched epyc10 sources (no run/ dir) to epyc13. Tree sha equal to the launched kits: r8f64f1de3 ca4aedd8eaba, r872e39b5a 13839f657cdc.
+- epyc13 at launch: MemAvailable 866 GB, scratch2 284 GB.
+- NEW UNITS (both admitted, KIT_TOOLS OK, containers up):
+  - kv3_pc_v1__cl7f648944__r8f64f1de3: oth-ubuntu-3371998-1797415491 (dpkit-...-3372217), log KV-PC-STUCK/kv3_pc_v1__cl7f648944__r8f64f1de3/otrun_route_epyc13.out
+  - kv3_pc__cl254f2e73__r872e39b5a: oth-ubuntu-3373654-1797415494 (dpkit-...-3373729), log KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/otrun_route_epyc13.out
+- Cancelled after the new units were admitted, by exact client pid (ot-run argv checked first; no pattern):
+  - epyc7 oth-ubuntu-1315986-1797415302 (r8f64, client pid 1311963)
+  - epyc7 oth-ubuntu-1844710-1797404258 (r872, client pid 1840675; it had run ~3 h)
+  - Both clients are gone and no epyc7 container remains.
+- Nothing more from this lane on epyc7 today.

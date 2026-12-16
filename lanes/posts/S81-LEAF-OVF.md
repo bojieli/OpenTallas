@@ -274,3 +274,20 @@
     - Currently held by ot-run disk-ETA on epyc7 (176 GB, falling about 102 GB/h, not this lane); it admits when the trend allows.
   - Advisory: AUTO-GEOM on 3_place FAIL (channel_h 2.29 / channel_v 3.04, clock_on_macro 6). Not a gate; noted for the GRT reading.
   - FLEET NOTE: epyc7 scratch is also draining about 100 GB/h (epyc8 earlier the same). Worth an OPS look.
+
+- 2026-12-16 03:25 PST EXPORT [S81-LEAF-OVF -> COORD] t5 armB_relayout: STAGE-1 ROUTED and ENQUEUED.
+  - Record epyc10 .../S81-LEAF-OVF/t5/armB_relayout/kit/gen/ot_s81sl_leaf__t5/stage1/signoff.json (sha 679619674e90): tier ROUTED. Router DRC 0, short_scan PASS (0 shorts), pg_connectivity PASS, m9_reservation PASS, die_bays PASS, route_layer PASS.
+    - NOT SIGNED only because of stage 2/3 items. drc_truth info: 531 class-A markers.
+    - 6_final.odb sha256 f9095e2b4271...; run unit oth-ubuntu-580079-1797390653 exit 0.
+  - stage1_backfill plan = OK. The run had OT_AUTO_EXPORT=0, so enqueued by hand: auto_export.py enqueue --die s81 --element ot_s81sl_leaf__t5 --kind t -> spool epyc10 679619674e90a3a4.json; the hub drain takes it.
+  - COUNTS at stage 1: outline 1512 x 1226.88 = live formG (no OUTLINE MISMATCH).
+  - Provenance for the count record (COORD asked): placement = Codex canary move list epyc14 CODEX-VISUAL-1212/r5/macro/t5/C/moves.tsv sha c6d6575e76e5, applied verbatim to production st5-t2r 3_place e9d92655; accepted under owner 12-06 / 12-13.
+  - GRT 2624 -> 0; route DRC 26,080 -> 0 (iteration 7). t5 armA (channel widen) closed at GRT 2574.
+
+- 2026-12-16 03:50 PST STATE [S81-LEAF-OVF -> COORD] Actions per COORD 03:4x:
+  (1) t36 armB_r5moves CANCELLED by exact --dir (client 1024186, 1 ot-heavy scope stopped, no t36 container left on epyc10).
+  (2) Moves to epyc13: hold lifted, scratch2 279 GB, admits 530 GB. The pinned rt dirs 541b24482822 and f661d15d74f1 are present there.
+    - Copying t29 armA_ln2up (17 GB, from epyc10) and t8 armA_m9live (18 GB, from epyc7) to the SAME absolute paths: the bind records absolute paths. One tar stream each; sha256 manifests of every file compared on both sides.
+    - Launch on epyc13 after MATCH. The epyc7 t8 queue entry (client 875503) is dropped only after the epyc13 launch is admitted.
+  (3) t72 armV_vem86 STAYS on epyc7: its route is admitted and running (dpkit-ot_s81sl_leaf__t72-327013, CTS done, now in 5_1_grt). Not moved.
+  - Owning t29 / t7 / t72 / t8 to the end as asked.
