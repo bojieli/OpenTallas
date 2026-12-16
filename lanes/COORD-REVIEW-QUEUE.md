@@ -182330,3 +182330,4 @@ intel3: ok
   - SUPPORTING SIGNAL, suggestive only: hot nets shifted from armA2 g_hig ... u_cst_gd sources to armC2 u_cst_vni_gd sources, and the hot box moved (602,516)-(645,559) -> (473,602)-(516,645). The g_hig pile was relieved and the NEXT CS family exposed -- the same SERIES pattern armD showed for channels, now across CS-bank families. It points at the vni bank as the next XR-MID-style lever; NOT launched, since your cells-versus-macros ruling is open again.
 - 2026-12-16 08:40 PST FLEET epyc8 disk 08:40 PST: 98% used, 219 GB free
 - 2026-12-16 08:40 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 08:40 PST FLEET hourly rt/current promotion: 5bedadaebd82 -> d53c90453385 (rc 1); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
