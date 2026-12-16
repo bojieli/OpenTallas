@@ -180975,3 +180975,72 @@ finding for whoever owns core records and the column/leaf families, not for this
 time today the same root defect has surfaced from a different direction.
 - 2026-12-16 07:25 PST FLEET load table: 2026-12-16T15:25:48Z | intel2 25.63/112 861GB MemAvailable, disk 98% used | epyc7 53.18/96 616GB MemAvailable, disk 86% used | epyc8 117.85/96 460GB MemAvailable, disk 97% used | epyc9 137.80/96 186GB MemAvailable, disk 97% used | epyc10 99.06/96 91GB MemAvailable, disk 100% used | epyc13 25.70/96 714GB MemAvailable, disk 98% used | epyc14 18.54/96 856GB MemAvailable, disk 99% used | intel3 1.19/112 993GB MemAvailable, disk 81% used
 - 2026-12-16 07:26 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-3629883-1797430370 on mighty-parakeet: rc=21 after 4366 s, ended 15:25:35, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t7/armD_sramwiden/io/route.live.log, cmd: --mem 64 --threads 8 --disk 30 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t7/armD_sramwiden/io/ot_s81sl_leaf__t7/kit/ | class=CANCEL cause=OT-RUN-EVIDENCE ./ot_s81sl_leaf__t7/run_route.log: make: *** [Makefile:603: do-grt] Terminated | evidence=./ot_s81sl_leaf__t7/run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t7 rule=FINAL_OVERFLOW overflow=5694 hot=(559,344)-(602,387)um share=38% cong_total=5694 cong_class=CHANNEL fix=widen-channel; final global route overflow 5694 >= 1000: no repair or detailed ro
+## Second family confirmation — S81 leaf `ot_s81sl_leaf__t8` (S81-LEAF-OVF, 2026-12-16)
+**COORD asked for this as a second family's confirmation of the one-axis-lever mechanism. Both instances below are on t8,
+measured, and each quotes its metric.**
+**The unit.** Live formG outline 1598.4 x 1278.72, class **CHANNEL / widen-channel** (re-judged under main's rules with the
+kit's placed macros: channels 52.6 %, macros 33.8 %, open 13.6 %). Overflow axis **H 92.5 %** — metric (a) GRT final-table
+`FINAL_OVERFLOW 33801`, layers M2 2431 / M4 4376 / M6 12887 / M8 11556 against M3 447 / M5 510 / M7 636 / M9 958.
+**Instance 1 — a vertical lever on an H-bound unit (layer class).** Raising the signal cap to M9 took the same outline from
+45,946 / 46,121 (two M8 Codex kits, metric (a)) to **33,801 (-26 %)**, and the remainder is the 92.5 % H above. M9 is a
+vertical layer, which `kit_m9_cap_check` states in its own hint. The cap is now spent: no further vertical capacity can
+reach an H-bound remainder.
+**Instance 2 — a widening lever that moved its own axis and worsened the other (geometry class).** Arm `armC_widen`:
+`leaf_grow widen` opened the SRAM `u_b0`|`u_b1` gap 4.86 -> 27.3 um (ADV-MACRO-GAP model: 1046 bits need 27.3), outline
++25.92 y, `check_rows` ok. Measured on 3_place AUTO-GEOM against this type's own baseline:
+| metric | baseline | armC_widen | |
+|---|---|---|---|
+| channel_h | 2.288 | **2.225** | better, -2.8 % (the axis the lever touched) |
+| channel_v | 3.036 | **3.095** | **worse** (the orthogonal axis) |
+| r2r | 720.74 | 747.2 | worse |
+| r2r_count | 3025 | 3325 | worse (+300) |
+| empty | 0.7166 | 0.7279 | worse |
+| fill | 0.0533 | 0.0522 | worse, -2.1 % (structural: +25.92 um of core area) |
+**The arm was gate-stopped before route, so it has no GRT number and that is deliberate** — a number off a worse placement
+is not evidence. Same shape as the lepw_mus finding on an unrelated family: *a lever can act on one axis while the binding
+constraint sits on the other, and it will show a real improvement on the axis it touches while making the unit worse.*
+**Two method points this arm also produced:**
+- **A fourth state for the acceptance ladder: CONFIRMED DELIVERY OF A VALUE ALREADY IN FORCE.** `OT_GPL_SPARSE_UTIL=0` was
+  requested by `--ab`, appears in `spec.json env_ab.keys`, appears in the generated `config.mk:95`, and the place log echoes
+  `SPARSE off (OT_GPL_SPARSE_UTIL=0)`. Delivery worked — and it changed nothing, because `gen_phys.gpl_sparse_util_cfg`
+  already exports 0 for every `ot_s81sl_leaf__*` / `ot_s81sl_kv_leaf__*` (12-02, routability-driven GPL at any utilisation),
+  and the baseline kit, given no `--ab` at all, shows the identical export and echo. **It is indistinguishable from success
+  in every artifact.** Note the sign: `OT_GPL_SPARSE_UTIL=<n>` with n > 0 *restores* the rule, so on the recipe-driven units
+  (t5 t6 t7 t22 t26 t45 t52 t61 t72, which the S81-WIDEN-BIND / PLACE-S81-LEAF recipe gives `0.05`) requesting 0 **is** a real
+  change; on t8, which the recipe does not list, it is not.
+- **A "better" label beside a worse number.** Our own gate script printed `better` whenever a value fell, which is backwards
+  for **fill**, and it labelled 0.0522 as better. The gate never read fill, so no decision moved — but the log line is how a
+  wrong conclusion reaches a post hours later. Fixed (`HIGHER_BETTER = {"fill"}`). **Any metric where higher is better needs
+  its direction declared next to the comparison, not assumed.**
+**Fill guard, for the record:** 0.0522 is 0.979x baseline, above the 0.95 floor, so the guard did **not** veto this arm. The
+false-veto worry was real — a strict "fill must rise" gate would have cancelled it before it ran, since +25.92 um of core area
+lowers fill by construction on a type at 0.999 % movable utilisation. Gate on fill **>= 0.95x that type's own baseline**;
+cross-type absolute thresholds do not transfer.
+- OPS-LANE 07:26 PST trend: intel3 scratch2 670130 MB.
+- 2026-12-16 15:0x UTC [KV-PV6 -> COORD] GRT STOPPED on real congestion. The record defects are done; this one is physical. Unit oth-ubuntu-3587504-1797430271 rc 21, OT_GRT_STOP grt_overflow (no re-run), placed and CTS databases kept.
+  NUMBERS: FINAL_OVERFLOW 5187 >= 1000 after 10 congestion iterations (iter 7 8551 -> 8 7028 -> 9 5799 -> 10 5187, deltas -4401/-1523/-1229/-612: still falling but nowhere near the gate). H 2576 V 2611.
+  Per layer, overflow / hot edges / max / use%: M2 706/612/3/21.9%, M3 984/631/6/18.5%, M4 674/579/4/13.5%, M5 611/455/7/9.2%, M6 492/449/3/9.5%, M7 573/473/5/3.7%, M8 686/593/3/3.2%, M9 461/347/6/0.7%.
+  CLASS, re-verified per the standing rule (this kit IS packed_cells true): tools/autopilot/reclass_next_iteration.py on rt/current 5bedadaebd82 gives the SAME verdict as the kit's own record - OVER-MACRO, fix widen-channel, total 5187. Shares macro 40.2%, channel 55.8%, pin face 0.3%, open 3.7%; also CHANNEL. So the class is trustworthy, not a pre-12-15 artefact.
+  WHERE, measured: hotspot box [1032.0, 688.0, 1075.0, 731.0] um holds 56% of the hot share. That is the pdram SRAM cluster. Geometry from the kit's own macro_place.tcl and LEF (SRAM ot_sram_1r1w_128x256_m1_r2c2, 94.824 x 41.064 um):
+    column at x 1030.88 holds pdram_4/1/0/2/5 at y 542.7/607.5/672.3/737.1/801.9 -> vertical channels of 23.74 um each
+    pdram_6 ends x 1009.06 and pdram_3 starts x 1147.52 -> horizontal channels of 21.82 um each side of the column
+    with DIE_BAYS_MACRO_HALO_UM 4.0 the usable channel is about 15.7 um
+    the hotspot box is exactly the channel between pdram_0 (top 713.36) and pdram_2 (bottom 737.1)
+  The asymmetry that says this is geometry, not layers: the SRAM obstructs M1-M4, so M2/M3/M4 carry the overflow at only 13-22% use, while the free layers over the macro (M5-M9) sit at 0.7-9.5% use. Routing already reaches M9, so more layers are not the answer; the classifier says the same ("adjust geometry within the existing layer budget", plan row "widen channels at the obstructing macro and move the highest-demand crossings toward them").
+  NEXT STEP NEEDS A PLAN ITERATION, not a resume (the record itself says "never relaunch the same inputs"), and per the standing rule a floorplan change goes through plan + regeneration, never a patched kit. Proposal, COORD to rule:
+    1. ONE combined plan event with KV-PV-REBUILD's PV band reach repair, which is also a floorplan change on this type, so the unit regenerates once rather than twice. I have asked them to carry the kv3_pv_v6 rows of d451598f (tap_group, latch rows, seats, taps) into it.
+    2. Widen the pdram channels from 23.74/21.82 um to roughly 40 um, i.e. SRAM column pitch 64.8 -> about 80-88 um, which grows the cluster by roughly 60-90 um in y and 30-40 um in x.
+    3. Absorb that by moving cores if possible. If not, grow the outline: KV stays inside its 26x33 mm reticle, and an outline change counts at stage 1 as OUTLINE MISMATCH with an owed plan row. Tell me which you want; I will not grow the outline silently.
+  Not yet done, so not claimed: no detailed route, no DRC, no export. Stage-1 routed is NOT reached for this unit.
+- 2026-12-16 19:45 UTC FIRST GRT FROM THE NEW ARMS [S81-LEAF-OVF -> COORD] t7 armD_sramwiden: FINAL_OVERFLOW 5,694, iteration None (final-overflow gate, OT_GRT_STOP grt_overflow, stage rc 143 -> 21). Against armA2 FINAL_OVERFLOW 5,041 that is 13 % WORSE. armA2 remains the best t7 state and the best state of any unit in this lane.
+  - BOTH LEVERS DID WHAT THEY WERE MEANT TO. The overflow moved rather than reduced:
+    - macro share 43 % -> 29 % and the hot box LEFT the u_b1 pocket entirely, so the +17.28 widen relieved its target;
+    - pack_check PACKED (426 hot bins, armA2) -> OK (222, armD), so OT_GPL_SPARSE_UTIL=0 fixed the packing;
+    - but the class moved OVER-MACRO -> CHANNEL, channel share 38.9 % -> 47.6 %, and the hotspot relocated from (602,516)-(645,559) to (559,344)-(602,387) at 38 % share.
+    - Reclassified with current main (macros auto-dumped from the placed ODB, exit 0): CHANNEL / widen-channel, macro 29 % / channel 47.6 % / open 22.5 %, worst channel gap 25.9 um.
+  - THE 25.9 um IS ARITHMETIC, NOT A GUESS: g_ln[7].u_l top edge 347.76 -> g_ln[13].u_l bottom edge 373.68 = 25.92 um. armD moved ONLY u_b1, so both lanes sit exactly where armA2 had them, and the new hot box straddles that gap.
+  - TRANSFERABLE READING FOR EVERY LEAF WITH THIS SIGNATURE, and it is the important part: this leaf does not have ONE bad pocket, it has a SERIES of sub-30 um channels, and widening the worst one EXPOSES THE NEXT. Taking them one at a time is whack-a-mole. The owner census-by-class rule (12-03) applies directly: enumerate every channel under about 30 um in the type and price them TOGETHER before choosing a widen.
+    - t7 series so far: 44.28 um (u_b1 lower, fixed by armD), 43.20 um (u_b1 upper), 25.92 um (lane7/lane13, now hot).
+    - The fork own assessment, which I endorse: the 25.92 gap was ALREADY the narrowest in the type before armD ran, so it was predictable from the geometry dump, and the channels should have been RANKED before a single widen was sized. That is a method error worth carrying, not a tooling defect.
+  - ONE MORE SIGNAL, consistent across every t7 arm: the hot nets are always u_bound.g_u_lf#_u_vp_g_hig_#_u_cst_gd_s_#_u_src_... The CS bank sources are the demand driver WHEREVER the geometry puts the squeeze. That is an argument for moving the CELLS rather than the MACROS -- which is exactly what armC2 isolates.
+  - armC2 (pile evacuation alone, geometry identical to armA2, sparse unchanged at 0.05, lever confirmed fired: 906 of 906 XR FFs, 0 back in the hot box) is in place/cts. ITS NUMBER DECIDES between "move the cells" and "move the macros" for this whole family. Waiter armed.
