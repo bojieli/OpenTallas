@@ -36,7 +36,7 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
     # never counts without a PASS row, whatever its date
     checks = (record or {}).get("checks") if isinstance(record, dict) else None
     own = (checks or {}).get("merged_gds_drc") if isinstance(checks, dict) else None
-    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
+    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "LANDING-FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
         return True
 
     def as_utc(timestamp):
@@ -60,7 +60,7 @@ def load_failed(path):
         with open(path) as fh:
             for line in fh:
                 f = line.rstrip("\n").split("\t")
-                if len(f) >= 6 and not line.startswith("#") and f[5] == "FAIL" and f[0]:
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("FAIL", "LANDING-FAIL") and f[0]:     # PR #29
                     out.add(f[0])
     except OSError:
         pass
@@ -78,7 +78,7 @@ def load_passed(path):
                     rows.append(f)
     except OSError:
         return set()
-    failed = {f[0] for f in rows if f[5] == "FAIL" and f[0]}
+    failed = {f[0] for f in rows if f[5] in ("FAIL", "LANDING-FAIL") and f[0]}     # PR #29: a landing short / open fails too
     out = set()
     for f in rows:
         if f[5] == "PASS" and f[0] not in failed:
@@ -148,7 +148,7 @@ def logic_released(reason, verdicts_path):
         with open(verdicts_path) as fh:
             for line in fh:
                 f = line.rstrip("\n").split("\t")
-                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL") and any(
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL", "LANDING-FAIL") and any(
                         f[0].startswith(k) or f[1].startswith(k) for k in keys):
                     last = f
     except OSError:
