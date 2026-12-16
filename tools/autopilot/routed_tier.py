@@ -1078,6 +1078,12 @@ def main(argv=None):
     if a.write_tsv:
         Path(a.write_tsv).write_text(to_tsv(items))
     if a.rate_row:
+        # PUBLISH-PATH-TRUTH 12-16 (reviewer finding 2): gate BEFORE the row is appended.  This
+        # append used to run first and stage1_tally.write() refused afterwards, so a 28/1047 collapse
+        # produced a ROUTED-TIER-RATE row and only then declined to publish -- WRONG rather than
+        # ABSENT, which is the one failure mode this whole change exists to prevent.
+        for note in hub_coord.check_ledgers(coord):
+            print("routed_tier: %s" % note, file=sys.stderr)
         lines = rate_lines(items, a.rate_row)
         p = hub_coord.lanes(coord) / "ROUTED-TIER-RATE.tsv"
         old = p.read_text() if p.exists() else ""

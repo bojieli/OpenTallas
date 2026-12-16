@@ -43,6 +43,13 @@ HUB_COORD = "/srv/opentallas-scratch2/claude/hub-coord"
 HUB_NAME = "hub-coord"
 COORD_ENV = "COUNT_COORD"          # the name count_hourly.py already uses; not a new one
 CACHE_ENV = "COUNT_CACHE"
+# PUBLISH-PATH-TRUTH 12-16 (reviewer finding 1): WHERE to look and PERMISSION TO LOOK SOMEWHERE THAT
+# IS NOT THE HUB are two different decisions, and conflating them left the bypass open.  The first
+# draft skipped the hub check whenever a tree was asked for at all, so `--coord ~/coord` -- which
+# count_hourly.py passes on every hourly run -- walked straight past it and read the stale 28-row tree
+# on a non-intel2 box.  Choosing the tree is now COUNT_COORD / --coord; excusing a non-hub tree is
+# this, on its own, so it cannot be granted by accident.
+NONHUB_ENV = "COUNT_COORD_ALLOW_NONHUB"
 FLOOR_ENV = "COUNT_LEDGER_FLOOR"   # set to 0 to disable the shrink floor for a deliberate dry run
 FLOOR_FILE = ".count-ledger-rows.json"
 SHRINK_TOLERANCE = 0.5             # a required ledger may lose up to half its rows (holds get lifted
@@ -83,19 +90,30 @@ def _refusal(headline, which, where, expected, why, fix):
     return CoordError("NOT PUBLISHED -- %s\n%s" % (headline, body.rstrip("\n")))
 
 
-def resolve(flag=None, env=COORD_ENV, default=HUB_COORD):
+def allow_nonhub(explicit=None):
+    """-> whether a tree that is not the hub may be used.  `explicit` (a caller's own say-so, for
+    tests) wins; otherwise NONHUB_ENV must be exactly "1".  Never inferred from the fact that somebody
+    passed a path: that inference is what left the live hourly driver bypassing the whole gate."""
+    if explicit is not None:
+        return bool(explicit)
+    return os.environ.get(NONHUB_ENV) == "1"
+
+
+def resolve(flag=None, env=COORD_ENV, default=HUB_COORD, nonhub=None):
     """-> Path of the coord tree to read ledgers from and write outputs to.
 
-    Precedence is explicit flag > env > absolute hub default.  The flag's argparse default MUST be
-    None, or an unpassed flag silently outranks the env var and nobody notices.  An explicitly asked
-    for tree (flag or env) is honoured without the hub check -- that is the escape hatch for tests
-    and deliberate dry runs -- but it still has to exist, and the ledger gates below still apply, so
-    `--coord ~/coord` on the wrong host is caught by the 28-rows-where-1047-is-current floor rather
-    than quietly obeyed.
+    Precedence for WHERE: explicit flag > env > absolute hub default.  The flag's argparse default
+    MUST be None, or an unpassed flag silently outranks the env var and nobody notices.
+
+    PERMISSION to use a tree that is not the hub is a SEPARATE decision (NONHUB_ENV, or `nonhub` for
+    a caller that means it).  It is NOT implied by passing a path.  The first draft implied it, and
+    the reviewer proved the hole by calling resolve("~/coord") on a stale 28-row box and getting the
+    stale tree back -- which is exactly what count_hourly.py does on every hourly run, so the gate
+    never reached the headline number at all.
     """
     asked = flag or os.environ.get(env) or ""
     source = "--coord" if flag else ("$" + env) if asked else "the built-in hub default"
-    hatch = "pass --coord <tree> or set %s=<tree> to use another tree deliberately" % env
+    hatch = ("set %s=1 as well, to say deliberately that a non-hub tree is intended" % NONHUB_ENV)
     path = Path(asked or default)
     try:
         real = path.resolve(strict=True)
@@ -115,15 +133,17 @@ def resolve(flag=None, env=COORD_ENV, default=HUB_COORD):
             "%s/lanes to be a directory (the hub tree is %s)" % (real, HUB_COORD),
             "every count ledger and every published output lives under <coord>/lanes",
             "%s is the live hub and exists only on intel2; %s" % (HUB_COORD, hatch))
-    if not asked and real.name != HUB_NAME:
+    if real.name != HUB_NAME and not allow_nonhub(nonhub):
         raise _refusal(
-            "the default-resolved coord tree is not the hub",
-            "the coord tree itself (no %s given, no --coord passed)" % env,
+            "the coord tree is not the hub",
+            "the coord tree itself, asked for by %s" % source,
             "%s, which resolved to %s (hub: %s)" % (path, real, HUB_COORD),
             "a tree named %r, i.e. %s" % (HUB_NAME, HUB_COORD),
             "~/coord is a symlink to the hub on intel2 but a stale real directory on the hub/rtx-pro "
             "box (28-row hold list against 1047 live) and absent on the epycs, and resolve() cannot "
-            "tell a stale real directory from the hub",
+            "tell a stale real directory from the hub. Passing the path does not make it the hub: "
+            "count_hourly.py passes --coord on every hourly run, so treating a passed path as consent "
+            "let the live driver past this check entirely",
             "run the count on intel2, where %s exists; or %s" % (HUB_COORD, hatch))
     return real
 

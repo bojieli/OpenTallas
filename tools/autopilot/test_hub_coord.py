@@ -34,6 +34,7 @@ sys.path.insert(0, str(HERE))
 import hub_coord  # noqa: E402
 
 TOOLS = ("stage1_tally.py", "routed_tier.py", "short_scan_backfill.py")
+TOOLS_MOD = tuple(n[:-3] for n in TOOLS)
 
 
 def _hub(tmp_path, name=hub_coord.HUB_NAME):
@@ -82,16 +83,16 @@ def test_lanes_not_rederived(tool):
 def test_flag_beats_env_and_env_beats_default(tmp_path, monkeypatch):
     by_flag, by_env = _hub(tmp_path / "a", "flagtree"), _hub(tmp_path / "b", "envtree")
     monkeypatch.setenv(hub_coord.COORD_ENV, str(by_env))
-    assert hub_coord.resolve(str(by_flag)) == by_flag.resolve()
-    assert hub_coord.resolve(None) == by_env.resolve()
+    assert hub_coord.resolve(str(by_flag), nonhub=True) == by_flag.resolve()
+    assert hub_coord.resolve(None, nonhub=True) == by_env.resolve()
 
 
 def test_unpassed_flag_does_not_beat_env(tmp_path, monkeypatch):
     """the trap: argparse default=None is what keeps an unpassed --coord from silently winning"""
     by_env = _hub(tmp_path, "envtree")
     monkeypatch.setenv(hub_coord.COORD_ENV, str(by_env))
-    assert hub_coord.resolve(None) == by_env.resolve()        # None == "not passed"
-    assert hub_coord.resolve("") == by_env.resolve()          # and so is empty
+    assert hub_coord.resolve(None, nonhub=True) == by_env.resolve()   # None == "not passed"
+    assert hub_coord.resolve("", nonhub=True) == by_env.resolve()     # and so is empty
 
 
 def test_refuses_stale_real_coord_directory(tmp_path, monkeypatch):
@@ -383,7 +384,7 @@ def test_stray_copy_reads_the_hub_not_its_own_tree(tmp_path, monkeypatch):
     assert "SENTINEL_STRAY_UNIT" not in text
     assert text.count("\n") == 1047                            # a positive count, not just an absence
     monkeypatch.setenv(hub_coord.COORD_ENV, str(stray_lanes.parent))
-    assert "SENTINEL_STRAY_UNIT" in (hub_coord.lanes(hub_coord.resolve(None)) / "COUNT-DO-NOT-COUNT.tsv").read_text()
+    assert "SENTINEL_STRAY_UNIT" in (hub_coord.lanes(hub_coord.resolve(None, nonhub=True)) / "COUNT-DO-NOT-COUNT.tsv").read_text()
 
 
 def test_write_gates_before_publishing(tmp_path, monkeypatch):
@@ -398,9 +399,173 @@ def test_write_gates_before_publishing(tmp_path, monkeypatch):
     assert not (hub / "lanes" / "STAGE1-TALLY.tsv").exists()
 
 
+def test_a_refusal_leaves_not_even_the_lock_behind(tmp_path):
+    """reviewer finding 2: mkdir and the lock file are writes too.  A refusal that still drops
+    .tally.lock leaves a trace of a publish that never happened on a tree it had just declared unfit,
+    so the gate runs once with NO side effects before the lock and again under it."""
+    import stage1_tally
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", skip=("COUNT-DO-NOT-COUNT.tsv",))
+    before = sorted(p.name for p in (hub / "lanes").iterdir())
+    with pytest.raises(hub_coord.CoordError):
+        stage1_tally.write([], str(tmp_path / "cache.json"), str(hub))
+    assert not (hub / "lanes" / ".tally.lock").exists(), "a refusal still created the publish lock"
+    assert sorted(p.name for p in (hub / "lanes").iterdir()) == before, "a refusal wrote something"
+
+
+def test_a_refusal_creates_no_lanes_directory_at_all(tmp_path):
+    """the harder case: a tree with no lanes/ yet.  write() used to mkdir it before gating, so a run
+    on the wrong tree left a lanes/ directory sitting there as evidence of a count that never ran."""
+    import stage1_tally
+    hub = tmp_path / hub_coord.HUB_NAME
+    hub.mkdir()
+    with pytest.raises(hub_coord.CoordError):
+        stage1_tally.write([], str(tmp_path / "cache.json"), str(hub))
+    assert not (hub / "lanes").exists(), "a refusal created lanes/ on a tree it refused to publish from"
+
+
 def test_rate_row_does_not_swallow_a_refusal():
     """a CoordError raised while publishing is not logged as "stage1 tally skipped" and forgotten"""
     src = (HERE / "routed_tier.py").read_text()
     assert "except hub_coord.CoordError:" in src
     i, j = src.index("except hub_coord.CoordError:"), src.index("stage1 tally skipped")
+    assert i < j, "the CoordError re-raise must come before the catch-all that swallows it"
+
+
+# ---------------- behaviour, not source text (COORD 12-16: 7 of 8 revert failures were greps)
+
+def _stale_tree(tmp_path, rows=28):
+    """a stale real ~/coord, as measured on the hub/rtx-pro box: every required ledger present, the
+    hold list collapsed to 28 rows.  Nothing about it is detectably wrong from inside the tree."""
+    stale = tmp_path / "coord"
+    (stale / "lanes").mkdir(parents=True)
+    _fill(stale / "lanes", rows=1047)
+    (stale / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(rows)))
+    return stale
+
+
+def _argv(tool, stale, tmp_path):
+    tiers = tmp_path / "tiers.tsv"
+    tiers.write_text("die\telement\trecord\n")
+    return {"stage1_tally": ["--tiers", str(tiers), "--coord", str(stale)],
+            "routed_tier": ["--coord", str(stale), "--index", str(tmp_path / "i.json")],
+            "short_scan_backfill": ["--coord", str(stale), "--index", str(tmp_path / "i.json"), "--plan"]}[tool]
+
+
+@pytest.mark.parametrize("tool", TOOLS_MOD)
+def test_main_refuses_an_explicit_nonhub_coord(tool, tmp_path, monkeypatch):
+    """THE behaviour test the source greps could not give.  count_hourly.py passes --coord on every
+    hourly run, and the first draft treated a passed path as consent, so main() accepted the stale
+    tree.  Calling main() for real is the only way to prove it does not."""
+    mod = __import__(tool)
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.delenv(hub_coord.NONHUB_ENV, raising=False)
+    stale = _stale_tree(tmp_path)
+    with pytest.raises(hub_coord.CoordError) as e:
+        mod.main(_argv(tool, stale, tmp_path))
+    assert "not the hub" in str(e.value), str(e.value)
+    assert str(stale) in str(e.value)
+
+
+@pytest.mark.parametrize("tool", TOOLS_MOD)
+def test_main_gets_past_the_hub_check_only_with_the_separate_opt_in(tool, tmp_path, monkeypatch):
+    """and the escape hatch still works -- but it has to be asked for on its own, never inferred from
+    the fact that somebody passed a path"""
+    mod = __import__(tool)
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")
+    stale = _stale_tree(tmp_path, rows=1047)
+    with pytest.raises(Exception) as e:      # it gets PAST the hub check and fails on the fake inputs
+        mod.main(_argv(tool, stale, tmp_path))
+    assert "not the hub" not in str(e.value), "the opt-in did not get past the hub check: %s" % e.value
+
+
+def test_passing_a_path_is_not_consent_to_leave_the_hub(tmp_path, monkeypatch):
+    """the reviewer's reproduction, as a test: resolve(<stale ~/coord>) on a non-hub box returned the
+    stale tree.  The fix separates WHERE to look from PERMISSION to look off-hub."""
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.delenv(hub_coord.NONHUB_ENV, raising=False)
+    stale = _stale_tree(tmp_path)
+    with pytest.raises(hub_coord.CoordError):
+        hub_coord.resolve(str(stale))                       # explicit flag
+    monkeypatch.setenv(hub_coord.COORD_ENV, str(stale))
+    with pytest.raises(hub_coord.CoordError):
+        hub_coord.resolve(None)                             # explicit env
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")
+    assert hub_coord.resolve(None) == stale.resolve()       # only the separate opt-in allows it
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "yes")         # and only the exact value
+    with pytest.raises(hub_coord.CoordError):
+        hub_coord.resolve(None)
+
+
+def test_rate_row_is_not_appended_before_the_gate(tmp_path, monkeypatch):
+    """reviewer finding 2, as behaviour: with a 28/1047 collapse, --rate-row used to append the row
+    and THEN refuse -- a wrong number on disk rather than no number."""
+    import routed_tier
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")           # the tree is deliberate; the collapse is not
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1047)
+    hub_coord.record_rows(hub)
+    (hub / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(28)))
+    monkeypatch.setattr(routed_tier, "classify_all", lambda *a, **k: [])
+    index = tmp_path / "i.json"
+    index.write_text(json.dumps({"agidock_index_tsv": ""}))
+    with pytest.raises(hub_coord.CoordError) as e:
+        routed_tier.main(["--coord", str(hub), "--index", str(index), "--rate-row", "2026-12-16 06:00"])
+    assert "collapsed" in str(e.value)
+    assert not (hub / "lanes" / "ROUTED-TIER-RATE.tsv").exists(), "the rate row was written before the gate"
+    assert not (hub / "lanes" / ".tally.lock").exists(), "the publish lock was created before the gate"
+
+
+def test_count_hourly_gates_before_it_appends_the_headline(tmp_path, monkeypatch):
+    """reviewer finding 1, the headline one: count_hourly.py appends lanes/SIGN-RATE.tsv ITSELF and
+    only then calls routed_tier, so a gate downstream could never reach the number it publishes.  The
+    gate now runs at the top of run(), before any row, scan or lock."""
+    import count_hourly
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.delenv(hub_coord.NONHUB_ENV, raising=False)
+    stale = _stale_tree(tmp_path)
+    monkeypatch.setattr(count_hourly, "COORD", stale)
+    monkeypatch.setattr(count_hourly, "STATE", tmp_path / "state")
+    with pytest.raises(hub_coord.CoordError) as e:
+        count_hourly.run()
+    assert "not the hub" in str(e.value)
+    assert not (stale / "lanes" / "SIGN-RATE.tsv").exists(), "the headline row was appended anyway"
+    assert not (tmp_path / "state" / "count_hourly.lock").exists(), "it got as far as taking the lock"
+
+
+def test_count_hourly_defaults_to_the_hub_not_home_coord():
+    """its own COORD default was ~/coord, independent of every other tool's"""
+    import count_hourly
+    src = (HERE / "count_hourly.py").read_text()
+    assert 'os.environ.get("COUNT_COORD", str(HOME / "coord"))' not in src
+    assert "hub_coord.HUB_COORD" in src
+
+
+def test_count_hourly_refuses_a_collapsed_ledger_before_the_headline(tmp_path, monkeypatch):
+    """and the ledger gate reaches the headline too, not just the hub check"""
+    import count_hourly
+    monkeypatch.delenv(hub_coord.COORD_ENV, raising=False)
+    monkeypatch.setenv(hub_coord.NONHUB_ENV, "1")
+    monkeypatch.delenv(hub_coord.FLOOR_ENV, raising=False)
+    hub = _hub(tmp_path)
+    _fill(hub / "lanes", rows=1047)
+    hub_coord.record_rows(hub)
+    (hub / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("".join("r%d\n" % i for i in range(28)))
+    monkeypatch.setattr(count_hourly, "COORD", hub)
+    monkeypatch.setattr(count_hourly, "STATE", tmp_path / "state")
+    with pytest.raises(hub_coord.CoordError) as e:
+        count_hourly.run()
+    assert "collapsed" in str(e.value)
+    assert not (hub / "lanes" / "SIGN-RATE.tsv").exists()
+
+
+def test_count_hourly_does_not_swallow_a_refusal_from_the_tier_report():
+    """its tier_report caught `except Exception` and printed "tier report skipped" with the headline
+    row already written -- which is how a gate can look like it works and reach nothing"""
+    src = (HERE / "count_hourly.py").read_text()
+    assert "except hub_coord.CoordError:" in src
+    i, j = src.index("except hub_coord.CoordError:"), src.index("tier report skipped")
     assert i < j, "the CoordError re-raise must come before the catch-all that swallows it"

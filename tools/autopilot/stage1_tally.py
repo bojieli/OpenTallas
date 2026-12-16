@@ -805,12 +805,19 @@ def write(items, cache_path, coord, stamp=None):
 
     PUBLISH-PATH-TRUTH 12-16: the ledger gates live HERE, not only in main(), because
     routed_tier.py --rate-row is a second entry point into the publish path and calls write()
-    directly.  A missing or collapsed required ledger raises instead of publishing a number."""
+    directly.  A missing or collapsed required ledger raises instead of publishing a number.
+
+    The gate runs TWICE, and the first one is the point (reviewer finding 2).  mkdir and the lock
+    file are themselves writes: a refusal raised after them left .tally.lock behind on a tree the run
+    had just declared unfit, which is a trace of a publish that never happened.  So check first, with
+    no side effects at all, and then check again under the lock -- the second is the authoritative
+    one, because a ledger can be truncated between the two."""
+    hub_coord.check_ledgers(coord)                     # BEFORE mkdir, before the lock: no side effects
     lanes = hub_coord.lanes(coord)
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / ".tally.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        for said in hub_coord.check_ledgers(coord):    # raises CoordError: no number is produced
+        for said in hub_coord.check_ledgers(coord):    # authoritative: raises CoordError, no number
             print("stage1_tally: %s" % said, file=sys.stderr)
         ok, said = count_inputs.commit(coord)          # REVIEW-R28: never publish from a row a restore could drop
         if not ok:
