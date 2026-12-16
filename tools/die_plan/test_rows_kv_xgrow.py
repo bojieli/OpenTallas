@@ -47,15 +47,16 @@ def _gate_plan(rect, pin, window=(1500.0, 1600.0)):
 
 
 IN_REACH = [500.0, 100.0, 600.0, 150.0]          # far hop 200.0 um from (550, 0)
-OVER_REACH = [500.0, 100.0, 1000.0, 150.0]       # far hop 600.0 um
+OVER_REACH = [900.0, 100.0, 1000.0, 150.0]       # far hop 600.0 um, and the SAME 100 x 50 size, so the reach half is tested
+STRETCHED = [500.0, 100.0, 1000.0, 150.0]        # alone and the area half (which this one trips: 5000 -> 25000 um2) alone
 
 
 def test_band_census_measures_from_the_real_window_not_the_recorded_pin():
     raw = _gate_plan(OVER_REACH, [975.0, 0.0])
     got = X.band_census(raw, "T", X._frame_shift().bus_windows(raw)["T"])
     assert got["b"][0] == 600.0 and got["b"][1] == "onface_STALE" and got["b"][3] == [500.0, 600.0]
-    # the stale pin is exactly what makes the plan's own check pass: 475 um of x + 150 of y measured from (975, 0) is 625,
-    # but the pin the contract records sits 375 um outside the window it is supposed to be the centre of
+    # the stale pin is exactly what makes the plan's own check pass: measured from (975, 0) the same band is only 225 um away,
+    # because the pin the contract records sits 375 um outside the window it is supposed to be the centre of
     assert X.band_census(_gate_plan(IN_REACH, [550.0, 0.0]), "T", X._frame_shift().bus_windows(_gate_plan(IN_REACH, [550.0, 0.0]))["T"])["b"][:2] \
         == (200.0, "onface_inside")
 
@@ -72,7 +73,7 @@ def test_band_reach_gate_refuses_a_planted_stale_pin():
     rep, viol = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(IN_REACH, [1630.0, 0.0]), ["T"])
     assert len(viol) == 1 and "outside the real port window" in viol[0]
     assert rep["pins"] == [dict(type="T", band="b", recorded_pin_xy_um=[1630.0, 0.0], window_um=[500.0, 600.0],
-                                far_hop_um=200.0)]
+                                far_hop_um=200.0, far_hop_from_recorded_pin_um=1280.0)]
     assert (rep["stale_in"], rep["stale_out"]) == (0, 1)
 
 
@@ -84,6 +85,40 @@ def test_band_reach_gate_reports_but_never_refuses_what_the_row_was_handed():
     assert rep["worst"] == [[600.0, "T", "b", "onface_STALE", 600.0]]
     better, viol2 = X.band_reach_gate(_gate_plan(OVER_REACH, [550.0, 0.0]), _gate_plan(IN_REACH, [550.0, 0.0]), ["T"])
     assert not viol2 and (better["over_in"], better["over_out"]) == (1, 0)
+
+
+def test_band_area_half_refuses_a_stretched_band_and_needs_no_window():
+    """shift_type is the row's only writer of landing band geometry and a rigid move preserves area, so ANY area change is the
+    row's own damage.  Measured: the corrected map leaves all 1,471 bands of the 49 cut types at exactly 1.0x."""
+    rep, viol = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(STRETCHED, [550.0, 0.0]), ["T"])
+    assert any("resized by a row that may only translate them" in v for v in viol)
+    assert rep["resized"] == [dict(type="T", band="b", area_um2=25000.0, was_um2=5000.0, factor=5.0)]
+    # a pure translation of the same body passes both halves
+    ok, okv = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(OVER_REACH, [550.0, 0.0]), ["T"])
+    assert ok["resized"] == [] and ok["areas"] == 1 and not any("resized" in v for v in okv)
+
+
+def test_band_area_half_covers_the_monitor_rings_the_reach_half_must_skip():
+    """kv3_hub_C monitor_3: an 8.64 x 25.92 um body the per-corner map blew to 1088.64 x 25.92.  It has no bus window and no
+    collector_local_sources entry, so the reach half can only count it as no_window -- KV-PV-REBUILD's point that a monitor
+    band's placement is still PROPOSED, with no mapped anchor to measure a hop from.  The area half still catches it."""
+    base, out = _gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(IN_REACH, [550.0, 0.0])
+    for raw, rect in ((base, [539.352, 43.2, 547.992, 69.12]), (out, [539.352, 43.2, 1627.992, 69.12])):
+        raw["partition_types"]["T"]["clock"]["landing_contract"]["bands"]["monitor_3"] = dict(
+            rect_um=list(rect), area_reserve_um2=216.513, placement="PROPOSED legal macro-free band; mapped anchoring pending")
+    rep, viol = X.band_reach_gate(base, out, ["T"])
+    assert rep["no_window"] == 1 and rep["areas"] == 2        # the monitor band is unmeasurable for reach, measured for area
+    assert [(d["band"], d["factor"]) for d in rep["resized"]] == [("monitor_3", 126.0)]
+    assert any("monitor_3" in v for v in viol)
+
+
+def test_the_stale_half_records_the_hop_both_ways():
+    """KV-PV-REBUILD 12-16: a band whose window resolves but whose recorded pin is stale may be physically fine (kv3_pv_v3
+    i_vport_W_N_vo_d2 is 402.316 from the window, in reach by 0.52 um, but 443.713 from its own pin), so the gate reports both
+    and a later tool can tell which number refused it."""
+    rep, _ = X.band_reach_gate(_gate_plan(IN_REACH, [550.0, 0.0]), _gate_plan(IN_REACH, [975.0, 0.0]), ["T"])
+    assert rep["pins"] == [dict(type="T", band="b", recorded_pin_xy_um=[975.0, 0.0], window_um=[500.0, 600.0],
+                                far_hop_um=200.0, far_hop_from_recorded_pin_um=625.0)]
 
 
 def test_main_only_uses_frame_shift_names_that_exist():

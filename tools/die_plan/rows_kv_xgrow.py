@@ -29,6 +29,12 @@ register for ~1,070 um; 213 bad bands over 64 types).  This gate re-derives the 
 buses[] / ft_slots[], else the die PORT mapped into the type frame) and refuses the row when it puts a band's far hop over
 405 - 2.16 = 402.84 um, makes an already-over band worse, or pushes a recorded pin_xy_um off its real window.  It gates the row's
 OWN damage: the same census on the base of this row is reported beside it, because 73 bands of the KV base were already over.
+BAND-AREA, the anchor-free half of the same gate: shift_type is this row's only writer of landing band geometry and a rigid move
+preserves area, so the row may not change ANY band's area -- measured over the 49 cut types of the KV plan of record, the
+corrected map leaves all 1,471 bands at exactly 1.0x, while the published row grew 87 (54 of them over 50x) and shrank 97.  This
+half needs no window, no pin and no face, so it covers the monitor rings the reach half must skip: their placement is still
+"PROPOSED legal macro-free band; mapped anchoring pending", so there is no mapped anchor to measure a hop from, and three of
+them (kv3_hub_C monitor_3 / monitor_4, kv3_pv_v12 monitor_0) are 126x their own area_reserve_um2 in the published plan.
 """
 import copy, json, math, os, re, sys
 from pathlib import Path
@@ -38,6 +44,7 @@ EPS = 1e-6
 KEY = "kv_pcgrow"
 REACH_UM = 405 - 2.16          # cland_band_fit.REACH: the collector reach rule less one site row
 HOP_TOL = 1e-3
+AREA_TOL = 1e-3                # um2: a rigid move preserves area exactly, so this only absorbs the r6 rounding of the corners
 _FS = None
 
 
@@ -138,7 +145,8 @@ def window_pin(g, w, h):
 
 
 def band_census(raw, tn, wins):
-    """{band: (far hop from the REAL window, pin class, pin, window)} for every soft landing band of type tn.  pin class, as the
+    """{band: (far hop from the REAL window, pin class, pin, window, far hop from the RECORDED pin)} for every soft landing band
+    of type tn -- both hops, so a later tool can tell a stale pin masking a fine band from a genuinely over one.  pin class, as the
     KV-PV-REBUILD census: interior (the recorded pin is not on the bus's face at all) / onface_inside / onface_STALE (on the face
     but outside the window it is supposed to be the centre of).  Bands with no resolvable window are returned as None."""
     t = (raw.get("partition_types") or {}).get(tn) or {}
@@ -163,7 +171,28 @@ def band_census(raw, tn, wins):
                       else abs(q[0] - (0.0 if g["face"] == "W" else w)) < 1e-3)
             at = q[1] if g["face"] in ("E", "W") else q[0]
             cls = "interior" if not onface else ("onface_inside" if lo - 1e-3 <= at <= hi + 1e-3 else "onface_STALE")
-        out[bn] = (r6(far_hop(rects, p)), cls, list(q) if _frame_shift().numlist(q, (2,)) else None, [r6(g["window_um"][0]), r6(g["window_um"][1])])
+        # both hops, as KV-PV-REBUILD asked (12-16): the one from the REAL window is what the rule is about, but a later tool
+        # needs the one from the RECORDED pin beside it to tell a stale pin masking a fine band from a genuinely over band.
+        # kv3_pv_v3 i_vport_W_N_vo_d2 is the case: 402.316 from the window, in reach by 0.52 um, 443.713 from its own pin.
+        out[bn] = (r6(far_hop(rects, p)), cls, list(q) if _frame_shift().numlist(q, (2,)) else None,
+                   [r6(g["window_um"][0]), r6(g["window_um"][1])],
+                   (r6(far_hop(rects, q)) if _frame_shift().numlist(q, (2,)) else None))
+    return out
+
+
+def band_areas(raw, tn):
+    """{band: total rect area um2} for EVERY band of type tn, window or no window.  The reach census above has to skip a band
+    whose window the plan does not resolve -- which is exactly the monitor rings, whose placement is still "PROPOSED legal
+    macro-free band; mapped anchoring pending", so they have no mapped anchor to measure a hop from (KV-PV-REBUILD 12-16).  A
+    rigid move preserves AREA whatever the anchor is, so this half of the gate needs no window, no pin and no face, and it is
+    the half that covers them."""
+    lc = ((((raw.get("partition_types") or {}).get(tn) or {}).get("clock") or {}).get("landing_contract")) or {}
+    out = {}
+    for bn, b in (lc.get("bands") or {}).items():
+        if not isinstance(b, dict) or not _frame_shift().numlist(b.get("rect_um"), (4,)):
+            continue
+        rects = [r for r in (b.get("rects_um") or [b["rect_um"]]) if _frame_shift().numlist(r, (4,))] or [b["rect_um"]]
+        out[bn] = r6(sum(abs(r[2] - r[0]) * abs(r[3] - r[1]) for r in rects))
     return out
 
 
@@ -171,10 +200,16 @@ def band_reach_gate(base, plan, gtypes, base_windows=None):
     """BAND-REACH self-gate: every soft landing band of every grown type, measured from the REAL face window instead of the pin the
     contract records.  Refuses what THIS ROW did -- a band it put over REACH_UM, an already-over band it made worse, or a recorded
     pin_xy_um it pushed off its window -- and reports the same census of the row's input beside it, because a plan can (and the KV
-    base does) carry over-reach bands of its own that this row neither caused nor can fix."""
+    base does) carry over-reach bands of its own that this row neither caused nor can fix.
+
+    Two halves.  REACH needs the window, so it can only measure a band the plan gives a window to.  BAND-AREA needs nothing: a
+    rigid move preserves area, so the row may not change any band's area at all, and that half covers the bands the first one
+    has to skip -- the monitor rings, whose placement is still "PROPOSED legal macro-free band; mapped anchoring pending", so
+    they have no mapped anchor a hop could be measured from (measured with KV-PV-REBUILD, 12-16)."""
     wb = base_windows if base_windows is not None else _frame_shift().bus_windows(base)
     wn = _frame_shift().bus_windows(plan)
-    rep = dict(reach_um=REACH_UM, measured=0, no_window=0, over_in=0, over_out=0, stale_in=0, stale_out=0, worst=[], broke=[], pins=[])
+    rep = dict(reach_um=REACH_UM, measured=0, no_window=0, over_in=0, over_out=0, stale_in=0, stale_out=0,
+               areas=0, worst=[], broke=[], pins=[], resized=[])
     viol = []
     for tn in sorted(gtypes):
         bef, aft = band_census(base, tn, wb.get(tn)), band_census(plan, tn, wn.get(tn))
@@ -194,8 +229,27 @@ def band_reach_gate(base, plan, gtypes, base_windows=None):
                 rep["broke"].append(dict(type=tn, band=bn, far_hop_um=a[0], was_um=(b[0] if b else None), window_um=a[3],
                                          recorded_pin_xy_um=a[2], pin_class=a[1]))
             if a[1] == "onface_STALE" and (b is None or b[1] != "onface_STALE"):
-                rep["pins"].append(dict(type=tn, band=bn, recorded_pin_xy_um=a[2], window_um=a[3], far_hop_um=a[0]))
+                rep["pins"].append(dict(type=tn, band=bn, recorded_pin_xy_um=a[2], window_um=a[3], far_hop_um=a[0],
+                                        far_hop_from_recorded_pin_um=a[4]))
+        # BAND-AREA, the anchor-free half: shift_type is this row's ONLY writer of landing band geometry (widen_die_ft_bands
+        # moves die_ft_bands[].span_um, refit_insert touches no band), and a rigid move preserves area exactly.  So the row may
+        # not change ANY band's area, and this half needs no window -- it is what covers the no_window bands above.
+        ai, ao = band_areas(base, tn), band_areas(plan, tn)
+        for bn, a in sorted(ao.items()):
+            was = ai.get(bn)
+            if was is None:
+                continue                        # a band this row created or renamed: no before to compare
+            rep["areas"] += 1
+            if abs(a - was) > AREA_TOL:
+                rep["resized"].append(dict(type=tn, band=bn, area_um2=a, was_um2=was,
+                                           factor=(r6(a / was) if was else None)))
     rep["worst"] = sorted(rep["worst"], reverse=True)[:12]
+    if rep["resized"]:
+        rep["resized"].sort(key=lambda d: -(d["factor"] or 0))
+        w = rep["resized"][0]
+        viol.append(f"{len(rep['resized'])} landing bands resized by a row that may only translate them "
+                    f"(worst {w['type']}.{w['band']} {w['was_um2']} -> {w['area_um2']} um2, {w['factor']}x)")
+        rep["resized"] = rep["resized"][:10]
     if rep["broke"]:
         viol.append(f"{len(rep['broke'])} landing bands over the {REACH_UM} um reach measured from the real port window "
                     f"(worst {rep['broke'][0]['type']}.{rep['broke'][0]['band']} {max(d['far_hop_um'] for d in rep['broke'])} um)")
