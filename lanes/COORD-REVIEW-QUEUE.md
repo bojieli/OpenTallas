@@ -183307,3 +183307,5 @@ FAILED [AUTOPILOT 786e5396c7ca] 2026-12-16 10:29:54 PST AUTOPILOT -> KIT-WAVE-12
   epyc14 | 929 / 1007 | 118 | 4.24 / 96 | ? / ? | -
   intel3 | 962 / 1007 | 631 | 8.39 / 112 | ? / ? | -
   intel2 | 945 / 1007 | 240 | 10.28 / 112 | ? / ? | -
+- OPS-LANE 11:05 PST epyc13 canary 256 MB dsync: 8.432714996 s
+- 2026-12-16 11:05 PST HOST-REPORT 2026-12-16 11:05 | tolera L10.99/112 units0 free241G | loved- L157.26/96 units29 free1126G | outgoi L93.62/96 units34 free84G | renewe L177.58/96 units47 free161G | civil- L91.18/96 units20 free61G | mighty L26.67/96 units18 free106G | exact- L5.38/96 units5 free119G | helped L8.67/112 units3 free632G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,15 h]
