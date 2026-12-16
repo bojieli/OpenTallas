@@ -102,3 +102,11 @@ ACTION:
 - Tests: die_bays 54/54. New test test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing (4 cases) fails when io.tcl tap names are ignored.
 - PR body updated.
 - Open item for DIE-ASSEMBLY: hd_tile die clock spot at (561.870, 4.320) lies on the interior ID strap pin strap_row0[16]. A new hd_tile kit with PR #20 fails loudly until that spot is re-sited or the pin moved. Main reserves it silently over the pin.
+
+## KV-PC-STUCK 2026-12-15 ~21:10 PST - hd_tile open item (COORD hand-off): PR #45, not merged
+- s81_head die spot list hd_tile.tsv (die plan 24ed59fea755): row 7 (561.870,4.320)-(563.490,4.590) was on ID strap pin strap_row0[16]. It is re-sited on the same row to (568.188,4.320)-(569.808,4.590).
+- Clearances at the new site (hd_tile 2_floorplan.odb probe, EXTRACTED): 1.42 um from the last strap pin; clear of PG M3+ (M5 567.924-568.044 / 572.244, M7 565.584-566.256 / 574.224); clear of tapcells and the other spots.
+- hd_tile.moves.tsv: row 563.760 4.320 now goes to the new site (4.428 um). MANIFEST sha 0427902dfe9f. Spot count 3756 unchanged; all other rows byte-identical (diff checked).
+- Check, PR #20 die_bays.tcl + the kit io.tcl on that floorplan: rc 0, 3756/3756 die_clock rows reserved, 0 skipped. Lists are read only at kit gen; counted hd_tile dbs are untouched. No kit face patch.
+- Needs DIE-ASSEMBLY: confirm the new position is free over the roster hd_tile db it places die clock cells into. I could not reach the counted a406e9d44d81 db (intel1 / AGIdock only).
+- KV runs (epyc10, both containers up): cl23f6a148 in 3_5 detail place (the GRT-0183 line in 5_1_grt.log is the old 12-14 log; the new GRT has not run yet); r8b421e514 in 4_1 CTS.
