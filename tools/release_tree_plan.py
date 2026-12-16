@@ -1427,6 +1427,14 @@ def _rec_keys(r):
     if not r.get('top'):
         m = re.match(r'^k[a-z]_(.+)_synth\d+$', r.get('name') or '')
         if m: ks.add(m.group(1))
+        # SIGN-QC-HEAD-R2 12-15: the MIF=<N> build of a core is run as k<die letter>_<module>_mif<N> (QC
+        # kq_qfd_dv_s8_crh_rp1_mif1, top None: 5 store records, the counted db a6f9421e0a6d among them).  The key is the
+        # whole <module>, so it is still an exact name match against the plan (no prefix / suffix of another core), and
+        # records that name a top (the MIF=0 builds kq_qfd_dv_s8_crh_rp1_f4a_m0 / _f62 carry top) are not touched.  A kit
+        # run of a MIF build is k<x>_<module>_mif<N>_synth<M>: the synth rule above alone would give <module>_mif<N>.
+        # No plan module ends in _mif<N> (all five dies, 12-15), so the strip cannot cut a real module name short.
+        m = re.match(r'^k[a-z]_(.+)_mif\d+(?:_synth\d+)?$', r.get('name') or '')
+        if m: ks.add(m.group(1))
     return ks
 
 
