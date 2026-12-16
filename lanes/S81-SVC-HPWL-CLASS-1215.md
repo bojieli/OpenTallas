@@ -892,3 +892,19 @@ another lane's w__t1 container on epyc8).  Nothing was cancelled; the NOPROG-KEE
   `-slew_margin 0` read; RSZ-0038 **316,350 buffers vs B's 514,777 = -38.6 %**, the same ratio as w__t1. Now in DPL.
 - **VID1 arm A**: util 7.215 % < 10 %, exit 0.25 replaced -overflow 0.2.
 - **PR #79**: still OPEN, no review verdict, nothing pushed. The svc_hi class extension waits on it.
+
+### 7w. PR #79 reworked to OPT-IN after its APPROVE (COORD 12-16 reversal); head 8a32c2329d6
+The independent review APPROVED 56b6325, then COORD reversed the class-default instruction: **AGENTS.md:57 binds**
+("opt-in, off by default, until its exact gate passes"), and the gate is one matched unit on this recipe at
+**routed export + DRC 0 + timing pass**.  This PR's evidence stops at CTS, so the recipe ships off.
+- **Enable line**: `OT_GPL_SVC_LO_RECIPE=1` (gen env / item_env / private-spec --ab) -> sparse rule 0.10 + SPARSE EXIT 0.25,
+  timing-driven GPL kept.  Unset or off -> no class line, kit byte-identical.  An explicit OT_GPL_SPARSE_UTIL /
+  OT_GPL_SPARSE_OVERFLOW still wins; 0 disables either.  Costs the lane nothing: every live launch sets both explicitly.
+- Nits fixed: env vs os.environ on OT_GPL_SPARSE_OVERFLOW; the flip record now states 0.08 vs the shipped 0.10 and is renamed
+  `svc-lo-sparse-exit-optin-1216.json`; OT_GEN_SLEW_MARGIN's consumer corrected to gen_phys.py (gen-time only).
+- Tests: die_plan 79 passed (new off-by-default case), autopilot env_effect 51 passed; two pre-existing failures on main.
+- **Process note**: the first push (9f7e6c15e49) carried only the rename -- `git add` with a pre-rename filename aborted and
+  staged nothing, with stderr suppressed, so the message described changes the commit lacked.  Caught with `git show HEAD`,
+  amended, force-pushed with lease.  **Merge 8a32c2329d6, not 9f7e6c15e49.**
+- Follow-ups queued: the default-on PR once a svc_lo unit reaches routed + DRC 0 + timing pass; the svc_hi extension
+  (pvso_entry now qualifies, t1_rs 1.069 x).

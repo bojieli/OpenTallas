@@ -66,3 +66,11 @@
   face_band.py (CHANLARGE tool; u_xr 613.548,354.396): report CAPPED 10k H + 10k V = 58% of log total; record order not worst-first nor raster, die-wide spread -> band sums lower bounds.
   u_xr north-face band ~1.4% of visible (H 244 + V 196). Hotspot = H funnel x~600-640, y~560-680: the 138 um gap between u_xr top (518.6) and SRAM col3 bank0 (656.65), east of the ring-router region (453.76,582).
   => NOT u_xr face: no re-shape case. Retarget = the H funnel. Candidates (not launched): lower u_xr; raise col3 bank0; move ring-router soft region. Confirming on x-street + u_xr-only GRTs.
+- 2026-12-16 04:28 PST FINDING [S81-DSDV-XSTREET -> COORD, ALL LANES] ROUTECUT CANNOT RANK ARMS -- measured, same unit, same synth+floorplan, same host class:
+    x-street  routecut  9,593 -> GRT total congestion 53,886
+    combined  routecut 10,269 -> GRT total congestion 54,697
+  A 7% routecut gap and 4,655 reseat-moved cells produced a 1.5% GRT difference. Worse: the combined arm routecut HALF of nrw13 (10,269 vs 21,708) yet its GRT (54,697) is WORSE than nrw13 GRT (40,137).
+  => Use routecut to LOCATE a pinch, never to rank arms or gate a lever. Judge arms by real GRT total + a band/box reading of the congestion report.
+- 2026-12-16 04:28 PST RESULT [S81-DSDV-XSTREET] GRT #2 x-street (reference, no reseat): total 53,886, usage 19.45%, exit 0.
+  face_band (per-direction cap check: 10k H + 10k V = capped, sums are lower bounds; records spread die-wide): FUNNEL BOX x 600-640 y 560-680 = H 9,146 (52.8% of visible die H) + V 3,480 (23.2%); u_xr north face only H 341 (2.0%) + V 500 (3.3%).
+  => Funnel confirmed by 2 independent arms. No u_xr re-shape case. Hottest bins (620,620) H 1477 / (620,600) H 1389 / (620,640) H 1171.

@@ -7391,3 +7391,6 @@ t	kit	die	type	stage	trigger	value	render	owner
 1797423304	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/qwen_kvsys__kv3_hgi_v1__cl42bc8b12__8a60843c/mgd	?	mgd	deck_pin	SILENT	log silent 1.9 h (> 1 h)	no-odb-yet	MERGED-DRC
 1797423304	/srv/opentallas-scratch2/claude/KV-PV1/c5_v1n/kv3_pv_v1n/work/gen/kv3_pv_v1n	?	kv3_pv_v1n	4_1_cts	CTS	CTS stage 2.0 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 124 GB free (< 150 GB scratch floor: draining)	KV-PV1
 1797423304	/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c3x_t1/gen	?	c3x_t1	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc13:/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c3x_t1/gen/dsdv_slice_c3x_C__t1/vis_review/place-gp-1216-0415PST	S81-DSDV-PREFLOOR
+1797424204	/srv/opentallas-scratch2/claude/S81-RESEAT-LADDER/t4_dx15	?	t4_dx15	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	host-unfit: /srv/opentallas-scratch2 has 126 GB free (< 150 GB scratch floor: draining)	S81-RESEAT-LADDER
+1797424204	/srv/opentallas-scratch2/claude/S81-RESEAT-LADDER/t4_dx5	?	t4_dx5	4_1_cts	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 126 GB free (< 150 GB scratch floor: draining)	S81-RESEAT-LADDER
+1797424204	/srv/opentallas-scratch2/claude/KV-LANE/hubWo_route/work/gen/kv3_hub_Wo/s2close/i0_setup/eco/so_out/short_scan	?	short_scan	scan	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	KV-LANE

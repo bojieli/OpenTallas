@@ -202,3 +202,24 @@ hg DUPLICATE CHECK (docker inspect of the /work mount of each container):
   - -22744 kit scratch3 KV-OVF-hg/v3B/... = arm B (dx34.56 plan 98a4ebe3). ALIVE, in GRT, final layer overflow 1406, still above the < 1000 gate.
   - -3884137 was arm A (T4 plan, kit scratch3 KV-OVF-hg/v3T4/...). Its container is GONE and so is its kit dir: only the empty v3T4.outer.log (04:53) remains, and KV-OVF-hg/ has mtime 12:12 today. There is NO ot-delete manifest for that path, so it was removed some other way, not by ot-delete.
   - So: different arms, no accidental duplicate to cancel. Open question for COORD: arm A (unit oth-ubuntu-3883674-1797397249) lost its kit mid-run; I did not recreate it. Say the word and I rebuild that arm from the same recipe.
+
+## KV-PC-STUCK 2026-12-16 ~12:45 PST - hg_v3 T4 rebuild started; vanished-kit trace data; hg_v3 arm B also stopped
+
+TRACE DATA for the disk lane (epyc10, exact):
+  - Vanished kit path: /srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4/kv3_hg_v3 (whole v3T4/ subtree gone; the kit dir was .../v3T4/kv3_hg_v3/work/gen/kv3_hg_v3).
+  - Parent dir /srv/opentallas-scratch3/claude/KV-OVF-hg: mtime AND ctime 2026-12-16 12:12:28.749801910 +0000 (that is when the entry was removed).
+  - Sibling evidence left behind: /srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4.outer.log, 0 bytes, mtime 2026-12-16 04:53:09 +0000 (the run started ~04:53Z).
+  - /srv/opentallas-scratch3/claude mtime 2026-12-16 05:26:12 +0000; sibling v3B mtime 05:02:34 +0000 (both untouched at 12:12).
+  - NO ot-delete manifest on epyc10 names v3T4 (checked ~/.local/state/delete-manifests/2026-12-16 and a recursive grep): so it was not removed through ot-delete.
+  - Unit of the lost run: oth-ubuntu-3883674-1797397249, container dpkit-kv3_hg_v3-3884137 (both gone).
+
+NEW FINDING: hg_v3 arm B is dead too, so hg_v3 has no live arm.
+  - epyc10 scratch3 KV-OVF-hg/v3B launch.log: OT_GRT_OVERFLOW_ABORT, rule FINAL_OVERFLOW, overflow 1406, hot (2193,516)-(2236,559) um share 37%, cong_class LOCAL-DENSITY fix spread-rows; OT_GRT_STOP grt_overflow stage rc 143 -> 21; ot-run exit 21 (unit oth-ubuntu-21411-1797397856).
+  - Its container has now also gone from docker ps. Only the two hg_v1 arms are still running on epyc10.
+  - Note the class disagreement KV-OVF already flagged: the kit copy of the rules says LOCAL-DENSITY/spread-rows, main 398689e says OVER-MACRO/widen-channel. I will reclass the new arm with main rules if it stops.
+
+hg_v3 T4 REBUILD (COORD go, not on epyc10):
+  - Spec private_specs/KV-PC-STUCK/qwen_kvsys_kv3_hg_v3_1216042722, dry_gen, work on epyc10 scratch3 KV-PC-STUCK/hg_v3_T4 (gen only: the view_T4 tree and rt 4b7c77b174e9 exist only on epyc10).
+  - Recipe copied from KV-OVF arm A spec (epyc10 KV-OVF/hg/genT4/kv3_hg_v1__r889141819/spec/spec.json): tree + plan KV-OVF/hg/view_T4/tree plan_row_KV-AREA-C5.json, bind_out view_T4/bind-rebase, sidecar_kvdie_row6_1201.json, OT_GEN_DIE_BAYS/STACK13/STACK13_MAX=M9, TOOLPLACE 1, MULTIVT lvt+slvt, CELL_WAIVER r703. Plan gives PLACE_DENSITY 0.35 and halo 4.0.
+  - ROUTE will run on epyc8 (339 GB) after the kit is copied and its tree hash verified. Nothing of mine goes on epyc10 or epyc7 for this arm.
+  - ONE GAP I CANNOT REPRODUCE: KV-OVF 12-16 05:12 lists an "ectl kit fix 91/80 -> 37/26 (.orig kept)" as part of the T2/T4 recipe. There is no .orig file and no prep-log trace of it in the surviving kits (epyc7 KV-HG-REBUILD/sibF8tp1/kv3_hg_v3, epyc10 KV-OVF/hg/genT4), so I cannot copy that hand edit exactly, and I will not guess at a kit patch (plan-regen rule). I am building the arm WITHOUT it and will diff the generated kit against KV-OVF arm B before launch. COORD: if that edit is load-bearing, I need its script or the exact file+values.
