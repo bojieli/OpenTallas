@@ -197,7 +197,10 @@ def test_reader_takes_full_shas_only_and_cites_the_line(tmp_path):
     got = CL.read_lift(str(p))
     assert list(got) == ['b' * 64] and got['b' * 64]['line'] == 4 and got['b' * 64]['unit'] == 'u1'
     assert CL.read_lift(str(tmp_path / 'none.tsv')) == {}
-    assert CL.is_codex_marker('Codex private canary, never export Gate disabled before launch. Superseded by DU on intel2.')
+    assert CL.is_codex_marker('Codex private canary, never export')
+    assert CL.is_codex_marker('Codex private canary, never export\n')
+    assert not CL.is_codex_marker('Codex private canary, never export Gate disabled before launch. Superseded by DU on intel2.')
+    assert not CL.is_codex_marker('Codex private canary, never export; canary copy of kit X, never export')
     assert not CL.is_codex_marker('F1-S81-SERVICE-FABLE copy of Codex prebuf canary kit; no count credit')
     assert not CL.is_codex_marker('')
 
@@ -207,3 +210,42 @@ def test_probe_script_carries_the_lift_rows_and_compiles():
     assert 'c' * 64 in s and AE.PROBE_LIFT_LINE not in s
     compile(s, 'probe', 'exec')
     compile(AE.PROBE, 'probe', 'exec')
+
+
+def test_spool_probe_writes_the_host_copy_the_hook_then_reads(tmp_path, monkeypatch):
+    so, rec, db = kit(tmp_path)
+    lift = lift_file(tmp_path, db)
+    home = tmp_path / 'home'
+    script = AE.probe_script(AE.read_lift(str(lift)))
+    e = dict(os.environ, HOME=str(home))
+    e.pop('OT_CODEX_DNC_LIFT', None)
+    subprocess.run([sys.executable, '-I', '-', 'spool', '{}'], input=script, text=True, capture_output=True, env=e, check=True)
+    host = home / '.local/state/ot-auto-export/CODEX-DNC-LIFT.tsv'
+    assert db in host.read_text() and 'hub CODEX-DNC-LIFT.tsv:2' in host.read_text()
+    # the build host: no OT_CODEX_DNC_LIFT, no ~/coord -> the hook reads the host copy
+    env(tmp_path, monkeypatch, lift)
+    monkeypatch.delenv('OT_CODEX_DNC_LIFT')
+    monkeypatch.setenv('HOME', str(home))
+    p = hook(so, rec)
+    assert p and json.loads(Path(p).read_text())['codex_lift']['db_sha'] == db
+    # the plain PROBE (no hub rows) never writes or empties the host copy
+    subprocess.run([sys.executable, '-I', '-', 'spool', '{}'], input=AE.PROBE, text=True, capture_output=True, env=e, check=True)
+    assert db in host.read_text()
+
+
+def test_signoff_source_judges_the_lift_on_the_exported_record(tmp_path, monkeypatch):
+    so, rec, db = kit(tmp_path)
+    lift = lift_file(tmp_path, db)
+    env(tmp_path, monkeypatch, lift)
+    record = hashlib.sha256(so.read_bytes()).hexdigest()
+    script = AE.probe_script(AE.read_lift(str(lift)))
+    e = dict(os.environ, HOME=str(tmp_path / 'home'))
+
+    def src():
+        r = subprocess.run([sys.executable, '-I', '-', 'signoff-source', json.dumps(dict(signoff=str(so), record=record))], input=script,
+                           text=True, capture_output=True, env=e, check=True)
+        return json.loads(r.stdout.splitlines()[-1])
+    assert src() == {'state': 'ready'}
+    (so.parent / 'diagnostic_signoff.json').write_bytes(so.read_bytes())       # the exported record kept aside, a rerun of an unlisted db in place
+    so.write_text(json.dumps(dict(rec, inputs=dict(rec['inputs'], odb_sha256='f' * 64), checks=dict(rec['checks'], short_scan=dict(rec['checks']['short_scan'], odb_sha256='f' * 64)))))
+    assert src()['state'] == 'diagnostic'

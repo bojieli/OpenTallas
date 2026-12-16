@@ -24,7 +24,7 @@ import re
 
 LIFT_NAME = "CODEX-DNC-LIFT.tsv"
 CODEX_MARKER_RE = r"\A\s*Codex private canary, never export\b"
-# a DO_NOT_COUNT text that names a real defect (auto_export.marker_defect blocks on the same words, plus canary / never export)
+# a DO_NOT_COUNT text that names a real defect (auto_export.marker_defect imports this and adds canary / never export)
 DEFECT_RE = r"KNOWN-DEFECT|unpowered|open[^.\n]{0,40}(power|supply)|power[- ]rail|PG[- ]OPEN|NOT EQUIVALENT|\bshort(s|ed)?\b"
 _SHA_RE = r"[0-9a-f]{64}"
 
@@ -80,7 +80,8 @@ def is_codex_marker(text):
     if not isinstance(text, str):
         return False
     m = re.match(CODEX_MARKER_RE, text, re.I)
-    return bool(m) and not re.search(DEFECT_RE, text[m.end():], re.I)
+    # the text after the Codex phrase must add nothing that blocks on its own: a defect, another canary / never-export reason, a superseded unit
+    return bool(m) and not re.search(DEFECT_RE + r"|canary|never export|supersed", text[m.end():], re.I)
 
 
 def dnc_markers(report_dir):

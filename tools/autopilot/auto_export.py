@@ -291,7 +291,7 @@ def record_of(so):
         return {}
 
 
-def marker_defect(so, lift=None):
+def marker_defect(so, lift=None, rec=None):
     """OWNER 12-03: a DO_NOT_COUNT marker or a diagnostic receipt beside a sign-off no longer blocks by being there.  -> the marker text when it
     names a real defect (known defect, unpowered / open supply, power rail, proven LEC difference, short) or a canary copy; else ''.
     EXPORT-NOW 12-15 (OWNER 12-13 Codex lift): the Codex private-canary marker of a record whose database sha256 is lifted in
@@ -305,14 +305,14 @@ def marker_defect(so, lift=None):
                 texts.append(fh.read(4000))
         except OSError:
             pass
-    if texts and codex_lift_hit(sod, record_of(so), codex_lift_rows() if lift is None else lift):
+    if texts and codex_lift_hit(sod, record_of(so) if rec is None else rec, codex_lift_rows() if lift is None else lift):
         texts = []           # every marker here is the Codex marker and the database is lifted: the evidence gates decide
     try:
         with open(os.path.join(sod, "SIGNOFF-DIAGNOSTIC-REF.json")) as fh:
             texts.append(str(json.load(fh).get("reason") or ""))
     except (OSError, ValueError, AttributeError):
         pass
-    pattern = r"KNOWN-DEFECT|unpowered|open[^.\n]{0,40}(power|supply)|power[- ]rail|PG[- ]OPEN|canary|never export|NOT EQUIVALENT|\bshort(s|ed)?\b"
+    pattern = DEFECT_RE + r"|canary|never export"         # codex_lift.DEFECT_RE: one defect pattern for both
     for t in texts:
         if re.search(pattern, t, re.I):
             return t.strip()[:200]
@@ -322,8 +322,33 @@ def marker_defect(so, lift=None):
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
 import export_gate as EG   # noqa: E402  EXPORT-GATE 12-11: the one rule shared with signoff.py
 import codex_lift as CL    # noqa: E402  EXPORT-NOW 12-15: the one reader of lanes/CODEX-DNC-LIFT.tsv, shared with signoff.py
-from codex_lift import read_lift, codex_lift_hit   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
+from codex_lift import read_lift, codex_lift_hit, DEFECT_RE   # noqa: E402  (bare names: the same marker_defect text runs in the host probe)
 CODEX_LIFT = None          # None: read the lift file here; the host probe gets the hub's rows instead (probe_script)
+CODEX_LIFT_HUB = False     # True only in a probe script that carries the hub's rows (it then refreshes the host copy, write_host_lift)
+
+
+def write_host_lift(rows, path=None):
+    """the build host's copy of the lift for the signoff.py hook and a host-side `auto_export.py enqueue` (they cannot read the hub's lanes/):
+    ~/.local/state/ot-auto-export/CODEX-DNC-LIFT.tsv, written by the spool probe from the rows the hub sent; rewritten only when it changed,
+    atomically.  The reference column cites the hub row (the drain re-reads the hub file for the exported citation)."""
+    path = path or os.path.join(os.path.expanduser("~"), ".local/state/ot-auto-export/CODEX-DNC-LIFT.tsv")
+    body = "# host copy of hub lanes/CODEX-DNC-LIFT.tsv, written by the auto_export spool probe; do not edit\n" + "".join(
+        "\t".join((k, str(v.get("unit") or "").replace("\t", " "), "hub CODEX-DNC-LIFT.tsv:" + str(v.get("line")))) + "\n" for k, v in sorted(rows.items()))
+    try:
+        with open(path) as fh:
+            if fh.read() == body:
+                return False
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp" + str(os.getpid())
+        with open(tmp, "w") as fh:
+            fh.write(body)
+        os.replace(tmp, path)
+        return True
+    except OSError:
+        return False
 
 
 def codex_lift_info(u_or_hit):
@@ -420,10 +445,10 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None, su
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
     signoff = os.path.realpath(signoff)
-    if marker_defect(signoff):
-        return None
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
+    if marker_defect(signoff, rec=rec):        # the lift is judged on the same record that is spooled
+        return None
     if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec, receipt_ok=True)):
         return None
     if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec)) and re.search(r"/(i[0-9]+_(clock|pads|setup|hold)|so_out|eco)/", signoff):
@@ -756,6 +781,8 @@ def sha(p, cache):
             for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
         cache[k] = h.hexdigest()
     return cache[k], st.st_size
+if mode == "spool" and CODEX_LIFT_HUB:
+    write_host_lift(CODEX_LIFT)      # EXPORT-NOW 12-15: the hook on this host sees the hub's Codex lift (refreshed with every spool read)
 if mode == "spool":
     for f in sorted(os.listdir(SPOOL)) if os.path.isdir(SPOOL) else ():
         if not f.endswith(".json"): continue
@@ -885,7 +912,7 @@ elif mode == "signoff-source":
             return None
     here, kept = digest(so), digest(preserved)
     source = so if here == arg["record"] else preserved if kept == arg["record"] else None
-    why = "" if released else marker_defect(so)
+    why = "" if released else marker_defect(so, rec=record_of(source or so))   # the Codex lift is judged on the exported record's database
     if why:
         print(json.dumps(dict(state="defect", why=why[:200])))
     elif source == so:
@@ -921,24 +948,34 @@ elif mode == "rmspool":
             os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
-PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\n'
+PROBE_LIFT_LINE = 'CODEX_LIFT = {}   # EXPORT-NOW 12-15: replaced by the hub lift rows in probe_script()\nCODEX_LIFT_HUB = False\n'
 PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_pass)
-                      + inspect.getsource(CL) + PROBE_LIFT_LINE + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
+                      + inspect.getsource(CL) + PROBE_LIFT_LINE + inspect.getsource(write_host_lift) + inspect.getsource(codex_lift_rows) + inspect.getsource(record_of)
                       + inspect.getsource(marker_defect), 1)
+
+
+_PROBE_SCRIPT = [0.0, None]
+
+
+def probe_script_cached(ttl=60.0):
+    if _PROBE_SCRIPT[1] is None or time.time() - _PROBE_SCRIPT[0] > ttl:
+        _PROBE_SCRIPT[:] = [time.time(), probe_script()]
+    return _PROBE_SCRIPT[1]
 
 
 def probe_script(lift=None):
     """PROBE with the hub's lanes/CODEX-DNC-LIFT.tsv rows (sha, unit, line) in it: the build hosts have no copy of the lift file, so the hub sends
     it with the script (stdin; too large for an argument).  No readable lift file -> no rows -> a Codex marker blocks as before."""
-    lift = read_lift() if lift is None else lift
+    found = lift is not None or os.path.isfile(CL.lift_paths()[0])   # the hub file is there (an empty lift is still a lift file)
+    lift = read_lift(CL.lift_paths()[0]) if lift is None else lift
     rows = {k: dict(sha=k, unit=v.get('unit', ''), line=v.get('line')) for k, v in lift.items()}
-    return PROBE.replace(PROBE_LIFT_LINE, 'CODEX_LIFT = json.loads(%r)\n' % json.dumps(rows, separators=(',', ':')), 1)
+    return PROBE.replace(PROBE_LIFT_LINE, 'CODEX_LIFT = json.loads(%r)\nCODEX_LIFT_HUB = %r\n' % (json.dumps(rows, separators=(',', ':')), bool(found)), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
 def probe(host, mode, arg, timeout=1800):
     # the remote side carries its own limit: a killed or timed-out drain left a find running on the host for hours
-    r = subprocess.run(SSH + [host, 'timeout %d python3 -I - %s %s' % (max(1, int(timeout)), mode, shlex.quote(json.dumps(arg)))], input=probe_script(),
+    r = subprocess.run(SSH + [host, 'timeout %d python3 -I - %s %s' % (max(1, int(timeout)), mode, shlex.quote(json.dumps(arg)))], input=probe_script_cached(),
                        capture_output=True, text=True, timeout=timeout)
     if r.returncode:
         raise RuntimeError('%s probe %s rc %d: %s' % (host, mode, r.returncode, r.stderr.strip()[-300:]))
@@ -2401,6 +2438,11 @@ def drain(a):
         _why = codex_lift_export_err(u, osha)
         if _why:          # EXPORT-NOW 12-15: a unit let through on the Codex lift whose hashed database is not the lifted one
             say('codex lift %s: %s' % (u['odb'], _why))
+            if not a.list_only:
+                _k = '%s:%s' % (u['host'], u['odb'])
+                L['units'][_k] = dict(state='err', err=_why, odb_sha=osha, signoff=u.get('signoff'), at=time.time(),
+                                      tries=L['units'].get(_k, {}).get('tries', 0) + 1)
+                save_ledger(L)
             return
         key = '%s:%s' % (u['host'], u['odb'])
         if not a.list_only and repoint_relocated(L, u, shas):
