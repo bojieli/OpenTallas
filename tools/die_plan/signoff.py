@@ -2671,9 +2671,11 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     block must leave free below them are the die's via-stack sites on its M7 straps and the pads over its clock / reset pins, on
     every layer M8..MAX (stack13.keepout_tcl).  A kit of the superseded 14-layer patch (n=14, die PG on M13 / M14) has the same
     obligation and the same block, so it is judged the same way.  PASS only if the kit's PDN script obstructs them on the block's top layers AND,
-    once floorplanned, the PDN log says the script ran (so they are in the database).  -> dict(verdict PASS | FAIL, ...)"""
+    once floorplanned, the PDN log says the script ran (so they are in the database).  A routed kit with no floorplan PDN log (resumed on
+    another kit's floorplan) FAILs here with evidence_missing set: only reservation_geometry, from the die pad scan of the routed database,
+    can turn that into a PASS.  -> dict(verdict PASS | FAIL, ...)"""
     kit = Path(kit)
-    out = dict(max_routing_layer=top, rule="stack%d die via-stack keepouts (no M9 track reservation under the added-layer rule)" % n)
+    out = dict(max_routing_layer=top, stack=n, rule="stack%d die via-stack keepouts (no M9 track reservation under the added-layer rule)" % n)
 
     def fail(why):
         return dict(out, verdict="FAIL", reason="stack%d kit routing %s: %s" % (n, top, why))
@@ -2800,7 +2802,9 @@ def reservation_geometry(kit, check, scan, db_sha=None):
     """R25 B6: the M9 / added-layer reservation verdict from the ROUTED DATABASE, not from the kit's text.  check: the file
     check of m9_reservation_check; scan: the record short scan of that database.  An added-layer kit FAILs when the scan has
     no pad map, found no pad, or found foreign metal in one; a stack13 / stack14 kit also FAILs when the database was built
-    with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays."""
+    with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays.  The one FAIL this can
+    turn into a PASS is a stack13 / stack14 file check that failed only for a missing floorplan PDN log (evidence_missing): see
+    LOG-OR-GEOMETRY below; the file FAIL is kept in the result as file_check."""
     if check.get("verdict") == "NA" or not isinstance(scan, dict) or scan.get("verdict") not in ("PASS", "FAIL"):
         return check
     # M9-UNUSED (COORD 12-11, QC-KEEPOUT / AUTO-CLOSE2 rip-only ECO of slw_hc1__cl68f9248e__cle683a076: kitless kit, MAX_ROUTING_LAYER M9, no die
@@ -2836,18 +2840,25 @@ def reservation_geometry(kit, check, scan, db_sha=None):
     if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
         # LOG-OR-GEOMETRY (EXPORT 12-15): the floorplan log is only the fast path.  Without it the keepout verdict is read from THIS routed
         # database: the die pad scan (PG via-stack sites and clock / reset tap pads found in the database itself, not in the kit's keepout
-        # script) ran in enforce mode on the database the record signs (sha256), found every tap pad of the kit record and no foreign signal
-        # metal on M8..M11 in any pad.  Anything less keeps the FAIL: missing evidence is never a pass.
+        # script) PASSed in enforce mode on the database the record signs (sha256), on the kit's stack technology, found as many tap pads as
+        # the kit record lists, and no foreign signal metal on M8..M11 (odb_short_scan.die_pad_hits) in any pad.  The pad positions are the
+        # database's own (CONTENT-KEEPOUT 12-08), as for every enforce-mode kit; the log fast path compares the same count.  Anything less
+        # keeps the FAIL: missing evidence is never a pass.
         why = None
         if mode != "enforce" or not dp:
             why = "no die pad scan of the routed database"
+        elif scan.get("verdict") != "PASS":
+            why = "the short scan of the routed database did not pass (%s)" % str(scan.get("reason"))[:120]
+        elif scan.get("tech_top") != check.get("stack"):
+            why = "the scan does not show the stack%s technology (tech_top %s)" % (check.get("stack"), scan.get("tech_top"))
         elif not db_sha or scan.get("odb_sha256") != db_sha:
             why = "the die pad scan is not of the signed database (scan %s, record %s)" % (str(scan.get("odb_sha256"))[:12], str(db_sha)[:12])
         elif check.get("tap_pads") is not None and dp.get("tap_pads") != check["tap_pads"]:
             why = "the database shows %s clock / reset tap pads, the kit record %s" % (dp.get("tap_pads"), check["tap_pads"])
         if why:
             return dict(out, reason="%s; %s" % (check.get("reason"), why))
-        return dict({k: v for k, v in out.items() if k != "reason"}, verdict="PASS", evidence="routed database geometry (die pad scan of %s: %d PG stack sites and %d tap pads "
+        return dict({k: v for k, v in out.items() if k != "reason"}, verdict="PASS",
+                    file_check=dict(verdict="FAIL", reason=check.get("reason")), evidence="routed database geometry (die pad scan of %s: %d PG stack sites and %d tap pads "
                     "on M8..M11 free of foreign signal metal); %s absent" % (str(db_sha)[:12], dp["pg_pads"], dp["tap_pads"], check["evidence_missing"]))
     return out
 

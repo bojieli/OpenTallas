@@ -240,7 +240,16 @@ def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
     rec = guard(k, pad_scan(k))
     c = rec["checks"]["m9_reservation"]
     assert rec["verdict"] == "SIGNED OFF" and c["verdict"] == "PASS" and "routed database geometry" in c["evidence"], c
-    assert "reason" not in c
+    assert "reason" not in c and c["file_check"]["verdict"] == "FAIL" and "no floorplan PDN log" in c["file_check"]["reason"]
+
+
+def test_preflight_does_not_refuse_a_launch_for_the_missing_floorplan_log_alone(tmp_path):
+    import kit_preflight as KP
+    assert KP.layer_reservation(routed_kit(tmp_path, log=False)) == []
+    (tmp_path / "b").mkdir()
+    k = routed_kit(tmp_path / "b")
+    (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("pdngen done\n")
+    assert KP.layer_reservation(k)                                       # a log that says nothing still refuses
 
 
 @pytest.mark.parametrize("bad", [dict(pg_hits=1), dict(tap_hits=2)])
@@ -250,7 +259,7 @@ def test_missing_floorplan_log_with_wiring_on_a_keepout_fails(tmp_path, bad):
     assert rec["verdict"] == "NOT SIGNED" and "foreign signal metal" in rec["checks"]["m9_reservation"]["reason"]
 
 
-@pytest.mark.parametrize("how", ["no_scan", "no_pad_map", "other_db", "no_db_sha", "tap_count"])
+@pytest.mark.parametrize("how", ["no_scan", "no_pad_map", "other_db", "no_db_sha", "tap_count", "no_tech_top", "plain_tech", "scan_failed"])
 def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, how):
     k = routed_kit(tmp_path, log=False)
     scan, sha = pad_scan(k), SHA
@@ -264,6 +273,12 @@ def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, 
         sha = None
     elif how == "tap_count":
         scan["die_pads"]["tap_pads"] -= 1
+    elif how == "no_tech_top":
+        scan.pop("tech_top")
+    elif how == "plain_tech":
+        scan["tech_top"] = 9
+    elif how == "scan_failed":
+        scan.update(verdict="FAIL", shorts=2)
     rec = guard(k, scan, sha)
     assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["m9_reservation"]["verdict"] == "FAIL", how
 
