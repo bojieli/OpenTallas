@@ -69,3 +69,37 @@ The N face is untouched. The E-face move still changes abutment, so it is an owe
 - TRAP: no tcl fix step with an OT_S1 guard. After the run, grep the stage logs for a skip line and confirm
   the 3_place.odb macro origins actually moved before trusting any routecut number.
 - Probe with OT_ROUTECUT=stop (verdict after place, ~2.5 h); continue to GRT only on a clear improvement in V.
+
+## UPDATE 12-16 ~03:40 UTC: P=164.16 no-growth variant LAUNCHED (COORD GO), combined with Arm B's y re-pitch
+- Kit: epyc10:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.xw164/gen/dsdv_slice_lepw_mus_C__t1. Built from the mus.wide
+  inputs (no run/); mus.wide itself untouched. Unit oth-ubuntu-124743-1797389857, container dpkit-dsdv_slice_lepw_mus_C__t1-125331,
+  goal grt, --mem 64 --threads 16, stage 1. Fresh from synth: the copy has no synth outputs of its own.
+- Combined macro_place.tcl: 47/47 macros, 0 overlap, 0 out-of-core; SRAM x gaps 52.056 -> 69.336; DIE/CORE 1512 x 1226.88 unchanged.
+  Arm B's copy is kept as macro_place.tcl.armB; the generated original is macro_place.tcl.bak-prewide.
+- Large variant (181.44, +86.40 W): still HELD (plan row + ft_slots hazard).
+
+## RIDERS FOLLOW THEIR MACRO: tools/macro_ride.py (sha256 16b10df08647bcca)
+epyc10:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/tools/macro_ride.py
+WHY: leaf_refloor.py (kit_landing / kit_istations) carries riders only for refloors made THROUGH it. A hand-edited macro_place.tcl
+bypasses that. Reset taps, reset-tree nodes, landing cells and station seats placed in a street the edit closed end up inside a
+hard macro, while the 47-macro overlap check stays clean. Arm B (y re-pitch) and the x-street arm both did this. Found by a scan
+for coordinates newly covered by moved macros.
+CLI: python3 -I macro_ride.py KIT OLD_MACRO_TCL [--write | --check]. Dry run, then --write ONCE (not idempotent), then --check.
+Pass = "VERIFY ...: 0" and --check exit 0. Generic: "old + new macro_place.tcl -> move every covered rider in every kit file".
+Rules: on-macro points (macro pins) move with the macro. Points free before and covered after ride RIGIDLY (with the covering macro
+or a street neighbour, smallest free move). io.tcl pins (and stack13/pdn twins within 0.05 um) are frozen die contract, legal over a
+macro only above its obs_max. Rects rigid; {idx x y} triplets; JSON parsed structurally; comments and .tsv untouched.
+Four traps it guards against, each silent:
+  (1) pretty-printed JSON splits [x, y] over lines, so a line regex misses every reset/landing contract point;
+  (2) reset_taps {idx x y} triplets misread as pairs rewrite an index;
+  (3) thousands separators in comments read as points;
+  (4) a cell rect centred on a pin must not be frozen with the pin.
+Proof: on mus.xw164, 42,434 records paired with their originals, 882 moved, 0 BAD. A negative control (one file un-ridden) fails
+with 77 BAD and rc 1.
+Users: S81-DSDV-MUS-RACE (Arm B), S81-STREET-STRUCT (adds a floorplan-odb size fallback for macros kit_plan does not size),
+CHANLARGE (lepw_mu arms A/B/C).
+STAGE-1 NOTE: run_kit.sh sets S1=1 by default. With stage1_fast.on in the kit, 10 hooks self-skip in stage 1 (rst_tree.tcl,
+fwdclk_balance.tcl, ...). Stranded reset-tree nodes therefore bite in stage 2, not stage 1. reset_taps.tcl runs, but seats relays
+with rt_legal_seat (±80 sites on the 6 nearest rows), so a target inside a macro gets no seat rather than a FIRM overlap.
+landing_placement.tcl (FIRM) runs in stage 1.
+PRE-EXISTING (not caused by any arm): 7 interior M7 die-spine pin points over u_cap (obs_max M7), e.g. (181.92, 519.072).

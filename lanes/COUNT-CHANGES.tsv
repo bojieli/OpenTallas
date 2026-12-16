@@ -1563,3 +1563,4 @@
 2026-12-15 18:18 run 1215181843-86f683a1	KV	kv3_pc_v1__cl7f648944__r8c6505067	stage1 no signed no	stage1 yes signed no	new record / database 68f21ed431db
 2026-12-15 18:18 run 1215181843-86f683a1	KV	kv3_pc_v1__cl7f648944__r8e08b358d	stage1 no signed no	stage1 yes signed no	new record / database 0b884f725e0c
 2026-12-15 18:18 run 1215181843-86f683a1	KV	kv3_pc_v1__cl7f648944__r8e7d31598	stage1 no signed no	stage1 yes signed no	new record / database 3c69bd6864af
+2026-12-15 18:58 run 1215185810-eeba0922	KV	kv3_hub_Wo	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database edf4290de338

@@ -4721,3 +4721,6 @@ Full writeup and the decisions needed from COORD/owner: `lanes/DISK-RECLAIM-1215
 - OPS-LANE 18:48 PST epyc13 canary 256 MB dsync: 3.067027231 s
 - OPS-LANE 18:49 PST trend: epyc10 scratch2 324620 MB (floor 50 GB), epyc14 scratch2 100450 MB (floor 150 GB).
 - OPS-LANE 18:52 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 18:54 PST trend: epyc10 scratch2 323486 MB (floor 50 GB), epyc14 scratch2 99924 MB (floor 150 GB).
+- OPS-LANE 18:57 PST trend: intel3 scratch2 9216 MB. ALARM intel3 below 20 GB;
+- OPS-LANE 18:58 PST epyc13 canary 256 MB dsync: 2.231135655 s
