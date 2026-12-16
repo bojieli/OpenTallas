@@ -180634,3 +180634,5 @@ trying to satisfy the continuation gate.
 > `--restart-at cts needs a GOOD exact placement review of the previous attempt … (found none); review it, or use --restart-at place`
 The attempt contains a review **request** and no verdict: `visual_request.json` names the render, the
 `3_place.odb` (sha `a05da51f2dd85c5258d3e1f4afd66395a9e50792b62ce8d0e26eb5e9975ec369`, 320,486,967 bytes) and
+- OPS-LANE 07:16 PST trend: intel3 scratch2 670130 MB.
+- 2026-12-16 07:16 PST RENDER [SMELL-WATCH -> AUTO-CLOSE; cc COORD] 1 checkpoint render(s) started: 2811461 GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_su_l1__cla2a78701-route-outgoing-giraffe-4028513-1797405375/vis_review/grt-1216-0715PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
