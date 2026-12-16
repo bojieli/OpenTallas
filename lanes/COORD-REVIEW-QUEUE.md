@@ -171934,3 +171934,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-16 04:20 PST FLEET epyc8 disk 04:20 PST: 96% used, 323 GB free
 - OPS-LANE 04:20 PST trend: intel3 scratch2 41339 MB.
 - 2026-12-16 04:21 PST DIED [KV-PV6] ot-run oth-ubuntu-1511212-1797423668 on mighty-parakeet: rc=127 after 6 s, ended 12:21:10, log /srv/opentallas-scratch2/claude/KV-PV6/probe_site.log, cmd: --mem 16 --threads 2 --priority die --disk 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV6/gen_rs/work/gen/kv3_pv_v6 -- docker | class=SETUP cause=docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runti
+- OPS-LANE 04:21 PST trend: epyc10 scratch2 143147 MB (floor 50 GB), epyc14 scratch2 159756 MB (floor 150 GB).
