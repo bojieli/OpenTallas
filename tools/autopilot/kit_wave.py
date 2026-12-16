@@ -20066,6 +20066,9 @@ def cong_fix_env(rec):
         if cf not in sys.path:
             sys.path.insert(0, cf)
         import failfast_rules
+        ov = re.search(r"\boverflow=(\d+)", " ".join(str(rec.get(k) or "") for k in ("q_reason", "reason")))
+        if ov and hasattr(failfast_rules, "cong_stale") and failfast_rules.cong_stale(ov[1], m[1]):
+            return "STALE-CLASSIFIER", {}      # STALE-CLASSIFIER 12-16: a stale kit classifier's class is not a class
         fix = failfast_rules.CONG_FIX.get(m[1]) or {}
         if m[2] is not None and m[2] != fix.get("fix"):
             return m[1], {}

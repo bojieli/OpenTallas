@@ -4665,6 +4665,18 @@ OVF_LINE_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: t
 OVF_CONG_RE = re.compile(r"\bcong_class=(\S+) fix=([^\s;]+)")     # CONG-CLASS 12-07: the kind of congestion and its fix, from the kit's stop line
 
 
+def cong_stale(overflow, cls):
+    """failfast_rules.cong_stale from the repository copy (None when it cannot be loaded: the class is then passed on as before)"""
+    try:
+        cf = str(Path(__file__).resolve().parents[2] / "physical" / "common_flow")
+        if cf not in sys.path:
+            sys.path.insert(0, cf)
+        import failfast_rules
+        return failfast_rules.cong_stale(overflow, cls)
+    except Exception:      # noqa: BLE001  (a reader never fails on it)
+        return None
+
+
 def record_next_iteration(j, reasons, path=None):
     """OVERFLOW-STOP (OWNER 12-06): one NEXT-ITERATION row per stopped job, read by the wave / widening lanes.  -> True when appended."""
     m = OVF_LINE_RE.search(reasons or "")
@@ -4677,9 +4689,14 @@ def record_next_iteration(j, reasons, path=None):
         old = path.read_text(errors="replace") if path.is_file() else (
             "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\tcong_class\tfix\n")
         cg = OVF_CONG_RE.search(reasons or "")
+        cls, fix = (cg[1], cg[2]) if cg else ("UNCLASSIFIED", "")
+        if cong_stale(m[3], cls):
+            # STALE-CLASSIFIER 12-16: a stale kit copy of failfast_rules.py called a 20k-140k overflow stop NOT-CONGESTED; the table never
+            # passes that on as a class (the kit is re-classified with reclass_next_iteration.py)
+            cls, fix = "STALE-CLASSIFIER", "reclass(kit:%s)" % cls
         row = "\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), m[1], host, m[3], f"GRT {m[2]}", m[4], kit,
                          str(j.get("lane") or j.get("owner") or "?"), f"autopilot {j.get('id') or j.get('name') or ''}".strip(),
-                         cg[1] if cg else "UNCLASSIFIED", cg[2] if cg else ""])
+                         cls, fix])
         if f"\t{m[1]}\t{host}\t{m[3]}\t" in old:
             return False
         path.parent.mkdir(parents=True, exist_ok=True)

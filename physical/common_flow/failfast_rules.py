@@ -722,7 +722,28 @@ CONG_FIX = {
     "H-STARVED": {"fix": "grow-height", "gen_env": {}, "plan_row": "grow the outline in HEIGHT (y) only"},
     "UNLOCATED": {"fix": "none", "gen_env": {}},
     "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
+    # never given by cong_classify: what a READER of a stop line / NEXT_ITERATION record names a class these rules cannot give (cong_stale)
+    "STALE-CLASSIFIER": {"fix": "reclass", "gen_env": {},
+                         "plan_row": "tools/autopilot/reclass_next_iteration.py KIT (current rules); the kit's failfast_rules.py copy is older than its stops"},
 }
+CONG_LOW_TOTAL = 1000          # below this overflow: NOT-CONGESTED / FLOW-SETTING / LOCAL-DENSITY by detail-route evidence only
+CONG_LOW_ONLY = ("NOT-CONGESTED", "FLOW-SETTING")      # classes cong_classify gives only below CONG_LOW_TOTAL
+
+
+def cong_stale(overflow, cls):
+    """STALE-CLASSIFIER 12-16: -> why a recorded class cannot come from these rules for this stop overflow, or None.
+    cong_classify takes the stop's own overflow as its total, so NOT-CONGESTED / FLOW-SETTING need an overflow below CONG_LOW_TOTAL.  A kit
+    copy of this file older than 7b1ac74ebf7 (12-08) read the clock-only 'Total 0 / 0 / 0' table that ends the log of an ITERATION stop
+    and recorded total 0 -> NOT-CONGESTED for 20k-140k overflow; such copies live on in kits bound to a 12-07 rt snapshot (KIT_RT_BIND)
+    or relaunched by hand without kit_flow_refresh (S81 dsdv_slice / pvso_entry / rs kits, 12-13..12-16)."""
+    try:
+        ovf = int(overflow)
+    except (TypeError, ValueError):
+        return None
+    if cls in CONG_LOW_ONLY and ovf >= CONG_LOW_TOTAL:
+        return "%s with stop overflow %d: these rules give it only below %d (the kit's failfast_rules.py copy predates 7b1ac74ebf7)" % (
+            cls, ovf, CONG_LOW_TOTAL)
+    return None
 CONG_AFTER_M9 = {
     "OVER-MACRO": {"fix": "widen-channel", "gen_env": {},
                    "plan_row": "widen channels at the obstructing macro and move the highest-demand crossings toward them"},
@@ -857,10 +878,10 @@ def cong_classify(f):
         return out
 
     end_it = f.get("drt_end_iter")
-    if end_it is not None and end_it <= 1 and total < 1000:
+    if end_it is not None and end_it <= 1 and total < CONG_LOW_TOTAL:
         ev.append("DETAILED_ROUTE_END_ITERATION = %d" % end_it)
         return done("FLOW-SETTING")
-    if total < 1000:
+    if total < CONG_LOW_TOTAL:
         last, iters = f.get("drt_last"), int(f.get("drt_iters") or 0)
         if last is not None and iters:
             ev.append("DRT %d violations after %d iterations" % (last, iters))
