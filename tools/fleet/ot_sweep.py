@@ -99,9 +99,9 @@ def marker_below(cp, now, depth=4, cap_s=None, stats=None):
     cap = MARKER_SCAN_S if cap_s is None else cap_s
     st = stats if stats is not None else {}
     st["dirs"], st["markers"], t0, err = 0, 0, time.time(), []
-    # rule 3 (ot_marker): a plain file / symlink entry holds no marker tree, and os.walk would report it through onerror as NotADirectoryError,
-    # which must not read as "cannot tell".  A mode-000 DIRECTORY still passes this (isdir stats it through the readable parent) and is caught below.
-    if not os.path.isdir(cp) or os.path.islink(cp):
+    # rule 3 (ot_marker.is_marker_dir): a plain file / symlink entry holds no marker tree, and os.walk would report it through onerror as
+    # NotADirectoryError, which must not read as "cannot tell".  A mode-000 DIRECTORY still passes and is caught by the walk below.
+    if not M.is_marker_dir(cp):
         return None
     def unreadable(what):                # rule 4 (ot_marker.cannot_tell): one format application, because a path may itself contain '%'
         return M.cannot_tell(cp, what)

@@ -52,17 +52,28 @@ def test_rule1_fifo_marker_is_unreadable_and_does_not_block(tmp_path):
 
 
 def test_rule1_open_regular_refuses_non_regular_but_follows_symlinks(tmp_path):
+    """every non-regular case runs in a CHILD process.  Not fussiness: asserting pytest.raises(NotRegular) in-process means that if O_NONBLOCK is
+    ever dropped, this test HANGS instead of failing -- the suite then stalls indefinitely rather than going red, which is the very failure mode
+    (a check indistinguishable from "still working") this helper exists to stamp out.  Proven: with the O_NONBLOCK mutation and the in-process
+    form, the file produced no result at all and had to be killed by an outer timeout."""
     (tmp_path / "real").write_text("x")
     os.symlink(tmp_path / "real", tmp_path / "link")
-    assert M.open_regular(str(tmp_path / "link")).read() == b"x"      # a symlinked record still protects
     os.mkfifo(tmp_path / "f")
     os.symlink(tmp_path / "f", tmp_path / "lf")
-    for n in ("f", "lf"):
-        with pytest.raises(M.NotRegular):
-            M.open_regular(str(tmp_path / n))
-    with pytest.raises(M.NotRegular):
-        M.open_regular(str(tmp_path))                                 # a directory where a marker should be
-    assert isinstance(M.NotRegular(22, "x"), OSError)                  # so every caller's `except OSError` already covers it
+    r = _run("""
+p = sys.argv[1]
+assert M.open_regular(p + '/real').read() == b'x'
+assert M.open_regular(p + '/link').read() == b'x'          # a symlinked record still protects
+for n in ('f', 'lf', ''):                                   # FIFO, symlinked FIFO, and a directory where a marker should be
+    try:
+        M.open_regular(p + '/' + n if n else p)
+    except M.NotRegular:
+        continue
+    raise SystemExit('opened ' + (n or 'the directory'))
+assert isinstance(M.NotRegular(22, 'x'), OSError)           # so every caller's `except OSError` already covers it
+print('ok')
+""", tmp_path)
+    assert r.stdout.strip() == "ok", r.stdout + r.stderr
 
 
 def test_rule1_unreadable_marker_is_present_not_absent(tmp_path):
@@ -116,6 +127,7 @@ def test_rule2_the_two_readers_agree_on_the_same_file(tmp_path):
 def test_rule3_a_non_directory_holds_no_marker(tmp_path):
     f = tmp_path / "a-file"
     f.write_text("x")
+    assert M.is_marker_dir(str(tmp_path)) and not M.is_marker_dir(str(f))     # the one predicate both callers use
     assert M.read_marker_in(str(f)) == (None, None, M.ABSENT)          # ABSENT, not an error the caller reads as "cannot tell"
     real = tmp_path / "real"
     mk(str(real))

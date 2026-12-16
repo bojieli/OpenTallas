@@ -69,9 +69,17 @@ def read_marker_line(mp):
         return line, None, OK                                    # raced away after the read; the line itself is still what it said
 
 
+def is_marker_dir(d):
+    """rule 3, the one place that decides whether a path can hold a marker at all: a plain file or a symlink cannot.  Callers that walk a tree ask
+    this before walking (os.walk reports a non-directory through onerror as NotADirectoryError, which must not read as "cannot tell"); callers that
+    read one directory's marker get the same answer through read_marker_in.  A mode-000 DIRECTORY is still a marker dir -- isdir stats it through the
+    readable parent -- and is caught when the read or the walk fails."""
+    return os.path.isdir(d) and not os.path.islink(d)
+
+
 def read_marker_in(d):
     """read_marker_line for the marker OF directory d.  A path that is not a directory holds no marker (rule 3): ABSENT, not an error."""
-    if not os.path.isdir(d) or os.path.islink(d):
+    if not is_marker_dir(d):
         return None, None, ABSENT
     return read_marker_line(os.path.join(d, KEEP_MARK))
 
