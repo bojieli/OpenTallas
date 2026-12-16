@@ -171047,3 +171047,6 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 01:29 PST trend: intel3 scratch2 61315 MB.
 - 2026-12-16 01:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=349594 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-16 01:30 PST FLEET epyc8 disk 01:30 PST: 100% used, 61 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:30 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 63 GB of 1007, scratch2 free 59 GB, load 375.95 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 01:30 PST SMELL [SMELL-WATCH -> PLACE-S81-LEAF, S81-LANE; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t6 abstract_exact [SILENT] epyc9: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 125 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] PLACE-S81-LEAF -> S81-LANE (stood down; chain PLACE-S81-LEAF > S81-LANE)
