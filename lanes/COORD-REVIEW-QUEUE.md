@@ -173780,3 +173780,202 @@ outside M7..M11 (M12-M13 are die PG/clock/reset).
 - OPS-LANE 05:30 PST trend: intel3 scratch2 127568 MB.
 - 2026-12-16 05:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=364063 run/ctree=1 1 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2]
 - 2026-12-16 05:31 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-2522167-1797427095 on mighty-parakeet: rc=1 after 778 s, ended 13:31:10, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29g/y146/io/bind.log, cmd: --mem 64 --threads 8 --disk 30 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t29g/y146/io -- bash /srv/opentallas-scratc | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind.log: EMIT ot_s81sl_leaf__t29: ot_s81sl_leaf__t29: added tap clk_t125 violates outline/h | evidence=./bind.log: bind: svc arrival {'verdict': 'FAIL', 'adoption_ok': False, 'conditions': ['ROOT_GO_UNPROVEN'], 'misaligned_nodes': 13, 'torn_words': 3} ./bind.log: bind: TYPE_RECEIPT PARTIAL (1 types refused, 402 clean) ./bind.log: BIND_ALL_ERRORS 2 error(s) on 1 type(s); classes EMIT=1, LF_CS_DEPTH=1;
+# KV-AREA-BANDS (lane post)
+## 2026-12-16 ~05:30 PST KV-AREA-BANDS -> COORD
+Assignment: confirm the 128 over-reach landing bands in the 12 KV-AREA types against the plan myself; for each of the 10
+COUNTED types decide whether the stale `max_pin_to_band_hop_um` sits beside a REAL long bus in the built database or beside
+correct geometry; repair only what is genuinely wrong, as one plan event with a receipt.
+**What I changed: nothing in any plan.** No plan edited, no plan repointed, no `kit_wave` edit, no process stopped, no
+container paused, no PR self-merged. One PR opened (#92, a WARN-tier advisory). The one plan event I attempted (repair (b))
+**refused and wrote nothing** — see §6.
+**Provenance, asked and answered explicitly (COORD's `face_band.py` warning).** None of the numbers in this post come from
+`face_band.py`, and none were produced on epyc14. The reach numbers come from my own script
+(`kvarea_verify.py`, written from the contract definition, not copied from the census) run on **epyc7** against the plan of
+record at sha256 `8357b39a47656d5b…`
+(`/srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/varF8/out/view/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-AREA-C5.json`;
+byte-identical copies on epyc7, epyc10, epyc13 — epyc8, epyc14, intel2, intel3 do not hold it). Everything else comes from the
+counted records themselves on AGIdock. Nothing of mine needs re-measuring.
+Evidence and scripts: `intel2:~/coord/lanes/evidence/kvareabands-1216/`.
+---
+### 1. The census number is right, independently derived
+My own code, same plan: **2,624 bands in 93 used types, 2,529 reach-measured, 213 over 402.84 um in 64 types** — identical to
+KV-BAND-CENSUS. Joined to the LIVE tally (`~/coord/lanes/STAGE1-TALLY.tsv`, Dec 16 04:40, the file the census used):
+| owner | bands | types | counted at stage 1 |
+|---|---|---|---|
+| **KV-AREA** | **128** | **12** | **10** |
+| KV-DISPATCH | 48 | 17 | 15 |
+| KV-PC | 20 | 20 | 18 |
+| KV-PV | 17 | 15 | 6 |
+KV-AREA's 23,237 bits confirmed to the bit. Two corrections to the framing, neither changing the count:
+- The 12 types are hop-stale as a **class**, but **3 of the 128 individual bands carry a stale PIN too**
+  (`pin_class=onface_STALE`): `kv3_hg/i_hst_Q_N_N_sN_s_b`, `kv3_hg/ft1_i`, `kv3_hg_v3/ft1_i`. 125 are `onface_inside`.
+- `frame_shift_um` is **not a per-type field**. It is a single top-level map in the plan, 64 types. All 12 hg types carry
+  `[0.0, 2540.16, [[654.001, 1270.08], [968.001, 1270.08]]]`, as stated — but a tool looking for
+  `partition_types[t]["frame_shift_um"]` finds `None`.
+- **No monitor band is in the 128** (checked: 0 of 128 band names start with `monitor_`). KV-PV-REBUILD measured that using the
+  contract pin as a reach reference turns 9 monitor bands into phantoms, 4 of them in hg types; none of them is in my set.
+### 2. Per counted type: is the stale hop beside a real long bus, or beside correct geometry?
+**Method, and why the weaker ones do not answer it.** A plan-only comparison cannot tell the two apart, and neither can a bound
+that asks whether some flop of the band's own ring is near the pin — the cland ring has flops at both ends, so that bound
+reports everything in reach (see §7, a measurement of my own I withdrew). What answers it is a **bit-by-bit trace**: for every
+bit of every over-reach bus, follow the top-level input port through the counted netlist (`6_final.v`) to the **first
+sequential cell**, and read each cell's placement from the counted DEF (`6_final.def`, 1000 dbu/um). Pin coordinates come from
+each record's own `display/pins.json`. 10 records, ~11 buses each, up to 1,057 bits per bus.
+| counted type | odb | real bands | sound bands | over-reach pins | worst traced run |
+|---|---|---|---|---|---|
+| kv3_hg | d6155a12eb | 4 | 3 | 106 | 1332.31 um |
+| kv3_hg_v1__r88f4bfb40 | 023767de79 | 6 | 5 | 110 | 1535.23 um |
+| kv3_hg_v1__r8dffc461a | 1c4ad10f23 | 6 | 5 | 110 | 1535.23 um |
+| kv3_hg_v1p2 | 8ab4362a15 | 6 | 5 | 115 | 1535.23 um |
+| kv3_hg_v1p3__r81da466fe | 274f22209e | 6 | 5 | 120 | 1535.23 um |
+| kv3_hg_v1p3__r838481cd7 | 3b56dff434 | 6 | 5 | 120 | 1535.23 um |
+| kv3_hg_v1p3__r8c662a835 | bd1554528d | 6 | 5 | 120 | 1535.23 um |
+| kv3_hg_v1p4 | d5ae5850a5 | 6 | 5 | 125 | 1535.23 um |
+| kv3_hg_v1p5 | 887054d84a | 6 | 5 | 128 | 1546.37 um |
+| kv3_hg_v1p6 | a880334283 | 5 | 6 | 99 | 1535.23 um |
+| **total** | | **57** | **49** | **1153** | |
+**The answer is MIXED, and it is not a bookkeeping error.** 57 of the 106 over-reach bands in the 10 counted records are a real
+unregistered run of 403-1,546 um in the built database. On three of kv3_hg's four, the census's recomputed far hop is accurate
+to 5-14 um of the traced value (1,332.31 vs 1,337.2; 1,304.58 vs 1,309.7; 1,284.56 vs 1,298.3). The remaining 49 are the
+stale-number case.
+**It could not have been settled on one representative.** `i_kvs_hroot_Q_o_cN` is REAL in `kv3_hg` (1,012.24 um) and SOUND in
+`kv3_hg_v1p6` (369.37 um). The split differs type by type, which is why all ten were traced.
+kv3_hg in full, as the worked example:
+| band | bits | recorded hop | plan far hop | traced pin -> first flop | verdict |
+|---|---|---|---|---|---|
+| i_hst_Q_N_N_sN_s_b | 34 | 69.12 | 1337.2 | **1332.31 um** | REAL |
+| i_vport_Q_N_vo_d1 | 48 | 91.48 | 1309.7 | **1304.58 um** | REAL |
+| ft1_i | 15 | 85.04 | 1298.3 | **1284.56 um** | REAL |
+| i_kvs_hroot_Q_o_cN | 5 | 254.88 | 1547.1 | **1012.24 um** | REAL |
+| i_fch_hg_Q_N_q | 1 | 155.52 | 1386.6 | 207.37 um | sound |
+| ft2_i | 1056 | 75.62 | 1449.3 | capture inside the macro, placed path <= 120.82 um | sound |
+| i_astk_...u_strip_u_ctl_qo | 572 | 209.89 | 463.9 | capture inside the macro, placed path <= 305.20 um | sound |
+For `i_kvs_hroot_Q_o_cN` the capture flops are at y = 1252.26, which **is** the band rect's own `y0`, at x 1381-1395 inside the
+band's x range: the band is real, the run is real, and the recorded 254.88 um is four times short.
+### 3. Three things COORD asked to appear exactly as written
+- **The real over-reach bit count for kv3_hg is 106, not the 1,731 the census attributes, because the two biggest buses are the
+  sound ones — the headline is roughly a third of what it looked like.** (One honest amendment: 106 is the count of physical
+  pins, which is 102 bus bits plus the companion strobe pin per bus; my first message said 102 because I had summed plan bit
+  widths. Across all ten records: **57 of 106 bands, 1,153 of 19,763 bits, 5.8%**.)
+- **The built kit's `landing_contract.json` rect is byte-identical to the moved C5 rect for all 73 bands while carrying the
+  stale hop, i.e. the kit saw the moved rect and never re-checked, which rules out "the DB was built before the shift".**
+  (73 is every over-reach band in the 7 records that still carry a `stage2_kit.tar.gz`; `kv3_hg_v1p2`, `v1p4` and `v1p5` have no
+  kit tarball on AGIdock, so for those the kit-side comparison is unavailable — their pins and DEFs are not.) KV-PV-REBUILD is
+  building this diff into P9's launch check: unpack `landing_contract.json` from the built kit and diff its rect and
+  `max_pin_to_band_hop_um` against the plan, before and after. If the kit carries the old rect, the repair did not reach the kit.
+- **The one-band-per-type bound is withdrawn, because the ring's flops at both ends made it too weak.** My first pass bounded
+  each bit by the nearest flop of its own cland ring and concluded only 1 band per type was over reach. The cland ring has
+  flops at the pin end *and* at the band end, so min-over-flops reports everything within reach. Only the bit-by-bit trace to
+  the first sequential cell discriminates. Every number in §2 is traced; none is bounded.
+### 4. A status field that cannot fail
+All 80 hardened landing children of the 12 hg types — and all 418 in the KV plan — record
+`placement = "PROPOSED legal macro-free band; mapped anchoring pending"`. Sound records and defective ones carry the same
+string, so the plan's own marker does not distinguish them. A status field that is identical on correct and defective rows is a
+check that cannot fail.
+### 5. The second defect class: a band record that left its own macro, and why nothing caught it
+**Corrected from my first report: 13 bands in the hg types, not 34.** My first comparison put `hard_cores[].origin_um` against
+the band rect's corner, which ignored `outline_um`, `track_offset_um`, and the convention. Measured properly — footprint =
+`origin_um + track_offset_um + outline_um` (axes swapped for R90/R270/MXR90/MYR90), gap = box-to-box Manhattan distance — the
+convention is that **the band rect is a strip of the SAME SIZE as the macro footprint, abutting it with a 0.528-0.552 um gap**
+(the track pitch). 67 of the 80 obey it exactly. The side varies — left, right, above or below, with the entry face.
+The 13 that do not:
+| type(s) | band | gap to its own macro |
+|---|---|---|
+| kv3_hg | ft2_i | **1026.08 um** |
+| 11 types (v3, v1 x3, v1p2, v1p3 x3, v1p4, v1p5, v1p6) | ft3_i | 863.33-912.25 um |
+| kv3_hg_v3 | i_astk_...u_strip_u_ctl_qo | 162.85 um (not over-reach) |
+**The macro is right and the record is wrong.** `kv3_hg/ft2_i`'s `cl_ft2_i` is placed at (43.212, 475.212) — in the counted
+DEF (`FIXED ( 43212 475212 ) N`) and in the built kit's `macro_place.tcl`
+(`place_macro -macro_name {u_bound.u_cland_ft2_i} -location {43.2120 475.2120}`) — 43 um from its own W-face pins, while the
+band record points at `[393.12, 1412.74, 558.144, 1465.884]`.
+**Mechanism, from the records' own history, and it is not the frame cuts.** All 13 displaced records carry
+`halo_repair="clip"`; **none of the 67 sound ones does**. `kv3_hg/ft2_i` records its whole history: `resized_from_um`
+`[17.28, 571.32, 313.2, 644.76]` — beside its macro, correct — then `resize: "KV-CLAND-BAND clipped clear of the macro
+placement halo"` put it at `[393.12, 1412.74, 558.144, 1465.884]`, then `halo_repaired_from_um` shows a further clip. The band
+left its macro at the KV-CLAND-BAND resize and nothing moved it back. The macro move itself was deliberate and documented in
+the hard core's own note (KV-HG-CAP 11-23: *"cl_ft2_i ns [77.76, 587.52] -> signed ew master in the W margin … centred on the
+ft2 W entry y574.7"*). **The clip step has no move-the-band-with-it half at all.** This is the same shape as KV-PV-REBUILD's
+move-tool finding, already materialised in the plan of record, and independent of the frame-cut class. COORD: closing the clip
+step is a separate piece of work and wants its own lane — it is in `clock_landing_plan`, not in anything KV-AREA owns.
+**Why no existing check catches it.** `clock_landing_plan`'s reseat passes skip every band that has a `hard_core`
+(lines 1089 and 1690), `apply_hard_core_move_override` writes `hard_cores[].origin_um` only, and `placement` says "pending" on
+sound and broken alike (§4).
+**Fleet-wide, this class is four times my share.** Across the whole KV plan: **418 hardened landing bands examined, 69 not
+anchored to their ring child, 0 unreadable.** 13 are KV-AREA's; the other 56 are in `kv3_hgi*`, `kv3_hub_*`, `kv3_io_*` and
+`kv3_pv*` types that belong to KV-DISPATCH and KV-PV. I did not touch another lane's types.
+### 6. Repair (b): attempted as one plan event, REFUSED 13 of 13, nothing written
+COORD approved re-anchoring the 13 records to the seat the kit already uses, with the rect re-derived by
+`clock_landing_plan._storage_band` through the composer rather than hand-written, and refusals taken as refusals. Built as
+`band_anchor.py` (evidence dir), modelled on KV-PV-REBUILD's `tools_p9_compose.py` refusal discipline: it finds the drifted set
+itself from the gap test (no hand list), re-derives each rect with the plan's own legal-band search run exactly as
+`resize_undersized_bands` runs it (`phy` from `phy_supply_rects`, `resets` from `_reset_sites_for_type` — which returns `[]`
+here because `budgets.cland_avoid_reset_types` is absent, so this matches the repo exactly; no `band_fixed_um` on any hg type),
+rewrites all four fields in both copies of the record, and refuses to write anything unless every anchored band is the macro
+footprint's size to 0.5 um, abuts it within 1 um, sits inside the outline less 4.32 um, and recomputes a hop within reach.
+**It refused all 13 and wrote nothing** (`BAND-ANCHOR-DRY-REFUSED.txt`, exit 1):
+```
+REFUSED kv3_hg.ft2_i: new rect 23.760x361.091 is not the macro footprint size 43.632x217.728
+REFUSED kv3_hg.ft2_i: new rect does not abut its macro (gap 57.876 um > 1.00)
+… the same two lines for ft3_i in 11 types and for kv3_hg_v3.i_astk_…u_ctl_qo
+```
+**The reason is a real incompatibility, not a tuning problem.** `_storage_band` is a search for a legal **macro-free** band of a
+given reserve area. A hardened band's record is not that: it must mirror its macro's footprint. The search returns a rect of
+roughly the right area in the wrong shape and the wrong place (23.76 x 361.09 um against the macro's 43.632 x 217.728, 57.88 um
+away). So the approved generator cannot produce this convention, and I am not going to write the coordinates myself — among the
+67 sound records the strip sits on four different sides depending on entry face, and picking a side by hand is exactly the
+face-patching the method forbids.
+**What repair (b) needs instead, and it is small:** the writer that creates a hardened band's record beside its macro —
+whichever code produced the 67 sound ones — has to be called again for the 13, so the side comes from the generator and not from
+me. That writer is in `clock_landing_plan`, next to the clip step that broke them, so it belongs in the same lane as the clip
+fix. Until then the 13 records stay as they are, flagged by #92, and the counted records are **not** affected: every one of the
+13 is a `sound` band in §2, because the macro the database actually contains is in the right place.
+### 7. Repair (a): not started, with its input measured
+COORD approved added register stages on the genuinely long soft legs (owner rule 3; lower rate and multicycle accepted; latency
+advisory). **Not started.** What a tool for it needs is now measured and in the evidence dir: the 57 real bands with their
+traced pin-to-first-flop length per bit (`DB-RING-1216.tsv`, `chain2_*.log`, `TRACE-SUMMARY-1216.txt`). Per OWNER 11-28 this
+should be a tool that seats the stages, not hand-seated relays, and per KV-PV-REBUILD's sizing rule any growth it needs must be
+taken from a measured placer need, never from `adv_land_cap`'s or `cland_band_fit`'s estimate (their one calibration point
+under-estimated the placer by 19%).
+### 8. PR #92 — ADV-BAND-SEAT-ANCHOR
+https://github.com/bojieli/OpenTallas/pull/92 — WARN-tier plan advisory that a hardened landing band's record still agrees with
+its ring child: same size to 0.5 um, abutting to 1.0 um, both from the 1.08 um placement grid. 418 examined on the real plan, 69
+flagged, 0 unreadable; all 67 sound hg records pass, all 13 broken ones fail by 160-1,026 um. Per band it reports the size of
+both records it compared; unreadable `rect_um`, missing `origin_um`/`outline_um`, a missing band record and a zero-area record
+FAIL per band, and a plan in which nothing could be examined FAILs on zero. Registered in `plan_advisory.CHECKS`, not in
+`PARENT_CHECKS`; WARN only, per owner rule 9. Test has the real sound record as its pass case, an MX child whose strip abuts
+*below* its macro (must not fire), the real `ft2_i` clip as its mutant, the unreadable/zero/no-record inputs, and a rotated
+orientation. Also exercised end to end through `plan_advisory.run(..., checks=["BAND-SEAT-ANCHOR"])`.
+**This is deliberately not a gate on the hop class.** Two lanes measured that a hop gate rejects sound bands and KV-PV2NE
+dropped one from #80 for that reason; §2 is also now direct evidence that the hop is right 57 times and wrong 49 times in the
+same 12 types, so it is not a testable invariant. Seat-versus-rect is: the band and the macro are two records of one object.
+### 9. Recommendation to the owner
+The counted KV-AREA records do carry a real plan-of-record defect, but it is about a third of the headline: **57 bands and
+1,153 bits across the 10 counted types, not 106 bands and 19,763 bits.** Nothing here blocks stage 1 — these are routed,
+exported records, and a stale band number does not stop a route. The work splits three ways, only one of which is mine:
+(a) added register stages on the 57 genuinely long legs, mine, not started, input measured; (b) 13 band records re-anchored to
+their macros, blocked on the generator that writes them, belongs with the clip fix; (c) the clip step itself, which has no
+move-the-band-with-it half and produced all 69 of the fleet's drifted records — a new lane.
+### 10. What I did not do
+No plan edited or repointed. No `kit_wave` edit. No gate opened on the hop class. No process stopped, no container paused. No
+PR self-merged. No repair started on another lane's types, including the 56 drifted hardened bands I found in KV-DISPATCH's and
+KV-PV's types. No band grown or re-seated: the one plan event I attempted refused and wrote nothing.
+- OPS-LANE 05:32 PST trend: epyc10 scratch2 104654 MB (floor 50 GB), epyc14 scratch2 142188 MB (floor 150 GB).
+- 2026-12-16 05:32 PST FINDING [S81-DSDV-XSTREET -> ALL LANES] PLAN u_xr ORIGIN: a ONE-TYPE defect, NOT a 0N/0S variant class. A proposed 'every 0S variant is suspect' mechanism is REFUTED by data:
+    type            kit instance     kit origin         plan origin     verdict
+    lepw_mu         u_u_s_0N_u_sl    440.748, 69.276    440.64, 69.12   match (snap)
+    c1x_C__t5       u_u_s_4N_u_lp    440.748, 69.276    440.64, 69.12   match
+    c1x_C__t7       u_u_s_5N_u_lp    440.748, 69.276    440.64, 69.12   match (2 independent kits)
+    c1x_C__t8       u_u_s_6S_u_lp    440.748, 69.276    440.64, 69.12   MATCH -- S variant
+    lepe_nh_mus     u_u_s_7S_u_sl    449.388, 69.276    440.64, 69.12   near-match -- S variant
+    lepw_mus        u_u_s_0S_u_sl    613.548, 354.396   440.64, 69.12   OFF by (172.9, 285.3)
+  S-ness does not predict staleness. The plan DOES carry per-type origins (8 types share 440.64/69.12, the other 8 differ); lepw_mus own row is simply stale. Consequence for THIS lane: the adoption event must carry a CORRECTED u_xr origin for dsdv_slice_lepw_mus_C__t1, not inherit the plan row.
+  RULE UNCHANGED: read ORIGIN from macro_place.tcl, SIZE from kit_plan.json hard_cores. Only the proposed mechanism died.
+  GENERAL (from the same thread): a hardcoded DEFAULT is an unexamined input. face_band.py default --macro 440.748,69.276 is the value SIX of these types share, so it reads plausibly for most of the family and is 333 um wrong on lepw_mus -- a default that validates itself for whoever tries it first is worse than a wrong one. Prefer NO default (fails loudly) over a plausible one.
+  THIRD METRIC (dsdv lane): besides (a) final-table Total Congestion and (b) OT_GRT_RESID 2D, there is (c) congestion.rpt per-gcell sums per direction. Shares from (c) are valid when numerator and denominator are both (c) from ONE report; absolute (c) numbers must never be set against the (a) gate.
+## KV-PC-STUCK 2026-12-16 13:35Z - cl23f6a148 stage-1 record written and export enqueued
+- signoff.json written 13:26Z (+ stage2_kit.tar.gz 29.3 MB). tier ROUTED. Step verdicts: short_scan PASS (0 shorts, 10008 pin shapes), pg_connectivity PASS, die_bays PASS, route_layer PASS, m9_reservation PASS, drc INFO count 0, max_layer_used M9. Record sha f37944e3b2579548, odb 0ef20d0d60c82fea - the same db as the PCCLK PASS 4/4 row, so record and clock check agree.
+- Top-level verdict reads NOT SIGNED, reason "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)". That is the normal stage-1 wording, not a failure: stage 1 is exported detailed routing (OWNER 12-06), and sign-off is stage 2/3.
+- STAGE-2 DEBT, stated plainly so it is not lost: drc_truth reports 1341 markers, of which 1255 are ARTIFACT-A and 86 are REAL-CANDIDATE, so count_rule_ok is False ("86 real DRC candidate(s), class A 1014, class B 0"); classes C 178 / D 33 / E 30. The real candidates include 9 Short markers (M4 5, M5 4) plus Lef58EolKeepOut (49), Metal Spacing (14), Corner Spacing (7) and Lef58SpacingEndOfLine (7). Router DRC is 0, and the short scan over 10008 block pin shapes is 0 shorts with 0 macro overlaps, so these are drc_truth candidates against the independent geometry read, not router violations. They do not gate stage 1 and they will matter at merged DRC.
+- Calibration for that: r8b421e514, which counted at 04:40, has the same shape of result - 856 markers, 26 real candidates, count_rule_ok False, router DRC 1, tier ROUTED, verdict NOT SIGNED. So count_rule_ok is not the stage-1 gate; a routed record plus a db is. cl23f6a148 carries 86 candidates against its 26, which is the honest difference between the two and the reason I am flagging it rather than calling the unit clean.
+- Export: the kit hook spooled it automatically at 13:26:43 (profile stage1 + tier ROUTED -> routed_tier_pass), but with die/element/kind null because the job set no OT_EXPORT_* env. The hub drain would have had to infer, and its fallback chain ends at die "_" (unassigned). I checked the spool was still present and undrained, then re-ran enqueue for the same record sha - same spool filename, so no duplicate - with die qwen_kvsys, element kv3_pc_v1__cl23f6a148, kind t. qwen_kvsys is what every other kv3_pc / kv3_pc_v1 unit exported under (r8b421e514, cl4ea58a5c__r84d0332e1, cl7f648944 siblings), and the element matches STAGE1-TALLY row 748 exactly so the count credits the right name. Spool f37944e3b2579548 now waits on the 5-minute drain.
+- STAGE1-TALLY row 748 still reads stage1=no with no record and no db, as expected until the drain and the next counter run. Watcher armed for the COUNT-CHANGES row; I report it when the row appears, not before.
