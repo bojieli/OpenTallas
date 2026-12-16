@@ -191,7 +191,6 @@ STAGES = ("core_flow.apply(", "core_flow.stage_grt183(")    # the generator-side
 # (tools/die_plan/test_grt183_kit.py, this file), and none of them generates or launches a production kit.
 EXEMPT = {
     "events/leaf_drt73_1113/route_proof.sh": "frozen evidence of a finished 11-13 run: never regenerated, never relaunched",
-    "tools/die_plan/core_flow.py": "the staging library itself; it emits no runner and starts no container",
 }
 
 
@@ -250,6 +249,13 @@ def _gap(found):
         if not any(FORWARD in _text(s) for s in sibs):
             gap.append(rel)
     return gap
+
+
+def test_no_exemption_is_stale():
+    """an EXEMPT entry that nothing discovers is worse than no entry: it reads as 'considered and dismissed' for a file
+    the checks never actually look at.  Every key must still be found by one of the two axes, or be deleted."""
+    found = set(_tree((".py", ".sh"), (WRAP_LINE,))) | set(_tree((".py",), STAGES))
+    assert set(EXEMPT) <= found, "EXEMPT names files no longer discovered: %s" % sorted(set(EXEMPT) - found)
 
 
 def test_every_kit_runner_that_reaches_the_gate_can_receive_the_force():
