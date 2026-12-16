@@ -165548,3 +165548,4 @@ Also add a gen_lint check that each bump die pin box equals its macro pin box at
   - PLAN-RS-BYPASS-1214 R62 example-first: the svc_lo variants wait for the routed svc_hi rs__t2_att X3 example.
   A rebuild on a healthy host would only reproduce PLACE-HPWL. Next step: S81-SVC-DSDV-LANE, after the X3 example, or with a recipe like hpwl15_lot5 if that arm passes.
   Nothing was stopped and no live job was touched. No OT_S1 skip guard was added. No Codex dir was reused, and the shared worktree was not edited.
+- 2026-12-15 19:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
