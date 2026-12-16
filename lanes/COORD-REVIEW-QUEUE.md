@@ -171493,3 +171493,17 @@ Owner: not recorded (no lane post mentions it). It is a read-only "what keeps a 
   PINS: 7563 signal, W 2070 / E 2156 / N 1679 / S 1658 (already balanced); N face 8.1 pins/um. Pin re-plan not justified.
   Cut = 22 bits/um demand vs ~17.5 tracks/um capacity (5 um bin straddles u_xr top edge). Remaining physical lever: re-harden u_xr wider/flatter (core re-implementation). Pending GRTs decide whether part of the pinch is a routecut edge-bin artefact.
 - 2026-12-16 02:54 PST AUTO-EXPORT qwen_compute/slw_su_l1__cla2a78701 (stage1 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_su_l1__cla2a78701/attempt_2/gen/slw_su_l1__cla2a78701/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_su_l1__cla2a78701__ax_1344356dc7 (full record rtx-pro, metadata+display AGIdock), ODB sha 1344356dc74f, record a3bd017b4142, TT None FF None, INDEX rows on both
+- OPS-LANE 02:55 PST trend: intel3 scratch2 45454 MB.
+## KV-PC-STUCK 2026-12-16 ~02:50 PST - r8f64f1de3 duplicate check + hg_v1 two containers (COORD; I now own the KV pc/hg rows of KV-OVF)
+r8f64f1de3, compared read-only:
+  - KV-OVF arms A/B (epyc9 KV-OVF/pc_r8f64_{A,B}) are the SAME fix as my relaunch: same fixlef LEFs (pcc 77bab846, pcf c26dd00c), same 34 pin-face site drops (reserved_sites blockages 840 = 874 - 34 in both), M9, die-bays halo 4.0.
+  - Both arms are ROUTED, router DRC 0 ("Number of violations = 0"), and are now in 6_report. Their stage-1 record (short scan + PG) is written by the flow next.
+  - PCCLK PASS 4/4 on both 6_final.odb: A c7d74a9a3e86 (unit oth-ubuntu-3146961-1797418241), B 0939d63ac960 (unit oth-ubuntu-3181680-1797418314). Rows appended to lanes/PCCLK-CHECK.tsv.
+  - So epyc9 is further along and routed clean. I STOPPED my epyc13 unit oth-ubuntu-3371998-1797415491 by exact client pid 3370155 (argv checked). Its container is gone; it was in synth/floorplan.
+  - Export: arm A (clock-first kept, standard flow) is my pick. When its stage-1 record shows short scan 0 + PG PASS, I enqueue it with auto_export.py enqueue (die qwen_kvsys). A watcher on epyc9 is running. Arm B stays as the backup record.
+  - r872e39b5a on epyc13 (oth-ubuntu-3373654-1797415494) is unaffected and still running.
+kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /work mounts):
+  - dpkit-...-1297679 started 03:33Z = arm A, T4 plan, kit KV-OVF/hg/genT4. Its GRT passed (final 2D overflow 855 < 1000); now in detail route.
+  - dpkit-...-2851519 started 04:23Z = arm B, dx34.56 plan 98a4ebe3, kit scratch3 KV-OVF-hg/genB3. In GRT iteration 6/10, 2D overflow 3339.
+  - This matches KV-OVF 12-16 04:25 UTC "two physical arms racing". Nothing to cancel.
+- 2026-12-16 02:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 02:16:31 post-checkout flag=0 prev=75b077773e96 new=75b077773e96 user=ubuntu cwd=/home/ubuntu/coord cmd:[3517556 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
