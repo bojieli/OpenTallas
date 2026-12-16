@@ -245,7 +245,10 @@ def ported_kit(tmp_path, log=True):
 
 
 def pad_scan(k, **pads):
-    dp = dict(dict(pg_pads=97314, tap_pads=3, shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    dp = dict(dict(pg_pads=97314, tap_pads=3, tap_terms=["arst_n", "clk_t0", "clk_t1"], shapes_checked=5000, pg_hits=0, tap_hits=0,
+                   own_net_excluded=3, first=[]), **pads)
+    if dp["tap_terms"] is None:                                        # a scan from before TAP-PORTS: counts only
+        dp.pop("tap_terms")
     return dict(verdict="PASS", shorts=0, odb_sha256=SHA, tech_top=13, die_pads=dp, wire_layers={"M8": 10, "M9": 4})
 
 
@@ -292,6 +295,7 @@ def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, 
         sha = None
     elif how == "tap_count":
         scan["die_pads"]["tap_pads"] -= 1
+        scan["die_pads"]["tap_terms"] = scan["die_pads"]["tap_terms"][:-1]
     elif how == "no_tech_top":
         scan.pop("tech_top")
     elif how == "plain_tech":
@@ -311,20 +315,48 @@ def test_floorplan_log_present_passes_as_before(tmp_path):
 
 
 # TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): kit list 256 entries = 157 sites; the database has the unit's 130 tap ports.
+OLD = dict(tap_terms=None)                                              # an older scan: tap pad count, no port names
+
+
+def m9(rec):
+    return rec["checks"]["m9_reservation"]
+
+
 def test_a_double_listed_kit_tap_list_is_judged_on_the_units_tap_ports(tmp_path):
     k = ported_kit(tmp_path, log=False)
     c = SO.m9_reservation_check(k)
-    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(ports=3, listed=5, listed_distinct=4, listed_not_port=1), c
-    rec = guard(k, pad_scan(k))                                         # the database: 3 tap pads, one per port
-    assert rec["verdict"] == "SIGNED OFF" and rec["checks"]["m9_reservation"]["verdict"] == "PASS", rec["checks"]
-    rec = guard(k, pad_scan(k, tap_pads=5))                             # the kit-list count is not what the database must show
-    assert rec["verdict"] == "NOT SIGNED" and "3 tap ports" in rec["checks"]["m9_reservation"]["reason"]
+    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(names=["arst_n", "clk_t0", "clk_t1"], edge=[], listed=5, listed_distinct=4,
+                                                         listed_not_port=1), c
+    for scan in (pad_scan(k), pad_scan(k, **OLD)):                       # by name, and by count for an older scan
+        rec = guard(k, scan)
+        assert rec["verdict"] == "SIGNED OFF" and m9(rec)["verdict"] == "PASS", m9(rec)
+    rec = guard(k, pad_scan(k, tap_pads=5, **OLD))                      # the kit-list count is not what the database must show
+    assert rec["verdict"] == "NOT SIGNED" and "3 tap ports" in m9(rec)["reason"]
+    rec = guard(k, pad_scan(k, tap_pads=4))                             # one port with two M7 boxes: judged by name, still one port
+    assert rec["verdict"] == "SIGNED OFF", m9(rec)
 
 
-def test_a_genuinely_missing_tap_port_still_fails(tmp_path):
+@pytest.mark.parametrize("scan_kw, why", [
+    (dict(tap_terms=["arst_n", "clk_t0"], tap_pads=2), "1 port(s) without a pad ['clk_t1']"),
+    (dict(tap_terms=["arst_n", "clk_t0", "clk_t9"]), "1 port(s) without a pad ['clk_t1'], 1 padded pin(s) not a tap port ['clk_t9']"),
+    (dict(tap_pads=2, **OLD), "shows 2 clock / reset tap pads, the unit has 3 tap ports"),
+])
+def test_a_genuinely_missing_tap_port_still_fails(tmp_path, scan_kw, why):
     k = ported_kit(tmp_path, log=False)
-    rec = guard(k, pad_scan(k, tap_pads=2))                             # one port of plan_pins.json has no pin pad in the database
-    assert rec["verdict"] == "NOT SIGNED" and "shows 2 clock / reset tap pads, the unit has 3 tap ports" in rec["checks"]["m9_reservation"]["reason"]
+    rec = guard(k, pad_scan(k, **scan_kw))
+    assert rec["verdict"] == "NOT SIGNED" and why in m9(rec)["reason"], m9(rec)
+
+
+def test_a_port_near_the_die_edge_may_or_may_not_be_padded(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    (k / "plan_pins.json").write_text(json.dumps({"pins": PORTS + [dict(name="clk_t2", x=1.2, y=40.0, layer="M7"),
+                                                                   dict(name="clk_t3", x=0.9, y=60.0, layer="M7")]}))
+    assert SO.m9_reservation_check(k)["tap_ports"]["edge"] == ["clk_t2"]          # clk_t3 is outside the pad rule altogether
+    for scan in (pad_scan(k), pad_scan(k, tap_terms=["arst_n", "clk_t0", "clk_t1", "clk_t2"], tap_pads=4), pad_scan(k, **OLD),
+                 pad_scan(k, tap_pads=4, **OLD)):
+        assert guard(k, scan)["verdict"] == "SIGNED OFF"
+    assert guard(k, pad_scan(k, tap_pads=5, **OLD))["verdict"] == "NOT SIGNED"
+    assert guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0", "clk_t1", "clk_t3"]))["verdict"] == "NOT SIGNED"
 
 
 @pytest.mark.parametrize("drop", ["plan_pins.json", "DIE_AREA"])
@@ -335,10 +367,27 @@ def test_uncountable_tap_ports_keep_the_fail(tmp_path, drop):
     else:
         (k / "config.mk").write_text((k / "config.mk").read_text().replace("export DIE_AREA = 0 0 100 100\n", ""))
     rec = guard(k, pad_scan(k))
-    assert rec["verdict"] == "NOT SIGNED" and "cannot be counted" in rec["checks"]["m9_reservation"]["reason"], drop
+    assert rec["verdict"] == "NOT SIGNED" and "cannot be counted" in m9(rec)["reason"], drop
+
+
+def test_die_area_in_any_make_assignment_form_is_read(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("export DIE_AREA = 0 0 100 100", "export DIE_AREA := 0 0 100 100  # um"))
+    assert guard(k, pad_scan(k))["verdict"] == "SIGNED OFF"
 
 
 def test_the_port_rule_is_the_database_scan_rule():
     import odb_short_scan as OSS
     assert SO.TAP_PORT_CLOCK_RE.pattern == OSS.CLOCK_TAP_RE.pattern
     assert (SO.TAP_PORT_RESET_RE.pattern, SO.TAP_PORT_RESET_RE.flags) == (OSS.RESET_TAP_RE.pattern, OSS.RESET_TAP_RE.flags)
+
+
+def test_the_scan_reports_the_padded_port_names_once_each():
+    import odb_short_scan as OSS
+
+    class Shapes:
+        lay, special, owners = {}, set(), []
+    pads = [(0, 0, 10, 10, "pg", None, None), (20, 20, 30, 30, "tap", "n_clk", "clk_t0"), (40, 40, 50, 50, "tap", "n_clk", "clk_t0"),
+            (60, 60, 70, 70, "tap", "n_rst", "arst_n")]
+    got = OSS.die_pad_hits(Shapes(), pads)
+    assert got["tap_pads"] == 3 and got["tap_terms"] == ["arst_n", "clk_t0"] and got["pg_pads"] == 1

@@ -379,7 +379,8 @@ RESET_TAP_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
 def die_pads_of(block):
     """CONTENT-KEEPOUT 12-08: the pads the die needs in a block under the added-layer rule, read from the database itself (never from
     a kit's keepout script): PG via-stack sites every 4.32 um (from 2.16, none within 4.411 of the S / N edge) on each vertical M7
-    supply strap, and 0.4 um squares over the clock-tap and reset pins.  -> [(x0, y0, x1, y1, 'pg' | 'tap')] dbu"""
+    supply strap, and 0.4 um squares over the clock-tap and reset pins.  -> [(x0, y0, x1, y1, 'pg' | 'tap', net, bterm)] dbu
+    (net: the tap pin's net, bterm: its port name; both None for a PG site)"""
     u = block.getDefUnits()
     um = lambda v: int(round(v * u))
     die = block.getDieArea()
@@ -395,7 +396,7 @@ def die_pads_of(block):
         y = um(2.16)
         while y <= die.yMax() - um(4.411):
             if y >= um(4.411) and any(a <= y <= b for a, b in spans):
-                out.append((x0, y - um(0.10), x1, y + um(0.10), "pg", None))
+                out.append((x0, y - um(0.10), x1, y + um(0.10), "pg", None, None))
             y += um(4.32)
     for bt in block.getBTerms():
         name = bt.getName()
@@ -406,20 +407,23 @@ def die_pads_of(block):
                 if b.getTechLayer() is not None and b.getTechLayer().getName() == "M7" and (
                         die.xMin() + um(1.0) < b.xMin() and b.xMax() < die.xMax() - um(1.0) and die.yMin() + um(1.0) < b.yMin() and b.yMax() < die.yMax() - um(1.0)):
                     x, y = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
-                    out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap", bt.getNet().getName() if bt.getNet() is not None else None))
+                    out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap", bt.getNet().getName() if bt.getNet() is not None else None,
+                                name))
     return out
 
 
 def die_pad_hits(S, pads, layers=("M8", "M9", "M10", "M11")):
     """signal metal of ANOTHER net inside the die pads (a tap pad may hold the tap net's own metal: counted as own_net_excluded)
-    -> dict(pg_pads, tap_pads, shapes_checked, pg_hits, tap_hits, own_net_excluded, first)"""
+    -> dict(pg_pads, tap_pads, tap_terms, shapes_checked, pg_hits, tap_hits, own_net_excluded, first); tap_terms: the distinct port
+    names that carry a tap pad (TAP-PORTS 12-16: sign-off compares them with the unit's plan tap ports)"""
     B = 2000
     bins = {}
     for p in pads:
         for i in range(p[0] // B, p[2] // B + 1):
             for j in range(p[1] // B, p[3] // B + 1):
                 bins.setdefault((i, j), []).append(p)
-    got = dict(pg_pads=sum(p[4] == "pg" for p in pads), tap_pads=sum(p[4] == "tap" for p in pads), shapes_checked=0, pg_hits=0, tap_hits=0,
+    got = dict(pg_pads=sum(p[4] == "pg" for p in pads), tap_pads=sum(p[4] == "tap" for p in pads),
+               tap_terms=sorted({p[6] for p in pads if p[4] == "tap" and len(p) > 6 and p[6]}), shapes_checked=0, pg_hits=0, tap_hits=0,
                own_net_excluded=0, first=[])
     for layer in layers:
         a = S.lay.get(layer) or ()
@@ -1040,7 +1044,7 @@ def main(argv):
         rep["mode"] = "macro-only"
     if a.die_pads:
         pads = getattr(S, "die_pads", None)
-        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
+        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     pin_line, pin_bad = pin_count_verdict(stats, expected_pins(a.expect_pins, a.pins_json)) if "block_pins" in stats else (None, None)
     if pin_line:
