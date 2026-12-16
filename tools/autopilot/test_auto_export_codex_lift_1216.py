@@ -261,6 +261,15 @@ def test_a_withdrawn_row_never_lifts_in_any_order(tmp_path, monkeypatch):
     assert CL.read_lift(str(p)) == {}
     p.write_text('%s\tdp_x\tthe COORD rebuild ruling was withdrawn; OWNER lift\n' % db)    # prose, not the token: still a lift
     assert db in CL.read_lift(str(p))
+    p.write_text('%s\tdp_x\tprevious hold WITHDRAWN, OWNER lift\n' % db)                 # not leading the reference: still a lift
+    assert db in CL.read_lift(str(p))
+    p.write_text('%s\tWITHDRAWN_unit\tOWNER lift\n' % db)                                 # the unit column never withdraws
+    assert db in CL.read_lift(str(p))
+    for w in (db.upper(), db[:12], db[:12].upper() + '  '):                               # case-folded full sha or 12+ hex prefix
+        p.write_text('%s\tdp_x\tOWNER lift\n%s\tdp_x\tWithdrawn by COORD 12-16\n' % (db, w))
+        assert CL.read_lift(str(p)) == {}, w
+    p.write_text('%s\tdp_x\tOWNER lift\n%s\tdp_x\tWITHDRAWN\n' % (db, db[:8]))             # a prefix too short to name one database: ignored
+    assert db in CL.read_lift(str(p))
     p.write_text('%s\tdp_x\tOWNER lift\n%s\tdp_x\tWITHDRAWN\n' % (db, db))
     env(tmp_path, monkeypatch, p)
     assert hook(so, rec) is None and AE.enqueue(str(so)) is None

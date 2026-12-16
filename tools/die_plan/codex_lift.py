@@ -39,9 +39,11 @@ def lift_paths():
 
 def read_lift(path=None):
     """-> {db sha256: dict(sha, unit, ref, file, line)} from the first readable lift file ({} when none is readable).
-    A row whose first column is not a full 64-hex sha256 is ignored (no prefix matching); the first row of a sha wins.
-    A row that carries the token WITHDRAWN (upper case, as a word, in any column after the sha) withdraws the lift of that sha,
-    whatever its position in the file: a withdrawn database is never lifted by an earlier or later row."""
+    A lift row needs a full 64-hex sha256 in column 1 (no prefix matching); the first row of a sha wins.
+    A WITHDRAWAL row is a row whose reference column (3rd) starts with WITHDRAWN (any case, as a word): it withdraws every lifted sha
+    that starts with its column-1 value (case-folded; a full sha or a 12+ hex prefix), whatever the row order.  Prose that merely
+    mentions a withdrawal later in the reference ('previous hold WITHDRAWN, OWNER lift') does not withdraw.
+    Host copies follow the hub file lazily (at the next spool probe with a readable hub file); the drain always re-reads the hub file."""
     for p in ([path] if path else lift_paths()):
         rows = read_lift_file(p)
         if rows is not None:
@@ -55,22 +57,23 @@ def read_lift_file(p):
         fh = open(p, errors="replace")
     except OSError:
         return None
-    out, withdrawn = {}, set()
+    out, withdrawn = {}, []
     with fh:
         for n, ln in enumerate(fh, 1):
             if not ln.strip() or ln.startswith("#"):
                 continue
             c = ln.rstrip("\n").split("\t")
-            s = c[0].strip()
-            if not re.fullmatch(_SHA_RE, s):
+            s = c[0].strip().lower()
+            if len(c) > 2 and re.match(r"\s*WITHDRAWN\b", c[2], re.I):      # checked before the strict sha test: a withdrawal is never dropped
+                if re.fullmatch(r"[0-9a-f]{12,64}", s):
+                    withdrawn.append(s)
                 continue
-            if re.search(r"\bWITHDRAWN\b", "\t".join(c[1:])):
-                withdrawn.add(s)
-            elif s not in out:
+            if re.fullmatch(_SHA_RE, s) and s not in out:
                 out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
                               file=p, line=n)
-    for s in withdrawn:
-        out.pop(s, None)
+    for w in withdrawn:
+        for k in [k for k in out if k.startswith(w)]:
+            del out[k]
     return out
 
 

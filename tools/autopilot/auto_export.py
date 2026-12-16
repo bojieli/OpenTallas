@@ -2429,6 +2429,10 @@ def drain(a):
         return todo
 
     def export_one(u):
+        if u.get('codex_lift') and CL.read_lift_file(CL.hub_lift_path()) is None:
+            # the hub lift file is unreadable: wait (no hashing, no try counted) until it is readable again
+            say('codex lift %s: hub lift file %s unreadable; unit waits, not hashed' % (u.get('odb'), CL.hub_lift_path()))
+            return
         try:
             hs = probe(u['host'], 'hash', dict(paths=[os.path.join(d, f) for d, f in u['files']] +
                                                 [os.path.join(d, f) for d, f in u.get('display') or ()]), timeout=3600)[0]
@@ -2454,7 +2458,7 @@ def drain(a):
         _why = codex_lift_export_err(u, osha)
         if _why:          # EXPORT-NOW 12-15: a unit let through on the Codex lift whose hashed database is not the lifted one
             say('codex lift %s: %s' % (u['odb'], _why))
-            if not a.list_only and 'unreadable' not in _why:      # an unreadable hub file is retried, never counted as a try
+            if not a.list_only:
                 _k = '%s:%s' % (u['host'], u['odb'])
                 L['units'][_k] = dict(state='err', err=_why, odb_sha=osha, signoff=u.get('signoff'), at=time.time(),
                                       tries=L['units'].get(_k, {}).get('tries', 0) + 1)
