@@ -32,6 +32,7 @@ The advisory macro geometry checks report SKIP if an instance-based placement la
                        (f): KV pv_pair, a pair 18 nm off the M4 grid: 794 off-grid pin warnings, DRT-0255)
   edge_obstruction_hooks  no PRE/POST_DETAIL_ROUTE hook that blocks the tracks along macro edges (COL-ABUT, abut_g0.py)
 """
+import hashlib
 import json
 import math
 import re
@@ -1053,19 +1054,32 @@ def _rtl_leaf_types(scopes, mod, parts):
     return set()
 
 
-def _rtl_master_resolver(kd, plan):
+_RTL_SCOPES = {}
+
+
+def _rtl_scopes_cached(kd):
+    """_rtl_scopes(kd), read once per kit while its staged sources are unchanged (the four macro geometry checks and
+    macro_instances of one preflight share one RTL walk)."""
+    srcs = sources(kd)
+    cfg = Path(kd) / "config.mk"
+    key = (str(Path(kd).resolve()), hashlib.sha256(cfg.read_bytes()).hexdigest() if cfg.is_file() else None,
+           tuple((str(q), hashlib.sha256(q.read_bytes()).hexdigest()) if q.is_file() else (str(q),) for q in srcs))
+    if key not in _RTL_SCOPES:
+        if len(_RTL_SCOPES) > 64:
+            _RTL_SCOPES.clear()
+        _RTL_SCOPES[key] = _rtl_scopes(kd)
+    return _RTL_SCOPES[key]
+
+
+def _rtl_master_resolver(kd):
     """name -> (master or None, why): the LEF master of a placed instance that no plan entry names, read from the kit's
     own staged RTL (the source the netlist and ODB take the master from).  KV-PV-REBUILD 12-15: gen places the native
     pdram SRAMs of the bound RTL (u_bound.u_pdram_N.g_b[0].u_m, master ot_sram_1r1w_128x256_m1_r2c2) that no plan
-    contents / hard_cores / physical_parts entry lists.  The RTL walk is read once per _MacroPlan (one preflight)."""
-    cache = getattr(plan, "_rtl_scopes_cache", None) if isinstance(plan, _MacroPlan) else None
-    if cache is None:
-        try:
-            cache = _rtl_scopes(kd)
-        except Exception as exc:                      # an unreadable source leaves every such macro unresolved
-            cache = exc
-        if isinstance(plan, _MacroPlan):
-            plan._rtl_scopes_cache = cache
+    contents / hard_cores / physical_parts entry lists."""
+    try:
+        cache = _rtl_scopes_cached(kd)
+    except (OSError, ValueError) as exc:              # an unreadable source leaves every such macro unresolved
+        cache = exc
 
     def master(name, sizes):
         if isinstance(cache, Exception):
@@ -1073,7 +1087,10 @@ def _rtl_master_resolver(kd, plan):
         scopes, top = cache
         if len(top) != 1 or top[0] not in scopes:
             return None, f"DESIGN_NAME {top} not defined by a staged source"
-        types = _rtl_leaf_types(scopes, top[0], name.split("."))
+        flat = name.lstrip("\\")
+        types = _rtl_leaf_types(scopes, top[0], flat.split("."))
+        if not types and "." in flat:                 # pre-flattened netlist: one escaped flat instance name
+            types = _rtl_leaf_types(scopes, top[0], [flat])
         if not types:
             return None, "no instance of that path in the kit RTL"
         lef = sorted(t for t in types if t in sizes)
@@ -1091,20 +1108,27 @@ def unresolved_finding(unresolved, measured):
             f"RTL master with a LEF SIZE: {shown}")
 
 
-def _report_unresolved(err, info, unresolved, measured):
+def _report_unresolved(err, info, unresolved, measured, rtl_sized=()):
     """(err, info) of a check that measured `measured` macros and skipped `unresolved`: the skip is a finding (the
-    check never PASSes on a partial measurement) and info states what was and was not measured."""
+    check never PASSes on a partial measurement) and info states what was and was not measured.  rtl_sized: placed
+    instances no plan entry names, sized from their RTL master's LEF (plan/kit drift stays visible in info)."""
     if unresolved:
-        err = [unresolved_finding(unresolved, measured)] + err
+        line = unresolved_finding(unresolved, measured)
+        err = err if line in err else [line] + err
         info = dict(info, measured_macros=measured, unresolved_macros=list(unresolved))
+    if rtl_sized:
+        info = dict(info, rtl_sized_macros=list(rtl_sized),
+                    rtl_sized_note="placed instances no plan contents / hard_cores / physical_parts entry names: sized "
+                                   "from their RTL master's LEF SIZE (no plan outline or abut_core_edge applies)")
     return err, info
 
 
-def macro_boxes(kd, plan_dir=None, sites_out=None, unresolved_out=None):
+def macro_boxes(kd, plan_dir=None, sites_out=None, unresolved_out=None, rtl_sized_out=None):
     """(boxes [(name, x0, y0, x1, y1)], problem or None) from the kit's static macro placement.  sites_out (list):
     gets (master, x, y, orient) per box, in box order.  A place_macro instance that no plan entry names is sized by the
     LEF SIZE of its master in the kit RTL; one that still cannot be sized is skipped and named in unresolved_out (list,
-    'inst (why)').  A caller that passes no unresolved_out gets a problem instead, so nothing is dropped silently."""
+    'inst (why)').  A caller that passes no unresolved_out gets a problem instead, so nothing is dropped silently.
+    rtl_sized_out (list): 'inst -> master' of each instance sized from the RTL instead of the plan."""
     kd = Path(kd)
     cfg = _mk(kd)
     sizes = _lef_sizes(kd, cfg)
@@ -1154,11 +1178,13 @@ def macro_boxes(kd, plan_dir=None, sites_out=None, unresolved_out=None):
             ent = inst.get(name)
             if ent is None:
                 # not a plan contents / hard core / physical_parts macro: size it from its RTL master's LEF
-                rtl_master = rtl_master or _rtl_master_resolver(kd, plan_dir)
+                rtl_master = rtl_master or _rtl_master_resolver(kd)
                 master, why = rtl_master(name, sizes)
                 if master is None:
                     unresolved.append(f"{name} ({why})")
                     continue
+                if rtl_sized_out is not None:
+                    rtl_sized_out.append(f"{name} -> {master}")
                 w, h = sizes[master]
             else:
                 w, h = map(float, ent["outline_um"])
@@ -1183,10 +1209,10 @@ def macro_boxes(kd, plan_dir=None, sites_out=None, unresolved_out=None):
         if sites_out is not None:
             sites_out.append((master, x, y, o))
         boxes.append((f"{master}#{len(boxes)}", x, y, x + w, y + h))
-    if unresolved and (unresolved_out is None or not boxes):
-        return None, unresolved_finding(unresolved, len(boxes))
     if unresolved_out is not None:
         unresolved_out.extend(unresolved)
+    if unresolved and (unresolved_out is None or not boxes):
+        return None, unresolved_finding(unresolved, len(boxes))
     if not boxes:
         return None, f"{mp.name}: no macro sites parsed"
     return boxes, None
@@ -1214,15 +1240,15 @@ def _clusters(boxes, a0, a1):
 
 
 def macro_channels(kd, plan_dir=None, min_um=MIN_CHANNEL_UM):
-    unresolved = []
-    boxes, prob = macro_boxes(kd, plan_dir, unresolved_out=unresolved)
+    unresolved, rtl_sized = [], []
+    boxes, prob = macro_boxes(kd, plan_dir, unresolved_out=unresolved, rtl_sized_out=rtl_sized)
     if boxes == [] and prob is None:
         return [], dict(applies=False, reason="no macros")
     if prob:
-        return [prob], dict(applies=True)
+        return _report_unresolved([prob], dict(applies=True), unresolved, 0)
     core = _core(kd)
     if core is None:
-        return ["CORE_AREA/DIE_AREA missing"], dict(applies=True)
+        return _report_unresolved(["CORE_AREA/DIE_AREA missing"], dict(applies=True), unresolved, 0, rtl_sized)
     err = []
     cols = _clusters(boxes, 1, 3)               # x-overlap clusters = macro columns
     edges = [core[0]] + [v for c in cols for v in (min(b[1] for b in c), max(b[3] for b in c))] + [core[2]]
@@ -1279,7 +1305,7 @@ def macro_channels(kd, plan_dir=None, min_um=MIN_CHANNEL_UM):
         info["declared_core_edge_abutment"] = declared
     if facing_ok:
         info["boundary_judged_on_facing_macros"] = facing_ok
-    return _report_unresolved(err, info, unresolved, len(boxes))
+    return _report_unresolved(err, info, unresolved, len(boxes), rtl_sized)
 
 
 def _clock_entry_access(kd, plan_dir, row, site, src, name, x, y, top):
@@ -1356,12 +1382,12 @@ def _clock_entry_access(kd, plan_dir, row, site, src, name, x, y, top):
 
 
 def clock_entry_clear(kd, plan_dir=None, entries=None):
-    sites, unresolved = [], []
-    boxes, prob = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved)
+    sites, unresolved, rtl_sized = [], [], []
+    boxes, prob = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved, rtl_sized_out=rtl_sized)
     if boxes == [] and prob is None:
         return [], dict(applies=False, reason="no macros")
     if prob:
-        return [prob], dict(applies=True)
+        return _report_unresolved([prob], dict(applies=True), unresolved, 0)
     bud = partition_budget(kd) or {}
     geometry = clock_pin_geometry(kd)[1] if entries is None or bud else {}
     pts = list(geometry.get("entries", []) if entries is None else entries)
@@ -1372,7 +1398,8 @@ def clock_entry_clear(kd, plan_dir=None, entries=None):
             if cp and cp.get("xy_um"):
                 pts.append(("master_slice.json", isl.get("name"), *map(float, cp["xy_um"])))
     if not pts:
-        return _report_unresolved(["no clock entry coordinates found"], dict(applies=True), unresolved, len(boxes))
+        return _report_unresolved(["no clock entry coordinates found"], dict(applies=True), unresolved, len(boxes),
+                                  rtl_sized)
     # S81-49/kits 11-02 (12.3 v5.0 early core taps): a gen_phys partition's early core tap port (budget.json
     # clock.core_taps) is the die clock's drop onto ONE hard-core clock pin.  Over a macro whose LEF has no OBS/PIN
     # metal on the partition entry layer (budget signal_max, M7) nor the via layer below it (M6), the entry is a
@@ -1415,7 +1442,7 @@ def clock_entry_clear(kd, plan_dir=None, entries=None):
     info = dict(applies=True, entries=len(pts), macros=len(boxes))
     if through:
         info["core_tap_via_stack_over_macro"] = list(dict.fromkeys(through))
-    return _report_unresolved(list(dict.fromkeys(err)), info, unresolved, len(boxes))
+    return _report_unresolved(list(dict.fromkeys(err)), info, unresolved, len(boxes), rtl_sized)
 
 
 def _island_rects(kd):
@@ -1591,10 +1618,10 @@ def _place_rect(r, x, y, o, w, h):
 def macro_pin_grid(kd, plan_dir=None):
     kd = Path(kd)
     cfg = _mk(kd)
-    sites, unresolved = [], []
-    boxes, problem = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved)
+    sites, unresolved, rtl_sized = [], [], []
+    boxes, problem = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved, rtl_sized_out=rtl_sized)
     if problem:
-        return [problem], dict(applies=True)
+        return _report_unresolved([problem], dict(applies=True), unresolved, 0)
     if not boxes:
         return [], dict(applies=False)
     tracks, src = _kit_tracks(kd, cfg)
@@ -1625,7 +1652,7 @@ def macro_pin_grid(kd, plan_dir=None):
             err.append(f"macro {master}#{k} at ({x:g}, {y:g}) {o}: {off} signal pin(s) off the {src} track grid "
                        f"({first})")
     return _report_unresolved(err, dict(applies=True, macros=len(sites), pins=n_pins, tracks=src,
-                                        worst_off_nm=round(worst * 1000, 1)), unresolved, len(boxes))
+                                        worst_off_nm=round(worst * 1000, 1)), unresolved, len(boxes), rtl_sized)
 
 
 def _rect_covered(rect, blockers):
@@ -1665,10 +1692,10 @@ def reserved_macro_pin_access(kd, plan_dir=None):
         by_layer.setdefault(layer, []).append(tuple(map(float, rect)))
     if not by_layer:
         return [], dict(applies=False)
-    sites, unresolved = [], []
-    boxes, problem = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved)
+    sites, unresolved, rtl_sized = [], [], []
+    boxes, problem = macro_boxes(kd, plan_dir, sites_out=sites, unresolved_out=unresolved, rtl_sized_out=rtl_sized)
     if problem:
-        return [problem], dict(applies=True)
+        return _report_unresolved([problem], dict(applies=True), unresolved, 0)
     if not boxes:
         return [], dict(applies=False)
     cfg = _mk(kd)
@@ -1686,7 +1713,7 @@ def reserved_macro_pin_access(kd, plan_dir=None):
             errors.append(f"macro {master}#{k} at ({x:g}, {y:g}) {o}: {len(blocked)} signal pin(s) fully covered "
                           f"by routing reservations ({', '.join(blocked[:4])})")
     return _report_unresolved(errors, dict(applies=True, macros=len(sites), blocked_pins=blocked_count),
-                              unresolved, len(boxes))
+                              unresolved, len(boxes), rtl_sized)
 
 
 # ---------------------------------------------------------------------------------------------- 13 macro instances
@@ -1858,7 +1885,7 @@ def macro_instances(kd):
     named = _placed_instances(mp.read_text(errors="replace"))
     if not named:
         return [], dict(applies=False, reason="placement names masters/patterns, no instance paths")
-    scopes, top = _rtl_scopes(kd)
+    scopes, top = _rtl_scopes_cached(kd)
     if len(top) != 1 or top[0] not in scopes:
         return [f"DESIGN_NAME {top} not defined by a staged source: {len(named)} placed instance(s) unresolvable"], \
             dict(applies=True, placed=len(named))

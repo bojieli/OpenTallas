@@ -79,6 +79,9 @@ def test_native_sram_channel_is_measured(tmp_path):
     err, info = KC.macro_channels(kd, pd)
     assert not any("not a contents macro" in e for e in err), err
     assert info["macros"] == 3 and "unresolved_macros" not in info
+    # plan/kit drift stays visible: the RTL-sized instances are named in info
+    assert info["rtl_sized_macros"] == ["u_bound.u_pdram_0.g_b[0].u_m -> ot_sram_x",
+                                        "u_bound.u_pdram_1.g_b[0].u_m -> ot_sram_x"]
     assert any("vertical channel 5.000 um" in e for e in err), err
 
 
@@ -117,6 +120,27 @@ def test_all_unresolved_measures_nothing_and_says_so(tmp_path):
     (kd / "macro_place.tcl").write_text("place_macro -macro_name {u_bound.u_ghost} -location {1 1} -orientation R0\n")
     err, info = KC.macro_channels(kd, pd)
     assert len(err) == 1 and err[0].startswith("1 macro(s) unresolved, NOT measured (0 measured)"), err
+    assert info["measured_macros"] == 0 and info["unresolved_macros"][0].startswith("u_bound.u_ghost ("), info
+
+
+def test_missing_core_area_keeps_the_unresolved_report(tmp_path):
+    kd, pd = pv_kit(tmp_path, extra=[("u_bound.u_ghost", 400, 400)])
+    cfg = kd / "config.mk"
+    cfg.write_text("".join(l for l in cfg.read_text().splitlines(True) if "_AREA" not in l))
+    err, info = KC.macro_channels(kd, pd)
+    assert err[0].startswith("1 macro(s) unresolved") and "CORE_AREA/DIE_AREA missing" in err, err
+    assert info["unresolved_macros"] and info["rtl_sized_macros"], info
+
+
+def test_escaped_flat_instance_name_resolves(tmp_path):
+    kd, pd = pv_kit(tmp_path)
+    (kd / "rtl/kv_part.sv").write_text(RTL.replace("kv_part_bound u_bound (.clk(clk), .a(a), .q(q));",
+                                                   "ot_sram_x \\u_c.u_b.g_w[1].u_m  (.clk(clk), .a(a), .q(q));"))
+    (kd / "macro_place.tcl").write_text(
+        "place_macro -macro_name {\\u_c.u_b.g_w\\[1\\].u_m} -location {40 10} -orientation R0 -exact\n")
+    unresolved = []
+    boxes, problem = KC.macro_boxes(kd, pd, unresolved_out=unresolved)
+    assert problem is None and unresolved == [] and boxes == [("ot_sram_x#0", 40.0, 10.0, 80.0, 30.0)], (problem, unresolved)
 
 
 def test_fully_planned_kit_unchanged(tmp_path):
@@ -132,4 +156,5 @@ def test_fully_planned_kit_unchanged(tmp_path):
     assert problem is None and boxes == [("pvg#0", 10.0, 10.0, 110.0, 60.0), ("ot_sram_x#1", 115.0, 10.0, 155.0, 30.0),
                                          ("ot_sram_x#2", 300.0, 200.0, 340.0, 220.0)]
     err, info = KC.macro_channels(kd, pd)
-    assert "unresolved_macros" not in info and not any("unresolved" in e for e in err), err
+    assert "unresolved_macros" not in info and "rtl_sized_macros" not in info, info
+    assert not any("unresolved" in e for e in err), err
