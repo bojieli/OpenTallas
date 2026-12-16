@@ -678,6 +678,7 @@ def main(a):
             if drop:
                 rs = raw["partition_types"][tn]["relay_sites"]
                 rec[tn] = {k: {"verdict": x, "site": rs.pop(k)} for k, x in drop.items()}
+        sys.path.insert(0, str(Path(__file__).resolve().parent))   # `python3 -I` (implies -P) puts no script dir on sys.path
         from type_relay_seat_io import style_of
         Path(out).write_text(style_of(Path(plan).read_bytes())(raw))
         Path(led).write_text(json.dumps({"tool": "seat_match prune", "plan": str(plan), "bind_rtl": str(rtl), "dropped": rec}, indent=1))

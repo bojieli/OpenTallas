@@ -52,6 +52,20 @@ def test_prune_drops_dead_only_and_keeps_byte_style(tmp_path):
     assert json.loads(led.read_text())["dropped"]["t"]["u_pd5_x_fw_i_3.q"] == {"verdict": "DEAD-INST", "site": [3, 4]}
 
 
+def test_prune_runs_as_an_isolated_script(tmp_path):
+    """`python3 -I tools/die_plan/seat_match.py prune ...` (the fleet's form) from another cwd: -I implies -P, so the script dir is not on
+    sys.path; prune's lazy type_relay_seat_io import must still resolve (KV-HUBC 12-16: ModuleNotFoundError on the hub_C prune)"""
+    plan = {"partition_types": {"t": {"relay_sites": {"u_lpad_x_fw_i.q[0]": [1, 2], "u_pd5_x_fw_i_3.q": [3, 4]}}}}
+    p, out, led = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "l.json"
+    p.write_text(json.dumps(plan, indent=1) + "\n")
+    (tmp_path / "rtl").mkdir()
+    (tmp_path / "rtl" / "t_part.sv").write_text(TEXT)
+    r = subprocess.run([sys.executable, "-I", str(HERE / "seat_match.py"), "prune", str(p), str(tmp_path / "rtl"), str(out), str(led)],
+                       cwd=str(tmp_path), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert sorted(json.loads(out.read_text())["partition_types"]["t"]["relay_sites"]) == ["u_lpad_x_fw_i.q[0]"]
+
+
 def test_kit_lines(tmp_path):
     (tmp_path / "rtl").mkdir()
     (tmp_path / "rtl" / "t_bound.sv").write_text(TEXT)
