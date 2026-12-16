@@ -1,0 +1,234 @@
+"""TAPREBIND-1216 (KV-PV-REBUILD 12-15): a plan edit that renumbers enumerated taps must not pass the pre-bind gate silently.
+
+The kv3_pv_v4ne case: the vports moved 97.2 um south, a new density site appeared before clk_t120 and every later name shifted onto the
+next site (clk_t112..clk_t121 rebound, up to 1847 um).  schema.tap_grid is monkeypatched to read the tap sites from the plan itself
+(clock.view_taps), so the tests exercise the gate wiring, the base resolution and the remap rules, not the density solver."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import plan_gate_pre as G  # noqa: E402
+import schema  # noqa: E402
+import tap_offset_cover as C  # noqa: E402
+import tap_rebind as TRB  # noqa: E402
+
+BASE_TAPS = {"clk": (10.0, 10.0), "clk_t118": (300.0, 1503.392), "clk_t119": (523.808, 1503.392),
+             "clk_t120": (1657.824, 1503.392), "clk_t121": (1679.392, 1503.392)}
+# a site inserted before clk_t119: every later name moves to the next site, one new name at the end
+RENUM_TAPS = {"clk": (10.0, 10.0), "clk_t118": (300.0, 1503.392), "clk_t119": (415.776, 1503.392),
+              "clk_t120": (523.808, 1503.392), "clk_t121": (1657.824, 1503.392), "clk_t122": (1679.392, 1503.392)}
+CORE = {"inst": "u_vport_W", "origin_um": [800.0, 200.0], "outline_um": [100.0, 100.0], "orient": "R0"}
+
+
+def _plan(taps, core_y=200.0, extra=None):
+    t = {"outline_um": [2000.0, 2000.0], "hard_cores": [dict(CORE, origin_um=[800.0, core_y])],
+         "clock": {"tap_mode": "density", "view_taps": [[n, x, y] for n, (x, y) in taps.items()]}}
+    t.update(extra or {})
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["partition_types"]["kv3_pv_v4ne"] = t
+    raw.setdefault("clock", {})["tap_offset"] = {"per_port_ps": {"kv3_pv_v4ne": {n: {"TT": 1.0 * i, "FF": 0.8 * i, "tol": 10.0}
+                                                                             for i, n in enumerate(BASE_TAPS)}}, "source": "t"}
+    return raw
+
+
+def _sites(monkeypatch):
+    """tap_grid reads clock.view_taps (schema already does that first); core taps none"""
+    monkeypatch.setattr(schema, "core_taps", lambda P, tn: [])
+
+
+def _write(path, raw):
+    path.write_text(json.dumps(raw, indent=1))
+    return path
+
+
+def _gate(tmp_path, plan, base, monkeypatch, chain=True):
+    """the plan_gate_pre TAPREBIND class as _check_unscoped runs it; base handed in as the remap base"""
+    _sites(monkeypatch)
+    monkeypatch.setattr(G, "fork_map", lambda fn, items, jobs=None: {x: fn(x) for x in items})
+    return G.check_taprebind(str(plan), str(base))
+
+
+def _fails(lines):
+    return [x for x in lines if x.startswith("FAIL ")]
+
+
+# ------------------------------------------------------------------------------------------------- the gate (plan_gate_pre)
+def test_class_registered_and_blocking():
+    import gate_policy as GP
+    assert "TAPREBIND" in G.CLASSES
+    assert GP.token_class("TAPREBIND") is None and GP.token_class("TAPREBIND-REMAP") is None
+
+
+def test_v4ne_renumbering_fails_the_gate(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS, core_y=102.8))   # vports -97.2 um
+    f = _fails(_gate(tmp_path, plan, base, monkeypatch))
+    assert len(f) == 1 and f[0].startswith("FAIL TAPREBIND kv3_pv_v4ne: 3 tap name(s) now name another site")
+    assert "clk_t120 (1657.82,1503.39)->(523.808,1503.39) 1134.02 um" in f[0] and "added clk_t122" in f[0]
+
+
+def test_edit_that_does_not_touch_tap_sites_passes(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(BASE_TAPS, core_y=102.8))     # core moved, taps where they were
+    lines = _gate(tmp_path, plan, base, monkeypatch)
+    assert _fails(lines) == [] and any(x.startswith("LIST TAPREBIND types 1 ") for x in lines)
+    nudged = dict(BASE_TAPS, clk_t119=(523.858, 1503.392))                    # 0.05 um: inside the 0.1 um tolerance
+    plan = _write(tmp_path / "plan2.json", _plan(nudged))
+    assert _fails(_gate(tmp_path, plan, base, monkeypatch)) == []
+
+
+def test_explicit_plan_remap_passes(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    remap = {"kv3_pv_v4ne": {n: {"to": TRB_next(n), "from_um": list(BASE_TAPS[n])} for n in ("clk_t119", "clk_t120", "clk_t121")}}
+    raw = _plan(RENUM_TAPS, core_y=102.8)
+    raw["tap_remap"] = remap
+    plan = _write(tmp_path / "plan.json", raw)
+    lines = _gate(tmp_path, plan, base, monkeypatch)
+    assert _fails(lines) == [] and any("remapped 3" in x for x in lines)
+
+
+def TRB_next(n):
+    return f"clk_t{int(n[5:]) + 1}"
+
+
+def test_stale_plan_remap_does_not_cover(tmp_path, monkeypatch):
+    """a remap recorded for another base site (left over from an earlier edit) covers nothing"""
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    raw = _plan(RENUM_TAPS)
+    raw["tap_remap"] = {"kv3_pv_v4ne": {n: {"to": TRB_next(n), "from_um": [1.0, 1.0]} for n in ("clk_t119", "clk_t120", "clk_t121")}}
+    plan = _write(tmp_path / "plan.json", raw)
+    assert len(_fails(_gate(tmp_path, plan, base, monkeypatch))) == 1
+
+
+def test_remap_to_a_name_that_is_no_tap_fails(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    raw = _plan(RENUM_TAPS)
+    raw["tap_remap"] = {"kv3_pv_v4ne": {n: {"to": "clk_t999", "from_um": list(BASE_TAPS[n])} for n in ("clk_t119", "clk_t120", "clk_t121")}}
+    plan = _write(tmp_path / "plan.json", raw)
+    f = _fails(_gate(tmp_path, plan, base, monkeypatch))
+    assert len(f) == 3 and all(x.startswith("FAIL TAPREBIND-REMAP kv3_pv_v4ne: remap clk_t1") for x in f)
+
+
+def test_vanished_tap_fails(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    gone = {k: v for k, v in BASE_TAPS.items() if k != "clk_t121"}
+    plan = _write(tmp_path / "plan.json", _plan(gone))
+    f = _fails(_gate(tmp_path, plan, base, monkeypatch))
+    assert len(f) == 1 and "1 base tap name(s) vanished: clk_t121" in f[0]
+
+
+def test_tap_riding_its_moved_core_passes(tmp_path, monkeypatch):
+    base_taps = dict(BASE_TAPS, clk_t121=(850.0, 250.0))                       # inside u_vport_W (800..900 x 200..300)
+    new_taps = dict(BASE_TAPS, clk_t121=(850.0, 152.8))                        # moved with it by -97.2
+    base = _write(tmp_path / "base.json", _plan(base_taps))
+    plan = _write(tmp_path / "plan.json", _plan(new_taps, core_y=102.8))
+    lines = _gate(tmp_path, plan, base, monkeypatch)
+    assert _fails(lines) == [] and any("rode-with-core 1" in x for x in lines)
+    plan = _write(tmp_path / "plan2.json", _plan(dict(BASE_TAPS, clk_t121=(850.0, 140.0)), core_y=102.8))   # not by the core offset
+    base = _write(tmp_path / "base2.json", _plan(base_taps))
+    assert len(_fails(_gate(tmp_path, plan, base, monkeypatch))) == 1
+
+
+def test_reshaped_type_warns_not_fails(tmp_path, monkeypatch):
+    base = _write(tmp_path / "base.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS, extra={"outline_um": [2100.0, 2000.0]}))
+    lines = _gate(tmp_path, plan, base, monkeypatch)
+    assert _fails(lines) == [] and any(x.startswith("WARN TAPREBIND-RESHAPED kv3_pv_v4ne") for x in lines)
+    monkeypatch.setenv("OT_PRE_TAPREBIND_RESHAPED_BLOCK", "1")
+    assert len(_fails(_gate(tmp_path, plan, base, monkeypatch))) == 1
+
+
+# ------------------------------------------------------------------------------------------------- override receipts
+def _sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def _receipt(plan, plan_in, remap=None, tn="kv3_pv_v4ne"):
+    rc = {"plan_in": str(plan_in), "plan_in_sha256": _sha(plan_in), "out": str(plan), "out_sha256": _sha(plan),
+          "report": {"type": tn, "tap_check": {"remap": remap} if remap else {}}}
+    Path(str(plan) + ".receipt.json").write_text(json.dumps(rc))
+
+
+def test_receipt_chain_root_is_the_base_and_its_remap_covers(tmp_path, monkeypatch):
+    root = _write(tmp_path / "root.json", _plan(BASE_TAPS))
+    hop1 = _write(tmp_path / "hop1.json", _plan(RENUM_TAPS, core_y=102.8))
+    hop2 = _write(tmp_path / "hop2.json", dict(_plan(RENUM_TAPS, core_y=102.8), note_hop=2))
+    elsewhere = _write(tmp_path / "plan_of_record.json", _plan(RENUM_TAPS, core_y=102.8))   # the remap base agrees with the plan
+    _receipt(hop1, root)
+    _receipt(hop2, hop1)
+    lines = _gate(tmp_path, hop2, elsewhere, monkeypatch)
+    assert any(x == f"LIST TAPREBIND-BASE {root} (override receipt chain)" for x in lines)
+    assert len(_fails(lines)) == 1                                              # judged against the chain root, not the plan of record
+    _receipt(hop1, root, remap={"clk_t119": "clk_t120", "clk_t120": "clk_t121", "clk_t121": "clk_t122"})
+    lines = _gate(tmp_path, hop2, elsewhere, monkeypatch)
+    assert _fails(lines) == [] and any("remapped 3" in x for x in lines)
+
+
+def test_receipt_for_another_plan_is_ignored(tmp_path, monkeypatch):
+    root = _write(tmp_path / "root.json", _plan(BASE_TAPS))
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS))
+    _receipt(plan, root, remap={"clk_t119": "clk_t120", "clk_t120": "clk_t121", "clk_t121": "clk_t122"})
+    raw = json.loads(plan.read_text())
+    raw["edited_after"] = 1
+    plan.write_text(json.dumps(raw))                                            # out_sha256 no longer matches: receipt not this plan's
+    assert TRB.receipt_chain(plan) == []
+    assert len(_fails(_gate(tmp_path, plan, root, monkeypatch))) == 1
+
+
+def test_chain_remaps_compose_hops():
+    chain = [(None, {"report": {"type": "T", "tap_check": {"remap": {"b": "c"}}}}),     # newest
+             (None, {"report": {"type": "T", "tap_check": {"remap": {"a": "b"}}}})]     # oldest
+    assert TRB.chain_remaps(chain) == {"T": {"a": ("c", None), "b": ("c", None)}}
+
+
+def test_no_base_is_listed_not_failed(tmp_path, monkeypatch):
+    plan = _write(tmp_path / "plan.json", _plan(RENUM_TAPS))
+    _sites(monkeypatch)
+    assert G.check_taprebind(str(plan), None) == ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
+
+
+def test_plan_remap_schema():
+    raw = json.loads((HERE / "examples/tiny_plan.json").read_text())
+    raw["tap_remap"] = {"src": {"clk_t3": {"to": "clk_t4", "from_um": [1.0, 2.0]}}}
+    assert schema.validate(raw) == []
+    raw["tap_remap"] = {"src": {"clk_t3": {"to": "clk_t4"}}}                    # from_um is required: a remap pins its base site
+    assert schema.validate(raw) != []
+
+
+# ------------------------------------------------------------------------------------------------- tap_offset_cover fill
+def test_fill_warns_on_rows_for_rebound_names(tmp_path, monkeypatch, capsys):
+    _sites(monkeypatch)
+    base_raw = _plan(BASE_TAPS)
+    base = _write(tmp_path / "base.json", base_raw)
+    raw = _plan(RENUM_TAPS, core_y=102.8)
+    out = {}
+    C.fill(raw, tmp_path / "plan.json", base=(base_raw, base), rebind_out=out)
+    txt = capsys.readouterr().out
+    assert "WARN TAPOFF-REBIND kv3_pv_v4ne: 3 kept row(s) are keyed by a tap name now at another site" in txt
+    assert sorted(out["kv3_pv_v4ne"]["kept"]) == ["clk_t119", "clk_t120", "clk_t121"]
+    assert "clk_t122" in raw["clock"]["tap_offset"]["per_port_ps"]["kv3_pv_v4ne"]          # the fill still runs
+
+
+def test_fill_warns_when_it_adds_a_row_for_a_name_the_base_had_elsewhere(tmp_path, monkeypatch, capsys):
+    _sites(monkeypatch)
+    base_raw = _plan(BASE_TAPS)
+    base = _write(tmp_path / "base.json", base_raw)
+    raw = _plan(RENUM_TAPS)
+    del raw["clock"]["tap_offset"]["per_port_ps"]["kv3_pv_v4ne"]["clk_t121"]                # its row was dropped as stale
+    out = {}
+    C.fill(raw, tmp_path / "plan.json", base=(base_raw, base), rebind_out=out)
+    txt = capsys.readouterr().out
+    assert "WARN TAPOFF-REBIND kv3_pv_v4ne: fill adds a row for 1 tap name(s) the base had at another site: clk_t121" in txt
+    assert out["kv3_pv_v4ne"]["added"] == ["clk_t121"]
+
+
+def test_fill_is_quiet_without_a_rebind(tmp_path, monkeypatch, capsys):
+    _sites(monkeypatch)
+    base_raw = _plan(BASE_TAPS)
+    base = _write(tmp_path / "base.json", base_raw)
+    out = {}
+    C.fill(_plan(BASE_TAPS, core_y=102.8), tmp_path / "plan.json", base=(base_raw, base), rebind_out=out)
+    assert "TAPOFF-REBIND" not in capsys.readouterr().out and out == {}

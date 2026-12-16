@@ -12715,6 +12715,37 @@
     "maxItems": 3
    }
   },
+  "tap_remap": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "to",
+      "from_um"
+     ],
+     "properties": {
+      "to": {
+       "type": "string",
+       "pattern": "^clk(_t[0-9]+)?$"
+      },
+      "from_um": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
   "gpl_td": {
    "type": "object",
    "additionalProperties": false,
