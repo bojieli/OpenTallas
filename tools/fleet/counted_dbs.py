@@ -37,6 +37,7 @@ if __name__ == "__main__":
     ap.add_argument("--tally", default=os.path.expanduser("~/coord/lanes/STAGE1-TALLY.tsv"))
     ap.add_argument("--out", default=os.path.expanduser("~/.local/state/ot-delete-guard/counted_dbs.txt"))
     ap.add_argument("--enable", action="store_true", help="REFUSE mode (enabled 1)")
+    ap.add_argument("--warn", action="store_true", help="DEPRECATED no-op (WARN mode was removed; kept so an old cron line that passes it still builds the list)")
     ap.add_argument("--warm", nargs="+", metavar="DIR", help="hash every *.odb under DIR into the guard sha cache (run on each host, cron) and exit")
     a = ap.parse_args()
     if a.warm:

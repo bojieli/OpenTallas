@@ -1,4 +1,4 @@
-"""FLEET 12-11 (COORD): the delete guard refuses a tree holding the database of a counted unit that is not archived; fail-open with an alert when a list cannot be read."""
+"""FLEET 12-11 (COORD): the delete guard refuses a tree holding the database of a counted unit that is not archived; fail-closed when a list is missing or unparseable; a stale parseable list is still used, with an alert."""
 import hashlib, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as g
@@ -54,14 +54,56 @@ def test_unreadable_list_does_not_block_trees_without_odb(tmp_path, monkeypatch)
     assert g.counted_db_refusal(str(t), exported=set(), alert_path=str(tmp_path / "a.log")) is None
 
 
-def test_stale_list_refuses(tmp_path, monkeypatch):
+def test_stale_list_is_used_and_refuses_only_matching_shas(tmp_path, monkeypatch):
     t, sha = tree(tmp_path)
     lst = tmp_path / "counted_dbs.txt"
-    cd.build(str(_tally(tmp_path, sha)), str(lst), True, now=time.time() - 100 * 3600)
     monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
     al = tmp_path / "alerts.log"
-    why = g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
-    assert why and "older than" in why
+    kw = dict(exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(al))
+    cd.build(str(_tally(tmp_path, sha)), str(lst), True, now=time.time() - 100 * 3600)
+    why = g.counted_db_refusal(str(t), **kw)
+    assert why and "not archived" in why and "unit_a" in why           # the stale list still refuses its matching sha
+    assert "counted_dbs.txt is" in al.read_text() and "h old" in al.read_text()
+    cd.build(str(_tally(tmp_path, "2" * 64)), str(lst), True, now=time.time() - 100 * 3600)
+    assert g.counted_db_refusal(str(t), **kw) is None                  # a non-matching tree is not refused by a stale list
+
+
+def test_either_list_older_than_12h_alerts_fresh_does_not(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
+    lst, exl = tmp_path / "counted_dbs.txt", tmp_path / "exported_records.txt"
+    monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
+    monkeypatch.setattr(g, "EXPORTED_LIST", str(exl))
+    al = tmp_path / "alerts.log"
+    kw = dict(cache_path=str(tmp_path / "c.json"), alert_path=str(al))
+    cd.build(str(_tally(tmp_path, sha)), str(lst), True, now=time.time() - 1 * 3600)
+    exl.write_text("# built %d\n" % (time.time() - 1 * 3600))
+    assert g.counted_db_refusal(str(t), **kw)
+    assert not al.exists()                                             # both under 12h: silent
+    exl.write_text("# built %d\n" % (time.time() - 20 * 3600))
+    assert g.counted_db_refusal(str(t), **kw)                          # stale index (no sha) is still used
+    assert "exported_records.txt is" in al.read_text()
+    cd.build(str(_tally(tmp_path, sha)), str(lst), True, now=time.time() - 30 * 3600)
+    g.counted_db_refusal(str(t), **kw)
+    assert "counted_dbs.txt is" in al.read_text()
+    exl.write_text("# built %d\n%s\n" % (time.time(), sha))
+    assert g.counted_db_refusal(str(t), **kw) is None                  # the same sha archived releases it
+
+
+def test_unparseable_list_fails_closed(tmp_path, monkeypatch):
+    t, sha = tree(tmp_path)
+    lst = tmp_path / "counted_dbs.txt"
+    lst.write_text("garbage\n")
+    monkeypatch.setattr(g, "COUNTED_LIST", str(lst))
+    why = g.counted_db_refusal(str(t), exported=set(), cache_path=str(tmp_path / "c.json"), alert_path=str(tmp_path / "a.log"))
+    assert why and "fail closed" in why
+
+
+def test_old_cron_warn_flag_still_builds(tmp_path):
+    import subprocess
+    out = tmp_path / "o.txt"
+    r = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "counted_dbs.py"), "--warn",
+                        "--tally", str(_tally(tmp_path, "3" * 64)), "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode == 0 and out.read_text().startswith("# built")
 
 
 def test_missing_archive_index_refuses(tmp_path, monkeypatch):
