@@ -82,6 +82,21 @@ Geometry proven to land, from arm C's real `run/results/asap7/*/base/2_2_floorpl
 b0m5→b0m6, b0m6→b0m7, b0m7→b1m0 all **28.056 um**, every other street still 2.136, column top 1224.756 (core top
 1248.48). Not a baseline reproduction.
 
+## Results
+
+| arm | street | routecut | GRT |
+|---|---|---|---|
+| baseline | 2.136 um | FAIL (overflow H 1305 V 934, usage 19.3%, M9, 2 cuts) | — |
+| A | 10.776 um | **WARN (overflow H 696 V 278, usage 19.2%, M9, 2 cuts)** — cut 2 GONE | pending (in CTS 05:36) |
+| B | 19.416 um | pending (in global place 05:36) | pending |
+
+Arm A's remaining cuts are both on `u_xr`: (1) H at x=440 over y 105-230, 2728 bits vs 2239 tracks (+488, 122%), the
+baseline cut 1 unchanged (baseline +493, 2468 vs 1975); (2) NEW V at y=230 over x 465-580, 1762 vs 1673 (+88, 105%),
+on u_xr's NORTH face (top edge y 233.4, M3/M5 pins dl_w / dl_vb / cfg_d / is_d). Street widening is complete for this
+unit; what remains is the core-level xrt1 change, and the taller view should be checked against the north face too.
+Geometry verified in arm A's own `2_2_floorplan_macro.tcl`: 10.776 x3, column top 1172.916. Arm A's geometry is the
+smaller change and is sufficient for the combined kit.
+
 ## Five things that would have invalidated results
 
 1. **Cross-column re-balance strands FIRM records.** The first design re-balanced the 24 bank SRAMs 15/9 → 12/12 to get
