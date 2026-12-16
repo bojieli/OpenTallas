@@ -202,10 +202,16 @@ def _d(a, b):
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
 
+def nearest_tap(xy, sites):
+    """the tap retap.tap_map picks for an old site: nearest by Manhattan distance, ties by name"""
+    return min(sites.items(), key=lambda kv: (abs(kv[1][0] - xy[0]) + abs(kv[1][1] - xy[1]), kv[0]))[0]
+
+
 def judge(tn, before, after, moves, remap, tol=TOL_UM, frame_dx=0.0):
     """-> dict(rebound, vanished, rode, remapped, bad_remap) for one type; remap {old: (new, from_xy or None)}.
     from_xy is the OLD site in the base plan's own frame or in the candidate's declared frame (frame_dx = the frame_shift dx between
-    them).  A remap target must be the candidate tap nearest OLD's base site (ties within tol; retap.tap_map rule) or OLD's site
+    them).  A remap target must be the candidate tap nearest OLD's base site (retap.tap_map: Manhattan, ties by name; or
+    Euclidean within tol) or OLD's site
     ridden with a moved core: a remap onto any other tap is FAIL TAPREBIND-REMAP."""
     r = tap_rebinds(before, after, tol)
     res = dict(rebound=[], vanished=[], rode=[], remapped=[], bad_remap=[], added=r["added"])
@@ -228,7 +234,9 @@ def judge(tn, before, after, moves, remap, tol=TOL_UM, frame_dx=0.0):
             res["bad_remap"].append((n, new, "names no tap of the plan's tap grid"))
             return True                                  # reported as its own finding
         near = min(_d(o, xy) for xy in after.values())
-        if _d(o, after[new]) > near + tol and not rides(o, after[new], moves, tol):
+        # retap.tap_map's own rule (Manhattan, ties by name), from OLD's site in the candidate's frame and in the base plan's frame
+        tmap = {nearest_tap(site, after) for site in (o, (o[0] - frame_dx, o[1]))}
+        if (new not in tmap and _d(o, after[new]) > near + tol and not rides(o, after[new], moves, tol)):
             res["bad_remap"].append((n, new, f"lands {_d(o, after[new]):.3f} um from the old site ({o[0]:g},{o[1]:g}); the "
                                              f"nearest plan tap is {near:.3f} um away"))
             return True

@@ -211,6 +211,34 @@ def test_retap_record_remap_makes_the_renumbering_declared(tmp_path, monkeypatch
     assert _fails(_gate(tmp_path, plan, base, monkeypatch)) == []
 
 
+def test_retap_manhattan_pick_is_accepted_coord_repro():
+    """COORD PR#42 review: old (0,0); A (3,3) is Euclid-nearer (4.24) but B (5.5,0) is Manhattan-nearer (5.5 < 6).  retap.tap_map
+    records B; the gate must accept retap's own pick (A, the Euclidean-nearest, is accepted too); a far tap is refused."""
+    import retap
+    before, after = {"t": (0.0, 0.0)}, {"A": (3.0, 3.0), "B": (5.5, 0.0)}
+    got = retap.record_remap({}, "T", [("t", 0.0, 0.0)], [(n, x, y) for n, (x, y) in after.items()])
+    assert got == {"t": "B"}
+    res = TRB.judge("T", before, after, [], {"t": ("B", (0.0, 0.0))})
+    assert res["bad_remap"] == [] and res["remapped"] == [("t", "B")] and res["vanished"] == []
+    far = dict(after, C=(50.0, 0.0))
+    assert TRB.judge("T", before, far, [], {"t": ("C", (0.0, 0.0))})["bad_remap"][0][:2] == ("t", "C")
+
+
+def test_retap_pick_through_the_gate_and_under_a_frame_shift(tmp_path, monkeypatch):
+    import retap
+    base_taps = {"clk": (10.0, 10.0), "clk_t1": (1000.0, 1000.0)}
+    new_taps = {"clk": (10.0, 10.0), "clk_t2": (1003.0, 1003.0), "clk_t3": (1005.5, 1000.0)}
+    base = _write(tmp_path / "base.json", _plan(base_taps))
+    raw = _plan(new_taps)
+    retap.record_remap(raw, "kv3_pv_v4ne", [(n, x, y) for n, (x, y) in base_taps.items()],
+                       [(n, x, y) for n, (x, y) in new_taps.items()])
+    assert raw["tap_remap"]["kv3_pv_v4ne"]["clk_t1"]["to"] == "clk_t3"
+    assert _fails(_gate(tmp_path, _write(tmp_path / "plan.json", raw), base, monkeypatch)) == []
+    # frame shift dx: retap ran on the unshifted base, the gate reads the base shifted by dx; both frames give retap's pick
+    res = TRB.judge("T", {"t": (10.0, 0.0)}, {"A": (13.0, 3.0), "B": (15.5, 0.0)}, [], {"t": ("B", (0.0, 0.0))}, frame_dx=10.0)
+    assert res["bad_remap"] == [] and res["remapped"] == [("t", "B")]
+
+
 def test_unreceipted_edit_before_a_receipted_override_is_judged_against_the_remap_base(tmp_path, monkeypatch):
     p0 = _write(tmp_path / "plan_of_record.json", _plan(BASE_TAPS))
     p1 = _write(tmp_path / "p1.json", _plan(RENUM_TAPS))                       # renumbered, no receipt
