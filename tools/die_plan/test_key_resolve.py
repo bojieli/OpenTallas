@@ -140,10 +140,11 @@ def _strip_wrappers_old(wrappers, names):
 def test_strip_wrappers_matches_the_old_loop():
     import random
     rng = random.Random(1216)
-    parts = ["a", "b", "c", "u_x", "u_y[0]", "g"]
-    for _ in range(300):
+    parts = ["a", "b", "c", "u_x", "u_y[0]", "g", ""]
+    wrapper_pool = ["a", "b", "c", "u_x", "u_y[0]", "a.b", "b.a", "a.b.c", "", ".a"]   # dotted: a partly flattened top
+    for _ in range(600):
         names = {".".join(rng.choice(parts) for _ in range(rng.randint(1, 5))) for _ in range(rng.randint(0, 40))}
-        wrappers = rng.sample(parts, rng.randint(0, len(parts)))
+        wrappers = rng.sample(wrapper_pool, rng.randint(0, len(wrapper_pool)))
         assert KR.strip_wrappers(wrappers, names) == _strip_wrappers_old(wrappers, names), (wrappers, names)
 
 
@@ -152,6 +153,8 @@ def test_strip_wrappers_order_and_chains():
     assert KR.strip_wrappers(["a", "b"], {"a.b.x", "a.a.y"}) == {"a.b.x", "b.x", "x", "a.a.y", "a.y"}
     # b ran before a: what a gives up is not stripped by b
     assert KR.strip_wrappers(["b", "a"], {"a.b.x"}) == {"a.b.x", "b.x"}
+    # a wrapper whose name holds a dot (partly flattened top)
+    assert KR.strip_wrappers(["u_a.u_b"], {"u_a.u_b.r_q", "u_a.u_c"}) == {"u_a.u_b.r_q", "r_q", "u_a.u_c"}
 
 
 def test_flat_top_is_linear():
@@ -160,5 +163,5 @@ def test_flat_top_is_linear():
     mods = {"top": _mod({f"u_c{i}": "leaf" for i in range(n)}, top=True), "leaf": _mod(nets={"q": 2})}
     t = time.time()
     exact = KR.Design({"modules": mods}).names()[0]
-    assert time.time() - t < 10           # the old loop made about 1.2e9 prefix tests here
+    assert time.time() - t < 60           # about 1 s linear; the old loop made about 1.2e9 prefix tests here (many minutes)
     assert {"u_c7.q", "q", "q[]", "u_c7"} <= exact

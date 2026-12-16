@@ -53,28 +53,34 @@ def strip_wrappers(wrappers, names):
     Same result as, for each wrapper w in order, adding s[len(w)+1:] for every s
     that starts with "w." at that time. A flat top has tens of thousands of top
     instances (kv3_pv_v2ne: 58283 x 339644 names), so that loop took about
-    100 min at gen_lint. Here each name is indexed by its first component, so
-    the cost is linear in the number of names.
+    100 min at gen_lint. Here each name is indexed under every dot-bounded
+    prefix of it that is a wrapper still to run (a wrapper name may itself hold
+    a dot, as in a partly flattened design), so the cost is linear in the total
+    length of the names.
     """
     out = set(names)
     todo = set(wrappers)
-    first = {}
+    by_wrapper = {}
+
+    def index(s):
+        i = s.find(".")
+        while i >= 0:
+            if s[:i] in todo:
+                by_wrapper.setdefault(s[:i], []).append(s)
+            i = s.find(".", i + 1)
+
     for s in out:
-        h, dot, _ = s.partition(".")
-        if dot and h in todo:
-            first.setdefault(h, []).append(s)
+        index(s)
     for w in wrappers:
         if w not in todo:
             continue
         todo.discard(w)                   # a name gained later that starts with "w." is not stripped again
-        for s in first.pop(w, ()):
+        for s in by_wrapper.pop(w, ()):
             t = s[len(w) + 1:]
-            if t in out:
+            if t in out:                  # already indexed when it was first added
                 continue
             out.add(t)
-            h, dot, _ = t.partition(".")
-            if dot and h in todo:
-                first.setdefault(h, []).append(t)
+            index(t)
     return out
 
 
