@@ -512,7 +512,14 @@ Running now on **epyc7**, unit `oth-ubuntu-2798871-1797430248`, container
   `make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=8 **MAX_ROUTING_LAYER=M9**`.
   That is evidence the override reached the flow, but it is **not** the acceptance — the acceptance is GRT's own
   log line, below.
-- **ACCEPTANCE CHECK ARMED AND STILL PENDING:** the run must print `[INFO GRT-0021] Max routing layer: M9` in
+- **ACCEPTANCE MET — 16:14:14 UTC.** `5_1_grt.tmp.log` (9,791 b, mtime 2026-12-16 16:14:14 UTC, written by
+  this run — start 14:10:48 UTC), lines 191-192:
+  `[INFO GRT-0020] Min routing layer: M2` / `[INFO GRT-0021] Max routing layer: M9`.
+  Verified twice: once by the mtime-anchored watcher, once by a direct `stat` + `grep` on the live file.
+  (An earlier, unanchored watcher matched the stale 12-15 `5_1_grt.log` and reported M8 — void, see the
+  "guard weakened by its own author" entry.) This establishes only that the router received the M9 window; it
+  is not a routing result.
+- **(superseded) ACCEPTANCE CHECK ARMED AND STILL PENDING:** the run must print `[INFO GRT-0021] Max routing layer: M9` in
   the *rewritten* `5_1_grt.log`. The M8 lines visible there now are the **stale 12-15 log** (mtime
   2026-12-15 14:11), not this run. A watcher is waiting on the log's mtime and will also report if the
   container disappears before the refresh. **If it prints M8 the override did not take and the result is void** —
