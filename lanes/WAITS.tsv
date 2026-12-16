@@ -1,8 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-08 21:30:22	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ft__cl78c7b300_1208191231/gen/coll_ft__cl78c7b300:route	124	1812	yes	-
-2026-12-08 21:40:53	tolerant-swine	QC-STAGE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-STAGE/sle_st_a_v1__cl989804f6__cl18eece69_1208114620/gen/sle_st_a_v1__cl989804f6__cl18eece69:route	124	1811	yes	-
-2026-12-08 21:46:48	tolerant-swine	QC-SIGNFIX	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-SIGNFIX/coll_core_1208082820/gen/coll_core:cts	124	1818	yes	-
-2026-12-08 21:47:49	tolerant-swine	QC-SIGNFIX	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-SIGNFIX/coll_core_1208082820/gen/coll_core:cts	124	61	yes	-
 2026-12-08 22:00:32	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ft__cl78c7b300_1208191231/gen/coll_ft__cl78c7b300:route	124	1810	yes	-
 2026-12-08 22:11:04	tolerant-swine	QC-STAGE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-STAGE/sle_st_a_v1__cl989804f6__cl18eece69_1208114620/gen/sle_st_a_v1__cl989804f6__cl18eece69:route	124	1811	yes	-
 2026-12-08 22:18:08	tolerant-swine	QC-STAGE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-STAGE/sle_st_a_v1__cl989804f6__cl18eece69_1208114620/gen/sle_st_a_v1__cl989804f6__cl18eece69:route	0	423	no	-
@@ -440,5 +436,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-15 20:56:02	tolerant-swine	KV-PV2NE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:grt	124	1811	yes	-
 2026-12-15 21:17:11	tolerant-swine	KV-PV2NE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DENSITY-FAM/kv3_pv_v2ne_1214184440/gen/kv3_pv_v2ne:grt	1	1269	no	-
 2026-12-15 21:22:11	tolerant-swine	KV-PV1	kit	/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1e_por_1215/gen/kv3_pv_v1e:grt	124	1809	yes	-
+2026-12-15 21:34:59	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/kv3_pv_v3e_m9_1215/gen/kv3_pv_v3e:cts	0	1387	no	-
+2026-12-15 21:52:20	tolerant-swine	KV-PV1	kit	/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1e_por_1215/gen/kv3_pv_v1e:grt	124	1809	yes	-
 2026-12-16 04:07:26	exact-sole	-	status	oth-ubuntu-3857740-1797393436	0	565	no	-
 2026-12-16 04:07:31	helped-puma	-	status	oth-ubuntu-1039404-1797390658	0	565	no	-
