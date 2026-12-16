@@ -184084,3 +184084,13 @@ intel3: ok
 - OPS-LANE 15:04 PST trend: epyc10 scratch2 24870 MB (floor 50 GB), epyc14 scratch2 118711 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-16 15:05 PST HOST-REPORT 2026-12-16 15:05 | tolera L6.42/112 units0 free244G | loved- L66.53/96 units19 free1197G | outgoi L44.98/96 units24 free13G | renewe L138.18/96 units43 free75G | civil- L34.57/96 units9 free25G | mighty L27.10/96 units15 free220G | exact- L4.48/96 units5 free116G | helped L2.12/112 units2 free632G | HOST-CAPS ok (0 owned caps) | TOOL-COPY 1 copies (0 ALERT > 24 h): intel2:keep_renew_all.sh[PINNED-RT,19 h]
 - 2026-12-16 15:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 15:07 PST FLEET HOSTS TABLE 2026-12-16 15:07 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 362 / 1007 | 1196 | 65.92 / 96 | ? / ? | -
+  epyc8 | 616 / 1007 | 12 | 45.11 / 96 | ? / ? | -
+  epyc9 | 187 / 1007 | 74 | 120.03 / 96 | ? / ? | -
+  epyc10 | 618 / 1007 | 24 | 35.89 / 96 | ? / ? | -
+  epyc13 | 788 / 1007 | 217 | 23.99 / 96 | ? / ? | -
+  epyc14 | 885 / 1007 | 115 | 4.55 / 96 | ? / ? | -
+  intel3 | 993 / 1007 | 631 | 0.94 / 112 | ? / ? | -
+  intel2 | 932 / 1007 | 243 | 7.92 / 112 | ? / ? | -
