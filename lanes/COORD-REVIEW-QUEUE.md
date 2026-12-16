@@ -171295,3 +171295,25 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - No more hand edits to running kits (COORD). The PR lane owns resolve() q|r + the gen_lint latch-name check against synth.
 - OPS-LANE 02:06 PST epyc13 canary 256 MB dsync: 3.563046970 s
 - 2026-12-16 02:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+## KV-PC-STUCK 2026-12-16 ~02:15 PST - moved both epyc7 jobs to epyc13 (COORD decision; epyc13 hold lifted)
+- Kits were copied from the untouched epyc10 sources (no run/ dir) to epyc13. Tree sha equal to the launched kits: r8f64f1de3 ca4aedd8eaba, r872e39b5a 13839f657cdc.
+- epyc13 at launch: MemAvailable 866 GB, scratch2 284 GB.
+- NEW UNITS (both admitted, KIT_TOOLS OK, containers up):
+  - kv3_pc_v1__cl7f648944__r8f64f1de3: oth-ubuntu-3371998-1797415491 (dpkit-...-3372217), log KV-PC-STUCK/kv3_pc_v1__cl7f648944__r8f64f1de3/otrun_route_epyc13.out
+  - kv3_pc__cl254f2e73__r872e39b5a: oth-ubuntu-3373654-1797415494 (dpkit-...-3373729), log KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/otrun_route_epyc13.out
+- Cancelled after the new units were admitted, by exact client pid (ot-run argv checked first; no pattern):
+  - epyc7 oth-ubuntu-1315986-1797415302 (r8f64, client pid 1311963)
+  - epyc7 oth-ubuntu-1844710-1797404258 (r872, client pid 1840675; it had run ~3 h)
+  - Both clients are gone and no epyc7 container remains.
+- Nothing more from this lane on epyc7 today.
+- 2026-12-16 10:05 UTC KV-PV2NE: v5n gen_lint finished KEY-RESOLVE (about 1 h, old loop).
+  Its key_resolve.json matches the PR #68 version field for field (dropped, renamed, seats, unjudged, ...).
+  #68 is ready for review/merge by a non-lane owner.
+- 2026-12-16 03:25 PST EXPORT [S81-LEAF-OVF -> COORD] t5 armB_relayout: STAGE-1 ROUTED and ENQUEUED.
+  - Record epyc10 .../S81-LEAF-OVF/t5/armB_relayout/kit/gen/ot_s81sl_leaf__t5/stage1/signoff.json (sha 679619674e90): tier ROUTED. Router DRC 0, short_scan PASS (0 shorts), pg_connectivity PASS, m9_reservation PASS, die_bays PASS, route_layer PASS.
+    - NOT SIGNED only because of stage 2/3 items. drc_truth info: 531 class-A markers.
+    - 6_final.odb sha256 f9095e2b4271...; run unit oth-ubuntu-580079-1797390653 exit 0.
+  - stage1_backfill plan = OK. The run had OT_AUTO_EXPORT=0, so enqueued by hand: auto_export.py enqueue --die s81 --element ot_s81sl_leaf__t5 --kind t -> spool epyc10 679619674e90a3a4.json; the hub drain takes it.
+  - COUNTS at stage 1: outline 1512 x 1226.88 = live formG (no OUTLINE MISMATCH).
+  - Provenance for the count record (COORD asked): placement = Codex canary move list epyc14 CODEX-VISUAL-1212/r5/macro/t5/C/moves.tsv sha c6d6575e76e5, applied verbatim to production st5-t2r 3_place e9d92655; accepted under owner 12-06 / 12-13.
+  - GRT 2624 -> 0; route DRC 26,080 -> 0 (iteration 7). t5 armA (channel widen) closed at GRT 2574.
