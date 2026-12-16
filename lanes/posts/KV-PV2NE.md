@@ -179,3 +179,22 @@
     - Cost: same class as P5/P6, about 1 bind. The S-face bus hop to the cland grows from ~17 um to ~320 um (< 405), which is stage-2 timing only.
     - Owner: the plan row is KV-AREA's (C5). The bind would be KV-PV-REBUILD's queue. Not started: needs a COORD go and a plan-row owner.
     - Alternatives, both dearer: KV-PV1's (b) W-face outline growth (plan regen + bind); M10/M11 is owner-exception only.
+- 2026-12-16 09:20 UTC KV-PV2NE v1e PLAN EVENT: BLOCKED AT THE PLAN-LEVEL RIDER CHECK (no plan written, nothing handed to P7)
+  Tool: KV-PV-REBUILD's apply_hard_core_move_override.py (epyc10 KV-PV-REBUILD/tools, md5 febb864c; copied to epyc7 KV-PV2NE/v1e), run with --dry on the C5 replica (rt/current tools).
+  Move: cl_i_slg_E_N_rsp_d1 kv_cland_w1057_ew_94a44 R0, origin (25.92, 17.28) -> (25.92, 319.68), offset 0,+302.4 (site grid and 8.64 lattice OK).
+    BEFORE: box (25.92, 17.28)-(69.55, 235.01).
+    AFTER: box (25.92, 319.68)-(69.55, 537.41).
+  REFUSED: 19 plan points that stay put would sit inside the new footprint (+0.5 um halo):
+    - clock.landing_contract.collector_tree.relays[12-15, 23, 24, 63, 64, 404, 405]: 10 points at x 25.4-63.6, y 353-524;
+    - clock.landing_raw_branches[3].stages[3,4]: (43.68, 497.5), (43.68, 351.6);
+    - internal_stations[19-21].regs_um[2]: x 64.8, y 475-488;
+    - relay_sites u_pv_u_T1Q0_6_r0 / T1Q1_6_r0 b[256], s_r: 4 points at x 32-37, y 505-530.
+  The tap-name check passed at this offset: no tap rebinds, so no tap_remap is needed here.
+  SCAN of the whole W strip (lattice origins y 319.68 .. 907.2, 15 positions): every position is refused. 19 riders at 319.68 (the fewest), 40 elsewhere (report capped). 1-3 tap-name rebind lines appear from y 475 up.
+  The W strip behind the o_slg_W_N_rsp_p pin span is where the plan already routes v1e's collector tree, raw clock branches, three OUT stations and two relay groups. There is no free 44 x 218 um slot for the cland north of the pins.
+  WHAT IT WOULD TAKE: the 19 riders at y 319.68 must leave the new box, most simply east into the x 70-95 channel. The tool only carries points ATTACHED to the old footprint, so that is a second, unreceipted plan edit of landing-contract / station / relay coordinates. That is the hand edit COORD ruled out. A real generator rerun of the v1e collector tree and landing branches is not available to me (no live plan-generator owner, KV-AREA).
+  OPTIONS for COORD:
+    (a) Extend apply_hard_core_move_override.py with a receipted "--displace-riders DX" rule: staying points inside the new box move by a fixed offset, VERIFY re-run. Then tap_rebind check, re-key tap_offset_cover / fwdclk_repoint as in KV-PV-REBUILD's a3, schema, P7. Mine if approved; about one PR plus the P7 bind.
+    (b) KV-PV1's W-face outline growth through plan regen (owner-authorized; dearer).
+    (c) Park v1e behind v2ne / v5n.
+  Kept: dry-run evidence and both earlier overlay attempts in epyc7 KV-PV2NE/v1e/.
