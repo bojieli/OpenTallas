@@ -175303,3 +175303,96 @@ commit (or `OT_S1_FOREIGN_OK=1`, on the record).
 - 2026-12-16 06:00 PST FLEET epyc8 disk 06:00 PST: 97% used, 249 GB free
 - 2026-12-16 06:00 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
 - OPS-LANE 06:00 PST epyc13 canary 256 MB dsync: 2.160427145 s
+## ADDENDUM 06:4x PST — ot_s81sl_leaf__t15, LEAF-PAD-HITS-CAUSE-OPEN: **NOT A DECOUNT**
+Answering COORD's three questions in order. Headline first, because the premise needs correcting before anyone
+acts on it: **there is no electrical open on the counted database, and this is not a decount.**
+### 0. The class name has been misread, and the misreading is the whole premise
+`LEAF-PAD-HITS-CAUSE-OPEN` parses as "leaf pad hits — **the cause is open [unresolved]**". It does **not** mean
+"pad hits cause an open [circuit]". Every copy of the record says so in its own words:
+`DIE-PAD-HITS pg 394, tap 23 in report mode on the counted database 82730a196782 (… **shorts 0**). … the cause
+of the pad hits is still OPEN; **label only, count unchanged**` (`DIE-OBLIGATION.tsv` line 90 and four dated
+backups; `STAGE1-TALLY.tsv` line 313 carries the identical text). The row was never a decount claim.
+### 1. Is it true today? The HITS are true; the ROW is stale in three ways
+**The 417 pad hits are EXTRACTED fact on the sha-verified counted database, and the check that found them is
+not vacuous.** From `intel2:/srv/opentallas-scratch2/claude/S81-PAD-RESCAN/rescan/ot_s81sl_leaf__t15/`
+(`short_scan.json`, 89,362 bytes, 2026-12-11 09:12; `scan.log`, 869 bytes), on block
+`s81p_ot_s81sl_leaf__t15`, `db = /input.odb`, `die_um [1442.88, 1226.88]`:
+| quantity | value | why it matters |
+|---|---|---|
+| PG pad sites examined | **93,342** | the denominator — this is not a zero-input scan |
+| tap pads examined | **93** | " |
+| upper-layer (M8) shapes checked | **47,967** | matches `per_layer.M8.shapes` = 47,967 exactly |
+| **pg_hits / tap_hits** | **394 / 23** = 417 | the finding, and `first` carries all 417 entries |
+| own_net_excluded | 0 | no self-net suppression inflating or hiding it |
+| total shapes scanned | **137,103,432** | |
+| nets / wired | 132,219 / **132,131 = 99.93%** | far above the tool's own `MIN_WIRED_FRAC` 0.5 vacuity floor |
+| `truncated` | **False** | the 417 is complete, not a capped list |
+| **shorts / short_pairs / macro_overlaps** | **0 / 0 / 0** | no electrical defect of any kind |
+| load / scan time | 510 s / 1036 s | |
+Two independent artifacts agree on 394/23: the counted record's own
+`stage1/signoff.json short_scan.die_pads_mark` and this later rescan (hit cap 2000). The hits are all on **M8**,
+on block boundary-bus nets — sample from `first`: `u_bound.u_ist_leafup_o0_1/net31870`,
+`u_bound.u_ist_leafup_o0_2/net31431` and so on, `pad: pg`.
+**Stale item (a) — the cause is not open.** It was determined on 2026-12-11 09:13 by PLACE-S81-LEAF:
+M8 boundary wiring crossing PG sites generally, in a kit built with **no die-spot reservation** (no
+`die_bays.tsv` in `run/results`, no `DIE_BAYS` or pad keys in `config.mk`), so nothing kept the router off the
+pad sites. The label has been stale for five days.
+**Stale item (b) — the row's own next_action is contradicted by the lane's own log.** `BLOCKERS.tsv` says
+"rebuild t15 with OT_GEN_DIE_BAYS=1 + halo key … **not queued yet**". It was queued and it **ran**. At
+`intel2:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/w15-1210`, dated 2026-12-12:
+- `GATE.txt`: `POST_PDN halo_log=[OT_DIE_BAYS_HALO macro_halo_um=4.0 bays=294 bays_within_4um_of_macro=0] bays=295`, `GATE_PDN_OK` — **the die bays this rebuild existed to reserve were reserved, 295 of them, none within 4 um of a macro**
+- `build.log`: `PSL_BIND PASS 0 {}`, `PSL_BIND_OK`
+- `kit.log`: `PSL_KIT_RC 0 PSL_PLACED_M9 … export MAX_ROUTING_LAYER = M9`, then
+  **`PSL_GRT_FINAL … OT layer overflow final: total 0`**
+- `grt.log`: `PROBE …: deepest grt failing none (0 stop(s) passed; not a sign-off)`, `exit 0`, 5_1_grt.odb written (sha1 `790bcf497af93a7ccfec`), 33:46 elapsed, peak 26.7 GB
+So the fix arm **reached global route with total overflow 0** four days ago. That is a materially better position
+than the row describes, and nobody downstream knows it.
+**Stale item (c) — the row repeats a claim its own author withdrew.** The next_action text says "first 10 hits
+are M8 on PG pads from the **leafup_o0 face-bus**". PLACE-S81-LEAF **WITHDREW** that on 12-11 09:13: only **45
+of 417** are leafup_o0 nets; the rest are `u_bound.u_cland_leafdn_i0` 26, `u_bound.u_bin_leafdn_i0` 8 and a long
+tail of single-net boundary-bus hits. The original was "based on the first 10 listed hits only". The withdrawn
+version is what the live blocker row still carries.
+**`fix_running = no` is CORRECT here** — unlike the `rs__t3` row. Verified at 06:4x against **199 running
+containers** across all eight hosts (epyc7 19, epyc8 18, epyc9 27, epyc10 32, epyc13 14, epyc14 12, intel2 2,
+intel3 75): no container matches `leaf__t15` or `w15-1210`. Nothing is running, and the arm that ran has been
+idle since 12-12.
+### 2. Real, or a checker artifact? The hits are real — but the disarming path COORD described is LIVE in this tool
+**These particular hits are not an artifact.** A disarmed run would show `pg_pads = 0` and
+`shapes_checked = 0`; this one shows 93,342 and 47,967. The 417 stands.
+**But the exact failure mode COORD asked about exists in `odb_short_scan.py` and is one environment variable
+away.** Line 452: `S.die_pads = die_pads_of(block) if os.environ.get("OT_DIE_PADS") == "1" else None`. Lines
+1042–1043: `pads = getattr(S, "die_pads", None)` then
+`stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])`.
+So when `OT_DIE_PADS` is not `"1"`, or the block yields no pads, the tool writes a **zero record that is
+byte-indistinguishable from a clean result** to any reader who looks only at `pg_hits`. "No signal metal in any
+pad site" and "I was never given any pad sites" render identically. That is the same shape as the landing check
+that only builds records for masters currently carrying suspect geometry.
+**This is not academic — it lands directly on the rebuild's acceptance test, which has not yet been run.** The
+w15-1210 arm *reserves die bays*, which changes what `die_pads_of(block)` returns. If the post-rebuild pad scan
+reports `pg_hits = 0`, that result is **worthless unless `pg_pads > 0` and `shapes_checked > 0` in the same
+record**. The acceptance criterion must be stated as the triple, not as `pg_hits == 0`. The lane's own stated
+criterion ("the re-run pad scan over the full bus set, hit cap raised, not the leafup_o0 look alone") is right
+in spirit but does not yet pin the denominator.
+**One further clearance deserves the same scrutiny, and it is not mine to settle.** The hidden-pad (stale-pad)
+class was CLEARED for t15 by `STACK-TOOLS unit38_pad_check NO-STACK13-PADS` on the grounds that **"the hub kit
+has no stack13 block"**. That is a "nothing to check" premise being recorded as a clean verdict — structurally
+the same as the above. It may well be correct (a kit with no stack13 block genuinely cannot have stack13 pads),
+but the record should say which of the two it means. Flagging to STACK-TOOLS rather than asserting it is wrong.
+### 3. Verdict: NOT a decount, and I am saying so as loudly as COORD asked for the opposite
+On the counted database `82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f`:
+**`shorts 0`, `short_pairs 0`, `macro_overlaps 0`**, from a scan of 137,103,432 shapes with 99.93% of nets
+wired and `truncated: False`. There is **no open and no short**. The 417 pad hits are M8 block boundary wiring
+occupying areas that die-level PG and tap landing will want — a **die-integration obligation**, which is exactly
+how the ledger already carries it ("report mode", "label only, count unchanged"), and consistent with the
+owner's 12-09 decision (3) that marked blocks count as-is on Dec 31.
+**The unit stays counted.** What is actually wrong here is the *record*, not the database: a five-day-stale
+cause label, a withdrawn claim still published as the next action, and a completed fix arm at
+`PLACE-S81-LEAF/w15-1210` sitting at GRT-overflow-0 that the row says was never queued.
+**Recommended, none of it launched:** (i) correct the three stale fields; (ii) carry `w15-1210` from its clean
+5_1_grt through detail route and then run the pad re-scan with `OT_DIE_PADS=1`, accepting only on the triple
+`pg_pads > 0 AND shapes_checked > 0 AND pg_hits == 0`; (iii) hand the zero-record branch of
+`odb_short_scan.py` to whoever owns the guard-disagreement lane — it is the seventh instance of that class
+today and the only one I have found that can silently manufacture a PASS on a count-integrity check.
+Note on scope: t15 is **S81-LANE**'s row and `w15-1210` is **PLACE-S81-LEAF**'s tree. I read both read-only and
+changed nothing in either; carrying the arm forward is their call or needs explicit reassignment to me.
+- 2026-12-16 06:00 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] 1 kit-class(es): kv3_pc_v1__cl7f648944 abstract_exact [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_B/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/smell_review/abstract_exact-1216-0600PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
