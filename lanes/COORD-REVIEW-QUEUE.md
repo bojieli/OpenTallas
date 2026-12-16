@@ -165727,3 +165727,35 @@ The watcher on intel2 (`~/coord/lanes/S81-STREET-STRUCT.watch.sh`, nohup) append
 - the FRESH routecut H/V line and its top cuts, against the baseline;
 - the STAGE1-FAST skip list from the stage 2/3 logs;
 - the GRT end line.
+- OPS-LANE 19:08 PST epyc13 canary 256 MB dsync: 6.395356022 s
+- 2026-12-15 19:09 PST 18:05 hourly: signed any plan 640 | current 496 (was 640/496 at 17:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 67 + 99t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:16,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
+## KV-PV1 2026-12-15 19:10 PST: kv3_pv_v1 + kv3_pv_v1e blocker push (COORD hourly). Cause, action, launch.
+Premises re-measured on the hosts. Two of the BLOCKERS rows were wrong.
+**kv3_pv_v1e: SILENT-3H-IN-CTS is a misattribution. The unit is DEAD at GRT, not running in CTS.**
+- epyc7 `zen_mendel` (container 6450618c2343, openroad PID 3673727, client `docker run` PID 3673602, started 12-14 06:48 UTC) is NOT the v1e build. It is a KV-PV-FLOORPLAN timing probe: `/srv/opentallas-scratch2/claude/KV-PV-FLOORPLAN/v1e/ht.tcl` sources hook.tcl (the pg_strap_trim.py TRIM_TCL) on v1e's read-only 2_floorplan.odb and prints HOOK_SECONDS.
+- Evidence that it is stuck in a quadratic loop rather than hung: 44 h CPU at 1.0 core. RSS is constant at 4.07 GB. rchar stayed at 579015810 and wchar at 10526 across a 20 s sample (no I/O). ht.out stops at `SITES 2`. `perf record` for 10 s: about 98% of samples are in libtcl Tcl_StringCaseMatch / Tcl_UtfToUniChar / Tcl_NextHashEntry. That is the Tcl SWIG per-object lookup over 4.6 M VSS sboxes (VSS_SBOXES 4596272), and it will not finish on any useful timescale.
+- **I have NOT stopped it.** It belongs to KV-PV-FLOORPLAN. It costs 1 core and 4 GB. Asking COORD to decide; exact PID 3673727 / container zen_mendel. Its answer is already known: the Tcl trim does not scale (see below).
+- Real v1e state: kit epyc7:/srv/opentallas-scratch2/claude/KV-PVPC/sibF8e7/kv3_pv_v1e/work/gen/kv3_pv_v1e. FAIL_route 12-13 06:26 UTC: OT_GRT_STOP grt_overflow, overflow 22265 at iteration 10 (H 17726 V 4539, still falling -2911 per iteration).
+- Re-classified with reclass_next_iteration.py on rt d3d13ac05a56 (`--out -`, nothing written into the kit). Was LOCAL-DENSITY / spread-rows. Now **OVER-MACRO / widen-channel**: 82.7% of the overflow is over macros, 15.2% in channels. The worst master, kv_cland_w1057_ew_94a44, obstructs M1-M5, and routing already reaches M9.
+- KV-PV-FLOORPLAN's +121 um macro-move copy (epyc10 pv1e_fp) is dead. 2_4 ran 1 h 55 min inside the same Tcl strap hook (log ends `SITES 2`), and the relaunch then stopped with FAIL_PREFLOOR "patched image missing on civil-redfish".
+**kv3_pv_v1: the class is wrong too. This is a DRT stall, not a GRT overflow.**
+- Kit epyc7:/srv/opentallas-scratch2/claude/KV-LANE/pv1_drt/kv3_pv_v1/work/gen/kv3_pv_v1. GRT finished. The 5_2_route DRT ran 40 iterations with a 111 plateau: OT_DRT_NO_PROGRESS DRT_STALL, 12-14 08:27 UTC. There is no NEXT_ITERATION.json, so reclass_next_iteration.py does not apply (it classifies GRT congestion only).
+- The 111 violations: 58 Short M5 (macro obstruction vs signal), 50 Metal Spacing M5 (VSS vs signal), and 3 Rect Only M7 (cland_raw_reset_out[0]). They all sit in two bands at y 66.50 and y 1500.92, which are the pin faces of 6 cland macros on the core edge: astk_E/W owner_response_data (kv_cland_w257_ns, top at y 1500.828) and pvw TNQN_N_rN_b/_d1/_d2/_d3 (kv_cland_w259_ns, top at y 66.588).
+- New finding: **the VSS M5 strap trim is already in this DB.** Most VSS M5 straps in the band start at 66770 (= 66719 + 51), and the route still stalled at 111. KV-PV-TRIM's planned pre-route trim would therefore not clear v1.
+- The real conflict is a VSS **M6** horizontal strap. It sits 36 nm above each pin face: M6 66624-66912 over macro tops at 66588, and M6 1500864-1501152 over macro tops at 1500828. The pins cannot reach M6, so the router cuts into the obstruction.
+- Fix for this lineage: drop the 6 macros about 1 um so their pin faces clear the M6 VSS row (bottom macros have 12 um of room above core y 4.32), or keep M6 straps off those rows. Either one means a rerun from floorplan.
+**Plan of record: neither kit is on it.**
+- plan_row_REFLOOR-KV.json (sha256 5974a7f6…) gives v1 and v1e an outline of 1080 x 1520.64.
+- Both live kits are hand-built (ENV-PROVENANCE FAIL, no kit_env_provenance.json) from KV-AREA varF8 plan_row_KV-AREA-C5.json (sha 8357b39a…) at 2160 x 1520.64. KV-PV-TRIM's "8357b39a = plan of record" does not match the current wave config.
+- Note the kit_wave hold text on both items: "a lifted hold now launches the old-plan wave kit, which can never count". **COORD please confirm** which plan counts for pv_v1/v1e. I followed the brief (POR = REFLOOR-KV), per owner 12-14 #1 (new forms in parallel; old lineage still counts with an owed-plan-row mark).
+**Tooling: the pg_strap_trim Tcl engine is unusable on full KV databases.**
+- The Tcl census/trim of 4.6 M VSS sboxes ran >40 h on zen_mendel and on KV-PV-TRIM's epyc14 t2_pv_v1b. That run stopped after stats_before: run.out is empty and no container remains.
+- I wrote a Python odb engine with the same matching rules and the same STRAPCAND/VIACAND/TRIMMED/stats line formats: epyc7:/srv/opentallas-scratch2/claude/KV-PV1/trim_v1/strap_trim_py.py. On v1's 1.5 GB 5_1_grt.odb (sha ee244924…) the full scan took **28 s** (read 6 s), dry mode, 10 straps + 10 vias left to trim.
+- My session cannot branch the repo, so this is not a PR yet. It is offered to KV-STRUCT-TOOLS/main as `--engine python` for pg_strap_trim.py.
+**Launch (kit_wave private-spec + run-item, plan of record REFLOOR-KV, rt 07ece47e1873, goal route, no OT_S1 guards, no resume carried):**
+- kv3_pv_v1 -> epyc10:/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1_por_1215b, spec private_specs/KV-PV1/qwen_kvsys_kv3_pv_v1_1215190433, unit runitem-kvpv1-1215190433.
+- kv3_pv_v1e -> epyc8:/srv/opentallas-scratch2/claude/KV-PV1/kv3_pv_v1e_por_1215, spec qwen_kvsys_kv3_pv_v1e_1215190454, unit runitem-kvpv1-1215190454.
+- Headroom at launch: epyc10 772 GB avail / 310 GB disk; epyc8 564 GB / 253 GB.
+- An unused spec qwen_kvsys_kv3_pv_v1_1215190407 (epyc9) was not launched: epyc9 lacks the REFLOOR-KV bind package.
+- Nothing was deleted, stopped or edited in any other lane's kit.
+Status 19:10 PST: both run-items past gen, in gen_lint (epyc10 / epyc8).
