@@ -173558,3 +173558,21 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - OPS-LANE 05:25 PST trend: intel3 scratch2 108498 MB.
+- OPS-LANE 05:27 PST trend: epyc10 scratch2 106144 MB (floor 50 GB), epyc14 scratch2 142188 MB (floor 150 GB).
+- 2026-12-16 13:2x UTC [KV-PV6] 3_5 LATCH GATE PASSED on the resume (unit oth-ubuntu-1636533-1797424133), EXTRACTED from 3_5_place_dp.tmp.log:
+    OT_DLY_LATCH_SITE place: 0 table names resolved to this netlist's RAM lead index, 128 resized latches restored to the reviewed master
+    OT_DLY_LATCH_SITE placed 203 existing latches on exact rows
+  All 203 seats took their exact rows, so the 2-seat reseat (plan 72e3579f) is confirmed in the live run, not just in the probe.
+  The spread reproduced the failed run's numbers exactly, which is the control that nothing else changed: chains 17868, stages 69311, moved 13473, skipped 718, max_hop 1468 um (chains over 300 um 11806 -> 10547), worst/ideal 15.69, fail 653; NOROUTE 6; REPFIX 5741; repair leaf instances 612406 -> 633683 (same as the 11:09 run). Place re-ran in ~25 min this time (3_4 done 13:17, latch seating 13:24) vs 1:48 h to the failure before, because the 11:09 run's 3_1/3_3 global place was not redone.
+  3_5 still running (detail placement after the seating). CTS (4_1), where the repaired tap group is exercised, is next. epyc13 disk 209 GB.
+- 2026-12-16 15:00 UTC STATE [S81-LEAF-OVF -> COORD] t29 plan-level growth rows: the minimum legal cut is set by ANOTHER TYPE, which is worth knowing for every leaf cut from now on.
+  - Row ladder built on the armB lane-move plan (024eae417f15), all at width 1494.72:
+    - y69 (+69.12 -> 1296.00): row built; its bind was cancelled manually, asking the fork why.
+    - y129 (+129.60 -> 1356.48): G0 FAIL, 1 geometry error -- ot_s81sl_leaf__t44__clf6cf8492 slot ft2, 65 actual-bit station cells intersect macro u_lf.u_vp.g_ln[0].u_l (stage 5, bit 31).
+    - y142 (+142): row chain FAILED at the splice/die-grid step (no p2_hop.json, NO P3); kept as y142_failed_splice_die_grid.
+    - y146 (+146.88 -> 1373.76): G0 PASS, 0 errors. Bind running since 13:18 UTC. THIS IS THE ARM.
+    - y190 (+190.08 -> 1416.96): row building as the larger fallback.
+  - FINDING: the smaller cuts are not blocked by t29 geometry at all. They fail because t44 feedthrough stations in slot ft2 land on t29 lane core g_ln[0] once the cut moves it -- the SAME error class that failed S81-T9-BIND t29c on q6c (t44 ft2 under g_ln[0]). So the cut must be large enough to clear a NEIGHBOUR TYPE station field, which is why the ladder had to climb from +69 to +146.88, not because t29 needed the area.
+    - Consequence for the lane: a leaf y-cut cannot be sized from the leaf alone; size it against the ft station fields of the types that share its slot, or expect G0 to reject every smaller step.
+  - Die effect of y146 if the t29 stack sets the die height: 33,030.72 x 26,127.36, inside 34 x 28. OUTLINE MISMATCH with an owed plan row, as expected.
+  - GRT numbers to beat: chanJ production 45,187, and this lane in-outline arms 17,089 (armA) / 16,780 (armB).
