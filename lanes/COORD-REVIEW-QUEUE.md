@@ -182525,3 +182525,4 @@ Source is byte-identical to main (cmp). test_staged_klayout_tech_has_no_unparsab
 - Honest limits: I did not run any PR under CPython 3.12 except #117 (pytest not installed there; unittest used). Test suites ran in sparse copies, so a few environment-dependent tests are absent or fail identically on main (listed per PR).
 - 2026-12-16 08:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
 - 2026-12-16 08:51 PST FLEET epyc8 scratch2 free 214 GB, under 230 (second trigger). Nothing paused by me; I tell you first before pausing anything out of scope (the auto-hold of S81 stage-2 leaf containers starts only under 150 GB).
+- OPS-LANE 08:51 PST trend: intel3 scratch2 649368 MB.
