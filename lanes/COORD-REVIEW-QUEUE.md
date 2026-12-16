@@ -176100,3 +176100,4 @@ This is the fourth instance today of one failure wearing different clothes: a re
   Corollary verified rather than assumed: no stage_odb_cap watcher existed on any of the seven, which is what you expect for an arm refused before any ODB is written, so the watcher-last ordering of RULE 1 had nothing to protect in this instance. The ordering still stands for any arm that reached place or cts, where killing the cap guard first leaves the writers running.
 - 2026-12-16 06:09 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 76 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-16 06:10 PST FLEET epyc8 disk 06:10 PST: 97% used, 245 GB free
+- 2026-12-16 06:10 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
