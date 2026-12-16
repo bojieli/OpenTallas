@@ -26,7 +26,9 @@ A type whose outline changed against the (frame-shifted) base is a reshape: the 
 rows_kv_hgstrip tap_renames) rename the name-keyed records themselves, so its rebinds are WARN TAPREBIND-RESHAPED
 ($OT_PRE_TAPREBIND_RESHAPED_BLOCK=1: FAIL).  A plan or base that cannot be loaded (or whose tap solver
 cannot even import) is FAIL TAPREBIND-UNCHECKED naming the missing module ($OT_PRE_TAPREBIND_UNCHECKED=warn or --skip TAPREBIND to
-proceed); a type whose tap grid solve refuses is WARN TAPREBIND-UNCHECKED (the solve failure is TAPOFF's finding).  Seconds per changed type."""
+proceed); a BASE that schema.Plan refuses or whose plan-folder inputs are unreadable is WARN (the candidate cannot fix its base); any
+other exception while solving is a checker crash, FAIL that no env demotes (load_level has the table); a type whose tap grid solve
+refuses is WARN TAPREBIND-UNCHECKED (the solve failure is TAPOFF's finding).  Seconds per changed type."""
 import argparse
 import hashlib
 import json
@@ -286,18 +288,22 @@ def describe_error(e):
     return f"{type(e).__name__}: {str(e)[:160]}"
 
 
+CRASH = "CRASH"
+
+
 def load_level(e, side, env=None):
-    """level of a load failure.  A BASE the current schema rejects (ValueError: an older plan of record) is WARN: the candidate cannot
-    fix its base.  An import / read failure (ImportError, OSError) or a schema rejection of the candidate PLAN is unchecked_level (FAIL
-    by default, $OT_PRE_TAPREBIND_UNCHECKED=warn demotes).  Anything else (TypeError, KeyError, AttributeError ...) is a checker crash:
-    FAIL on either side, no env demotes it."""
-    if isinstance(e, ImportError):                     # ModuleNotFoundError included (before ValueError: not a subclass, but explicit)
+    """level of a solve failure on one side:
+         SchemaLoadError (schema.Plan refused the plan)   base: WARN (an older plan of record; the candidate cannot fix it)
+                                                          plan: unchecked_level
+         OSError (a plan-folder input not readable)       base: WARN (same reason)       plan: unchecked_level
+         ImportError (mis-staged tools)                   unchecked_level on either side
+         anything else                                    CRASH: a checker bug, FAIL that no env demotes
+    unchecked_level = FAIL, or WARN with $OT_PRE_TAPREBIND_UNCHECKED=warn."""
+    if isinstance(e, ImportError):
         return unchecked_level(env)
-    if isinstance(e, ValueError):
+    if isinstance(e, (SchemaLoadError, OSError)):
         return "WARN" if side == "base" else unchecked_level(env)
-    if isinstance(e, OSError):
-        return unchecked_level(env)
-    return "FAIL"
+    return CRASH
 
 
 def _import_why(why):
@@ -305,10 +311,25 @@ def _import_why(why):
     return isinstance(why, str) and why.startswith(("ModuleNotFoundError", "ImportError"))
 
 
+class SchemaLoadError(ValueError):
+    """schema.Plan refused to build the plan (an older / malformed plan: it reads required keys directly, so the refusal arrives as
+    KeyError / TypeError / IndexError / ValueError).  Raised only around the Plan construction, so a bug in the solve after it stays a
+    checker crash."""
+
+
 def solve_sites(raw, plan_path, tns, mapper=None):
-    """{type: (sites, core, why)} via tap_offset_cover.type_ports (the TAPOFF solver)"""
-    import tap_reach as TR
-    return TR.solve_tap_sites(raw, plan_path, tns, mapper=mapper)
+    """{type: (sites, core, why)} via tap_offset_cover.type_ports (the TAPOFF solver, as tap_reach.solve_tap_sites).  A refusal of
+    schema.Plan is raised as SchemaLoadError; import / read errors pass through unchanged."""
+    import tap_offset_cover as TC
+    try:
+        P = TC.S.Plan(raw, Path(plan_path))
+    except (ImportError, OSError):
+        raise
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError) as e:
+        raise SchemaLoadError(f"schema.Plan refused {plan_path}: {type(e).__name__}: {str(e)[:160]}") from e
+    names = sorted(tns)
+    fn = lambda tn: TC.type_ports(P, raw, tn)  # noqa: E731
+    return mapper(fn, names) if mapper else {tn: fn(tn) for tn in names}
 
 
 def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt_remaps=None, env=None):
@@ -344,7 +365,11 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
         try:
             sides[side] = solve(r_, p_, tns)
         except Exception as e:  # noqa: BLE001 - not loadable: FAIL (never a silent pass), $OT_PRE_TAPREBIND_UNCHECKED=warn demotes
-            return shift_note + [f"{load_level(e, side, env)} TAPREBIND-UNCHECKED {side} {p_} not loadable ({describe_error(e)}); "
+            lvl = load_level(e, side, env)
+            if lvl == CRASH:
+                return shift_note + [f"FAIL TAPREBIND-UNCHECKED {side} {p_}: checker crash while solving its taps "
+                                     f"({describe_error(e)}); tap names not compared (--skip TAPREBIND to proceed)"]
+            return shift_note + [f"{lvl} TAPREBIND-UNCHECKED {side} {p_} not loadable ({describe_error(e)}); "
                                  f"tap names not compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
     new_sites, old_sites = sides["plan"], sides["base"]
     remaps = plan_remaps(raw)
