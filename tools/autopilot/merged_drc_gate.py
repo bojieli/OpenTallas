@@ -5,7 +5,10 @@ merge, so there is nothing to check).  Records signed off before SINCE stay coun
 real violation are held by mark-only KNOWN-DEFECT rows in lanes/COUNT-DO-NOT-COUNT.tsv.  Records signed off from SINCE on count
 only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.py writes it):
 
-  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
+  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|LANDING-FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
+
+LANDING-FAIL (DECK-MARK 12-15): the landing check found a short / open pin while the merged deck passed or did not run; decisive and
+never a PASS, exactly like FAIL.
 
 Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
 """
@@ -47,7 +50,7 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
     # never counts without a PASS row, whatever its date (13 QC units still credited such records beside clean ones)
     checks = (record or {}).get("checks") if isinstance(record, dict) else None
     own = (checks or {}).get("merged_gds_drc") if isinstance(checks, dict) else None
-    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
+    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "LANDING-FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
         return True
 
     def as_utc(timestamp):
@@ -88,7 +91,7 @@ def latest_verdicts(rows):
     ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
     last = {}
     for f in rows:
-        if f[5] in ("PASS", "FAIL") and f[0]:
+        if f[5] in ("PASS", "FAIL", "LANDING-FAIL") and f[0]:
             last[f[0]] = f
     return last
 
@@ -213,7 +216,7 @@ def logic_released(reason, verdicts_path):
         with open(verdicts_path) as fh:
             for line in fh:
                 f = line.rstrip("\n").split("\t")
-                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL") and any(
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL", "LANDING-FAIL") and any(
                         f[0].startswith(k) or f[1].startswith(k) for k in keys):
                     last = f
     except OSError:
@@ -260,7 +263,7 @@ def index_held_by_key(dnc_path, verdicts_path):
     out = {k: set() for k in keys}
     for odb, f in latest_verdicts(rows).items():
         k = hold_key(f[2], f[3], f[4])
-        if f[5] == "FAIL" and k in out:
+        if f[5] in ("FAIL", "LANDING-FAIL") and k in out:      # DECK-MARK 12-15: a landing short / open is measured too
             out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
     return out
 

@@ -426,7 +426,7 @@ def export_wait(s, exported, verdicts, needs_mgd):
     record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}
     if needs_mgd and needs_mgd(record):
         rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == sha]
-        if not any(r[5] == "PASS" for r in rows) or any(r[5] == "FAIL" for r in rows):
+        if not any(r[5] == "PASS" for r in rows) or any(r[5] in ("FAIL", "LANDING-FAIL") for r in rows):
             if not rows:
                 return "merged-drc", "merged DRC pending (exported as %s)" % el
             v = rows[-1]

@@ -161,15 +161,16 @@ def mark_merged_fail(rows, text, aliases=None):
     seen = {}                                          # (die, type) -> {"PASS": date, "FAIL": (date, record, why)}
     for ln in (text or "").splitlines():
         f = ln.split("\t")
-        if len(f) >= 8 and f[5] in ("PASS", "FAIL"):
+        if len(f) >= 8 and f[5] in ("PASS", "FAIL", "LANDING-FAIL"):      # DECK-MARK 12-15: a landing short / open failed too
             name = (aliases or {}).get((f[3], f[4]), f[4])
-            seen.setdefault((f[3], name), {})[f[5]] = (f[7], f[1], f[6])
+            seen.setdefault((f[3], name), {})["PASS" if f[5] == "PASS" else "FAIL"] = (f[7], f[1], f[6], f[5])
     for r in rows:
         v = seen.get((r["die"], r["name"]), {})
         if r["gate"] == "merged-GDS DRC" and "FAIL" in v and "PASS" not in v:
-            date, rec, why = v["FAIL"]
-            r["gate"] = "merged-GDS DRC FAILED (not pending: needs a new build)"
-            r["evidence"] = f"FAIL {date} record {rec[:12]}: {why}"[:200]
+            date, rec, why, verdict = v["FAIL"]
+            r["gate"] = ("merged-GDS DRC FAILED (not pending: needs a new build)" if verdict == "FAIL" else
+                         "merged-GDS landing check FAILED (short / open pin; not pending: needs a new build)")
+            r["evidence"] = f"{verdict} {date} record {rec[:12]}: {why}"[:200]
     return rows
 
 

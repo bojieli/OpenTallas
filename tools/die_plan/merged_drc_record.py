@@ -14,6 +14,8 @@ view must lie on same-class PG metal of that core DB (a port that does not is st
 cuts into the core); (4) merged_gds_drc.py run with the real core geometry.  -> OUT/record.json, verdict one of
   PASS         every hard core filled with its real layout, no new marker
   FAIL         new markers at a hard core (real violation of the assembled layout)
+  LANDING-FAIL --landing-check found a parent shape on another net's macro pin or an open macro pin while the deck itself passed,
+               was not needed (NA) or could not run (UNVERIFIABLE); record.deck keeps the deck's own result (NOT-RUN for UNVERIFIABLE)
   UNVERIFIABLE a hard-core view has no matching core layout (fix: regenerate the core GDS from the core DB that built the view)
   NA           the only macros are generated memory / hard-IP abstracts, for which no layout exists
   ERROR        the check did not finish
@@ -357,6 +359,37 @@ def candidates(master, core_dirs):
     return out
 
 
+def fold_landing(rec):
+    """the landing-check result into the record (in place) -> the final verdict.
+    DECK-MARK 12-15 (S81-RECORD-BOUND): the deck's own result and the landing check's are recorded apart.  A measured short / open
+    outranks a missing layout or a clean deck, but the deck is never called FAIL for it: the record is LANDING-FAIL (a decisive non-PASS,
+    so it still holds), `deck` keeps the deck's own result (PASS / NA / NOT-RUN) and deck_why the deck's own reason.  A deck FAIL keeps
+    FAIL and states the landing result, clean or not, beside its markers: the stage-1 tally marks a spacing-only deck FAIL only with a
+    stated clean landing (routed_tier.column_deck_classes)."""
+    verdict = rec.get("verdict")
+    land = rec.get("landing") or {}
+    bad, opens = land.get("violations"), land.get("opens")
+    rec["deck"] = {"UNVERIFIABLE": "NOT-RUN"}.get(verdict, verdict)
+    # a clean landing is stated only when both counts were measured against real pin metal: no "opens" key (v1 report) or no real pin
+    # checked (no core pin metal given) is "not measured", never "0 opens" (the stage-1 tally reads the stated counts)
+    # re-review of PR 29: real_pins_checked must be present and plausible (at least 100 pins and a tenth of the pins in the view)
+    real, pins = land.get("real_pins_checked"), land.get("pins")
+    measured = ("violations" in land and "opens" in land and isinstance(real, int) and real >= 100
+                and (not isinstance(pins, int) or real * 10 >= pins))
+    said = ("landing check: %d parent shapes on a macro pin of another net; %d macro pins whose net never reaches the real pin metal" % (
+        bad or 0, opens or 0)) if measured or bad or opens else "landing check: open pins not measured (no real pin metal checked)"
+    if land:
+        rec["landing_verdict"] = "+".join(k for k, n in (("SHORT", bad), ("OPEN", opens)) if n) or ("PASS" if measured else "NOT-MEASURED")
+    if (bad or opens) and verdict in ("PASS", "NA", "UNVERIFIABLE"):
+        deck_said = {"PASS": "merged deck PASS", "NA": "merged deck not needed (NA)", "UNVERIFIABLE": "merged deck not run"}[verdict]
+        rec.update(deck_why=rec.get("why"))
+        verdict = "LANDING-FAIL"
+        rec.update(verdict=verdict, why="%s; %s%s" % (said, deck_said, ": %s" % rec["deck_why"] if rec.get("deck_why") else ""))
+    elif land and verdict == "FAIL":
+        rec.update(why="%s; %s" % (rec.get("why"), said))
+    return verdict
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--odb", required=True)
@@ -393,12 +426,7 @@ def main(argv=None):
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)
-        land = rec.get("landing") or {}
-        bad, opens = land.get("violations"), land.get("opens")
-        if (bad or opens) and verdict in ("PASS", "NA", "UNVERIFIABLE"):      # a measured short / open outranks a missing layout
-            verdict = "FAIL"
-            rec.update(verdict=verdict, why="%d parent shapes on a macro pin of another net; %d macro pins whose net never reaches "
-                       "the real pin metal" % (bad or 0, opens or 0))
+        verdict = fold_landing(rec)
         (out / "record.json").write_text(json.dumps(rec, indent=1))
         print("MDRC_RECORD", verdict, json.dumps({k: rec.get(k) for k in ("design", "why")}))
         return 0 if verdict in ("PASS", "NA") else 1

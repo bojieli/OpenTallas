@@ -525,11 +525,13 @@ def row_of(u, record, date):
 
 
 def dnc_line(u, record, date):
-    if record.get("verdict") != "FAIL":
+    if record.get("verdict") not in ("FAIL", "LANDING-FAIL"):
         return None
     where = u["where"] if u["where"] != "-" else "INDEX:%s/%s" % (u["die"], u["element"])
-    why = ("KNOWN-DEFECT[C-MERGED-DRC]: %s: full merged-layout DRC of its own DEF FAILS (%s; route DRC only saw the macro "
-           "abstracts); MERGED-DRC %s" % (u["element"], re.sub(r"\s+", " ", str(record.get("why")))[:300], date))
+    what = ("full merged-layout DRC of its own DEF FAILS" if record.get("verdict") == "FAIL" else       # DECK-MARK 12-15: deck not called FAIL
+            "landing check of its own DEF finds a short / open macro pin (merged deck %s)" % (record.get("deck") or "not run"))
+    why = ("KNOWN-DEFECT[C-MERGED-DRC]: %s: %s (%s; route DRC only saw the macro "
+           "abstracts); MERGED-DRC %s" % (u["element"], what, re.sub(r"\s+", " ", str(record.get("why")))[:300], date))
     return "\t".join([where.rstrip("/") + "/", "HOLD", why, date])
 
 
