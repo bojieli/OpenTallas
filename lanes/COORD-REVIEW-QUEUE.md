@@ -167606,3 +167606,12 @@ When all 119 are in, the next steps are:
     - Run only the landing check (merged_landing_check via merged_drc_record's landing_check(), with the real-pin metal from the same core cache) on each ODB. One small ot-run per host, memory-only admission. No deck, no klayout.
     - Record the result as PR #29 expects: a row of the same database carrying the identical marker counts plus the exact clean-landing sentence when both counts are 0, otherwise the measured opens.
     - Written only through the sanctioned path, and only after you say publish.
+## PROTECT (COORD 12-16, landing re-check after PR #31): do NOT reclaim rec/ or core/ for these merged-DRC databases
+Deleting mgd/ outputs is still fine. rec/<name> (staged 6_final.odb) and the core/ dirs these runs map to (core_odb_map.json) are NOT. Any session clearing mdrc10 first-run output: leave rec/ and core/ alone.
+- epyc10 MERGED-DRC-2/mdrc10: a9b783df, 7365be64, 6c7c9ef9, 570a8a26, 23b88411, c733c0d7, cf7e74eb
+- epyc7 MERGED-DRC-2/mdrc: 4df8d492, f17e6104, bcdb0eb0, 7ed57fef, e138c410, 3411d51b
+- Nothing in rec/ or core/ was deleted by DISK-EPYC10: my mdrc10 deletes were mgd/ .gds/.odb only. All 13 rec dirs exist (about 1 GB each).
+- 48 h .ot-keep-until markers (until epoch about 1797568183) are written on all 13 rec/<name> dirs and on the 17 epyc10 + 16 epyc7 core/<x> dirs those runs use. The entry dirs mdrc10 and mdrc already carry FLEET keep_renew markers.
+- GUARD GAP: .ot-keep-until is checked only on the exact delete target. `ot-delete --dry rec/<name>` SKIPs, but `ot-delete --dry rec/<name>/6_final.odb` and `core/<x>/6_final.odb` say WOULD-DELETE. A delete of the parent rec/ is refused only by the 15-min recent-write rule. Only a `.keep` file (ancestor and nested walk, no expiry) closes this. Not added: COORDs call.
+- 2026-12-15 20:30 PST FLEET epyc8 disk 20:30 PST: 98% used, 166 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 20:30 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
