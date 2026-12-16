@@ -298,3 +298,59 @@ def test_route_and_pack_features_follow_the_found_log_and_report(tmp_path):
     dec, used = RC.resolve(k, ni, R)
     f = R.cong_features(str(k), dec)
     assert f["drt0"] == 900000 and "pack" not in f and used["report"].endswith("v2/congestion.rpt")
+
+
+def write_cache(k, rows, design="dp_t29"):
+    """CONG-MACROS-UNKNOWN 12-16: what grt183_make.sh's `failfast_rules.py cong-macros` leaves before the GRT (the placed ODB's macros)"""
+    res = k / "run/results/asap7" / design / "base"
+    res.mkdir(parents=True, exist_ok=True)
+    (res / "3_place.odb").write_bytes(b"odb")
+    st = (res / "3_place.odb").stat()
+    (res / "ot_cong_macros.tsv").write_text("# odb 3_place.odb %d %d\n" % (st.st_mtime_ns, st.st_size) + rows)
+    return res / "ot_cong_macros.tsv"
+
+
+def test_cache_written_in_the_container_is_current_on_the_host(tmp_path):
+    # the container sees the kit as /work; the stamp is the ODB's name, mtime and size, so the host path reads the same cache
+    k = kit(tmp_path)
+    cache = write_cache(k, add_macros(k, tsv=False))
+    head = cache.read_text().splitlines()[0]
+    assert head.startswith("# odb 3_place.odb ") and "/work" not in head and str(k) not in head
+    assert RC.reclass(k, out_path="-")["now"]["cong_class"] == "OVER-MACRO"
+
+
+def test_measured_zero_cache_is_classified_like_the_in_kit_judge(tmp_path):
+    k = kit(tmp_path)
+    add_macros(k, tsv=False)
+    write_cache(k, "name\tmaster\tx0\ty0\tx1\ty1\n")      # macro LEFs, no block instance in the placed design
+    assert RC.reclass(k, out_path="-")["now"]["cong_class"] == "H-STARVED"
+
+
+def test_stop_log_in_a_subdir_of_the_run_dir_finds_the_cache(tmp_path):
+    k = kit(tmp_path, logdir="run/logs/asap7/dp_t29/base/attempt1")
+    cache = write_cache(k, add_macros(k, tsv=False))
+    out = RC.reclass(k, out_path="-")
+    assert out["now"]["cong_class"] == "OVER-MACRO" and out["inputs"]["macros"].startswith(str(cache)), out
+
+
+def test_current_macro_cache_is_used_and_named(tmp_path):
+    k = kit(tmp_path)
+    cache = write_cache(k, add_macros(k, tsv=False))
+    out = RC.reclass(k, out_path="-")
+    assert out["now"]["cong_class"] == "OVER-MACRO" and out["inputs"]["macros"].startswith(str(cache)), out
+
+
+def test_header_only_macros_tsv_uses_the_cache_and_names_it(tmp_path):
+    k = kit(tmp_path)
+    cache = write_cache(k, add_macros(k))
+    (k / "review/macros.tsv").write_text("name\tmaster\tx0\ty0\tx1\ty1\n")
+    out = RC.reclass(k, out_path="-")
+    assert out["now"]["cong_class"] == "OVER-MACRO" and out["inputs"]["macros"].startswith(str(cache)), out
+
+
+def test_stale_macro_cache_refuses(tmp_path):
+    k = kit(tmp_path)
+    cache = write_cache(k, add_macros(k, tsv=False))
+    (cache.parent / "3_place.odb").write_bytes(b"placed again")
+    with pytest.raises(RC.ReclassInputError, match="macros unknown"):
+        RC.reclass(k, out_path="-")
