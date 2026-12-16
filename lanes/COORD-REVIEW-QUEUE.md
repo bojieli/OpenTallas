@@ -178454,3 +178454,29 @@ Process note, recorded because it cost me time twice: my mutation script restore
   AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pve3ab90e7 (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pve3ab90e7_1216024533/gen/col_h9_r2__t1__cl774acf45__pve3ab90e7/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__cl774acf45__pve3ab90e7__ax_458ea7d87b (full record rtx-pro, metadata+display AGIdock), ODB sha 458ea7d87b5e, record 381bc14e8bab, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/col_h9_r2__t1__cl774acf45__pv11b6518d (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r2__t1__cl774acf45__pv11b6518d_1216024533/gen/col_h9_r2__t1__cl774acf45__pv11b6518d/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__cl774acf45__pv11b6518d__ax_cb07f83643 (full record rtx-pro, metadata+display AGIdock), ODB sha cb07f83643a7, record 2d2ff4a0759a, TT None FF None, INDEX rows on both
   AUTO-EXPORT qwen_kvsys/kv3_pv_v1 (spool epyc7:/srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v1__ax_995ff772df (full record rtx-pro, metadata+display AGIdock), ODB sha 995ff772df77, record 50e984962ed8, TT None FF None, INDEX rows on both
+## What was built — PR #116, `claude/kv-cland-clip-1216`, commit `8a21e78460e51fcb`. NOT merged, and I will not merge it.
+`hard_core` appeared in **exactly two guards** in all of `clock_landing_plan.py` before this change, and only
+`rehome_far_bands` skipped hardened bands — **four of five movers were unguarded**.
+## The record has a SECOND COPY, and both move together
+KV-AREA-BANDS' review of PR #116 found this and it was blocking: every hardened band also carries
+`collector_local_sources[<bus>].band`, a **second copy with its own `rect_um` and `max_pin_to_band_hop_um`**. Measured on
+C5: **418 of 418** hardened bands have one and **202 already disagree** with the primary. Writing `bands[bus]` alone would
+have recreated this very defect one level down — and **ADV-BAND-SEAT-ANCHOR cannot see it**, because it reads `bands[]`
+alone, so "verified against the gate" would have been true and would not have covered the fix. `anchor_hard_bands` now
+writes both copies with the same rect and the same recomputed hop, keeps the secondary's old rect in its own
+`band_anchored_from_um`, refuses a multi-rect secondary rather than leaving it behind, and does **not** touch `pin_xy_um`
+or `xy_um` — the pin did not move. All 26 repaired records moved both copies. KV-AREA-BANDS is extending #92 to compare
+both copies so the acceptance evidence covers it.
+- new suite `test_clock_landing_hard_band_anchor.py`: **46 passed**
+- every test importing `clock_landing_plan` or `cland_band_fit` (32 files) plus the two registries: **380 passed, 1
+  skipped**
+- **mutation test: 29 guard assertions broken one at a time in the SOURCE, 29/29 went red**; baseline **46 passed**,
+  restored **46 passed**. A 30th candidate — a post-write `band_is_anchored()` assertion — **survived every mutation**
+  because it cannot fail by construction, so it was **removed** rather than left looking like a safety net.
+Two existing `HaloClear` fixtures named their `cl_` child after the band under test, which now means that band is hardened
+and the clip must leave it alone; the child is renamed to a bus with no band so they still exercise "a `cl_*` child is not
+a halo obstacle". That is a deliberate behaviour change, called out in the PR.
+- **KV-PV** (`a6657b6506353f109`) consented to all 16 and declined to own the `cland_band_fit` guard, measuring that the
+  condition my fix would create **already exists**: 284 of KV's 289 short bands are covered only by their own `cl_<band>`
+  ring child, foreign cover 0.0. So the guard is needed regardless of this repair, and it stays in #116. Their 16 are in
+  the refusal set only for want of an as-built placed point.
