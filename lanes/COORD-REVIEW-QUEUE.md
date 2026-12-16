@@ -178075,3 +178075,43 @@ appear".** EXTRACTED, `~/coord/lanes/COUNT-CHANGES.tsv` last rows:
   - MECHANISM: a layout_replace-style mark naming the SUPERSEDED record, placed by COORD in the coord-owned table, NOT by this lane and NOT left to record-pick order. I bring the three record shas when both sides have landed.
   OBSERVATION, ONE LINE AND NO GUESS: unit runitem-kv3_pv_v2ne-67d58b51 references spec qwen_kvsys_kv3_pv_v2ne_1215234601 whose directory is EMPTY - no spec.json, no logs. A live unit pointing at an empty spec dir is worth recording; I am not inferring what it is doing.
   GENERAL POINT worth keeping: A DEFECT FIXED IN A LANE'S PLAN IS NOT A DEFECT FIXED. P9 closed kv3_pv_v4n i_vport_E_N_vo_d1 in sha 9bb59217cfba3137, a lane plan; the counted plan of record 8357b39a4765 still carries it, which is why KV-CLAND-CLIP was told to repair that record rather than drop it on our account. Same shape as a merge that has not promoted.
+Against the hub, for `0d319c939e46` (2026-12-10 01:07 UTC - the commit that added
+`clock.die_bays_macro_halo_um` to `schema.py`, found with `git log -S`):
+    fix 0d319c939e46: GONE=4206, LIVE=132, NOT-LIVE=920, UNKNOWN=200
+      (examined 5458 private spec(s) of 5458 found [intel2:5458]; 0 unreadable)
+**The cross-check that matters.** All 592 specs pinning `ac15acf1d7e8` read NOT-LIVE, all 188 pinning
+`7c67033baee2` read NOT-LIVE, and exactly **54** of the 592 are `qwen_kvsys`. That reproduces, to the unit, the
+census above - which was taken by a completely unrelated method (loading each snapshot's own
+`tools/die_plan/schema.py` and calling `validate_structure` on a plan that sets the key). Two independent methods
+agreeing is the point; either alone is an inference, which is the mistake that produced the retracted remedy.
+Behaviour, with the day's lessons built in:
+- a spec with no `tools_rt` runs the tree's own tools, so no rt snapshot answers for it: **UNKNOWN, never LIVE**;
+- a spec naming a pruned snapshot is **GONE**, and the row says that materializing it or repointing the pin -
+  not a promotion - is what reaches it;
+- `--running-only` is **refused** for `--specs` rather than ignored: a spec has no client process, and silently
+  dropping the flag would answer a different question than the one asked;
+- every row carries the spec's size in bytes and its `die/item`; an empty or unmatched spec set exits 2.
+Tests: 22 total (was 15). With `fix_live.py` reverted to the previous commit `a86a834f61` and the test file
+untouched: **8 failed, 14 passed**; restored: **22 passed**.
+### Verification of the pushed branch
+`git archive origin/<branch> -- <path> | tar -xO` could not complete on this workstation: the local clone is
+`--filter=blob:none` (a full clone is barred here - root hit 0 bytes twice today) and the tree walk times out
+against the promisor remote, while the build hosts have no outward GitHub access. Reporting that rather than
+quietly substituting a weaker check. The pushed content was verified three other ways, all agreeing:
+    git show origin/claude/fix-live-rt-pin-query-1216:tools/fleet/fix_live.py      | wc -c  -> 19514
+    git show origin/claude/fix-live-rt-pin-query-1216:tools/fleet/test_fix_live.py | wc -c  -> 16023
+    gh api .../contents/<path>?ref=<branch>  -> same sizes; ?ref=main -> 404 for both paths
+    both files taken FROM THE PUSHED REF into a clean directory and run  -> 22 passed
+### Two lessons this lane is handing on
+1. **A directory mtime is never a cut date on a tree that gets rsynced.** The "12-09" that COORD and I both
+   repeated for `ac15acf1d7e8` was the rt directory's mtime on one host - when the snapshot LANDED, not when it
+   was cut (2026-12-03T09:55:33-08:00, from its manifest's own `made` field and confirmed from its newest
+   internal source file). 13 days stale, not 7. The same reasoning error clears load-bearing directories read as
+   "idle 7 days".
+2. **Do not replace a disproved inference with a second inference.** I inferred the stale pin's carrier from
+   `scheduler_rt()`'s definition, recommended a remedy, and a before/after disproved it. The correction names
+   what measurement showed and stops there: I did NOT establish which file inside the view tree records the pin,
+   and I say so rather than guessing again.
+## `--specs` (PR #107 commit 2c3864815a, COORD-requested after the retraction)
+A run record cannot answer for a spec, so `fix_live.py` now reads the spec too.
+    tools/fleet/fix_live.py --fix <commit> --specs [--hosts h1,h2] [--run SUBSTR] [--json]
