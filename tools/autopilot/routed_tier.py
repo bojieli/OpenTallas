@@ -590,25 +590,44 @@ def deck_row_class(verdict, note, withdrawn=False):
         return "MARK", text
     if not deck_markers(note):
         return "HOLD", "deck FAIL, marker classes not read in the merged_drc_record form"
+    if not any(rx.search(note) for rx in _DECK_LANDING_COUNTS) and "landing check:" not in note and deck_mark_text(
+            note + "; " + DECK_CLEAN_LANDING):
+        # spacing-only in the tool's form but written before the landing result was stated: it holds unless another row of the same
+        # database states the SAME deck run (identical marker classes and counts) with a clean landing (column_deck_classes)
+        return "INCOMPLETE", "deck FAIL, no clean landing stated for this deck run (an open pin is not ruled out)"
     if not deck_landing_clean(note):
         return "HOLD", "deck FAIL, no clean landing stated in this row (an open pin is not ruled out)"
     return "HOLD", "deck FAIL, not spacing / width / enclosure only, or the note names more than the run"
 
 
+def _deck_run(note):
+    """the identity of one deck result in a note: its marker total and sorted (class, count) pairs"""
+    got = deck_markers(note)
+    return repr((got[0], sorted(got[1].items()))) if got else ""
+
+
 def column_deck_classes(lanes):
     """lanes/COLUMN-DECK.tsv (MDRC-CORES / merged_drc_record rows) -> (held {db sha256: why}, marked {db sha256: why}).  Any holding row
-    of a database holds it; a database is marked only when it has a MARK row and no holding row."""
+    of a database holds it; a database is marked only when it has a MARK row and no holding row.  An INCOMPLETE row (the same spacing-only
+    deck result written before its landing was stated) holds unless a MARK row of the database carries the identical marker counts."""
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
-    held, marked = {}, {}
+    held, marked, runs, incomplete = {}, {}, defaultdict(set), []
     for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
         if not HEX64.match(f[0]):
             continue
-        cls, why = deck_row_class(f[1], f[2] if len(f) > 2 else "", f[0] in withdrawn)
+        note = f[2] if len(f) > 2 else ""
+        cls, why = deck_row_class(f[1], note, f[0] in withdrawn)
         if cls == "HOLD":
             held.setdefault(f[0], why)
         elif cls == "MARK":
             marked.setdefault(f[0], why)
+            runs[f[0]].add(_deck_run(note))
+        elif cls == "INCOMPLETE":
+            incomplete.append((f[0], _deck_run(note), why))
+    for sha, run, why in incomplete:
+        if run not in runs[sha]:
+            held.setdefault(sha, why)
     return held, {k: v for k, v in marked.items() if k not in held}
 
 

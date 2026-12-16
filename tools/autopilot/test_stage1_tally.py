@@ -735,7 +735,12 @@ def test_spacing_only_deck_fail_needs_a_stated_clean_landing(tmp_path):
     databases had 1-3 opens in landing.json).  Without a clean landing stated in the same row the database stays held."""
     a, b, c_ = "a" * 64, "b" * 64, "c" * 64
     held, marked = _deck(tmp_path, [(a, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING), (c_, "FAIL", SPACING_NO_LANDING + "; " + LANDING_OPEN)])
-    assert held[a].startswith("deck FAIL, no clean landing stated in this row") and set(marked) == {b} and c_ in held
+    assert held[a].startswith("deck FAIL, no clean landing stated for this deck run") and set(marked) == {b} and c_ in held
+    # the old row of the same deck run (identical markers) is completed by a later row stating its clean landing; a different run is not
+    d, e = "d" * 64, "e" * 64
+    other_run = SPACING.replace("'V4.S.1-2-3': 15", "'V4.S.1-2-3': 14").replace("19 new markers", "18 new markers")
+    held, marked = _deck(tmp_path, [(d, "FAIL", SPACING_NO_LANDING), (d, "FAIL", SPACING), (e, "FAIL", SPACING_NO_LANDING), (e, "FAIL", other_run)])
+    assert set(marked) == {d} and e in held
 
 
 def test_spacing_only_deck_fail_keeps_stage1_with_a_mark_and_holds_signoff(tmp_path, monkeypatch):
