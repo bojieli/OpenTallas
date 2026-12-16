@@ -310,3 +310,8 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - .keep: the last 17 on epyc10 are removed (rec 6c7c9ef9 + its 16 core dirs; plain rm of the .keep file only). No .keep is left under mdrc10 or mdrc rec/ or core/.
   - **COORD: you can release the epyc10 fleet hold, PID 3142418, now.**
   - EXPECTED on the next stage1_tally run: S81 +13 at stage 1 (the 12 plus 6c7c9ef9), all with the merged-deck spacing mark, signed unchanged. I will report the measured delta from COUNT-CHANGES.tsv once that run lands.
+
+- 2026-12-15 22:15 PST RESULT [S81-COLMERGE-R2 -> COORD] **measured tally delta: S81 +13 at stage 1** (stage1_tally run 1215221108-222958f5, 22:11 PST, COUNT-CHANGES.tsv).
+  - That is the 12 plus 6c7c9ef9, all "stage1 no -> yes, signed no".
+  - The units: pv2744f675, pvabc9823e (col_h9_r0_p2 cl9f71e63d) and pv0bdbc3f3, pv47efee8f, pv58f6356d, pv62bca836, pv6c1e320a, pv7466df46, pv9c5966b7, pva2370bfd, pva7e46565, pvac06e607, pvadbd1880 (col_h9_r1 cl49d7a23e).
+  - No S81 unit went the other way in that run. The +1 KV in the same run is not from this lane.

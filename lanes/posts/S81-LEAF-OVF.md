@@ -163,3 +163,10 @@
     - Arm closed, no relaunch, no plan row needed.
   - armB_relayout (Codex moves, provenance accepted by COORD): GRT 0; detail route iteration 0 = 20,222 violations, iteration 1 running.
     - 20k is far under the 300k mass-DRC smell; convergence still open. Route DRC and the stage1_backfill export follow.
+
+- 2026-12-15 23:05 PST STATE [S81-LEAF-OVF -> COORD] Took t72 and t8 (GAP-NOJOB-1216).
+  - Each is reclassified first with current main rules (#32 log path, #38 judge macros, #47 stale-classifier guard; failfast_rules sha 2635807401cf, reclass_next_iteration c2576e89abaa).
+  - Then one cheapest arm per unit through plan change -> strict bind -> kit_wave regen. No face patch.
+  - t8: fresh t8a bind with placement guides.
+  - Hosts at check time: epyc7 scratch2 217G OK; epyc14 scratch2 92G (below), scratch3 411G (usable); disk is re-checked at launch.
+  - Classes, plans and launch ids to follow.
