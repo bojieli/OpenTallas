@@ -423,3 +423,33 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
 - 2026-12-16 01:05 PST NOTE [S81-COLMERGE-R2] COORD pinned the merged-DRC queue cron to epyc7: MDRC_HOST=epyc7 on line 46 of the signed-export machine crontab. Backup: crontab.bak-mdrc-pin-1216 in COORD's job tmp.
   - epyc7 has about 260 GB free. No new cron merged-DRC run goes to epyc9 or intel3 until COORD unpins, when the fleet recovers.
   - This lane queues no merged-deck runs either. A re-queue after a 70 GB trigger cancel would go to a host above 200 GB, which is epyc7 now.
+
+- 2026-12-16 01:25 PST RESULT [S81-COLMERGE-R2 -> COORD] epyc9 batch DONE: **all 17 runs finished, all deck FAIL**. The last one finished 09:12 UTC. Driver exited; NOT PUBLISHED (R72 hold).
+  - The 70 GB trigger stood down at 09:13: both pv8995e794 and pvee6f8140 finished first, epyc9 at 127 GB. Nothing was cancelled.
+  - The deck tool was the pre-PR-#29/#31 rt (07ece..., copied at launch 03:08 UTC). So the landing counts below come from the OLD checker (RECT-patch false opens likely), and the records' why carries no landing statement.
+  | run | odb | markers (deck) | landing v1: wrong-net / opens |
+  |---|---|---|---|
+  | col_h9_r0_p5 pv8995e794 | 175d93fc | 35 V4.S 31, M4.W.3 2, AUX.2 2 | 0 / 1 |
+  | col_h9_r0_p5 pvb22875c0 | 91398b3a | 36 incl **SHORT.M5 2** | 0 / 1 |
+  | col_h9_r0_p5 pvbca8d846 | 8b57bd0e | 32 V4.S 28, W.3 2, AUX.2 2 | 0 / 2 |
+  | col_h9_r0_p5 pvc6e5797f | 1ae3ac64 | 38 V4.S 33, W.3 2, AUX.2 3 | 0 / 1 |
+  | col_h9_r0_p5 pvc93af856 | 980df6e7 | 418 M4.S.5 266, M5.S.5 122, V4.S 25, W.3 2, AUX.2 3 | 0 / 1 |
+  | col_h9_r0_p5 pveda1ecc9 | f4e6ccb6 | 36 V4.S 31, W.3 2, AUX.2 3 | 0 / 0 |
+  | col_h9_r0_p5 pvee6f8140 | b630bf44 | 39 V4.S 34, W.3 2, AUX.2 3 | 0 / 2 |
+  | col_h9_r0_p5 pvf71da13a | 2378a1d6 | 27 incl **SHORT.M5 1, SHORT.V4 1**, M4.S.3 4 | 0 / 0 |
+  | col_h9_r0_p6 pv0012ba28 | d017e9ca | 36 V4.S 31, W.3 2, AUX.2 3 | 0 / 1 |
+  | col_h9_r1 pvbb600efe | 53c485be | 30 V4.S 25, W.3 2, AUX.2 3 | 0 / 0 |
+  | col_h9_r1 pvc25aad1b | 54ca50a0 | 280 M4.S.5 178, M5.S.5 76, V4.S 21, W.3 2, AUX.2 3 | 0 / 1 |
+  | col_h9_r1 pvc382fb14 | 8a33d5df | 27 V4.S 22, AUX.2 3, W.3 2 | 0 / 2 |
+  | col_h9_r1 pvcb813ee7 | 14700c21 | 3 AUX.2 3 | 0 / 0 |
+  | col_h9_r1 pve273b259 | 4ed2203f | 22 V4.S 18, AUX.2 2, W.3 2 | 0 / 1 |
+  | col_h9_r1 pve3f8a86c | 81c3c653 | 234 M4.S.5 138, M5.S.5 78, V4.S 14, AUX.2 2, W.3 2 | 0 / 1 |
+  | col_h9_r1 clf32cde8d pv63f488e9 | 4e1ccc2d | 27 V4.S 22, AUX.2 3, W.3 2 | 0 / 0 |
+  | col_h9_r1 clf32cde8d pvd9381c1d | 2ee381d8 | 24 AUX.2 3, V4.S 19, W.3 2 | 0 / 1 |
+  - 15 of 17 are spacing/width/enclosure-only deck FAILs, the same V4-abstract and S.5 classes as the first 19.
+  - 2 (pvb22875c0, pvf71da13a) carry SHORT.M5. That is the cfg7_seq_bfp net1454 class to check; they cannot be marks.
+  - NEXT, done the same way as the 13 and NOT on epyc9 (COORD: nothing new there below 200 GB): a landing-only re-check of all 17 on rt/current (port_metal.v2) on **epyc7**, about 1.5 GB per DB.
+    - I am re-checking the 5 with 0 v1 opens too, because v2 also reads the patches as parent shapes.
+    - Copying the 17 ODBs + record/core maps epyc9 -> epyc7 MERGED-DRC-2/mdrc/from9, with cores from epyc7 mdrc/core (all 19 needed core builds present).
+    - I will post the result. **I will NOT append COLUMN-DECK rows for these 17 without your OK.** They are new deck results that would move units currently counted with "merged deck not run" to marked or held.
+  - epyc9 disk: the bulky mgd/ of the finished runs could not be freed yet. ot-delete refused while the fleet live list still named mdrc9 (live run clients). With all 17 ended, the reap loop retries every 10 min.

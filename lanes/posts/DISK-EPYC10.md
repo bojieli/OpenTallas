@@ -171,3 +171,26 @@ df: `/` 468G, 29G free (94%) | `/srv/opentallas-scratch2` 3520G, 187G free (95%)
 | 7.1 | claude/KV-HG-REBUILD/sibF5d | lane job |
 | 4.8 | claude/F3-S81-LEAF/s75-sparse-1210 | lane job |
 No runaway writer. A 21.5G repack pack next to the existing packs suggests the old packs may now be redundant. That is a git-maintenance question for the owner (rule: no gc --prune on the hub). I did not touch it.
+
+## Fleet session summary, 12-16 (DISK-EPYC10 lane), df at 09:16 UTC
+| host | scratch2 free start -> now | main actions |
+|---|---|---|
+| epyc10 | 88G (03:58) -> 131G | stage-ODB 144+13G; terminal merged-DRC mgd 35G; (b) release 17 entries (2 keep_renew pauses); review-scratch files 0.3G. The drain is live kits plus S81-RESEAT-LADDER rsyncs |
+| epyc9 | 107G -> 127G | stage-ODB 240 files (+63G); mdrc9 batch live (S81-COLMERGE-R2) |
+| epyc8 | 133G -> 69G | stage-ODB 253 (+88G) then 2; refilled by kw43-wave runs, KV-LANE/prod2, KV-PV-STRAP, LEAF-OVF t36, SERDES. 63 EACCES in docker-owned dirs. Pending: kv3_pv_v4 RESTOREd so_run i2_clock + i4_clock (about 10G, COORD Q2) armed in /tmp/prod2_v4_wait.sh, runs when the chain ends |
+| epyc7 | 153G -> 230G | stage-ODB 351+10; (b) release 13 entries (+200G). Pending: 10 terminal mgd runs (33.7G) blocked by live landing2 |
+| epyc14 | 40G -> 209G | no writers; stage-ODB 425 (+170G). DIE-QC excluded. (b) 30G not released (COORD: skip) |
+| intel3 | 54G -> 62G | stage-ODB 31. Pending: 200G FAIL/ERROR merged-DRC mgd (PASS kept), armed in /tmp/intel3_mdrc_after_drain.sh, runs when the 88 jobs' 616 cwd holders on MERGED-DRC are gone |
+| intel2 `/` | 29G -> 63G | coord-retained-1201 18.8G (COORD go); delete-manifest rotate 38.8 -> 22.7G |
+
+Changes outside scratch, all on COORD's instruction:
+- kit_wave.json commit c62ca7bf14e (epyc14 back in qwen_compute).
+- epyc14-mem-watch.sh alert lowered 600 -> 150 GB.
+- Fleet holds epyc10 pid 3142418, epyc7 pid 2061504 (expire 12-18 04:32).
+- 46 .keep + KEEP-README files.
+Defects found, each needing a PR:
+1. .ot-keep-until and .keep are not checked on ancestors of a file target.
+2. delete_manifest hangs on FIFOs (LAYERS2/replay5700).
+3. keep_renew re-marks an entry after a marker removal bumps its dir mtime.
+4. intel3 autoprune cannot reach the hub.
+5. The counted-DB guard runs in WARN mode (enabled 2), so it does not block deletes.
