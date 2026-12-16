@@ -138,3 +138,18 @@ Full per-marker table: `KEEP-MARKER-AUDIT.tsv` next to this post (host, class, l
 | epyc7 | entry | KV-HG/sib_cur_d35 | 99.3 | 5.3 | keep_renew | kv3_hg_v1p2 [counted-exported] | 14 | 12-17 04:50 | live: a running process or container uses it |
 | epyc7 | entry | KV-PVPC/rb | 97.1 | 16.2 | keep_renew | kv3_pc_v1__cl4ea58a5c__r828e1c2a5,kv3_pc [counted-exported,not-counted-sha] | 55 | 12-17 12:20 | written 16.2h ago |
 | epyc7 | entry | S10-SVC/svchi-role-1202 | 96.7 | 16.2 | keep_renew |  | 1179 | 12-17 12:20 | written 16.2h ago |
+
+## epyc14 (exact-sole), added 12-16 about 09:30 UTC
+203 unexpired markers (17 lane, 184 entry, 2 deep). Full table: `KEEP-MARKER-AUDIT-epyc14.tsv`.
+| class | markers | GB (nested once) |
+|---|---|---|
+| (a) keep | 147 | 7322.6 |
+| (b) let expire | 7 | 30.2 (QC-HEAD-LANE 2/11G, CODEX-VISUAL-1212 2/9G, KV-PV-DESTACK 1/8G, AUTO-CLOSE 1/1G, KV-PVPC 1/0G) |
+| (c) owner unknown | 49 | 77.6 |
+Renewer: (b) 7/7 and (c) 49/49 keep_renew; (a) 139 keep_renew / 8 lane.
+
+## (b) release results (COORD 12-16, two keep_renew pauses)
+- epyc7: 13 entries released (the fleet auto marker removed, then ot-delete with all guards on): 121G -> 322G. 14 SKIPPED as COUNTED DB (full sha of every 6_final.odb; AGIdock copy not verifiable): the 3 PC-REBUILD rb1 kits, QC-SWEEP-FIX cland x7, QC-KEEPOUT x2, HEAD-FIX/hd_host_e, SWEEP-FIX/elemA_cv, SIGN-HQ-DRC/hdctl_arma. 2 lane-level markers were not handled. epyc8-moved-1210/KV-AREA (103.6G, holds hgiland/c5land/varQ) was excluded on COORD's instruction.
+- epyc10: 16 entries released (12 in pause 1, 4 in pause 2): 131G -> 169G, then 111G -> 129G. SKIPPED: SIGN-QC-HEAD/cbf-q01-f3f45-selected-1210/kit (COUNTED cbf_q01_s2) and SIGN-HQ-DRC/hdctl_arma (COUNTED hd_ctl), which the audit's name match had missed; LAYERS2/replay5700 (held until the delete_manifest FIFO fix: 12 named pipes inside hang the manifest step).
+- Lesson: removing a marker bumps the entry dir mtime, and keep_renew then re-marks it as a "new lane-root entry < 24 h" within 10 min, before the guard's 15-min recent-write window opens. A release needs keep_renew paused for about 35 min.
+- The audit's "counted" column is a lower bound (name-matched only). The release step hashes every 6_final.odb.
