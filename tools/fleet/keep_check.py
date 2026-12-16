@@ -2,8 +2,9 @@
 """keep_check.py (FLEET R40, COORD): which kept dirs would ot-sweep STILL delete, and which .ot-keep-until markers sit at the wrong level.
 
 ot-sweep scans each scratch root <root>/claude/<lane>/<entry> and deletes every <entry> (>= 2 GB, no live process, no write for 15 min) that the delete guard
-does not refuse.  The guard reads ONE marker: <entry>/.ot-keep-until (the entry directly below the lane dir), or <lane>/.ot-keep-until for a whole lane (7 days).
-A marker on a file, or deeper (<lane>/<entry>/<sub>/.ot-keep-until), protects NOTHING.
+does not refuse.  The sweep reads <lane>/.ot-keep-until for a whole lane (7 days); the guard reads <entry>/.ot-keep-until and, since DISK-EPYC10 12-16, also a
+marker deeper in the entry (<lane>/<entry>/<sub>/.ot-keep-until holds <sub>, everything below it and the entry above it, 48 h cap).  keep_renew.py renews only
+the <lane>/ and <lane>/<entry>/ levels, so a deeper marker is still reported here as WRONG-LEVEL: it lapses unrenewed.
 
   keep_check.py [--root /srv/opentallas-scratch2/claude] [--lane L ...] [--paths P ...]
 prints: WRONG-LEVEL markers with the entry they fail to protect (and whether that entry is protected anyway), and, for --paths / --lane, refused / NOT-REFUSED per entry."""
@@ -35,7 +36,11 @@ def main(argv=None):
                     continue                      # <lane>/ or <lane>/<entry>/ : read by the sweep
                 parts = dp[len(root):].strip(os.sep).split(os.sep)
                 entry = os.path.join(root, parts[0], parts[1]) if len(parts) > 1 else dp
-                print("WRONG-LEVEL %s -> protects nothing; the entry %s is: %s" % (os.path.join(dp, ".ot-keep-until"), entry, verdict(entry)))
+                if depth == 0:
+                    print("WRONG-LEVEL %s -> protects nothing (above every lane dir)" % os.path.join(dp, ".ot-keep-until"))
+                    rc = 1
+                    continue
+                print("WRONG-LEVEL %s -> not renewed by keep_renew; the entry %s is: %s" % (os.path.join(dp, ".ot-keep-until"), entry, verdict(entry)))
                 rc = 1
     for lane in a.lane:
         lp = os.path.join(root, lane)
