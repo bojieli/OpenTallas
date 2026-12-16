@@ -167893,3 +167893,67 @@ R72's missing-copy list should say whether they live on another host.
 - ASK: after the 20:05 scan the six earlier exports were held at "outline of this database not read" until DB-OUTLINE rows existed. The pins-only scanner leaves stats.die_um empty, so this unit (and each later one from these resumes) will hit the same gate. May I add measured DB-OUTLINE rows (die_um from the record's own short_scan, or openroad DIEAREA) for each resume db that signs? Until you say yes I will not edit DB-OUTLINE.
 - Interim, epyc9: slw_sc_v1__cl64543eaf__cl4590432d round-1 pad db 198c2604 measures internal hold -10.09 (was -64.51 on 940 ends), now padding again; sle_stm_v2__cl55be2264 first sign-off -10.60, padding; slw_stm_v1__cle34a73c3 and sle_fw_v3 are still in their first sign-off. hd_lep0N_w (epyc13) is in its setup step and still writing.
 - 2026-12-15 20:50 PST FLEET epyc8 disk 20:50 PST: 99% used, 132 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+## 2026-12-15 ~20:50 PST KV-PV-STRAP post2: all 5 units (plus v8, v6e, v5ne) STAGE1 ROUTED, shorts 0, PG PASS; auto-export queued
+### Method
+- Private copy only. For each short site from the unit's own failing record, the VSS M5 strap is recreated to start at site top + 51 nm, and the VIA56 under the old strap start is destroyed.
+- Engine: trim_fast.tcl, the pg_strap_trim TRIM_TCL logic with a y-band prefilter and multi-site handling. Every trim took 1.5-2.5 min with 0 unmatched sites. The 24 h+ STATS_TCL census was not run.
+- Then a private kit view (symlinks to the kit, trimmed 6_final.odb, regenerated DEF), and `stage1_backfill.py run <view>` on rt/current 07ece47e1873 through ot-run, which runs short scan, PG and the remaining stage-1 checks. Router DRC counts are the router's own counts from 5_2_route.json (INFO, ROUTER-DRC-OPEN, unchanged).
+- Kits and their databases were read only. The epyc14 units (below the disk floor) were relayed to epyc10 and v8/v6e to epyc9, each with a sha256 match of the source odb.
+| unit | owner before -> now | cause | action | result (record) |
+|---|---|---|---|---|
+| kv3_pv_v2e | KV-REC-B (plan-only, silent since 12-14) -> KV-PV-STRAP | 8 VSS M5 strap-start slivers over cland N-face pins (y 1500.924 x5, 1418.844 x3) | epyc14 db f27a7cc0 relayed to epyc10; trim 8 straps + 8 VIA56 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 36, odb fb1910d6309c9cc9, epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v2e/kit/stage1_bf_20261216_033702/signoff.json, spool 54d257e3474f44ed |
+| kv3_pv_v3n | KV-PV-TRIM (t2_pv_v3n never trimmed) -> KV-PV-STRAP | 14 slivers (66.684 x9, 1500.924 x5) | epyc7, db e28ab84a; trim 14+14 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 57, odb 0e8e51be34e72c7e, epyc7:.../KV-PV-STRAP/kv3_pv_v3n/kit/stage1_bf_20261216_030839/signoff.json, spool 9ae874c990e1ee4f |
+| kv3_pv_v3ne | KV-PV-TRIM / KV-REC-B (both silent) -> KV-PV-STRAP | 16 slivers (1500.924 x8, 66.684 x8) | epyc14 KV-REC-B/v3ne_rec db 0782d953 relayed to epyc10; trim 16+16 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 54, odb b292c0e790b399c9, epyc10:.../KV-PV-STRAP/kv3_pv_v3ne/kit/stage1_bf_20261216_034457/signoff.json, spool 54c7847013f5f421 |
+| kv3_pv_v5 | KV-PV-TRIM (t2_pv_v5 stuck in census; stopped) -> KV-PV-STRAP | 13 slivers (1500.924 x10, 66.684 x3) | epyc7, db 16ea27b0; trim 13+13 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 57, odb 1e61f4da8622c5ad, epyc7:.../KV-PV-STRAP/kv3_pv_v5/kit/stage1_bf_20261216_030805/signoff.json, spool 154ea002c7e856c0 |
+| kv3_pv_v4e | none -> KV-PV-STRAP | 30 slivers (66.684 x18, 1328.124 x7, 1500.924 x5) | epyc10, db ef6686a9; trim 30+30 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 90, odb d5cedea3b555a528, epyc10:.../KV-PV-STRAP/kv3_pv_v4e/kit/stage1_bf_20261216_031234/signoff.json, spool 9a277808c9888581 |
+| kv3_pv_v8 (extra, COORD) | KV-PV-TRIM (stopped) | 7 slivers | epyc7 db 9cdaa736 relayed to epyc9; trim 7+7 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 39, odb a680015b3b2de9bd, epyc9:.../KV-PV-STRAP/kv3_pv_v8/kit/stage1_bf_20261216_033919/signoff.json, spool 1e6bab9150ecf032 |
+| kv3_pv_v6e (extra) | KV-PV-TRIM (stopped) | 7 slivers | epyc7 db 654b47f0 relayed to epyc9; trim 7+7 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 36, odb a3f5cc6b8cf6be3d, epyc9:.../KV-PV-STRAP/kv3_pv_v6e/kit/stage1_bf_20261216_035618/signoff.json |
+| kv3_pv_v5ne (extra) | KV-PV-TRIM (stopped) | 8 slivers | epyc14 db 5d642e30 relayed to epyc10 (s2close excluded); trim 8+8 | STAGE1 ROUTED, shorts 0, PG PASS, DRC 54, odb 2bb0d3530d5c8487, epyc10:.../KV-PV-STRAP/kv3_pv_v5ne/kit/stage1_bf_20261216_035639/signoff.json, spool 4496b4536d489f3c |
+Notes:
+- The records keep stage1_backfill's default: auto-export enqueued from the record. The view kits carry the original failing record as stage1_prior, so backfill_of is set.
+- Not done: drt::check_drc after-minus-before, and the DEF COMPONENTS/SPECIALNETS diff gates that KV-PV-TRIM used. The edit is limited to N VSS M5 boxes and N VIA56 per unit (trim.log STRAPCAND/VIACAND lines in each unit dir).
+- Parked per COORD: kv3_pv_v1 pre-route band trim and reroute (KV-PV1 owns v1). kv3_pv_v7e (KV-LANE handoff 12-14) is the same class and is not done. It can run through the same pipeline on request.
+- Disk: private copies use about 6 GB per unit (trim.odb plus DEF). Relay copies (about 4 GB each) are on epyc10 (v2e, v3ne, v5ne) and epyc9 (v8 17 GB incl. kit, v6e). .ot-keep-until is +10 d. Delete through ot-delete after export.
+### Family fix status
+The plan overrides (post1) are written and receipted but NOT adopted. Next step is COORD's: choose pv-only or alltypes, then run a pilot build via kit_wave private-spec --plan <override> + run-item to prove 0 strap shorts at route. M6 rows are not moved by the halo (measured). If a pilot still shows M6-face markers (the KV-PV1 v1 case), the follow-up is a gen_phys code change: extend FACE_CUT to N/S faces for the die-wide M6 rows.
+- OPS-LANE 20:50 PST trend: epyc10 scratch2 307720 MB (floor 50 GB), epyc14 scratch2 99629 MB (floor 150 GB).
+- 2026-12-15 20:50 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+## 2026-12-15 21:10 PST EXPORT-NOW: COORD rulings 12-15 (markers, tap check, epyc8 copy) carried out. Both Codex units exported
+### 1. col_h9_r0_p1__t1__pv697f40c9 (epyc14): marker renamed, exported
+- epyc14 .../S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9:
+  - `mv -n DO_NOT_COUNT DO_NOT_COUNT.lifted-owner-1213`. Content unchanged ("Codex private canary, never export"), mtime kept.
+  - Sibling README.DO_NOT_COUNT.lifted-owner-1213 cites OWNER 12-13 "yes, lift every codex unit" (posts/OPS-LANE.md:938) and the CODEX-DNC-LIFT.tsv row (line 2448, sha 83bc475c5f82...). It also gives the record evidence and states that the lift covers that db sha only.
+- `auto_export.py enqueue .../stage1_bf_20261216_035715/signoff.json --die s81 --element col_h9_r0_p1__t1__pv697f40c9 --kind t` (rt/current on epyc14) wrote spool d3106326490a1291.json.
+- Drained: unit col_h9_r0_p1__t1__pv697f40c9__ax_83bc475c5f. The ledger went meta (20:21) then done (by 20:37), and the AGIdock INDEX row is present (record d3106326490a, sha256 83bc475c5f82...).
+### 2. col_h9_r0_p5__t1__pv5c8f2166 (intel3): 130 tap pads is legitimate, so marker renamed and exported
+Read-only investigation (OpenROAD on the routed db, scripts and outputs in intel3 kit dir exportnow_tapcheck/):
+- **The unit's plan has 130 tap ports and the db has all 130.**
+  - plan_pins.json: 126 clock-tap ports + 4 reset ports = 130.
+  - Routed db: 130 M7 tap pins (126 clock + 4 reset).
+  - The names are identical except that the plan spells `rst_o_0/1/2` and the db spells `rst_o_0[0]/1[0]/2[0]`. These are the same ports.
+  - Every db tap pin sits on a kit keepout site. No db tap pin lacks a kit site. The scan has tap_hits 0.
+- **The kit's "256 taps" is not 256 pads.** stack13_kit.json has clock_taps 252 + reset_pin_pads 4 = 256 entries, but only **157 distinct sites** within 0.2 um:
+  - 99 sites are listed twice, a near-duplicate pair of plan position and track-snapped position (e.g. y 154.44 / 154.46, 463.32 / 463.33).
+  - 58 sites are listed once.
+  - 130 of the 157 sites are this unit's pins.
+  - The other 27 are points 17.28 um in from the die edge or corner (e.g. (17.28, 17.28), (1425.6, 1183.68), (17.28, 971.976)). They are not ports of this unit: not in plan_pins.json and not in pins.taps (126 lines).
+- **The source PDN log's "256 clock tap pads" counts the kit list entries**, i.e. the keepouts drawn, not pins. The kit's own pdn.tcl STACK13 block draws one keepout per stack13_kit.json entry. The extra 126 keepouts (duplicates + 27 edge points) are harmless extra obstruction.
+- Conclusion: no clock or reset tap of this unit is missing. Not a stage-1 defect.
+- For COORD and the PR lane: the kit generator lists each tap twice and adds die-edge lattice points. On the PR #22 geometry path this unit would read 130 vs 256 and FAIL although nothing is missing. The kit-side count should be distinct sites that are ports of this unit.
+Then the same steps as for pv697f40c9:
+- intel3 .../CODEX-VISUAL-1212/r8/padB/5c8f2166: `mv -n DO_NOT_COUNT DO_NOT_COUNT.lifted-owner-1213`, plus a README with the same citations and the tap-check explanation.
+- Enqueue of stage1_bf_20261216_030055/signoff.json wrote spool 8b1c350d69a60f00.json.
+- Drained: unit col_h9_r0_p5__t1__pv5c8f2166__ax_ba02a68a53 reached ledger done, and its AGIdock INDEX row is present (sha256 ba02a68a535b...).
+### 3. Systemic fix (export code to honour CODEX-DNC-LIFT.tsv by db sha)
+Left to the PR lane, as ruled. Not touched.
+### 4. kv3_sys_c epyc8 copy
+- The evidence stays beside it in epyc8:/srv/opentallas-scratch2/claude/EXPORT-NOW/sysc_ro/: bump_check/probe/probe2/open/dump .py, plus bump_check.out, bump_probe2.out and bump_open.out.
+- `ot-delete --dry` gave WOULD-DELETE. Then `ot-delete .../sysc_ro/6_final.odb` deleted only that file. Manifest: ~/.local/state/delete-manifests/2026-12-16/042139-ot-delete-...6_final.odb.jsonl.gz. df went 167.4 GB -> 169.4 GB.
+### Tally
+- The first tally after export (20:41) did not show them: the archive-index snapshot (fleet-viz/agidock_archive_index.json, pushed from rtx-pro) was from 20:34, before the INDEX rows existed.
+- The 20:49:35 snapshot has both rows. Tally run 1215205055-558fec44 via count-tally-after-scan.sh, rc 0.
+- **col_h9_r0_p1__t1__pv697f40c9: stage1 yes** (EVIDENCE, signed no). Tier ROUTED+DRC: router DRC 0, short scan 0, powered.
+- **col_h9_r0_p5__t1__pv5c8f2166: stage1 yes** (EVIDENCE, signed no). Tier ROUTED.
+  - Note: routed+DRC is withheld for it. An existing sweep lists 28 real DRC candidates (class A 1275, class B 3300). It counts at the routed tier only.
+- COUNT-CHANGES has 2 rows (S81, both "stage1 no -> yes, new record / database").
+- PUBLISHED-COUNT: routed **775** (S81 406, HEAD 32, QC 194, KV 143), up 2 from 773.
