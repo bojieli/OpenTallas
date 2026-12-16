@@ -414,6 +414,7 @@ S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	die-obligation	DIE-PAD-HITS pad hits i
 S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 254 pg / 31 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 9186940091d6); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 262 pg / 30 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 4e1ccc2d0987); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 271 pg / 26 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 2ee381d808e0); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	die-obligation	DRC FAIL: RE-MEASURED 12-14 (MERGED-DRC-2): full-layout merged DRC on db f7a1bd495c57 FAILS with 433 new hard-core markers on the unclipped parent (M4.S.5 312, M5.S.5 104, V4.S.1-2-3 12, V4.M5.AUX.2 3	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 135 pg / 10 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb e154bb54a943); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 131 pg / 21 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb c87464933e3e); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
 S81	col_h9_r2__t1__cl87f3ff59	die-obligation	DIE-PAD-HITS pad hits in report mode on an M8-top kit with no die-spot reservation: 121 pg / 14 tap (EXTRACTED record die_pads, S81-PAD-CENSUS.tsv, odb 0ccb02c41f4a); label only, count unchanged	COL-CREDIT	ECO	die-side obligation (ties, relay, receipts) owned by the die lane	routed
@@ -540,6 +541,8 @@ S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	layout-to-replace	PD-LINT HIGH: CLUMP
 S81	col_h10_r1__t1__cl95b37463__pve28d14fa	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	layout-to-replace	PD-LINT HIGH: CLUMP-AT-PINFACE	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	layout-to-replace	PD-LINT HIGH: SAME-FAMILY-FLOORPLAN	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	layout-to-replace	PD-LINT HIGH: SAME-FAMILY-FLOORPLAN	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
 S81	col_h9_r2__t1__cl87f3ff59	layout-to-replace	PD-LINT HIGH: NARROW-CHANNEL	COL-CREDIT	re-route	replacement layout of the block (owner of the type)	routed
@@ -768,6 +771,9 @@ S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	merged-deck-not-run	merged deck not ru
 S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
 S81	col_h9_r2__t1__cl87f3ff59	merged-deck-not-run	merged deck not run	COL-CREDIT	check-only	merged-deck run on the counted database (MDRC-CORES)	routed
@@ -1048,6 +1054,7 @@ KV	kv3_pc_v1__cl7f648944__r8c6505067	layout-to-replace	kv3_pc_v1 family reset re
 KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v1	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v12e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v2	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
@@ -1095,6 +1102,7 @@ KV	kv3_hub_Wo	router-DRC>0	router DRC 7	KV-DISPATCH	ECO	route-step or fresh chec
 KV	kv3_pc__cl254f2e73__r8b421e514	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl5a95b461__r85c02c25c	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv	router-DRC>0	router DRC 39	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v1	router-DRC>0	router DRC 3	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v12	router-DRC>0	router DRC 39	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v2	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v2e	router-DRC>0	router DRC 36	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed

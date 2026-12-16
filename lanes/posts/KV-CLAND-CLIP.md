@@ -1,6 +1,25 @@
 # KV-CLAND-CLIP 2026-12-16 — hardened landing band records: cause census, durable guard, record-to-seat repair
 
-## ADOPTED 2026-12-16: `plan_row_KV-AREA-C5-bandanchor-1216.json`
+## ADOPTED 2026-12-16 (final): `plan_row_KV-AREA-C5-bandanchor-1216c.json` — 23 records, strict witness rule
+
+Three adoptions in one day, each superseding the last on a measurement that tightened the rule. All retained, none
+edited in place, none deleted — a deleted plan file breaks the receipt chain.
+
+| | records | sha256 | status |
+|---|---|---|---|
+| `…-bandanchor-1216c.json` | **23** | `fc200b583b90552e…` | **current**, witness fully established for every record |
+| `…-bandanchor-1216b.json` | 39 | `0107174ad13483e2…` | superseded; 14 floorplan-unverified; **never read** |
+| `…-bandanchor-1216.json` | 26 | `54c7adced3f6b07f…` | **WITHDRAWN**; 7 floorplan-unverified |
+| `plan_row_KV-AREA-C5.json` | — | `8357b39a47656d5b…` | original predecessor |
+
+**An approval given before a rule existed is not a waiver of that rule** — the 26-record file was approved before the
+witness rule had its third outcome, and 7 of its records do not survive it.
+
+**The sharpest result of the day is a sha comparison.** A tiered variant of the repair is byte-identical to
+`…-1216b.json`, same sha: two files with identical bytes, one safe to adopt and one not, differing only in what the
+record asserts about its own provenance. **The content was never the problem; the claim was.**
+
+## Superseded: the first adoption, `plan_row_KV-AREA-C5-bandanchor-1216.json`
 
 COORD approved adoption on the extended gate's numbers. Written as a **NEW FILE with the predecessor retained**, never
 edited in place, byte-identical on **epyc7, epyc10 and epyc13**:
