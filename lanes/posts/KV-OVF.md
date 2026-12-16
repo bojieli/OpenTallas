@@ -1,0 +1,25 @@
+## KV-OVF 2026-12-15 19:15 PST (12-16 03:15 UTC) - premises checked, causes, first actions (EXTRACTED unless marked)
+
+PREMISE CHECK
+- "3 records each": WRONG. Each unit is ONE GAP-UNITS row (kv3_hg_v1__r889141819; kv3_pc_v1__cl7f648944__r8d9b5d53e). The 3 is the BLOCKERS class-row count (hg_v1, hg_v3, pv_v4ne).
+- Reclass: tools/autopilot/reclass_next_iteration.py + physical/common_flow/failfast_rules.py taken from origin/main d3d13ac (sha256 d532f047 / cb4ed8b2), run from /tmp/kvovf with --rules, output written outside the kits.
+
+1. kv3_hg_v1__r889141819 (epyc9 KV-HG-REBUILD/sibF8tp1, NEXT_ITERATION 12-14 10:32, overflow 3854)
+- CLASS WAS WRONG. Old: LOCAL-DENSITY / spread-rows. Main rules now: CHANNEL / widen-channel. Shares: macro 39%, channel 44%, face 0%, open 16%. Worst channel gap 41.5 um. Output: epyc9:/tmp/kvovf/hg_v1.reclass.json.
+- The hot bin (2193,516)-(2236,559) sits inside the ectl_q2|q3 gap: q2 ends at x 2204.9, q3 starts at 2246.4, band y 518.4. That gap is exactly the 41.472 um that KV-AREA-R59 T4 widens to 58.752 (plan_t4_hgwiden_e6fa3554, bind_t4 0 errors, 12-14 03:12). No kit was ever built from T4, so the matching fix has sat idle for about 46 h.
+- Lever race: A = T4 (+17.28 um). B = +34.56 um (gap 76 um, above the 65 um street rule). Both are widen_ectl.py --dx, inside the outline, with no outline or pin change. Kits follow.
+
+2. kv3_pc_v1__cl7f648944__r8d9b5d53e
+- The GRT stop is STALE. Its NEXT_ITERATION (overflow 5543, H-STARVED) dates from 12-08 03:51. The kit was re-placed 12-09 (resite-physical, 3_5 at 12-09 08:07) and never reached CTS or GRT again. Main reclass gives UNLOCATED, because no GRT report remains.
+- The unit is ALREADY ROUTED: PLACE-KV arm D record, db 38e760a56c2b (M9 overflow 0, DRT 0, short_scan PASS, PG PASS; AGIdock qwen_kvsys/kv3_pc_v1__cl7f648944__r8d9b5d53e__ax_38e760a56c). It flapped every hour all day in COUNT-CHANGES (counted at :05, uncounted at :18) only because PCCLK-CHECK.tsv had no row for its db.
+- DONE: ran pc_clk_check.py (main) on that db (copied from AGIdock to epyc8 KV-OVF/pcclk_r8d9, sha re-verified 38e760a5..). Result: PASS, 4/4 u_kvpc{0..3}_f ck[0] reach a real pin, each with 16 wire shapes. Row appended to lanes/PCCLK-CHECK.tsv (backup PCCLK-CHECK.tsv.bak-kvovf-1215). Expected: stage1 yes at the next tally, held.
+- So the strap-over-clock-pin class (EXPORT-NOW) is already fixed in this record: corrected pcf LEF plus arm D floorplan, short scan 0, pcclk PASS.
+
+3. kv3_pc_v1__cl7f648944__r8f64f1de3 (COORD fold-in)
+- KV-PC-A1's rebuild r8f64f1de3_rb1 (epyc9, corrected pcc/pcf LEFs, M9, halo 4) ALSO STOPPED, at 12-14 19:10 UTC, and no post reported it. Stop: NOT_FALLING, overflow 4158 at iteration 10.
+- That stop is FALSE. It fired during the CLOCK-ONLY phase of clock-first GRT: 4767 clock nets, layer use <=0.4%. The 4158 is 14 gcell edges, each holding ONE NDR clock net (usage 300 on capacity 2-11). The layer overflow after assignment is 37. GRT was disabling NDR on those 13 nets when the watchdog killed it, and the signal pass never ran. Main reclass: UNLOCATED.
+- Two arms launched (private copies under epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_{A,B}; the stop's 5_* logs, reports, results, NEXT_ITERATION and FAIL_* were not copied). Both resume via stage1_resume --from grt, which accepted the restart at grt with no --set. ot-run --mem 110 --threads 16 --priority die, epyc9:
+  A: kit failfast_rules.py OT_GRT_ABORT_FALL_SPAN 5 -> 0. Only the NOT_FALLING rule is off; the FINAL 1000 and ITER 20000 gates stay. Clock-first stays. Container dpkit-...r8f64f1de3-1075626/-1075690 (A/B order to be confirmed in my next post).
+  B: clock-first off (grt_pre.tcl source line commented), single-pass GRT, watchdog unchanged.
+  The winner must pass pc_clk_check (all instances) and a short scan before it counts.
+- No skip guard added. Nothing stopped. Nothing deleted.

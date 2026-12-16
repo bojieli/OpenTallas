@@ -159,3 +159,27 @@ Not duplicated: `S81-DSDV-REBUILD` is independently running an M11 routing-layer
 `intel3` scratch is **100% full, 0 bytes free** and `epyc14` is at **99% (99 GB)**. Neither can host a kit
 (~6 GB plus run output) despite both being near-idle on CPU and memory. Real kit hosts tonight are epyc13
 (~400 GB), epyc9 (~380 GB), epyc10 (~327 GB). Disk, not memory, is the binding constraint for new kits.
+
+
+## 10. RESULTS (12-15 ~19:10 PST) — lever ran on lepw_mu and did NOT help; second script defect found
+
+Both lepw_mu arms' fresh 3_5 logs carry the proof line `matched=296 moved=296 macro_skipped=0 report_only=0`.
+
+| | routecut | total | cut 1 (u_xr) | cuts |
+|---|---|---|---|---|
+| baseline | H 1305 V 934 | 2239 | +493 | 2 |
+| mu_a1 dx 15.12 | H 1375 V 1063 | 2438 (+9%) | +481 | 3 |
+| mu_a2 dx 43.20 | H 1298 V 1398 | 2696 (+20%) | +494 | 3 |
+
+**Defect 2 — patterns miss escaped bus names (affects every hand-written reseat script).** OpenROAD stores
+bus nets as `u_bound.w_u_s_0N_u_sl_u_xr_sw_d\[0\]`. A glob like `...sw_d\[*` inside `{}` matches a literal
+unescaped `[` only, so it matches 0 nets. On lepw_mu the two largest cut-1 buses (sw_d 1026 bits, d1_Y 197 bits,
+~47% of the cut) were never moved. The lepw_mus script has the same defect on `u_s.d\[*`, `dl_w\[*`, `Y.q\[*`.
+Removing the OT_S1 guard is necessary but NOT sufficient.
+
+**And for lepw_mu cut 1 the lever cannot work even with fixed patterns.** u_xr bbox = x 440-648, y 69-233: cut 1
+(x=440) is u_xr's west face. All 1280 sw_d nets end on a u_xr pin, with 1247 of their std-cell ends west of 440.
+They must cross that face. Only a pin-side change on u_xr (spread pins along the 164 um face / more pin layers /
+move part of the port to another face) can relieve it. Before writing a reseat for any cut that reads
+"pinch over core X", check whether the cut's dominant buses terminate ON core X; if they do, nudging cells is
+the wrong lever.
