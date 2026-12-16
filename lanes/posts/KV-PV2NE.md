@@ -46,3 +46,23 @@
     (b) the run-1 spread (single pass, peak 5);
     (c) a relaxed FINAL gate on the clock-only table, so the signal pass runs and gives the real overflow.
   HOLD: no relaunch until #35 lands on rt/current. With today's main watchdog every resume of this kit stops on the clock-only table. Kit state: CTS checkpoint intact, both spread versions kept in KV-PV2NE/.
+- 2026-12-16 05:55 UTC KV-PV2NE ARMS (COORD 12-16: a + b in parallel; c skipped)
+  ARM (b) RUNNING on epyc7: REFLOOR kit, resumed from the intact CTS checkpoint with run 1's single-pass spread.
+    - Kit copy: epyc7:/srv/opentallas-scratch2/claude/KV-PV2NE/armB_v1spread/gen/kv3_pv_v2ne.
+      - Same image (16470cea1d34).
+      - Kit inputs byte-identical.
+      - Only the synth..cts checkpoints (1_2_yosys.v, 1_synth, 2_floorplan, 3_place, 4_cts .odb/.sdc) and the 1_*-4_* logs were copied.
+      - Left out: FAIL_*, NEXT_ITERATION, 5_* logs and reports, fail_prev, the run-2 ledger.
+    - Spread: grt_pre.tcl sources ndrcol_v1_kvpv2ne.tcl, the run-1 copy under its own file name, so the flow refresh cannot swap it for the merged multi-pass tool.
+    - Launch: stage1_resume.py KIT --from grt --mem 48 --threads 16 --launch. It is the ot-run unit on epyc7, log ...armB_v1spread/gen/kv3_pv_v2ne.stage1_resume.log.
+    - KIT_PREFLIGHT ran in the runner. The run started at 5_1_grt from 4_cts.odb.
+    - OT_NDRCOL (legalize): 1476 pairs, 358 shifted, 0 left stacked, the same as run 1.
+    - epyc7 at launch: 928 GB mem, 238 GB disk.
+    - Expect the clock table near run 1's 2762, then the #35 FINAL gate stop. I will post the number.
+  ARM (a) PREPARED, waiting on KV-PV-REBUILD's next grant bind (request in posts/KV-PV-REBUILD.md):
+    - C5 v2ne guide: epyc10 KV-PV2NE/c5_v2ne_m9/m9_PROVISIONAL_C5_kv3_pv_v2ne.guide (sha 8fd4325fb8ab, 156 taps).
+    - Single-type grant plan: plan_row_KV-AREA-C5.v2ne_m9grant.json (C5 8357b39a + grant, out 38cd25eccfa8, receipt beside it).
+    - m8_grant.kit_grant(layer M9) resolves for v2ne: type_tracks 6574 of 27000, free_frac 0.2435.
+    - Note: C5 kv3_pv_v2ne is 2160 x 1520.64, so the arm (a) kit is the counted outline (no OUTLINE-OWED mark). It is a fresh build (gen, place, CTS). Its CTS tree is new, so the GRT-0229 column detector will be rerun on its 4_cts before GRT.
+    - kit_m9_cap_check runs on the generated kit before place.
+  Run 2 kit on epyc10 is untouched (FAIL_route kept).
