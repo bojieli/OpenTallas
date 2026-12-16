@@ -32,10 +32,22 @@ def classify(m):
     if until - now > 49 * 3600: return "ahead>48h(capped by mtime)", txt
     return "ok", txt
 
+RENEW_TAG = "[renewed by FLEET keep_renew]"
+
+def strip_renew_tags(rest):
+    """PR #37 review: every renewal appended a tag and the text was cut at 200 chars, so a marker piled up tags and ended in a cut-off one.
+    Remove every tag and a cut-off tail of one; the caller adds exactly one."""
+    rest = rest.replace(RENEW_TAG, " ")
+    i = rest.rfind("[")
+    if i >= 0 and "]" not in rest[i:] and RENEW_TAG.startswith(rest[i:].rstrip()):
+        rest = rest[:i]
+    return " ".join(rest.split())
+
 def renew(m, txt):
     rest = " ".join((txt or "").split()[1:]) if txt and txt.split() and txt.split()[0].isdigit() else (txt or "").strip()
+    rest = strip_renew_tags(rest)
     tmp = m + ".tmp%d" % os.getpid()
-    open(tmp, "w").write("%d %s [renewed by FLEET keep_renew]\n" % (new, rest[:200]))
+    open(tmp, "w").write(("%d %s %s\n" % (new, rest[:200], RENEW_TAG)) if rest else ("%d %s\n" % (new, RENEW_TAG)))
     os.replace(tmp, m)
 
 def has_valid(d):

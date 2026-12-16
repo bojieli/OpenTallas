@@ -1151,13 +1151,25 @@ _RENEW_TAG = re.compile(r"\[renewed by FLEET keep_renew\]")
 _AUTO_TAG = re.compile(r"\[FLEET (?:keep_renew:|R41 renewed expired marker)")
 
 
+_RENEW_TAG_TEXT = "[renewed by FLEET keep_renew]"
+_NUMLIKE = re.compile(r"^[-+.]?[0-9]")    # a leading word that starts like a number (1797000000.5, 1.797e9, 2026-12-26T03:05:25Z, 1797x): a time or a broken one, not a statement
+
+
 def marker_is_explicit(line):
-    """True when the marker's first line carries lane / COORD text, False for a bare epoch, keep_renew renew tags only, or a fleet auto marker"""
-    words = line.split()
-    rest = " ".join(words[1:]) if words else ""
+    """True when the marker's first line carries lane / COORD text, False for a bare epoch, keep_renew renew tags only, or a fleet auto marker.
+    PR #37 review: a cut-off renew tag at the end (keep_renew cut the text at 200 chars) and number-like leading words (a non-integer first word
+    keep_renew's isdigit() rejected and kept as text) are not lane text either."""
+    words = line.split()[1:]
+    while words and _NUMLIKE.match(words[0]):
+        words = words[1:]
+    rest = " ".join(words)
     if _AUTO_TAG.search(rest):
         return False
-    return bool(_RENEW_TAG.sub("", rest).strip())
+    rest = _RENEW_TAG.sub(" ", rest)
+    i = rest.rfind("[")
+    if i >= 0 and "]" not in rest[i:] and _RENEW_TAG_TEXT.startswith(rest[i:].rstrip()):
+        rest = rest[:i]
+    return bool(rest.strip())
 
 
 def _read_marker(mk):

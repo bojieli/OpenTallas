@@ -120,3 +120,21 @@ def test_dry_run_changes_nothing(tmp_path):
     before = fresh.read_text()
     out = _run(tmp_path)
     assert out["renewed"] == 0 and fresh.read_text() == before and not (tmp_path / ".state").exists()
+
+
+def test_renewal_keeps_one_tag_and_drops_a_cut_off_one(tmp_path):
+    """PR #37 review: tags piled up on every renewal and the 200-char cut left a partial tag that read as lane text"""
+    tag = "[renewed by FLEET keep_renew]"
+    m = _entry(tmp_path, "fresh", 1, 2)
+    m.write_text("%d lane hold %s %s [renewed by FLEET keep_\n" % (NOW + 2 * 3600, tag, tag))
+    _run(tmp_path, "--apply")
+    first = m.read_text()
+    assert first.split(None, 1)[1] == "lane hold %s\n" % tag
+    os.utime(m, (NOW - 47 * 3600, NOW - 47 * 3600))                  # expiring again: renewed again, still one tag
+    m.write_text("%d %s" % (NOW + 3600, first.split(None, 1)[1]))
+    _run(tmp_path, "--apply")
+    assert m.read_text().count("renewed by") == 1
+    a = _entry(tmp_path, "auto", 1, 2)
+    a.write_text("%d %s\n" % (NOW + 2 * 3600, tag))                  # renewed-only marker stays text-free
+    _run(tmp_path, "--apply")
+    assert a.read_text().split(None, 1)[1] == tag + "\n"

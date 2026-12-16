@@ -292,3 +292,18 @@ def test_marker_tags_match_keep_renew():
         assert tag in src, tag
     assert not G.marker_is_explicit("1797000000 " + AUTO_NEW + " " + RENEWED)
     assert G.marker_is_explicit("1797000000 keep core11 " + RENEWED)
+
+
+def test_cut_off_renew_tag_and_number_like_words_are_not_lane_text(monkeypatch, tmp_path):
+    """PR #37 review (probe p2.py): keep_renew cut the text at 200 chars after piling up tags, and kept a non-integer first word as text"""
+    cut = "1797000000 " + " ".join([RENEWED] * 7) + " [renewed by FLEET keep_"
+    for line in (cut, "1797000000 [renewed by FL", "1797000000 1797000000.5 " + RENEWED, "1797000000 1.797e9 " + RENEWED,
+                 "1797000000 1797000000.5", "1797000000 2026-12-26T03:05:25Z " + RENEWED, "1797000000 17970000005x7 " + RENEWED):
+        assert not G.marker_is_explicit(line), line
+    assert G.marker_is_explicit("1797000000 1797000000.5 COORD 12-16: landing re-check " + RENEWED)   # number first, text after: explicit
+    assert G.marker_is_explicit("1797000000 keep core11 " + RENEWED + " [renewed by FLEET keep_")
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    (rec / G.KEEP_MARK).write_text("%d %s\n" % (time.time() + 3600, cut.split(None, 1)[1]))
+    assert "keep marker" in (refuse(rec) or "")                       # own dir: held as on main
+    assert refuse(rec / "6_final.odb") is None                         # not propagated
