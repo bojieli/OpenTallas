@@ -1177,6 +1177,29 @@ and a name test collapses them into "it's there".
   have spent the shift auditing in others, and the same as taking `$?` from a pipe (which gives the *last*
   command's status, so a `FAIL` line can sit under a green exit).
 
+## t5 — LAUNCHED BY ANOTHER LANE WITHOUT COORD'S DECISION, THEN CANCELLED (16:4x UTC 12-16)
+
+S81-DSDV-PREFLOOR launched `dsdv_slice_c1x_C__t5` on intel3 from
+`intel3:/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/xo_dsdv_slice_c1x_C__t5_b/out/gen/dsdv_slice_c1x_C__t5`
+(route goal, `OT_GRT_RESID_MAX=999`). Its census had classed t5 as unclaimed: the BLOCKERS owner column still
+reads `S81-SVC-DSDV-LANE`, and my assignment exists only in COORD's brief. I flagged it and found the container
+already up 57 s. The lane cancelled the stage while its client still existed and reports the run reversed after
+about 3 minutes.
+
+**Verified independently**, `docker ps -a` on all eight hosts: no running t5 container anywhere. The one t5 entry
+left is `epyc13 dpkit-dsdv_slice_c1x_C__t5-2625027`, **created 2026-12-13 06:26 UTC, state `created`, never
+started** (StartedAt is the zero time). It is a three-day-old leftover on the same `xo_…_t5_b` mount, not the
+cancelled run. It is not mine and not running, so I have left it.
+
+**Substance:** **both t5 arms fail AUTO-GEOM** in that lane's roster. One is my kit,
+`epyc10:…/S81-DSDV-PUSH/reseat_t5/dsdv_slice_c1x_C__t5`. The other is the `xo_…_t5_b` arm, which exists on
+**five** hosts: four byte-identical copies that never ran, and the epyc10 copy, which ran and failed. A third
+kit, `S81-STREET-STRUCT/c1x5_a1` on epyc10, never placed. **t5 has no PASS candidate on current evidence**, so
+the cancelled launch would have produced routing of a FAIL placement.
+
+**Process gap for COORD:** none of my 10 units records this lane as owner in any ledger column a census can
+read. t15 has an owner_override row (written today); the other nine do not.
+
 ## Workstation disk note (not mine to clear)
 
 `/` on this workstation is at **93% (256 GB free of 3.7 TB)**. `/home/ubuntu/.claude/jobs/7fb75b18/tmp` holds
