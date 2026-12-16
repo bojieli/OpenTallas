@@ -178481,3 +178481,4 @@ a halo obstacle". That is a deliberate behaviour change, called out in the PR.
   ring child, foreign cover 0.0. So the guard is needed regardless of this repair, and it stays in #116. Their 16 are in
   the refusal set only for want of an as-built placed point.
 - OPS-LANE 06:36 PST trend: intel3 scratch2 641729 MB.
+- 2026-12-16 06:37 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
