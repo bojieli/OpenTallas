@@ -198,3 +198,24 @@
     (b) KV-PV1's W-face outline growth through plan regen (owner-authorized; dearer).
     (c) Park v1e behind v2ne / v5n.
   Kept: dry-run evidence and both earlier overlay attempts in epyc7 KV-PV2NE/v1e/.
+- 2026-12-16 10:10 UTC KV-PV2NE v1e (a) --displace-riders: BUILT + TESTED in scratch; waiting for KV-PV-REBUILD's base PR
+  Base: KV-PV-REBUILD opens branch claude/kvpv-plan-override-tools, adding apply_hard_core_move_override.py + apply_port_window_override.py. My follow-up PR branches from its head once it is pushed and reviewed. I am not adding the base files.
+  The change (a patch over the base tool, staged at /tmp/kvpv2ne-probe/displace_patch.py on my host):
+    - --displace-riders DX,DY: staying points of the rider classes inside a moved core's NEW footprint (+halo) shift by k x (DX, DY) to the nearest legal spot (inside the outline less edge, outside every hard core +halo). Rider classes: collector_tree relays, landing_raw_branches stages, internal_stations regs, relay_sites.
+    - Refuses if there is no legal spot.
+    - REACH: every collector relay hop (driver q == d, and to the relays it drives), raw-branch stage hop and station-register hop that touches a displaced point must be <= --max-hop-um (405).
+    - Non-rider points still refuse, and without the flag the tool is unchanged.
+    - Receipt: riders_displaced (path, from, to, k) and displaced_hops_max_um.
+    - Tests: 7 new, 15/15 pass (displaced rider lands legally, no-spot refuses, non-rider refuses, reach refuses, no-rider move unchanged, off-grid refuses, old refusal unchanged).
+  REAL-DATA DRY RUN on C5 v1e (epyc7 replica, cland 0,+302.4 -> (25.92, 319.68)-(69.55, 537.41), --displace-riders 0.54,0):
+    - All 19 covered riders land legally at x 70.1-70.6, the east side of the cland in the 26 um channel to pvg1_p1. Max touching hop 363.96 um (< 405).
+    - 3 attached points ride with the cland (raw-branch stages 3[5] and 6[2], clock.taps[11]).
+    - TAP-NAME CHECK then refuses: taps 193 -> 194, 178 names rebind, 1 added (clk_t193). Freeing the cland's old area adds a density tap early in the enumeration, so most names shift.
+  NEXT after merge, as COORD ordered:
+    - derive the --tap-remap by position (old name -> the new name at the same site; the one new tap is unmapped/added);
+    - apply it with the tap_rebind.py check;
+    - re-key tap_offset_cover / fwdclk_repoint as in KV-PV-REBUILD's a3 plan;
+    - schema;
+    - hand the plan to KV-PV-REBUILD as P7 on epyc7.
+  Reset reach to post with the plan: max displaced hop 363.96 um. The cland's S-face bus hop grows from ~17 um to ~320 um.
+  v2ne arm (a) is in gen on epyc7. v5n waits for the P6 bind on epyc7.
