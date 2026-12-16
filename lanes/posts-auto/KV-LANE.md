@@ -90,3 +90,5 @@
   [filed under] KV-LANE: KV-PVPC stood down (chain KV-PVPC > KV-LANE)
 - 2026-12-15 15:18 PST DONE [KV-PVPC] ot-run oth-ubuntu-691794-1797240609 on loved-redfish: rc=0 after 136119 s, ended 23:18:42, log /srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v8e/work/gen__s2r1/kv3_pv_v8e.stage1_resume.log, cmd: --mem 64 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v8e/work/gen__s2r1/kv3_pv_v8e -- bash -c p
   [filed under] KV-LANE: KV-PVPC stood down (chain KV-PVPC > KV-LANE)
+- 2026-12-15 16:11 PST DONE [KV-HG] ot-run oth-ubuntu-2107392-1797226757 on loved-redfish: rc=0 after 153156 s, ended 00:11:47, log /srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/launch_exec.log, cmd: --priority die --mem 110 --disk 12 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-HG/sib_cur_d35/kv3_hg_v1p2/work/gen/k
+  [filed under] KV-LANE: KV-HG stood down (chain KV-HG > KV-LANE)
