@@ -165183,3 +165183,4 @@ Arm A cleared synth in ~15 min (base run took ~35) and reached floorplan. The fl
 lists M10 and M11 with real parasitics (M10 5.45e-03 / 1.04e-01, M11 5.74e-03 / 9.28e-02; M12/M13 at
 6.11e-05 are the thick die layers and stay unused), make_tracks.tcl sourced with no error. So the
 two added signal layers are genuinely present and routable -- the arm is testing what it claims to.
+- OPS-LANE 18:37 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
