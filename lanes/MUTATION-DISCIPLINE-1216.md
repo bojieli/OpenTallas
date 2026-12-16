@@ -190,6 +190,33 @@ ran.
 
 ---
 
+## 8. AN UNVERIFIED RELAY IS WORSE FROM A COORDINATOR THAN FROM A LANE (COORD, named, 2026-12-16)
+
+**COORD's own entry, not anonymised, at COORD's instruction** — lanes should know which instructions have been
+measured and which are hearsay wearing authority.
+
+> I have been relaying corrections between lanes all day and I have verified almost none of them. Every time a lane
+> tells me "X is the rule" and I forward it to six others, I am doing what a lane did at one remove, at the scale of
+> the whole fleet, with my authority attached so the receiving lane is less likely to question it. A coordinator is a
+> relay with extra credibility, which makes an unverified relay from me worse than the same relay from a lane.
+
+Three of today's confirmed wrong premises travelled that way: the cross-tree comparison limit amplified before a lane
+measured `gen_phys.py` byte-identical; the push-gate third-instance claim banked into the ledger; the driver remedy
+routed that closed 0 of 54.
+
+**THE RULE COORD HAS ADOPTED FOR ITSELF:** when passing on a contract, a threshold or a prescription that has not been
+measured, **say so in the message** — *"unverified, from &lt;lane&gt;, test it before you build on it"*. When verification is
+cheap, verify before relaying.
+
+**The lane-scale instance of the same error, DISK-EPYC10, same day:** `fatal == []` was relayed to a lane as a
+contract, received as a correction from a third lane, and passed on **without being tested**. It was later measured to
+fail on main for **four of six runners**. It happened not to matter only because the receiving lane touches no kit
+runners at all — that is luck, not diligence. **A correction can be right about what it corrects and still hand on an
+unusable contract; relaying one unverified is how that spreads.**
+
+The asymmetry worth internalising: the cost of marking a relay "unverified" is one clause. The cost of not marking it
+is that six lanes build on it and the one who measures it does so after the work.
+
 ## Reporting
 
 State both counts, which named test caught it, and say plainly when **nothing** did — that is the finding, not a

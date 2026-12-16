@@ -734,6 +734,96 @@ The report is written for the whole die, so there is no window argument to narro
 I therefore **recommend cancelling the uncapped re-measurement of the five funnel units as specified**, and
 replacing it with the patch in (1). No re-measurement launched.
 
+## t15 ITEM 1 — ownership row WRITTEN; runner regeneration traced to its real dependency
+
+### (a) The row exists now
+
+Appended to `intel2:/srv/opentallas-scratch2/claude/hub-coord/lanes/GAP-AUDIT/owner_override.tsv`
+(backup `owner_override.tsv.bak-ovfstop10-1216`, 42,011 bytes). Verified after the write:
+**112 -> 113 lines, t15 rows = 1, data rows with NF != 8 = 0.** Fields follow the header
+(`die unit_glob class_override lane agent_id fix_running next_action source`): die `S81`, unit
+`ot_s81sl_leaf__t15`, class_override **empty** (R52 12-12: "exact owner only. Retain probe class"), lane
+**S81-OVFSTOP-10**, agent_id **empty** (I was not given one and will not fabricate an id into a ledger),
+fix_running `no`, next_action carrying the parked-arm evidence and the pad-scan acceptance triple, source
+pointing at this post. **t15 is no longer invisible.**
+
+### (b) Runner regeneration — attempted properly, and it has a hard dependency
+
+COORD is right that `run_kit.sh` is generated and must not be copied. I tried to generate it for this kit, from
+the plan I verified, and got two steps further before a structural blocker. Recorded because the failures are
+the informative part:
+
+1. Copied the arm's own `route-plan.json` to my tree and verified it: **sha256 `35ecc44ac87625d6e872ed6cb202f906`,
+   138,953,192 bytes, JSON parses, top keys `budgets census clock die lanes latency note partition_types
+   partitions ports`**. (Note this per-kit route-plan is a *different artefact* from the 292,960,720-byte
+   `plan_s81_formG2g_nonsvc_1203.json`; the kit derives from the formG2g tree via this route-plan.)
+2. `gen.py phys --types ot_s81sl_leaf__t15` **fails on a different type**, twice:
+   - first `reset_tree.ResetError: type bk_sel__t2: cannot uniquely resolve hard-core pin table
+     inputs/core_pins/dsdv_bksel_q.json` — fixed by copying the source tree's `inputs/` (21 MB, 126 core_pins
+     files) beside my plan, since the resolver only searches the plan dir and the rt tree;
+   - then `gen phys: ERROR type bk_sel__t2: bus cb_i0 is not bound to any leaf port (open input)`.
+   **`--types` scopes validation but the die-top emission still touches other types**, and `bk_sel__t2`'s bus is
+   resolved by the **group bind** — the 3,715,692,286-byte `bound/asbuilt.json` in PLACE-S81-LEAF's tree. So the
+   runner cannot be generated for this kit standalone; generation needs the bind.
+3. The designed path is therefore `kit_wave.py private-spec` with `--reuse-kit-rtl-from` / `--resume-from`.
+   Composing it failed on a precise, useful error:
+   `private-spec: KIT_RTL handoff: [Errno 2] No such file or directory: '<kit>/spec.json'` — **those flags want
+   the ATTEMPT dir, not the kit dir.** The attempt dir is
+   `intel2:/srv/.../PLACE-S81-LEAF/w15-1210/ot_s81sl_leaf__t15` (**9.2 GB**: `kit/` + `bound/` + `plan/` +
+   `spec/spec.json` 8,184 b). Copying it to epyc7 is in flight.
+
+**ANSWER TO THE COST QUESTION, now settled from the tool itself:** `private-spec --restart-at` accepts only
+**`{floorplan, place, cts}`** — there is **no `grt` and no `route` choice**. So a continuation from the existing
+`5_1_grt.odb` is **not supported at any level**; the latest possible restart is **`cts`**. Carrying this arm
+forward therefore means **re-running CTS -> GRT -> detail route**, discarding the clean GRT and reproducing it.
+That is the real cost, and it is not avoidable through the supported interface. Reproduction looks likely but is
+not guaranteed: the previous CTS ran 05:39 -> 09:37 and GRT 33 min, and a different CTS could give a different
+GRT than the overflow-0 one. I am proceeding on the supported path rather than inventing one, but COORD should
+know the clean GRT result is **not** what gets carried — it gets recomputed.
+
+**No tier claim and no COUNT-CHANGES row**, per instruction, until detail route and export exist.
+
+## ITEM 3 — MARKER-CAP KNOB: specified, but it CANNOT be built on this fleet, and I will not land an inert knob
+
+Authorised by COORD. I traced the whole mechanism and it is precedented exactly as COORD said — but the build
+step is not reachable from here, and the honest deliverable is the specification plus the blocker.
+
+**The mechanism, confirmed.** `gen_phys.ORPATCH_FLAG_KNOBS` (line 296) is a table of
+`(env var, value regex, meaning)` that the **patched OpenROAD binary** reads; `ORPATCH_PROFILES` bundles an
+image with a knob set. The directly analogous precedent is **`OT_GRT_ITER_LOG` (patch 71, ot5)** —
+*"stock GRT log without the per-iteration / per-layer overflow lines"* — i.e. a knob that changes GRT's
+**reporting**, which is exactly the shape needed here. Patch 80 (`OT_DRT_TOP_WRONGWAY`, ot6) is the other
+precedent COORD named.
+
+**Specification, ready for whoever owns the image builds:**
+
+| field | value |
+|---|---|
+| env var | `OT_GRT_CONG_MARKER_CAP` |
+| value regex | `[0-9]+` |
+| meaning | congestion report writes at most this many markers **per direction** (stock default 10000); `0` = unlimited |
+| patch / image | next patch number (81) on a new tag, e.g. `openroad/orfs:asap7lock-ot7` |
+| `kit_resume` mapping | `RUNNER_VARS["OT_GRT_CONG_MARKER_CAP"] = "grt"` — it changes only the GRT report, so a change must resume at grt, never fall through `VAR_STAGE.get(var, "synth")` |
+| acceptance | a report written with the knob raised must carry **more than 10,000 markers in a direction**, and its per-gcell sum must equal the GRT final table's Total Congestion on a unit that completes phase 2 — the identity I verified holds on t9 (6410 = 5223 + 1187) |
+
+**BLOCKER: the C++ change cannot be made or built here.**
+- **No OpenROAD source anywhere on the fleet** — no source tree under `/srv/opentallas-scratch2`, and the
+  `openroad/orfs:asap7lock-ot6` image carries **no source either** (`/OpenROAD-flow-scripts/tools/OpenROAD`
+  absent, no `*.cpp` under `grt`, `/usr/local/src` empty of it). The images ot1–ot6 exist as built artefacts
+  only.
+- So patch 81 must be authored and the image rebuilt by whoever builds `openroad/orfs:asap7lock-ot*`. That is
+  the gating step and it is not this lane's.
+
+**I am deliberately NOT landing the `ORPATCH_FLAG_KNOBS` entry yet.** A knob whose patch does not exist is an
+**inert knob** — it would parse, validate, thread through gen and look implemented, while the binary ignores it
+and reports remain capped. That is the "21 inert guards in 14 PRs" failure in its purest form, and it would be
+worse than the current state because the next lane would believe the cap had been lifted and publish shares
+again. The knob entry and the `kit_resume` mapping should land **together with the image**, with the acceptance
+check above run against a real over-10,000-marker report.
+
+**Interim, already in force as fleet policy** (see the fleet note below): absolute sums and geometry only, every
+total labelled "reported (truncated)", no capped shares.
+
 ## FLEET NOTE — A UNIT'S EXIT STATUS IS NOT THE BUILD'S VERDICT (three instances, all found 12-16)
 
 Written at COORD's request. All three are ways the **unit / wrapper layer misreports host-side reality**, and
@@ -746,8 +836,27 @@ each one, read naively, turns a failure or an active job into a clean result.
 3. **`0 scopes stopped` does not mean nothing is running.** The count reports what the stop acted on, not what
    exists.
 
-**The only verdicts are the flow's own `KW_` lines and the artifacts.** Corollaries from my own shift, which are
-the same shape one layer down:
+**The only verdicts are the flow's own `KW_` lines and the artifacts.**
+
+### FLEET POLICY, set by COORD 12-16 — never publish a capped share
+
+Until the OpenROAD marker-cap knob lands:
+
+> **QUOTE ABSOLUTE SUMS AND GEOMETRY. LABEL EVERY TOTAL "REPORTED (TRUNCATED)". NEVER PUBLISH A SHARE
+> COMPUTED OFF A CAPPED CONGESTION REPORT.**
+
+Why, in one line any lane can check: a capped report truncates the **numerator and the denominator**, so a box
+share off it is **not a bound in either direction** — on `dsdv_slice_c1x_C__t10`, the only unit where the truth
+is knowable, a box published as "H 65.0%" is **6.0%** of the real total. The *sums* remain genuine lower bounds
+(the cap can only remove overflow, never add it), and the **geometry** — which macros bound the box, from the
+kit's own `macro_place.tcl` — does not depend on the total at all. So "the congestion sits over macros rather
+than in the channels" survives as a **geometric** claim; the percentage attached to it does not.
+
+Corollary for the inverse direction, which is easy to get backwards: a capped report showing a **high** number
+is safe evidence (it understates, so a contradiction is real). A capped report showing a **low** number proves
+nothing about a unit being uncongested.
+
+### Corollaries from my own shift, the same shape one layer down:
 
 - A **unit exit code is not a verdict** even when it is 0: `run_kit.sh` exits 0 on the clock-only phase while
   the real route was killed (see item 4 above — `Total Congestion 0` from the clock-only table on units

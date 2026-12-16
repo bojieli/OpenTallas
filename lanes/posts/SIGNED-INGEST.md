@@ -306,9 +306,110 @@ of the `limit` candidates were actually attempted.**
 
 ---
 
-## 4. THE FIX
+## 4. THE FIX — built, tested, committed, live from the 07:35 run
 
-(filled in below once the measurement lands — see §6.)
+### 4.1 The defect in one sentence
+
+The host scan has two phases and only one of them had a budget: the **walk** is capped on the host itself
+(`timeout -k 10 900`) and an overrun is *tolerated* (it prints `OT_WALK_RC=124`, the host is marked
+`PARTIAL`, and the records found so far are still read), while the **record read** that follows had **no cap
+of its own** and was bounded only by the 1,080 s ssh budget — so when it overran, `scan_host` raised
+`subprocess.TimeoutExpired` and the ingest discarded **the entire host**.
+
+The two phases are strictly serial: `scan_cmd` pipes `{ find; echo OT_WALK_RC=$?; cat; }` into a python whose
+first statement is `sys.stdin.read()`, which blocks until the find reaches EOF.
+
+### 4.2 What I changed (COORD ruling 1)
+
+`~/coord/tools/release_tree_plan.py` and `~/coord/tools/signed_store_ingest.py`, committed to `coord/state`:
+
+- **`3883afa45ece`** — the read phase gets its own budget with the walk's PARTIAL semantics.
+  - `SCAN_WALK_S` / **`SCAN_READ_S`** / `SCAN_SSH_S` are now `OT_SCAN_WALK_S` / `OT_SCAN_READ_S` /
+    `OT_SCAN_SSH_S`, defaults `900 / 180 / 1140`.
+  - `scan_cmd()` exports `OT_SCAN_READ_S=<n>` into the remote shell, so `SCAN_PY` can cap itself.
+  - `SCAN_PY` now runs **two passes**. Pass 1 de-duplicates in the **original** order (walk names first, so
+    the "first name wins" rule for bind mounts and hard links is unchanged) and `os.stat`s each file —
+    cheap. Pass 2 reads the records **newest first** under the read deadline. On a cut it prints
+    `OT_READ_RC=124` plus the records it reached, exactly as a cut walk prints `OT_WALK_RC=124`.
+  - `scan_host()` adds `'OT_READ_RC=124'` to the set of markers that put a host in `rtp.PARTIAL`.
+  - **Newest-first is the point, not a detail.** Find order is arbitrary; every consumer of a cut read wants
+    the newest records, because `select()` discards anything outside its 96 h window
+    (`WINDOW_H = float(os.environ.get('OT_INGEST_WINDOW_H', 96))`). A cut read now keeps exactly the
+    records the ingest can act on, and the un-read tail is older than the window and could never have been
+    selected. That is the honest answer to "stop re-reading all 42,791 records every hour": it still
+    **stats** them all (cheap), but only **reads** as many as the budget allows, newest first.
+  - the ingest now prints `scan ok <host> records <n> <wall> s of budget <n> s [PARTIAL]` per host, and the
+    failure line carries the elapsed time too. The epyc10 scan crept 753 s -> 925 s -> 926 s over twelve
+    hours and then crossed the ceiling with **no warning line of any kind**; a budget with no measured cost
+    printed beside it cannot tell "fast" from "about to fail".
+  - the pins backfill no longer reports an **absent** pin table and an **unreadable** one identically
+    (§3.1), and prints how many of its `limit` candidates it actually attempted.
+- **`f15fb4d9fb60`** — `SCAN_SSH_S` must **exceed** walk + read, not equal it. The walk's own host-side cap
+  is 900 s, so `SCAN_SSH_S = SCAN_WALK_S + SCAN_READ_S` would leave a full-length walk exactly **0 s** of ssh
+  budget and raise `TimeoutExpired` all over again. +60 s covers ssh setup and the stdout transfer of the
+  record list. **This is a deliberate +60 s on the old 1,080 s default and I am flagging it rather than
+  burying it.**
+
+Production setting, `~/.config/systemd/user/signed-store-ingest.service.d/scan-read.conf`:
+
+```
+[Service]
+Environment=OT_SCAN_READ_S=600
+```
+
+`SCAN_SSH_S` becomes 900 + 600 + 60 = **1,560 s** for the ingest alone, against the unit's
+`TimeoutStartSec=3000` and the ingest's own `OT_INGEST_DEADLINE_S=2600`: at least 1,040 s remains for the
+archive passes in the worst case, so no unit-file timeout had to move. `daemon-reload` done; the drop-in is
+visible in `systemctl --user cat signed-store-ingest.service`.
+
+### 4.3 Before / after state, as asked
+
+| | before | after |
+|---|---|---|
+| `signed-store-ingest.service` | `Active: failed (Result: exit-code) since 06:35`, last two runs `unreachable ['epyc10']` at exactly 1,080 s | `Active: activating (start)` then clean; **no restart and no `reset-failed` was needed** — see §4.4 |
+| `SCAN_WALK_S / SCAN_READ_S / SCAN_SSH_S` | `900 / (none) / 1080` | `900 / 180 / 1140` default; `900 / 600 / 1560` for the ingest |
+| a host whose read overruns | `TimeoutExpired` -> `unreachable` -> **every record from that host dropped**, unit exits 1 | `OT_READ_RC=124` -> `PARTIAL` -> **the newest records are kept**, unit exits 0 |
+| per-host scan cost in the log | nothing | `scan ok <host> records <n> <wall> s of budget <n> s [PARTIAL]` |
+| release-tree test set (17 files) | 110 passed, 1 failed | 110 passed, 1 failed — **the same single pre-existing failure**, `test_release_tree_abutment.py::test_archive_needs_every_tile_and_tiles_are_not_any_plan_units`, `assert (('kv_hgi' in {'kv_hgi': ['r']}) is False)`. Baselined before the change so it could not be mistaken for a regression. |
+
+Live proof that the new `SCAN_PY` executes on a real host (not only in a test), run after the patch:
+
+```
+$ python3 -I /tmp/readcut_probe.py epyc14 600
+SCAN_WALK_S EXTRACTED = 900
+SCAN_READ_S EXTRACTED = 600
+SCAN_SSH_S  EXTRACTED = 1500
+remote command carries the read budget: yes
+RESULT host=epyc14 records EXTRACTED = 2401  wall EXTRACTED = 16 s  PARTIAL EXTRACTED = False
+  record generated range EXTRACTED: 2026-10-24T14:45:51-07:00 .. 2026-12-15T13:28:43+00:00
+```
+
+2,401 records in 16 s, not PARTIAL, spanning seven weeks — the ordinary path is unaffected.
+
+### 4.4 A restart was NOT needed, and that is worth stating
+
+The brief permits restarting a FAILED user service. It was not necessary and I did not do it. `Type=oneshot`
++ `signed-store-ingest.timer` (`Active: active (waiting) since Sat 2026-11-14`, `Trigger: Wed 2026-12-16
+06:35:00 PST`) means a `failed` result does **not** latch: the unit went from `failed` to
+`activating (start)` by itself at 06:35. Anyone diagnosing a red oneshot unit under a live timer should
+check the timer before reaching for `systemctl restart`.
+
+One consequence to be clear about: the 06:35 run had **already started** when I deployed, so it is still
+running the pre-patch module in memory (its remote command line, read from `/proc`, still carries the old
+`walk_rc, seen = None, set()` form and no `OT_SCAN_READ_S=`). **The fix is first exercised by the 07:35
+run.** I am not claiming the 06:35 result as "after".
+
+### 4.5 What I did NOT do, and why
+
+`known` was not wired into `scan_host`. `known_paths(old, h)` builds its path list from the **counter's**
+cache (`old['signed_records']`, `old['plans']`), which the ingest does not carry — the ingest reads the store
+— and, more to the point, paths on stdin are **added** to the walk output, never used to skip: passing
+`known` would make the read *longer*, not shorter. The real skip would be a `(path, mtime, size)` protocol
+keyed on what the ingest already holds, and it needs per-path stat data the ingest does not record today; a
+skip keyed on path alone would silently miss an in-place re-sign. Under the no-risky-changes rule that is not
+a same-day change. **Newest-first ordering (§4.2) delivers the same practical benefit without it.**
+
+---
 
 ---
 
@@ -374,9 +475,205 @@ ingest cannot freeze routed.
 
 ---
 
+## 5A. THE 96 SIGSTOPPED MERGED-DRC PROCESSES — COORD ruling 2 carried out
+
+### 5A.1 First, a correction to my own §6.1: cron.sh is NOT missing a flock
+
+I reported that `~/bin/ot-merged-drc/cron.sh` has no `flock`. The **script** does not, but the **crontab line
+does**, and I should have read the crontab before recommending. EXTRACTED, orchestrator crontab line 46:
+
+```
+7-57/10 * * * * /usr/bin/flock -n /home/ubuntu/bin/ot-merged-drc/.cron-single.lock env MDRC_HOST=epyc13 /bin/bash /home/ubuntu/bin/ot-merged-drc/cron.sh >> /home/ubuntu/bin/ot-merged-drc/cron.log 2>&1   # MERGED-DRC 11-30 (OWNER)
+```
+
+And it serialises correctly **right now**:
+
+```
+$ fuser -v /home/ubuntu/bin/ot-merged-drc/.cron-single.lock
+                     USER        PID ACCESS COMMAND
+                     ubuntu    3368906 f.... flock
+                     ubuntu    3368908 f.... timeout
+                     ubuntu    3402717 f.... python3
+```
+
+Exactly the one live generation holds it. So the real mechanism is **per-inode**, not "no lock": EXTRACTED,
+`ls -lai` gives `.cron-single.lock` inode `27211414`, **mtime 2026-12-16 02:17**, while the oldest stacked
+instance was **16.1 h** old. `flock -n <path>` opens with `O_CREAT`; every time that path is unlinked and
+re-created, the next cron run locks a **new inode** and the mutual exclusion starts over, while the previous
+generations keep running. **ESTIMATE** (the mechanism is inferred; the 02:17 mtime against a 16.1 h-old
+holder is EXTRACTED): the lock file is being deleted, most plausibly by a sweep, since this fleet's own rule
+is that only a running process protects a path and a zero-byte lock file is held by nobody.
+
+### 5A.2 (a) The guard, on an inode that cannot vanish
+
+`~/bin/ot-merged-drc/cron.sh`, after `cd $D` (backup `cron.sh.bak-signedingest-1216`):
+
+```bash
+exec 9<"$0" || exit 1
+/usr/bin/flock -n 9 || { echo "$(date) another cron.sh run holds the script lock: nothing run"; exit 0; }
+```
+
+The script's own inode cannot be missing while the script is running, and fd 9 is **not** close-on-exec, so
+the lock is held across the `exec /usr/bin/timeout 43200 ...` on the last line — for the whole 12 h run.
+Proven with a throwaway replica rather than asserted:
+
+```
+$ cat t.sh
+#!/bin/bash
+exec 9<"$0" || exit 1
+/usr/bin/flock -n 9 || { echo "REFUSED $$"; exit 0; }
+echo "HOLDING $$"
+exec /usr/bin/timeout 30 /usr/bin/python3 -I -c "import time,sys; print('EXECED', flush=True); time.sleep(25)"
+
+$ (bash t.sh > a.out &) ; ... ; cat a.out
+HOLDING 1272553
+EXECED
+$ bash t.sh
+REFUSED 1272575
+```
+
+The second run is refused **after** the first has already `exec`ed, which is the case that matters.
+`bash -n` clean. (Caveat written into the comment: an edit that **replaces** cron.sh's inode resets this
+guard too — edit in place.)
+
+### 5A.3 (b) The duplicates, removed by exact pid after a cmdline check
+
+No pattern anywhere. Enumeration reads `/proc/<pid>/cmdline` and compares the **whole argv list** against the
+two exact forms, and the lock holders are found by `readlink` on `/proc/<pid>/fd/*`:
+
+```
+INPUT SIZE: pids examined EXTRACTED = 1748
+processes whose argv EXACTLY matches a cron-queue form EXTRACTED = 98
+pids holding the current .cron-single.lock inode EXTRACTED = [3368906, 3368908, 3402717]
+
+KEEP (lock holder, or not stopped) EXTRACTED = 2
+   KEEP pid 3402717   ppid 3368908   state S  age  15479 s  /usr/bin/python3 -I /home/ubuntu/bin/ot-merged-drc/merged_drc_queue.py run --max 4
+   KEEP pid 3368908   ppid 3368906   state S  age  15503 s  /usr/bin/timeout 43200 /usr/bin/python3 -I /home/ubuntu/bin/ot-merged-drc/merged_drc_queue.py run --max 4
+
+KILL candidates (stopped duplicates, exact argv) EXTRACTED = 96
+   by state EXTRACTED: {'T': 96}
+   ages EXTRACTED: min 16766 s  median 32365 s  max 58791 s
+```
+
+**96 processes = 48 instances** (48 `timeout` parents + 48 `python3` children), ages **4.7 h to 16.3 h**,
+median **9.0 h**, every one in state `T`. Evidence TSV: `/tmp/mdrc_dupes.tsv` on the orchestrator.
+
+**Two safety checks before signalling, because a hub-side unit going away does not mean the work stopped:**
+
+1. every record dir held by a to-be-killed instance:
+   ```
+   ot-fleet-hold record-dir holds EXTRACTED = 100
+     held by a TO-BE-KILLED instance EXTRACTED = 95
+     held by the surviving instance EXTRACTED = 5
+     of the to-be-killed holds, dirs that no longer exist EXTRACTED = 95
+   ```
+   **All 95 dirs were already gone.** The holds were protecting nothing. Only the surviving instance's 5
+   dirs exist.
+2. host-side work, by the prescribed form, on the three candidate merged-DRC hosts:
+   ```
+   epyc13: 1  bash -c ... ahub-v3-archive-holder /srv/opentallas-scratch2/claude/MERGED-DRC/ahub
+   epyc10: 1  (the grep's own command line)
+   epyc7:  3  ... codex-ahub-unc60-holder .../MERGED-DRC/ahu , codex-cdc-stage2-holder .../MERGED-DRC/cdc
+   ```
+   Zero merged-DRC **work** processes on any host — only keep-alive holder loops on `/MERGED-DRC/ahub` and
+   `/MERGED-DRC/cdc`, which are different subtrees, not `/rec/`.
+
+Signalling, re-verifying each argv immediately before each signal: `SIGTERM` to every child first, then every
+parent, then `SIGCONT` in the same order — a stopped process must be continued to act on a pending TERM, and
+with TERM already queued it exits before running user code. `SIGKILL` was prepared as a fallback and **was
+not needed**.
+
+```
+signals sent EXTRACTED = 192
+still present after TERM+CONT EXTRACTED = 0 []
+AFTER: duplicates still present EXTRACTED = 0 []
+```
+
+### 5A.4 (c) After
+
+```
+$ ps -eo stat,cmd --no-headers | grep "[m]erged_drc_queue.py" | awk '{print $1}' | sort | uniq -c
+      1 S
+      1 Sl
+      1 SNl
+      1 SNs
+
+$ ps -eo pid,etimes,stat,cmd --no-headers | grep "[m]erged_drc_queue"
+  37842    2763 SNs  /usr/bin/timeout 43200 /usr/bin/python3 -I merged_drc_queue.py --only 6dce7e14bb5e3bec --max 1 run
+  37846    2763 SNl  /usr/bin/python3 -I merged_drc_queue.py --only 6dce7e14bb5e3bec --max 1 run
+3368908   16052 S    /usr/bin/timeout 43200 /usr/bin/python3 -I /home/ubuntu/bin/ot-merged-drc/merged_drc_queue.py run --max 4
+3402717   16027 Sl   /usr/bin/python3 -I /home/ubuntu/bin/ot-merged-drc/merged_drc_queue.py run --max 4
+```
+
+**98 queue processes -> 4.** The surviving cron pair still holds the lock; the SIGN-QC-HEAD-R2 single-record
+run (`--only 6dce7e14bb5e3bec --max 1`, a different argv and in state S) was never in the kill set and was
+untouched. Orphaned `ot-fleet-hold` children self-reaped within minutes (`ppid 1` holds: 9 -> 0), so no
+stranded dir protection was left behind.
+
+**Cause of the SIGSTOPs: still unknown, and I will not invent one.** `TracerPid: 0` and `wchan:
+do_signal_stop` rule out a debugger and tty I/O; all of them sit in the `cron.service` cgroup, so it is not a
+systemd freeze; `~/.local/state/ot-run/signals.log` (4,386,792 bytes) names no sender; and
+`grep -rln "SIGSTOP\|kill -STOP\|-s STOP"` finds nothing in `~/bin`, `~/coord/tools` or
+`rt/current/tools`. Only the queue parents were stopped — their `ot-fleet-hold` children stayed in state
+`S` — so it was per-process and targeted, not a process-group signal. **If anyone knows who sends it, that
+is the remaining half of this defect**: the inode race explains how 49 instances came to exist, not why 48 of
+them are frozen.
+
+---
+
+## 5B. `slw_sc_v1__cl64543eaf__cl4590432d` — the parked step, now named exactly
+
+§5.2 said its merged-DRC had produced nothing in 33 minutes. It has now produced a verdict of **`None`**.
+EXTRACTED in full, `~/.local/state/sqh2/mdrc_6dce7e14bb5e3bec.log`:
+
+```
+ot-run: DRAIN: epyc10 DRAINING (86 of 90 GB scratch free): --dir /srv/opentallas-scratch2/claude/MERGED-DRC already holds data there, the job may run there
+ot-run: epyc10         admits    34 GB (avail 127, reserve 0, fresh 0, peak 0, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 127/96 running 31 disk 86 GB
+ot-run: NOT RUN: SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_compute__slw_sc_v1__cl64543eaf__cl4590432d__6dce7e14/6_final.odb
+==============================================================================
+ot-run: *** NOT RUN *** SETUP FAILED: the job did NOT start and nothing is running: SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_compute__slw_sc_v1__cl64543eaf__cl4590432d__6dce7e14/6_final.odb
+ot-run: a script or input that lives on one host needs --hosts <that host>; read the unit state 60 s after every launch
+==============================================================================
+NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/MERGED-DRC/rec/qwen_compute__slw_sc_v1__cl64543eaf__cl4590432d__6dce7e14/6_final.odb
+06:39 qwen_compute__slw_sc_v1__cl64543eaf__cl4590432d__6dce7e14 None
+```
+
+**NAMED STEP: merged-DRC NOT-RUN on epyc10 at 06:39 — the queue launched the job without staging its primary
+input, and published neither PASS nor FAIL.** `grep -c 6dce7e14bb5e MERGED-DRC.tsv` is still **0**.
+
+And the input is not missing from the fleet — it is missing only from the staging dir:
+
+- on **epyc10**, the record dir exists, created 06:37-06:39, and holds `signoff.json` (127,537 B) and
+  `view_sources.json` (2,605 B) — **and no `6_final.odb`**. EXTRACTED.
+- on **epyc9** the routed database exists:
+  `/srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/s2close/i0_pads/eco/so_run/results/SIGN-QC-HEAD-R2/slw_sc_v1__cl64543eaf__cl4590432d/base/6_final.odb`,
+  **1,747,341,679 B**, mtime 05:22:44 PST. EXTRACTED.
+- and it is in the **exact archive the queue streams from**
+  (`MDRC_ARCHIVE=ubuntu@155.103.253.53:/archive/opentallas-signed-1114`):
+  `/archive/opentallas-signed-1114/qwen_compute/slw_sc_v1__cl64543eaf__cl4590432d__ax_6dce7e14bb/6_final.odb`,
+  **1,747,341,679 B** — the same size — alongside `6_final.v` (235,514,074 B), `6_final.sdc`,
+  `MANIFEST.json` (13:32 UTC = 05:32 PST) and `signoff.json`. EXTRACTED. The archive was complete at 05:32,
+  **19 minutes before** the queue launched at 05:51.
+
+**My kill is not implicated and I checked rather than assumed:** the epyc10 record dir was created at 06:37,
+*after* the 06:36 removal; the `--only 6dce7e14bb5e3bec --max 1` queue and its `ot-fleet-hold` child (pid
+67623, parent 37846) were never in the kill set; and all 95 dirs the kill set did hold were already gone.
+
+**Owner: SIGN-QC-HEAD-R2 / the merged-DRC queue.** This is a staging bug — the database is present in all
+three places it could be read from — and it is also a third vacuous outcome for the day's ledger: a check
+that ran, consumed 48 minutes of a pinned queue, and recorded `None`, which is neither "passed" nor "failed"
+and which no gate can act on.
+
+---
+
+---
+
 ## 6. OTHER DEFECTS FOUND WHILE TRACING (not mine to fix — naming them per the ownerless-gap rule)
 
 ### 6.1 LOUD: 96 merged-DRC queue processes are SIGSTOPped on the orchestrator, the oldest for 16.1 h
+
+**Read §5A first: COORD has ruled on this and it is done. §5A.1 also corrects the claim below that
+`cron.sh` has no `flock` — the crontab line does, and the real mechanism is a replaced lock inode.**
 
 EXTRACTED, orchestrator (`hostname = ubuntu`, the signed-export machine):
 
@@ -441,3 +738,20 @@ and the last hand-deploy to this very directory was `ed43864e6a4 2026-12-15 20:4
 My first cross-reference printed `INPUT SIZE: GAP-UNITS.tsv lines EXTRACTED = 0` and I re-ran it against the
 real path rather than reporting a zero as "nothing to check". R76 and this brief both cite it by the short
 path; anything scripted against `lanes/GAP-UNITS.tsv` silently sees an empty roster.
+
+---
+
+## 7. STRUCTURAL LATENCY — the answer to "why does the board read frozen" (COORD ruling 4)
+
+Stated as numbers so the next person does not diagnose a queue as a stall:
+
+- the ingest fires **hourly at `:35`**; the counter publishes at **`:05` / `:1x` / `:4x`**.
+- so a unit that signs at `:40` waits ~55 min for the next ingest, then up to ~30 min for the next counter
+  run: **first countable about 1 h 25 min later (ESTIMATE, from the two schedules)**, before any archive,
+  verify or commit time.
+- the one unit that moved the count today took **2 h 2 min end to end (EXTRACTED)**: `signoff.json`
+  `generated` 04:03:23 PST -> store entry `records/02/027c82a1….json.gz` written 05:54:36 PST -> counted at
+  the 06:05 publish.
+
+**That is design, not defect.** Two consecutive publishes showing the same number mean nothing; the count
+moves in hourly steps by construction.

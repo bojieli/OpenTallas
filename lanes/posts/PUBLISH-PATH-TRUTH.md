@@ -648,3 +648,125 @@ plus named exemptions for the ledgers that legitimately shrink, and the three-st
 
 I have not touched live counting data; nothing is deployed, `rt/current` is unchanged, and the live
 run id is still the fleet's own. **Not merging #110.**
+
+---
+
+## FLEET NOTE, written from the fail-open side: A BY-PATH LOADER CREATES A SECOND IDENTITY
+
+**THE STATEMENT, two lines, as asked:**
+
+> **Loading a module by path (`spec_from_file_location`) creates a SECOND module object, so every
+> identity-based construct against it silently stops working: `is`, `isinstance`, class attributes,
+> and monkeypatching one instance does not touch the other.**
+> **`except` is the dangerous one, because it FAILS OPEN -- `except OtherModule.SomeError` simply does
+> not catch the twin's `SomeError`, so a refusal raised on one side is not caught on the other and the
+> run continues as if nothing was raised.**
+
+**THE REMEDY I USED.** Not a by-path load. A plain `import`, plus an assertion that the module that
+got imported is the one next to me:
+
+```python
+import hub_coord
+if Path(hub_coord.__file__).resolve() != (tools / "hub_coord.py").resolve():
+    raise ImportError("count_hourly loaded hub_coord from %s, not the copy beside it at %s: refusing to "
+                      "resolve count ledgers through a module that is not the one in this tree"
+                      % (hub_coord.__file__, tools / "hub_coord.py"))
+```
+
+One class identity, so `except` works across modules -- and the stray-copy guarantee the by-path load
+was reached for is kept by **DETECTING a wrong copy loudly instead of silently sidestepping it**. That
+is the same trade as everything else on this lane: a guard that cannot tell "right copy" from "some
+other copy" is not a guard, and sidestepping the question answers it by accident.
+
+**WHERE IT BITES, named, since you asked and it was cheap.** Checked the whole repo, and the honest
+answer is better than I expected:
+
+* `_beside()` is defined once, in `tools/autopilot/count_hourly.py`, and today has **exactly one
+  target: `merged_drc_gate`**, which **defines no exception class**. So the `except` variant --
+  the fail-open one -- is **LATENT, NOT LIVE**. The only live instance was the one I was in the act of
+  creating.
+* ~20 other `spec_from_file_location` loaders exist under `tools/`, none of whose targets define an
+  exception class either. Also latent.
+* **The identity variant is already live and already relied upon**, correctly but by accident:
+  `test_count_revoked_index.py:51` does `monkeypatch.setattr(ch.merged_drc_gate, "mgd_needed", ...)`.
+  That works **only because it reaches through the importer** (`ch.merged_drc_gate`). The same test
+  written against the plain-imported `merged_drc_gate` would patch the wrong object and silently not
+  affect `count_hourly` -- the test would pass while testing nothing.
+
+**THE PART THAT NEEDS AN OWNER:** nothing enforces that rule. There is no check that a patcher reaches
+through the importer, and no check that a by-path-loaded module never grows an exception class. Both
+are cheap to assert and neither exists. That is a lane, not a line in my PR, and I have not taken it.
+
+**THE SHAPE, for the note:** the disk lane's `ot_marker` case and mine are the same root with different
+blast radii -- theirs fails *visibly* (`==` works, `is` does not, a patch does nothing), mine fails
+*silently and open*. When the same root shape produces both, the fail-open instance is the one that
+sets the rule.
+
+---
+
+## REVIEWER FINDING 4 CLOSED (and 3 with it) -- commit `c4eef9ec9ff`
+
+### The floor was backwards, and I had it backwards in the obvious direction
+
+Your framing is the fix: **a gate that refuses the publish precisely when the programme succeeds is
+worse than no gate.** The floor is now measured against the **last published count**, not a high-water
+mark. Growth never refuses. A gradual decline never refuses. Only a **one-step collapse** does -- which
+is the actual signature of both failures worth catching, a wrong tree and a truncation. `last` follows
+the ledger in **both** directions, and that is what makes the wedge impossible: a ledger can empty over
+many publishes and every single step is legal. `max` is still recorded and reported so a refusal can
+say how far the file has come down, but it is never enforced.
+
+Three further rules, because a fraction alone leaves holes:
+
+* **EMPTIED refuses at any size.** A 15-row ledger going to zero is a collapse no fraction catches --
+  which is what would otherwise have left every small ledger unguarded behind TOO-SMALL-TO-JUDGE.
+* **`SHRINK_EXEMPT` names `TYPE-STATUS.tsv` and `EXPORT-HOLD.tsv`, with the reason in the note.** An
+  unexplained exemption is the same silence this lane exists to remove.
+* **Every required ledger reports in exactly one state** -- CHECKED / EXEMPT-BY-DESIGN /
+  TOO-SMALL-TO-JUDGE / NO-BASELINE -- because, as you put it, the failure we keep finding is a state
+  that reports as one of the other two.
+
+### Simulated against the live tree before asking anyone to merge
+
+Throwaway tree, the live hub's measured row counts and its live **bare-int** baseline (read-only with
+respect to the hub; nothing touched it):
+
+| case | verdict |
+|---|---|
+| **the live tree exactly as it stands** | **PUBLISHES** |
+| TYPE-STATUS 626 -> 0 (the win case) | PUBLISHES, exempt, reason given |
+| EXPORT-HOLD 15 -> 0 | PUBLISHES, exempt |
+| hold list 1047 -> 523 / 200 / 110 | PUBLISHES |
+| hold list 1047 -> 28 | **REFUSES** (collapsed in one step) |
+| hold list 1047 -> 0 | **REFUSES** (emptied) |
+| DB-OUTLINE 1391 -> 10 | **REFUSES** |
+| SIGNED-EXCLUDE 34 -> 0, DIE-BOUND 75 -> 0 | **REFUSES** (emptied, at a size no fraction would catch) |
+
+So the merge does not wedge the live publish, and the defect is still caught.
+
+### Finding 3 folded in, because the baseline format changed here
+
+`_count` rejects `bool` **first and on purpose** -- `isinstance(True, int)` is True in Python, so `true`
+in the baseline gave a floor of 0: a gate reporting as armed while permitting everything. It accepts
+int / float / numeric-string, and **every unusable entry is NAMED**. A non-object or unparseable
+baseline is reported as NO BASELINE with the check **explicitly declared OFF**, instead of raising an
+uncaught `AttributeError` -- a crash in the hourly driver is a gap, not a refusal. The legacy bare-int
+form stays readable, because the live file is in it, and migrates on the next publish.
+
+### TWO MUTATIONS FIRST REPORTED GREEN AND BOTH WERE MY TEST'S FAULT
+
+Not the mutation's this time -- the assertion's, and it is the same inert-guard shape for the second
+time on this lane. My baseline fixture held **only the ledger under test**, so the other eight
+guaranteed the word `NO-BASELINE` somewhere in the notes **on every run**, and an assertion of the form
+`"unreadable" in text or "NO-BASELINE" in text` **could not fail**. Accepting `bool` and dropping the
+unreadable-entry note both walked straight past it. Fixed by asserting the **state of the ledger under
+test** rather than the presence of a word in the whole report. Both are red now.
+
+Which makes the rule from your fixture note bite twice in one lane: *watch the denominator, not the
+verdict.* Mine asserted on a report whose denominator included eight ledgers I was not testing.
+
+**15 mutations R1-R15, all red**, anchors asserted. **332 tests across thirteen suites.** Live counting
+data untouched; the only live write remains the one approved seed.
+
+**(5) is the last one open** -- Gate A covers 9 of 41 inputs, my comment misdescribed that as "4
+excluded", and an absent `COUNT-OWNER-RETIRED.tsv` inflates the count. Starting it now.

@@ -212,3 +212,23 @@ This is the same shape as `certify_empty` in face_band.py, which refuses to prin
 congestion here" and "I looked nowhere" must not render identically.  Two tools, two lanes, one rule -- which is the
 argument for making it a general requirement rather than a per-tool fix: **a zero must carry the size of what was
 examined**, or it is not a measurement.
+
+**10. A measurement of the WRONG THING passes every test of whether it measured SOMETHING (S81-DSDV-CHANLARGE + this lane, 12-16).**
+face_band.py's default macro geometry is the S81 PLAN OF RECORD's u_xr at x 440.748.  A rebuilt dsdv kit inherits Nov-12
+placement and has u_xr at x 449.388 -- one 8.64 um quantum away (measured on c1x_t6 by null-edit regeneration; c1x_t4
+agrees with the plan, so it is per-unit).  Point the tool at such a kit and the band it reads is one quantum off the face
+it means to measure.
+WHY NOTHING CATCHES IT, in that lane's words, which generalise past their tool: **a band one quantum off the real face is
+not empty.  It returns a plausible non-zero, so certify_empty, the gcell counts and the --die assertion all pass.  No
+emptiness test can catch a geometry that is merely WRONG -- only naming the source can.**
+That is a DISTINCT failure mode from instances 1-9.  Those are guards that disagree with their counterpart about a
+definition.  This is a guard whose definition is right and whose INPUT is wrong, and every validity check it owns asks
+"did I examine something?" rather than "did I examine the right thing".  A zero carrying the size of what was examined
+(instance 9's rule) does not help: the sample size is healthy and the sample is of the wrong place.
+THE REMEDY IS THE ONLY ONE AVAILABLE: name the source of every assumed input in the output, on every run, including the
+runs where the assumption is correct -- those are the runs that teach people to trust the default.  Shipped as
+`u_xr geometry: TOOL DEFAULT ... -- this is the S81 PLAN OF RECORD, NOT necessarily this kit` / `... SUPPLIED ... (caller
+asserts this came from the kit's own macro_place.tcl)`, face_band b5e951a14beec303.
+COROLLARY FOR EVERY MEASUREMENT TOOL ON THIS FLEET: a default that encodes geometry, a path, a threshold or a plan is a
+silent assumption about the thing being measured.  Print which one was used and where it came from, or the tool cannot
+distinguish a measurement from a coincidence.

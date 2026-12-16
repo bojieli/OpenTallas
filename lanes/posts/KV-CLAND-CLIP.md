@@ -1,11 +1,46 @@
 # KV-CLAND-CLIP 2026-12-16 — hardened landing band records: cause census, durable guard, record-to-seat repair
 
-## COORD 12-16: THE CANDIDATE IS NOT ADOPTED, and the reason is worth more than the repair
+## ADOPTED 2026-12-16: `plan_row_KV-AREA-C5-bandanchor-1216.json`
 
-Not refused — **not yet verified**. The acceptance figure (418 examined / 43 not anchored / 0 unreadable) came from
-PR #92's gate unmodified, and that gate reads `bands[]` alone, so **the number certifying the candidate cannot see half of
-what the candidate changes**. Adoption waits for the extended gate that compares both copies. The second copy is measured
-separately below in the meantime, with this lane's records kept apart from the pre-existing population.
+COORD approved adoption on the extended gate's numbers. Written as a **NEW FILE with the predecessor retained**, never
+edited in place, byte-identical on **epyc7, epyc10 and epyc13**:
+
+| | path (in the `plan_of_record` dir) | sha256 | canonical_sha256 |
+|---|---|---|---|
+| **adopted** | `plan_row_KV-AREA-C5-bandanchor-1216.json` | `54c7adced3f6b07f…` | `ee6b4b11ec017273…` |
+| supersedes | `plan_row_KV-AREA-C5.json` (**retained, unchanged**) | `8357b39a47656d5b…` | `96839e7504579764…` |
+
+The supersession record, the receipt, the per-record log, the sources and both gate runs sit beside it as
+`plan_row_KV-AREA-C5-bandanchor-1216.json.{SUPERSESSION.md,receipt.json,anchor.log,sources.json,gate-before.txt,gate-after.txt}`,
+so the next reader finds the evidence without leaving the directory. **`kit_wave.json` is NOT repointed** — a separate
+decision COORD has explicitly not made.
+
+## The acceptance evidence now covers the whole fix: PR #92's EXTENDED gate, both copies, four tiers
+
+COORD ruled the candidate **not adopted — not refused, not yet verified**, because the figure certifying it came from a
+gate that reads `bands[]` alone and so **could not see half of what the candidate changes**. KV-AREA-BANDS has extended
+PR #92 to read both copies, and this is that gate run unmodified on both plans:
+
+| tier | before | after | delta |
+|---|---|---|---|
+| examined | 418 | 418 | 0 |
+| **anchor** | 69 | **43** | **-26** |
+| **copy** | 201 | **175** | **-26** |
+| **split** | 202 | **176** | **-26** |
+| unreadable | 0 | 0 | 0 |
+
+Every tier moves by exactly the 26 records repaired and none moves the wrong way. **No finding carries the gate's
+`CLAIMED` tag in either plan** (`grep -ci claim` returns 0 on both), i.e. no record that claims repair is still in a
+finding tier: all 26 took. The tiers **overlap by construction** -- on C5, 60 bands are in all three at once -- so they
+are separate counts and must not be added.
+
+**A `CLAIMED` count of 0 is not the check failing to look.** The gate's own suite plants repair provenance on a
+still-drifted record and asserts the marker fires, so 0 on this candidate means *no repair failed to take*, not that the
+marker is inert. Worth stating, because a zero from a check that cannot fire is exactly the shape of defect this lane
+spent the day clearing — and because a repair verified by a marker the repair itself could disarm would be the same trap
+one level up.
+
+The pair of numbers is with COORD for the adoption ruling. **Nothing is adopted and no plan of record has been edited.**
 
 ## A LIVE WEDGE NOBODY HAD HIT, and it is not a side effect of this repair
 
@@ -184,7 +219,12 @@ i_astk_Q__…_u_ctl_qo` 113.6 -> 407.4 um, `kv3_hgi_v3 i_ectl_Q_N_tN` 179.0 -> 4
 `hop_over_reach_um`, **not refused**: the stale value described a box no database contains, so refusing would keep the lie,
 and the far corner of a macro is not a wire. Those rows belong to the over-reach class (KV-AREA-BANDS' 57 long legs).
 
-**What would close the remaining 41**: a DEF extract of `u_bound.u_cland_<bus>`'s PLACED point for the KV-PV types, in the
+**The 41, answered**: of the 14 KV-PV and `kv3_hub` types behind them, only **8 have a counted record** in the live
+tally (`kv3_hub_Ei/Eo/Wo`, `kv3_pv_v12e/v2/v2e/v2n/v5ne`); the other **6 have `stage1=no`, no record and no
+`odb_sha256`, so no counted database exists to extract** — `kv3_pv_v2ne`, `v3`, `v4n`, `v5e`, `v6`, `v6ne`. Those six
+stay drifted until someone builds them, which is stated rather than papered over (`PV-HUB-TALLY.tsv`).
+
+**What would close the other 33**: a DEF extract of `u_bound.u_cland_<bus>`'s PLACED point for the KV-PV types, in the
 form at `intel2:~/coord/lanes/evidence/kvareabands-1216/asbuilt-cland/`, for the KV-PV and `kv3_hub` types. Feed it to
 `build_sources.py` and re-run; no code changes.
 
@@ -226,6 +266,21 @@ correctness, not a count emergency.
 
 Candidate plan (NOT installed): `epyc7:~/kvclandclip-1216/plan_row_KV-AREA-C5.anchored.json`, sha256
 `54c7adced3f6b07f94bf5bdeeb1f42b9c3498ce24991175c809b224592d5bc3a`.
+
+## THE MOST VALUABLE UNOWNED CHECK ON THIS DIE, and both measuring lanes say so
+
+Nothing compares a **plan row to silicon**. ADV-BAND-SEAT-ANCHOR compares a band to its plan row; `_corroborate` compares
+a plan row to an as-built witness but only for cores whose band happens to be drifted. So a hard core whose `origin_um`
+disagrees with the counted DEF is invisible unless its band is also broken: `kv3_hgi_v5`'s `ft17_i` and `ft23_i` are
+**sound bands whose `hard_cores` row disagrees with the counted DEF** by 8.640 and 16.896 um, and nothing in the fleet
+would have reported them.
+
+The check is cheap and general: for every `hard_cores` row with a placed witness, compare `origin_um + track_offset_um`
+against the counted DEF's PLACED point at 0.5 um. KV-AREA-BANDS has already run exactly that over 121 cores in 21 records
+(`corroborate_hgi.py` in its evidence dir) and found the `kv3_hgi_v5` three, so the method is proven. It wants to be a
+**gate over every type with a counted record**, not a side effect of a band repair. Neither of us is claiming it
+mid-flight -- this lane's repair and that lane's over-reach work are both live -- and both of us are telling COORD it is
+the highest-value unowned item we know of.
 
 ## Open, and addressed to their owners
 
