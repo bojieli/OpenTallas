@@ -224,9 +224,32 @@ def test_stock_m5_pdn_uses_the_nondefault_full_width_v4_bar(tmp_path):
 SHA = "ab" * 32
 
 
-def pad_scan(k, **pads):
+PORTS = [dict(name="clk_t0", x=20.0, y=30.0, layer="M7"), dict(name="clk_t1", x=40.0, y=50.0, layer="M7"),
+         dict(name="arst_n", x=60.0, y=70.0, layer="M7"), dict(name="d_in[3]", x=0.0, y=10.0, layer="M5")]
+
+
+def ported_kit(tmp_path, log=True):
+    """the col_h9_r0_p5 shape (TAP-PORTS 12-16): the plan taps hold a track-snapped copy of clk_t0 (20.00 / 30.02) and a die-edge
+    tap at x 17.28 that is no port, so the kit list has 5 entries for 3 tap ports"""
+    k = make_kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export DIE_AREA = 0 0 100 100\n")
+    (k / "plan_pins.json").write_text(json.dumps({"pins": PORTS}))
+    S.patch(k, [(20.0, 30.02), (17.28, 50.0)])
+    d = k / "run/logs/asap7/x/base"
+    d.mkdir(parents=True)
     n = len(json.loads((k / "stack13_kit.json").read_text())["taps"])
-    dp = dict(dict(pg_pads=97314, tap_pads=n, shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    if log:
+        (d / "2_4_floorplan_pdn.log").write_text("STACK13 keepout: 120 PG stack sites and %d clock tap pads on M8 M9\n" % n)
+    (d / "5_2_route.log").write_text("routed\n")
+    return k
+
+
+def pad_scan(k, **pads):
+    dp = dict(dict(pg_pads=97314, tap_pads=3, tap_terms=["arst_n", "clk_t0", "clk_t1"], tap_unpadded_terms=[], tap_edge_terms=[],
+                   shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    if dp["tap_terms"] is None:                                        # a scan from before TAP-PORTS: counts only
+        for key in ("tap_terms", "tap_unpadded_terms", "tap_edge_terms"):
+            dp.pop(key)
     return dict(verdict="PASS", shorts=0, odb_sha256=SHA, tech_top=13, die_pads=dp, wire_layers={"M8": 10, "M9": 4})
 
 
@@ -235,7 +258,7 @@ def guard(k, scan, sha=SHA):
 
 
 def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     assert SO.m9_reservation_check(k)["verdict"] == "FAIL"              # the file check alone still refuses: no evidence
     rec = guard(k, pad_scan(k))
     c = rec["checks"]["m9_reservation"]
@@ -245,23 +268,23 @@ def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
 
 def test_preflight_does_not_refuse_a_launch_for_the_missing_floorplan_log_alone(tmp_path):
     import kit_preflight as KP
-    assert KP.layer_reservation(routed_kit(tmp_path, log=False)) == []
+    assert KP.layer_reservation(ported_kit(tmp_path, log=False)) == []
     (tmp_path / "b").mkdir()
-    k = routed_kit(tmp_path / "b")
+    k = ported_kit(tmp_path / "b")
     (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("pdngen done\n")
     assert KP.layer_reservation(k)                                       # a log that says nothing still refuses
 
 
 @pytest.mark.parametrize("bad", [dict(pg_hits=1), dict(tap_hits=2)])
 def test_missing_floorplan_log_with_wiring_on_a_keepout_fails(tmp_path, bad):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     rec = guard(k, pad_scan(k, **bad))
     assert rec["verdict"] == "NOT SIGNED" and "foreign signal metal" in rec["checks"]["m9_reservation"]["reason"]
 
 
 @pytest.mark.parametrize("how", ["no_scan", "no_pad_map", "other_db", "no_db_sha", "tap_count", "no_tech_top", "plain_tech", "scan_failed"])
 def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, how):
-    k = routed_kit(tmp_path, log=False)
+    k = ported_kit(tmp_path, log=False)
     scan, sha = pad_scan(k), SHA
     if how == "no_scan":
         scan = None
@@ -273,6 +296,7 @@ def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, 
         sha = None
     elif how == "tap_count":
         scan["die_pads"]["tap_pads"] -= 1
+        scan["die_pads"]["tap_terms"] = scan["die_pads"]["tap_terms"][:-1]
     elif how == "no_tech_top":
         scan.pop("tech_top")
     elif how == "plain_tech":
@@ -284,8 +308,160 @@ def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, 
 
 
 def test_floorplan_log_present_passes_as_before(tmp_path):
-    k = routed_kit(tmp_path)
+    k = ported_kit(tmp_path)
     rec = guard(k, pad_scan(k))
     c = rec["checks"]["m9_reservation"]
     assert rec["verdict"] == "SIGNED OFF" and c["verdict"] == "PASS" and c["evidence"] == "2_4_floorplan_pdn.log", c
     assert guard(k, pad_scan(k, tap_hits=1))["verdict"] == "NOT SIGNED"      # the log never outvotes the database
+
+
+# TAP-PORTS (EXPORT-NOW 12-16, col_h9_r0_p5__pv5c8f2166): kit list 256 entries = 157 sites; the database has the unit's 130 tap ports.
+OLD = dict(tap_terms=None)                                              # a scan from before TAP-PORTS: pad count, no port names
+
+
+def m9(rec):
+    return rec["checks"]["m9_reservation"]
+
+
+def test_a_double_listed_kit_tap_list_is_judged_on_the_units_tap_ports(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    c = SO.m9_reservation_check(k)
+    assert c["tap_pads"] == 5 and c["tap_ports"] == dict(names=["arst_n", "clk_t0", "clk_t1"], m7=["arst_n", "clk_t0", "clk_t1"], listed=5,
+                                                         listed_distinct=4, listed_not_port=1), c
+    rec = guard(k, pad_scan(k))
+    assert rec["verdict"] == "SIGNED OFF" and m9(rec)["verdict"] == "PASS", m9(rec)
+    assert "of 3 tap ports (3 pad boxes)" in m9(rec)["evidence"]
+    rec = guard(k, pad_scan(k, tap_pads=4))                             # one port with two M7 boxes is still one port
+    assert rec["verdict"] == "SIGNED OFF" and "of 3 tap ports (4 pad boxes)" in m9(rec)["evidence"], m9(rec)
+
+
+@pytest.mark.parametrize("scan_kw, why", [
+    (dict(tap_terms=["arst_n", "clk_t0"], tap_pads=2), "1 port(s) not in the database ['clk_t1']"),
+    (dict(tap_terms=["arst_n", "clk_t0", "clk_t0b"], tap_pads=4), "1 port(s) not in the database ['clk_t1']"),   # a count would hide it
+    (dict(tap_terms=["arst_n", "clk_t0", "clk_t1", "clk_t9"]), "1 padded pin(s) not a tap port ['clk_t9']"),
+    (dict(tap_pads=3, **OLD), "no tap port names"),                    # a count cannot tell a missing pad from a two-box port
+])
+def test_a_genuinely_missing_tap_port_still_fails(tmp_path, scan_kw, why):
+    k = ported_kit(tmp_path, log=False)
+    rec = guard(k, pad_scan(k, **scan_kw))
+    assert rec["verdict"] == "NOT SIGNED" and why in m9(rec)["reason"], m9(rec)
+
+
+def test_an_m7_tap_port_that_lost_its_m7_pin_fails(tmp_path):
+    k = ported_kit(tmp_path, log=False)                                 # REVIEW #41: clk_t1 is an M7 tap port of the plan
+    rec = guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0"], tap_unpadded_terms=["clk_t1"], tap_pads=2))   # moved off M7 / no pins
+    assert rec["verdict"] == "NOT SIGNED" and "1 M7 tap port(s) with no M7 pin in the database ['clk_t1']" in m9(rec)["reason"], m9(rec)
+
+
+def test_an_m7_tap_port_in_the_edge_band_or_a_non_m7_port_may_go_unpadded(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    # clk_t1's M7 box sits within 1 um of the die edge (e.g. moved by a slice): the database rule gives it no pad
+    assert guard(k, pad_scan(k, tap_terms=["arst_n", "clk_t0"], tap_unpadded_terms=["clk_t1"], tap_edge_terms=["clk_t1"],
+                             tap_pads=2))["verdict"] == "SIGNED OFF"
+    (k / "plan_pins.json").write_text(json.dumps({"pins": PORTS + [dict(name="ck_c0", x=50.0, y=50.0, layer="M5")]}))
+    assert SO.m9_reservation_check(k)["tap_ports"]["m7"] == ["arst_n", "clk_t0", "clk_t1"]
+    assert guard(k, pad_scan(k, tap_unpadded_terms=["ck_c0"]))["verdict"] == "SIGNED OFF"         # the plan puts ck_c0 on M5
+    assert guard(k, pad_scan(k))["verdict"] == "NOT SIGNED"                                       # ...but it must still exist
+
+
+def test_uncountable_tap_ports_keep_the_fail_and_preflight_refuses_them(tmp_path):
+    import kit_preflight as KP
+    k = ported_kit(tmp_path, log=False)
+    (k / "plan_pins.json").unlink()
+    rec = guard(k, pad_scan(k))
+    assert rec["verdict"] == "NOT SIGNED" and "cannot be read" in m9(rec)["reason"]
+    assert KP.layer_reservation(k) and "cannot be read" in KP.layer_reservation(k)[0]
+
+
+def test_tap_ports_need_neither_die_area_nor_coordinates(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("export DIE_AREA = 0 0 100 100\n", ""))
+    (k / "plan_pins.json").write_text(json.dumps({"pins": [dict(p, x=None) if p["name"] == "clk_t1" else p for p in PORTS]}))
+    assert SO.m9_reservation_check(k)["tap_ports"]["names"] == ["arst_n", "clk_t0", "clk_t1"]
+    assert guard(k, pad_scan(k))["verdict"] == "SIGNED OFF"
+
+
+def test_a_reused_scan_without_port_names_is_scanned_again(tmp_path):
+    k = ported_kit(tmp_path, log=False)
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"routed")
+    sha = SO._sha_file(odb)
+    (k / "stage1").mkdir()
+    for named, want in ((False, False), (True, True)):
+        ss = dict(pad_scan(k, **({} if named else OLD)), odb_sha256=sha, macro_pin_landing=dict(rule=2))
+        (k / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), short_scan=ss)))
+        assert ("short_scan" in SO.prior_geometry_results(dict(kit=str(k), odb=str(odb)))) is want, named
+    (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("STACK13 keepout: 1 PG stack sites and 5 clock tap pads on M8 M9\n")
+    ss = dict(pad_scan(k, **OLD), odb_sha256=sha, macro_pin_landing=dict(rule=2))      # a kit with its log: old scans stay reusable
+    (k / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), short_scan=ss)))
+    assert "short_scan" in SO.prior_geometry_results(dict(kit=str(k), odb=str(odb)))
+
+
+def test_the_port_rule_is_the_database_scan_rule():
+    import odb_short_scan as OSS
+    assert SO.TAP_PORT_CLOCK_RE.pattern == OSS.CLOCK_TAP_RE.pattern
+    assert (SO.TAP_PORT_RESET_RE.pattern, SO.TAP_PORT_RESET_RE.flags) == (OSS.RESET_TAP_RE.pattern, OSS.RESET_TAP_RE.flags)
+
+
+def test_the_scan_reports_the_padded_port_names_once_each():
+    import odb_short_scan as OSS
+
+    class Shapes:
+        lay, special, owners = {}, set(), []
+    pads = [(0, 0, 10, 10, "pg", None, None), (20, 20, 30, 30, "tap", "n_clk", "clk_t0"), (40, 40, 50, 50, "tap", "n_clk", "clk_t0"),
+            (60, 60, 70, 70, "tap", "n_rst", "arst_n")]
+    got = OSS.die_pad_hits(Shapes(), pads)
+    assert got["tap_pads"] == 3 and got["tap_terms"] == ["arst_n", "clk_t0"] and got["pg_pads"] == 1
+
+
+def test_the_scan_names_the_ports_its_rule_gives_no_pad():
+    import odb_short_scan as OSS
+
+    class Box:
+        def __init__(self, layer, x0, y0, x1, y1):
+            self.l, self.r = layer, (x0, y0, x1, y1)
+
+        def getTechLayer(self):
+            return type("L", (), {"getName": lambda s: self.l})()
+
+        def xMin(self):
+            return self.r[0]
+
+        def yMin(self):
+            return self.r[1]
+
+        def xMax(self):
+            return self.r[2]
+
+        def yMax(self):
+            return self.r[3]
+
+    class BTerm:
+        def __init__(self, name, *boxes):
+            self.n, self.b = name, boxes
+
+        def getName(self):
+            return self.n
+
+        def getNet(self):
+            return None
+
+        def getBPins(self):
+            return [type("P", (), {"getBoxes": lambda s: self.b})()]
+
+    class Block:
+        def getDefUnits(self):
+            return 1000
+
+        def getDieArea(self):
+            return Box("", 0, 0, 100000, 100000)
+
+        def getNets(self):
+            return []
+
+        def getBTerms(self):
+            return [BTerm("clk_t0", Box("M7", 20000, 20000, 20100, 20100)), BTerm("clk_t1", Box("M7", 500, 40000, 600, 40100)),
+                    BTerm("arst_n", Box("M5", 60000, 60000, 60100, 60100)), BTerm("d_in", Box("M7", 30000, 30000, 30100, 30100))]
+    unpadded, edge = [], []
+    pads = OSS.die_pads_of(Block(), unpadded, edge)
+    assert [p[6] for p in pads] == ["clk_t0"] and unpadded == ["clk_t1", "arst_n"] and edge == ["clk_t1"]   # arst_n has no M7 box
