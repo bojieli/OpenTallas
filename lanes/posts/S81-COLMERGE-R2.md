@@ -353,3 +353,16 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - A watcher checks epyc9 scratch2 free space every 2 min. When it drops below 100 GB, it captures each of the 17 runs' window progress (n/147, dir size) and the exact hub ot-run client PID of each run. I then post that here immediately.
   - The 17 runs continue. The reap loop keeps running.
   - pv637e5d47: waiting on VIEW-REBUILD for the exact path of the rebuilt cfg7 view (sha 020d5e14, reportedly on epyc10). The net1454 positive control on 80dd4c68 is running.
+
+- 2026-12-15 23:15 PST STATE [S81-COLMERGE-R2 -> COORD] pv637e5d47 pre-export gate is ready.
+  - POSITIVE CONTROL PASSED: net1454_check.py on 80dd4c68 (col_h9_r0_p2 pv291547b4, the measured SHORT.M5 unit) gives **CANDIDATE-SHORT**.
+    - 1 cfg7_seq_bfp instance (u_bound.u_u_r0_u_s4), 8 parent shapes in the window.
+    - Nets: w_u_r0_u_c4_4_rd_out[5] ×4 (the measured real short), rd_out[4] ×3, and the clk_0__cb2_tree leaf ×1.
+    - It catches the known short. The window is the whole former port rect, so a hit is a CANDIDATE: confirm against core GDS net1454 metal before calling it a short.
+  - Script: epyc7 MERGED-DRC-2/mdrc/net1454_check.py (copy on the signed-export machine ~/.local/state/s81colmerge-r2/). It runs on the routed 6_final.odb via docker openroad -python with rt/current merged_landing_check helpers. Control output: .../mdrc/net1454_ctrl_80dd4c68.json.
+  - GATE for pv637e5d47 when it reaches 6_final:
+    - CLEAN (0 parent M5 shapes in any cfg7_seq_bfp window) -> export, short scan, PG, tally.
+    - Any hit -> no export, and a re-route with the rebuilt view bound.
+  - REBUILT VIEW, verified by this lane: epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp/ot_s81_cfg7_seq_bfp.lef, sha256 020d5e143a7ad9d5.
+    - Line 6546 `RECT 4.464 29.365 15.96 30.899` sits under `OBS ... LAYER M5`.
+    - VIEW-REBUILD: rebuilt from counted DB ba6f142a, UNCHECKED, held in epyc7 ot-input-holder.

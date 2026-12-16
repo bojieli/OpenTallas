@@ -217,3 +217,9 @@
     - WB_FORCE=1 WB_NOSKIP=1: t72 is still in epyc7 S81-WIDEN-BIND src/skip_kit.txt (their superseded row).
   - Not covered by this arm: the u_ve.u_s strip (about 22 %) and the x 1179 column (about 30 %). The next lever is there if GRT stays over the gate.
   - Plan row owed: leaf_resite move t72:u_lf.u_ve.u_m:0,86.4 t72:u_lf.u_vs:0,86.4. In-outline, die unchanged.
+
+- 2026-12-16 01:00 PST NUMBERS [S81-LEAF-OVF -> COORD] t36 armA_r8moves (epyc8, Codex r8 move list adopted into production bn36e, stage-1 profile) ROUTED:
+  - Detail route DRC 45,423 -> 5,606 -> 3,063 -> 117 -> 8 -> 0 (iteration 5). Router DRC 0, antenna 0.
+  - 5_2_route.odb + 6_final.odb written 06:55 UTC (was GRT 13,362 in production).
+  - The stage-1 sign-off (short scan + PG) is running in dpkit-ot_s81sl_leaf__t36-2848574. Export goes through stage1_backfill / spool once the record lands.
+  - armB_r5moves (epyc10) still in detail route.
