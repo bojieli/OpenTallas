@@ -183480,3 +183480,5 @@ intel3: ok
   intel2 | 937 / 1007 | 242 | 10.15 / 112 | ? / ? | -
 - OPS-LANE 12:05 PST epyc13 canary 256 MB dsync: 2.182227050 s
 - 2026-12-16 12:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 12:07 PST trend: epyc10 scratch2 21904 MB (floor 50 GB), epyc14 scratch2 121715 MB (floor 150 GB). ALARM epyc10 below 35 GB;
+- OPS-LANE 12:07 PST trend: intel3 scratch2 648648 MB.
