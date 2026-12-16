@@ -277,11 +277,20 @@ def unchecked_level(env=None):
 
 def describe_error(e):
     """'ModuleNotFoundError: missing module goal_table (No module named ...)' for import failures, else 'Type: message'"""
+    if isinstance(e, ModuleNotFoundError) and getattr(e, "name", None):
+        return (f"{type(e).__name__}: missing module {e.name!r} ({str(e)[:120]}); the tools this check runs from are mis-staged "
+                f"(run PRE from a tree whose tools carry it)")
     if isinstance(e, ImportError):
-        mod = getattr(e, "name", None)
-        return (f"{type(e).__name__}: missing module {mod!r} ({str(e)[:120]}); the tools this check runs from are mis-staged "
-                f"(run PRE from a tree whose tools carry it)" if mod else f"{type(e).__name__}: {str(e)[:160]}")
+        return (f"{type(e).__name__}: {str(e)[:160]}; a staged module lacks a name another imports (tool version skew: stage one "
+                f"consistent tools tree)")
     return f"{type(e).__name__}: {str(e)[:160]}"
+
+
+def load_level(e, side, env=None):
+    """level of a load failure: an import failure anywhere, or ANY failure to load the candidate PLAN, is unchecked_level (FAIL by
+    default); a BASE that the current schema rejects for another reason (an older plan of record) is WARN: the candidate cannot fix
+    its base, and its own load errors are SCHEMA's findings"""
+    return unchecked_level(env) if (isinstance(e, ImportError) or side == "plan") else "WARN"
 
 
 def _import_why(why):
@@ -299,8 +308,14 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
     """FAIL / WARN / LIST lines.  solve(raw, plan_path, tns) -> {type: (sites, core, why)} (injectable; default the TAPOFF solver).
     receipt_remaps: precomputed chain_remaps (default: read PLAN's receipt chain)."""
     env = os.environ if env is None else env
-    raw = json.loads(Path(plan).read_text())
-    braw0 = json.loads(Path(base).read_text())
+    loaded = {}
+    for side, p_ in (("plan", plan), ("base", base)):
+        try:
+            loaded[side] = json.loads(Path(p_).read_text())
+        except (OSError, ValueError) as e:
+            return [f"{unchecked_level(env)} TAPREBIND-UNCHECKED {side} {p_} not readable ({describe_error(e)}); tap names not "
+                    f"compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
+    raw, braw0 = loaded["plan"], loaded["base"]
     try:
         import frame_shift as FS
         braw = FS.shifted_base(braw0, raw, base)
@@ -322,7 +337,7 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
         try:
             sides[side] = solve(r_, p_, tns)
         except Exception as e:  # noqa: BLE001 - not loadable: FAIL (never a silent pass), $OT_PRE_TAPREBIND_UNCHECKED=warn demotes
-            return shift_note + [f"{unchecked_level(env)} TAPREBIND-UNCHECKED {side} {p_} not loadable ({describe_error(e)}); "
+            return shift_note + [f"{load_level(e, side, env)} TAPREBIND-UNCHECKED {side} {p_} not loadable ({describe_error(e)}); "
                                  f"tap names not compared ({UNCHECKED_ENV}=warn or --skip TAPREBIND to proceed)"]
     new_sites, old_sites = sides["plan"], sides["base"]
     remaps = plan_remaps(raw)
@@ -336,7 +351,7 @@ def findings(plan, base, tol=TOL_UM, types=None, solve=None, max_list=6, receipt
         ns, _nc, nwhy = new_sites.get(tn) or ({}, set(), "not solved")
         os_, _oc, owhy = old_sites.get(tn) or ({}, set(), "not solved")
         if nwhy or owhy:
-            why = 'plan: ' + nwhy if nwhy else 'base: ' + owhy
+            why = ('plan: ' + nwhy if (nwhy and (_import_why(nwhy) or not _import_why(owhy))) else 'base: ' + owhy)
             if _import_why(nwhy) or _import_why(owhy):   # the solver could not run at all: as not loadable
                 (out if unchecked_level(env) == "FAIL" else warn).append(
                     f"{unchecked_level(env)} TAPREBIND-UNCHECKED {tn}: tap grid not solved ({why}); tools mis-staged? tap names not "

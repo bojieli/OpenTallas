@@ -2244,15 +2244,18 @@ def check_taprebind(plan, remap_base_path=None):
             return ["LIST TAPREBIND no base (no override receipt, no remap base): tap names not compared"]
         remaps = TRB.chain_remaps(chain)
     except (OSError, ValueError) as e:                       # an unreadable receipt / base: not checked = FAIL (TAPREBIND-UNLOADABLE-1216)
-        return [f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED {TRB.describe_error(e)} ({TRB.UNCHECKED_ENV}=warn or --skip TAPREBIND)"]
+        return [f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan}: receipt chain / base not readable ({TRB.describe_error(e)}) "
+                f"({TRB.UNCHECKED_ENV}=warn or --skip TAPREBIND)"]
     out = []
     for base, how in bases:
         try:
             out += TRB.findings(plan, base, types=_SCOPE, receipt_remaps=remaps,
                                 solve=lambda raw, path, tns: TRB.solve_sites(raw, path, tns, mapper=fork_map))
-        except Exception as e:  # noqa: BLE001 - unreadable / unloadable / crash: never a silent pass (TAPREBIND-UNLOADABLE-1216)
-            out.append(f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED base {base}: {TRB.describe_error(e)} "
+        except (OSError, ValueError, ImportError) as e:      # load / import failures: FAIL unless $OT_PRE_TAPREBIND_UNCHECKED=warn
+            out.append(f"{TRB.unchecked_level()} TAPREBIND-UNCHECKED plan {plan} vs base {base}: {TRB.describe_error(e)} "
                        f"({TRB.UNCHECKED_ENV}=warn or --skip TAPREBIND)")
+        except Exception as e:  # noqa: BLE001 - a checker crash is a finding, never a silent pass; no env demotes it
+            out.append(f"FAIL TAPREBIND-UNCHECKED plan {plan} vs base {base}: checker crash {TRB.describe_error(e)} (--skip TAPREBIND)")
         out.append(f"LIST TAPREBIND-BASE {base} ({how})")
     return out
 
@@ -3720,10 +3723,17 @@ def parse_types(spec, names):
     return out
 
 
+# whole-plan lines whose free text (error messages, paths) may name types: never dropped by the scope (TAPREBIND-UNLOADABLE-1216)
+SCOPE_KEEP = tuple(f"{lv} TAPREBIND-UNCHECKED {w} " for lv in ("FAIL", "WARN") for w in ("plan", "base"))
+
+
 def scope_lines(lines, scope, names):
     """drop a finding line whose subject types are ALL outside scope; a line naming no type (whole-plan) or one in scope stays"""
     out = []
     for x in lines:
+        if x.startswith(SCOPE_KEEP):
+            out.append(x)
+            continue
         toks = set(re.findall(r"[A-Za-z0-9_]+", x)) & names
         if toks and not (toks & scope):
             continue

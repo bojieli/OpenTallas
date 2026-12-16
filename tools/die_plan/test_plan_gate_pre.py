@@ -89,7 +89,8 @@ def chk(*a, **k):
     """what a check found: FAIL lines, and the report-only classes' lines (WARN REPORT-ONLY, GATE-SPEEDUP) read back as FAIL"""
     # the toy plans here ("die": "x") are not loadable by schema.Plan, which TAPREBIND would report as FAIL TAPREBIND-UNCHECKED
     # (test_tap_rebind.py covers that class); the classes these tests judge do not solve taps
-    k["skip"] = tuple(k.get("skip") or ()) + ("TAPREBIND",)
+    sk = k.get("skip") or ()
+    k["skip"] = ((sk,) if isinstance(sk, str) else tuple(sk)) + ("TAPREBIND",)
     fs = [x.replace("WARN REPORT-ONLY ", "FAIL ", 1) if x.startswith("WARN REPORT-ONLY ") else x for x in G.check(*a, **k)]
     return [x for x in fs if x.startswith("FAIL")]
 

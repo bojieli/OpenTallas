@@ -354,6 +354,62 @@ def test_unreadable_base_fails(tmp_path, monkeypatch):
     assert [x.split()[1] for x in _fails(G.check_taprebind(str(plan), str(base)))] == ["TAPREBIND-UNCHECKED"]
 
 
+def test_base_rejected_by_schema_warns_plan_fails_import_fails(tmp_path, monkeypatch):
+    """review PR#50: a BASE the current schema rejects (an older plan of record) is WARN; the same on the PLAN, or an import failure
+    on either side, is FAIL"""
+    plan, base = _changed(tmp_path)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+
+    def solve_on(bad_path, exc):
+        def solve(raw, path, tns):
+            if str(path) == str(bad_path):
+                raise exc
+            return {tn: ({}, set(), None) for tn in tns}
+        return solve
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ValueError("schema: unknown key 'old_key'")))
+    assert _fails(lines) == [] and lines[0].startswith("WARN TAPREBIND-UNCHECKED base ")
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(plan, ValueError("schema: unknown key 'k'")))
+    assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED plan ")
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ModuleNotFoundError("No module named 'goal_table'", name="goal_table")))
+    assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED base ") and "missing module 'goal_table'" in lines[0]
+
+
+def test_checker_crash_fails_even_with_the_override(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.setenv("OT_PRE_TAPREBIND_UNCHECKED", "warn")
+
+    def boom(*_a, **_k):
+        raise KeyError("judge bug")
+    monkeypatch.setattr(TRB, "findings", boom)
+    f = _fails(G.check_taprebind(str(plan), str(base)))
+    assert len(f) == 1 and "checker crash KeyError" in f[0]
+
+
+def test_whole_plan_unchecked_line_survives_the_scope():
+    names = {"kv3_pv_v4ne", "other"}
+    line = "FAIL TAPREBIND-UNCHECKED plan /p.json not loadable (ValueError: partition type other: bad); tap names not compared"
+    assert G.scope_lines([line], {"kv3_pv_v4ne"}, names) == [line]
+    per_type = "WARN TAPREBIND-UNCHECKED other: tap grid not solved (plan: ValueError: x)"
+    assert G.scope_lines([per_type], {"kv3_pv_v4ne"}, names) == []
+
+
+def test_import_error_messages():
+    assert "missing module 'goal_table'" in TRB.describe_error(ModuleNotFoundError("No module named 'goal_table'", name="goal_table"))
+    msg = TRB.describe_error(ImportError("cannot import name 'foo' from 'schema'", name="schema"))
+    assert "missing module" not in msg and "version skew" in msg
+
+
+def test_unchecked_line_names_the_importing_side(tmp_path, monkeypatch):
+    plan, base = _changed(tmp_path)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+
+    def solve(raw, path, tns):
+        why = "ValueError: added tap violates spacing" if str(path) == str(plan) else "ModuleNotFoundError: No module named 'goal_table'"
+        return {tn: ({}, set(), why) for tn in tns}
+    f = _fails(TRB.findings(str(plan), str(base), solve=solve))
+    assert len(f) == 1 and "base: ModuleNotFoundError" in f[0]
+
+
 def test_unloadable_plan_through_the_pre_and_skip(tmp_path, monkeypatch):
     """the PRE as the bind runs it: FAIL TAPREBIND-UNCHECKED; --skip TAPREBIND passes the class"""
     plan, base = _changed(tmp_path)
