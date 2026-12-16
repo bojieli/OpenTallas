@@ -1,0 +1,126 @@
+"""ADV-BAND-SEAT-ANCHOR (KV-AREA-BANDS 12-16; WARN only, never a gate): a hardened clock-landing
+band's record must still agree with the ring-child macro the kit actually places.
+
+Why.  For a hardened landing child (`hard_cores[].inst == "cl_<bus>"`) the kit places the macro from
+`origin_um` + `track_offset_um` via macro_place.tcl, and the band record
+(`clock.landing_contract.bands[<bus>]`) is a strip of the SAME SIZE abutting that footprint -- the
+track pitch leaves a 0.528-0.552 um gap.  67 of the 80 hardened children of the 12 kv3_hg types of
+plan_row_KV-AREA-C5 (sha 8357b39a47656d5b) obey it.  13 do not: their record sits 162.85-1026.08 um
+from the macro, and the whole plan carries 57 such records.  Measured on the counted databases,
+kv3_hg/ft2_i's macro is placed at (43.212, 475.212), 43 um from its own W-face pins, while the band
+record points at [393.12, 1412.74, 558.144, 1465.884] -- so the recorded band, and the
+`max_pin_to_band_hop_um` derived from it, describe geometry that is in no database.
+
+Cause, from the records' own history: every one of the 13 carries `halo_repair="clip"` and none of
+the 67 sound ones does.  kv3_hg/ft2_i went from `resized_from_um` [17.28, 571.32, 313.2, 644.76]
+(beside its macro, correct) to the KV-CLAND-BAND resize that "clipped [it] clear of the macro
+placement halo", and nothing moved it back.  The clip step has no move-the-band-with-it half, and
+clock_landing_plan's own reseat passes cannot catch it because they skip every band that has a
+`hard_core`.  `placement` is no help either: all 80, sound and broken alike, record
+"PROPOSED legal macro-free band; mapped anchoring pending".
+
+Unlike the pin-to-band hop, this test has no tolerance to argue about: the band and its macro are
+two records of one object, so same size (to SIZE_TOL_UM) and abutting (to ABUT_TOL_UM) is the whole
+of it.  Both tolerances come from the 1.08 um placement grid, and every sound record passes while
+every broken one misses by 160 um or more.
+"""
+
+SIZE_TOL_UM = 0.5
+ABUT_TOL_UM = 1.0
+ROT = ("R90", "R270", "MXR90", "MYR90")
+
+
+def footprint(h):
+    """the macro's placed box, as macro_place.tcl places it: origin + track offset + outline"""
+    x, y = h["origin_um"][:2]
+    tx, ty = (h.get("track_offset_um") or [0.0, 0.0])[:2]
+    w, ht = h["outline_um"][:2]
+    if h.get("orient", "R0") in ROT:
+        w, ht = ht, w
+    return [x + tx, y + ty, x + tx + w, y + ty + ht]
+
+
+def gap_um(a, b):
+    """Manhattan distance between two boxes; 0 when they touch or overlap"""
+    return max(a[0] - b[2], b[0] - a[2], 0.0) + max(a[1] - b[3], b[1] - a[3], 0.0)
+
+
+def _size(r):
+    return r[2] - r[0], r[3] - r[1]
+
+
+def check_anchor(raw):
+    """(lines, examined): one line per hardened landing band that cannot be read or does not agree"""
+    out = []
+    examined = 0
+    for tn, t in sorted((raw.get("partition_types") or {}).items()):
+        if not isinstance(t, dict):
+            continue
+        lc = ((t.get("clock") or {}).get("landing_contract")) or {}
+        bands = lc.get("bands") or {}
+        for h in (t.get("hard_cores") or []):
+            if not isinstance(h, dict):
+                continue
+            inst = h.get("inst") or ""
+            if not inst.startswith("cl_"):
+                continue
+            bus = inst[3:]
+            b = bands.get(bus)
+            if not isinstance(b, dict):
+                out.append(f"FAIL BAND-SEAT-ANCHOR {tn} {bus}: hard landing child {inst} has no "
+                           f"band record to compare")
+                continue
+            rect = b.get("rect_um")
+            if not (isinstance(rect, (list, tuple)) and len(rect) == 4
+                    and all(isinstance(v, (int, float)) for v in rect)):
+                out.append(f"FAIL BAND-SEAT-ANCHOR {tn} {bus}: band has no readable rect_um "
+                           f"({rect!r})")
+                continue
+            if not (isinstance(h.get("origin_um"), (list, tuple)) and len(h["origin_um"]) >= 2
+                    and isinstance(h.get("outline_um"), (list, tuple)) and len(h["outline_um"]) >= 2):
+                out.append(f"FAIL BAND-SEAT-ANCHOR {tn} {bus}: {inst} has no readable origin_um / "
+                           f"outline_um")
+                continue
+            fp = footprint(h)
+            fw, fh = _size(fp)
+            rw, rh = _size(rect)
+            if min(fw, fh) <= 0 or min(rw, rh) <= 0:
+                out.append(f"FAIL BAND-SEAT-ANCHOR {tn} {bus}: zero-area record "
+                           f"(band {rw:.3f}x{rh:.3f} um, macro {fw:.3f}x{fh:.3f} um)")
+                continue
+            examined += 1
+            g = gap_um(rect, fp)
+            dsz = max(abs(rw - fw), abs(rh - fh))
+            if dsz <= SIZE_TOL_UM and g <= ABUT_TOL_UM:
+                continue
+            why = []
+            if dsz > SIZE_TOL_UM:
+                why.append(f"size differs by {dsz:.3f} um")
+            if g > ABUT_TOL_UM:
+                why.append(f"does not abut (gap {g:.3f} um)")
+            out.append(
+                f"FINDING BAND-SEAT-ANCHOR {tn} {bus}: band {rw:.3f}x{rh:.3f} um at {list(rect)} "
+                f"vs its ring child {inst} {fw:.3f}x{fh:.3f} um at "
+                f"[{fp[0]:.3f}, {fp[1]:.3f}, {fp[2]:.3f}, {fp[3]:.3f}] -- " + "; ".join(why)
+                + (f"; the band records halo_repair={b['halo_repair']!r}"
+                   if b.get("halo_repair") else ""))
+    if examined == 0:
+        out.append("FAIL BAND-SEAT-ANCHOR: no hardened landing band could be examined in this plan "
+                   "(zero inputs: a check that examines nothing cannot pass)")
+    return out, examined
+
+
+def findings(raw, plan_path=None, tree=None, **_kw):
+    """WARN ADV-BAND-SEAT-ANCHOR lines; 'unreadable' carries the FAIL tier, 'anchor' the FINDING tier"""
+    lines, examined = check_anchor(raw)
+    out = []
+    for ln in lines:
+        tier, rest = ln.split(" BAND-SEAT-ANCHOR", 1)
+        out.append(f"WARN ADV-BAND-SEAT-ANCHOR "
+                   f"{'unreadable' if tier == 'FAIL' else 'anchor'}{rest}")
+    if out:
+        nf = sum(x.startswith("WARN ADV-BAND-SEAT-ANCHOR unreadable") for x in out)
+        out.append(f"WARN ADV-BAND-SEAT-ANCHOR summary: {examined} hardened landing band(s) "
+                   f"examined, {len(out) - nf} not anchored to their ring child, {nf} unreadable "
+                   f"or zero-area")
+    return out
