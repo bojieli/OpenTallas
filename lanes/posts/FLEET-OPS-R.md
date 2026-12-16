@@ -4618,3 +4618,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 71 / 1007 | 66 | 373.90 / 112 | ? / ? | MEM<100GB
   intel2 | 786 / 1007 | 145 | 21.25 / 112 | ? / ? | -
 - 2026-12-16 00:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- 2026-12-16 00:52 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on intel3 wrote 557 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
