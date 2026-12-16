@@ -264,3 +264,47 @@ def test_known_short_removes_every_routed_tier(tmp_path):
     assert other["routed"]
     T.drop_known_short(other, (set(), set()), {H: [H, "3", "x"]})
     assert not other["routed"] and "known short" in other["reason"]
+
+
+def stage2_profile(shapes=18817, scan_db=H):
+    """a record of the stage-2 / "minimal" sign-off profile: checks.short_scan holds only a SUMMARY of the scan (first, odb_sha256,
+    report_file, scope, short_pairs, shorts, verdict -- no block_pin_shapes), while the FULL scan, the one that says how many block pin
+    shapes were read, stays at top level.  Same two-place layout pin_metal_missing and auto_export.routed_tier_pass already read."""
+    r = rec(drc=0)
+    r["checks"]["short_scan"] = {"verdict": "PASS", "shorts": 0, "short_pairs": 0, "first": None, "odb_sha256": H,
+                                 "report_file": "6_final.short_scan.json", "scope": "all-layer"}
+    r["short_scan"] = dict(r["checks"]["short_scan"], block_pin_shapes=shapes, odb_sha256=scan_db)
+    return r
+
+
+def test_pin_pair_evidence_is_taken_from_either_place_of_the_record():
+    """BUGFIX 12-16: drop_unswept read `checks.short_scan or short_scan` and stopped at the stage-2 summary, which carries no
+    block_pin_shapes -- so it read 0 and dropped records whose full scan, bound to the very same database, sat in the next key
+    (84 of 105 drops measured on the hub 12-16; 3 KV units never counted).  The sweep sidecar and the candidate guard are untouched."""
+    r = stage2_profile()
+    x = c(r)
+    assert x["routed"] and x["odb_sha256"] == H
+    T.drop_unswept(x, r, swept={})
+    assert x["routed"] and not x["excluded"] and x["reason"] != T.NO_PIN_PAIR
+    lenient = stage2_profile()                                   # a scan that names no database is as lenient as before
+    lenient["short_scan"].pop("odb_sha256")
+    y = c(lenient)
+    T.drop_unswept(y, lenient, swept={})
+    assert y["routed"] and not y["excluded"]
+
+
+def test_pin_pair_gate_still_drops_a_record_with_no_block_pin_evidence_anywhere():
+    for r in (rec(drc=0), stage2_profile(shapes=0), stage2_profile(shapes=None)):
+        x = c(r)
+        assert x["routed"], r
+        T.drop_unswept(x, r, swept={})
+        assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR, r
+
+
+def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
+    """the binding guard pin_metal_missing uses: the accepted scan must name THIS database, never another one."""
+    r = stage2_profile(scan_db="c" * 64)
+    x = c(r)
+    assert x["routed"]                                           # classify reads the summary, which does name this database
+    T.drop_unswept(x, r, swept={})
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
