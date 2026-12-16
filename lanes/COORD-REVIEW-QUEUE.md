@@ -168079,3 +168079,4 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
   deleting the processed ones.
 - **When all 119 are done and compared:** merge epyc8's jsons into intel2's real_cut1, check that every .src_<type> sha matches loc119,
   ot-delete the epyc8 realgen tree (including its 2 leftover databases), and post the full MATCH/DIFF/NEW table.
+- 2026-12-15 20:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-15 20:16:31 post-checkout flag=0 prev=7efcbc7354f0 new=7efcbc7354f0 user=ubuntu cwd=/home/ubuntu/coord cmd:[3142518 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
