@@ -753,6 +753,31 @@ access), which belongs to the cut-1 owner, not to CHANLARGE.**
 
 **Not established:** whether either arm beat the un-widened design -- no valid (a) baseline exists for this unit.
 
+### COMPLETENESS CHECK, and a correction to face_band's own label, 12-16
+
+From the lepw_mus lane, **verified independently on both CHANLARGE finals**: on a COMPLETE congestion report the
+per-record sum EQUALS the GRT final-table Total Congestion exactly.
+- arm A: (c) H 9,885 + V 1,393 = **11,278** = (a) **11,278**
+- arm B: (c) H 11,096 + V 1,608 = **12,704** = (a) **12,704**
+- lepw_mus arm (a): sum = **22,707** = (a) 22,707
+- lepw_mus x-street (capped): sum **32,287** vs (a) **53,886** -- **40% missing**
+
+So the sum against the log's final-table total is a direct completeness check — stronger than the round-record-count
+heuristic, because it detects truncation AND measures how much is missing. **Truncated region sums are lower bounds;
+truncated shares are not bounds.**
+
+**This corrects face_band's own label.** Since `5b7e58711aa58449` it had printed, on every run, that (c) is "NOT
+comparable to (a)". That was wrong as stated: on a complete report they are the same quantity, and the hazard was
+truncation, never incommensurability. Corrected in **`e491d803a74d81ab`** (all eight hosts + hub): the label now
+prints the report's H+V total and says it must equal the log's final-table total, else the report is missing the
+difference. Band math proven unchanged by diffing the predecessor — the only lines removed are the old label.
+A warning printed on every run, wrong on every run, for a day: the same class as everything else in this record, in
+the tool that was built to catch it.
+
+lepw_mus arm (a) result for context (its lane, its numbers): (a) **22,707**, -57.9% vs x-street, height prediction
+held; ~23x the gate. Its residual flipped from SATURATED CHANNEL to an **EDGE SPIKE** on column 3's bottom face —
+**fixing one regime can expose the other: re-profile after every winning arm, not just before.**
+
 ### ARM A vs ARM B -- THE LEVER SATURATES
 
 Like-for-like: both `congestion-5.rpt` (same `-congestion_report_iter_step 5`, so the same iteration snapshot), same

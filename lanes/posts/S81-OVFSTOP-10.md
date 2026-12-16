@@ -3,6 +3,13 @@
 2026-12-16 05:40 PST. **NOTHING LAUNCHED.** Deliverables (1) and (2) below, plus the plan-file trace that
 deliverable (3) depends on. Awaiting COORD's decision on what launches.
 
+> **TOOL VERSION NOTE (added 12-16 evening).** The hub `face_band.py` is now **`e491d803a74d81ab`** (18,634 b,
+> mtime 11:40:55 PST). **Every `face_band` reading in this post was taken with `aa0039da9a0e34ba`** (14,187 b),
+> pinned this morning and verified identical on all hosts I used. My host copies are still that version. The
+> readings are internally consistent; I did not mix versions. But they come from the older tool, and any new
+> reading must re-pin to the current hub sha first. Marker counts and sums in the later sections came from
+> `markers.py` (my own, not `face_band`) and from the GRT logs, so this note does not affect them.
+
 ## Method / provenance (so every number below is checkable)
 
 - Tool: `face_band.py`, hub canonical `intel2:~/coord/lanes/tools/face_band.py`, **sha256
