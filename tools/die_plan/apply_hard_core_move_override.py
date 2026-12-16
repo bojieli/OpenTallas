@@ -387,11 +387,45 @@ def tap_site_legal(q, W, H, clear, boxes, taken, eps=1e-8):
             and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
 
 
-def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True):
+NEAREST_RING_UM = 4.32                      # nearest-site search: ring pitch (a multiple of SITE_X and SITE_Y; half the tap clearance)
+
+
+def _grid(v, q):
+    return round(round(v / q) * q, 6)
+
+
+def nearest_sites(x, y, radius, boxes=(), ring=NEAREST_RING_UM):
+    """candidate sites around (x, y), nearest first, every candidate offset from (x, y) by whole site columns (SITE_X) and rows (SITE_Y)
+    so the tap keeps its own placement phase: first the points just past each edge of every box in `boxes` that holds (x, y), then
+    Manhattan rings of pitch `ring` out to radius (bounded: about 2 x (radius / ring)^2 candidates)"""
+    out = []
+    for a, b, c, d in boxes:
+        if a < x < c and b < y < d:
+            for q in ((a - SITE_X, y), (c + SITE_X, y), (x, b - SITE_Y), (x, d + SITE_Y)):
+                out.append((x + _grid(q[0] - x, SITE_X), y + _grid(q[1] - y, SITE_Y)))
+    out.sort(key=lambda q: (abs(q[0] - x) + abs(q[1] - y), q))
+    for q in out:
+        if abs(q[0] - x) + abs(q[1] - y) <= radius:
+            yield 0, (round(q[0], 4), round(q[1], 4))
+    n = int(radius / ring)
+    for k in range(1, n + 1):
+        pts = []
+        for i in range(-k, k + 1):
+            j = k - abs(i)
+            pts += [(i, j)] + ([(i, -j)] if j else [])
+        for i, j in sorted(pts):
+            yield k, (round(x + _grid(i * ring, SITE_X), 4), round(y + _grid(j * ring, SITE_Y), 4))
+
+
+def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True, nearest_um=None, resite_illegal=False):
     """--stable-tap-names: write the PRE-move tap list `before` into `new` as clock.tap_mode explicit (in place).  A tap inside a
     moved core's new footprint grown by the tap clearance is shifted by k x displace (name kept) to the first site that passes
-    explicit_tap_sites' tests.  -> [site moves]; ValueError.  validate=False (unit tests without the placement helpers): boxes are
-    the hard-core rects grown by clear and the final table is not re-validated."""
+    explicit_tap_sites' tests; with displace None and nearest_um set (rows_kv_hubrepack: its legaliser has no single offset), to
+    the nearest such site within nearest_um (nearest_sites: past the covering box edges, then bounded rings, in the tap's own site /
+    row phase).  resite_illegal (rows_kv_hubrepack: its solver also widens pad_ram halos and adds stations / cores): every tap whose
+    pre-move site fails explicit_tap_sites' tests in the FINAL layout is re-sited the same way, not only taps under a moved core.
+    -> [site moves]; ValueError.  validate=False (unit tests without the placement helpers): boxes are the hard-core rects grown by
+    clear, no final re-validation."""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     import schema as S
@@ -412,24 +446,39 @@ def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True
         boxes = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in (rect(h) for h in t.get("hard_cores") or [])]
         core_xy = []
     covered = {n for n, x, y in before if any(inside((x, y), r) for r in grown)}
+    if resite_illegal:
+        others = {n: (x, y) for n, x, y in before}
+        covered |= {n for n, x, y in before
+                    if not tap_site_legal((x, y), W, H, clear, boxes, core_xy + [xy for m, xy in others.items() if m != n])}
+    if resite_illegal:
+        others = {n: (x, y) for n, x, y in before}
+        covered |= {n for n, x, y in before
+                    if not tap_site_legal((x, y), W, H, clear, boxes, core_xy + [xy for m, xy in others.items() if m != n])}
     final_xy = {n: (x, y) for n, x, y in before}
     rows, site_moves = [], []
     for n, x, y in before:
         if n in covered:
-            if displace is None:
+            if displace is None and not nearest_um:
                 raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) lies under a moved core; give --displace-riders for its shift")
             placed = {s_["name"] for s_ in site_moves}           # covered taps already shifted (others are not on a site yet)
             taken = core_xy + [xy for m, xy in final_xy.items() if m != n and (m not in covered or m in placed)]
             spot = None
-            for k in range(1, DISPLACE_MAX_STEPS + 1):
-                q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
-                if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
-                    break
-                if tap_site_legal(q, W, H, clear, boxes, taken):
-                    spot = (k, q)
-                    break
+            if displace is not None:
+                for k in range(1, DISPLACE_MAX_STEPS + 1):
+                    q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
+                    if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
+                        break
+                    if tap_site_legal(q, W, H, clear, boxes, taken):
+                        spot = (k, q)
+                        break
+            else:
+                for k, q in nearest_sites(x, y, nearest_um, boxes=grown + boxes):
+                    if tap_site_legal(q, W, H, clear, boxes, taken):
+                        spot = (k, q)
+                        break
             if spot is None:
-                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site along k x {displace}")
+                how = f"along k x {displace}" if displace is not None else f"within {nearest_um} um"
+                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site {how}")
             site_moves.append({"name": n, "from": [x, y], "to": list(spot[1]), "k": spot[0]})
             x, y = spot[1]
             final_xy[n] = (x, y)
