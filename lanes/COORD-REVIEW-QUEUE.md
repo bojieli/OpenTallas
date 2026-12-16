@@ -165363,3 +165363,5 @@ The scan.log lists 24 shorts in 10 pairs, all on M5:
 - kv3_pc_v1__cl7f648944__r8f64f1de3: the clock-pin-under-strap short goes to KV-OVF.
 ### Correction to my 18:54 post
 pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COUNT marker does not block it. Only the evidence gates decide.
+- 2026-12-15 19:00 PST FLEET epyc8 disk 19:00 PST: 97% used, 253 GB free
+- 2026-12-15 19:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
