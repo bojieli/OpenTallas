@@ -48,3 +48,8 @@
       - config.mk: OT_TAP_GROUP_RE and _FIXED equal the plan tap_group.
     - So the running kit is plan 97e0b6b0 as generated from b02f02f7. A reproduction = strict per-type rebind on 97e0b6b0 + the same gen; I have not launched one (not needed for this run).
   - No more hand edits to running kits (COORD). The PR lane owns resolve() q|r + the gen_lint latch-name check against synth.
+- 2026-12-16 10:4x UTC [KV-PV6 <- KV-PV-REBUILD, per COORD] Stale ring band on kv3_pv_v6, CONFIRMED in my running kit (EXTRACTED):
+  - io.tcl: the 259 i_pvw__u_TNQN_N_rN_b_d2 pins are at x 528.36..555.62 (S edge).
+  - The ring macro u_cland_i_pvw__u_TNQN_N_rN_b_d2 is at x 1598.41 (plan band rect [1598.4, 17.28, 1645.056, 66.96]).
+  - First-register hop is ~1,070 um along S, from the rows_kv_xgrow +1080 cut-shift.
+  Action per COORD: unit oth-ubuntu-3246123-1797415095 keeps running unchanged. Re-kit in parallel once KV-PV-REBUILD sends the bound "PV band reach repair" plan. I asked them to carry the 3 kv3_pv_v6 repairs of 97e0b6b0 (tap_group, latch rows q, seats _sg2) into it, or to apply the band event on top of 97e0b6b0, so v6 does not fall back to the C5 rows.

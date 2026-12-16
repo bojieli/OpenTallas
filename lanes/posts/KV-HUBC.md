@@ -403,3 +403,13 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - COORD to rule: remove the marker (ot-delete of the single file) and then the tree, or let OPS do it.
   - epyc13 scratch2 is at 140 GB free. The hub_C deferred launcher is still waiting (needs >= 160 GB). If it stays under 160 GB past 12:40 UTC I will ask for epyc7.
   - CORRECTION 11:42 UTC: an input-holder entry also names it: epyc13 ~/.local/state/ot-input-holder/paths.d/kvlane.txt:1 `/srv/opentallas-scratch2/claude/KV-LANE/hubc_r1	hub_C kit (CTS running)` (stale: nothing runs there). It is KV-LANE's file, which I did not edit; the delete needs that line dropped as well as the marker ruling.
+- 12-16 11:45 UTC **hub_C 4320 kit moved to epyc7 (COORD).**
+  - epyc7's C5 replica seal checked: .fork.json ca8f8173fc50b807, C5 plan 8357b39a47656d5b.
+  - Private hardlink tree at the SAME path as on epyc13: KV-HUBC/hubC_4320/tree (dirs read-only except plan_of_record). Only new files were added (854ef6d4, d933236c, the relocated receipt); **0 tree files changed** (find -newer). Unit oth-ubuntu-596037-1797421028.
+  - Bind output copied epyc13 -> epyc7, 53 files. The file-sha manifest hash is identical on both hosts: 0682b16c2ce498d5.
+  - The old empty bind dir from the 10:31 held attempt was moved aside to bind.failed_attempt_e7.
+  - Launch tree tree@5bedadaebd82 composed over it.
+  - **Spec:** private_specs/KV-HUBC/qwen_kvsys_kv3_hub_C_1216033843/spec.json, host epyc7, goal route. **Plan = plan_hubC_seatprune.json, sha256 measured on epyc7 = d933236c6880f61c.** outline_check: 4320 x 1676.16 is the counted outline.
+  - **run-item launched:** intel2 unit runitem-kv3_hub_C-kvhubc-4320-e7. epyc7 at launch: 207 GB free, MemAvailable 560 GB.
+  - The epyc13 deferred launcher (unit kvhubc-hubc-deferred-launch) is stopped once kit_rtl is admitted.
+  - The epyc13 copies (hubC_4320, hubC_prune) stay as the bind's origin until the kit passes gen_lint.
