@@ -4631,3 +4631,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 983 / 1007 | 208 | 2.38 / 96 | ? / ? | -
   intel3 | 96 / 1007 | 59 | 376.99 / 112 | ? / ? | MEM<100GB
   intel2 | 754 / 1007 | 137 | 37.48 / 112 | ? / ? | -
+- 2026-12-16 01:27 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main f0601a60f926, current stays c7f702d5e481 (attempt 1/3): tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate, tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies
