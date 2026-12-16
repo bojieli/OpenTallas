@@ -12130,13 +12130,15 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -f /work/stack14_kit.json ] && [ -f /work/stack14.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack14.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack13_kit.json ] && [ -f /work/stack13.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack13.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh bind > /work/serdes_final_bind.log 2>&1; rc=\$?; echo \"SERDES_FINAL_BIND bind rc \$rc\" | tee -a /work/serdes_final_bind.log; fi; \
-  if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
+  if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); AC=; \
+    if [ -n \"\$O6\" ]; then if AE_CUTS_ODB=\"\$O6\" AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python -no_init -exit /work/abstract_exact.py > /work/abstract_exact_cuts.log 2>&1; then AC=\"--cuts /work/abstract_exact_cuts.json\"; \
+      else echo \"ABSTRACT_EXACT cut export failed: the views get no cut OBS (/work/abstract_exact_cuts.log)\"; fi; fi; \
     for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && [ -n \"\$O6\" ] || continue; \
       printf 'read_db %s\\nwrite_abstract_lef -bloat_factor 0 %s\\n' \"\$O6\" /work/abstract_exact_b0.lef > /work/abstract_exact.tcl; \
       if openroad -no_init -exit /work/abstract_exact.tcl > /work/abstract_exact.log 2>&1 && cp \"\$L\" \"\$L.blanket\"; then \
-        python3 -I /work/abstract_exact.py form --base \"\$L.blanket\" --detail /work/abstract_exact_b0.lef --out \"\$L\" --receipt /work/abstract_exact_receipt.json >> /work/abstract_exact.log 2>&1; ar=\$?; \
+        python3 -I /work/abstract_exact.py form --base \"\$L.blanket\" --detail /work/abstract_exact_b0.lef --out \"\$L\" --receipt /work/abstract_exact_receipt.json \$AC >> /work/abstract_exact.log 2>&1; ar=\$?; \
         [ \$ar = 2 ] && cp \"\$L.blanket\" \"\$L\"; echo \"ABSTRACT_EXACT rc \$ar \$L\" | tee -a /work/abstract_exact.log; rm -f /work/abstract_exact_b0.lef; \
-      else echo \"ABSTRACT_EXACT export failed \$L (blanket view kept)\" | tee -a /work/abstract_exact.log; fi; done; fi; \
+      else echo \"ABSTRACT_EXACT export failed \$L (blanket view kept)\" | tee -a /work/abstract_exact.log; fi; done; rm -f /work/abstract_exact_cuts.json; fi; \
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/merged_gds_drc.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then python3 -I /work/merged_gds_drc.py kit --kit /work --local > /work/merged_gds_drc.log 2>&1; echo \"MERGED_GDS_DRC rc \$? (/work/merged_gds_drc/verdict.json; signoff.py gates it when an exact-abstract view is bound)\" | tee -a /work/merged_gds_drc.log; fi; \
   if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh post >> /work/serdes_final_bind.log 2>&1; echo \"SERDES_FINAL_BIND post rc \$?\" | tee -a /work/serdes_final_bind.log; fi; \
   O=\$(ls /work/run/results/asap7/*/base/5_route.odb /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \

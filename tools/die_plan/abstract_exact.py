@@ -14,7 +14,18 @@ to the macro outline, the union merged, and the zone within --pin-clear-um of ev
 pin access stays open.  PG pins stay PIN; PG strap metal is metal, so it stays OBS (grown).  PINs, SIZE, FOREIGN and every
 other layer are byte-identical (abstract_detail check).
 
+CUT OBS (S81-COLMERGE-R2 12-15): write_abstract_lef writes no cut layer at all, in either export mode (a routed M4-VIA45-M5 net
+comes out as its M4 and M5 metal only), so neither the base nor the detail view carries the core's V4/V5/V6 cuts.  The parent
+router then puts its own via 24 nm from a core via at a pin stack: 447 V4.S.1-2-3 + 2 SHORT.V4 merged-DRC markers in 18 of 18
+failing S81 columns, 17 of 17 masters without any V4.  With --cuts (the core's own cuts, `AE_CUTS_ODB=... openroad -python
+abstract_exact.py`), every core cut within CUT_NEAR_NM of a non-PG pin shape on either metal of the cut, or of the macro
+outline, becomes a cut-layer OBS of the view.  OBS, not PIN: the parent's via must keep the cut spacing to the core's via
+whatever its net (DRC does not care that both are on one net), and an OBS cut blocks only cuts, so the pin metal stays
+reachable.  Same pin rule as core_cut_keepout.py (the GDS-side repair of an already-published view).
+
   python3 -I abstract_exact.py form --base signed.lef --detail exact_b0.lef --out new.lef [--receipt r.json] [--layers auto|M4,M5]
+        [--cuts cuts.json]
+  AE_CUTS_ODB=6_final.odb AE_CUTS_OUT=cuts.json openroad -python -no_init -exit abstract_exact.py    the core cuts (V4-V6, nm)
   python3 -I abstract_exact.py census --lef view.lef [--detail exact_b0.lef]      per-layer OBS % (and metal % with --detail)
   python3 -I abstract_exact.py tcl --odb 6_final.odb --out exact_b0.lef           OpenROAD Tcl of the exact export
 PRECHECK: plan_gate_pre ABSTRACT-BLANKET-OBS (report-only WARN) calls findings(plan, tree) for every bound hard-core view.
@@ -380,14 +391,184 @@ def add_pin_stack(lines, stack, layers):
     return out, n
 
 
+# CUT OBS (module doc): each cut layer the parent can land on a core pin with, and its two metals; the selection distance.
+# Same values as core_cut_keepout.CUT_METALS / NEAR (test_abstract_exact_cuts checks they agree).
+CUT_METALS = {"V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7")}
+CUT_NEAR_NM = 50
+PG_USES = ("POWER", "GROUND")
+
+
+def non_pg_pin_rects(lines):
+    """{layer: [nm rect]} of every pin shape whose USE is not POWER/GROUND (signal and clock pins; no USE = signal)"""
+    out, pin, use, lay, held = {}, None, "SIGNAL", None, []
+    for ln in lines:
+        t = ln.split()
+        if not t:
+            continue
+        if t[0] == "OBS":
+            break
+        if t[0] == "PIN" and len(t) > 1:
+            pin, use, lay, held = t[1], "SIGNAL", None, []
+        elif pin is None:
+            continue
+        elif t[0] == "USE" and len(t) > 1:
+            use = t[1].rstrip(";")
+        elif t[0] == "LAYER" and len(t) > 1:
+            lay = t[1]
+        elif t[0] == "RECT":
+            m = _RECT.match(ln)
+            if m and lay:
+                held.append((lay, tuple(_nm(v) for v in m.groups())))
+        elif t[0] == "END" and len(t) > 1 and t[1] == pin:
+            if use not in PG_USES:
+                for L, r in held:
+                    out.setdefault(L, []).append(r)
+            pin = None
+    return out
+
+
+def select_cuts(cuts, pins, W_nm, H_nm, near=CUT_NEAR_NM):
+    """core cuts ({cut layer: [[x0, y0, x1, y1] nm]}) a parent via could come within cut spacing of: those within `near` of a
+    non-PG pin shape on either metal of the cut, or of the macro outline -> {cut layer: sorted unique nm rects}"""
+    out = {}
+    for cl, metals in CUT_METALS.items():
+        rs = [tuple(int(v) for v in r) for r in cuts.get(cl, ())]
+        if not rs:
+            continue
+        idx = K.RectIndex([(p[0] - near, p[1] - near, p[2] + near, p[3] + near) for m in metals for p in pins.get(m, ())])
+        keep = {r for r in rs if r[0] < near or r[1] < near or r[2] > W_nm - near or r[3] > H_nm - near or idx.overlaps(r)}
+        if keep:
+            out[cl] = sorted(keep)
+    return out
+
+
+def existing_cut_obs(lines):
+    """{cut layer: {nm rect}} already in the OBS section"""
+    got, obs, lay = {}, False, None
+    for ln in lines:
+        t = ln.split()
+        if t == ["OBS"]:
+            obs, lay = True, None
+        elif t == ["END"]:
+            obs = False
+        elif obs and t[:1] == ["LAYER"]:
+            lay = t[1]
+        elif obs and lay in CUT_METALS and t[:1] == ["RECT"]:
+            m = _RECT.match(ln)
+            if m:
+                got.setdefault(lay, set()).add(tuple(_nm(v) for v in m.groups()))
+    return got
+
+
+def add_cut_obs(src, dst, cuts):
+    """the selected core cuts (select_cuts on the pins of `src`) appended to the OBS of `src` -> `dst` (may be `src`); a cut
+    already present is not repeated, every other byte is unchanged.  -> {cut layer: rects added}"""
+    src, dst = Path(src), Path(dst)
+    lines = src.read_text().splitlines(keepends=True)
+    W = H = macro = None
+    for ln in lines:
+        t = ln.split()
+        if t[:1] == ["MACRO"] and macro is None:
+            macro = t[1]
+        m = re.match(r"\s*SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", ln)
+        if m:
+            W, H = _nm(m.group(1)), _nm(m.group(2))
+            break
+    if W is None or macro is None:
+        raise ValueError("%s: no MACRO / SIZE" % src)
+    have = existing_cut_obs(lines)
+    add = {L: [r for r in rs if r not in have.get(L, set())] for L, rs in select_cuts(cuts, non_pg_pin_rects(lines), W, H).items()}
+    add = {L: rs for L, rs in add.items() if rs}
+    block = "".join("    LAYER %s ;\n" % L + "".join("     RECT  %.3f %.3f %.3f %.3f ;\n" % tuple(v / 1000 for v in r) for r in rs)
+                    for L, rs in sorted(add.items()))
+    out, obs, done = [], False, False
+    for ln in lines:
+        t = ln.split()
+        if t == ["OBS"]:
+            obs = True
+        elif obs and t == ["END"] and not done:
+            out.append(block)
+            obs, done = False, True
+        elif t == ["END", macro] and not done:
+            if block:
+                out.append("  OBS\n" + block + "  END\n")      # a view without any OBS section gets one
+            done = True
+        out.append(ln)
+    if not done:
+        raise ValueError("%s: no OBS section and no END %s" % (src, macro))
+    tmp = dst.with_name(dst.name + ".cuts.tmp")
+    tmp.write_text("".join(out))
+    os.replace(tmp, dst)
+    return {L: len(rs) for L, rs in add.items()}
+
+
+def odb_cuts(odb, blk, layers=tuple(CUT_METALS)):
+    """{cut layer: sorted [[x0, y0, x1, y1] nm]} of every via cut of every net of the block (routed wires and special wires), in
+    the block's own coordinates.  write_abstract_lef drops exactly these."""
+    if blk.getDbUnitsPerMicron() != 1000:
+        raise ValueError("cut export expects 1000 database units per micron")
+    got = {}
+
+    def vias(via, x, y):
+        for b in via.getBoxes():
+            L = b.getTechLayer()
+            if L is not None and L.getName() in layers:
+                got.setdefault(L.getName(), set()).add((x + b.xMin(), y + b.yMin(), x + b.xMax(), y + b.yMax()))
+    it, path, sh = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
+    for n in blk.getNets():
+        for sw in n.getSWires():
+            for s in sw.getWires():
+                if s.isVia():
+                    v = s.getTechVia() or s.getBlockVia()
+                    if v is not None:
+                        vias(v, *s.getViaXY())
+        w = n.getWire()
+        if w is None:
+            continue
+        it.begin(w)
+        while it.getNextPath(path):
+            while it.getNextShape(sh):
+                s = sh.shape
+                if s.isVia():
+                    v = s.getTechVia() or s.getVia()
+                    if v is not None:
+                        vias(v, *s.getViaXY())
+    return {L: sorted(list(r) for r in rs) for L, rs in sorted(got.items())}
+
+
+def cuts_main():
+    """openroad -python entry: AE_CUTS_ODB (signed 6_final.odb) -> AE_CUTS_OUT (json of odb_cuts)"""
+    import odb
+    db = odb.dbDatabase.create()
+    r = odb.read_db(db, os.environ["AE_CUTS_ODB"])
+    db = r if r is not None and hasattr(r, "getChip") else db
+    got = odb_cuts(odb, db.getChip().getBlock())
+    out = Path(os.environ["AE_CUTS_OUT"])
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text(json.dumps(got))
+    os.replace(tmp, out)
+    print("AE_CUTS", json.dumps({L: len(v) for L, v in got.items()}))
+    return 0
+
+
 def _stage(msg):
     """one progress line on stderr: a large view takes many minutes and must not look hung (slice_station__t41 11-29)"""
     print("AE_STAGE %s %s" % (time.strftime("%H:%M:%S"), msg), file=sys.stderr, flush=True)
 
 
-def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
-    """splice exact OBS of the blanket or stale routing layers (M4-M7), regrow, check -> rc (0 ok, 1 nothing to do, 2 refused)"""
+def form(base, detail, out, receipt=None, layers="auto", pin_stack=None, cuts=None):
+    """splice exact OBS of the blanket or stale routing layers (M4-M7), regrow, check, then add the core's cuts at the pins as
+    cut OBS (--cuts) -> rc (0 ok, 1 nothing to do, 2 refused)"""
     base, detail, out = Path(base), Path(detail), Path(out)
+    cut_rects = None
+    if cuts:
+        try:
+            cut_rects = json.loads(Path(cuts).read_text())
+        except (OSError, ValueError) as e:
+            if receipt:
+                Path(receipt).write_text(json.dumps(dict(schema="opentallas.abstract_exact.v4", verdict="REFUSED",
+                                                         problems=["cuts %s not read: %s" % (cuts, e)]), indent=1))
+            return 2
     _stage("census %s (%d MB detail)" % (out.name, detail.stat().st_size >> 20))
     st = {}
     if layers == "auto":
@@ -399,12 +580,18 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
         bl = {}
         sel = [L for L in layers.split(",") if L]
     rec = dict(schema="opentallas.abstract_exact.v4", base=str(base), base_sha256=A._sha(str(base)), detail=str(detail),
-               detail_sha256=A._sha(str(detail)), layers=sel, blanket=bl, stale=st, obs_before=coverage(base, STALE_LAYERS))
+               detail_sha256=A._sha(str(detail)), layers=sel, blanket=bl, stale=st, obs_before=coverage(base, STALE_LAYERS),
+               cuts=str(cuts) if cuts else None, cuts_sha256=A._sha(str(cuts)) if cuts else None)
     if not sel:
         rec["verdict"] = "NOTHING-TO-DO"
+        rc = 1
+        if cut_rects is not None:       # the routing layers need nothing, the cut layers still do
+            rec["cut_obs_added"] = add_cut_obs(base, out, cut_rects)
+            rec.update(verdict="CUTS-ONLY", out_sha256=A._sha(str(out)))
+            rc = 0
         if receipt:
             Path(receipt).write_text(json.dumps(rec, indent=1))
-        return 1
+        return rc
     tmp = out.with_name(out.name + ".exact.tmp")
     _stage("splice %s" % ",".join(sel))
     buf = io.StringIO()
@@ -474,6 +661,9 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     rec["view_eol_lint"] = VL.enforce(out)
     if rec["view_eol_lint"]["verdict"] == "EOL-REMAINS":
         crc = 2
+    if cut_rects is not None:       # last: selected on the final pin shapes (stack, merged wires, EOL repairs included)
+        _stage("cut OBS")
+        rec["cut_obs_added"] = add_cut_obs(out, out, cut_rects)
     acc = A.access_report(Path(out).read_text().split("\n"))
     rec.update(check_ok=crc == 0, obs_after=coverage(out, STALE_LAYERS), lef_bytes_before=base.stat().st_size,
                lef_bytes_after=out.stat().st_size, obs_rects_before=sum(1 for ln in open(base) if _RECT.match(ln)),
@@ -549,6 +739,7 @@ def main(argv=None):
     f.add_argument("--receipt")
     f.add_argument("--layers", default="auto")
     f.add_argument("--pin-stack", help="pinstack_def.py json of the signed core DEF (same-net metal at each pin -> PIN)")
+    f.add_argument("--cuts", help="the core's cuts (AE_CUTS_ODB export): those at the pins become cut-layer OBS")
     c = sub.add_parser("census")
     c.add_argument("--lef", required=True)
     c.add_argument("--detail")
@@ -562,7 +753,7 @@ def main(argv=None):
     t.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "form":
-        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack)
+        return form(a.base, a.detail, a.out, a.receipt, a.layers, a.pin_stack, a.cuts)
     if a.cmd == "pin-eol-fix":
         print(json.dumps(pin_eol_fix(a.lef, a.out)))
         return 0
@@ -585,4 +776,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cuts_main() if os.environ.get("AE_CUTS_ODB") else main())
