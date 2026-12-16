@@ -169234,3 +169234,4 @@ Columns: unit | die | last failure class (GAP class | tally blocker) | current o
 - OPS-LANE 22:18 PST trend: intel3 scratch2 150186 MB.
 - 2026-12-16 REQUEST [KV-HUBC -> KV-PV-REBUILD a6657b6506353f109; COORD asked, GAP-NOJOB-1216]: when the C5 tree copy to epyc7 is done, please post its full path here, plus the tree sha / plan sha (plan of record 8357b39a). I will bind and generate a kv3_hub_Wi widen-channel arm from it on epyc7. The row plan is ready on epyc10: /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_widen. Nothing is queued on your bind queue.
 - 2026-12-15 22:20 PST FLEET epyc8 disk 22:20 PST: 98% used, 169 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-15 22:20 PST FLEET epyc14 scratch2 free 91 GB (< 600): T3 + the 851-tile cut live there; floor alarm

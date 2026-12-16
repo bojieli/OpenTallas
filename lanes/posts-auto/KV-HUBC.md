@@ -1,0 +1,1 @@
+- 2026-12-15 22:20 PST DONE [KV-HUBC] ot-run oth-ubuntu-2426057-1797401915 on civil-redfish: rc=0 after 146 s, ended 06:20:56, log /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_widen/qnorth2_run.log, cmd: --mem 24 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-HUBC/hubWi_widen -- bash qnorth2_run.sh
