@@ -52,7 +52,9 @@ at '_' / '.' (longest wins: kv3_hg_v2 is never kv3_hg); leading part_/kl_/kr_/dp
 import hashlib
 import json
 import re
+import sys
 import time
+from pathlib import Path
 
 import loopgaps as LG
 
@@ -414,18 +416,13 @@ class Matcher:
         return out
 
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "fleet"))   # appended: never shadows this dir's modules
+import record_keys as RK  # noqa: E402  tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool)
+
+
 def rec_keys(r):
-    """release_tree_plan.py's rule: a SIGNED record counts for a type / core by face_guard top or name (dp_/kr_ dropped)"""
-    ks = set()
-    for v in (r.get("top"), r.get("name")):
-        if not v:
-            continue
-        ks.add(v)
-        m = re.match(r"^(dp|kr)_(.+)$", v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """release_tree_plan.py's rule (tools/fleet/record_keys.py): the plan names a SIGNED record credits"""
+    return RK.rec_keys(r.get("top"), r.get("name"))
 
 
 def pick(cands, text, by_key):

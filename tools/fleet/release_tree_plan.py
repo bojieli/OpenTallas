@@ -31,6 +31,7 @@ import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from count_signoff import REMOTE_PY
+import record_keys   # the names a SIGNED record credits (one rule for every tool; flat hub copy: deploy record_keys.py beside this file)
 
 REPO = pathlib.Path(os.environ.get('OT_COUNT_REPO') or '/home/ubuntu/OpenTallas')
 NO_FETCH = bool(os.environ.get('OT_COUNT_NO_FETCH'))   # private proof runs: never fetch in the repo (tags come from OT_COUNT_TAGS)
@@ -1255,28 +1256,8 @@ def rec_keys(r):
 
 
 def _rec_keys(r):
-    ks = set()
-    for v in (r.get('top'), r.get('name')):
-        if not v: continue
-        ks.add(v)
-        m = re.match(r'^(dp|kr)_(.+)$', v)
-        if m:
-            ks.add(m.group(2)); ks.add(re.sub(r'_(lfp|r\d+|c\d+)$', '', m.group(2)))
-    # EXPLORER-FABLE-1 11-14 (COORD): a sign-off whose face_guard names no top (ECO re-signs of kit runs) is known only
-    # by its run name k<die letter>_<module>_synth<N>; that run name is the module (30 of 30 store records that carry
-    # both agree).  Without this the record matches no plan core (QC sta_region_nb0, qfd_dv_s8_station_tail1).
-    if not r.get('top'):
-        m = re.match(r'^k[a-z]_(.+)_synth\d+$', r.get('name') or '')
-        if m: ks.add(m.group(1))
-        # SIGN-QC-HEAD-R2 12-15: the MIF=<N> build of a core is run as k<die letter>_<module>_mif<N> (QC
-        # kq_qfd_dv_s8_crh_rp1_mif1, top None: 5 store records, the counted db a6f9421e0a6d among them).  The key is the
-        # whole <module>, so it is still an exact name match against the plan (no prefix / suffix of another core), and
-        # records that name a top (the MIF=0 builds kq_qfd_dv_s8_crh_rp1_f4a_m0 / _f62 carry top) are not touched.  A kit
-        # run of a MIF build is k<x>_<module>_mif<N>_synth<M>: the synth rule above alone would give <module>_mif<N>.
-        # No plan module ends in _mif<N> (all five dies, 12-15), so the strip cannot cut a real module name short.
-        m = re.match(r'^k[a-z]_(.+)_mif\d+(?:_synth\d+)?$', r.get('name') or '')
-        if m: ks.add(m.group(1))
-    return ks
+    # the rule lives in record_keys.py (shared with autopilot/ownership.py, autopilot/auto_resign.py, die_plan/core_shape.py)
+    return record_keys.rec_keys(r.get('top'), r.get('name'))
 
 
 # COUNT PER DESIGN (OWNER 12.22 (3) 2026-10-30 18:44, lane COUNT-REP-1): a hard core counts per DESIGN, not per module

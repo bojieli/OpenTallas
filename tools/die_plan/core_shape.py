@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 import time
 
 INDEX_SCHEMA = "opentallas.core_shape_index.v1"
@@ -29,18 +30,13 @@ def nm(v):
     return int(round(float(v) * 1000))
 
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "fleet"))   # appended: never shadows this dir's modules
+import record_keys as RK  # noqa: E402  tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool)
+
+
 def rec_keys(top, name):
-    """module-name keys of one signed record (same rule as release_tree_plan.rec_keys)"""
-    ks = set()
-    for v in (top, name):
-        if not v:
-            continue
-        ks.add(v)
-        m = re.match(r"^(dp|kr)_(.+)$", v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """module-name keys of one signed record (release_tree_plan.rec_keys, tools/fleet/record_keys.py)"""
+    return RK.rec_keys(top, name)
 
 
 _SUFFIX = re.compile(r"_(cs\d+|bfp|lfp|r\d+|c\d+|native(_[ew])?|pin)$")

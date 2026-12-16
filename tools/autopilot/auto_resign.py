@@ -86,7 +86,6 @@ MINIMAL_ADVISORY = {"clock", "unconstrained"}
 ECO_MEM_GB = 64
 ECO_DISK_GB = 40
 MAX_ECO_INFLIGHT = 4
-RE_KEYS = re.compile(r"^(dp|kr)_(.+)$")
 
 
 # ------------------------------------------------------------------------------------------------ text inputs (pure)
@@ -117,18 +116,13 @@ def parse_registry(text):
     return out
 
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "fleet"))   # appended: never shadows this dir's modules
+import record_keys as RK  # noqa: E402  tools/fleet/record_keys.py, the counter's record-key rule (one copy for every tool)
+
+
 def rec_keys(name, top):
-    """= release_tree_plan.rec_keys: the names a record credits"""
-    ks = set()
-    for v in (top, name):
-        if not v:
-            continue
-        ks.add(v)
-        m = RE_KEYS.match(v)
-        if m:
-            ks.add(m.group(2))
-            ks.add(re.sub(r"_(lfp|r\d+|c\d+)$", "", m.group(2)))
-    return ks
+    """= release_tree_plan.rec_keys (tools/fleet/record_keys.py): the names a record credits"""
+    return RK.rec_keys(top, name)
 
 
 def hold_hit(holds, die, names):
