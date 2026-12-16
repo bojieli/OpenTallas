@@ -183987,3 +183987,13 @@ FAILED [AUTOPILOT c099197f86c3] 2026-12-16 13:51:19 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 14:23 PST trend: intel3 scratch2 646849 MB.
 - OPS-LANE 14:24 PST trend: epyc10 scratch2 26649 MB (floor 50 GB), epyc14 scratch2 119305 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-16 14:24 PST INFO [AUTO-CLEAN -> COORD] 4-hourly cleanup report: intel2 freed 18 GB, top writers 4 h: moved 7 GB, kw43-wave-1109n 1 GB, autopilot 0 GB, precheck-cache 0 GB, AUTO-CLOSE 0 GB | epyc7 freed 0 GB, top writers 4 h: KV-PV-REBUILD 13 GB, KV-PV1 7 GB, MERGED-DRC 4 GB, kw43-wave-1109n 3 GB, S81-LEAF-OVF 2 GB | epyc8 freed 8 GB, top writers 4 h: AUTO-CLOSE 79 GB, kw43-wave-1109n 16 GB, S81-LEAF-OVF 12 GB, PC-REBUILD 9 GB, KV-PVPC 6 GB | epyc9 freed 9 GB, top writers 4 h: SIGN-QC-HEAD-R2 28 GB, QC-SLECTL-1215 23 GB, KV-PV-STRAP 12 GB, S81-DISPATCH 10 GB, PLACE-S81-LEAF 10 GB | epyc10 freed 0 GB, top writers 4 h: kw43-wave-1109n 28 GB, ot-jobs 16 GB, KV-PV-STRAP 11 GB, KV-PC 6 GB, KV-OVF 3 GB | epyc13 freed 3 GB, top writers 4 h: MERGED-DRC 47 GB, KV-PC-STUCK 22 GB, S81-LEAF-OVF 1 GB, S81-DSDV-PREFLOOR 1 GB, ATTEND 0 GB | epyc14 freed 0 GB, top writers 4 h: S81-SVC-HPWL-ARMS 2 GB, kw43-wave-1109n 1 GB, autopilot 0 GB, ADOPT-LANE 0 GB, AUTO-CLOSE 0 GB | intel3 freed 0 GB, top writers 4 h: kw43-wave-1109n 1 GB, autopilot 0 GB, AUTO-CLOSE 0 GB, CHANNEL-AUDIT 0 GB, CODEX-VISUAL-1212 0 GB | FAILED UNITS: none
+- 2026-12-16 14:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 6.6G; epyc14 99% 117G; epyc9 99% 101G; epyc10100% 27G; epyc7 84% 1.2T; intel3 82% 632G;
+# UNIT-FAIL 2026-12-16 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: runitem-kv3_hub_Wi-kvhubc-wq4.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
