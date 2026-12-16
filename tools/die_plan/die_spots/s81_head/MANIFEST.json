@@ -131,7 +131,7 @@
   },
   "hd_tile": {
    "spots": 3756,
-   "sha256": "e6678b3be017b218c1cc645d0d2f7d24e80826ac2cdde04ae356caf7d4422d2f",
+   "sha256": "0427902dfe9fcef9acde6b959e8870497077eeb9e03a386681b75249dd9ec0c2",
    "pg_clear": true,
    "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_tile.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
