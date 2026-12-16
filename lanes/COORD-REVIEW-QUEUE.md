@@ -173493,3 +173493,4 @@ SNAPSHOT is in the body with the reasoning.
     - Interim lane rule, already applied to the t72 and t8 next arms: block on AUTO-GEOM, report the numbers, do not route.
   - Recap of the other two still-open items: leaf_resite --reach leaving bit_sites_um at the old stage (check does not catch it, kit_topology rejects); leaf_refloor kit path stranding FIRM records on a cut.
   - And for the record, the two I withdrew: the macros-0 % and stop-log-rename reports are both already fixed on main (#38, #32) and were artefacts of stale cached tool copies.
+- OPS-LANE 05:22 PST trend: epyc10 scratch2 107109 MB (floor 50 GB), epyc14 scratch2 142188 MB (floor 150 GB).
