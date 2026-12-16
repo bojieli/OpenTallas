@@ -151,3 +151,10 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
 - 2026-12-15 20:00 PST CLEANUP DONE [S81-STREET-STRUCT]: ot-delete removed run/results of both cancelled arms (c1x7_a1 on epyc13, c1x5_a1 on epyc10). The evidence files listed above are kept. The lane now holds 1.1 GB on epyc10.
   FYI COORD: epyc10 scratch2 is at 85 GB free, below the 150 GB floor. It was 313 GB at 19:3x, and the drop is not this lane.
   Straggler check (x-street macro_ride v6 note): rs3_a1 holds an un-ridden copy rtl/reset_tree.tcl. It is byte-identical to the pre-ride top-level file, but the flow only sources /work/reset_tree.tcl (face_flops.tcl:1288, ridden), and no kit script, config.mk or make file names rtl/reset_tree.tcl. Harmless, left as is.
+- 2026-12-15 22:31 PST ROUTECUT [S81-STREET-STRUCT rs3_a1, epyc13] svc_hi_dsdv_svc_rs__t3
+  FRESH: ROUTECUT s81p_svc_hi_dsdv_svc_rs__t3: FAIL (overflow H 14874 V 12790, usage 28.5%, max layer M9, 38 cuts, 65 s)
+  BASELINE: FAIL H21609 V13627 31cuts
+    1. H wires at x=430.0 over 1680.0-1825.0 um: +732 tracks (129%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_m_2_g_real_g_x_u_m_g_h4_1_u_h4: 3242 bits vs 2510 tra
+    2. V wires at y=1590.0 over 260.0-400.0 um: +686 tracks (150%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_1_u_c: 2058 bits vs 1372 tracks;
+    3. H wires at x=400.0 over 535.0-655.0 um: +582 tracks (141%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_3_u_c: 1997 bits vs 1414 tracks; 
+  stage 2/3 STAGE1-FAST skip lines (flow-standard; none is the macro move):       1 cell_census.tcl 
