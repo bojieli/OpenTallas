@@ -3136,10 +3136,13 @@ def _lef_macro_pins(lef, module):
 
 
 def _orient_rect(o, w, h, x0, y0, x1, y1):
+    # the 8 DEF orients, as kit_contract._place_rect (kit_gen_lint bump_pin_at_macro re-checks with it): an
+    # OT_MACRO_MOVES orient now reaches here (BUMP-AT-PLACED 12-15), so the rotated ones are supported too
     f = {"R0": lambda x, y: (x, y), "MX": lambda x, y: (x, h - y), "MY": lambda x, y: (w - x, y),
-         "R180": lambda x, y: (w - x, h - y)}.get(o)
+         "R180": lambda x, y: (w - x, h - y), "R90": lambda x, y: (h - y, x), "R270": lambda x, y: (y, w - x),
+         "MXR90": lambda x, y: (y, x), "MYR90": lambda x, y: (h - y, w - x)}.get(o)
     if f is None:
-        raise ValueError(f"bump pin placement: macro orient {o} not supported (R0/MX/MY/R180)")
+        raise ValueError(f"bump pin placement: macro orient {o} not supported (R0/MX/MY/R180/R90/R270/MXR90/MYR90)")
     (a, b), (c, d) = f(x0, y0), f(x1, y1)
     return min(a, c), min(b, d), max(a, c), max(b, d)
 
@@ -9435,7 +9438,12 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                 f"OT_CLAND_AXIS WARNING {tn}: fill_axis='x' bypasses vertical pin-slot placement for {description}",
                 file=sys.stderr,
             )
-    bump_sites = bump_pin_sites(P, tn, bump_ports, macros, Path(root) if root else Path(__file__).resolve().parent.parent.parent) \
+    # BUMP-AT-PLACED 12-15 (KV-HUBC kv3_hub_C, DRT-0421 / DRT-0255 ~13 h into the flow): a bump pin sits on its macro pin
+    # where place_macro puts the macro, i.e. after OT_MACRO_MOVES and macro_grid_snap (which moves a macro up to
+    # SNAP_MAX_UM so its pins land on tracks), never at the plan origin.  kit_gen_lint bump_pin_at_macro re-checks the kit.
+    at_placed = {q["inst"]: (q["x"], q["y"], q["o"]) for q in (placed if macros else [])}
+    bump_macros = [(*m[:4], *at_placed.get(m[0], m[4:7])) for m in macros]
+    bump_sites = bump_pin_sites(P, tn, bump_ports, bump_macros, Path(root) if root else Path(__file__).resolve().parent.parent.parent) \
         if bump_ports else []
     io_text = io_tcl(P, tn, pins)
     for port, i, ln, cx, cy, pw, ph in bump_sites:
@@ -12136,11 +12144,13 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -f /work/stack14_kit.json ] && [ -f /work/stack14.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack14.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack13_kit.json ] && [ -f /work/stack13.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack13.py fixlef --kit /work \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh bind > /work/serdes_final_bind.log 2>&1; rc=\$?; echo \"SERDES_FINAL_BIND bind rc \$rc\" | tee -a /work/serdes_final_bind.log; fi; \
-  if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
+  if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); AC=; \
+    if [ -n \"\$O6\" ]; then if AE_CUTS_ODB=\"\$O6\" AE_CUTS_OUT=/work/abstract_exact_cuts.json openroad -python -no_init -exit /work/abstract_exact.py > /work/abstract_exact_cuts.log 2>&1; then AC=\"--cuts /work/abstract_exact_cuts.json\"; \
+      else echo \"ABSTRACT_EXACT cut export failed: the views get no cut OBS (/work/abstract_exact_cuts.log)\"; fi; fi; \
     for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && [ -n \"\$O6\" ] || continue; \
       printf 'read_db %s\\nwrite_abstract_lef -bloat_factor 0 %s\\n' \"\$O6\" /work/abstract_exact_b0.lef > /work/abstract_exact.tcl; \
       if openroad -no_init -exit /work/abstract_exact.tcl > /work/abstract_exact.log 2>&1 && cp \"\$L\" \"\$L.blanket\"; then \
-        python3 -I /work/abstract_exact.py form --base \"\$L.blanket\" --detail /work/abstract_exact_b0.lef --out \"\$L\" --receipt /work/abstract_exact_receipt.json >> /work/abstract_exact.log 2>&1; ar=\$?; \
+        python3 -I /work/abstract_exact.py form --base \"\$L.blanket\" --detail /work/abstract_exact_b0.lef --out \"\$L\" --receipt /work/abstract_exact_receipt.json \$AC >> /work/abstract_exact.log 2>&1; ar=\$?; \
         [ \$ar = 2 ] && cp \"\$L.blanket\" \"\$L\"; echo \"ABSTRACT_EXACT rc \$ar \$L\" | tee -a /work/abstract_exact.log; rm -f /work/abstract_exact_b0.lef; \
       else echo \"ABSTRACT_EXACT export failed \$L (blanket view kept)\" | tee -a /work/abstract_exact.log; fi; done; fi; \
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/merged_gds_drc.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then python3 -I /work/merged_gds_drc.py kit --kit /work --local > /work/merged_gds_drc.log 2>&1; echo \"MERGED_GDS_DRC rc \$? (/work/merged_gds_drc/verdict.json; signoff.py gates it when an exact-abstract view is bound)\" | tee -a /work/merged_gds_drc.log; fi; \

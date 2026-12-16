@@ -2671,9 +2671,11 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     block must leave free below them are the die's via-stack sites on its M7 straps and the pads over its clock / reset pins, on
     every layer M8..MAX (stack13.keepout_tcl).  A kit of the superseded 14-layer patch (n=14, die PG on M13 / M14) has the same
     obligation and the same block, so it is judged the same way.  PASS only if the kit's PDN script obstructs them on the block's top layers AND,
-    once floorplanned, the PDN log says the script ran (so they are in the database).  -> dict(verdict PASS | FAIL, ...)"""
+    once floorplanned, the PDN log says the script ran (so they are in the database).  A routed kit with no floorplan PDN log (resumed on
+    another kit's floorplan) FAILs here with evidence_missing set: only reservation_geometry, from the die pad scan of the routed database,
+    can turn that into a PASS.  -> dict(verdict PASS | FAIL, ...)"""
     kit = Path(kit)
-    out = dict(max_routing_layer=top, rule="stack%d die via-stack keepouts (no M9 track reservation under the added-layer rule)" % n)
+    out = dict(max_routing_layer=top, stack=n, rule="stack%d die via-stack keepouts (no M9 track reservation under the added-layer rule)" % n)
 
     def fail(why):
         return dict(out, verdict="FAIL", reason="stack%d kit routing %s: %s" % (n, top, why))
@@ -2701,7 +2703,9 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     out.update(tap_pads=len(taps), layers=sorted(need))
     if not logs:
         if glob.glob(str(kit / "run/logs/asap7/*/base/[345]_*.log")):
-            return fail("no floorplan PDN log: nothing shows the keepouts are in the routed database")
+            # LOG-OR-GEOMETRY (EXPORT 12-15, col_h9_r0_p1__pv697f40c9): a kit resumed past floorplan on another kit's floorplan has no
+            # 2_4 log of its own.  Still a FAIL here; reservation_geometry may settle it from the routed database (die pad scan), never by default.
+            return dict(fail("no floorplan PDN log: nothing shows the keepouts are in the routed database"), evidence_missing="2_4_floorplan_pdn.log")
         return dict(out, verdict="PASS", evidence="kit files (not floorplanned yet)")
     said = [m for f in logs for m in re.findall(r"STACK%d keepout: (\d+) PG stack sites(?: and| on [M0-9 ]+,) (\d+) clock tap pads on ([M0-9 ]+)" % n,
                                                Path(f).read_text(errors="replace"))]
@@ -2798,7 +2802,9 @@ def reservation_geometry(kit, check, scan, db_sha=None):
     """R25 B6: the M9 / added-layer reservation verdict from the ROUTED DATABASE, not from the kit's text.  check: the file
     check of m9_reservation_check; scan: the record short scan of that database.  An added-layer kit FAILs when the scan has
     no pad map, found no pad, or found foreign metal in one; a stack13 / stack14 kit also FAILs when the database was built
-    with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays."""
+    with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays.  The one FAIL this can
+    turn into a PASS is a stack13 / stack14 file check that failed only for a missing floorplan PDN log (evidence_missing): see
+    LOG-OR-GEOMETRY below; the file FAIL is kept in the result as file_check."""
     if check.get("verdict") == "NA" or not isinstance(scan, dict) or scan.get("verdict") not in ("PASS", "FAIL"):
         return check
     # M9-UNUSED (COORD 12-11, QC-KEEPOUT / AUTO-CLOSE2 rip-only ECO of slw_hc1__cl68f9248e__cle683a076: kitless kit, MAX_ROUTING_LAYER M9, no die
@@ -2831,6 +2837,29 @@ def reservation_geometry(kit, check, scan, db_sha=None):
             return fail("no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads")))
         if dp.get("pg_hits") or dp.get("tap_hits"):
             return fail("foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp["pg_hits"], dp["tap_hits"]))
+    if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
+        # LOG-OR-GEOMETRY (EXPORT 12-15): the floorplan log is only the fast path.  Without it the keepout verdict is read from THIS routed
+        # database: the die pad scan (PG via-stack sites and clock / reset tap pads found in the database itself, not in the kit's keepout
+        # script) PASSed in enforce mode on the database the record signs (sha256), on the kit's stack technology, found as many tap pads as
+        # the kit record lists, and no foreign signal metal on M8..M11 (odb_short_scan.die_pad_hits) in any pad.  The pad positions are the
+        # database's own (CONTENT-KEEPOUT 12-08), as for every enforce-mode kit; the log fast path compares the same count.  Anything less
+        # keeps the FAIL: missing evidence is never a pass.
+        why = None
+        if mode != "enforce" or not dp:
+            why = "no die pad scan of the routed database"
+        elif scan.get("verdict") != "PASS":
+            why = "the short scan of the routed database did not pass (%s)" % str(scan.get("reason"))[:120]
+        elif scan.get("tech_top") != check.get("stack"):
+            why = "the scan does not show the stack%s technology (tech_top %s)" % (check.get("stack"), scan.get("tech_top"))
+        elif not db_sha or scan.get("odb_sha256") != db_sha:
+            why = "the die pad scan is not of the signed database (scan %s, record %s)" % (str(scan.get("odb_sha256"))[:12], str(db_sha)[:12])
+        elif check.get("tap_pads") is not None and dp.get("tap_pads") != check["tap_pads"]:
+            why = "the database shows %s clock / reset tap pads, the kit record %s" % (dp.get("tap_pads"), check["tap_pads"])
+        if why:
+            return dict(out, reason="%s; %s" % (check.get("reason"), why))
+        return dict({k: v for k, v in out.items() if k != "reason"}, verdict="PASS",
+                    file_check=dict(verdict="FAIL", reason=check.get("reason")), evidence="routed database geometry (die pad scan of %s: %d PG stack sites and %d tap pads "
+                    "on M8..M11 free of foreign signal metal); %s absent" % (str(db_sha)[:12], dp["pg_pads"], dp["tap_pads"], check["evidence_missing"]))
     return out
 
 
@@ -4717,7 +4746,8 @@ def auto_export_enqueue(signoff, rec):
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
     One small file in ~/.local/state/ot-auto-export/spool/; never fails or changes the sign-off.  OT_AUTO_EXPORT=0
     turns off the hook. A DO_NOT_COUNT file in the report directory or its parent also excludes a private report
-    from archive discovery. OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
+    from archive discovery, except the Codex private-canary marker of a database lifted in lanes/CODEX-DNC-LIFT.tsv
+    (codex_lift.py). OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
         # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
         # before, every macro block waited for the 6-hourly scan to be exported at all.
@@ -4731,8 +4761,20 @@ def auto_export_enqueue(signoff, rec):
         import socket
         signoff = os.path.realpath(str(signoff))
         report = Path(signoff).parent
+        codex_lift = None
         if any((d / "DO_NOT_COUNT").is_file() for d in (report, report.parent)):
-            return None
+            # EXPORT-NOW 12-15 (OWNER 12-13 "yes, lift every codex unit"): a Codex private-canary marker no longer excludes a record whose
+            # database sha256 is in lanes/CODEX-DNC-LIFT.tsv (tools/die_plan/codex_lift.py, the one reader).  Any other marker still does,
+            # and so does a kit copy without the module.
+            try:
+                import codex_lift as _CL
+                hit = _CL.codex_lift_hit(str(report), rec, _CL.read_lift())
+            except ImportError:
+                hit = None
+            if not hit:
+                return None
+            codex_lift = {k: hit.get(k) for k in ("db_sha", "unit", "ref", "file", "line", "markers")}
+            print(f"AUTO_EXPORT Codex DO_NOT_COUNT lifted: {_CL.citation(hit)}")
         sha = hashlib.sha256(Path(signoff).read_bytes()).hexdigest()
         # EXPORT-GATE 12-12 (COORD): lanes/EXPORT-HOLD.tsv (hub; a host copy in ~/.local/state/ot-auto-export/EXPORT-HOLD.tsv or $OT_EXPORT_HOLD) names records
         # (sha256 prefix) and "signed-db:<db sha prefix>" databases that must not be spooled until the owner rules.  Same reader as auto_export.export_hold.
@@ -4754,6 +4796,8 @@ def auto_export_enqueue(signoff, rec):
                    name=rec.get("name"), generated=rec.get("generated"), queued=datetime.datetime.now().astimezone().isoformat(),
                    die=os.environ.get("OT_EXPORT_DIE") or None, element=os.environ.get("OT_EXPORT_ELEMENT") or None,
                    kind=os.environ.get("OT_EXPORT_KIND") or None)
+        if codex_lift:                 # audit: the spool row says the record was queued under the Codex lift (the drain re-checks it)
+            row["codex_lift"] = codex_lift
         p = os.path.join(spool, sha[:16] + ".json")
         tmp = "%s.tmp%d" % (p, os.getpid())
         Path(tmp).write_text(json.dumps(row))

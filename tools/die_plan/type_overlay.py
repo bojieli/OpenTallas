@@ -601,6 +601,49 @@ def g0_new(old_e, new_e):
     return new, drift
 
 
+# BASE-RELATIVE-1215 (KV-PV5N): collector_reach findings are matched against the bound plan's, as G0 is
+# (G0-DRIFT-1125), per source (kind, sid, src, dst).  An overlay is rejected for a finding only when that finding is NEW
+# (its key is new, or the key occurs more often than in the bound plan) or WORSE (a larger hop than the bound plan's, by
+# any amount).  A finding that the bound plan already has, no worse, is INHERITED: printed as a WARN on stderr, listed in
+# the receipt (inherited_findings, counted per check in checks_inherited), never an overlay error.
+# Schema errors stay absolute (validate_overlay step 1).  Real case: kv3_pv_v5n on plan_row_KV-AREA-C5 8357b39a has 12 collector
+# source hops of 1170-2538 um (limit 405) in the plan itself; a no-op overlay at the bound positions got the same 12 and
+# was refused, so every overlay on the type was refused, a pure station move included.
+def base_relative(old, new, key, metric=lambda f: 0.0):
+    """(rejected [(finding, base finding or None)], inherited [(finding, base finding)]) of two finding lists.
+    Findings are grouped on key(f); within a key the largest metrics pair up, so a key that occurs more often than in
+    the bound plan is new and a metric above its paired base metric is worse.  Larger metric = worse."""
+    def group(F):
+        g = {}
+        for f in F:
+            g.setdefault(key(f), []).append(f)
+        return {k: sorted(v, key=metric, reverse=True) for k, v in g.items()}
+    go, gn = group(old), group(new)
+    rejected, inherited = [], []
+    for k in sorted(gn, key=repr):
+        base = go.get(k, [])
+        for i, f in enumerate(gn[k]):
+            if i >= len(base):
+                rejected.append((f, None))
+            elif metric(f) > metric(base[i]):
+                rejected.append((f, base[i]))
+            else:
+                inherited.append((f, base[i]))
+    return rejected, inherited
+
+
+def _inherit(inherited, check, finding, base):
+    """a pre-existing finding never passes silently: WARN line on stderr and an entry in the result record"""
+    print(f"TYPE_OVERLAY WARN {check} INHERITED from plan, not introduced by this overlay: {finding}"
+          + ("" if base == finding else f" (bound plan: {base})"), file=sys.stderr)
+    if inherited is not None:
+        inherited.append({"check": check, "finding": finding, "base": base})
+
+
+def _cr_text(r, reach):
+    return f"{r['kind']} {r['src']}->{r['dst']} {r['hop_um']:.3f}um exceeds {reach:g}"
+
+
 def _skip(skipped, check, why):
     """a check that cannot run is never silent: WARN line on stderr and an entry in the result record"""
     print(f"TYPE_OVERLAY WARN skipped check {check}: {why}", file=sys.stderr)
@@ -608,8 +651,9 @@ def _skip(skipped, check, why):
         skipped.append({"check": check, "why": why})
 
 
-def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None, drift=None):
-    """All type-scoped checks of the overlaid plan `new` against the bound plan `base`; list of error strings."""
+def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None, drift=None, inherited=None):
+    """All type-scoped checks of the overlaid plan `new` against the bound plan `base`; list of error strings.
+    Findings the bound plan already has (no worse) go to `inherited`, not to the errors (BASE-RELATIVE-1215 above)."""
     errs, ft_indices = [], set()
     for path in _diff(base, new):
         if _is_ft_site_position(path, tn):
@@ -632,7 +676,9 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
                 errs.append(f"CORE-SHAPE FREEZE: {key} {r0.get('inst')} outline_um changed")
     if base["partition_types"][tn]["outline_um"] != new["partition_types"][tn]["outline_um"]:
         errs.append("CORE-SHAPE FREEZE: type outline_um changed")
-    # 1. schema + local consistency, only this type (and the ports/lanes touching it)
+    # 1. schema + local consistency, only this type (and the ports/lanes touching it).  Stays ABSOLUTE (not base-relative):
+    #    S.validate stops after a structural error, so an inherited one would hide every semantic check of the overlaid
+    #    plan, and gen validates the overlaid plan again (gen_phys scope_errors_typed) and would refuse it anyway.
     e_new = S.scope_errors_typed(S.validate(new), [tn], new)
     if e_new:
         e_old = set(S.scope_errors_typed(S.validate(base), [tn], base))
@@ -646,14 +692,29 @@ def validate_overlay(base, new, tn, g0_full=False, plan_path=None, skipped=None,
         keys = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
         errs.append(f"RTL inputs change with the placement ({', '.join(keys)}): reset tree / tap names / reset-gate taps "
                     "must be identical to the bound plan's; this is a plan event, not an overlay")
-    # 3. collector_reach (G0 ERROR) on the type itself
+    # 3. collector_reach on the type itself, against the bound plan's, matched per source on (kind, sid, src, dst): a new
+    #    over-reach hop or a longer one is rejected; a hop the bound plan already has, no longer, is inherited.  The sid is
+    #    required: collector_children have no name (src "?"), so without it children would pair by size, not identity.
     try:
         import collector_reach as CR
     except ImportError:         # a wave source older than SEAM-HOP-1 has no collector_reach rule (bind enforces it)
         CR = None
         _skip(skipped, "collector_reach", "module collector_reach.py is not in this source")
-    for r in (CR.type_findings(tn, new["partition_types"][tn]) if CR else []):
-        errs.append(f"collector_reach: {r['kind']} {r['src']}->{r['dst']} {r['hop_um']:.3f}um exceeds {CR.REACH_UM:g}")
+    if CR:
+        f_old = CR.type_findings(tn, base["partition_types"][tn])
+        f_new = CR.type_findings(tn, new["partition_types"][tn])
+        if all("sid" in r for r in f_old + f_new):
+            rej, inh = base_relative(f_old, f_new, key=lambda r: (r["kind"], r["sid"], r["src"], r["dst"]),
+                                     metric=lambda r: r["hop_um"])
+        else:                   # a collector_reach without per-source ids: absolute, as before BASE-RELATIVE-1215
+            print("TYPE_OVERLAY WARN collector_reach findings carry no sid (older collector_reach.py): checked against "
+                  "the absolute limit, not the bound plan", file=sys.stderr)
+            rej, inh = [(r, None) for r in f_new], []
+        for r, b in rej:
+            errs.append(f"collector_reach: {_cr_text(r, CR.REACH_UM)}"
+                        + (" [new]" if b is None else f" (worse than the bound plan's {b['hop_um']:.3f}um)"))
+        for r, b in inh:
+            _inherit(inherited, "collector_reach", _cr_text(r, CR.REACH_UM), _cr_text(b, CR.REACH_UM))
     # 4. seam_hop on this type's lanes: no hop may get worse, none may become over the limit
     try:
         import seam_hop  # noqa: F401  (absent in a source older than SEAM-HOP-1: advisory check skipped)
@@ -682,8 +743,8 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
     """(overlaid plan, receipt).  The single entry point of gen_phys --type-overlay and the CLI."""
     new = apply_overlay(raw, ov)
     tn = ov["type"]
-    skipped, drift = [], []
-    errs = validate_overlay(raw, new, tn, g0_full, plan_path, skipped, drift)
+    skipped, drift, inherited = [], [], []
+    errs = validate_overlay(raw, new, tn, g0_full, plan_path, skipped, drift, inherited)
     if errs:
         raise OverlayError(errs)
     changed = {k: sorted(ov[k]) for k in ("hard_cores", "contents", "internal_stations", "type_positions") if ov.get(k)}
@@ -693,11 +754,18 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
         changed["relay_sites"] = [f"{len(ov['relay_sites'])} seats"]
     if "place_regions" in ov:
         changed["place_regions"] = sorted(r.get("name", "?") for r in ov["place_regions"])
-    return new, {"format": FORMAT, "type": tn, "base_plan_sha256": plan_sha(raw), "overlaid_plan_sha256": plan_sha(new),
-                 "changed": changed, "checks": [c for c in ("allowlist", "schema(type-scoped)", "rtl_projection", "collector_reach",
-                                                        "seam_hop", "g0_full" if g0_full else "g0_subset")
-                           if c not in {x["check"] for x in skipped}],
-                 "skipped_checks": skipped, "g0_metric_drift": drift}
+    rec = {"format": FORMAT, "type": tn, "base_plan_sha256": plan_sha(raw), "overlaid_plan_sha256": plan_sha(new),
+           "changed": changed, "checks": [c for c in ("allowlist", "schema(type-scoped)", "rtl_projection", "collector_reach",
+                                                  "seam_hop", "g0_full" if g0_full else "g0_subset")
+                                          if c not in {x["check"] for x in skipped}],
+           "skipped_checks": skipped, "g0_metric_drift": drift}
+    if inherited:               # absent on a clean plan: its receipt stays byte-identical
+        rec["inherited_findings"] = inherited
+        n = {}
+        for x in inherited:
+            n[x["check"]] = n.get(x["check"], 0) + 1
+        rec["checks_inherited"] = n     # a check that passed only on inherited findings does not read as clean
+    return new, rec
 
 
 # The controller's prepare-stations and generator consume the same validated
@@ -705,7 +773,7 @@ def apply_validated(raw, ov, g0_full=False, plan_path=None):
 # individual gen invocations still validate their own overlay by default.
 _PREPARED_TYPE_OVERLAY = "kit-wave-prepared-type-overlay.v1"
 _PREPARED_TOOLS = ("type_overlay.py", "gen.py", "gen_phys.py", "schema.py",
-                   "reset_tree.py", "check.py", "cbc_rules.py")
+                   "reset_tree.py", "check.py", "cbc_rules.py", "collector_reach.py", "seam_hop.py")
 _PREPARED_ENV = ("OT_REPO_ROOT", "OT_PLAN_ROOT", "OT_CBC_REACH_UM",
                  "OT_RESET_HOP_CAP_UM", "OT_FT_IN_BUDGET", "OT_RESETPUB_SOLVE")
 

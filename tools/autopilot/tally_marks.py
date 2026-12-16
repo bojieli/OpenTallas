@@ -54,9 +54,9 @@ def open_pins_count(rows):
 
 
 def no_valid_deck_count(rows):
-    """S81 columns counted at routed whose merged-deck result is not a valid PASS: not run, PRL not loaded, or withdrawn"""
+    """S81 columns counted at routed whose merged-deck result is not a valid PASS: not run, spacing-only FAIL, PRL not loaded, or withdrawn"""
     return sum(1 for r in rows if r["stage1"] == "yes" and r["die"] == "S81" and r["unit"].startswith("col_")
-               and any(k in (r.get("mdrc_recheck") or "") for k in ("merged deck not run", "PRL table not loaded", "withdrawn")))
+               and any(k in (r.get("mdrc_recheck") or "") for k in ("merged deck not run", "merged deck FAIL", "PRL table not loaded", "withdrawn")))
 
 
 # OWNER 12-10 (verbatim): "equivalence pending is not problem. other marks should be fixed and rerouted".  PENDING is never a mark; NOT-EQUIVALENT is a
@@ -135,7 +135,9 @@ def mark_classes(r):
     low = m.lower()                                   # classify the whole text once: the PRL text itself contains semicolons (COORD R37 C4)
     for cls, key, text in (("landing-withdrawn", "withdrawn", "landing/deck result withdrawn"), ("PRL", "prl table", "PRL table not loaded in the route"),
                            ("repair-controls-unproven", "clock-repair record", "clock-repair record: controls not passed"),
-                           ("merged-deck-not-run", "merged deck not run", "merged deck not run"), ("mdrc-recheck", "re-check", m[:120])):
+                           ("merged-deck-not-run", "merged deck not run", "merged deck not run"),
+                           ("merged-deck-fail-spacing", "merged deck fail, spacing", "merged deck FAIL, spacing/width/enclosure only"),
+                           ("mdrc-recheck", "re-check", m[:120])):
         if key in low:
             out.append((cls, text))
     if r.get("open_pins"):
@@ -552,7 +554,7 @@ def column_deck(lanes):
     (MDRC-CORES; ERROR rows count as not run).  -> {db sha256: verdict}"""
     out = {}
     for f in _lines(Path(lanes) / "COLUMN-DECK.tsv"):
-        if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN"):
+        if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN", "LANDING-FAIL"):      # DECK-MARK 12-15
             out[f[0]] = f[1].strip()
     for f in _lines(Path(lanes) / "COLUMN-DECK-WITHDRAWN.tsv"):       # MDRC-CORES 12-09: results from the wrong core build: marked, never PASS
         if len(f) >= 1 and len(f[0]) == 64 and out.get(f[0]) in ("PASS", None):
@@ -612,7 +614,9 @@ def apply(rows, lanes):
         r["mdrc_recheck"] = "" if (r.get("odb_sha256") or "") in rpass else mdrc.get((r["die"], _unit(r["unit"])), "")
         if r.get("repair_unproven"):                         # OWNER 12-09 Option A: counted at routed, marked
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + r["repair_unproven"]
-        if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
+        if r.get("deck_mark"):                               # DECK-MARK 12-15: a spacing-only deck FAIL ran; it is not "not run"
+            r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + r["deck_mark"]
+        elif r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + (WITHDRAWN_TEXT if deck.get(r.get("odb_sha256") or "") == "WITHDRAWN" else "merged deck not run")
         r["gate_check"] = gate.get((r["die"], r["unit"]), "") if r["signed"] == "yes" else ""        # COORD R36 P5: a label, no count change
@@ -690,7 +694,7 @@ def summary_lines(rows):
             + "SLOT NOT CHECKED (own class, no pin dump of the cited database or no plan ports; not counted as a slot-fit mismatch): %d units; clean routed, no mark if these count as marks: %d of %d routed; unmarked signed %d of %d\n" % ((slot_unchecked_count(rows),) + clean_counts_slot_strict(rows))
             + "CLEAN ROUTED, NO MARK, OLD BASIS (equivalence PENDING counted as a mark; shown for one cycle, owner 12-10: pending is not a problem): %d of %d routed; UNMARKED SIGNED old basis: %d of %d\n" % clean_pending_marked(rows)
             + "COLUMNS COUNTED AT ROUTED WITH OPEN PINS (PROVISIONAL, count under reconciliation): %d of %d (open pins on cfg7_seq, MDRC-CORES pinned landing check; marks only)\n" % open_pins_count(rows)
-            + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
+            + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, spacing-only deck FAIL, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
             + "GATE UNVERIFIABLE (signed, internal-hold gate evidence unreadable; label only, no count change): %d of %d signed (%s)\n" % (
                 gate_unverifiable(rows)[0], gate_unverifiable(rows)[1], ", ".join("%s %d" % kv for kv in sorted(gate_unverifiable(rows)[2].items())))
             + "OLD-STACK UNITS (all): %s\n" % (", ".join("%s/%s" % (r["die"], r["unit"]) for r in olds) or "none")
