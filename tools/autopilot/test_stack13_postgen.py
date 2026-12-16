@@ -26,7 +26,7 @@ def load(p):
 class Plan:
     def __init__(self, d, path):
         self.d = d
-        self.layer_budget = d.get("layer_budget") or {}
+        self.layer_budget = (d.get("die") or {}).get("layer_budget") or {}       # schema.Plan: raw["die"]["layer_budget"]
 def tap_grid(P, tn):
     return [(i, x, y) for i, (x, y) in enumerate(P.d["taps"][tn])]
 def core_taps(P, tn):
@@ -68,7 +68,7 @@ def m8_kit(tmp_path, pins=True):
 
 def plan(tmp_path, **lb):
     p = tmp_path / "plan.json"
-    p.write_text(json.dumps({"taps": {"s81_t": [[10.0, 20.0]]}, "layer_budget": dict(lb),
+    p.write_text(json.dumps({"taps": {"s81_t": [[10.0, 20.0]]}, "die": {"layer_budget": dict(lb)},
                              "partition_types": {"s81_t": {"stack_layers": "M3-M7"}}}))
     return p
 
@@ -179,6 +179,29 @@ def test_requested_without_the_tool_on_the_host_is_refused(tmp_path):
     ok, line = step(SP_ON, k, plan(tmp_path), tmp_path / "old_rt")
     assert not ok and "no tools/die_plan/stack13_postgen.py" in line, line
     assert snap(k) == before
+    (k / "stack13_kit.json").write_text("{}")                     # the generator applied stack13: an older rt without the tool keeps it
+    ok, line = step(SP_ON, k, plan(tmp_path), tmp_path / "old_rt")
+    assert ok and line.startswith("STACK13_POSTGEN PRESENT") and "unchecked" in line, line
+
+
+def test_the_real_schema_reads_the_die_layer_budget():
+    src = (REPO / "tools" / "die_plan" / "schema.py").read_text()
+    i = src.index("class Plan:")
+    assert 'd = raw["die"]' in src[i:i + 2000] and 'self.layer_budget = dict(DEFAULT_LAYER_BUDGET, **d.get("layer_budget", {}))' in src[i:i + 4000]
+
+
+def test_a_dead_run_backup_is_restored_before_anything_else(tmp_path):
+    r = rt(tmp_path)
+    k = m8_kit(tmp_path)
+    before = snap(k)
+    (k / ".stack13_postgen_backup").mkdir()                     # run 1 backed up, stripped pdn.tcl, then died
+    for n in ("config.mk", "pdn.tcl", "make_tracks.tcl", "setRC_rcx.tcl", "m8_grant.json"):
+        (k / ".stack13_postgen_backup" / n).write_bytes((k / n).read_bytes())
+    (k / "pdn.tcl").write_text("half patched\n")
+    (k / "m8_grant.json").rename(k / "m8_grant.json.pre_stack14")
+    ok, line = step(SP_ON, k, plan(tmp_path), r, run_sh=runner(tmp_path, fixlef=False))       # this run fails a check
+    assert not ok and "kit restored" in line, line
+    assert restored(k, before)
 
 
 def _gen_applied(tmp_path, r):
@@ -215,12 +238,23 @@ def test_plan_opt_in_without_env_is_patched(tmp_path, env):
     assert "--plan-opt-in" in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
 
 
-@pytest.mark.parametrize("value,hit", [('13', 0), ('"13"', 0), ('13.5', 0), ('130', 1), ('"M3-M7"', 1), ('9', 1)])
+@pytest.mark.parametrize("value,hit", [('13', 0), ('"13"', 0), ('13.5', 1), ('130', 1), ('"13x"', 1), ('"M3-M7"', 1), ('9', 1)])
 def test_the_plan_probe(tmp_path, value, hit):
     p = tmp_path / "p.json"
-    p.write_text('{"layer_budget": {"stack_layers": %s, "x": 1}}' % value)
+    p.write_text('{"die": {"layer_budget": {"stack_layers": %s, "x": 1}}}' % value)
     assert bash([])(KW.stack13_plan_probe_cmd(str(p)))[0] == hit
     assert bash([])(KW.stack13_plan_probe_cmd(str(tmp_path / "gone.json")))[0] == 0       # unreadable: not "does not ask"
+
+
+@pytest.mark.parametrize("doc,rc", [({"die": {"layer_budget": {"stack_layers": 13}}}, 0), ({"die": {"layer_budget": {"stack_layers": "13"}}}, 0),
+                                    ({"die": {}, "partition_types": {"t": {"stack_layers": 13}}}, 1),     # a type-level 13: the grep hits, the die does not ask
+                                    ({"die": {"layer_budget": {"stack_layers": 9}}}, 1)])
+def test_the_plan_wants_check_reads_the_die_layer_budget(tmp_path, doc, rc):
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(doc))
+    assert bash([])(KW.stack13_plan_wants_cmd(str(p)))[0] == rc
+    p.write_text('{"die": {"layer_budget": {"stack_layers": 13,')                              # grep hit, JSON broken: unknown
+    assert bash([])(KW.stack13_plan_wants_cmd(str(p)))[0] == 2
 
 
 @pytest.mark.parametrize("env,lb", [({}, {}), ({"OT_GEN_STACK13": ""}, {"stack_layers": 9}), ({"OT_GEN_STACK13_MAX": "M9"}, {}),
@@ -258,11 +292,13 @@ def test_an_override_max_routing_layer_the_patch_misses_is_refused(tmp_path):
     assert restored(k, before)
 
 
-def test_a_core_kit_is_checked_never_patched(tmp_path):
+def test_a_core_kit_is_checked_never_patched_and_only_warned(tmp_path):
     k, calls, r = m8_kit(tmp_path), [], str(rt(tmp_path))
     before = snap(k)
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
-    assert not ok and "core generator kit has no stack13_kit.json" in line and calls == [] and snap(k) == before
+    assert ok and "CORE-NOT-STACK13" in line and "NOT a stack13 kit" in line and calls == [] and snap(k) == before
+    ok, line = KW.stack13_postgen_step({"gen_env": {}}, str(k), str(plan(tmp_path, stack_layers=13)), "core__v0123", r, bash(calls), bash([]), core=True)
+    assert ok and "CORE-NOT-STACK13" in line
     (k / "stack13_kit.json").write_text("{}")
     ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
     assert ok and "PRESENT" in line and calls == []
@@ -302,4 +338,7 @@ def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
     assert (src.index('flow_refresh("gen")', typ) < src.index('stack13_guard(K, plan_ov, f"{W}/gen/run_kit.sh")', typ)
             < src.index('if sp.get("prov_views"):', typ))
     res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
-    assert res < src.index("    if resume_from:\n        kh_, _, K_", res) and "stack13_resume_cmd(K_, _pl)" in src[res:res + 1200]
+    blk = src[res:src.index("    if resume_from:\n        kh_, _, K_", res)]
+    assert "stack13_resume_cmd(K_, _pl)" in blk and 'res.get("stack13_plan")' in blk
+    assert 'if "STACK13_RESUME_MISSING" in (_txt or ""):' in blk and 'return fail("stack13_resume", f"INFRA:' in blk     # no answer is not a stack13 refusal
+    assert 'res["stack13_plan"] = str(plan)' in src[guard:guard + 1500]

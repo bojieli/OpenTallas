@@ -61,7 +61,8 @@ def _load_plan(plan):
 def _backup(kit, names):
     """copy (mtime kept) every existing patch file (NAMES and the PATCH_NEW renames) into KIT/.stack13_postgen_backup; -> the names that existed"""
     b = kit / BACKUP
-    shutil.rmtree(b, ignore_errors=True)
+    if b.is_dir():                                       # an earlier run died mid-patch: its backup is the only pristine copy; put it back first
+        _restore(kit, names, sorted(p.name for p in b.iterdir()))
     b.mkdir()
     had = []
     for n in list(names) + list(PATCH_NEW):
@@ -142,6 +143,12 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
     except Exception as exc:
         return _write(kit, dict(verdict="FAIL", reason=f"plan unreadable: {type(exc).__name__}: {exc}"))
     via = "OT_GEN_STACK13=1" if not plan_opt_in else "plan layer_budget.stack_layers = 13"
+    if (kit / BACKUP).is_dir():                          # an earlier run died mid-patch or mid-check: back to its pristine copy first
+        try:
+            names0 = PATCH_FILES + tuple(sorted(p.name for p in stack13.FILES.glob("stack13.*")))
+            _restore(kit, names0, sorted(p.name for p in (kit / BACKUP).iterdir()))
+        except OSError as exc:
+            return _write(kit, dict(verdict="FAIL", reason=f"an earlier run's backup could not be restored: {exc}"))
     if (kit / "stack13_kit.json").is_file():
         try:
             bad, out = checks(kit, max_layer, layer_budget, runner)
