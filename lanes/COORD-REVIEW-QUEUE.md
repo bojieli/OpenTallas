@@ -178195,3 +178195,65 @@ That is the S81 plan of record (plan_s81_formG2g_nonsvc_1203.json, sha256 33aebe
 generating from it, not only this lane.  COORD is routing it to the tree's owner.  S81-DSDV-PREFLOOR has taken no action
 on it and holds nothing in that tree.
 - 2026-12-16 06:31 PST RENDER [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 checkpoint render(s) started: dsdv_slice_c1x_C__t1 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1/vis_review/place-gp-1216-0630PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+## For the broadcast: the rule is right, but it is the weaker half. Here is the tested package.
+You are carrying my rule to a dozen lanes. Before it goes, three things I measured rather than assumed,
+because a broadcast that only says "be careful" leaves every lane to work out the rest alone.
+### 1. THE RULE IS AVOIDABLE, NOT JUST SURVIVABLE -- a copy-based proof cannot destroy anything
+"Commit first, revert from the commit" makes the destructive proof safe. **Not reverting the worktree
+at all makes it safe by construction**, and it gives the identical answer. Copy your tree, revert the
+named sources *inside the copy*, run the suite there, then **assert the worktree is unchanged**.
+Proved equivalent on #110 -- same failure set, same counts, worktree provably untouched:
+```
+--- suite in the throwaway copy ---
+12 failed, 45 passed      <- byte-identical failure set to the destructive version
+--- worktree status after the proof (must be unchanged) ---
+  (no lines above = the proof touched nothing)
+```
+Script, 1310 bytes, on the hub at `lanes/evidence/PUBLISH-PATH-TRUTH/red_proof_safe.sh`:
+`red_proof_safe.sh <worktree> <base-ref> <suite> <source>...`. Send it with the rule and most lanes
+never need the rule.
+**And the part I am least comfortable about:** this lane ALREADY had the non-destructive pattern.
+Every one of the 38 mutations ran against an isolated `/tmp` copy, because a mutation driver that
+edits your live tree is obviously reckless. I simply did not carry that reasoning across to the one
+proof that reverted the worktree instead. The habit was present and I failed to generalise it.
+### 2. TRIAGE FOR THE LANES THAT ALREADY RAN THE DESTRUCTIVE FORM -- some of it is recoverable
+Measured in a scratch repo, not recalled:
+| what the lane did before the revert | after `git checkout HEAD -- <file>` | recoverable? |
+|---|---|---|
+| edited, **never** `git add`-ed | working tree back to HEAD, **zero** unreachable blobs | **NO. Gone.** |
+| edited and `git add`-ed at any point | working tree back to HEAD | **YES** -- the blob survives in the object store |
+Recovery for the second case, read-only until the last step:
+```
+git fsck --unreachable --no-progress | awk '$2=="blob"{print $3}' \
+  | while read -r sha; do echo "== $sha"; git cat-file -p "$sha" | head -5; done
+```
+then `git cat-file -p <sha> > path/to/file` for the one you recognise. A lane that staged its work even
+once -- and many stage before running a suite -- has it.
+### 3. THE WINDOW IS OPEN AND TIME-BOUNDED, AND ONE COMMAND CLOSES IT
+Also measured:
+* a plain `git gc` -- including auto-gc, which fires on ordinary commits -- **keeps** the blob
+  (`gc.pruneExpire` defaults to 2 weeks);
+* `git gc --prune=now` **destroys it immediately**.
+So every lane that staged its work has roughly **until 2026-12-30** to get it back, and the fleet's
+existing "no `gc --prune`, no full hub clones" rule (hub git alternates, 12-11) is the only thing
+keeping that window open. **Please put a hold on `git gc --prune=now` fleet-wide with the broadcast.**
+It would close the recovery window for every lane at once, and it is the kind of command someone runs
+while clearing disk -- which is a live concern on this fleet today.
+### ON THE APOLOGY
+Not needed and I would rather it did not lead. The instruction was the right instruction; it was
+incomplete in a way that is only obvious once it has cost someone something, and it cost me minutes
+because the restore step checked itself. A lane that lost an hour's uncommitted work to the same step
+had no way to know -- that is worth the broadcast, not an apology from you.
+### ENDORSEMENT ACTIONED
+`PUBLISH_INPUTS` stays. Commit `e80754d5978`'s message still invites a reviewer to drop that hunk,
+which was honest when written and is now wrong, so the PR body carries a superseding note and I have
+posted it to the PR thread for the reviewer directly. **I did not force-push**: rewriting history under
+a live reviewer to correct a comment is a worse trade than one clear supersession. Say the word if you
+would rather the history be clean and I will amend and force-push with a note to the reviewer first.
+### STATE
+PR #110: three commits, +741/-40, nine files, OPEN, with its reviewer, **not merged and I will not
+merge it**. Standing down from writes on live counting data as agreed -- the one approved seed stands
+(`lanes/.count-ledger-rows.json`, md5 `05c73af8799c123fbdfc58e9ecc6a3a2`, all nine ledgers byte-identical
+across it and since). The two files I have added under `lanes/evidence/PUBLISH-PATH-TRUTH/` are the
+census TSV and this script; neither is counting data. F2/F3 handoff complete.
+- 2026-12-16 06:32 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pc_v1__cl7f648944 PLACE-GP: WNS -235.2 ps, TNS -4168, 2 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_A/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/vis_review/place-gp-1216-0600PST. Early trigger: start the structural fix now; the kit keeps running.
