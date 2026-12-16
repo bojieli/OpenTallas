@@ -97,3 +97,14 @@ def test_removed_port_is_also_emitted_as_obs_and_obs_is_created_when_absent(tmp_
     assert n2.count("4.464 29.365 15.96 30.899") == 1 and n2.index("29.365") > n2.index("OBS")
     r2 = C.stage_kit(kd2, {MASTER: PINS})                                    # idempotent: no second OBS rect
     assert f2.read_text() == n2 and r2[0]["lef_sha256_before"] == r2[0]["lef_sha256_after"]
+
+
+def test_obs_goes_into_the_pins_own_macro_even_with_other_macros_and_end_library(tmp_path):
+    other = "MACRO other_m\n  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\nEND other_m\n"
+    no_obs = lef([STUB, BIG]).replace("  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\n", "")
+    kd, f = stage(tmp_path, other + no_obs + "END LIBRARY\n")
+    C.stage_kit(kd, {MASTER: PINS})
+    new = f.read_text()
+    mine = new[new.index("MACRO " + MASTER):new.index("END " + MASTER)]
+    assert "LAYER M5 ;\n      RECT 4.464 29.365 15.96 30.899 ;" in mine and new.count("4.464 29.365") == 1
+    assert new.rstrip().endswith("END LIBRARY") and new[new.index("MACRO other_m"):new.index("END other_m")].count("RECT") == 1

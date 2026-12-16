@@ -66,38 +66,48 @@ def reconcile_pin(text, pin, shapes):
         out.append(ln)
     if not any(re.match(r"\s*RECT", l) for l in out):
         raise ValueError("pin %s would have no geometry left" % pin)
-    return _add_obs(text[:m.start(2)] + "".join(out) + text[m.end(2):], obs), rep
+    return _add_obs(text[:m.start(2)] + "".join(out) + text[m.end(2):], obs, m.start(2)), rep
 
 
-def _add_obs(text, obs):
+def _add_obs(text, obs, at_pin):
     """the false port area is still metal the router must not land on (the signed child's own net runs under it: cfg7_seq_bfp
     net1454 M5): every removed / cut-back port rectangle is emitted as OBS on the same layer, as the counted view 020d5e14 has
-    (OBS M5 4.464 29.365 15.96 30.899).  Appended to the macro OBS block (created before END <macro> when there is none);
-    a rectangle already in the OBS block of that layer is not added twice."""
+    (OBS M5 4.464 29.365 15.96 30.899).  Appended to the OBS block of the MACRO that holds the pin (created before that macro's
+    END when it has none); a rectangle already in that OBS block on the same layer is not added twice."""
     if not obs:
         return text
-    m = re.search(r"^[ \t]*OBS[ \t]*$", text, re.M)
+    ms = list(re.finditer(r"^[ \t]*MACRO[ \t]+(\S+)[ \t]*$", text[:at_pin], re.M))
+    if not ms:
+        raise ValueError("no MACRO header before the pin")
+    name = ms[-1].group(1)
+    me = re.compile(r"^[ \t]*END[ \t]+%s[ \t]*$" % re.escape(name), re.M).search(text, at_pin)
+    if not me:
+        raise ValueError("no END %s" % name)
+    lo, hi = ms[-1].end(), me.start()
+    m = re.compile(r"^[ \t]*OBS[ \t]*$", re.M).search(text, lo, hi)
     if m:
-        e = re.compile(r"^[ \t]*END[ \t]*$", re.M).search(text, m.end())
+        e = re.compile(r"^[ \t]*END[ \t]*$", re.M).search(text, m.end(), hi)
         if not e:
             raise ValueError("OBS without END")
-        at, head, tail = e.start(), "", ""
-        have = text[m.end():e.start()]
+        at, head, tail, have = e.start(), "", "", text[m.end():e.start()]
     else:
-        e = list(re.finditer(r"^END[ \t]+\S+[ \t]*$", text, re.M))
-        if not e:
-            raise ValueError("no END <macro> to add OBS before")
-        at, have = e[-1].start(), ""
-        head, tail = "  OBS\n", "  END\n"
-    add, seen = "", set()
+        at, have, head, tail = hi, "", "  OBS\n", "  END\n"
+    have_rects, layer = set(), None
+    for ln in have.splitlines():
+        t = ln.replace(";", " ").split()
+        if t[:1] == ["LAYER"]:
+            layer = t[1]
+        elif t[:1] == ["RECT"] and len(t) >= 5:
+            have_rects.add((layer, tuple(round(float(x) * 1000) for x in t[-4:])))
+    add = ""
     for layer, ln in obs:
-        rect = " ".join(ln.replace(";", " ").split()[1:])
-        key = (layer, rect)
-        if key in seen or ("RECT %s ;" % rect) in " ".join(have.split()):
+        t = ln.replace(";", " ").split()
+        key = (layer, tuple(round(float(x) * 1000) for x in t[-4:]))
+        if key in have_rects:
             continue
-        seen.add(key)
-        add += "    LAYER %s ;\n      RECT %s ;\n" % (layer, rect)
-    return text[:at] + head + add + tail + text[at:]
+        have_rects.add(key)
+        add += "    LAYER %s ;\n      RECT %s ;\n" % (layer, " ".join(t[1:]))
+    return text[:at] + head + add + tail + text[at:] if add else text
 
 
 def plan_entry(pin_rect, blocked, wide_nm=WIDE_NM, pitch=M6_PITCH, off=M6_OFF, search=8):
