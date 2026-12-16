@@ -601,7 +601,8 @@ def deck_landing_clean(note):
 
 def deck_row_class(verdict, note, withdrawn=False):
     """one COLUMN-DECK row -> ("HOLD", why) | ("MARK", why) | (None, "").  Unchanged from main: PASS, and the verdicts main ignored
-    (UNVERIFIABLE / ERROR / ...), decide nothing; the provisional pinned landing-only OPEN rows decide nothing."""
+    (UNVERIFIABLE / ERROR / ...), decide nothing; the provisional pinned landing-only OPEN rows decide nothing here (column_deck_classes
+    holds a database on one that is newer than its spacing-only deck mark)."""
     v, note = str(verdict or "").strip(), str(note or "")
     if v == "OPEN":
         # PROVISIONAL until reconciled 2026-12-10 (COORD R36; NOT a standing rule): OPEN rows tagged FULL-PINNED / PINNED-BUILDS "landing
@@ -645,33 +646,43 @@ def column_deck_classes(lanes):
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
     held, marked, runs, incomplete = {}, {}, defaultdict(set), []
-    for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
+    first_incomplete, mark_at, last_open = defaultdict(dict), defaultdict(list), {}   # row indexes (file order = time order)
+    for i, f in enumerate(sidecar(lanes / "COLUMN-DECK.tsv", 2)):
         f = [f[0].strip().lower()] + f[1:]
         if not HEX64.match(f[0]):
             continue
         note = "\t".join(f[2:])                              # a tab inside the note keeps its later columns in the note
         cls, why = deck_row_class(f[1], note, f[0] in withdrawn)
-        if cls is None and f[0] in marked and f[0] not in withdrawn and str(f[1]).strip() == "OPEN":
-            # follow-up to PR 29 (review row d): the provisional pinned landing-only OPEN carve-out (COORD R36 12-10) covers the rows it was
-            # written for; a NEWER landing run that finds an open pin on a database already marked spacing-only is evidence against the
-            # mark's clean landing, so it holds.  An older provisional row (before the mark) keeps the carve-out unchanged.
-            held.setdefault(f[0], "provisional landing OPEN row newer than the spacing-only deck mark")
+        if cls is None and f[0] not in withdrawn and str(f[1]).strip() == "OPEN":
+            last_open[f[0]] = i                              # a provisional pinned landing-only OPEN row (the 12-10 carve-out)
         elif cls == "HOLD":
             held.setdefault(f[0], why)
         elif cls == "MARK":
             marked.setdefault(f[0], why)
             runs[f[0]].add(_deck_run(note))
+            mark_at[f[0]].append((i, _deck_run(note)))
         elif cls == "INCOMPLETE":
+            first_incomplete[f[0]].setdefault(_deck_run(note), i)
             incomplete.append((f[0], _deck_run(note), why))
     for sha, run, why in incomplete:
         if run not in runs[sha]:
             held.setdefault(sha, why)
+    # follow-up to PR 29 (review row d): the provisional OPEN carve-out (COORD R36 12-10) is unchanged for unmarked databases and for rows
+    # older than the mark.  A provisional OPEN row NEWER than the newest mark holds: a later landing run found an open pin against the
+    # mark's clean landing.  A MARK row that only completes an INCOMPLETE row of the same deck run is dated by that INCOMPLETE row (it
+    # restates the older run); any other MARK row is dated by itself, so a fresh clean landing written after the OPEN row clears it.
+    # File order is time order: COLUMN-DECK.tsv is append-only and coord-commit.sh replays a concurrent append on top of upstream.
+    for sha in marked:
+        newest = max(min(i, first_incomplete[sha].get(run, i)) for i, run in mark_at[sha])
+        if sha in last_open and last_open[sha] > newest:
+            held.setdefault(sha, "provisional landing OPEN row newer than the spacing-only deck mark")
     return held, {k: v for k, v in marked.items() if k not in held}
 
 
 def column_deck_failed(lanes):
-    """-> database sha256s whose merged-deck / landing result holds stage 1 (lanes/COLUMN-DECK.tsv, MDRC-CORES): an OPEN row (except the
-    provisional pinned landing-only rows) or a FAIL row with an electrical defect or unreadable marker classes (deck_row_class)"""
+    """-> database sha256s whose merged-deck / landing result holds stage 1 (lanes/COLUMN-DECK.tsv, MDRC-CORES): an OPEN row (the
+    provisional pinned landing-only rows only when newer than a spacing-only deck mark) or a FAIL row that is not a spacing-only mark
+    (column_deck_classes / deck_row_class)"""
     return set(column_deck_classes(lanes)[0])
 
 

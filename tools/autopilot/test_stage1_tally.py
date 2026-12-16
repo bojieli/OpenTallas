@@ -736,7 +736,12 @@ def test_a_newer_provisional_open_row_after_a_mark_holds(tmp_path):
             ([(a, "OPEN", prov), (a, "FAIL", SPACING)], "", "marked"),                      # older than the mark: carve-out unchanged
             ([(a, "FAIL", SPACING), (a, "OPEN", prov)], a, "held"),                         # withdrawn: the FAIL itself holds, as before
             ([(a, "FAIL", SPACING), (b, "OPEN", prov)], "", "marked"),                      # another database's row
-            ([(a, "OPEN", prov)], "", "none")):                                             # no mark: carve-out unchanged
+            ([(a, "OPEN", prov)], "", "none"),                                              # no mark: carve-out unchanged
+            ([(a, "PASS", ""), (a, "OPEN", prov)], "", "none"),                             # unmarked (PASS): carve-out unchanged (owner ruling)
+            # code review of #39: a MARK that only completes an INCOMPLETE row of the same deck run is that older run: a newer OPEN holds
+            ([(a, "FAIL", SPACING_NO_LANDING), (a, "OPEN", prov), (a, "FAIL", SPACING)], "", "held"),
+            # ... while a fresh clean landing written after the OPEN row (same deck markers, new MARK row) clears it again
+            ([(a, "FAIL", SPACING), (a, "OPEN", prov), (a, "FAIL", SPACING + " rerun")], "", "marked")):
         (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text(wd and wd + "\twrong core build\n")
         held, marked = _deck(tmp_path, rows)
         assert ("held" if a in held else "marked" if a in marked else "none") == want, rows
