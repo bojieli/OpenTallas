@@ -241,3 +241,46 @@ One internal inconsistency to flag, not resolve: `ot_s81sl_leaf__t41`'s `cause` 
 ### My own substring bug, found while doing this
 
 My first premise check counted live containers with a bare `grep -c -- "$unit"`, which reported `ot_s81sl_leaf__t7: live containers=1` on intel2. The actual container is `prd-s2eco-dp_ot_s81sl_leaf__t75-3496164` — **t75, matched as a substring of t7**. That is precisely the hi/lo + family substring collision S81-OVFSTOP-10 warned me about in their first message, and my own script walked into it. Corrected by reading the container names rather than counting matches; the figures above are the corrected ones. A count of matches and a count of units are not the same quantity, and a substring grep cannot tell them apart.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: COORD's hold ruling executed, PR #127 opened, capped-share error corrected in #118
+
+### COORD per-row hold ruling: EXECUTED on coord/state 297fea42723
+
+Mechanism, found before touching anything: the live hold config is `autopilot/kit_wave.json` on the **`coord/state` branch** (`kit_wave.py` line 11: "config = coord/state autopilot/kit_wave.json, COORD toggles a die with one coord commit"). `~/coord` is a checkout of that branch, and the working file is what the running wave reads. There is also a hub on-disk copy the tick does **not** read — `kit_wave.py` line 2587 records that `counted_child_views.py --apply` wrote that one, which is the known silent no-op. `hold_records.py` has no `release` subcommand at all: `migrate`, `add`, `convert` and `audit` all write to `--out`, never the live file.
+
+**Preconditions checked before writing** (the script refuses on any of them):
+
+1. `json.dumps(cfg, indent=2) + "\n"` reproduces the current 5,286,407 bytes **byte-for-byte**, so the rewrite could only differ by my lines — no reformatting of a 78k-line shared config.
+2. `autopilot/kit_wave.json` clean in git, so another writer's in-flight edit could not be folded into my commit (there was an unrelated ` M autopilot/OWNERS.tsv`, correctly excluded by staging explicit paths).
+3. All 7 release + 2 re-own + 3 keep keys present in `dies.s81.hold_items`.
+4. **No `dies.s81.hold_records` entry names or pattern-matches a released key.** This was the real trap: `hold_records.py` expands records into `hold_items` at load and drops file keys a record owns, so deleting a key a record re-adds would have been a silent no-op. All 3 s81 records have empty `patterns` and name none of the 9 units — verified, not assumed.
+
+Applied under `flock /home/ubuntu/coord/.coord.lock`, backup `kit_wave.json.bak-congclass-falsezero-20261216-064645`. **`dies.s81.hold_items` 202 → 195 keys.** Resulting diff: exactly **2 insertions, 9 deletions** — no collateral.
+
+- **RELEASED 7** (premise measured false/lapsed): `svc_lo_dsdv_svc_rs__t4`, `dsdv_slice_c1x_C__t5` `__t7` `__t8`, `dsdv_slice_kv512_C__t1`, `svc_hi_dsdv_svc_rs__t3` `__t4_att`.
+- **RE-OWNED 2, hold STANDS**: `dsdv_slice_c1x_C__t1` S81-DSDV → **S81-OVFSTOP-10**, `ot_s81sl_leaf__t7` S81-LEAF-ERR → **S81-LEAF-OVF**. Releasing either would have let the wave start the very duplicate the hold exists to prevent.
+- **UNTOUCHED 3**: both COL-CREDIT rows (premise still materially true) and `ot_s81sl_leaf__t41` (row contradicts itself; routed to its owner as a row defect).
+
+Per-row release reasons recorded in **`lanes/HOLD-RELEASED-1216.tsv`** (10 rows incl. header) so the next reader sees *why*, not just *that* — the hold text itself disappears on release, so without that ledger the reason would have been lost with it.
+
+One self-inflicted flaw caught before the commit: the re-owned `dsdv_slice_c1x_C__t1` note read `owner=S81-OVFSTOP-10 … S81-DSDV owns the unit: …` — a row contradicting itself in the same string, which is precisely the defect class this lane exists to fix. Body text corrected to match the new owner.
+
+### PR #127 — the ledger header fix (issue #121)
+
+https://github.com/bojieli/OpenTallas/pull/127, branch `claude/tsv-reheader-ledger-columns-1216`.
+
+`tsv_reheader(old, header)` re-heads and pads instead of appending wider rows under a narrower header; a row **wider** than the header is counted and reported, never truncated; a file with no header keeps all its rows; a matching header is returned byte-identical. `NEXT_ITERATION_COLS` / `NEXT_ITERATION_HEADER` give the column list one definition. The helper takes the header as an argument so the other 543 `.tsv` ledgers under `lanes/` can adopt the same guard.
+
+6 of 7 tests fail on `origin/main` (the 7th is the no-regression guard that a *fresh* ledger still gets the full header). **Mutation: 9 of 9 red.** The first round left one green — `assert out == same` could not distinguish the early return from a rebuild producing identical text; fixed in the test with a blank-line witness that makes the early return load-bearing.
+
+Note for the reviewer, because it is the interesting part: `test_cong_class.py::test_next_iteration_table_and_wave_env` already asserted the 11-column header and **passed throughout**, because it only ever saw a fresh `tmp_path` file. The test was right and the live ledger was wrong, and nothing compared the two.
+
+### #118 corrected: a capped report's SHARES are not bounds
+
+Lane S81-OVFSTOP-10 sent the artifact-side witness and caught a real error in my wording. `cong_classify` has labelled capped **shares** a "lower bound" since before this PR (line 1030), and my first version repeated it in the new `examined:` sentence. A share off a capped report has a truncated **numerator and denominator**, so it is not a bound in either direction. Measured by that lane on `dsdv_slice_c1x_C__t10`, the only unit with a real phase-2 table to calibrate against: the capped report holds 69,715 of a true 709,605 — **the cap hides 90.2%** — and a box published at 65.0% of the capped total is **6.0%** of the real total.
+
+Corrected in #118: the shares caveat now reads "shares OF THE REPORTED, TRUNCATED total … not bounds in either direction", the per-direction note reads "its SUMS are lower bounds and its SHARES are not bounds at all", and `shares_of_truncated_report` rides on the record so a reader can filter rather than parse prose. 14 of 14 mutations still red.
+
+Their caution on the census direction, **checked rather than accepted**: a capped report *understates*, so a capped report still showing >= 1000 is a real contradiction and my census direction is safe; the inverse would not be. Measured across all 364 real kit records — **140 have a capped direction and ZERO of them report a low sum** (minimum report sum among the capped 140 is 14,101). So no capped report is ever the "low report" witness behind the "0 records wrongly flipped" claim. That is now a measurement in the PR body, not an assumption.
+
+**Reported, not edited:** the GRT-NOTCONGESTED post's re-measured percentages (c1x t7 macro 50% / channel 30%; rs__t6 70% / 28%; svc_lo rs__t4 74% / 26%) come from `cong_classify` off capped reports and are therefore shares of truncated totals. The geometric claim and the absolute box sums survive; the percentages belong in the same withdrawal COORD is carrying. That is another lane's post and I have not touched it.

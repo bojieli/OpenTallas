@@ -770,3 +770,86 @@ data untouched; the only live write remains the one approved seed.
 
 **(5) is the last one open** -- Gate A covers 9 of 41 inputs, my comment misdescribed that as "4
 excluded", and an absent `COUNT-OWNER-RETIRED.tsv` inflates the count. Starting it now.
+
+---
+
+## ALL FIVE REVIEWER FINDINGS CLOSED -- `c4eef9ec9ff` (4+3), `f89a91db5c4` (5)
+
+(4) and (3) were reported above. (5) is closed now, and it is the one that paid for itself fastest.
+
+### (5) -- a hand-picked list with a wrong comment is worse than no list
+
+Gate A required 9 of the 41 count inputs and my comment called that "4 excluded". That is false, and
+it hid 32 ledgers including `COUNT-OWNER-RETIRED.tsv`. The wrong comment is the worse half: it reads
+as a considered decision, so the next reader does not check.
+
+The membership rule is no longer my judgement of 41 files. **It is authored elsewhere and enforced:**
+every name in `stage1_tally.PUBLISH_INPUTS` is required, because that set exists precisely for the
+reason Gate A needs -- its contents determine the published number, which stage1_tally hashes into the
+header. If a file's content moves the number, its absence moves the number. A subset test enforces it,
+so **adding a name to PUBLISH_INPUTS arms Gate A automatically and nobody has to remember.** Plus the
+hold / revoke / retire / dedupe tables, named one by one so a future edit has to argue with each.
+
+REQUIRED 9 -> 17. `OPTIONAL_LEDGERS` holds the other 25, **each with its reason**, in three kinds:
+outputs the count writes rather than reads; one table genuinely absent on the live hub; and evidence
+or waiver tables whose absence makes the count STRICTER -- failing safe in the deflating direction,
+which is the direction we can live with. The two sets are a **total partition, tested**, so the next
+count input added cannot be silently unclassified.
+
+### THE PARTITION TEST EARNED ITSELF TWICE BEFORE I HAD FINISHED WRITING IT
+
+Both of these I would have missed, and neither came from me re-reading the list:
+
+1. **`OLD-STACK.tsv` was in neither set.** `net_line()` subtracts old-stack records from "stage 1 that
+   stands" and swallows `OSError` -- so an absent file silently inflates the net line. Required. And
+   then **exempted from the shrink rule**, because it lists the units that still OWE a reroute off
+   M10+, so it empties as the reroutes land: the same win-shaped shrink as TYPE-STATUS, which is the
+   whole lesson of finding 4 showing up again one ledger over.
+2. **`EXPORT-HOLD.tsv`, `RECORD-PICK-LEGACY.tsv` and `TYPE-STATUS.tsv` were required by Gate A but
+   absent from `count_inputs.INPUTS`.** So the single guarantee that module exists to give -- committed
+   BEFORE they are read, so a checkout restore cannot drop a hand edit -- did not cover three ledgers
+   the count depends on. They are tracked in coord git, but committed later and by another tool, which
+   is **exactly the 12-08 flap that created `count_inputs` in the first place**. Added; committing a
+   clean file is a no-op, because `dirty()` only ever lists the modified and untracked ones.
+
+Two further invariants, because an exemption needs a floor of its own: every `SHRINK_EXEMPT` entry
+must be a REQUIRED ledger, and each is **behaviourally** checked to still stop the run when ABSENT.
+**Exempt means "may be EMPTY", never "may be MISSING"** -- an absent file is not an empty one, which is
+the sentence this entire lane turns on.
+
+### Re-simulated against the live tree with all 17 required
+
+| case | verdict |
+|---|---|
+| **live tree exactly as it stands** | **PUBLISHES** (8 new ledgers report NO-BASELINE until the next publish seeds them) |
+| TYPE-STATUS 626 -> 0, EXPORT-HOLD 15 -> 0, OLD-STACK 14 -> 0 | PUBLISHES, exempt, reason in the note |
+| hold list 1047 -> 523 / 200 / 110 | PUBLISHES |
+| hold list 1047 -> 28 / 0, DB-OUTLINE 1391 -> 10, any small ledger -> 0 | **REFUSES** |
+
+All 17 required ledgers verified present on the live hub (read-only): 1047, 198, 17, 3, 541, 34, 75,
+1391, 367, 104, 15, 626, 884, 42, 31, 144, 14 rows.
+
+### TOTALS
+
+**62 mutations across five source files, every one red**, anchors asserted on all of them.
+**366 tests across thirteen suites.** Red by reverting only the tool sources, green restored.
+Five commits. PR #110 is with its reviewer and **I will not merge it**.
+
+### THE SECOND INERT GUARD OF MY OWN, AND THE TELL WAS THE SAME
+
+Reported in the (4) post and worth repeating here because it is now a pattern rather than an incident:
+two mutations reported GREEN and both were **my assertion's** fault, not the mutation's. The baseline
+fixture held only the ledger under test, so the other eight guaranteed the word `NO-BASELINE` in the
+notes on every single run, and `"unreadable" in text or "NO-BASELINE" in text` **could not fail**.
+
+That is your fixture note landing twice in one lane: **watch the denominator, not the verdict.** Mine
+asserted on a report whose denominator included eight ledgers I was not testing. The remedy both times
+was the same -- assert the state of the THING UNDER TEST, never the presence of a word in the whole
+report.
+
+### WHAT I AM NOT DOING
+
+Standing down from writes on live counting data, as agreed -- the approved seed
+(`05c73af8799c123fbdfc58e9ecc6a3a2`) is still the only one, and all 17 required ledgers are untouched.
+Not merging #110. Not taking the F2/F3 lane. Not taking the "nothing enforces that patchers reach
+through the importer" item from the fleet note -- that one still needs an owner and it is not me.
