@@ -11,7 +11,7 @@ DEAD-OOM-KILLED-NOT-RELAUNCHED			requeue with the measured memory; scheduler mar
 DEAD-TOOL-ERROR-*			design fix (macro/bank overlap): owner lane of the family
 DEAD-AFTER-*			read the log named in GAP-UNITS; resume from the last stage file
 ROUTED-DB-NO-STAGE1-RECORD			run short scan + PG + export on the routed database now (stage 1 is exactly this); do not wait for timing
-NEVER-STARTED-S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER			COL-CREDIT: these 13 are credited only by tile composition; no kit will ever start; needs the seam merge (S81-COLUMN-SEAM-MERGE-NEVER-RUN)
+NEVER-STARTED-S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER			COL-CREDIT: these 13 are credited only by tile composition; no kit will ever start; needs the seam merge (S81-COLUMN-SEAM-MERGE-NONE-PASSED)
 NEVER-STARTED-*			no kit, no queue row: launch or state why not
 ROUTE-CAPACITY-ON-QC-DIE-TILES-THAT-SHORT	DIE-QC	2026-12-07 00:19	CORRECTED 12-09 (DIE-QC via COORD): the short counts of this row are the OLD pass-1 recipe; on the new recipe 378 tiles are done with 583 violations (1.5 per tile, was about 39) and only 24 tiles still show a Short. Owner DIE-QC; no capacity action (do not pause or move the DIE-S1-OTHERS / CODEX3-QCSEAM route containers for this row)
 DEAD-AFTER-CTS-*		2026-12-10 (COORD)	Use live_owner and owner_id on this unit in GAP-UNITS.tsv. That lane reads first_blocker and the cited log, reports the cause and checks for a valid checkpoint before any resume. Overflow stops need a placement or plan fix.
