@@ -141,3 +141,14 @@ ACTION:
 GRT numbers (EXTRACTED):
   - cl23f6a148 (die_bays fix): global route PASSED, no GRT-0183; final overflow total 1 (M3, 1 edge); wirelength 12.98 m um. Now in detail route.
   - r8b421e514: global route overflow 0, wirelength 9.13 m um. Now in detail route.
+
+## KV-PC-STUCK 2026-12-16 ~02:05 PST - BLOCKER-PUSH kv3_pc_v1__cl7f648944__r8f64f1de3
+- No job alive: no container and no process on intel3; the last kit file is 12-14 01:29.
+- The route is done, but the db is not exportable. Its own stage1_bf_20261213_202640 record says NOT-ROUTED: short_scan 24 shorts plus 4 macro clock-pin opens, the old-view pcc/pcf landing defect. Export + short scan + PG would not make it count.
+- Fix = arm-D rebuild. Its gate is met (pc_v3 ROUTED, PCCLK PASS).
+- Spec private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc_v1__cl7f648944__r8f64f1de3_1216015058 (private-spec, dry_gen) -> DRY-PASS on epyc10.
+- Prep: fixlef pcc 77bab846 / pcf c26dd00c (pin+size identical); 34 pin-face site drops (34/34 matched: 34 blockages, 293 obstructions, 45 pg-cut windows removed); PR #20 die_bays.tcl / kit_resume.py.
+- Kit copied to epyc7 (tree sha ca4aedd8eaba both sides) and LAUNCHED: unit oth-ubuntu-1315986-1797415302, container dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-1316804, route goal.
+- RULE BREACH, mine: epyc7 scratch2 read 146 GB at launch, under the 150 GB disk floor (r872 used part of it). I have NOT stopped the job (never stop live jobs).
+- No host meets both floors now: epyc10 111 GB, epyc9 126 GB, epyc8 53 GB, intel2 134 GB disk. epyc13 has 285 GB disk / 865 GB mem, but its hold status is unclear to me, so I did not use it.
+- COORD: keep it on epyc7, or cancel it (unit above) and I relaunch on epyc13 once you confirm its hold is cleared?

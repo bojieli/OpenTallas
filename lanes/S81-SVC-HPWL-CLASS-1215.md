@@ -726,3 +726,13 @@ Stage-2 cost: slew fixed to 320 ps instead of 160 ps, so slew-limited paths are 
   and all of them measured below it).
 - **Follow-up PR (after the DPL question settles):** select the final recipe (GPL + slew margin + DPL bound) per type,
   in one change, with a loud log line naming the chosen recipe. That removes the dependence on a utilisation threshold.
+
+### 7n. ARM A LEGALISED -- the whole-core DPL is slow, not hung
+Arm A (SPARSE EXIT, ~533k buffers), 3_5_place_dp.log:
+- `detailed_placement -use_diamond_legalizer -max_displacement "1512 2947"`: **7,786 s (2 h 10 min)**, single-threaded.
+- **avg displacement 2.1 um, max 112.5 um**; HPWL 67.45M -> 69.66M (+3 %); improve_placement 545 s, -1.2 %.
+- 3_5 total 2:51:44, CPU 10,560 s, peak 24.7 GB. Now in **4_1 CTS**.
+So the earlier "DPL hang" reading (t5 hpwl15_lot5, cancelled at 41 min) was a slow legalisation, not a hang. The max
+displacement actually needed, 112.5 um, sits inside C's {200 200}: the bound constrains nothing here, which matches C
+not being faster. B is the outlier (fewer buffers than A but 3 h 22 m+ in DPL); B vs D (same placement, -38.6 % buffers)
+will show whether fewer cells shortens it.
