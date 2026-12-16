@@ -116,11 +116,27 @@ check that cannot fail.
 
 ### 5. The second defect class: a band record that left its own macro, and why nothing caught it
 
+**DRIFT AND REACH ARE INDEPENDENT CLASSES AND THE TWO COUNTS MUST NEVER BE ADDED.** This section's 13 (and the fleet's 69) are
+a different defect from §2's 57, with a different repair, and nothing about one predicts the other. Measured from both sides:
+four of the five drifted PV records in P9's rebuild set sit at gaps of 27-60 um on bands that are comfortably inside the
+clock's reach, while the over-reach hg bands that have a *sound* record are precisely the ones whose macro and rect agree
+exactly. A band can name a site 60 um from its own macro and still land in reach; a band 1,200 um out of reach can have both
+records in perfect agreement. A reader given one number will take them for one defect — COORD nearly did, and so would anyone
+joining the 69 to the census's 213. (Independence measured with KV-PV-REBUILD; also stated in the PR #92 checker so the two
+counts cannot be summed downstream.)
+
 **Corrected from my first report: 13 bands in the hg types, not 34.** My first comparison put `hard_cores[].origin_um` against
 the band rect's corner, which ignored `outline_um`, `track_offset_um`, and the convention. Measured properly — footprint =
 `origin_um + track_offset_um + outline_um` (axes swapped for R90/R270/MXR90/MYR90), gap = box-to-box Manhattan distance — the
 convention is that **the band rect is a strip of the SAME SIZE as the macro footprint, abutting it with a 0.528-0.552 um gap**
 (the track pitch). 67 of the 80 obey it exactly. The side varies — left, right, above or below, with the entry face.
+
+**Better framing, KV-PV-REBUILD's: one writer, one lattice — not two conventions.** Across families the records take two forms
+(of 200 hardened PV bands, 170 record the rect as `origin_um + outline_um` exactly, with the track offset excluded; of 134
+hardened hg bands, 39 are that exact form and 65 are the abutting strip, in six recurring offsets each a macro width or height
+plus the track gap). Those are not two rules. `hard_ring_seat.seat()` places the macro at least shift from the band centre on
+the lattice, so PV's exact overlap and hg's 0.528 um gap are the same rule meeting different macro widths — which explains the
+six offsets without positing anything per-family, and is why the §8 checker demands neither form.
 
 The 13 that do not:
 

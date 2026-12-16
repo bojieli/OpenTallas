@@ -213,6 +213,145 @@ those five holds any `congestion*.rpt`**, so the epyc10 `b2/st29-t2` kit is the 
 
 Nothing in another lane's tree was modified; all readings were read-only. No process was stopped or restarted.
 
+## ADDENDUM 06:1x PST — dsdv_slice_c1x_C__t9 (measured first, per COORD), and the t1 M9 launch blocker
+
+### t9: the only unit in the bucket with EXACT shares and the closest to the gate
+
+Arm of record: **epyc8** `/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9`
+(M2–M9, PLACE_DENSITY 0.2, DIE_AREA 1546.56 x 1226.88, reports 12-13/12-14, **no NEXT_ITERATION.json** — so
+there is no classifier row to mistrust here; I read the kit). The other three t9 trees are not comparable:
+epyc7 `DSDV/d1/kit/gen/…` has **no GRT log and no reports and is MAX_ROUTING_LAYER M8**; intel3
+`F2-DSDV-FABLE/xo_t9/gen/…` has no reports; the rest are bind-only trees. S81-DSDV-PREFLOOR confirms the live
+`owner_override` row names "t9row_e8 FAILED 01:50 UTC at global route", so t9row is the arm of record.
+
+**The three metrics, named and reconciled** (this is the comparison that has cost two lanes a wrong conclusion):
+- GRT **final-table Total Congestion = 6410** — `5_1_grt.log` line 2407: `Total 254570407 55830278 21.93% 20 / 25 / 6410` (Max H 20 / Max V 25 per gcell). This is the published figure.
+- **Final `congestion.rpt` per-gcell sums = H 5223 + V 1187 = 6410** — identical to the final table. On t9 these two quantities agree exactly, and I checked rather than assumed.
+- **Iteration-10 `congestion-10.rpt` per-gcell sums = H 5952 + V 1527 = 7479** — a different, earlier quantity. Do not mix it with the 6410 gate.
+- (A fourth exists: `OT_GRT_RESID_REFUSE` total prints only on refusal, so its absence says nothing.)
+
+**NOT capped** — final report 2930 H / 645 V records, iteration-10 3326 H / 783 V, both far under the
+10,000-per-direction cap. t9 and `dsdv_slice_iq_C__t1` are the only two units of the twelve whose shares are
+**exact rather than lower bounds**.
+
+**Dominant feature — a single-direction HORIZONTAL face funnel.** Geometry from the kit's own
+`macro_place.tcl`: `u_bound.u_u_s_6N_u_lp_u_xr` at **(475.308, 97.356) R0**, master `ot_s81sl_xrt1`
+**SIZE 207.36 BY 164.16** (read from `macros/ot_s81sl_xrt1.lef`), so the hard core spans
+**x 475.308–682.668, y 97.356–261.516**. Measured on the final report, `--die 0,0,1546.56,1226.88` asserted:
+
+| region | H | V |
+|--------|---|---|
+| **20 um band on u_xr's WEST face, full height (x 465–485, y 97–262)** | **2750 over 1824 gcells = 52.7% of all H** | 55 over 34 gcells = 4.6% |
+| west-face band, y 110–240 (`--band 20 --west-span 110,240`) | 2580 over 1694 gcells = **49.4%**, worst single column-line **315 at x = 475.1** | **0 over 0 gcells** |
+| second cluster x 370–415, y 70–130 | 1044 over 323 gcells = 20.0% | 17 over 15 gcells = 1.4% |
+| NORTH face y = 261.516, x 480–690 | 32 over 30 gcells = 0.6% | 190 over 158 gcells = 16.0% |
+| whole die | 5223 over 2930 gcells | 1187 over 645 gcells |
+
+So **~73% of t9's horizontal overflow sits in two boxes, 52.7% of it in a 20 x 165 um strip on one macro face**,
+with vertical overflow essentially absent there (0 gcells in the y 110–240 band). The worst single H column-line
+is **315 at x = 475.1** — that is the figure to set against any "+N tracks" ask, and it is exact.
+
+**Mechanism is NOT the same as the sibling units', and no geometry may be lifted across them.** S81-DSDV-PREFLOOR
+measured its own c1x_t4/t6 as **over-macro** crossings (t4: 13.0% of die H in the face band vs **73.0% inside
+the first 45 um of the macro**, 0.0% deeper; t6: 81.3% of die V over the col2 mem macros, 11.9% in the street).
+Mine is a **face** funnel — H wires converging on face pins. Same family, different mechanism. That lane refused
+a street-widening arm on both of its units for the mirror-image reason (the street is where its overflow is
+*not*), and COORD accepted. I am likewise not lifting any width from lepw_mus / lepw_mu.
+
+**u_xr's blockage checked, and it changes the layer story.** `ot_s81sl_xrt1` declares OBS on **M1–M6 only**
+(plus RVTN/RVTP), and its pins are on M1–M6. So **M7, M8 and M9 are already free over the macro** — it does
+*not* block through M8, contrary to the caution I was given. In the ASAP7+4 stack the H layers are M2/M4/M6/M8
+and V are M3/M5/M7/M9 (per this kit's own GRT table: M2 H, M3 V, M4 H, M5 V, M6 H, M7 V, M8 H). t9's deficit is
+**H-only**, and over the macro the only free H layer today is M8. Raising the ceiling M9 -> M11 would add
+**M10 (H)** — directly on-point for an H-only deficit — plus M11 (V), which t9 does not need. That makes a layer
+arm unusually well-matched here, **but M10/M11 are owner-designated EXCEPTION layers** (12-08 01:55): physical
+fix at M9 first, and every exception listed in `M10-M11-EXCEPTIONS.tsv`. So I am **not** proposing it as the
+first arm; I am flagging that for t9 specifically the layer lever targets the right direction, which is rare.
+S81-DSDV-PREFLOOR has M11 arms running on c1x_t4/t6 and will send pass-or-fail numbers; on its *over-macro*
+funnels the mechanism differs, so a null there would not rule out a face funnel here.
+
+**t9 plan provenance — two records in one kit disagree.** Traced by S81-DSDV-PREFLOOR, read-only:
+`dsdv_rebuild_manifest.json` gives the geometry plan as `plan_s81_trim_die.json`,
+sha256 `6688cc8d2f389186891b381b8a0ab3967f3fc54cefa733a57a5f1de589cb6287`, max layer M9, source kit
+`S81-DSDV/t9.split/gen/dsdv_slice_c1x_C__t9`; `kit_env_provenance.json` in the *same kit* gives
+`plan_s81_formG2g_nonsvc_1203.json`. **So t9row's geometry did NOT come from the plan of record.** The version
+question is at least clean: the trim_die plan is byte-identical today to the manifest's record, unchanged since
+2026-12-08 21:28:42 UTC (293,313,007 bytes, md5 `7fa9dc78d1a19d5a56a346414bb06102`).
+**Hazard:** that same 293 MB plan is what S81-DSDV-PREFLOOR's six units and both layer arms are built from —
+eight live runs trace to it. If I grow it for t9's u_xr face while they grow it for their t4/t6 arm, two lanes
+edit one file with plan-fragmentation already at three incidents. That lane has asked COORD for a rule (single
+owner for edits, or per-lane copies with the sha recorded in each kit manifest) and is not touching it until
+answered. **I will not touch it either until COORD rules.** Per-lane copies with the sha in the manifest is the
+option I would back.
+
+### The t1 M9 rebuild is BLOCKED by a tooling gap — I have not launched it, and here is why
+
+COORD approved launching t1's rebuild at M9. Doing it the obvious way would force a **full re-synthesis**, which
+is precisely what the kit's own guard exists to prevent, so I stopped and am reporting instead of burning it.
+
+`kit_resume.py` decides which prior steps a relaunch may reuse from a per-variable map, `VAR_STAGE`, and falls
+back with `VAR_STAGE.get(var, "synth")` (lines 330 and 424). I grepped the whole file: **`MAX_ROUTING_LAYER` and
+`MIN_ROUTING_LAYER` appear nowhere in it** — the only `ROUTING_LAYER` hit is the unrelated
+`ROUTING_LAYER_ADJUSTMENT` on line 163. The map's own comment says "ORFS variables first read after synthesis
+(**anything else: synth, i.e. a full rebuild**)".
+
+So changing `MAX_ROUTING_LAYER` M8 -> M9 resolves to step **synth**: every prior step is discarded and the kit
+rebuilds from synthesis. Two consequences, both bad:
+1. It re-synthesises a kit whose netlist is already proved — exactly the harm `run_kit.sh`'s RESYNTH-GUARD
+   describes ("the proved netlist silently changes inside the same kit"). The guard would refuse with **exit 12**
+   unless someone sets `OT_ALLOW_RESYNTH=1`, and setting that is the wrong answer.
+2. It throws away a valid 1_synth / 2_floorplan / 3_place / 4_cts chain (186 MB / 421 MB / 486 MB / 489 MB of
+   ODBs) to change a routing ceiling that no step before GRT consumes.
+
+This is the identical bug class the map's own comment records being fixed once before:
+`TOOL-RESUME 12-04: OT_DRT_TOP_WRONGWAY was unmapped -> synth -> resume_cts_refused`. **`MAX_ROUTING_LAYER` is
+the same defect, still open**, and it very likely explains why no lane has simply retried these units at M9
+despite the owner's 12-07 17:00 "retry routing of all the failed types using the +2 layers approach" — the
+cheap retry looks expensive because the resume map mis-prices it.
+
+**What I need a decision on (either unblocks t1 today):**
+- **(a) One-line tooling fix, which I'd prefer** — add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to `VAR_STAGE`.
+  `grt` is almost certainly right (ORFS reads them in `global_route`/`detailed_route`); `place` is the
+  conservative choice if the place-stage RC estimate also reads them — note `OT_EST_NET_LAYERS` is mapped to
+  `place` for exactly that reason, which argues for `place`. Either way synth and floorplan are reused and **no
+  netlist changes**. This fixes the retry for every unit in the class, not just t1. It needs an owner for the
+  flow tooling and a PR; it touches the live rt tree and every kit copy, so it is not mine to merge unilaterally.
+- **(b) Make command-line override, no file edit** — pass `MAX_ROUTING_LAYER=M9` as a make variable (a
+  command-line assignment overrides even `export VAR = value` in config.mk). `config.mk` is then untouched, so
+  nothing is newer than the restored results, the RESYNTH-GUARD never fires, and auto-resume picks the newest
+  valid step (4_cts). `run_kit.sh` builds its make command at line 486 as
+  `M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'` and hardcodes
+  it, so this needs one edit to `run_kit.sh` **in my own copy of the kit** — not a geometry face-patch, and the
+  plan is untouched.
+
+I did not pick (b) unilaterally because it edits a generated runner script, and a wrong `MAX_ROUTING_LAYER`
+precedence would silently route at M8 again and look like a clean M9 result — the same green-exit-hides-a-FAIL
+shape we are already hunting. Say which you want and it launches immediately.
+
+Target host when it goes: **epyc7** — 1.2 T free on scratch2 (85% used), 759 G RAM available, load 45/96. It is
+the only host with real disk headroom: intel2 where the kit lives is at **98% / 83 G free**, already under its
+150 G floor, and epyc10 is at 99% / 78 G. The kit is 2.7 G and the route stage adds roughly 1.5–2 G of ODBs.
+
+### Two process notes carried from S81-DSDV-PREFLOOR, which I will apply when I do copy a kit
+
+- `lec_async.runs` is a **directory**, and the merged stale-state stripper only strips files, so it survives a
+  kit copy and then fails the new kit's own check for a reason unrelated to the kit (their issue #98). Both of
+  that lane's arm kits came out `DSDV_REBUILD FAIL` on this and nothing else; `rm -rf <kit>/lec_async.runs`
+  flipped both to PASS.
+- Never move a large plan with `ssh A cat F | ssh B cat > F`: one arrived **truncated at 27.8 MB of 293 MB**
+  today and the build carried on printing `STATE CLEAN` (`~/coord/lanes/FLEET-COPY-TRUNCATION-1216.md`).
+- `epyc7:/srv/opentallas-scratch2/claude/vl3s/b/C1` and `C1b` are that lane's upstream source kits (pulled again
+  14:20 UTC today). Read if useful, **do not delete, move or modify**. I have not.
+
+### My own method check, reported because it failed once
+
+On one t9 invocation I printed `EXIT=0` after piping face_band through `head` — so `$?` was `head`'s status, not
+the tool's, while a `FAIL --box … non-numeric coordinates` line sat in the output. That is precisely the
+green-exit-with-a-FAIL shape COORD told me to hunt, produced by my own wrapper. I re-ran both cases unpiped:
+malformed box -> **rc 2**, corrected box -> **rc 0**. All pass-1/pass-2 readings in section (1)/(2) came through
+`fb1.sh`, which captures python's own status directly and is unaffected; the one piped invocation's *numbers*
+were re-derived unpiped before being quoted here. Treat any exit code I report from a piped call as void.
+
 ## Workstation disk note (not mine to clear)
 
 `/` on this workstation is at **93% (256 GB free of 3.7 TB)**. `/home/ubuntu/.claude/jobs/7fb75b18/tmp` holds

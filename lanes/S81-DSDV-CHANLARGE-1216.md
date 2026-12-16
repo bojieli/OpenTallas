@@ -393,8 +393,24 @@ was more reasonable than it looked, and the unqualified claim must NOT go in the
 
 ### GOVERNANCE CONFLICT, 12-16 -- resolved, and every lane should know
 
+**FIXED by PR #103 (OPEN, unmerged, base `main`, 1 file, +3/-1):**
+https://github.com/bojieli/OpenTallas/pull/103
+
 `AGENTS.md:71` says to merge finished work at once. **The 12-15 never-self-merge rule is later and is restated
-per-task, so it GOVERNS.** Surfaced by the plan-pin lane while reading AGENTS.md. Three PRs stand open under it
+per-task, so it GOVERNS.** Surfaced by the plan-pin lane while reading AGENTS.md. COORD had filed the 12-15 PR #10
+self-merge as a lane failing to follow instructions; **it was a defect in the governing document** -- the lane did what
+the repo's own binding file told it to do.
+
+**The decisive finding, from grepping for the rule rather than assuming it was written down: never-self-merge appears
+NOWHERE in `AGENTS.md` or `CLAUDE.md`.** It existed only as per-task relay, which is exactly why it had to be relayed
+every time. PR #103 writes it into the file. The bullet is split so urgency and authority are separate claims --
+"at once" governs how fast work is LANDED FOR REVIEW (push, open PR, report), merging is COORD's step, and the reason
+is stated rather than asserted (merge ORDER is a correctness property a single lane cannot see). The `-X ours` /
+`-X theirs` prohibition and conflict recipe are kept VERBATIM; only the actor changes.
+
+Flagged and deliberately NOT changed in #103: line 72, "Delete the worktree after the merge", also presumes the lane
+merges. Same family, different line; expanding scope on a governance file unasked is how a narrow fix becomes an
+unreviewable one. Needs a follow-up decision. Three PRs stand open under it
 (#88, #93, #99) and none has been self-merged, which is correct. Any lane reading line 71 in isolation would conclude
 the opposite, so state the never-self-merge rule explicitly in every brief rather than relying on the repo file.
 Merge ORDER also matters here: #93 is stacked on #88's branch (because `plan_prov.py` does not exist on `main`, so a
