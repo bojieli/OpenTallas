@@ -170421,3 +170421,4 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
 - OPS-LANE 00:48 PST trend: epyc10 scratch2 127983 MB (floor 50 GB), epyc14 scratch2 214937 MB (floor 150 GB).
 - OPS-LANE 00:49 PST trend: intel3 scratch2 61276 MB.
 - 2026-12-16 00:49 PST FLEET load table: 2026-12-16T08:49:42Z | intel2 31.71/112 788GB MemAvailable, disk 97% used | epyc7 109.48/96 660GB MemAvailable, disk 97% used | epyc8 96.41/96 357GB MemAvailable, disk 99% used | epyc9 213.43/96 178GB MemAvailable, disk 99% used | epyc10 163.76/96 106GB MemAvailable, disk 99% used | epyc13 28.55/96 768GB MemAvailable, disk 97% used | epyc14 1.58/96 983GB MemAvailable, disk 98% used | intel3 368.83/112 86GB MemAvailable, disk 99% used
+- 2026-12-16 00:50 PST FLEET epyc8 disk 00:50 PST: 99% used, 78 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
