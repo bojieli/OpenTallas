@@ -288,3 +288,11 @@
     KV-HUBC told. Stopped for independent review; not merged.
   The stray symlink dir I made in KV-PV-REBUILD/plan_P7_c5_v1e_cland: removed with ot-delete after the window.
   v2ne arm (a) and v5n: running on epyc7.
+- 2026-12-16 11:20 UTC KV-PV2NE v1e P7: REFUSED by plan_gate_pre at bind (FAIL DERIVEDNAME); repair path chosen by COORD
+  Cause: the displaced riders re-solve the reset tree. Reset relays are named by enumeration (rst_rl_626..629 -> 637..640), so 13 landing_raw_branches chains still named the old relays. --stable-tap-names covers tap names, not reset relay names.
+  Repair check: landing_remap.py C5 P7 P7b --types kv3_pv_v1e --resets rstnode rebuilt the 13 chains (0 unresolved). plan_gate_pre on P7b is running for information only. Per COORD, P7b is NOT handed over and gets no hand-made chain receipt.
+  Path (COORD): PR #66 = apply_hard_core_move_override runs plan_gate_pre's DERIVEDNAME on the output before writing OUT, plus --repair-rstnode, which runs the rstnode repair in the tool.
+    - code review done, fixes 7abda36ffe9;
+    - in independent review; not merged.
+  After #66 merges, I rebuild P7 with --repair-rstnode, so ONE receipt binds the final sha and covers the move, the 2 tap site moves and the rstnode repair. Then the tap gate + plan_gate_pre clean, then hand to KV-PV-REBUILD.
+  v2ne arm (a) and v5n: running on epyc7 (gen_lint).
