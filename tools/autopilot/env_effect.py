@@ -22,7 +22,11 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("OT_EE_ROOT") or Path(__file__).resolve().parents[2])      # OT_EE_ROOT: census against another tree (tests / hub)
 EXPORT_RE = re.compile(r"export (OT_[A-Z0-9_]+)\s*[:?]?=")
-ASSIGN_RE = re.compile(r"^\s*(?:export\s+)?(OT_[A-Z0-9_]+)\s*([:?+]?=)\s*(.*?)\s*$")
+# GEN-SLEW-ENV (S81-SVC-HPWL-CLASS 12-16): gen-time switches of an ORFS (non OT_) config key.  OT_GEN_SLEW_MARGIN=0 is the measured value, so
+# without this map the generic OT_GEN_<X> -> OT_<X> rule found no target and unreached() skipped the falsy 0: an older tools tree that ignores the
+# knob wrote SLEW_MARGIN = 50 and the arm built its control's kit silently.  The config key is compared numerically, 0 included.
+GEN_TARGETS = {"OT_GEN_SLEW_MARGIN": "SLEW_MARGIN"}
+ASSIGN_RE = re.compile(r"^\s*(?:export\s+)?(OT_[A-Z0-9_]+|%s)\s*([:?+]?=)\s*(.*?)\s*$" % "|".join(sorted(set(GEN_TARGETS.values()))))
 TRUE, FALSE = {"1", "true", "on", "yes"}, {"", "0", "false", "off", "no"}
 PLAN_FIELD_KEYS = {"clock.tap_grt_pre": "OT_TAP_GRT_PRE"}
 _KNOWN = {}
@@ -137,6 +141,13 @@ def same(want, got, key=""):
     if key in LIST_KEYS:
         return set(str(want).replace(",", " ").split()) <= set(str(got or "").replace(",", " ").split())
     w, g = str(want).strip(), (None if got is None else str(got).strip())
+    if key in GEN_TARGETS.values():                         # a numeric ORFS key: 0 is a value, not "off"; blank = not requested
+        if not w:
+            return True
+        try:
+            return g is not None and float(w) == float(g)
+        except ValueError:
+            return w == g
     if w.lower() in FALSE:
         return g is None or g.lower() in FALSE
     if g is None:
@@ -151,6 +162,8 @@ def same(want, got, key=""):
 
 def target(key, known):
     """-> the config.mk key a requested env key must set, '' when it is gen-time only"""
+    if key in GEN_TARGETS:
+        return GEN_TARGETS[key]
     if key.startswith("OT_GEN_"):
         t = "OT_" + key[len("OT_GEN_"):]
         return t if t in known else ""

@@ -10030,8 +10030,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += FFM.install(t,kd,macros,kit_core_area(t),Path(root) if root else Path(__file__).resolve().parents[2])
     cfg += install_gp_noconverge_gate(kd, cfg, P.name)
     cfg += install_place_regions(kd, P.types[tn].get("place_regions"))
-    cfg += gpl_sparse_overflow_cfg(P.name, tn)
-    cfg += gpl_sparse_util_cfg(P.name, tn)
+    cfg += gpl_sparse_overflow_cfg(P.name, tn, gpl_plain=gpl_plain)
+    cfg += gpl_sparse_util_cfg(P.name, tn, gpl_plain=gpl_plain)
     cfg += gpl_sparse_spread_cfg()
     if skip_ir:
         # opt-in gen.py phys --skip-kit-ir (CODEX-LOG 10-24 root practice): ORFS 6_report's per-kit PDNSim (PSM) IR
@@ -11394,12 +11394,21 @@ def gpl_sparse_overflow(die=None, tn=None):
     return 0.25
 
 
-def gpl_sparse_overflow_cfg(die=None, tn=None):
+def gpl_svc_lo_recipe(die=None, tn=None, env=None, gpl_plain=False):
+    """True when the svc_lo class recipe is what the kit runs: die s81, a GPL_SVC_LO_RE type, neither OT_GPL_SPARSE_UTIL nor
+    OT_GPL_SPARSE_OVERFLOW set in the gen env (an explicit value, 0 included, replaces the class default) and not a --gpl-plain kit (no
+    timing-driven GPL to keep).  Only then do config.mk and the 3_3 log name the recipe (OT_GPL_RECIPE)."""
+    env = os.environ if env is None else env
+    return bool(str(die or "") == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and not gpl_plain
+                and not str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() and not os.environ.get("OT_GPL_SPARSE_OVERFLOW", "").strip())
+
+
+def gpl_sparse_overflow_cfg(die=None, tn=None, gpl_plain=False):
     """config.mk lines of the sparse exit (none when it is off)."""
     v = gpl_sparse_overflow(die, tn)
     if not v:
         return []
-    if str(die or "") == "s81" and GPL_SVC_LO_RE.match(str(tn or "")) and not os.environ.get("OT_GPL_SPARSE_OVERFLOW", "").strip():
+    if gpl_svc_lo_recipe(die, tn, gpl_plain=gpl_plain):
         return [f"# SVC-LO CLASS RECIPE (S81-SVC-HPWL-CLASS 12-16): sparse rule at {SVC_LO_SPARSE_UTIL} + SPARSE EXIT {v:g}: global placement stops",
                 "# before the late Nesterov phase that diverged on t1 VID1 (PLACE-HPWL 4.04 x); timing-driven GPL kept",
                 f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"]
@@ -11413,7 +11422,7 @@ GPL_SVC_LO_RE = re.compile(r"^svc_lo_dsdv_svc_rs(_w)?__t\d+$")
 SVC_LO_SPARSE_UTIL = "0.10"     # the class reads 6.8-7.4 % movable util; 0.10 keeps every member on the sparse branch (COORD 12-16)
 
 
-def gpl_sparse_util_cfg(die=None, tn=None, env=None):
+def gpl_sparse_util_cfg(die=None, tn=None, env=None, gpl_plain=False):
     """ROUTABILITY-DRIVEN GPL BY DEFAULT FOR S81 LEAVES (S81-ROWS-R2/LEAF 12-02): face_flops.tcl drops routability-driven global placement
     for a kit whose movable utilisation is under OT_GPL_SPARSE_UTIL (default 5 %).  Every S81 leaf (movable util 0.7 %) took that branch, so no
     congestion feedback ran and t70 / t35 / kv_leaf t4 placed a 0.93-density cell pile beside an SRAM bank (GRT-0116, overflow 2203).  For die s81
@@ -11438,9 +11447,9 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None):
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}")
     line = f"export OT_GPL_SPARSE_UTIL = {v}"
     if svc and not given:
-        return [f"# SVC-LO CLASS RECIPE (S81-SVC-HPWL-CLASS 12-16): sparse rule at {SVC_LO_SPARSE_UTIL} (class movable util 6.8-7.4 %; routability-driven",
-                "# GPL reverted and inflated HPWL under the 5 % default); OT_GPL_SPARSE_UTIL in the gen env overrides",
-                line, "export OT_GPL_RECIPE = svc_lo_sparse_exit"]
+        out = [f"# SVC-LO CLASS SPARSE RULE (S81-SVC-HPWL-CLASS 12-16): threshold {SVC_LO_SPARSE_UTIL} (class movable util 6.8-7.4 %; routability-driven",
+               "# GPL reverted and inflated HPWL under the 5 % default); OT_GPL_SPARSE_UTIL in the gen env overrides", line]
+        return out + (["export OT_GPL_RECIPE = svc_lo_sparse_exit"] if gpl_svc_lo_recipe(die, tn, env, gpl_plain) else [])
     if not leaf:
         return [line]
     return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",

@@ -26,6 +26,18 @@ def test_absent_key_wrong_value_and_ok_values():
     assert EE.mismatches({"OT_GEN_TAP_GRT_PRE": "0"}, "x = 1\n", KNOWN) == []          # off requested, absent = off
 
 
+def test_gen_slew_margin_is_checked_against_slew_margin_zero_included():
+    """GEN-SLEW-ENV (code review 12-16): OT_GEN_SLEW_MARGIN lands in the ORFS key SLEW_MARGIN, and the measured value 0 is a value, not "off".
+    An older tools tree that ignores the knob writes SLEW_MARGIN = 50: that must be a mismatch, not a silent A/B no-op."""
+    assert EE.target("OT_GEN_SLEW_MARGIN", KNOWN) == "SLEW_MARGIN"
+    assert EE.mismatches({"OT_GEN_SLEW_MARGIN": "0"}, "export SLEW_MARGIN = 50\n", KNOWN) == [("OT_GEN_SLEW_MARGIN", "0", "SLEW_MARGIN", "50")]
+    assert EE.mismatches({"OT_GEN_SLEW_MARGIN": "0"}, "export SLEW_MARGIN = 0\n", KNOWN) == []
+    assert EE.mismatches({"OT_GEN_SLEW_MARGIN": "0"}, "export DESIGN_NAME = x\n", KNOWN)[0][3] is None     # knob ignored: absent
+    assert EE.mismatches({"OT_GEN_SLEW_MARGIN": "10"}, "export SLEW_MARGIN = 10.0\n# export SLEW_MARGIN = 3\n", KNOWN) == []
+    assert EE.mismatches({"OT_GEN_SLEW_MARGIN": ""}, "export SLEW_MARGIN = 50\n", KNOWN) == []          # blank = not requested
+    assert EE.mismatches({"OT_PLACE_MAX_FANOUT": "32"}, CFG_BLANK, KNOWN) == []                          # OT_ keys unchanged
+
+
 def test_gen_time_only_keys_and_comments_are_not_checked():
     assert EE.mismatches({"OT_PG_DIE_PHASE": "1", "OT_FLOW_TAG": "f", "OT_GEN_M8_GRANT": "1"}, "", KNOWN) == []
     assert EE.mismatches({"OT_PLACE_MAX_FANOUT": "32"}, "# export OT_PLACE_MAX_FANOUT = 32\n", KNOWN)[0][3] is None

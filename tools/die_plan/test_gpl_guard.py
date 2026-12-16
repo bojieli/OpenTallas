@@ -206,10 +206,17 @@ def test_sparse_util_line_names_what_the_call_keeps():
 
 
 @needs_tcl
-def test_class_recipe_name_is_logged_only_when_set():
-    out = _run(SPARSE, env="set ::env(OT_GPL_RECIPE) svc_lo_sparse_exit; " + OVF)
-    assert out.index("OT_GPL_RECIPE svc_lo_sparse_exit:") < out.index("OT_GPL_SPARSE movable util"), out
+def test_class_recipe_name_is_logged_with_the_decision():
+    """OT_GPL_RECIPE is logged after the sparse decision and says whether it applied (code review 12-16: a recipe line before the decision
+    claimed the recipe on a kit that was not sparse)"""
+    rec = "set ::env(OT_GPL_RECIPE) svc_lo_sparse_exit; " + OVF
+    out = _run(SPARSE, env=rec)
+    assert out.index("OT_GPL_SPARSE movable util") < out.index("OT_GPL_RECIPE svc_lo_sparse_exit: APPLIED"), out
     assert f"CALL 1: {NOROUTE_X}\n" in out, out                              # the name changes no argument
+    out = _run(DENSE, env=rec)                                               # 10 %: above the 5 % default -> not applied
+    assert "OT_GPL_RECIPE svc_lo_sparse_exit: NOT APPLIED" in out and "APPLIED (class" not in out and f"CALL 1: {ARGS}\n" in out, out
+    out = _run(SPARSE, env=rec + "; set ::env(OT_GPL_SPARSE_UTIL) 0")       # rule off
+    assert "OT_GPL_RECIPE svc_lo_sparse_exit: NOT APPLIED" in out, out
     assert "OT_GPL_RECIPE" not in _run(SPARSE, env=OVF)
 
 

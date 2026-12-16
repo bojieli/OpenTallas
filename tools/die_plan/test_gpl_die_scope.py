@@ -89,7 +89,7 @@ def test_svc_lo_class_recipe_is_sparse_exit(monkeypatch):
         cfg = G.gpl_sparse_overflow_cfg("s81", tn)
         assert cfg[-1] == "export OT_GPL_SPARSE_OVERFLOW = 0.25" and cfg[0].startswith("# SVC-LO CLASS RECIPE"), (tn, cfg)
         u = G.gpl_sparse_util_cfg("s81", tn, {})
-        assert u[0].startswith("# SVC-LO CLASS RECIPE"), (tn, u)
+        assert u[0].startswith("# SVC-LO CLASS SPARSE RULE"), (tn, u)
         assert "export OT_GPL_SPARSE_UTIL = 0.10" in u and u[-1] == "export OT_GPL_RECIPE = svc_lo_sparse_exit", (tn, u)
         assert not any(ln.startswith("export GPL_TIMING_DRIVEN") for ln in cfg + u), tn     # timing-driven GPL kept
     for tn in NOT_SVC_LO:
@@ -101,13 +101,23 @@ def test_svc_lo_class_recipe_is_sparse_exit(monkeypatch):
 
 
 def test_svc_lo_class_recipe_yields_to_the_gen_env(monkeypatch):
-    """an explicit OT_GPL_SPARSE_UTIL / OT_GPL_SPARSE_OVERFLOW still wins (0 turns either off); no class recipe line is written then"""
+    """an explicit OT_GPL_SPARSE_UTIL / OT_GPL_SPARSE_OVERFLOW still wins (0 turns either off); the class recipe is named (config comment,
+    OT_GPL_RECIPE) only while BOTH class defaults are in effect and the kit is not --gpl-plain (code review 12-16)"""
+    monkeypatch.delenv("OT_GPL_SPARSE_OVERFLOW", raising=False)
     tn = "svc_lo_dsdv_svc_rs__t5"
     assert G.gpl_sparse_util_cfg("s81", tn, {"OT_GPL_SPARSE_UTIL": "0.08"}) == ["export OT_GPL_SPARSE_UTIL = 0.08"]
     assert G.gpl_sparse_util_cfg("s81", tn, {"OT_GPL_SPARSE_UTIL": "0"}) == ["export OT_GPL_SPARSE_UTIL = 0"]
     assert G.gpl_sparse_util_cfg("s81", tn, {"OT_GPL_SPARSE_UTIL": " "})[-1] == "export OT_GPL_RECIPE = svc_lo_sparse_exit"
+    monkeypatch.setenv("OT_GPL_SPARSE_UTIL", "0")                                # LOCAL-DENSITY auto-fix: rule off -> exit stays, no recipe text
+    assert G.gpl_sparse_overflow_cfg("s81", tn)[0].startswith("# SPARSE EXIT (FABLE-FIX-S81-STRIP)")
+    monkeypatch.delenv("OT_GPL_SPARSE_UTIL")
+    plain_u, plain_o = G.gpl_sparse_util_cfg("s81", tn, {}, gpl_plain=True), G.gpl_sparse_overflow_cfg("s81", tn, gpl_plain=True)
+    assert "export OT_GPL_SPARSE_UTIL = 0.10" in plain_u and not any("OT_GPL_RECIPE" in ln for ln in plain_u), plain_u
+    assert plain_o[0].startswith("# SPARSE EXIT (FABLE-FIX-S81-STRIP)") and plain_o[-1] == "export OT_GPL_SPARSE_OVERFLOW = 0.25", plain_o
     monkeypatch.setenv("OT_GPL_SPARSE_OVERFLOW", "0")
     assert G.gpl_sparse_overflow("s81", tn) is None and G.gpl_sparse_overflow_cfg("s81", tn) == []
+    u = G.gpl_sparse_util_cfg("s81", tn, {})                                     # exit off: threshold stays, recipe not named
+    assert "export OT_GPL_SPARSE_UTIL = 0.10" in u and not any("OT_GPL_RECIPE" in ln for ln in u), u
     monkeypatch.setenv("OT_GPL_SPARSE_OVERFLOW", "0.3")
     assert G.gpl_sparse_overflow_cfg("s81", tn) == [
         "# SPARSE EXIT (FABLE-FIX-S81-STRIP): a sparse kit leaves global placement at overflow 0.3, before the die-scale drift",

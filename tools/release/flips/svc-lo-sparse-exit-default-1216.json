@@ -1,0 +1,18 @@
+{
+ "id": "svc-lo-sparse-exit-default-1216",
+ "knob": "OT_GPL_SPARSE_OVERFLOW",
+ "to": "0.25",
+ "also": {"OT_GPL_SPARSE_UTIL": "0.10", "OT_GPL_RECIPE": "svc_lo_sparse_exit (log name only)"},
+ "owner": "S81-SVC-HPWL-CLASS-1215",
+ "scope": "die s81 types matching gen_phys.GPL_SVC_LO_RE (svc_lo_dsdv_svc_rs__t<n>, svc_lo_dsdv_svc_rs_w__t<n>) only; off: gen env OT_GPL_SPARSE_OVERFLOW=0 and/or OT_GPL_SPARSE_UTIL=<n> (0 = rule off); signed off types are not rebuilt",
+ "ruling": "COORD 12-16 (S81-SVC-HPWL-CLASS): make SPARSE EXIT 0.25 the class default; keep SLEW_MARGIN as its own opt-in knob (OT_GEN_SLEW_MARGIN)",
+ "tests": "tools/die_plan/test_gpl_die_scope.py + test_gpl_guard.py + test_rflow_defaults.py + test_place_log_gate.py + test_adv_gpl_td.py, tools/autopilot/test_env_effect.py pass on the PR branch (the one test_kit_flag_registry failure is pre-existing on main)",
+ "measured": "same w__t1 netlist, 3_3 PLACE-HPWL: class default before (routability-driven GPL at 6.8 % util) 1.57 x FAIL; arm A (this recipe) 1.107 x; arm B (sparse rule, no exit) 1.003 x on w__t1 but 1.273 x on t5 and 4.04 x FAIL on t1 VID1 (late-phase divergence). intel2:~/coord/lanes/S81-SVC-HPWL-CLASS-1215.md sections 7n, 7q",
+ "smoke": {
+  "die": "s81",
+  "type": "svc_lo_dsdv_svc_rs_w__t1",
+  "stage": "cts",
+  "crash": false,
+  "evidence": "epyc13:/srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/armA (OT_GPL_SPARSE_UTIL 0.08 + OT_GPL_SPARSE_OVERFLOW 0.25 via config.mk; 3_5 DPL legalised avg 2.1 um / max 112.5 um, 4_1 CTS started 12-16)"
+ }
+}

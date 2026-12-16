@@ -40,7 +40,8 @@ KIT_FLAGS = {
         "default": "0 on s81 leaf / kv_leaf types (routability-driven GPL on); 0.10 on s81 svc_lo dsdv service types; 0.05 elsewhere (kit byte-identical)"},
     "OT_GPL_RECIPE": {
         "set": "gen_phys.gpl_sparse_util_cfg writes it with a class default (svc_lo_sparse_exit for s81 svc_lo dsdv service types, S81-SVC-HPWL-CLASS "
-               "12-16); not written when the gen env sets OT_GPL_SPARSE_UTIL",
+               "12-16), only while both class defaults are in effect (gen_phys.gpl_svc_lo_recipe): not written when the gen env sets "
+               "OT_GPL_SPARSE_UTIL or OT_GPL_SPARSE_OVERFLOW, nor for a --gpl-plain kit",
         "budgets": (), "config": "OT_GPL_RECIPE", "consumer": "face_flops.tcl",
         "default": "unset (no OT_GPL_RECIPE line); face_flops.tcl only logs it, no behaviour"},
     "OT_GEN_SLEW_MARGIN": {
