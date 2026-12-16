@@ -72,3 +72,23 @@ def test_cli_exit_codes(tmp_path):
     assert subprocess.run([sys.executable, script, str(o), str(n)], capture_output=True).returncode == 0
     t.write_text(row("u_bound.u_fl_pd2_nothing_sg1", "u_bound.u_pd2_nothing_sg0", "u_bound.u_pd2_nothing_sg1") + "\n")
     assert subprocess.run([sys.executable, script, str(t), str(n), "--allow-resolvable"], capture_output=True).returncode == 1
+
+
+def _spell_net(*names):
+    return "\n".join(f"  DFFHQNx1_ASAP7_75t_R \\u_bound.{n}  (.CLK(clk));" for n in names) + "\n"
+
+
+def test_flop_spelling_resolved_and_named():
+    """DLY-SITE-SPELL: table .q, netlist .r[0] (and the reverse) resolves; neither is a named miss; exact wins."""
+    sx = "u_pd3_x_sg"
+    net = _spell_net(sx + "0.r[0]$_DFF_P_", sx + "1.r[0]$_DFF_P_")
+    r = row(f"u_bound.u_fl_pd3_x_sg1/q$_DLATCH_N_", f"u_bound.{sx}0.q$_DFF_P_", f"u_bound.{sx}1.q$_DFF_P_")
+    rows, misses, counts = d.check([r], net + "  \\u_bound.u_fl_pd3_x_sg1 (\n")
+    assert counts["resolved"] == 2 and rows[0][2] == f"u_bound.{sx}0.r[0]$_DFF_P_"
+    rows, misses, counts = d.check([r], _spell_net(sx + "0.q$_DFF_P_", sx + "1.q$_DFF_P_") + "  \\u_bound.u_fl_pd3_x_sg1 (\n")
+    assert counts == {"present": 3, "resolved": 0, "missing": 0, "ambiguous": 0}
+    both = _spell_net(sx + "0.q$_DFF_P_", sx + "0.r[0]$_DFF_P_", sx + "1.q$_DFF_P_") + "  \\u_bound.u_fl_pd3_x_sg1 (\n"
+    assert d.check([r], both)[2]["present"] == 3                     # exact preferred
+    gone = _spell_net(sx + "0.r[0]$_DFF_P_") + "  \\u_bound.u_fl_pd3_x_sg1 (\n  \\u_bound.u_pd3_x_sg1 (\n"
+    _, misses, counts = d.check([r], gone)
+    assert counts["missing"] == 1 and misses[-1][2] == f"u_bound.{sx}1.q$_DFF_P_"

@@ -19,16 +19,40 @@ namespace eval ot_dly_site {
         return "$pre#$post"
     }
 
+    # DLY-SITE-SPELL (12-16, kv3_pv_v6 KV-PV6): a D1 dly_keep flop is named <chain>_sg<n>.q$_DFF_P_ or <chain>_sg<n>.r[0]$_DFF_P_
+    # depending on the synthesis image (ot6 + rt 6a99adab8d0f: .q; the 12-13 canary: .r[0]); odb stores the brackets escaped.
+    # flop_spellings -> every spelling of that flop, exact name first; {} when the name is not a dly_keep flop.
+    proc flop_spellings {name} {
+        if {![regexp {^(.*_sg[0-9]+)\.(?:q|r\\?\[0\\?\])(\$_DFF_P_)$} $name -> head tail]} { return {} }
+        return [list $name $head.q$tail "$head.r\\\[0\\\]$tail" "$head.r\[0\]$tail"]
+    }
+
+    # the spelling-neutral form of a name (flop spelling replaced by a token); other names unchanged
+    proc neutral {name} {
+        regsub {\.(?:q|r\\?\[0\\?\])(\$_DFF_P_)$} $name {.@F@\1} name
+        return $name
+    }
+
     proc resolve {block name} {
         variable leads
         if {[$block findInst $name] ne "NULL"} { return $name }
-        set key [lead_key $name]
+        # same-lead spelling alternates: one other spelling resolves; two different instances is a netlist we cannot judge
+        set hits {}
+        foreach cand [lrange [flop_spellings $name] 1 end] {
+            set i [$block findInst $cand]
+            if {$i ne "NULL" && [lsearch -exact -index 0 $hits $i] < 0} { lappend hits [list $i $cand] }
+        }
+        if {[llength $hits] > 1} {
+            die_error "ambiguous flop spelling for $name: [join [lmap h $hits {lindex $h 1}] { and }]"
+        }
+        if {[llength $hits] == 1} { return [lindex $hits 0 1] }
+        set key [lead_key [neutral $name]]
         if {$key eq ""} { return $name }
         if {![info exists leads]} {
             set leads [dict create]
             foreach i [$block getInsts] {
                 set n [$i getName]
-                set k [lead_key $n]
+                set k [lead_key [neutral $n]]
                 if {$k ne ""} { dict lappend leads $k $n }
             }
         }

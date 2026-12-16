@@ -89,10 +89,24 @@ class Latch(unittest.TestCase):
         self.assertEqual(err, [])
         self.assertEqual(info["absent"], 0)
 
-    def test_stale_q_spelling(self):
+    def test_q_spelling_resolves_to_r0(self):
+        """DLY-SITE-SPELL: dly_latch_sites.tcl resolve() maps .q to the netlist's .r[0]; the precheck judges the same way."""
         err, info = self.go("u_bound.u_pd4_ram_pdram_3_107_sg0.q$_DFF_P_", "u_bound.u_pd4_ram_pdram_3_107_sg1.q$_DFF_P_")
-        self.assertEqual(info["absent"], 2)
-        self.assertIn("is not an instance", err[0])
+        self.assertEqual((err, info["absent"]), ([], 0))
+
+    def test_unresolvable_names_are_named(self):
+        err, info = self.go("u_bound.u_pd4_ram_pdram_3_999_sg0.q$_DFF_P_", "u_bound.u_pd4_ram_pdram_3_107_sg1.q$_DFF_P_")
+        self.assertEqual(info["absent"], 1)
+        self.assertIn("3_999_sg0.q$_DFF_P_ is not an instance", err[0])
+
+    def test_both_spellings_present_is_error(self):
+        net = NET + "  DFFHQNx1_ASAP7_75t_R \\u_bound.u_pd4_ram_pdram_3_107_sg0.q$_DFF_P_  (.CLK(clk));\n"
+        d = kit({"1_synth_odb.v": net, "dly_latch_sites.tsv": row("u_bound.u_pd4_ram_pdram_3_107_sg0.r\\[0\\]$_DFF_P_",
+                                                                  "u_bound.u_pd4_ram_pdram_3_107_sg1.r\\[0\\]$_DFF_P_")})
+        self.assertEqual(K.latch(d)[0], [])        # the exact spelling is preferred
+        d = kit({"1_synth_odb.v": net, "dly_latch_sites.tsv": row("u_bound.u_pd4_ram_pdram_3_107_sg0.q$_DFF_P_",
+                                                                  "u_bound.u_pd4_ram_pdram_3_107_sg1.q$_DFF_P_")})
+        self.assertEqual(K.latch(d)[0], [])
 
     def test_unescaped_brackets(self):
         err, _ = self.go("u_bound.u_pd4_ram_pdram_3_107_sg0.r[0]$_DFF_P_", "u_bound.u_pd4_ram_pdram_3_107_sg1.r[0]$_DFF_P_")

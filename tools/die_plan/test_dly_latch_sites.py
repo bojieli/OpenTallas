@@ -55,3 +55,15 @@ def test_inconsistent_rows_fail_before_emitting(tmp_path):
     with pytest.raises(ValueError, match="database grid"):
         dly_latch_sites.install(tmp_path, row, "pv", "warn", {"segment": 1})
     assert not list(tmp_path.iterdir())
+
+
+def test_flop_spelling_is_neutral_in_table(tmp_path):
+    """DLY-SITE-SPELL: a plan written with the 12-13 canary spelling yields the same table as one with .q."""
+    (tmp_path / "pre_cts.tcl").write_text("source /work/clock_taps.tcl\n")
+    (tmp_path / "face_flops_release.tcl").write_text("")
+    row = example()
+    row["dly_latch_sites"][0]["launch"] = "u_bound.u_pd1_x_sg0.r[0]$_DFF_P_"
+    row["dly_latch_sites"][0]["capture"] = "u_bound.u_pd1_x_sg1.r\\[0\\]$_DFF_P_"
+    dly_latch_sites.install(tmp_path, row, "pv", "warn", {"segment": 1})
+    f = (tmp_path / "dly_latch_sites.tsv").read_text().split("\t")
+    assert f[2:4] == ["u_bound.u_pd1_x_sg0.q$_DFF_P_", "u_bound.u_pd1_x_sg1.q$_DFF_P_"]

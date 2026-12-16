@@ -84,3 +84,64 @@ puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_702_p
     assert out[0] == "u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_700_pvg2_p3_67_sg1/q$_DLATCH_N_"
     assert out[1] == "u_bound.u_fl_pd2_i_astk_E_u_strip_data_p_2_701_pvg2_p3_50_sg1/q$_DLATCH_N_"   # two depths: unresolved
     assert out[2] == "u_bound.u_fl_pd3_i_astk_E_u_strip_data_p_2_702_pvg2_p3_50_sg1/q$_DLATCH_N_"   # none: unresolved
+
+
+SPELL_MOCK = r"""
+mki r1 {u_bound.u_pd3_x_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r2 {u_bound.u_pd3_y_sg0.r\[0\]$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r3 {u_bound.u_pd3_z_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r4 {u_bound.u_pd3_z_sg0.r\[0\]$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r5 {u_bound.u_pd4_w_sg0.r\[0\]$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r6 {u_bound.u_fl_pd3_x_sg1/q$_DLATCH_N_} DLLx1_ASAP7_75t_R
+proc blk {op args} {
+  if {$op eq "getInsts"} {return {r1 r2 r3 r4 r5 r6}}
+  foreach i {r1 r2 r3 r4 r5 r6} { if {$::nm($i) eq [lindex $args 0]} {return $i} }
+  return NULL
+}
+"""
+
+
+def _run(tmp_path, body):
+    mock = MOCK.split("proc blk")[0] + SPELL_MOCK + MOCK[MOCK.index("namespace eval ord"):]
+    t = tmp_path / "t.tcl"
+    t.write_text(mock + f"source {{{TCL}}}\n" + body)
+    return subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_resolve_flop_spelling(tmp_path):
+    """KV-PV6: table says r[0] (12-13 canary) or q, the ot6 netlist says the other; exact match wins; both-present is loud."""
+    r = _run(tmp_path, r"""
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_x_sg0.r[0]$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_x_sg0.r\[0\]$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_y_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_z_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_z_sg0.r\[0\]$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_nope_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd2_w_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_x_sg1/q$_DLATCH_N_}]
+""")
+    assert r.returncode == 0, r.stderr
+    out = r.stdout.split("\n")
+    assert out[0] == "u_bound.u_pd3_x_sg0.q$_DFF_P_"
+    assert out[1] == "u_bound.u_pd3_x_sg0.q$_DFF_P_"
+    assert out[2] == r"u_bound.u_pd3_y_sg0.r\[0\]$_DFF_P_"
+    assert out[3] == "u_bound.u_pd3_z_sg0.q$_DFF_P_"                # exact preferred although the other spelling exists
+    assert out[4] == r"u_bound.u_pd3_z_sg0.r\[0\]$_DFF_P_"
+    assert out[5] == "u_bound.u_pd3_nope_sg0.q$_DFF_P_"             # neither: unresolved, cell() dies loudly
+    assert out[6] == r"u_bound.u_pd4_w_sg0.r\[0\]$_DFF_P_"          # lead drift and spelling drift together
+    assert out[7] == "u_bound.u_fl_pd3_x_sg1/q$_DLATCH_N_"          # latches are not flops: untouched
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_resolve_both_spellings_distinct_is_fatal(tmp_path):
+    r = _run(tmp_path, r"""
+mki r7 {u_bound.u_pd3_v_sg0.r\[0\]$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki r8 {u_bound.u_pd3_v_sg0.r[0]$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+proc blk {op args} {
+  foreach i {r7 r8} { if {$::nm($i) eq [lindex $args 0]} {return $i} }
+  return NULL
+}
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_v_sg0.q$_DFF_P_}]
+""")
+    assert r.returncode != 0 and "OT_DLY_LATCH_SITE ambiguous flop spelling" in r.stderr

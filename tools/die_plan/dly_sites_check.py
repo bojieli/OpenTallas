@@ -32,6 +32,21 @@ def lead_key(base):
     return f"{m[1]}#{m[2]}" if m else ""
 
 
+_FLOP = re.compile(r"^\.(?:q|r\\?\[0\\?\])(\$_DFF_P_)$")
+_INST_FULL = re.compile(r"\\?(u_bound\.u_(?:fl_)?pd[A-Za-z0-9_]*\.(?:q|r\\?\[0\\?\])\$_DFF_P_)(?=[\s(;,)])")
+
+
+def flop_forms(suffix):
+    """DLY-SITE-SPELL: the plain spellings of a dly_keep flop suffix ('.q$_DFF_P_' / '.r[0]$_DFF_P_'); [] for anything else."""
+    m = _FLOP.match(suffix)
+    return [f".q{m[1]}", f".r[0]{m[1]}"] if m else []
+
+
+def netlist_flops(text):
+    """Plain full names of the dly_keep flop instances/nets in the netlist (backslash escapes of brackets dropped)."""
+    return {n.replace("\\", "") for n in _INST_FULL.findall(text)}
+
+
 def netlist_names(text):
     """Chain instance base names (u_pd*/u_fl_pd*, under u_bound.) occurring in the netlist; cell/pin suffixes dropped."""
     return set(_TOKEN.findall(text))
@@ -55,9 +70,23 @@ def build_index(names):
     return idx
 
 
+def fix_suffix(stem, suffix, flops):
+    """-> (suffix, '' | 'missing' | 'ambiguous').  Exact flop spelling wins; the other one resolves; both or neither fail."""
+    forms = flop_forms(suffix.replace("\\", ""))
+    if not forms or not flops:
+        return suffix, ""
+    have = [x for x in forms if stem + x in flops]
+    if len(have) == 2:
+        return suffix, "ambiguous" if suffix.replace("\\", "") not in have else ""
+    if not have:
+        return suffix, "missing"
+    return (suffix if have[0] == suffix.replace("\\", "") else have[0]), ""
+
+
 def check(table_lines, netlist):
     """-> (rows, misses, counts); rows = field lists with resolvable names replaced; misses = (line, col, old, status, new)."""
     names = netlist_names(netlist)
+    flops = netlist_flops(netlist)
     index = build_index(names)
     rows, misses = [], []
     counts = {"present": 0, "resolved": 0, "missing": 0, "ambiguous": 0}
@@ -70,10 +99,22 @@ def check(table_lines, netlist):
         for col in (0, 2, 3):
             pre, base, suf = split_field(f[col])
             if base in names:
-                counts["present"] += 1
+                suf2, bad = fix_suffix(pre + base, suf, flops)
+                if bad:
+                    counts[bad] += 1
+                    misses.append((ln, col, f[col], bad, f[col]))
+                elif suf2 != suf:
+                    counts["resolved"] += 1
+                    misses.append((ln, col, f[col], "resolved", pre + base + suf2))
+                    f[col] = pre + base + suf2
+                else:
+                    counts["present"] += 1
                 continue
             hits = index.get(lead_key(base), []) if lead_key(base) else []
             status = "resolved" if len(hits) == 1 else ("ambiguous" if hits else "missing")
+            if status == "resolved":
+                suf, bad = fix_suffix(pre + hits[0], suf, flops)
+                status = bad or status
             counts[status] += 1
             new = pre + hits[0] + suf if status == "resolved" else f[col]
             misses.append((ln, col, f[col], status, new))
