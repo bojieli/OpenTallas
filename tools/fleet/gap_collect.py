@@ -7,7 +7,32 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]   # live build hosts (never probe terminated hosts)
 HERE = Path(__file__).resolve().parent
-HUB = Path(os.environ.get("OT_GAP_AUDIT_DIR") or (Path.home() / "coord/lanes/GAP-AUDIT")).resolve()
+HUB_ABS = "/srv/opentallas-scratch2/claude/hub-coord/lanes/GAP-AUDIT"
+
+
+def hub_dir():
+    """The ONE GAP-AUDIT directory.  No side effects, never raises, never guesses.
+
+    OT_GAP_AUDIT_DIR wins (tests, a deliberate dry run on a copy).  Otherwise the ABSOLUTE hub path, not ~/coord:
+    ~/coord is a symlink to hub-coord on the hub, but on other hosts it is a REAL, STALE directory or absent (the
+    PUBLISH-PATH-TRUTH lane found a 28-row ledger there against 1047 live), and .resolve() cannot tell a stale real
+    directory from the hub -- it only follows a symlink that exists.  ~/coord is used only when it IS the hub.  When
+    neither is the hub this returns the absent absolute path, so a read fails loudly instead of returning stale rows.
+    """
+    e = os.environ.get("OT_GAP_AUDIT_DIR")
+    if e:
+        return Path(e).resolve()
+    p = Path(HUB_ABS)
+    if p.is_dir():
+        return p
+    try:
+        h = (Path.home() / "coord/lanes/GAP-AUDIT").resolve()
+    except OSError:
+        return p
+    return h if "hub-coord" in h.parts else p
+
+
+HUB = hub_dir()
 # LEDGER-ONE-PATH 12-16 (S81-DSDV-PREFLOOR; a lane read a FROZEN FULL COPY of this directory and reported three-day-old
 # ownership): every ledger these scripts read, and every file they write, lives at HUB, never beside the script.  The copy
 # under ~/grt_tooling_run/lanes/GAP-AUDIT (frozen 12-13 23:21) carries a byte-identical gap_audit.py and gap_run.sh next to
