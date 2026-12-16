@@ -9,7 +9,11 @@ finding only at synth, place or CTS:
   clock_export_form  a forwarded clock output with a create_generated_clock must use the fwd_buffer export form; the
                      legacy tie text (output BTerm joined onto the source tap net) stops TritonCTS with CTS-0114
   macro_tcl          a kit whose sources instantiate a staged LEF macro must stage MACRO_PLACEMENT_TCL (static sites)
-  macro_site_count   (MACRO-SITES-GEN-1122, COORD 20:1x) a kit whose MACRO_PLACEMENT_TCL is the KV static site form
+  bump_pin_at_macro  (BUMP-AT-PLACED 12-15, KV-HUBC kv3_hub_C) every bump die pin io.tcl places (budget.json bump_ports)
+                     coincides, layer and rect, with its macro's LEF pin at the PLACED site (MACRO_PLACEMENT_TCL
+                     place_macro, i.e. after macro_grid_snap / OT_MACRO_MOVES); a bump left at the plan origin of a
+                     snapped macro died at detail route (DRT-0421 / DRT-0255) ~13 h in.  Kits without bump_ports are NA.
+  macro_site_count  (MACRO-SITES-GEN-1122, COORD 20:1x) a kit whose MACRO_PLACEMENT_TCL is the KV static site form
                      (cores/macro_sites/macro_sites.py) lists exactly as many sites per master as the ELABORATED design has
                      instances of it (yosys flatten + select t:<master>); 2 sites for a 4-SRAM core (KV ectl q1/q2) failed
                      only at floorplan.  Kits without that form are NA.
@@ -177,6 +181,104 @@ def macro_tcl(kd):
     if not re.search(r"\bplace_macro\b|\bsetLocation\b|\bplace_inst\b|\bforeach\b", txt):
         return [f"{mp.name} places no macro (no place_macro / setLocation)"], True
     return [], True
+
+
+BUMP_TOL_UM = 0.001
+_BUMP_PIN = re.compile(r"^\s*place_pin\s+-pin_name\s+\{([^}]*)\}\s+-layer\s+(\S+)\s+-location\s+\{\s*" + kit_contract._NUM +
+                       r"\s+" + kit_contract._NUM + r"\s*\}\s+-pin_size\s+\{\s*" + kit_contract._NUM + r"\s+" +
+                       kit_contract._NUM + r"\s*\}", re.M)
+BUMP_MARK = ";# interior: hard-IP line side (bump)"         # gen_phys io.tcl comment on every bump place_pin
+_TCL_TOKEN = re.compile(r"\{[^{}]*\}|\S+")
+_INST_MOVERS = re.compile(r"\b(?:setLocation|setOrient|setPlacementStatus|place_cell|place_inst|move_inst)\b")
+
+
+def macro_place_sites(text):
+    """-> ({inst: (x, y, orient)}, [lines that place or move an instance but could not be read]).  Reads every
+    place_macro command (options in any order, backslash-continued lines joined, comments skipped); any other command
+    that sets an instance location / orient (setLocation, place_cell, ...) is unreadable, so the caller fails closed."""
+    sites, bad = {}, []
+    for line in re.sub(r"\\\n", " ", text).splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        toks = _TCL_TOKEN.findall(s.split(";#", 1)[0])
+        if toks and toks[0] == "place_macro":
+            opt = {toks[k]: toks[k + 1] for k in range(1, len(toks) - 1) if toks[k].startswith("-")}
+            loc = opt.get("-location", "").strip("{}").split()
+            try:
+                name = opt["-macro_name"].strip("{}").replace("\\[", "[").replace("\\]", "]")
+                sites[name] = (float(loc[0]), float(loc[1]), opt.get("-orientation", "R0").strip("{}"))
+            except (KeyError, IndexError, ValueError):
+                bad.append(s[:160])
+        elif toks and toks[0] not in ("proc", "rename") and _INST_MOVERS.search(s):
+            bad.append(s[:160])
+    return sites, bad
+
+
+def bump_pin_at_macro(kd):
+    """BUMP-AT-PLACED 12-15: each bump die pin of io.tcl (budget.json bump_ports, gen_phys bump_pin_sites) must coincide
+    with its macro's LEF pin rect at the site MACRO_PLACEMENT_TCL places the macro.  NA only for a kit with neither
+    bump_ports nor a bump pin line in io.tcl, or whose placement is positively the KV static-site form; any placement
+    this check cannot read FAILs (fail closed: a displaced bump must never come out NA)."""
+    bud = kd / "budget.json"
+    bumps = [b for b in (json.loads(bud.read_text()).get("bump_ports") or []) if b.get("inst")] if bud.is_file() else []
+    io = kd / "io.tcl"
+    io_text = io.read_text(errors="replace") if io.is_file() else ""
+    if not bumps:
+        n = io_text.count(BUMP_MARK)
+        return ([f"io.tcl places {n} bump pin(s) but budget.json declares no bump_ports: bump geometry not checkable"]
+                if n else [], bool(n))
+    cfg = kit_contract._mk(kd)
+    pins_io = {m[1]: (m[2], float(m[3]), float(m[4]), float(m[5]), float(m[6])) for m in _BUMP_PIN.finditer(io_text)}
+    mp = kit_contract._kfile(kd, cfg.get("MACRO_PLACEMENT_TCL", "") or "/")
+    mp_text = mp.read_text(errors="replace") if mp is not None and mp.is_file() else None
+    if mp_text is not None and mp_text.startswith(KV_SITES_HEAD):
+        return [], False                  # KV static-site form (cores/macro_sites): no instance sites to read here, NA
+    # gen_phys place_macro form; a native_sram_paths wrapper keeps that body (its projection renames instances only)
+    sites, unread = macro_place_sites(mp_text or "")
+    if mp_text is not None and (unread or not sites):
+        return [f"cannot parse macro placement {mp.name} ({len(sites)} place_macro site(s) read"
+                + (f"; unreadable placement line(s): {unread[:3]}" if unread else "") + "): bump geometry not checkable"], True
+    snap = kd / "macro_grid_snap.json"
+    snapped = ({r["inst"]: r for r in json.loads(snap.read_text()).get("macros", []) if r.get("snapped_um")}
+               if snap.is_file() else {})
+    lef, sizes = kit_contract._lef_pins(kd, cfg), kit_contract._lef_sizes(kd, cfg)
+    errs = []
+    for b in bumps:
+        inst, mod = b["inst"], b.get("module")
+        if inst not in sites:
+            errs.append(f"bump {b['port']}: macro {inst} has no place_macro site in {cfg.get('MACRO_PLACEMENT_TCL')!r}")
+            continue
+        if mod not in sizes:
+            errs.append(f"bump {b['port']}: macro {inst} master {mod} has no staged LEF SIZE")
+            continue
+        x, y, o = sites[inst]
+        rects = {}
+        for name, layer, *r in lef.get(mod, []):
+            rects.setdefault(name, []).append((layer, kit_contract._place_rect(r, x, y, o, *sizes[mod])))
+        for i in range(int(b["width"])):
+            key = f"{b['pin']}[{i}]" if f"{b['pin']}[{i}]" in rects or int(b["width"]) > 1 else b["pin"]
+            got = pins_io.get(f"{b['port']}[{i}]")
+            if got is None:
+                errs.append(f"bump {b['port']}[{i}]: io.tcl places no pin for it")
+                continue
+            if key not in rects:
+                errs.append(f"bump {b['port']}[{i}]: staged LEF MACRO {mod} has no signal pin {key}")
+                continue
+            ln, cx, cy, pw, ph = got
+            box = (cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2)
+            same = [r for layer, r in rects[key] if layer == ln]
+            if any(all(abs(a - c) <= BUMP_TOL_UM for a, c in zip(box, r)) for r in same):
+                continue
+            near = min(same or [r for _l, r in rects[key]],
+                       key=lambda r: abs((r[0] + r[2]) / 2 - cx) + abs((r[1] + r[3]) / 2 - cy))
+            dx, dy = round((near[0] + near[2]) / 2 - cx, 4), round((near[1] + near[3]) / 2 - cy, 4)
+            why = (f"; macro_grid_snap moved {inst} {snapped[inst]['plan_um']} -> {snapped[inst]['snapped_um']}"
+                   if inst in snapped else "")
+            errs.append(f"bump {b['port']}[{i}] {ln} at ({cx:g}, {cy:g}) is not on {inst}.{key} (staged kit LEF) at its placed site "
+                        f"({x:g}, {y:g}) {o}: macro pin is {'on ' + ln if same else 'on another layer'} "
+                        f"dx {dx:g} dy {dy:g} um away{why} (DRT-0421 / DRT-0255 at detail route)")
+    return errs, True
 
 
 LINT_TCL = r"""yosys -import
@@ -514,6 +616,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("pins_vs_plan", lambda: pins_vs_plan(kd, plan_dir))
     put("clock_export_form", lambda: clock_export_form(kd))
     put("macro_tcl", lambda: macro_tcl(kd))
+    put("bump_pin_at_macro", lambda: bump_pin_at_macro(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
     cfg = _cfg(kd)

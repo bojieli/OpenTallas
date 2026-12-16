@@ -4861,6 +4861,9 @@ RULES = [
      "plan at gen: no static macro sites or site count != instances / kit pins differ from the plan (GEN_LINT)"),
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL (?:memory_bits|clock_export_form)",
      "kit recipe at gen: memory bits over SYNTH_MEMORY_MAX_BITS / tie clock export form (GEN_LINT)"),
+    ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL bump_pin_at_macro",
+     "kit generator at gen: bump die pin not on its macro pin at the placed site, or placement unreadable "
+     "(GEN_LINT bump_pin_at_macro; re-GEN on a source with BUMP-AT-PLACED)"),
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL src_skew",
      "kit source older than the queue lint (GEN_LINT src_skew): bump the wave src to the hub commit and re-GEN"),
     # KW-PROV-1 11-03: no routed abstract passed the plan-pin check and the plan has no contract for a child
