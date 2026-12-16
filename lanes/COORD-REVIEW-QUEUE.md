@@ -183695,3 +183695,4 @@ intel3: ok
 - 2026-12-16 13:09 PST 12:05 hourly: signed any plan 641 | current 505 (was 641/506 at 11:05; +0/-1). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 106t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:8,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-16 13:10 PST FLEET epyc8 disk 13:10 PST: 100% used, 30 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 13:10 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
+- 2026-12-16 13:12 PST DONE 13:12 hourly: 641 any / 505 current (+0 / +0 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
