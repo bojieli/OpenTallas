@@ -13,7 +13,7 @@ or older-than-MAX_AGE_H list fails CLOSED for any tree root.  usage: ot_delete_g
 import re
 import stat
 import subprocess
-import glob, json, os, re, sys, time
+import glob, json, math, os, re, sys, time
 import importlib.util as _ilu
 _nr = _ilu.spec_from_file_location("not_record", os.path.join(os.path.dirname(os.path.realpath(__file__)), "not_record.py"))   # the shared canary / test predicate, loaded by path (the guard itself is loaded by path)
 _nrm = _ilu.module_from_spec(_nr); _nr.loader.exec_module(_nrm)
@@ -940,9 +940,13 @@ def recent_write_refusal(t, minutes=None, timeout=None):
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
     except subprocess.TimeoutExpired:
         ev.update(result="timeout", secs=round(time.time() - t0, 1))
+        if mins <= 0:
+            return "keep-marker scan did not finish in %g s: cannot tell whether a %s below holds it (retried next pass)" % (cap, KEEP_MARK)
         return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
     except Exception as e:  # noqa: BLE001
         ev.update(result="error %s" % type(e).__name__, secs=round(time.time() - t0, 1))
+        if mins <= 0:
+            return "keep-marker scan failed (%s): cannot tell whether a %s below holds it" % (type(e).__name__, KEEP_MARK)
         return "recent-write scan failed (%s): cannot tell whether a job still writes here" % type(e).__name__
     hit, now = "", time.time()
     for rec in r.stdout.split("\0"):
@@ -1141,9 +1145,12 @@ def _read_marker(mk):
         if not stat_isreg(st.st_mode):
             return None
         first = open(mk).readline().split()
-        return (float(first[0]) if first else None), st.st_mtime
+        until = float(first[0]) if first else None
     except (OSError, ValueError):
         return None
+    if until is not None and not math.isfinite(until):
+        return None                          # "nan" / "inf": garbage, like any other unparsable first word (nan would make the verdict raise)
+    return until, st.st_mtime
 
 
 def _marker_reason(d, raw, now, max_s=None, where=""):
@@ -1151,7 +1158,8 @@ def _marker_reason(d, raw, now, max_s=None, where=""):
     if raw is None:
         return None
     until, mtime = raw
-    cap = mtime + (KEEP_MAX_S if max_s is None else max_s)
+    cap_s = KEEP_MAX_S if max_s is None else max_s
+    cap = mtime + cap_s
     until = cap if until is None else min(until, cap)
     if now >= until:
         return None
@@ -1161,7 +1169,7 @@ def _marker_reason(d, raw, now, max_s=None, where=""):
             return None
     except OSError:
         return None
-    return "keep marker %s%s (owner's result dir, until %d, max 48 h)" % (KEEP_MARK, where, int(until))
+    return "keep marker %s%s (owner's result dir, until %d, max %g h)" % (KEEP_MARK, where, int(until), cap_s / 3600)
 
 
 def keep_marker_refusal(t, now=None, max_s=None):
@@ -1176,7 +1184,10 @@ def keep_marker_refusal(t, now=None, max_s=None):
 # rec/<name>/.  A marker now also holds every path BELOW its dir (ancestor walk up to the lane dir, here) and every dir ABOVE it (descendant markers, found by
 # the one tree walk recent_write_refusal already does).  Same cap and floor as the target's own marker.  Bulk callers (ot-autoclean per-file deletes) call
 # refuse() once per file: the ancestor lookups are cached per directory for KEEP_CACHE_S, so a deep tree costs one lstat per directory, not per file.
+# A marker written during a long bulk pass is seen within KEEP_CACHE_S for the dirs above the file being deleted (the file's own dir and a dir target's
+# own / descendant markers are read fresh every call).
 KEEP_CACHE_S = float(os.environ.get("OT_GUARD_KEEP_CACHE_S", "15"))
+LANE_KEEP_MAX_S = 7 * 86400      # = ot_sweep.LANE_KEEP_MAX_S: a lane-dir marker holds the whole lane up to 7 days (R39-1210), in the sweep and here alike
 _KEEP_CACHE = {}                 # dir -> (monotonic time read, _read_marker result)
 
 
@@ -1194,15 +1205,16 @@ def _cached_marker(d):
 
 def ancestor_keep_refusal(t, now=None):
     """-> reason when a dir strictly above t, up to and including the lane dir (/srv/<scratch>/claude/<lane> = 4 components), holds a valid marker.
-    Deleting the marker file itself is how a hold is released: its own dir does not refuse it."""
+    Deleting a marker file itself is how a hold is released: it is never refused by a marker.  The parent dir is read fresh, higher dirs through the
+    per-directory cache.  The lane dir's (<...>/claude/<lane>) marker has the sweep's 7-day cap, every other one the 48 h cap."""
     now = now or time.time()
     parts = t.rstrip("/").split("/")
+    if parts[-1] == KEEP_MARK:
+        return None
     for n in range(len(parts) - 1, 4, -1):
         d = "/".join(parts[:n])
-        mk = os.path.join(d, KEEP_MARK)
-        if mk == t:
-            continue
-        r = _marker_reason(d, _cached_marker(d), now, where=" on %s" % d)
+        raw = _read_marker(os.path.join(d, KEEP_MARK)) if n == len(parts) - 1 else _cached_marker(d)
+        r = _marker_reason(d, raw, now, max_s=LANE_KEEP_MAX_S if parts[n - 2] == "claude" else None, where=" on %s" % d)
         if r:
             return r
     return None
@@ -1350,7 +1362,8 @@ def _refuse_running_only(target, ptext=None):
     sr_ = sealed_refusal(t)
     if sr_:
         return sr_
-    km_ = keep_marker_refusal(t) or ancestor_keep_refusal(t)
+    rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)
+    km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
     if km_:
         return km_
     cd_ = counted_db_refusal(t)
@@ -1362,7 +1375,7 @@ def _refuse_running_only(target, ptext=None):
     sp_ = spool_refusal(t)
     if sp_:
         return sp_
-    return recent_write_refusal(t)
+    return recent_write_refusal(rp)
 
 
 def refuse_legacy(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):

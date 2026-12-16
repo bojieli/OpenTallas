@@ -138,6 +138,50 @@ def test_ancestor_lookup_cached_per_directory(monkeypatch, tmp_path):
         assert refuse(f) is None
     fileset = {str(f) for f in files}
     anc = [r for r in reads if os.path.dirname(r) not in fileset]  # the per-file exact-target read is the pre-existing check
-    ndirs = len(str(deep).split("/")) - 5 + 1                       # deep .. the 4-component dir (the lane dir on /srv/<scratch>/claude/<lane>)
-    assert len(anc) == ndirs                                        # each ancestor dir read once for 200 files
+    parent = [r for r in anc if os.path.dirname(r) == str(deep)]   # the file's own dir: read fresh every call
+    higher = [r for r in anc if os.path.dirname(r) != str(deep)]
+    ndirs = len(str(deep).split("/")) - 5                           # dirs above deep, up to the 4-component dir (the lane dir on /srv/<scratch>/claude/<lane>)
+    assert len(parent) == len(files)
+    assert len(higher) == ndirs                                     # each higher dir read once for 200 files
     assert not [c for c in walks if c and c[0] == "find"]           # RECENT_MIN 0 and file targets: no find at all
+
+
+def test_nan_marker_is_garbage_not_a_crash(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    (rec / "sub" / G.KEEP_MARK).write_text("nan hold\n")
+    (rec / G.KEEP_MARK).write_text("nan hold\n")
+    assert refuse(rec / "sub" / "log.txt") is None
+    assert refuse(lane / "rec") is None
+    assert refuse(rec) is None
+
+
+def test_lane_marker_keeps_the_sweep_7_day_cap(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    m = _mark(lane, time.time() + 5 * 86400, age=3 * 86400)         # 3 days old, asks for 5 more: the sweep holds it (7 d), so must the guard
+    assert "keep marker" in (refuse(rec / "6_final.odb") or "")
+    os.utime(m, (time.time() - 8 * 86400, time.time() - 8 * 86400))
+    G._KEEP_CACHE.clear()
+    assert refuse(rec / "6_final.odb") is None
+    assert G.LANE_KEEP_MAX_S == __import__("ot_sweep").LANE_KEEP_MAX_S
+
+
+def test_marker_file_under_a_held_dir_may_be_deleted(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+    _mark(lane, time.time() + 3600)
+    inner = _mark(rec / "sub", time.time() + 3600)
+    assert refuse(inner) is None                                    # releasing a narrower hold is never refused by a wider one
+    assert "keep marker" in (refuse(rec / "sub" / "log.txt") or "")
+
+
+def test_scan_timeout_with_recent_rule_off_names_the_marker_scan(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    lane, rec = _tree(tmp_path)
+
+    def slow(*a, **k):
+        raise G.subprocess.TimeoutExpired(a[0], 1)
+    monkeypatch.setattr(G.subprocess, "run", slow)
+    why = refuse(rec) or ""
+    assert "keep-marker scan did not finish" in why and "recent-write" not in why
