@@ -171896,3 +171896,23 @@ intel3: ot-disk-autoprune.service
 - **hub_Wi wq4 on epyc7 (runitem-kv3_hub_Wi-kvhubc-wq4, ACTIVE):** container dpkit-kv3_hub_Wi-3198772 up about 1 h, in floorplan 2_4 PDN at 12:16 UTC (synth and 2_1-2_3 done). No FAIL.
 - Watchers re-armed on both units for place / GRT / failure.
 - 2026-12-16 04:17 PST ALERT [VIEW-CANARY -> COORD, KV-LANE] 6 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_cdc_pc, qwen_kvsys/qkd_hr_core_guard, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_queue, qwen_kvsys/qkd_kvs_ctl
+- 2026-12-16 11:05 UTC KV-PV2NE after the limit: all three runs survived and are in PLACE on epyc7.
+  - v1e: gen_lint PASS (issues 0; key_resolve=PASS, seat_miss=PASS, pins_vs_plan/clock_export_form/macro_tcl/rtl_check PASS), 02:37-02:46, then place 02:50. Newest: 3_4_place_resized.odb. v1e is not a flat top, so it never hit the slow KEY-RESOLVE.
+  - v2ne arm (a): place 03:02, newest 3_2_place_iop.odb. v5n: place 02:46, newest 3_2_place_iop.odb.
+  - epyc7 disk is back to 200 GB free.
+  - PRs #68 (linear KEY-RESOLVE) and #70 (hcmo chain test, --tree, tap re-check after repair) both MERGED 10:46 UTC by a non-lane owner. Flat-top kits built on a newer rt no longer pay the 48-104 min KEY-RESOLVE.
+  - Watchers re-armed: first 4_cts among the three (for the stacked clock-buffer column count), and grt/route/FAIL across all three logs.
+  - NOT MINE, unattended: the KV-HUBC lane agent died on the usage limit with live work -- hub_C 4320 kit runitem-kv3_hub_C-kvhubc-4320-e7 on epyc7 and hub_Wi place on epyc7. Needs an owner.
+- 2026-12-16 04:17 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-NOMOVER, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_pvso_entry__t2 3_5_place_dp [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/svc_hi_dsdv_svc_pvso_entry__t2_1215225527/gen/svc_hi_dsdv_svc_pvso_entry__t2/smell_review/3_5_place_dp-1216-0416PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-16 12:20 UTC NUMBERS [S81-LEAF-OVF -> COORD] Back after the limit; every arm re-checked (watchers had died with me). CORRECTION to the resume list: t29 armB and t7 A2/B2 are NOT live, they all stopped at GRT. Only t72 and t8 are running.
+  - t7 armA2_court (epyc10, bq-t7-1210 court): GRT FINAL_OVERFLOW 5,041 vs gD production 43,327 = -88 %. Best t7 arm so far, still over the 1,000 gate.
+    - OVER-MACRO: macro 43 %, channel 39 %, open 18 %; axis H 0.901 (H 1,572 / V 499); pack_check PACKED, 426 hot bins.
+    - Worst master ot_sram_1r1w_512x128_m4_r0c0 blocks M1-M4 (M5-M9 free, already at M9, so no layer lever: M9 is vertical and this is horizontal).
+    - Hot box (602,516)-(645,559), 20 %, nets g_hig u_cst_gd CS-bank sources.
+    - armB2_gapcourt was 13,144, so the court A geometry is 2.6x better. Both t7 arms are finished.
+  - LIVE, both in the GRT signal phase (the earlier "overflow final: total 0" lines are the clock-only phase of clock-first GRT, not the signal result):
+    - t72 armV_vem86 (epyc7, dpkit-ot_s81sl_leaf__t72-327013): 2D overflow iter 7 719,910 / iter 8 612,203, now at 9/10.
+      - Tracking about 2x better than its predecessor kit_t72d at the same iterations (t72d: iter 7 1,423,963 / iter 8 1,147,913 / iter 9 1,038,165, final 65,295). The iteration-10 number decides.
+    - t8 armA_m9live (epyc7, dpkit-ot_s81sl_leaf__t8-2227072): 2D overflow 299,919 -> 218,360 -> 135,322 -> 82,550 -> 69,573 -> 47,473 at iter 5/10, falling steadily. Clock phase 1 routed 9,753 clock nets, 0 NDR loss.
+  - Re-arming the watcher on t72 + t8; next steps for t29 and t7 below.
