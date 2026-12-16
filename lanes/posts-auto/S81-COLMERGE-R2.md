@@ -1,0 +1,1 @@
+- 2026-12-15 21:22 PST DONE [S81-COLMERGE-R2] ot-run oth-ubuntu-2622332-1797396973 on tolerant-swine: rc=0 after 1579 s, ended 21:22:23, log /home/ubuntu/.local/state/s81colmerge-r2/landing2_epyc7.log, cmd: --mem 56 --threads 4 --disk 10 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/MERGED-DRC-2/mdrc -- python3 -I /srv/opentallas-scratch2/
