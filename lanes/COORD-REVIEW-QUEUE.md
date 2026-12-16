@@ -164834,3 +164834,13 @@ intel3: ot-disk-autoprune.service
 - 2026-12-15 16:51 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=19.54 avg60=20.86; load 2.67
 - 2026-12-15 16:51 PST DISK-RATE intel2 /srv/opentallas-scratch: free 31 GB, falling 0 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch TOP-WRITERS on intel2 (written last hour): moved 1 GB/h; S81-SERDES-1207 1 GB/h units oth-ubuntu-3699002-1797373669; precheck-cache 0 GB/h; ABSTRACT-PINRULE 0 GB/h; ATTEND 0 GB/h (cron disk_rate.py; read-only)
 - OPS-LANE 16:51 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
+- 2026-12-15 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 16:52 PST: 41 running jobs, PROGRESSING 28, PLATEAU 0, SLOW 4, NO-PROGRESS 9, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 parent_deck s2close.queue stage 47.1 h job 47.1 h: no new meaningful log line for 47.1 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/c128711e408b/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 trim_pv_v2n stats_before stage 42.0 h job 42.0 h: no new meaningful log line for 42.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 trim_pv_v6n stats_before stage 41.9 h job 41.9 h: no new meaningful log line for 41.9 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 39.7 h job 39.7 h: no new meaningful log line for 39.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc7 t2_pv_v8 stats_before stage 22.8 h job 22.8 h: no new meaningful log line for 22.8 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 22.4 h job 22.4 h: no new meaningful log line for 22.4 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc14 t2_pv_v5ne stats_before stage 22.0 h job 22.0 h: no new meaningful log line for 22.0 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 10.2 h job 10.2 h: no new meaningful log line for 10.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS intel3 s81__ot_s81sl_leaf__t10__21672f3f landing stage 10.0 h job 10.0 h: no new meaningful log line for 10.0 h; last: MACRO_LANDING {"pins": 14666, "landed_pin_shapes": 14554, "violations": 0, "real_pins_checked": 1194
