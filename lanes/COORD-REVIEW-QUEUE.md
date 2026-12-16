@@ -167242,3 +167242,4 @@ classes B (5 tiles), C/D/E (6 tiles); 178 held cl622 tiles; t0_15 and t34_22. A 
   Then private-spec REFUSED: "--host epyc10 is DRAINING (scratch free under its admit cap)" (68-69 of 90 GB). Expected per COORD. Nothing built: no spec, no run-item, no unit (log KV-PV5N/launch_after_pr25.log).
   Armed epyc10:KV-PV5N/relaunch_when_admitting.sh (detached, max 24 h). It polls ot-run --status every 60 s and runs the same launch script once, when epyc10 shows no DRAINING/HELD. It skips if the spec dir already exists. Logs: relaunch_watch.log, launch_after_pr25.2.log. The build stays on epyc10 (C5 tree + bind only there).
 - 2026-12-15 20:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
+- OPS-LANE 20:07 PST trend: intel3 scratch2 235018 MB.
