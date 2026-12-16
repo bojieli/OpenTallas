@@ -361,12 +361,28 @@ def cfg7_net1454_obs(kd):
     lefs = cfg7_net1454_lefs(kd)
     for f in lefs:
         covered = CPA.net1454_covered(f.read_text(errors="replace"))
+        if covered is None:
+            # the file is staged for this master (kit_plan hard_core lef / macros/*<master>*.lef) but holds no such MACRO:
+            # truncated, renamed or the wrong view.  stage_kit_cfg7_obs raises here, so a kit reaching the lint in this
+            # state was never run through the step -- never a PASS (CFG7-NET1454 review 12-16, blocker 1).
+            errs.append("macros/%s: no MACRO %s in a view staged for it, so the %s OBS over the cfg7 net1454 window cannot be "
+                        "checked (truncated, renamed or the wrong view). Regenerate the kit with the gen_phys cfg7 OBS step "
+                        "(clock_pin_access.stage_kit_cfg7_obs), do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["master"], CPA.NET1454["layer"]))
         if covered is False:
             errs.append("macros/%s: no %s OBS over the cfg7 net1454 window (x %.3f, y %.3f .. %.3f um); the counted view 020d5e14 "
                         "carries RECT %s. Regenerate the kit with the gen_phys cfg7 OBS step "
                         "(clock_pin_access.stage_kit_cfg7_obs), do not hand-edit the LEF"
                         % (f.name, CPA.NET1454["layer"], CPA.NET1454["x_nm"] / 1000, CPA.NET1454["y0_nm"] / 1000,
                            CPA.NET1454["y1_nm"] / 1000, CPA.NET1454["rect_um"]))
+        if CPA.false_clk_port(f.read_text(errors="replace")) is True:
+            # CFG7-CLOCK-OPEN (105 held S81 databases, 12-08/12-10): the same rectangle still present as a clk PORT.  Rule C's
+            # OBS does not cure it -- the router targets the PIN -- so the OBS check alone would pass a view that is still open.
+            errs.append("macros/%s: clk[0] still advertises the blanket %s PORT %s, the CFG7-CLOCK-OPEN rectangle: a route may "
+                        "contact it anywhere (the macro VDD strap included) and never reach the real clk stub, an open that "
+                        "stage-1 DRC and the short scan both pass. view_lef.repair_cfg7_clock_port removes it when staging; "
+                        "regenerate the kit, do not hand-edit the LEF"
+                        % (f.name, CPA.NET1454["layer"], CPA.NET1454["rect_um"]))
     return errs, bool(lefs)
 
 

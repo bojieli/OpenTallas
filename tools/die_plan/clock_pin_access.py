@@ -178,6 +178,31 @@ def net1454_covered(text, spec=NET1454):
     return _covers(rects, spec["x_nm"], spec["y0_nm"], spec["y1_nm"])
 
 
+def false_clk_port(text, spec=NET1454, pin="clk[0]"):
+    """True when the master still advertises the blanket M5 rectangle spec["rect_um"] as a PORT of `pin`, None when the file holds
+    no such MACRO / no such PIN.
+
+    That rectangle is the CFG7-CLOCK-OPEN defect (105 held S81 databases, COUNT-DO-NOT-COUNT.tsv, marked 12-08/12-10): a router
+    may contact the blanket port anywhere -- on the macro's VDD M5 strap, for instance -- and never reach the real clk stub at
+    15.108 30.0 15.156 30.48, so the clock reads as connected in the abstract and is open in the die.  view_lef.repair_cfg7_clock_port
+    deletes it when staging, but only on the staged copy and only when exactly one real and one false port are present.  Rule C's
+    OBS does NOT cure this: an OBS does not stop the router targeting a PIN it is told is clk, and net1454_covered reads only OBS
+    rects, so without this check the lint would pass a view that is still open."""
+    span = _macro_span(text, spec["master"])
+    if span is None:
+        return None
+    try:                                              # the macro's own body, so another MACRO's clk[0] is never read
+        body = _port_blocks(text[span[0].end():span[1].start()], pin).group(2)
+    except ValueError:
+        return None
+    want = tuple(float(v) for v in spec["rect_um"].split())
+    for port in re.finditer(r"^[ \t]*PORT[ \t]*\n(.*?)^[ \t]*END[ \t]*(?:\n|$)", body, re.M | re.S):
+        m = re.fullmatch(r"\s*LAYER\s+%s\s*;\s*RECT\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*;\s*" % spec["layer"], port[1])
+        if m and tuple(float(v) for v in m.groups()) == want:
+            return True
+    return False
+
+
 def ensure_net1454_obs(text, spec=NET1454):
     """Rule C: -> (text, dict(covered_before, added, covered_after)).  Adds the counted view's OBS rectangle only when the
     window is not already covered, so a second call changes nothing."""
@@ -196,9 +221,11 @@ def stage_kit_cfg7_obs(kd, lefs, sources=None, spec=NET1454, receipt=RECEIPT):
     """kit step (gen_phys, unconditional): Rule C on every staged view of the master, in place.  Idempotent.
 
     lefs = {master: staged kd/macros/<file>.lef}, as gen_phys staged them; entries for another master are ignored.
-    sources = {master: the resolved source the staged copy came from}: recorded, so a kit says which bytes it took.  The same
-    repo-relative view path holds different bytes in different design trees (pin_eol_fix_views_1129/..._4af60998 is 4af60998 in
-    one tree and 6e0fd4d7 in another), and nothing else in the kit names the LEF it staged.
+    sources = {master: the resolved source the staged copy came from}: its path AND its sha256 are recorded (source_lef,
+    source_sha256), so a kit says which bytes it took.  The same repo-relative view path holds different bytes in different
+    design trees (pin_eol_fix_views_1129/..._4af60998 is 4af60998 in one tree and 6e0fd4d7 in another), and nothing else in the
+    kit names the LEF it staged.  lef_sha256_before is NOT a substitute: the staged copy is already past
+    view_lef.repair_cfg7_clock_port, so both trees record the same post-repair sha under the same path.
     -> receipt rows (also merged into kd/<receipt> under "net1454_obs", keeping any Rule A rows already there)."""
     import hashlib
     rows = []
@@ -214,7 +241,14 @@ def stage_kit_cfg7_obs(kd, lefs, sources=None, spec=NET1454, receipt=RECEIPT):
         after = hashlib.sha256(new.encode()).hexdigest()
         if after != before:
             lef.write_text(new)
-        rows.append(dict(master=master, lef=lef.name, source_lef=str((sources or {}).get(master, "")),
+        # The staged copy is already past view_lef.repair_cfg7_clock_port, so lef_sha256_before is a POST-REPAIR sha and is the
+        # same in every tree -- it cannot say which bytes the kit took.  Hash the RESOLVED SOURCE instead: that is the only value
+        # that distinguishes 4af60998 from 6e0fd4d7 under the one repo-relative path (CFG7-NET1454 review 12-16, blocker 2).
+        src = (sources or {}).get(master)
+        src_sha = None
+        if src and Path(src).is_file():
+            src_sha = hashlib.sha256(Path(src).read_bytes()).hexdigest()
+        rows.append(dict(master=master, lef=lef.name, source_lef=str(src or ""), source_sha256=src_sha,
                          layer=spec["layer"], rect_um=spec["rect_um"],
                          window_nm=[spec["x_nm"], spec["y0_nm"], spec["y1_nm"]],
                          lef_sha256_before=before, lef_sha256_after=after, **rep))

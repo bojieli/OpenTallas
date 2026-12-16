@@ -55,6 +55,46 @@ def test_the_counted_rect_really_covers_the_window():
     assert C.net1454_covered(lef([STUB], macro="other_m")) is None     # another macro's file: not this rule's business
 
 
+def test_the_false_clk_port_is_the_rect_rule_c_adds():
+    """the CFG7-CLOCK-OPEN rectangle and the Rule C OBS rectangle are the same geometry: view_lef deletes it as a PORT, Rule C
+    puts it back as an OBS.  One object, two defects -- an open while it is a port, a short once it is bare metal."""
+    import view_lef
+    assert FALSE.strip().rstrip(";").split() == ["RECT"] + C.NET1454["rect_um"].split()
+    assert view_lef.repair_cfg7_clock_port.__doc__                      # the deleting side, for the reader
+    assert C.false_clk_port(lef([STUB, FALSE])) is True
+    assert C.false_clk_port(lef([STUB])) is False                       # already repaired
+    assert C.false_clk_port(lef([STUB], macro="other_m")) is None        # another macro's file
+    # an OBS over the window does not make a view with the false port safe
+    assert C.net1454_covered(lef([STUB, FALSE], obs=COVER)) is True and C.false_clk_port(lef([STUB, FALSE], obs=COVER)) is True
+
+
+def test_the_receipt_names_the_source_bytes_not_the_staged_ones(tmp_path):
+    """blocker 2 of the 12-16 review: lef_sha256_before is the POST-REPAIR staged sha, identical in every tree under the one
+    repo-relative path, so only the resolved source's sha says which bytes the kit took."""
+    src = tmp_path / "tree" / "ot_s81_cfg7_seq_bfp.lef"
+    src.parent.mkdir(parents=True)
+    src.write_text(lef([STUB, FALSE]))                                  # the source still carries the false port
+    kd, f = stage(tmp_path, lef([STUB]))                                # the staged copy is already repaired
+    row = C.stage_kit_cfg7_obs(kd, {MASTER: f}, {MASTER: src})[0]
+    assert row["source_sha256"] == hashlib.sha256(src.read_bytes()).hexdigest()
+    assert row["source_sha256"] != row["lef_sha256_before"] != row["lef_sha256_after"]
+    assert row["source_lef"] == str(src)
+    # a second tree whose staged copy is byte-identical is told apart only by source_sha256
+    kd2, f2 = stage(tmp_path / "two", lef([STUB]))
+    src2 = tmp_path / "tree2" / "ot_s81_cfg7_seq_bfp.lef"
+    src2.parent.mkdir(parents=True)
+    src2.write_text(lef([STUB, FALSE]) + "# a different tree, same path\n")
+    row2 = C.stage_kit_cfg7_obs(kd2, {MASTER: f2}, {MASTER: src2})[0]
+    assert row2["lef_sha256_before"] == row["lef_sha256_before"]
+    assert row2["source_sha256"] != row["source_sha256"]
+
+
+def test_the_receipt_source_sha_is_none_when_the_source_is_gone(tmp_path):
+    kd, f = stage(tmp_path, lef([STUB]))
+    row = C.stage_kit_cfg7_obs(kd, {MASTER: f}, {MASTER: tmp_path / "deleted_tree" / "x.lef"})[0]
+    assert row["source_sha256"] is None and row["source_lef"].endswith("x.lef")
+
+
 def test_a_view_with_no_false_port_still_gets_the_obs(tmp_path):
     """c480e4ed style: the strip already happened, so Rule A has nothing to cut and emits no OBS."""
     kd, f = stage(tmp_path, lef([STUB]))
@@ -83,7 +123,7 @@ def test_a_view_that_still_has_the_false_port_gets_it_once(tmp_path):
     assert C.net1454_covered(after_a) is True and obs_count(after_a) == 1
 
     rows = C.stage_kit_cfg7_obs(kd, {MASTER: f})
-    assert rows[0] == dict(master=MASTER, lef=f.name, source_lef="", layer="M5", rect_um=C.NET1454["rect_um"],
+    assert rows[0] == dict(master=MASTER, lef=f.name, source_lef="", source_sha256=None, layer="M5", rect_um=C.NET1454["rect_um"],
                            window_nm=[C.NET1454["x_nm"], C.NET1454["y0_nm"], C.NET1454["y1_nm"]],
                            lef_sha256_before=rows[0]["lef_sha256_before"], lef_sha256_after=rows[0]["lef_sha256_before"],
                            covered_before=True, added=False, covered_after=True)
@@ -196,6 +236,26 @@ class TestLint:
             col_x=dict(hard_cores=[dict(inst="u_r0.u_s1", module=MASTER, lef="physical/die_plan/s81/v/detail_view.lef")])))))
         errs, applies = GL.cfg7_net1454_obs(kd)
         assert applies and len(errs) == 1 and "detail_view.lef" in errs[0]
+
+    def test_fails_when_the_staged_view_holds_no_such_macro(self, tmp_path):
+        """blocker 1 of the 12-16 review: kit_plan names the file for this master but it holds no such MACRO (truncated, renamed
+        or the wrong view).  net1454_covered -> None, which must never read as PASS -- stage_kit_cfg7_obs raises in this state,
+        so a kit that reaches the lint this way was never run through the step."""
+        kd, _ = stage(tmp_path, lef([STUB], macro="something_else"))    # staged under the master's own file name
+        errs, applies = GL.cfg7_net1454_obs(kd)
+        assert applies and len(errs) == 1
+        assert "no MACRO %s" % MASTER in errs[0] and MASTER + ".lef" in errs[0]
+        with pytest.raises(ValueError):
+            C.stage_kit_cfg7_obs(kd, {MASTER: kd / "macros" / (MASTER + ".lef")})
+
+    def test_fails_while_the_false_clk_port_is_still_there(self, tmp_path):
+        """CFG7-CLOCK-OPEN: the OBS check alone would pass a view that still advertises the blanket rect as a clk PORT, because
+        net1454_covered reads only OBS rects.  An OBS does not stop a router targeting a PIN, so that view is still open."""
+        kd, f = stage(tmp_path, lef([STUB, FALSE]))
+        C.stage_kit_cfg7_obs(kd, {MASTER: f})                          # Rule C is satisfied ...
+        assert C.net1454_covered(f.read_text()) is True
+        errs, applies = GL.cfg7_net1454_obs(kd)                        # ... and the view is still held-class open
+        assert applies and len(errs) == 1 and "CFG7-CLOCK-OPEN" in errs[0] and "clk[0]" in errs[0]
 
     def test_is_in_the_lint_verdicts(self, tmp_path):
         kd, _ = stage(tmp_path, lef([STUB]))
