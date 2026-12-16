@@ -38,9 +38,12 @@ def test_false_second_port_is_removed(tmp_path):
     kd, f = stage(tmp_path, lef([STUB, BIG]))
     rows = C.stage_kit(kd, {MASTER: PINS})
     new = f.read_text()
-    assert "4.464 29.365 15.96 30.899" not in new and "29.365" not in new
-    assert new.count("15.108") == 2 and "RECT 15.108 30.000 15.156 30.480" in new      # the false rectangle is cut back to the real stub (as BFTILE clk_c5)
-    assert "RECT 1 1 2 2" in new and "OBS" in new                     # other pins and OBS untouched
+    pin_part, obs_part = new.split("  OBS\n")
+    assert "29.365" not in pin_part                                  # the false rectangle is gone from the pin
+    assert pin_part.count("15.108") == 2 and "RECT 15.108 30.000 15.156 30.480" in pin_part   # cut back to the real stub (as BFTILE clk_c5)
+    assert "RECT 1 1 2 2" in pin_part and "RECT 0 0 1 1" in obs_part  # other pins and the existing OBS untouched
+    # S81-NOMOVER 12-16: the cut-off area stays metal the child's own net1454 runs under: emitted as M5 OBS, as in the counted view 020d5e14
+    assert "    LAYER M5 ;\n      RECT 4.464 29.365 15.96 30.899 ;\n" in obs_part and obs_part.count("4.464 29.365") == 1
     assert rows[0]["pins"]["clk[0]"] == dict(kept=1, cut=1, removed=0)
     assert rows[0]["lef_sha256_before"] != rows[0]["lef_sha256_after"]
     r2 = C.stage_kit(kd, {MASTER: PINS})                              # idempotent
@@ -76,3 +79,32 @@ def test_row_script_marks_every_column_type_that_binds_the_master_and_nothing_el
     t = plan["partition_types"]
     assert t["col_a"]["clock_pin_reconcile"] == t["col_b"]["clock_pin_reconcile"] == {MASTER: R.PINS[MASTER]}
     assert "clock_pin_reconcile" not in t["col_c"] and "clock_pin_reconcile" not in t["kv_x"]
+
+
+def test_removed_port_is_also_emitted_as_obs_and_obs_is_created_when_absent(tmp_path):
+    no_obs = lef([STUB, BIG]).replace("  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\n", "")
+    assert "OBS" not in no_obs
+    kd, f = stage(tmp_path, no_obs)
+    C.stage_kit(kd, {MASTER: PINS})
+    new = f.read_text()
+    assert new.count("4.464 29.365 15.96 30.899") == 1 and "  OBS\n    LAYER M5 ;" in new and new.rstrip().endswith("END %s" % MASTER)
+    far = "        RECT  4.464 29.365 15.96 30.899 ;\n"                      # a port that touches no real shape is removed -> OBS too
+    text = lef([STUB]).replace("    END\n  END clk[0]", "    END\n    PORT\n      LAYER M5 ;\n%s    END\n  END clk[0]" % far)
+    kd2, f2 = stage(tmp_path / "c", text)
+    rows = C.stage_kit(kd2, {MASTER: PINS})
+    n2 = f2.read_text()
+    assert rows[0]["pins"]["clk[0]"]["removed"] + rows[0]["pins"]["clk[0]"]["cut"] == 1
+    assert n2.count("4.464 29.365 15.96 30.899") == 1 and n2.index("29.365") > n2.index("OBS")
+    r2 = C.stage_kit(kd2, {MASTER: PINS})                                    # idempotent: no second OBS rect
+    assert f2.read_text() == n2 and r2[0]["lef_sha256_before"] == r2[0]["lef_sha256_after"]
+
+
+def test_obs_goes_into_the_pins_own_macro_even_with_other_macros_and_end_library(tmp_path):
+    other = "MACRO other_m\n  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\nEND other_m\n"
+    no_obs = lef([STUB, BIG]).replace("  OBS\n    LAYER M1 ;\n      RECT 0 0 1 1 ;\n  END\n", "")
+    kd, f = stage(tmp_path, other + no_obs + "END LIBRARY\n")
+    C.stage_kit(kd, {MASTER: PINS})
+    new = f.read_text()
+    mine = new[new.index("MACRO " + MASTER):new.index("END " + MASTER)]
+    assert "LAYER M5 ;\n      RECT 4.464 29.365 15.96 30.899 ;" in mine and new.count("4.464 29.365") == 1
+    assert new.rstrip().endswith("END LIBRARY") and new[new.index("MACRO other_m"):new.index("END other_m")].count("RECT") == 1
