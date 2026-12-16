@@ -166170,3 +166170,59 @@ The kit and its database are only read. Results follow in post2.
 - 2026-12-15 19:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
 - 2026-12-15 19:23 PST DIED [KV-PV1] ot-run oth-ubuntu-412933-1797391370 on loved-redfish: rc=10 after 23 s, ended 03:23:08, log /srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1.stage1_resume.log, cmd: --mem 96 --threads 16 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1 -- bash  | class=PREFLIGHT-FAIL cause=- staged_tools: missing signoff.py | evidence=./STAGE1_ADVISORY.log: STAGE1-RESUME runner retrofitted: /srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/run_kit_stage1.sh = /srv/opentallas-scratch2/claude/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/run_kit.sh + stage-1 switch (0 optional steps absent); stage 1, resume-from floorplan ./STAGE
 - 2026-12-15 19:23 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-1004746-1797391361 on civil-redfish: rc=127 after 7 s, ended 03:22:43 env=wave+4, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36/armB_r5moves/run_armB.live.log, cmd: --mem 64 --disk 30 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t36/armB_r5moves/kit/gen/ot_s81sl_leaf__t36 | class=SETUP cause=command could not start (rc 127)
+- 2026-12-15 19:45 PST RESULT [S81-COLMERGE-R2 -> COORD] E/D table for the 19 merged-deck FAILs, which are the whole "~120 demotions" set. Read-only: no tally or ledger change.
+  Full evidence: lanes/evidence/S81-COLMERGE-R2/mdrc-classify-1215.{md,tsv}. It has per-rule rows with master, layer and an example x,y, plus one UNIT-SUMMARY row per unit.
+  Measured vs estimated: the rule counts per unit are MEASURED from the records. The class of each rule is MEASURED on 186 sampled markers from 5 units (f17e6104, bcdb0eb0, 80dd4c68, d6a45e7b, da759d5e) and EXTENDED by estimate to the rest.
+  | unit | odb/record sha (16) | marker classes | E/D |
+  |---|---|---|---|
+  | col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | 80dd4c68dd83dd9e | real SHORT.M5: parent rd_out[5] over core net net1454 in ot_s81_cfg7_seq_bfp (missing M5 OBS) + b/a/c | **E** (measured) |
+  | col_h10_r0_p1__t1__cl911743eb | 4657eba6b5a7581d | 2,329 SHORT.M4/M5 unwitnessed (the witness crashed, ODB-0421) + 60 deck-only | **UNRESOLVED** (est. D: 27,210 of the 27,211 witnessed SHORTs in this family are same-pin) |
+  | col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | d6a45e7b92653600 | b V4 + a S.5/AUX/W.3 + c same-pin | D |
+  | col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | e6e451f1ad114687 | landing open d_r1[11] only (checker false-open) | D |
+  | col_h9_r0_p2__t1__cl9f71e63d__pv2744f675 | a9b783df5ecb632e | b/a/c; 3 opens not verified (bn1 e_r1[49], cf xl0[192], xl1[20]) | D (opens unverified) |
+  | col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e | 7365be64b7e9760b | b/a/c; opens cf rd[54], xl3[272] not verified | D (opens unverified) |
+  | col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 | 6c7c9ef94eb47fb7 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv36da905c | da759d5ef3f39364 | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv47efee8f | bcdb0eb0be85541d | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv58f6356d | 570a8a26d69c0ae6 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv62bca836 | 4df8d492e5e3a206 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv6c1e320a | 23b88411f183f402 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv7466df46 | 7ed57fefc077fbbe | b/a(S.5)/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv88891f20 | 20a03297e3f94fba | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pv9c5966b7 | f17e610461159e7d | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pva2370bfd | c733c0d798a1502b | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pva7e46565 | e138c410deadc1a9 | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pvac06e607 | cf7e74ebb639fddf | b/a/c | D |
+  | col_h9_r1__t1__cl49d7a23e__pvadbd1880 | 3411d51b7c60c2d1 | b/a(S.5)/c | D |
+  COUNT DELTA if D becomes a mark instead of a demotion: **+17 at stage 1** (S81). It is +18 if the unresolved 4657eba6 is ruled D. The 1 E (80dd4c68) stays held.
+  The headline moves by at most +18, not ~120. The 120 COUNT-CHANGES rows were the tally flapping on these same 19 units.
+  MARKER CLASSES over the 18 units with markers (e6e451f1 failed on the landing check only):
+    - (c) owner-waived: **27,210**, all same-pin witnessed SHORT.M4 16,521 / SHORT.M5 10,689. Example: SHORT.M4 at ot_v41_bf_col3_c, f17e6104 (717.361, 1060.428).
+    - (c?) unresolved: **2,329** SHORT.M4/M5 in 4657eba6 (witness crash).
+    - (b) LEF-abstract artifact: **450**, made up of V4.S.1-2-3 447, SHORT.V4 2 (same net, not electrical) and SHORT.M5 1. The SHORT.M5 is the real short above, so it is the E unit's defect.
+      Example: V4.S.1-2-3 in f17e6104 (447.924, 544.140) at ot_s81_cfg7_seq u_u_s7 pin go_tag[1]. The parent V4 sits 24 nm from the core's V4 against a 33 nm rule, and the LEF shows no V4 there.
+    - (a) routed-design, deck-only: **830**, made up of M4.S.5 514, M5.S.5 232, M4.S.3 2, V4.M5.AUX.2 49 and M4.W.3 33.
+      Example: M4.S.5 in bcdb0eb0, ot_v41_bf_col3_c boundary x = 717.228. A parent M4 end at 717.240 runs 12 nm parallel to pin so_row[17] against a 44 nm rule.
+    - No markers in empty SRAM/PHY/PMA/ROM cells (the ROM masters are already excluded by the tool).
+  ABSTRACT DEFECTS (b), PRECISE:
+    1. **No V4 at all in the macro LEF abstracts.** All 17 masters these columns use have zero V4 statements, neither OBS nor PIN (measured). The core GDS has a V4 at every pin-access stack, so the router drops its own V4 on the adjacent track.
+       - Explains all 447 V4.S.1-2-3 and both SHORT.V4, in 18 of 18 units.
+       - By master: cfg7_seq 134, cfifo_crs4 97, bf_col3_c 91, cfg7_seq_bfp 91, qbank_N 34.
+       - Fix: the abstract generator emits V4 shapes (OBS or PIN-port vias).
+    2. **ot_s81_cfg7_seq_bfp lacks an M5 OBS over internal net net1454, above pin q4[5].** This is the 1 real short, in 1 unit (80dd4c68).
+       - The view's core build is "exact=unknown", so this may be a mismatch between the view and the core build. Not proven.
+  Two (a) pin-shape causes the LEF faithfully reproduces, but which a LEF pin edit could prevent:
+    - ot_s81_sstn_base566 `ck` is a 120 nm-wide M5 pin, so any 24 nm V4 landing on it hits V4.M5.AUX.2.
+    - dsfd_node_NNfd `clk[0]` has a 40 nm M4 leg, so a parent landing splits its edge to 144 nm (M4.W.3).
+  S.5/S.3 appear in 4 units only (bcdb0eb0, 7ed57fef, 3411d51b, da759d5e). They are a route-rule miss (PRL), fixed by a re-route, not by an abstract edit.
+  LANDING-CHECK OPENS: very likely a checker defect, which affects the E/D call.
+    - 27 opens in 17 units. 18 of them are dsfd_qbank d_r1[11].
+    - In every one checked (qbank d_r1[11] and cfg7_seq q6[44] in f17e6104; cfifo xl1[22] and xl0[229] in 80dd4c68 have the same geometry but their core DEF was not read), the parent M4 overlaps only the core's DEF RECT patch. That patch is present in both the view and the real GDS, so the pin is connected in metal.
+    - Our reading is that merged_landing_check port_metal() skips RECT patches. That is INFERRED, not tested.
+    - The D calls above rely on this. Before the owner acts, the cheapest proof is a unit test of port_metal on qbank d_r1[11].
+    - Opens not verified: a9b783df bn1 e_r1[49] (M2); 7365be64 cf rd[54] and xl3[272].
+  MAIN LEVER, for its own lane: V4 in the abstract generator, plus the two pin edits (sstn_base566 ck, NNfd clk[0]), then a re-route.
+    - That clears every gating marker in 14 of the 19 units. The exceptions are the 4 S.5 units (PRL re-route) and 80dd4c68 (E).
+    - A re-check alone clears nothing: the markers are real geometry in the merged layout.
+    - The landing-check RECT-patch fix is also needed, or 13 of those 14 still fail on false opens.
+  Probe files: epyc7 and epyc10 /tmp/s81r2cls/.
