@@ -15,7 +15,8 @@ failure: a classifier error, an unreadable rules file or record, a record that c
   - iteration stop: its congestion-<N>.rpt must exist under run/reports/**, in one run dir only.
   - macros: review/macros.tsv, or --macros FILE (same columns; post_place_review.tcl writes it from the kit's ODB).  Without either the
     kit must show no macro at all (no macros/*.lef, no non-standard-cell LEF or bare $(VAR) in config.mk ADDITIONAL_LEFS); otherwise
-    the macros are unknown and it refuses.  Every macro master needs its LEF (macros/*.lef or a readable ADDITIONAL_LEFS file)."""
+    the macros are unknown and it refuses -- unless the kit holds a current run/results/.../ot_cong_macros.tsv (written from its placed
+    ODB by grt183_make.sh before the GRT: failfast_rules.cong-macros), which is used.  Every macro master needs its LEF (macros/*.lef or a readable ADDITIONAL_LEFS file)."""
 import importlib.util, json, sys
 from pathlib import Path
 DEFAULT = Path(__file__).resolve().parents[2] / "physical/common_flow/failfast_rules.py"
@@ -168,10 +169,16 @@ def resolve(kit, ni, R, macros=None):
         raise ReclassInputError("--macros %s does not exist" % macros)
     else:
         why = macros_expected(kit, R)
-        if why:
+        # the macros the kit's grt183_make.sh read from its placed ODB before the GRT (failfast_rules.MACRO_CACHE), when they are current
+        got, src = (R.macros_cache_read(R.results_dir(str(kit), dec.get("log"))) if why and hasattr(R, "macros_cache_read")
+                    else (None, None))
+        if got is not None:
+            used["macros"] = src
+        elif why:
             raise ReclassInputError("macros unknown: %s has no review/macros.tsv but the kit has macros (%s); dump them from the kit ODB with "
                                     "tools/autopilot/post_place_review.tcl (PPR_OUT=<dir>) and pass --macros <dir>/macros.tsv" % (kit, "; ".join(why)))
-        used["macros"] = "none: no review/macros.tsv, no macros/*.lef, no macro LEF in ADDITIONAL_LEFS"
+        else:
+            used["macros"] = "none: no review/macros.tsv, no macros/*.lef, no macro LEF in ADDITIONAL_LEFS"
     return dec, used
 
 
@@ -193,6 +200,8 @@ def reclass(kit, rules=DEFAULT, out_path=None, macros=None):
         dec, used = resolve(kit, ni, R, macros)
         kw = {"macros_path": used["macros"]} if macros else {}
         f = R.cong_features(str(kit), dec, **kw)
+        if f.get("macros") and f.get("macros_source"):
+            used["macros"] = f["macros_source"]      # e.g. a header-only macros.tsv replaced by the kit's current macro cache
         if dec.get("iteration") is None and not f.get("layers"):
             raise ReclassInputError("the classifier read no layer table from %s (rules %s)" % (dec["log"], rules))
         if not f.get("macros") and macros_expected(kit, R):
