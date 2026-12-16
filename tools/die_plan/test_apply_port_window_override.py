@@ -121,6 +121,20 @@ def test_empty_or_non_list_patch_refuses():
             M.apply_patch(plan(), bad)
 
 
+def test_nan_or_reversed_windows_refuse():
+    with pytest.raises(ValueError, match="old_window_um .*finite"):
+        M.apply_patch(plan(), patch(("L1", 64, (float("nan"), float("nan")), (10.0, 28.0))))
+    p = plan()
+    p["ports"][2]["window_um"] = [152.0, 150.0]                              # reversed unpatched window: overlap uncheckable
+    with pytest.raises(ValueError, match="L3 on the same cut has no resolvable window_um"):
+        M.apply_patch(p, patch(("L1", 64, (10.0, 20.0), (140.0, 151.0))))
+
+
+def test_integral_float_width_accepted():
+    out, _ = M.apply_patch(plan(), patch(("L1", 64.0, (10.0, 20.0), (10.0, 21.0))))
+    assert out["ports"][0]["window_um"] == [10.0, 21.0]
+
+
 def test_resolved_window_overlap_refuses_naming_the_resolved_window():
     p = plan()
     del p["ports"][2]["window_um"]                                           # L3: window comes from the type bus declaration
@@ -189,6 +203,23 @@ def test_main_writes_out_and_receipt(stub_schema, tmp_path):
     assert r["out_sha256"] == M.sha256_file(out)
     assert r["why"] == "widen"
     assert [x["id"] for x in r["report"]["links"]] == ["L1", "L2"]
+
+
+def test_main_port_without_id_elsewhere_is_fine(stub_schema, tmp_path):
+    p = plan()
+    p["ports"].append({"face": "E", "width": 8, "window_um": [60.0, 62.0], "src": {"part": "b"}, "dst": {"part": "c"}})
+    pin, pp, out = _files(tmp_path, p)
+    assert M.main([str(pin), str(out), "--patch", str(pp), "--why", "t"]) == 0
+
+
+def test_main_bad_json_or_plan_refuses(stub_schema, tmp_path):
+    pin, pp, out = _files(tmp_path)
+    pp.write_text("[{\"id\": ")                                              # truncated patch
+    assert M.main([str(pin), str(out), "--patch", str(pp), "--why", "t"]) == 2
+    pp.write_text(json.dumps(GOOD))
+    pin.write_text(json.dumps({"ports": plan()["ports"]}))                   # no partitions
+    assert M.main([str(pin), str(out), "--patch", str(pp), "--why", "t"]) == 2
+    assert not out.exists()
 
 
 def test_main_dry_writes_nothing(stub_schema, tmp_path):

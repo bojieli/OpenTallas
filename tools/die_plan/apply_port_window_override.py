@@ -20,6 +20,7 @@ Not a publish / adopt step for the die plan of record; changes no other lane's k
 import argparse
 import hashlib
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -68,8 +69,11 @@ REQUIRED_KEYS = ("id", "width", "old_window_um", "new_window_um")
 
 
 def _is_window(w):
+    """a [lo, hi] pair of finite numbers with lo <= hi (NaN would silently pass every TOL comparison; a reversed pair would
+    defeat the overlap test)"""
     return (isinstance(w, (list, tuple)) and len(w) == 2
-            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in w))
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in w)
+            and w[0] <= w[1])
 
 
 def check_patch_rows(patch):
@@ -93,11 +97,12 @@ def check_patch_rows(patch):
             errs.append(f"{tag}: duplicate patch id {e['id']}")
         else:
             seen.add(e["id"])
-        if isinstance(e["width"], bool) or not isinstance(e["width"], int):
+        wd = e["width"]
+        if isinstance(wd, bool) or not (isinstance(wd, int) or (isinstance(wd, float) and wd.is_integer())):
             errs.append(f"{tag}: width {e['width']!r} is not an integer")
         for k in ("old_window_um", "new_window_um"):
             if not _is_window(e[k]):
-                errs.append(f"{tag}: {k} {e[k]!r} is not a [lo, hi] pair of numbers")
+                errs.append(f"{tag}: {k} {e[k]!r} is not a [lo, hi] pair of finite numbers with lo <= hi")
     if errs:
         raise ValueError("REFUSED:\n  " + "\n  ".join(errs[:40]))
 
@@ -227,8 +232,14 @@ def main(argv=None):
     if out.exists() and not a.dry:
         print(f"REFUSED: {out} exists (never clobbers)", file=sys.stderr)
         return 2
-    plan = json.load(open(a.plan_in))
-    patch = json.load(open(a.patch))
+    try:
+        with open(a.plan_in) as f:
+            plan = json.load(f)
+        with open(a.patch) as f:
+            patch = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: cannot read plan / patch JSON: {e}", file=sys.stderr)
+        return 2
     try:
         here = str(Path(__file__).resolve().parent)
         if here not in sys.path:
@@ -247,8 +258,11 @@ def main(argv=None):
     except ValueError as e:
         print(f"APPLY-PORT-WINDOW-OVERRIDE {e}", file=sys.stderr)
         return 2
+    except (KeyError, TypeError, AttributeError, IndexError) as e:
+        print(f"APPLY-PORT-WINDOW-OVERRIDE REFUSED: malformed plan ({type(e).__name__}: {e})", file=sys.stderr)
+        return 2
     d = diff_paths(plan, new)
-    patched = {f".ports[{i}]" for i, p in enumerate(new["ports"]) if p["id"] in {e["id"] for e in patch}}
+    patched = {f".ports[{i}]" for i, p in enumerate(new["ports"]) if p.get("id") in {e["id"] for e in patch}}
     ok_key = lambda p: p.rsplit(".", 1)[-1].startswith("window_um") or (a.drop_segments and p.endswith(".segments"))
     bad = [p for p in d if not (p.split(".window_um")[0].split(".segments")[0] in patched and ok_key(p))]
     if bad or len(d) > 3 * len(patch):
