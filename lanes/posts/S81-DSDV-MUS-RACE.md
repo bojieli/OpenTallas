@@ -196,3 +196,5 @@ OT_RESET_TREE advisory hop check, same max hop 457.9 um on all four runs; hops >
   base mus.nrw13 19 | Arm A mus.m11 19 | Arm B mus.wide 20 | x-street mus.xw164 33 (as reported by that lane, not measured here)
   So the y re-pitch costs +1 long reset hop and the x widening + east shift costs +14. Advisory at stage 1 (no FAIL_
   marker) but stage-2 reset-timing debt: weigh it against each lever's GRT gain when the overflow numbers land.
+
+ARM m11 (epyc13) PLACE COMPLETE (3_place.odb written) 12-16 04:11 UTC -- legalization passed, no FIRM-in-macro failure.

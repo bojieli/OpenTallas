@@ -959,3 +959,5 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 19:14 DIE-QC epyc14 scratch2 free 97 GB, falling 3 GB/h, floor ETA 22 h; exported 2004 tiles, region.odb deleted 1164
 
 - 19:44 DIE-QC epyc14 scratch2 free 97 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+
+- 20:14 DIE-QC epyc14 scratch2 free 88 GB, falling 17 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
