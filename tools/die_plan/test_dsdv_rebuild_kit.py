@@ -77,3 +77,52 @@ def test_refuses_an_existing_output_and_narrow_is_idempotent(tmp_path, monkeypat
         pass
     (src / "config.mk").write_text((src / "config.mk").read_text().replace("-DSYNTHESIS", "-DSYNTHESIS " + " ".join(D.NARROW_DEFINES)))
     assert D.set_narrow(src)[0] is False
+
+
+STALE = ["resume.json", ".resume_from", ".kit_resume_inputs.json", ".kwrs_done.synth", ".ot-job-1.json", "FAIL_route", "lec_async.on", "lec_async.identity",
+         "lec_async.rc", "lec_run.log"]
+TAPS = [(10.0, 20.0), (30.0, 40.0), (50.0, 60.0)]
+
+
+def test_rebuild_strips_stale_state_and_logs_each_item(tmp_path, monkeypatch, capsys):
+    src = old_kit(tmp_path / "a", PINS)
+    for n in STALE:
+        (src / n).write_text("x")
+    (src / "lec").mkdir()
+    (src / "lec" / "lec.json").write_text("{}")
+    (src / "lec_async.sh").write_text("#!/bin/bash\n")        # the generator script stays
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    out = tmp_path / "o" / "kit"
+    out.parent.mkdir()
+    ok, man = D.rebuild(src, out, plan, "dp_x", narrow=True)
+    err = capsys.readouterr().err
+    assert ok, man["check"]
+    for n in STALE + ["lec"]:
+        assert not (out / n).exists(), n
+        assert "DSDV_REBUILD STRIP stale state %s\n" % n in err, n
+    assert sorted(man["stripped_stale"]) == sorted(STALE + ["lec"])
+    assert (out / "lec_async.sh").is_file() and (src / "resume.json").is_file()             # generator script kept; the source is untouched
+    assert man["check"]["stale_state"] == []
+
+
+def test_check_refuses_a_kit_still_carrying_stale_state(tmp_path, monkeypatch):
+    src = old_kit(tmp_path / "a", PINS)
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    out = tmp_path / "o" / "kit"
+    out.parent.mkdir()
+    ok, man = D.rebuild(src, out, plan, "dp_x")
+    assert ok and D.stale_state(out) == []
+    (out / "resume.json").write_text("{}")
+    (out / "lec_async.on").write_text("")
+    ok, r = D.check(out)
+    assert not ok and r["stale_state"] == ["lec_async.on", "resume.json"]
+    assert D.main(["check", str(out)]) == 1
+    (out / "resume.json").unlink()
+    (out / "lec_async.on").unlink()
+    (out / "run/results/asap7/dp_x/base/3_place.odb").write_text("old")                    # an old-LEF odb under run/ is stale too
+    assert D.check(out)[1]["stale_state"] == ["run/results/asap7/dp_x/base/3_place.odb"]
+    assert D.check(out, keep_run=True)[0]

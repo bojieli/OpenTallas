@@ -2,7 +2,7 @@
 """dsdv_rebuild_kit.py -- rebuild an old-stack dsdv kit into a current kit: stack13 + exact pads (0.005 um) + narrow RTL defines.
 
   dsdv_rebuild_kit.py SRC_KIT OUT_KIT --plan PLAN.json [--type T] [--max-layer M9] [--narrow] [--keep-run]
-  dsdv_rebuild_kit.py check KIT                       the result checks only (exit 1 = fail)
+  dsdv_rebuild_kit.py check KIT [--keep-run]          the result checks only (exit 1 = fail; a kit still carrying stale state fails)
 
 What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
   1 copies SRC_KIT to OUT_KIT.  The run/ tree is NOT copied except the synthesis outputs (1_2_yosys.v / .sdc, 1_synth.sdc): every
@@ -11,6 +11,8 @@ What it does (the steps S81-DSDV-REVIVE did by hand for iq_C, 12-10):
     die pad keepouts for the plan taps AND the kit's own clock/reset pins (exact pads: PAD_SAME_UM 0.005), m8_grant.json -> .pre_stack14
   3 --narrow: VERILOG_DEFINES gets -DOT_S81SL_XS4_NARROW -DOT_S81SL_XS4_RHOP=0 -DOT_S81SL_XS4_PHOP=0 when missing; a define change drops the
     synthesised netlist (1_2_yosys.*) so the flow re-synthesises
+  3b strips run-time state the source carried (resume.json, .resume_from, .kit_resume_inputs.json, .kwrs_done.*, .ot-job-*.json, FAIL_*, armed lec_async.* flags, lec/,
+    lec_run.log, the old manifest), one "DSDV_REBUILD STRIP" line each; check() refuses a kit that still has any of them
   4 writes OUT_KIT/dsdv_rebuild_manifest.json (source kit, plan sha, every file changed / added / removed vs SRC_KIT with sha256) and runs check()
 Not done here: 1_synth.odb on the new LEF is made by the flow (kit_wave / make do-1_synth), not by this script."""
 import argparse
@@ -29,6 +31,12 @@ import stack13 as S13  # noqa: E402
 NARROW_DEFINES = ["-DOT_S81SL_XS4_NARROW", "-DOT_S81SL_XS4_RHOP=0", "-DOT_S81SL_XS4_PHOP=0"]
 KEEP_RUN = re.compile(r"^(run/results/[^/]+/[^/]+/[^/]+/(1_2_yosys\.v|1_2_yosys\.sdc|1_synth\.sdc|1_2_yosys_native_metadata\.json))$")
 SKIP_TOP = {"__pycache__"}
+# run-time state a source kit carries top-level; a copy keeps it and the flow then skips synthesis (stale resume.json), exits 11 (armed lec_async.*) or refuses
+# (FAIL_*).  copy_kit strips it, check() refuses a kit that still has any (DSDV-PREFLOOR 12-16: t3 t4 t6 lepw_mus restarts)
+STALE_TOP = re.compile(r"^(resume\.json|\.resume_from|\.kit_resume_inputs\.json|\.kwrs_done\..*|\.ot-job-.*\.json|FAIL_.*|STAGE1_ADVISORY\.log"
+                       r"|lec_run\.log|lec_async\.(?!sh$)[^/]*)$")
+OLD_MANIFEST = "dsdv_rebuild_manifest.json"          # the source kit's own: dropped on copy, the new one is written last (not stale in check)
+STALE_DIRS = {"lec"}
 
 
 def sha(p):
@@ -39,14 +47,25 @@ def sha(p):
     return h.hexdigest()
 
 
-def copy_kit(src, out, keep_run=False):
+def is_stale_top(rel):
+    """rel = path relative to the kit: a top-level stale state file or the lec/ dir (and what is under it)"""
+    return bool(rel.parts) and ((len(rel.parts) == 1 and STALE_TOP.match(rel.parts[0]) is not None) or rel.parts[0] in STALE_DIRS)
+
+
+def copy_kit(src, out, keep_run=False, stripped=None):
     src, out = Path(src), Path(out)
     if out.exists():
         raise SystemExit("dsdv_rebuild_kit: refusing an existing %s" % out)
     n = 0
+    stripped = stripped if stripped is not None else []
     for p in sorted(src.rglob("*")):
         rel = p.relative_to(src)
         if rel.parts and rel.parts[0] in SKIP_TOP:
+            continue
+        if is_stale_top(rel) or str(rel) == OLD_MANIFEST:
+            if len(rel.parts) == 1 or rel.parts[0] not in STALE_DIRS:
+                stripped.append(str(rel))
+                print("DSDV_REBUILD STRIP stale state %s" % rel, file=sys.stderr)
             continue
         if rel.parts and rel.parts[0] == "run" and not keep_run and not (p.is_file() and KEEP_RUN.match(str(rel))):
             continue
@@ -80,10 +99,20 @@ def set_narrow(kit):
     return True, have + add
 
 
-def check(kit):
-    """-> (ok, dict): config.mk has a stack13 block; stack13.lef is there; every clock/reset pin of the kit has a pad hook within 5 nm"""
+def stale_state(kit, keep_run=False):
+    """-> sorted list of stale items still in the kit: top-level resume/kwrs/ot-job/FAIL/lec_async state, lec/, and (unless keep_run) any run/ file but the synthesis outputs"""
+    kit = Path(kit)
+    bad = [p.name for p in kit.iterdir() if is_stale_top(Path(p.name))]
+    if not keep_run and (kit / "run").is_dir():
+        bad += sorted(str(p.relative_to(kit)) for p in (kit / "run").rglob("*") if p.is_file() and not KEEP_RUN.match(str(p.relative_to(kit))))
+    return sorted(bad)
+
+
+def check(kit, keep_run=False):
+    """-> (ok, dict): config.mk has a stack13 block; stack13.lef is there; every clock/reset pin of the kit has a pad hook within 5 nm; no stale state (stale_state)"""
     kit = Path(kit)
     r = {"kit": str(kit)}
+    r["stale_state"] = stale_state(kit, keep_run)
     cfg = (kit / "config.mk").read_text() if (kit / "config.mk").is_file() else ""
     r["config_has_stack13_block"] = "# STACK13 BEGIN" in cfg and "TECH_LEF = /work/stack13.lef" in cfg
     r["stack13_lef"] = (kit / "stack13.lef").is_file()
@@ -95,7 +124,7 @@ def check(kit):
         pins = S13.clock_pin_points(kit, None) + S13.reset_pin_points(kit, None)
         miss = [p for p in pins if not any(abs(p[0] - a) < S13.PAD_SAME_UM and abs(p[1] - b) < S13.PAD_SAME_UM for a, b in taps)]
         r.update(pad_hooks=len(taps), clock_pins=len(pins), pins_without_hook=len(miss), first_missing=miss[:5])
-    r["ok"] = bool(r["config_has_stack13_block"] and r["stack13_lef"] and r["stack13_kit_json"] and r["clock_pins"] and r["pins_without_hook"] == 0
+    r["ok"] = bool(not r["stale_state"] and r["config_has_stack13_block"] and r["stack13_lef"] and r["stack13_kit_json"] and r["clock_pins"] and r["pins_without_hook"] == 0
                    and r["pad_hooks"] >= r["clock_pins"])
     return r["ok"], r
 
@@ -109,19 +138,20 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
     src, out = Path(src).resolve(), Path(out).resolve()
     tn = tn or src.name
     before = tree_shas(src)
-    ncopied = copy_kit(src, out, keep_run)
+    stripped = []
+    ncopied = copy_kit(src, out, keep_run, stripped)
     taps = S13.plan_taps(plan, tn)
     rec = S13.patch(out, taps, max_layer)
     narrow_changed, defines = (set_narrow(out) if narrow else (False, None))
     after = tree_shas(out)
     changed = sorted(k for k in after if k in before and after[k] != before[k])
     added = sorted(k for k in after if k not in before)
-    removed = sorted(k for k in before if k not in after and not k.startswith("run/"))
-    ok, chk = check(out)
+    removed = sorted(k for k in before if k not in after and not k.startswith("run/") and k not in stripped)
+    ok, chk = check(out, keep_run)
     man = dict(schema="dsdv_rebuild_kit.v1", source_kit=str(src), out_kit=str(out), type=tn, plan=str(plan), plan_sha256=sha(plan),
                max_routing_layer=max_layer, copied_files=ncopied, plan_taps=len(taps), stack13=dict(clock_taps=rec["clock_taps"], reset_pin_pads=rec["reset_pin_pads"]),
                narrow_requested=narrow, narrow_defines_added=narrow_changed, verilog_defines=defines,
-               changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
+               stripped_stale=stripped, changed=changed, added=added, removed_outside_run=removed, run_tree="kept" if keep_run else "synthesis outputs only", check=chk)
     (out / "dsdv_rebuild_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return ok, man
 
@@ -129,7 +159,7 @@ def rebuild(src, out, plan, tn=None, max_layer="M9", narrow=False, keep_run=Fals
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     if a and a[0] == "check":
-        ok, r = check(a[1])
+        ok, r = check(a[1], "--keep-run" in a[2:])
         print("DSDV_REBUILD_CHECK %s %s" % ("PASS" if ok else "FAIL", json.dumps(r)))
         return 0 if ok else 1
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
