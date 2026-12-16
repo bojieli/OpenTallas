@@ -110,3 +110,42 @@ def test_dir_given_as_a_whole_argv_element_is_seen(monkeypatch, tmp_path):
         assert G.names_path("x\x00" + str(d) + "\x00y", str(d))
     finally:
         p.kill(); p.wait()
+
+
+def _kept(d, readme="owner: lane-x\nremove when exported to AGIdock\n"):
+    (d / ".keep").write_text("")
+    if readme is not None:
+        (d / "KEEP-README.txt").write_text(readme)
+
+
+def test_keep_with_readme_on_target_refuses_without_cap(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    d = _dir(tmp_path)
+    _kept(d)
+    _old(d)                                           # mtime 1: no 48 h cap applies
+    assert ".keep" in G.refuse(str(d), ptext="")
+    (d / ".keep").unlink()
+    assert G.refuse(str(d), ptext="") is None         # removing the .keep allows
+
+
+def test_keep_on_ancestor_refuses_child(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    d = _dir(tmp_path)
+    _kept(d.parent)
+    _old(d)
+    assert ".keep" in G.refuse(str(d), ptext="")
+    (d.parent / ".keep").unlink()
+    assert G.refuse(str(d), ptext="") is None
+
+
+def test_keep_without_owner_readme_is_void_and_unreadable_readme_fails_closed(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    d = _dir(tmp_path)
+    _kept(d, readme=None)
+    _old(d)
+    assert G.refuse(str(d), ptext="") is None         # 12-06: a bare .keep holds nothing
+    (d / "KEEP-README.txt").write_text("just a note\n")
+    assert G.refuse(str(d), ptext="") is None         # no owner named
+    (d / "KEEP-README.txt").unlink()
+    os.mkfifo(str(d / "KEEP-README.txt"))
+    assert "unreadable" in G.refuse(str(d), ptext="")

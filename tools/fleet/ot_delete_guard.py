@@ -1183,7 +1183,7 @@ def live_export(proc="/proc"):
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
-    ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: sealed trees, the bounded .ot-keep-until marker (R34-1209; since
+    ages, signed-unexported, ancestor protects: all gone.  Exceptions kept since: a .keep with a KEEP-README.txt naming an owner, on the target or any ancestor, no cap (12-16); sealed trees, the bounded .ot-keep-until marker (R34-1209; since
     DISK-EPYC10 12-16 on the target; an EXPLICIT one (lane / COORD text, not a keep_renew auto marker) also on any dir above it strictly below the lane
     dir, or any dir below a dir target; 48 h cap, 20 GB floor; a lane dir's own
     marker only makes ot_sweep skip the lane), counted DBs, spool.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
@@ -1344,6 +1344,43 @@ def ancestor_keep_refusal(t, now=None):
     return None
 
 
+KEEP_README = "KEEP-README.txt"
+_OWNER_LINE = re.compile(r"^\s*owner\s*[:=]\s*\S", re.I | re.M)
+
+
+def _keep_file_reason(d):
+    """-> reason when dir d holds a durable .keep: the .keep is present AND a sibling KEEP-README.txt names an owner ("owner: <who>").  No age cap: it lasts
+    until a person removes the .keep.  A bare .keep with no README stays void (OWNER 12-06 retired anonymous .keep holds); a .keep whose README exists but
+    cannot be read is PRESENT and refuses (fail closed).  Never raises."""
+    k = os.path.join(d, ".keep")
+    try:
+        os.lstat(k)
+    except OSError:
+        return None
+    rd = os.path.join(d, KEEP_README)
+    try:
+        os.lstat(rd)
+    except OSError:
+        return None
+    try:
+        named = bool(_OWNER_LINE.search(open_regular(rd, text=True).read(65536)))
+    except OSError:
+        return ".keep %s: %s unreadable, cannot tell whether it names an owner (remove the .keep to delete)" % (k, KEEP_README)
+    if not named:
+        return None
+    return ".keep file keeps it (%s with %s naming an owner; no age cap; remove the .keep file to delete)" % (k, KEEP_README)
+
+
+def keep_file_refusal(t):
+    """DISK-EPYC10 12-16: a durable .keep (with KEEP-README.txt owner) on t or any dir above it down to the 5-component job-folder floor; fresh reads"""
+    parts = t.rstrip("/").split("/")
+    for n in range(len(parts), 4, -1):
+        r = _keep_file_reason("/".join(parts[:n]) or "/")
+        if r:
+            return r
+    return None
+
+
 def stat_isreg(mode):
     import stat as _s
     return _s.S_ISREG(mode)
@@ -1490,7 +1527,7 @@ def _refuse_running_only(target, ptext=None):
     if sr_:
         return sr_
     rp = os.path.realpath(ab)            # markers are read on the real filesystem path (canon() maps every scratch root to scratch2)
-    km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp)
+    km_ = keep_marker_refusal(rp) or ancestor_keep_refusal(rp) or keep_file_refusal(rp)
     if km_:
         return km_
     cd_ = counted_db_refusal(t)
