@@ -85,3 +85,40 @@ so ranking these placements by channel severity picks wrongly. Use it to ask *wh
 Of five instruments applied to these three kits -- `hot_bins`, the AUTO-GEOM verdict, fill, the channel metrics, and the
 route -- **only the route discriminated**. Each of the others was trusted because it had been checked against units of
 one sign only. A predictor validated on failures alone is not validated.
+
+---
+
+# Addendum 2: a second shape of false confirmation, from the same lane the same day
+
+This note already carries one: **a predictor validated on units of one sign is not validated** (hot_bins, checked only
+against a kit that failed). Here is the other, and it is the more dangerous of the two because it feels like rigour.
+
+**Two independent implementations agreed to the pin, and were both wrong.** Two lanes measured "unbacked pins" on
+`kv3_pv_v6` with separately written code sharing none of it, and returned the identical `EXCESS 5 (1336) / NO-PORT 4
+(2692)`. That agreement was then treated as unarguable and the finding grew to 10 of 10 PV types at 3,927-4,589 unbacked
+pins each, reported as the largest open defect on the programme and as spanning two dies.
+
+It dissolves to **EXCESS 0, NO-PORT 0**. Both implementations compared the pin table against `<type>_part_bound.sv`,
+which `config.mk` shows is a **submodule compiled inside the top** (`DESIGN_NAME = kv3_pv_v3_part`), not the design
+boundary. Against the top module every bus matches: 17,211 pins against 378 ports totalling 17,285 bits, where the
+submodule has 160 ports / 12,761 bits. The ~4,450-bit gap *between the two files* was the whole finding. S81 is clean
+for the same structural reason -- 1,584 `place_pin` lines against its top module's exactly 1,584 bits.
+
+**Agreement tests the code; only a different input tests the premise.** Both implementations were correct. They were fed
+the same wrong file, so they agreed, and agreeing proved only that they implemented the same comparison faithfully.
+COORD is filing the amended rule (two methods on the same input confirm the implementation; two methods on different
+inputs confirm the finding) -- that amendment, not this note, is its canonical form. This is the instance.
+
+Two further details worth keeping, because they are how it nearly got filed:
+
+- **The analogous-looking filename is not the analogous artifact.** Both families carry a `_bound` file and in neither is
+  it the module the pin table is written from. A correctly widened filename pattern with a perfectly working regex,
+  pointed at `_bound.sv`, would have manufactured the fleet-wide defect anyway. The failure was never in the parser.
+- **Documentation read as implementation.** The proposal to widen the scan's port regex was argued from its *docstring*
+  (`input/output/inout [hi:lo] name`) and approved without reading the *code*, which already allowed
+  `wire|reg|logic`. The change was never needed. Both the proposer and the approver made the same substitution, on the
+  day this class was catalogued eleven times.
+
+What stayed open, deliberately: the single-bus cases (`i_attnh_i0_p` 1078 vs 1007, `i_astk_W__` 1025 vs 129) have **not**
+been re-run against their own types' `DESIGN_NAME` modules. If any survives that comparison it is a real finding and the
+issue narrows rather than closes. Dissolving the aggregate is not licence to close the parts not measured.
