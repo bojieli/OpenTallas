@@ -157,3 +157,11 @@ The v2e/v5ne relays were moved out of the busy lane dir before deleting. COORD r
 - Pilot kv3_pv_v5 on the C5 + pg_halo override (strict bind bind_c5halo3, spec epyc10 .../KV-PV-STRAP/pilot_v5_c5halo_b) is running toward route, about a day. When it routes, read its stage-1 short scan at the cland N/S faces; the expected result is 0 VSS/VDD strap shorts. Further halo types use the PR #44 type-overlay path.
 - Exporter fix (auto_export.py `tar cf` to `tar chf`, lines 1220/2574) is with the #36 lane.
 - kv3_pv / kv3_pv_v12 tally check after the 23:35 scan.
+
+## 2026-12-15 23:45 PST KV-PV-STRAP post5: kv3_pv / kv3_pv_v12 counted; KV 155; open items stay with this lane
+- Tally 23:41:01 (count-tally-after-scan.sh after the 23:35 scan): KV stage1 153 -> 155. kv3_pv ROUTED (rec 59ae3732f803b87f) and kv3_pv_v12 ROUTED (rec b18b820286e863b9), both short scan 0, powered, router DRC 39.
+- Lane total tonight: KV 144 -> 155, 10 units from this lane (v2e, v3n, v3ne, v5, v4e, v8, v5ne, v7e, kv3_pv, kv3_pv_v12), plus v6e, which was already counted at 21:41.
+- Open items, still owned by this lane (not handed over). Watchers started with cwd / so they hold no lane dir; both use ot-delete only, retry every 30 min on SKIP, and stop after 48 h:
+  - Pilot kv3_pv_v5 halo route: epyc10 watcher writes PILOT_RESULT (short scan split by the cland face rows) to KV-PV-STRAP/watch_epyc10.log when the stage-1 record appears.
+  - relay/kv3_pv_v3ne: the same epyc10 watcher runs ot-delete after 10:21 UTC 12-16 (KV-REC-B's marker expiry). It will SKIP while the pilot run-item holds the lane dir as cwd; it waits, no bypass.
+  - relay/kv3_pv_v8/run: epyc9 watcher (watch_epyc9.log) runs ot-delete once unit oth-ubuntu-928005-1797397514 has ended. s2close is kept.

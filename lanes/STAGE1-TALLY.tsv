@@ -1,4 +1,4 @@
-# 2026-12-15 23:18 tools/autopilot/stage1_tally.py
+# 2026-12-15 23:42 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	no		no					route	S81-PG-UNPOWERED	S81-SVC																		
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -767,10 +767,10 @@ KV	kv3_pc_v1__cl7f648944__r8f64f1de3	type	no		no					route	WAITS-FAMILY-ROUTE	KV
 KV	kv3_pc_v3	type	yes	EVIDENCE	no		56f7ad8f996ff2cf71a9616a16dd62c4bfc8b4fa3ce1d1c6bf1bb9297de8ff07	0bc45d3340940c5148a67725a5b7da8861d4ad789029e07f1f5819c3566b0a15	0.0			KV-PC				PENDING														
 KV	kv3_phy	type	yes	EVIDENCE	yes		c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0.0							PENDING													c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	
 KV	kv3_phy_v1	type	yes	EVIDENCE	yes		3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	0.0							EQUIVALENT													3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f	
-KV	kv3_pv	type	no		no					route	UNCENSUSED/RUNNING	KV-PV																		
+KV	kv3_pv	type	yes	EVIDENCE	no		59ae3732f803b87fde5657269d36ce6b9a3988fb8d9a4ae122a7c92925ea3d87	0454f39f5e4f6e048013b55d5ecee042155f17bab43f6418dfbcd61e3200a156	39.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 39							
 KV	kv3_pv_pair	core	yes	EVIDENCE	yes		f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a6c9f84340551beb2637a98	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	0.0							EQUIVALENT													f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a6c9f84340551beb2637a98	
 KV	kv3_pv_v1	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PV																		
-KV	kv3_pv_v12	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PV																		
+KV	kv3_pv_v12	type	yes	EVIDENCE	no		b18b820286e863b9cd4765a9aedd755fa13e0c3454072f09b3deb0cf0ddf46c5	2f0f815a31e288a766d5d373310b8090bab552d916069ed694dec5fb63b5133f	39.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)		PENDING							router DRC 39							
 KV	kv3_pv_v12e	type	yes	EVIDENCE	no		f0b6d45b3d6cd3afd3e734f4f806286adc1a360e5ba5c26411d85ae16f1b9657	f19dbf0c2db0447a1363aa4b190b385bff76f311e153af17bf88c2bee30ccbf2	0.0			KV-PV		KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan 8357b39a47656d5b; gate C3 run d4d0f9ec2aab; counted db already at the new width, OPS-LANE 12-13)		PENDING						PARAMETERS DEFAULT: PENDING pair image (KV-AREA census, COORD 12-08): the KV bind dropped every leaf parameter override since the die stretch; counted routed, never signed until rebuilt on the recompiled pair image; example record, mark applies when it lands								
 KV	kv3_pv_v1e	type	no		no					cts	UNCENSUSED/HELD	KV-PV																		
 KV	kv3_pv_v1n	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-PV																		
