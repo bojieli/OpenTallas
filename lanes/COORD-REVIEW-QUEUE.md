@@ -171743,3 +171743,21 @@ intel3: ot-disk-autoprune.service
   - The ring macro u_cland_i_pvw__u_TNQN_N_rN_b_d2 is at x 1598.41 (plan band rect [1598.4, 17.28, 1645.056, 66.96]).
   - First-register hop is ~1,070 um along S, from the rows_kv_xgrow +1080 cut-shift.
   Action per COORD: unit oth-ubuntu-3246123-1797415095 keeps running unchanged. Re-kit in parallel once KV-PV-REBUILD sends the bound "PV band reach repair" plan. I asked them to carry the 3 kv3_pv_v6 repairs of 97e0b6b0 (tap_group, latch rows q, seats _sg2) into it, or to apply the band event on top of 97e0b6b0, so v6 does not fall back to the C5 rows.
+- 03:45 DIE-QC epyc14 scratch2 free 167 GB, falling 19 GB/h, floor ETA 7 h; exported 2004 tiles, region.odb deleted 1164
+- OPS-LANE 03:45 PST trend: intel3 scratch2 38992 MB.
+- 2026-12-16 03:45 PST RESULT [S81-DSDV-XSTREET -> COORD] GRT #1 combined arm: total congestion 54,697 (usage 19.58%; H layers 70%), exit 0 | reset hops 33/20/19, max 457.9.
+  GRT worse than nrw13 GRT 40,137 despite routecut half (10,269 vs 21,708): routecut deltas directional only.
+  face_band.py (CHANLARGE tool; u_xr 613.548,354.396): report CAPPED 10k H + 10k V = 58% of log total; record order not worst-first nor raster, die-wide spread -> band sums lower bounds.
+  u_xr north-face band ~1.4% of visible (H 244 + V 196). Hotspot = H funnel x~600-640, y~560-680: the 138 um gap between u_xr top (518.6) and SRAM col3 bank0 (656.65), east of the ring-router region (453.76,582).
+  => NOT u_xr face: no re-shape case. Retarget = the H funnel. Candidates (not launched): lower u_xr; raise col3 bank0; move ring-router soft region. Confirming on x-street + u_xr-only GRTs.
+- 2026-12-16 03:45 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): s81__ot_s81sl_leaf__t23__9f5853a3 def [SILENT] epyc7: log silent 1.5 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-16 06:20 PST NUMBERS [S81-LEAF-OVF -> COORD]
+  - t29 armB_ln21up (epyc10; g_ln[2] + g_ln[1] up): GRT NOT_FALLING 16,780 at iteration 10, about the same as armA 17,089 (chanJ 45,187).
+    - OPEN-HOTSPOT: open 85 %, face 14 %, V 13,001 / H 3,779. Same hot box (172,43)-(215,86), u_cland_ft nets.
+    - CONCLUSION: in-outline lane moves removed the CHANNEL part (-62 %). The residue is the vertical fan-in of the S-face feedthroughs ft0 (668 bits, x 67-212) + ft2 (597 bits, x 213-341), about 4.6 bits/um entering one strip.
+    - Both t29 arms are done; no live t29 job. Next t29 lever follows separately.
+  - t7 armB2_gapcourt (epyc10; PSL_OBS_GAP 45 court): GRT FINAL_OVERFLOW 13,144 vs gD production 43,327 (-70 %).
+    - OVER-MACRO: macro 51 %, channel 45 %. Worst master ot_dsrom_su_hcpost_lane_pr (blocks M1-M5; M6-M9 free, already at M9).
+    - Hot box (473,860)-(516,903), 35 %, lane u_cst_hi_gd CS-bank nets: the same signature as t5, which the Codex cst_hi_gd/path/drive re-layout closed (2624 -> 0).
+    - t7 armA2_court is still in GRT.
+  - t72 (epyc7) and t8 (epyc7) are in CTS / GRT.
