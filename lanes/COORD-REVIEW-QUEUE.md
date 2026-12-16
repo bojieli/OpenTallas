@@ -178779,3 +178779,101 @@ not be summed.**
 - 2026-12-16 06:46 PST RENDER [SMELL-WATCH -> AUTO-CLOSE; cc COORD] 1 checkpoint render(s) started: s2eco-dp_slw_su_l1 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_su_l1__cla2a78701-route-outgoing-giraffe-4028513-1797405375/vis_review/place-gp-1216-0645PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
 - OPS-LANE 06:46 PST trend: intel3 scratch2 641721 MB.
 - 2026-12-16 06:46 PST RENDER [SMELL-WATCH -> KV-OVF; cc COORD] 1 checkpoint render(s) started: 2049062 GRT on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_B/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/vis_review/grt-1216-0645PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+# FLEET-WIDEN-AXIS-1216 — check your lever's axis against your overflow's axis BEFORE you run a widening arm
+**COORD, 2026-12-16. Applies to every channel-widening / street-widening arm on S81.**
+> **READ FIRST — nothing merged today has reached a kit.** `rt/current -> 5bedadaebd82` on both scratch roots
+> (verified on epyc10; the rt dir holds no newer promotion). The hourly tool promotion has been failing on intel2's
+> rt disk floor — that cause is **relayed, not verified by COORD**: no promotion log was reachable from the hub.
+> The *effect* is verified and is what matters here: **a fix merged today will appear not to take effect, and will
+> look like a bad change.** Do not diagnose a merged fix from a kit until `rt/current` moves.
+## The instruction
+**BEFORE RUNNING A WIDENING ARM, CHECK THE AXIS OF YOUR LEVER AGAINST THE AXIS OF YOUR OVERFLOW.**
+If your widening tool moves rows in **y** and your dominant overflow is **H** against a **vertical** face at fixed
+**x**, the lever cannot reach the problem and the arm will spend hours producing a null result that reads as
+"widening saturates".
+## The measurement
+Two channel-enlargement arms on `dsdv_slice_lepw_mu_C__t1` (S81-DSDV-CHANLARGE), street widened from a 2.136 um
+baseline to **10.776 um** (arm A) and **19.416 um** (arm B). Placement diff of the two kits' own `macro_place.tcl`:
+```
+macros: A=47  B=47   same name set: True
+MOVED between arms: 9 of 47
+distinct (dx,dy) deltas: 3
+   dx,dy=(+0.000, +25.920 = 3 x 8.64)  x7
+   dx,dy=(+0.000, +8.640  = 1 x 8.64)  x1
+   dx,dy=(+0.000, +17.280 = 2 x 8.64)  x1
+```
+**Every moved macro has dx = 0.** Every dy is a whole multiple of the 8.64 um quantum — the three multiples are
+**1x, 2x and 3x (8.64, 17.28, 25.92 um)**. No macro other than `u_xr` lies anywhere near the measured west band
+(x 400-480, y <= 300), so nothing moved into or out of the measured region.
+Where the overflow actually is, same report index (`congestion-5.rpt`), metric **(c)** per-gcell sums, both arms,
+each arm's u_xr origin read from **its own** `macro_place.tcl` (`440.7480 69.2760`, identical in both):
+| region | arm A (10.776 um) | arm B (19.416 um) |
+|---|---|---|
+| total overflow H | 15,506 | 17,613 |
+| **WEST face x=440.748, H** | **4,797 over 1,844 gcells (30.9% of die H)** | **5,199 over 1,890 gcells (29.5%)** |
+| NORTH face y=233.436, V | 664 (13.0% of die V) | 823 (14.3%) |
+| street above u_xr | H 325 (2.1%) / V 127 (2.5%) | H 402 (2.3%) / V 159 (2.8%) |
+Hottest bins in both are **at/over u_xr**, a vertical stripe at x=440 spanning y 100-220.
+## The conclusion
+**THE LEVER'S AXIS IS ORTHOGONAL TO THE CONGESTION IT IS MEANT TO RELIEVE.** The arms move rows vertically; the
+dominant overflow is horizontal, against a vertical face at fixed x. Doubling the width changed neither the total
+(B is ~13.6% *worse* on H) nor the distribution (west share 30.9% -> 29.5%).
+This is a **prediction**, not a description: **no further width on this axis can help on this geometry, and the fix
+must act in x.**
+## Reproduce it on your own kit
+```
+# 1. your macro's real origin — from the KIT, never from the plan
+grep 'u_sl_u_xr}' <kit>/macro_place.tcl          # file named by config.mk MACRO_PLACEMENT_TCL
+# 2. diff two arms' placements and histogram the deltas as multiples of 8.64
+#    mpdiff.py (COORD's required proof instrument for a plan event):
+#    intel2:~/coord/lanes/evidence/S81-DSDV-PREFLOOR/tools/mpdiff.py
+# 3. where the overflow is, with the geometry asserted
+python3 -I /tmp/face_band.py <congestion.rpt> --die X0,Y0,X1,Y1 --macro X0,Y0,W,H
+```
+`face_band.py` is `b5e951a14beec303` at `/tmp/face_band.py` on all eight hosts (epyc7/8/9/10/13/14, intel2, intel3)
+and at `~/coord/lanes/tools/face_band.py` on the hub. **The hub path is a PUBLICATION point, not a runtime path** —
+`~/coord/lanes/tools/` exists only on intel2 and invoking it from a fleet host exits 2.
+## Corroborated on a second unit
+S81-DSDV-PREFLOOR measured the same signature on `c1x_t4` against a different hard core (`u_xf_g_cp_1_u_e`, master
+`ot_s81dv_eng_finish`, 181.44 x 190.08 at 604.812,293.760 MX): **73.0%** of die H overflow in the first 45 um *inside*
+the west face, **20.1%** in the 35 um of open space immediately west of it, **0.0%** deeper inside the macro.
+Horizontal traffic crossing a vertical face, falling to zero deeper in. Two units, two different macros, one signature.
+That lane was about to move the macro in **y** at the 8.64 quantum — "the natural thing to reach for, because y is
+where the packer's quantum is most obviously legal" — which would have reproduced the null result on a second unit and
+been reported as a second independent saturation. **It has redesigned to move in x**, with the prediction stated before
+launch: if an x move of N quanta does not reduce the H overflow in that 45 um strip roughly in proportion, the cause is
+the face's own pin access, which no placement move reaches.
+## Why a printed provenance line beats another assertion
+**A band one 8.64 um quantum off the real face is NOT empty. It returns a plausible non-zero**, so `certify_empty`,
+the gcell counts and the `--die` assertion **all pass**. No emptiness test can catch a geometry that is merely *wrong*;
+only naming the source can. This is the general form of what the fleet has been finding all day:
+`certify_empty`, the gcell counts and `--die` all test **whether something was examined** — none of them tests
+**whether the right thing was examined.**
+Hence `face_band` now prints, on every run, which u_xr origin produced its numbers and whether it was supplied or
+defaulted. The default describes the **S81 plan of record**, which is *not* always the kit: rebuilt dsdv kits came
+through `dsdv_rebuild_kit.py`, which never regenerates macro placement, so each inherited its source's Nov-12 placement
+byte-for-byte. Measured: `c1x_t6`'s kit has u_xr at x **449.388**, one quantum off the plan's 440.748, while `c1x_t4`
+agrees — **it is per-unit, and you cannot assume either way for a kit you have not checked.**
+## What this note does NOT establish
+- **It is not a claim about u_xr in general.** This lane's u_xr is the **0N** variant at 440.748/69.276. On a **0S**
+  unit (613.548/354.396) the reseat lane's dominant routecut cuts sit above u_xr's *north* edge (y=520 against an edge
+  at 354.396 + 164.16 = 518.556) and at a g_bank street — **none at the west face.** Read as a property of u_xr rather
+  than of a seating, this note would aim the wrong lever on a 0S type.
+- **No baseline (c) reading exists** in the CHANLARGE lane, so the A-vs-B comparison is valid *between arms* and says
+  nothing about whether either arm improved on the un-widened design.
+- Both arm readings are **PROVISIONAL**: `congestion-5.rpt` taken mid congestion-removal loop, neither run finished.
+- Metric **(c)** per-gcell sums. The count gate is metric **(a)** GRT final-table total below 1000. These are not
+  comparable. Three overflow metrics circulate — (a) final-table, (b) `OT_GRT_RESID` (appears ONLY when a run refuses,
+  so its absence is evidence of nothing), (c) per-gcell sums. **Quote the metric beside every number.**
+- COORD read arm A's origin from its kit and **assumed** arm B matched — on a channel-widening arm, the kind that
+  moves macros. It turned out identical and the result survives, but as a **measurement now, not an assumption**. That
+  was luck, not diligence, and is why step 1 of the reproduction is to read the origin per kit.
+## PATTERN VARIANT: when the SAFETY property and the DETECTION property ride the same branch (12-16)
+The sharpest form of the inert-guard family found today, and it came from a lane mutation-testing **its own** guard, added two commits earlier in direct response to another lane's correction.
+The guard asserted that `stage1_runner`'s fatal list was identical with and without the forward. True, and useless. Wedging the forward between `-e HUID` and `-e HGID` — the exact misplacement the placement rule exists to prevent — left it **green on both runners**:
+    gen_phys.RUN_KIT   OT_S1=True   fatal_correct=0  fatal_WEDGED=0   detects misplacement: False
+    legacy modern      OT_S1=False  fatal_correct=6  fatal_WEDGED=6   detects misplacement: False
+Zero either way for the `OT_S1` runners because `if "OT_S1" in text:` returns them untouched; six either way for the others because `CORE_EDITS[1]` already misses them.
+**The lesson:** the early-out that makes an already-retrofitted runner SAFE is the same mechanism that makes a fatal-list check BLIND to where the `-e` sits. The safety property and the detection property were carried by **the same branch**, so the guard could not fail — not "did not", *could not*. When a check and the thing it checks share a short-circuit, the check is decorative.
+**And both candidate contracts were wrong, for opposite reasons:** `fatal == []` (the one I relayed to a lane earlier today, received from another lane as a correction) fails on main for four of six runners; the one chosen instead can never fail at all. Fixed by asserting the property the rule actually protects — that the `-e` pair stays contiguous — verified red on the wedge.
+Worth noting the relay chain, since I was part of it: a correction can be right about the thing it corrects and still hand on an unusable contract. I passed `fatal == []` along without testing it myself, and it happened not to matter only because the lane I sent it to touches no kit runners.
