@@ -175396,3 +175396,4 @@ today and the only one I have found that can silently manufacture a PASS on a co
 Note on scope: t15 is **S81-LANE**'s row and `w15-1210` is **PLACE-S81-LEAF**'s tree. I read both read-only and
 changed nothing in either; carrying the arm forward is their call or needs explicit reassignment to me.
 - 2026-12-16 06:00 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] 1 kit-class(es): kv3_pc_v1__cl7f648944 abstract_exact [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/KV-OVF/pc_r8f64_B/gen/kv3_pc_v1__cl7f648944__r8f64f1de3/smell_review/abstract_exact-1216-0600PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- OPS-LANE 06:01 PST trend: intel3 scratch2 0 MB. ALARM intel3 below 20 GB;
