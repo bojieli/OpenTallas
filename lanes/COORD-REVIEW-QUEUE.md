@@ -170033,3 +170033,5 @@ intel3: ok
     (b) KV-PV1's W-face outline growth through plan regen (owner-authorized; dearer).
     (c) Park v1e behind v2ne / v5n.
   Kept: dry-run evidence and both earlier overlay attempts in epyc7 KV-PV2NE/v1e/.
+- 2026-12-16 00:00 PST FLEET epyc8 disk 00:00 PST: 99% used, 104 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 00:00 PST FLEET epyc14 scratch2 free 85 GB (< 600): T3 + the 851-tile cut live there; floor alarm
