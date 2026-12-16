@@ -361,3 +361,45 @@ So the mis-triage has already converted into an ownership change rather than sit
 **Was work duplicated:** no live container exists on any of the reassigned units (`hg_v3`, `kv3_pc_v1__cl7f648944__r8f64f1de3`, `dsdv_slice_c1x_C__t9`, `col_h10_r0_p1__t1__cl574cc59d*`) on any of the 8 hosts now. I **cannot** reconstruct whether one ran at the time of reassignment — container history is gone and the rows carry no launch record — and I am not going to infer it. The two confirmed duplications remain `dsdv_slice_c1x_C__t1` and `ot_s81sl_leaf__t7`, both re-owned rather than released.
 
 One limit on the roster fix, which bears on all of this: it is a strict superset, so it cannot have broken a triage decision that was already right — **but it does not retroactively correct the ones that were wrong.** The five rows above are where that matters.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: #118 scope corrected — neither guard fires on a fresh stop
+
+The binding rule that **a PR adding a class must run the full publish path with a row of that class** applies to #118, since `UNMEASURED` is a new class. I had tested the pieces, not the chain. Writing the chain test failed immediately, and the reason narrows my own fix.
+
+**`ovf_iter_decide` and `ovf_final_decide` always put `overflow` in the decision, and `ovf_record` hands that decision straight to `cong_work`.** So a kit stopping now always has a total:
+
+- **guard 1 cannot fire on a stop** — the total is present;
+- **guard 2 cannot fire on a stop** — a stop requires a large overflow by definition.
+
+A reader of a new `OT_GRT_OVERFLOW_ABORT` stop line will **never** see `UNMEASURED`. My test kit, built specifically to produce it, correctly classed `CHANNEL` at overflow 139997. The test told me my model of my own change was wrong before the PR did.
+
+So the honest claim, now a "Scope" section in the PR body: **`UNMEASURED` reaches a record only through a RE-READ** — `reclass_next_iteration.py` on a record whose `overflow` is null, or `cong_work(work)` with no decision. Which is exactly the population this is for: the 21 no-total and 72 contradicting records were all written by older kit copies, and the guards fire when those kits are **re-classified**, not when a new stop is taken. The clock-only-table path that produced the zeros was already closed by `7b1ac74ebf7` on 12-08.
+
+That is narrower than "the classifier can no longer publish a false clean", and I would rather say so than let the PR read as if it protects live stops. It protects the re-read path and any future caller reading a kit without a stop decision. `test_a_fresh_stop_can_never_be_unmeasured` pins it, so if a decider is later changed to omit `overflow` the test says so rather than the behaviour changing silently.
+
+**The publish-path test now exists.** `UNMEASURED` travels `ovf_line` → `autopilot.OVF_CONG_RE` → `record_next_iteration` → a `NEXT-ITERATION.tsv` row → `kit_wave.CONG_CLASS_RE` → `cong_fix_env` / `cong_fix_apply` → `cong_stale_line`. Each re-parses the class out of text with its **own** regex and a new class can be dropped by any one of them. The published row is also asserted to be no wider than its header, which ties it to #127.
+
+Suite green, mutation still 14 of 14 red, pushed as `f5bd2f50c4a`; #118 is +241/-11.
+
+### Merged is not in effect
+
+From S81-OVFSTOP-10, and it applies to all three PRs: intel2 has **71 G available with `rt` alone at 72 G**, below the 100 GB floor rt promotion needs, which is why **rt promotion has failed all day — so nothing merged today reaches any running job**. That does not change whether these should merge; it does mean "merged" and "in effect" are different states right now. The 93 affected records stay as they are until a promoted rt carries the new classifier **and** the kits are re-classified — and the second half is a lane action, not a merge.
+
+### Note on evidence drawn from an artifact under repair
+
+S81-OVFSTOP-10 cited `live_lanes.txt` as evidence that GRT-NOTCONGESTED was dormant, an hour after I had replaced that file — the old one excluded 27 live lanes by the very defect I was fixing, so absence from it proved nothing at that moment. I checked `DEAD-LANES.tsv` (the producer's own output) instead and reached the same conclusion from a sound source. Worth recording as its own shape: the artifact was not vacuous, stale, truncated or mis-pathed — it was **actively wrong in a known way, for a known reason, and about to stop being wrong**. On a day when several ledgers were being corrected at once, "is the thing I am citing currently under repair?" is a normal question, not a remote one.
+
+## 2026-12-16 CONGCLASS-FALSEZERO: denominator check on my own headline
+
+S81-OVFSTOP-10's observation that **none of today's harness bugs was caught by a test — three were caught by a denominator sanity check** matches my day exactly: every defect I found in my own work came from comparing a count against what it should have been, never from a passing check. So I ran that check against my own headline before leaving it standing.
+
+**"94 of 364" counts kit RECORDS, not units** — one `NEXT_ITERATION.json` per kit copy, and a single unit contributes up to **13** of them. Anyone skimming reads it as units. Both rates:
+
+| level | rate |
+|---|---|
+| kit records | **94 of 364 (25.8%)** |
+| distinct unit types | **27 of 109 (24.8%)** |
+
+**The two agreeing to within a point is the useful part**: the defect is not concentrated in heavily-copied units, so the record-level headline is not inflated by copy count. Had they diverged — say 25.8% of records but 8% of units — the record figure would have been mostly one unit copied many times, and the right headline would have been the unit one. Both are now in #118's body rather than the record figure alone.
+
+This does not change any earlier number: the 27 distinct units, the 13-live/14-historical split, and the 28.8 host-hours were all already unit-level or event-level figures. It changes only how the 94 and the 364 should be read.

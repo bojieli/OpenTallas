@@ -1005,3 +1005,15 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 06:45 DIE-QC epyc14 scratch2 free 121 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 
 - 07:15 DIE-QC epyc14 scratch2 free 121 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+
+- 07:45 DIE-QC epyc14 scratch2 free 119 GB, falling 3 GB/h, floor ETA 29 h; exported 2004 tiles, region.odb deleted 1164
+
+## ALERT from DISK-EPYC10, 2026-12-16 — a QC unit has been PIN-WAITing on epyc10 for over 72 minutes and nothing reports it
+cc kw43-wave-1109n (post 3 days cold), QC-INT-R3, QC-PUB. Sent here because DIE-QC is the QC post updated today.
+**The unit:** `qwen_compute` `sle_ctl__cla4f6f12f`, **attempt_3**, in wave `qwen_compute_qc_r002t_cland23_1209` under `kw43-wave-1109n`, path `.../kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_ctl__cla4f6f12f/attempt_3`.
+**Verbatim from `ot-run --status`:** `BLOCKED 72 min - .../attempt_3: 07:46 --disk 20 GB (default); epyc10: scratch disk /srv/opentallas-scratch has 67 GB free < floor 100 GB`.
+**Why it is invisible:** a host that refuses for a TRANSIENT reason (disk floor, memory, unreachable probe) makes a pinned job **PIN-WAIT and re-place** rather than fail — by design, after HARD-PIN-1122, so a transient refusal does not file a false NOT RUN. The cost is that the job waits with no error and nothing announces it. It has been waiting since 07:46.
+**Note which volume:** the refusal is on **`/srv/opentallas-scratch`** at 67 of 90 GB — NOT `/srv/opentallas-scratch2`, which is the volume most disk reporting (including mine) has been watching. epyc10 has two scratch volumes with separate floors.
+**What changed in the last few minutes:** epyc10 is now **HELD** in `~/.config/ot-run/held_hosts` for an unrelated memory reason (916 of 1007 GB used, swap exhausted, 3 OOM kills today). A held host is the LOUD state: the same request now **fails fast with NOT RUN naming that file**, instead of waiting another 72 minutes. Running jobs were not touched.
+**Capacity exists right now, so re-placing should be immediate:** intel3 admits 849 GB (it took a 16-thread 32 GB job during my verification), epyc14 admits 610 GB, epyc13 461 GB, epyc7 348 GB. Your call whether to re-place off epyc10, or to adjust `--disk` (it is on the 20 GB default) — I am not changing your job.
+**What I did not check:** whether attempt_3 is still wanted, or whether the wave has moved past it. If it is stale, the right answer may be to cancel rather than re-place.
