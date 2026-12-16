@@ -31,17 +31,56 @@ EXPORT_TIMEOUT_S = 600
 WAIT_S = 90
 PUSH_TIMEOUT_S = 180
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=90", "-o", "ControlPath=none"]
+# DISK-RECLAIM-R2 12-15 (COORD): a bare lane dir in the list protects EVERY entry beneath it (ot_delete_guard.live_dir_above is ancestor-based).
+# MERGED-DRC's queue passes `ot-run --dir <lane dir>` on every job, so all of out/ and rec/ (1.5 TB on intel3) stayed refused for as long as
+# one job anywhere was queued.  Those clients also name their own per-job paths, absolute (--odb <lane>/rec/<job>/6_final.odb,
+# --out <lane>/out/drc/<job>, --cores <lane>/core, --core-cache <lane>/out/cores), which keep protecting the in-flight jobs.  So for these lanes
+# a bare lane dir named by an ot-run CLIENT is exported as "<lane dir>/.": the lane dir itself stays refused (ot_delete_guard.names_path matches
+# it followed by "/"), its idle children do not; same convention as the legacy protected list.  A container mount of the lane dir and an
+# ot-fleet-hold of it (a deliberate whole-tree hold) are exported bare, as before.  Every other lane keeps the whole-tree form.
+DOT_LANES = tuple(x.strip() for x in os.environ.get("OT_FLEET_DOT_LANES", "MERGED-DRC").split(",") if x.strip())
 EXPORT_PY = r'''
 import glob, re, socket, subprocess, time
 SRV = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+")
+LANE = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/([^/]+)$")
+DOT = DOT_LANES_HERE
+SHELL_RUN = re.compile(r"(^|&&|;|\|\||\|)\s*(\w+=\S*\s+)*(\S*/)?ot-run\s")      # `... && VAR= ot-run --x` inside one shell string
+
+
+def is_client(c):
+    """the program run IS ot-run: argv[0], or the script of an interpreter (python3 [-I] .../ot-run), or a command at the start of a shell
+    string handed to ssh / sh -c.  A cmdline that only mentions it (grep ot-run <lane>, ot-run-follow, tail .../ot-run.log) is not a client."""
+    a = [x for x in c.split("\n") if x]
+    if not a:
+        return False
+    base = lambda x: x.rsplit("/", 1)[-1]
+    if base(a[0]) == "ot-run":
+        return True
+    if base(a[0]).startswith("python"):
+        script = next((x for x in a[1:] if not x.startswith("-")), "")
+        return base(script) == "ot-run"
+    if base(a[0]) in ("ssh", "sh", "bash"):
+        return any(SHELL_RUN.search(x) for x in a[1:])
+    return False
+
+
+def client_path(p):
+    m = LANE.match(p)
+    return p + "/." if m and m.group(1) in DOT else p
+
+
 out = set()
 for p in glob.glob("/proc/[0-9]*"):
     try:
         c = open(p + "/cmdline", "rb").read().decode("latin1").replace("\0", "\n")
     except OSError:
         continue
-    if "ot-run" in c or "ot-fleet-hold" in c:
+    if "ot-fleet-hold" in c:
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
+    elif is_client(c):
+        out.update(client_path(m.group(0).rstrip("/")) for m in SRV.finditer(c))
+    elif "ot-run" in c:
+        out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))         # ot-run-follow, spill tools ...: as before, never the lane-only form
 dk = "none"
 try:
     ps = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
@@ -60,7 +99,7 @@ except Exception as e:
     dk = "no-answer"
 print("# host %s %d docker=%s" % (socket.gethostname(), time.time(), dk))
 print("\n".join(sorted(out)))
-'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S)
+'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S).replace("DOT_LANES_HERE", repr(DOT_LANES))
 
 
 def export_host(h, timeout=EXPORT_TIMEOUT_S):

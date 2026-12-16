@@ -363,7 +363,7 @@ def tool_src(name):
 
 def tool_files():
     """repo-relative (under tools/) files of one runner copy: the queue, its gate and every tool run_one ships"""
-    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + [
+    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py", "fleet/ot-fleet-hold"] + [
         "../physical/common_flow/%s/%s" % (t.split(".")[0], t) if t.startswith("stack1") else "die_plan/" + t for t in TOOLS]
 
 
@@ -758,6 +758,73 @@ def finish(u, units, name, offered):
     return read_record(name)
 
 
+# DISK-RECLAIM-R2 12-16 (COORD review of PR #24): the queue stages a run's inputs (rec/<name>, core/, core-exact/<name>, tool/) on HOST BEFORE its ot-run
+# client exists, and rsync keeps the source mtimes, so nothing named them and the guard's recent-write window did not see them: once the fleet list
+# writes the bare lane dir as "<lane>/." (fleet_live_sync.DOT_LANES) they were deletable one file at a time.  An ot-fleet-hold on THIS machine names them
+# from before the first push until the run has ended (its command line is exported to the fleet list like an ot-run client's), and the push waits
+# until HOST's copy of the list shows the hold.
+HOLD_WAIT_S = 600
+HOLD_POLL_S = 15
+FLEET_LIST_ON_HOST = "~/.local/state/ot-delete-guard/fleet_live.txt"
+
+
+def hold_tool():
+    for c in (HERE.parent / "fleet" / "ot-fleet-hold", HERE / "ot-fleet-hold",
+              Path("/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-fleet-hold")):
+        if c.is_file():
+            return str(c)
+    raise SystemExit("merged_drc_queue: no ot-fleet-hold next to the runner copy or in rt/current: inputs cannot be held while staged")
+
+
+def hold_dirs(name):
+    return ["%s/rec/%s" % (WORK, name), "%s/core-exact/%s" % (WORK, name), "%s/out/drc/%s" % (WORK, name), "%s/core" % WORK, "%s/tool" % WORK]
+
+
+class HoldNotVisible(RuntimeError):
+    """the staging hold never showed in HOST's fleet list (or its holder died): nothing is pushed, the record stays pending for the next pass"""
+
+
+def stage_hold(name, wait_s=None, poll_s=None, required=True):
+    """start the hold and wait (at most HOLD_WAIT_S) until HOST's fleet list names rec/<name>; -> the holder process (release with release_hold).
+    COORD review 12-16: staging unprotected is never the fallback.  required: a holder that dies or a list that never shows it raises
+    HoldNotVisible (the holder is released first); not required (re-attach to a run that already lives): a distinct warning, the hold stays up."""
+    argv = [sys.executable, "-I", hold_tool()]
+    for d in hold_dirs(name):
+        argv += ["--dir", d]
+    argv += ["--while-pid", str(os.getpid())]
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    end = time.time() + (HOLD_WAIT_S if wait_s is None else wait_s)
+    probe = "grep -Fqx %s %s && echo held || true" % (shlex.quote(hold_dirs(name)[0]), FLEET_LIST_ON_HOST)
+    last = "no probe answered"
+    while True:
+        if p.poll() is not None:
+            last = "holder exited rc %s" % p.returncode
+            break
+        try:
+            if "held" in sh(HOST, probe, timeout=120):
+                return p
+            last = "%s's fleet list does not name it yet" % HOST
+        except (subprocess.SubprocessError, OSError) as e:
+            last = "probe of %s failed: %s: %s" % (HOST, type(e).__name__, str(e)[:200])
+        if time.time() >= end:
+            break
+        time.sleep(HOLD_POLL_S if poll_s is None else poll_s)
+    if required:
+        release_hold(p)
+        raise HoldNotVisible("MDRC HOLD-NOT-VISIBLE %s: not staged, retried next pass (%s)" % (name, last))
+    print("MDRC HOLD-NOT-VISIBLE %s: re-attached run continues, the hold stays up (%s)" % (name, last), flush=True)
+    return p
+
+
+def release_hold(p):
+    if p is not None and p.poll() is None:
+        p.terminate()
+        try:
+            p.wait(30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+
+
 def run_one(u, units):
     name = name_of(u)
     # MDRC-FIX 12-06: a run that outlived its starter (ssh drop, the 12 h cron limit) is waited for, never started a second time in
@@ -765,12 +832,24 @@ def run_one(u, units):
     host = live_run(name)
     if host:
         print(time.strftime("%H:%M"), name, "already running (seen on %s): re-attached, no second run" % host, flush=True)
-        wait_run(name)
+        held = stage_hold(name, required=False)   # COORD review 12-16: a run that outlived its starter keeps its inputs held too
+        try:
+            wait_run(name)
+        finally:
+            release_hold(held)
         return finish(u, units, name, True)
     # view_sources.py only adds flags and exact picks: a runner copy without it runs as before (older cron hand list)
     missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
+    held = stage_hold(name)             # before the first push: nothing else names the staged inputs until the client starts
+    try:
+        return stage_and_run(u, units, name)
+    finally:
+        release_hold(held)
+
+
+def stage_and_run(u, units, name):
     macros = wanted_masters(u)
     push(u["dir"], "%s/rec/%s" % (WORK, name), u)
     for key, d in core_exports(units, macros).items():
@@ -904,7 +983,11 @@ def run_pending(todo, units, most, one=None, pub=None):
 
     def work(u, lock):
         with lock:
-            rec = one(u, units)
+            try:
+                rec = one(u, units)
+            except HoldNotVisible as e:
+                print(time.strftime("%H:%M"), e, flush=True)
+                return
             print(time.strftime("%H:%M"), name_of(u), rec and rec.get("verdict"), flush=True)
             if rec and rec.get("verdict") != "ERROR":
                 with serial:
