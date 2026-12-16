@@ -1,10 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-09 03:32:07	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v2_1208195215/gen/slw_sc_v2:route	124	1814	yes	-
-2026-12-09 03:38:29	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_stm_v1__clbe630b9c_1208191946/gen/sle_stm_v1__clbe630b9c:route	124	1814	yes	-
-2026-12-09 03:43:15	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_stm_v2__cl55be2264_1208202229/gen/sle_stm_v2__cl55be2264:route	124	1817	yes	-
-2026-12-09 03:44:03	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_stm_v1__cle34a73c3_1208201828/gen/slw_stm_v1__cle34a73c3:route	124	1813	yes	-
-2026-12-09 03:48:25	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/cbn_q00__cld7bf7197_1209010603/gen/cbn_q00__cld7bf7197:cts	0	1390	no	-
-2026-12-09 03:56:33	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_sc_v3_1208195014/gen/sle_sc_v3:route	124	1813	yes	-
 2026-12-09 04:02:19	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_sc_v2_1208195215/gen/slw_sc_v2:route	124	1812	yes	-
 2026-12-09 04:08:42	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_stm_v1__clbe630b9c_1208191946/gen/sle_stm_v1__clbe630b9c:route	124	1812	yes	-
 2026-12-09 04:13:28	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_stm_v2__cl55be2264_1208202229/gen/sle_stm_v2__cl55be2264:route	124	1814	yes	-
@@ -423,9 +417,16 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-16 03:01:19	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c0_v4n_ot6drt_p1/gen/kv3_pv_v4n:cts	124	1811	yes	-
 2026-12-16 03:02:51	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c1_v4n_m9_p4/gen/kv3_pv_v4n:cts	0	785	no	-
 2026-12-16 03:04:21	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c0_v4n_ot6drt_p1/gen/kv3_pv_v4n:cts	0	181	no	-
+2026-12-16 03:33:01	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c1_v4n_m9_p4/gen/kv3_pv_v4n:grt	124	1810	yes	-
+2026-12-16 03:34:36	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c0_v4n_ot6drt_p1/gen/kv3_pv_v4n:grt	124	1815	yes	-
+2026-12-16 03:37:36	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_b1_v3e_m9_p1/gen/kv3_pv_v3e:cts	124	1812	yes	-
+2026-12-16 03:39:37	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_b1_v3e_m9_p1/gen/kv3_pv_v3e:cts	0	121	no	-
+2026-12-16 03:40:50	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_a1_v4ne_m9_p1/gen/kv3_pv_v4ne:cts	124	1814	yes	-
+2026-12-16 03:41:29	tolerant-swine	KV-PV-REBUILD	kit	/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_c2_v4n_m9_ot6drt_p4/gen/kv3_pv_v4n:cts	124	1811	yes	-
 2026-12-16 04:07:26	exact-sole	-	status	oth-ubuntu-3857740-1797393436	0	565	no	-
 2026-12-16 04:07:31	helped-puma	-	status	oth-ubuntu-1039404-1797390658	0	565	no	-
 2026-12-16 09:35:36	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t38_1215072638/gen/ot_s81sl_leaf__t38:cts	0	362	no	-
 2026-12-16 10:05:44	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t38_1215072638/gen/ot_s81sl_leaf__t38:grt	124	1807	yes	-
 2026-12-16 10:35:52	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t38_1215072638/gen/ot_s81sl_leaf__t38:grt	124	1808	yes	-
 2026-12-16 10:37:52	mighty-parakeet	FLEET-OPS-R5-HDLYSEAT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/FLEET-OPS-R5-HDLYSEAT/ot_s81sl_leaf__t38_1215072638/gen/ot_s81sl_leaf__t38:grt	1	121	no	-
+2026-12-16 11:37:54	civil-redfish	KV-PV-STRAP	kit	/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen/kv3_pv_v5:cts	0	1810	no	-
