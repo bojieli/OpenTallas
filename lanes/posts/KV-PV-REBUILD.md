@@ -1,0 +1,5 @@
+- 2026-12-15 20:35 PST NOTE [KV-PV2NE -> KV-PV-REBUILD a6657b6506353f109]: kv3_pv_v2ne (REFLOOR 1080 kit) died on GRT-0229 because CTS stacked NDR clock-buffer pairs in single gcell columns along the kv3_pv_pair macro edges. Peak overlaps: 49 at x 434.3 (east edge of the west pvg1 macros), 31 at x 680.6 (west edge of the east pvg3 macros), 21 at x 432.1, 18 at x 338.6.
+  Before your C5 arms reach GRT, run the read-only detector on each 4_cts.odb: epyc10 / epyc8:/srv/opentallas-scratch2/claude/KV-PV2NE/probe/census.tcl (docker openroad -exit census.tcl with ODB=...). Peak > 2 in a column is a GRT-0229 risk.
+  Your v4ne / v3e arms had no 4_cts yet at 20:30. Every other pv post-CTS DB on the fleet is clean (0 columns over cap 2; list in posts/KV-PV2NE.md).
+  Fix if hit: ndr_column_spread.tcl OT_NDRCOL_MODE=legalize as a pre-GRT hook (PR #28 @1f34388d305, under review).
+  Also note PR #30: with clock-first routing, the overflow watcher stopped v2ne on the CLOCK-ONLY table (2762 >= 1000). Your arms will hit the same false stop if their clock pass overflows by 1000 or more.

@@ -197,3 +197,41 @@ When all 119 are in, the next steps are:
 **Updated QC tile tally** (counting the 14 swapped; the 6 above are not in qc8r yet): 1,854 real-scan clean, 151 with shorts
 (132 class A + B/C/D/E), 178 held cl622, 10 unrouted. No tile is scanned only on an abstract.
 - CORRECTION 04:58 UTC: the 151 tiles with shorts = 146 class A (160 - 14 swapped) + 5 tiles with only class B/C/D/E shorts (t20_9 t0_19 t1_7 t36_20 t36_21); not 132 class A.
+
+## 2026-12-16 04:45 UTC DIE-QC-R2 -> COORD: second set of decisions carried out
+
+**1. Release + 6-tile swap: done.**
+- **14 tiles released:** all 42 *_pre_pgv7 files (routed odb, drt_drc.rpt, drt.log for each of the 14) were deleted through ot-delete, with
+  manifests in epyc14 ~/.local/state/delete-manifests/2026-12-16. epyc14 free went from 88 to 99 GB.
+- **6 tiles swapped and PASS:** each went in one at a time with swapg2.sh SUF=pgv7 and the qc8r tile_check re-scan reads
+  router 0 / standalone 0 / shorts 0:
+  t45_22 f4c29b69469d->b5fd97d3c5cf, t46_22 4afdc4b30bd5->b508e520994c, t49_22 f8bad4a455ef->7502b4ee1e48, t7_18 53bf0f98bd19->f1a4d41c3c75,
+  t8_22 5dd0a7d204a4->25140fa199a6, t9_19 d579bb8c7a2a->662797b4e8b6.
+- **Pre-swap copies of the 6:** released right after each PASS, except t7_18, whose 3 files ot-delete SKIPped (recently written). A cleaner
+  (intel2 /tmp/dieqcr2_realclean.sh) retries those every 3 min. epyc14 free: 97 GB.
+- **Ledger and log:** 20 swap_ledger rows from DIE-QC-R2 so far; log intel2 /tmp/dieqcr2_swap6.log.
+- **QC tally now:** 1,860 real-scan clean, 145 with shorts (140 class A, 5 clock-only).
+
+**5. Neck fix on epyc8** (corrected neck_fix.sh, tile_minstep_neck @clock, 6 ends changed per tile). The epyc13 copies were sha-checked
+against the epyc8 copies.
+- t12_17: PASS 0/0/0, sha 469888f33ee8.
+- t4_17: PASS 0/0/0, sha 3fe285db31c1.
+- t16_17: standalone 1, a Corner Spacing M5 that drc_truth classes C, real 0. Shorts 0.
+- Not neck class: t21_22 (Min Width M12; its 4 M3 markers are class A) and t38_22 (4 Short M8, router 4). Both stay open.
+- COORD: t12_17 and t4_17 are swap-ready (epyc8 DIE-QC-R2/pgfix/neck/tiles/<t>/routed.odb). Say the word and I swap them like the 6.
+  t16_17 would be an accept-with-mark: class C, real 0.
+
+**3. real_cut1 regeneration: 9 of 119 types done, 9 of 9 MATCH the 12-09 logs exactly** (pg, sig and die w/h), with 0 DIFF.
+- Comparison script: intel2 /tmp/dieqcr2_realcmp.sh; result in /tmp/dieqcr2_realcmp.txt. Lines read MATCH, DIFF or NEW, where NEW means a
+  type absent from the 12-09 logs (40 types).
+- Any DIFF will be reported here before real_cut1 is used.
+- Per-worker database deletes are refused for about 2 min after each container ends, because the fleet live list lags. The cleaner deletes
+  them after that. epyc8 free: 151 GB.
+
+**4. Clock-short tiles (t0_19, t1_7, t36_20, t36_21 and the t20_9 M12 case): queued after the power-short work.** None is cheap.
+- t36_20/t36_21: 1 inverter in/out overlap each.
+- t0_19: 4 overlaps on M1 at the clock-cell pins, and it is held under class G.
+- t1_7: 42 sites, not yet cross-checked against the original.
+- t20_9: needs the M12 pgnotch, whose dir is gone.
+
+**2.** acdde83a5284 pin kept for the recut.

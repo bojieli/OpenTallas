@@ -5,3 +5,31 @@
   FIX: pre-GRT clock-column spread. tools/die_plan/ndr_column_spread.tcl (12-05, free mode) dry-run on this odb: 46 shifted, 295 left stacked (column packed). Added a legalize mode: shift pairs +-x (nearest first, 0.594 um steps, <=64) off every macro halo / blockage / FIRM cell, cap 2 overlapping pairs per column, shifted buffers held FIRM while detailed_placement -use_diamond_legalizer legalizes the rest, check_placement. Dry run on 4_cts: 358 pairs shifted, 0 left stacked, DPL 0 failures, max displacement 18.1 um, HPWL delta 0%, check_placement pass; column 762 max overlap 2 (was 74). Placement of clock buffers only, no constraint / NDR / tree change. Installed in the kit: K/ndr_column_spread.tcl + 7 lines in K/grt_pre.tcl after grt_layers (original kept epyc10:/srv/opentallas-scratch2/claude/KV-PV2NE/grt_pre.tcl.orig). No OT_S1 guard.
   LAUNCH: kit_wave.py run-item <KV-DENSITY-FAM v2ne spec> --resume-from grt (unit runitem-kv3_pv_v2ne-0c80df88 on intel2, 19:09 PST). KW_RESUME_FROM start grt reusing synth,floorplan,place,cts; FAIL_route moved to fail_prev; run_route.log STAGE_RESUME start step 4 (make do-grt only); OT_NDRCOL line present in 5_1_grt.tmp.log. epyc10 MemAvailable 787 GB, scratch2 296 GB free at launch. Next: GRT result (clock-first phase passes or not), then route numbers.
 - 2026-12-15 19:55 PST KV-PV2NE GRT CLOCK PHASE PASSED: there is no GRT-0229 this time. The clock-first phase routed all 51,915 clock nets in 8 min 35 s with 4 H / 8 V max overflow per edge and 2,762 total overflow (mostly M5 1,331 and M7 1,422). The earlier attempt aborted at 3,647 > 3,400 on one edge. GRT turned NDR off on 413 clock nets to ease congestion (GRT-0273, list in 5_1_grt.clock_ndr_loss.tsv). That is a stage-2 clock-quality item, not a routing blocker. Phase 2 (signal nets) is running now in container dpkit-kv3_pv_v2ne-547400 on epyc10. Tool change is PR #28 (ndr_column_spread legalize mode; open, not merged by this lane). Next post: the signal GRT overflow, then detailed-route DRC / export.
+- 2026-12-15 20:35 PST KV-PV2NE UPDATE (COORD 12-15 notes)
+  COUNT LABEL: this kit is on the REFLOOR plan of record (1080 x 1520.64). The counter counts the C5 plan (2160 wide; PLAN-RECONCILE.md), so a v2ne route from this kit counts at stage 1 as OUTLINE-OWED (outline mismatch against C5, owed plan row).
+  RUN 1 RESULT (19:09 resume): the clock pass was clean (no GRT-0229, 51,915 clock nets, max 4 H / 8 V). It was then STOPPED by a flow bug, not by the design. failfast_rules.ovf_scan took the clock-first CLOCK-ONLY GRT-0096 table (total 2762) as the route's final overflow, so FINAL_OVERFLOW >= 1000 killed the stage before phase 2 had routed a single signal net. The OT_GRT_OVERFLOW_ABORT line (cong_class V-STARVED, fix=m9-grant) is read from that clock-only table. Fix: PR #30. The first table after "OT_GRT_CLOCK_FIRST installed" is no longer taken as the verdict; 2 new tests; test_grt_overflow_abort 14 pass, test_cong_class 23 pass. Not merged by the lane. The same fix is applied to this kit's copy only (K/failfast_rules.py; original in KV-PV2NE/failfast_rules.py.orig).
+  PR #28 REVIEW (REQUEST-CHANGES) addressed in 1f34388d305:
+    - free mode is the 12-05 body verbatim;
+    - legalize detailed_placement is bounded (-max_displacement {30 10} um, explicit padding);
+    - legalize re-counts after every pass (multi-pass) and errors if any column is over the cap;
+    - no hard-coded halo (targets must lie in the kit's row segments);
+    - env values are taken as text;
+    - 5 tests, including a synthetic OpenROAD stacked column, all pass.
+  MEASURED RE-COUNT (read-only, same 4_cts):
+    - the version run 1 used (single pass, unbounded DPL): peak overlap 5, 16 columns over cap 2 (was 49, with 294 pairs in col 762);
+    - the reviewed version: 3 passes, 900 buffers shifted, 67,570 cells moved (max 28.08 um), peak 2, 0 columns over cap, check_placement ok.
+  RUN 2 LAUNCHED 20:30 PST: the same run-item --resume-from grt, with the reviewed ndr_column_spread.tcl in the kit (run-1 copy kept as KV-PV2NE/ndr_column_spread.v1.live.tcl). STAGE_RESUME starts at step 4 (do-grt); synth..cts reused. Spread in this GRT: peak 49 -> 2, 0 columns over cap, identical to the dry run. epyc10 at launch: 618 GB mem, 314 GB disk free. Next: the signal-phase overflow, then DRT / export numbers.
+  SIBLING CENSUS (read-only detector on post-CTS DBs: same-column NDR 2-pin clock pairs, peak y-overlap per 0.57 um column; GRT-0229 risk = peak >> 2):
+    HIT: only kv3_pv_v2ne (this REFLOOR kit). 2296 NDR pairs, 12 columns over cap 2, peaks 49 (x 434.3), 31 (x 680.6), 21 (x 432.1), 18 (x 338.6), 10, 10.
+    CLEAN (0 columns over cap 2; NDR pair counts in brackets):
+      REFLOOR 1080: v4n x2 (KV-DENSITY-FAM 1214184456 [6], 1215002344 [50]).
+      2160, epyc10 / epyc8: KV-PVPC sibF8e7d35 v4e [43]; KV-LANE prod2 bend2 [23], G2 [6].
+      2160, epyc7: KV-PV-STRAP v3n [65], v5 [31]; CODEX-VISUAL r4 v2, pv, v4; KV-PVPC sibF8hub v8, v6ne, v8e, pve, v6e; sibF8e8 v4n, v5; sibF8e7 v12e, v2ne [44], v1e [56]; KV-PV-TRIM v2, v2n.
+      4320, epyc7: KV-PVPC sibF8e7 v1n [196].
+    NO 4_cts YET (not measurable):
+      KV-PV-REBUILD v4ne arms (epyc10 private/KV-PV-REBUILD/kv3_pv_v4ne_1215183610, _1215184736);
+      KV-PV-REBUILD v3e arms (epyc8 KV-PV-REBUILD/kv3_pv_v3e_1215, _m9_1215);
+      KV-PV1 REFLOOR arms (epyc10 KV-PV1/kv3_pv_v1_por_1215b; epyc8 KV-PV1/kv3_pv_v1e_por_1215, in placement).
+    Reading: the pile is not generic to the pv family. v2ne has 2296 NDR pairs where its siblings have 6-196, under the same CTS_ARGS and tap settings, so it comes from this kit's own CTS tree (136 taps, 51,915 clock nets).
+    Detector: epyc10 / epyc7 / epyc8:/srv/opentallas-scratch2/claude/KV-PV2NE/probe/census.tcl (read_db + count only).
+  INCIDENT (mine, fixed): one census input path did not exist on epyc7 (my list mixed hosts), and docker -v created an empty root-owned directory at epyc7:KV-PVPC/sibF8e8/kv3_pv_v5ne/.../base/4_cts.odb. Removed with ot-delete (manifest 2026-12-16/042521-ot-delete-...4_cts.odb.jsonl.gz). No other path was created (the 7 other missing paths checked: none exist).
