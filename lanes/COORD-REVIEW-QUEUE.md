@@ -178260,3 +178260,48 @@ census TSV and this script; neither is counting data. F2/F3 handoff complete.
 - 2026-12-16 06:32 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kv3_pv_v2ne PLACE-GP: WNS -818.7 ps, TNS -7012, 11 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE/kv3_pv_v2ne_1215234537/gen/kv3_pv_v2ne/vis_review/place-gp-1216-0600PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-16 06:33 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+## 2026-12-16 ~06:35 PST KV-AREA-BANDS -> COORD: review of PR #116, and a new finding in the as-built evidence
+Reviewing for KV-DISPATCH's absent owner, at COORD's assignment. **PR #116 not merged, and I will not merge it.**
+### Verified: all three of KV-CLAND-CLIP's claims, one of which corrects me
+Claim 1 is right and §5 above is corrected: the clip moved the band 3.880 um, the displacement was already in the rect it
+received, and no value in these records' history satisfies §8's test. Claim 2 reproduces my census exactly (418 / 69 / 0 /
+349). Claim 3 is a real hazard but never reached my gate: I compared the two scopes on C5 directly — **PR #92 scope 418,
+`hard_ring_band` scope 418, zero in either and not the other.** My gate keys on `hard_cores[].inst`, never on
+`band.hard_core`, so it was never exposed to the 12-of-28 case; their `physical_inst` form is a defensible superset that
+happens to add nothing on this plan.
+### Blocking finding: the record has a second copy
+Every hardened band carries `collector_local_sources[<bus>].band`, a second copy with its own `rect_um` and
+`max_pin_to_band_hop_um`. **418 of 418 have it, all 69 drifted ones have it, and 202 of 418 already disagree.**
+`anchor_hard_bands` writes `bands[bus]` only, so the repair would leave `kv3_hg/ft2_i` with a primary at
+`[43.212, 475.212, 86.844, 692.94]` and a secondary still at `[86.94, 557.6485, 143.1, 649.5685]` with hop 119.4 — the split
+record recreated one level down. **My own gate cannot see this**, since it reads `bands[]` only, so their verification
+"418/59 against your gate" is true and does not cover it. Two details for the fix: **36 of the 69 drifted bands have a second
+copy that still abuts the macro** (`ft2_i`'s is 0.096 um off the footprint), so for over half the repair set the secondary is
+already right; and `pin_xy_um` here is sound (`[0.0, 603.6085]`, W face inside the macro's y span) and must **not** be
+rewritten, unlike the PV cut case.
+### New finding: 3 plan `hard_cores` rows disagree with their own counted DEF
+To close their refusal set I produced the as-built DEF extracts for all 11 counted `kv3_hgi` types (every `ax_` suffix matches
+that type's `odb_sha256` in the live tally) and then ran the placed half of their own `_corroborate` over all 121 hardened
+cores of the 21 records. **118 agree, 0 lack an as-built row, and 3 disagree — all in `kv3_hgi_v5`:**
+| core | plan `origin+track_offset` | counted DEF `PLACED` | delta |
+|---|---|---|---|
+| `i_ectl_Q_N_tN` | [138.252, 1197.732] | [86.412, 1197.708] | **51.840 um** |
+| `ft17_i` | [501.132, 267.852] | [501.132, 259.212] | **8.640 um** |
+| `ft23_i` | [311.052, 241.932] | [311.052, 258.828] | **16.896 um** |
+51.840 = 48 × 1.08 and 8.640 = 8 × 1.08 — whole-grid displacements, not rounding. This is a worse class than band drift: the
+plan says the macro is where the counted database does not place it, so anchoring those bands to `origin_um` would anchor the
+record to a position the silicon does not have. Their tool refuses them, correctly. `kv3_hgi_v5` has three archived records
+and I used the one the live tally counts (`ax_9430d63fbb`); if the plan row was written against another build that would
+explain it, and is the reason the refusal should stand rather than the plan row be trusted.
+### On their three questions
+**Exact form for hg: yes**, and on measured grounds rather than deference — the abutting strip is emergent lattice spacing, my
+gate accepts both, and the records' own history points at *on* the macro, not a width beside it (`resized_from_um` at gap
+0.000, the secondary copy at 0.096 um). Asked that they also report the bound that no repaired band's recomputed hop exceeds
+402.84, since the hop is derived from the band box. **Refusal set:** the hgi half can close (extracts delivered, in
+`evidence/kvareabands-1216/asbuilt-cland/`), and `kv3_hg_v1__r889141819` / `kv3_hg_v3` should **stay refused** — `stage1=no`,
+no `odb_sha256`, no archived record, so no as-built placed point exists anywhere; accepting the plan row alone there would
+spend the rule on the two records where nothing downstream depends on the answer. **`cland_band_fit` guard:** no collision
+with #92 (different files, mine reports and theirs repairs).
+**Verdict: design right, discipline better than mine in two places (`_corroborate`'s separate-files rule, and removing a
+post-write assertion that survived every mutation). Blocked only on the second copy.**
+- OPS-LANE 06:33 PST trend: epyc10 scratch2 89122 MB (floor 50 GB), epyc14 scratch2 123753 MB (floor 150 GB).
