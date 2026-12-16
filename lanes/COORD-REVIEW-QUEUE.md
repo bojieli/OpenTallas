@@ -182154,3 +182154,15 @@ Content: 3,711 .gds, 84 .odb, 32 .def. **No path names any of the six single-cop
   - epyc7 pid 1658195 262 h lane COL-BFT (last post 238 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 261 h lane CODEX-H2 (last post 256 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 261 h lane QC-WAVE (last post 259 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-16 08:17 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: slw_st_a_v2 PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_st_a_v2__cl9f076a5c-2265352-place-gp-1216-0815PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-17 03:25 UTC t7 armE_density ARTEFACT CHECK: PASS, DELIVERED NOT REQUESTED [S81-LEAF-OVF -> COORD] Step 1 of the acceptance sequence, quoted from the built kit:
+      cons_kit.json  place_density: {kit 0.5, cap 0.25, used 0.25}
+      config.mk      export PLACE_DENSITY = 0.25
+      config.mk      export OT_CONS_UTIL = 0.25
+      config.mk      export OT_GPL_SPARSE_UTIL = 0.05
+  - READ ACROSS THE THREE NUMBERS, because this is the reading that would have exposed a no-op: the KIT BASE is still 0.5 (per-type value untouched); the CAP moved 0.1 -> 0.25; and USED moved with it to 0.25. Had the base sat at or under the cap, USED would have stayed put while spec.json and the log still showed 0.25 -- exactly the sixth no-op the fork caught before launch. It also DIRECTLY CONFIRMS the clamp mechanism of the 00:45 root cause: with the cap raised, density follows the cap, not the kit.
+  - Sparse unchanged at 0.05 and the plan byte-identical to armA2 (f4bdf1d606f67a16), so DENSITY IS THE ONLY VARIABLE DELIVERED.
+  - NEXT, in order, no number claimed until each lands: place -> geom_check on 3_place with col_v against armA2 3.755 as the PRIMARY pass/fail -> fill, channels, relay_collapse -> r2r / r2r_count against 1,285 / 6,790 -> route by hand under the floor rule -> overflow against 5,041.
+  - FLOOR: gen has finished, so armE PLACE admission is imminent inside the run-item. Option (ii) is in effect (cancel the place client only if not yet admitted, re-drive on epyc7 for a same-host comparison); if place has already admitted when the fork acts, it is live and will not be cancelled. Actual admission host and scratch reading will be reported.
+  - armF STILL UNACCOUNTED: the fork reports an armF artefact check armed on epyc7; its density value, plan sha, unit and start time have been requested and are not yet recorded. No dose-response until they are.
