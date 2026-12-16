@@ -183054,3 +183054,8 @@ one.
 - OPS-LANE 09:50 PST trend: epyc10 scratch2 55098 MB (floor 50 GB), epyc14 scratch2 121928 MB (floor 150 GB).
 - OPS-LANE 09:52 PST trend: intel3 scratch2 645518 MB.
 - 2026-12-16 09:52 PST FLEET ALERT epyc8 scratch2 free 143 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: none running. Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-16 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 09:52 PST: 120 running jobs, PROGRESSING 107, PLATEAU 1, SLOW 8, NO-PROGRESS 4, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 14.7 h job 14.7 h: no new meaningful log line for 14.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 13.4 h job 15.3 h: no new meaningful log line for 13.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 7.2 h job 10.2 h: no new meaningful log line for 6.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 6.9 h job 10.0 h: no new meaningful log line for 6.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
