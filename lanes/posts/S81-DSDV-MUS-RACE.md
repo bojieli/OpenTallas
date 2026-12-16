@@ -198,3 +198,7 @@ OT_RESET_TREE advisory hop check, same max hop 457.9 um on all four runs; hops >
   marker) but stage-2 reset-timing debt: weigh it against each lever's GRT gain when the overflow numbers land.
 
 ARM m11 (epyc13) PLACE COMPLETE (3_place.odb written) 12-16 04:11 UTC -- legalization passed, no FIRM-in-macro failure.
+
+ARM wide (epyc10) PLACE COMPLETE (3_place.odb written) 12-16 04:46 UTC -- legalization passed, no FIRM-in-macro failure.
+
+Place/fail watcher done (grt watcher continues).
