@@ -175648,3 +175648,4 @@ characterised it and it is not the defect I was given.
   epyc14 | 851 / 1007 | 118 | 16.48 / 96 | ? / ? | -
   intel3 | 940 / 1007 | 627 | 24.82 / 112 | ? / ? | -
   intel2 | 899 / 1007 | 76 | 12.36 / 112 | ? / ? | -
+- OPS-LANE 06:07 PST trend: epyc10 scratch2 96681 MB (floor 50 GB), epyc14 scratch2 121500 MB (floor 150 GB).
