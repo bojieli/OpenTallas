@@ -238,9 +238,19 @@ nowhere in the plan.
 
 **CORRECTED -- COORD first wrote that 613.548/354.396 "appears nowhere in the plan", which is an overstated absolute
 and was rightly challenged by the lepw_mus lane.** Precisely: the Y value `354.396` occurs **ZERO** times (both lanes
-agree). The X value `613.548` does occur. COORD counts **20** occurrences (numeric values, tolerance 1e-3); the
-lepw_mus lane counted 40. That discrepancy is UNRESOLVED -- probably differing match methods -- and is recorded rather
-than split, since neither of us has compared methods.
+agree). The X value `613.548` does occur, **20 times -- RESOLVED**. COORD counted 20 (numeric
+values, tolerance 1e-3); the lepw_mus lane counted 40 and then found the cause in its own verifier: its search list
+read `[613.548, 354.396, 613.548 / 1.0]`, the third entry being 613.548 again, left over from a float sanity-check, so
+every occurrence matched twice. Re-run with a single-value walk it gets 20, byte-identical to COORD's including the
+per-type split -- which independently confirms the locations as well as the count.
+
+**Worth keeping: two errors cancelled into a correct conclusion.** One too-broad absolute (COORD's "appears nowhere",
+asserting coverage not actually taken) and one 2x count inflation. The conclusion survived both. Neither defect was
+findable until both parties stated their METHOD, not just their number -- which is the argument for recording both
+figures with attributions rather than quietly adopting one. Note the asymmetry the lepw_mus lane drew and COORD
+accepts: a double-count is an ordinary bug, whereas claiming to have looked where you have not is a vacuous check
+INVERTED -- not failing to find something, but asserting coverage you never had. The second is the one this rule is
+about, and it was COORD's.
 
 **The open question the lepw_mus lane left -- whether 613.548 is a meaningful die-level coordinate on this type -- is
 now CLOSED: it is not.** All 20 occurrences sit in two unrelated partition types, `ot_s81sl_leaf__t52` (19) and
@@ -363,6 +373,32 @@ Also recorded from that lane, as a gap rather than a pass: `qc_s1_reach.py` has 
 one (its `main()` needs numpy, schema, die_hop_scan, placement_obstacles, legal_sites, ft_nudge and a full valid die
 plan). Every variable the stamp reads was verified against source and the exact expression was run directly with real
 ledger shapes. That is argument plus a direct exercise, **not** coverage, and it is listed in the PR body as a gap.
+
+**5. A MEASUREMENT WHOSE SCOPE SILENTLY INCLUDED ITS OWN SUBJECT.** The plan-pin lane published a count of 21 test
+files carrying a sparse-checkout guard; the disk lane re-measured and got 20. Cause: the glob `*test*.py` matches
+**`conftest.py`** -- "conftest" contains "test" -- so the count included the very file PR #99 repairs, counted as
+evidence about itself. PR #99's body now says 20 with the correction left visible rather than edited away. A single
+confident measurement is indistinguishable from a correct one; this was caught only because each lane re-measured
+rather than relaying the other's figure, in both directions.
+
+**COORD was about to quote a wrong figure to the owner.** The "97 test files with a sparse guard" number does not hold:
+measured, **4** files carry that exact marker and **21** mention a sparse checkout, the 172 "sparse" matches being
+contaminated by unrelated work (svc_lo sparse-exit). COORD had it queued for the owner briefing. Also retracted: the
+framing that the conftest guard "advises the thing it exists to prevent" -- too strong, because with the minimal cone
+**45 `tools/die_plan` modules still fail collection** needing `physical/die_plan`, `rtl/common`, `tools/fleet`,
+`tools/dft` and `tools/qwen_static_kv`. `tools physical rtl` was over-broad only AS THAT GUARD'S REMEDY and was
+defensible as whole-suite guidance. A lane acting on the unqualified version would narrow its cone and hit those 45
+errors -- which is what happened to the lane that went 269 MB -> 4.7 GB and retreated to a full checkout. **Its retreat
+was more reasonable than it looked, and the unqualified claim must NOT go in the standing briefing.**
+
+### GOVERNANCE CONFLICT, 12-16 -- resolved, and every lane should know
+
+`AGENTS.md:71` says to merge finished work at once. **The 12-15 never-self-merge rule is later and is restated
+per-task, so it GOVERNS.** Surfaced by the plan-pin lane while reading AGENTS.md. Three PRs stand open under it
+(#88, #93, #99) and none has been self-merged, which is correct. Any lane reading line 71 in isolation would conclude
+the opposite, so state the never-self-merge rule explicitly in every brief rather than relying on the repo file.
+Merge ORDER also matters here: #93 is stacked on #88's branch (because `plan_prov.py` does not exist on `main`, so a
+branch off main would not import), so **#88 must merge before #93 retargets cleanly**.
 
 ### THE COUNT GATE, stated plainly, 12-16
 
@@ -509,6 +545,36 @@ inconsistency most to be feared never existed.
 Geometry proven to land, from arm C's real `run/results/asap7/*/base/2_2_floorplan_macro.tcl`: streets
 b0m5→b0m6, b0m6→b0m7, b0m7→b1m0 all **28.056 um**, every other street still 2.136, column top 1224.756 (core top
 1248.48). Not a baseline reproduction.
+
+## ARM A FIRST BAND READING, 12-16 -- the lever is not aimed at the mass
+
+`congestion-5.rpt`, metric **(c)**, face_band `5b7e58711aa58449`, `--die 0,0,1512,1226.88`,
+u_xr `440.748,69.276,207.36,164.16` (from `macro_place.tcl`, NOT the plan):
+
+| region | H overflow | share of die H | V overflow | share of die V |
+|---|---|---|---|---|
+| total | 15,506 over 11,654 gcells | -- | 5,094 | -- |
+| **WEST face x=440.748** | **4,797 over 1,844 gcells** | **30.9%** | 16 over 12 | 0.3% |
+| NORTH face y=233.436 | 62 over 55 | 0.4% | 664 over 423 | **13.0%** |
+| BOX street-above-u_xr | 325 over 266 | 2.1% | 127 over 73 | 2.5% |
+
+Hottest bins are ALL at/over u_xr: a vertical stripe at x=440 spanning y 100-220 (H 1631, 1621, 1352, 1224, 979, 739).
+
+**30.9% of all horizontal overflow on the die is piled against u_xr's WEST FACE.** This lane's arms widen the column-1
+streets at x=80, y 735-870 -- routecut **cut 2**, the macro-street pinch. The mass is at x=440, which is **cut 1**,
+u_xr's port wiring, and is explicitly OUT of this lane's scope per its own charter (line 3). So the lever is not aimed
+at the dominant hotspot. The candidate funnel this lane had been tracking, the street above u_xr, carries 2.1% H /
+2.5% V -- **it is not the problem on this type.** Same shape as the lepw_mus result: relieve the face you aimed at,
+leave the real mass elsewhere.
+
+**THREE CAVEATS, the third limiting:**
+1. **PROVISIONAL** -- `congestion-5.rpt` written at congestion-removal iteration 5/10, run unfinished, no final
+   `5_1_grt.log`.
+2. Metric **(c)**; the count gate is metric **(a)** below 1000. Not comparable, and no gate position is implied.
+3. **NO BASELINE (c) READING EXISTS** -- searched, there is no baseline `congestion.rpt` in this lane. The shares above
+   are valid (c)/(c) WITHIN one report, so WHERE the overflow concentrates is established. Whether 30.9% at that face
+   is better or worse than before the widening is NOT established and must not be inferred. The location finding stands
+   without a baseline; the improvement finding does not.
 
 ## Results
 

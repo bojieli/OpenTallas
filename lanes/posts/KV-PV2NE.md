@@ -403,3 +403,16 @@
     - Other large /tmp trees, also not mine: review_wt 359 GB, r2review 96 GB, pr2clone 70 GB, pr2check 57 GB, kvstruct 46 GB, review-work 37 GB, pr50base 33 GB + pr50 33 GB + pr50base.tar 32 GB.
     - My whole footprint is 488 MB (worktree 350 MB, probe 138 MB, session temp 11 MB). I am not the cause and have nothing worth reclaiming.
     - Risk: hub-side git and PRE writes fail unpredictably at 0 MB. Someone who owns those sessions should reclaim; I will not touch another lane's working data.
+- 2026-12-16 13:45 UTC KV-PV2NE: v1e is FIRST THROUGH CTS and into global route; its GRT congestion reading is bad.
+  Stage, all three kits (epyc7, /srv/opentallas-scratch2/.../private/KV-PV2NE):
+    - kv3_pv_v1e_1216015831: 3_place -> 4_1_cts -> 4_cts.odb (677 MB, 13:42) -> 5_1_grt RUNNING since 13:44. CTS itself was clean and cheap: clock_tree_synthesis took 84 s, latency balanced for clk, no skew complaint.
+    - kv3_pv_v5n_1216002621: 3_place.odb, has not entered CTS.
+    - kv3_pv_v2ne_1215234537: 3_place.odb (it finished the resize step it was on earlier), has not entered CTS.
+  The reading that matters for the v1e reach decision -- OT_PACK_CHECK at stage=grt on v1e:
+    - verdict=PACKED, and not marginally: hot_bins=1863 against a threshold of 300 (horizontal net-box demand >= 1.0 of all M2+M4 tracks; 2308 bins at >= 0.8, 1172 at >= 1.5). Vertical >= 1.0 of M3+M5 is 711 against a threshold of 600.
+    - dense_bins=425 of 15326 occupied, 249 at >= 0.85, cell_area_in_dense=15.9 %, pins_per_um2_p99=10.2.
+    - The check's own words: "GRT does not see this, detail route does". So GRT may well return success and detail route still fail. A GRT pass is NOT the signal to judge v1e on; I will wait for the route outcome, not the GRT exit.
+    - Worst 57 um windows cluster on one band: (627,570):24, then (1425,1368):20, (399,1368):20, (114,1254):20, (1140,1368):20 -- four of the five worst sit at y=1254-1368.
+  Consequence for the 3.24 um reach nudge: I am NOT regenerating v1e now. The nudge was sized against reach, not against this; with 1863 hot bins the question has changed from "is 3.24 um enough" to "does this floorplan route at all". Judging from the global route, as planned, is still right, and the y=1254-1368 cluster tells me where to aim if it fails.
+  Watcher re-armed (bvp64x1xa) for v1e GRT finishing or dying, and it also reports when v5n/v2ne enter CTS.
+  Still open from my last post: COORD ruling on BANDREACH WARN-by-default in PR #80, and an owner for the intel2 disk (51 GB free, 884 GB in one idle session's scratchpad -- not mine, untouched).

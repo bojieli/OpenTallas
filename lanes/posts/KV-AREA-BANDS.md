@@ -238,9 +238,26 @@ single-cycle data run is what that rule is aimed at. The reading taken here is t
 satisfied by the defect being measured, recorded and owned. That is a judgement between two live owner rules, not a clean
 "no defect".
 
-**Recommended disposition for the 10 counted records (COORD's call, not taken here):** carry the 12-08 "layout to be replaced"
-mark rather than leaving them silently clean — the mechanism the owner already approved for this shape, where a counted record
-stays counted until its fixed replacement records. The tally has not been touched by this lane.
+**Disposition, approved by COORD and applied:** the 10 counted records carry the 12-08 "layout to be replaced" reason for this
+defect — the mechanism the owner already approved for this shape, where a counted record stays counted until its fixed
+replacement records.
+
+Written to `~/coord/lanes/LAYOUT-REPLACE.tsv`, **not** to `STAGE1-TALLY.tsv`. That column is generated:
+`stage1_tally.py` line 14 defers it to `tally_marks.py`, whose `layout_marks()` builds it from `PD-LINT.tsv`
+(`counted=yes`, severity HIGH) plus `LAYOUT-REPLACE.tsv`, joining reasons with `"; "`. A hand edit to the tally would have been
+overwritten at the next scan — the plan-file no-op this project has hit three times. Backup
+`LAYOUT-REPLACE.tsv.bak-kvareabands-1216` (66 lines, sha256 `d1f2e90051283b12…`); **65 data rows before, 75 after**, 10
+appended, one per counted type, zero malformed rows. No `stage1` or `signed` field touched. Rows were added only for the 10
+counted types — `kv3_hg_v1__r889141819` and `kv3_hg_v3` are `stage1=no` and `tally_marks.apply()` skips non-counted rows, so a
+row for them would be inert.
+
+Verified against the real generator rather than by eye: `tally_marks.layout_marks()` run from the repo against the live lanes
+directory parses all 10 and **appends** to each type's existing outline-change reason instead of replacing it. **No published
+count moves** — all 10 already carried a `layout_replace` reason, so the `layout-to-replace` mark count per die is unchanged
+and only the reason text grows; `tally_marks.py:133` passes the cell whole as one mark and the pre-existing rows already
+contain `"; "` internally, so nothing treats it as a separator. The generated column follows at the next
+`count-tally-after-scan.sh` run (`ExecStartPost` of `count-hub.timer`, 30 min). Script kept as
+`add_layout_replace.sh`; it refuses if its backup already exists, so it cannot double-append.
 
 ### 8. PR #92 — ADV-BAND-SEAT-ANCHOR
 
