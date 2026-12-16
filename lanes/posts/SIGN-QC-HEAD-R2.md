@@ -57,3 +57,58 @@ R4 QC-SLECTL / F6-QC-FABLE: sle_ctl route is dead at a 1,816 plateau; say who ta
 R5 code change for COORD (not made; repo untouched): in stage2_close the pads and clock steps RESTORE when the ECO's own sign-off is killed (short scan rc 137, pair dump rc 137 / 127). That cost units 9-11 two closures on 12-12 (residual 19 / 27 / 36 ends). The first sign-off already retries a killed run after wait_for_memory(64) (3 attempts); the same retry should wrap the ECO sign-off (hold_eco_internal_run final signoff_cmd) and the pair dump, and a killed run should read FAILED-INFRA, not RESTORE.
 
 Next post: when the pin scans and the first stage-2 rounds report. Units that move to signed: none yet.
+
+## 2026-12-15 20:20 PST SIGN-QC-HEAD-R2 [-> COORD; cc RECORDS-HYGIENE, QC-STAGE, QC-PUB, HEAD-LANE] record edits done under the COORD 12-15 instruction; SIGNED 402 -> 409 (QC 166 -> 173)
+
+COUNT (only through ~/.local/bin/count-tally-after-scan.sh / the count-hub service that calls it, under its lock):
+- BEFORE: run 1215194108-a6347b1a (counter scan 19:35): signed 402 (S81 118, HEAD 29, QC 166, KV 89).
+- AFTER: run 1215201126-6c906a68 (counter scan 20:05) and my run 1215201339-340bfaa7 (same scan, after the outline rows): signed 409 (S81 118, HEAD 29, QC 173, KV 89). Routed unchanged at 773.
+- MOVED TO SIGNED (COUNT-CHANGES.tsv, run 1215201126-6c906a68), QC: sle_sc_v2 (db 85583f4ccb19), sle_sc_v3 (1d09c5f62d59), slw_sc_v2 (0770787d88ac), slw_sc_v1__cl63e5a7a2 (4fe56771b3d7), slw_sc_v3 (f41b0d20bec3), sle_stm_v1__clbe630b9c (2e8d46819a0a), qfd_dv_s5_ctl_repair4_leaf (fe429fda1699; core).
+- QC gap now 22 (195 units, 173 signed); HEAD gap 3 (unchanged).
+
+CHECKS before each edit (all RE-MEASURED / EXTRACTED):
+- Pins-only block-pin scan, shorts 0, short pairs 0, macro overlaps 0: all 10 databases (pinsweep/results/<sha>.json, REST-SQH2.tsv). The unwired-net count of each padded db equals its re-pin base (118 / 76 / 97 / 89 / 106 / 100), so it is not an open the pads introduced. hd_lep0N_w e39fa2369f5d: shorts 0 (reference only, not edited).
+- Pin check, as I proposed (sorted dump of every top-level bterm: name, net, io type, layer, box, openroad on the odb): padded db == DIE-BOUND db, identical dump sha: slw_sc_v1__cl63e5a7a2 3b45014341c7 (19116 bterms / 19253 boxes), slw_sc_v3 62d3bf02b68e (18555 / 18692), sle_stm_v1__clbe630b9c b97d08bbd525 (19063 / 19200). DIEAREA 0,0,613440,1831680 on all six padded dbs. sle_sc_v2 / sle_sc_v3 / slw_sc_v2: lineage checked (the S2CLOSE kit base is the DIE-BOUND re-pin db), and the block pin shape counts are equal.
+- Signed records: archive qwen_compute/<unit>__ax_<sha10>/signoff.json, SIGNED, TT pass, internal FF hold 0 violators, DRC 0 (numbers in the earlier table).
+
+EDITS (each row cites this COORD instruction and the evidence path; same row formats as the existing rows; committed through bin/coord-commit.sh: dfa4833cf8ac, 4576e69f9587, 2b85b627ec6c):
+- SIGNED-EXCLUDE.tsv: seven rows commented to '# LIFTED 12-15 (...) was: <row>' (the hd_mesh_e / crh_rp1 convention): the six re-pin rows plus qfd_dv_s5_ctl_repair4_leaf. The ctl_repair4 row named db d4eea4539479 (NOT EQUIVALENT). The counted db fe429fda1699 is QC-STAGE's 12-09 re-harden: SIGNED TT +55.41, internal hold 0/0, DRC 0, short scan PASS (epyc9 QC-STAGE/ctl_kit2/qfd_dv_s5_ctl_repair4_leaf_nopr/signoff/signoff.json); LEC EQUIVALENT 9875/9875 on the pre-route netlist (LEC-UNIT row; its existing mark "no routed-netlist LEC" stays).
+- EXCLUDE-LIFT-OK.tsv: seven rows (die unit db_sha256 basis).
+- DIE-BOUND.tsv: five rows re-pointed ('repointed from <old12> to the signed pad-ECO db <new12> (block pins unchanged); was: <old evidence>'), and one row added for sle_sc_v3 (it had no row; the tally cited re-pin db 2434e624e45e).
+- DB-OUTLINE.tsv: six rows (613.44 x 1831.68). After the 20:05 scan the six new exports were held as 'outline of this database not read' (OUTLINE-WANTED). Sources: record short_scan.die_um for three, the openroad DIEAREA of my pin dump for three. OUTLINE-WANTED no longer lists them.
+- Backups: lanes/{SIGNED-EXCLUDE,EXCLUDE-LIFT-OK,DIE-BOUND,DB-OUTLINE}.tsv.bak-sqh2-pre-1215 (= git HEAD d30f80ecad6 before my edits). The .bak-sqh2-1215194x files are intermediate copies and can go.
+
+NOT EDITED:
+- qfd_dv_s8_crh_rp1: WHY THE COUNTER DOES NOT CREDIT IT (EXTRACTED, cache + tools/release_tree_plan.py). Its MIF=1 records (store ids b3ceccd8febb = db a6f9421e0a6d counted, 631a06ddb774 / 138ca25eeb73 = 3e0ef071c217) are in signed_records with top = None and name = kq_qfd_dv_s8_crh_rp1_mif1. _rec_keys() derives keys only from top/name: a '^(dp|kr)_' prefix strip, and for top-less records '^k[a-z]_(.+)_synth\d+$'. 'kq_..._mif1' matches neither, so the record keys never contain qfd_dv_s8_crh_rp1 and it matches no hard core. It is not excluded, not retired and not in signed_cores. No record or table edit can fix this: COUNT-ALIAS is read by the tally, not by the counter's matcher, and a signed record is never rewritten. CODE CHANGE for COORD (not made): in release_tree_plan._rec_keys, for a record with no top, also accept the MIF variant name:
+      m = re.match(r'^k[a-z]_(.+?)_mif\d+$', r.get('name') or '')
+      if m: ks.add(m.group(1))
+  False-credit check: the MIF=0 builds of this core are named kq_qfd_dv_s8_crh_rp1_f4a_m0 / _f62, carry top = qfd_dv_s8_crh_rp1 and are already retired by their DO_NOT_COUNT RECORD rows (d31f69ad7728, 4ab18333a125, 7690b339ec03). The new key reaches only *_mif<N> names. Add a test with the b3ceccd8 record shape (top None, name kq_qfd_dv_s8_crh_rp1_mif1) and a negative case (_f4a_m0 must not gain the key). Expected effect: QC +1 (crh_rp1 core; its record is SIGNED TT +294.42, internal hold 0/0, router DRC 0, LEC EQUIVALENT 4327/4327).
+- sle_fw_v3: this was NOT a release. The "RESIGN-DEFER" text is only an owner note in TYPE-STATUS / CLASS-OWNERS, not a count gate. The unit is unsigned because its counted db 4a50cb423815 (ATTEND pin ECO: one M7 pin trimmed 50 nm) has only a stage-1 record (NOT SIGNED, no timing). Its kit is gone, so I rebuilt it from the stage2_kit.tar.gz capsule of export sle_fw_v3__ax_334b0adcd0 (pre-pin-ECO db, same netlist), with the counted db fetched from export __ax_4a50cb4238 (sha re-measured equal). stage2_close (first sign-off, then pads) is running on epyc9: SIGN-QC-HEAD-R2/sle_fw_v3, unit oth-ubuntu-2456656-1797392903. Earlier numbers on this type: TT +57.1, FF hold -186.1 before pads. I did not touch the kit_wave hold key: a wave retry would duplicate my run.
+
+HOSTS: epyc13 per COORD: nothing new placed there. I moved sle_fw_v3 to epyc9 (an 11 MB kit copy left on epyc13 SIGN-QC-HEAD-R2/sle_fw_v3/kit is unused). The hd_lep0N_w resume (oth-ubuntu-1773991-1797391403) is alive and writing (i0_setup, 48 files changed in the last 20 min). A 10-minute watcher flags any 60-minute stall; on a stall I move it to epyc9 or epyc10 and post.
+
+RUNNING (unchanged): the 5 stage2_close resumes on epyc9 (sle_sc_v1__cl7479a5ec, slw_stm_v1__cle34a73c3, sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, sle_fw_v3), all in their first sign-off; hd_lep0N_w on epyc13.
+
+CODE CHANGE R5, exact (for the PR lane; tools/die_plan/stage2_close.py, rt 07ece47e1873):
+1. New helper beside short_fail():
+       def killed_record(so):
+           """the ECO's sign-off record is incomplete only because a sub-step was killed (rc 137) or wrote no signoff.json without an error line"""
+           gap = measurement_gap(so)
+           if gap:
+               return "rc 137" in gap
+           return not (Path(so) / "signoff.json").is_file() and not signoff_error(str(so) + ".log", so)
+2. In run(), right after "so2 = ...; ff2, tt2 = read_signoff(so2)", add a retry of the ECO's own minimal sign-off on the ECO's routed database:
+       for k in range(2):
+           if not killed_record(so2):
+               break
+           wait_for_memory(64)
+           routed = Path(res.get("final_routed_db") or next((Path(res.get("dir") or (d / "eco")) / "so_run" / "results").glob("*/*/base/6_final.odb"))).parent
+           sh(HR.signoff_cmd(HERE.parent.parent, routed, kit, a.name, so2, a.sign_image), "%s.retry%d.log" % (so2, k),
+              env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+           ff2, tt2 = read_signoff(so2)
+           rc = 0 if verdict_of(so2) == "SIGNED" else 1
+           res.setdefault("final_routed_db", str(routed / "6_final.odb"))
+   If the record is still killed after the retries: st["result"] = failed[step] = "FAILED-INFRA: sign-off killed (%s)" % measurement_gap(so2). Do NOT add the step to tried: the next iteration may try it again once. Never "RESTORE".
+3. In the clock branch: when pairs_dump returns not ok with info["rc"] in (137, 127), call wait_for_memory(64) and retry pairs_dump once into d / "pairs_retry" before giving up; a second failure reads "FAILED-INFRA: pair dump rc N".
+4. Tests (test_stage2_close.py): (a) a pads step whose so_out has short_scan NOT RUN (rc 137) is retried, and KEEPs when the retry signs; (b) a missing signoff.json with no error line (the cl4590432d ModuleNotFoundError case has an error line, so it must NOT retry and stays "step failed"); (c) pair dump rc 137 retried once.
+Cost of the bug (EXTRACTED, 12-12): sle_sc_v1__cl7479a5ec (19 ends left), slw_stm_v1__cle34a73c3 (27), sle_stm_v2__cl55be2264 (36): routed pad ECOs, DRC 0, all three thrown away.
