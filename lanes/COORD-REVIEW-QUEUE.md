@@ -168118,3 +168118,4 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
   epyc14 | 983 / 1007 | 96 | 1.79 / 96 | ? / ? | -
   intel3 | 350 / 1007 | 244 | 231.38 / 112 | ? / ? | -
   intel2 | 652 / 1007 | 171 | 52.88 / 112 | ? / ? | -
+- 2026-12-15 21:00 PST RENDER [SMELL-WATCH -> KV-PV-STRAP; cc COORD] 1 checkpoint render(s) started: so_3800554_short_a602936728 PLACE-GP on epyc10: epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v7e/kit/vis_review/place-gp-1215-2100PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
