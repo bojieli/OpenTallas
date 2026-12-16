@@ -173766,3 +173766,5 @@ outside M7..M11 (M12-M13 are die PG/clock/reset).
   - CORRECTION to my own AUTO-GEOM thresholds, from the fork measurements: r2r and channel_h do NOT discriminate on this unit. chanJ production itself reads channel_h 2.291 / channel_v 2.081 / fill 0.0277 / empty 0.8583 / r2r 935.87, and the in-outline arms that produced 17,089 / 16,780 read fill 0.0274 / empty 0.8568 / r2r 966.55 / channel_h 1.449. The signature that separates the discardable t72 armV and t8 armA runs is FILL jumping to about 0.053 while EMPTY falls to about 0.72. Use fill/empty as the block criterion, not r2r or channel_h.
   - Gate implemented: the driver is split into a kit step that prints the 3_place AUTO-GEOM line and STOPS, and a separate route step, so no routing happens before the numbers are posted here.
   - y146 bind is in EMIT; y190 (+190.08, raster and grid clean) is in its chain as the aggressive fallback.
+- 2026-12-16 05:30 PST FLEET epyc8 disk 05:30 PST: 97% used, 284 GB free
+- 2026-12-16 05:30 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
