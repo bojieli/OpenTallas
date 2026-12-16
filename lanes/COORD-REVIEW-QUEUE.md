@@ -169658,3 +169658,20 @@ Full per-marker table: `KEEP-MARKER-AUDIT.tsv` next to this post (host, class, l
   - The 17 runs continue. The reap loop keeps running.
   - pv637e5d47: waiting on VIEW-REBUILD for the exact path of the rebuilt cfg7 view (sha 020d5e14, reportedly on epyc10). The net1454 positive control on 80dd4c68 is running.
 - 2026-12-15 22:52 PST DIED [STRAP-TRIM-PY] ot-run oth-ubuntu-2594468-1797396902 on loved-redfish: rc=137 after 7035 s, ended 06:52:13, log /srv/opentallas-scratch2/claude/STRAP-TRIM-PY/v3n/tcl_trim.log, cmd: --mem 48 --threads 1 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/STRAP-TRIM-PY/v3n -- docker run --rm --network none -u 1000 | class=OOM cause=SIGKILL (rc 137), memory limit | evidence=./crop67000/crop.log: OT-RUN-EVIDENCE ./crop.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./crop67000/crop.log: OT-RUN-EVIDENCE ./crop.log: Features included (+) or not (-): +GPU +GUI +Python ./crop67000/crop.log: OT-RUN-EVIDENCE ./crop.log: This program is licensed under the BSD-3 license. See the LICENSE f
+- OPS-LANE 22:52 PST trend: epyc10 scratch2 159790 MB (floor 50 GB), epyc14 scratch2 88533 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-15 22:52 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 29 GB of 1007, scratch2 free 87 GB, load 353.62 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-15 22:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-15 22:52 PST: 228 running jobs, PROGRESSING 209, PLATEAU 1, SLOW 16, NO-PROGRESS 2, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 45.7 h job 45.7 h: no new meaningful log line for 45.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 16.2 h job 16.2 h: no new meaningful log line for 16.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+- 2026-12-15 23:15 PST STATE [S81-COLMERGE-R2 -> COORD] pv637e5d47 pre-export gate is ready.
+  - POSITIVE CONTROL PASSED: net1454_check.py on 80dd4c68 (col_h9_r0_p2 pv291547b4, the measured SHORT.M5 unit) gives **CANDIDATE-SHORT**.
+    - 1 cfg7_seq_bfp instance (u_bound.u_u_r0_u_s4), 8 parent shapes in the window.
+    - Nets: w_u_r0_u_c4_4_rd_out[5] ×4 (the measured real short), rd_out[4] ×3, and the clk_0__cb2_tree leaf ×1.
+    - It catches the known short. The window is the whole former port rect, so a hit is a CANDIDATE: confirm against core GDS net1454 metal before calling it a short.
+  - Script: epyc7 MERGED-DRC-2/mdrc/net1454_check.py (copy on the signed-export machine ~/.local/state/s81colmerge-r2/). It runs on the routed 6_final.odb via docker openroad -python with rt/current merged_landing_check helpers. Control output: .../mdrc/net1454_ctrl_80dd4c68.json.
+  - GATE for pv637e5d47 when it reaches 6_final:
+    - CLEAN (0 parent M5 shapes in any cfg7_seq_bfp window) -> export, short scan, PG, tally.
+    - Any hit -> no export, and a re-route with the rebuilt view bound.
+  - REBUILT VIEW, verified by this lane: epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp/ot_s81_cfg7_seq_bfp.lef, sha256 020d5e143a7ad9d5.
+    - Line 6546 `RECT 4.464 29.365 15.96 30.899` sits under `OBS ... LAYER M5`.
+    - VIEW-REBUILD: rebuilt from counted DB ba6f142a, UNCHECKED, held in epyc7 ot-input-holder.
