@@ -75,3 +75,105 @@ def test_plan_in_is_not_mutated():
     M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
     assert p["partition_types"]["T"]["hard_cores"][0]["origin_um"] == [20.0, 150.0]
     assert p["partition_types"]["T"]["clock"]["taps"][0]["xy"] == [30.0, 160.0]
+
+
+# ---------------------------------------------------------------------------------------------------- --displace-riders (KV-PV2NE)
+def test_no_displace_keeps_the_old_refusal():
+    with pytest.raises(ValueError, match="inside the new footprint"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+
+
+def test_displaced_rider_lands_legally_and_is_receipted():
+    # A moves 20..60 x 150..180 -> 20..60 x 123..153; relay site (30, 140) is covered; +x steps of 5.4 reach x 62.4 > 60.5
+    out, rep = M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                             displace=(5.4, 0.0))
+    assert out["partition_types"]["T"]["relay_sites"]["r0"] == [62.4, 140.0]
+    assert rep["riders_displaced"] == [{"core": "A", "path": "relay_sites.r0", "from": [30.0, 140.0], "to": [62.4, 140.0], "k": 6}]
+
+
+def test_rider_with_no_legal_spot_refuses():
+    # one -x step of 27 um from (30, 140) lands at x 3.0, outside the outline less the 4.32 edge: no legal spot
+    with pytest.raises(ValueError, match="no legal spot"):
+        M.apply_moves(plan(points={"r0": [30.0, 140.0]}), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32,
+                      displace=(-27.0, 0.0))
+
+
+def test_non_rider_point_still_refuses_with_displace():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["pins"] = {"x": [30.0, 140.0]}            # not a rider class
+    with pytest.raises(ValueError, match="inside the new footprint"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+
+
+def test_displacement_reach_limit_refuses():
+    p = plan(points={"r0": [100.0, 100.0]})
+    p["partition_types"]["T"]["clock"]["landing_contract"] = {"collector_tree": {"relays": [
+        {"name": "u0", "xy": [30.0, 140.0], "d": "a", "q": "b"},
+        {"name": "u1", "xy": [30.0, 100.0], "d": "b", "q": "c"}]}}
+    out, rep = M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert rep["displaced_hops_max_um"] == pytest.approx(72.4)          # |62.4-30| + |140-100|
+    with pytest.raises(ValueError, match="REACH"):
+        M.apply_moves(p, "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0), max_hop=50.0)
+
+
+def test_no_rider_move_is_unchanged_by_displace():
+    a, ra = M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    b, rb = M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.4, 0.0))
+    assert a == b and rb["riders_displaced"] == [] and ra["riders_moved"] == rb["riders_moved"]
+
+
+def test_off_grid_displace_refuses():
+    with pytest.raises(ValueError, match="site grid"):
+        M.apply_moves(plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32, displace=(5.41, 0.0))
+
+
+# ---------------------------------------------------------------------------------------------------- --stable-tap-names (KV-PV2NE)
+def frozen_plan():
+    p = plan()
+    p["partition_types"]["T"]["clock"] = {"tap_mode": "density", "added_taps": [{"name": "clk_t2", "xy": [150.0, 150.0]}],
+                                          "taps": [{"kind": "core", "xy": [30.0, 160.0]}]}
+    return p
+
+
+BEFORE = [("clk", 100.0, 100.0), ("clk_t1", 30.0, 130.0), ("clk_t2", 150.0, 150.0)]   # clk_t1 lies under A once A moves to y 123
+
+
+def test_freeze_keeps_every_name_and_order_and_shifts_only_covered_taps():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    moved = [tuple(m["new_rect_um"]) for m in rep["moves"]]
+    sm = M.freeze_taps(out, "plan.json", "T", BEFORE, moved, (5.4, 0.0), validate=False)
+    ck = out["partition_types"]["T"]["clock"]
+    assert ck["tap_mode"] == "explicit" and "added_taps" not in ck
+    rows = [p for p in ck["taps"] if p.get("kind") != "core"]
+    assert [r["name"] for r in rows] == ["clk", "clk_t1", "clk_t2"]                 # names and order unchanged
+    assert rows[0]["xy"] == [100.0, 100.0] and rows[2]["xy"] == [150.0, 150.0]      # uncovered taps keep their sites
+    assert len(sm) == 1 and sm[0]["name"] == "clk_t1" and sm[0]["from"] == [30.0, 130.0]
+    assert sm[0]["to"][0] > 60.0 + 8.64 and sm[0]["to"][1] == 130.0               # past A (x 60) + 8.64 clearance, same y
+    assert rows[1]["xy"] == sm[0]["to"]
+    assert [p for p in ck["taps"] if p.get("kind") == "core"] == [{"kind": "core", "xy": [30.0, 133.0]}]   # core tap rode with A
+
+
+def test_freeze_without_offset_refuses_a_covered_tap():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="lies under a moved core"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], None, validate=False)
+
+
+def test_freeze_with_no_legal_site_refuses():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    with pytest.raises(ValueError, match="no legal site"):
+        M.freeze_taps(out, "plan.json", "T", BEFORE, [tuple(m["new_rect_um"]) for m in rep["moves"]], (-27.0, 0.0), validate=False)
+
+
+def test_freeze_with_nothing_covered_moves_no_site():
+    out, rep = M.apply_moves(frozen_plan(), "T", {"A": (0.0, -27.0)}, min_gap=10.8, halo=0.5, edge=4.32)
+    before = [("clk", 100.0, 100.0), ("clk_t1", 150.0, 100.0)]
+    assert M.freeze_taps(out, "plan.json", "T", before, [tuple(m["new_rect_um"]) for m in rep["moves"]], None, validate=False) == []
+
+
+def test_rider_classes():
+    for p in ("clock.landing_contract.collector_tree.relays[12].xy", "clock.landing_raw_branches[3].stages[4].xy_um",
+              "internal_stations[19].regs_um[2]", "relay_sites.u_pv_u_T1Q0_6_r0.b[256]", "reset.consumer_sites_um[13]"):
+        assert M.rider_class(p), p
+    for p in ("clock.taps[11].xy", "pins.x", "reset.tap_um", "internal_stations[19].from_um"):
+        assert not M.rider_class(p), p

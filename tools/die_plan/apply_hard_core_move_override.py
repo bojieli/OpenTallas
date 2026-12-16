@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """apply_hard_core_move_override.py PLAN_IN OUT --type T --move INST=DX,DY [--move ...] [--min-gap-um G] [--halo-um H] [--note N] --why W
+                                   [--displace-riders DX,DY [--max-hop-um 405]] [--stable-tap-names]
 
 KV-PV-REBUILD 2026-12-15 (COORD-approved lever 2, arm a3): a narrow, private --plan override that moves named hard cores of ONE
 partition type by an exact offset, in the same receipted style as apply_type_m9_grant_override.py.  Gen then derives macro_place.tcl,
@@ -20,6 +21,24 @@ Writes a new plan identical to PLAN_IN except partition_types[T].hard_cores[i].o
     or vanishes refuses the move unless --tap-remap {old: new} covers every such name (rebinding pairs, added and removed taps
     are printed and recorded).  Without it, clock.tap_offset rows, forwarded-clock export sources and die clock landings keyed by
     tap name would silently point at other taps (found on kv3_pv_v4ne vports -97.2 um: clk_t113..t121 rebound, clk_t122 added).
+  * --displace-riders DX,DY (KV-PV2NE 12-16, COORD go for the C5 kv3_pv_v1e cland move): a STAYING point of a rider class that
+    the moved core's NEW footprint (+halo) would cover is not a refusal but is shifted by k x (DX, DY), k = 1, 2, ... to the nearest
+    legal spot: inside the outline less --edge-um, outside every hard core of the final layout (+halo).  Rider classes only:
+    clock.landing_contract.collector_tree.relays[i].xy, clock.landing_raw_branches[i].stages[j].xy_um,
+    internal_stations[i].regs_um[j], relay_sites.<key>, reset.consumer_sites_um[i] (the relay sites the reset record mirrors);
+    any other covered point still refuses.  REACH: after the shift every hop
+    that touches a displaced point -- a collector relay to its driver (q == d) and to the relays it drives, a raw-branch stage and a
+    station register to its neighbours in the same list -- must be <= --max-hop-um (default 405, the collector reach rule;
+    Manhattan); otherwise refused.  No legal spot inside the outline also refuses.  Every displaced point (path, from, to, k) is in
+    the receipt.  Without --displace-riders the tool behaves exactly as before.
+  * --stable-tap-names (KV-PV2NE 12-16, COORD: tap names are type clock ports the die tree binds to; a 178-name renumber of a
+    density type is an interface change): instead of letting density / added-tap enumeration re-derive the names, the type's
+    PRE-move tap_grid (names, order, sites; added taps folded in) is frozen as clock.tap_mode "explicit" (clock.taps non-core
+    rows, taps.explicit_tap_sites: frozen density coordinates, same CTS recipe).  A frozen tap that a moved core's new footprint
+    covers (+ schema.type_tap_clear) keeps its NAME and is shifted by k x the --displace-riders offset to the nearest legal site
+    (refused without that offset or with no legal site).  explicit_tap_sites must accept the frozen table.  The TAP-NAME CHECK
+    then sees no renamed, added or removed name; the shifted taps are reported as name-kept site moves (a die obligation in the
+    receipt), not as rebinds, and need no --tap-remap.
 Footprints: origin_um is the bounding-box lower-left in the type frame for every orient (matches place_macro -location); R90 / R270 /
 MXR90 / MYR90 swap width and height.  Never touches PLAN_IN.  Writes OUT and OUT + ".receipt.json" (sha256 in / out, every move with
 old / new rect, edge gaps, nearest-core clearance, rider census, --why, UTC).
@@ -27,6 +46,7 @@ This is not a publish / adopt step for the die plan of record and changes no oth
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -96,8 +116,55 @@ def pairs(o, path="", out=None):
     return out
 
 
-def apply_moves(plan, tn, moves, min_gap, halo, edge):
-    """-> (new plan dict, report dict).  ValueError on any refusal."""
+RIDER_CLASSES = (re.compile(r"^clock\.landing_contract\.collector_tree\.relays\[\d+\]\.xy$"),
+                 re.compile(r"^clock\.landing_raw_branches\[\d+\]\.stages\[\d+\]\.xy_um$"),
+                 re.compile(r"^internal_stations\[\d+\]\.regs_um\[\d+\]$"),
+                 re.compile(r"^relay_sites\."),
+                 # reset.consumer_sites_um mirror the collector relays' sites; the same start + offset gives the same new site
+                 re.compile(r"^reset\.consumer_sites_um\[\d+\]$"))
+DISPLACE_MAX_STEPS = 10000
+
+
+def rider_class(path):
+    return any(rx.search(path) for rx in RIDER_CLASSES)
+
+
+def manhattan(a, b):
+    return abs(float(a[0]) - float(b[0])) + abs(float(a[1]) - float(b[1]))
+
+
+def displaced_hops(rec, moved_paths):
+    """-> [(path_a, path_b, hop_um)] for every chain hop of the type record that touches a displaced point"""
+    out = []
+    relays = (((rec.get("clock") or {}).get("landing_contract") or {}).get("collector_tree") or {}).get("relays") or []
+    by_q = {}
+    for i, r in enumerate(relays):
+        if isinstance(r, dict) and r.get("q") is not None:
+            by_q.setdefault(r["q"], []).append(i)
+    for i, r in enumerate(relays):
+        if not isinstance(r, dict) or "xy" not in r:
+            continue
+        for j in by_q.get(r.get("d"), []):          # relays[j] drives relays[i]
+            pa, pb = f"clock.landing_contract.collector_tree.relays[{j}].xy", f"clock.landing_contract.collector_tree.relays[{i}].xy"
+            if pa in moved_paths or pb in moved_paths:
+                out.append((pa, pb, manhattan(relays[j]["xy"], r["xy"])))
+    for bi, b in enumerate((rec.get("clock") or {}).get("landing_raw_branches") or []):
+        st = (b or {}).get("stages") or []
+        for j in range(1, len(st)):
+            pa, pb = f"clock.landing_raw_branches[{bi}].stages[{j - 1}].xy_um", f"clock.landing_raw_branches[{bi}].stages[{j}].xy_um"
+            if (pa in moved_paths or pb in moved_paths) and "xy_um" in st[j - 1] and "xy_um" in st[j]:
+                out.append((pa, pb, manhattan(st[j - 1]["xy_um"], st[j]["xy_um"])))
+    for si, e in enumerate(rec.get("internal_stations") or []):
+        regs = (e or {}).get("regs_um") or []
+        for j in range(1, len(regs)):
+            pa, pb = f"internal_stations[{si}].regs_um[{j - 1}]", f"internal_stations[{si}].regs_um[{j}]"
+            if pa in moved_paths or pb in moved_paths:
+                out.append((pa, pb, manhattan(regs[j - 1], regs[j])))
+    return out
+
+
+def apply_moves(plan, tn, moves, min_gap, halo, edge, displace=None, max_hop=405.0):
+    """-> (new plan dict, report dict).  ValueError on any refusal.  displace = (dx, dy) of --displace-riders or None."""
     pt = plan.get("partition_types") or {}
     if tn not in pt:
         raise ValueError(f"--type {tn}: not in partition_types")
@@ -108,6 +175,10 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge):
     for i, h in enumerate(cores):
         by.setdefault(h["inst"], []).append(i)
     rep = {"type": tn, "outline_um": [W, H], "moves": [], "riders_left_behind": [], "refusals": []}
+    if displace is not None:
+        if not (on_grid(displace[0], SITE_X) and on_grid(displace[1], SITE_Y)) or displace == (0.0, 0.0):
+            raise ValueError(f"--displace-riders {displace}: not a non-zero offset on the {SITE_X} x {SITE_Y} site grid")
+        rep["riders_displaced"] = []
     new_origin = {}
     for inst, (dx, dy) in moves.items():
         idx = by.get(inst) or []
@@ -151,13 +222,17 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge):
             rode.append({"core": own[0], "path": p, "from": list(xy), "to": [ref[i0], ref[i0 + 1]]})
     rode_by = {r["path"]: r["core"] for r in rode}
     rode_paths = set(rode_by)
+    covered = {}
     for p, _xy, ref, i0 in pts:
         xy = (float(ref[i0]), float(ref[i0 + 1]))
         for inst in moves:
             if p in rode_paths:
                 continue
             if inside(xy, final[inst], halo):
-                rep["refusals"].append(f"{inst}: plan point {p} = {xy} lies inside the new footprint (+{halo} um halo)")
+                if displace is not None and rider_class(p):
+                    covered.setdefault(p, (inst, xy, ref, i0))
+                else:
+                    rep["refusals"].append(f"{inst}: plan point {p} = {xy} lies inside the new footprint (+{halo} um halo)")
             elif inside(xy, olds[inst], halo):
                 rep["riders_left_behind"].append({"core": inst, "path": p, "xy": list(xy)})
         if p in rode_paths:
@@ -168,6 +243,28 @@ def apply_moves(plan, tn, moves, min_gap, halo, edge):
                     rep["refusals"].append(f"ridden point {p} = {xy} lands inside unmoved hard core {o}")
                 elif o in moves and inside(xy, r, halo):
                     rep["refusals"].append(f"ridden point {p} = {xy} lands inside the new footprint of moved core {o} (+{halo} um halo)")
+    if covered:
+        boxes = list(final.values())
+        for p, (inst, xy, ref, i0) in covered.items():
+            spot = None
+            for k in range(1, DISPLACE_MAX_STEPS + 1):
+                q = (round(xy[0] + k * displace[0], 6), round(xy[1] + k * displace[1], 6))
+                if not (edge <= q[0] <= W - edge and edge <= q[1] <= H - edge):
+                    break
+                if not any(inside(q, r, halo) for r in boxes):
+                    spot = (k, q)
+                    break
+            if spot is None:
+                rep["refusals"].append(f"{inst}: rider {p} = {xy} has no legal spot along k x {displace} inside the outline")
+                continue
+            ref[i0], ref[i0 + 1] = spot[1]
+            rep["riders_displaced"].append({"core": inst, "path": p, "from": list(xy), "to": list(spot[1]), "k": spot[0]})
+        moved_paths = {d["path"] for d in rep["riders_displaced"]}
+        hops = displaced_hops(rec, moved_paths)
+        rep["displaced_hops_max_um"] = round(max((h for _a, _b, h in hops), default=0.0), 3)
+        for a, b, h in hops:
+            if h > max_hop + 1e-6:
+                rep["refusals"].append(f"REACH: hop {a} -> {b} is {h:.3f} um after displacement (> --max-hop-um {max_hop})")
     rep["riders_moved"] = rode
     rep["points_scanned"] = len(pts)
     if rep["refusals"]:
@@ -205,6 +302,60 @@ def tap_positions(raw, plan_path, tn):
     return {n: (round(float(x), 3), round(float(y), 3)) for n, x, y in S.tap_grid(P, tn)}
 
 
+def tap_list(raw, plan_path, tn):
+    """[(name, x, y)] of type tn via schema.tap_grid, in port order"""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import schema as S
+    return [(n, float(x), float(y)) for n, x, y in S.tap_grid(S.Plan(raw, plan_path), tn)]
+
+
+def freeze_taps(new, plan_path, tn, before, moved_boxes, displace, validate=True):
+    """--stable-tap-names: write the PRE-move tap list `before` into `new` as clock.tap_mode explicit (in place).  A tap inside a
+    moved core's new footprint grown by the tap clearance is shifted by k x displace (name kept).  -> [site moves]; ValueError."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import schema as S
+    t = new["partition_types"][tn]
+    W, H = (float(v) for v in t["outline_um"])
+    clear = float(S.type_tap_clear(t))
+    grown = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in moved_boxes]
+    allcores = [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in (rect(h) for h in t.get("hard_cores") or [])]
+    rows, site_moves = [], []
+    for n, x, y in before:
+        if any(inside((x, y), r) for r in grown):
+            if displace is None:
+                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) lies under a moved core; give --displace-riders for its shift")
+            spot = None
+            for k in range(1, DISPLACE_MAX_STEPS + 1):
+                q = (round(x + k * displace[0], 4), round(y + k * displace[1], 4))
+                if not (clear <= q[0] <= W - clear and clear <= q[1] <= H - clear):
+                    break
+                if not any(inside(q, r) for r in allcores):
+                    spot = (k, q)
+                    break
+            if spot is None:
+                raise ValueError(f"--stable-tap-names: tap {n} = ({x}, {y}) has no legal site along k x {displace}")
+            site_moves.append({"name": n, "from": [x, y], "to": list(spot[1]), "k": spot[0]})
+            x, y = spot[1]
+        rows.append({"name": n, "xy": [round(x, 4), round(y, 4)]})
+    ck = t.setdefault("clock", {})
+    ck["taps"] = [p for p in ck.get("taps", []) if p.get("kind") == "core"] + rows
+    ck["tap_mode"] = "explicit"
+    ck.pop("added_taps", None)
+    if validate:
+        import taps as TP
+        TP.explicit_tap_sites(S.Plan(new, plan_path), tn)        # ValueError when the frozen table is not legal
+    return site_moves
+
+
+def parse_offset(s):
+    dx, comma, dy = s.partition(",")
+    if not comma:
+        raise argparse.ArgumentTypeError(f"--displace-riders {s!r}: DX,DY")
+    return (float(dx), float(dy))
+
+
 def parse_move(s):
     inst, eq, d = s.partition("=")
     dx, comma, dy = d.partition(",")
@@ -229,6 +380,11 @@ def main(argv=None):
                                         "rebind refuses (the remap is recorded in the receipt; applying it to name-keyed records is "
                                         "the caller's job: tap_offset_cover stale removal, fwdclk_repoint)")
     ap.add_argument("--dry", action="store_true", help="check and print the report; write nothing")
+    ap.add_argument("--displace-riders", type=parse_offset, default=None, metavar="DX,DY",
+                    help="shift rider-class points the NEW footprint covers by k x (DX, DY) to the nearest legal spot (receipted)")
+    ap.add_argument("--max-hop-um", type=float, default=405.0, help="REACH limit for every hop touching a displaced rider")
+    ap.add_argument("--stable-tap-names", action="store_true",
+                    help="freeze the pre-move tap names / sites as tap_mode explicit; covered taps keep their name and shift (receipted)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if out.exists() and not a.dry:
@@ -240,7 +396,7 @@ def main(argv=None):
         return 2
     plan = json.load(open(a.plan_in))
     try:
-        new, rep = apply_moves(plan, a.type, moves, a.min_gap_um, a.halo_um, a.edge_um)
+        new, rep = apply_moves(plan, a.type, moves, a.min_gap_um, a.halo_um, a.edge_um, displace=a.displace_riders, max_hop=a.max_hop_um)
     except ValueError as e:
         print(f"APPLY-HARD-CORE-MOVE-OVERRIDE {e}", file=sys.stderr)
         return 2
@@ -253,7 +409,25 @@ def main(argv=None):
         print(f"   rode: {r['core']} {r['path']} {r['from']} -> {r['to']}")
     for r in rep["riders_left_behind"][:12]:
         print(f"   left in place: {r['core']} {r['path']} {r['xy']}")
+    if "riders_displaced" in rep:
+        print(f"DISPLACE-RIDERS {len(rep['riders_displaced'])} rider(s) shifted, max touching hop {rep.get('displaced_hops_max_um')} um "
+              f"(limit {a.max_hop_um})")
+        for d in rep["riders_displaced"]:
+            print(f"   displaced: {d['core']} {d['path']} {d['from']} -> {d['to']} (k {d['k']})")
     # TAP-NAME CHECK: refuse a silent rebind of density-mode tap names
+    site_moves = []
+    if a.stable_tap_names:
+        try:
+            before = tap_list(plan, a.plan_in, a.type)
+            moved_boxes = [tuple(m["new_rect_um"]) for m in rep["moves"]]
+            site_moves = freeze_taps(new, a.plan_in, a.type, before, moved_boxes, a.displace_riders)
+        except (ValueError, ImportError) as e:
+            print(f"APPLY-HARD-CORE-MOVE-OVERRIDE REFUSED: {e}", file=sys.stderr)
+            return 2
+        rep["tap_freeze"] = {"mode": "explicit", "taps": len(before), "site_moves": site_moves}
+        print(f"STABLE-TAP-NAMES {a.type}: {len(before)} taps frozen as tap_mode explicit; {len(site_moves)} name-kept site move(s)")
+        for m in site_moves:
+            print(f"   SITE-MOVE {m['name']}: {m['from']} -> {m['to']} (k {m['k']})")
     try:
         tb = tap_positions(plan, a.plan_in, a.type)
         ta = tap_positions(new, a.plan_in, a.type)
@@ -265,6 +439,12 @@ def main(argv=None):
                         "added": tr["added"], "removed": tr["removed"]}
     print(f"TAP-NAME CHECK {a.type}: taps {len(tb)} -> {len(ta)}; rebound {len(tr['rebound'])}; added {len(tr['added'])} "
           f"{tr['added'][:6]}; removed {len(tr['removed'])} {tr['removed'][:6]}")
+    sm = {m["name"] for m in site_moves}
+    if sm:
+        tr["rebound"] = [r for r in tr["rebound"] if r[0] not in sm]              # name-kept site moves of a frozen table
+        rep["tap_check"]["rebound"] = [list(r) for r in tr["rebound"]]
+        rep["tap_check"]["site_moves"] = sorted(sm)
+        print(f"   ({len(sm)} name-kept site move(s) are not rebinds: {', '.join(sorted(sm))}; rebound now {len(tr['rebound'])})")
     for n, o, w, d in tr["rebound"]:
         print(f"   REBIND {n}: {o} -> {w}  ({d} um)")
     if tr["rebound"] or tr["removed"]:
@@ -291,6 +471,7 @@ def main(argv=None):
                "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "plan_in": str(Path(a.plan_in).resolve()),
                "plan_in_sha256": sha256_file(a.plan_in), "out": str(out.resolve()), "out_sha256": sha256_file(out),
                "type": a.type, "min_gap_um": a.min_gap_um, "halo_um": a.halo_um, "edge_um": a.edge_um,
+               "displace_riders": list(a.displace_riders) if a.displace_riders else None, "max_hop_um": a.max_hop_um,
                "note": a.note, "why": a.why, "report": rep}
     Path(str(out) + ".receipt.json").write_text(json.dumps(receipt, indent=1) + "\n")
     print(f"APPLY-HARD-CORE-MOVE-OVERRIDE OK type={a.type} moves={len(moves)} plan_in_sha256={receipt['plan_in_sha256'][:12]} "
