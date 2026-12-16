@@ -6732,3 +6732,5 @@
   2026-12-16 05:15:34 post-checkout flag=0 prev=9f0b67aabefc new=9f0b67aabefc user=ubuntu cwd=/home/ubuntu/coord cmd:[145003 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-16 05:53:19 post-checkout flag=0 prev=36581e454428 new=36581e454428 user=ubuntu cwd=/home/ubuntu/coord cmd:[4074018 git checkout -q -- lanes/VISUAL-QUEUE.tsv ] parent:[/bin/bash /home/ubuntu/coord/bin/coord-commit.sh KIT-WAVE: WAIT-STATE post lanes/posts/KIT-WAVE.md ]
 - 2026-12-16 05:56 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.26 avg60=0.41; load 60.98
+- 2026-12-16 06:00 PST FLEET epyc8 disk 06:00 PST: 97% used, 249 GB free
+- 2026-12-16 06:00 PST FLEET epyc14 scratch2 free 120 GB (< 150): fleet floor alarm
