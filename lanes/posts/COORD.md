@@ -6827,3 +6827,5 @@
 - 2026-12-16 09:43 PST FLEET ALERT hub scratch2 free 39 GB (under 40 GB).
 - 2026-12-16 09:45 PST FLEET hub scratch2 free is back above 60 GB (259 GB).
 - 2026-12-16 09:46 PST FLEET hub scratch2 free is back above 100 GB (259 GB).
+- 2026-12-16 09:50 PST FLEET epyc8 disk 09:50 PST: 99% used, 144 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 09:50 PST FLEET epyc14 scratch2 free 119 GB (< 150): fleet floor alarm
