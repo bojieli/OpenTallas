@@ -1566,3 +1566,10 @@
 2026-12-15 18:58 run 1215185810-eeba0922	KV	kv3_hub_Wo	stage1 no signed no	stage1 yes signed no	counted at stage 1 with the plan row owed (OWNER 12-13 outline rule, tool change, not a hold lift); database edf4290de338
 2026-12-15 19:11 run 1215191107-30359d21	S81	svc_hi_dsdv_svc_rs__t3_rs	stage1 no signed no	stage1 yes signed no	new record / database 0c1a5dd5adc3
 2026-12-15 19:11 run 1215191107-30359d21	KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	stage1 no signed no	stage1 yes signed no	new record / database 38e760a56c2b
+2026-12-15 20:11 run 1215201126-6c906a68	QC	qfd_dv_s5_ctl_repair4_leaf	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database fe429fda1699
+2026-12-15 20:11 run 1215201126-6c906a68	QC	sle_sc_v2	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
+2026-12-15 20:11 run 1215201126-6c906a68	QC	sle_sc_v3	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
+2026-12-15 20:11 run 1215201126-6c906a68	QC	sle_stm_v1__clbe630b9c	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
+2026-12-15 20:11 run 1215201126-6c906a68	QC	slw_sc_v1__cl63e5a7a2	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
+2026-12-15 20:11 run 1215201126-6c906a68	QC	slw_sc_v2	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
+2026-12-15 20:11 run 1215201126-6c906a68	QC	slw_sc_v3	stage1 yes signed no	stage1 yes signed yes	outline of this database not read
