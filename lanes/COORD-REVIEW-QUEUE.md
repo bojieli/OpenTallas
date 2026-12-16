@@ -177359,3 +177359,4 @@ in-flight binds pin that exact sha (run-item 07ece47 `bind_plan` requires an exa
 file under them would break every bind now running. The placements are receipted candidates in the lane's own
 directory, chained to C5 by sha, for whoever adopts them into a kit. That is the placement a lane can make without
 taking the fleet down with it; adopting one into the live plan is a COORD/ADOPT decision, not mine.
+- 2026-12-16 06:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5bedadaebd82: RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
