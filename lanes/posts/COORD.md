@@ -6705,3 +6705,4 @@
 - 2026-12-16 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 318G; epyc14 98% 157G; epyc9 99% 124G; epyc10 99% 139G; epyc7 98% 198G; intel3 99% 40G;
 - 2026-12-16 04:30 PST FLEET epyc8 disk 04:30 PST: 96% used, 313 GB free
 - 2026-12-16 04:36 PST FLEET bigproc epyc10 04:36 PST: POOL parent pid 2037060 has 24 'python3' workers outside ot-run; parent cmd: /srv/opentallas-scratch2/claude/mq-gate/venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline())) (outside ot-run; reported only, nothing stopped)
+- 2026-12-16 04:40 PST FLEET epyc8 disk 04:40 PST: 96% used, 307 GB free
