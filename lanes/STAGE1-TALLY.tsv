@@ -1,4 +1,4 @@
-# 2026-12-16 04:18 tools/autopilot/stage1_tally.py
+# 2026-12-16 04:40 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner	alias_of	layout_replace	db_verified	equivalence	mdrc_recheck	slot_fit	die_keepout	old_stack	die_obligation	param_default	router_drc	no_readback	gate_check	open_pins	slot_unchecked	archive_pending	signed_record	signed_record_note
 S81	bk_sel__t2	type	yes	EVIDENCE	no		439af1517e185397280693d7078be77b7dde314145ed9e6f9dfc11a359cfca24	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	0.0			S81-SVC				PENDING														
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					route	COLUMN-FAMILY-HOLD (waits the family's flat example to route)	COL-CREDIT																		
@@ -742,7 +742,7 @@ KV	kv3_io_cor_v1	type	yes	EVIDENCE	no		052953373333658f32b12d04dc463c5ddc8d61fcb
 KV	kv3_io_ft	type	yes	EVIDENCE	yes		bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	e53bf6b2a66aa12ddf79921fae4e3a3bc68f6cee729db15441ba5f35ce101247	0.0					KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)		EQUIVALENT													bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	
 KV	kv3_io_ft_v1	type	yes	EVIDENCE	yes		4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad	f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4	0.0					KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)		PENDING													4c335aadcbaa1150b9135646408891f71c7cf539f7402859aa5e7166ca9e68ad	
 KV	kv3_pc__cl254f2e73__r872e39b5a	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-PC																		
-KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
+KV	kv3_pc__cl254f2e73__r8b421e514	type	yes	EVIDENCE	no		f4ced0f34dec4a80182f1e865e34e39d80bf25fe273123ba79c067ae43c0ba90	667f4b4c86b59eff73010e4172792ee88231cb0fa3ea38a2a87afb67f6450f26	1.0			KV-PC		PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG		PENDING							router DRC 1							
 KV	kv3_pc__cl5a95b461__r85c02c25c	type	yes	EVIDENCE	no		d6f47d4b13f6988ddca34342a5fc968aa22ef10c14307472218979c7fad10940	40be98be55634ffc9a7ceab834f0b4233a6024d3e6b4387c21bf91d1ea61f7a5	1.0			KV-PC				PENDING							router DRC 1							
 KV	kv3_pc__cl5a95b461__r882954158	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		
 KV	kv3_pc_v1__cl23f6a148	type	no		no					route	WAITS-FAMILY-ROUTE	KV-PC																		

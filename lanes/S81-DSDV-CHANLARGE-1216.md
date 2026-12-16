@@ -11,6 +11,24 @@ those rows into `K/macro_place.tcl` (`place_macro … -exact`), which `config.mk
 `2_2_floorplan_macro`. The bank column at x=77.76 is 15 SRAMs of 94.824 x 41.064 on a 43.2 um pitch, so the street is
 43.2 − 41.064 = **2.136 um**. Widening it means re-pitching the column, nothing else.
 
+### Plan tracking (COORD 12-16 asked; answer in full)
+
+Fleet-wide, not S81-only: hbm UNVERIFIABLE, qwen_compute / qwen_kvsys / s81 / s81_head NOT-GIT-TRACKED. For all five the
+surrounding src tree IS a tracked commit, an ancestor of origin/main.
+- The S81 die plan as a whole is NOT untracked: `physical/die_plan/s81/` has 2536 tracked files including
+  plan_h2_2249.json and plan_of_record/. Only the file the live pipeline reads was never committed, and
+  `plan_s81_formG*` has never been committed in any form. It sits beside ~10 sibling variants in a scratch dir.
+- Written by TRACKED tools with UNTRACKED outputs. The plan's own `note` field carries the lineage: "S81-LEAF-PLAN
+  ft_hop_fix <- S81-LEAF-PLAN ft_hop_fix <- FT-CHANNEL-ROUTE-1 ft_channel_route <- S81 ... plan v3". Both
+  tools/die_plan/ft_hop_fix.py (line 325 writes that prefix) and tools/die_plan/ft_channel_route.py are tracked.
+- **The content IS pinned.** The committed `autopilot/kit_wave.json` records `recorded_plan_sha256` per die; S81's is
+  `33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a`, and hashing the live file on epyc8 matches it
+  exactly (the wave work dir is named from its first 10 hex). Substitution or drift WOULD be detected.
+- Real gaps, in order: (1) DURABILITY — the plan exists only in epyc8 scratch (292,960,720 B, 9 hardlinks in one
+  filesystem); lose it and git cannot rebuild it. (2) REPRODUCIBILITY — the note names tools but not their shas, the
+  input hash, or argv (ft_hop_fix --grow-gaps changes geometry). (3) REVIEWABILITY — no plan event can be reviewed as a
+  diff, which is what produced the silent-no-op PRs. Integrity is NOT a gap.
+
 **The kit is the authority, not any plan file.** `kit_wave_live_plan.py s81` reports the live plan as NOT-GIT-TRACKED
 (`/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json`,
 gen_host epyc8), and the baseline kit does not match even that: `u_stream1` is at (380.16, 1062.732) in the live plan

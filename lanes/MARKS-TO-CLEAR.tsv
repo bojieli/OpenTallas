@@ -1032,6 +1032,7 @@ KV	kv3_hub_Eo	layout-to-replace	PD-LINT HIGH: IO-PINS-BOXED,LONG-DATA-LEG,LONG-R
 KV	kv3_hub_Wo	layout-to-replace	KV outline change 1278.72x1676.16 -> 3818.88x1676.16 (gate C3 plan d4d0f9ec2aab)	KV-DISPATCH	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_io_ft	layout-to-replace	KV outline change 1200.96x1036.8 -> 3741.12x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
 KV	kv3_io_ft_v1	layout-to-replace	KV outline change 1278.72x1036.8 -> 3818.88x1036.8 (gate C3 plan d4d0f9ec2aab)	KV-AREA	re-route	replacement layout of the block (owner of the type)	signed
+KV	kv3_pc__cl254f2e73__r8b421e514	layout-to-replace	PD-LINT HIGH: LONG-DATA-LEG,LONG-RESET-LEG	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pc_v1__cl4ea58a5c__r884969661	layout-to-replace	kv3_pc_v1 family reset recovery/slew defect measured family-wide (COORD R55 12-12; r8898d69cf stage 2 FAILED 18:36: 4,113 setup + 7,692 hold ends; KV-LANE reset-relay proposal built on a copy): layout	KV-PC	re-route	replacement layout of the block (owner of the type)	routed
@@ -1092,6 +1093,7 @@ KV	kv3_hgi_v5	router-DRC>0	router DRC 22	KV-DISPATCH	ECO	route-step or fresh che
 KV	kv3_hgi_v8	router-DRC>0	router DRC 21	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Eo	router-DRC>0	router DRC 11	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_hub_Wo	router-DRC>0	router DRC 7	KV-DISPATCH	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pc__cl254f2e73__r8b421e514	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pc__cl5a95b461__r85c02c25c	router-DRC>0	router DRC 1	KV-PC	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv	router-DRC>0	router DRC 39	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v12	router-DRC>0	router DRC 39	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
