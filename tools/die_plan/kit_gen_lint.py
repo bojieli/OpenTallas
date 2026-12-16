@@ -187,30 +187,58 @@ BUMP_TOL_UM = 0.001
 _BUMP_PIN = re.compile(r"^\s*place_pin\s+-pin_name\s+\{([^}]*)\}\s+-layer\s+(\S+)\s+-location\s+\{\s*" + kit_contract._NUM +
                        r"\s+" + kit_contract._NUM + r"\s*\}\s+-pin_size\s+\{\s*" + kit_contract._NUM + r"\s+" +
                        kit_contract._NUM + r"\s*\}", re.M)
-_PLACE_MACRO = re.compile(r"^\s*place_macro\s+-macro_name\s+(\{[^}]*\}|\S+)\s+-location\s+\{\s*" + kit_contract._NUM +
-                          r"\s+" + kit_contract._NUM + r"\s*\}(?:\s+-orientation\s+(\S+))?", re.M)
+BUMP_MARK = ";# interior: hard-IP line side (bump)"         # gen_phys io.tcl comment on every bump place_pin
+_TCL_TOKEN = re.compile(r"\{[^{}]*\}|\S+")
+_INST_MOVERS = re.compile(r"\b(?:setLocation|setOrient|setPlacementStatus|place_cell|place_inst|move_inst)\b")
+
+
+def macro_place_sites(text):
+    """-> ({inst: (x, y, orient)}, [lines that place or move an instance but could not be read]).  Reads every
+    place_macro command (options in any order, backslash-continued lines joined, comments skipped); any other command
+    that sets an instance location / orient (setLocation, place_cell, ...) is unreadable, so the caller fails closed."""
+    sites, bad = {}, []
+    for line in re.sub(r"\\\n", " ", text).splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        toks = _TCL_TOKEN.findall(s.split(";#", 1)[0])
+        if toks and toks[0] == "place_macro":
+            opt = {toks[k]: toks[k + 1] for k in range(1, len(toks) - 1) if toks[k].startswith("-")}
+            loc = opt.get("-location", "").strip("{}").split()
+            try:
+                name = opt["-macro_name"].strip("{}").replace("\\[", "[").replace("\\]", "]")
+                sites[name] = (float(loc[0]), float(loc[1]), opt.get("-orientation", "R0").strip("{}"))
+            except (KeyError, IndexError, ValueError):
+                bad.append(s[:160])
+        elif toks and toks[0] not in ("proc", "rename") and _INST_MOVERS.search(s):
+            bad.append(s[:160])
+    return sites, bad
 
 
 def bump_pin_at_macro(kd):
     """BUMP-AT-PLACED 12-15: each bump die pin of io.tcl (budget.json bump_ports, gen_phys bump_pin_sites) must coincide
-    with its macro's LEF pin rect at the site MACRO_PLACEMENT_TCL places the macro.  NA without bump_ports."""
+    with its macro's LEF pin rect at the site MACRO_PLACEMENT_TCL places the macro.  NA only for a kit with neither
+    bump_ports nor a bump pin line in io.tcl, or whose placement is positively the KV static-site form; any placement
+    this check cannot read FAILs (fail closed: a displaced bump must never come out NA)."""
     bud = kd / "budget.json"
     bumps = [b for b in (json.loads(bud.read_text()).get("bump_ports") or []) if b.get("inst")] if bud.is_file() else []
-    if not bumps:
-        return [], False
-    cfg = kit_contract._mk(kd)
     io = kd / "io.tcl"
-    pins_io = {m[1]: (m[2], float(m[3]), float(m[4]), float(m[5]), float(m[6]))
-               for m in _BUMP_PIN.finditer(io.read_text(errors="replace"))} if io.is_file() else {}
+    io_text = io.read_text(errors="replace") if io.is_file() else ""
+    if not bumps:
+        n = io_text.count(BUMP_MARK)
+        return ([f"io.tcl places {n} bump pin(s) but budget.json declares no bump_ports: bump geometry not checkable"]
+                if n else [], bool(n))
+    cfg = kit_contract._mk(kd)
+    pins_io = {m[1]: (m[2], float(m[3]), float(m[4]), float(m[5]), float(m[6])) for m in _BUMP_PIN.finditer(io_text)}
     mp = kit_contract._kfile(kd, cfg.get("MACRO_PLACEMENT_TCL", "") or "/")
-    sites = {}
-    if mp is not None and mp.is_file():
-        # gen_phys place_macro form; a native_sram_paths wrapper keeps that body (its projection renames instances only)
-        for m in _PLACE_MACRO.finditer(mp.read_text(errors="replace")):
-            name = m[1].strip("{}").replace("\\[", "[").replace("\\]", "]")
-            sites[name] = (float(m[2]), float(m[3]), m[4] or "R0")
-    if not sites and mp is not None and mp.is_file():
-        return [], False                  # another placement form (KV static sites): sites not readable here, NA
+    mp_text = mp.read_text(errors="replace") if mp is not None and mp.is_file() else None
+    if mp_text is not None and mp_text.startswith(KV_SITES_HEAD):
+        return [], False                  # KV static-site form (cores/macro_sites): no instance sites to read here, NA
+    # gen_phys place_macro form; a native_sram_paths wrapper keeps that body (its projection renames instances only)
+    sites, unread = macro_place_sites(mp_text or "")
+    if mp_text is not None and (unread or not sites):
+        return [f"cannot parse macro placement {mp.name} ({len(sites)} place_macro site(s) read"
+                + (f"; unreadable placement line(s): {unread[:3]}" if unread else "") + "): bump geometry not checkable"], True
     snap = kd / "macro_grid_snap.json"
     snapped = ({r["inst"]: r for r in json.loads(snap.read_text()).get("macros", []) if r.get("snapped_um")}
                if snap.is_file() else {})
