@@ -168577,3 +168577,5 @@ All checks were read-only on epyc13. Nothing was written there.
   The epyc7 copy holds no running job. It is kept for evidence.
 - 2026-12-15 22:00 PST FLEET epyc8 disk 22:00 PST: 98% used, 193 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-15 22:00 PST FLEET epyc14 scratch2 free 93 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-15 22:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-SVC-HI-RELAUNCH, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-RELAUNCH/svc_hi_dsdv_svc_rs__t1_1215182035/gen/svc_hi_dsdv_svc_rs__t1/smell_review/3_5_place_dp-1215-2200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
