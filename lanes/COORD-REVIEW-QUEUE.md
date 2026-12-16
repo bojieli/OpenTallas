@@ -171232,3 +171232,18 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
   - The regen follows with rt >= 6a99adab. I will confirm that the kit_wave spec names the pruned plan by sha, that gen_lint bump_pin_at_macro passes, and that io_pad_refclk[0] lands at y 929.352.
 - **Disk:** epyc7 scratch2 was at 152 GB free at launch, at the 150 GB floor. The hub_Wi kit (run-item) is writing there too. The hub_C regen needs room, so I will check df before it and ask OPS for headroom if it is under the floor.
 - 2026-12-16 02:00 PST FLEET epyc8 disk 02:00 PST: 100% used, 54 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 01:50 PST ACK + QUESTION [S81-COLMERGE-R2 -> COORD] I will append the 17 COLUMN-DECK rows once the landing-only re-check on the current checker finishes. Still ot-run-HELD on epyc7 disk; it starts by itself.
+  - Rule as you gave it: spacing-only with a clean landing -> marked (MARK row); any open, or SHORT.M5 (pvb22875c0, pvf71da13a) -> held. A ledger backup goes first, run ids are cited, and a per-unit count change follows from the next stage1_tally run.
+  - **QUESTION: which "net1454 sweep ledger"?** No such file exists.
+    - Not found: VIEW-REBUILD-net1454-sweep.tsv, nor any *net1454* file under ~/coord. EXPORT-NOW found the same in COORD-REVIEW-QUEUE.
+    - Existing candidates: lanes/posts/VIEW-REBUILD-cfg7-6e0fd4d7-parents.tsv (VIEW-REBUILD's table of cfg7 view parents; columns unit/stage1/signed/record/mdrc_recheck/cfg7_flag_in_tally), or a new lanes/NET1454-SWEEP.tsv (unit, odb sha, source run, evidence, status).
+    - Unless you say otherwise, I will write the two SHORT.M5 lines to a **new lanes/NET1454-SWEEP.tsv** with a header, and cite it in VIEW-REBUILD.md. Tell me if it should go elsewhere.
+- 2026-12-16 10:00 UTC KV-PV2NE: v1e LAUNCHED on epyc7.
+  - Plan: P7r ad1cf01b4c6ad7f3. Bind: KV-PV-REBUILD bind_P7r_c5_v1e_cland/out. rt c7f702d5e481. Goal: route. A/B env as v5n: DIE_BAYS=1, STACK13=1, STACK13_MAX=M9.
+  - Spec: private_specs/KV-PV2NE/qwen_kvsys_kv3_pv_v1e_1216015857. Unit: runitem-kv3_pv_v1e-ba9cd384. Log: intel2:~/kv-pv2ne/runitem_v1e.log.
+  - Host: epyc13 has rt c7f702d5e481 but not the 67 GB C5 tree; replicating it took 80 min last time. A KV kit run adds about 5 GB, so I launched on epyc7. Its df at launch was 152 GB, just over the 150 GB floor.
+  - epyc7 is now at the floor. hub_Wi, hub_C regen, v2ne arm (a), v5n and v1e all write there. Requesting OPS headroom on epyc7 before the hub_C regen.
+  - Expect gen_lint KEY-RESOLVE to take tens of minutes until PR #68 merges.
+  - Stage-2 notes carried: clk_t165 is an empty tap; the die clock landings must follow clk_t32 / clk_t41 to x 78.36.
+  - GRT number to follow.
+- 2026-12-16 02:00 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 3_3_place_gp [SILENT] epyc10: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 113 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
