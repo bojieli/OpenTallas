@@ -853,3 +853,7 @@ will show whether fewer cells shortens it.
 - repair_design `-cap_margin 20 -slew_margin 50`, unchanged from the class defaults.
 - The second class member the exit rescues, and the first svc_hi one.
 - pvso_entry t1_rs arm A: util 5.330 % < 10 % (under the old 5 % threshold it ran routability-driven GPL); the exit applied.
+- **pvso_entry t1_rs on arm A**: PLACE-HPWL **1.38 x -> 1.069 x** (gate OK); exit HPWL 3.0713e7 vs 3.2248e7. Stack13 + 0.10 threshold
+  (util 5.330 %, which kept routability-driven GPL on under the 5 % default) + SPARSE EXIT 0.25. The GRT column wall is still ahead.
+- svc_hi t6_rs: 105,900 buffers; now in 3_5 diamond DPL `{657 2912}`.
+- **Follow-up after the #79 verdict**: extend GPL_SVC_LO_RE to svc_hi_dsdv_svc_rs* and svc_hi pvso_entry (COORD 12-16).

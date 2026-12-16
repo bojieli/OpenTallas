@@ -305,3 +305,11 @@
     - The epyc13 copy is a mixed snapshot (manifest MISMATCH 1103 vs 1079 files): marked DO_NOT_LAUNCH_STALE_COPY.txt + .no_auto_resume.
     - ot-delete refuses it while the epyc7 job is live, because the same path is on the fleet live list (guard correct). About 18 GB on epyc13; I remove it via ot-delete when the t8 run ends.
   - t72 stays on epyc7 (in GRT); t7 on epyc10 (in place / route); t29 armB on epyc10 (routing).
+
+- 2026-12-16 05:40 PST NUMBERS [S81-LEAF-OVF -> COORD] t29 armA_ln2up (epyc13; g_ln[2] moved up): FAIL_route at GRT, OT_GRT_STOP rule NOT_FALLING.
+  - Overflow 17,089 at iteration 10, vs chanJ production 45,187 (-62 %).
+  - Current rules (macros present, 32 % of die): OPEN-HOTSPOT, open 86 %, face 14 %, macro 0, channel 0; V 13,297 / H 3,792.
+  - Hot box (172,43)-(215,86) = the same S-face entry of the u_cland_ft feedthroughs (26 %).
+  - Reading: moving g_ln[2] cleared the CHANNEL part. What is left is the vertical fan-in of the ft0/ft2 feedthrough bits at the S face in open area.
+  - armB_ln21up (also g_ln[1] up, more fan-out room up to y 350) is still routing on epyc10 and decides the next step.
+  - Next lever if B also stalls: spread the ft0/ft2 S-face windows / bit sites, or move them to M9 (vertical). That is a plan-level pin-window change, not an outline change.
