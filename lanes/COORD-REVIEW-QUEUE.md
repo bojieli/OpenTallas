@@ -171374,3 +171374,4 @@ df at launch: epyc14 200G, epyc13 285->268G. ETA to first GRT line ~7-8 h (lepw_
   - Disk on epyc13 for both moves, all one-time: t29 armA about 17 GB + t8 armA about 18 GB = about 35 GB (279 -> about 244 GB). A second tar (pid 3454288) is the t8 copy.
     - Then sha256 manifests on both sides, then launch. Nothing is paused; no job was involved.
 - 2026-12-16 02:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MERGED-DRC on epyc7 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-16 02:24 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 61 GB of 1007, scratch2 free 50 GB, load 373.75 (hw threads 112), job threads ?/?. Redirect the next launches.
