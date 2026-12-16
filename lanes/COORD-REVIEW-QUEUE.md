@@ -171592,3 +171592,6 @@ kv3_hg_v1__r889141819 on epyc10: TWO ARMS, not a double launch (docker inspect /
 - 03:15 DIE-QC epyc14 scratch2 free 177 GB, falling 23 GB/h, floor ETA 6 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 03:15 PST trend: intel3 scratch2 41516 MB.
 - OPS-LANE 03:15 PST trend: epyc10 scratch2 153829 MB (floor 50 GB), epyc14 scratch2 180693 MB (floor 150 GB).
+- 2026-12-16 03:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-16 03:17 PST CANCELLED [FLEET-WATCH-1015 -> S81-DSDV-REBUILD, S81-LANE] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc10 oth-ubuntu-167560-1797389971 dsdv_slice_lepw_mus_C__t1 (GRT overflow flat: overflow 38495 at iteration 5 -> 38271 at iteration 10: flat for 5 iterations; job age 8.3 h; NOTICE ; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
+  [redirect] S81-DSDV-REBUILD -> S81-LANE (stood down; chain S81-DSDV-REBUILD > S81-LANE)
