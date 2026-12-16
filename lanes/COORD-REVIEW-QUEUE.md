@@ -170362,3 +170362,6 @@ Running now: PRE + G0 on plan_qnorth4.json without the remap, to prove the geome
   - (3) Something else you name.
   - qnorth4 also needs a bound ruling for reset.consumer_sites_um[28] (17.28 um) whichever route is taken.
 - Nothing was bound or launched. The hub_C detail route on epyc13 is still running.
+- 2026-12-16 00:37 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 69 GB of 1007, scratch2 free 60 GB, load 371.01 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 12-16 08:40 UTC hub_C detail route (EXTRACTED, 5_2_route.tmp.log, epyc13 dpkit-kv3_hub_C-1292088, up 6 h): DR violations by iteration: it0 108,381 -> it1 39,914 -> it2 34,575 -> it3 22,851. Iteration 4 is running. No DRT-0255 and no refclk line. Converging.
+- hub_Wi: COORD option 2. I am waiting for KV-PV2NE's rows_kv_hubrepack --stable-tap-names + site-move receipt PR and its rt sync. Then I will rerun from C5 through the legalizer with that flag: R59 wide (ft5 reseat + core_prompt -86.4/-8.64 + bands) and then qnorth4. Then TAPREBIND vs C5, PRE, G0 and the bind on the 3538a281d360+ launch tree.
