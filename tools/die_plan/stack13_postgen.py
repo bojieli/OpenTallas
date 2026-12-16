@@ -59,12 +59,12 @@ def _load_plan(plan):
 
 
 def _backup(kit, names):
-    """copy (mtime kept) every existing patch file into KIT/.stack13_postgen_backup; -> the names that existed"""
+    """copy (mtime kept) every existing patch file (NAMES and the PATCH_NEW renames) into KIT/.stack13_postgen_backup; -> the names that existed"""
     b = kit / BACKUP
     shutil.rmtree(b, ignore_errors=True)
     b.mkdir()
     had = []
-    for n in names:
+    for n in list(names) + list(PATCH_NEW):
         if (kit / n).is_file():
             shutil.copy2(kit / n, b / n)
             had.append(n)
@@ -72,7 +72,7 @@ def _backup(kit, names):
 
 
 def _restore(kit, names, had):
-    """undo a patch: files the patch created go, the backed-up ones come back"""
+    """undo a patch: files the patch created go, every backed-up one (renamed-over or not) comes back"""
     b = kit / BACKUP
     for n in list(names) + list(PATCH_NEW):
         if n not in had and (kit / n).exists():
@@ -93,10 +93,10 @@ def checks(kit, asked_max, layer_budget=None, runner=None):
         cfg = (kit / "config.mk").read_text(errors="replace")
     except (OSError, ValueError) as exc:
         return [f"unreadable stack13_kit.json / config.mk ({exc})"], out
-    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    top = re.findall(r"(?m)^(?:override\s+)?export\s+MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
     out["max_routing_layer"] = top[-1] if top else None
-    if not top or top[-1] != rec.get("max_routing_layer"):
-        bad.append(f"config.mk MAX_ROUTING_LAYER {top[-1] if top else 'unset'} is not the stack13 record's {rec.get('max_routing_layer')}")
+    if not top or set(top[-1:] + re.findall(r"(?m)^override\s+export\s+MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)) != {rec.get("max_routing_layer")}:
+        bad.append(f"config.mk MAX_ROUTING_LAYER {' / '.join(top) if top else 'unset'} is not the stack13 record's {rec.get('max_routing_layer')}")
     import kit_m9_cap_check
     cap = kit_m9_cap_check.kit_findings(kit)
     cons = [f for f in cap if "OT_CONS_SIGNAL_MAX" in f]
@@ -110,7 +110,9 @@ def checks(kit, asked_max, layer_budget=None, runner=None):
     import signoff
     res = signoff.m9_reservation_check(kit)
     out["m9_reservation"] = res
-    if res.get("verdict") != "PASS":
+    if res.get("verdict") == "NA" and _n(asked_max) < 8:
+        pass                                             # an M7-max stack13 kit routes no M8+: nothing for the die pads to keep out of
+    elif res.get("verdict") != "PASS":
         bad.append(f"m9_reservation_check {res.get('verdict')}: {res.get('reason') or res}")
     if runner:
         try:
@@ -141,7 +143,10 @@ def ensure(kit, plan=None, tn=None, max_layer="M9", taps=None, layer_budget=None
         return _write(kit, dict(verdict="FAIL", reason=f"plan unreadable: {type(exc).__name__}: {exc}"))
     via = "OT_GEN_STACK13=1" if not plan_opt_in else "plan layer_budget.stack_layers = 13"
     if (kit / "stack13_kit.json").is_file():
-        bad, out = checks(kit, max_layer, layer_budget, runner)
+        try:
+            bad, out = checks(kit, max_layer, layer_budget, runner)
+        except Exception as exc:
+            return _write(kit, dict(verdict="FAIL", reason=f"stack13 kit ({via}): checks could not run: {type(exc).__name__}: {exc}"))
         if bad:
             return _write(kit, dict(out, verdict="FAIL", reason=f"stack13 kit ({via}) fails: " + "; ".join(bad)))
         return _write(kit, dict(out, verdict="PRESENT", reason=f"the generator applied stack13 ({via}); checks pass"))

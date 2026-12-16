@@ -1952,14 +1952,14 @@ STACK13_POSTGEN_TOOL = "tools/die_plan/stack13_postgen.py"
 
 
 def stack13_requested(sp):
-    """('', '') the row turned stack13 off (OT_GEN_STACK13=0 or any value but 1 / unset); ('env', MAX) OT_GEN_STACK13=1; ('plan', MAX) unset:
+    """as stack13.wanted reads the env: ('', '') OT_GEN_STACK13=0 (off); ('env', MAX) OT_GEN_STACK13=1; ('plan', MAX) any other value or unset:
     the plan decides.  MAX = OT_GEN_STACK13_MAX or stack13's default M9 (stack13.patch refuses a layer it does not allow)."""
     env = sp.get("gen_env") or {}
     mx = str(env.get("OT_GEN_STACK13_MAX") or "M9").strip() or "M9"
     e = str(env.get("OT_GEN_STACK13", "")).strip()
     if e == "1":
         return "env", mx
-    return ("plan", mx) if e == "" else ("", "")
+    return ("", "") if e == "0" else ("plan", mx)
 
 
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False):
@@ -1974,8 +1974,9 @@ def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=
 
 def stack13_plan_probe_cmd(plan):
     """exit 1 only when the plan file is readable and has no '"stack_layers": 13' anywhere (the plan cannot ask for stack13).  The KV and HEAD
-    plans carry ~21k / ~1.3k type-level "stack_layers": "M3-M7" strings; they do not match, so their rows never load the plan for this."""
-    return (f"grep -qE '\"stack_layers\"[[:space:]]*:[[:space:]]*13([^0-9]|$)' {shlex.quote(str(plan))}; r=$?; "
+    plans carry ~21k / ~1.3k type-level "stack_layers": "M3-M7" strings; they do not match, so their rows never load the plan for this.
+    A quoted "13" matches too (stack13.wanted reads int(stack_layers))."""
+    return (f"grep -qE '\"stack_layers\"[[:space:]]*:[[:space:]]*\"?13\"?([^0-9]|$)' {shlex.quote(str(plan))}; r=$?; "
             "[ $r = 1 ] && exit 1; exit 0")
 
 
@@ -1989,23 +1990,38 @@ def stack13_postgen_verdict(rc, txt):
     return ok, line
 
 
-def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None):
-    """-> (ok, line).  run_cmd(command) -> (rc, text) runs the tool (heavy: loads the plan); probe_cmd(command) -> (rc, text) the cheap plan grep.
-    Not asked for: (True, '') and the kit is untouched.  A plan-mode NOTREQ answer is (True, '') too."""
+def stack13_postgen_step(sp, kit, plan, T, root, run_cmd, probe_cmd, runner=None, core=False):
+    """-> (ok, line).  run_cmd(command) -> (rc, text) runs the tool (heavy: loads the plan); probe_cmd(command) -> (rc, text) the cheap plan grep
+    (and the core-kit check).  Not asked for: (True, '') and the kit is untouched.  A plan-mode NOTREQ answer is (True, '') too.
+    core: a core generator kit (kind=core) is never patched here (no core generator applies stack13, T is the core item name, not a plan
+    type, and the core runner has no fixlef step): it must already carry stack13_kit.json, else it is refused (never silently M8)."""
     mode, mx = stack13_requested(sp)
     if not mode:
         return True, ""
     if mode == "plan" and probe_cmd(stack13_plan_probe_cmd(plan))[0] == 1:
         return True, ""
+    if core:
+        rc, txt = probe_cmd(stack13_resume_cmd(kit))
+        if rc == 0 and "STACK13_RESUME_OK" in (txt or ""):
+            return True, f"STACK13_POSTGEN PRESENT {kit}: core kit carries stack13_kit.json"
+        return False, (f"STACK13_POSTGEN FAIL {kit}: stack13 is requested ({'OT_GEN_STACK13=1' if mode == 'env' else 'plan stack_layers = 13'}) "
+                       "but this core generator kit has no stack13_kit.json, and a core kit is not patched after gen")
     rc, txt = run_cmd(stack13_postgen_cmd(root, kit, plan, T, mx, runner=runner, plan_opt_in=mode == "plan"))
     ok, line = stack13_postgen_verdict(rc, txt)
     return (True, "") if ok and line.split()[1:2] == ["NOTREQ"] else (ok, line)
 
 
-def stack13_resume_cmd(kit):
-    """a resumed kit of a row that asks for stack13 by env must already be a stack13 kit (the post-gen step ran at its gen, or it is refused)"""
+def stack13_resume_cmd(kit, plan=None):
+    """shell: STACK13_RESUME_OK when KIT carries stack13_kit.json; else STACK13_RESUME_MISSING + exit 3.  With PLAN (the row's stack13 is
+    decided by the plan): a kit without the record is OK when the plan does not ask (STACK13_RESUME_NOTREQ), and an unreadable plan is a loud
+    STACK13_RESUME_UNKNOWN that does not refuse (a resume of a row that never asked must not stop on a plan file pruned since its gen)"""
     k = shlex.quote(str(kit).rstrip("/") + "/stack13_kit.json")
-    return f"test -f {k} && echo STACK13_RESUME_OK || {{ echo STACK13_RESUME_MISSING; exit 3; }}"
+    if plan is None:
+        return f"test -f {k} && echo STACK13_RESUME_OK || {{ echo STACK13_RESUME_MISSING; exit 3; }}"
+    probe = stack13_plan_probe_cmd(plan).replace("[ $r = 1 ] && exit 1; exit 0", "")
+    return (f"if test -f {k}; then echo STACK13_RESUME_OK; exit 0; fi; {probe}"
+            "if [ $r = 1 ]; then echo STACK13_RESUME_NOTREQ; exit 0; fi; "
+            f"if [ $r = 0 ]; then echo STACK13_RESUME_MISSING; exit 3; fi; echo STACK13_RESUME_UNKNOWN plan {shlex.quote(str(plan))} unreadable; exit 0")
 
 
 def pin_refuse(spec_path, sp, why):
@@ -13563,12 +13579,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 1
 
-    def stack13_guard(K, plan, runner):
+    def stack13_guard(K, plan, runner, core=False):
         """STACK13-POSTGEN 12-16: after gen + the gen flow refresh, a row that asks for stack13 never goes on as an M8 kit (stack13_postgen_step).
-        Measured on a copy of S81 svc_lo_dsdv_svc_rs__t3 with the 403-type formG plan: 12 s, 1.2 GB peak.  -> None (go on) or the fail rc."""
+        The tool loads the same plan gen loaded, so it gets the gen's memory (S81 rs__t3 copy, 403-type formG plan: 12 s, 1.2 GB peak).
+        -> None (go on) or the fail rc."""
         ok, line = stack13_postgen_step(sp, K, plan, T, flow_refresh_root(sp, tsrc)[0],
-                                        lambda c: run("stack13_postgen", otrun(4, 2, W, c, gh, roam=False, action="stack13_postgen")),
-                                        lambda c: run("stack13_probe", remote(c), idempotent=True), runner=runner)
+                                        lambda c: run("stack13_postgen", otrun(sp["gen_mem_gb"], 2, W, c, gh, roam=False, action="stack13_postgen")),
+                                        lambda c: run("stack13_probe", remote(c), idempotent=True), runner=runner, core=core)
         if line:
             print(f"KW_{line}", flush=True)
             res["stack13_postgen"] = line[:400]
@@ -13600,14 +13617,24 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     lambda c: remote_argv(kh_, hub, c), str(Path(K_).parent.parent)))
             except OSError as exc:
                 print(f"KW_RESUME_HOLD not held on {kh_}: {exc}", flush=True)
-    if (resume_from or resume_reviewed) and stack13_requested(sp)[0] == "env":
-        # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 never resumes an M8 kit (one made before the step)
+    _s13mode = stack13_requested(sp)[0]
+    if (resume_from or resume_reviewed) and _s13mode:
+        # STACK13-POSTGEN 12-16: a resume skips gen and the post-gen step; a row asking for stack13 (env, or the plan) never resumes an M8 kit
+        # (one made before the step)
         kh_, _, K_ = str(res.get("kit") or "").partition(":")
-        _rc, _txt = run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_)), idempotent=True) if K_.startswith("/") else (3, "no kit path")
-        if _rc or "STACK13_RESUME_OK" not in (_txt or ""):
-            return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): OT_GEN_STACK13=1 is requested and the resumed kit {res.get('kit')} has no "
-                        "stack13_kit.json (made before STACK13-POSTGEN, or the step failed): regenerate it, or run stack13_postgen.py on it and resynthesise",
-                        res.get("kit") or "")
+        _pl = None
+        if _s13mode == "plan":
+            _pl = str(sp.get("plan") or "")
+            _pl = _pl if _pl.startswith("/") else os.path.join(str(sp.get("src") or ""), _pl)
+        _rc, _txt = (run("stack13_resume", remote_argv(kh_, hub, stack13_resume_cmd(K_, _pl)), idempotent=True) if K_.startswith("/")
+                     else (3, "no kit path"))
+        if "STACK13_RESUME_UNKNOWN" in (_txt or ""):
+            print(f"KW_STACK13_RESUME_UNKNOWN {res.get('kit')}: the plan {_pl} is unreadable on {kh_}; whether it asks for stack13 is unknown "
+                  "(the resume goes on)", flush=True)
+        if _rc or not re.search(r"STACK13_RESUME_(OK|NOTREQ|UNKNOWN)", _txt or ""):
+            return fail("stack13_postgen", f"LAUNCH-REFUSED (kit not resumed): stack13 is requested ({'OT_GEN_STACK13=1' if _s13mode == 'env' else 'plan stack_layers = 13'}) "
+                        f"and the resumed kit {res.get('kit')} has no stack13_kit.json (made before STACK13-POSTGEN, or the step failed): regenerate it, "
+                        "or run stack13_postgen.py on it and resynthesise", res.get("kit") or "")
     if resume_from:
         kh_, _, K_ = str(res.get("kit") or "").partition(":")
         _, ftxt = run("flow_resume", remote_argv(kh_, hub, flow_resume_cmd(K_, chain_goal, start=resume_from, why=f"run-item --resume-from {resume_from}")),
@@ -14560,7 +14587,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if rc or not K.startswith(f"{W}/gen/"):
             return fail("gen", txt + "\nGEN_NO_KIT: core generator exit 0 but wrote no kit (freeze.json) under W/gen")
         flow_refresh("gen")
-        _r = stack13_guard(K, plan, runner.format(kit=K, work=W))   # STACK13-POSTGEN 12-16
+        _r = stack13_guard(K, plan, runner.format(kit=K, work=W), core=True)   # STACK13-POSTGEN 12-16: check only, a core kit is never patched
         if _r is not None:
             return _r
     elif reuse_applied:

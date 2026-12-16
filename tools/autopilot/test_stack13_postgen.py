@@ -207,27 +207,68 @@ def test_a_present_kit_that_fails_a_check_is_refused(tmp_path):
     assert not ok and "is not the stack13 record's M9" in line, line
 
 
-def test_plan_opt_in_without_env_is_patched(tmp_path):
+@pytest.mark.parametrize("env", [{}, {"OT_GEN_STACK13": "yes"}])
+def test_plan_opt_in_without_env_is_patched(tmp_path, env):
     k, calls = m8_kit(tmp_path), []
-    ok, line = step({"gen_env": {}}, k, plan(tmp_path, stack_layers=13), rt(tmp_path), calls, run_sh=runner(tmp_path))
+    ok, line = step({"gen_env": env}, k, plan(tmp_path, stack_layers=13), rt(tmp_path), calls, run_sh=runner(tmp_path))
     assert ok and line.startswith("STACK13_POSTGEN PATCHED") and "stack_layers = 13" in line, line
     assert "--plan-opt-in" in calls[0] and "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
 
 
+@pytest.mark.parametrize("value,hit", [('13', 0), ('"13"', 0), ('13.5', 0), ('130', 1), ('"M3-M7"', 1), ('9', 1)])
+def test_the_plan_probe(tmp_path, value, hit):
+    p = tmp_path / "p.json"
+    p.write_text('{"layer_budget": {"stack_layers": %s, "x": 1}}' % value)
+    assert bash([])(KW.stack13_plan_probe_cmd(str(p)))[0] == hit
+    assert bash([])(KW.stack13_plan_probe_cmd(str(tmp_path / "gone.json")))[0] == 0       # unreadable: not "does not ask"
+
+
 @pytest.mark.parametrize("env,lb", [({}, {}), ({"OT_GEN_STACK13": ""}, {"stack_layers": 9}), ({"OT_GEN_STACK13_MAX": "M9"}, {}),
-                                    ({"OT_GEN_STACK13": "0"}, {"stack_layers": 13}), ({"OT_GEN_STACK13": "yes"}, {"stack_layers": 13})])
+                                    ({"OT_GEN_STACK13": "0"}, {"stack_layers": 13}), ({"OT_GEN_STACK13": "yes"}, {"stack_layers": 9})])
 def test_not_requested_is_unchanged(tmp_path, env, lb):
     k, calls, probes = m8_kit(tmp_path), [], []
     before = snap(k)
     assert step({"gen_env": env}, k, plan(tmp_path, **lb), rt(tmp_path), calls, probes) == (True, "")
     assert calls == [] and snap(k) == before
-    assert len(probes) == (0 if env.get("OT_GEN_STACK13") else 1)       # unset: one cheap grep of the plan, no plan load
+    assert len(probes) == (0 if env.get("OT_GEN_STACK13") == "0" else 1)    # one cheap grep of the plan, no plan load
 
 
-def test_no_verdict_line_or_nonzero_rc_is_a_refusal():
-    assert KW.stack13_postgen_verdict(0, "something else\n")[0] is False
-    assert KW.stack13_postgen_verdict(1, "STACK13_POSTGEN PATCHED k: ok\n")[0] is False
-    assert KW.stack13_postgen_verdict(0, "x\nSTACK13_POSTGEN PATCHED k: ok\n") == (True, "STACK13_POSTGEN PATCHED k: ok")
+def test_an_m7_max_stack13_kit_is_patched(tmp_path):
+    k = m8_kit(tmp_path)
+    ok, line = step({"gen_env": {"OT_GEN_STACK13": "1", "OT_GEN_STACK13_MAX": "M7"}}, k, plan(tmp_path), rt(tmp_path))
+    assert ok and "PATCHED" in line and '"max_routing_layer": "M7"' in line, line
+
+
+def test_a_failed_patch_restores_files_the_patch_renames_over(tmp_path):
+    k = m8_kit(tmp_path)
+    (k / "m8_grant.json").rename(k / "m8_grant.json.pre_stack14")       # an earlier stack14 kit: the grant was moved aside already
+    (k / "stack14_kit.json").write_text('{"v": 14}')
+    before = snap(k)
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path), run_sh=runner(tmp_path, fixlef=False))
+    assert not ok and "kit restored" in line, line
+    assert restored(k, before)
+
+
+def test_an_override_max_routing_layer_the_patch_misses_is_refused(tmp_path):
+    k = m8_kit(tmp_path)
+    (k / "config.mk").write_text("override export MAX_ROUTING_LAYER = M8\n" + (k / "config.mk").read_text())
+    before = snap(k)
+    ok, line = step(SP_ON, k, plan(tmp_path), rt(tmp_path))
+    assert not ok and "M8 / M9" in line and "kit restored" in line, line
+    assert restored(k, before)
+
+
+def test_a_core_kit_is_checked_never_patched(tmp_path):
+    k, calls, r = m8_kit(tmp_path), [], str(rt(tmp_path))
+    before = snap(k)
+    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
+    assert not ok and "core generator kit has no stack13_kit.json" in line and calls == [] and snap(k) == before
+    (k / "stack13_kit.json").write_text("{}")
+    ok, line = KW.stack13_postgen_step(SP_ON, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]), core=True)
+    assert ok and "PRESENT" in line and calls == []
+    (k / "stack13_kit.json").unlink()
+    assert KW.stack13_postgen_step({"gen_env": {}}, str(k), str(plan(tmp_path)), "core__v0123", r, bash(calls), bash([]),
+                                   core=True) == (True, "")
 
 
 def test_a_resumed_kit_must_already_be_a_stack13_kit(tmp_path):
@@ -235,20 +276,30 @@ def test_a_resumed_kit_must_already_be_a_stack13_kit(tmp_path):
     run = bash([])
     rc, txt = run(KW.stack13_resume_cmd(str(k)))
     assert rc == 3 and "STACK13_RESUME_MISSING" in txt
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    asks, never = plan(tmp_path / "a", stack_layers=13), plan(tmp_path / "b")
+    rc, txt = run(KW.stack13_resume_cmd(str(k), str(asks)))
+    assert rc == 3 and "STACK13_RESUME_MISSING" in txt
+    rc, txt = run(KW.stack13_resume_cmd(str(k), str(never)))
+    assert rc == 0 and "STACK13_RESUME_NOTREQ" in txt
+    rc, txt = run(KW.stack13_resume_cmd(str(k), str(tmp_path / "pruned.json")))
+    assert rc == 0 and "STACK13_RESUME_UNKNOWN" in txt
     (k / "stack13_kit.json").write_text("{}")
-    rc, txt = run(KW.stack13_resume_cmd(str(k)))
-    assert rc == 0 and "STACK13_RESUME_OK" in txt
+    for p in (None, str(asks)):
+        rc, txt = run(KW.stack13_resume_cmd(str(k), p))
+        assert rc == 0 and "STACK13_RESUME_OK" in txt
 
 
 def test_run_item_runs_the_guard_after_each_gen_flow_refresh_and_on_resume():
     src = Path(KW.__file__).read_text()
-    guard = src.index("    def stack13_guard(K, plan, runner):")
+    guard = src.index("    def stack13_guard(K, plan, runner, core=False):")
     assert 'return fail("stack13_postgen"' in src[guard:src.index("    def resume_release(kit):", guard)]
     core = src.index("GEN_NO_KIT: core generator exit 0")
-    assert (src.index('flow_refresh("gen")', core) < src.index("stack13_guard(K, plan, runner.format(kit=K, work=W))", core)
+    assert (src.index('flow_refresh("gen")', core) < src.index("stack13_guard(K, plan, runner.format(kit=K, work=W), core=True)", core)
             < src.index("    elif reuse_applied:", core))
     typ = src.index("GEN_NO_KIT: gen.py exit 0 but wrote no kit")
     assert (src.index('flow_refresh("gen")', typ) < src.index('stack13_guard(K, plan_ov, f"{W}/gen/run_kit.sh")', typ)
             < src.index('if sp.get("prov_views"):', typ))
-    res = src.index('if (resume_from or resume_reviewed) and stack13_requested(sp)[0] == "env":')
-    assert res < src.index("    if resume_from:\n        kh_, _, K_", res) and "stack13_resume_cmd(K_)" in src[res:res + 900]
+    res = src.index("    if (resume_from or resume_reviewed) and _s13mode:")
+    assert res < src.index("    if resume_from:\n        kh_, _, K_", res) and "stack13_resume_cmd(K_, _pl)" in src[res:res + 1200]
