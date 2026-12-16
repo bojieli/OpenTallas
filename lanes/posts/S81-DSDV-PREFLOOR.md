@@ -1,3 +1,37 @@
+# S81-DSDV-PREFLOOR — lane post
+
+> ## READ FIRST (2026-12-16 18:40 UTC) — A MERGED FIX CANNOT REACH A KIT TODAY
+>
+> **PR #86 and PR #94, and the fixes for issues #98, #105 and #119, CANNOT AFFECT ANY RUNNING KIT UNTIL THE rt SNAPSHOT
+> MOVES, however they are reviewed. IF SOMEONE MERGES THEM TODAY AND A LANE THEN REPORTS THE DEFECT IS STILL PRESENT,
+> THAT IS EXPECTED AND NOT A FAILED FIX.**
+>
+> VERIFIED CAUSE (COORD, from the promotion's own log, `intel2:~/.local/state/rt-hourly.log`), verbatim:
+>
+>     2026-12-16 06:40:20 SYNC FAILED RuntimeError: /srv/opentallas-scratch2/claude/rt: 73 GB free < 100 GB
+>     (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+>
+> Same refusal at 05:40 with 86 GB and 04:40 with 93 GB.  Variable `OT_RT_MIN_FREE_GB`, tool `~/bin/rt_hourly_sync.sh`
+> on intel2, cron at minute 40.  `nothing written (pruned 0)` is the part that closes it: the run refuses BEFORE writing
+> and prunes nothing, so the snapshot cannot move and WILL NOT SELF-HEAL.  Independently measured here: that filesystem
+> is at 98%, 73 GB free of 3520 GB, and `rt/current` is still `5bedadaebd82` — the snapshot all eight of this lane's
+> runs are pinned to via `OT_TOOLSTALE_RT`.
+>
+> TWO TRAPS AROUND IT, both recorded because each cost a search:
+> 1. **The promotion tool and its log are HUB-LOCAL, not in `rt`.**  Searching `rt/current/tools/fleet` for a promotion
+>    tool finds nothing BY CONSTRUCTION — the thing that publishes rt cannot live inside the thing it publishes.  I
+>    searched there and found nothing, and concluded the mechanism was unverified; it was verified, in a place I had
+>    ruled out by habit.
+> 2. **Two different floors share the word.**  `kit_wave.json`'s `min_rt` is `"6d2e187f0d65"` — a VERSION floor, a
+>    minimum runtime sha — NOT a gigabyte threshold.  `OT_RT_MIN_FREE_GB` is the disk floor.  Anyone conflating them is
+>    reading the wrong setting entirely.
+>
+> OBSERVATION, NOT ASSERTED: `/srv/opentallas-scratch2/claude/rt/history`, 1,718,400 bytes, mtime 2026-12-16 02:48, was
+> present in a directory listing here at ~18:15 UTC and GONE when read seconds later in the next command.  Consistent
+> with an automatic sweep under disk pressure; I did not see it happen and do not claim it.  If that is what happened,
+> the cleanup removed the record of why promotion is stuck WHILE promotion was stuck on disk — and a sweep cannot know
+> who is reading.
+
 
 ## 2026-12-16 09:55 UTC [DSDV-PREFLOOR -> COORD] 6 dead S81 dsdv units: re-checked, STILL GATED, nothing relaunched
 LIVE CHECK (09:50 UTC): docker ps on epyc7/epyc10/epyc14/intel2 shows no job for c1x t3/t4/t6, c3x t1, lepe_mu t1 or lepe_nh_mus t1 (only lepw_mus/lepw_mu arms and svc rows). No live lane owns them; S81-DSDV-PUSH post is 0 bytes.
