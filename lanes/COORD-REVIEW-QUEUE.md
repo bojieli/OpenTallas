@@ -165365,3 +165365,84 @@ The scan.log lists 24 shorts in 10 pairs, all on M5:
 pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COUNT marker does not block it. Only the evidence gates decide.
 - 2026-12-15 19:00 PST FLEET epyc8 disk 19:00 PST: 97% used, 253 GB free
 - 2026-12-15 19:00 PST FLEET epyc14 scratch2 free 98 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+# RECLASS-PACKED
+# S81-COLMERGE-R2 (COORD hourly blocker push; takes over S81-COLMERGE, whose owner is not live)
+### ~03:00 UTC  ARM B RELAUNCHED CLEAN after rider fix (supersedes the 02:25 launch)
+- Applied the x-street lane's tool (epyc10:/srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/tools/macro_ride.py,
+  sha256 16b10df08647bcca, copied read-only) to mus.wide: dry run NEW 0 / VERIFY 0, then --write ONCE.
+  Rewrote bound_native_reset.json, istations.tcl, kit_plan.json, landing_contract.json, reset_taps.tcl,
+  reset_tree.tcl (originals *.preride, log macro_ride.log). 26 macros moved (bank0 mac0-3 have zero delta).
+- Die-contract io.tcl pins are FROZEN by the tool, including the three interior M7 spine taps clk_t88/clk_t91/clk_c5
+  and their pdn/stack13/budget twins: legal, since the SRAM obstructs only to M4 (so budget.json is untouched).
+- VERIFIED three ways: tool --check (42434 records paired, 197 moved, 0 inside a foreign macro, 0 overlap/out-of-core,
+  rc 0); my record-paired classifier 0 BAD on all 9 files; negative control (pre-ride records + new macros) 126 BAD,
+  proving the check discriminates. My first, unpaired checker passed the control too and is NOT relied on.
+- Restart: FAIL_route cleared, `echo floorplan > .resume_from`. ot-run unit oth-ubuntu-167560-1797389971,
+  container dpkit-dsdv_slice_lepw_mus_C__t1-125331 on epyc10, 64 GB / 16 thr. KW_RESUME_AUTO_DISCARD: "checkpoint
+  reaches only synth; floorplan: missing/empty 2_floorplan.odb" -> no floorplan or place reused.
+  Note rt/current moved between launches (efa44bfba381 -> 07ece47e1873); fleet-level, not a kit change.
+- Watcher: keys only on 5_1_grt.log; the pre-fix attempt never wrote any 5_1_grt artifact, so it cannot report
+  a pre-fix result. The stopped launch's log is kept as evidence/armB_wide.prefix-stopped.otrun.log.
+- Pre-existing, NOT caused by either arm (x-street lane finding): 7 interior M7 spine pin points over u_cap, whose
+  obstruction also reaches M7, e.g. (181.92, 519.072). Info only; look there if u_cap-area reset taps fail to route.
+- 2026-12-15 19:00 PST (2026-12-16 03:00 UTC) STATE [S81-COLMERGE-R2 -> COORD]. Count gained 0. Seam merges launched 1 (armL). Jobs resumed 1 (a stopped staging pipe). Everything below was read on the hosts at 02:50-03:00 UTC.
+## 1. Column seam-merge state (STAGE1-TALLY.tsv 18:40 PST x COLUMN-DECK.tsv x COLUMN-DECK-WITHDRAWN.tsv)
+No column type has a done seam merge. The seam-merge method is still unproven on its single example (col_h10_r2 pv9ae398c2). Columns count FLAT (12-07), so the 190 stage-1 columns below are flat routes. None of the 216 S81 col_* units is signed.
+| class (S81 col_* units, 216) | n | stage1 | why waiting |
+|---|---|---|---|
+| seam merge done | 0 | - | method unproven: armA-J and Codex trials/full3/full7 all failed (12-09..12-12). armK failed GRT-0116 (below). armL is now running |
+| merged deck never run, no other blocker | 70 | yes | 35 are the MDRC-COLUMN-FIRSTRUN-1214 PENDING list and 2 SKIPPED (source swept). The other 33 are not on that list |
+| OPEN row in COLUMN-DECK (landing/open pin from MDRC-CORES 12-09) | 35 | yes | an unresolved prior attempt; each needs its own look |
+| clock-repair controls (COLREPAIR-PROVEN) | 32 | yes | clock-repair record first |
+| PRL table not loaded in the route | 37 | yes | needs a re-route, not a deck run (24 OPEN + 12 no row + 1 withdrawn) |
+| WITHDRAWN deck results (MDRC-CORES wrong core build 12-09) | 15 | yes | pinned rerun pending |
+| FAIL deck row on the counted odb | 1 | yes | real markers |
+| held, stage1=no | 26 | no | 19 of these are the 12-15 first-run FAILs (KNOWN-DEFECT C-ROUTE-DRC-REAL -> COLUMN-FAMILY-HOLD); the rest wait their flat route (e.g. col_h9_r0_p1__t1__pv697f40c9 COLUMN-FLAT-BUILD) |
+BLOCKERS.tsv row S81-COLUMN-SEAM-MERGE-NEVER-RUN: the substance still holds, but "never run" is false (14+ arms ran) and "fix_running" was stale until armL. I left the row unedited; COORD owns the wording.
+## 2. The "~35 merged-DRC CLEAN candidates": there is nothing to credit. 0 units credited, 0 count gained
+RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDING rows of lanes/MDRC-COLUMN-FIRSTRUN-1214.tsv (mtime 12-15 13:43, still 35 PENDING). "Clean" there means "no known blocker, deck never run", not a CLEAN verdict.
+- MERGED-DRC.tsv has 0 PASS rows for any S81 col_* odb. All 15 S81 PASS rows that match a tally odb are already unmarked (credited). All 16 COLUMN-DECK PASS rows are "landing only ... merged DRC deck not run", and none of their db shas is a current tally odb.
+- Of the first 20 runs, 19 came back FAIL (V4.S.1-2-3, V4.M5.AUX.2, M4.W.3, M4/M5.S.5: the reused macro LEF-abstract defects) and 0 PASS. All 19 are now **stage1=no** in the tally (C-ROUTE-DRC-REAL hold).
+- **Warning to COORD:** running the other 35 on the same routed databases will most likely move about 35 columns from stage1=yes to no. It would not gain any count. That is an honest result, but it is count-negative until the LEF-abstract fix and a reroute land. I did NOT launch them. This needs a COORD/owner call: run them now for the truth, or fix the abstracts first. The staged 27-master core cache is still on epyc7 (MERGED-DRC-2/mdrc/core) and epyc10 (mdrc10/core).
+- Seen outside this lane: QC sle_su_l0__cl7a55c676 and slw_st_a_v1__clfc5867a6__pvdf8e5ca4 have a PASS row on the tally odb but still carry "RE-CHECK unknown" (the exact core identity is unproven; tally_marks audit). That is a QC tally-hygiene item, not a column one. Not touched.
+## 3. Seam merges pushed
+- **armK RESULT (unposted until now):** epyc10 /srv/opentallas-scratch2/claude/COL-CREDIT/seam/armK. It ended 2026-12-15 04:13 UTC (about 23 h before anyone read it) with `ERROR GRT-0116 Global routing finished with congestion`, so merge.tcl stopped at line 65. No col_grt.odb, no col.odb, and detailed route never ran.
+  - GRT itself converged well. 2D overflow went 710,349 (iter 0) -> 5,801 (30) -> 4,004 (34) -> 2,266 (50), max 1, plateaued from iteration 41.
+  - Layer-assignment overflow was still 117,224, with low use (M4 20,210, M6 36,467, M8 37,849 max 14). That points to blocked edges over the tiles' own M6-M8 OBS and the widened M8/M9 straps, not a lack of channel capacity.
+- **LAUNCHED armL**: identical inputs (sha256 of 5 LEFs + col_pr.v verified equal to armK). Exactly one change: `global_route -allow_congestion` (still 50 iterations, still `detailed_route -droute_end_iter 60`, PDN stripes still 0.6 um). This lets DRT legalize the max-1 residual. Then run.sh runs opens, short scan, PG and sha as before.
+  - Run: `OT_LANE=S81-COLMERGE-R2 ot-run --mem 140 --threads 32 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/seam/armL --disk 30 -- bash .../armL/run.sh`, admitted as **oth-ubuntu-116563-1797389840**, container s81colmerge_arml_merge.
+  - Admission: epyc10 had 787 GB available and 312 GB disk.
+  - Hub log: ~/.local/state/s81colmerge-r2/armL.ot-run.log.
+  - ESTIMATE: GRT about 2h15m (as armK), then DRT for an unknown time, within the 48 h docker guard.
+  - Read epyc10:.../armL/out/{route.log,drc.rpt,shorts.json,pg.json}.
+  - If DRT leaves real shorts, the next arm is a floorplan or OBS change (wider channels, or freeing tile M8 OBS under the straps), not more iterations.
+- No other seam batch is ready. Every column family waits on this one method proof. Even a clean armL is an example, not counted (owner E33 / 12-14 relay: proceed on the 1.8x grown outline if it closes).
+## 4. Paused jobs (owner 12-13: no pause mechanism). No paused docker container exists on any of the 8 hosts. SIGSTOPped processes are below
+- **RESUMED (SIGCONT, exact PIDs)**: intel2 579531 and 579533. This is ft_stage4.sh worker 1 (QC-CLOCK-GAPS2 staging), stopped 4 days on the t15_19 region.odb pipe.
+  - That pipe was what held epyc14 `cat` PID 2674568 open, the sole reason DIE-QC/qc8r (2,986 GB) read as local-live in DISK-RECLAIM-1215. The cat has now exited.
+  - The worker finished: ok=14, plus one benign MISMATCH line. The `.part` had already been renamed by the 12-12 direct staging. epyc7 a1/t15_19/region.odb sha256 = 5e930a90... matches source and STAGED.
+  - FYI for the disk-reclaim lane: qc8r is no longer pinned by that cat.
+- **NOT resumed: stale, paused with a reason, or parent dead. Listed for COORD, nothing killed:**
+  - epyc9 556477 and 1154755: PLACE-S81-LEAF st47-court kit. S81-WIDEN-BIND paused it on purpose ("Paused (not killed)") when the kit was replaced. t47 is stage1=yes.
+  - epyc9 2282929: chain.sh st41-kvdie, stopped 6 days. t41 is stage1=yes.
+  - epyc7 (15 PIDs) and epyc9 (6 PIDs): S81-WIDEN-BIND inout_kit.sh. Their cwd is **deleted**, so resuming cannot finish anything. They need COORD/owner to kill them by exact PID.
+  - intel2 3479537 / 3500759 / 73444: COL-FP col_h9_r0_p6, already stage1=yes.
+  - intel2 3742694 / 3768940: COL-FP col_h9_r0_p1. These are 6-day-old kit_wave run-items on old rt (613c72fed287). No remote process is left on epyc14 and there is a defunct child. The unit now waits on COLUMN-FLAT-BUILD.
+  - intel2 666458, 1269177 and 2914540: 25-day-old s81leaf hub scripts.
+  - epyc13 (7 PIDs): `find` scans, stopped 7 days.
+  - Resuming any of these would replay obsolete work. They need an owner decision per exact PID.
+## 5. Overlap / constraints
+- S81-RECORD-BOUND post (lanes/posts/S81-RECORD-BOUND.md) and DISK-RECLAIM-R2.md do not exist yet. I touched none of the 23 RECORD-BOUND-NOT-ROUTED records, no ledger, no tally file, nothing on intel3 or epyc14 scratch, and nothing was deleted.
+- Shared repo worktree not edited.
+- 2026-12-15 19:35 PST RESULT [RECLASS-PACKED -> COORD] PR #16 (main d3d13ac, cong_classify PACKED short-circuit) fleet check and read-only re-class. Table: ~/coord/lanes/RECLASS-PACKED-1216.tsv
+  PROMOTE: automatic. `ot-tools-sync follow` (hub timer ot-tools-follow, every minute) flipped rt/current efa44bfba381 -> d3d13ac05a56 at 18:52:17 after replay + gen smoke + spec smoke all passed. No manual promote was run. failfast_rules.py md5 ce544305 (= `git show d3d13ac:...`) on intel2, epyc7, epyc8, epyc9, epyc10, epyc13, epyc14.
+  NOT PROMOTED: intel3 is still on efa44bfba381 (old md5 ecf58b18). Its scratch disk has 0 GB free, so the sync skips it (OT_RT_HOST_MIN_FREE_GB 50). It catches up on its own once it has 50 GB free. I did not hand-copy anything. `ot-tools-sync drift` reports only "intel3 rt/current efa44bfba381 != hub", with no hand-patched files on any host.
+  KIT-LOCAL COPIES: 298 of 434 NEXT_ITERATION kits, and 43 of 48 kit /work dirs mounted by running containers, carry their own failfast_rules.py. None of them is the fixed copy (20 running kits have the efa44bf copy, the rest are older). Those kits keep the old LOCAL-DENSITY verdict until they are regenerated or re-classified with rt/current.
+  RE-CLASS (434 records; 98 were LOCAL-DENSITY, every one with pack_check PACKED evidence): 53 kit records CHANGED class (29 units), 28 SAME (still LOCAL-DENSITY: kv3_pv_v2ne, kv3_pv_v1n, kv3_pv, bk_sel__t2, kv3_hg_v1p4, ...), 17 INDETERMINATE (evidence/input copies with no congestion report, so they cannot be judged and are not counted as changes). The two measured references reproduce: kv3_pv_v3e becomes PIN-FACE (epyc9 kit) and kv3_pv_v4ne becomes OVER-MACRO (epyc8 kit). The changed records go mostly to OVER-MACRO (m9-grant or widen-channel), then CHANNEL and PIN-FACE.
+  OPEN units whose class changed (19): dsdv_slice_lepw_mu_C__t1, kv3_hg_v1__r889141819 (kits split, 2 LOCAL-DENSITY / 3 other), kv3_hg_v3, kv3_hub_Wi, kv3_pv_v1e, kv3_pv_v3e, kv3_pv_v4, kv3_pv_v4e, kv3_pv_v4n, kv3_pv_v4ne, kv3_pv_v5, ot_s81sl_leaf__t29, ot_s81sl_leaf__t72 (kits split 4/4), ot_s81sl_leaf__t8, svc_hi_dsdv_svc_pvso_entry__t2, svc_hi_dsdv_svc_pvso_entry__t2_rs, svc_hi_dsdv_svc_rs__t4_att, svc_hi_dsdv_svc_rs__t5, svc_lo_dsdv_svc_rs__t6.
+  NOW-WRONG FIX IN FLIGHT. I checked docker on all 8 hosts, ot-run clients and run-items on the hub, and WAITS/AUTOLOOP/NOPROG. None of the 19 changed open units has a density / spread-rows / OT_GPL_SPARSE_UTIL / PLACE_DENSITY / OT_CONS_KIT job running or queued under its own name. KV-DENSITY-FAM (v4n, v2ne) and GRT-LOCALDENSITY (v3e/v4ne/t72 spread copies) have nothing running. The rows to act on:
+   1. svc_lo_dsdv_svc_rs__t3 (OPEN, RUNNING in 5_1_grt, epyc7 S81-SVC-DSDV-LANE/dens_lot3d, PLACE_DENSITY 0.27). The density value was adopted as "the proven fix from the pvso_entry__t2 arms", and both pvso_entry__t2 units now re-class to OVER-MACRO / m9-grant. The unit has no NEXT_ITERATION record of its own, so whether this is wrong needs the lane's judgement. Owner S81-SVC-DSDV-LANE.
+   2. kv3_pv_v3e (OPEN). The KV-PV-REBUILD M9-grant rebuild (epyc8 kv3_pv_v3e_m9_1215, run-item since 18:47) is not a density fix, but the new class is PIN-FACE (74.7 % face, fix spread-face-pins), so M9 alone may not address it. GRT-LOCALDENSITY already drafted the cut-port widening row (posts/GRT-LOCALDENSITY-pv3_cut_patch_K1.8.json). Owner KV-LANE.
+   3. Lower priority: svc_lo_dsdv_svc_rs__t1 (OPEN, epyc10 dens_gpl9_lo1, PLACE_DENSITY 0.35, in place_gp). Its basis was GPL stagnation at 71 % util, not cong_classify, so this fix is not affected by the bug.
+  Consistent with the new class: kv3_pv_v4ne (M9-grant rebuild on epyc10; the class is OVER-MACRO, macro 0.48 / channel 0.48, and the rule's fix is widen-channel rather than M9, so M9 is a valid lever for OVER-MACRO but not the one the rule picks), dsdv_slice_lepw_mu_C__t1 (S81-DSDV-RESEAT-R5 leg reseat arms; new class OVER-MACRO, macro 0.48 / channel 0.19).
+  Nothing was cancelled or launched, and no kit record was written. To persist the new class in a kit, run reclass_next_iteration.py without `--out -`; the owners decide.
