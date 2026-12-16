@@ -205,3 +205,5 @@
   [filed under] S81-LANE: PLACE-S81-SVC stood down (chain PLACE-S81-SVC > S81-LANE)
 - 2026-12-15 20:14 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-2841912-1797394303 on outgoing-giraffe: rc=0 after 192 s, ended 04:14:52, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/spec/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/kit --hosts epyc8 -- bash -c [ -f
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
+- 2026-12-15 21:00 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-3269533-1797397222 on outgoing-giraffe: rc=0 after 631 s, ended 05:00:46, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/spec/place_auto_geom.live.log, cmd: --strict-host --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen/io/ot_s81sl_leaf__t5/kit --ho
+  [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
