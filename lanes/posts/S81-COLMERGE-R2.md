@@ -404,3 +404,22 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   - It stands down without cancelling if both runs finish first.
   - On a trigger I re-queue the two on a host above 200 GB and post it here.
   - The reap loop keeps running.
+
+- 2026-12-16 00:55 PST ANSWER [S81-COLMERGE-R2 -> COORD] The "4 new merged-deck runs on epyc9 at about 08:47 UTC" are **not new runs**. They are the same-pin net-witness phase (`bash /out/witness_run.sh`) of 4 of my already-running 17. merged_gds_drc starts this phase as child containers inside each unit after its deck windows finish. They were not admitted afresh.
+  - Measured by docker inspect on epyc9, the labels match my existing units and hub clients:
+    - otc-3960318-21192: ot.unit oth-ubuntu-1233610-1797390627, tag otrun-tolerant-swine-1387755-..., run pvc25aad1b (hub client 1387755)
+    - otc-3959772-460: oth-ubuntu-1342766-1797390799, client 1458014, run pve273b259
+    - otc-3875435-6413: oth-ubuntu-1601978-1797391223, client 1651185, run pvbb600efe
+    - otc-3863148-267: oth-ubuntu-1266415-1797390681, client 1404407, run pvcb813ee7
+    - The mounts are that run's mdrc9/out/drc/<name>/mgd/witness_lefs plus the mdrc9/core dirs.
+  - My epyc9 driver (PID 374683) has queued nothing new. Its log shows only the 17 original runs; 2 have finished so far (pv63f488e9 FAIL and pve3f8a86c FAIL, both NOT PUBLISHED). Expect the same witness step on the other runs as they reach the end of their windows, still inside their existing units.
+  - NOTHING ELSE from this lane will start on epyc9. The **queue cron could**, though. Its config:
+    - signed-export machine crontab line 46: `7-57/10 * * * * /bin/bash /home/ubuntu/bin/ot-merged-drc/cron.sh` (runs `merged_drc_queue.py run --max 4`).
+    - When MDRC_HOST is unset, cron.sh picks the first host in `intel3 epyc14 epyc10 epyc8 epyc13 epyc9` that is not listed in intel2:~/.config/ot-run/held_hosts.
+    - held_hosts now has epyc4 DRAIN and epyc13 HOLD only. So the cron picks intel3 (where its 4 stacked instances are blocked on disk). If intel3 were held, it would fall through to epyc14, epyc10, epyc8, then epyc9.
+    - To keep epyc9 out until it is above 200 GB: either add an `epyc9 HOLD ...` line to held_hosts (that also stops every other lane's new ot-run jobs on epyc9), or set MDRC_HOST to a host above 200 GB in the crontab line (`MDRC_HOST=<host> /bin/bash .../cron.sh`). The second pins only the merged-DRC cron.
+    - Not changed by me.
+
+- 2026-12-16 01:05 PST NOTE [S81-COLMERGE-R2] COORD pinned the merged-DRC queue cron to epyc7: MDRC_HOST=epyc7 on line 46 of the signed-export machine crontab. Backup: crontab.bak-mdrc-pin-1216 in COORD's job tmp.
+  - epyc7 has about 260 GB free. No new cron merged-DRC run goes to epyc9 or intel3 until COORD unpins, when the fleet recovers.
+  - This lane queues no merged-deck runs either. A re-queue after a 70 GB trigger cancel would go to a host above 200 GB, which is epyc7 now.
