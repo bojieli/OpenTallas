@@ -374,6 +374,26 @@ def test_base_rejected_by_schema_warns_plan_fails_import_fails(tmp_path, monkeyp
     assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED base ") and "missing module 'goal_table'" in lines[0]
 
 
+def test_base_side_checker_crash_fails(tmp_path, monkeypatch):
+    """COORD PR#50 follow-up: only a schema rejection (ValueError) of the BASE is WARN; a checker bug while loading the base
+    (TypeError / KeyError / AttributeError) is FAIL, also with $OT_PRE_TAPREBIND_UNCHECKED=warn"""
+    plan, base = _changed(tmp_path)
+
+    def solve_on_base(exc):
+        def solve(raw, path, tns):
+            if str(path) == str(base):
+                raise exc
+            return {tn: ({}, set(), None) for tn in tns}
+        return solve
+    for env in ({}, {"OT_PRE_TAPREBIND_UNCHECKED": "warn"}):
+        for exc in (TypeError("string indices must be integers"), KeyError("outline_um"), AttributeError("x")):
+            lines = TRB.findings(str(plan), str(base), solve=solve_on_base(exc), env=env)
+            assert lines[0].startswith("FAIL TAPREBIND-UNCHECKED base "), (env, exc, lines[0])
+        lines = TRB.findings(str(plan), str(base), solve=solve_on_base(ValueError("schema: unknown key")), env=env)
+        assert lines[0].startswith("WARN TAPREBIND-UNCHECKED base ")
+    assert TRB.load_level(OSError("x"), "base", {}) == "FAIL" and TRB.load_level(OSError("x"), "base", {"OT_PRE_TAPREBIND_UNCHECKED": "warn"}) == "WARN"
+
+
 def test_checker_crash_fails_even_with_the_override(tmp_path, monkeypatch):
     plan, base = _changed(tmp_path)
     monkeypatch.setenv("OT_PRE_TAPREBIND_UNCHECKED", "warn")

@@ -287,10 +287,17 @@ def describe_error(e):
 
 
 def load_level(e, side, env=None):
-    """level of a load failure: an import failure anywhere, or ANY failure to load the candidate PLAN, is unchecked_level (FAIL by
-    default); a BASE that the current schema rejects for another reason (an older plan of record) is WARN: the candidate cannot fix
-    its base, and its own load errors are SCHEMA's findings"""
-    return unchecked_level(env) if (isinstance(e, ImportError) or side == "plan") else "WARN"
+    """level of a load failure.  A BASE the current schema rejects (ValueError: an older plan of record) is WARN: the candidate cannot
+    fix its base.  An import / read failure (ImportError, OSError) or a schema rejection of the candidate PLAN is unchecked_level (FAIL
+    by default, $OT_PRE_TAPREBIND_UNCHECKED=warn demotes).  Anything else (TypeError, KeyError, AttributeError ...) is a checker crash:
+    FAIL on either side, no env demotes it."""
+    if isinstance(e, ImportError):                     # ModuleNotFoundError included (before ValueError: not a subclass, but explicit)
+        return unchecked_level(env)
+    if isinstance(e, ValueError):
+        return "WARN" if side == "base" else unchecked_level(env)
+    if isinstance(e, OSError):
+        return unchecked_level(env)
+    return "FAIL"
 
 
 def _import_why(why):
