@@ -171249,3 +171249,13 @@ No tool bug, no PR. Nothing stopped, deleted, or launched.
 - 2026-12-16 02:00 PST SMELL [SMELL-WATCH -> KV-PV-REBUILD; cc COORD] 1 kit-class(es): kv3_pv_v4n 3_3_place_gp [SILENT] epyc10: log silent 1.2 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 113 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-16 02:01 PST DIED [S81-DSDV-PREFLOOR] ot-run oth-ubuntu-2938059-1797415280 on tolerant-swine: rc=11 after 19 s, ended 02:01:30, log /srv/opentallas-scratch2/claude/hub-coord/lanes/evidence/S81-DSDV-PREFLOOR/c1x_t6.otrun.log, cmd: --mem 48 --threads 12 --hosts epyc14 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6/ | class=DESIGN-FAIL cause=LEC_ASYNC proof inputs differ or existing proof has no identity; retain its scope and use a fresh kit
 - 2026-12-16 02:02 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 51 GB of 1007, scratch2 free 54 GB, load 371.44 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 02:03 PST FLEET HOSTS TABLE 2026-12-16 02:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 685 / 1007 | 142 | 83.24 / 96 | ? / ? | -
+  epyc8 | 493 / 1007 | 52 | 91.51 / 96 | ? / ? | -
+  epyc9 | 141 / 1007 | 124 | 178.14 / 96 | ? / ? | -
+  epyc10 | 115 / 1007 | 109 | 86.61 / 96 | ? / ? | -
+  epyc13 | 868 / 1007 | 285 | 12.10 / 96 | ? / ? | -
+  epyc14 | 972 / 1007 | 199 | 7.98 / 96 | ? / ? | -
+  intel3 | 51 / 1007 | 54 | 371.44 / 112 | ? / ? | MEM<100GB
+  intel2 | 732 / 1007 | 133 | 41.44 / 112 | ? / ? | -

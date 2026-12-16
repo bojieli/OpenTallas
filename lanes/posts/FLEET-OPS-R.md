@@ -4637,3 +4637,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 01:37 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main 81b13b632dff, current stays c7f702d5e481 (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
 - 2026-12-16 01:40 PST STATE tools sync recovered after 12 min (rt/current 81b13b632dff)
 - 2026-12-16 01:44 PST STATE [OT-TOOLS-SYNC] replay ok after 4 failures: main 6a99adab8d0f passes (earlier failing: f0601a60f926, 81b13b632dff)
+- 2026-12-16 02:03 PST FLEET HOSTS TABLE 2026-12-16 02:03 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 685 / 1007 | 142 | 83.24 / 96 | ? / ? | -
+  epyc8 | 493 / 1007 | 52 | 91.51 / 96 | ? / ? | -
+  epyc9 | 141 / 1007 | 124 | 178.14 / 96 | ? / ? | -
+  epyc10 | 115 / 1007 | 109 | 86.61 / 96 | ? / ? | -
+  epyc13 | 868 / 1007 | 285 | 12.10 / 96 | ? / ? | -
+  epyc14 | 972 / 1007 | 199 | 7.98 / 96 | ? / ? | -
+  intel3 | 51 / 1007 | 54 | 371.44 / 112 | ? / ? | MEM<100GB
+  intel2 | 732 / 1007 | 133 | 41.44 / 112 | ? / ? | -
