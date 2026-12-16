@@ -168182,3 +168182,4 @@ Evidence: replay script output (this post); spec `intel2:~/coord/autopilot/priva
   - hg_v1 A: global place. hg_v1 B: PDN.
   - hg_v3 A and B: synth/floorplan.
 - 2026-12-15 21:12 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v6e (spool epyc9:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v6e/kit/stage1_bf_20261216_035618/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6e__ax_a3f5cc6b8c (full record rtx-pro, metadata+display AGIdock), ODB sha a3f5cc6b8cf6, record 67162aa550f2, TT None FF None, INDEX rows on both
+- 2026-12-15 21:12 PST DIED [S81-SVC-HI-RELAUNCH] ot-run oth-ubuntu-121888-1797397971 on civil-redfish: rc=127 after 9 s, ended 05:12:53 env=wave+0, log /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/t5att_s13/gen/t5att_route.otrun.log, cmd: --mem 96 --dir /srv/opentallas-scratch2/claude/S81-SVC-HI-RELAUNCH/t5att_s13/gen/svc_hi_dsdv_svc_rs__t5_att --hosts epyc10 --priority die -- | class=SETUP cause=bash: run_kit.sh: No such file or directory
