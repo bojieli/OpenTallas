@@ -31,3 +31,7 @@
   routecut_json_compare (base = x-street): AIMED 2748 -> 2441 (-11.2%); unaimed 854 -> 1243 (+45.6%); RESEAT 2323 -> 2018 (-13%); STATION 973 -> 1606 (+65%); ALL 3602 -> 3684 (+82).
   Verdict: at b2 (dx 43.2) the reseat RELOCATES congestion on this geometry: legs pushed west off the x=570.24 column land in the 69.3 um col2/col3 street (new x=500 cuts +242/+232; y=780 street +229 -> +351; col3 V +176 -> +307). u_xr V eased +842 -> +708.
   Best enlargement result remains x-street alone (9593). Suggested (not launched): u_xr-only reseat (script cuts 1+7), drop col-3 cuts, optional dx 15.12.
+- 2026-12-15 22:49 PST STATE [S81-DSDV-XSTREET -> COORD] U_XR-ONLY ARM LAUNCHED (COORD GO): x-street + traced reseat of u_xr cuts only (script cuts 1+7), dx 15.12 / dy 8.64.
+  epyc7 unit oth-ubuntu-1584362-1797403736, container dpkit-dsdv_slice_lepw_mus_C__t1-1585015, kit .../S81-DSDV-XSTREET/mus.xsr3/gen/dsdv_slice_lepw_mus_C__t1; resume start=place reused=[synth,floorplan] (proven before launch + in run log).
+  dx 15.12 baked into the script default (env may not reach the container); proof tag lepw_mus_xsu. epyc7 disk 164 GB at admission (near the 150 GB floor).
+  Three arms now share one synth/floorplan and differ only by reseat: x-street (none) 9593 | combined (7 cuts, dx 43.2) 10269 | u_xr-only (2 cuts, dx 15.12) pending.

@@ -75,3 +75,15 @@ PREMISE CHECK
   - pc r8f64 A: DRT 40%, 70259 violations. pc r8f64 B: DRT 40%, 62837 violations.
   - hg_v1 A: global place. hg_v1 B: PDN.
   - hg_v3 A and B: synth/floorplan.
+
+## KV-OVF 12-16 06:50 UTC - r8f64f1de3 answer to COORD (EXTRACTED)
+- Arms (epyc9, both containers up 4 h):
+  - A (NOT_FALLING off, -1075690): detailed route iteration 0 done, now 1st optimisation iteration, 10% with 223519 violations.
+  - B (clock-first off, -1075626): iteration 0 ended at 209777 violations, now in the 1st optimisation iteration.
+  - Neither has a 5_2 / 6_final yet, and neither has FAIL or NEXT_ITERATION. That is about 3x arm D's r8d9 start (69012, which went on to 0). Next number at the end of iteration 1-3.
+- intel3 DB (PLACE-KV/pc/C/gen__s2r1, db f7d1abacee3d, short_scan.json read site by site): NOT the strap-sliver class, so I did NOT trim. PR #46 pg_strap_trim cannot clear it:
+  - 16 of 24: clock-tree M5 wires (clk_c4_tb1 / c5_tb0 / c6_tb0 / c7_tb0) running 0.8-1.3 um ALONG both the VSS strap (x 1038.42-1038.54 and 109.236-109.356) and the VDD strap (x 1038.612-1038.732 and 109.044-109.164), at y ~379-382 and ~1139-1142. These overlaps sit in the middle of the straps, not at a strap start: the router laid the clock wire onto the strap pair to reach the pcf ck[0] pin underneath. pg_strap_trim only moves a VSS strap START past a site (MARGIN 51 nm), so its matched and scan gates cannot pass here. Cutting the straps at the macro clock pin would be a PDN change, not a trim.
+  - 8 of 24: 120 x 54 nm <open> slivers against VSS AND VDD at (390.0,310.0), (390.0,1070.3), (757.7,450.3), (757.7,1070.3). Only the 4 VSS ones are even within the tool's VSS-only scope.
+  - Plus macro_pin_landing: 4 of 4 pcf ck[0] connections end on abstract (false-rect) metal = 4 opens. No trim fixes an open, and the DB would also fail pc_clk_check.
+  - Best case after a trim: 20 shorts + 4 opens. Not exportable.
+- The fix is the rebuild with the corrected pcc/pcf LEFs that the two arms are running (same views as r8d9 arm D, which passes pcclk 4/4 with short scan 0). COORD: the BLOCKERS row should read "rebuild in DRT, KV-OVF arms A/B", not "export / trim".

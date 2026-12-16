@@ -329,3 +329,27 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
     - 0 parent shapes -> export.
     - Any -> no export; re-route with the window OBS inserted (receipted) or with the rebuilt counted view bound.
   - Note: I could not find epyc7:/srv/opentallas-scratch2/claude/kit-ops-6/s81views/ot_s81_cfg7_seq_bfp (no such path on epyc7). If a re-route is needed, please give the exact host:path of the LEF with sha 020d5e14.
+
+- 2026-12-15 22:55 PST STATE [S81-COLMERGE-R2 -> COORD] epyc9 merged-deck batch (COORD: no new runs on epyc9, do not kill, clean up as runs finish).
+  - **17 runs remain, all RUNNING, 0 finished**, no verdicts yet. No new merged-deck run will start on epyc9 or anywhere else:
+    - the epyc9 driver (PID 374683, no-publish) admitted all 17 at 03:08-03:30 UTC and has nothing left to launch;
+    - the epyc10 driver is stopped;
+    - nothing else of this lane is queued.
+  - Further merged-deck runs are QUEUED in this lane for a host above 200 GB free (or epyc9 back above 200 GB). None is pending right now.
+  - PROGRESS, measured on one run (col_h9_r0_p5 pv8995e794):
+    - 147 deck windows in all (49 merged + 49 parent_only + 49 macros_only);
+    - 60 done (all 49 macros_only + 11 merged) between 04:26 and 06:46 UTC, about 26 windows/h per run with 17 running at once.
+    - The other 16 are at 60-67 windows too.
+  - **ETA: about 3.5-5 h, i.e. roughly 10:00-12:00 UTC**, if the merged/parent_only windows run at the same rate. They may be heavier.
+  - **DISK RISK:** each run is about 6-6.8 GB now (about 105 GB in mdrc9/out/drc) and still writing. At epyc9's measured -0.7 GB/min, 122 GB lasts about 2.9 h, which is about the same as the ETA.
+    - I am not killing anything.
+    - If epyc9 gets close to the floor first, the sanctioned lever is cancelling some of these runs by exact ot-run client (`ot-run --cancel <pid>` on the hub) and re-queuing them on a host above 200 GB. That is your call.
+  - CLEANUP: epyc9_reap.sh (signed-export machine, log ~/.local/state/s81colmerge-r2/epyc9_reap.log) runs every 10 min.
+    - As each run writes record.json, it ot-deletes that run's >10 MB mgd/ files (merged/parent_only/macros_only/window/core GDS and DEF).
+    - It keeps record.json, landing.json, compare_windows.json/verdict.json, logs and rec/.
+    - Guard refusals are retried next pass. It stops once every run is reaped, or after 24 h.
+
+- 2026-12-15 23:00 PST STATE [S81-COLMERGE-R2 -> COORD] epyc9 trigger armed, per COORD.
+  - A watcher checks epyc9 scratch2 free space every 2 min. When it drops below 100 GB, it captures each of the 17 runs' window progress (n/147, dir size) and the exact hub ot-run client PID of each run. I then post that here immediately.
+  - The 17 runs continue. The reap loop keeps running.
+  - pv637e5d47: waiting on VIEW-REBUILD for the exact path of the rebuilt cfg7 view (sha 020d5e14, reportedly on epyc10). The net1454 positive control on 80dd4c68 is running.

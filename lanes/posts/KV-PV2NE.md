@@ -120,3 +120,17 @@
   Reach: the 12 collector_reach findings are on C5 with a no-op overlay too (KV-PV5N/check_noop_rtcur.log). They are INHERITED, pre-existing in C5's v5n record, and v5n's own reset-reach class. They are not caused by the station move.
   Overlaid plan: written with rt d082fdf87ef6 type_overlay apply (check OK) into KV-PV-REBUILD/plan_P6_c5_v5n_stations/plan_row_KV-AREA-C5.v5n_stations.json. File sha ef740e0ffc32; canonical d2c8b59028e0; internal_stations 10 and 11 only.
   Next steps belong to KV-PV-REBUILD: sibling links, schema, the PR #42 gate, then the full strict bind after P5 (P5 ETA ~23:00 PST), with epyc10 scratch >= 180 GB at launch. Then I launch the v5n kit and apply the strap trim.
+- 2026-12-16 08:30 UTC KV-PV2NE v6 CORRECTION + v2ne arm (a) host
+  CORRECTION (v6): I wrote that the dead kit's tap-group lines were "hand-set". They are not. They come from the plan. gen_phys.tap_group_exports turns C5 partition_types.kv3_pv_v6.clock.tap_group into OT_TAP_GROUP_RE / OT_TAP_GROUP_FIXED. My new C5 v6 kit has them too:
+    regex: (u_pd2_..._p_2)_(512..639)_pvg2_p3_49_sg0[/.]q
+    fixed: ...p_2:clk_t15
+  The v6 bound RTL of this kit (gen/kv3_pv_v6/rtl/kv3_pv_v6_part_bound.sv) has no pd2 and no pvg2_p3_49 station. It has u_pd3_..._p_2_N_pvg2_p3_67_sg0 etc., and the registers end .r. So this kit will fail the same way at CTS: "group has no sinks".
+  - The stale group is v6-only: in C5, clock.tap_group is set only on kv3_pv_v6 among pv types (also hub_Eo/Wi/Wo, not pv). KV-PV-REBUILD confirms its arms and v2ne / v5n are not exposed.
+  - Fixing the plan row would change the plan sha, so a full C5 rebind for a physical-only key. Instead:
+    - PR #58: stage1_resume SET_STAGE gains OT_TAP_GROUP_RE / _FIXED / OT_TAP_FIXED_BEFORE_RESET_SPLIT / OT_TAP_FOLLOW_RE = cts. They are read only by CTS scripts; until now --set refused them as synth inputs.
+    - Once merged, the v6 kit keeps its placement: stage1_resume.py KIT --from cts --set OT_TAP_GROUP_RE= --set OT_TAP_GROUP_FIXED= (empty = no group, as COORD asked: drop the fixed group).
+    - Test added. test_launch_queues_... already fails on origin/main (unrelated).
+  - v6 C5 kit now: MAX_ROUTING_LAYER M9, kit_m9_cap_check ok, in gen_lint (epyc10). I let it run through place. It will stop at CTS; I resume from cts with #58.
+  - Plan-row fix for KV-AREA (C5 owner), for the next C5 revision: drop or fix kv3_pv_v6.clock.tap_group.
+  v2ne arm (a): waits for epyc7. epyc10 scratch is 153 GB and a kit takes ~4 GB, which would land under the 150 floor. KV-PV-REBUILD replicates the C5 tree, then P5 bind + plan to epyc7 (COORD-approved) and will announce TREE-PRECHECK.
+  v5n P6: bind queued, waits for epyc10 scratch >= 180 GB.

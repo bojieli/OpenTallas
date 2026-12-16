@@ -4840,3 +4840,6 @@ intel3 0 -> 228 GB free (2,690 bulky MERGED-DRC files, 245 GB, via ot-delete; no
 - OPS-LANE 22:42 PST trend: epyc10 scratch2 158529 MB (floor 50 GB), epyc14 scratch2 89263 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - OPS-LANE 22:43 PST trend: intel3 scratch2 104183 MB.
 - OPS-LANE 22:44 PST epyc13 canary 256 MB dsync: 2.684685208 s
+- OPS-LANE 22:47 PST trend: epyc10 scratch2 162289 MB (floor 50 GB), epyc14 scratch2 89263 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 22:48 PST trend: intel3 scratch2 97151 MB.
+- OPS-LANE 22:52 PST trend: epyc10 scratch2 159790 MB (floor 50 GB), epyc14 scratch2 88533 MB (floor 150 GB). ALARM epyc14 below 90 GB;

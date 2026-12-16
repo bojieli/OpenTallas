@@ -88,7 +88,11 @@ b0m5→b0m6, b0m6→b0m7, b0m7→b1m0 all **28.056 um**, every other street stil
 |---|---|---|---|
 | baseline | 2.136 um | FAIL (overflow H 1305 V 934, usage 19.3%, M9, 2 cuts) | — |
 | A | 10.776 um | **WARN (overflow H 696 V 278, usage 19.2%, M9, 2 cuts)** — cut 2 GONE | pending (in CTS 05:36) |
-| B | 19.416 um | pending (in global place 05:36) | pending |
+| B | 19.416 um | **WARN (overflow H 593 V 459, usage 19.2%, M9, 2 cuts)** — same two u_xr cuts as A (+528 / +86) | pending |
+
+Arm B confirms arm A: the street cut is gone in both, and doubling the width changed nothing material. The H/V totals
+moved in opposite directions (placement variance). **Street widening saturated at +8.64 um per street.** Geometry
+verified in arm B's `2_2_floorplan_macro.tcl`: 19.416 x3, column top 1198.836.
 
 Arm A's remaining cuts are both on `u_xr`: (1) H at x=440 over y 105-230, 2728 bits vs 2239 tracks (+488, 122%), the
 baseline cut 1 unchanged (baseline +493, 2468 vs 1975); (2) NEW V at y=230 over x 465-580, 1762 vs 1673 (+88, 105%),
