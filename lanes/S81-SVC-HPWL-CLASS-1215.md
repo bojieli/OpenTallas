@@ -505,28 +505,27 @@ export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {200 200
   `check_placement` **fails in minutes instead of hanging for hours**, which is what the svc_hi sibling and
   t5 are both doing right now. A bounded failure is a result; a hang is not.
 
-### On "skip the second repair_design at stage 1, since timing is stage 2"
+### On "skip the second repair_design at stage 1, since timing is stage 2" -- CORRECTED 12-16
 
-Sound in principle (owner: "stage 1 = exported detailed routing only; timing = stage 2"), but **bound it
-rather than skip it**: `repair_design` also fixes the max-slew and max-cap violations the detail router
-needs, and t5's own GPL pass reported `RSZ-0034 Found 40789 slew violations` / `RSZ-0036 19650 capacitance
-violations` before any repair. Removing it entirely risks trading a DPL hang for an unroutable netlist.
+**Retracted: the `OT_PLACE_MAX_WIRE_LENGTH` (455 um) follow-up proposed in an earlier version of this section.
+It would add buffers, not remove them.** t5 `hpwl15_lot5`'s place-stage 3_4 log reads
+`repair_design -verbose -cap_margin 20 -slew_margin 50`, then RSZ-0034 **135,289 slew violations**, RSZ-0035 396
+fanout, RSZ-0036 **24,550 capacitance**, RSZ-0038 551,976 buffers in 129,247 nets. It has **no RSZ-0037 long-wire
+line and no RSZ-0058 max-wire-length line**, so wire length played no part. `-max_wire_length L` adds a long-wire
+repair pass that buffers every wire over L, on top of the slew/cap repair. The 455 um die reach
+(COORDINATOR STANDARD 1) is for die relays. The existing `--max-wire-um` (100 in this wave's gen_args; R-FLOW 120)
+drives only the post-GRT repair (`grt_maxwire.tcl`), and ORFS `repair_design_helper` reads only CAP_MARGIN,
+SLEW_MARGIN and MATCH_CELL_FOOTPRINT.
 
-The bound that exists for this is **`repair_design -max_wire_length`**, and the S81 value is already
-measured and authoritative: `tools/die_reach.py` / `results/arch/die_reach_1016.json` give **s81
-reach_um = 455.0**, under COORDINATOR STANDARD 1 (owner 10-16) — "a die generator's repair max wire length =
-that reach, never above it; a long unrelayed die wire must be a hard error, never silently buffered."
+**The actual lever is the margins.** `SLEW_MARGIN 50` / `CAP_MARGIN 20` are the R-FLOW defaults (gen_phys.py:3682),
+so the 3_4 and post-GRT repairs fix slew to 50 % of the limit: 160 ps against PLACE-SLEW's 320 ps. They were adopted
+for timing closure with proof builds. A stage-1 arm is config-only, with no PR: `export SLEW_MARGIN = 0`
+(optionally `CAP_MARGIN = 0`). It also applies to the post-GRT repair and is a stage-2 timing cost. It treats a
+symptom: hold it until arms A/B/C read out, because an unstretched placement lowers the buffer count on its own.
+`repair_design` itself should stay. It fixes the slew/cap violations the router needs, and t5's own GPL pass
+already reported RSZ-0034 40,789 slew and RSZ-0036 19,650 capacitance violations.
 
-There is **no knob for it on the place-stage repair today**: `gp_noconverge_gate.tcl` sets
-`set_max_fanout` (`OT_PLACE_MAX_FANOUT`, 32 on S81) and `set_max_transition`
-(`OT_PLACE_MAX_TRANSITION`, 320 ps) and nothing else, and the 3_4 call is a bare
-`repair_design -verbose -cap_margin 20 -slew_margin 50`. Adding `OT_PLACE_MAX_WIRE_LENGTH` to that hook,
-defaulting to the measured die reach on S81, is a small, well-precedented change — it mirrors
-`OT_PLACE_MAX_FANOUT` exactly. **I have not written it**: it is a second PR, and PR #19 should land and be
-verified first.
-
-Suggested order: Arm A and Arm B in parallel on rs__t3 and w__t1 (independent kits, one host each), Arm C
-on both, and the `OT_PLACE_MAX_WIRE_LENGTH` hook as a follow-up PR once #19 is merged.
+Arms A, B and C run on w__t1 (section 7d); a SLEW_MARGIN arm only if they do not settle the buffer count.
 
 ## 5. Mechanisms found inert (the "silently does nothing" list)
 

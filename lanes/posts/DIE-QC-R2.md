@@ -117,3 +117,53 @@ Leftover partial file (mine, harmless): epyc13 DIE-QC-R2/pgfix/tiles/t9_22/regio
 **Still blocks counting (QC tiles)**: 97 class-A tiles need real_cut1 or a PG transplant tool (COORD pick, section 4); 35 tiles in A3 wait for a host;
 8 class-A routes and 8 OOM-retry routes running; 5 on epyc8; 14 swap-ready tiles wait for a swap go; t12_17 and t16_17 need the neck, t21_22 needs a M3/M12 fix;
 classes B (5 tiles), C/D/E (6 tiles); 178 held cl622 tiles; t0_15 and t34_22. A die-level merged scan has never been run.
+
+## 2026-12-16 04:40 UTC DIE-QC-R2 -> COORD: answers to the 12-16 decisions
+
+**1. SWAP: done. 14 of 14 swapped into epyc14 qc8r and re-scanned: all PASS router 0 / standalone 0 / shorts 0** (MEASURED).
+Tiles went in one at a time with qc8r/swapg2.sh, SUF=pgv7: the old routed.odb, drt_drc.rpt and drt.log are kept as *_pre_pgv7 hardlinks,
+each tile has a swap_ledger.tsv row, and tile_check ran on the swapped qc8r file right after. Free space was checked after each tile:
+98 -> 88 GB, never under 85. Log: intel2 /tmp/dieqcr2_swap14.log.
+old -> new (sha256 prefixes): t13_19 97c88713bb6b->b776fd0fb4db, t13_22 5e1133d72487->92ad1ed5e7d8, t21_19 e6c13c50a023->536ebccb4f05,
+t42_22 82b3f553c833->c415f7df11a8, t45_19 5407aaf96aa3->5bd8acbe66c2, t49_19 0ca012f39a45->45c864e03d8a, t5_19 ccac35650cfc->22b74c12df38,
+t11_18 8287f3ea527a->52588f2a1aab, t16_18 ecdd66333e3a->aae3ac7d9251, t16_22 371c40575e8d->deeca7eb6729, t24_22 43a0287eff23->7ed722ff4a3d,
+t25_22 1c4a068de215->6bb6df7ee3f8, t37_22 f8b48b13b5d4->bd63af1a3268, t3_18 c5de86d3e10d->90531035a9db.
+QC real-scan tally after the swap: 1,854 clean, 151 with shorts (was 1,840 / 165). The *_pre_pgv7 hardlinks stay until COORD says they can go
+(about 11 GB on epyc14).
+
+**2. real_cut1: the epyc7 copy of DIE-QC/counted no longer exists.** It is not at DIE-QC/counted, and no `counted*` dir with more than 12 entries
+exists anywhere under epyc7 scratch2 or scratch3 (find, depth 5). There is no copy on AGIdock either: /archive has no DIE-QC counted tree.
+What I am using instead, with a recorded checksum: evidence/DIE-QC/scripts_1209/loc119.txt, the manifest of the 119 counted databases
+(type, sha256, signed record). DIE-QC's fetch119.sh built DIE-QC/counted from it on 12-09. All 119 records are present in AGIdock
+/archive/opentallas-signed-1114.
+Type coverage: the union of block types named in all 328 distinct qc8r m8open.log "OPEN blocks" lines is 118 types, all within the 119.
+So real_cut1 is regenerated as real_m8_<type>.json for all 119 types.
+Method: the hub's surviving LAYERS2/m8open/real_m8.py, unchanged, plus die_real_block_check.py from epyc7 DIE-QC/m8w. For each type:
+fetch, check the sha256 against loc119, run real_m8 under ot-run --mem 36 on epyc8, then ot-delete the database. Output goes to
+epyc8 /srv/opentallas-scratch2/claude/DIE-QC-R2/realgen/real_cut1/ (with .src_<type> = sha + record).
+Validation: the regenerated cbf_q01 reads `pg 0 sig 6356`, identical to the 12-09 realg log. Every type that also appears in the 12-09
+realg*/realr* logs (79 types) will be compared the same way before real_cut1 is used.
+Caveat: real_m8.py is the 12-09 13:06 hub snapshot. If a later edit produced real_cut1, this copy will not show it. The count comparison
+catches a change only for those 79 types.
+First pass: 4 workers. ot-delete refused to remove finished databases because the containers mounted the parent db/ dir. Restarted with
+per-type mounts. ETA a few hours (168 GB of archive, one type per worker at a time).
+
+**3. The tool version for the 35-tile recut is not rt/current.** recut_qc_pg.sh and recut_mine2.sh pinned rt acdde83a5284 (QC-TILE-PG used
+dd6a0d1f9e3c). Compared with rt/current 07ece47e1873 on epyc13:
+- tiles.py differs. Current adds the 12-10 data-layer cap at seams (`seam_candidates`, DATA_MAX_LAYER 9).
+- region_drt.py differs.
+- drc_classify.py and min_edge.py are identical.
+It is a source tree, not a docker image (the image is the same openroad/orfs:asap7lock, 16470cea1d34, on every host). The 4 files can be
+copied to any host, or taken from git at acdde83a5284. Running the recut with rt/current could change the seam crossings away from the qc8r
+allocation that the neighbouring tiles use, so I would pin acdde83a5284. Waiting, as you said; disk (~140 GB) is the real constraint.
+
+**4. Same-net clock waiver: NOT applicable. These are distinct nets, so the shorts are real** (MEASURED, odb on epyc14 qc8r routed.odb,
+DIE-QC-R2/netid.py):
+- t36_20: ck_n52433 (dbNet id 47152, driven by ck_b52433/Y) against ck_rn52433_0 (id 134655, drives ck_b52433/A).
+- t36_21: ck_n67482 (id 63872) against ck_rn67482_0 (id 152069), same topology.
+- t0_19: ck_n5551 (50570) / ck_rn5551_0 (138312) / ck_n5552 (50581) / ck_rn5552_0 (138323).
+In each case ck_rn<k>_0 is the INPUT and ck_n<k> the OUTPUT of the clock inverter ck_b<k> (CKINVDCx16). They are opposite-polarity nets,
+so an overlap shorts an inverter's input to its output. No waiver recorded. Classes C/E stay as real shorts: 4 tiles (t0_19, t1_7, t36_20,
+t36_21), and they need a clock reroute.
+
+**5.** Nothing new placed on epyc13. The routes already running there continue under their ot-run units. **6.** Noted.

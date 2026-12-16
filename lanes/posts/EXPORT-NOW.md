@@ -115,3 +115,45 @@ pv5c8f2166 is not "NO, by rule". Under the owner 12-13 Codex lift the DO_NOT_COU
   - a tool change to ot-run, e.g. exempt jobs under a declared write size from the scratch floor, in line with OWNER 12-06 "export never blocked by disk";
   - a written COORD exception to the 11-17 hard minimum.
 - Stage-1 result: not yet. The tally is unchanged by this unit until the record exists.
+
+## 2026-12-15 20:20 PST EXPORT-NOW: pv697f40c9 and pv5c8f2166 are stage-1 ROUTED but NOT exported (kit-dir canary marker blocks the spool). kv3_sys_c bump offset: connected, mark added, still counted
+
+### pv5c8f2166 (intel3)
+- The disk reclaim brought intel3 scratch to 231 GB, so the queued run (pid 440998) was admitted at the normal 50 GB floor. The floor override was never used. Unit oth-ubuntu-1039404-1797390658, DONE rc 0, rt efa44bfba381.
+- Record: intel3:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/padB/5c8f2166/stage1_bf_20261216_030055/signoff.json, **tier ROUTED**, odb ba02a68a535b.
+- Checks: short scan PASS 0 (tech_top 13). PG PASS. Router DRC 0. macro-pin opens 0. m9_reservation PASS from 2_4_floorplan_pdn.log.
+- For COORD: the kit and PDN log list 256 tap pads, but the database die pad scan found 130, with tap_hits 0. On the log path this count is not compared. On the geometry path PR #22 would FAIL it.
+
+### pv697f40c9 (epyc14), with PR #22
+- I checked epyc14 rt/current: it is 26fbd46b9d10 and signoff.py md5 793c1f19ab3c equals origin/main, so it carries the PR #22 merge.
+- Ran on epyc14 (96 GB free, admitted with no override): unit oth-ubuntu-3857740-1797393436, DONE rc 0.
+- Record: epyc14:.../S81-COL-LANE/recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9/stage1_bf_20261216_035715/signoff.json, **tier ROUTED**, odb 83bc475c5f82.
+- Checks: short scan PASS 0. PG PASS. Router DRC 0.
+- m9_reservation **PASS on geometry**: stack 13 = scan tech_top 13; 110 tap pads in the database = 110 in the kit; 97314 PG sites; pg_hits 0, tap_hits 0. The file check FAIL (no PDN log) is kept in the record as file_check, as designed.
+
+### Neither unit counts yet: not exported
+- Tally run 1215201003-c4b28d35: both units stage1 **no**.
+- The cause is the kit-dir `DO_NOT_COUNT` ("Codex private canary, never export"). Both export entry points refuse on it:
+  - signoff.py auto_export_enqueue (line ~4763) does not spool when DO_NOT_COUNT is in the report dir or its parent.
+  - auto_export.enqueue / the drain's unit() use marker_defect(), which matches "canary|never export".
+  - release_held only frees units already in the ledger. These two never entered it.
+- The owner's Codex lift exists only in CODEX-DNC-LIFT.tsv, and no live code reads that file (OPS-LANE 12-13: "no reader").
+- I changed no markers. COORD has to choose one of these:
+  - (a) Rule that the two kit-dir markers be neutralised. For example, rename DO_NOT_COUNT -> DO_NOT_COUNT.lifted-owner-1213 in epyc14 .../recu_pv697f40c9/col_h9_r0_p1__t1__pv697f40c9 and intel3 .../CODEX-VISUAL-1212/r8/padB/5c8f2166. Then run `auto_export.py enqueue <record>` on each host.
+  - (b) A code fix (PR lane): make marker_defect and the signoff.py spool check accept a database whose sha is in CODEX-DNC-LIFT.tsv.
+  - Earlier lifted Codex units were exported only via copies in marker-free dirs.
+
+### kv3_sys_c bump offset (COORD records check, read-only)
+1. **Counted database:** STAGE1-TALLY credits record 9237da85c352, odb f948c5ee8853. That is the epyc13 KV-GATES/kv3_sys_c_1206215236 kit, now deleted from epyc13. It is not the epyc14 attempt_3 kit, which is not counted.
+   - I streamed the archived copy AGIdock:/archive/opentallas-signed-1114/qwen_kvsys/kv3_sys_c__ax_f948c5ee88/6_final.odb to epyc8:/srv/opentallas-scratch2/claude/EXPORT-NOW/sysc_ro/. sha256 re-hashed = f948c5ee8853..., an exact match.
+   - The counted database has the same defect: u_ucie_rom (ot_qkvd_ucie_x64_phy, LOCKED at 691.308, 60.48) has 1168 bump BTerms (bump_ucie_rom_link_flit[583] + far_flit[583] + 2). Each sits **dx 0.108 um** off its macro pin on M5. Example: bump x 1193.376-1193.400 vs macro pin x 1193.484-1193.508, both 24 nm wide, so an 84 nm gap.
+2. **Connectivity (read-only OpenROAD, orfs:latest, scripts and outputs in the same dir):**
+   - In this netlist no bump connects by sitting on its macro pin. Each bump is its own net through an I/O buffer. Example: bump_ucie_rom_link_flit[0] -> output5152 (buf) -> net5151 -> u_ucie_rom/link_flit[0].
+   - Routed wires: on **1168/1168** bump nets the wire lands on the bump pin (V5 via on the M5 bump). On 1168/1168 buffer->macro nets the wire lands on the macro pin (bump_open.out).
+   - No bump overlaps any macro pin, its own or a neighbour's (0 of 1168), so the offset causes no short.
+   - Router DRC 0. The record's short scan (older tool b91b82323cd9, net/net, every layer) = 0. That record has no macro-pin-landing or pin-pair field.
+   - **Electrically connected: no open, no short. Not a stage-1 defect, so no HOLD.**
+3. **Mark added.** DIE-OBLIGATION.tsv row KV/kv3_sys_c: "bump offset 0.108um, connected ... Owed: kit regen with bumps at the placed macro pin after PR #26". Backup: DIE-OBLIGATION.tsv.bak-exportnow-20261215-2017.
+   - A DIE-OBLIGATION row replaces the auto "plan row owed ... (OWNER 12-13)" text (tally_marks.py:633-635), so I put that text at the front of the row. Both obligations now show.
+   - slot_fit OUTLINE-OWED is unchanged.
+   - Tally run at 20:17: kv3_sys_c stage1 **yes**, die_obligation shows both. Published routed 773 (KV 143), signed 409. The kv3_sys_c count is unchanged.
