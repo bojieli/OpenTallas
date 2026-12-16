@@ -797,3 +797,17 @@ will show whether fewer cells shortens it.
   - VID1 relaunch on arm A (separate fresh launch, epyc13, goal route); awaiting GO.
   - The per-type recipe PR to use SPARSE EXIT for this class, not arm B.
 - Cosmetic: the SPARSE line prints "timing-driven kept" even when GPL_TIMING_DRIVEN=0 removed -timing_driven from the call.
+
+### 7r. VID1 relaunched on arm A (COORD GO); F / G buffers; t7 / rs__t3 place results
+- **VID1 arm A**:
+  - Run: epyc13 unit oth-ubuntu-3949992-1797417478, dir S81-SVC-HPWL-ARMS/t1_VID1_armA/gen, goal route, fresh.
+  - Host choice: epyc13 215 GB vs epyc14 192 GB free (both > 150 GB); the larger won.
+  - Effective config.mk: OT_GPL_SPARSE_UTIL 0.10, OT_GPL_SPARSE_OVERFLOW 0.25, timing-driven kept, MAX_ROUTING_LAYER M9,
+    DPL `{1512 2981}`, STACK13 intact.
+  - M9 checks (rt 85fc3b6a4f17): kit_m9_cap_check OK; m9_reservation_check PASS, stack 13.
+- **Arm F** (D + CAP_MARGIN 0): 219,864 buffers vs D's 220,255 (-0.18 %). CAP_MARGIN is not a lever.
+- **Arm G**: 220,255 buffers (= D, as designed); its legalizer-mode result comes at 3_5.
+- **t7** (stack13, arm B): PLACE-HPWL 1.001 x; no late-phase divergence.
+- **rs__t3** (stack13, arm B): 427,740 buffers in 83,123 nets.
+- **Per-type recipe PR scope (COORD)**: SPARSE EXIT 0.25 as the class default; SLEW_MARGIN as its own knob; fix the
+  "timing-driven kept" print.

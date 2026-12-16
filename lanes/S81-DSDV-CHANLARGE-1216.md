@@ -90,6 +90,21 @@ b0m5→b0m6, b0m6→b0m7, b0m7→b1m0 all **28.056 um**, every other street stil
 | A | 10.776 um | **WARN (overflow H 696 V 278, usage 19.2%, M9, 2 cuts)** — cut 2 GONE | pending (in CTS 05:36) |
 | B | 19.416 um | **WARN (overflow H 593 V 459, usage 19.2%, M9, 2 cuts)** — same two u_xr cuts as A (+528 / +86) | pending |
 
+Why the remaining cuts will not move with street width: u_xr is a routing-capacity hole. Its obstruction blocks the
+layers below M6 and routecut's layer table gives M9 zero usable vertical tracks, so over u_xr only M6 + M8 remain
+horizontally (110 um x 17.95 tracks/um = the 1975 tracks of baseline cut 1) and M7 alone vertically (~25% of open-area
+capacity). Cut 1 is the horizontal starvation, cut 2 the vertical one. On the sibling lepw_mus the x-street lane saw
+three levers fail on the same u_xr pinch (enlargement +842, u_xr-only reseat +777, re-site east +1614). Remaining
+options are COORD's: the M10-M11 exception, a lower-obstruction u_xr abstract, or the tall xrt1 view (which adds no
+vertical layers over u_xr, so it will not relieve cut 2). If an M11 arm is wanted, base it on arm A's geometry.
+
+COORD 12-16: no M11 arm yet (lepw_mus's m11 arm still showed congestion 13877). Next step is a regenerated u_xr
+abstract, owned by the lepw_mus lane `aa8122b115846ad98`; this lane then re-runs arm A on it from a fresh inputs-only
+copy (full flow from synth). Measured OBS in `macros/ot_s81sl_xrt1.lef` (sha c1f0a4ab6350), as % of the 34040 um2
+footprint: M1-M4 one blanket rect each (100%); M5 36951 rects (12.5%); M6 12333 rects (6.8%). M4 is the lever for the
+horizontal cut 1 (freeing it adds ~+1700 tracks over the span vs +488 needed); M3 and a merged M5 are the levers for
+the vertical cut 2. The swap is the LEF (and the libs, if pins change) in `macros/`, with `config.mk` untouched.
+
 Arm B confirms arm A: the street cut is gone in both, and doubling the width changed nothing material. The H/V totals
 moved in opposite directions (placement variance). **Street widening saturated at +8.64 um per street.** Geometry
 verified in arm B's `2_2_floorplan_macro.tcl`: 19.416 x3, column top 1198.836.

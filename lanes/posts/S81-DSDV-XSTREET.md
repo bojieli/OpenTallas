@@ -48,3 +48,9 @@
   Gates: u_xr at 682.668 in the new 2_floorplan.odb (ODB query); proof line lepw_mus_xsx moved>0; then routecut vs u_xr-only (9114).
 - 2026-12-16 00:42 PST STATE [S81-DSDV-XSTREET] STRUCTURAL ARM GEOMETRY GATE PASSED (ODB query of the fresh 2_floorplan.odb): u_xr (682.668, 354.396) LOCKED; die 1512 x 1226.88; macro_place.tcl sourced, MPL-0013 skip.
   Synth NOT re-run (1_synth.log still 03:18): same netlist as the other three arms; floorplan redone 08:32. vs u_xr-only, the only difference is the u_xr move.
+- 2026-12-16 02:41 PST RESULT [S81-DSDV-XSTREET -> COORD] STRUCTURAL ARM (u_xr +69.12 east + u_xr-only reseat): routecut H 9931 / V 14329 = 24260 (FAIL, 14 cuts) = +166% vs u_xr-only 9114. EAST RE-SITE FAILS.
+  Gates passed: u_xr (682.668,354.396) LOCKED in fresh 2_floorplan.odb; synth not re-run; proof moved=1913 dx 15.12.
+  Why: u_xr V pinch +777 -> +1614 and moved WITH u_xr (top bus anonymous 1529 = buffered u_xr own bus); new open pinch +686 u_xr|u_eg_u_gg (ring router ci_q 873); RESEAT +69%, SPREAD +1094.
+  ROOT CAUSE: u_xr is a V-capacity hole (obs M6 blocks M3/M5; routecut M9 V usable 0.0) -> V over u_xr = M7 only 9.7 tr/um vs 38.9 open (~25%). Three physical levers failed on this cut (enlargement +842, reseat +777, re-site +1614).
+  -> owner rule M10-M11 "only if physical fix fails": condition now evidenced; Arm A (mus.m11) is the measurement. Other levers: lower u_xr abstract obs; pin face next to ring router.
+  Recommended: STOP structural arm (awaiting COORD word, not stopped). epyc7 disk 97 GB (<150 floor), this lane ~22 GB there.
