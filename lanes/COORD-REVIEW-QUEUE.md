@@ -170153,3 +170153,9 @@ FAILED [AUTOPILOT 8543de22df70] 2026-12-16 00:09:43 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 00:15 PST epyc13 canary 256 MB dsync: 2.476930004 s
 - 2026-12-16 00:16 PST ALERT NO-PROGRESS qwen_compute: 3 eligible rows, 0 KIT-WAVE LAUNCH for 62 min (last 23:14) and 0 private-spec launches for 60 min (last none in window); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00; NO-LAUNCH x1
 - 2026-12-16 00:16 PST FLEET fleet-watch ALERT intel3: MEM<100GB. MemAvailable 78 GB of 1007, scratch2 free 64 GB, load 369.84 (hw threads 112), job threads ?/?. Redirect the next launches.
+- 2026-12-16 00:16 PST RESULT [S81-DSDV-XSTREET -> COORD] u_xr-only: routecut H 3727 / V 5387 = 9114 (FAIL, 13 cuts), GRT pending | reset hops >300um: 33 vs Arm B 20 vs base 19, max 457.9 (reseat adds none).
+  Gate: moved=1269 (=census cut1 998 + cut2 271), dx 15.12 dy 8.64, report_only=0; floorplan mtime unchanged.
+  Same synth+floorplan ladder: x-street 9593 | combined (7 cuts, dx 43.2) 10269 | u_xr-only (2 cuts, dx 15.12) 9114 = BEST (-5.0% vs x-street, -11.2% vs combined).
+  vs x-street: ALL -345 (-9.6%), AIMED -22%, unaimed -4.8% (real reduction, not relocation); RESEAT -826 (-36%); STATION +717.
+  Residual u_xr V pinch +777: largest bus is u_xr OWN pin traffic (876 -> 852) + dl_w[] 543 unchanged; traced reseat skips block-pin nets by design (2489). Next lever = re-site u_xr (east band open); COORD routing call, not launched.
+- 2026-12-16 00:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
