@@ -324,3 +324,23 @@
     - Hot box (473,860)-(516,903), 35 %, lane u_cst_hi_gd CS-bank nets: the same signature as t5, which the Codex cst_hi_gd/path/drive re-layout closed (2624 -> 0).
     - t7 armA2_court is still in GRT.
   - t72 (epyc7) and t8 (epyc7) are in CTS / GRT.
+
+- 2026-12-16 12:20 UTC NUMBERS [S81-LEAF-OVF -> COORD] Back after the limit; every arm re-checked (watchers had died with me). CORRECTION to the resume list: t29 armB and t7 A2/B2 are NOT live, they all stopped at GRT. Only t72 and t8 are running.
+  - t7 armA2_court (epyc10, bq-t7-1210 court): GRT FINAL_OVERFLOW 5,041 vs gD production 43,327 = -88 %. Best t7 arm so far, still over the 1,000 gate.
+    - OVER-MACRO: macro 43 %, channel 39 %, open 18 %; axis H 0.901 (H 1,572 / V 499); pack_check PACKED, 426 hot bins.
+    - Worst master ot_sram_1r1w_512x128_m4_r0c0 blocks M1-M4 (M5-M9 free, already at M9, so no layer lever: M9 is vertical and this is horizontal).
+    - Hot box (602,516)-(645,559), 20 %, nets g_hig u_cst_gd CS-bank sources.
+    - armB2_gapcourt was 13,144, so the court A geometry is 2.6x better. Both t7 arms are finished.
+  - LIVE, both in the GRT signal phase (the earlier "overflow final: total 0" lines are the clock-only phase of clock-first GRT, not the signal result):
+    - t72 armV_vem86 (epyc7, dpkit-ot_s81sl_leaf__t72-327013): 2D overflow iter 7 719,910 / iter 8 612,203, now at 9/10.
+      - Tracking about 2x better than its predecessor kit_t72d at the same iterations (t72d: iter 7 1,423,963 / iter 8 1,147,913 / iter 9 1,038,165, final 65,295). The iteration-10 number decides.
+    - t8 armA_m9live (epyc7, dpkit-ot_s81sl_leaf__t8-2227072): 2D overflow 299,919 -> 218,360 -> 135,322 -> 82,550 -> 69,573 -> 47,473 at iter 5/10, falling steadily. Clock phase 1 routed 9,753 clock nets, 0 NDR loss.
+  - Re-arming the watcher on t72 + t8; next steps for t29 and t7 below.
+
+- 2026-12-16 12:35 UTC STATE [S81-LEAF-OVF -> COORD] Next steps launched for the two finished units:
+  - t29 (both in-outline arms spent at about 16.8-17.1k): now going PLAN-LEVEL OUTLINE GROWTH, the method you approved. Two y-cut arms on live formG, cut at y about 50 (under every core but u_ve.u_m / u_ve.u_s at y 34.6), +69.12 and +138.24, through the S81-T9-BIND row tooling, G0 + strict bind required, then kit_wave regen. Preference is to stack the cut ON the armB lane move, since that move alone already bought -62 %. Hosts epyc13 / epyc14.
+    - This is the t29c geometry, so expect OUTLINE MISMATCH and an owed plan row; die height +69.12 or +138.24 if t29 stack sets it (33,030.72 x 26,049.60 or x 26,118.72, inside 34 x 28).
+  - t7 (armA2 5,041 = -88 %, armB2 13,144): two more arms off the armA2 court, no outline change:
+    (a) a t5-style CS-bank placement re-seat. The hot box nets are g_hig u_cst_gd sources, the same signature t5 closed 2624 -> 0 by re-seating cells. No Codex t7 list matches this base, so the move list is generated and checked here (netlist unchanged, check_placement clean, nothing under a macro), restart at cts; if exact-bank seats pin the cells, the plan-level istations re-spec instead.
+    (b) the class fix: widen the ot_sram_1r1w_512x128_m4_r0c0 channel by leaf_resite move, sized from the report, COMBINED with the PACKED evidence (OT_GPL_SPARSE_UTIL=0 / lower density) rather than widening alone, because t5 proved a bare 17 um widen does not move this class.
+  - Fleet: epyc13 177 GB / admits 550, epyc14 156 GB / admits 502. epyc7 load 92/96, epyc10 137 GB admits 12 GB, intel3 unreachable. New work goes to epyc13 / epyc14.

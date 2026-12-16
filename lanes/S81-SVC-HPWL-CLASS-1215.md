@@ -857,3 +857,38 @@ will show whether fewer cells shortens it.
   (util 5.330 %, which kept routability-driven GPL on under the 5 % default) + SPARSE EXIT 0.25. The GRT column wall is still ahead.
 - svc_hi t6_rs: 105,900 buffers; now in 3_5 diamond DPL `{657 2912}`.
 - **Follow-up after the #79 verdict**: extend GPL_SVC_LO_RE to svc_hi_dsdv_svc_rs* and svc_hi pvso_entry (COORD 12-16).
+
+### 7v. Resume after the limit outage (12:20 UTC): all 15 runs alive
+Containers mapped by work mount, then cgroup CPU sampled: arms B, C, G and stack13 t5 each **+20 s CPU in 20 s** (100 % of one
+core).  Arm B log-silent 6 h in DPL, arm C 3 h 51 m, both busy.  An earlier probe reporting "idle" was my own bug (it matched
+another lane's w__t1 container on epyc8).  Nothing was cancelled; the NOPROG-KEEP / WATCHDOG.skip exemption held.
+
+| run | state at 12:20 UTC |
+|---|---|
+| arm A | CTS |
+| arm B | 3_5 DPL, silent 6 h, busy |
+| arm C | 3_5 DPL `{200 200}`, busy |
+| arm D | CTS |
+| arm E | 3_5 DPL `{200 200}`, busy |
+| arm F | **legalised**, CTS |
+| arm G | 3_5 DPL, default legalizer, busy |
+| t5 arm A | 3_3 GPL |
+| t5 arm D | 3_5 DPL |
+| VID1 arm A | 3_3 GPL |
+| svc_hi t6_rs | **5_1 GRT** |
+| svc_hi t1_rs | **5_1 GRT** |
+| stack13 rs__t3 / t5 / t7 | 3_5 DPL |
+
+- **Arm F legalised**: DPL 3,760 s, avg 1.9 um, max 115.7 um, HPWL +3 %; 219,864 buffers vs D's 220,255 (-0.18 %).
+  D took 7,264 s on epyc7, F 3,760 s on epyc14. **0.18 % fewer cells cannot halve the search**: treat the 48 % as
+  unexplained / host-dependent until G (same host as F) gives a second point. CAP_MARGIN is not a demonstrated lever.
+- **Arm G proof**: `detailed_placement -max_displacement "1512 2947"` with **no DPL-1101** diamond line; instead
+  "Search window extendable up to the max displacement cap of +/-28000 sites, +/-10914 rows near walls". Default legalizer confirmed.
+- **svc_hi t6_rs**: DPL 17:52 (legalizer 446 s, avg 0.9 um, max 86.0 um), CTS 13:40, now GRT. GRT-0096 final congestion
+  **0 / 0 / 0**; the OT extra-iteration hook then reports its own 2D overflow 2,582,525 (V 2,411,438, max 209) and is iterating.
+  The two metrics are not the same measure.
+- **svc_hi pvso_entry t1_rs**: DPL 23:44, max displacement 100.5 um, CTS 14:29, now GRT. Its ITER_OVERFLOW wall is still ahead.
+- **t5 arm D**: PLACE-HPWL 1.273 x (= arm B's exit HPWL 7.9032e7, as predicted for B's GPL without the exit);
+  `-slew_margin 0` read; RSZ-0038 **316,350 buffers vs B's 514,777 = -38.6 %**, the same ratio as w__t1. Now in DPL.
+- **VID1 arm A**: util 7.215 % < 10 %, exit 0.25 replaced -overflow 0.2.
+- **PR #79**: still OPEN, no review verdict, nothing pushed. The svc_hi class extension waits on it.

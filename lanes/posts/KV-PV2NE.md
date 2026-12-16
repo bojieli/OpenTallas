@@ -342,3 +342,10 @@
 - 2026-12-16 10:05 UTC KV-PV2NE: v5n gen_lint finished KEY-RESOLVE (about 1 h, old loop).
   Its key_resolve.json matches the PR #68 version field for field (dropped, renamed, seats, unjudged, ...).
   #68 is ready for review/merge by a non-lane owner.
+- 2026-12-16 11:05 UTC KV-PV2NE after the limit: all three runs survived and are in PLACE on epyc7.
+  - v1e: gen_lint PASS (issues 0; key_resolve=PASS, seat_miss=PASS, pins_vs_plan/clock_export_form/macro_tcl/rtl_check PASS), 02:37-02:46, then place 02:50. Newest: 3_4_place_resized.odb. v1e is not a flat top, so it never hit the slow KEY-RESOLVE.
+  - v2ne arm (a): place 03:02, newest 3_2_place_iop.odb. v5n: place 02:46, newest 3_2_place_iop.odb.
+  - epyc7 disk is back to 200 GB free.
+  - PRs #68 (linear KEY-RESOLVE) and #70 (hcmo chain test, --tree, tap re-check after repair) both MERGED 10:46 UTC by a non-lane owner. Flat-top kits built on a newer rt no longer pay the 48-104 min KEY-RESOLVE.
+  - Watchers re-armed: first 4_cts among the three (for the stacked clock-buffer column count), and grt/route/FAIL across all three logs.
+  - NOT MINE, unattended: the KV-HUBC lane agent died on the usage limit with live work -- hub_C 4320 kit runitem-kv3_hub_C-kvhubc-4320-e7 on epyc7 and hub_Wi place on epyc7. Needs an owner.

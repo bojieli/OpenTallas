@@ -413,3 +413,15 @@ All on epyc7. Launch tree: KV-HUBC/hubWi_qnorth2/rt_tools_launch/tree@2974fe01fe
   - **run-item launched:** intel2 unit runitem-kv3_hub_C-kvhubc-4320-e7. epyc7 at launch: 207 GB free, MemAvailable 560 GB.
   - The epyc13 deferred launcher (unit kvhubc-hubc-deferred-launch) is stopped once kit_rtl is admitted.
   - The epyc13 copies (hubC_4320, hubC_prune) stay as the bind's origin until the kit passes gen_lint.
+
+## 2026-12-16 12:20 UTC KV-HUBC resume after the limit: hub_C gen_lint PASS (bump pin fixed), both kits alive
+
+- **hub_C 4320 on epyc7 (runitem-kv3_hub_C-kvhubc-4320-e7, ACTIVE), plan d933236c:**
+  - **gen_lint PASS, issues 0** at 04:04:36 PST. Every sub-check: `pins_vs_plan=PASS clock_export_form=PASS macro_tcl=PASS bump_pin_at_macro=PASS hdly_nets_dnt=NA kit_rtl_paths=PASS rtl_check=PASS macro_site_count=NA memory_bits=PASS key_resolve=PASS seat_miss=PASS`.
+    - **bump_pin_at_macro=PASS** (PR #26's new check), the defect that killed the 2160 route.
+    - **seat_miss=PASS**, against the SEAT-MISS 71 that stopped the previous 4320 attempt. The prune cleared it.
+  - **io_pad_refclk[0] lands at y 929.3520, exactly as predicted.** io.tcl: `place_pin -pin_name {io_pad_refclk[0]} -layer M4 -location {2386.8120 929.3520}`; u_bound.u_pll at the snapped origin (2386.8, 899.1); macro_grid_snap plan_um y 900.18 -> snapped 899.1. The pin is on the macro refclk pin instead of 1.08 um above it.
+  - Stages after gen_lint, all rc 0: preflight, kit_plan_copy, preflight_route, preflight_adv, sync_hub, resume_fp, selfcontained, flow_refresh, env_provenance, place_mode, clean_hub. Place next.
+  - The epyc13 deferred launcher stopped itself after kit_rtl was admitted (unit kvhubc-hubc-deferred-launch inactive). No duplicate launch.
+- **hub_Wi wq4 on epyc7 (runitem-kv3_hub_Wi-kvhubc-wq4, ACTIVE):** container dpkit-kv3_hub_Wi-3198772 up about 1 h, in floorplan 2_4 PDN at 12:16 UTC (synth and 2_1-2_3 done). No FAIL.
+- Watchers re-armed on both units for place / GRT / failure.
