@@ -174,3 +174,25 @@ the 4.32 um rowless margin). Arm B --check, read-only:
   FORMATS parsed: rect 392, {idx x y} triplet 312, tcl bare x y 69766, json 14398
   VERIFY 0 / 0, check_rc 0. No --write re-run (v2, v3, v4 all --check only).
 v4 also makes proportional (street-map) placements a hard failure; the 03:00 write used none (rigid rides only).
+
+### 04:10 UTC  ARM B: flow reads the RIDDEN data (checked, not assumed) + one measured side effect
+v5 (sha256 2bf699ea7b098edc) --check: same clean result (197 moved; off-core 0, off-die 0, face 0; VERIFY 0; rc 0).
+STALE COPY: rtl/reset_tree.tcl is byte-identical to reset_tree.tcl.preride (un-ridden). It is NOT read by the flow:
+  face_flops.tcl:1240 sources /work/reset_tree.tcl (kit root = the ridden file); no script references rtl/reset_tree.
+  Example: relay rst_rl_96 is 237.600,756.012 (under g_bank[1].g_mac[1]) in preride and 237.600,785.388 in the ridden
+  file, i.e. in the new street (bank row ends 778.932, next row starts 819.084).
+  v5 is documented to warn on un-ridden copies but printed NO warning for this one; reported to the x-street lane.
+SIDE EFFECT, measured: OT_RESET_TREE hop check (advisory, writes no FAIL_ marker):
+  base mus.nrw13 and Arm A: max hop 457.9 um, 19 hops > 300 um: FAIL   (pre-existing)
+  Arm B (ridden):           max hop 457.9 um, 20 hops > 300 um: FAIL   (+1 hop over 300 um from the ride)
+  Max hop unchanged. Stage 1 is routing-only, so this is a stage-2 timing note, not a stage-1 blocker.
+
+### 04:20 UTC  v6 stale-copy check now visible; reset-hop cost per lever
+macro_ride.py v6 (sha256 9a7707ddab552c9d) --check on Arm B, read-only, rc 0. It now prints the stale-copy count:
+  STRAGGLER: 5 rewritten file(s) checked ...: 1 found [rtl/reset_tree.tcl] -- NOT rewritten; confirm the flow never sources them
+  That is the copy found by hand at 04:10; confirmed the flow never sources it (face_flops.tcl:1240 -> /work/reset_tree.tcl).
+  (v5 promised this warning but --check exited before reaching it; fixed by the x-street lane.)
+OT_RESET_TREE advisory hop check, same max hop 457.9 um on all four runs; hops > 300 um:
+  base mus.nrw13 19 | Arm A mus.m11 19 | Arm B mus.wide 20 | x-street mus.xw164 33 (as reported by that lane, not measured here)
+  So the y re-pitch costs +1 long reset hop and the x widening + east shift costs +14. Advisory at stage 1 (no FAIL_
+  marker) but stage-2 reset-timing debt: weigh it against each lever's GRT gain when the overflow numbers land.

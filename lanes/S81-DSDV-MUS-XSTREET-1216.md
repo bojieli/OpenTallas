@@ -171,3 +171,11 @@ GROWTH-ARM LESSON (CHANLARGE, arms C/D cancelled): face-patching a PRE-GENERATED
 grt_pre_nonport.tcl was REGENERATED mid-run (377 B -> 2292 B) with the unshifted tap list inlined, out of reach of any
 pre-launch patch.  Build a growth arm by growing the PLAN and re-running gen.py phys.  No-growth arms are safe: io.tcl pins are
 frozen, and clock_taps.tcl resolves tap positions from the ODB (findBTerm), so runtime-inlined tap lists stay consistent.
+
+## v6 (sha 9a7707ddab552c9d) + MEASURED COST OF THE X-STREET LEVER
+v6: STRAGGLER check runs in BOTH modes and always prints its count (v5 silently skipped it in --check: it sat after the early
+exit -- the silent-gate shape a fourth time tonight, in fresh code; caught by S81-DSDV-MUS-RACE).  Warn-only.
+RESET-TREE HOPS (OT_RESET_TREE line, 3_3_place_gp log; advisory in stage 1, no FAIL_ marker):
+  base 19 hops > 300 um | Arm B (y-only) 20 | x-street arm 33 | placed max hop 457.9 um on all three
+The x widening + east-block shift stretch 13 more reset hops past 300 um than Arm B.  Stage-2 reset-timing debt: any routecut/GRT
+gain of the x lever must be reported WITH this cost.

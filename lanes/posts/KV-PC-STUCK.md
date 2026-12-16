@@ -51,3 +51,10 @@ ACTION:
 - Advisory: ENV-PROVENANCE FAIL. The flow labels it paperwork in stage 1. It appears because the kit was edited after run-item, as in KV-PC's kits.
 - ETA: not measured. The cl23 arm-D took ~3 h synth to GRT; the detail route is many hours.
 - The wave hold on the PC items (kit_wave.json hold_items, KV-PC 12-09) is NOT lifted by me. This is a private kit; the hold owner (KV-PC/KV-LANE) decides on the wave rows.
+
+## KV-PC-STUCK 2026-12-15 19:53 PST - cl23f6a148 floorplan re-run: the bay is off clk_t159 (EXTRACTED)
+- 2_4_floorplan_pdn.log (new run): `OT_DIE_BAYS_PIN_KEEPOUT interior_pin_shapes=913 clear_um=1.0`; bays=341, the same count as before (none lost); window_without_free_site=12 and lattice_points_without_room=66, both unchanged.
+- The bay that covered clk_t159 (965.898,1149.66)-(969.138,1150.47) is now at (965.898,1147.77)-(969.138,1148.58). That is 1.21 um below the pin, which spans y 1149.792-1150.56.
+- The run is now in place (3_1).
+- Both containers are up on epyc10: dpkit-kv3_pc_v1__cl23f6a148-583386 (unit oth-ubuntu-583189-1797390655) and dpkit-kv3_pc__cl254f2e73__r8b421e514-1151391 (unit oth-ubuntu-1150647-1797391648).
+- Next numbers to read: cl23 5_1_grt.log, where GRT-0183 is gone or not and the final overflow (ETA ~21:30 PST from the 12-14 stage times); then route DRC, short scan, PG and PCCLK pc_clk_check.py on 6_final.odb. Same for r8b421e514, about 30 min later.

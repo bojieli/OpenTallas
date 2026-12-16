@@ -4752,3 +4752,5 @@ intel3 0 -> 228 GB free (2,690 bulky MERGED-DRC files, 245 GB, via ot-delete; no
 - OPS-LANE 19:47 PST trend: intel3 scratch2 232852 MB.
 - OPS-LANE 19:49 PST epyc13 canary 256 MB dsync: 140.000493119 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 19:50 PST trend: epyc10 scratch2 102257 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 140 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
+- OPS-LANE 19:52 PST trend: intel3 scratch2 232957 MB.
+- OPS-LANE 19:55 PST trend: epyc10 scratch2 94719 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB). ALARM epyc10 fell 131 GB in 30 min; du diff: snapshot /home/ubuntu/.local/state/disk-snapshots/civil-redfish-2026-12-16.tsv;
