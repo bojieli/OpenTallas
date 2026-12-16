@@ -1,0 +1,161 @@
+# RESEAT-OT_S1-GUARD — every channel-reseat fix built 12-13/12-14 was silently skipped
+
+Author: FLEET-OPS-R5 (lane S81-DSDV-RESEAT-R5), 2026-12-15 PST. Status: root cause confirmed on real logs;
+corrected arms running. Read this before concluding that the channel-reseat lever "failed" on any unit.
+
+## 1. The bug
+
+Every `channel_reseat_*.tcl` written in the last 48 h opens with:
+
+```tcl
+if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {
+  puts "STAGE1-FAST skip channel_reseat_<unit>.tcl t=[clock seconds]"
+  return
+}
+```
+
+Under the 12-13 routing-focus rule every kit runs with `OT_S1` set, so the fix returns immediately and the
+build produces an **unmodified baseline placement**. The run then reports a routecut/GRT number that several
+lanes recorded as a *fix result*. It is not: it is the same placement as before the fix.
+
+The only trace is one line, `STAGE1-FAST skip channel_reseat_<unit>.tcl`, buried in `3_5_place_dp.log`, where
+it reads exactly like a legitimate optional-step skip.
+
+## 2. Root cause — a hand-copied idiom, NOT a stage1_fast.py hook
+
+`tools/autopilot/stage1_fast.py` owns this idiom, and its real guards differ in three ways. Compare
+`cell_census.tcl` (genuine, tool-generated) against `channel_reseat_*.tcl` (hand-written) in the same kit:
+
+| | real stage1_fast hook | channel_reseat_*.tcl |
+|---|---|---|
+| `# STAGE1-FAST-BEGIN` / `-END` markers | yes | **no** |
+| condition | `stage1_fast.on` flag file **AND** `OT_S1` | **`OT_S1` only** |
+| in `stage1_fast.py` `HOOKS` allowlist | yes | **no** |
+
+Consequences of dropping the flag-file half of the condition and the markers:
+
+1. The guard fires in **every** stage-1 run, not only when stage-1-fast is actually switched on for that kit.
+2. `stage1_fast.py off` **cannot remove it** — that path only strips `BEGIN`/`END` regions of files in its
+   `HOOKS` allowlist, and `channel_reseat_*.tcl` is in neither.
+
+So this is not a bug in `stage1_fast.py`. It is an optional-step guard idiom copied by hand into a *mandatory
+fix* step, which will recur for the next fix script anyone generates. There is no generator for these files —
+each was hand-written per unit by the owning lane, which is why the same defect propagated by copy-paste.
+COORD is scoping a source-level fix separately.
+
+## 3. Secondary defect found while correcting it (same family)
+
+`kit_resume.py` classifies kit files to the step that reads them. A hand-added hook such as
+`channel_reseat_*.tcl` is classified to **no step**, so `stage.get(rel)` is `None` and the
+"inputs newer than outputs" check skips it (`kit_resume.py` ~line 1191).
+
+**Editing a channel_reseat script therefore does not invalidate the `place` checkpoint.** A re-run after
+fixing the guard will still auto-resume at `cts` and reuse the old placement, silently producing a second
+non-result. Confirmed live: my first corrected launch reported
+`KW_RESUME_AUTO {"start": "cts", "reused": ["synth","floorplan","place"]}`.
+
+**Anyone re-running one of these units must force the placement step** — write the single word `place` into
+`<kit>/.resume_from` (the supported `FLOW-RESUME` mechanism), or rebuild. Do **not** try to fix this by
+`touch`-ing stage outputs: touching `1_*` to clear `RESYNTH-GUARD` makes the synth outputs newer than the
+floorplan outputs and the next resume rejects the floorplan as "stale / out of order". I hit exactly that and
+backed out to a clean rebuild.
+
+## 4. Affected units — all 7, every one skipped, none is a real test of the lever
+
+| unit | kit | host |
+|---|---|---|
+| svc_hi_dsdv_svc_rs__t3 | S81-SVC-DSDV-LANE/reseat1_rs__t3 | epyc13 |
+| svc_hi_dsdv_svc_rs__t6 | S81-SVC-DSDV-LANE/reseat1_rs__t6 | epyc13 |
+| dsdv_slice_lepw_mu_C__t1 | S81-DSDV-PUSH-C/lepw_mu | epyc13 |
+| dsdv_slice_lepw_mus_C__t1 | S81-DSDV-EXEC/mus | epyc9 |
+| dsdv_slice_lepe_nh_mus_C__t1 | S81-DSDV-PUSH-C/lepe_nh_mus | epyc10 |
+| dsdv_slice_c1x_C__t5 | S81-DSDV-PUSH/reseat_t5 | epyc10 |
+| dsdv_slice_c1x_C__t7 | S81-DSDV-PUSH/reseat_t7 | epyc13 |
+
+No container was alive for any of them when I checked, so nothing was disturbed by this audit.
+
+**`svc_hi_dsdv_svc_rs__t3` is the one cited as "fix pattern proven today on rs__t3"** by S81-DSDV-PUSH-C and
+S81-DSDV-EXEC when they copied the pattern to four more units. It was never proven — its script never ran
+either. Its post-"fix" routecut is FAIL H 21609 V 13627, 31 cuts. `rs__t6`: FAIL H 48245 V 97496, 22 cuts.
+
+Per COORD this also retroactively explains why reseat "failed" on c1x_C__t8/t10 and "made t9 worse" earlier:
+none of those were real tests of the lever.
+
+## 5. The scripts do work when they are allowed to run
+
+Validated read-only in `report_only` mode against each unit's own `3_4_place_resized.odb`, before committing
+any compute (OpenROAD 26Q3-1510-g6cb3f2b704, `openroad/orfs:asap7lock`):
+
+```
+OT_CHANNEL_RESEAT lepw_mu_C__t1:  matched=296  moved=296  macro_skipped=0  dx_um=15.12 dy_um=2.16
+OT_CHANNEL_RESEAT lepw_mus_C__t1: matched=3154 moved=3154 macro_skipped=0  dx_um=15.12 dy_um=2.16
+```
+
+`macro_skipped=0` on both: the `isBlock` guard holds, no macro/block instance is a move candidate. So the
+lever is real and untested, not tested and failed.
+
+## 6. Corrected target numbers (GAP-UNITS first_blocker text is stale for both)
+
+GAP-UNITS `first_blocker` carries an old probe, not the live log. Always prefer each unit's own
+`run/reports/asap7/*/base/routecut/routecut.txt`.
+
+- **dsdv_slice_lepw_mu_C__t1** — tracker says overflow 44358 / LOCAL-DENSITY / fix spread-rows.
+  Live: **FAIL H 1305 V 934, usage 19.3%, M9, 2 cuts** — the smallest in the family.
+  cut1 = H x=440 y=110-220, pinch over core `u_xr`, 2468 bits vs 1975 tracks, **1158 tracks free beside**.
+  cut2 = a **2.1 um** street between `g_bank[0].g_mac[6]/[7].u_mem`, 1234 tracks free within 200 um.
+- **dsdv_slice_lepw_mus_C__t1** — tracker/brief said ~17210-19768 at iteration 10, "scattered".
+  Live: **FAIL H 3583 V 7148, usage 20.5%, 7 cuts**, and not scattered: 5 of 7 read
+  "pinch over core <hard core>; move the legs off the core into the widest street", with
+  641 / 6646 / 3846 / 5017 tracks free beside. The other 2 are 19.4 um SRAM streets.
+
+### The "8.640 um channel vs 10.8 um required" framing is wrong — retired
+
+No such pair appears in any live evidence for these units. 8.64 um is the kit M7 VDD/VSS PG pitch and the
+GCell quantum (see `tools/die_plan/clksite_stamp.py`, `adv_pg_halo_applied.py`). The 10.8 um figure is a
+*demand-derived* number from ADV-CHANNEL-WIDTH (`tools/die_plan/adv_slot_gap.py`: needed width =
+bits / (tracks_per_um x SUPPLY_FRAC)), and that check is documented in its own header as
+**"WARN only, never a gate, every die"**. It is not a design-rule minimum and clearing it is not a closure
+criterion. COORD has dropped this framing.
+
+## 7. Lever judgement: growth/reticle arms cannot fix these two units
+
+Both dies sit at **~19-20% routing usage with thousands of free tracks immediately beside every pinch**. They
+are not globally short of routing capacity — the wires are piled over hard cores that block the lower metals.
+Growing the outline (or exceeding reticle) does not move a leg off a core, so an aggressive-growth ladder
+cannot address the measured cuts. The routecut tool names the right lever itself — "move the legs ... into the
+widest street", "re-seat the stations ... (0 cycles, hops <= 405 um)" — and that is precisely the lever that
+has never executed. Note also that for the 2.1 um and 19.4 um street cuts the tool states explicitly that the
+macro shift it suggests is **"NOT enough"** on its own.
+
+COORD accepted this over the original aggressive-growth brief; the growth ladder was not run.
+
+## 8. Arms running now (lane S81-DSDV-RESEAT-R5)
+
+Guard removed (`if {0}`); stale `FAIL_route` / `NEXT_ITERATION.json` and the copied-in baseline
+`routecut.txt` moved to `.prev_attempt_evidence/` (see the warning below). mu_a1 / mu_a2 resume from the
+floorplan via `.resume_from=place`. mus_b1 / mus_b2 are FULL REBUILDS from synth: their source kit carries
+a hand-edited `config.mk` newer than its synth outputs, so `RESYNTH-GUARD` refused the resume; I launched
+them with `OT_ALLOW_RESYNTH=1` rather than keep forcing mtimes.
+
+**Clear the copied baseline `routecut.txt` before judging a re-run.** `cp -a` of a kit brings the previous
+attempt's `run/reports/asap7/*/base/routecut/routecut.txt` with it. I briefly read those as fresh arm
+results: they were byte-identical to the baselines because they *were* the baselines, 22 h old, while the
+arms were still in `3_3_place_gp`. Move or delete that file in the copy, then any `routecut.txt` that
+appears is real. Kits are my own copies under
+`/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/`; no other lane's dir was written.
+
+| arm | unit | lever | host |
+|---|---|---|---|
+| mu_a1 | lepw_mu_C__t1 | reseat dx 15.12 / dy 2.16 (as designed) | epyc13 |
+| mu_a2 | lepw_mu_C__t1 | reseat dx 43.20 / dy 8.64 (aggressive) | epyc13 |
+| mus_b1 | lepw_mus_C__t1 | reseat dx 15.12 / dy 2.16 | epyc9 |
+| mus_b2 | lepw_mus_C__t1 | reseat dx 43.20 / dy 8.64 | epyc9 |
+
+Not duplicated: `S81-DSDV-REBUILD` is independently running an M11 routing-layer arm on lepw_mus
+(`mus.m11`, epyc13) — a different lever, left alone and racing.
+
+## 9. Host-disk correction (idle CPU is not availability)
+
+`intel3` scratch is **100% full, 0 bytes free** and `epyc14` is at **99% (99 GB)**. Neither can host a kit
+(~6 GB plus run output) despite both being near-idle on CPU and memory. Real kit hosts tonight are epyc13
+(~400 GB), epyc9 (~380 GB), epyc10 (~327 GB). Disk, not memory, is the binding constraint for new kits.

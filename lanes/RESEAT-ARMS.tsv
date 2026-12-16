@@ -1,0 +1,17 @@
+« RESEAT-ARMS 2026-12-15 18:30 PST — lane S81-DSDV-RESEAT-R5 (FLEET-OPS-R5). Arms re-running the channel-reseat
+« lever with the OT_S1 guard removed. Context + root cause: ~/coord/lanes/RESEAT-OT_S1-GUARD-1215.md
+« Baseline routecut for each unit is in <kit>/.prev_attempt_evidence/routecut_baseline/ (the copied-in old file).
+arm	unit	host	kit_dir	launcher_pid	lever	baseline_routecut	status
+mu_a1	dsdv_slice_lepw_mu_C__t1	epyc13	/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mu_a1/dsdv_slice_lepw_mu_C__t1	586446	channel reseat dx 15.12 dy 2.16 (as designed)	FAIL H 1305 V 934 usage 19.3% 2 cuts	RUNNING resume-from=place
+mu_a2	dsdv_slice_lepw_mu_C__t1	epyc13	/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mu_a2/dsdv_slice_lepw_mu_C__t1	603502	channel reseat dx 43.20 dy 8.64 (aggressive)	FAIL H 1305 V 934 usage 19.3% 2 cuts	RUNNING resume-from=place
+mus_b1	dsdv_slice_lepw_mus_C__t1	epyc9	/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mus_b1/dsdv_slice_lepw_mus_C__t1	3929230	channel reseat dx 15.12 dy 2.16 (as designed)	FAIL H 3583 V 7148 usage 20.5% 7 cuts	RUNNING full rebuild (OT_ALLOW_RESYNTH=1)
+mus_b2	dsdv_slice_lepw_mus_C__t1	epyc9	/srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mus_b2/dsdv_slice_lepw_mus_C__t1	3929234	channel reseat dx 43.20 dy 8.64 (aggressive)	FAIL H 3583 V 7148 usage 20.5% 7 cuts	RUNNING full rebuild (OT_ALLOW_RESYNTH=1)
+« PROOF A RUN IS REAL: grep OT_CHANNEL_RESEAT in <kit>/run/logs/asap7/*/base/3_5_place_dp*.log — it must print
+« "matched=N moved=N macro_skipped=0". If instead the log says "STAGE1-FAST skip channel_reseat_*.tcl", the
+« guard is still in place and the result is NOT a test of the lever.
+« EXPECTED MOVE COUNTS (validated read-only on each unit's own 3_4_place_resized.odb, report_only mode):
+« lepw_mu matched=296, lepw_mus matched=3154, macro_skipped=0 on both.
+« NOT MINE, DO NOT DUPLICATE: S81-DSDV-REBUILD runs an M11 routing-layer arm on lepw_mus (mus.m11, epyc13).
+« UNCOVERED BY THIS LEVER: lepw_mu cut2 (2.1 um SRAM street) and lepw_mus cuts 2/6/7 (19.4 um SRAM streets).
+« The routecut tool says for those: re-seat the stations OVER the macro (0 cycles, hops <= 405 um), or move the
+« macro AND its neighbour / grow the outline — it states the single-macro shift is "NOT enough" on its own.
