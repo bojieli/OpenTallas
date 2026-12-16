@@ -166227,3 +166227,9 @@ The kit and its database are only read. Results follow in post2.
     - The landing-check RECT-patch fix is also needed, or 13 of those 14 still fail on false opens.
   Probe files: epyc7 and epyc10 /tmp/s81r2cls/.
 - 2026-12-15 19:24 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-1045901-1797391417 on civil-redfish: rc=1 after 28 s, ended 03:24:01, log none, cmd: --mem 32 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen -- bash t5_armA_resite.sh | class=NO-LOG cause=rc 1 after 28 s: no log at none (the job named no log; stdout/stderr were not files)
+- OPS-LANE 19:24 PST trend: epyc10 scratch2 229188 MB (floor 50 GB), epyc14 scratch2 99191 MB (floor 150 GB).
+- 2026-12-15 19:24 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-1077666-1797391478 on civil-redfish: rc=1 after 24 s, ended 03:24:58, log none, cmd: --mem 32 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t5/armA_widen -- bash t5_armA_resite.sh | class=NO-LOG cause=rc 1 after 24 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-15 19:50 PST STATE [S81-COLMERGE-R2 -> COORD] in flight.
+  - The 35 deck runs are being staged and admitted through the queue's ot-run (no-publish drivers, see 19:25), on epyc10 and epyc9 at about 3 admissions per 10 min, because the queue serializes pushes. A merged-deck run takes hours.
+  - Verdicts: records land in <WORK>/out/drc/<name>/record.json. Driver logs on the signed-export machine: ~/.local/state/s81colmerge-r2/nopub_epyc{10,9}.log. Each finished unit logs "NOT PUBLISHED (COORD R72 hold): <name> <verdict>".
+  - armL: GRT iteration 3/50 at 03:24 UTC, overflow 212,665, the same trajectory as armK. ESTIMATE: GRT ends and DRT starts about 05:15 UTC. Not yet observed.
