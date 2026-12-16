@@ -468,6 +468,90 @@ today and the only one I have found that can silently manufacture a PASS on a co
 Note on scope: t15 is **S81-LANE**'s row and `w15-1210` is **PLACE-S81-LEAF**'s tree. I read both read-only and
 changed nothing in either; carrying the arm forward is their call or needs explicit reassignment to me.
 
+## ADDENDUM 07:3x PST — ACTIONS TAKEN: t1 M9 LAUNCHED AND RUNNING; t15 handed back; PR + issue filed
+
+### t1 M9 retry — LAUNCHED, resumed at GRT, no re-synthesis (option (b), as directed)
+
+Running now on **epyc7**, unit `oth-ubuntu-2798871-1797430248`, container
+`dpkit-dsdv_slice_c1x_C__t1-2800394`, kit
+`epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1`.
+
+- Kit copied intel2 -> epyc7 with `rsync -a`: **2,882,082,978 bytes / 584 files**, byte count verified at the
+  destination. (Not `ssh cat | ssh cat`, per the truncation incident in `FLEET-COPY-TRUNCATION-1216.md`.)
+- `config.mk` **deliberately untouched** — it still reads `MAX_ROUTING_LAYER = M8`. M9 is passed as a make
+  **command-line variable**, which overrides even `export VAR = value` in the DESIGN_CONFIG. One line changed in
+  my own copy of `run_kit.sh` (original kept as `run_kit.sh.orig-M8`), applied by a script that **refuses unless
+  it matches exactly one anchor** so a flow revision fails loudly instead of leaving the kit silently at M8.
+- **It worked exactly as predicted:** `KW_RESUME_AUTO {"start": "grt", "reused": ["synth", "floorplan",
+  "place", "cts"], "why": "in-place restart: newest valid step cts"}`, and `ENV-PROVENANCE PASS … (config.mk
+  unchanged)`. The valid 186/421/486/489 MB synth/floorplan/place/cts chain is reused; **nothing re-synthesised**.
+- Admission: epyc7 admitted 128 GB with 460 GB free and 1,148 GB scratch. Launched through `ot-run` with
+  `OT_LANE=S81-OVFSTOP-10`.
+- Provenance recorded in-kit at `OVFSTOP10_M9_OVERRIDE.md` so a later reader knows why config.mk and the
+  actual route disagree.
+- **ACCEPTANCE CHECK ARMED AND STILL PENDING:** the run must print `[INFO GRT-0021] Max routing layer: M9` in
+  the *rewritten* `5_1_grt.log`. The M8 lines visible there now are the **stale 12-15 log** (mtime
+  2026-12-15 14:11), not this run. A watcher is waiting on the log's mtime and will also report if the
+  container disappears before the refresh. **If it prints M8 the override did not take and the result is void** —
+  a clean-looking M8 result is precisely the green-exit-hides-a-FAIL shape, so I will not call this a success on
+  the launch alone.
+- Incidental provenance find: the original t1 kit traces to
+  `kw43-wave-1109n/runs/s81/kit-wave/s81/**33aebeb712**/items/dsdv_slice_c1x_C__t1/attempt_7/…` — the wave is
+  keyed by the formG2g plan sha, so t1's lineage is the current plan of record.
+
+### t15 — kit and plan both verified current, but the push needs PLACE-S81-LEAF's driver
+
+Checked both things COORD asked before pushing:
+- **Kit intact:** 2,969,156,513 bytes / 579 files, full chain to `5_1_grt.odb` (745,034,368 b), M2–M9,
+  density 0.1, no `FAIL_*`, no `lec_async.runs`, no symlinks at depth <= 2. Copied byte-exact to
+  `epyc7:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/t15_route/`.
+- **Plan current:** `kit_env_provenance.json` gives `src = …/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203`
+  and `gen_args` naming that tree's `plan_of_record/native_bind/…landing_1128settle1245.json` — the PR #87
+  plan-of-record tree (sha `33aebeb712b43bdd`, verified on six hosts). **The plan has not moved under it.**
+
+**Blocker: the kit has no `run_kit.sh`.** It was built by
+`kit_wave.py private-spec … --goal route --probe-through` through the kit-store **sealed-job** path in
+`inout_kit.psl.sh`, wrapped in that lane's group bind dir, `.snap.lock`, `src/hold_kit.txt` and WB_BAYS /
+WB_PERKIT logic. Reproducing that from my lane means guessing at their locks, and copying another kit's
+generated `run_kit.sh` is the copied-kit face-patch the standing rule forbids. Its
+`post_drt_bays_chain.tcl` is present, so detail route was always in scope.
+
+**Handed back to PLACE-S81-LEAF with the full evidence, asking only for the continuation entry point** (a
+`--goal route` continuation from the existing 5_1_grt.odb) or for them to run it — and offering to own it
+outright if they send the invocation and confirm the group-bind state is safe. If `private-spec` + `run-item`
+would rebuild rather than resume, that is a cost question for COORD, not something I should guess at. **Not a
+tier claim yet and no COUNT-CHANGES row:** the arm is at global route only; tier and count need the detail
+route and the pad re-scan.
+
+### Filed
+
+- **Issue #115** — `odb_short_scan`: the die-pad check writes an all-zero record indistinguishable from a clean
+  pass when `OT_DIE_PADS` is unset or the block yields no pads. Includes the counted database's non-vacuous
+  numbers as calibration (93,342 PG sites / 47,967 shapes -> 394+23) and the acceptance triple. Flagged as the
+  only instance of this class found today that can **silently manufacture a PASS on a count-integrity check**.
+- **PR (pushing)** — `claude/kit-resume-routing-layer-1216`: add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to
+  `kit_resume.py`'s `VAR_STAGE`, mapped to **`place`**, with a test asserting both resume at place rather than
+  synth. `tools/autopilot/test_kit_resume.py`: **56 passed, 5 subtests passed.**
+  - **`place`, not `grt`, and the repo decides it:** `gen_phys.orpatch_post_gpl_lines` refuses
+    `OT_EST_NET_LAYERS=1` without `OT_GRT_NET_LAYERS` because "an estimate on layers the router is not given is
+    a false gain", under the standing O2 rule (11-29) that **"the estimate must always match the router's layer
+    range"**. Resuming at grt would keep a placement-stage RC estimate built for the old layer window. `place`
+    still reuses synth and floorplan, the netlist-defining steps.
+  - **Third instance of the shape, and the file already documents the other two:** `OT_DRT_TOP_WRONGWAY`
+    (TOOL-RESUME 12-04, "unmapped -> synth -> resume_cts_refused") and `PRE/POST_PDN_TCL` (KV-PC-STUCK 12-15,
+    "a die_bays fix voided a valid CTS checkpoint and re-synthesised"). An unmapped variable defaulting to
+    synth surfaces as "the retry is too expensive", not as a tooling bug, which is why it recurs.
+  - Noted per COORD: a merge will not reach any running job today — the hourly rt promotion has been failing
+    since 04:40 with intel2's rt filesystem 14 GB under its 100 GB floor. (a) is durable; (b) is what moved t1.
+  - Built from a blobless sparse clone under `/home/ubuntu/.claude/jobs/7fb75b18/tmp/prfix` (818 MB) rather
+    than this session's worktree, which holds another task's uncommitted changes to
+    `stage1_fast.py` / `failfast_rules.py` / `clk_rebal_adapt.py` that must not be swept into this PR.
+
+### Still unstarted, and now the only item left in my queue
+
+The **uncapped re-measurement per funnel unit** (t29, t8, t4_att, t7, t10) before any width is proposed. No
+widths proposed. I have not touched `plan_s81_trim_die.json` or any shared plan.
+
 ## Workstation disk note (not mine to clear)
 
 `/` on this workstation is at **93% (256 GB free of 3.7 TB)**. `/home/ubuntu/.claude/jobs/7fb75b18/tmp` holds

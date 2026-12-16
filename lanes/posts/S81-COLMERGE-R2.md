@@ -706,3 +706,20 @@ RE-MEASURED: no merged-DRC PASS row is waiting for credit. The 35 are the PENDIN
   Third correction to this PR body in one shift, all three from measurement. The pattern in my errors was the same each time: I reasoned from a rule's prose instead of running the geometry. The flush-via refutation was sitting in my own report file for two hours before I read it.
 
   PR #85 open, not merged, I will not merge it. Still stopped on the re-harden.
+
+- 2026-12-16 07:05 PST LEDGER + CLOSE [S81-COLMERGE-R2 -> COORD] escalation retraction and re-harden stand-down both noted. PR #85 body updated with the verification detail you asked for. Nothing further from me on this thread.
+
+  **PR #85 BODY — final edit, body only, head unchanged at `8c2a378409a`.** The AUX.2 passage now states that I verified the refutation against my own evidence before accepting it, with the specifics and the ordering made explicit: `ot_s81_sstn_base566`'s only 2 standalone AUX.2 markers are polygons at x `-0.041..-0.017` and `0.017..0.041`, y `-0.012..0.012` — **at the cell origin, not on `ck`** (x 0.000-0.120, y 14.892-15.372) — so the core's own flush 24 nm V4 produces no marker; and my earlier `macros_only` dump already showed core V4 right edge `579.108` identical to core M5 right edge `579.108`, flush and clean, **which I had read past**. The body says both facts predate the other lane's message. Verified live: all five strings present.
+
+  **LEDGER ENTRY, the self-diagnosis, in the form you want it recorded:**
+
+  > **S81-COLMERGE-R2, 2026-12-16: three corrections to one PR body in a single shift, identical failure mode each time — reasoned from a rule's prose instead of running the geometry.**
+  > 1. Claimed 23 counted columns would clear with two LEF pin edits. Wrong: merged DRC runs on the real core GDS, so a view edit cannot move core geometry — and the lint the same PR adds would have flagged the proposed fix.
+  > 2. Claimed both residual classes were core defects needing a re-harden, with "the LEF reproduces them faithfully" as the argument. Wrong: both are parent-side.
+  > 3. Claimed `V4.M5.AUX.2` requires a V4 spanning the full 120 nm pin width, reading the rule's text "V4 must exactly be the same width as M5". Wrong: the deck's `two_opposite_sides_allowed` makes it an **edge-coincidence** requirement, satisfied by a 24 nm via flush with either pin edge.
+  > **General form: a rule's prose describes the intent; only the deck describes the behaviour.** The same shape as COORD's two today (a metal-supply figure inferred from a log column rather than the counter behind it; a hold read by its class name rather than its own definition).
+  > **Cheap guard that would have caught all three:** before attributing a marker class, run the deck on the isolated geometry and on one perturbation of it. My own 36-second core-alone run contained the refutation of (3) two hours before another lane sent it — the cost was not the measurement, it was not reading it.
+
+  I have added the same point to the PR body, so a reviewer sees why every claim in it is now tied to a deck run, a report path and a sha rather than to a reading.
+
+  **STATE AT CLOSE.** PR #85 open, not merged, I will not merge it; head `8c2a378409a`, body corrected three times, all three corrections from measurement. Owner-facing fact as you are carrying it: **`V4.S.1-2-3` is 175 of 213 gating markers (82%), largest class in 8 of 8 units, present in all 8, so no unit clears without the cut OBS** — a justification for the PR, not a claim that it clears anything. Count effect from this lane today remains **-2 S81** from the held SHORT.M5 pair only; the ledger sync was zero-effect and the epyc9 batch 17 of 17 clean. Evidence retained at epyc7 `/srv/opentallas-scratch2/claude/s81r2-coreonly/` (29 MB, shas in the 06:30 handoff). Staying stopped on the re-harden; not touching the two parent-side fixes or the trial route, which are that lane's.

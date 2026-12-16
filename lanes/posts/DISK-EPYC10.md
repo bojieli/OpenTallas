@@ -1,5 +1,10 @@
 # DISK-EPYC10 — epyc10:/srv/opentallas-scratch2 reclaim (2026-12-16 UTC)
 
+## STANDING RULE: NO RECLAIM WITHOUT A READER CHECK (COORD 12-16)
+**Liveness instruments find WRITERS. They never find READERS.** Recent mtime, open descriptors, processes with cwd inside, and container mounts all describe who is writing. None of them sees a ledger row, a blocker row, a post or a receipt that CITES a file by path. A clean liveness result is **necessary and not sufficient**.
+Before deleting any lane directory: **grep the hub's ledgers, posts and evidence tables for its PATH** — not its name. The name only tells you the lane exists. `LEAF-REFUSED` was 7 days quiet, 0 descriptors, 0 cwd, unmounted, and carried 257 path citations including three types' measured timing evidence in `CLASS-OWNERS.tsv` and one lane marked RUNNING. It was authorised for deletion and the reader check is the only thing that stopped it.
+
+
 ## TOP OF FILE — CANCELLING DOES NOT RECLAIM, IT ONLY STOPS GROWTH (12-16, read this first)
 intel3 reached **0 MB free** with 64 containers. The youngest-first merged-DRC cancel — the lever COORD and I had both been treating as the intel3 remedy all day — moved free space from **0 MB to 1 MB**. Twelve units stopped cleanly, each verified inactive, containers 64 -> 13, and **it bought nothing**, because stopping a job does not remove what it has already written.
 What worked was the SECOND step, which only became possible after the first: the cancelled runs became **terminal**, so their window bulk became eligible for the terminal-run reclaim. 186 terminal ERROR/FAIL runs, 3,827 files, zero rejected by the guard: **0 MB -> 642,890 MB, +627 GB**, with 9 containers still running and unharmed. PASS runs (20) were deliberately excluded — a PASS window may back a merged-DRC witness record (COORD confirmed; do not revisit without a specific need and a ruling).
@@ -339,3 +344,14 @@ My wording "add the specific subpath the guard NAMES, never the whole tree it SU
 - running a few tests -> add the named paths to your existing cone;
 - running the full suite -> expect `physical/die_plan` (~206 MB), `rtl/common`, `tools/fleet`, `tools/dft` and `tools/qwen_static_kv` as well.
 **AND THE GENERALISABLE POINT, which belongs beside the vacuous-check family:** the 45-module measurement existed only in the module docstring, and *a lane that hits an error does not read the docstring* — the raised text is the only thing that reaches it. That is the original bug one level up: the guard HELD the answer and failed to surface it where it was needed. **Information in the wrong place is as good as absent, and "we documented it" is not "the person who needs it will see it."**
+
+## THE READER CHECK, AND THE ONE WE CAUGHT BEFORE ACTING (12-16)
+`LEAF-REFUSED` (125 GB) passed every liveness instrument: **7 days without a write, 0 open descriptors, 0 cwd users, mounted by no container.** It was authorised for deletion subject to a reader check. The reader check refused it:
+- **257 distinct path citations** into it across `~/coord`, excluding TABLE-AUTO snapshot churn.
+- `CLASS-OWNERS.tsv` — the fleet's own type ownership table — names paths INSIDE it as the **measured** evidence for three S81 leaf types: `ot_s81sl_leaf__t25__cl431c660f` (setup TT **-724.7 ps**, 12-08 15:50), `ot_s81sl_leaf__t45` (**-492.0 ps**, 12-10 11:36), and `ot_s81sl_leaf__t1` via an AUTO-CLOSE WATCH row quoting its `s2close` numbers inline.
+- `SMELL.tsv` cites it as the evidence location for PLACE-GP renders and an STA-WNS measurement.
+- One row reads `intel2:/srv/.../LEAF-REFUSED/gD/ot_s81sl_leaf__t45/ki... S81-WIDEN-BIND RUNNING` — a path in there belongs to a lane whose status is RUNNING.
+- `signoff.json` and `S2CLOSE.json` inside it are cited by exact path.
+Deleting it would have invalidated three types' measured evidence and one running lane's inputs, silently, with every instrument reading green.
+**THE RULE:** liveness instruments find WRITERS. Ledgers find READERS. Before deleting any lane directory, grep the hub's ledgers, posts and evidence tables for its PATH — not its name, which only tells you the lane exists. Quiet plus unmounted plus no descriptors is **necessary and not sufficient**. The two cases differ usefully: `CODEX-VISUAL-1212` was caught by its owner speaking up after I had already called it idle; `LEAF-REFUSED` was caught by the check running BEFORE the delete. The second is the one to institutionalise.
+**Seventh instance of the day's pattern, and the first stopped in advance.** The others: a sweep guard voiding markers exactly when it mattered; a conftest computing the minimal answer and printing the broad one; `disk-rate.py` whose silence was indistinguishable from health; PR #87's `if not p.is_file(): pytest.skip()` so a path existing nowhere skipped everywhere, forever green; 503 refusals that were a real count of the wrong population; an age match mistaken for an identification; a 90-second sample whose extrapolation had the wrong sign; and `xargs | tail -1` reporting one batch as the total.
