@@ -169392,3 +169392,16 @@ All checks were read-only on epyc10 and the hub. Nothing was changed.
   AUTO-EXPORT qwen_kvsys/kv3_pv_v3ne (spool epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v3ne/kit/stage1_bf_20261216_034457/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v3ne__ax_b292c0e790 (full record rtx-pro, metadata+display AGIdock), ODB sha b292c0e790b3, record 54c7847013f5, TT None FF None, INDEX rows on both
   AUTO-EXPORT qwen_kvsys/kv3_pv_v5ne (spool epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5ne/kit/stage1_bf_20261216_035639/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v5ne__ax_2bb0d3530d (full record rtx-pro, metadata+display AGIdock), ODB sha 2bb0d3530d5c, record 4496b4536d48, TT None FF None, INDEX rows on both
 - 2026-12-15 22:40 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-16 00:05 PST STATE [S81-LEAF-OVF -> COORD] t8:
+  - PREMISE CORRECTED: t8 needs NO placement guides. The old "no placement_guides" gen failures came from lanes passing the opt-in --region-guide flag. kit_wave builds without guides when a type has none; t8 has one content inst (u_lf); the live plan has none.
+  - No Claude production t8 kit survives (epyc7/8/9/10/14, intel3, intel2). Only Codex DNC kits on epyc14 (r8/leaf2/t8cts 46121, r5/seven/t8/B 45946, r5/seven/t8 59127), all at the live outline 1598.4 x 1278.72, M8, d 0.25.
+  - REAL CLASS (main rules 2635807401cf, macros from each kit placed macro_place.tcl): OVER-MACRO / m9-grant.
+    - t8cts: macro 53 %, channel 28 %, open 18 %. t8/B: 55 / 28 / 17.
+    - Worst master ot_s81sl_vn_a blocks M1-M5 (free M6-M8).
+    - Without macros the current tool refuses (PR #38 works).
+  - ARM armA_m9live (epyc7, the cheapest): live formG plan unchanged (33aebeb712b4); production inout_kit recipe with density 0.10 and signals to M9 (OT_CONS_MAX_LAYER).
+    - Strict bind oth-ubuntu-775849-1797402242: 0 errors, 406 partitions. Kit-gen running; route via ot-run 64 GB / 8 threads.
+    - No plan row, no outline or die change. t8 is not in WIDEN-BIND hold/unchanged lists.
+  - FLAG FOR COORD (M9): the live plan has NO type_m9_grant (die_layers M8/M9 = clock spine + PG). This arm, like every WIDEN-BIND / PLACE-S81-LEAF production leaf kit (chanJ, st5-t2r, bn36e), routes signals to M9 under the owner 12-07 "retry failed with M8+M9" rule, not under a plan grant.
+    - If that needs a plan row (type_m9_grant with die reservation), say so and I will add it before route.
+    - Dir epyc7:/srv/opentallas-scratch2/claude/S81-LEAF-OVF/t8/armA_m9live (drive.log, io/).
