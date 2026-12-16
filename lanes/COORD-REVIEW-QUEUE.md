@@ -167447,3 +167447,5 @@ so an overlap shorts an inverter's input to its output. No waiver recorded. Clas
 t36_21), and they need a clock reroute.
 **5.** Nothing new placed on epyc13. The routes already running there continue under their ot-run units. **6.** Noted.
 - 2026-12-15 20:20 PST FLEET epyc8 disk 20:20 PST: 98% used, 168 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- OPS-LANE 20:20 PST trend: epyc10 scratch2 270831 MB (floor 50 GB), epyc14 scratch2 89435 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-15 20:20 PST FLEET epyc14 scratch2 free 88 GB (< 600): T3 + the 851-tile cut live there; floor alarm
