@@ -366,12 +366,57 @@ def test_base_rejected_by_schema_warns_plan_fails_import_fails(tmp_path, monkeyp
                 raise exc
             return {tn: ({}, set(), None) for tn in tns}
         return solve
-    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ValueError("schema: unknown key 'old_key'")))
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(base, TRB.SchemaLoadError("schema: unknown key 'old_key'")))
     assert _fails(lines) == [] and lines[0].startswith("WARN TAPREBIND-UNCHECKED base ")
-    lines = TRB.findings(str(plan), str(base), solve=solve_on(plan, ValueError("schema: unknown key 'k'")))
+    lines = TRB.findings(str(plan), str(base), solve=solve_on(plan, TRB.SchemaLoadError("schema: unknown key 'k'")))
     assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED plan ")
     lines = TRB.findings(str(plan), str(base), solve=solve_on(base, ModuleNotFoundError("No module named 'goal_table'", name="goal_table")))
     assert _fails(lines)[0].startswith("FAIL TAPREBIND-UNCHECKED base ") and "missing module 'goal_table'" in lines[0]
+
+
+def test_base_side_checker_crash_fails(tmp_path, monkeypatch):
+    """COORD PR#50 follow-up: only a schema.Plan refusal (SchemaLoadError) or an unreadable input of the BASE is WARN; a checker bug
+    while solving the base (TypeError / KeyError / AttributeError / a bare ValueError) is FAIL, also with $OT_PRE_TAPREBIND_UNCHECKED=warn"""
+    plan, base = _changed(tmp_path)
+
+    def solve_on_base(exc):
+        def solve(raw, path, tns):
+            if str(path) == str(base):
+                raise exc
+            return {tn: ({}, set(), None) for tn in tns}
+        return solve
+    for env in ({}, {"OT_PRE_TAPREBIND_UNCHECKED": "warn"}):
+        for exc in (TypeError("string indices must be integers"), KeyError("outline_um"), AttributeError("x"),
+                    ValueError("too many values to unpack")):
+            lines = TRB.findings(str(plan), str(base), solve=solve_on_base(exc), env=env)
+            assert lines[0].startswith("FAIL TAPREBIND-UNCHECKED base "), (env, exc, lines[0])
+            assert "checker crash" in lines[0] and "OT_PRE_TAPREBIND_UNCHECKED" not in lines[0]     # no env hint that cannot help
+        lines = TRB.findings(str(plan), str(base), solve=solve_on_base(TRB.SchemaLoadError("schema: unknown key")), env=env)
+        assert lines[0].startswith("WARN TAPREBIND-UNCHECKED base ")
+    assert TRB.load_level(OSError("x"), "base", {}) == "WARN"                    # a base input the candidate cannot fix
+    assert TRB.load_level(OSError("x"), "plan", {}) == "FAIL"
+    assert TRB.load_level(OSError("x"), "plan", {"OT_PRE_TAPREBIND_UNCHECKED": "warn"}) == "WARN"
+    assert TRB.load_level(TRB.SchemaLoadError("x"), "plan", {"OT_PRE_TAPREBIND_UNCHECKED": "warn"}) == "WARN"   # plan refusal demotable
+
+
+def test_real_schema_plan_refusal_is_a_schema_load_error(tmp_path, monkeypatch):
+    """schema.Plan refuses an old / malformed plan with KeyError / TypeError: solve_sites reports it as SchemaLoadError, so a base of
+    that kind is WARN and the same candidate plan is FAIL (env-demotable), never an undemotable crash"""
+    plan, base = _changed(tmp_path)
+    old = json.loads(base.read_text())
+    old["die"] = "x"                                                           # TypeError: string indices must be integers
+    base.write_text(json.dumps(old))
+    _sites(monkeypatch)
+    monkeypatch.delenv("OT_PRE_TAPREBIND_UNCHECKED", raising=False)
+    try:
+        TRB.solve_sites(old, base, ["kv3_pv_v4ne"])
+        raise AssertionError("schema.Plan accepted die 'x'")
+    except TRB.SchemaLoadError as e:
+        assert "TypeError" in str(e)
+    lines = TRB.findings(str(plan), str(base))
+    assert lines[0].startswith("WARN TAPREBIND-UNCHECKED base ") and _fails(lines) == []
+    lines = TRB.findings(str(base), str(plan))                                 # the refused plan as the candidate
+    assert lines[0].startswith("FAIL TAPREBIND-UNCHECKED plan ") and "not loadable" in lines[0]
 
 
 def test_checker_crash_fails_even_with_the_override(tmp_path, monkeypatch):

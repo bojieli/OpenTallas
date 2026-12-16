@@ -201,8 +201,9 @@ TAPREBIND-1216 (KV-PV-REBUILD 12-15, COORD; kv3_pv_v4ne vports -97.2 um: clk_t11
   target must be the tap nearest the old site).  Bases: the root of the plan's sha-verified override receipt chain (PLAN.receipt.json
   -> plan_in ...) and the remap base (REMAP-BASE-1122) when it is another plan; each is compared.  retap.py repoint records its
   re-keyed names in tap_remap.
-  Outline-changed types: WARN TAPREBIND-RESHAPED.  A plan / base the check cannot load (e.g. mis-staged tools: ModuleNotFoundError) is
-  FAIL TAPREBIND-UNCHECKED naming the module ($OT_PRE_TAPREBIND_UNCHECKED=warn demotes).  tap_rebind.py (doc there).  --skip TAPREBIND.
+  Outline-changed types: WARN TAPREBIND-RESHAPED.  A plan the check cannot load (e.g. mis-staged tools: ModuleNotFoundError) is
+  FAIL TAPREBIND-UNCHECKED naming the module ($OT_PRE_TAPREBIND_UNCHECKED=warn demotes); a base schema.Plan refuses is WARN; a checker
+  crash is FAIL no env demotes (tap_rebind.load_level).  tap_rebind.py (doc there).  --skip TAPREBIND.
 
 ANCHORDRY-1123 (RESET-ANCHOR-TAPGUARD-1123, COORD; S81 J9 slice C c1x_C t1/t10/t7, iq_C t1, lepe_nh_mus_C t1): a type's
   clock.reset_tree_anchor names relays at the depth the bind will keep (resolve() re-picks only at the anchored depth).  For every
