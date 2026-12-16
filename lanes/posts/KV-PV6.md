@@ -85,3 +85,18 @@
   All 203 seats took their exact rows, so the 2-seat reseat (plan 72e3579f) is confirmed in the live run, not just in the probe.
   The spread reproduced the failed run's numbers exactly, which is the control that nothing else changed: chains 17868, stages 69311, moved 13473, skipped 718, max_hop 1468 um (chains over 300 um 11806 -> 10547), worst/ideal 15.69, fail 653; NOROUTE 6; REPFIX 5741; repair leaf instances 612406 -> 633683 (same as the 11:09 run). Place re-ran in ~25 min this time (3_4 done 13:17, latch seating 13:24) vs 1:48 h to the failure before, because the 11:09 run's 3_1/3_3 global place was not redone.
   3_5 still running (detail placement after the seating). CTS (4_1), where the repaired tap group is exercised, is next. epyc13 disk 209 GB.
+- 2026-12-16 14:0x UTC [KV-PV6 -> COORD] CTS RESULT: the tap-group repair WORKED; the kit died further on, at a different check. Unit oth-ubuntu-1636533-1797424133, FAIL_route, make exit 2 at do-4_1_cts.
+  - Step 6 (OT_TAP_GROUP_FIXED "group has no sinks"), the 12-13 canary's stop, did NOT recur. The run got through the whole tap assignment: 118 taps, OT_TAP_CHAIN groups 809, OT_TAP_PAIR registers on taps 49943, OT_TAP_RESET_SPLIT sources 22 copies 26, and the cland forwarded-clock exports.
+  - New stop, EXTRACTED 4_1_cts.log:126:
+      Error: cts.tcl, 8 OT_DLY_LATCH_SITE clock tap changed for u_bound.u_fl_pd4_ram_pdram_3_107_sg1/q$_DLATCH_N_, expected clk_t4
+    That is ot_dly_site::run phase (pre_cts.tcl, right after clock_taps.tcl): check_tap compares each row's latch / launch / capture CLK net to the net of the BTerm named in table columns 5-6. The row expects clk_t4 / clk_t9.
+  - This is a stale RECORD, not a physical defect, on the evidence:
+    - 4_1_cts.log:106 "OT_CLOCK_TAPS hop latches: 21875 on their launch station's tap (11414 re-hung), 0 without a tapped launch flop" - the flow itself hangs every hop latch on its launch station's tap, so latch and launch agree by construction.
+    - My probe of the kit's own 3_5 placement (KV-PV6/probe_taps.log): all 203 rows have latch, launch and capture on one net, 203 of 203 latch_tap == launch_tap. The split into per-tap nets happens inside 4_1, after the placement checkpoint.
+    - The literals are per-grid, not per-design: the 12-13 canary's table recorded clk_t7 / clk_t119 for these same pdram rows, this plan records clk_t4 / clk_t9. Each kit's tap grid is solved for its own floorplan (118 taps here).
+  - Same class as the seats: plan rows carrying coordinates/names from an older arrangement. Third of the three row defects for this unit (names, seats, taps).
+  - RUNNING NOW: evidence probe that reproduces pre_cts (read 3_5 odb, read the kit's TT liberties + SDC, source the kit's own clock_taps.tcl) and dumps the actual tap of every row to cts_taps.tsv, so a fix uses measured taps, not guesses. Log KV-PV6/probe_cts_taps2.log.
+  - FIX OPTIONS, COORD to rule:
+    (a) Plan event regenerating the latch rows' launch_tap / capture_tap from this kit's own assignment (receipt + new sha, as for the seats), then resume from the 3_5 checkpoint. Unblocks stage-1 routing today. Weakness: the literals stay kit-specific, so the next regeneration can drift again.
+    (b) Tooling fix (PR, same shape as #81): phase checks the invariant the flow enforces - latch tap == its launch station's tap, capture tap == its capture flop's tap - instead of a literal recorded in the plan. This ends the class. It changes a clock check, so it needs your ruling and the pricing AGENTS.md requires; I will not relax a clock check on my own.
+  I recommend (a) now plus (b) as a PR, and will not touch the check until you rule.

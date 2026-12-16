@@ -200,3 +200,35 @@ ARM 2 (physical) is prepared but NOT launched, per instruction, until final GRT:
         macro_place.tcl macro by macro.  Strand check first with macro_ride.py (now copied into the lane tools, sha256
         f3685479c6f47f32...): dry run, then --write once, then --check; its refusals are to be taken as refusals, since
         t6's funnel sits in the bottom macro row where tap and landing records cluster.
+
+## 2026-12-16 15:25 UTC [DSDV-PREFLOOR] baseline GRT iteration 5 -> 10: totals fall hard, the funnels' SHARE does not move
+
+Second reading of both baselines, same boxes, same tool, same metric -- congestion-N.rpt per-gcell sums, metric (c) of the
+three, NOT the log's final-congestion-table total.  Still interim: iteration 10 of 30.
+
+c1x_t4  (congested gcells 19012 -> 11786)
+                                    iter 5              iter 10            change
+  die total                     H 20461  V 11636    H 15894  V  4476    H -22.3%  V -61.5%
+  over-macro x 604.8-650        H 14928  = 73.0%    H 11441  = 72.0%    share -1.0 pt
+  approach-west x 570-604.8     H  4104  = 20.1%    H  3630  = 22.8%    share +2.7 pt
+c1x_t6  (congested gcells 18766 -> 15967; H TRUNCATED at the 10000-record cap in BOTH reports, so H is a lower bound twice)
+                                    iter 5              iter 10            change
+  die total                     V 30120  H 33496    V  8877  H 16028    V -70.5%
+  over-col2-mem x 380.16-474.98 V 24492  = 81.3%    V  7126  = 80.3%    share -1.0 pt
+  street x 362.66-380.16        V  3592  = 11.9%    V   916  = 10.3%    share -1.6 pt
+
+THE FINDING: the absolute overflow falls steeply -- t6's V by 70%, t4's V by 62%, t4's H by 22% -- and the funnels' share
+of it DOES NOT MOVE.  72.0% against 73.0% on t4's over-macro strip, 80.3% against 81.3% over t6's col2, from two
+independent iterations with 2-3x different totals.  So the diagnosis is iteration-independent: the extra iterations relieve
+congestion roughly proportionally everywhere, including inside the funnel, rather than draining the funnel into the
+surrounding area.  That is the opposite of what a "GRT just needs more iterations on a local pinch" reading would predict,
+and it is the strongest evidence yet that these two are structural rather than scheduling.  It also means the arm decision
+does not depend on which iteration anyone reads, which was my main worry in quoting iteration 5 at all.
+
+EXPECTATION SETTING, stated now so it cannot be back-fitted later: extrapolating the fall to iteration 30 puts t4's H
+around 10-12 k and t6's V around 3-5 k on metric (c).  The <1000 gate is on metric (a), the log's final-congestion-table
+total, so these are not directly comparable -- but on the one unit where both are known (the OVFSTOP lane's t9) the final
+table total and the final per-gcell sum were EQUAL (6410 = H 5223 + V 1187), and its iteration-10 sum was 7479, i.e. the
+final came in 14% under iteration 10.  If that correspondence holds here, NEITHER BASELINE CLEARS THE GATE, and the layer
+arms are being measured against two units that fail it by one to two orders of magnitude.  I will report both arms against
+their own baselines on metric (c) box for box, and on metric (a) as well once each run writes its final 5_1_grt.log.
