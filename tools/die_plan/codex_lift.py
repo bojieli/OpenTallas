@@ -39,24 +39,47 @@ def lift_paths():
 
 def read_lift(path=None):
     """-> {db sha256: dict(sha, unit, ref, file, line)} from the first readable lift file ({} when none is readable).
-    A row whose first column is not a full 64-hex sha256 is ignored (no prefix matching); the first row of a sha wins."""
+    A lift row needs a full 64-hex sha256 in column 1 (no prefix matching); the first row of a sha wins.
+    A WITHDRAWAL row is a row whose reference column (3rd) starts with WITHDRAWN (any case, as a word): it withdraws every lifted sha
+    that starts with its column-1 value (case-folded; a full sha or a 12+ hex prefix), whatever the row order.  Prose that merely
+    mentions a withdrawal later in the reference ('previous hold WITHDRAWN, OWNER lift') does not withdraw.
+    Host copies follow the hub file lazily (at the next spool probe with a readable hub file); the drain always re-reads the hub file."""
     for p in ([path] if path else lift_paths()):
-        try:
-            fh = open(p, errors="replace")
-        except OSError:
-            continue
-        out = {}
-        with fh:
-            for n, ln in enumerate(fh, 1):
-                if not ln.strip() or ln.startswith("#"):
-                    continue
-                c = ln.rstrip("\n").split("\t")
-                s = c[0].strip()
-                if re.fullmatch(_SHA_RE, s) and s not in out:
-                    out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
-                                  file=p, line=n)
-        return out
+        rows = read_lift_file(p)
+        if rows is not None:
+            return rows
     return {}
+
+
+def read_lift_file(p):
+    """-> the lift rows of file p, or None when p cannot be read (a missing file is not an empty lift)"""
+    try:
+        fh = open(p, errors="replace")
+    except OSError:
+        return None
+    out, withdrawn = {}, []
+    with fh:
+        for n, ln in enumerate(fh, 1):
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            c = ln.rstrip("\n").split("\t")
+            s = c[0].strip().lower()
+            if len(c) > 2 and re.match(r"\s*WITHDRAWN\b", c[2], re.I):      # checked before the strict sha test: a withdrawal is never dropped
+                if re.fullmatch(r"[0-9a-f]{12,64}", s):
+                    withdrawn.append(s)
+                continue
+            if re.fullmatch(_SHA_RE, s) and s not in out:
+                out[s] = dict(sha=s, unit=c[1].strip() if len(c) > 1 else "", ref=c[2].strip() if len(c) > 2 else "",
+                              file=p, line=n)
+    for w in withdrawn:
+        for k in [k for k in out if k.startswith(w)]:
+            del out[k]
+    return out
+
+
+def hub_lift_path():
+    """the hub's lift file ($OT_CODEX_DNC_LIFT, else ~/coord/lanes/CODEX-DNC-LIFT.tsv): the drain reads only this one, never a host copy"""
+    return lift_paths()[0]
 
 
 def record_db_sha(rec):
