@@ -169987,3 +169987,4 @@ intel3: ok
 - OPS-LANE 23:53 PST trend: epyc10 scratch2 144127 MB (floor 50 GB), epyc14 scratch2 86666 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-15 23:53 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.08; load 32.60
 - OPS-LANE 23:53 PST trend: intel3 scratch2 67641 MB.
+- 2026-12-15 23:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-15 23:46:07 post-checkout flag=0 prev=f8b35e6a6c6d new=f8b35e6a6c6d user=ubuntu cwd=/home/ubuntu/coord cmd:[3366996 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
