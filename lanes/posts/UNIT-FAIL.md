@@ -1,4 +1,4 @@
-# UNIT-FAIL 2026-12-16 06:25:01 (hourly; failed systemd user/system units per live host)
+# UNIT-FAIL 2026-12-16 07:25:01 (hourly; failed systemd user/system units per live host)
 intel2: ot-tools-follow.service,signed-store-ingest.service
 epyc7: ok
 epyc8: ok
