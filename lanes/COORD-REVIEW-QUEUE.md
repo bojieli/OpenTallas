@@ -183960,3 +183960,26 @@ FAILED [AUTOPILOT c099197f86c3] 2026-12-16 13:51:19 PST AUTOPILOT -> KIT-WAVE-12
 - OPS-LANE 14:19 PST trend: epyc10 scratch2 26836 MB (floor 50 GB), epyc14 scratch2 119562 MB (floor 150 GB). ALARM epyc10 below 35 GB;
 - 2026-12-16 14:20 PST FLEET epyc8 disk 14:20 PST: 100% used, 9 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 14:20 PST FLEET epyc14 scratch2 free 117 GB (< 150): fleet floor alarm
+## 2026-12-16 22:25 UTC KV-HUBC: hub_Wi wq4 run 1 GRT STOP; cause is MY launch (no stack13, M8 ceiling); relaunched with stack13/M9; hub_C 4320 kit has the same gap
+- **hub_Wi wq4 run 1 (runitem-kv3_hub_Wi-kvhubc-wq4) FAILED at GRT** (EXTRACTED):
+  - Place / CTS rc 0 (CTS 07:45-11:03 PST). GRT 11:03-14:13 PST.
+  - Stop: `OT_GRT_OVERFLOW_ABORT ... rule=ITER_OVERFLOW overflow=29724 hot=(344,645)-(387,688)um share=11% cong_class=OVER-MACRO fix=m9-grant`. That is the signal pass's 2D overflow at iteration 10, above the 20000 limit, stopped before layer assignment. Signal-pass trajectory: 758,872 -> 518,635 -> 350,094 -> 249,185 -> 172,661 -> 115,143 -> 87,574 -> 64,484 -> 60,524 -> 53,979 -> 29,724.
+  - reclass (rt current): **OVER-MACRO / m9-grant.** Over macros 94%, channels 3%, open 3%, H 23,118 / V 6,606. Worst macro master **qkd_hr_core_prompt, which obstructs M1-M5, leaving only M6-M8 free above it.**
+- **Real cause, MY launch:**
+  - The wq4 spec omitted the stack flags. The kit has **MAX_ROUTING_LAYER = M8** and no stack13 files.
+  - R59's hub_Wi kit (GRT final 1,254) ran **OT_GEN_STACK13=1, OT_GEN_STACK13_MAX=M9, OT_GEN_DIE_BAYS=1, OT_GEN_M8_GRANT=1**, with MAX_ROUTING_LAYER = M9 (its stack13_kit.json: max_routing_layer M9, M8 die reservation removed).
+  - The plan alone (C5, eebd5b65 or wq4) gives hub_Wi top layer M7 plus the M8 grant, so M9 comes only from the stack13 gen flags. The 29,724 vs 1,254 gap is not a plan regression.
+- **Relaunched:**
+  - Spec: private_specs/KV-HUBC/qwen_kvsys_kv3_hub_Wi_1216141906. Same plan 73c3286d, same bind, rt 2974fe01fe45, host epyc7, `--ab OT_GEN_STACK13=1 --ab OT_GEN_STACK13_MAX=M9 --ab OT_GEN_DIE_BAYS=1` with --why recorded.
+  - Unit: runitem-kv3_hub_Wi-kvhubc-wq4-s13, started 14:19 PST. epyc7 at launch: 1.2 TB free, 302 GB MemAvailable.
+  - A watcher checks gen_lint and that config.mk reads MAX_ROUTING_LAYER M9 with the stack13 files present, then place / GRT.
+  - The run-1 kit dir stays as evidence: kv3_hub_Wi_1216015129, FAIL_route + NEXT_ITERATION.json.
+- **hub_C 4320 kit (runitem-kv3_hub_C-kvhubc-4320-e7) has the same gap:** config.mk MAX_ROUTING_LAYER = **M8**, no stack13.
+  - Both earlier hub_C kits ran M9: R59's 4320 gen (6 stack13 files) and the old 2160 kit.
+  - It is in 3_3 global place since 17:45 UTC ("Report metrics stage 3"), container dpkit-kv3_hub_C-1905467 up 10 h. Gen_lint and the refclk fix are fine.
+  - **COORD to decide:**
+    - (a) stop it and relaunch with the same three --ab flags (place restarts, about 8 h before GRT);
+    - (b) launch a stack13 arm in parallel and keep the M8 run as a control;
+    - (c) let it run.
+  - I recommend (a) or (b): hub_Wi shows M8 is not enough over these cores.
+  - I have not stopped it.
