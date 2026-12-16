@@ -2701,7 +2701,9 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     out.update(tap_pads=len(taps), layers=sorted(need))
     if not logs:
         if glob.glob(str(kit / "run/logs/asap7/*/base/[345]_*.log")):
-            return fail("no floorplan PDN log: nothing shows the keepouts are in the routed database")
+            # LOG-OR-GEOMETRY (EXPORT 12-15, col_h9_r0_p1__pv697f40c9): a kit resumed past floorplan on another kit's floorplan has no
+            # 2_4 log of its own.  Still a FAIL here; reservation_geometry may settle it from the routed database (die pad scan), never by default.
+            return dict(fail("no floorplan PDN log: nothing shows the keepouts are in the routed database"), evidence_missing="2_4_floorplan_pdn.log")
         return dict(out, verdict="PASS", evidence="kit files (not floorplanned yet)")
     said = [m for f in logs for m in re.findall(r"STACK%d keepout: (\d+) PG stack sites(?: and| on [M0-9 ]+,) (\d+) clock tap pads on ([M0-9 ]+)" % n,
                                                Path(f).read_text(errors="replace"))]
@@ -2831,6 +2833,22 @@ def reservation_geometry(kit, check, scan, db_sha=None):
             return fail("no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads")))
         if dp.get("pg_hits") or dp.get("tap_hits"):
             return fail("foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp["pg_hits"], dp["tap_hits"]))
+    if check.get("verdict") == "FAIL" and check.get("evidence_missing"):
+        # LOG-OR-GEOMETRY (EXPORT 12-15): the floorplan log is only the fast path.  Without it the keepout verdict is read from THIS routed
+        # database: the die pad scan (PG via-stack sites and clock / reset tap pads found in the database itself, not in the kit's keepout
+        # script) ran in enforce mode on the database the record signs (sha256), found every tap pad of the kit record and no foreign signal
+        # metal on M8..M11 in any pad.  Anything less keeps the FAIL: missing evidence is never a pass.
+        why = None
+        if mode != "enforce" or not dp:
+            why = "no die pad scan of the routed database"
+        elif not db_sha or scan.get("odb_sha256") != db_sha:
+            why = "the die pad scan is not of the signed database (scan %s, record %s)" % (str(scan.get("odb_sha256"))[:12], str(db_sha)[:12])
+        elif check.get("tap_pads") is not None and dp.get("tap_pads") != check["tap_pads"]:
+            why = "the database shows %s clock / reset tap pads, the kit record %s" % (dp.get("tap_pads"), check["tap_pads"])
+        if why:
+            return dict(out, reason="%s; %s" % (check.get("reason"), why))
+        return dict({k: v for k, v in out.items() if k != "reason"}, verdict="PASS", evidence="routed database geometry (die pad scan of %s: %d PG stack sites and %d tap pads "
+                    "on M8..M11 free of foreign signal metal); %s absent" % (str(db_sha)[:12], dp["pg_pads"], dp["tap_pads"], check["evidence_missing"]))
     return out
 
 

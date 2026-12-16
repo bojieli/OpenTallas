@@ -218,3 +218,59 @@ def test_stock_m5_pdn_uses_the_nondefault_full_width_v4_bar(tmp_path):
     via = (k / "stack13.lef").read_text()
     assert S.PG_V4_BAR_LEF in via
     assert "VIA OT_PG_V4_M5_120 Default" not in via
+
+
+# LOG-OR-GEOMETRY (EXPORT 12-15, col_h9_r0_p1__pv697f40c9): a kit resumed past floorplan on another kit's floorplan has no 2_4 log.
+SHA = "ab" * 32
+
+
+def pad_scan(k, **pads):
+    n = len(json.loads((k / "stack13_kit.json").read_text())["taps"])
+    dp = dict(dict(pg_pads=97314, tap_pads=n, shapes_checked=5000, pg_hits=0, tap_hits=0, own_net_excluded=3, first=[]), **pads)
+    return dict(verdict="PASS", shorts=0, odb_sha256=SHA, tech_top=13, die_pads=dp, wire_layers={"M8": 10, "M9": 4})
+
+
+def guard(k, scan, sha=SHA):
+    return SO.m9_reservation_guard(dict(verdict="SIGNED OFF", inputs=dict(kit=str(k), odb_sha256=sha), short_scan=scan))
+
+
+def test_missing_floorplan_log_with_a_clean_routed_database_passes(tmp_path):
+    k = routed_kit(tmp_path, log=False)
+    assert SO.m9_reservation_check(k)["verdict"] == "FAIL"              # the file check alone still refuses: no evidence
+    rec = guard(k, pad_scan(k))
+    c = rec["checks"]["m9_reservation"]
+    assert rec["verdict"] == "SIGNED OFF" and c["verdict"] == "PASS" and "routed database geometry" in c["evidence"], c
+    assert "reason" not in c
+
+
+@pytest.mark.parametrize("bad", [dict(pg_hits=1), dict(tap_hits=2)])
+def test_missing_floorplan_log_with_wiring_on_a_keepout_fails(tmp_path, bad):
+    k = routed_kit(tmp_path, log=False)
+    rec = guard(k, pad_scan(k, **bad))
+    assert rec["verdict"] == "NOT SIGNED" and "foreign signal metal" in rec["checks"]["m9_reservation"]["reason"]
+
+
+@pytest.mark.parametrize("how", ["no_scan", "no_pad_map", "other_db", "no_db_sha", "tap_count"])
+def test_missing_floorplan_log_without_geometry_evidence_stays_failed(tmp_path, how):
+    k = routed_kit(tmp_path, log=False)
+    scan, sha = pad_scan(k), SHA
+    if how == "no_scan":
+        scan = None
+    elif how == "no_pad_map":
+        scan["die_pads"] = None
+    elif how == "other_db":
+        scan["odb_sha256"] = "cd" * 32
+    elif how == "no_db_sha":
+        sha = None
+    elif how == "tap_count":
+        scan["die_pads"]["tap_pads"] -= 1
+    rec = guard(k, scan, sha)
+    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["m9_reservation"]["verdict"] == "FAIL", how
+
+
+def test_floorplan_log_present_passes_as_before(tmp_path):
+    k = routed_kit(tmp_path)
+    rec = guard(k, pad_scan(k))
+    c = rec["checks"]["m9_reservation"]
+    assert rec["verdict"] == "SIGNED OFF" and c["verdict"] == "PASS" and c["evidence"] == "2_4_floorplan_pdn.log", c
+    assert guard(k, pad_scan(k, tap_hits=1))["verdict"] == "NOT SIGNED"      # the log never outvotes the database
