@@ -11269,7 +11269,7 @@ import json, sys
 a = json.loads(sys.argv[1])
 try:
     t = json.load(open(a["plan"])).get("partition_types") or {}
-    o = next((t[k].get("outline_um") for k in a["keys"] if isinstance(t.get(k), dict)), None)
+    o = next((t[k]["outline_um"] for k in a["keys"] if isinstance(t.get(k), dict) and t[k].get("outline_um")), None)
     print("AP_JSON " + json.dumps({"outline_um": o}))
 except Exception as e:
     print("AP_JSON " + json.dumps({"error": f"{type(e).__name__}: {e}"[:300]}))
@@ -11290,13 +11290,21 @@ def outline_keys(item):
     return list(dict.fromkeys((item, item[:-5] if item.endswith("#core") else item, item.split("#")[0])))
 
 
+def is_this_host(host):
+    """host names this machine ('localhost', its short or full hostname)"""
+    import socket
+    me = socket.gethostname()
+    return bool(host) and host in ("localhost", me, me.split(".")[0])
+
+
 def counter_outlines(hub, rpy, lanes=None):
     """-> the plan side of the counter's outlines (routed_tier.load_outlines(databases=False)) or None when unreadable.  Read from
-    ~/coord/lanes here (the hub), else the same two files fetched from the hub's ~/coord/lanes and loaded by the same function."""
+    ~/coord/lanes only on the hub itself (a build host's ~/coord copy may be stale), else the same two files fetched from the hub's
+    ~/coord/lanes and loaded by the same function.  lanes= (tests) forces a local read of that dir."""
     import routed_tier as RT
-    lanes = Path(lanes) if lanes else Path.home() / "coord" / "lanes"
-    if (lanes / "SLOT-OUTLINES.tsv").is_file():
-        return RT.load_outlines(lanes, databases=False)
+    if lanes is not None or is_this_host(hub):
+        lanes = Path(lanes) if lanes is not None else Path.home() / "coord" / "lanes"
+        return RT.load_outlines(lanes, databases=False) if (lanes / "SLOT-OUTLINES.tsv").is_file() else None
     got = rpy(hub, PROBE_COUNTER_OUTLINES, {"files": list(RT.OUTLINE_FILES)}, timeout=120)
     files = (got or {}).get("files") if isinstance(got, dict) else None
     if not files or not files.get("SLOT-OUTLINES.tsv"):
@@ -11308,15 +11316,17 @@ def counter_outlines(hub, rpy, lanes=None):
         return RT.load_outlines(td, databases=False)
 
 
-def plan_outline(sp, item, rpy):
-    """-> ((w, h), "") the plan's partition_types.<type>.outline_um, or (None, why) when unreadable (read here, else on the gen host)"""
-    plan, keys = str(sp.get("plan") or ""), outline_keys(item)
+def plan_outline(sp, item, rpy, plan=None):
+    """-> ((w, h), "") the plan's partition_types.<type>.outline_um, or (None, why) when unreadable.  Read on the gen host, which builds
+    from its own copy (the same path elsewhere may be another copy); here only when the gen host is this host.  plan= reads another
+    path with the same content (a --fork tree's plan before the fork exists: its source copy)."""
+    plan, keys = str(plan or sp.get("plan") or ""), outline_keys(item)
     if not plan:
         return None, "the spec names no plan"
-    if os.path.isfile(plan):
+    if is_this_host(sp.get("gen_host")):
         try:
             t = json.loads(Path(plan).read_text()).get("partition_types") or {}
-            got = {"outline_um": next((t[k].get("outline_um") for k in keys if isinstance(t.get(k), dict)), None)}
+            got = {"outline_um": next((t[k]["outline_um"] for k in keys if isinstance(t.get(k), dict) and t[k].get("outline_um")), None)}
         except (OSError, ValueError, AttributeError) as e:
             got = {"error": f"{type(e).__name__}: {e}"[:300]}
     else:
@@ -11330,21 +11340,29 @@ def plan_outline(sp, item, rpy):
         return None, f"plan {plan} has no partition_types.{item}.outline_um"
 
 
-def private_outline_guard(sp, die, item, plan_given, ack_why, hub, rpy, outlines_fn=None, plan_outline_fn=None):
+def private_outline_guard(sp, die, item, plan_given, ack_why, hub, rpy, outlines_fn=None, plan_outline_fn=None, read_plan=None):
     """PLAN-RECONCILE 12-15: with no --plan, the plan private-spec picked (the wave plan, or the --tree's) must give `item` the outline the
     counter counts (routed_tier.outline_verdict, the OUTLINE MISMATCH mark, on lanes/SLOT-OUTLINES.tsv + OUTLINE-AGREED.tsv).
     -> ("", "") ok, an explicit --plan, a non-type kit, or no counter slot for the type; ("REFUSE", why); ("ACK", why) refused but
-    acknowledged by --allow-off-outline WHY (spec written, warned); ("UNKNOWN", why) not checkable (warned, spec written)."""
+    acknowledged by --allow-off-outline WHY (spec written, warned); ("UNKNOWN", why) not checkable (warned, spec written; never a crash).
+    read_plan: where the picked plan's content can be read now (default sp['plan'])."""
     if plan_given or (sp.get("kind") or "type") != "type":
         return "", ""
+    try:
+        return _outline_guard(sp, die, item, ack_why, hub, rpy, outlines_fn, plan_outline_fn, read_plan)
+    except Exception as e:                                # noqa: BLE001 - a bad table row / probe reply is "not checkable", never a traceback
+        return "UNKNOWN", f"outline check failed ({type(e).__name__}: {e})"[:400]
+
+
+def _outline_guard(sp, die, item, ack_why, hub, rpy, outlines_fn, plan_outline_fn, read_plan):
     import routed_tier as RT
     outlines = (outlines_fn or (lambda: counter_outlines(hub, rpy)))()
     if outlines is None:
-        return "UNKNOWN", f"counter outline table (lanes/SLOT-OUTLINES.tsv) not readable here or on {hub}: plan outline not checked"
+        return "UNKNOWN", f"counter outline table (lanes/SLOT-OUTLINES.tsv) not readable on the hub {hub}: plan outline not checked"
     counted = RT.slot_of(outlines[0], die, item)
     if not counted:
         return "", ""
-    wh, why = (plan_outline_fn or (lambda: plan_outline(sp, item, rpy)))()
+    wh, why = (plan_outline_fn or (lambda: plan_outline(sp, item, rpy, plan=read_plan)))()
     if wh is None:
         return "UNKNOWN", f"{why}: outline not checked against the counter's {counted[0]:g}x{counted[1]:g}"
     verdict = RT.outline_verdict(outlines, die, item, None, scan_um=wh)
@@ -11642,15 +11660,18 @@ def private_spec_cmd(a):
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as e:
         print(f"private-spec: {e}", file=sys.stderr)
         return 2
-    _ov, _ow = private_outline_guard(sp, a.die, a.item, bool(a.plan), getattr(a, "allow_off_outline", "") or "", hub, AP.rpy)   # PLAN-RECONCILE 12-15
+    _ack = getattr(a, "allow_off_outline", "") or ""                                  # PLAN-RECONCILE 12-15
+    _rp = None
+    if fork_src and a.tree and str(sp.get("plan") or "").startswith(a.tree.rstrip("/") + "/"):   # the fork is made later: read its source copy
+        _rp = fork_src.rstrip("/") + str(sp["plan"])[len(a.tree.rstrip("/")):]
+    _ov, _ow = private_outline_guard(sp, a.die, a.item, bool(a.plan), _ack, hub, AP.rpy, read_plan=_rp)
     if _ov == "REFUSE":
         print(f"private-spec: REFUSED {a.die}/{a.item}: {_ow}", file=sys.stderr)
         return 3
-    if _ov == "ACK":
-        print(f"private-spec: WARN {a.die}/{a.item}: {_ow}", file=sys.stderr)
-        sp.setdefault("private", {})["off_outline"] = {"why": a.allow_off_outline, "verdict": _ow}
-    elif _ov == "UNKNOWN":
-        print(f"private-spec: WARN {a.die}/{a.item}: {_ow} (spec written)", file=sys.stderr)
+    if _ov in ("ACK", "UNKNOWN"):
+        print(f"private-spec: WARN {a.die}/{a.item}: {_ow}" + (" (spec written)" if _ov == "UNKNOWN" else ""), file=sys.stderr)
+    if _ack:                                              # recorded whenever given (an UNKNOWN or --plan run keeps the stated intent too)
+        sp.setdefault("private", {})["off_outline"] = {"why": _ack, "verdict": _ov or ("--plan given" if a.plan else "outline matches"), "detail": _ow}
     if getattr(a, "pin_flow_refresh", False):            # CONFOUND-CTL 11-27
         if not a.rt:
             print("private-spec: --pin-flow-refresh needs a declared tools runtime (--rt SHA)", file=sys.stderr)
