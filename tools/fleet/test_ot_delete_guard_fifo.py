@@ -85,11 +85,48 @@ def test_symlinked_spool_record_protects_its_signoff_and_fifo_record_refuses(tmp
     env_code = "os.environ['OT_AUTO_EXPORT_SPOOL'] = sys.argv[1]\nprint(g.spool_refusal('/srv/a/b/c/d/e'))"
     r = _run(env_code, spool)
     assert "still needs it" in r.stdout, r.stdout + r.stderr
-    spool2 = tmp_path / "spool2"
-    spool2.mkdir()
-    os.mkfifo(spool2 / "u2.json")
-    r = _run(env_code, spool2)
-    assert "fail closed" in r.stdout, r.stdout + r.stderr
+
+
+def _spool_with(tmp_path, kind):
+    sp = tmp_path / ("spool_" + kind)
+    sp.mkdir()
+    if kind == "fifo":
+        os.mkfifo(sp / "u.json")
+    elif kind == "corrupt":
+        (sp / "u.json").write_text("{not json")
+    else:
+        (sp / "u.json").write_text("[1]")
+    return sp
+
+
+@pytest.mark.parametrize("kind", ["fifo", "corrupt", "list"])
+def test_bad_spool_record_blocks_a_db_tree_but_not_a_scratch_dir(tmp_path, kind):
+    sp = _spool_with(tmp_path, kind)
+    db = tmp_path / "kit"
+    (db / "x").mkdir(parents=True)
+    (db / "x" / "6_final.odb").write_bytes(b"db")
+    sg = tmp_path / "kit2"
+    sg.mkdir()
+    (sg / "a.signoff.json").write_text("{}")
+    plain = tmp_path / "scratch"
+    plain.mkdir()
+    (plain / "log.txt").write_text("x")
+    code = ("os.environ['OT_AUTO_EXPORT_SPOOL'] = sys.argv[1]\n"
+            "for t in sys.argv[2:]: print(g.spool_refusal(t))")
+    r = _run(code, sp, db, sg, plain)
+    out = r.stdout.splitlines()
+    assert "u.json" in out[0] and "fail closed" in out[0], r.stdout + r.stderr    # names the bad record
+    assert "u.json" in out[1] and out[2] == "None", r.stdout + r.stderr
+
+
+def test_fifo_keep_marker_counts_as_present(tmp_path):
+    t = tmp_path / "res"
+    t.mkdir()
+    os.mkfifo(t / ".ot-keep-until")
+    r = _run("print(g.keep_marker_refusal(sys.argv[1]))", t)
+    assert "keep marker" in r.stdout, r.stdout + r.stderr
+    r = _run("print(g._read_marker(sys.argv[1] + '/.ot-keep-until')[2])", t)
+    assert r.stdout.strip() == "False", r.stdout + r.stderr          # protects its own dir, not propagated to ancestors
 
 
 def test_fifo_signed_record_name_is_not_exported_so_delete_is_refused(tmp_path):

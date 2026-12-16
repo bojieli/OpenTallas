@@ -852,10 +852,11 @@ def spooled_export_paths():
                     j = json.load(fh)
             except FileNotFoundError:
                 continue
-            except OSError:
-                out.append(SPOOL_UNREADABLE + os.path.join(d, n))      # FIFO / unreadable queue record: protects (fail closed)
+            except Exception:  # noqa: BLE001 - FIFO, unreadable or corrupt JSON: a queue record we cannot read is not "no record"
+                out.append(SPOOL_UNREADABLE + os.path.join(d, n))
                 continue
-            except Exception:  # noqa: BLE001
+            if not isinstance(j, dict):
+                out.append(SPOOL_UNREADABLE + os.path.join(d, n))
                 continue
             for k in ("signoff", "odb"):
                 v = j.get(k)
@@ -864,11 +865,26 @@ def spooled_export_paths():
     return out
 
 
+def _may_hold_export(t):
+    """True when t is, or holds (symlinks not followed), a 6_final.odb or a signoff.json / *.signoff.json"""
+    def hit(n):
+        return n == "6_final.odb" or n == "signoff.json" or n.endswith(".signoff.json")
+    if not os.path.isdir(t) or os.path.islink(t):
+        return hit(os.path.basename(t))
+    for _dp, _ds, fs in os.walk(t):
+        if any(hit(f) for f in fs):
+            return True
+    return False
+
+
 def spool_refusal(t, paths=None):
     paths = spooled_export_paths() if paths is None else paths
     for v in paths:
         if v.startswith(SPOOL_UNREADABLE):
-            return "a queued auto-export spool record cannot be read (not a regular file; fail closed): " + v[len(SPOOL_UNREADABLE):][:200]
+            # scoped: the unreadable record could name any export, so it refuses only a target that could hold one (a 6_final.odb or a signoff.json)
+            if _may_hold_export(t):
+                return "a queued auto-export spool record cannot be read (unreadable or corrupt; fail closed for a tree holding a DB / signoff): " + v[len(SPOOL_UNREADABLE):][:200]
+            continue
         if v == t or v.startswith(t + "/"):
             return "a queued auto-export unit (spool) still needs it: " + v[:200]
         d = os.path.dirname(v)
@@ -1217,16 +1233,21 @@ def marker_is_explicit(line):
 
 
 def _read_marker(mk):
-    """-> (until or None for "no first-line epoch", mtime, explicit) of a regular marker file, or None (absent, not a regular file, unreadable, garbage)"""
+    """-> (until or None for "no first-line epoch", mtime, explicit) of a marker file, or None (absent, garbage); a non-regular or unreadable marker is PRESENT (no epoch, not explicit)"""
     try:
         st = os.lstat(mk)
-        if not stat_isreg(st.st_mode):
-            return None
+    except OSError:
+        return None                          # absent
+    if not stat_isreg(st.st_mode):
+        return None, st.st_mtime, False      # a FIFO / symlink / device where the marker should be: PRESENT (protects its own dir, not propagated), never absent
+    try:
         line = open_regular(mk, text=True).readline()
         first = line.split()
         until = float(first[0]) if first else None
-    except (OSError, ValueError):
+    except ValueError:
         return None
+    except OSError:
+        return None, st.st_mtime, False      # unreadable / swapped for a non-regular file: present, fail closed
     if until is not None and math.isnan(until):
         return None                          # "nan": garbage, like any other unparsable first word (it would make the verdict raise); "inf" -> the cap
     return until, st.st_mtime, marker_is_explicit(line)
