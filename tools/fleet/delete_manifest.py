@@ -9,6 +9,8 @@ Before a tree is removed, write(tree, tool) stores one gzip JSON-lines file
 line 1: {"schema", "tree", "tool", "host", "lane", "time", "realpath"}; then one line per entry, paths relative to the tree:
     {"p": rel, "size": bytes, "sha256": hex}          a regular file under 50 MB (OT_DELETE_MANIFEST_SHA_MAX_MB)
     {"p": rel, "size": bytes, "sha256": null, "why": "large" | "budget" | "unreadable"}
+    {"p": rel, "type": "fifo"|"socket"|"chr"|"blk"|"dir"|"other", "size": 0, "sha256": null, "why": "special"}   never opened; counted in the end
+    record's "special", not in "files" (regular files only) or "bytes"
     {"p": rel, "link": target}                        a symlink (never followed)
 last line: {"end": true, "files": n, "bytes": total, "hashed": n, "truncated": bool}
 Hashing stops after OT_DELETE_MANIFEST_HASH_S seconds (default 900) per tree; the rest is still listed with size.
@@ -31,6 +33,7 @@ import json
 import os
 import re
 import socket
+import stat as _stat
 import sys
 import time
 
@@ -42,9 +45,26 @@ def root_dir():
     return os.environ.get("OT_DELETE_MANIFEST_DIR") or os.path.expanduser("~/.local/state/delete-manifests")
 
 
+def _kind(mode):
+    return ("fifo" if _stat.S_ISFIFO(mode) else "socket" if _stat.S_ISSOCK(mode) else "chr" if _stat.S_ISCHR(mode)
+            else "blk" if _stat.S_ISBLK(mode) else "dir" if _stat.S_ISDIR(mode) else "other")
+
+
+def _open_regular(path):
+    """O_NONBLOCK open + fstat: a FIFO swapped in after the lstat must not block (raises OSError for a non-regular file)"""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
+    try:
+        if not _stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(22, "not a regular file", path)
+        return os.fdopen(fd, "rb", buffering=0)
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def _sha(path, cap):
     h = hashlib.sha256()
-    with open(path, "rb", buffering=0) as f:
+    with _open_regular(path) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
@@ -65,7 +85,7 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
         out = os.path.join(d, f"{hms}-{re.sub(r'[^A-Za-z0-9_-]+', '_', tool)}-{name}.jsonl.gz")
         tmp = out + f".tmp{os.getpid()}"
         t0 = time.time()
-        n = total = hashed = 0
+        n = total = hashed = special = 0
         truncated = False
         in_max = int(float(os.environ.get("OT_DELETE_INPUT_MAX_MB", "5")) * 2**20)
         in_total = int(float(os.environ.get("OT_DELETE_INPUT_TOTAL_MB", "200")) * 2**20)
@@ -96,6 +116,11 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
                     except OSError:
                         fh.write(json.dumps({"p": rel, "size": None, "sha256": None, "why": "unreadable"}) + "\n")
                         continue
+                    if not _stat.S_ISREG(st.st_mode):
+                        special += 1
+                        # FIFO / socket / device: never opened (open() on a FIFO blocks for a partner); recorded by type only
+                        fh.write(json.dumps({"p": rel, "type": _kind(st.st_mode), "size": 0, "sha256": None, "why": "special"}) + "\n")
+                        continue
                     n += 1
                     total += st.st_size
                     rec = {"p": rel, "size": st.st_size}
@@ -116,7 +141,7 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
                             rec.update(sha256=None, why="unreadable")
                     fh.write(json.dumps(rec) + "\n")
             tar_path, tar_n = _pack_inputs(out, small, t0, budget)
-            fh.write(json.dumps({"end": True, "files": n, "bytes": total, "hashed": hashed, "truncated": truncated,
+            fh.write(json.dumps({"end": True, "files": n, "special": special, "bytes": total, "hashed": hashed, "truncated": truncated,
                                  "inputs_tar": tar_path, "inputs_n": tar_n}) + "\n")
         os.replace(tmp, out)
         return out
@@ -139,7 +164,9 @@ def _pack_inputs(out, small, t0, budget):
                 if time.time() - t0 > budget + 120:
                     break
                 try:
-                    tf.add(p, arcname=rel, recursive=False)
+                    with _open_regular(p) as src:
+                        ti = tf.gettarinfo(arcname=rel, fileobj=src)
+                        tf.addfile(ti, src)
                     k += 1
                 except OSError:
                     continue

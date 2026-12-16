@@ -8,6 +8,8 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
 import delete_manifest as DM      # noqa: E402
@@ -86,3 +88,24 @@ def test_auto_retire_strip_records_only_what_goes(tmp_path, monkeypatch):
     rows = _read(next((tmp_path / "mf").rglob("*.jsonl.gz")))
     ps = {r.get("p") for r in rows}
     assert "ca2/ring_declared.json" in ps and not any(p and p.startswith("reports") for p in ps)
+
+
+def test_manifest_does_not_open_fifos(tmp_path, monkeypatch):
+    """a FIFO in the tree (open() blocks for a partner) is recorded by type, size 0, no hash; the step must finish quickly"""
+    import subprocess
+    monkeypatch.setenv("OT_DELETE_MANIFEST_DIR", str(tmp_path / "mf"))
+    t = _tree(tmp_path)
+    os.mkfifo(t / "release")
+    os.mkfifo(t / "signoff.json")                 # a name the guard and the input packer read
+    code = ("import sys; sys.path.insert(0, %r); import delete_manifest as D; print(D.write(%r, 'ot-delete'))" % (str(H), str(t)))
+    try:
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=20, env=os.environ.copy())
+    except subprocess.TimeoutExpired:
+        pytest.fail("delete_manifest.write blocked on a FIFO (open() waits for a writer)")
+    m = r.stdout.strip()
+    assert m and m != "None", r.stderr
+    by = {x["p"]: x for x in _read(m)[1:-1]}
+    end = _read(m)[-1]
+    assert end["special"] == 2 and end["files"] == 2, end          # specials counted apart from regular files
+    for name in ("release", "signoff.json"):
+        assert by[name] == {"p": name, "type": "fifo", "size": 0, "sha256": None, "why": "special"}

@@ -15,6 +15,24 @@ import stat
 import subprocess
 import glob, json, math, os, re, sys, time
 import importlib.util as _ilu
+
+
+class NotRegular(OSError):
+    """the path is not (a symlink to) a regular file: a protective record that cannot be read is PROTECTED, never absent"""
+
+
+def open_regular(path, text=False):
+    """open a tree path for reading without ever blocking: O_NONBLOCK (symlinks ARE followed: a symlinked record still protects), then fstat the descriptor
+    and refuse anything that is not a regular file (a FIFO swapped in after a stat check would otherwise block open() for ever: epyc10 39-minute hang).
+    Raises NotRegular (an OSError) for a FIFO / socket / device / directory."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise NotRegular(22, "not a regular file", path)
+        return os.fdopen(fd, "r", errors="replace") if text else os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 _nr = _ilu.spec_from_file_location("not_record", os.path.join(os.path.dirname(os.path.realpath(__file__)), "not_record.py"))   # the shared canary / test predicate, loaded by path (the guard itself is loaded by path)
 _nrm = _ilu.module_from_spec(_nr); _nr.loader.exec_module(_nrm)
 NOT_RECORD = _nrm.NOT_RECORD
@@ -328,7 +346,7 @@ def routed_unsigned_refusal(t):
         return None
     for so in glob.glob(os.path.join(ad, "**", "signoff*.json"), recursive=True):
         try:
-            if SIGNED_VERDICT.match(str(json.load(open(so)).get("verdict") or "")):
+            if SIGNED_VERDICT.match(str(json.load(open_regular(so)).get("verdict") or "")):
                 return None
         except (OSError, ValueError, AttributeError):
             continue
@@ -394,9 +412,13 @@ def attempt_signed(ad):
         if COPIED_INPUT_DIRS & set(os.path.relpath(so, ad).split(os.sep)[:-1]):
             continue
         try:
-            if SIGNED_VERDICT.match(str(json.load(open(so)).get("verdict") or "")):
+            if SIGNED_VERDICT.match(str(json.load(open_regular(so)).get("verdict") or "")):
                 return True
-        except (OSError, ValueError, AttributeError):
+        except FileNotFoundError:
+            continue                  # dangling link / vanished
+        except OSError:
+            return True               # FIFO, device, unreadable: a record that cannot be read protects (fail closed)
+        except (ValueError, AttributeError):
             continue
     return False
 
@@ -434,9 +456,12 @@ def signed_records(t):
                 continue
             p = os.path.join(d, f)
             try:
+                if not os.path.islink(p) and os.path.lexists(p) and not os.path.isfile(p):
+                    out.append(("non-regular:" + os.path.relpath(p, t), os.path.relpath(p, t)))     # FIFO etc.: never in the export list -> refused
+                    continue
                 if os.path.islink(p) or os.path.getsize(p) > 8e6:
                     continue
-                raw = open(p, "rb").read()
+                raw = open_regular(p).read()
                 if SIGNED_VERDICT.match(str(json.loads(raw).get("verdict") or "")):
                     out.append((hashlib.sha256(raw).hexdigest(), os.path.relpath(p, t)))
             except (OSError, ValueError, AttributeError):
@@ -463,8 +488,10 @@ def closed_unit_refusal(t, exported=None, hold=None):
                 return "unit on hold (hold_ids.txt: COUNT-REVOKED / open re-LEC): " + os.path.basename(d)
             if "AUTOPILOT.json" in fs:
                 try:
-                    if str(json.load(open(os.path.join(d, "AUTOPILOT.json"))).get("id")) in hold:
+                    if str(json.load(open_regular(os.path.join(d, "AUTOPILOT.json"))).get("id")) in hold:
                         return "unit on hold (hold_ids.txt autopilot id): " + os.path.basename(d)
+                except NotRegular:
+                    return "unit on hold check cannot read AUTOPILOT.json (not a regular file; fail closed): " + os.path.basename(d)
                 except (OSError, ValueError, AttributeError):
                     pass
     recs = signed_records(t)
@@ -498,9 +525,12 @@ def own_signed_records(t, host=None):
                 continue
             q = os.path.join(d, f)
             try:
+                if not os.path.islink(q) and os.path.lexists(q) and not os.path.isfile(q):
+                    out.append(("non-regular:" + os.path.relpath(q, t), os.path.relpath(q, t)))     # FIFO etc.: never in the export list -> refused
+                    continue
                 if os.path.islink(q) or os.path.getsize(q) > 8e6:
                     continue
-                raw = open(q, "rb").read()
+                raw = open_regular(q).read()
                 rec = json.loads(raw)
                 if not SIGNED_VERDICT.match(str(rec.get("verdict") or "")):
                     continue
@@ -586,7 +616,7 @@ def _index_db_shas(paths=None):
 def _sha256_file(pth):
     import hashlib
     h = hashlib.sha256()
-    with open(pth, "rb") as f:
+    with open_regular(pth) as f:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
@@ -607,8 +637,12 @@ def recovery_tier_refusal(t, index=None):
         for f in fn:
             if f.endswith(".json"):
                 try:
-                    d = json.load(open(os.path.join(dp, f)))
-                except (OSError, ValueError):
+                    d = json.load(open_regular(os.path.join(dp, f)))
+                except FileNotFoundError:
+                    continue
+                except OSError:
+                    return "recovery/archive tier signoff record unreadable or not a regular file (fail closed): " + os.path.join(dp, f)
+                except ValueError:
                     continue
                 if isinstance(d, dict) and str(d.get("verdict") or d.get("status")) == "SIGNED":
                     signed = True
@@ -793,6 +827,9 @@ def spool_dirs():
     return [base, os.path.join(base, "failed")]
 
 
+SPOOL_UNREADABLE = "\0unreadable:"
+
+
 def spooled_export_paths():
     """EXPORT-RESCUE 12-06: every signoff path named by a queued (spool/) or set-aside (spool/failed/) auto-export unit on this host.  A unit is queued from
     its sign-off until the hub writes the INDEX row and drops the spool file; the pull still needs its source, so it counts as a running client."""
@@ -811,9 +848,15 @@ def spooled_export_paths():
             except OSError:
                 continue
             try:
-                with open(os.path.join(d, n)) as fh:
+                with open_regular(os.path.join(d, n)) as fh:
                     j = json.load(fh)
-            except Exception:  # noqa: BLE001
+            except FileNotFoundError:
+                continue
+            except Exception:  # noqa: BLE001 - FIFO, unreadable or corrupt JSON: a queue record we cannot read is not "no record"
+                out.append(SPOOL_UNREADABLE + os.path.join(d, n))
+                continue
+            if not isinstance(j, dict):
+                out.append(SPOOL_UNREADABLE + os.path.join(d, n))
                 continue
             for k in ("signoff", "odb"):
                 v = j.get(k)
@@ -822,9 +865,26 @@ def spooled_export_paths():
     return out
 
 
+def _may_hold_export(t):
+    """True when t is, or holds (symlinks not followed), a 6_final.odb or a signoff.json / *.signoff.json"""
+    def hit(n):
+        return n == "6_final.odb" or n == "signoff.json" or n.endswith(".signoff.json")
+    if not os.path.isdir(t) or os.path.islink(t):
+        return hit(os.path.basename(t))
+    for _dp, _ds, fs in os.walk(t):
+        if any(hit(f) for f in fs):
+            return True
+    return False
+
+
 def spool_refusal(t, paths=None):
     paths = spooled_export_paths() if paths is None else paths
     for v in paths:
+        if v.startswith(SPOOL_UNREADABLE):
+            # scoped: the unreadable record could name any export, so it refuses only a target that could hold one (a 6_final.odb or a signoff.json)
+            if _may_hold_export(t):
+                return "a queued auto-export spool record cannot be read (unreadable or corrupt; fail closed for a tree holding a DB / signoff): " + v[len(SPOOL_UNREADABLE):][:200]
+            continue
         if v == t or v.startswith(t + "/"):
             return "a queued auto-export unit (spool) still needs it: " + v[:200]
         d = os.path.dirname(v)
@@ -1173,16 +1233,21 @@ def marker_is_explicit(line):
 
 
 def _read_marker(mk):
-    """-> (until or None for "no first-line epoch", mtime, explicit) of a regular marker file, or None (absent, not a regular file, unreadable, garbage)"""
+    """-> (until or None for "no first-line epoch", mtime, explicit) of a marker file, or None (absent, garbage); a non-regular or unreadable marker is PRESENT (no epoch, not explicit)"""
     try:
         st = os.lstat(mk)
-        if not stat_isreg(st.st_mode):
-            return None
-        line = open(mk).readline()
+    except OSError:
+        return None                          # absent
+    if not stat_isreg(st.st_mode):
+        return None, st.st_mtime, False      # a FIFO / symlink / device where the marker should be: PRESENT (protects its own dir, not propagated), never absent
+    try:
+        line = open_regular(mk, text=True).readline()
         first = line.split()
         until = float(first[0]) if first else None
-    except (OSError, ValueError):
+    except ValueError:
         return None
+    except OSError:
+        return None, st.st_mtime, False      # unreadable / swapped for a non-regular file: present, fail closed
     if until is not None and math.isnan(until):
         return None                          # "nan": garbage, like any other unparsable first word (it would make the verdict raise); "inf" -> the cap
     return until, st.st_mtime, marker_is_explicit(line)
@@ -1344,7 +1409,7 @@ def _file_sha256(p, st, cache):
     if key in cache:
         return cache[key]
     h = hashlib.sha256()
-    with open(p, "rb") as f:
+    with open_regular(p) as f:
         for b in iter(lambda: f.read(8 << 20), b""):
             h.update(b)
     cache[key] = h.hexdigest()
@@ -1390,8 +1455,11 @@ def counted_db_refusal(t, counted=None, exported=None, cache_path=None, alert_pa
                 if not stat.S_ISREG(st.st_mode) or st.st_size < (1 << 20):
                     continue
                 sh = _file_sha256(p, st, cache)
-            except OSError:
+            except FileNotFoundError:
                 continue
+            except OSError:
+                hit = "counted-db guard cannot read database %s (fail closed): %s" % (f, p)
+                break
             if sh in pending:
                 hit = "counted unit %s database %s (sha256 %s) is not archived (not in exported_records.txt): %s" % (pending[sh] or "?", f, sh[:12], p)
                 break
