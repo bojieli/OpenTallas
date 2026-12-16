@@ -166091,3 +166091,80 @@ Risks of A:
   RECOMMENDATION (plan edit NOT made): add hard_cores[].pg_halo_um to the QC plan for those 3 cores at least, or to all south-row cland cores at y 17.28 (also x_su_l1_i, x_su_c_i), which is safer against a future y-phase change. core_pg_grids then emits a separate core_pg_M5_h<h> grid with -halo h; HALO-INERT does not apply because core_pg_connect is default-on, not false. Value: ESTIMATE >= 0.5 um. It must clear the 0.3 um window in which F6 found the stripe ends (measured 0.096 um), so the strap end no longer sits on the pin row; copy KV-PV-STRAP's value if it has measured one. Check with tools/die_plan/adv_pg_halo_applied.py after regeneration. The arms keep running on the trim; a plan change applies to the next regeneration, not to these arms.
   (3) epyc14 pid 121945: noted, untouched.
 - 2026-12-15 19:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current efa44bfba381 != hub 07ece47e1873
+## KV-PC-STUCK 2026-12-15 ~19:25 PST - cause + action on the two KV pc blockers (COORD hourly push)
+### 1. kv3_pc_v1__cl23f6a148 (BLOCKERS DEAD-AFTER-GRT-NO-ERROR-LINE)
+PREMISE CORRECTIONS:
+- The cited unit oth-ubuntu-903732-1797240608 (ppr.log, "exit 0") is the PPR review job, not the route. The route was oth-ubuntu-904187-1797228851. Its ssh client dropped at 08:12 (status 255, "may still be running"). The container ran on and died in 5_1_grt.
+- There IS an error line. It is in run/logs/.../5_1_grt.log, not in the ot-run log: `[ERROR GRT-0183] Net clk_t159: the 3D maze router ran out of legal paths (heap underflow)`. Nothing killed it: no signals/stops entry and no OOM. This was the flow's own error exit after 10 congestion iterations stuck at 1 edge "capacity:0 usage:300" on clk_t159 (congestion_clock_first-*.rpt).
+- This IS the 12-14 arm-D rebuild (fixlef LEFs + 15 site drops). It is not an older kit.
+ROOT CAUSE (EXTRACTED, read-only ODB probe of 4_cts.odb, epyc10 unit oth-ubuntu-149214-1797389927):
+- clk_t159 is an interior die-spine tap pin: M7 at 968.144-968.176 x 1149.792-1150.56 (io.tcl "interior: die spine tap").
+- die_bays.tcl put a die clock bay right on it: placement blockage 965.79-969.246 x 1149.66-1150.47, plus routing obstructions M1..M9 over 965.898-969.138. That leaves the pin's gcell with zero capacity.
+- die_bays.tcl treats fixed cells, PG, macros, landing bands and seats as obstacles, but never the block's own pins.
+- In this kit 1 of 209 interior pins sits under a bay (3 are within 1 um).
+- This is not a congestion or placement class. A plain resume repeats it.
+FIX (PR #20 https://github.com/bojieli/OpenTallas/pull/20, branch claude/die-bays-pin-keepout-1215, NOT merged; review please):
+- (a) die_bays.tcl: every interior pin shape is a bay obstacle with DIE_BAYS_PIN_CLEAR_UM of clearance (default 1.0 um). Edge pins are unchanged. Setting it to 0 gives the old flow.
+- (b) kit_resume.py: POST_PDN_TCL/PRE_PDN_TCL are floorplan inputs. They were unlisted and counted as synth, so a die_bays edit voided the CTS checkpoint.
+- (c) kit_resume.py: `.resume_from floorplan` now restarts on the kept synthesis when only floorplan-or-later inputs changed. Before, auto_plan returned None and a plain make restart would have repeated the bad GRT.
+- Tests: die_bays 48 pass, kit_resume 90 pass; new tests are bad-first.
+ACTION:
+- Installed the PR versions of die_bays.tcl and kit_resume.py in the kit. Originals are in KV-PC/kv3_pc_v1__cl23f6a148/kit_orig_kvpcstuck/.
+- Wrote .resume_from = floorplan. The plan is start floorplan, reused [synth] (KW_RESUME_AUTO "on the kept synthesis; inputs newer than floorplan: die_bays.tcl").
+- Same LEFs, site drops and env as the KV-PC launch. No OT_S1 guard.
+RESUMED: epyc10 unit oth-ubuntu-583189-1797390655:
+`OT_LANE=KV-PC-STUCK OT_RUN_NO_SPILL=1 OT_AUTO_EXPORT=0 OT_STAGE2_CLOSE=0 ot-run --priority die --hosts epyc10 --mem 64 --threads 16 --disk 40 --dir $K -- bash run_kit.sh $K route 64 16`
+- Log: KV-PC/kv3_pc_v1__cl23f6a148/otrun_route_kvpcstuck_1215.out.
+- Host at launch: MemAvailable 748 GB, scratch2 287 GB free.
+- Once routed: short scan + PG + the PCCLK pcc/pcf check (pc_clk_check.py) before anything counts.
+### 2. kv3_pc__cl254f2e73__r8b421e514 (BLOCKERS NEVER-STARTED-WAITS-FAMILY-ROUTE)
+PREMISE CORRECTIONS:
+- The LINT row is not a gate. "hard core qkd_kvs_pcc_h_head_p (bound view) has no cell count: flat part unjudged" is a LINT-ADVISORY prelint row: kit_wave KW-FIX-4, "never blocks a launch except a missing planned core view". gap_audit cites it only because it is the item's last row in autopilot/kit_wave_stages.tsv.
+- The real reason it never started is the KV-PC hold in kit_wave.json dies.qwen_kvsys.hold_items, set 12-09 on all 24 PC units: "waits for corrected pcc/pcf views ... (LEF before synthesis) and the die clock site drop row rows_kv_pcdrop.py".
+- The unit is not "never started" historically. It routed 12-07 (DRC 7, record 40c20c1961a6) on the views with the false clock-pin rects, and KV-PC stopped the wave rebuild of 12-08.
+- The cell-count advisory is metadata only: the plan hard_cores carry no "cells" for the bound pc/pcf views. I did not edit the plan of record (another lane owns it).
+ACTION:
+- The arm-D gate (pc_v3 shows the recipe works) is met: pc_v3 arm-D is ROUTED (epyc9 stage1/signoff.json) and PCCLK PASS 4/4.
+- Built a private kit the sanctioned way: kit_wave.py private-spec with the varF8 plan 8357b39a47656d5b, the varF8 tree, --bind-out varF8 bind-rebase, --host epyc10, --rt 4b7c77b174e9, and ab OT_GEN_DIE_BAYS/STACK13/STACK13_MAX=M9 (same env as KV-PC cl23 / pc_v3). dry_gen=true, so it stops before synthesis. Then run-item.
+- Spec: ~/coord/autopilot/private_specs/KV-PC-STUCK/qwen_kvsys_kv3_pc__cl254f2e73__r8b421e514_1215192153. The first spec (host civil-redfish) gave NOT-RUN SETUP: the image id table knows only the name epyc10.
+- Site drops (rows_kv_pcdrop.py rt 07ece47e1873, access 2.0 um, read-only on the varF8 plan): 5 reserved_sites dropped (kvpc0_f W, kvpc3_f W, 3 x kvpc3 W), self-check 0. Kept 197 sites and 126 islands. Files in epyc10 KV-PC-STUCK/rowdrop_r8b4/.
+- Next: bind fixlef pcc 77bab846 / pcf c26dd00c in macros/ before synth (head views pcc_h_head_p / pcf_h_head_p stay as generated; KV-PC 12-08 measured them clean), apply the drops, install the PR #20 die_bays.tcl, then the route launch on epyc10.
+# KV-PV-STRAP
+## 2026-12-15 ~19:25 PST KV-PV-STRAP post1: cause, owners, chain stopped, family fix written (override, not adopted), unit trims running
+### Owner check (KV-PV-TRIM)
+No live owner. The last KV-PV-TRIM post is 12-14 18:27. Every live job was stuck in run.sh step 1, stats_before (STATS_TCL census, issue #14), 24-25 h, and none had reached trim: t2_pv_v8 and t2_pv_v6e on epyc7, t2_pv_v5 on epyc9, t2_pv_v5ne and t2_pv_v1b (modest_hermann, bare docker) on epyc14. t2_pv_v3n never trimmed (FAIL 'plan'). COORD stopped all six by exact ID. KV-REC-B (v2e ECO plan, v3ne record) has not posted since 12-14 07:20, so it is treated as no owner. I took all 5 units, and per COORD also v8, v6e and v5ne.
+### Cause: family-level PDN, present before routing
+Measured on kv3_pv_v5 2_floorplan.odb (probe log epyc7:/srv/opentallas-scratch2/claude/KV-PV-STRAP/probe/probe_v5_fp.log). The kv_cland_*_ns cores carry 24 nm M5 signal pins on every M5 track of their N/S face:
+- w257_ns astk_E/W owner_response_data: top face y 1500.828, orient MX.
+- w259_ns pvw TNQN_N_rN_b: face y 66.588.
+The pdn.tcl core_pg_M5 macro grid puts them in with -halo {0}. pdngen therefore starts the tile VSS M5 strap 96 nm above the face (1500.924 / 66.684, on the VIA56 under the first VSS M6 row 1500.864-1501.152 / 66.624-66.912), straight over every pin whose x falls inside the 120 nm strap. That is about 2 of every 15 pins. The pin has no M5 escape, so detail route leaves a 24 x 35 nm VSS/signal short. All 13 v5 sites are such pins (d[13], d[43], ..., q[181], strap_k[0]). Other bands in the records are the same class at other cland faces: v2e 1418.844, v4e 1328.124.
+### Family fix (COORD GO): pg_halo_um 1.296 on kv_cland *_ns cores
+This uses the existing gen_phys PG-EDGE-HALO-1 (core_pg_halos to core_pg_M5_h1296 grid, -halo 1.296). It needs no code change. Measured with a pdngen rerun on v5 2_floorplan.odb (epyc7 .../KV-PV-STRAP/halo_test/{h0,h1.296}/run.log):
+| strap | halo 0 | halo 1.296 |
+|---|---|---|
+| VSS M5 start, N face | 1500.924 | 1503.336 |
+| VDD M5 start, N face | 1501.248 | 1503.066 |
+| VSS M5 start, S face | 66.684 | 69.096 |
+| VDD M5 start, S face | 67.008 | 68.826 |
+| VSS/VDD M6 rows | 1500.864 / 66.624 (die-wide) | UNCHANGED |
+The halo therefore gives each pin face about 2.4 um of clear M5 on all 11 strap columns per macro, but it does not move M6. KV-PV1's v1 M6 case (M6 VSS row 36 nm above the face) is not covered. If a route still fails there, the M6 rows need code: gen_phys FACE_CUT_LAYERS cuts M6 only at W/E faces today. KV-PV1 keeps its 1 um nudge on its C5 v1 copy. Not route-proven yet: a pilot build from the override plan is needed.
+Receipted override outputs. Input plans are untouched, kit_wave.json binding is untouched, and nothing is adopted. Tool: epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/tools/apply_pg_halo_override.py. It never clobbers and refuses to overwrite a different existing halo. Outputs are in epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/plan_override/:
+| output | input (sha16) | scope | cores | types | ADV-PG-HALO-APPLIED |
+|---|---|---|---|---|---|
+| plan_row_REFLOOR-KV.pghalo1296.json (d2b9c7010b6be79e) | REFLOOR live (kit_wave pointer, 5974a7f6a57773dd) | ^kv3_pv | 191 | 31 | 19 WARN HALO-DROPPED (kv3_hg types share the masters) |
+| plan_row_REFLOOR-KV.pghalo1296.alltypes.json (ead1313eae5033ea) | same | all types | 311 | 57 | 0 |
+| plan_row_KV-AREA-C5.varF8.pghalo1296.json (8e7a05653ee5c649) | C5 varF8 .cow-upper (8357b39a47656d5b = pv kits' plan lineage) | ^kv3_pv | 191 | 31 | 19 WARN HALO-DROPPED |
+| plan_row_KV-AREA-C5.varF8.pghalo1296.alltypes.json (b93ab4eb2aeba9a3) | same | all types | 311 | 57 | 0 |
+Each output has a .receipt.json (input/output sha256 and every changed type/inst/module). Module selector: ^kv_cland_w[0-9]+_ns_. COORD needs to choose between pv-only and alltypes; I recommend alltypes, because the kv3_hg types place the same cland masters.
+### One trim tool
+Agreed with KV-PV1: the PR carries KV-PV1's Python engine (epyc7:/srv/opentallas-scratch2/claude/KV-PV1/trim_v1/strap_trim_py.py, sha 9f375da8a9549604, with my multi-site-per-strap fix) as `pg_strap_trim.py --engine python`. My Tcl band-prefilter trim (epyc7 .../KV-PV-STRAP/tools/trim_fast.tcl) is used only for the units below and is then retired.
+### Units (post-route trim + stage-1)
+Method, per unit:
+1. Private copy: VSS M5 strap at each short site recreated to start at site top + 51 nm, plus the VIA56 under it destroyed. This is the KV-PV-TRIM recipe with a band prefilter.
+2. Trims took 84-135 s each.
+3. Private kit view (symlinks to the kit, trimmed 6_final.odb, regenerated DEF).
+4. `stage1_backfill.py run <view>` (rt/current) for short scan, PG and the record.
+The kit and its database are only read. Results follow in post2.
+- OPS-LANE 19:22 PST epyc13 canary 256 MB dsync: 230.745864819 s
+- OPS-LANE 19:22 PST trend: intel3 scratch2 233169 MB.
+- 2026-12-15 19:23 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
