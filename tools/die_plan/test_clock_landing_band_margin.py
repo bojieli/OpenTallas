@@ -71,7 +71,11 @@ class HaloClear(unittest.TestCase):
         for tn in ("a", "b"):
             p["partition_types"][tn]["hard_cores"] = [
                 dict(inst="m0", origin_um=[100.0, 100.0], outline_um=[50.0, 50.0], orient="R0"),
-                dict(inst="cl_wide_i", origin_um=[300.0, 200.0], outline_um=[10.0, 10.0], orient="R0")]
+                # KV-CLAND-CLIP 12-16: the cl_ child here belongs to a bus with NO band record, so it still exercises
+                # "a cl_* child is not a halo obstacle" without making the band under test a hard-ring band.  It was
+                # cl_wide_i, which now means band wide_i IS hardened and the clip must leave it alone
+                # (test_clock_landing_hard_band_anchor.Guard.test_repair_halo_bands_skips_and_reports).
+                dict(inst="cl_other_i", origin_um=[300.0, 200.0], outline_um=[10.0, 10.0], orient="R0")]
         return p, side
 
     def test_clip_clear_of_halo_and_cl_children_ignored(self):

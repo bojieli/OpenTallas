@@ -165,6 +165,13 @@ REGISTRY = {
     "clock/landing_contract/bands/*/rect_um": "soft (hard_core band: the core record)",
     "clock/landing_contract/bands/*/rects_um[]": "soft",
     "clock/landing_contract/bands/*/resized_from_um": IGN("history"),
+    # KV-CLAND-CLIP 12-16: the other three band-history rects.  band_anchored_from_um is this lane's;
+    # halo_repaired_from_um and repaired_from_um were never registered, and they are present on 19 and 24 bands of
+    # the counted KV plan of record (plan_row_KV-AREA-C5, sha 8357b39a47656d5b...), so UnmodelledKey would refuse
+    # that plan today.  All four are history: the live geometry is rect_um / rects_um.
+    "clock/landing_contract/bands/*/halo_repaired_from_um": IGN("history"),
+    "clock/landing_contract/bands/*/repaired_from_um": IGN("history"),
+    "clock/landing_contract/bands/*/band_anchored_from_um": IGN("history"),
     "clock/landing_contract/bands/*/shape/outline_um": IGN("ring child shape request (the core record carries it)"),
     "clock/landing_contract/group_rects_um/*": IGN("grouping hint"),
     "clock/landing_contract/collector_children[]/xy_um": "pt",
