@@ -171961,3 +171961,13 @@ hg DUPLICATE CHECK (docker inspect of the /work mount of each container):
   - So: different arms, no accidental duplicate to cancel. Open question for COORD: arm A (unit oth-ubuntu-3883674-1797397249) lost its kit mid-run; I did not recreate it. Say the word and I rebuild that arm from the same recipe.
 - 2026-12-16 04:24 PST DIED [KV-PV6] ot-run oth-ubuntu-1544875-1797423780 on mighty-parakeet: rc=1 after 66 s, ended 12:24:02, log /srv/opentallas-scratch2/claude/KV-PV6/probe_all.log, cmd: --mem 24 --threads 2 --priority die --disk 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-PV6/gen_rs/work/gen/kv3_pv_v6 -- docker | class=TOOL-TRACEBACK cause=Error: probe_all_sites.tcl, 63 invalid character "\"
 - 2026-12-16 04:24 PST DIED [S81-DSDV-RESEAT-R5] ot-run oth-ubuntu-3688336-1797423628 on civil-redfish: rc=2 after 234 s, ended 12:24:19 env=wave+0, log /srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mus_t2.grt.log, cmd: --mem 40 --threads 12 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-DSDV-RESEAT-R5/mus_t2 -- bash /srv/opentallas-scratch2/claude | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./dsdv_slice_lepw_mus_C__t1/run_grt.log: make: *** [Makefile:556: do-cts] Error 2 | evidence=./dsdv_slice_lepw_mus_C__t1/run_grt.log: buses: (anonymous) 418, u_bound.u_ist_leafdn_o0_1/net# 263, u_bound.u_ist_leafdn_o1_1/net# 190, u_bound.u_u_s_0S_u_sl_u_xg.u_s.d[] 141, u_bound.u_ist_leafdn_o2_1/net# 35 ./dsdv_slice_lepw_mus_C__t1/run_grt.log: child process exited abnormally ./dsdv_slice_lep
+- 2026-12-16 04:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 96% 318G; epyc14 98% 157G; epyc9 99% 124G; epyc10 99% 139G; epyc7 98% 198G; intel3 99% 40G;
+# UNIT-FAIL 2026-12-16 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: oth-ubuntu-3158387-1797422607.scope
+epyc13: ok
+epyc14: ok
+intel3: ot-disk-autoprune.service
