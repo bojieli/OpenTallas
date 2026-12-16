@@ -434,7 +434,7 @@ def signed_records(t):
                 continue
             p = os.path.join(d, f)
             try:
-                if os.path.islink(p) or os.path.getsize(p) > 8e6:
+                if os.path.islink(p) or not os.path.isfile(p) or os.path.getsize(p) > 8e6:
                     continue
                 raw = open(p, "rb").read()
                 if SIGNED_VERDICT.match(str(json.loads(raw).get("verdict") or "")):
@@ -498,7 +498,7 @@ def own_signed_records(t, host=None):
                 continue
             q = os.path.join(d, f)
             try:
-                if os.path.islink(q) or os.path.getsize(q) > 8e6:
+                if os.path.islink(q) or not os.path.isfile(q) or os.path.getsize(q) > 8e6:
                     continue
                 raw = open(q, "rb").read()
                 rec = json.loads(raw)

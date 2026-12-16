@@ -9,6 +9,7 @@ Before a tree is removed, write(tree, tool) stores one gzip JSON-lines file
 line 1: {"schema", "tree", "tool", "host", "lane", "time", "realpath"}; then one line per entry, paths relative to the tree:
     {"p": rel, "size": bytes, "sha256": hex}          a regular file under 50 MB (OT_DELETE_MANIFEST_SHA_MAX_MB)
     {"p": rel, "size": bytes, "sha256": null, "why": "large" | "budget" | "unreadable"}
+    {"p": rel, "type": "fifo"|"socket"|"chr"|"blk", "size": 0, "sha256": null, "why": "special"}   never opened
     {"p": rel, "link": target}                        a symlink (never followed)
 last line: {"end": true, "files": n, "bytes": total, "hashed": n, "truncated": bool}
 Hashing stops after OT_DELETE_MANIFEST_HASH_S seconds (default 900) per tree; the rest is still listed with size.
@@ -27,6 +28,7 @@ CLI: delete_manifest.py find PATH_SUBSTRING [DAYS]   -> manifest lines naming it
 """
 import gzip
 import hashlib
+import stat as _stat
 import json
 import os
 import re
@@ -40,6 +42,11 @@ INPUT_EXT = {".json", ".tsv", ".tcl", ".sdc", ".py", ".sv", ".v", ".vh", ".md", 
 
 def root_dir():
     return os.environ.get("OT_DELETE_MANIFEST_DIR") or os.path.expanduser("~/.local/state/delete-manifests")
+
+
+def _kind(mode):
+    return ("fifo" if _stat.S_ISFIFO(mode) else "socket" if _stat.S_ISSOCK(mode) else "chr" if _stat.S_ISCHR(mode)
+            else "blk" if _stat.S_ISBLK(mode) else "dir" if _stat.S_ISDIR(mode) else "other")
 
 
 def _sha(path, cap):
@@ -97,6 +104,10 @@ def write(tree, tool, sha_max_mb=None, budget_s=None, exclude=()):
                         fh.write(json.dumps({"p": rel, "size": None, "sha256": None, "why": "unreadable"}) + "\n")
                         continue
                     n += 1
+                    if not _stat.S_ISREG(st.st_mode):
+                        # FIFO / socket / device: never opened (open() on a FIFO blocks for a partner); recorded by type only
+                        fh.write(json.dumps({"p": rel, "type": _kind(st.st_mode), "size": 0, "sha256": None, "why": "special"}) + "\n")
+                        continue
                     total += st.st_size
                     rec = {"p": rel, "size": st.st_size}
                     if (os.path.splitext(x)[1].lower() in INPUT_EXT and st.st_size <= in_max and small_b + st.st_size <= in_total
