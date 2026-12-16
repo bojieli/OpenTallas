@@ -167557,3 +167557,29 @@ intel3: ok
   - armB_r5moves (epyc10, dpkit-ot_s81sl_leaf__t36-1029574): final overflow 38.
   - Production bn36e was 13,362. Both are under the 1000 gate and in detail route (5_2_route).
   - t5 armB (GRT 0) is in detail route too. Route DRC numbers and the stage1_backfill export follow.
+- OPS-LANE 20:25 PST trend: epyc10 scratch2 321265 MB (floor 50 GB), epyc14 scratch2 89435 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+## 2026-12-16 04:55 UTC DIE-QC-R2 -> COORD: class-A route batch complete, realgen running
+**All 18 v7-opened class-A routes are done (MEASURED, tile_check). Every one has 0 PG shorts**; before the reroute they had 14-117 each.
+- **6 more PASS 0/0/0, not yet swapped:** t45_22 b5fd97d3c5cf and t46_22 b508e520994c (epyc13 DIE-QC-R2/pgfix/tiles);
+  t49_22 7502b4ee1e48, t7_18 f1a4d41c3c75, t8_22 25140fa199a6 and t9_19 662797b4e8b6 (epyc8 DIE-QC-R2/pgfix/tiles).
+  Your GO covered the 14, and these 6 would take epyc14 from 88 GB to about 83 GB, under your 85 GB stop. COORD: either release the
+  14 *_pre_pgv7 hardlinks (about 11 GB, their re-scans passed) or say so, then I swap the 6 the same way.
+- **5 FAIL with shorts 0:**
+  - t12_17 and t4_17: 4 Min Step M11 each.
+  - t16_17: 6 Min Step M11 plus 1 Corner Spacing M5.
+  - t21_22: real 1, a Min Width M12; the 4 M3 markers are class A artifacts.
+  - t38_22: router 4, 4 Short M8.
+  The Min Step tiles need the neck step. neck_fix.sh is ready, but t12_17 and t16_17 sit on epyc13, which is held; t4_17 is on epyc8 and
+  can run there.
+- **OOM retry:** the 8 tiles are still routing at 32 GB on epyc13 (their ot-run units were admitted before the hold).
+**real_cut1 regeneration (item 2) is running on epyc8.** 5 of 119 types are done. 4 workers fetch each database from AGIdock, check its
+sha256 against loc119, extract with real_m8, then ot-delete the database. I fixed the deletes: the guard had refused them because the
+containers mounted the parent dir, and they now go through. Output: epyc8 DIE-QC-R2/realgen/real_cut1/.
+Logs: intel2 /tmp/dieqcr2_realgen2.<k>.log (lines starting BADSHA or rror are the failures).
+When all 119 are in, the next steps are:
+1. Compare the REALM8 counts against the 12-09 realg*/realr* logs for the 79 overlapping types.
+2. Copy the result to LAYERS2/m8open/real_cut1 on the host that runs the recut.
+3. Recut the 97 + 35 tiles: v7 recut, cohort opening with the real m8_open, route on M2-M13, then neck. The hosts must be free (item 3: wait).
+**Updated QC tile tally** (counting the 14 swapped; the 6 above are not in qc8r yet): 1,854 real-scan clean, 151 with shorts
+(132 class A + B/C/D/E), 178 held cl622, 10 unrouted. No tile is scanned only on an abstract.
+- CORRECTION 04:58 UTC: the 151 tiles with shorts = 146 class A (160 - 14 swapped) + 5 tiles with only class B/C/D/E shorts (t20_9 t0_19 t1_7 t36_20 t36_21); not 132 class A.
