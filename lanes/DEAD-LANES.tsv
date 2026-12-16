@@ -343,7 +343,7 @@ CODEX-TOKEN			-	2026-11-24 06:59	dead	COORD	no heartbeat, no recent post, no run
 CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent post, no running unit or container
-CODEX-VISUAL-REVIEW			-	2026-12-14 15:47	idle	COORD	no unit or container running, last post 2026-12-14 15:47 (under 24 h): wake or replace if work is expected
+CODEX-VISUAL-REVIEW			-	2026-12-14 15:47	dead	COORD	no heartbeat, no recent post, no running unit or container
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-X			-	2026-12-07 10:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1514,7 +1514,7 @@ NETCENSUS			-		dead	COORD	no heartbeat, no recent post, no running unit or conta
 NETPIPE			-	2026-12-04 21:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOMCAP			-	2026-11-18 05:57	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOPROG-CANCEL-2105			-	2026-11-21 21:13	dead	COORD	no heartbeat, no recent post, no running unit or container
-NOPROG-FLOW-RESUME			-	2026-12-14 15:22	idle	COORD	no unit or container running, last post 2026-12-14 15:22 (under 24 h): wake or replace if work is expected
+NOPROG-FLOW-RESUME			-	2026-12-14 15:22	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOPROG-TNS0			-	2026-11-24 20:16	dead	COORD	no heartbeat, no recent post, no running unit or container
 NOROUTE			-	2026-12-06 01:37	dead	COORD	no heartbeat, no recent post, no running unit or container
 ONBOARD-EPYC11			-	2026-11-23 18:48	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2123,6 +2123,7 @@ REVIEW-R68-1215			-	2026-12-15 06:05	idle	COORD	no unit or container running, la
 REVIEW-R69-1215			-	2026-12-15 03:19	idle	COORD	no unit or container running, last post 2026-12-15 03:19 (under 24 h): wake or replace if work is expected
 REVIEW-R7-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R70-1215			-		dead	COORD	no heartbeat, no recent post, no running unit or container
+REVIEW-R71-1215			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R8-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-R9-1206			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 REVIEW-SVCR			-	2026-12-06 02:02	dead	COORD	no heartbeat, no recent post, no running unit or container
