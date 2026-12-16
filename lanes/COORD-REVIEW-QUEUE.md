@@ -173768,3 +173768,6 @@ outside M7..M11 (M12-M13 are die PG/clock/reset).
   - y146 bind is in EMIT; y190 (+190.08, raster and grid clean) is in its chain as the aggressive fallback.
 - 2026-12-16 05:30 PST FLEET epyc8 disk 05:30 PST: 97% used, 284 GB free
 - 2026-12-16 05:30 PST FLEET epyc14 scratch2 free 139 GB (< 150): fleet floor alarm
+- OPS-LANE 05:30 PST epyc13 canary 256 MB dsync: 30.726614397 s
+- 2026-12-16 05:30 PST SMELL [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 kit-class(es): slw_st_a_v2__cl9f076a5c 5_2_route [DRT] epyc8: fell < 70 % from iteration 3 to 6: 1325 -> 720; render epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_st_a_v2__cl9f076a5c/attempt_4/gen/slw_st_a_v2__cl9f076a5c/smell_review/5_2_route-1216-0530PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
