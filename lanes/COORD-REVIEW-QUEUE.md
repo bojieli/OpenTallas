@@ -172955,3 +172955,72 @@ Context: S81 has **206** counted `col_*` units, **0 signed** `[X cmd: python ove
   Runs: v1e place DONE (3_place.odb), v2ne and v5n at 3_4_place_resized. epyc7 disk 194 GB. Watchers armed for first 4_cts and for grt/route/FAIL. PR #80 review still pending.
 - 2026-12-16 04:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 6 flagged of 154 containers {'NO-PROGRESS': 5, 'GRT-LABEL': 1, 'YOUNG': 75, 'NO-DATA': 25, 'KEEP': 34, 'PROGRESS': 14}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 svc_lo_dsdv_svc_rs__t1 3_3_place_gp [NO-PROGRESS: overflow best 0.3793 vs 0.217 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc10 svc_lo_dsdv_svc_rs__t7 3_3_place_gp [NO-PROGRESS: overflow best 0.3783 vs 0.2268 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S; epyc8 2907672 s2close.queue [NO-PROGRESS: no new non-iteration log line for 21.8 h] REPORT-ONLY: lane-own kit (A; epyc9 3637786 s2close.queue [NO-PROGRESS: no new non-iteration log line for 20.1 h] REPORT-ONLY: lane-own kit (P; intel3 sle_st_a_v2 5_2_route [NO-PROGRESS: drt_violations best 2830 vs 2220 before window: < 2 % in 7.5] REPORTED (cancel next pass); epyc10 kv3_pv_v4n 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] 
 - 2026-12-16 04:48 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-14T14:37:15-08:00; HEAD: to-run 27, done 27, real 0 12, real>0 10 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn'], failed 5; QC: to-run 160, done 156, real 0 36, real>0 95 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555'], failed 25
+- OPS-LANE 04:48 PST epyc13 canary 256 MB dsync: 3.324950950 s
+## KV-PC-STUCK 2026-12-16 ~05:30 PST - ectl blast radius, questions 1 and 4 CLOSED with direct evidence
+1. NOW MEASURED PER UNIT, not inferred. Every one of the 10 counted hg units has a surviving kit whose wrapper was edited, with the generator output kept beside it as *.orig-as-built. built[] vs generated[]:
+    kv3_hg                   built 37/26  generated 91/80  (epyc10 KV-HG-REBUILD/sibF5d)
+    kv3_hg_v1__r88f4bfb40    built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1__r8dffc461a    built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p2              built 37/26  generated 91/80  (epyc7 KV-HG/sib_cur)
+    kv3_hg_v1p3__r81da466fe  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p3__r838481cd7  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p3__r8c662a835  built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p4              built 37/26  generated 91/80  (sibF5d)
+    kv3_hg_v1p5              built 37/26  generated 91/80  (epyc10 KV-HG-REBUILD/congfix)
+    kv3_hg_v1p6              built 37/26  generated 91/80  (sibF5d)
+  So: 10 of 10 counted hg records built at 37/26 while their generator wrote 91/80. 0 of 11 counted hgi records affected (no ectl core in any hgi type). None signed off.
+  WHERE THE 91/80 COMES FROM (new): the bind trees emit it, not a stale kit. epyc10 KV-HG-REBUILD/viewshim5/bind-rebase/rtl and KV-OVF/hg/view_T4/bind-rebase/rtl both hold 91/80 in the live file AND in their own .orig-as-built. So the generator/bind is consistent with the plan, and the 37/26 is applied per kit after generation, every time, by hand. That is why my fresh regeneration produced 91/80 and failed the guard.
+4. SAME PATTERN OUTSIDE hg: NONE. Full sweep of all 8 hosts (scratch2 + scratch3, maxdepth 9) for *.orig-as-built returned 40 files and every single one is an hg type: kv3_hg, kv3_hg_v1__r889141819 / r88f4bfb40 / r8dffc461a, kv3_hg_v1p2 / v1p3__r81da466fe / v1p3__r838481cd7 / v1p3__r8c662a835 / v1p4 / v1p5 / v1p6, kv3_hg_v3. Hosts: epyc7 5, epyc8 2, epyc9 1, epyc10 21, epyc13 0, epyc14 15, intel2 12, intel3 1 (same units, multiple copies). No pc, pv, hub, hgi, QC, S81 or HEAD type has an edited generated RTL file anywhere on the fleet.
+  Caveat on method: this finds edits that follow the .orig-as-built convention. An edit made without keeping the original would not show up; I did not diff every counted kit against a regenerated one (that would mean re-running gen for each type).
+- 2026-12-16 04:55 PST RESULT [S81-COLMERGE-R2 -> COORD] (1) 16 of the 17 rows appended. (2) The "36 of 36" figure is wrong; the defensible number is **57 deck results, 0 PASS**.
+  ## 1. COLUMN-DECK rows appended (16 of 17; the 17th lands later)
+  - Backup: lanes/COLUMN-DECK.tsv.bak-colmerge-r2-landing2-20261216-044743. Each row was dry-run through rt/current routed_tier on a temp copy first, and the appender refuses any row that does not end in the class it classifies.
+  - Source runs: the epyc9 merged-deck batch of 2026-12-16 (records MERGED-DRC-2/mdrc9/out/drc/<name>/record.json), re-landed on the current checker on epyc7 (unit oth-ubuntu-2622332-... / from9, port_metal.v2); landing records MERGED-DRC-2/mdrc/from9/out/landing2/<name>/record.json.
+  - Live classification after the append: **27 marked, 13 held** (was 13/11).
+  - **14 MARKED** (stage-1 mark, sign-off held). Each had 0 wrong-net shapes and 0 opens on the current checker:
+    | unit | odb | deck markers |
+    |---|---|---|
+    | col_h9_r0_p5 pv8995e794 | 175d93fc | 35: V4.S.1-2-3 31, M4.W.3 2, AUX.2 2 |
+    | col_h9_r0_p5 pvbca8d846 | 8b57bd0e | 32: V4.S.1-2-3 28, M4.W.3 2, AUX.2 2 |
+    | col_h9_r0_p5 pvc6e5797f | 1ae3ac64 | 38: V4.S.1-2-3 33, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pvc93af856 | 980df6e7 | 418: M4.S.5 266, M5.S.5 122, V4.S.1-2-3 25, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pveda1ecc9 | f4e6ccb6 | 36: V4.S.1-2-3 31, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p5 pvee6f8140 | b630bf44 | 39: V4.S.1-2-3 34, M4.W.3 2, AUX.2 3 |
+    | col_h9_r0_p6 pv0012ba28 | d017e9ca | 36: V4.S.1-2-3 31, M4.W.3 2, AUX.2 3 |
+    | col_h9_r1 pvbb600efe | 53c485be | 30: V4.S.1-2-3 25, M4.W.3 2, AUX.2 3 |
+    | col_h9_r1 pvc25aad1b | 54ca50a0 | 280: M4.S.5 178, M5.S.5 76, V4.S.1-2-3 21, AUX.2 3, M4.W.3 2 |
+    | col_h9_r1 pvc382fb14 | 8a33d5df | 27: V4.S.1-2-3 22, AUX.2 3, M4.W.3 2 |
+    | col_h9_r1 pvcb813ee7 | 14700c21 | 3: AUX.2 3 |
+    | col_h9_r1 pve273b259 | 4ed2203f | 22: V4.S.1-2-3 18, AUX.2 2, M4.W.3 2 |
+    | col_h9_r1 pve3f8a86c | 81c3c653 | 234: M4.S.5 138, M5.S.5 78, V4.S.1-2-3 14, AUX.2 2, M4.W.3 2 |
+    | col_h9_r1 clf32cde8d pv63f488e9 | 4e1ccc2d | 27: V4.S.1-2-3 22, AUX.2 3, M4.W.3 2 |
+  - **2 HELD** (measured defect, exactly your rule; routed_tier rejects SHORT.* as a mark class on its own):
+    | unit | odb | deck markers |
+    |---|---|---|
+    | col_h9_r0_p5 pvb22875c0 | 91398b3a | 36 incl **SHORT.M5 2** |
+    | col_h9_r0_p5 pvf71da13a | 2378a1d6 | 27 incl **SHORT.M5 1, SHORT.V4 1**, M4.S.3 4 |
+  - PER-UNIT COUNT EFFECT: all 16 units are **stage1=yes right now** with the stale "merged deck not run" text, so this is not a gain. On the next stage1_tally run:
+    - the 14 marked stay **stage1=yes** and their mark changes from "merged deck not run" to "merged deck FAIL, spacing/width/enclosure only (...)". No count change, an honest mark. They lose routed+DRC and sign-off eligibility.
+    - the 2 held (pvb22875c0, pvf71da13a) go **stage1 yes -> no**: **-2 S81**. That is the measured SHORT.M5 reaching the count, as you asked.
+    - net expected: **-2 S81**, with 14 marks corrected. Both held units are in lanes/NET1454-SWEEP.tsv as HELD-PENDING-REGEN.
+  - Still to come: col_h9_r1 clf32cde8d pvd9381c1d (2ee381d8), deck FAIL 24 spacing-only, its landing re-check still running. Expect 1 more MARK, no count change.
+  ## 2. "36 of 36 finished column decks FAIL" -- CORRECTED
+  **The direction is right and the number is wrong. There are 57 S81 column databases with a real merged-DRC deck result, and 0 of them passed.**
+  - Method (read-only, lanes/COLUMN-DECK.tsv + COLUMN-DECK-WITHDRAWN.tsv + MERGED-DRC.tsv + STAGE1-TALLY.tsv; tool ~/.local/state/s81colmerge-r2/deck_runs.py on the hub). A **deck result** = a COLUMN-DECK row carrying merged_drc_record's own marker form "<N> new markers at hard cores {...}", or a MERGED-DRC.tsv row for that database.
+  - **The 16 PASS rows in COLUMN-DECK.tsv are NOT deck passes.** Every one reads "MDRC-CORES 12-09 landing only (... merged DRC deck not run)": a landing and open-pin check, with the deck never run. Counting those as passes is what would make the population look healthier than it is. Another 90 landing-only rows (PASS or OPEN) are the same.
+  - Breakdown of the 57:
+    | outcome | databases | counted now |
+    |---|---|---|
+    | **deck PASS** | **0** | 0 |
+    | FAIL, spacing/width/enclosure only (markable) | 27 | 27 |
+    | FAIL, in MERGED-DRC.tsv only, never synced to COLUMN-DECK | 18 | 3 |
+    | FAIL, held: landing not clean or marker classes unreadable | 7 | 1 |
+    | FAIL, shorts (SHORT.M5 / SHORT.V4) | 5 | 2 |
+    - 3 more databases are UNVERIFIABLE (no matching core layout), which is not a FAIL.
+  - **The plain statement for the owner, which I can defend:**
+    - S81 has **216** column type rows, **206** counted at stage 1.
+    - **33** of those 206 have a real merged-DRC deck result. **173 have none at all.**
+    - **No counted S81 column has a passing merged-layout DRC deck. Not one.** Every counted column's deck status is "not run" (173), "FAIL, spacing-only, marked" (27), or "FAIL, held" (6).
+    - So the counted column population rests on **exported detailed routing with router DRC 0 plus a landing check**, which is exactly what owner 12-06 defines stage 1 to be, and **not** on a passing merged-layout deck. Merged DRC governs sign-off (owner 11-30), and **0 of 206 counted columns can pass that gate today**.
+  - Where "36" likely comes from: 39 databases carry a COLUMN-DECK FAIL row in the marker form (27 markable + 7 held + 5 shorts), and 36 of those were finished before tonight's last 3. It undercounts by missing the 18 MERGED-DRC-only FAILs, and the "of 36" framing hides that the denominator is not the 206 counted columns but a 57-database sample.
+  - ROOT CAUSE, unchanged and measured 12-15: the dominant class is the macro LEF abstracts, not the routes. No V4 geometry at all in any of the 17 macro abstracts these columns use (the core GDS has a V4 at every pin-access stack), plus two pin-shape defects. One generator fix plus a re-route clears every gating marker in 14 of the first 19 units. The 18 unsynced MERGED-DRC FAILs should also be synced into COLUMN-DECK so the tally sees them; that is a separate ledger job and I have not done it.
