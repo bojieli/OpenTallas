@@ -174089,3 +174089,201 @@ KV-AREA-BANDS warned that tools_p9_compose.py writes b["rect_um"] = the ring chi
 So the two families differ, and BOTH patterns exist inside hg (39 exact, 65 abutting): the convention is per-band by entry face, not per-family. A checker that assumes rect == footprint flags 65 sound hg records; one that assumes abutment flags 170 sound PV ones. GUARD TO ADD (their form, stronger than a family-name scope): refuse unless the produced rect matches the convention the type's other hardened bands use.
 Also measured: P9 CLOSED one of their fleet-wide seat-vs-rect contradictions. kv3_pv_v4n i_vport_E_N_vo_d1 sat same-size but offset (-528.390, -107.568) from its own macro in the base and is EXACT in P9, because the composer refuses to write unless the band rect equals the moved core's new footprint. Of their 69-of-418 fleet-wide (56 in PV / hub / io / hgi types), that one is gone.
 Cross-family discriminator confirmed: halo_repair="clip" marks the displaced records and appears on nothing sound - in PV it sits on exactly one size-broken band (kv3_pv_v2e i_vport_E_N_vo_d3) and on none of the 170 exact ones. A clip step with no move-the-band-with-it half is the same defect shape as the move tool writing origin_um without the four band fields: two writers, one missing discipline.
+# S81-OVFSTOP-10 — DEAD-AFTER-CTS-GRT-OVERFLOW-STOP, 10 S81 units: measurement report
+- OPS-LANE 05:37 PST trend: epyc10 scratch2 106061 MB (floor 50 GB), epyc14 scratch2 148395 MB (floor 150 GB).
+2026-12-16 05:40 PST. **NOTHING LAUNCHED.** Deliverables (1) and (2) below, plus the plan-file trace that
+deliverable (3) depends on. Awaiting COORD's decision on what launches.
+## Method / provenance (so every number below is checkable)
+- Tool: `face_band.py`, hub canonical `intel2:~/coord/lanes/tools/face_band.py`, **sha256
+  `aa0039da9a0e34ba84b033754b2d256952418e8ff9c59242451ba5273ef7e109`**, 14187 bytes, 237 lines, mtime
+  2026-12-16 05:07:14 PST. Re-hashed AFTER the last reading (05:31): byte-identical, same mtime. **All numbers
+  in this post come from that one version — no pre/post-change mixing.** COORD's warning that the sha was
+  stale: not so as of 05:31, the file COORD quoted is the file I used.
+- COORD item (3) is **wrong as stated**: there is **no host-local copy** of `face_band.py` on any build host.
+  `find /srv -name face_band.py` returns nothing on epyc7/epyc10 (search validated — the same find returns
+  other `.py` files on both). I therefore copied the pinned hub file to
+  `/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/tools/face_band.py` on intel2, epyc7, epyc10, epyc13, epyc14,
+  intel3 and **verified sha256 after transfer on all six — identical**. Readings are host-local, never a hub
+  copy run on a fleet host.
+- `--die X0,Y0,X1,Y1` passed on **every** invocation; **every** box reading below carries its congested-gcell
+  count; **every** run exited **0** (checked explicitly, not inferred from the text). Each unit's die rect is
+  the kit's own `config.mk` `DIE_AREA`, and the tool verified the asserted die contains the report's records.
+- Reports read: OpenROAD's own `congestion-10.rpt` (iteration 10 — the iteration the watchdog stopped on) under
+  each kit's `run/reports/asap7/dp_<unit>/base/`. Sizes 2.0–15.7 MB; record counts per unit in the table.
+- routecut NOT used for ranking, per the standing finding.
+- All boxes named from each kit's **own** `macro_place.tcl` (parsed record counts given per unit).
+## (1) The 10 units
+Overflow is EXTRACTED from each unit's own `congestion-10.rpt`. **Where a direction is at the 10,000-record
+cap its sum is a LOWER BOUND and every share of it is a share of a truncated total.** 8 of 10 are capped.
+| # | unit | kit host | last stage | overflow H / V (EXTRACTED) | report size: gcells, records H/V | capped? | ledger cong_class | live now |
+|---|------|----------|-----------|---------------------------|----------------------------------|---------|-------------------|----------|
+| 1 | dsdv_slice_c1x_C__t1 (example) | intel2 | cts | **24725 / 18183** = 42908 | 20000 gcells, 10000 / 10000 | **H+V** | NOT-CONGESTED | no |
+| 2 | dsdv_slice_c1x_C__t5 | epyc10 | cts | **26383 / 37254** = 63637 | 20000 gcells, 10000 / 10000 | **H+V** | NOT-CONGESTED | no |
+| 3 | dsdv_slice_c1x_C__t7 | epyc13 | cts | **35963 / 24583** = 60546 | 20000 gcells, 10000 / 10000 | **H+V** | NOT-CONGESTED | no |
+| 4 | dsdv_slice_c1x_C__t8 | epyc7 | cts | **27005 / 20224** = 47229 | 20000 gcells, 10000 / 10000 | **H+V** | NOT-CONGESTED | no |
+| 5 | dsdv_slice_c1x_C__t10 | epyc14 | cts | **41426 / 28289** = 69715 | 20000 gcells, 10000 / 10000 | **H+V** | (ledger: "not read") | no |
+| 6 | dsdv_slice_iq_C__t1 | intel3 | cts | **6549 / 3253** = 9802 | 5641 gcells, 4109 / 1532 | no | OPEN-HOTSPOT | no |
+| 7 | dsdv_slice_kv512_C__t1 | epyc7 | cts | **70187 / 69810** = 139997 | 20000 gcells, 10000 / 10000 | **H+V** | NOT-CONGESTED | no |
+| 8 | svc_hi_dsdv_svc_rs__t3 | epyc7 | cts | **17391 / 5162** = 22553 | 13003 gcells, 10000 / 3003 | **H** | (see note) | no |
+| 9 | svc_hi_dsdv_svc_rs__t4_att | epyc14 | cts | **22437 / 22347** = 44784 | 20000 gcells, 10000 / 10000 | **H+V** | LOCAL-DENSITY | no |
+| 10 | svc_lo_dsdv_svc_rs__t6 | epyc7 | cts | **23680 / 26829** = 50509 | 20000 gcells, 10000 / 10000 | **H+V** | LOCAL-DENSITY | no |
+| + | ot_s81sl_leaf__t29 (also in scope) | epyc10 | cts | **43912 / 12671** = 56583 | 16317 gcells, 10000 / 6317 | **H** | OPEN-HOTSPOT | no |
+Gcell pitch 0.57 um in every report. Kit paths, die rects and densities are listed at the bottom.
+**"live now" is a measured zero, not an absence of evidence:** at 05:34 I listed every running container on all
+eight hosts — **205 containers total** (epyc7 20, epyc8 21, epyc9 30, epyc10 23, epyc13 17, epyc14 11,
+intel2 3, intel3 80) — and matched their names against all 10 unit names. **Zero matches.**
+### Three ledger corrections (evidence attached)
+1. **`fix_running: yes (1 running …)` on the BLOCKERS row is stale, and `svc_hi_dsdv_svc_rs__t3` has no live
+   job.** GAP-UNITS lists t3 as `RUNNING`, `jobs_running 2` (`epyc13 dpkit-svc_hi_dsdv_svc_rs__t3-1424129`,
+   `epyc8 dpkit-rs__t3-743576`). Neither container exists now. What *does* run with a similar name is
+   `dpkit-svc_lo_dsdv_svc_rs__t3` on epyc7 (svc_**lo**, a different unit), plus `dpkit-dsdv_slice_c1x_C__t3`
+   and `__t4` on epyc13 (c1x t3/t4 — **not** my t1/t5/t7/t8/t10) and `prd-s2eco-dp_ot_s81sl_leaf__t36` on epyc8
+   (**t36**, not t29). The probe's `rs__t3` substring matching cannot separate hi/lo. **All 10 of my units are
+   dead with nothing live.**
+2. **`cong_class: NOT-CONGESTED fix: none` is a FALSE read on 5 of the 10, and it is why nothing re-ran them.**
+   Each kit's `NEXT_ITERATION.json` carries `cong.total: 0` with `note: "no overflow at or above 1000 and no
+   mass DRC"` **while its own `evidence` field in the same object records the real overflow**:
+   - t1 `total 0` / evidence `H 24725 V 18183`
+   - t5 `total 0` / evidence `H 26383 V 37254`
+   - t7 `total 0` / evidence `H 35963 V 24583`
+   - t8 `total 0` / evidence `H 27005 V 20224`
+   - kv512_C__t1 `total 0` / evidence `H 70187 V 69810`
+   So the classifier emitted `fix: none` on units carrying 42k–140k overflow. The units that got a real class
+   (iq_C__t1, t29 OPEN-HOTSPOT; t4_att, t6 LOCAL-DENSITY) all have a non-zero `cong.total`. **This looks like
+   the root cause of the whole DEAD class: the watchdog stopped the run and the classifier then said there was
+   nothing to fix.** Worth its own lane — it will keep re-killing rebuilt units.
+3. **t29's ledger numbers belong to a different artefact.** The row says `overflow:17089 rule:NOT_FALLING`, and
+   its evidence path is a **pytest temp dir**
+   (`epyc10:/srv/…/.push-tmp/ot-full-suite-ygovvruy/bt/popen-gw10/test_no_report_never_reads_the0/work/run/logs/…`).
+   The real kit (`epyc10:/srv/…/S81-WIDEN-BIND/b2/st29-t2/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29`) records
+   `overflow 56583 rule:ITER_OVERFLOW`. I used the kit. 17089 should not be quoted for this unit.
+### Correction to the brief's framing
+The brief predicted the named example `dsdv_slice_c1x_C__t1` would show the sibling lane's one-channel shape.
+**It does not** — see (2): t1 is the most diffuse unit in the bucket. The single-funnel shape is real, but in
+*other* units of the bucket.
+### Separate real defect on the example unit
+`dsdv_slice_c1x_C__t1` is built with **`MAX_ROUTING_LAYER = M8`** (`MIN_ROUTING_LAYER = M2`), and its GRT
+resource table lists M2–M8 only — **M9 is not used at all**. Owner 12-08 01:30/01:55 makes M2–M9 the default
+for every new or restarted block build. I checked all 11: **only t1 is capped at M8**; the other nine S81 units
+and t29 are correctly at M9. (The KV comparison `kv3_pv_v3` is also at M8, but it is KV-PV-REBUILD's.) So for
+t1 the cheapest correct arm is **not** a floorplan change — it is a rebuild at the owner-default M9, which the
+ledger's `fix class = floorplan/placement change` would have skipped.
+## (2) The dominant box per unit
+Share = that box's overflow over the die total **in the same direction**, both from the same report. Every
+reading carries its gcell count. Where the direction is capped the share is a share of a truncated total —
+flagged. "What is there" is from the kit's own `macro_place.tcl`; that file carries placement **sites only, no
+extents**, so a site is an origin and I cannot claim a macro *overlaps* a box, only where it is seated.
+### SINGLE-FUNNEL — one box, one direction, macro geometry on both sides (5 units)
+| unit | box (um) | size | share of that direction | what is there (macro_place.tcl) |
+|------|----------|------|------------------------|-------------------------------|
+| **ot_s81sl_leaf__t29** | x 200–280, y 0–80 | 80 x 80 | **H 34091 / 43912 = 77.6%** over 5970 gcells (V 4166 = 32.9% over 1507) | street between `u_bound.u_u_lf3_u_vp_g_ln_2_u_l` @ (164.268, 64.452) MX and `…g_ln_3_u_l` @ (358.668, 133.572) MX; 27 records parsed. Whole report lies in x 0–620, y 0–158 — a bottom strip |
+| **dsdv_slice_c1x_C__t8** | x 430–560, y 0–110 | 130 x 110 | **H 19939 = 73.8%** over 6807 gcells, **V 14303 = 70.7%** over 5858 | the lower face of `u_bound.u_u_s_6S_u_lp_u_xr` @ (440.748, 69.276) R0 — the only macro seated in the box; 47 records parsed |
+| **svc_hi_dsdv_svc_rs__t4_att** | x 0–45, y 1030–1160 | 45 x 130 | **V 16322 = 73.0%** over 6257 gcells, H 11946 = 53.2% over 3055. Widened to x 0–60, y 900–1300: **V 21923 = 98.1%** over 9654 | **at the die's west edge (x=0)**, in the vertical gap of the x≈17 macro column: `…u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_0_u_mem` @ (17.280, 1192.860) above, `…u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c` @ (17.388, 915.852) below; 98 records parsed |
+| **dsdv_slice_c1x_C__t7** | x 350–430, y 430–560 | 80 x 130 | **V 17238 = 70.1%** over 5313 gcells, H 16641 = 46.3% over 2756 | channel between the `g_bank[2]` SRAM column at x = 406.080 (`g_mac[4]/[5]/[6].u_mem` @ y 457.932 / 501.132 / 544.332, with `[3]` and `[7]` just outside) and the `u_stream0/1/2` column at x = 544.320 — a 138.24 um site-to-site street; 47 records parsed |
+| **dsdv_slice_c1x_C__t10** | x 370–580, y 630–770 | 210 x 140 | **H 26942 = 65.0%** over 4595 gcells, V 15699 = 55.5% over 4104. Tight x 500–580, y 640–760: H 13786 = 33.3% over 2243 | alongside the same `g_bank[2]` SRAM column at x = 406.080 (`g_mac[0].u_mem` @ y 656.652 inside; `[1]` @ 786.252 and `g_bank[1].g_mac[7]` @ 613.452 just outside); 47 records parsed |
+All five are capped in at least one direction (t29 in H; the other four in H+V), so each share is of a truncated
+total — treat the **absolute** sums as lower bounds.
+### OPEN-AREA HOTSPOT — dominant box but NO macro near it (2 units). Channel widening does not apply.
+| unit | box (um) | share | what is there |
+|------|----------|-------|---------------|
+| **dsdv_slice_iq_C__t1** | x 510–570, y 350–420 (60 x 70) | **H 3895 / 6549 = 59.5%** over 2201 gcells; **V 0 over 0 gcells** | **zero macro sites inside and zero within 120 um** (47 records parsed). The kit's own classifier agrees: `shares: macro 0.0, channel 0.0, face 0.01, open 0.99`, `report_capped: false`. **This report is NOT capped** (H 4109 / V 1532) — the one unit whose shares are exact, and it is a pure-H open-area funnel |
+| **dsdv_slice_c1x_C__t5** | x 350–460, y 190–280 (110 x 90) | V 16260 = 43.6% over 2779 gcells, H 9128 = 34.6% over 1939 | **zero macro sites inside and zero within 120 um** (47 records parsed) |
+### DIFFUSE — no single funnel (4 units)
+| unit | best box found | share | note |
+|------|----------------|-------|------|
+| **dsdv_slice_c1x_C__t1** (the example) | three separate bins | x 460–530, y 260–310: **V 3458 = 19.0%** over 854 gcells; x 530–590, y 340–390: H 2965 = 12.0% over 1084; x 430–470, y 50–100: H 1778 = 7.2% over 853 | the only macro seated in any of them is `u_bound.u_u_s_1S_u_lp_u_xr` @ (440.748, 69.276). **No box exceeds 19% of either direction** — genuinely diffuse, and separately the M8 unit |
+| **svc_lo_dsdv_svc_rs__t6** | x 700–800, y 2100–2200 | V 7423 = **27.7%** over 1661 gcells, H 2896 = 12.2% over 620 | `…u_rsv_12_u_u_att_u_eng_g_tr_3_g_x_u_tr` @ (751.788, 2185.932) inside, `u_u_irg_06_g_ch_3_u_c_g_s_3/4/5_u_s` @ x 665.388 / 820.908 / 907.308 on y 2177.292. Second site x 540–600, y 1560–1600 only V 6.6%. 178 records parsed |
+| **svc_hi_dsdv_svc_rs__t3** | x 370–440, y 1060–1160 | H 4129 = **23.7%** over 1711 gcells, V 396 = 7.7% | 98 records parsed; nearest site `…u_eng_g_t_1_g_ts_u_t_u_hc_g_h_5_u_c` @ (423.468, 1019.532), 40.5 um away. **The ledger's own prescribed hot spot (387,1075)–(430,1118) holds only H 1090 = 6.3% over 307 gcells** — widening there would address 6% of H. Its `NEXT_ITERATION: widen floorplan at hot spot (387,1075)-(430,1118)` should not be acted on as written |
+| **dsdv_slice_kv512_C__t1** | x 390–460, y 250–440 | H 27031 = **38.5%** over 1459 gcells, V 23546 = 33.7% over 1253 | two clusters (y≈260–300 and y≈380–440), not one funnel; nearest site `…u_xf_g_cp_0_u_e` @ (466.572, 293.760) MX, 6.6 um away; `g_bank[0]` u_mem at x 406.080. Highest overflow in the bucket (139997) at `PLACE_DENSITY 0.5`. 41 records parsed |
+### KV comparison (NOT TOUCHED — belongs to KV-PV-REBUILD)
+`kv3_pv_v3`, epyc10 `/srv/…/KV-PV-REBUILD/c5_v3_face_p3/gen/kv3_pv_v3`: the kit has `macro_place.tcl` (2678 b)
+but **no `congestion*.rpt` at all**, so the ledger's 333316 / LOCAL-DENSITY **cannot be re-measured from that
+kit** — I am reporting that as missing data, not as a diffuse reading. It is also at `MAX_ROUTING_LAYER = M8`,
+die 2160 x 1520.64, density 0.5. Flagging the M8 cap to KV-PV-REBUILD is their call, not mine.
+## (3) Plan-file trace — READ THIS BEFORE ANY ARM IS APPROVED
+The brief is right that this had to be traced first, and the trace **fails**:
+- Live tool tree is `/srv/opentallas-scratch2/claude/rt/current -> rt/5bedadaebd82` (confirmed on epyc7), not
+  the repo worktree.
+- `rt/current/tools/die_plan/adopted_plans.json` (602 b) names the S81 plan of record as
+  **`/srv/opentallas-scratch2/claude/s81-b3-clk/ev/B6gG3b.json`**. **That file does not exist on any of the six
+  hosts I checked** (epyc7, epyc10, epyc13, epyc14, intel2, intel3) — the whole `s81-b3-clk` tree is gone from
+  all six. **The S81 plan-of-record pointer the live tool tree publishes is dangling.** Any lane that edits
+  "the adopted plan" is editing nothing.
+- The kits' own `kit_plan.json` (292,960,720 b in the t8 kit) records its source as
+  `historical provenance: /srv/opentallas-scratch2/claude/s81-b3-clk/run/b/B3v/src/physical/die_plan/s81/plan_h2_2249.json`
+  — **also absent on all six hosts.** This is the "kit plan sha does not match the obvious upstream file"
+  failure the brief warned about, in its worst form: *both* recorded upstreams are gone.
+- What **does** still exist: `physical/die_plan/s81/plan_h2_2249.json`, 48,039,273 bytes, **sha256
+  `e596e9588e7256d59543d9b818803f05…`**, git-tracked in the repo, and a **byte-identical** copy (same sha, same
+  size) at `epyc7:/srv/opentallas-scratch2/claude/QC-CL622B/cbf7/src/physical/die_plan/s81/plan_h2_2249.json`
+  (mtime 2026-11-16, another lane's tree — read-only to me).
+- `gen.py` takes the plan as an explicit argument (`S.load(a.plan)`, `plan_path=Path(a.plan).resolve()`), so
+  the plan a regeneration reads is whatever the launcher passes — there is no implicit default to repair.
+**Consequence for the arms:** "grow the plan and regenerate" is still the right method, but it must start from
+the surviving `plan_h2_2249.json` (sha `e596e958…`) copied to a lane-owned path on a build host, with that sha
+recorded in the arm, and `gen.py --plan <that path>`. A repo edit alone reaches nothing, and the
+`adopted_plans.json` S81 entry needs fixing by whoever owns it — I have not touched it.
+Also confirmed, per COORD's warning: `delta_c_macro_sites_1105.py` is **not** in the live tool tree at all
+(`rt/current` has no such file); it exists in the repo at `physical/die_plan/s81/csite_1105/`. Its minima are
+`G, CH, EDGE, HALO, PT_HALO = 8.64, 10.8, 43.2, 10.8, 21.6` and its docstring states "A second run refuses."
+Note it is the **column** packer (`col_*` types); none of my 10 units is a column type, so it may not sit on
+their path at all — I will confirm before any arm depends on it. I have **not** sized any arm from the
+lepw_mus / lepw_mu widths, per the direct instruction.
+## Proposed arms — NOT LAUNCHED, for COORD's decision
+Ranked by measured funnel strength, each sized from **its own** unit's measurement:
+1. **t29** — H 77.6% in one 80 x 80 box between two `u_vp` lane macros, y 0–80 at the die bottom. Widen that
+   street at plan level. Strongest case in the bucket.
+2. **t8** — 73.8% H / 70.7% V at the lower face of `u_xr` @ (440.748, 69.276). Spacing below `u_xr`.
+3. **t4_att** — 73.0% V (98.1% in the x 0–60 band) in the x≈17 column's vertical gap **at the die west edge**;
+   a die-edge band, not an interior channel.
+4. **t7** — 70.1% V in the 138.24 um site-to-site street between the `g_bank[2]` SRAM column (x 406.080) and
+   the `u_stream` column (x 544.320).
+5. **t10** — 65.0% H beside the same `g_bank[2]` column at x 406.080.
+Not channel arms: **iq_C__t1** and **t5** (no macro within 120 um of the funnel — open-area, needs the
+grt-discriminator route its own classifier already names, not widening); **t1** (diffuse **and** M8 — rebuild
+at the owner-default M9 first); **t3**, **t6**, **kv512_C__t1** (diffuse; kv512 is a density case at 0.5).
+Widths are deliberately **not** proposed yet: every one of the five funnel units is report-capped in at least
+one direction, so the supply deficit I would size against is a lower bound. If COORD wants widths, the honest
+next step is one uncapped re-measurement per chosen unit (raise the report cap or narrow the report window),
+which is cheap — iq_C__t1 shows an uncapped report is achievable at this scale.
+## Kit paths (all EXTRACTED from each kit's config.mk)
+| unit | host | kit dir | DIE_AREA | PLACE_DENSITY | layers |
+|------|------|---------|----------|---------------|--------|
+| dsdv_slice_c1x_C__t1 | intel2 | `/srv/opentallas-scratch2/claude/S81-DSDV-PUSH/cont_t1/dsdv_slice_c1x_C__t1` | 1442.88 x 1226.88 | 0.5 | **M2–M8** |
+| dsdv_slice_c1x_C__t5 | epyc10 | `/srv/opentallas-scratch2/claude/S81-DSDV-PUSH/reseat_t5/dsdv_slice_c1x_C__t5` | 1442.88 x 1226.88 | 0.2 | M2–M9 |
+| dsdv_slice_c1x_C__t7 | epyc13 | `/srv/opentallas-scratch2/claude/S81-DSDV-PUSH/reseat_t7/dsdv_slice_c1x_C__t7` | 1442.88 x 1226.88 | 0.2 | M2–M9 |
+| dsdv_slice_c1x_C__t8 | epyc7 | `/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t8rebuild/gen/dsdv_slice_c1x_C__t8` | 1546.56 x 1226.88 | 0.2 | M2–M9 |
+| dsdv_slice_c1x_C__t10 | epyc14 | `/srv/opentallas-scratch2/claude/S81-SVC-DSDV-LANE/t10rebuild/gen/dsdv_slice_c1x_C__t10` | 1442.88 x 1226.88 | 0.2 | M2–M9 |
+| dsdv_slice_iq_C__t1 | intel3 | `/srv/opentallas-scratch2/claude/S81-DSDV-REVIVE/wband1/gen/dsdv_slice_iq_C__t1` | 1442.88 x 1226.88 | 0.2 | M2–M9 |
+| dsdv_slice_kv512_C__t1 | epyc7 | `/srv/opentallas-scratch2/claude/PLACE-S81-SVC/dsdv_kv512_revive/gen/dsdv_slice_kv512_C__t1` | 1442.88 x 1278.72 | 0.5 | M2–M9 |
+| svc_hi_dsdv_svc_rs__t3 | epyc7 | `/srv/opentallas-scratch2/claude/PLACE-S81-SVC/kits/T3W/gen/svc_hi_dsdv_svc_rs__t3` | 1157.76 x 2747.52 | 0.5 | M2–M9 |
+| svc_hi_dsdv_svc_rs__t4_att | epyc14 | `/srv/opentallas-scratch2/claude/S81-SVC-EXEC/hi_rs__t4_att/gen/svc_hi_dsdv_svc_rs__t4_att` | 1054.08 x 2747.52 | 0.35 | M2–M9 |
+| svc_lo_dsdv_svc_rs__t6 | epyc7 | `/srv/opentallas-scratch2/claude/S81-SVC-EXEC/lo_rs__t6_td0/gen/svc_lo_dsdv_svc_rs__t6` | 1719.36 x 2980.8 | 0.5 | M2–M9 |
+| ot_s81sl_leaf__t29 | epyc10 | `/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st29-t2/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29` | 1494.72 x 1226.88 | 0.1 | M2–M9 |
+t29 has a second kit set on intel2 (`S81-WIDEN-BIND/chan`, `chan3`, `chan7`, `chan12`, `inoutF`); **none of
+those five holds any `congestion*.rpt`**, so the epyc10 `b2/st29-t2` kit is the only measurable one.
+Nothing in another lane's tree was modified; all readings were read-only. No process was stopped or restarted.
+## Workstation disk note (not mine to clear)
+`/` on this workstation is at **93% (256 GB free of 3.7 TB)**. `/home/ubuntu/.claude/jobs/7fb75b18/tmp` holds
+**52 GB**, of which my lane's share is **228 KB**; the bulk is other lanes' trees in the same shared tmp —
+`wt-bandseat` **49 GB**, `wt` 936 MB, `codex_race` 667 MB, `review` 626 MB, `wt-viafid` 583 MB,
+`wt-framecuts` 535 MB, `pr16` 218 MB, `rtpin-wt` 202 MB (some written as recently as 05:33, so at least one is
+live). Given the root filled to zero twice today, `wt-bandseat` is worth an owner's attention. I have **not**
+touched any of it — other lanes' trees are read-only to me and the guarded delete tool is build-hosts-only.
+## Keep-marker census, epyc10, 12-16 — the 503 refusals are a count of live AUTO markers
+Scope stated exactly: `/srv/opentallas-scratch2/claude`, directory depth 2 to 4 inclusive (lane root plus two levels below), 578 `.ot-keep-until` markers.
+- **538 AUTO `keep_renew` (93.1%)**, 25 bare single-token epochs (4.3%), 15 other annotated (2.6%).
+- Read the fork's way (first-line epoch vs now, **no** free-disk floor, no mtime cap): **522 live**, 56 expired.
+- Depth 2-4 is where markers sit in every sample taken, including the `S81-T9-BIND` case the fork's own comment cites, which is one level below its entry. `marker_below` walks up to 4 levels, so a depth 5-6 marker is possible and is NOT in this count. Two unbounded finds over that tree never completed; this is a true number for a stated range rather than an estimate for everything.
+- **The arithmetic:** 522 live markers against 503 `keep marker (no floor)` refusals in the 12:12 pass and 490 in the latest logged pass — the same population to within inter-pass drift. The refusals are not a sample of the marker population, they very nearly ARE it, and 93% of it is AUTO.
+- **Correction to my own earlier claim.** I cited those 503 refusals as proof the out-of-repo fork is load-bearing. They prove the fork refuses a great deal; they do NOT prove that what it refuses is what the fleet decided to protect. PR #37 (COORD 12-16) deliberately stopped AUTO `keep_renew` markers from holding trees, so porting the fork's broader acceptance would have undone that decision twelve hours later while calling it a safety improvement. Same error class as counting a tree's size as bytes freed: a measurement that looks like a result. PR #90 is therefore being restricted to explicit markers before promotion.
+## Isolation worktrees are full checkouts — the real cause of the orchestrator filling
+19 worktrees under `.claude/worktrees` totalled about 584 GB because each arrives as a FULL ~49 GB checkout. That is a harness default, not lane sloppiness. Cone-limiting costs nothing in work: measured results today were 49 GB -> 18 MB, -> 216 MB, -> 221 MB and -> 269 MB, on live branches with commits and branches untouched.
+**Standing rule (COORD 12-16), with the corrections three lanes forced on my first wording:**
+1. Cone-limit on arrival. 2. Include the directory your tests IMPORT from. 3. Add the specific subpath the guard NAMES, never the whole tree it SUGGESTS — `tools/die_plan/conftest.py:30-31` advises `--cone tools physical rtl`, and `physical` is where the multi-hundred-MB plan artefacts live, so copying it hands the space back while you believe you have complied.
+4. **Imports understate it.** Real breakage after narrowing came from a DATA file (`tools/mem_compiler/rom_declared_logic.json`), a hardcoded list of runner PATHS whose source text is read (`test_grt183_kit.py`), and an S81 latency-contract test — none findable by an import scan. Re-run your FULL suite after narrowing, expect a wider cone than you guessed, and treat post-shrink failures as missing paths, not code defects: a lane that shrinks, sees red and "fixes" the code would do real damage.
+5. This is not a 30-second chore for a lane with neighbouring suites. One lane widened twice (269 MB -> 4.7 GB), still hit FileNotFoundError, and correctly restored its full checkout rather than push with unverified neighbours.
+- A narrow cone does NOT break artefact verification: `git cat-file blob HEAD:<path>` reads the object database, not the worktree, so a committed plan pin still verifies with the path not checked out.
+- Three independent lanes have now hit the outside-the-cone class WITH the guard in place (DIEPLAN-DEPS-1124 in November via `goal_table`, and twice today via `merged_drc_queue` and `goal_table`). The guard catches it; only the briefing prevents it.
+- 97 test files already carry a "not in this sparse checkout" guard: sparse is this repo's convention and full-checkout worktrees are the anomaly.
+**Not deleted, deliberately:** six idle 49 GB trees. An idle agent can be resumed by message, so an idle tree and an abandoned tree look identical from outside; deleting one destroys in-flight work and presents as a crash. Asking a LIVE lane costs a test re-run; resuming a DORMANT one killed an agent outright today on a model safeguards error. `git worktree prune` (66 registrations against 19 directories, 2,708 MB of index) is blocked for agents by a hook on the owner checkout and needs the owner's own hands — reaching the same write via `git -C <worktree>` would be dodging that guard, so it was not done.
