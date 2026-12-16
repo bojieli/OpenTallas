@@ -171397,3 +171397,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-16 02:29 PST FLEET ALERT epyc8 scratch2 free 36 GB (under 150). Auto-held (pause, not kill) running S81 stage-2 leaf containers: oth-ubuntu-1144990-1797408855 /prd-s2eco-dp_ot_s81sl_leaf__t36-2245237;. Other large out-of-scope writers need your OK: tell me which.
 - OPS-LANE 02:29 PST trend: intel3 scratch2 49501 MB.
 - 2026-12-16 02:29 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=353211 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-16 02:30 PST FLEET epyc8 disk 02:30 PST: 100% used, 37 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
