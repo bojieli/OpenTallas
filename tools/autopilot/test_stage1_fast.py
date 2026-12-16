@@ -134,10 +134,11 @@ def test_every_unaccounted_read_of_ot_s1_is_named(tmp_path):
 def test_what_is_not_a_read_or_not_flow_code_is_not_named(tmp_path):
     k = _kit(tmp_path)
     (k / "route.sh").write_text("export OT_STAGE2_CLOSE=0 OT_S1=1 OT_STAGE=1\nbash run_kit.sh $K route\n")   # exports it
-    (k / "run_kit_kv.sh").write_text('[ -z "$OT_S1" ] || echo stage1\n')        # the launcher itself
+    (k / "run_kit_kv.sh").write_text('[ -z "$OT_S1" ] || echo stage1\ndocker run --rm -e OT_S1="$S1" img\n')   # a launcher
     (k / "test_x.py").write_text('assert "OT_S1" in rk\n')                       # not executed by the flow
     (k / "notes.json").write_text('{"OT_S1": 1}\n')                              # data
-    (k / "run" / "x.tcl").write_text('if {[info exists ::env(OT_S1)]} { return }\n')   # flow output dir
+    (k / "run" / "results").mkdir(parents=True, exist_ok=True)
+    (k / "run" / "results" / "x.tcl").write_text('if {[info exists ::env(OT_S1)]} { return }\n')   # ORFS output
     assert F.apply(k, dry=True)["foreign_guards"] == []
 
 
@@ -227,17 +228,22 @@ def test_a_fix_step_that_guards_itself_is_named(tmp_path):
     assert F.main(["apply", str(tmp_path / "ot_clean__t1")]) == 0
 
 
-def test_a_line_pasted_into_a_sanctioned_gate_is_named(tmp_path):
-    """review finding 3: a sanctioned NAME is no licence -- the shipped gate's lines are, nothing else"""
+def test_a_line_pasted_into_a_shipped_gate_is_recorded_and_a_chained_fix_refused(tmp_path):
+    """review finding 3 / re-review: a sanctioned NAME is no licence, but an edited SHIPPED hook can only change its own
+    shipped work -- recorded, not refused; a fix chained into it (or a mandatory step in it) is refused"""
     k = _kit(tmp_path)
     gate = (Path(__file__).resolve().parents[1] / "die_plan" / "core_final_repair.tcl").read_text()
     (k / "core_final_repair.tcl").write_text(gate)
-    assert F.foreign_guards(k) == []
+    assert F.scan(k) == ([], [])
     (k / "core_final_repair.tcl").write_text("if {$::env(OT_S1) ne {}} { return }\n" + gate)
-    assert F.foreign_guards(k) == ["core_final_repair.tcl: if {$::env(OT_S1) ne {}} { return }"]
+    assert F.scan(k) == ([], ["core_final_repair.tcl: if {$::env(OT_S1) ne {}} { return }"])
     # the shipped gate's own lines, but a fix chained in below them: skipped with the gate in stage 1
     (k / "core_final_repair.tcl").write_text(gate + "\nsource /work/channel_reseat_io_cor.tcl\n")
     assert F.foreign_guards(k) == ["core_final_repair.tcl: runs channel_reseat_io_cor.tcl, which its own shipped stage-1 gate skips"]
+    # a hand-written script that only borrows a shipped NAME and the shipped gate line is no copy: refused
+    line = [ln for ln in gate.splitlines() if ln.startswith("if {[info exists ::env(OT_S1)]")][0]
+    (k / "core_final_repair.tcl").write_text(line + "\n  puts skip\n  return\n}\nputs RESEAT_RAN\n")
+    assert F.foreign_guards(k) == ["core_final_repair.tcl: " + line]
 
 
 def test_the_receipt_appends_and_is_never_a_kit_input(tmp_path):
@@ -432,3 +438,121 @@ def test_the_receipt_and_advisory_never_resynthesise_a_kit(tmp_path):
     m2 = KR.manifest(str(k), with_checkpoint=False)
     assert F.RECEIPT not in m2["files"] and "STAGE1_ADVISORY.log" not in m2["files"]
     assert KR.changed_items(m2, m1) == []
+    (k / "FAIL_PREFLOOR").write_text("FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: ...\n")   # a refused launch, then fixed
+    m3 = KR.manifest(str(k), with_checkpoint=False)
+    assert "FAIL_PREFLOOR" not in m3["files"] and KR.changed_items(m3, m2) == []
+
+
+# ---------------------------------------------------------------- PR #18 re-review (12-15): false refusals, receipt failures
+def test_build_host_false_refusals_are_gone(tmp_path):
+    """the 13 false refusals of the 1,200-kit sample (hub, epyc10, epyc9, epyc7), one of each kind"""
+    tools = Path(__file__).resolve().parents[1]
+    # a repaired reseat kit: the guard is gone, the note about it stays (full-line comments are not reads)
+    k = _kit(tmp_path, "repaired")
+    (k / "channel_reseat_rs__t3.tcl").write_text(
+        "# RESEAT-GUARD-BUG 2026-12-15 (FLEET-OPS-R5): the OT_S1 guard below was a hand-copied degradation\n"
+        "if {0} {\n  puts skip\n  return\n}\not_channel_reseat rs__t3\n")
+    (k / "pre_dpl_reseat_chain.tcl").write_text("#  2. IT WOULD HAVE SKIPPED SILENTLY.  The inherited copy still carries the OT_S1 guard\nsource x.tcl\n")
+    assert F.scan(k) == ([], [])
+    # an S81 column kit: tapbal_grt.tcl carries the S1-COL-PREGRT hook, which turns stage-1 work ON
+    k = _kit(tmp_path, "col_h9_r2__t1")
+    tb = (tools / "die_plan" / "tapbal_grt.tcl").read_text()
+    line = next(iter(F.LEGACY_READS["tapbal_grt.tcl"]))
+    (k / "tapbal_grt.tcl").write_text(tb + "# SIGN-S81 S1-COL-PREGRT 12-07\n" + line + "\n    && 1} {\n  source pregrt_ff_hold.tcl\n}\n")
+    assert F.foreign_guards(k) == []
+    # a copy of the runner inside a kit: it starts the container, it is not flow code
+    k = _kit(tmp_path, "runner")
+    (k / "run_stage1_grt.sh").write_text('docker run --rm -e OT_S1="$S1" img bash -lc "[ -z \\"\\$OT_S1\\" ] && echo full"\n')
+    assert F.scan(k) == ([], [])
+    # a lane's hand edit of a shipped hook (cts_post.tcl skipping its own balance calls in stage 1): recorded, launched
+    k = _kit(tmp_path, "eco_t3le")
+    cp = (tools / "die_plan" / "cts_post.tcl").read_text()
+    (k / "cts_post.tcl").write_text('set cp_stage1 [expr {[info exists ::env(OT_S1)] && $::env(OT_S1) eq "1"}]\n' + cp)
+    refuse, record = F.scan(k)
+    assert refuse == [] and record == ['cts_post.tcl: set cp_stage1 [expr {[info exists ::env(OT_S1)] && $::env(OT_S1) eq "1"}]']
+    assert F.main(["check", str(k)]) == 0
+    assert "EDITED HOOK" in (k / "STAGE1_ADVISORY.log").read_text()
+    assert json.loads((k / F.RECEIPT).read_text().splitlines()[-1])["check"] == "launched"
+
+
+@pytest.mark.parametrize("how", ["unwritable kit", "receipt is a directory", "old receipt not UTF-8"])
+def test_a_found_guard_refuses_whatever_happens_to_the_receipt(tmp_path, how):
+    """re-review blocking item 2: the record is best effort, the decision is not"""
+    k = _kit(tmp_path)
+    (k / "channel_reseat_a.tcl").write_text(SPELLINGS["canonical"] + "reseat\n")
+    if how == "receipt is a directory":
+        (k / F.RECEIPT).mkdir()
+    elif how == "old receipt not UTF-8":
+        (k / F.RECEIPT).write_bytes(b"\xff\xfe\x00bad")
+    else:
+        os.chmod(k, 0o555)
+    try:
+        assert F.main(["check", str(k)]) == 3
+        s1f = Path(F.__file__).resolve()
+        r = subprocess.run(["bash", "-c", F.LAUNCH_CHECK.format(s1f='"%s"' % s1f, kit='"%s"' % k) + "; echo LAUNCHED"],
+                           capture_output=True, text=True)
+        assert r.returncode == 10 and "LAUNCHED" not in r.stdout
+    finally:
+        os.chmod(k, 0o755)
+    if how == "old receipt not UTF-8":                       # the old bytes are kept, the new record appended
+        data = (k / F.RECEIPT).read_bytes()
+        assert data.startswith(b"\xff\xfe\x00bad\n") and b'"check": "refused"' in data
+
+
+def test_a_check_that_cannot_run_says_so(tmp_path, monkeypatch):
+    k = _kit(tmp_path)
+    monkeypatch.setattr(F, "scan", lambda kit: (_ for _ in ()).throw(OSError("disk gone")))
+    assert F.main(["check", str(k)]) == F.CHECK_ERROR
+    # under the launcher: the kit launches (the check must never be what stops a kit) and the log says it was NOT checked
+    r = subprocess.run(["bash", "-c", F.LAUNCH_CHECK.format(s1f="/nonexistent/stage1_fast.py", kit='"%s"' % k) + "; echo LAUNCHED"],
+                       capture_output=True, text=True)
+    assert "LAUNCHED" in r.stdout and "CHECK DID NOT RUN (rc 2)" in (k / "STAGE1_ADVISORY.log").read_text()
+    r = subprocess.run(["bash", "-c", F.LAUNCH_CHECK_IF_PRESENT.format(s1f="/nonexistent/stage1_fast.py", kit='"%s"' % k)
+                        + "; echo LAUNCHED"], capture_output=True, text=True)
+    assert "LAUNCHED" in r.stdout and "/nonexistent/stage1_fast.py missing" in (k / "STAGE1_ADVISORY.log").read_text()
+
+
+def test_a_tool_copy_without_its_tools_tree_does_not_refuse_clean_kits(tmp_path):
+    """no shipped sources to account against means 'not checked', never 'everything is foreign'"""
+    lone = tmp_path / "lone" / "a" / "b"
+    lone.mkdir(parents=True)
+    shutil.copy(F.__file__, lone / "stage1_fast.py")
+    k = _kit(tmp_path)
+    shutil.copy(Path(__file__).resolve().parents[1] / "die_plan" / "core_final_repair.tcl", k / "core_final_repair.tcl")
+    r = subprocess.run(["python3", "-I", str(lone / "stage1_fast.py"), "check", str(k)], capture_output=True, text=True)
+    assert r.returncode == F.CHECK_ERROR and "CHECK DID NOT RUN" in r.stdout
+
+
+@pytest.mark.parametrize("name, fn, body", [
+    ("python ==", "reseat.py", 'import os, sys\nif os.environ["OT_S1"] == "1":\n    sys.exit(0)\n'),
+    ("python .get", "reseat.py", 'import os, sys\nif os.environ.get("OT_S1"):\n    sys.exit(0)\n'),
+    ("tcl one-argument set", "channel_reseat_a.tcl", 'if {![catch {set ::env(OT_S1) }]} { return }\n'),
+    ("sh $OT_S1= test", "reseat.sh", '[ x$OT_S1=x1 ] && exit 0\n'),
+    ("sh case $OT_S1=", "reseat.sh", 'case $OT_S1= in 1=) exit 0;; esac\n'),
+    ("named like a launcher", "run_kit_fix.sh", '[ -n "$OT_S1" ] && exit 0\n'),
+    ("tcl named test_", "test_reseat.tcl", 'if {[info exists ::env(OT_S1)]} { return }\n'),
+])
+def test_re_review_spellings_are_named(tmp_path, name, fn, body):
+    k = _kit(tmp_path)
+    (k / fn).write_text(body + "reseat\n")
+    assert [g.split(":", 1)[0] for g in F.foreign_guards(k)] == [fn]
+
+
+def test_files_config_mk_names_big_files_and_kit_run_are_scanned(tmp_path):
+    k = _kit(tmp_path)
+    (k / "config.mk").write_text("export DESIGN_NAME = x\nexport PRE_DETAIL_PLACE_TCL = /work/reseat_hook\n")
+    (k / "reseat_hook").write_text(SPELLINGS["canonical"])                       # no suffix, no #!, named by config.mk
+    (k / "big.tcl").write_text("# pad\n" * 800_000 + SPELLINGS["canonical"])     # > 4 MB
+    (k / "run" / "fix.tcl").write_text(SPELLINGS["canonical"])                    # KIT/run itself (not ORFS output)
+    assert sorted(g.split(":", 1)[0] for g in F.foreign_guards(k)) == ["big.tcl", "reseat_hook", "run/fix.tcl"]
+
+
+def test_only_this_tools_own_blocks_pass_in_its_hooks(tmp_path):
+    """a hand-written guard wrapped in BEGIN..END markers is not this tool's; both guard formats it ever wrote are"""
+    k = _kit(tmp_path)
+    (k / "tap_balance.tcl").write_text(F.BEGIN + "\n" + SPELLINGS["canonical"] + F.END + "\nputs X\n")
+    assert F.foreign_guards(k) == ["tap_balance.tcl: a # STAGE1-FAST-BEGIN block this tool did not write"]
+    stub = F.HOOKS["tap_balance.tcl"][1]
+    for g in (F.guard("tap_balance.tcl", stub, "balance"), F.guard("tap_balance.tcl", stub)):   # now, and before group=
+        (k / "tap_balance.tcl").write_text(g + "puts FULL_tap_balance\n")
+        assert F.foreign_guards(k) == []

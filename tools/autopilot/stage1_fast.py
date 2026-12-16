@@ -25,11 +25,14 @@ result.  Three rules keep that from recurring:
   1. every HOOKS entry declares a group from OPTIONAL_GROUPS, so a fix step cannot be added to the table silently;
   2. a hook file that another tool chained a mandatory step into (# STAGE1-MANDATORY <tag>) keeps its whole code, and
      so does every optional hook that runs it;
-  3. a FOREIGN GUARD -- kit flow code reading OT_S1 in a line no shipped source carries -- refuses the launch
-     (`check`, LAUNCH_CHECK in the launchers: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10).
+  3. a FOREIGN GUARD -- kit flow code reading OT_S1 in a line no shipped copy of that file carries -- refuses the launch
+     (`check`, LAUNCH_CHECK in the launchers: FAIL_PREFLOOR STAGE1-FOREIGN-GUARD, exit 10) when it is a hand-written
+     script or sits in a hook carrying mandatory / chained-in work; an edited shipped hook is recorded only (EDITED HOOK).
+     A check that cannot run (CHECK_ERROR, no tools tree, no python) launches, and the advisory log says it did not run.
 KIT/stage1_fast.jsonl is the receipt of what did NOT run, one record per apply / refusal: guarded, kept, foreign_guards.
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -93,15 +96,31 @@ LEGACY_MANDATORY = {"tapbal_grt.tcl": ("S1-COL-PREGRT", "CLK-ARMD-ADOPT")}
 # helper procs, alias variables, error, switch, ...).  So the rule is not "looks like a guard" but "is accounted for":
 # every line of kit flow code that reads OT_S1 must be a line the SHIPPED source of that file carries (the tools tree
 # this tool runs from, indexed by file name), or a guard this tool wrote itself into one of its own hooks.  Anything
-# else -- a hand-written fix script, a line pasted into a shipped hook, a copy of this tool's block -- is a finding.
-# Calibrated on the 134 generated kits on the hub (12-15): none has an unaccounted line, so none is refused.  OT_STAGE
-# is not a finding: the flow container never receives it (gen_phys RUN_KIT passes OT_S1 only).
+# else is a finding, in two tiers:
+#   REFUSE  -- a file NO shipped source exists for (a hand-written fix script: the reseat bug), a copy of this tool's
+#              block outside its own hooks, or a shipped hook that carries mandatory / chained-in work (a skip there
+#              takes that work with it);
+#   RECORD  -- any other edited shipped hook: only the hook's own shipped work can change, and shipped work is the
+#              stage profile's to choose (stage-1 optional or stage-2), never a design fix the run would claim.
+# Full-line comments are not reads (a repaired script keeps a note that says its guard was removed).  Calibrated on
+# 1,200 real kits (12-15: 300 each on the hub, epyc10, epyc9, epyc7): refused = exactly the 5 kits carrying a live
+# copied reseat guard.  OT_STAGE is not a finding: the flow container never receives it (RUN_KIT passes OT_S1 only).
 OT_S1_TOKEN = re.compile(r"OT_S1(?![A-Za-z0-9_])")
-OT_S1_SET = re.compile(r"OT_S1=|set\s+::env\(OT_S1\)\s|environ\[[\"']OT_S1[\"']\]\s*=")    # exporting it is not reading it
+# exporting is not reading: `OT_S1=1` / `-e OT_S1=...` as a word (not `$OT_S1=` in a test), Tcl `set ::env(OT_S1) VALUE`
+# (one argument is a read), Python `environ["OT_S1"] = ...` (not `==`)
+OT_S1_SET = re.compile(r"(?<![$\w{])OT_S1=(?!=)|\bset\s+::env\(OT_S1\)[ \t]+(?=[^\s\]}])|environ\[[\"']OT_S1[\"']\]\s*=(?!=)")
+COPY_SHARE = 0.5      # a kit file is a copy of a shipped file of that name when >= this share of its code lines are shipped
+SUBSTANTIVE = 12      # ... counting only code lines at least this long
 CODE_SUFFIXES = {".tcl", ".sh", ".bash", ".py", ".mk", ".sdc"}          # what the flow executes; data files are not scanned
-SCAN_SKIP_DIRS = {"run", "__pycache__", ".git", "fail_prev", "resume_src", "stale_reports"}
-# the launchers themselves: they set OT_S1 for the container and choose the stage profile's steps, outside the flow
-LAUNCHERS = re.compile(r"^(run_kit\w*|kwrs_\w*)\.sh$")
+SCAN_SKIP_DIRS = {"__pycache__", ".git", "fail_prev", "resume_src", "stale_reports"}
+RUN_SKIP_DIRS = {"results", "logs", "reports", "objects"}               # ORFS output under KIT/run (the rest of run/ is scanned)
+# the launchers themselves: they set OT_S1 for the container and choose the stage profile's steps, outside the flow.  A
+# shell script is one when it starts a container or an ot-run job (by what it does, never by its name: run_kit_fix.sh)
+LAUNCHES = re.compile(r"\bdocker\s+run\b|\bot-run\b")
+# OT_S1 reads that kits written by fleet tools outside this repo carry (accounted for in that file only): the S81 column
+# pre-GRT FF hold hook (SIGN-S81 S1-COL-PREGRT 12-07) turns stage-1 work ON in tapbal_grt.tcl
+LEGACY_READS = {"tapbal_grt.tcl": frozenset({
+    'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne "" && [string match col_h* [regsub {^dp_} $::env(DESIGN_NAME) {}]]'})}
 SOURCE_ROOTS = ("tools", "physical/common_flow", "physical/die_plan")    # relative to the checkout this file sits in
 
 
@@ -117,6 +136,11 @@ def done_stages(kit):
 def current_step(kit):
     logs = sorted(Path(kit).glob("run/logs/asap7/*/base/[1-6]_*.log"), key=lambda p: p.stat().st_mtime)
     return logs[-1].name.replace(".tmp.log", "").replace(".log", "") if logs else "-"
+
+
+# the second PG macro-reach check is guarded INSIDE its proc (place stage only), not at the top of the file
+PG_BLOCK = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && [info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
+            '    puts "STAGE1-FAST skip OT_PG_MACRO_REACH place (checked at floorplan)"; return\n  }\n%s\n' % (BEGIN, FLAG, END))
 
 
 def guard(name, stub, group=""):
@@ -143,79 +167,166 @@ def strip_guard(text):
 
 
 _SOURCES = {}     # file name -> [paths in SOURCE_ROOTS]
-_SHIPPED = {}     # file name -> {OT_S1-reading lines of every shipped copy}
+_SHIPPED = {}     # file name -> [(Counter of OT_S1-reading lines, set of code lines) for every shipped copy]
 
 
-def shipped_lines(name):
-    """the OT_S1-reading lines the shipped sources called `name` carry (every copy under SOURCE_ROOTS, tests excluded)"""
+def _index():
+    """file name -> shipped paths (every copy under SOURCE_ROOTS of the tree this file sits in; tests excluded)"""
     if not _SOURCES:
         root = Path(__file__).resolve().parents[2]
         for r in SOURCE_ROOTS:
             for dp, dirs, files in os.walk(root / r):
                 dirs[:] = [d for d in dirs if d not in ("__pycache__", ".git")]
                 for f in files:
-                    if not f.startswith("test_"):
+                    if not (f.startswith("test_") and f.endswith(".py")):
                         _SOURCES.setdefault(f, []).append(os.path.join(dp, f))
         _SOURCES.setdefault("", [])
+    return _SOURCES
+
+
+def _copies(name):
     if name not in _SHIPPED:
-        lines = set()
-        for p in _SOURCES.get(name, ()):
+        out = []
+        for p in _index().get(name, ()):
             try:
-                lines.update(reads(Path(p).read_text(errors="replace")))
+                t = Path(p).read_text(errors="replace")
             except OSError:
-                pass
-        _SHIPPED[name] = lines
+                continue
+            out.append((collections.Counter(reads(t)), set(code_lines(t))))
+        _SHIPPED[name] = out
     return _SHIPPED[name]
 
 
+def shipped_lines(name):
+    """the OT_S1-reading lines the shipped copies called `name` carry"""
+    return set().union(*(set(c) for c, _ in _copies(name))) if name else (_index() and set())
+
+
+def code_lines(text):
+    """stripped lines that are code: not blank, not a full-line comment"""
+    return [s for s in (ln.strip() for ln in text.splitlines()) if s and not s.startswith("#")]
+
+
 def reads(text):
-    """the stripped lines of `text` that READ OT_S1 (a line that only exports it for a child process does not)"""
-    return [ln.strip() for ln in text.splitlines() if OT_S1_TOKEN.search(OT_S1_SET.sub("", ln))]
+    """the stripped code lines of `text` that READ OT_S1 (a line that only exports it does not)"""
+    return [s for s in code_lines(text) if OT_S1_TOKEN.search(OT_S1_SET.sub("", s))]
 
 
-def foreign_guards(kit):
-    """-> ["<file>: <line>", ...]: kit flow code that reads OT_S1 in a line no shipped source of that file carries.
+def unaccounted(name, body):
+    """-> (is_copy, extra): is the kit file a COPY of a shipped file of that name (>= COPY_SHARE of its code lines are
+    that copy's), and its OT_S1 reads that copy does not carry, counted (a shipped line repeated with a new body is
+    extra).  Not a copy of anything -- a hand-written script that merely shares a name -- and every read is extra."""
+    kit_reads = [ln for ln in reads(body) if ln not in LEGACY_READS.get(name, frozenset())]
+    # identity rests on the OTHER code: the reads are what is in question (a shipped gate line pasted into a hand-written
+    # script proves nothing), and `}` / `return` / `} else {` prove no copying
+    all_reads = set(reads(body))
+    code = [ln for ln in code_lines(body) if len(ln) >= SUBSTANTIVE and ln not in all_reads]
+    best = None
+    for counts, lines in _copies(name):
+        if not code or sum(1 for ln in code if ln in lines) / len(code) < COPY_SHARE:
+            continue
+        seen, extra = collections.Counter(), []
+        for ln in kit_reads:
+            seen[ln] += 1
+            if seen[ln] > counts.get(ln, 0):
+                extra.append(ln)
+        if best is None or len(extra) < len(best):
+            best = extra
+    return (False, kit_reads) if best is None else (True, best)
+
+
+def own_blocks(name):
+    """the BEGIN..END blocks this tool writes into `name` (with and without the group= field of older guards)"""
+    if name == "pg_macro_reach.tcl":
+        return {PG_BLOCK}
+    until, stub, group = HOOKS[name]
+    return {guard(name, stub, group), guard(name, stub)}
+
+
+def _named_in_config(kit):
+    """kit-relative paths config.mk names as /work/<path>: the flow sources those whatever their suffix"""
+    try:
+        cfg = (Path(kit) / "config.mk").read_text(errors="replace")
+    except OSError:
+        return set()
+    return {os.path.normpath(m) for m in re.findall(r"/work/([^\s'\"$()]+)", cfg)}
+
+
+def _code_file(p, fn, rel, named):
+    """is this a file the flow can execute: a code suffix, config.mk, a file config.mk names, or a #! script"""
+    if p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk" or rel in named:
+        return True
+    if p.suffix:
+        return False
+    try:
+        with open(p, "rb") as fh:
+            return fh.read(2) == b"#!"
+    except OSError:
+        return False
+
+
+def scan(kit):
+    """-> (refuse, record): kit flow code that reads OT_S1 in a line no shipped copy of that file carries.
 
     RESEAT-GUARD-BUG 12-15: this tool's guard was hand-copied (its [file exists stage1_fast.on] half dropped) into the
     channel_reseat_*.tcl fix steps.  Routing focus runs every kit with OT_S1 set, so each of those fixes returned on its
     first line and the run reported the UNCHANGED baseline as a fix result.  Any read of OT_S1 can be a skip, so every
-    read must be accounted for (THE FOREIGN-GUARD RULE above).  Scans the whole kit (sub-directories too; not run/),
-    every code file the flow can execute, sanctioned hook names included: a line pasted into a shipped hook is a finding
-    exactly like a hand-written script."""
-    kit, out = Path(kit), []
+    read must be accounted for; THE FOREIGN-GUARD RULE above says which findings refuse the launch and which are only
+    recorded.  Scans the whole kit (sub-directories and KIT/run too, not ORFS output), every file the flow can execute."""
+    kit, refuse, record = Path(kit), [], []
+    _index()                                             # the shipped sources ...
+    if Path(__file__).name not in _SOURCES:              # ... must at least hold this file itself
+        raise RuntimeError("no shipped tools tree beside %s: nothing to account OT_S1 reads against" % Path(__file__).resolve())
+    named = _named_in_config(kit)
     for dp, dirs, files in os.walk(kit):
-        dirs[:] = sorted(d for d in dirs if d not in SCAN_SKIP_DIRS)
+        skip = SCAN_SKIP_DIRS | (RUN_SKIP_DIRS if Path(dp) == kit / "run" else set())
+        dirs[:] = sorted(d for d in dirs if d not in skip)
         for fn in sorted(files):
             p = Path(dp) / fn
             rel = p.relative_to(kit).as_posix()
-            if not (p.suffix.lower() in CODE_SUFFIXES or fn == "config.mk") or fn.startswith("test_") or LAUNCHERS.match(fn):
+            if (fn.startswith("test_") and fn.endswith(".py")) or not _code_file(p, fn, rel, named):
                 continue
             try:
-                if p.stat().st_size > 4_000_000:
-                    continue
-                text = p.read_text(errors="replace")
+                data = p.read_bytes()
             except OSError:
                 continue
-            if "OT_S1" not in text:
+            if b"OT_S1" not in data:
                 continue
+            text = data.decode(errors="replace")
+            if p.suffix.lower() in (".sh", ".bash", "") and LAUNCHES.search(text):
+                continue                                 # a launcher: it sets OT_S1 for the container it starts
             own = fn in HOOKS or fn == "pg_macro_reach.tcl"            # where this tool writes its own guard (a nested
             #                                                            copy of a kit carries it in the same files)
             if BEGIN in text and not own:
-                out.append("%s: carries a copy of this tool's own %s block" % (rel, BEGIN))
+                refuse.append("%s: carries a copy of this tool's own %s block" % (rel, BEGIN))
                 continue
             body = strip_guard(text) if own else text
             if BEGIN in body:
-                out.append("%s: a %s block without its %s line" % (rel, BEGIN, END))
+                refuse.append("%s: a %s block without its %s line" % (rel, BEGIN, END))
                 continue
-            known = shipped_lines(fn)
-            extra = [ln for ln in reads(body) if ln not in known]
+            if own and any(b not in own_blocks(fn) for b in GUARD_BLOCK.findall(text)):
+                refuse.append("%s: a %s block this tool did not write" % (rel, BEGIN))
+                continue
+            is_copy, extra = unaccounted(fn, body)
+            chained = extra_runs(fn, body) if is_copy and fn.endswith(".tcl") else []
             if extra:
-                out.append("%s: %s" % (rel, extra[0]))
-            elif not own and fn.endswith(".tcl") and extra_runs(fn, body):
+                if not is_copy:
+                    refuse.append("%s: %s" % (rel, extra[0]))        # not a copy of a shipped file: a hand-written script
+                elif mandatory_steps(fn, body) or chained:
+                    refuse.append("%s: %s (in a hook that carries %s)" % (
+                        rel, extra[0], "a mandatory step" if mandatory_steps(fn, body) else "chained-in " + ", ".join(chained)))
+                else:
+                    record.append("%s: %s" % (rel, extra[0]))        # an edited shipped hook: its own work only
+            elif chained and not own and reads(body):
                 # a shipped STAGE-2 gate (core_final_repair.tcl ...) skips itself in stage 1 by design; a fix chained into
                 # it is skipped with it.  (A chained optional hook is kept instead -- apply does that.)
-                out.append("%s: runs %s, which its own shipped stage-1 gate skips" % (rel, ", ".join(extra_runs(fn, body))))
-    return out
+                refuse.append("%s: runs %s, which its own shipped stage-1 gate skips" % (rel, ", ".join(chained)))
+    return refuse, record
+
+
+def foreign_guards(kit):
+    """-> the findings that refuse the launch (scan()'s first tier)"""
+    return scan(kit)[0]
 
 
 SOURCED = re.compile(r"[\w.-]+\.tcl")
@@ -369,8 +480,7 @@ def apply(kit, balance="auto", dry=False):
             kept.append("pg_macro_reach.tcl: %s" % "; ".join(marks_pg))
         m = None if marks_pg else re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
         if m and BEGIN not in text:
-            ins = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && [info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
-                   '    puts "STAGE1-FAST skip OT_PG_MACRO_REACH place (checked at floorplan)"; return\n  }\n%s\n' % (BEGIN, FLAG, END))
+            ins = PG_BLOCK
             if not dry:
                 rewrite(f, text[:m.end()] + ins + text[m.end():])
             applied.append("pg_macro_reach.tcl:place")
@@ -382,29 +492,65 @@ def apply(kit, balance="auto", dry=False):
         if not dry:
             os.replace(ax, str(ax) + DEFERRED)
         applied.append("abstract_exact (deferred)")
-    foreign = foreign_guards(kit)          # also names a kept hook whose guard could not be removed (BEGIN without END)
+    try:
+        foreign, edited = scan(kit)        # also names a kept hook whose guard could not be removed (BEGIN without END)
+    except Exception as e:                 # the guards above are written either way; say the check did not run
+        foreign, edited = [], ["CHECK DID NOT RUN (%s: %s)" % (type(e).__name__, e)]
     if applied and not dry:
         write_new(kit / FLAG, "stage1_fast.py %s\n" % time.strftime("%Y-%m-%dT%H:%M:%S%z"))
-    if (applied or kept or foreign) and not dry:
+    if (applied or kept or foreign or edited) and not dry:
         # the receipt answers "which steps of this kit did not run?" from the kit itself: a stage-1 result that was
         # read as a fix result is checked against it without re-reading the flow logs
-        # appended in place, NOT rewritten through a temp file: the flow of a running container appends its own
-        # STAGE1-PROFILE lines here (tee -a), and `host --apply` runs beside it -- a rewrite would drop them
-        with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
-            if applied:
-                fh.write("STAGE1-FAST (balance %s): %s\n" % ("kept" if keep else "skipped", ", ".join(applied)))
-            for k in kept:
-                fh.write("STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s\n" % k)
-            for g in foreign:
-                fh.write("STAGE1-FAST FOREIGN GUARD (kit code reads OT_S1 in a line no shipped source carries: it can skip "
-                         "a step in stage 1, and the launcher refuses the kit): %s\n" % g)
-        rec = kit / RECEIPT
-        write_new(rec, (rec.read_text() if rec.is_file() else "")      # appended through a temp file: a cp -al source keeps its own
-                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
-                                    balance="kept" if keep else "skipped", guarded=applied, kept=kept,
-                                    foreign_guards=foreign)) + "\n")      # kit: a record a cp -al copy inherited names its source
+        advise(kit, (["STAGE1-FAST (balance %s): %s" % ("kept" if keep else "skipped", ", ".join(applied))] if applied else [])
+               + ["STAGE1-FAST NOT skipped, a mandatory step is chained into it: %s" % k for k in kept]
+               + [FOREIGN_LINE % g for g in foreign] + [EDITED_LINE % g for g in edited])
+        append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
+                                balance="kept" if keep else "skipped", guarded=applied, kept=kept,
+                                foreign_guards=foreign, edited_hooks=edited))     # kit: a record a cp -al copy inherited names its source
     return dict(kit=str(kit), step=current_step(kit), done=sorted(done), balance="kept" if keep else "skipped",
-                applied=applied, kept=kept, foreign_guards=foreign)
+                applied=applied, kept=kept, foreign_guards=foreign, edited_hooks=edited)
+
+
+FOREIGN_LINE = ("STAGE1-FAST FOREIGN GUARD (kit code reads OT_S1 in a line no shipped source carries: it can skip a step in "
+                "stage 1, and the launcher refuses the kit): %s")
+EDITED_LINE = ("STAGE1-FAST EDITED HOOK (a shipped hook reads OT_S1 in a line its shipped source does not; only its own shipped "
+               "work can change, so the kit is launched): %s")
+
+
+def advise(kit, lines):
+    """append lines to KIT/STAGE1_ADVISORY.log -- in place, NOT through a temp file: the flow of a running container
+    appends its own STAGE1-PROFILE lines (tee -a) and `host --apply` runs beside it.  Never raises."""
+    if not lines:
+        return True
+    try:
+        with open(Path(kit) / "STAGE1_ADVISORY.log", "a", errors="replace") as fh:
+            fh.write("".join(ln + "\n" for ln in lines))
+        return True
+    except OSError as e:
+        print("STAGE1-FAST advisory log NOT written (%s): %s" % (kit, e), file=sys.stderr)
+        return False
+
+
+def append_record(kit, rec):
+    """append one JSON line to KIT/stage1_fast.jsonl through a new inode (a cp -al source keeps its own receipt).
+    Never raises: an unwritable kit, a full disk or an old receipt that is not UTF-8 costs the record, never the
+    decision the record describes.  -> True when written."""
+    p = Path(kit) / RECEIPT
+    tmp = p.with_name(p.name + ".s1tmp%d" % os.getpid())
+    try:
+        old = p.read_bytes() if p.is_file() else b""
+        if old and not old.endswith(b"\n"):
+            old += b"\n"
+        tmp.write_bytes(old + (json.dumps(rec) + "\n").encode())
+        os.replace(tmp, p)
+        return True
+    except (OSError, ValueError) as e:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        print("STAGE1-FAST receipt NOT written (%s): %s" % (p, e), file=sys.stderr)
+        return False
 
 
 def off(kit):
@@ -442,26 +588,36 @@ def abstract(kit, image):
 
 
 def check(kit):
-    """-> the foreign-guard findings of a kit, recorded in its receipt when there are any (the launcher refuses on them)"""
+    """-> (refuse, record) of a kit's scan, recorded in its receipt and advisory log when there are any.
+    The decision is the scan's: a record that cannot be written never turns a refusal into a launch."""
     kit = Path(kit).resolve()
-    found = foreign_guards(kit)
-    if found:
-        rec = kit / RECEIPT
-        write_new(rec, (rec.read_text() if rec.is_file() else "")
-                  + json.dumps(dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit), check="refused",
-                                    foreign_guards=found)) + "\n")
-    return found
+    refuse, record = scan(kit)
+    if refuse or record:
+        try:
+            advise(kit, [FOREIGN_LINE % g for g in refuse] + [EDITED_LINE % g for g in record])
+            append_record(kit, dict(at=time.strftime("%Y-%m-%dT%H:%M:%S%z"), kit=str(kit), step=current_step(kit),
+                                    check="refused" if refuse else "launched", foreign_guards=refuse, edited_hooks=record))
+        except Exception as e:                     # the record is best effort; the decision above stands
+            print("STAGE1-FAST check record NOT written (%s): %s" % (kit, e), file=sys.stderr)
+    return refuse, record
 
 
 # THE LAUNCH REFUSAL, for a launcher that runs a stage-1 build (gen_phys RUN_KIT carries the same lines for the kits it
 # writes; stage1_resume.plan uses this one).  rc 3 = findings: the kit is NOT launched, because the run would report an
 # unchanged baseline as the result of a step that never ran.  OT_S1_FOREIGN_OK=1 launches anyway, on the record.
-# Any other rc (no python, an unreadable kit) launches as before: the check must never be the thing that stops a kit.
+# Any other rc (no python, a check that crashed: CHECK_ERROR) launches as before -- the check must never be the thing that
+# stops a kit -- but the advisory log then says the check did NOT run, so the result is not read as checked.
+CHECK_ERROR = 4
 LAUNCH_CHECK = ('python3 -I {s1f} check {kit}; S1C=$?; if [ $S1C = 3 ]; then if [ "${{OT_S1_FOREIGN_OK:-0}}" = 1 ]; then '
                 'echo "STAGE1-FAST FOREIGN GUARD launched anyway (OT_S1_FOREIGN_OK=1)" | tee -a {kit}/STAGE1_ADVISORY.log; else '
                 'echo "FAIL_PREFLOOR STAGE1-FOREIGN-GUARD: kit code reads OT_S1 in a line no shipped source carries, so a step can '
                 'skip itself and the run would report the unchanged baseline as its result (stage1_fast.jsonl names the lines; '
-                'OT_S1_FOREIGN_OK=1 launches anyway)" | tee -a {kit}/FAIL_PREFLOOR; exit 10; fi; fi')
+                'OT_S1_FOREIGN_OK=1 launches anyway)" | tee -a {kit}/FAIL_PREFLOOR; exit 10; fi; elif [ $S1C != 0 ]; then '
+                'echo "STAGE1-FAST CHECK DID NOT RUN (rc $S1C): foreign guards were NOT checked for this launch" '
+                '| tee -a {kit}/STAGE1_ADVISORY.log; fi')
+# the same, for a launcher whose stage1_fast.py path may not exist (gen_phys RUN_KIT points at rt/current)
+LAUNCH_CHECK_IF_PRESENT = ('if [ -f {s1f} ]; then ' + LAUNCH_CHECK + '; else echo "STAGE1-FAST CHECK DID NOT RUN ({s1f} '
+                           'missing): foreign guards were NOT checked for this launch" | tee -a {kit}/STAGE1_ADVISORY.log; fi')
 
 
 def main(argv=None):
@@ -484,10 +640,16 @@ def main(argv=None):
     if args.cmd == "off":
         off(args.kit)
     elif args.cmd == "check":
-        found = check(args.kit)
-        for g in found:
+        try:
+            refuse, record = check(args.kit)
+        except Exception as e:                     # the scan itself failed: say so loudly, and let the launcher record it
+            print("STAGE1-FAST CHECK DID NOT RUN (%s: %s): foreign guards were NOT checked" % (type(e).__name__, e))
+            return CHECK_ERROR
+        for g in refuse:
             print("STAGE1-FAST FOREIGN GUARD %s" % g)
-        return 3 if found else 0
+        for g in record:
+            print("STAGE1-FAST EDITED HOOK %s" % g)
+        return 3 if refuse else 0
     elif args.cmd == "abstract":
         return abstract(args.kit, args.image)
     elif args.cmd == "apply":

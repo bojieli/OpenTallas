@@ -57,6 +57,8 @@ SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src
 # stage1_fast.py writes its receipt and advisory lines at EVERY launch; a kit without .kw_inputs.json would otherwise take
 # them for synth inputs and resynthesise on each relaunch (RESEAT-GUARD-BUG review 12-15)
 SKIP_TOP |= {"stage1_fast.jsonl", "STAGE1_ADVISORY.log"}
+# ... and a launch refusal leaves FAIL_PREFLOOR behind: fixing the cause and relaunching must not cost the checkpoints
+SKIP_TOP |= {"FAIL_PREFLOOR"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
