@@ -75,9 +75,10 @@ if {[info exists ::env(DIE_BAYS_PIN_CLEAR_UM)] && [string trim $::env(DIE_BAYS_P
 }
 set ot_npin 0
 # PR #20 review r3 (six signed HEAD kits, 42 of 43 spot-on-pin hits on clk / clk_t* tap pins): the die's clock spot ON the kit's
-# own die spine tap pin (clock taps, early core taps, the reset IN tap, edge clocks: io.tcl "interior: die spine tap") is the
-# die tree's intended landing, so a tap pin is never a spot conflict (it stays a bay obstacle).  Tap names come from the kit's
-# io.tcl; a kit without io.tcl falls back to the clock tap names clk / clk_t<N> (source printed).
+# own die spine CLOCK tap pin (clock taps, early core taps, edge clocks: io.tcl "interior: die spine tap") is the die tree's
+# intended landing, so a clock tap pin is never a spot conflict (it stays a bay obstacle).  Tap names come from the kit's io.tcl;
+# a kit without io.tcl falls back to the clock tap names clk / clk_t<N> (source printed).  io.tcl also tags the reset IN pin
+# (arst_n) and the start broadcast IN pin (start_i): a die CLOCK spot on those would short reset / start, so they stay conflicts.
 set ot_tapn {}
 set ot_tap_src "io.tcl"
 set ot_io [file join [file dirname [info script]] io.tcl]
@@ -93,6 +94,7 @@ if {[file exists $ot_io]} {
 }
 proc ot_is_tap {n} {
   upvar #0 ot_tapn t ot_tap_src s
+  if {$n in {arst_n start_i}} { return 0 }
   if {$s eq "io.tcl"} { return [dict exists $t $n] }
   return [regexp {^clk(_t[0-9]+)?$} $n]
 }

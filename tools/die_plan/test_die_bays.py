@@ -588,6 +588,10 @@ def test_a_die_clock_spot_on_an_interior_pin_fails_loudly_and_a_relay_over_an_m7
     ("clk_in", "place_pin -pin_name clk_in -layer M7 -location {100.0160 100.3840} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n", False),
     ("clk_t7", "place_pin -pin_name {clk_t7} -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: reset wavefront out\n", True),
     ("strap_row0[16]", None, True),                            # another signal pin (hd_tile's one genuine hit)
+    ("fclk_in_0", "place_pin -pin_name fclk_in_0 -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n", False),
+    # review r4: io.tcl tags the reset IN and start IN pins as die spine taps too; a die CLOCK spot on them is a real short
+    ("arst_n", "place_pin -pin_name arst_n -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n", True),
+    ("start_i", "place_pin -pin_name start_i -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n", True),
 ])
 def test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing(tmp_path, name, io, fails):
     """PR #20 review r3: 42 of 43 spot-on-pin hits on six signed HEAD kits were the die spine tap pins (the die tree's landing);
@@ -604,3 +608,18 @@ def test_a_die_clock_spot_on_the_kits_own_tap_pin_is_the_intended_landing(tmp_pa
         assert "die_tap_shapes=1" in out and "SPOT_ON_PIN" not in out
         rows = (tmp_path / "s" / "die_bays.tsv").read_text().split("\n")
         assert sum(l.endswith("\tdie_clock") for l in rows) == 1   # the spot is reserved, as on main
+
+
+@pytest.mark.parametrize("io", [None, "place_pin -pin_name clk_t7 -layer M7 -location {1 1} -pin_size {0.0320 0.7680}   ;# interior: die spine tap\n"])
+def test_a_clock_tap_pin_still_pushes_a_bay_away(tmp_path, io):
+    """review r4: a tap pin is excluded from the SPOT check only; it must still be a bay obstacle (the clk_t159 GRT-0183 fix)"""
+    if not shutil.which("tclsh"):
+        pytest.skip("no tclsh")
+    free, _ = _run_pins(tmp_path / "free", None)
+    b = free[len(free) // 2]
+    pin = (int((b[0] + b[2]) // 2), int(b[1]))
+    bays, out = _run_pins(tmp_path / "tap", pin, name="clk_t7", io=io)
+    assert "die_tap_shapes=1" in out
+    near = [x for x in bays if x[0] - 1000 < pin[0] + 32 and pin[0] < x[2] + 1000 and x[1] - 1000 < pin[1] + 768 and pin[1] < x[3] + 1000]
+    assert not near, near
+    assert len(bays) == len(free)
