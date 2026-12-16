@@ -121,7 +121,13 @@ SET_STAGE = {"OT_GRT_ALLOW_CONGESTION": "grt", "OT_GRT_CONG_ITERS": "grt", "OT_G
              "GPL_TIMING_DRIVEN": "place", "OT_TT_SETUP_REPAIR": "cts", "OT_TOOLPLACE_CTS_REPAIR": "cts", "OT_POSTCTS_SETUP_STOP_PS": "grt",
              # post = changes no stage database: accepted at any restart
              "OT_LAYOUT_RENDER": "post", "OT_LAYOUT_RENDER_TIMEOUT": "post",
-             "DETAILED_ROUTE_ARGS": "route", "DETAILED_ROUTE_END_ITERATION": "route"}
+             "DETAILED_ROUTE_ARGS": "route", "DETAILED_ROUTE_END_ITERATION": "route",
+             # KV-PV2NE 12-16: the plan's clock.tap_group exports (gen_phys.tap_group_exports) are read only at CTS, by
+             # clock_taps.tcl / tap_assign_apply.tcl from PRE_CTS_TCL (serdes_cohorts.tcl / s81_vpw_bank.tcl, also CTS, set them
+             # themselves).  A stale group (C5 kv3_pv_v6: regex names pd2 / pvg2_p3_49 / register q; the bound RTL has pd3 /
+             # pvg2_p3_67 / register r) fails clock_taps.tcl "group has no sinks" after the whole place stage; resume --from cts
+             # --set OT_TAP_GROUP_RE= --set OT_TAP_GROUP_FIXED= (empty = no group) keeps the placement.
+             "OT_TAP_GROUP_RE": "cts", "OT_TAP_GROUP_FIXED": "cts", "OT_TAP_FIXED_BEFORE_RESET_SPLIT": "cts", "OT_TAP_FOLLOW_RE": "cts"}
 ENV_PROV_OLD = '''  if [ $EPR = 14 ]; then echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14; fi
 '''
 ENV_PROV_NEW = '''  if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
