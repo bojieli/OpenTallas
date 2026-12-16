@@ -3,7 +3,7 @@
 For every <root>/claude/<lane>/<entry>/.ot-keep-until and <lane>/.ot-keep-until: classify against now (expired / <6h / wrong format / ok); with --apply rewrite
 the first line to now+47h (text kept) when the entry was written in the last RECENT_H hours.  Also: for the CRITICAL lanes, an entry written in the last
 RECENT_H hours with no valid marker (and no lane marker) gets one (apply)."""
-import os, sys, time, json
+import os, re, sys, time, json
 APPLY = "--apply" in sys.argv
 WARN_H = 6.0
 NEWDIR = "--newdir" in sys.argv or APPLY
@@ -49,6 +49,86 @@ def renew(m, txt):
     tmp = m + ".tmp%d" % os.getpid()
     open(tmp, "w").write(("%d %s %s\n" % (new, rest[:200], RENEW_TAG)) if rest else ("%d %s\n" % (new, RENEW_TAG)))
     os.replace(tmp, m)
+
+# FLEET 12-16 (merged-DRC queue roots, PR #67): the queue root (MERGED-DRC*/out, MERGED-DRC*/mdrc<N>) always has a live run writing, so one entry marker on it
+# was renewed for ever and held every finished run's bulk below it.  keep_renew no longer renews or adds a marker on a root.  It writes EXPLICIT markers (lane-class
+# text, which the guard propagates below the dir) only on the evidence: rec/, every PASS run (whole run) and every run without a final verdict (live, or a
+# missing / unreadable / other record: fail closed).  Only a FAIL / ERROR run is left unmarked, so its mgd/ bulk is reclaimable.  Evidence markers are renewed
+# unconditionally (they are the owner's "merged-DRC evidence" hold that the old root marker stood for).  Runs sit at <root>/drc/<run> (intel3, mdrc9) or
+# <root>/out/drc/<run> (epyc7); rec/ at <root>/rec or <root>/out/rec.
+MDRC_ROOT_RX = re.compile(r"(out|mdrc[0-9]*)$")
+RECLAIMABLE = ("FAIL", "ERROR")
+EVID_TEXT = "merged-DRC evidence (keep_renew, %s)"
+
+def is_mdrc_root(lane, e):
+    return lane.startswith("MERGED-DRC") and bool(MDRC_ROOT_RX.match(e))
+
+def run_verdict(d):
+    try:
+        rec = json.load(open(os.path.join(d, "record.json")))
+        v = rec.get("verdict") if isinstance(rec, dict) else None
+        return v if isinstance(v, str) else None
+    except (OSError, ValueError):
+        return None
+
+def _subdirs(base):
+    try: names = sorted(os.listdir(base))
+    except OSError: return []
+    return [os.path.join(base, n) for n in names if os.path.isdir(os.path.join(base, n)) and not os.path.islink(os.path.join(base, n))]
+
+def held_by_process(d):
+    """True when a process has d (or a path below it) as its cwd or on its command line, or when that cannot be told (no /proc, nothing readable)"""
+    try: pids = [x for x in os.listdir("/proc") if x.isdigit()]
+    except OSError: return True
+    seen = 0
+    for pid in pids:
+        try:
+            cwd = os.readlink("/proc/%s/cwd" % pid)
+            seen += 1
+            if cwd == d or cwd.startswith(d + "/"): return True
+            if d in open("/proc/%s/cmdline" % pid, "rb").read().decode("utf-8", "replace"): return True
+        except OSError: pass
+    return seen == 0
+
+def undecided_live(d):
+    """an undecided run (no PASS / FAIL / ERROR verdict) is live while a process holds it or a file in it was written in the last RECENT_H hours;
+    a scan that cannot tell (None) reads as live (fail closed)"""
+    return held_by_process(d) or recently_written(d) is not False
+
+def mdrc_evidence(root):
+    """-> {dir: kind} of every dir under a queue root that keeps an explicit marker: every rec/ at any depth, PASS runs, and live undecided runs.
+    A stale undecided run is left out (its marker lapses within the 48 h cap)."""
+    out = {}
+    for dp, dns, fns in os.walk(root):
+        depth = dp[len(root):].count("/")
+        keep = []
+        for n in dns:
+            p = os.path.join(dp, n)
+            if os.path.islink(p): continue
+            if n == "rec": out[p] = "rec"; continue                  # protected whole; not walked
+            if depth < 5 and n not in ("drc", "mgd"): keep.append(n)      # runs are handled below; their bulk is not walked here
+        dns[:] = keep
+    for base in (root, os.path.join(root, "out")):
+        drc = os.path.join(base, "drc")
+        if os.path.isdir(drc) and not os.path.islink(drc):
+            for r in _subdirs(drc):
+                v = run_verdict(r)
+                if v == "PASS": out[r] = "PASS run"
+                elif v not in RECLAIMABLE and undecided_live(r): out[r] = "live or undecided run"
+    return out
+
+def entry_is_new(d):
+    """True when something INSIDE the entry dir (not the dir's own times) was written in the last 24 h.  The dir's own mtime moves when a marker is
+    removed or rewritten there (COORD 12-16: a removed marker made the entry look new and keep_renew re-marked it at once); a really new entry has
+    new content, and a copied-in tree carries a copy ctime."""
+    try:
+        for f in os.listdir(d):
+            if f.startswith(".ot-keep-until"): continue
+            try:
+                if now - written_at(os.lstat(os.path.join(d, f))) < 24 * 3600: return True
+            except OSError: pass
+    except OSError: pass
+    return False
 
 def has_valid(d):
     m = os.path.join(d, ".ot-keep-until")
@@ -118,7 +198,14 @@ def recently_written(d, may_cache=True):
 for lane in sorted(os.listdir(ROOT)):
     lp = os.path.join(ROOT, lane)
     if not os.path.isdir(lp) or os.path.islink(lp): continue
-    cands = [lp] + [os.path.join(lp, e) for e in sorted(os.listdir(lp)) if os.path.isdir(os.path.join(lp, e)) and not os.path.islink(os.path.join(lp, e)) and (lane + "/" + e) not in SKIP_ENTRIES]
+    cands = [lp]
+    evid = {}
+    for e in sorted(os.listdir(lp)):
+        ep = os.path.join(lp, e)
+        if not os.path.isdir(ep) or os.path.islink(ep) or (lane + "/" + e) in SKIP_ENTRIES: continue
+        if is_mdrc_root(lane, e):
+            ev = mdrc_evidence(ep); evid.update(ev); cands += sorted(ev)      # the root gets no marker; a FAIL / ERROR run none
+        else: cands.append(ep)
     lane_ok = has_valid(lp)
     for d in cands:
         m = os.path.join(d, ".ot-keep-until")
@@ -128,14 +215,20 @@ for lane in sorted(os.listdir(ROOT)):
                 rows.append((host, os.path.relpath(m, ROOT), c))
                 # the lane marker stays renewed unconditionally (COORD 12-16, until the owner rules otherwise); None = cannot tell = renew
                 if APPLY and c in ("expired", "wrong-format", "expiring<%gh" % WARN_H, "unreadable") and (
-                        d == lp or recently_written(d, may_cache=marker_left_s(m) > CACHE_S) is not False):
+                        d == lp or d in evid or recently_written(d, may_cache=marker_left_s(m) > CACHE_S) is not False):
                     try: renew(m, txt); fixed += 1
                     except OSError as e: rows.append((host, os.path.relpath(m, ROOT), "RENEW-FAILED %s" % e))
-        elif d != lp and not lane_ok and lane not in INFRA and NEWDIR and (now - max(os.stat(d).st_mtime, os.stat(d).st_ctime)) < 24 * 3600:
+        elif d != lp and not lane_ok and lane not in INFRA and d not in evid and NEWDIR and entry_is_new(d):
             rows.append((host, os.path.relpath(d, ROOT), "NEWDIR-NO-MARKER"))
             if APPLY:
                 try:
                     open(m, "w").write("%d [FLEET keep_renew: new lane-root entry < 24 h, auto marker]\n" % int(now + 30 * 3600)); added += 1
+                except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
+        elif d in evid:
+            rows.append((host, os.path.relpath(d, ROOT), "MDRC-EVIDENCE-NO-MARKER"))
+            if APPLY:
+                try:
+                    open(m, "w").write("%d %s\n" % (new, EVID_TEXT % evid[d])); added += 1
                 except OSError as e: rows.append((host, os.path.relpath(d, ROOT), "ADD-FAILED %s" % e))
         elif d != lp and lane in CRIT and not lane_ok and recently_written(d) is True:
             rows.append((host, os.path.relpath(d, ROOT), "CRIT-NO-MARKER"))
