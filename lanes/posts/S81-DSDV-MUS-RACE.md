@@ -202,3 +202,26 @@ ARM m11 (epyc13) PLACE COMPLETE (3_place.odb written) 12-16 04:11 UTC -- legaliz
 ARM wide (epyc10) PLACE COMPLETE (3_place.odb written) 12-16 04:46 UTC -- legalization passed, no FIRM-in-macro failure.
 
 Place/fail watcher done (grt watcher continues).
+
+### 05:30 UTC  ARM B: RIDER FIX PROVEN AT PLACE; routecut measured; LINEAGE CORRECTION to my 02:30 diagnosis
+RIDER FIX PROVEN: Arm B wrote 3_place.odb at 04:41 UTC, so legalization passed with the ridden FIRM cells (no
+  FIRM-in-macro failure). Now in CTS (4_1_cts), container -167940 up, no FAIL_ marker.
+ROUTECUT is ADVISORY in this kit: it printed FAIL and CTS continued, as on nrw13, which also went on to GRT.
+  GRT is the gate. Arm A's routecut did not run ("not run (exit 1); the kit continues"), presumably because its
+  layer cap is above M9; Arm A is already in GRT (5_1_grt.tmp.log).
+Routecut, read from each kit's own 4_1_cts log (I checked these myself; numbers match the x-street lane's report):
+  mus.nrw13 (Arm B's parent):  H 10120 V 11588 = 21708, 7 cuts
+  Arm B mus.wide (y re-pitch):  H  5650 V 14056 = 19706, 12 cuts  (-9% total: H -44%, V +21%)
+  x-street mus.xw164 (y + x):   H  3751 V  5842 =  9593, 16 cuts  (as reported by that lane, not measured here)
+CORRECTION: my 02:30 root-cause section quoted routecut "H 4511 V 10253, 9 cuts, V 2.3x H" from
+  S81-DSDV-EXEC/mus (epyc7). That is a DIFFERENT lineage (a DO_NOT_COUNT probe arm with its own row edits), not
+  this unit's baseline. On the correct baseline nrw13:
+  - Cuts 1 and 4 are the 10.8 um bank streets (H), which is what Arm B targets; H fell 44%. That half holds.
+  - Cut 2 (V, 43.5 um x-street g_mac[3] | u_eg_u_gg) and cut 3 (V pinch over u_xr) are not touched by a y
+    re-pitch, and V rose. So the bank-street diagnosis was right for H but never the whole story.
+  - V is 53% of nrw13's total, not 2.3x H, so the "V-dominant, therefore M11 (a V layer) is the targeted lever"
+    rationale for Arm A was overstated. Arm A remains a valid measurement; its GRT number will answer it.
+READING: y and x levers are complementary (the x-street arm carries these y moves and adds the x widening); the
+  residual worst cut on both is the V pinch over u_xr, which is the reseat-lever class (mus_b1/b2 on epyc9).
+  Arm B is unlikely to reach GRT < 1000 on a routecut of 19706 (nrw13: routecut 21708 -> GRT refused at 40137),
+  but that is an expectation, not a measurement; the watcher records the real GRT number.

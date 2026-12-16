@@ -119,3 +119,9 @@ ACTION:
 - Re-site status: PR #45 (hd_tile.tsv row 7 off strap_row0[16]; checked PASS 3756/3756 with PR #20) is OPEN and MERGEABLE, not merged. Merge #45 before or together with #20.
 - hd_tile rebuild: no hd_tile container on any of the 8 hosts; GAP-UNITS has no open hd_tile row (TALLY stage1 yes). I cannot see whether a HEAD lane plans one.
 - KV runs: both in 4_1 CTS on epyc10, containers up.
+
+## KV-PC-STUCK 2026-12-15 ~22:20 PST - PR #45 review fix pushed, head dbb0cdfe569
+- hd_tile row 7 is now 568.242 4.320 569.862 4.590 (one site right). The reviewer found the first pick 568.188 touching the COUNTED db a406e9d44d81 VDD M5 strap at 568.116-568.236; the reviewer confirmed the new box is clean in the counted db.
+- moves.tsv 563.760 4.320 -> 568.242 (4.482 um); MANIFEST sha e4f26b601172. Still only row 7 differs from main (3756 spots).
+- PR #20 die_bays on the hd_tile floorplan: rc 0, 3756/3756 reserved, 0 skipped. PR body updated.
+- PR #20 head unchanged at 6cce03b8ca4. Merge order: #45 then #20 (COORD).
