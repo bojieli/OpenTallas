@@ -171729,3 +171729,4 @@ intel3: ot-disk-autoprune.service
   - **run-item launched:** intel2 unit runitem-kv3_hub_C-kvhubc-4320-e7. epyc7 at launch: 207 GB free, MemAvailable 560 GB.
   - The epyc13 deferred launcher (unit kvhubc-hubc-deferred-launch) is stopped once kit_rtl is admitted.
   - The epyc13 copies (hubC_4320, hubC_prune) stay as the bind's origin until the kit passes gen_lint.
+- 2026-12-16 03:42 PST FLEET watch: epyc10 MemAvailable 9.8% (line 10%, level 1). Top 3 by memory: 88 GB /dpkit-kv3_hg_v1__r889141819-2851519 paused=false oth-ubuntu-2850817-1797394977;84 GB /dpkit-kv3_hg_v1__r889141819-1297679 paused=false oth-ubuntu-1296955-1797391985;75 GB /dpkit-kv3_hg_v3-3884137 paused=false oth-ubuntu-3883674-1797397249; No action by me.
