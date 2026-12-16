@@ -554,7 +554,7 @@ def column_deck(lanes):
     (MDRC-CORES; ERROR rows count as not run).  -> {db sha256: verdict}"""
     out = {}
     for f in _lines(Path(lanes) / "COLUMN-DECK.tsv"):
-        if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN"):
+        if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN", "LANDING-FAIL"):      # DECK-MARK 12-15
             out[f[0]] = f[1].strip()
     for f in _lines(Path(lanes) / "COLUMN-DECK-WITHDRAWN.tsv"):       # MDRC-CORES 12-09: results from the wrong core build: marked, never PASS
         if len(f) >= 1 and len(f[0]) == 64 and out.get(f[0]) in ("PASS", None):

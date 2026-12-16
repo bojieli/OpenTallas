@@ -50,7 +50,7 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
     # never counts without a PASS row, whatever its date (13 QC units still credited such records beside clean ones)
     checks = (record or {}).get("checks") if isinstance(record, dict) else None
     own = (checks or {}).get("merged_gds_drc") if isinstance(checks, dict) else None
-    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
+    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "LANDING-FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
         return True
 
     def as_utc(timestamp):

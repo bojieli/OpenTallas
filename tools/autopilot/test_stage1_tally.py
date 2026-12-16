@@ -663,30 +663,79 @@ def _deck(tmp_path, rows):
 
 def test_deck_row_classes():
     assert T.deck_row_class("FAIL", SPACING)[0] == "MARK" and T.deck_row_class("FAIL", WIDE)[0] == "MARK"
-    assert T.deck_row_class("FAIL", "{'M4.S.3': 2, 'V4.S.1-2-3': 1}")[0] == "MARK"
-    assert T.deck_row_class("FAIL", LANDING_OPEN) == ("HOLD", "electrical: 1 macro pins whose net never reaches")
-    assert T.deck_row_class("FAIL", SHORT)[0] == "HOLD"
+    assert T.deck_row_class("FAIL", "3 new markers at hard cores {'M4.S.3': 2, 'V4.S.1-2-3': 1}; " + CLEAN_LANDING)[0] == "MARK"
+    assert T.deck_row_class("FAIL", LANDING_OPEN)[0] == "HOLD"
+    assert T.deck_row_class("FAIL", SHORT + "; " + CLEAN_LANDING)[0] == "HOLD"
     assert T.deck_row_class("FAIL", "MDRC-CORES 12-09: 493 gating markers + open pin u_u_s12 q5[28]")[0] == "HOLD"
     assert T.deck_row_class("FAIL", "27 gating markers (V4.S.1-2-3 21, M4.W.3 3) + 1 open pin u_u_bn5 d_r1[11]; 0 wrong-net")[0] == "HOLD"
     assert T.deck_row_class("FAIL", "60 real non-SHORT gating markers {'V4.S.1-2-3': 54}; 1190 SHORT.M4 UNRESOLVED")[0] == "HOLD"
-    assert T.deck_row_class("FAIL", "{'M4.OFFGRID.1': 3, 'M4.S.5': 1}") == ("HOLD", "non-spacing marker classes M4.OFFGRID.1")
+    assert T.deck_row_class("FAIL", "4 new markers at hard cores {'M4.OFFGRID.1': 3, 'M4.S.5': 1}; " + CLEAN_LANDING)[0] == "HOLD"
     assert T.deck_row_class("FAIL", "27 gating markers")[0] == "HOLD"                 # classes not readable: never taken as spacing-only
-    assert T.deck_row_class("FAIL", "{'M4.S.5': 0}")[0] == "HOLD"
+    assert T.deck_row_class("FAIL", "0 new markers at hard cores {'M4.S.5': 0}; " + CLEAN_LANDING)[0] == "HOLD"
     assert T.deck_row_class("OPEN", "MDRC-CORES 12-09 landing: open pin u_u_bn5 d_r1[11]")[0] == "HOLD"
     assert T.deck_row_class("OPEN", "MDRC-CORES 12-09 FULL-PINNED landing only (pv1)") == (None, "")      # provisional, unchanged
     assert T.deck_row_class("PASS", SPACING) == (None, "")
+    assert T.deck_row_class("UNVERIFIABLE", SPACING) == (None, "") and T.deck_row_class("ERROR", SPACING) == (None, "")   # as on main
     assert T.deck_landing_clean(SPACING) and not T.deck_landing_clean(SPACING_NO_LANDING) and not T.deck_landing_clean(LANDING_OPEN)
+
+
+# independent review of PR 29 (adv29.py): every one of these was MARK on the first head and HELD on main; they hold again
+ADVERSARIAL = [
+    "4 new markers at hard cores {'V4.S.1-2-3': 3, 'SHORT_M5': 1}",
+    "1 new markers at hard cores {'M4.S.SHORT': 1}",
+    "1 new markers at hard cores {'M4.S.short_a': 1}",
+    "1 new markers at hard cores {'V4.S.open_via': 1}",
+    "1 new markers at hard cores {'M4.A.1': 1}",
+    SPACING_NO_LANDING + "; 2 wrong net pins",
+    SPACING_NO_LANDING + "; 3 floating pins",
+    SPACING_NO_LANDING + "; 2 pins unconnected",
+    SPACING_NO_LANDING + "; 12 UNRESOLVED",
+    SPACING_NO_LANDING + "; 0 shorts of 9 resolved, 9 unresolved",
+    SPACING_NO_LANDING + "; 10 open pins",
+    SPACING_NO_LANDING + "; no open pins measured",
+    SPACING_NO_LANDING + "; LVS mismatch on net clk",
+    SPACING_NO_LANDING + " {'M4.S.1': 1}",
+    "19 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W",
+    "18 new markers at hard cores {'V4.M5.AUX.2': 2, 'V4.S.1-2-3': 15, 'M4.W.3': 2}",                 # counts do not add up
+]
+
+
+def test_anything_not_in_the_allow_list_holds():
+    for extra in ADVERSARIAL:
+        assert T.deck_row_class("FAIL", extra + "; " + CLEAN_LANDING)[0] == "HOLD", extra
+    assert T.deck_row_class("FAIL", SPACING + "; 10 macro pins whose net never reaches")[0] == "HOLD"
+    assert T.deck_row_class("FAIL", SPACING_NO_LANDING + "; landing check: open pins not measured (no real pin metal checked)")[0] == "HOLD"
+    assert T.deck_row_class("fail", "1 new markers at hard cores {'M4.S.5': 1}; " + CLEAN_LANDING)[0] == "HOLD"
+    assert T.deck_row_class("FAIL", SPACING, withdrawn=True)[0] == "HOLD"
+
+
+def test_landing_fail_rows_hold_and_the_clean_landing_must_be_in_the_same_row(tmp_path):
+    a = "a" * 64
+    open1 = "landing check: 0 parent shapes on a macro pin of another net; 1 macro pins whose net never reaches the real pin metal; merged deck not run"
+    import tally_marks as M
+    for rows, wd, want, marks_say in (
+            ([(a, "LANDING-FAIL", open1)], (), "held", "LANDING-FAIL"),
+            ([(a, "PASS", ""), (a, "LANDING-FAIL", open1)], (), "held", "LANDING-FAIL"),
+            ([(a, "FAIL", SPACING), (a, "LANDING-FAIL", open1)], (), "held", "LANDING-FAIL"),
+            ([(a, "PASS", CLEAN_LANDING), (a, "FAIL", SPACING_NO_LANDING)], (a,), "held", "FAIL"),
+            ([(a, "UNVERIFIABLE", CLEAN_LANDING), (a, "FAIL", SPACING_NO_LANDING)], (), "held", "FAIL"),
+            ([(a, "ERROR", CLEAN_LANDING), (a, "FAIL", SPACING_NO_LANDING)], (), "held", "FAIL"),
+            ([(a, "FAIL", SPACING), (a, "FAIL", SPACING_NO_LANDING + "; " + open1)], (), "held", "FAIL"),
+            ([(a, "FAIL", SPACING), (a, "OPEN", "landing: open pin x")], (), "held", "OPEN"),
+            ([(a, "FAIL", SPACING_NO_LANDING + "; " + open1), (a, "PASS", "")], (), "held", "PASS"),
+            ([(a, "FAIL", SPACING)], (), "marked", "FAIL")):
+        (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text("".join(w + "\twrong core build\n" for w in wd))
+        held, marked = _deck(tmp_path, rows)
+        assert ("held" if a in held else "marked" if a in marked else "none") == want, rows
+        assert M.column_deck(tmp_path).get(a) == marks_say, rows
 
 
 def test_spacing_only_deck_fail_needs_a_stated_clean_landing(tmp_path):
     """the 12-15 hub rows name the spacing markers only: merged_drc_record left the landing open out of a deck FAIL's why (13 of 15 such
-    databases had 1-3 opens in landing.json).  Without a stated clean landing the database stays held; a later row of the same database that
-    states it (clean -> mark, open -> hold) decides."""
+    databases had 1-3 opens in landing.json).  Without a clean landing stated in the same row the database stays held."""
     a, b, c_ = "a" * 64, "b" * 64, "c" * 64
-    held, marked = _deck(tmp_path, [(a, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING),
-                                    (c_, "FAIL", SPACING_NO_LANDING), (c_, "FAIL", SPACING_NO_LANDING + "; " + LANDING_OPEN)])
-    assert held[a].startswith("spacing-only deck FAIL, landing result not recorded") and set(marked) == {b}
-    assert held[c_] == "electrical: 1 macro pins whose net never reaches"
+    held, marked = _deck(tmp_path, [(a, "FAIL", SPACING_NO_LANDING), (b, "FAIL", SPACING), (c_, "FAIL", SPACING_NO_LANDING + "; " + LANDING_OPEN)])
+    assert held[a].startswith("deck FAIL, no clean landing stated in this row") and set(marked) == {b} and c_ in held
 
 
 def test_spacing_only_deck_fail_keeps_stage1_with_a_mark_and_holds_signoff(tmp_path, monkeypatch):
@@ -733,27 +782,47 @@ def test_landing_open_short_or_any_open_still_holds_stage1(tmp_path):
 
 
 def test_review_fixes_on_the_deck_mark(tmp_path, monkeypatch):
-    """code review of PR 29: a stated zero is not electrical; the mark undoes nest()'s sign-off lift and applies to excluded records;
-    a unit signed on another, clean database keeps its sign-off"""
-    assert T.deck_row_class("FAIL", "{'V4.S.1-2-3': 21}; 0 open pins; no shorts; 0 wrong-net; " + CLEAN_LANDING)[0] == "MARK"
-    assert T.deck_row_class("FAIL", "{'V4.S.1-2-3': 21}; shortest path")[0] == "MARK"
-    a = "a" * 64
+    """code reviews of PR 29: a stated zero is not a defect; the mark undoes nest()'s sign-off lift and applies to excluded records;
+    the sign-off is held when a signed record stands on a deck-FAIL database, kept when another signed record of the unit remains"""
+    assert T.deck_row_class("FAIL", "21 new markers at hard cores {'V4.S.1-2-3': 21}; " + CLEAN_LANDING)[0] == "MARK"
+    a, b = "a" * 64, "b" * 64
     held, marked = _deck(tmp_path, [(a, "FAIL", SPACING)])
     lifted = dict(die="s81", element="col_a", record="r" * 64, odb_sha256=a, source="INDEX", routed=True, routed_drc=True, routed_timing=True,
                   routed_evidence=True, routed_drc_evidence=False, routed_timing_evidence=False, tier_basis="SIGNOFF", signed_off=True, tier=T.SO)
     T.drop_deck_failed(lifted, held, marked)
     assert (lifted["routed"], lifted["routed_timing"], lifted["signed_off"], lifted["tier"], lifted["tier_basis"]) == (True, False, False, "ROUTED", "EVIDENCE")
+    assert lifted["deck_signed"] is True
     excluded = dict(lifted, routed=False, routed_timing=False, routed_evidence=False, excluded=True, signed_off=True, tier=T.SO, deck_mark="")
     T.drop_deck_failed(excluded, held, marked)
     assert (excluded["signed_off"], excluded["tier"]) == (False, T.NONE) and excluded["deck_mark"]
-    marked_rec = dict(die="s81", element="col_a", record="m" * 64, odb_sha256=a, source="INDEX", routed_evidence=True, routed_timing_evidence=True,
-                      signed_off=False, deck_mark=marked[a], generated="2026-12-15")
-    clean_signed = dict(die="s81", element="col_a", record="c" * 64, odb_sha256="b" * 64, source="INDEX", routed_evidence=True, signed_off=True,
-                        generated="2026-12-01")
     monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
+    clean_signed = dict(die="s81", element="col_a", record="c" * 64, odb_sha256=b, source="INDEX", routed_evidence=True, signed_off=True,
+                        generated="2026-12-01")
+    marked_rec = dict(lifted, generated="2026-12-15", routed_timing_evidence=True)
     row = S.tally([marked_rec, clean_signed], {})[0]
     assert row["odb_sha256"] == a and row["deck_mark"] and row["signed"] == "yes"          # cites the marked database, signed on the clean one
     assert S.tally([marked_rec], {})[0]["signed"] == "no"
+    unsigned_marked = dict(marked_rec, deck_signed=False)                                  # the counter's sign-off is on no deck-FAIL record
+    assert S.tally([unsigned_marked], {})[0]["signed"] == "yes"
+
+
+def test_an_electrical_hold_drops_the_signed_tier_too(tmp_path, monkeypatch):
+    """review of PR 29 (pre-existing on main): the hold path kept SIGNED-OFF on a held database while the milder mark dropped it"""
+    a, b = "a" * 64, "b" * 64
+    held, marked = _deck(tmp_path, [(a, "FAIL", SPACING), (b, "FAIL", LANDING_OPEN)])
+    rec_b = dict(die="s81", element="col_a", record="c" * 64, odb_sha256=b, source="INDEX", plan="current", hash_bound=True, routed=True,
+                 routed_evidence=True, signed_off=True, tier=T.SO, reason="", generated="2026-12-01")
+    T.drop_deck_failed(rec_b, held, marked)
+    assert (rec_b["routed"], rec_b["signed_off"], rec_b["tier"], rec_b["deck_signed"]) == (False, False, T.NONE, True)
+    excluded = dict(rec_b, excluded=True, hash_bound=False, routed=False, signed_off=True, tier=T.SO, reason="known short")
+    T.drop_deck_failed(excluded, held, marked)
+    assert (excluded["signed_off"], excluded["tier"], excluded["reason"]) == (False, T.NONE, "known short")
+    rec_a = dict(die="s81", element="col_a", record="m" * 64, odb_sha256=a, source="INDEX", plan="current", hash_bound=True, routed=True,
+                 routed_evidence=True, routed_timing_evidence=True, signed_off=False, reason="", generated="2026-12-15")
+    T.drop_deck_failed(rec_a, held, marked)
+    monkeypatch.setattr(S, "plan_units", lambda cache: {"s81": {"col_a": dict(names=["col_a"], signed=True, composed=False, unmatched=False, kind="type")}})
+    row = S.tally([rec_a, rec_b], {})[0]
+    assert (row["stage1"], row["signed"], bool(row["deck_mark"])) == ("yes", "no", True)
 
 
 def test_landing_fail_index_hold_resolves(tmp_path):
@@ -762,6 +831,7 @@ def test_landing_fail_index_hold_resolves(tmp_path):
     (tmp_path / "MERGED-DRC.tsv").write_text("\t".join([o, "r" * 64, "-", "S81", "col_a", "LANDING-FAIL", "x", "2026-12-15"]) + "\n")
     (tmp_path / "DNC.tsv").write_text("INDEX:S81/col_a/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: col_a: landing\t2026-12-15\n")
     assert o in G.index_held_by_key(tmp_path / "DNC.tsv", tmp_path / "MERGED-DRC.tsv")["INDEX:S81/col_a/"]
+    assert G.mgd_needed({"checks": {"merged_gds_drc": {"verdict": "LANDING-FAIL"}}, "generated": "2026-01-01T00:00:00"})
 
 
 def test_landing_fail_is_a_decisive_non_pass_and_still_holds(tmp_path):
