@@ -100,7 +100,7 @@ def merged_column(coord, rid, db):
     """latest decisive merged-DRC verdict of this record / database (informational), or None"""
     last = None
     for f in sidecar(Path(coord) / "lanes" / "MERGED-DRC.tsv", 6):
-        if f[5] in ("PASS", "FAIL") and (f[0] == rid or f[1] == db or (db and f[0] == db)):
+        if f[5] in ("PASS", "FAIL", "LANDING-FAIL") and (f[0] == rid or f[1] == db or (db and f[0] == db)):
             last = f[5]
     return last
 
@@ -507,34 +507,118 @@ def drop_diebay_unread(result, gates, passed):
                       reason="new record without a passing stage-1 die-bay read-back (lanes/DIEBAY-GATE.tsv, DIEBAY-READBACK.tsv)")
 
 
-def column_deck_failed(lanes):
-    """-> database sha256s whose merged-deck / landing result is FAIL or OPEN (lanes/COLUMN-DECK.tsv, MDRC-CORES): held automatically"""
-    # PROVISIONAL until reconciled 2026-12-10 (COORD R36; NOT a standing rule): OPEN rows tagged FULL-PINNED / PINNED-BUILDS "landing only"
-    # (MDRC-CORES landing + open-pin runs) are marks, not holds, until MDRC-CORES and COL-CREDIT agree on the open-pin numbers.  FAIL rows and
-    # every OPEN row of a real merged-deck window (the pinned decks) still hold.
+# DECK-MARK 12-15 (OWNER 12-06 stages + four tiers, 12-09 repaired columns count at routed with marks, 11-30 merged DRC governs
+# sign-off; REPLICATION.tsv: nothing later gates anything earlier).  A merged-deck FAIL whose markers are ONLY spacing / width /
+# via-enclosure classes is a physical-DRC result: a stage-1 MARK (routed stays; routed+DRC and sign-off are withheld).  A demonstrated
+# ELECTRICAL defect -- a landing-check open pin, a parent shape on a pin of another net, any SHORT class, an unresolved short, or a FAIL
+# whose marker classes cannot be read -- still holds stage 1, like the CFG7-clock-open / pin-short holds.
+DECK_MARK_CLASS = re.compile(r"^(?:[MV]\d+\.[SW](?:\.[\w-]+)?|V\d+\.M\d+\.(?:AUX|EN|ENC)(?:\.[\w-]+)?)$")
+_DECK_ELECTRICAL = (re.compile(r"short", re.I), re.compile(r"\bopens?\b|\bopen pins?\b", re.I))
+_DECK_COUNTED_ELECTRICAL = (re.compile(r"(\d+) parent shapes? on a macro pin"), re.compile(r"(\d+) macro pins? whose net never reaches"),
+                            re.compile(r"(\d+) wrong-net"))
+
+
+def deck_markers(note):
+    """the marker classes of a COLUMN-DECK note ("... {'V4.S.1-2-3': 15, 'M4.W.3': 2} ...") -> {class: count}, or None when the note
+    carries no such dict or it does not read as one (a FAIL whose classes cannot be read is never taken as spacing-only)"""
+    import ast
+    found = re.findall(r"\{[^{}]*\}", str(note or ""))
+    if len(found) != 1:
+        return None
+    try:
+        d = ast.literal_eval(found[0])
+    except (ValueError, SyntaxError):
+        return None
+    if not isinstance(d, dict) or not d or not all(isinstance(k, str) and isinstance(v, int) and v >= 0 for k, v in d.items()):
+        return None
+    return d
+
+
+def deck_electrical(note):
+    """-> the electrical evidence named in a COLUMN-DECK note ('' when none): open pin, short, parent shape on another net's pin"""
+    note = str(note or "")
+    for rx in _DECK_COUNTED_ELECTRICAL:
+        for n in rx.findall(note):
+            if int(n) > 0:
+                return rx.pattern.replace("(\\d+) ", "%s " % n).replace("?", "")
+    for rx in _DECK_ELECTRICAL:
+        m = rx.search(note)
+        if m:
+            return m.group(0)
+    return ""
+
+
+def deck_row_class(verdict, note, withdrawn=False):
+    """one COLUMN-DECK row -> ("HOLD", why) | ("MARK", why) | (None, "")"""
+    verdict, note = str(verdict or "").strip(), str(note or "")
+    if verdict == "OPEN":
+        # PROVISIONAL until reconciled 2026-12-10 (COORD R36; NOT a standing rule): OPEN rows tagged FULL-PINNED / PINNED-BUILDS "landing
+        # only" (MDRC-CORES landing + open-pin runs) are marks, not holds, until MDRC-CORES and COL-CREDIT agree on the open-pin numbers.
+        if "landing only" in note and (withdrawn or "FULL-PINNED" in note or "PINNED-BUILDS" in note):
+            return None, ""
+        return "HOLD", "landing check open pin"
+    if verdict != "FAIL":
+        return None, ""
+    elec = deck_electrical(note)
+    if elec:
+        return "HOLD", "electrical: %s" % elec
+    marks = deck_markers(note)
+    if not marks or not sum(marks.values()):
+        return "HOLD", "marker classes not read"
+    other = sorted(k for k in marks if not DECK_MARK_CLASS.match(k))
+    if other:
+        return "HOLD", "non-spacing marker classes %s" % ", ".join(other)
+    return "MARK", "merged deck FAIL, spacing/width/enclosure only (%s): routed, not routed+DRC, sign-off held" % ", ".join(
+        "%s %d" % kv for kv in sorted(marks.items()))
+
+
+def column_deck_classes(lanes):
+    """lanes/COLUMN-DECK.tsv (MDRC-CORES / merged_drc_record rows) -> (held {db sha256: why}, marked {db sha256: why}).  Any holding row
+    of a database holds it; a database is marked only when no row of it holds."""
     lanes = Path(lanes)
     withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
-    out = set()
+    held, marked = {}, {}
     for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
-        if not HEX64.match(f[0]) or f[1].strip() not in ("FAIL", "OPEN"):
+        if not HEX64.match(f[0]):
             continue
-        note = f[2] if len(f) > 2 else ""
-        if f[1].strip() == "OPEN" and "landing only" in note:
-            if f[0] in withdrawn or "FULL-PINNED" in note or "PINNED-BUILDS" in note:
-                continue
-        out.add(f[0])
-    return out
+        cls, why = deck_row_class(f[1], f[2] if len(f) > 2 else "", f[0] in withdrawn)
+        if cls == "HOLD":
+            held.setdefault(f[0], why)
+        elif cls == "MARK":
+            marked.setdefault(f[0], why)
+    return held, {k: v for k, v in marked.items() if k not in held}
 
 
-def drop_deck_failed(result, failed):
+def column_deck_failed(lanes):
+    """-> database sha256s whose merged-deck / landing result holds stage 1 (lanes/COLUMN-DECK.tsv, MDRC-CORES): an OPEN row (except the
+    provisional pinned landing-only rows) or a FAIL row with an electrical defect or unreadable marker classes (deck_row_class)"""
+    return set(column_deck_classes(lanes)[0])
+
+
+def column_deck_marked(lanes):
+    """-> {database sha256: mark text} of spacing/width/enclosure-only merged-deck FAILs (stage-1 mark, sign-off hold)"""
+    return column_deck_classes(lanes)[1]
+
+
+def drop_deck_failed(result, failed, marked=None):
     """BUGFIX (COUNT-CHANGES flap, 12-15): gate on _mandatory_evidence_candidate, never on routed alone -- same blind spot as
     drop_unswept.  This reason string ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck ...") is NOT in stage1_tally.EXPORT_ONLY_OK, so
     skipping this check while the record's own evidence is still pending let a deck-FAIL database slip through export_only() under an
-    unrelated allowed soft label."""
-    if _mandatory_evidence_candidate(result) and (result.get("odb_sha256") or "") in failed:
+    unrelated allowed soft label.
+    DECK-MARK 12-15: a database in `marked` (spacing-only deck FAIL) keeps routed; it loses routed+DRC and sign-off (the merged deck is a
+    sign-off obligation, OWNER 11-30) and carries deck_mark.  A database in `failed` (electrical) is held as before."""
+    sha = result.get("odb_sha256") or ""
+    if _mandatory_evidence_candidate(result) and sha in failed:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                       routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, excluded=True,
                       reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
+    elif marked and sha in marked and not result.get("excluded"):
+        result["deck_mark"] = marked[sha]
+        result.update(routed_drc=False, routed_drc_evidence=False, signed_off=False)
+        if result.get("routed"):
+            result["tier"] = "+".join(["ROUTED"] + (["TIMING"] if result.get("routed_timing") else []))
+        elif result.get("tier") == SO:
+            result["tier"] = NONE
 
 
 def drop_wrong_outline(result, rec, outlines, aliases=None):
@@ -573,7 +657,7 @@ def column_repair_proven(lanes):
 
 def drop_unproven_repair(result, rec, proven):
     """OWNER 12-09 (Option A): repaired S81 columns COUNT at routed; the controls not passed (COL-CREDIT, REVIEW-R26 C1-C3) are a mark now,
-    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed).
+    never a refusal.  A merged-deck OPEN or electrical FAIL still holds; a spacing-only FAIL is a mark (drop_deck_failed).
     AUDITED 12-15 (COUNT-CHANGES flap fix): still gates on routed, but by design this never withholds credit -- it only stamps an
     informational "repair_unproven" mark, never touches routed/reason, so export_only() can never be affected either way. Not this bug."""
     rec = rec if isinstance(rec, dict) else {}
@@ -754,7 +838,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     import count_alias
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
     repaired_ok = column_repair_proven(lanes)
-    deck_bad = column_deck_failed(lanes)
+    deck_bad, deck_marked = column_deck_classes(lanes)
     bay_gates, bay_pass = diebay_gates(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
@@ -777,7 +861,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         drop_pc_unchecked(c, pc_ok, aliases)
         drop_wrong_outline(c, rec, outlines, aliases)
         drop_unproven_repair(c, rec, repaired_ok)
-        drop_deck_failed(c, deck_bad)
+        drop_deck_failed(c, deck_bad, deck_marked)
         drop_diebay_unread(c, bay_gates, bay_pass)
         out.append(c)
         seen.add(r["record"])
@@ -851,7 +935,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending", "generated", "scan_die_um", "deck_mark")
 
 
 def to_tsv(items):

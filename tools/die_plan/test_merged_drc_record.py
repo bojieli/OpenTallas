@@ -106,3 +106,33 @@ def test_parent_extract_skips_own_pg_but_core_requires_it(tmp_path, monkeypatch)
     assert (out / "self.json").exists()
     assert M.extract(odb, out) == out
     assert calls == [True, False]
+
+
+def test_landing_open_with_the_deck_not_run_is_landing_fail_not_fail(tmp_path, monkeypatch):
+    """DECK-MARK 12-15 (S81-RECORD-BOUND): a landing open used to turn a deck that never ran (UNVERIFIABLE: missing masters) or was not
+    needed (NA) into FAIL and dropped the deck's own result.  The open still fails the record (LANDING-FAIL, rc 1); the deck is recorded
+    apart (NOT-RUN / NA) with its own reason."""
+    import json
+    p = tmp_path / "parent"
+    p.mkdir()
+    monkeypatch.setattr(M, "extract", lambda odb, out, *, views_only=False: p)
+    monkeypatch.setattr(M, "landing_check", lambda odb, out, mem_gb=48, real=None: {"violations": 0, "opens": 1})
+    for name, deck in (("ot_core_missing", "NOT-RUN"), ("ot_sram_1r1w_32x546_m1", "NA")):
+        out = tmp_path / ("result_" + name)
+        (p / "views.json").write_text(json.dumps({"design": "example", "views": {name: dict(view(), insts=1)}}))
+        rc = M.main(["--landing-check", "--need-all-cores", "--odb", str(tmp_path / "unused.odb"), "--def", "x.def", "--out", str(out)])
+        rec = json.loads((out / "record.json").read_text())
+        assert (rc, rec["verdict"], rec["deck"], rec["landing_verdict"]) == (1, "LANDING-FAIL", deck, "OPEN"), rec
+        assert "1 macro pins whose net never reaches" in rec["why"] and rec["deck_why"]
+
+
+def test_a_clean_landing_leaves_the_deck_verdict_alone(tmp_path, monkeypatch):
+    import json
+    p = tmp_path / "parent"
+    p.mkdir()
+    monkeypatch.setattr(M, "extract", lambda odb, out, *, views_only=False: p)
+    monkeypatch.setattr(M, "landing_check", lambda odb, out, mem_gb=48, real=None: {"violations": 0, "opens": 0})
+    (p / "views.json").write_text(json.dumps({"design": "example", "views": {"ot_core_missing": dict(view(), insts=1)}}))
+    M.main(["--landing-check", "--need-all-cores", "--odb", str(tmp_path / "unused.odb"), "--def", "x.def", "--out", str(tmp_path / "o")])
+    rec = json.loads((tmp_path / "o" / "record.json").read_text())
+    assert (rec["verdict"], rec["deck"], rec["landing_verdict"]) == ("UNVERIFIABLE", "NOT-RUN", "PASS")

@@ -131,7 +131,7 @@ def apply_aliases(rows, aliases):
         rep = by.get((r["die"], aliases.get((r["die"], r["unit"]), "")))
         if r["stage1"] == "no" and r["basis"] != COMPOSED and rep and rep["basis"] == EVIDENCE and rep["record"] and rep["odb_sha256"]:
             r.update(stage1="yes", basis=ALIAS, alias_of=rep["unit"], record=rep["record"], odb_sha256=rep["odb_sha256"],
-                     drc_router=rep["drc_router"], stage="", blocker="", owner="")
+                     drc_router=rep["drc_router"], stage="", blocker="", owner="", deck_mark=rep.get("deck_mark", ""))
     return rows
 
 
@@ -294,9 +294,11 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                     private = "PRIVATE-KIT"
             ts = type_status.get((short, key.split("#")[0])) or type_status.get((short, key)) or {}
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
+            # DECK-MARK 12-15: a spacing-only merged-deck FAIL on the cited database is a stage-1 mark and a sign-off hold (OWNER 11-30)
+            deck_mark = best.get("deck_mark", "") if basis else ""
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
-                            signed="yes" if u["signed"] else "no",
-                            outline=private, repair_unproven=best.get("repair_unproven", ""), archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
+                            signed="yes" if u["signed"] and not deck_mark else "no",
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), deck_mark=deck_mark, archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), scan_die_um=best.get("scan_die_um", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
