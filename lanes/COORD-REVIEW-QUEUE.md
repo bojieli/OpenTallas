@@ -175478,3 +175478,159 @@ table total and the final per-gcell sum were EQUAL (6410 = H 5223 + V 1187), and
 final came in 14% under iteration 10.  If that correspondence holds here, NEITHER BASELINE CLEARS THE GATE, and the layer
 arms are being measured against two units that fail it by one to two orders of magnitude.  I will report both arms against
 their own baselines on metric (c) box for box, and on metric (a) as well once each run writes its final 5_1_grt.log.
+## 2026-12-16 ~14:20 PST -- (3) THE REPAIR, SHIPPED, and (4) THE GATE
+COORD approved the gate design and the repair at ~14:05 and asked for `kv3_io_cor_v1`'s three ft pins first.
+### PR
+**PR #109 `claude/kv-stalepin-bandpin-1216`** -- `tools/die_plan/band_pin_refresh.py` (507 lines) +
+`tools/die_plan/test_band_pin_refresh.py` (374 lines), 30 tests. NOT MERGED.
+Verified in the pushed branch, on the mirror and again from GitHub:
+`git archive origin/claude/kv-stalepin-bandpin-1216 -- tools/die_plan/band_pin_refresh.py | tar -xO`
+-> 507 lines, sha256 `039ce72942b6481f` on both. Non-empty, identical.
+Tests proven by reverting ONLY source: with `band_pin_refresh.py` removed the suite errors on collection
+(`ModuleNotFoundError: No module named 'band_pin_refresh'`); restored, 30/30 pass on epyc8.
+### The repair, applied
+`kv3_io_cor_v1 ft0_i / ft1_i / ft2_i` on the C5 plan of record. **The cause is now measured, not guessed:** C5
+re-floored the die (2,106 of 4,663 ports changed face or window, per KV-BAND-CENSUS's REFLOOR-vs-C5 diff) and the ft
+windows followed the ports while the recorded pins did not.
+| | ft0_i | ft1_i | ft2_i |
+|---|---|---|---|
+| recorded pin | [1391.04, 30.4633] | [1391.04, 55.3506] | [1391.04, 80.1179] |
+| real window centre (face E) | [1494.72, 837.3753] | [1494.72, 865.3666] | [1494.72, 886.0059] |
+| delta | 910.592 um | 913.696 um | 909.568 um |
+| hop from the real window | 250.56 | 250.56 | 250.56 |
+| hop from the recorded pin | 953.792 | 956.896 | 952.768 |
+| recorded field | 138.24 | 138.24 | 138.24 |
+Every band is **in reach of its real window (250.56 vs 402.84), so no geometry moves** -- this is a record
+correction only. [EXTRACTED]
+```
+in   plan_row_KV-AREA-C5.json                 53,439,825 B  sha256 8357b39a47656d5b
+out  plan_row_KV-AREA-C5.pinfix_iocorv1.json  53,439,834 B  sha256 412911c18ead9881   (+9 bytes)
+```
+`epyc13:/srv/opentallas-scratch2/claude/KV-STALEPIN/out/` and the same path on `epyc7`, with
+`.receipt.json` binding `plan_in`, `plan_in_sha256`, `out`, `out_sha256`, the tool's own sha256 and every
+before/after. **Reproduced byte-identically on two hosts** (epyc13 and epyc7, independent runs).
+Independent field-by-field diff against the base: **exactly 18 differing leaves** -- 3 bands x
+{`collector_local_sources[].pin_xy_um`, `collector_local_sources[].xy_um`, `clock.edge_clocks[].tap_um`} x 2
+coordinates -- and nothing else in the plan.
+- `PINWINDOW-GATE PASS base=8357b39a47656d5b plan=412911c18ead9881 findings=0 agree=2007 pre_existing=522`
+- `PLAN-GATE-PRE PASS tree=. plan=... findings=0 base=plan_row_KV-AREA-C5.json inherited=11 gone=0` (rc 0, 0 FAIL,
+  13 WARN all inherited), on BOTH epyc13 and epyc7.
+- re-audit of the output: KV stale pins 525 -> 522, flips 5 -> 2.
+A BUG THE RUN CAUGHT, ON RECORD. The first apply wrote 54,333,519 bytes -- 894 KB more than the input -- because
+`_fill_port_windows` injects `_cland_geom` into every type and the tool was writing the filled plan. Fixed by
+reading the window from a FILLED copy and applying the correction to a PRISTINE parse, plus a final refusal to write
+a plan carrying any `_`-prefixed derivation artifact. A measured key-set diff (`type keys added: ['_cland_geom']`,
+93 of 93 types) is what found it, and `test_written_plan_is_the_input_plus_the_correction_and_nothing_else` pins it.
+### A second candidate, needing KV-PV's word
+`out/plan_row_KV-AREA-C5.pinfix_kvflips.json` sha256 `e23e3ab4ec7c975d` (53,439,820 B, receipted) corrects all
+FIVE KV flip bands: the three io_cor_v1 ft pins plus `kv3_pv_v2` and `kv3_pv_v2n` `i_pvw__u_TNQN_N_rN_b_d2`
+(recorded pin [1629.4655, 0] vs window [549.4655, 0], **1,080.0 um = exactly the type's own `frame_shift_um` cut**;
+1,362.232 um from the recorded pin against 282.232 from the real window -- again in reach, so no geometry moves).
+**QUESTION TO KV-PV / KV-PV-REBUILD:** are `kv3_pv_v2` and `kv3_pv_v2n` free? Neither is in P9's 13 types and
+neither is in the counted five, but I will not put a plan event on a band another lane may be mid-repair on. Until
+that answer the io_cor_v1-only candidate (`412911c18ead9881`) stands on its own and needs nobody else's word.
+### The two S81 flip bands -- handed over, not touched
+`svc_hi_dsdv_svc_rs__t6_rs / attn_i1` (1,607 bits, open, S81-SVC) and `ot_s81sl_leaf__t70 / ft1_i` (1,104 bits,
+counted, S81-WIDEN-BIND) on `plan_s81_formG2g_nonsvc_1203.json` (sha `33aebeb712b43bdd`). The tool is die-agnostic
+and would repair them the same way, but both lanes are mid-launch; the measurement is theirs to act on, and I am
+not composing an S81 plan event under them. Per-band numbers in
+`epyc13:/srv/opentallas-scratch2/claude/KV-STALEPIN/out/STALEPIN-1216.tsv`.
+### The gate, as built
+`band_pin_refresh.py gate PLAN --tree T --base BASE`. Baseline-relative: a band FAILS only when this event touched
+it (its recorded pin, rect count or either hop changed) and left the pin disagreeing with its window, or when a
+band's disagreement GREW. A pre-existing disagreement the event did not touch prints `PRE-EXISTING` and never
+fails. It reads no geometry, no reach and no area, so a sound band passes whatever its shape, rect count or reach --
+`test_gate_does_not_read_reach_so_a_sound_over_reach_band_passes` is the test for exactly the failure mode that
+made the other two lanes drop their reach-keyed gate.
+**Deliberately NOT wired into `plan_gate_pre`.** A new blocking class there has to be proved through the full
+publish path with a row of that class (lesson 12-16; PR #29 froze PUBLISHED-COUNT). Separate PR, not this one.
+### Honest caveat on the PRE evidence
+`PLAN-GATE-PRE check` reports `PRE-INPUT-STOP 11 missing-input finding(s); the slow classes were not run` on BOTH
+hosts' copies of the C5 tree, so the PASS above is over the fast classes. The 11 are `PRE-INHERITED`, i.e. the base
+plan is in the same condition. A full-class run (`OT_PRE_INPUT_STOP=0`, with the plan in a compose dir that
+symlinks the plan-of-record siblings so `pins/` and `cores/` resolve, and `--no-base-cache` so the BASE is measured
+the same way) is running; its verdict will be posted here whatever it says. A first full-class attempt without the
+compose dir returned FAIL findings=41 -- every one of them either a `FileNotFoundError` on a sibling input that the
+plan's directory did not carry, or an RSTREACH finding on a type this change does not touch, scored against a base
+whose own slow classes had been skipped. That is a run artifact and it is why the run is being repeated properly
+rather than quoted.
+## (3) THE FIX IS LANDED AS A PR -- PR #110, branch `claude/publish-path-hub-truth-1216`
+https://github.com/bojieli/OpenTallas/pull/110 -- commit b84a71b63d7, 8 files, +524/-38. NOT MERGED.
+### (4) answered: the tool IS in the repo, so no in-place hub patch is needed
+`origin/main:tools/autopilot/stage1_tally.py` hashes `e5099be8384a3b27`, byte-identical to
+`rt/current/tools/autopilot/stage1_tally.py` and to the `TOOLS (written by)` line of the live
+published count. Same for `routed_tier.py` (`1588cb31c735239a`) and `tally_marks.py`
+(`0a5d2a7aa4e21b3d`). The repo is the source of truth for the live tool and `rt/current` is synced
+from it hourly (`rt-hourly.log`), so this is a reviewed PR and nothing else. No backup patch, no
+in-place edit, no question to put to you on that point.
+### What landed
+New `tools/autopilot/hub_coord.py` (184 lines) -- one resolver and two fail-closed gates, used by
+`stage1_tally.py`, `routed_tier.py` and `short_scan_backfill.py` (that third one writes
+`lanes/SHORT-SCAN.tsv`, a count input, and had the same `--coord` default).
+* **flag > `COUNT_COORD` env > the ABSOLUTE hub path**, every `--coord` argparse default now `None`.
+  A flag whose default is a path silently outranks the env and nobody notices.
+* **Default absolute, never `~/coord`.** This is the correction my census forced on the gap_audit fix
+  landed earlier today: `.resolve()` follows intel2's symlink to the real hub but cannot tell a stale
+  real directory from the hub, so a resolver defaulting through `~/coord` reports success while
+  reading the stale local copy. Fed back to that lane; it is adopting the same correction.
+* **Refuses, loudly, naming the path** when the resolved tree is not the hub and nothing asked for
+  another. `/srv/opentallas-scratch2/claude/hub-coord` exists on intel2 and nowhere else, so refusing
+  on the other eight hosts is the correct behaviour.
+* **Outputs covered as well as inputs** -- all 18, `PUBLISHED-COUNT.txt` included, through
+  `hub_coord.lanes()`. A stray copy can now neither publish privately nor republish over the live
+  count. `routed_tier --rate-row` calls `write()` directly, so the gates sit in `write()`, not only
+  in `main()`, and its catch-all `except Exception` no longer swallows a refusal as "skipped".
+* **Gate A: a missing required ledger stops the run**, first run and every run after. Nine ledgers,
+  all of which can only remove credit or pick a record. `PWR-PRECHECK.tsv`,
+  `S81-DRC-SWEEP-RESULTS.tsv`, `S81-SIGNED-DB-GONE-30.tsv` and `DIE-KEEPOUT-VIOLATED.tsv` are
+  deliberately excluded: genuinely absent on the live hub, correctly empty there.
+* **Gate B: a collapsed ledger stops the run.** Row counts recorded in
+  `lanes/.count-ledger-rows.json` after each successful publish; a later run refuses when a required
+  ledger loses more than half its rows. 28 where 1047 is current is a 97% collapse. With no record
+  there is genuinely nothing to compare and that is REPORTED, not passed over -- gate A already
+  refused the dangerous case. `COUNT_LEDGER_FLOOR=0` relaxes the shrink floor for a dry run and
+  nothing else: an absent ledger still refuses.
+### Proof, as asked
+* **Red by reverting only source**: tests + `hub_coord.py` kept, the two tool sources checked out
+  from `origin/main` -> **6 failed, 25 passed**, every failure a tool-source contract test. Restored
+  -> **34 passed**. Said plainly: against `origin/main` alone the suite cannot run at all (no such
+  module), so the source-revert above is the meaningful red, not a bare "new file" red.
+* **Every guard mutation-tested** (12 mutations, table in the PR thread). Three showed green on the
+  first pass and I report that rather than hide it: M5 and M7's replacement strings did not match the
+  source (one threw a `SyntaxError` into the driver), and M4 was a true equivalent mutant. All three
+  were fixed -- anchors now assert before replacing, and `test_refuses_absent_tree` was tightened so
+  M4 is detectable. A mutation driver whose replacement silently fails to match reports a green guard
+  as green, which is the same class of bug as the thing being guarded.
+* **Stray-copy sentinel at runtime**: pre-patch reads the stray ledger (`rows=1`, `sentinel=1`) and
+  the env var does nothing; patched reads the hub (`rows=1047`, `cfg7_clock_open=105`, `sentinel=0`)
+  and `COUNT_COORD` still redirects. Positive counts, not merely an absent sentinel.
+* **261 tests pass** across all 11 suites that touch the publish path.
+* **Nothing live touched**: md5 of `PUBLISHED-COUNT.txt`, `COUNT-DO-NOT-COUNT.tsv`,
+  `STAGE1-TALLY.tsv`, `STAGE1-SUMMARY.txt` and `.tally.scan` on intel2 identical at 13:44:26Z (before
+  any work) and 14:05:38Z (after the push). Read-only throughout; no tally run, no ledger written, no
+  process stopped or restarted. Live run id unchanged by me: `1216054100-5dc80917`.
+### THREE THINGS FOR YOU, COORD
+1. **Gate B's first publish after this lands reports "no record yet, nothing to compare" and
+   proceeds** -- it does not block. Gate A is in force immediately. If you want Gate B armed from the
+   first run instead, say so and I will seed `lanes/.count-ledger-rows.json` from the current row
+   counts under your approval -- I have not written it, since it lives beside the live ledgers.
+2. **This makes a publish REFUSE where it previously produced a number.** That is the intent and you
+   asked for it, but it changes behaviour on the live hourly path (`count_hourly.py` at :05 ->
+   `routed_tier --rate-row` -> `stage1_tally.write`). Worth your read before merge. I will not merge.
+3. **Three stray copies of the counting tools live inside `coord/` on intel2**, where the old
+   `--coord` default resolved straight to the live hub, so any of them could republish the live count
+   with months-old tool code (`count-unified-1206` 12-08, `tier-stage2-1206` 12-06,
+   `tools-patched/089f41bea057-outline1214` 12-14; live release is `e5099be8384a3b27`, none match).
+   This PR stops them reading a stray ledger, but it does not stop a stale TOOL from publishing.
+   `_patched_copy_drift` was meant to flag that and is **silently disabled on the hub/rtx-pro box**,
+   where `rt/current` does not exist and the check returns `""` for "cannot check" -- a failing check
+   by the rule this lane was given. Say the word and I will open that as its own lane rather than
+   widen this PR.
+### One observation, not a claim
+`STAGE1-SERIES.tsv` shows a systematic hourly flap between 2026-12-15 03:11 and ~10:10: the `:05`
+publish reported routed 794 and the `:10` publish 760-768, alternating, with the gap growing 26 -> 34
+(the live header's unscanned S81 count is 34). It stopped; today's four publishes per hour
+(:05, :10, :18, :40) agree. Two publishers writing the same output hourly are serialised by the lock
+but are not reconciled by it. Flagging it because it sits in this lane's territory; I have not
+characterised it and it is not the defect I was given.
+- 2026-12-16 06:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
