@@ -210,6 +210,51 @@ class EndToEnd(unittest.TestCase):
         r = self.main(apply=True)
         self.assertEqual(r, 0)
 
+    def test_blown_budget_is_checked_before_classification_runs(self):
+        """Review finding 1: classify_rec() sha256-reads the job's whole routed .odb (GBs, only cached after the first read), so an
+        exhausted --max-seconds budget has to stop it BEFORE it runs, not after.  With the budget already gone, neither classifier may
+        be called at all -- otherwise the documented time bound buys nothing and a disk-pressure pass does unbounded read I/O."""
+        out_dir = mk_out_drc_job(self.lane, "recorded", odb_sha="a" * 64)
+        rec_dir, rec_sha = mk_rec_job(self.lane, "archived")
+        mk_recorded(self.recorded, ["a" * 64])
+        mk_exported(self.exported, [rec_sha])
+        seen = []
+        real_out, real_rec = M.classify_out_drc, M.classify_rec
+
+        def spy(name, real):
+            def f(d, *rest):
+                seen.append((name, d))
+                return real(d, *rest)
+            return f
+
+        M.classify_out_drc, M.classify_rec = spy("out", real_out), spy("rec", real_rec)
+        try:
+            M.main(["--lane-root", self.lane, "--ot-delete", self.fake_delete, "--merged-drc-recorded", self.recorded,
+                    "--exported", self.exported, "--log", self.log, "--max-seconds", "-1", "--apply"])
+        finally:
+            M.classify_out_drc, M.classify_rec = real_out, real_rec
+        self.assertEqual(seen, [], "classifier ran after the budget was spent: %r" % (seen,))
+        # and nothing was deleted, even though both jobs are genuinely recorded/archived
+        self.assertTrue(os.path.isdir(out_dir))
+        self.assertTrue(os.path.isdir(rec_dir))
+        summ = json.loads(open(self.log).read().strip().splitlines()[-1])
+        self.assertEqual(summ["deleted"], 0)
+        self.assertEqual(summ["kept"], {"time-budget": 2})
+
+    def test_classifiers_do_run_while_the_budget_lasts(self):
+        """control for the test above: the budget check must not have become unconditional."""
+        mk_out_drc_job(self.lane, "recorded", odb_sha="a" * 64)
+        mk_recorded(self.recorded, ["a" * 64])
+        mk_exported(self.exported, [])
+        seen = []
+        real_out = M.classify_out_drc
+        M.classify_out_drc = lambda d, rec: (seen.append(d), real_out(d, rec))[1]
+        try:
+            self.main(apply=False)
+        finally:
+            M.classify_out_drc = real_out
+        self.assertEqual(len(seen), 1)
+
     def test_guard_skip_is_final_even_when_recorded(self):
         # a RUNNING process using the job dir refuses the delete: ot-delete's SKIP wins over a positive recorded-elsewhere match.
         sha = "e" * 64
@@ -226,6 +271,47 @@ class EndToEnd(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+RUN_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ot-mdrc-retire-run.sh")
+# stub ot_mdrc_retire.py: records the lane root and the --max-seconds it was handed, then burns ~2 s of the shared budget
+STUB_RETIRE = ("import sys, time\n"
+               "a = sys.argv\n"
+               "open(a[0] + '.calls', 'a').write('%s %s\\n' % (a[a.index('--lane-root') + 1], a[a.index('--max-seconds') + 1]))\n"
+               "time.sleep(2)\n")
+
+
+def test_run_sh_budget_is_per_invocation_not_per_root():
+    """Review finding 2: ot-mdrc-retire-run.sh handed every matched MERGED-DRC lane its own full budget and ran them one after another,
+    so a host with scratch/scratch2/scratch3 could run ~3x the budget (~75 min) and overrun the hourly timer -- after which this script's
+    own flock makes the next scheduled pass skip silently rather than overlap.  The budget must bound the whole invocation: each lane
+    gets only the time left, and the lanes that do not fit are deferred to the next pass."""
+    import shutil, subprocess, tempfile
+    t = tempfile.mkdtemp()
+    tools = os.path.join(t, "tools")
+    os.makedirs(tools)
+    stub = os.path.join(tools, "ot_mdrc_retire.py")
+    open(stub, "w").write(STUB_RETIRE)
+    open(os.path.join(tools, "ot-delete"), "w").write("")
+    for n in ("r1", "r2", "r3"):
+        os.makedirs(os.path.join(t, n, "MERGED-DRC"))
+    home = os.path.join(t, "home")
+    os.makedirs(home)
+    env = dict(os.environ, HOME=home, MDRC_TOOLS=tools, MDRC_BUDGET_S="3",
+               MDRC_ROOT_GLOB=os.path.join(t, "r*", "MERGED-DRC"))
+    t0 = time.time()
+    r = subprocess.run(["bash", RUN_SH, "apply"], env=env, capture_output=True, text=True, timeout=180)
+    elapsed = time.time() - t0
+    assert r.returncode == 0, r.stderr
+    calls = [l.split() for l in open(stub + ".calls").read().splitlines()]
+    budgets = [int(c[1]) for c in calls]
+    # 3 lanes that each take ~2 s against ONE 3 s budget: the third can never be reached, and no lane is handed the full budget twice
+    assert len(calls) < 3, calls
+    assert budgets[0] <= 3, budgets
+    assert budgets == sorted(budgets, reverse=True) and len(set(budgets)) == len(budgets), budgets
+    assert "budget spent" in r.stderr, r.stderr
+    assert elapsed < 6, elapsed            # 3 lanes x ~2 s would be >= 6 s; the deferred lane really did not run
+    shutil.rmtree(t, ignore_errors=True)
 
 
 def test_runs_under_isolated_python_from_other_cwd():

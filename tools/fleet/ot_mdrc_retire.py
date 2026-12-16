@@ -180,10 +180,15 @@ def run(a):
     kept = {}
     log = open(a.log, "a") if a.log else None
 
-    def handle(d, dec, why):
+    def handle(d, classify):
+        """Classify and act on one job dir.  The --max-seconds budget is checked BEFORE `classify` runs, not after: classify_rec()
+        sha256-reads the job's whole routed .odb (hundreds of MB to several GB, and only cached once it has been read once), so
+        evaluating it for every remaining candidate after the budget is gone would defeat the time bound outright and pile unbounded
+        read I/O onto a host that is already under disk pressure -- which is exactly when this tool runs."""
         if time.time() - t0 > a.max_seconds:
             kept["time-budget"] = kept.get("time-budget", 0) + 1
             return
+        dec, why = classify(d)
         if dec == "keep":
             kept[why] = kept.get(why, 0) + 1
             return
@@ -199,9 +204,9 @@ def run(a):
                 log.write(json.dumps({"t": int(time.time()), "path": d, "mb": mb, "why": why, "applied": bool(a.apply)}) + "\n")
 
     for d in out_drc_candidates(a.lane_root):
-        handle(d, *classify_out_drc(d, recorded))
+        handle(d, lambda p: classify_out_drc(p, recorded))
     for d in rec_candidates(a.lane_root):
-        handle(d, *classify_rec(d, exported, cache))
+        handle(d, lambda p: classify_rec(p, exported, cache))
 
     if len(cache) != before:
         save_cache(a.odb_sha_cache, cache)
