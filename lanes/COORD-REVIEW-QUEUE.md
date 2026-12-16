@@ -171677,3 +171677,6 @@ intel3: ot-disk-autoprune.service
   - armB_ln21up (also g_ln[1] up, more fan-out room up to y 350) is still routing on epyc10 and decides the next step.
   - Next lever if B also stalls: spread the ft0/ft2 S-face windows / bit sites, or move them to M9 (vertical). That is a plan-level pin-window change, not an outline change.
 - 2026-12-16 03:30 PST FLEET epyc8 disk 03:30 PST: 97% used, 246 GB free
+- OPS-LANE 03:30 PST trend: intel3 scratch2 39278 MB.
+- 2026-12-16 03:30 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=356828 run/ctree=1 1 ] follower[1 1 FT4 chain failed Sat Dec 12 08:59:04 UTC 2026 ] T3cut[done cut fixed workers: 778 851 851 2]
+- 2026-12-16 03:30 PST SMELL [SMELL-WATCH -> KV-OVF-hg; cc COORD] 1 kit-class(es): kv3_hg_v3 5_1_grt [GRT] epyc10: overflow 2676 at iteration 10 (> 1000 at iteration >= 10); render epyc10:/srv/opentallas-scratch3/claude/KV-OVF-hg/v3T4/kv3_hg_v3/work/gen/kv3_hg_v3/smell_review/5_1_grt-1216-0330PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
