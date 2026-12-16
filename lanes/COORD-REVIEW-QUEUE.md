@@ -173095,3 +173095,20 @@ TOOL DEFECTS found (COORD: PR after P9 binds, scoped against KV-PV2NE's gate PR 
   - Spool checked on epyc8 / epyc10 / epyc9: 0 files left for any of the three.
   - So the lane count stands at 3 leaves routed with router DRC 0 and exported: t5 and t36 at the live outline, t6 with its OUTLINE MISMATCH and owed growW row.
   - Still open and owned here: t29 (two plan-level growth rows in G0), t7 (arms C and D binding on epyc13), t72 (two new arms being built, blocking on AUTO-GEOM this time), t8 (live, GRT iteration 6/10 at 33,372 and falling).
+- OPS-LANE 04:52 PST trend: epyc10 scratch2 115402 MB (floor 50 GB), epyc14 scratch2 154820 MB (floor 150 GB).
+- 2026-12-16 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-16 04:52 PST: 181 running jobs, PROGRESSING 153, PLATEAU 0, SLOW 13, NO-PROGRESS 15, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_su_c__cl19bb38ef-route-outgoing-giraffe-2423765-1797144546 s2close.queue stage 51.7 h job 51.7 h: no new meaningful log line for 51.7 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/1a70f26f9c15/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t56 s2close.queue stage 22.2 h job 22.2 h: no new meaningful log line for 22.2 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/089f41bea057/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 9.7 h job 9.7 h: no new meaningful log line for 9.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv2cabd9a9__bd15ff61 def stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv49f0ba38__0924f31c def stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv047ea3b3__e3c948b7 def stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv11c696bc__ba18037f def stage 9.4 h job 9.4 h: no new meaningful log line for 9.4 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 mgd deck_pin stage 9.3 h job 9.4 h: no new meaningful log line for 9.3 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS intel3 mgd deck_pin stage 9.1 h job 9.2 h: no new meaningful log line for 9.1 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS intel3 s81__col_h9_r1__t1__cl49d7a23e__pv5bdf9f51__c48098f6 def stage 9.0 h job 9.0 h: no new meaningful log line for 9.0 h; last: Components of this program may be licensed under more restrictive licenses which must be honored.
+  NO-PROGRESS intel3 s81__ot_s81sl_leaf__t13__88fece03 landing stage 8.7 h job 8.7 h: no new meaningful log line for 8.7 h; last: MACRO_LANDING {"pins": 14666, "landed_pin_shapes": 14599, "violations": 0, "real_pins_checked": 1194
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 8.4 h job 10.3 h: no new meaningful log line for 8.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel3 s81__ot_s81sl_leaf__t40__clf8bbdae1__e6e483c2 landing stage 8.1 h job 8.1 h: no new meaningful log line for 8.1 h; last: MACRO_LANDING {"pins": 15635, "landed_pin_shapes": 14699, "violations": 0, "real_pins_checked": 1194
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 6.8 h job 8.9 h: no new meaningful log line for 6.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_pvso_entry__t1 3_5_place_dp stage 6.4 h job 8.7 h: no new meaningful log line for 6.2 h; last: [INFO DPL-1101] Legalizing using diamond search.
