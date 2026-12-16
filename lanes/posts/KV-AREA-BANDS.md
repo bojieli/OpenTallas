@@ -416,3 +416,47 @@ refused. But they are **not** additions to §2's 57: those 57 are runs traced bi
 a counted database, while the 9 are plan-side far-corner hops to a macro box. The netlist is the direct evidence —
 for kv3_hg's `u_ctl_qo` not one of its 573 bits has a flop outside the macro, placed path ≤ 305.20 um. **57 and 9 must
 not be summed.**
+
+---
+
+## 2026-12-16 ~07:40 PST update: the kv3_hgi_v5 rebase refused, twice
+
+COORD ruled that the counted database stands and the plan row is the defect, approved routing the rebase through
+`apply_hard_core_move_override --stable-tap-names` plus a composer rather than a hand edit, and asked for a dry run and
+the diff. **The dry run refused. Nothing was written, and I recommend withdrawing the rebase.**
+
+**Run 1, the literal targets from the counted DEF:** `offset (-51.84, -0.024) is not on the 0.054 x 0.27 site grid`.
+Grid check on all three cores: `i_ectl_Q_N_tN` dx = exactly −960 × 0.054 (legal) but dy = −0.0889 of a y step;
+`ft17_i` dy = exactly −32 × 0.27 (legal); `ft23_i` dy = 62.5778 steps (not legal). **The 0.024 um in y is not a
+displacement at all** — it is 2 × the 0.012 um track offset, and the same 0.024 appears on `i_ectl_Q_N_tN` in every hgi
+type (hgi, v1 ×2, v2 ×2, v3, v4, v6, v7, v8). A systematic plan-vs-DEF artifact, not a v5 defect. So v5's genuine
+finding on that core is the x of **−51.840 um** alone.
+
+**Run 2, the grid-legal subset: refused with eight plan points inside the new footprint** (+0.5 um halo) —
+`clock.edge_clocks[27].tap_um`, `collector_local_sources[27].pin_xy_um` and `.xy_um`,
+`collector_tree.relays[261].xy`, `landing_contract.pins[54]` and `[55]`, `internal_stations[16].from_um`,
+`reset.consumer_sites_um[77]`.
+
+**What that means, stated carefully.** The region the counted database places that macro in is, in *today's* plan,
+occupied by eight other planned objects. This is not an overlap inside the counted database — that build had its own
+plan. It is that **the plan's neighbourhood for this core is internally consistent at origin 138.252 and the counted
+build's is internally consistent at 86.412, and one object cannot be moved from one world into the other.** The drift
+is not three numbers; it is two self-consistent floorplans for that corner of the type.
+
+So the edit COORD approved is no longer "twelve fields that must move together" — it is twelve fields plus eight
+planned objects that would each need re-planning, which is a re-plan of a neighbourhood rather than a paperwork
+correction, and a different decision. PR #116's refusal of all three v5 cores stands; nothing is repaired; the count
+does not move. The open question for whoever owns the type is which of the two floorplans the counted record
+implements, and whether its tap, reset-consumer and collector-relay sites are where *its* plan put them — a lineage
+question, not a band question.
+
+**The refusal is the standing rule working.** COORD's rule after the last exchange — *any multi-field edit to a plan of
+record goes through a tool with a refusal path, never a text editor, however few the fields look* — is exactly what
+caught this. A hand edit of three numbers would have put a landing macro on top of a tap, a reset consumer site and
+six other planned objects, and nothing would have said so.
+
+**Also delivered this hour:** as-built DEF extracts now cover hg, hgi, hub and PV — 30 counted records, 81 MB, in
+`evidence/kvareabands-1216/asbuilt-cland/`, which closed 12 of KV-CLAND-CLIP's refusals and is the paid-for input for
+the plan-row-vs-silicon check COORD has routed. `kv3_hub_Wo` came back NO-DEF (archive dir present, no `6_final.def`);
+the extractor prints that and skips rather than emitting an empty file that would read as "no macros placed". The six
+types with `stage1=no` and no `odb_sha256` cannot be closed by any scan and were not scanned.

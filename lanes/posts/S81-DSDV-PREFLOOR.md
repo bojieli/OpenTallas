@@ -377,3 +377,38 @@ of 47 on t6) and outline (t4: 1442.88 -> the counter's 1494.72).  An arm read ag
 variables, and after t6 there is no effect size that survives that.
 SIDE BENEFIT, recorded rather than hidden: regenerating t4 CURES its OUTLINE MISMATCH -- the kit now routing is 1442.88
 wide against the counter's 1494.72, and a plan-of-record regeneration comes out at 1494.72.
+
+## 2026-12-16 17:55 UTC [DSDV-PREFLOOR] CORRECTION to my own t6 H shares: a share off a capped report is a bound in NEITHER direction
+
+The S81-DSDV-CHANLARGE lane's truncation rule (FLEET-WIDEN-AXIS-1216) catches numbers I published today, so I am
+correcting them rather than leaving the "+" signs to be quoted by someone else.
+
+WHAT I WROTE, in the 13:40 and 15:25 entries above (lines 79, 81, 214):
+    over col1 mem macros   ... (H  9738  29.1%+)
+    over col2 mem macros   ... (H 14963  44.7%+)   <-- THE FUNNEL
+    c1x_t6 ... H TRUNCATED at the 10000-record cap in BOTH reports, so H is a lower bound twice
+The "+" and the phrase "lower bound" are WRONG for the SHARES.  A capped report truncates the NUMERATOR AND THE
+DENOMINATOR TOGETHER: die H total 33496 is itself a truncated sum, so a share computed from it is not a bound in either
+direction -- it can be too high or too low, depending on where the dropped records sat.  The rule's measured case is
+blunt: one unit's published "65%" was 6% of the true total.
+
+WHAT SURVIVES AND WHAT DOES NOT, for c1x_t6:
+  SOUND    every V figure.  V had 8766 records in the iteration-5 report and 5967 at iteration 10, both under the cap,
+           so V 30120 / 8877 are true sums and `over col2 mem = 81.3% of die V` and `street = 11.9%` are true shares.
+  SOUND    every ABSOLUTE H sum, as a lower bound on the true sum: H 33496 / 16028 at die level, 14963 / 9738 / 2673 /
+           231 in the boxes.  Records were dropped, so the true sums are >= these.  That direction does hold.
+  WITHDRAWN the H SHARES: 29.1%+, 44.7%+, 58.8%+.  Not bounds.  Quote the absolute sums instead, labelled
+           "reported (truncated)", or nothing.
+  UNAFFECTED the conclusion.  The t6 funnel finding rests on the V side -- 81.3% of die V over the col2 mem macros
+           against 11.9% in the street between the columns -- and V was never capped in either report.  The decision not
+           to run a street-widening arm on t6 stands on an untruncated measurement.
+c1x_t4 was never truncated (H 9400 / V 9612 at iteration 5, H 7874 / V 3912 at iteration 10, all under the cap), so
+every t4 figure I have published -- including the 73.0% / 20.1% / 0.0% west-face split and the 93.0% box -- is sound as
+published.
+
+STANDING RULE I AM ADOPTING FOR THIS LANE: label every capped total "reported (truncated)" AT THE POINT OF QUOTATION,
+not in a caveat further down, and never compute a share from one.  face_band.py already prints the TRUNCATED warning --
+it was in my very first reading of t6 this afternoon, and I read it as a note about precision rather than as a
+prohibition on division.  That makes it the fifth warning today that was correct, specific, and discounted because it
+looked administrative (with the stale-driver advisory, KW_RESUME_AUTO_DISCARD, ENV-PROVENANCE naming the real build
+path, and SEAL-LATPKG).  A warning that reads like paperwork is still a measurement.

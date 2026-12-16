@@ -529,9 +529,21 @@ route and the pad re-scan.
   pass when `OT_DIE_PADS` is unset or the block yields no pads. Includes the counted database's non-vacuous
   numbers as calibration (93,342 PG sites / 47,967 shapes -> 394+23) and the acceptance triple. Flagged as the
   only instance of this class found today that can **silently manufacture a PASS on a count-integrity check**.
-- **PR (pushing)** — `claude/kit-resume-routing-layer-1216`: add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to
-  `kit_resume.py`'s `VAR_STAGE`, mapped to **`place`**, with a test asserting both resume at place rather than
-  synth. `tools/autopilot/test_kit_resume.py`: **56 passed, 5 subtests passed.**
+- **PR [#126](https://github.com/bojieli/OpenTallas/pull/126) — OPEN** —
+  `claude/kit-resume-routing-layer-1216`: add `MIN_ROUTING_LAYER MAX_ROUTING_LAYER` to `kit_resume.py`'s
+  `VAR_STAGE`, mapped to **`place`**, with a test asserting both resume at place rather than synth.
+  `tools/autopilot/test_kit_resume.py`: **56 passed, 5 subtests passed.**
+  - **MUTATION-CHECKED, not asserted** (per the standing rule that a guard proves nothing until the condition
+    is broken in the source and seen to go red). Reverted only `kit_resume.py` to its parent and ran the new
+    test alone: **1 failed**, with `- ('full', 'synth')` / `+ ('resume', 'place')`,
+    `'why': 'synth inputs changed: var MAX_ROUTING_LAYER'`, and **`reuse: []`** — every prior step discarded.
+    The fingerprint dump makes it unambiguous: `floorplan`, `place`, `cts`, `grt`, `route` fingerprints are
+    **identical** old vs new and only `synth` differs, because the unmapped variable was attributed to synth.
+    Restored, tree clean, suite green. Evidence posted as a PR comment.
+  - The push initially failed silently and twice produced no output: the cause was my **blobless `--depth 1`
+    clone** — a shallow push cannot compute a thin pack against unknown history. Fixed with
+    `git fetch --unshallow --filter=blob:none`; the push then succeeded immediately. Worth knowing for any lane
+    building a PR from a filtered clone.
   - **`place`, not `grt`, and the repo decides it:** `gen_phys.orpatch_post_gpl_lines` refuses
     `OT_EST_NET_LAYERS=1` without `OT_GRT_NET_LAYERS` because "an estimate on layers the router is not given is
     a false gain", under the standing O2 rule (11-29) that **"the estimate must always match the router's layer
@@ -852,9 +864,15 @@ is knowable, a box published as "H 65.0%" is **6.0%** of the real total. The *su
 kit's own `macro_place.tcl` — does not depend on the total at all. So "the congestion sits over macros rather
 than in the channels" survives as a **geometric** claim; the percentage attached to it does not.
 
-Corollary for the inverse direction, which is easy to get backwards: a capped report showing a **high** number
-is safe evidence (it understates, so a contradiction is real). A capped report showing a **low** number proves
-nothing about a unit being uncongested.
+**THE INVERSE, WHICH MOST READERS GET BACKWARDS — COORD 12-16 asked for this in capitals:**
+
+> **A CAPPED REPORT SHOWING A HIGH NUMBER IS SAFE EVIDENCE, BECAUSE IT CAN ONLY UNDERSTATE.
+> A CAPPED REPORT SHOWING A LOW NUMBER PROVES NOTHING ABOUT A UNIT BEING UNCONGESTED.**
+
+The second half is where the real damage lives: **that is the reading that cancels an arm or closes a unit.**
+A capped report can only ever remove overflow, never add it — so a low number from one is indistinguishable
+from a low number from a clean route, exactly as "no congestion here" is indistinguishable from "I looked
+nowhere" without the denominator.
 
 ### Corollaries from my own shift, the same shape one layer down:
 
