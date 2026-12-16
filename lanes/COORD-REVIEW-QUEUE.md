@@ -167304,3 +167304,4 @@ CODE CHANGE R5, exact (for the PR lane; tools/die_plan/stage2_close.py, rt 07ece
 3. In the clock branch: when pairs_dump returns not ok with info["rc"] in (137, 127), call wait_for_memory(64) and retry pairs_dump once into d / "pairs_retry" before giving up; a second failure reads "FAILED-INFRA: pair dump rc N".
 4. Tests (test_stage2_close.py): (a) a pads step whose so_out has short_scan NOT RUN (rc 137) is retried, and KEEPs when the retry signs; (b) a missing signoff.json with no error line (the cl4590432d ModuleNotFoundError case has an error line, so it must NOT retry and stays "step failed"); (c) pair dump rc 137 retried once.
 Cost of the bug (EXTRACTED, 12-12): sle_sc_v1__cl7479a5ec (19 ends left), slw_stm_v1__cle34a73c3 (27), sle_stm_v2__cl55be2264 (36): routed pad ECOs, DRC 0, all three thrown away.
+- 20:14 DIE-QC epyc14 scratch2 free 88 GB, falling 17 GB/h, floor ETA 3 h; exported 2004 tiles, region.odb deleted 1164
