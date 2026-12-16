@@ -25,15 +25,33 @@ git sha, because these tools normally run from an unversioned scratch copy; that
 import hashlib, os, subprocess, sys
 from pathlib import Path
 
-# Shortest prefix that keeps a plan's note readable.  Worst case per generation is ~300 chars (tag 20 + " " + tool 20
-# + "@" + sha 12 + "+dirty" 6 + " in=" + 12 + " argv=[" + ARGV_MAX 200 + truncation marker ~12 + "] <- "), so 1000
-# keeps >= 3 generations of history even at full width, and 6+ at the ~150-220 chars these tools actually produce.
-# The old budget was 200, which held several of the old name-only prefixes but would hold none of these.
-KEEP = 1000
 ARGV_MAX = 200          # chars of rendered argv; truncation is marked, never silent
+FIELDS_MAX = 64         # chars of rendered "n=.. k=v" aggregate fields; truncation is marked, never silent
 SHA_HEX = 12            # prefix width, matching the plan_*_por_<12hex>.json.gz artefact naming
+TAG_MAX = 24            # longest tag in the tree is "FT-CHANNEL-ROUTE-1" (18); 24 is the bound used for the budget
+TOOL_MAX = 24           # longest stem is "drop_dead_istations" (19); same
 _CHUNK = 4 << 20        # 4 MiB: plans run 100-300 MB, so the input is streamed, never read whole to hash it
 UNKNOWN = "unknown"     # explicit marker for "this tool is not running out of a git checkout"
+
+# Width of a "+<n>more" truncation marker.  n is a character count bounded in practice by the OS argument limit
+# (~2 MB), so 8 digits is a generous ceiling; it is a named constant because WORST_CASE below depends on it.
+MARKER_MAX = len("+99999999more")
+
+# Worst-case width of ONE generation's prefix, derived from the parts rather than guessed, so that raising ARGV_MAX
+# or FIELDS_MAX cannot silently invalidate the history budget below.  test_plan_prov asserts KEEP >= 3 * WORST_CASE,
+# checks this arithmetic against an independently computed bound, and builds a real maximal note that must fit
+# inside one WORST_CASE, so neither number can drift from the format.
+WORST_CASE = (TAG_MAX + 1 + TOOL_MAX + 1 + SHA_HEX + len("+dirty")       # "<TAG> <tool>@<sha12>+dirty"
+              + len(" in=") + SHA_HEX                                    # " in=<sha12>"
+              + 1 + FIELDS_MAX + MARKER_MAX                              # " n=<count> k=v ..." + its marker
+              + len(" argv=[") + ARGV_MAX + MARKER_MAX + len("]")        # " argv=[...]"
+              + len(" <- "))
+
+# Shortest prefix that keeps a plan's note readable: >= 3 generations of history even when every generation is at
+# full worst-case width, and 6+ at the ~150-240 chars these tools actually produce.  Group (b) added " n=<count>"
+# and extra "k=v" aggregates, which widened WORST_CASE, so this was re-derived rather than inherited -- the previous
+# 1000 no longer cleared 3 * WORST_CASE.  The original budget was 200, which held none of these prefixes.
+KEEP = 3 * WORST_CASE
 
 
 class PlanProvenanceError(RuntimeError):
@@ -117,20 +135,60 @@ def render_argv(argv=None, limit=ARGV_MAX):
     return s
 
 
-def note(tag, tool_file, plan_path, argv=None, keep=KEEP, prior=""):
-    """The full replacement note: "<TAG> <tool>@<sha12> in=<insha12> argv=[...] <- <prior, truncated to keep>"."""
+def render_fields(n=None, fields=None, limit=FIELDS_MAX):
+    """The aggregate counts as bounded "n=<count> k=v ..." tokens, or "" when the tool reports no aggregate.
+
+    Group (b) tools (qc_s1_reach, fit_phy_pg_domains, drop_dead_istations) carry a fixed tag AND a runtime aggregate
+    -- "12 bits re-sited in 3 type slots", "7 PHY PG domain rects fitted", "5 dead entries on 2 type buses".  The
+    COUNTS are data and are preserved here; the surrounding prose is boilerplate, identical on every run, and is
+    identified by the tool name plus git sha with the wording kept in each tool's docstring (the same reasoning that
+    dropped the two parentheticals from core_pins_orient and core_face_repin).
+
+    `n` is the tool's PRIMARY count, named identically across tools so one parse shape covers group (a) and (b)
+    alike -- a tool with no aggregate simply omits it.  `fields` carries any further aggregates in order.  Values
+    are rendered with whitespace collapsed, because a space inside a value would break the token shape.
+    """
+    out = []
+    if n is not None:
+        out.append("n=%s" % _val(n))
+    for k, v in (fields.items() if hasattr(fields, "items") else (fields or ())):
+        out.append("%s=%s" % (k, _val(v)))
+    s = " ".join(out)
+    if len(s) > limit:
+        s = s[:limit] + "+%dmore" % (len(s) - limit)       # visible, and says how much was cut
+    return s
+
+
+def _val(v):
+    """One field value as a single token: whitespace collapsed so it cannot break the "k=v k=v" shape."""
+    return "_".join(str(v).split()) or "_"
+
+
+def note(tag, tool_file, plan_path, argv=None, keep=KEEP, prior="", n=None, fields=None):
+    """The full replacement note.
+
+    "<TAG> <tool>@<sha12> in=<insha12> [n=<count> [k=v ...]] argv=[...] <- <prior, truncated to keep>"
+
+    The aggregate block is present only for a tool that reports one, so group (a) notes are byte-identical to what
+    they were before group (b) existed.
+    """
     insha, _ = input_sha256(plan_path)
-    head = "%s %s@%s in=%s argv=[%s]" % (tag, Path(tool_file).stem, tool_sha(tool_file), insha[:SHA_HEX],
-                                         render_argv(argv))
-    return head + " <- " + (prior or "")[:keep]
+    parts = ["%s %s@%s" % (tag, Path(tool_file).stem, tool_sha(tool_file)), "in=%s" % insha[:SHA_HEX]]
+    agg = render_fields(n, fields)
+    if agg:
+        parts.append(agg)
+    parts.append("argv=[%s]" % render_argv(argv))
+    return " ".join(parts) + " <- " + (prior or "")[:keep]
 
 
-def stamp(raw, tag, tool_file, plan_path, argv=None, keep=KEEP):
+def stamp(raw, tag, tool_file, plan_path, argv=None, keep=KEEP, n=None, fields=None):
     """Replace raw["note"] with the provenance-stamped note and return it.
 
     Raises PlanProvenanceError without touching raw when the input plan cannot be hashed, so a tool fails loudly
-    rather than writing a plan whose note cannot be reproduced.
+    rather than writing a plan whose note cannot be reproduced.  When the destination dict is NOT the one holding
+    the prior note (fit_phy_pg_domains builds its output separately from the plan it read), call `note` directly
+    with an explicit `prior=` instead of this helper.
     """
-    n = note(tag, tool_file, plan_path, argv, keep, raw.get("note", ""))
-    raw["note"] = n
-    return n
+    nt = note(tag, tool_file, plan_path, argv, keep, raw.get("note", ""), n, fields)
+    raw["note"] = nt
+    return nt

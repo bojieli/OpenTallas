@@ -32,6 +32,7 @@ GATE = 405.0      # die.reach_um (R3)
 import os as _os_cbc, sys as _sys_cbc
 _sys_cbc.path.insert(0, _os_cbc.path.dirname(_os_cbc.path.abspath(__file__)))
 import cbc_rules as _CBC  # noqa: E402  OWNER 11-20 #6: generator hop default (300 um), one knob for every die
+import plan_prov as PROV  # noqa: E402
 LIMIT = _CBC.REACH_UM_PER_HOP - _CBC.SITE_MARGIN_UM     # accepted (5 um under the gate for the cell-centre vs pin model, as ft_reach_fix.py)
 FRACS = (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6)
 
@@ -164,8 +165,9 @@ def main():
             pr = P.ports[pid]; A = pr['src']['part']
             if A != S.DIE_PART and (P.parts[A]['type'], P.buses(A)[pr['src']['bus']].get('slot')) in changed:
                 ledger['lanes'].setdefault(lid, dict(added_cycles=0, form='re-site last station (c)', ports=[]))['ports'].append(pid)
-    raw['note'] = ('DIE-QC-97 S1 qc_s1_reach: %d ft last-station bits re-sited in %d type slots for per-bit die hops <= %g um '
-                   '(0 added cycles) <- ' % (sum(r['moved'] for r in ledger['resite']), len(changed), a.limit)) + raw.get('note', '')
+    PROV.stamp(raw, 'DIE-QC-97 S1', __file__, a.plan,
+               n=sum(r['moved'] for r in ledger['resite']),
+               fields=dict(slots=len(changed), limit_um=a.limit, added_cycles=0))
     Path(a.out).write_text(json.dumps(raw) + '\n')
     P2 = S.Plan(json.loads(Path(a.out).read_text()), Path(a.out))
     rows2 = scan(P2, H, S, {})
