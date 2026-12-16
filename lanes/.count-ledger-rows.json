@@ -1,11 +1,70 @@
 {
- "COUNT-DO-NOT-COUNT.tsv": 1047,
- "COUNT-REVOKED.tsv": 198,
- "DB-OUTLINE.tsv": 1391,
- "DIE-BOUND.tsv": 75,
- "DIE-OBLIGATION.tsv": 367,
- "EXPORT-HOLD.tsv": 15,
- "RECORD-PICK-LEGACY.tsv": 104,
- "SIGNED-EXCLUDE.tsv": 34,
- "TYPE-STATUS.tsv": 626
+ "COLREPAIR-PROVEN.tsv": {
+  "last": 144,
+  "max": 144
+ },
+ "COUNT-ALIAS.tsv": {
+  "last": 17,
+  "max": 17
+ },
+ "COUNT-DO-NOT-COUNT.tsv": {
+  "last": 1050,
+  "max": 1050
+ },
+ "COUNT-OWNER-RETIRED.tsv": {
+  "last": 3,
+  "max": 3
+ },
+ "COUNT-REVOKED.tsv": {
+  "last": 198,
+  "max": 198
+ },
+ "DB-OUTLINE.tsv": {
+  "last": 1391,
+  "max": 1391
+ },
+ "DIE-BOUND.tsv": {
+  "last": 75,
+  "max": 75
+ },
+ "DIE-OBLIGATION.tsv": {
+  "last": 367,
+  "max": 367
+ },
+ "EXPORT-HOLD.tsv": {
+  "last": 15,
+  "max": 15
+ },
+ "LEC-UNIT.tsv": {
+  "last": 42,
+  "max": 42
+ },
+ "MERGED-DRC.tsv": {
+  "last": 548,
+  "max": 548
+ },
+ "OLD-STACK.tsv": {
+  "last": 14,
+  "max": 14
+ },
+ "PCCLK-CHECK.tsv": {
+  "last": 31,
+  "max": 31
+ },
+ "RECORD-PICK-LEGACY.tsv": {
+  "last": 104,
+  "max": 104
+ },
+ "SIGNED-EXCLUDE.tsv": {
+  "last": 34,
+  "max": 34
+ },
+ "SLOT-OUTLINES.tsv": {
+  "last": 884,
+  "max": 884
+ },
+ "TYPE-STATUS.tsv": {
+  "last": 626,
+  "max": 626
+ }
 }
