@@ -105,3 +105,20 @@ def test_repair_stall_resumes_from_prerepair_design(tmp_path):
     assert (k / "in2.txt").read_text().strip() == "prerepair"                       # the re-run starts from the saved design
     assert "5_1_grt.repair_nostall.json" in (k / "ls2.txt").read_text()               # and skips only the stuck repair
     assert (r / "4_cts.odb").read_text() == "cts" and not (r / "4_cts.pre_grt183.odb").exists()   # CTS result restored
+
+
+# ------------------------------------------------------------------ S1-RESID-CEILING 12-16
+def test_stage1_ceiling_refuses_the_measured_spine_overflows():
+    """Three CODEX3-SPINE recut arms continued a global route into a detailed route at 1125 / 1190 / 1580 total overflow on 2026-12-08,
+    because their runner carried OT_GRT_RESID_MAX=5000 and their own failfast_rules.py had no OVERFLOW-STOP clamp.  With the clamp, the
+    driver's 5,000 cannot admit any of them; the residual that a counted record did ride (685, ot_s81sl_leaf__t58) is still admitted."""
+    drv = {"OT_GRT_RESID_MAX": "5000"}                                   # what every stage-1 kit runner puts in the container env
+    c = R.config_values(drv, "")
+    assert c["OT_GRT_RESID_MAX"] == 999
+    for total in (1125, 1190, 1580):
+        assert R.resid_decide(rpt([(total, 100.0, 100.0)]), c) is None, "overflow %d must not reach repair / detailed route" % total
+    ok = R.resid_decide(rpt([(685, 100.0, 100.0)]), c)
+    assert ok and ok["total"] == 685 and ok["max"] == 999
+    # and with the clamp defeated the way those kits defeated it, the same overflow IS admitted: the clamp is what refuses it
+    off = R.config_values(dict(drv, OT_GRT_ABORT="0"), "")
+    assert off["OT_GRT_RESID_MAX"] == 5000 and R.resid_decide(rpt([(1580, 100.0, 100.0)]), off) is not None
