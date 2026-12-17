@@ -81577,3 +81577,13 @@ E14 same kit run/results/asap7/dp_kv3_hg_v3/base/6_final.odb 08671ec21036385c1ca
 - 2026-12-17 08:00 PST SMELL [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 kit-class(es): t9pg 4_1_cts [CTS] epyc10: CTS stage 2.2 h (> 2 h); render host-unfit: /srv/opentallas-scratch2 has 94 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-17 08:01 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-OVFSTOP-10, COORD; cc S81-INT-R3] 1 kit-class(es): place 3_5_place_dp [SILENT] intel2: log silent 1.0 h (> 1 h); render intel2:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/pre5/place/smell_review/3_5_place_dp-1217-0800PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-17 08:01 PST FLEET HOSTS TABLE 2026-12-17 08:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 104 / 1007 | 608 | 132.13 / 96 | ? / ? | -
+  epyc8 | 166 / 1007 | 65 | 139.07 / 96 | ? / ? | -
+  epyc9 | 798 / 1007 | 54 | 43.01 / 96 | ? / ? | -
+  epyc10 | 210 / 1007 | 93 | 138.81 / 96 | ? / ? | -
+  epyc13 | 519 / 1007 | 363 | 36.40 / 96 | ? / ? | -
+  epyc14 | 734 / 1007 | 62 | 35.76 / 96 | ? / ? | -
+  intel3 | 318 / 1007 | 86 | 138.53 / 112 | ? / ? | -
+  intel2 | 528 / 1007 | 348 | 97.47 / 112 | ? / ? | -

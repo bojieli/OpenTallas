@@ -5100,3 +5100,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel3 | 370 / 1007 | 105 | 156.94 / 112 | ? / ? | -
   intel2 | 687 / 1007 | 359 | 71.33 / 112 | ? / ? | -
 - 2026-12-17 07:54 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:KV-HG-V3 on epyc14 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-17 08:01 PST FLEET HOSTS TABLE 2026-12-17 08:01 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 104 / 1007 | 608 | 132.13 / 96 | ? / ? | -
+  epyc8 | 166 / 1007 | 65 | 139.07 / 96 | ? / ? | -
+  epyc9 | 798 / 1007 | 54 | 43.01 / 96 | ? / ? | -
+  epyc10 | 210 / 1007 | 93 | 138.81 / 96 | ? / ? | -
+  epyc13 | 519 / 1007 | 363 | 36.40 / 96 | ? / ? | -
+  epyc14 | 734 / 1007 | 62 | 35.76 / 96 | ? / ? | -
+  intel3 | 318 / 1007 | 86 | 138.53 / 112 | ? / ? | -
+  intel2 | 528 / 1007 | 348 | 97.47 / 112 | ? / ? | -
