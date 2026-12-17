@@ -25,10 +25,16 @@ SHA = hashlib.sha256(ODB).hexdigest()
 M9 = "export MAX_ROUTING_LAYER = M9\n"
 
 
-def grt_log(kit, layer):
+OLD = 1_700_000_000 - 500          # older than the exported database of the foreign-host harness (t - 100)
+
+
+def grt_log(kit, layer, mtime=None, extra=""):
     d = Path(kit) / "run" / "logs" / "asap7" / "u" / "base"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "5_1_grt.log").write_text("[INFO GRT-0021] Max routing layer: %s\n" % layer)
+    (d / "5_1_grt.log").write_text("[INFO GRT-0021] Max routing layer: %s\n%s" % (layer, extra))
+    if mtime:
+        os.utime(d / "5_1_grt.log", (mtime, mtime))
+    return d / "5_1_grt.log"
 
 
 def set_config(kit, text=M9):
@@ -138,18 +144,54 @@ def test_a_compared_run_writes_the_checked_record_clean_or_not_and_an_unchecked_
 
 
 # ---- the probe carries it, the hub writes the row
+def checked_kit(tmp, layer="M8", name="a"):
+    """a kit as the harness builds it, with its GRT log (older than the database) and the record the kit's own check writes"""
+    so, odb = build(tmp / name, host=None)
+    kit = Path(json.loads(so.read_text())["inputs"]["kit"])
+    set_config(kit)
+    grt_log(kit, layer, OLD)
+    H.write_finding(kit)
+    return so, odb, kit
+
+
 def test_the_probe_carries_the_checked_record_and_nothing_when_there_is_none(tmp_path):
     so, odb = build(tmp_path / "a", host=None)
     kit = Path(json.loads(so.read_text())["inputs"]["kit"])
     assert "grt_layer" not in probe_unit(tmp_path / "a", so)                                     # no check: nothing carried
-    (kit / H.CHECKED_FILE).write_text(json.dumps({"finding": "GRT-LAYER-MISMATCH", "effective": "M9", "grt_0021": "M8"}))
-    u = probe_unit(tmp_path / "a", so)
-    assert u["grt_layer"] == {"finding": "GRT-LAYER-MISMATCH", "effective": "M9", "grt_0021": "M8", "kit": str(kit)}, u.get("grt_layer")
-    (kit / H.CHECKED_FILE).unlink()
+    so, odb, kit = checked_kit(tmp_path, "M8", "b")
+    u = probe_unit(tmp_path / "b", so)
+    assert u["grt_layer"]["finding"] == "GRT-LAYER-MISMATCH" and u["grt_layer"]["effective"] == "M9" and u["grt_layer"]["grt_0021"] == "M8" and u["grt_layer"]["kit"] == str(kit), u.get("grt_layer")
+    assert len(u["grt_layer"]["log_sha256"]) == 64
     real = tmp_path / "real.json"
-    real.write_text(json.dumps({"finding": "clean"}))
+    real.write_text((kit / H.CHECKED_FILE).read_text())
+    (kit / H.CHECKED_FILE).unlink()
     (kit / H.CHECKED_FILE).symlink_to(real)                                                      # a symlink is not read
-    assert "grt_layer" not in probe_unit(tmp_path / "a", so)
+    assert "grt_layer" not in probe_unit(tmp_path / "b", so)
+
+
+def test_a_stale_clean_record_is_not_attached_when_the_log_is_gone_or_replaced(tmp_path):
+    so, odb, kit = checked_kit(tmp_path, "M9", "clean")
+    assert probe_unit(tmp_path / "clean", so)["grt_layer"]["finding"] == "clean"
+    log = kit / "run" / "logs" / "asap7" / "u" / "base" / "5_1_grt.log"
+    log.unlink()                                                                                 # run 2: the log is gone, the OLD clean record stays in the kit
+    assert (kit / H.CHECKED_FILE).exists() and "grt_layer" not in probe_unit(tmp_path / "clean", so)
+    grt_log(kit, "M9", OLD, extra="[INFO GRT-0018] a different run\n")                         # a later GRT run: another log, the record was not refreshed
+    assert "grt_layer" not in probe_unit(tmp_path / "clean", so)
+
+
+def test_a_stale_mismatch_record_does_not_stick_to_a_later_export(tmp_path):
+    so, odb, kit = checked_kit(tmp_path, "M8", "mm")
+    assert probe_unit(tmp_path / "mm", so)["grt_layer"]["finding"] == "GRT-LAYER-MISMATCH"
+    grt_log(kit, "M9", OLD)                                                                      # the kit was re-run at M9; its check did not run (or failed): the record still says MISMATCH
+    assert "grt_layer" not in probe_unit(tmp_path / "mm", so)                                    # not attached: never a row for a log the record was not made from
+
+
+def test_a_database_older_than_the_compared_log_is_not_attached(tmp_path):
+    so, odb, kit = checked_kit(tmp_path, "M8", "old")
+    log = kit / "run" / "logs" / "asap7" / "u" / "base" / "5_1_grt.log"
+    t = odb.stat().st_mtime + 1000
+    os.utime(log, (t, t))                                                                        # the log is newer than the exported database: it is not the run that made it
+    assert "grt_layer" not in probe_unit(tmp_path / "old", so)
 
 
 def test_the_hub_appends_a_row_bound_to_the_exported_sha_and_never_blocks(tmp_path, monkeypatch, capsys):
@@ -180,7 +222,7 @@ def test_end_to_end_kit_check_probe_and_hub_row(tmp_path, monkeypatch):
         kit = Path(json.loads(so.read_text())["inputs"]["kit"])
         set_config(kit)
         if layer:
-            grt_log(kit, layer)
+            grt_log(kit, layer, OLD)
             r = subprocess.run([sys.executable, "-I", str(HERE.parent / "fleet" / "ot_m12_hold.py"), "grt-layer", str(kit)], capture_output=True, text=True)
             assert r.returncode == 0, r.stderr
         u = probe_unit(tmp_path / name, so)
@@ -188,6 +230,19 @@ def test_end_to_end_kit_check_probe_and_hub_row(tmp_path, monkeypatch):
     rows, bad = T.read_rows(tbl)
     assert outs == {"mismatch": True, "clean": True, "unchecked": False} and not bad
     assert {r["unit"]: r["finding"] for r in rows} == {"mismatch": "GRT-LAYER-MISMATCH", "clean": "clean"}      # the unchecked kit has NO row
+
+
+def test_read_rows_refuses_a_prefix_sha_and_an_unchecked_column(tmp_path):
+    p = tmp_path / "t.tsv"
+    T.ensure_file(p)
+    good = row(3)
+    with open(p, "a") as fh:
+        fh.write("\t".join(good[c] for c in T.COLUMNS) + "\n")
+        fh.write("\t".join(dict(good, odb_sha256=good["odb_sha256"][:12])[c] for c in T.COLUMNS) + "\n")       # a 12-character prefix is not the counted sha
+        fh.write("\t".join(dict(good, checked="no")[c] for c in T.COLUMNS) + "\n")
+        fh.write("\t".join(dict(good, checked="")[c] for c in T.COLUMNS) + "\n")
+    rows, bad = T.read_rows(p)
+    assert len(rows) == 1 and len(bad) == 3
 
 
 def test_the_export_path_calls_the_row_writer_after_the_die_is_known():

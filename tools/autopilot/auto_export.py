@@ -780,7 +780,11 @@ def unit(so, hint=None, counted=False):
     if _gk and os.path.isfile(os.path.join(_gk, "GRT_LAYER_CHECKED.json")) and not os.path.islink(os.path.join(_gk, "GRT_LAYER_CHECKED.json")):
         try:
             _gj = json.load(open(os.path.join(_gk, "GRT_LAYER_CHECKED.json")))
-            o["grt_layer"] = dict(finding=_gj.get("finding"), effective=_gj.get("effective"), grt_0021=_gj.get("grt_0021"), kit=_gk)
+            # bound to the compared run: the record names the sha of the 5_1_grt.log it compared; it is carried only while the kit's log still has that sha and is not newer than the
+            # exported database (a later GRT run, a vanished log or a database older than the log leaves it unattached: not checked, never a row for a database never compared)
+            _gl = sorted(glob.glob(os.path.join(_gk, "run", "logs", "asap7", "*", "base", "5_1_grt.log")))
+            if _gl and _gj.get("log_sha256") and sha(_gl[-1], {})[0] == _gj.get("log_sha256") and os.path.getmtime(odb) >= os.path.getmtime(_gl[-1]) - 2:
+                o["grt_layer"] = dict(finding=_gj.get("finding"), effective=_gj.get("effective"), grt_0021=_gj.get("grt_0021"), kit=_gk, log_sha256=_gj.get("log_sha256"))
         except (OSError, ValueError, AttributeError):
             pass
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")

@@ -185,12 +185,15 @@ def stack13_layer_refusal(kit, key, value):
     * the same value, a lowering to M9 or above, MIN_ROUTING_LAYER and every other variable: not judged here"""
     if kit is None or key != "MAX_ROUTING_LAYER" or not any((Path(kit) / f).is_file() for f in STACK_KIT_FILES):
         return ""
-    new = _layer_number(value)
+    new = _layer_number(re.sub(r"[ \t]+#.*$", "", str(value)))
+    if not new:
+        return ("%s=%s is not a literal M<n> on a stack13 / stack14 kit: its layer cannot be judged against the generated keepouts (a `# comment`, `$(VAR)` or any other text is refused); "
+                "give the layer as M<n>" % (key, str(value).strip()))
     try:
         cur = _layer_number(_config_value((Path(kit) / "config.mk").read_text(errors="replace"), key))
     except OSError:
         cur = 0
-    if not new or new == cur:
+    if new == cur:
         return ""
     if cur and new < cur:
         if new >= 9:

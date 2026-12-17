@@ -143,6 +143,59 @@ def test_the_cli_exit_codes_and_the_accept_command(tmp_path):
     assert run("grt-layer-gate", clean).returncode == 0 and run("grt-layer-gate", clean).stdout == ""
 
 
+def test_a_trailing_comment_on_the_config_layer_lines_does_not_hide_a_mismatch(tmp_path):
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9 # note: the lane's cap\nexport OT_CONS_SIGNAL_MAX = M9\t# x\n", "")
+    assert H.effective_layer(k)["layer"] == 9
+    dec = H.ceiling_decision("export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M8 # lane cap\n")
+    assert dec["cs"] == 8 and dec["eff"] == 8                                  # the signal cap with a comment still lowers the ceiling
+    grt_log(k, "M8")
+    assert gate(k)[0] == 3                                                    # before: read as 'no layer stated', the mismatch passed silently
+
+
+def test_a_directory_at_the_accept_name_holds_loudly_with_the_env_override_and_the_cli_does_not_traceback(tmp_path):
+    k = kit(tmp_path, M9, "")
+    grt_log(k, "M8")
+    (Path(k) / H.ACCEPT_FILE).mkdir()
+    rc, text = gate(k, OT_ALLOW_LAYER_MISMATCH="a reason")
+    assert rc == 3 and "cannot be recorded" in text, text                     # an unrecorded override is no override
+    r = subprocess.run([sys.executable, "-I", str(HERE / "ot_m12_hold.py"), "grt-layer-accept", k, "reason"], capture_output=True, text=True)
+    assert r.returncode == 2 and "cannot record the acceptance" in r.stdout and "Traceback" not in r.stderr, (r.stdout, r.stderr)
+
+
+def test_an_acceptance_of_one_mismatch_does_not_cover_a_later_one_at_another_effective_layer(tmp_path):
+    k = kit(tmp_path, M9, "")
+    grt_log(k, "M8")
+    assert gate(k, OT_ALLOW_LAYER_MISMATCH="m9 arm")[0] == 0 and gate(k)[0] == 0
+    (Path(k) / "config.mk").write_text("export MAX_ROUTING_LAYER = M10\n")        # the kit now asks for M10; the router still ran at M8
+    rc, text = gate(k)
+    assert rc == 3 and "M10" in text, text
+
+
+def test_the_records_are_written_through_mkstemp(tmp_path, monkeypatch):
+    import tempfile
+    seen = []
+    real = tempfile.mkstemp
+    monkeypatch.setattr(tempfile, "mkstemp", lambda *a, **kw: seen.append(kw.get("prefix", "")) or real(*a, **kw))
+    k = kit(tmp_path, M9, "")
+    grt_log(k, "M8")
+    gate(k, OT_ALLOW_LAYER_MISMATCH="r")
+    assert any(p.startswith(H.FINDING_FILE) for p in seen) and any(p.startswith(H.ACCEPT_FILE) for p in seen), seen
+    victim = tmp_path / "victim"
+    victim.write_text("keep\n")
+    for planted in ("%s.tmp%d" % (H.ACCEPT_FILE, os.getpid()), "%s.tmp%d" % (H.FINDING_FILE, os.getpid())):
+        os.symlink(victim, Path(k) / planted)                                   # the names the old writers used
+    (Path(k) / H.ACCEPT_FILE).unlink()
+    gate(k, OT_ALLOW_LAYER_MISMATCH="r2")
+    assert victim.read_text() == "keep\n"
+
+
+def test_an_unparsed_router_layer_is_advisory_not_a_crash(tmp_path):
+    k = kit(tmp_path, M9, "")
+    grt_log(k, "metal8")
+    rc, text = gate(k)
+    assert rc == 0 and "a layer is not M<n>" in text and "advisory" in text, text
+
+
 # ---- the generated detail_route.tcl
 def make_work(tmp_path, m9=True):
     w, sd = tmp_path / "w", tmp_path / "sd"
@@ -152,7 +205,8 @@ def make_work(tmp_path, m9=True):
     shutil.copy(FAILFAST, w / "failfast_rules.py")
     (w / "config.mk").write_text(M9 if m9 else M8)
     (sd / "detail_route.tcl").write_text("set x 1\n")
-    (sd / "global_route.tcl").write_text("set_propagated_clock [all_clocks]\n")
+    (sd / "global_route.tcl").write_text("source_step_tcl PRE GLOBAL_ROUTE\nset_propagated_clock [all_clocks]\n")
+    (w / "grt183_resume.tcl").write_text("# the GRT-0183 resume hook: its presence makes the wrapper run the command through its watch loop and its end-of-run checks\n")
     return w, sd
 
 
@@ -195,3 +249,34 @@ def test_the_tcl_gate_stops_the_script_on_a_mismatch_and_lets_a_clean_log_throug
     (w / H.ACCEPT_FILE).unlink()
     r = subprocess.run(["tclsh", str(gate_tcl)], capture_output=True, text=True)
     assert r.returncode == 0 and "HOLD" not in r.stdout
+
+
+def test_a_kit_without_the_module_says_so_instead_of_skipping_silently(tmp_path):
+    w, sd = make_work(tmp_path)
+    (w / "ot_m12_hold.py").unlink()
+    r = run_make(w, sd)
+    assert r.returncode == 0
+    assert "OT_GRT_LAYER_GATE NOT-RUN: ot_m12_hold.py is not in this kit" in r.stdout and "OT_GRT_LAYER_CHECK NOT-RUN: ot_m12_hold.py is not in this kit" in r.stdout, r.stdout
+    assert "OT_GRT_LAYER gate" not in (sd / "detail_route.tcl").read_text()
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+@pytest.mark.parametrize("stub", ["print('ADMITTED')\n", "import sys\nsys.stderr.write('Traceback boom')\nsys.exit(1)\n"])
+def test_an_old_or_crashing_gate_command_is_a_visible_not_run_with_a_counter_file(tmp_path, stub):
+    w, sd = make_work(tmp_path)
+    assert run_make(w, sd).returncode == 0
+    (w / "ot_m12_hold.py").write_text(stub)                      # a kit whose copy lacks the verb (the admission parser answers ADMITTED) / crashes
+    r = subprocess.run(["tclsh", str(w / "grt_layer_gate.tcl")], capture_output=True, text=True)
+    assert r.returncode == 0 and "OT_GRT_LAYER_GATE NOT-RUN" in r.stdout and "detailed route continues" in r.stdout, (r.stdout, r.stderr)
+    assert "NOT-RUN" in "" or (w / "grt_layer_gate_notrun.log").read_text().strip() != ""
+
+
+@pytest.mark.skipif(shutil.which("tclsh") is None, reason="no tclsh")
+def test_the_real_gate_output_is_not_mistaken_for_an_old_copy(tmp_path):
+    w, sd = make_work(tmp_path)
+    assert run_make(w, sd).returncode == 0
+    d = w / "run" / "logs" / "asap7" / "u" / "base"
+    d.mkdir(parents=True)
+    (d / "5_1_grt.log").write_text("[INFO GRT-0021] Max routing layer: metal8\n")              # advisory output of the real gate
+    r = subprocess.run(["tclsh", str(w / "grt_layer_gate.tcl")], capture_output=True, text=True)
+    assert r.returncode == 0 and "OT_GRT_LAYER_GATE GRT-LAYER-MISMATCH" in r.stdout and "NOT-RUN" not in r.stdout and not (w / "grt_layer_gate_notrun.log").exists(), r.stdout
