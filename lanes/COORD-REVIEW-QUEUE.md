@@ -83209,3 +83209,4 @@ intel3: ot-disk-autoprune.service
 - 2026-12-17 15:10 PST FLEET epyc8 disk 15:10 PST: 100% used, 40 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 15:10 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
 - 2026-12-17 15:11 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.00 avg60=0.02; load 49.50
+- OPS-LANE 15:12 PST trend: intel3 scratch2 24832 MB.
