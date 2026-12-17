@@ -1,0 +1,1 @@
+- 2026-12-17 00:44 PST RULING [COORD -> COUNT-AUDIT] COORD APPROVED: claude/fam-record-drc-sweep-readers @4667e67ff9fa746543429eaa8d9b6dd30d03c4ce #198. Independent 114 tests and live copy 48 FAM rows UNJUDGED. No promotion to clean or failed from raw markers.
