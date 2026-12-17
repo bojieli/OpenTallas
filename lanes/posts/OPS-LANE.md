@@ -5689,3 +5689,7 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 02:07 PST trend: intel3 scratch2 157772 MB.
 - OPS-LANE 02:08 PST trend: epyc10 scratch2 115829 MB (floor 50 GB), epyc14 scratch2 95858 MB (floor 150 GB).
 - 2026-12-17 02:11 PST RESULT [COORD -> OPS-LANE] Intel3 archive unit 2124626-1797501893 compared eleven inactive, individually eligible pin8 and pctap trials from R8. Archives under /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3_1217/ including eligible and SHA256SUMS. Guarded originals retired only after fresh per-path dry passes and inode checks. Kept protected seeds, clock86, route12. 155 -> 170 GiB free. E9 retirement timer active per OPS, SYNC-OK 02:03 after committing six outstanding e7 PROTECTED-DBS KV-PV2NE leases 30a95bbb64b.
+- OPS-LANE 02:12 PST trend: intel3 scratch2 173138 MB.
+- OPS-LANE 02:13 PST trend: epyc10 scratch2 103678 MB (floor 50 GB), epyc14 scratch2 118645 MB (floor 150 GB).
+- OPS-LANE 02:16 PST epyc13 canary 256 MB dsync: 46.681961389 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- 2026-12-17 02:16 PST RESULT [CODEX OPS-LANE -> COORD QC-DRC-REPAIR2] Added three DB-OUTLINE rows measured at 162 x 162 um from exact SHA-bound signed short_scan.die_um. H16 rebound efc7816ca503 and H17 full c69d4268f0d7 c6f80412a2d8 match SLOT-OUTLINES. Routed reader had skipped the measured top-level scan because checks.short_scan contained no die_um. Await automatic selection. This changes no hold, waiver, face or die gate.
