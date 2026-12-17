@@ -10724,6 +10724,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
             lec_guidance.import_steps(src_g, kd / "lec_guidance.jsonl")
     if rls_rec is not None:
         _RLS.install(kd, rls_rec)     # REG-LEAF-SPLIT: copy sites into istations.tcl + kd/reg_leaf_split.json
+    if "lane_pad_fork" in t:
+        import lane_pad_fork
+        lane_pad_fork.apply(kd, t)
     # OWNER RESET RULE 10-24 (tools/die_plan/reset_tree.py): FIRM sites of the reset entry stage + synchronous relay
     # tree.  kit_rsync writes reset_tree.tcl next to bound kit RTL; a gen_rtl kit of a pipelined plan gets it from the
     # plan (the same tree gen_rtl emitted).

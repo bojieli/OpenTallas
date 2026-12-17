@@ -4625,6 +4625,21 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                                       "pins": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 3}},
                                       "site_um": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}}}}}
 
+# Duplicate only selected data slices of a fixed-depth packed lane pad in the staged kit.
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["lane_pad_fork"] = {
+    "type": "object", "additionalProperties": False,
+    "required": ["bound_sha256", "name", "tail", "slices", "sinks", "sites"],
+    "properties": {
+        "bound_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z_0-9]*$"},
+        "tail": {"type": "integer", "minimum": 2},
+        "slices": {"type": "array", "minItems": 1, "items": {
+            "type": "array", "minItems": 3, "maxItems": 3, "prefixItems": [
+                {"type": "string", "minLength": 1}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}]}},
+        "sinks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "sites": {"type": "object", "minProperties": 1, "additionalProperties": {
+            "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}}}}
+
 # DIE-S81-92 R-COL-2 (B3x2): plan budgets that gen_phys already reads (gutter_block.tcl) were not in the schema -> G0 schema ERROR x3
 SCHEMA["properties"]["budgets"]["properties"]["gutter_block_um"] = {"type": "number", "exclusiveMinimum": 0}
 SCHEMA["properties"]["budgets"]["properties"]["gutter_block_min_span_um"] = {"type": "number", "exclusiveMinimum": 0}
