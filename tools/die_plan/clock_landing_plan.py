@@ -11,7 +11,9 @@ import itertools
 import json
 import math
 import sys
+from collections import Counter
 from collections import defaultdict
+from pathlib import Path
 
 import clock_landings as CL
 import cbc_rules as CBC
@@ -1577,6 +1579,12 @@ def resize_undersized_bands(plan,sidecar,types,use_max=None):
             for bus in sorted(bands):
                 b=bands[bus]
                 if bus.startswith("monitor_") or not b.get("rect_um"):continue
+                # KV-CLAND-CLIP 12-16: a hard-ring band reserves no rows at all (its ring is a macro), so the
+                # ring_ff reserve test below is not a statement about it.  39 of the 69 drifted records on C5
+                # carry this pass's resized_from_um.
+                if hard_ring_band(b,t,bus):
+                    _hard_ring_skip(report,tn,bus,b,"not re-sized: a hard-ring band holds no ring flops to reserve for")
+                    continue
                 x0,y0,x1,y1=b["rect_um"];need=ring_ff_reserve_um2(b["width"])
                 if use_max is not None:   # CLAND-CLASS-1: the band-use floor replaces the padded ring_ff need
                     need=ca_ring_reserve40_um2(b["width"],ring_place=b.get("ring_place","all"))*RING_FF_PACK/float(use_max)
@@ -1889,6 +1897,13 @@ def repair_offmargin_bands(plan,sidecar,types,starved_only=False,margin_factor=1
             bad=[k for k,b in sorted(bands.items()) if not k.startswith("monitor_") and b.get("rect_um")
                  and _outside_margin(b["rect_um"],t["outline_um"])
                  and (not starved_only or _placeable_um2(b,t["outline_um"])+1e-6<margin_factor*NEED_RATIO*b.get("area_reserve_um2",0))]
+            # KV-CLAND-CLIP 12-16: a hard-ring band's rect is its macro's box, and a macro's own outline margin is
+            # the hard_cores check's business, not this one's.  This is the pass with the proof: its
+            # repaired_from_um key sits on 24 bands of C5, ALL 24 drifted, and 21 of them were anchored before it ran.
+            for k in [k for k in bad if hard_ring_band(bands[k],t,k)]:
+                _hard_ring_skip(report,tn,k,bands[k],
+                                "not re-seated: a hard-ring band's margin is its macro's, checked on hard_cores[]")
+            bad=[k for k in bad if not hard_ring_band(bands[k],t,k)]
             for bus in bad:
                 b=bands[bus]
                 used=[list(o["rect_um"]) for k,o in bands.items() if k not in bad and o.get("rect_um")]
@@ -1965,6 +1980,15 @@ def repair_halo_bands(plan,sidecar,types,halo=HALO_CLEAR_UM,margin_factor=1.2):
             boxes=_core_boxes(t)
             bad=[k for k,b in sorted(bands.items()) if not k.startswith("monitor_") and b.get("rect_um")
                  and band_macro_gap(b,boxes)[0]<halo-1e-6]
+            # KV-CLAND-CLIP 12-16: THE CLIP'S MISSING HALF.  _core_boxes already excludes the cl_* children (right:
+            # a band's own landing cell is not its obstacle), but a hardened band was still clipped away from some
+            # OTHER macro's halo with nothing tying it back to its own child.  A hard-ring band breaches no
+            # placement halo -- it places no cells -- so the halo test says nothing about it.
+            for k in [k for k in bad if hard_ring_band(bands[k],t,k)]:
+                _hard_ring_skip(report,tn,k,bands[k],
+                                "not clipped or re-seated: a hard-ring band places no cells, so it breaches no "
+                                "macro placement halo")
+            bad=[k for k in bad if not hard_ring_band(bands[k],t,k)]
             if not bad:continue
             phy=phy_supply_rects(P,tn) if P is not None else []
             resets=_reset_sites_for_type(out,tn,geoms[tn].get("tree"),t["clock"]["landing_contract"].get("base_type"))
@@ -1995,6 +2019,324 @@ def repair_halo_bands(plan,sidecar,types,halo=HALO_CLEAR_UM,margin_factor=1.2):
     finally:
         BAND_RESERVE,BAND_SPREAD,BAND_RING=saved
     return out,report
+
+
+# KV-CLAND-CLIP 12-16 (ADV-BAND-SEAT-ANCHOR; COORD 12-16): the move-the-band-with-it half the band movers never had.
+#
+# A band whose ring is a signed hard child (hard_ring_seat.py:439 writes bands[bus].hard_core = cl_<bus>) is NOT a
+# placement region: landing_place emits no ring group for it (HARD-RING-BAND-1), it holds no cells, and its rect is a
+# RECORD OF THE MACRO -- the only thing the kit places for that bus.  Every placement-driven reason to move a band
+# (reserve area, outline margin, macro halo, macro-free rows) is therefore a premise that does not hold for such a
+# band, and moving it leaves the record pointing at geometry no database contains, with max_pin_to_band_hop_um
+# derived from the wrong box.
+# MEASURED on the counted KV plan of record plan_row_KV-AREA-C5 (sha256 8357b39a47656d5b..., EXTRACTED 2026-12-16,
+# epyc7): of 418 hardened landing bands, 69 disagree with their own ring child and 349 agree.  Every one of the 69
+# carries a history key of a pass in this module that has no hard_core guard, and `hard_core` appeared in exactly two
+# guards in the whole module before this change (ring_place_missing, rehome_far_bands):
+#   repaired_from_um      (repair_offmargin_bands)  on 24 bands, ALL 24 drifted; 21 of them were ANCHORED before it ran
+#   halo_repaired_from_um (repair_halo_bands)       on 19 bands, ALL 19 drifted
+#   resized_from_um       (resize_undersized_bands) on 388 bands, 39 of them drifted
+#   resited_from_um       (cland_band_fit.run)      on 6 bands, ALL 6 SOUND -- innocent here, guarded all the same,
+#                                                   because its re-site trigger is "macro-free area < 1.25 x reserve"
+#                                                   and an anchored band's own child fills its rect
+# NOTE for anyone reading a record's history: halo_repair and the single `resize` string record the LAST TOUCHER, not
+# the mover.  repair_halo_bands overwrites `resize`, so the 12 kv3_hg records it moved by 0-3.88 um all read
+# "clipped clear of the macro placement halo" while the 863-1026 um displacement was already in the rect it received.
+#
+# The two halves, which are one rule -- a hardened band moves with its core, or not at all:
+#   hard_ring_band()     every band mover skips such a band and REPORTS the skip (never silently)
+#   anchor_hard_bands()  the band follows the macro: rect_um = the macro's own placed box.  Record-to-seat ONLY; it
+#                        never moves a macro, never writes a hard_cores row and never writes a clock.taps row, so it
+#                        cannot cause the name-keyed TAPREBIND failure that re-seating does (hard_ring_seat
+#                        _seat_pass appends <inst>.clk through core_tap_row).
+def hard_ring_band(b,t=None,bus=None):
+    """True when band record b's ring is realised as a signed hard child.
+
+    TWO ways a band is hardened, and a guard that reads only the first misses the rest: the band may NAME its child
+    (bands[<bus>].hard_core, written by hard_ring_seat.py:439), or the type may simply CARRY the child
+    (hard_cores[].inst == cl_<bus> / physical_inst u_bound.u_cland_<bus>) with no flag on the band -- the second form
+    is what landing_band_core.hard_ring_buses exists for, and what ADV-BAND-SEAT-ANCHOR keys on.  MEASURED on C5: of
+    the 28 hardened kv3_hg/kv3_hgi bands this lane repairs, only 12 name their child, so a hard_core-only guard
+    would have left 16 of them exposed.  Pass t and bus to get both forms."""
+    if isinstance(b,dict) and b.get("hard_core"):return True
+    return bool(t is not None and bus is not None and hard_ring_cores(t,bus,b))
+
+
+def _hard_ring_skip(report,tn,bus,b,why):
+    """record a skipped hardened band on a mover's report (visible, never silent)"""
+    report.append(dict(type=tn,bus=bus,skipped_hard_ring=True,hard_core=b.get("hard_core"),
+                       rect_um=list(b["rect_um"]) if b.get("rect_um") else None,new_rect_um=None,
+                       why=f"{why}; a hard-ring band is a record of its macro, not a placement region "
+                           f"(HARD-RING-BAND-1): re-anchor it with anchor_hard_bands, never move it here"))
+
+
+# ADV-BAND-SEAT-ANCHOR's own thresholds (tools/die_plan/adv_band_seat_anchor.py, PR #92), both from the 1.08-um
+# placement grid.  The repair is verified against that gate, not against a second check of its own.
+BAND_ANCHOR_SIZE_TOL_UM=0.5
+BAND_ANCHOR_ABUT_TOL_UM=1.0
+# how far the plan's hard_cores row may differ from the AS-BUILT source that corroborates it before the band is
+# refused.  0.5 um is the same placement grid; the failure this guards against is a plan row with an authoritative
+# size beside an origin 173 um wrong, so the two numbers are corroborated SEPARATELY and from separate files.
+BAND_ANCHOR_CORROBORATE_TOL_UM=0.5
+# cland_band_fit.REACH, the pin-to-band planning reach, reported (not enforced) on an anchored record
+CBC_REACH_UM=405-2.16
+_ROT_ORIENTS=("R90","R270","MXR90","MYR90")
+
+
+def core_footprint_um(h):
+    """the macro's placed box, exactly as macro_place.tcl places it: origin_um + track_offset_um + outline_um, with
+    the outline swapped for a rotated orient.  ValueError when either record is unreadable."""
+    o=(h or {}).get("origin_um");ol=(h or {}).get("outline_um")
+    for name,v in (("origin_um",o),("outline_um",ol)):
+        if not isinstance(v,(list,tuple)) or len(v)<2 or not all(isinstance(x,(int,float)) for x in v[:2]):
+            raise ValueError(f"{h.get('inst') if isinstance(h,dict) else h}: unreadable {name} ({v!r})")
+    tr=h.get("track_offset_um") or [0.0,0.0]
+    if not isinstance(tr,(list,tuple)) or len(tr)<2 or not all(isinstance(x,(int,float)) for x in tr[:2]):
+        raise ValueError(f"{h.get('inst')}: unreadable track_offset_um ({tr!r})")
+    x,y=float(o[0]),float(o[1]);tx,ty=float(tr[0]),float(tr[1]);w,ht=float(ol[0]),float(ol[1])
+    if str(h.get("orient","R0")) in _ROT_ORIENTS:w,ht=ht,w
+    if w<=0 or ht<=0:raise ValueError(f"{h.get('inst')}: zero-area outline {ol!r}")
+    return [round(v,6) for v in (x+tx,y+ty,x+tx+w,y+ty+ht)]
+
+
+def band_anchor_gap_um(a,b):
+    """Manhattan box-to-box distance, 0 when the boxes touch or overlap (adv_band_seat_anchor.gap_um)"""
+    return max(a[0]-b[2],b[0]-a[2],0.0)+max(a[1]-b[3],b[1]-a[3],0.0)
+
+
+def band_anchor_delta(rect,fp):
+    """(worst size difference um, gap um) between a band rect and its macro footprint"""
+    return (max(abs((rect[2]-rect[0])-(fp[2]-fp[0])),abs((rect[3]-rect[1])-(fp[3]-fp[1]))),
+            band_anchor_gap_um(rect,fp))
+
+
+def band_is_anchored(rect,fp):
+    d,g=band_anchor_delta(rect,fp)
+    return d<=BAND_ANCHOR_SIZE_TOL_UM and g<=BAND_ANCHOR_ABUT_TOL_UM
+
+
+def hard_ring_cores(t,bus,b=None):
+    """every hard_cores[] row of type t that is band `bus`'s own ring child.  More or fewer than one is the caller's
+    refusal, not a pick: the band names its core (hard_core), the seat names the band (physical_inst
+    u_bound.u_cland_<bus>) and the inst convention is cl_<bus>; all three are accepted, a tie between DIFFERENT rows
+    is not."""
+    b=b if b is not None else (((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {}).get(bus) or {}
+    want={str(b.get("hard_core") or "\0"),f"cl_{bus}"}
+    out=[]
+    for h in (t.get("hard_cores") or []):
+        if not isinstance(h,dict):continue
+        if str(h.get("inst") or "\0") in want or str(h.get("physical_inst") or "\0")==f"u_bound.u_cland_{bus}":
+            if not any(h is k for k in out):out.append(h)
+    return out
+
+
+def _landing_source_band(lc,bus):
+    """(the collector_local_sources[<bus>].band dict, its index) -- the SECOND COPY of a band record -- or (None, None).
+    KV-AREA-BANDS measured 418 of 418 hardened bands on C5 carrying one, 202 already disagreeing with the primary."""
+    for i,s in enumerate(lc.get("collector_local_sources") or []):
+        if isinstance(s,dict) and s.get("name")==bus and isinstance(s.get("band"),dict):return s["band"],i
+    return None,None
+
+
+def _corroborate(h,src,tol=BAND_ANCHOR_CORROBORATE_TOL_UM):
+    """[] or the reasons the plan's hard_cores row is not corroborated by the AS-BUILT sources.
+
+    src = {"placed_um": where the macro is actually placed (origin_um + track_offset_um), read from macro_place.tcl
+    or from the counted DEF's PLACED point; "placed_src": that file; "outline_um": the macro's size, read from
+    kit_plan.json hard_cores.outline_um or from the signed master's own LEF SIZE; "outline_src": that file}.
+
+    WHERE IT MOVES is checked against one file and HOW BIG IT IS against another, never both against one: the case
+    this exists for is an authoritative size sitting beside an origin 173 um wrong, which a single file cannot
+    expose.  Neither source is the plan."""
+    if isinstance(src,dict) and src.get("absent_reason") and not src.get("placed_um"):
+        # the source builder knows WHY there is no as-built evidence (e.g. the type has no counted database at all,
+        # which is a missing build, not a missing file).  Carry its reason instead of the generic one.
+        return [str(src["absent_reason"])]
+    if not isinstance(src,dict):return ["no as-built source for this core (placed point from macro_place.tcl or the "
+                                        "counted DEF, outline from kit_plan.json or the master LEF): a repair that "
+                                        "corroborates nothing is not a repair"]
+    bad=[]
+    tr=h.get("track_offset_um") or [0.0,0.0]
+    plan_placed=[float(h["origin_um"][0])+float(tr[0]),float(h["origin_um"][1])+float(tr[1])]
+    for key,plan,what in (("placed_um",plan_placed,"placed point (origin_um + track_offset_um)"),
+                          ("outline_um",[float(v) for v in h["outline_um"][:2]],"outline")):
+        v=src.get(key);p=src.get(key.replace("_um","")+"_src") or "?"
+        if not isinstance(v,(list,tuple)) or len(v)<2 or not all(isinstance(x,(int,float)) for x in v[:2]):
+            bad.append(f"as-built {key} unreadable in {p} ({v!r})");continue
+        d=max(abs(plan[i]-float(v[i])) for i in range(2))
+        if d>tol:bad.append(f"the plan's {what} {[round(x,4) for x in plan]} disagrees with the as-built {key} "
+                            f"{[float(x) for x in v[:2]]} from {p} by {d:.3f} um (> {tol:g})")
+    if src.get("placed_src") and src.get("placed_src")==src.get("outline_src"):
+        bad.append(f"the placed point and the outline both come from {src['placed_src']}: they must come from "
+                   f"separate files (macro_place.tcl or the counted DEF / kit_plan.json or the master LEF)")
+    return bad
+
+
+def anchor_hard_bands(plan,types=None,*,sources=None,buses=None,require_sources=True,plan_path=None):
+    """Re-anchor every DRIFTED hardened landing band record to its own ring child's placed box.
+
+    The EXACT form (COORD 12-16): rect_um = origin_um + track_offset_um + outline_um.  It is the only form derivable
+    with no side choice, so no coordinate is hand-computed, and 269 of the 349 sound records on C5 already use it.
+    RECORD-TO-SEAT ONLY: no macro moves, no hard_cores row and no clock.taps row is written or read for writing.
+
+    types/buses: restrict to these type names / "<type>/<bus>" keys (None = every counted type).
+    sources: {"<type>/<inst>": {"placed_um": .., "placed_src": .., "outline_um": .., "outline_src": ..}} read from
+        the AS-BUILT evidence -- where the macro is placed from macro_place.tcl or the counted DEF, how big it is
+        from kit_plan.json hard_cores.outline_um or the signed master's own LEF SIZE, NEVER both from one file and
+        neither of them the plan.  With require_sources (default) a band whose core has no entry, or whose entry
+        disagrees with the plan row by more than BAND_ANCHOR_CORROBORATE_TOL_UM, is REFUSED.
+
+    A band is REFUSED, never guessed, when: its ring child cannot be identified uniquely; either record is unreadable
+    or zero-area; the band carries rects_um (a multi-rect band has no single box to anchor); its recorded
+    max_pin_to_band_hop_um cannot be recomputed from the new rect; the as-built sources do not corroborate the plan
+    row; or the rewritten record still fails the anchor test.  Returns (out, report); every report row carries the
+    SIZE of both records it compared, so a row can never mean 'nothing to check'.
+
+    plan_path: the plan's own file, used ONLY to materialise the omitted ft / port windows (_fill_ft_windows,
+    _fill_port_windows) so the landing pin -- and therefore max_pin_to_band_hop_um -- is readable from the plan's own
+    ports, the same geometry the kit's pins use.  No sidecar: picking one of the fourteen sidecars beside the plan of
+    record would be another plan-file fragmentation guess."""
+    out=copy.deepcopy(plan);report=[]
+    geom=copy.deepcopy(plan)
+    try:
+        _fill_ft_windows(geom,plan_path)
+        _fill_port_windows(geom,plan_path,{"ports":[{"port":p["id"]} for p in (geom.get("ports") or [])]})
+    except Exception:       # noqa: BLE001 - without the windows the pin is simply unreadable, which is a refusal below
+        geom=copy.deepcopy(plan)
+    want_types=None if types is None else set(types)
+    want_buses=None if buses is None else set(buses)
+    used={p["type"] for p in out.get("partitions",[]) if isinstance(p,dict) and p.get("type")}
+    found=0
+    for tn in sorted(out.get("partition_types") or {}):
+        t=out["partition_types"][tn]
+        if not isinstance(t,dict) or (want_types is not None and tn not in want_types):continue
+        if want_types is None and used and tn not in used:continue
+        lc=((t.get("clock") or {}).get("landing_contract")) or {}
+        bands=lc.get("bands") or {}
+        for bus in sorted(bands):
+            b=bands[bus]
+            if not hard_ring_band(b,t,bus):continue
+            if want_buses is not None and f"{tn}/{bus}" not in want_buses:continue
+            found+=1          # a hardened band IN SCOPE (band_anchor_summary counts how many were MEASURED)
+            row=dict(type=tn,bus=bus,hard_core=b.get("hard_core"),counted=tn in used)
+            cores=hard_ring_cores(t,bus,b)
+            if len(cores)!=1:
+                report.append(dict(row,verdict="REFUSED",why=f"band names hard_core {b.get('hard_core')!r} but "
+                                   f"{len(cores)} hard_cores[] rows answer to it "
+                                   f"({[c.get('inst') for c in cores]}): the ring child is not unique"));continue
+            h=cores[0];row["inst"]=h.get("inst")
+            try:fp=core_footprint_um(h)
+            except ValueError as e:
+                report.append(dict(row,verdict="REFUSED",why=str(e)));continue
+            rect=b.get("rect_um")
+            if not (isinstance(rect,(list,tuple)) and len(rect)==4 and all(isinstance(v,(int,float)) for v in rect)):
+                report.append(dict(row,verdict="REFUSED",why=f"band has no readable rect_um ({rect!r})"));continue
+            rect=[float(v) for v in rect]
+            row.update(band_wh_um=[round(rect[2]-rect[0],4),round(rect[3]-rect[1],4)],
+                       macro_wh_um=[round(fp[2]-fp[0],4),round(fp[3]-fp[1],4)],
+                       rect_um=list(rect),footprint_um=list(fp))
+            if min(row["band_wh_um"])<=0:
+                report.append(dict(row,verdict="REFUSED",why="band rect has zero or negative area"));continue
+            d,g=band_anchor_delta(rect,fp)
+            row.update(size_delta_um=round(d,4),gap_um=round(g,4))
+            if band_is_anchored(rect,fp):
+                report.append(dict(row,verdict="ANCHORED-ALREADY",why="record already agrees with its ring child "
+                                   f"(size {d:.3f} <= {BAND_ANCHOR_SIZE_TOL_UM:g} um, gap {g:.3f} <= "
+                                   f"{BAND_ANCHOR_ABUT_TOL_UM:g} um); left byte-identical"));continue
+            if b.get("rects_um"):
+                report.append(dict(row,verdict="REFUSED",why=f"band carries {len(b['rects_um'])} rects_um: a "
+                                   "multi-rect band has no single box to anchor to the macro"));continue
+            if require_sources or sources is not None:
+                bad=_corroborate(h,(sources or {}).get(f"{tn}/{h.get('inst')}"))
+                if bad:
+                    report.append(dict(row,verdict="REFUSED",why="; ".join(bad)));continue
+                src=(sources or {})[f"{tn}/{h.get('inst')}"]
+                row["corroborated_by"]=[src.get("placed_src"),src.get("outline_src")]
+                # KV-AREA-BANDS ruling 12-16: a BUILD KIT is a real witness of what that build placed -- the counted
+                # kv3_hgi_v5 kit contradicts its own plan row, so a kit is not a restatement of the plan.  But v5 also
+                # shows three builds of one type placing the same macro 51.84 um apart, so "the kit agrees with the plan
+                # row" says that build matched the plan, NEVER that the macro is where a COUNTED database has it.  So
+                # the two kinds of witness are counted APART and never summed: mixing them is the one thing ruled out.
+                row["corroborated_tier"]=str(src.get("placed_tier") or "unspecified")
+            hop=None
+            if "max_pin_to_band_hop_um" in b:
+                try:
+                    import cland_band_fit as CBF
+                    tg=(geom.get("partition_types") or {}).get(tn) or t
+                    pxy=CBF.pin_xy(tg,((tg.get("clock") or {}).get("landing_contract")) or lc,bus)
+                    hop=None if pxy is None else round(CBF.hop(fp,pxy),3)
+                except Exception as e:      # noqa: BLE001 - an unreadable pin is a refusal, never a silent stale hop
+                    report.append(dict(row,verdict="REFUSED",why=f"max_pin_to_band_hop_um {b['max_pin_to_band_hop_um']} "
+                                       f"cannot be recomputed from the new rect: {type(e).__name__}: {e}"));continue
+                if hop is None:
+                    report.append(dict(row,verdict="REFUSED",why="the band records max_pin_to_band_hop_um "
+                                       f"{b['max_pin_to_band_hop_um']} but its pin is not readable, so the repair "
+                                       "would leave a derived value describing the old box"));continue
+            nb=dict(b,rect_um=list(fp),band_anchored_from_um=list(rect),
+                    band_anchor="KV-CLAND-CLIP 12-16: re-anchored to its own signed ring child's placed box "
+                                "(origin_um + track_offset_um + outline_um); record-to-seat only, the macro did not move")
+            # KV-PV-REBUILD 12-16: name the two as-built files IN the record, so a later reader can re-derive this
+            # rect without re-running the tool -- the thing that lane could not do for the 12-15 arm's before-picture.
+            if row.get("corroborated_by"):nb["band_anchor_sources"]=list(row["corroborated_by"])
+            if hop is not None:nb["max_pin_to_band_hop_um"]=hop
+            # KV-AREA-BANDS review 12-16, BLOCKING: the record has a SECOND COPY.
+            # collector_local_sources[<bus>].band carries its own rect_um and max_pin_to_band_hop_um -- MEASURED on C5:
+            # 418 of 418 hardened bands have it and 202 already disagree with the primary.  Writing only bands[bus]
+            # would recreate this PR's own defect one level down, and ADV-BAND-SEAT-ANCHOR cannot see it because it
+            # reads bands[] alone.  Both copies move together, as tools_p9_compose and band_anchor.py already do.
+            # pin_xy_um / xy_um are NOT touched: the pin did not move, only the band's record of the macro.
+            sec,sec_i=_landing_source_band(lc,bus)
+            if sec is not None:
+                if sec.get("rects_um"):
+                    report.append(dict(row,verdict="REFUSED",why=f"collector_local_sources[{sec_i}].band carries "
+                                       f"{len(sec['rects_um'])} rects_um: the second copy of the record has no single "
+                                       "box to anchor, and leaving it behind would split the record"));continue
+                row["second_copy_rect_before_um"]=list(sec["rect_um"]) if sec.get("rect_um") else None
+                row["second_copy_hop_before_um"]=sec.get("max_pin_to_band_hop_um")
+            # the rewritten record IS the footprint, so band_anchor_delta is (0, 0) by construction.  It is reported,
+            # not asserted: an assertion that cannot fail is not a check (a post-write band_is_anchored() test here
+            # survived every mutation, which is how it was found), and the acceptance evidence is the run of
+            # ADV-BAND-SEAT-ANCHOR over the output plan, not a second check of this module's own arithmetic.
+            d2,g2=band_anchor_delta(nb["rect_um"],fp)
+            bands[bus]=nb
+            if sec is not None:
+                sec["rect_um"]=list(fp)
+                if "max_pin_to_band_hop_um" in sec and hop is not None:sec["max_pin_to_band_hop_um"]=hop
+                sec["band_anchored_from_um"]=list(row.get("second_copy_rect_before_um") or rect)
+                row["second_copy_rect_after_um"]=list(fp)
+                row["second_copy_hop_after_um"]=sec.get("max_pin_to_band_hop_um")
+            # The TRUE hop of an anchored record can exceed the planning reach where the stale one did not -- the stale
+            # value described a box no database contains.  Reported, never a refusal: refusing would keep the lie, and
+            # the far corner of a macro is not a wire.  A row carrying hop_over_reach_um belongs to the over-reach
+            # class (KV-AREA-BANDS' 57 long legs), not to this one.
+            over=None if hop is None else round(hop-CBC_REACH_UM,3)
+            report.append(dict(row,verdict="ANCHORED",new_rect_um=list(fp),
+                               new_size_delta_um=round(d2,4),new_gap_um=round(g2,4),
+                               recorded_hop_before_um=b.get("max_pin_to_band_hop_um"),recorded_hop_after_um=hop,
+                               **({"hop_over_reach_um":over} if over is not None and over>0 else {})))
+    # FAIL ON ZERO, and keep "nothing in scope" apart from "the thing is missing": a hardened band whose records
+    # cannot be read is a REFUSED row above (found, not examined), never a silent pass.
+    if found==0:
+        raise ValueError("anchor_hard_bands found 0 hardened landing bands in scope: a repair that examined nothing "
+                         "has not passed, it has not run (check --types / --buses against the plan)")
+    return out,report
+
+
+def band_anchor_summary(report):
+    """the size of what was looked at, never a bare verdict count: a row that carries band_wh_um was MEASURED against
+    its macro; a row without it is a hardened band whose own records could not be read."""
+    v=Counter(r.get("verdict") for r in report)
+    measured=sum(1 for r in report if r.get("band_wh_um"))
+    over=sum(1 for r in report if r.get("hop_over_reach_um"))
+    # tiers of witness, counted APART and deliberately NOT summed (KV-AREA-BANDS ruling 12-16)
+    tiers=Counter(r.get("corroborated_tier") for r in report if r.get("verdict")=="ANCHORED")
+    tier=", ".join(f"{n} on {k}" for k,n in sorted(tiers.items()) if k)
+    return (f"{len(report)} hardened landing band(s) in scope, {measured} measured against their ring child, "
+            f"{len(report)-measured} unreadable: {v['ANCHORED']} re-anchored, {v['ANCHORED-ALREADY']} already "
+            f"anchored, {v['REFUSED']} REFUSED"
+            + (f"; witness tiers of the re-anchored, never summed: {tier}" if tier else "")
+            + (f"; {over} of the re-anchored record a TRUE pin-to-band hop over the {CBC_REACH_UM:g} um planning "
+               f"reach (over-reach class, reported not refused)" if over else ""))
 
 
 # DIE-S81-47 11-01 (fix-only): fill the placement FAIL ring bands of the named types of an existing plan with a
@@ -2040,6 +2382,12 @@ def fill_failed_bands(plan,sidecar,types,band_reserve="padded"):
             resets=[list(r) for r in dict.fromkeys(tuple(r) for r in resets)]
             tt=copy.deepcopy(t);tt["_cland_geom"]=copy.deepcopy(geoms[tn]["bus_geometry"])
             fails=[k for k,b in sorted(bands.items()) if b.get("placement")=="FAIL" or not b.get("rect_um")]
+            # KV-CLAND-CLIP 12-16: a hard-ring band is never a FAIL to fill -- its ring is a macro, placed by the
+            # kit, so there is nothing to place in its rect.  It stays an obstacle (it is in `fixed` below).
+            for k in [k for k in fails if hard_ring_band(bands[k],t,k)]:
+                _hard_ring_skip(report,tn,k,bands[k],
+                                "not filled: a hard-ring band's ring is a macro, so there are no cells to place")
+            fails=[k for k in fails if not hard_ring_band(bands[k],t,k)]
             fixed=[list(r) for k,o in bands.items() if k not in fails and o.get("rect_um") for r in o.get("rects_um") or [o["rect_um"]]]
             # the type's FAIL bands share the free space: coarse stage first, every fill order (name order first), the
             # first order that fills them all wins
@@ -2097,6 +2445,12 @@ def grow_bands_to_need(plan,needs,sidecar=None,headroom=1.25):
             for bus,need in sorted(buses.items()):
                 b=bands[bus]
                 if not b.get("rect_um"):raise ValueError(f"{tn}.{bus}: band has no rect (use fill-bands first)")
+                # KV-CLAND-CLIP 12-16: the caller NAMED this band, so refuse loudly rather than skip quietly.
+                if hard_ring_band(b,t,bus):
+                    raise ValueError(f"{tn}.{bus}: band's ring is the signed hard child {b.get('hard_core') or 'cl_'+bus}, so its rect "
+                                     f"is a record of that macro and holds no placeable rows: growing it would move "
+                                     f"the record off its macro (HARD-RING-BAND-1).  Grow the macro's own slot, or "
+                                     f"re-anchor the record with anchor_hard_bands")
                 rs=[list(r) for r in (b.get("rects_um") or [b["rect_um"]])]
                 have=sum((r[2]-r[0])*(r[3]-r[1]) for r in rs);target=need*headroom
                 if have+1e-6>=target:
@@ -2120,7 +2474,60 @@ def grow_bands_to_need(plan,needs,sidecar=None,headroom=1.25):
     return out,report
 
 
-if __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="grow-bands":
+if __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="anchor-bands":
+    # KV-CLAND-CLIP 12-16: re-anchor drifted hardened landing band records to their own ring child.  Exit 1 on any
+    # refusal, and on a run that examined nothing.  --sources is REQUIRED (--no-sources is an explicit, reported
+    # downgrade): the plan's own hard_cores row must be corroborated by the as-built kit, origin from macro_place.tcl
+    # and outline from kit_plan.json, never both from one file.
+    import argparse
+    ap=argparse.ArgumentParser(prog="clock_landing_plan.py anchor-bands",
+                               description="fix-only, record-to-seat: re-anchor hardened landing band records to the "
+                                           "placed box of their own signed ring child")
+    ap.add_argument("cmd");ap.add_argument("plan")
+    ap.add_argument("--types",help="comma list of partition types (default: every counted type)")
+    ap.add_argument("--bus",action="append",help="restrict to <type>/<bus> (repeatable)")
+    ap.add_argument("--sources",help='json {"<type>/<inst>": {"placed_um": [..], "placed_src": "macro_place.tcl or '
+                                    'counted DEF", "outline_um": [..], "outline_src": "kit_plan.json or master LEF"}}')
+    ap.add_argument("--no-sources",action="store_true",help="run WITHOUT as-built corroboration (every band is "
+                                                            "repaired from the plan row alone: reported, not silent)")
+    ap.add_argument("--out",required=True)
+    ap.add_argument("--allow-partial",action="store_true",help="write --out even when some bands were REFUSED (the repaired "
+                    "ones only; exit stays 1 and the receipt says partial).  Without it a refusal writes no plan at all")
+    a=ap.parse_args()
+    # a plan of record is never rewritten in place: the receipt keeps the input's sha, but the bytes it names would be gone
+    import os
+    try:same=Path(a.out).exists() and os.path.samefile(a.plan,a.out)
+    except OSError:same=False
+    if same:
+        print(f"anchor-bands: --out {a.out} is the same file as the input plan {a.plan} (path, symlink or hard link); a plan "
+              f"of record is never overwritten in place -- write to a new path",file=sys.stderr)
+        raise SystemExit(2)
+    raw=json.load(open(a.plan))
+    plan_sha=hashlib.sha256(open(a.plan,"rb").read()).hexdigest()
+    src=json.load(open(a.sources)) if a.sources else None
+    new,rep=anchor_hard_bands(raw,a.types.split(",") if a.types else None,sources=src,buses=a.bus,
+                              require_sources=not a.no_sources,plan_path=a.plan)
+    refused=any(r.get("verdict")=="REFUSED" for r in rep)
+    for r in rep:print("OT_BAND_ANCHOR",json.dumps(r,sort_keys=True))
+    if refused and not a.allow_partial:
+        # all-or-nothing: a refused run leaves NO candidate plan, so a partly repaired file cannot be mistaken for the output
+        print("OT_BAND_ANCHOR",band_anchor_summary(rep))
+        print("anchor-bands: some bands were REFUSED, so no plan was written (--allow-partial keeps the repaired ones)",
+              file=sys.stderr)
+        raise SystemExit(1)
+    body=json.dumps(new,indent=1)
+    open(a.out,"w").write(body)
+    receipt=dict(tool="clock_landing_plan.py anchor-bands",plan_in=str(Path(a.plan).resolve()),plan_in_sha256=plan_sha,
+                 out=str(Path(a.out).resolve()),out_sha256=hashlib.sha256(open(a.out,"rb").read()).hexdigest(),
+                 sources=str(Path(a.sources).resolve()) if a.sources else None,
+                 sources_sha256=hashlib.sha256(open(a.sources,"rb").read()).hexdigest() if a.sources else None,
+                 corroborated=not a.no_sources,summary=band_anchor_summary(rep),
+                 partial=refused,counts={k:v for k,v in sorted(Counter(r.get("verdict") for r in rep).items())})
+    open(a.out+".receipt.json","w").write(json.dumps(receipt,indent=1))
+    print("OT_BAND_ANCHOR_RECEIPT",json.dumps(receipt,sort_keys=True))
+    print("OT_BAND_ANCHOR",band_anchor_summary(rep))
+    raise SystemExit(1 if any(r.get("verdict")=="REFUSED" for r in rep) else 0)
+elif __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="grow-bands":
     import argparse
     ap=argparse.ArgumentParser(prog="clock_landing_plan.py grow-bands",description="fix-only: grow named ring bands to headroom x the measured placement need")
     ap.add_argument("cmd");ap.add_argument("plan");ap.add_argument("--need",action="append",required=True,help="type:bus:need_um2")
@@ -2169,10 +2576,14 @@ elif __name__=="__main__":
         new,rep=fill_failed_bands(json.load(open(a.plan)),json.load(open(a.sidecar)),a.types.split(","),a.band_reserve)
         open(a.out,"w").write(json.dumps(new,indent=1))
         for r in rep:print("OT_BAND_FILL",json.dumps(r))
-        print(f"OT_BAND_FILL {len(rep)} FAIL bands filled in {a.types}")
+        hard=sum(bool(r.get("skipped_hard_ring")) for r in rep)
+        print(f"OT_BAND_FILL {len(rep)-hard} FAIL bands filled, {hard} hard-ring bands skipped "
+              f"(KV-CLAND-CLIP: re-anchor with anchor-bands) in {a.types}")
         raise SystemExit(0)
     new,rep=resize_undersized_bands(json.load(open(a.plan)),json.load(open(a.sidecar)),a.types.split(","),a.use_max)
     open(a.out,"w").write(json.dumps(new,indent=1))
     for r in rep:print("OT_BAND_RESIZE",json.dumps(r))
-    kept=sum(r.get("new_rect_um") is None for r in rep)
-    print(f"OT_BAND_RESIZE {len(rep)-kept} bands re-sized, {kept} kept (no legal band at use <= 1.0) in {a.types}")
+    hard=sum(bool(r.get("skipped_hard_ring")) for r in rep)
+    kept=sum(r.get("new_rect_um") is None and not r.get("skipped_hard_ring") for r in rep)
+    print(f"OT_BAND_RESIZE {len(rep)-kept-hard} bands re-sized, {kept} kept (no legal band at use <= 1.0), "
+          f"{hard} hard-ring bands skipped (KV-CLAND-CLIP: re-anchor with anchor-bands) in {a.types}")
