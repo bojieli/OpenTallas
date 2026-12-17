@@ -729,3 +729,77 @@ the AGIdock archive. If cfg7's signed database is in the same state, **the regen
 run without an archive restore**, and this receipt is the best available evidence instead — it
 records the inputs, the predicate that fired, the resulting percentages and the known PIN problem.
 I have not yet confirmed cfg7's signed database state specifically, and say so.
+
+## Addendum 10 — intel3 disk fell below its own admission floor; arm 5 is queued, not dead; and "1129" does not mean "exact view" (2026-12-17 ~07:20 UTC)
+
+### intel3 is at 92 GB free, under the 100 GB floor its own jobs are admitted against
+
+```
+/dev/nvme0n1  3520G  3250G  92G  98%  /srv/opentallas-scratch2
+```
+
+The spec's own environment carries
+`OT_RUN_SCRATCH_DISK_FLOOR_GB_HOSTS=localhost=100,intel3=100`, so at 92 GB **intel3 admits no new
+`ot-run` work**. intel3 measured 392 GB free when arm 5 was placed there about an hour earlier.
+
+**This is not mine.** Every RELAUNCH-ALL directory on intel3 adds up to 13.5 GB:
+
+| dir | GB |
+|---|---|
+| `col_h9_r0_p5__t1__pvb22875c0_1216180001` | 4.3 |
+| `col_h9_r0_p5__t1__pvb22875c0_1216214606` | 3.6 |
+| `col_h9_r1__t1__cl49d7a23e__pv88891f20_1216175748` | 3.4 |
+| `col_h9_r1__t1__cl49d7a23e__pv88891f20_1216212052` | 2.2 |
+| `col_h9_r0_p1__t1__pv697f40c9_1216225842` (arm 5) | 0.0 |
+
+### Arm 5 is queued on that floor, and I diagnosed it rather than guessing
+
+Arm 5's generation stopped advancing at `KW_STAGE kit_topology` with no `_RC`, output frozen 592 s.
+Measured instead of assumed:
+
+* the systemd unit `runitem-…-583fcf9e.service` is **active running**;
+* its main pid is `state=S`, `wchan=anon_pipe_read`, and burned **0 CPU across a 10 s sample** — it is
+  blocked on a child, not working;
+* the child is `ot-run --mem 8 --threads 2 --hosts intel3` in `do_wait`, with its `ssh` child
+  waiting on the network;
+* intel3 shows **no process** for the kit and the work dir has not been written for 631 s;
+* the kit directory does not exist yet, so there is nothing to patch and nothing was patched.
+
+So arm 5 is **waiting for admission on a host under its disk floor**. It has not failed.
+
+**I am not killing it and I am not starting a second copy.** The lane rule is that nothing gets
+stopped and no duplicate gets launched; a queued launcher plus a fresh arm 5 on another host would be
+two arm 5s, and if intel3 frees up both would run. If arm 5 is to move, epyc8 is the candidate (a
+peer measures 403 GB free, 869 GB memory available) and the `funcdefects-ffexact` daemon there can be
+disarmed for it in advance by placing a `.no-ff-swap` marker in the `RELAUNCH-ALL-M9` directory
+before any kit exists, since the patched daemon checks the gen dir and the two levels above it. That
+is a decision for COORD, not a thing to do quietly.
+
+### The columns, which are the actual gate, are healthy
+
+* `pv88891f20` route build: `4_2_tapbal_grt.log` written 15 s before the check, container
+  `3f0baa7a46fd` live — past CTS and approaching GRT.
+* `pvb22875c0`: finished detail placement (`3_5_place_dp.odb` written, 769 s, 8,322 MB peak) and is
+  in the `geom` stage, its tools copied 30 s before the check.
+
+A `grep` for `KW_FAIL|FAIL_route|No space left` over `pvb22875c0`'s directory returned two hits, and
+**both are the strings inside `gen/run_kit.sh` and `tt_setup_repair.tcl`, not failures** — the same
+false-positive class as the `ABORT_FALL_PCT` noise in Addendum 4. Reported as noise, not as a defect.
+
+### Correction to Addendum 9 from the OVFSTOP lane: the vintage does not imply an exact view
+
+I relayed the 1129 view-set location to S81-OVFSTOP-10 so it could stop a fleet-wide search. Its
+reply corrects something Addendum 9 left implied. **Within the same 1129 set, some views are
+exact-metal and some are not:**
+
+* `ot_s81_cfg7_seq_bfp_4af60998` carries a full `receipt.json` and is an exact view built from the
+  signed routed database;
+* `ot_s81sl_xrt1_8c06d1f8` (3,077,618 B) carries **only** a `receipt.json.src` saying *pin_eol fix
+  only, "no detail export available"*, and has **no `receipt.json` at all**. Its blanket M4
+  obstruction is therefore untouched;
+* `egn`, `egg`, `eng_finish` and `norm_finish` are in none of the 1125b, 1125d or 1129 sets.
+
+So COORD's ruling that new kits take the current vintage is right, but **"it is 1129" is not evidence
+that a view is exact-metal — the presence of `receipt.json` is.** Any per-macro claim about
+obstruction replacement has to read that receipt, which is how the OVFSTOP lane will now register its
+predictions.
