@@ -123,11 +123,17 @@ time.sleep(60)
 """
 
 
+def _rt_root(tmp_path, monkeypatch):
+    """a deployed rt root (as on hosts where claude/rt is a symlink): <root>/<12 hex>/tools/fleet/ot_input_holder.py is a holder"""
+    root = tmp_path / "hub-standby" / "rt"
+    monkeypatch.setattr(G, "HOLDER_RT_ROOTS", {os.path.realpath(str(root))})
+    return root
+
+
 def _hold(tmp_path, sub, name, path, register=False, monkeypatch=None):
-    d = tmp_path / sub; d.mkdir()
+    d = (_rt_root(tmp_path, monkeypatch) / "0123456789ab" / "tools" / "fleet") if register else (tmp_path / sub)
+    d.mkdir(parents=True)
     script = d / name; script.write_text(HOLDER)
-    if register:                                                            # stands in for the guard's sibling / a deployed rt copy (by realpath)
-        monkeypatch.setattr(G, "HOLDER_REAL", G.HOLDER_REAL | {os.path.realpath(str(script))})
     ready = d / "ready"
     p = subprocess.Popen([sys.executable, str(script), str(path), str(ready)])
     for _ in range(100):
@@ -159,15 +165,17 @@ def test_input_holder_is_not_a_kit_consumer(tmp_path, monkeypatch):
         p.kill(); p.wait()
 
 
-def test_holder_identity(tmp_path):
-    sib = next(iter(G.HOLDER_REAL))
-    assert os.path.basename(sib) == "ot_input_holder.py" and os.path.isfile(sib)
-    assert G.input_holder_process(b"python3\0%s\0hold\0" % sib.encode(), "/")
-    assert G.input_holder_process(b"python3\0-u\0%s\0hold\0" % sib.encode(), "/")          # interpreter flags before the script
-    assert G.input_holder_process(b"%s\0hold\0" % sib.encode(), "/")
-    assert not G.input_holder_process(b"python3\0-c\0%s\0" % sib.encode(), "/")              # -c takes code, not a script
-    assert not G.input_holder_process(b"bash\0%s\0" % sib.encode(), "/")                       # bash running it: argv[1] after a non-python argv[0]
-    assert not G.input_holder_process(b"bash\0-c\0sleep 60; : %s\0" % sib.encode(), "/")
+def test_holder_identity(tmp_path, monkeypatch):
+    root = _rt_root(tmp_path, monkeypatch)
+    dep = root / "0123456789ab" / "tools" / "fleet"; dep.mkdir(parents=True); h = str(dep / "ot_input_holder.py"); open(h, "w").close()
+    assert G.input_holder_process(b"python3\0%s\0hold\0" % h.encode(), "/")
+    assert G.input_holder_process(b"python3\0-u\0%s\0hold\0" % h.encode(), "/")          # interpreter flags before the script
+    assert G.input_holder_process(b"%s\0hold\0" % h.encode(), "/")
+    assert not G.input_holder_process(b"python3\0-c\0%s\0" % h.encode(), "/")              # -c takes code, not a script
+    assert not G.input_holder_process(b"bash\0%s\0" % h.encode(), "/")                       # bash running it: argv[1] after a non-python argv[0]
+    assert not G.input_holder_process(b"bash\0-c\0sleep 60; : %s\0" % h.encode(), "/")
+    sib = os.path.join(os.path.dirname(os.path.realpath(G.__file__)), "ot_input_holder.py")    # the guard's own sibling (a lane worktree's copy): NOT a holder
+    assert os.path.isfile(sib) and not G.input_holder_process(b"python3\0%s\0hold\0" % sib.encode(), "/")
     assert G.HOLDER_RT.match("/srv/opentallas-scratch2/claude/rt/0123456789ab/tools/fleet/ot_input_holder.py")
     assert G.HOLDER_RT.match("/srv/opentallas-scratch3/claude/rt/abcdef012345/tools/fleet/ot_input_holder.py")
     assert G.HOLDER_RT.match("/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_input_holder.py")
@@ -364,12 +372,12 @@ def test_wrapper_mentioning_the_holder_is_not_a_holder(tmp_path, monkeypatch):
     _env(monkeypatch)
     k, run = kit(tmp_path)
     for argv in (["bash", "-c", "sleep 60; : /opt/fleet/ot_input_holder.py"], ["tail", "-f", "/dev/null", "/opt/fleet/ot_input_holder.py"]):
-        p = subprocess.Popen(argv, cwd=str(k / "s2close"), stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(argv, cwd=str(k / "s2close"), stderr=subprocess.DEVNULL, start_new_session=True)
         try:
             time.sleep(0.3); _fresh_cache()
             assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope:"), argv
         finally:
-            p.kill(); p.wait()
+            os.killpg(p.pid, 9); p.wait()                                   # the group this test started (bash's own sleep child included)
 
 
 # only THIS process is excluded: the parent (a stage-2 driver shell calling ot-delete from s2close) and every further ancestor count
@@ -487,7 +495,7 @@ def test_find_error_and_timeout_refuse(tmp_path, monkeypatch):
     def boom(*a, **kw):
         raise OSError("no find binary")
     monkeypatch.setattr(G.subprocess, "run", boom)
-    assert "failed (OSError)" in (G.kit_scope_refusal(str(run), nobody(), mounts="") or "")
+    assert "could not read the whole kit (failed (OSError))" in (G.kit_scope_refusal(str(run), nobody(), mounts="") or "")
     monkeypatch.setattr(G.subprocess, "run", real)
     assert G.kit_scope_refusal(str(run), nobody(), mounts="") is None
 
@@ -528,19 +536,19 @@ def test_stale_scan_and_mounts_are_not_trusted(tmp_path, monkeypatch):
     p = subprocess.Popen(["sleep", "60"], cwd=str(k / "s2close"))
     try:
         time.sleep(0.3); _fresh_cache()                                     # (the module's own scan cache may hold one from the previous test)
-        stale = G.LiveText("", (), ()); stale.t = time.time() - 3600       # kit_slim's scan from the start of its pass: the process is not in it
+        stale = G.LiveText("", (), ()); stale.t = time.monotonic() - 3600       # kit_slim's scan from the start of its pass: the process is not in it
         why = G.kit_scope_refusal(str(run), stale, mounts="")
         assert why and why.startswith("kit-scope:") and "s2close" in why
         early = G.LiveText("", (), ())                                       # a scan taken before the walks started is never trusted either
         assert (G.kit_scope_refusal(str(run), early, mounts="") or "").startswith("kit-scope:")
     finally:
         p.kill(); p.wait()
-    G._CACHE["mounts"] = (time.time() - 3600, "")                           # an hour-old "no containers"
+    G._CACHE["mounts"] = (time.monotonic() - 3600, "")                           # an hour-old "no containers"
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: str(k / "s2close") + "\n")
     assert (G.kit_scope_refusal(str(run), nobody()) or "").startswith("kit-scope: a running container mounts")
-    G._CACHE["mounts"] = (time.time(), "")                                  # even a seconds-old list from before the walk is fetched again
+    G._CACHE["mounts"] = (time.monotonic(), "")                                  # even a seconds-old list from before the walk is fetched again
     assert (G.kit_scope_refusal(str(run), nobody()) or "").startswith("kit-scope: a running container mounts")
-    G._CACHE["mounts"] = (time.time(), "")                                  # the pre-rm recheck (no walk) reuses a list this fresh
+    G._CACHE["mounts"] = (time.monotonic(), "")                                  # the pre-rm recheck (no walk) reuses a list this fresh
     assert G.kit_live_refusal(str(run), nobody()) is None
 
 
@@ -679,3 +687,119 @@ def test_permission_denied_link_is_not_dangling(tmp_path, monkeypatch):
         assert "cannot be resolved" in (G.kit_scope_refusal(str(run), nobody(), mounts="") or "")
     finally:
         locked.chmod(0o755)
+
+
+# B1: another user's process (EACCES on /proc/<pid>/cwd and fd) is re-read as root; when that cannot be done, nothing is "not used"
+def _hidden_pid():
+    """a process this user may not read (pid 1 for a non-root user)"""
+    if os.geteuid() == 0:
+        import pytest
+        pytest.skip("root reads every process")
+    try:
+        os.readlink("/proc/1/cwd")
+    except PermissionError:
+        return 1
+    import pytest
+    pytest.skip("pid 1 is readable here")
+
+
+def test_other_users_process_is_read_as_root(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    pid = _hidden_pid()
+    monkeypatch.setattr(G, "_sudo_proc", lambda paths, timeout: subprocess.CompletedProcess(
+        ["sudo"], 0, "/proc/%d/cwd %s\n/proc/%d/fd \n/proc/%d/fd/3 %s\n" % (pid, k / "s2close", pid, pid, k / "s2close" / "steps.txt"), ""))
+    _fresh_cache()
+    assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+    assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+    assert "a running process or container uses it" in (G.live_usage_refusal(str(k / "s2close"), fresh=True) or "")   # the target's own check too
+    assert G.EVID["proc_hidden"]["read_as_root"] >= 1
+
+
+def test_no_sudo_while_processes_are_hidden_refuses(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    _hidden_pid()
+    monkeypatch.setattr(G, "_sudo_proc", lambda paths, timeout: subprocess.CompletedProcess(["sudo"], 1, "", "sudo: a password is required"))
+    _fresh_cache()
+    assert "cannot read other users' processes even as root" in (G.kit_scope_refusal(str(run), mounts="") or "")
+    assert "cannot read other users' processes even as root" in (G.kit_live_refusal(str(run), mounts="") or "")
+    assert "even as root" in (G.live_usage_refusal(str(k / "s2close"), fresh=True) or "")
+    def boom(paths, timeout):
+        raise FileNotFoundError("sudo")
+    monkeypatch.setattr(G, "_sudo_proc", boom)
+    _fresh_cache()
+    assert "sudo -n find failed" in (G.kit_live_refusal(str(run), mounts="") or "")
+    # a process that exited between the two reads is not a failure
+    monkeypatch.setattr(G, "_sudo_proc", lambda paths, timeout: subprocess.CompletedProcess(
+        ["sudo"], 1, "/proc/1/cwd /\n", "find: '/proc/99999999/cwd': No such file or directory"))
+    _fresh_cache()
+    assert G.kit_live_refusal(str(run), mounts="") is None
+
+
+def test_sudo_proc_seam_is_non_interactive(monkeypatch):
+    seen_argv = []
+    monkeypatch.setattr(G.subprocess, "run", lambda argv, **kw: seen_argv.append(argv) or subprocess.CompletedProcess(argv, 0, "", ""))
+    G._sudo_proc(["/proc/1/cwd", "/proc/1/fd"], 5)
+    assert seen_argv[0][:3] == ["sudo", "-n", "find"] and "-maxdepth" in seen_argv[0]
+
+
+def test_real_root_consumer_is_seen(tmp_path, monkeypatch):
+    """end to end with the host's sudo: a root process sitting in s2close/ refuses (skipped where sudo -n is not available)"""
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    _hidden_pid()
+    if subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode != 0:
+        import pytest
+        pytest.skip("no passwordless sudo here")
+    pidfile = tmp_path / "root_sleep.pid"
+    p = subprocess.Popen(["sudo", "-n", "sh", "-c", "echo $$ > '%s'; cd '%s' && exec sleep 30" % (pidfile, k / "s2close")])
+    try:
+        for _ in range(50):
+            if pidfile.exists() and pidfile.read_text().strip():
+                break
+            time.sleep(0.1)
+        time.sleep(0.2); _fresh_cache()
+        assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+        assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope:")
+    finally:
+        root_pid = pidfile.read_text().strip() if pidfile.exists() else ""
+        if root_pid.isdigit():
+            subprocess.run(["sudo", "-n", "kill", root_pid], capture_output=True)       # the exact root process this test started (sh exec'd into sleep)
+        p.wait()
+
+
+# a kit marker created after the verdict: the pre-rm recheck sees more kit levels than refuse() did
+def test_new_marker_after_the_verdict_refuses(tmp_path, monkeypatch, capsys):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    assert G.kit_live_refusal(str(run), nobody(), mounts="", levels=1) is None
+    (k.parent / "late.queue.log").write_text("q")                           # relay/ becomes a second kit level
+    assert "kit marker appeared after the verdict" in (G.kit_live_refusal(str(run), nobody(), mounts="", levels=1) or "")
+    (k.parent / "late.queue.log").unlink()
+    import importlib.util
+    sp = importlib.util.spec_from_loader("ot_delete", importlib.machinery.SourceFileLoader("ot_delete", str(Path(G.__file__).with_name("ot-delete"))))
+    od = importlib.util.module_from_spec(sp); sp.loader.exec_module(od)
+    monkeypatch.setattr(od, "manifest", lambda t: None); monkeypatch.setattr(od, "predelete", lambda t: None)
+
+    class Late:
+        def __getattr__(self, name):
+            return getattr(G, name)
+
+        def refuse(self, t, *a, **kw):
+            why = G.refuse(t, *a, **kw)
+            (k.parent / "late.queue.log").write_text("q")                   # the marker appears after the verdict
+            return why
+    removed = []
+    assert od.main([str(run)], guard=Late(), rmtree=removed.append) == 0
+    out = capsys.readouterr().out
+    assert removed == [] and "kit marker appeared after the verdict" in out, out
+
+
+# a link from inside the kit to a SIBLING of the kit leads outside the kit
+def test_link_to_a_sibling_of_the_kit_refuses(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    other = k.parent / "kv3_pv_v9"; other.mkdir(); (other / "f").write_text("x"); _age(other)
+    (k / "s2close" / "peer").symlink_to(other)
+    assert "leads to a directory outside the kit" in (G.kit_scope_refusal(str(run), nobody(), mounts="") or "")

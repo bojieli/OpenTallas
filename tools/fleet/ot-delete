@@ -106,7 +106,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     def live_now(t):
         reason = g.live_usage_refusal(t, fresh=True)
         if not reason and hasattr(g, "kit_live_refusal"):
-            reason = g.kit_live_refusal(t)          # KIT-SCOPE: a consumer that started in the kit after refuse() (fresh process scan + mounts, no walk)
+            reason = g.kit_live_refusal(t, levels=g.EVID.get("kit_levels"))   # KIT-SCOPE: a consumer (or a kit marker) that appeared after refuse()
         if reason:
             print("SKIP %s: %s" % (t, reason))
         return bool(reason)

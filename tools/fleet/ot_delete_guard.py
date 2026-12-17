@@ -175,11 +175,13 @@ class LiveText(str):
     kit_paths (KIT-SCOPE 12-17): the cwd and open-file paths of every process the scan could read, EXCEPT this process itself and real fleet input
     holders (ot_input_holder.py: they pin only their exact path, owner rule 6).  The parent and every further ancestor ARE included."""
 
-    def __new__(cls, text, datasets, kit_paths=()):
+    def __new__(cls, text, datasets, kit_paths=(), blind=None, hidden=0):
         entry = super().__new__(cls, text)
         entry.datasets = frozenset(datasets)
         entry.kit_paths = frozenset(kit_paths)
-        entry.t = time.time()                   # when the scan was taken: KIT-SCOPE refuses to judge a kit on a scan older than KIT_LIVE_MAX_AGE_S
+        entry.t = time.monotonic()              # when the scan was taken (monotonic: a wall-clock step cannot make an old scan look new)
+        entry.blind = blind                     # why some other user's processes could not be read even as root (None: the scan saw every process)
+        entry.hidden = hidden
         return entry
 
 
@@ -223,13 +225,6 @@ def service_dataset_refusal(target, process_text):
     return None
 
 
-def live_text(skip=(), ttl=20):
-    if time.time() - _CACHE["t"] < ttl and not skip:
-        return _CACHE["v"]
-    v = _live_text(skip); _CACHE.update(t=time.time(), v=v)
-    return v
-
-
 def ancestor_pids(pid=None, proc="/proc"):
     """CLEAN-AGGR-R3 11-21: the caller's own process chain (pid -> init).  `timeout N ot-delete <path>` or an ssh `bash -c '... <path>'`
     named the target in an ANCESTOR cmdline, so the live check refused every delete run that way (s81-die-r3-e8 on epyc2/intel1)."""
@@ -246,7 +241,6 @@ def ancestor_pids(pid=None, proc="/proc"):
 INPUT_HOLDER = "ot_input_holder.py"
 PYTHON_EXE = re.compile(r"^python[0-9.]*$")
 # KIT-SCOPE: the holder scripts that count -- this guard's sibling, or a deployed runtime copy (<...>/rt/<name>/tools/fleet/ot_input_holder.py); by realpath
-HOLDER_REAL = {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), INPUT_HOLDER))}
 HOLDER_RT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/rt/(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")   # as ot_copy_class.RT_TOOL
 HOLDER_RT_REL = re.compile(r"^(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")
 # on some hosts claude/rt is a symlink (to /home/ubuntu/hub-standby/rt): a deployed holder's realpath then lies under that root's realpath
@@ -274,15 +268,36 @@ def input_holder_process(cmdline, cwd):
     real = os.path.realpath(os.path.join(cwd, script))
     if not os.path.isfile(real):
         return False
-    if real in HOLDER_REAL or HOLDER_RT.match(real):
+    if HOLDER_RT.match(real):
         return True
     return any(real.startswith(r + "/") and HOLDER_RT_REL.match(real[len(r) + 1:]) for r in HOLDER_RT_ROOTS)
+
+
+def live_text(skip=(), ttl=20):
+    if time.monotonic() - _CACHE["t"] < ttl and not skip:
+        return _CACHE["v"]
+    v = _live_text(skip); _CACHE.update(t=time.monotonic(), v=v)
+    return v
+
+
+PROC_SUDO_S = float(os.environ.get("OT_GUARD_PROC_SUDO_S", "60"))
+
+
+def _sudo_proc(paths, timeout):
+    """`sudo -n find /proc/<pid>/cwd /proc/<pid>/fd ... -maxdepth 1 -printf '%p %l\\n'`: the root re-read of the /proc entries this user may not read
+    (another user's process: EACCES).  Non-interactive, as ot-delete's sudo_rm.  The one seam for tests."""
+    return subprocess.run(["sudo", "-n", "find"] + list(paths) + ["-maxdepth", "1", "-printf", "%p %l\\n"], capture_output=True, text=True, timeout=timeout)
+
+
+def _strip_deleted(x):
+    return x[:-len(" (deleted)")] if x.endswith(" (deleted)") else x
 
 
 def _live_text(skip=()):
     ppid = os.getppid()
     t, datasets, kit_paths, me = [], set(), set(), {os.getpid(), ppid, *skip}
     anc = ancestor_pids()
+    hidden = {}                          # pid -> (cmdline, kit_only): /proc entries this user may not read (another user's process)
     for p in glob.glob("/proc/[0-9]*"):
         pid = int(p[6:])
         # KIT-SCOPE (PR #154 re-review): the parent stays out of the process TEXT as before, but its cwd / open files are read for kit_paths: a stage-2
@@ -303,8 +318,11 @@ def _live_text(skip=()):
                 t.append(cwd)
             if b".py" in cmdline and explorer_process(cmdline, cwd):
                 datasets.update(explorer_datasets(p))
-        except OSError:
+        except PermissionError:
+            hidden[pid] = (cmdline, kit_only)     # re-read as root below (PR #154 re-review B1: 447 of 1252 processes were silently dropped)
             continue
+        except OSError:
+            continue                              # gone
         try:
             for f in os.listdir(p + "/fd"):
                 try:
@@ -314,14 +332,45 @@ def _live_text(skip=()):
                         t.append(x)
                 except OSError:
                     pass
+        except PermissionError:
+            hidden[pid] = (cmdline, kit_only)
         except OSError:
             pass
         # KIT-SCOPE: every process except this one and real input holders: the parent and every further ancestor (a watcher shell, a timeout / sudo
         # wrapper, an ot-run job) keep their cwd and open files
         if not input_holder_process(cmdline, cwd):
-            kit_paths.update(canon_text(x[:-len(" (deleted)")] if x.endswith(" (deleted)") else x) for x in own if x.startswith("/"))
+            kit_paths.update(canon_text(_strip_deleted(x)) for x in own if x.startswith("/"))
+    blind, sudo_read = None, 0
+    if hidden:
+        # another user's process: its cwd and open files are re-read as root (sudo -n), like the root walk of run_find.  When that cannot be done,
+        # the scan is BLIND for those processes: live_usage_refusal and kit-scope refuse instead of reading "not seen" as "not used".
+        args = [q for pid in sorted(hidden) for q in ("/proc/%d/cwd" % pid, "/proc/%d/fd" % pid)]
+        try:
+            r = _sudo_proc(args, PROC_SUDO_S)
+            bad = [ln for ln in (r.stderr or "").splitlines() if ln.strip() and "No such file or directory" not in ln]   # a process that exited meanwhile is fine
+            if r.returncode != 0 and (bad or not r.stdout):
+                blind = "sudo -n find rc %s: %s" % (r.returncode, (bad[0] if bad else (r.stderr or "no output").strip())[:200])
+        except Exception as e:  # noqa: BLE001
+            blind, r = "sudo -n find failed (%s)" % type(e).__name__, None
+        if r is not None and not blind:
+            per = {}
+            for ln in r.stdout.splitlines():
+                path, _, link = ln.partition(" ")
+                m = re.match(r"^/proc/(\d+)/(cwd|fd/\d+)$", path)
+                if m and link.startswith("/"):
+                    per.setdefault(int(m.group(1)), []).append((m.group(2), _strip_deleted(link)))
+            for pid, entries in per.items():
+                cmdline, kit_only = hidden.get(pid, (b"", False))
+                cwd = next((x for kind, x in entries if kind == "cwd"), "")
+                for _kind, x in entries:
+                    if not kit_only:
+                        t.append(x)
+                if not input_holder_process(cmdline, cwd):
+                    kit_paths.update(canon_text(x) for _kind, x in entries)
+                sudo_read += 1
     _CACHE["n"] = len(t)
-    return LiveText("\n".join(t).replace("opentallas-scratch3", "opentallas-scratch2"), datasets, kit_paths)
+    EVID["proc_hidden"] = {"n": len(hidden), "read_as_root": sudo_read, **({"blind": blind} if blind else {})}
+    return LiveText("\n".join(t).replace("opentallas-scratch3", "opentallas-scratch2"), datasets, kit_paths, blind=blind, hidden=len(hidden))
 
 
 def load_allow_exact(path=None, now=None):
@@ -1065,7 +1114,7 @@ def run_find(args, cap, ev):
         return r2, None
     e2 = (r2.stderr or "").strip().splitlines()
     ev["result"] = "find rc %s, sudo rc %s" % (r.returncode, r2.returncode)
-    return None, "%s; sudo -n find rc %s: %s" % (first, r2.returncode, (e2[0] if e2 else "no stderr")[:200])
+    return None, "%s; sudo -n find rc %s: %s; unreadable: %s" % (first, r2.returncode, (e2[0] if e2 else "no stderr")[:200], "; ".join(ev["sudo"][args[0]]))
 
 
 def recent_write_refusal(t, minutes=None, timeout=None):
@@ -1241,7 +1290,7 @@ def _fresh_live(ptext=None, mounts=None, not_before=None):
     given, taken at or after it (kit_scope_refusal: after its walks started, so a consumer that started during a long walk is seen).  A supplied ptext
     that fails either test (kit_slim passes a scan taken at its start) or has no path list is replaced by a fresh scan; an explicit mounts text is used."""
     def ok(t0):
-        return time.time() - t0 <= KIT_LIVE_MAX_AGE_S and (not_before is None or t0 >= not_before)
+        return time.monotonic() - t0 <= KIT_LIVE_MAX_AGE_S and (not_before is None or t0 >= not_before)
     pt = ptext if hasattr(ptext, "kit_paths") and ok(getattr(ptext, "t", 0)) else live_text(ttl=KIT_LIVE_MAX_AGE_S)
     if hasattr(pt, "kit_paths") and not ok(getattr(pt, "t", 0)):
         pt = live_text(ttl=0)
@@ -1252,8 +1301,8 @@ def _fresh_live(ptext=None, mounts=None, not_before=None):
         else:
             mounts = container_mount_text()
             if mounts is not None:
-                _CACHE["mounts"] = (time.time(), mounts)
-    return getattr(pt, "kit_paths", None), mounts
+                _CACHE["mounts"] = (time.monotonic(), mounts)
+    return getattr(pt, "kit_paths", None), mounts, getattr(pt, "blind", None)
 
 
 def _kit_live(k, t, live, mounts):
@@ -1271,13 +1320,18 @@ def _kit_live(k, t, live, mounts):
     return None
 
 
-def kit_live_refusal(target, ptext=None, mounts=None):
-    """the LIVE part of kit-scope only (no walk): ot-delete repeats it just before the rm, so a consumer that started in the kit after refuse() is seen"""
+def kit_live_refusal(target, ptext=None, mounts=None, levels=None):
+    """the LIVE part of kit-scope only (no walk): ot-delete repeats it just before the rm, so a consumer that started in the kit after refuse() is seen.
+    levels: how many kit levels refuse() saw (EVID["kit_levels"]); more now means a marker appeared after the verdict -> refused."""
     t = os.path.realpath(target)
     kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]
+    if levels is not None and len(kits) > levels:
+        return "%s: %d kit level(s) now, %d when the delete was judged (a kit marker appeared after the verdict): %s" % (KIT_SCOPE, len(kits), levels, kits[0])
     if not kits:
         return None
-    live, mounts = _fresh_live(ptext, mounts)
+    live, mounts, blind = _fresh_live(ptext, mounts)
+    if blind:
+        return "%s: cannot read other users' processes even as root (%s): cannot tell whether kit %s is in use (fail closed)" % (KIT_SCOPE, blind, kits[0])
     if live is None:
         return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
     if mounts is None:
@@ -1296,13 +1350,14 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
     if not os.path.lexists(t):
         return None
     kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]     # the target as its own kit root has nothing outside it; its outer kits still count
+    EVID["kit_levels"] = len(kits)       # ot-delete's pre-rm recheck refuses when more levels exist then (a marker created after this verdict)
     if not kits:
         return None
     ev = EVID.setdefault("kit_scope", {})
     ev["kits"] = kits
     now = time.time() if now is None else now
     cap = RECENT_SCAN_S if timeout is None else timeout
-    t_walk = time.time()
+    t_walk = time.monotonic()
     for k in kits:                       # the walks first ...
         ev["kit"] = k
         try:
@@ -1321,7 +1376,10 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
             return "%s: %s%s" % (KIT_SCOPE, why, _sudo_note(ev, k))
     # ... the live check LAST, on a process scan and mount list taken after the walks started (re-review F2: a walk can take minutes, and most callers
     # delete straight after refuse())
-    live, mounts = _fresh_live(ptext, mounts, not_before=t_walk)
+    live, mounts, blind = _fresh_live(ptext, mounts, not_before=t_walk)
+    if blind:
+        ev["result"] = "blind"
+        return "%s: cannot read other users' processes even as root (%s): cannot tell whether kit %s is in use (fail closed)" % (KIT_SCOPE, blind, kits[0])
     if live is None:
         ev["result"] = "no process paths"
         return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
@@ -1340,7 +1398,7 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
 def _sudo_note(ev, k):
     """the paths of kit k that were read as root, for the refusal text (all of them are in EVID)"""
     paths = (ev.get("sudo") or {}).get(k)
-    return " (read as root: %d path(s), e.g. %s)" % (len(paths), paths[0][:160]) if paths else ""
+    return " (read as root: %d path(s): %s)" % (len(paths), "; ".join(paths)) if paths else ""
 
 
 def live_dir_above(text, t, min_comps=4, rx=None):
@@ -1404,11 +1462,13 @@ def live_usage_refusal(target, ptext=None, *, fresh=False):
     if ptext is None:
         ptext = live_text(ttl=0) if fresh else live_text()
         EVID["procs"] = _CACHE.get("n")
-        EVID["live_age_s"] = round(time.time() - _CACHE["t"], 1)
+        EVID["live_age_s"] = round(time.monotonic() - _CACHE["t"], 1)
+    if getattr(ptext, "blind", None):
+        return "cannot read the cwd / open files of %d other users' process(es) even as root (%s): cannot tell whether one uses it (fail closed)" % (ptext.hidden, ptext.blind)
     mounts = container_mount_text()
     if mounts is None:
         return "docker did not answer: cannot tell which containers use it (retried next pass)"
-    _CACHE["mounts"] = (time.time(), mounts)          # KIT-SCOPE reuses this answer within the live-scan TTL instead of a second docker ps / inspect
+    _CACHE["mounts"] = (time.monotonic(), mounts)     # KIT-SCOPE reuses this answer within the live-scan TTL instead of a second docker ps / inspect
     pt = canon_text(ptext + "\n" + mounts)
     if names_path(pt, t):
         return "a running process or container uses it"
