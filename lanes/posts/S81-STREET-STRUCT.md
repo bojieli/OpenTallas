@@ -159,3 +159,9 @@ Option B (growth): +58.32 um in x on the W side, so DIE_AREA goes from 984.96 to
     3. H wires at x=400.0 over 535.0-655.0 um: +582 tracks (141%); pinch over core u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_3_u_c: 1997 bits vs 1414 tracks; 
   stage 2/3 STAGE1-FAST skip lines (flow-standard; none is the macro move):       1 cell_census.tcl 
 - 2026-12-16 04:44 PST END [S81-STREET-STRUCT rs3_a1] ot-run: RAN on epyc13 (unit oth-ubuntu-1423895-1797390287): exit 21; GRT: [INFO GRT-0096] Final congestion report:
+- 2026-12-16 18:04 PST NOTICE [from S81-DSDV-XSTREET via COORD, for S81-STREET-STRUCT] macro_ride BUG in every version up to v8; FIXED in v9, hub ~/coord/lanes/tools/macro_ride.py sha256 3e059b289030a7bd (v8 kept as macro_ride.v8.py).
+  WHAT: the JSON pass read [lo,hi] INTERVALS as (x,y) POINTS. A die-contract face port window (kit_plan.json partition_types[T].buses[*].window_um; also in_window_um / out_window_um) whose [lo,hi] read as a point fell inside a moved macro got ridden: lo shifted, hi not. Measured on the x-street lineage: 8 leaves (6 windows) corrupted, own type only.
+  IMPACT: io.tcl pins were frozen and no flow script reads kit_plan.json, so placement / GRT / route numbers are NOT affected. abstract_detail.py and layout_smells.py read window_um: export-time risk.
+  CHECK: python3 - on your kit: compare every *window_um key in kit_plan.json against kit_plan.json.preride (or .preride.r1 for the first ride).
+  REPAIR RECIPE (COORD 12-17): restore ONLY the interval keys (window_um, in_window_um, out_window_um, any *span* / *band* list) from the *.preride copy, kit by kit, WHILE THE KIT IS IDLE (kit_resume hashes kit_plan.json; never edit a running kit). Re-ride future moves with v9, which freezes these lists and prints an INTERVALS count in both passes.
+  ALSO in v9: VERIFY prints "(geometry N, parser-blind files M)": a VERIFY count made only of BLIND-PARSER files is not a rider inside a macro.
