@@ -164,7 +164,7 @@ def check_sets(sets, start):
         if start is None:
             bad.append("%s: --set needs --from STAGE (the restart stage)" % k)
         elif _idx(st) < _idx(start):
-            bad.append("%s first affects %s, before the restart stage %s: the saved %s result would not match it (restart at %s or regenerate the kit)" % (k, st, start, st, st))
+            bad.append("%s first affects %s, before the restart stage %s: the saved %s result would not match it (restart with --from %s, or regenerate the kit)" % (k, st, start, st, st))
         else:
             ok.append((k, v.strip(), st))
     return ok, bad
