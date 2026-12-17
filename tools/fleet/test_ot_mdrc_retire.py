@@ -222,7 +222,7 @@ class EndToEnd(unittest.TestCase):
         self.main(apply=False)
         summ = json.loads(open(self.log).read().strip().splitlines()[-1])
         self.assertEqual(summ["deleted"], 0)
-        self.assertEqual(summ["kept"], {"odb not (yet) in lanes/MERGED-DRC.tsv": 5,
+        self.assertEqual(summ["kept"], {"odb not (yet) decided in lanes/MERGED-DRC.tsv": 5,
                                         "odb not in exported_records.txt": 3})
 
     def test_blown_budget_is_checked_before_classification_runs(self):

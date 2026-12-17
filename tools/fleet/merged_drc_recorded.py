@@ -4,13 +4,16 @@ build host (OPS-LANE 12-15: MERGED-DRC/out/drc per-job scratch retirement, besid
 pattern counted_db_refusal already uses for the same reason).
 
 usage: merged_drc_recorded.py [--tsv lanes/MERGED-DRC.tsv] [--out merged_drc_recorded.txt]
-Writes '# built <epoch>' then one odb_sha256 per line for every row of lanes/MERGED-DRC.tsv (merged_drc_gate.VERDICTS, column 1: see its
-docstring for the full schema).  Every row counts whatever its verdict (PASS, FAIL, UNVERIFIABLE, ERROR) -- the point of this list is only
-that the row has already been durably written to the hub's ledger, not what it decided; ot_mdrc_retire.py treats a missing, unreadable or
+Writes '# built <epoch>' then one odb_sha256 per line for every odb that has a DECIDED row (verdict PASS or FAIL, column 6) in
+lanes/MERGED-DRC.tsv (column 1 = odb sha256).  UNVERIFIABLE and ERROR rows do NOT release scratch (review of #15, decided explicitly):
+they mean the check did not reach a verdict, so the klayout scratch + merged.gds of that job is exactly what a post-mortem or a
+re-run needs (the 12-16 DISK-EPYC10 lesson).  A sha with an UNVERIFIABLE row AND a later PASS/FAIL row IS released (it was decided).
+A row with fewer than 6 columns or an unknown verdict is not counted (fail closed).  ot_mdrc_retire.py treats a missing, unreadable or
 stale (default: older than 48 h) list as "nothing recorded" and keeps every candidate it would have gated (fail closed, never guessed)."""
 import argparse, os, re, sys, time
 
 ODB_RX = re.compile(r"[0-9a-f]{64}")
+RELEASING_VERDICTS = ("PASS", "FAIL")      # a decided verdict; UNVERIFIABLE / ERROR keep their scratch
 
 
 def recorded_shas(tsv_path):
@@ -19,16 +22,16 @@ def recorded_shas(tsv_path):
         for line in f:
             if line.startswith("#"):
                 continue
-            sha = line.rstrip("\n").split("\t", 1)[0]
-            if ODB_RX.fullmatch(sha):
-                out.add(sha)
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) >= 6 and ODB_RX.fullmatch(cols[0]) and cols[5] in RELEASING_VERDICTS:
+                out.add(cols[0])
     return out
 
 
 def build(tsv_path, out_path, now=None):
     shas = recorded_shas(tsv_path)
     if not shas:
-        raise SystemExit("merged_drc_recorded: no odb_sha256 rows in %s: refusing to write an empty list" % tsv_path)
+        raise SystemExit("merged_drc_recorded: no PASS/FAIL odb_sha256 rows in %s: refusing to write an empty list" % tsv_path)
     now = int(time.time() if now is None else now)
     tmp = out_path + ".tmp%d" % os.getpid()
     with open(tmp, "w") as f:

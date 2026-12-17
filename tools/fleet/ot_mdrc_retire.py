@@ -11,10 +11,10 @@ sooner (or, if renewed -- as observed happening continuously -- never).  This to
 below where ot-sweep looks, so the lane-level marker never applies to it and a per-job decision can be made safely.
 
 A job dir is a retirement CANDIDATE only when a POSITIVE, FRESH record says its result is durable elsewhere:
-  out/drc/<job>: <job>/record.json's own "odb_sha256" field must appear in the hub-built merged_drc_recorded.txt (any row of
-    lanes/MERGED-DRC.tsv counts, whatever its verdict -- PASS, FAIL, UNVERIFIABLE, ERROR: the point is the result is written to the
-    hub's durable ledger, not what it decided, so the local klayout scratch + merged.gds are no longer the only copy of that fact).
-  rec/<job>: the job's own *.odb file is hashed directly (sha256, cached by path+size+mtime so a finished file is never re-hashed) and
+  out/drc/<job>: <job>/record.json's own "odb_sha256" field must appear in the hub-built merged_drc_recorded.txt (a DECIDED
+    row (PASS or FAIL) of lanes/MERGED-DRC.tsv counts.  UNVERIFIABLE / ERROR rows do NOT: no verdict was reached, so the klayout
+    scratch + merged.gds is what a post-mortem or re-run needs, and merged_drc_recorded.py never lists their sha).
+  rec/<job>: the job's own *.odb file is hashed directly (sha256, cached by path+size+mtime+inode so a finished file is never re-hashed) and
     must appear in exported_records.txt (the auto_export / AGIdock archive ledger ot_delete_guard.py already reads for the same reason).
 record.json missing / unreadable / without a 64-hex odb_sha256, or no matching *.odb file, means KEEP: this tool never guesses an identity.
 A missing or stale durable-record list (merged_drc_recorded.txt / exported_records.txt, "# built <epoch>" header older than its max-age)
@@ -62,7 +62,7 @@ def record_odb_sha(job_dir):
 
 
 def load_recorded(path, now=None, max_age_h=None):
-    """-> set of recorded odb sha256 (lanes/MERGED-DRC.tsv rows, any verdict), or None when the list is missing, unreadable or older
+    """-> set of recorded odb sha256 (lanes/MERGED-DRC.tsv rows with a PASS/FAIL verdict), or None when the list is missing, unreadable or older
     than max_age_h (callers fail closed): same convention as ot_delete_guard.load_exported / load_counted."""
     now = time.time() if now is None else now
     max_age_h = MERGED_DRC_MAX_AGE_H if max_age_h is None else max_age_h
@@ -99,7 +99,7 @@ def odb_file(job_dir, min_mb=1):
 def _sha256_cached(p, cache):
     import hashlib
     st = os.lstat(p)
-    key = "%s|%d|%d" % (p, st.st_size, st.st_mtime_ns)
+    key = "%s|%d|%d|%d" % (p, st.st_size, st.st_mtime_ns, st.st_ino)   # ino: a file replaced by rename never reuses a stale hash
     if key in cache:
         return cache[key]
     h = hashlib.sha256()
@@ -142,8 +142,8 @@ def classify_out_drc(job_dir, recorded):
     if sha is None:
         return "keep", "record.json missing, unreadable or has no odb_sha256"
     if sha not in recorded:
-        return "keep", "odb not (yet) in lanes/MERGED-DRC.tsv"
-    return "delete-candidate", "odb %s has a row in lanes/MERGED-DRC.tsv" % sha[:12]
+        return "keep", "odb not (yet) decided in lanes/MERGED-DRC.tsv"
+    return "delete-candidate", "odb %s has a PASS/FAIL row in lanes/MERGED-DRC.tsv" % sha[:12]
 
 
 def classify_rec(job_dir, exported, cache):

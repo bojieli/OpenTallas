@@ -15,18 +15,31 @@ class T(unittest.TestCase):
         with open(self.tsv, "w") as f:
             f.writelines(rows)
 
-    def test_every_verdict_counts(self):
-        sha_pass = "a" * 64
-        sha_fail = "b" * 64
-        sha_unver = "c" * 64
-        self.write([ROW.format(sha=sha_pass, v="PASS"), ROW.format(sha=sha_fail, v="FAIL"), ROW.format(sha=sha_unver, v="UNVERIFIABLE")])
+    def test_only_decided_verdicts_release_scratch(self):
+        """#15 review: UNVERIFIABLE / ERROR rows keep their scratch (post-mortem / re-run needs it); PASS and FAIL release it."""
+        sha_pass, sha_fail, sha_unver, sha_err = "a" * 64, "b" * 64, "c" * 64, "d" * 64
+        self.write([ROW.format(sha=sha_pass, v="PASS"), ROW.format(sha=sha_fail, v="FAIL"),
+                    ROW.format(sha=sha_unver, v="UNVERIFIABLE"), ROW.format(sha=sha_err, v="ERROR")])
         n = R.build(self.tsv, self.out)
-        self.assertEqual(n, 3)
+        self.assertEqual(n, 2)
         lines = open(self.out).read().splitlines()
         self.assertTrue(lines[0].startswith("# built "))
-        got = set(lines[1:])
-        for s in (sha_pass, sha_fail, sha_unver):
-            self.assertIn(s, got)
+        self.assertEqual(set(lines[1:]), {sha_pass, sha_fail})
+
+    def test_a_sha_decided_after_an_unverifiable_row_is_released(self):
+        sha = "e" * 64
+        self.write([ROW.format(sha=sha, v="UNVERIFIABLE"), ROW.format(sha=sha, v="PASS")])
+        self.assertEqual(R.build(self.tsv, self.out), 1)
+
+    def test_a_row_too_short_to_carry_a_verdict_is_not_counted(self):
+        self.write(["%s\tonly-two-columns\n" % ("f" * 64), ROW.format(sha="1" * 64, v="PASS")])
+        self.assertEqual(R.recorded_shas(self.tsv), {"1" * 64})
+
+    def test_only_undecided_rows_refuses_to_write(self):
+        self.write([ROW.format(sha="2" * 64, v="UNVERIFIABLE"), ROW.format(sha="3" * 64, v="ERROR")])
+        with self.assertRaises(SystemExit):
+            R.build(self.tsv, self.out)
+        self.assertFalse(os.path.exists(self.out))
 
     def test_header_has_fresh_epoch(self):
         self.write([ROW.format(sha="d" * 64, v="PASS")])
