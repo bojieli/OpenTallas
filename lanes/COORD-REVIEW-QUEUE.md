@@ -81653,3 +81653,4 @@ EXTRACTED Intel2 ot-run 3684781 stress/v2 PASS 8,383,326 compared cycles includi
   [redirect] PLACE-S81-SVC -> S81-LANE (stood down; chain PLACE-S81-SVC > S81-LANE)
 - 08:17 DIE-QC epyc14 scratch2 free 60 GB, falling 7 GB/h, floor ETA 4 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-17 08:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- OPS-LANE 08:17 PST trend: epyc10 scratch2 92547 MB (floor 50 GB), epyc14 scratch2 61240 MB (floor 150 GB). ALARM epyc14 below 90 GB;
