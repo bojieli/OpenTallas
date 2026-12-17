@@ -11055,3 +11055,145 @@ Live December roster below. Current result and job paths are in the lane posts a
 - **Kit wave / holds** (KIT-WAVE, AUTOPILOT, HOLDGEN, TOOLS-CONVERGE). QC intel3 attempt_9 queued behind still-live attempt_8, intentional exact duplicate guard. S81 phy__t1 follower hold stale: job rc0 but exact attempt_3 gen path removed; check recovery/current kit. serdes__t2 separate INPUT-MISSING.
 - **Tokens** (TOKEN, TOKEN-PAIR, TOK-DS, TOK-QK, TOK-HBM). DeepSeek H8LX full corrected service PASS 2048 score +8192 PV, zero faults. Qwen P1 gate failed due regen_constants producer edit; recover source plus two mutant escapes before pair reproof. HBM owner parked.
 - **HBM** (HBM-FORMS, DIE-HBM). Owner-parked separate release. Wave 201 cancelled/6 held/4 historical queued; 0 running. pEv11c fabric terminated at 49/50; retained disposition. Resume only on owner order.
+
+## 2026-12-16 23:59 PST takeover
+
+All active dies. HBM parked. Triggered by Claude limit. M9 default. Stage 1 missing units and next actions from the hub tally.
+
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 COLUMN-FAMILY-HOLD (waits the family's flat example to route) prl8 migrate blocked M9, collect flat route
+- col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f COLUMN-FAMILY-HOLD (waits the family's flat example to route) prl8 migrate blocked M9, collect flat route
+- col_h10_r0_p1__t1__cl911743eb COLUMN-FAMILY-HOLD (waits the family's flat example to route) prl8 migrate blocked M9, collect flat route
+- col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 COLUMN-FLAT-BUILD (waits its own flat route record) prl8 migrate blocked M9, collect flat route
+- col_h9_r0_p5__t1__pvb22875c0 COLUMN-FLAT-BUILD (waits its own flat route record) prl8 migrate blocked M9, collect flat route
+- col_h9_r1__t1__cl49d7a23e__pv36da905c COLUMN-FLAT-BUILD (waits its own flat route record) prl8 migrate blocked M9, collect flat route
+- col_h9_r1__t1__cl49d7a23e__pv88891f20 COLUMN-FLAT-BUILD (waits its own flat route record) prl8 migrate blocked M9, collect flat route
+- col_h9_r1__t1__clf32cde8d__pv387d6579 COLUMN-FLAT-BUILD (waits its own flat route record) prl8 migrate blocked M9, collect flat route
+- dsdv_slice_c1x_C__t1 RUNNING-IN-CTS (S81-OVFSTOP-10) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t10 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t3 RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t4 RUNNING-IN-PLACE (S81-SVC-DSDV-LANE) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t5 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t6 RUNNING-IN-SYNTH (S81-SVC-DSDV-LANE) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t7 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t8 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c1x_C__t9 FAILED-GRT-OVERFLOW-6410-t9row_e8 inspectds repair xstreet, abstract and overflow
+- dsdv_slice_c3x_C__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) dsrest recover idle and inspect channels
+- dsdv_slice_iq_C__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) dsrest recover idle and inspect channels
+- dsdv_slice_kv512_C__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) dsrest recover idle and inspect channels
+- dsdv_slice_lepe_mu_C__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) dsrest recover idle and inspect channels
+- dsdv_slice_lepe_nh_mus_C__t1 RUNNING-IN-GRT (S81-SVC-DSDV-LANE) dsrest recover idle and inspect channels
+- dsdv_slice_lepw_mu_C__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) dsrest recover idle and inspect channels
+- dsdv_slice_lepw_mus_C__t1 RUNNING-IN-GRT (S81-SVC-DSDV-LANE) dsrest recover idle and inspect channels
+- ot_s81sl_kv_leaf__t2 DEAD (S81-LEAF-OVF) leaf inspect hotspots and rebuild
+- ot_s81sl_leaf__t29 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) leaf inspect hotspots and rebuild
+- ot_s81sl_leaf__t7 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-LEAF-OVF) leaf inspect hotspots and rebuild
+- ot_s81sl_leaf__t72 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-LEAF-OVF) leaf inspect hotspots and rebuild
+- ot_s81sl_leaf__t8 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) leaf inspect hotspots and rebuild
+- svc_hi_dsdv_svc_pvso_entry__t1 RUNNING-IN-PLACE (S81-SVC-OWNER) svc_entry growth and layer override
+- svc_hi_dsdv_svc_pvso_entry__t1_rs DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) svc_entry growth and layer override
+- svc_hi_dsdv_svc_pvso_entry__t2 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) svc_entry growth and layer override
+- svc_hi_dsdv_svc_pvso_entry__t2_rs RUNNING-IN-FLOORPLAN (S81-SVC-OWNER) svc_entry growth and layer override
+- svc_hi_dsdv_svc_rs__t1 SILENT-3H-IN-PLACE (DPL-HANG) svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t3 DEAD-GRT-OVERFLOW-22553-BASE-ROUTED-DB-IS-rs__t3_rs svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t4_att RUNNING-IN-PLACE (S81-SVC-OWNER) svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t5 RUNNING-IN-PLACE (S81-SVC-OWNER) svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t5_att DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-OWNER) svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t6 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) svc_outline fix macro congestion
+- svc_hi_dsdv_svc_rs__t6_rs DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) svc_outline fix macro congestion
+- svc_lo_dsdv_svc_rs__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t2 DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t3 RUNNING-IN-PLACE (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t4 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t5 SILENT-3H-IN-GRT (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t6 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs__t7 SILENT-3H-IN-PLACE (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- svc_lo_dsdv_svc_rs_w__t1 DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-SVC-DSDV-LANE) lo8 legalize and rebuild M9
+- kv3_hg_v3 WAITS-FAMILY-ROUTE kv_hgv3 collect GRT and advance DRT
+- kv3_hub_C KV-KIT-WIDTH-2160-VS-PLAN-4320-CODEX-REPAIRED-INPUT kv_hgv3 collect GRT and advance DRT
+- kv3_hub_Wi WAITS-FAMILY-ROUTE kv_hgv3 collect GRT and advance DRT
+- kv3_pv_v1e UNCENSUSED/HELD kv_pv6 trim or rebuild M9
+- kv3_pv_v1n WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v2ne WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v3 UNCENSUSED/HELD kv_pv6 trim or rebuild M9
+- kv3_pv_v3e WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v4n WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v4ne WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v5n WAITS-FAMILY-ROUTE kv_pv6 trim or rebuild M9
+- kv3_pv_v6 RUNNING-IN-ROUTE (KV-PV-REBUILD) kv_pv6 trim or rebuild M9
+
+HEAD and QC signoff all_head and cbf_round2. S81 signoff signed_e. KV signoff all_pc. Die and token s81die, headseam, all_qccore, all_kvmore. OPS, automation, record recovery and queue COORD.
+
+### Inherited jobs by host and kit
+
+- epyc14 /srv/opentallas-scratch2/claude/KV-PV-TRIM/t2_pv_v2e otc-3468503-21646 stats_before NO-PROGRESS
+- epyc7 /srv/opentallas-scratch2/claude/S81-SVC-STACK13/rs__t3_s13place/gen dpkit-svc_lo_dsdv_svc_rs__t3-3148405 3_5_place_dp NO-PROGRESS
+- epyc7 /srv/opentallas-scratch2/claude/S81-SVC-STACK13/t7_s13place/gen dpkit-svc_lo_dsdv_svc_rs__t7-3416314 3_5_place_dp NO-PROGRESS
+- epyc14 /srv/opentallas-scratch2/claude/KV-PV-TRIM/t2_pv_v1b otc-3566731-4650 stats_before NO-PROGRESS
+- epyc10 /srv/opentallas-scratch2/claude/COL-CREDIT/seam/armL s81colmerge_arml_merge route PLATEAU
+- epyc14 /srv/opentallas-scratch2/claude/S81-SVC-HPWL-ARMS/t5_armD/gen dpkit-svc_lo_dsdv_svc_rs__t5-3174372 5_1_grt SLOW
+- epyc10 /srv/opentallas-scratch3/claude/KV-OVF-hg/genB3/kv3_hg_v1__r889141819/work/gen/kv3_hg_v1__r889141819 dpkit-kv3_hg_v1__r889141819-2851519 abstract_exact SLOW
+- intel3 /srv/opentallas-scratch2/claude/DPL-HANG-1216/gen/svc_hi_dsdv_svc_rs__t1 dpkit-svc_hi_dsdv_svc_rs__t1-2190284 3_5_place_dp SLOW
+- epyc7 /srv/opentallas-scratch2/claude/S81-SVC-OWNER/cap200_t3/gen dpkit-svc_lo_dsdv_svc_rs__t3-1644859 3_5_place_dp SLOW
+- intel3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-STACK/svc_hi_dsdv_svc_pvso_entry__t1_1216175919/gen/svc_hi_dsdv_svc_pvso_entry__t1 dpkit-svc_hi_dsdv_svc_pvso_entry__t1-3313904 3_5_place_dp SLOW
+- intel3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-STACK/svc_hi_dsdv_svc_pvso_entry__t1_1216180119/gen/svc_hi_dsdv_svc_pvso_entry__t1 dpkit-svc_hi_dsdv_svc_pvso_entry__t1-3319573 3_5_place_dp SLOW
+- epyc7 /srv/opentallas-scratch2/claude/s81core2-viatest otc-1822279-15586 - SLOW
+- epyc7 /srv/opentallas-scratch2/claude/s81core2-viatest otc-1822283-14326 - SLOW
+- epyc8 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/lepe_nh_mus/gen/dsdv_slice_lepe_nh_mus_C__t1 dpkit-dsdv_slice_lepe_nh_mus_C__t1-3771023 5_1_grt PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C dpkit-kv3_hub_C-1905467 3_5_place_dp PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen__s2r1/kv3_pv_v5 dpkit-kv3_pv_v5-3494297 generate_abstract PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1n_p9r2/gen/kv3_pv_v1n dpkit-kv3_pv_v1n-3178902 5_1_grt PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/mus.lowxr2m11/gen dpkit-dsdv_slice_lepw_mus_C__t1-3934353 5_1_grt PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p11/gen/kv3_pv_v6 dpkit-kv3_pv_v6-3630559 5_2_route PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11arms/t1_m9r/gen dpkit-dsdv_slice_c1x_C__t1-1947491 4_1_cts PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11arms/t1_m11/gen dpkit-dsdv_slice_c1x_C__t1-1973988 4_1_cts PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/HEAD-DRC-REPAIR/hd_mesh/eol frosty_brahmagupta route PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3_p9m9/gen/kv3_pv_v3 dpkit-kv3_pv_v3-1914195 5_1_grt PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-OUTLINE/arm_ctl/gen dpkit-dsdv_slice_c1x_C__t4-2641511 4_1_cts PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t5_1216211644/gen/svc_hi_dsdv_svc_rs__t5 dpkit-svc_hi_dsdv_svc_rs__t5-315958 3_5_place_dp PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v1_p9m9/gen/kv3_pv_v1 dpkit-kv3_pv_v1-3490026 5_1_grt PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v2ne_p9m9/gen/kv3_pv_v2ne dpkit-kv3_pv_v2ne-3678123 5_1_grt PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1216211111/gen/svc_hi_dsdv_svc_rs__t4_att dpkit-svc_hi_dsdv_svc_rs__t4_att-278386 3_5_place_dp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_rs__t4_att_1216211350/gen/svc_hi_dsdv_svc_rs__t4_att dpkit-svc_hi_dsdv_svc_rs__t4_att-326110 3_5_place_dp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-OUTLINE/arm_xout/gen dpkit-dsdv_slice_c1x_C__t4-2627243 4_1_cts PROGRESSING
+- epyc9 /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e6-growW-rf/ot_s81sl_leaf__t6/kit/gen__s2r1/ot_s81sl_leaf__t6 dpkit-ot_s81sl_leaf__t6-683340 5_2_route PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg otc-3195821-21380 run PROGRESSING
+- epyc14 /srv/opentallas-scratch3/claude/KV-HG-V3/work/gen/kv3_hg_v3 dpkit-kv3_hg_v3-256806 5_1_grt PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v4_p9m9/gen/kv3_pv_v4 dpkit-kv3_pv_v4-2854217 5_2_route PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m11b/gen dpkit-dsdv_slice_c1x_C__t6-2507569 5_1_grt PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/Ap/kit/gen dpkit-dsdv_slice_lepw_mus_C__t1-3365181 4_1_cts PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-OWNER/svc_hi_dsdv_svc_pvso_entry__t2_rs_1216211729/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs dpkit-svc_hi_dsdv_svc_pvso_entry__t2_rs-4096941 3_5_place_dp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t3.m11/gen dpkit-dsdv_slice_c1x_C__t3-3891892 4_1_cts PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/Ca/kit/gen dpkit-dsdv_slice_lepw_mus_C__t1-4090192 3_3_place_gp PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v3ne_p9m9/gen/kv3_pv_v3ne dpkit-kv3_pv_v3ne-3934208 5_1_grt PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-OUTLINE/base_c3x_t1/gen dpkit-dsdv_slice_c3x_C__t1-1784850 5_1_grt PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi dpkit-kv3_hub_Wi-2726518 5_1_grt PROGRESSING
+- epyc9 /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v8/kit so_3048517_ff_86534 s2close.queue PROGRESSING
+- epyc9 /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v8/kit so_3048517_tt_86534 s2close.queue PROGRESSING
+- intel2 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m11d02/gen dpkit-dsdv_slice_c1x_C__t6-3442530 3_3_place_gp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/Cp/kit/gen dpkit-dsdv_slice_lepw_mus_C__t1-1073944 3_3_place_gp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg_v1__r88f4bfb40/work/tmp752zb8_3 otc-4103010-8507 run PROGRESSING
+- epyc8 /srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t12le/kit otc-302286-24415 s2close.queue PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216182640/gen/kv3_hub_C dpkit-kv3_hub_C-265115 2_4_floorplan_pdn PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/KV-LANE/hubWo_route/work/gen/kv3_hub_Wo otc-329331-6222 s2close.queue PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot2_v6n/work/gen/kv3_pv_v6n dpkit-kv3_pv_v6n-3721741 3_3_place_gp PROGRESSING
+- epyc13 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/trial_pc_r8f64_v4/gen/kv3_pc_v1__cl7f648944__r8f64f1de3 dpkit-kv3_pc_v1__cl7f648944__r8f64f1de3-2536542 3_5_place_dp PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/repair_clock_m9/rung_nets/tmpioysriok otc-3468952-25081 short_scan PROGRESSING
+- epyc8 /srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6.m9d05/gen/dsdv_slice_c1x_C__t6 dpkit-dsdv_slice_c1x_C__t6-3697785 4_1_cts PROGRESSING
+- epyc8 /srv/opentallas-scratch2/claude/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne/s2close/i3_clock/eco/so_run/results/asap7/dp_kv3_pv_v6ne/base/6_final.odb so_2745104_pg_24562 pg_check PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/RELAUNCH-ALL-M9/col_h9_r1__t1__cl49d7a23e__pv88891f20_1216212052/gen/col_h9_r1__t1__cl49d7a23e__pv88891f20 dpkit-col_h9_r1__t1__cl49d7a23e__pv88891f20-1054804 5_2_route PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/kv3_hg_v1__r889141819/work/tmp7irau9el otc-3134163-16754 run PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/KV-PV-STRAP/kv3_pv_v5n/kit otc-556345-24420 - PROGRESSING
+- epyc10 /srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot_v5_c5halo_b/work/gen__s2r1/kv3_pv_v5 so_101298_pg_72472 - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t45pk/armC4/ot_s81sl_leaf__t45/kit/gen dpkit-ot_s81sl_leaf__t45-3611073 4_1_cts PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/DPL-HANG-2/t3 dplhang2-A200dbg - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/DPL-HANG-2/t3 dplhang2-D200spread - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/padfix_a8/tools otc-1126760-17329 - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6n_p9r2/gen/kv3_pv_v6n prd-s2eco-dp_kv3_pv_v6n-2945452 - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slectl_armA_setup_remeasure/kit so_2488263_ff_87724 - PROGRESSING
+- epyc7 /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/slectl_armA_setup_remeasure/kit so_2488263_tt_87724 - PROGRESSING
+- epyc9 /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen/ot_s81sl_leaf__t56 ot-rb-3048929-0-digest - PROGRESSING
+- epyc9 /srv/opentallas-scratch2/claude/PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1__s2r1__s2r1__s2r1/kv3_pc__cl5a95b461__r882954158 prd-s2eco-dp_kv3_pc__cl5a95b461__r882954158-3114964 - PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/qfd_qc_su_lane_w_l1/blk1/ver/truth kind_rosalind - PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/tools loving_dijkstra - PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/sle_hc2__cl9c4c4509__cl3edce1b8/p2/eco_out magical_dubinsky - PROGRESSING
+- intel3 /srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/sle_st_b_v2__cl14c98df5__pv41c959f3/s2/eco_in suspicious_ganguly - PROGRESSING
