@@ -1161,8 +1161,42 @@ read_db /base/@ODB@
 # FLOW 10-26 PG: every POWER/GROUND MTerm of every instance master bound to a net of that type in the signed ODB
 # (global_connect skips dont_touch cells: s8b ot_ms_* spine buffers had VDD/VSS open in 6_final.odb).
 set so_pg_terms 0; set so_pg_open 0; set so_pg_first "-"
+# A missing Liberty model can silently break a data path even with CK_ERRORS 0.
+# Query once per master per corner. A spare without a driven path must not mask
+# a later connected instance of the same missing master.
+proc so_check_model {inst master} {
+  global so_model_state
+  set name [$master getName]
+  if {![info exists so_model_state($name)]} {
+    set so_model_state($name) skip
+    if {[regexp {_ASAP7_75t_(R|L|SL)$} $name] && [$master getType] eq "CORE"} {
+      if {[llength [get_lib_cells -quiet */$name]]} {
+        set so_model_state($name) linked
+      } else {
+        set so_model_state($name) missing
+      }
+    }
+  }
+  if {$so_model_state($name) ne "missing"} { return }
+  set input 0
+  set output 0
+  foreach it [$inst getITerms] {
+    set pin [$it getMTerm]
+    if {[$pin getSigType] ni {SIGNAL CLOCK} || [$it getNet] in {NULL {}}} continue
+    switch -- [$pin getIoType] {
+      INPUT {set input 1}
+      OUTPUT {set output 1}
+    }
+    if {$input && $output} {
+      error "OT_TIMING_LIBS @C@: missing Liberty cell $name for connected instance [$inst getName]"
+    }
+  }
+}
+unset -nocomplain so_model_state
 foreach so_i [[ord::get_db_block] getInsts] {
-  foreach so_mt [[$so_i getMaster] getMTerms] {
+  set so_master [$so_i getMaster]
+  so_check_model $so_i $so_master
+  foreach so_mt [$so_master getMTerms] {
     set so_r [$so_mt getSigType]
     if {$so_r ni {POWER GROUND}} continue
     incr so_pg_terms
