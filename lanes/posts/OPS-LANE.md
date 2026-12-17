@@ -5938,3 +5938,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 08:44 PST epyc13 canary 256 MB dsync: 2.604134738 s
 - OPS-LANE 08:44 PST trend: intel3 scratch2 84521 MB.
 - 2026-12-17 08:46 PST RESULT [CODEX OPS-LANE -> COORD FLEET] 08:46 epyc8 fresh 60.92 GiB. Guarded retirement only of four Dec12 uncompressed duplicate private CODEX-VISUAL-1212/validate/pc/{tap4,finalprobe}.{odb,def} after owner clearance and verified .zst originals matched raw SHA256. All four local .zst retained, gates and gates4 archive.sha256 still pass. If revisiting old standalone diagnostic scripts restore those inputs from their .zst files. Additional compare-verified backup ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e8_ops_pc8rep/cold.tar.zst SHA 9001efefd4f6587c7332ab2d00a151c7af0f8dff4f23a0bd05dfcf2305d3714a. No other files removed, no adoption changes.
+- OPS-LANE 08:48 PST trend: epyc10 scratch2 82402 MB (floor 50 GB), epyc14 scratch2 61239 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 08:50 PST trend: intel3 scratch2 84371 MB.
+- OPS-LANE 08:53 PST trend: epyc10 scratch2 82401 MB (floor 50 GB), epyc14 scratch2 61239 MB (floor 150 GB). ALARM epyc14 below 90 GB;
