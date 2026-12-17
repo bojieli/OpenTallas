@@ -14045,7 +14045,10 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if stamp is not None:
             step = "place_auto_geom"
             command = shlex.join(["python3", "-I", "-c", PPV.GEOMETRY_ONCE, gd, checker, odb, json.dumps(stamp)])
-        argv = otrun(sp["geom_mem_gb"], 4, W, command, [kh], roam=False, extra_inputs=(geom_tools,))
+        # Render-only jobs read an existing ODB and write geometry dumps and images.
+        # Keep full route admission for GRT probes and preserve larger item reservations.
+        argv = otrun(sp["geom_mem_gb"], 4, W, command, [kh], roam=False, extra_inputs=(geom_tools,),
+                     stage_disk_gb=16 if chk["grt"] is False else None)
         if stamp is not None:
             argv[1:1] = [arg for arg in ("--strict-host", "--no-spill") if arg not in argv]
         rc, text = run(step, argv)

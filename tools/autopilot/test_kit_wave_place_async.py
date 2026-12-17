@@ -39,6 +39,8 @@ class Fake:
         out, rc = "", 0
         if argv[0] == "journalctl":
             out = self.journal
+        elif "stack13_postgen" in s:
+            out = "STACK13_POSTGEN PRESENT /w/gen/T: stack13_kit.json present\n"
         elif "KW_GEOM_TOOLS_OK" in s:
             out = re.search(r"KW_GEOM_TOOLS_OK [0-9a-f]{16}", s).group(0) + "\n"
         elif "KW_ASYNC_OK" in s:
@@ -121,6 +123,20 @@ class PlaceAsync(unittest.TestCase):
         finally:
             KW.subprocess.run, KW.PLACE_POLL_S = real, poll
         return rc, json.loads((Path(d) / "result.json").read_text())
+
+    def test_geometry_disk_reservation(self):
+        for deferred, item_disk, expected in ((True, 0, 16), (True, 37, 37), (False, 0, None)):
+            with self.subTest(deferred=deferred, item_disk=item_disk), tempfile.TemporaryDirectory() as d:
+                f = Fake(d)
+                p = Path(spec(d))
+                sp = json.loads(p.read_text())
+                sp.update(geom_grt_deferred=deferred, item_disk_gb=item_disk)
+                p.write_text(json.dumps(sp))
+                with patch.object(KW, "PLACE_POLL_S", 0), patch.object(KW.subprocess, "run", f):
+                    self.assertEqual(KW.run_item(p), 0, (Path(d) / "result.json").read_text()[:1200])
+                geom, = [c for c in f.calls if "geom_check.sh" in c and " --threads 4 " in c]
+                disk = re.findall(r" --disk (\d+) ", geom)
+                self.assertEqual(disk, [] if expected is None else [str(expected)])
 
     def test_receipt_releases_worker_while_proof_runs(self):
         with tempfile.TemporaryDirectory() as d:
