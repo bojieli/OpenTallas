@@ -7053,3 +7053,5 @@
 - 2026-12-16 20:50 PST FLEET epyc8 disk 20:50 PST: 95% used, 407 GB free
 - 2026-12-16 20:50 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
 - 2026-12-16 20:55 PST FLEET coord-tree watch (reset/checkout/stash/ref event on the hub ~/coord worktree): 1 new line(s) in /home/ubuntu/.local/state/coord-ref-updates.log: 2026-12-16 20:12:19 ref=refs/heads/coord/state old=17ec8f2fd39e new=6e9aed3c0387 user=ubuntu cwd=/home/ubuntu/coord chain: <- [995221 /usr/bin/git commit -q -m SIGN-QC-HEAD-R2: hd_lep0N_w clock ECO adds DRC 61 from the clean base; proposal -- lanes/posts/SIGN-QC-HEAD-R2.md lanes/COORD-REVIEW-QUEUE.md ] <- [993061 /bin/bash bin/coord-commit.sh SIGN-QC-HEAD-R2: hd_lep0N_w clock ECO adds DRC 61 from the clean base; prop
+- 2026-12-16 21:00 PST FLEET epyc8 disk 21:00 PST: 95% used, 412 GB free
+- 2026-12-16 21:00 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
