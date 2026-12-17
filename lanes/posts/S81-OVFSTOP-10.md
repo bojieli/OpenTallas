@@ -1701,3 +1701,12 @@ My own pairs, checked (EXTRACTED):
 - **t1_m9r / t1_m11:** in CTS (`4_1_cts.tmp.log`, last write 06:03 / 06:07). Placement is finished (3_place.odb). No GRT log yet.
 - **Watcher bbpt6by7t covers both terminal states:** a container end, and GRT-STOP/GRT-0116/RESID_REFUSE in either 5_1_grt.log or .tmp.log, anchored to launch epochs.
 - **When each arm ends:** I report its GRT-0021 line and the LAST GRT-0096 Total, scored against the registered predictions and labelled "routing of a FAIL-geom placement, blanket abstracts".
+
+### 12-17 06:22Z COORD rulings noted
+- **mtime-restore technique:** NOT fleet-wide. It is a recorded one-off only, with three proofs: the key is stage-local (file:line), mtime and sha before/after, and a dry-run resume stage.
+  - OUTLINE recorded all three for c3x_t1.
+  - The proper fix is a stage-local key allow-list in kit_resume (GRT-FLOW-FIX a5c8b8c1). Until it merges, a lane asks COORD with the proof.
+  - My decline on pvso_t2 stands; that kit stays parked for P1.
+- **c3x_t1:** the owner is S81-OVFSTOP-10 and the executor is S81-DSDV-OUTLINE (uncapped baseline).
+  - Row text corrected via ow_apply.py (dry run first): it no longer says "owner kept = S81-DSDV-PREFLOOR".
+- **class_override.tsv owner_lane:** the records lane fixes it under COORD.

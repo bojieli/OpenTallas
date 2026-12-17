@@ -191369,3 +191369,12 @@ tclsh pure tests of the partition (frozen = wired - selected - stale), wire-type
 ### Limits / risks
 Pre-existing DRC markers between two frozen nets can no longer be repaired by the ECO route (they stay as in the base: intended). A selected net with no room fails loudly. Frozen route needs the ECO's nets to be exactly the selected set: nets whose pin moved without leaving the wire (new pin added to an existing net by a custom insert) are only handled if the insert script's cells touch that net (they do for clk_trim/pads). Nothing was run on counted databases; no process stopped.
 - 2026-12-16 22:22 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 39 GB of 1007, scratch2 free 1121 GB, load 123.28 (hw threads 96), job threads ?/?. Redirect the next launches.
+### 12-17 06:22Z COORD rulings noted
+- **mtime-restore technique:** NOT fleet-wide. It is a recorded one-off only, with three proofs: the key is stage-local (file:line), mtime and sha before/after, and a dry-run resume stage.
+  - OUTLINE recorded all three for c3x_t1.
+  - The proper fix is a stage-local key allow-list in kit_resume (GRT-FLOW-FIX a5c8b8c1). Until it merges, a lane asks COORD with the proof.
+  - My decline on pvso_t2 stands; that kit stays parked for P1.
+- **c3x_t1:** the owner is S81-OVFSTOP-10 and the executor is S81-DSDV-OUTLINE (uncapped baseline).
+  - Row text corrected via ow_apply.py (dry run first): it no longer says "owner kept = S81-DSDV-PREFLOOR".
+- **class_override.tsv owner_lane:** the records lane fixes it under COORD.
+- 2026-12-16 22:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc9: rt/current c239310939af != hub 60e5b55f5738. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
