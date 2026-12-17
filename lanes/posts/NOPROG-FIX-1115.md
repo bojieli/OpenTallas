@@ -3910,3 +3910,12 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 7.0 h job 7.0 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc13 kit sta stage 1.4 h job 1.4 h: last event 1.4 h ago, log write 1.4 h ago (42 lines), cpu idle (hung)
   NO-PROGRESS epyc13 kit sta stage 1.4 h job 1.4 h: last event 1.4 h ago, log write 1.4 h ago (42 lines), cpu idle (hung)
+- 2026-12-17 08:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-17 08:52 PST: 161 running jobs, PROGRESSING 139, PLATEAU 0, SLOW 14, NO-PROGRESS 8, PAUSED 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 armL route stage 37.9 h job 37.9 h: drt_violations best 1070 last 4143 rows 43 window-gain 0.0%; stagnant 24.1 h; last event 2.9 h ago, log write 3.0 h ago (2994 lines)
+  NO-PROGRESS epyc14 t2_pv_v2e stats_before stage 37.7 h job 37.7 h: no new meaningful log line for 37.7 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 30.2 h job 33.2 h: no new meaningful log line for 29.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 29.9 h job 33.0 h: no new meaningful log line for 29.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 15.3 h job 15.3 h: no new meaningful log line for 15.3 h; last: [INFO ORD-0030] Using 8 thread(s).
+  NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 14.0 h job 15.6 h: no new meaningful log line for 13.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 12.3 h job 12.3 h: no new meaningful log line for 11.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 gen 3_5_place_dp stage 8.0 h job 8.0 h: no new meaningful log line for 7.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
