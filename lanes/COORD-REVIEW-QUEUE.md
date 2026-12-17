@@ -186084,3 +186084,5 @@ Source: intel2 `/srv/opentallas-scratch2/claude/hub-coord/lanes/STAGE1-EVIDENCE-
 - Not run: the 4 failing `test_stage2_close.py` queue tests were not investigated beyond "same on main". #143's live-record claims (hd_lep0N_w i2_pads/i4_pads refusals) not reproduced (those records were not located). Full 22-test odb_short_scan suite ran only in the combined tree (38 passed). A full clone of the repo was impractical (tools/ is ~34 GB), so extracts are tools/die_plan + physical/common_flow + tools/autopilot at the PR head / origin/main.
 - OPS-LANE 17:49 PST epyc13 canary 256 MB dsync: 2.917527886 s
 - OPS-LANE 17:49 PST trend: intel3 scratch2 588173 MB.
+- 2026-12-16 17:50 PST FLEET epyc8 disk 17:50 PST: 100% used, 51 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 17:50 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
