@@ -184398,3 +184398,4 @@ intel3: ok
 - 2026-12-16 16:40 PST FLEET epyc8 disk 16:40 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 16:40 PST FLEET epyc14 scratch2 free 116 GB (< 150): fleet floor alarm
 - 2026-12-16 16:40 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_ctl__cla4f6f12f FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: NOT-RUN every requested host is held (epyc10: MEMHOLD DIS) evid intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_ctl__cla4f6f12f/attempt_17/gen/sle_ctl__cla4f6f12f
+- OPS-LANE 16:40 PST trend: epyc10 scratch2 44003 MB (floor 50 GB), epyc14 scratch2 118702 MB (floor 150 GB).
