@@ -32,7 +32,12 @@ def check(k, low=""):
 
 def test_no_receipt_is_not_judged_here(tmp_path):
     rc, out, why = check(kit(tmp_path, "export MAX_ROUTING_LAYER = M7\n"))
-    assert rc == 0 and "NORECEIPT" in out and why == ""
+    assert rc == 3 and "effective signal ceiling M7" in why and "OT_ALLOW_LOW_STACK" in why, (rc, out)
+    rc, out, why = check(kit(tmp_path, "export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M7\n"))
+    assert rc == 3 and "effective signal ceiling M7" in why                         # M9 on paper, M7 routing
+    rc, out, why = check(kit(tmp_path, "export MAX_ROUTING_LAYER = M9\n"))
+    assert rc == 0 and "no stack_ceiling.json: config.mk judged" in out and why == ""
+    assert check(kit(tmp_path, "export MAX_ROUTING_LAYER = M7\n"), low="spec env reason")[0] == 0
 
 
 def test_effective_ceiling_m9_routes(tmp_path):
@@ -147,6 +152,77 @@ def test_the_postgen_step_passes_the_cons_request_from_the_spec_env(tmp_path):
     rec = json.loads((k / "stack_ceiling.json").read_text())
     assert rec["effective_signal_max"] == "M9" and rec["pending_m9apply"] is False and rec["cons_kit"] is True
     assert check(k)[0] == 0
+
+
+def _compat(k, mx="M9", req="", low=""):
+    return subprocess.run(["python3", "-I", "-c", KW.STACK13_COMPAT_PY, str(k), mx, req, low], capture_output=True, text=True)
+
+
+def test_the_old_rt_fallback_lifts_the_cons_cap_and_writes_the_receipt(tmp_path):
+    """round 3: the fallback raised MAX_ROUTING_LAYER but left OT_CONS_SIGNAL_MAX at M7 with no receipt"""
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M7\n")
+    (k / "cons_kit.json").write_text(json.dumps({"signal_max_layer": {"signal_max": "M7"}}))
+    assert check(k)[0] == 3
+    p = _compat(k, req="M9")
+    assert p.returncode == 0 and "OT_CONS_SIGNAL_MAX M7 -> M9" in p.stdout, p
+    assert "export OT_CONS_SIGNAL_MAX = M9" in (k / "config.mk").read_text()
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["effective_signal_max"] == "M9" and rec["pending_m9apply"] is False and rec["cons_kit"] is True and rec["stack13"] is True
+    assert json.loads((k / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"] == "M9"
+    assert check(k)[0] == 0
+
+
+def test_the_old_rt_fallback_for_a_non_cons_kit_writes_the_receipt_only(tmp_path):
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\n")
+    before = (k / "config.mk").read_bytes()
+    assert _compat(k, low="owner reason").returncode == 0
+    assert (k / "config.mk").read_bytes() == before
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["effective_signal_max"] == "M9" and rec["cons_kit"] is False and rec["low_stack_reason"] == "owner reason"
+
+
+def test_the_old_rt_fallback_keeps_a_deliberately_low_cons_cap_and_says_so(tmp_path):
+    """the row asked M6 (no M9 request): the cap is not lifted; the receipt carries the reason it was allowed"""
+    k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M6\n")
+    assert _compat(k, req="M6", low="owner accepted M6").returncode == 0
+    assert "OT_CONS_SIGNAL_MAX = M6" in (k / "config.mk").read_text()
+    rec = json.loads((k / "stack_ceiling.json").read_text())
+    assert rec["effective_signal_max"] == "M6" and rec["low_stack_reason"] == "owner accepted M6"
+    assert check(k)[0] == 0                                                         # allowed through the receipt's reason
+
+
+def test_the_fallback_postgen_command_runs_the_compat_step_after_an_old_tool(tmp_path):
+    """end to end on the real 12-16 tool: the wave command patches the kit, lifts the cons cap and leaves a receipt that lets it route"""
+    r = rt(tmp_path)
+    dp = r / "tools" / "die_plan"
+    for n in ("stack13.py", "stack13_postgen.py"):
+        (dp / n).write_text(subprocess.run(["git", "-C", str(REPO), "show", f"54470e3aba9:tools/die_plan/{n}"], capture_output=True, text=True, check=True).stdout)
+    sp = {"gen_env": {"OT_CONS_KIT": "1", "OT_CONS_MAX_LAYER": "M9", "OT_GEN_M8_GRANT": "1"}}
+    k = m8_kit(tmp_path)
+    (k / "config.mk").write_text((k / "config.mk").read_text() + "export OT_CONS_SIGNAL_MAX = M7\n")
+    ok, line = step(sp, k, plan(tmp_path), r, [], run_sh=runner(tmp_path))
+    assert ok and line.startswith("STACK13_POSTGEN PATCHED"), line
+    cfg = (k / "config.mk").read_text()
+    assert "export MAX_ROUTING_LAYER = M9" in cfg and "export OT_CONS_SIGNAL_MAX = M9" in cfg
+    assert json.loads((k / "stack_ceiling.json").read_text())["effective_signal_max"] == "M9"
+    assert check(k)[0] == 0
+
+
+def test_a_failing_compat_step_fails_the_fallback(tmp_path):
+    """an old tool that exits 0 but a kit the compat step cannot read: the command fails closed (never a kit that is M9 on paper)"""
+    root = tmp_path / "rt"
+    (root / "tools" / "die_plan").mkdir(parents=True)
+    (root / "tools" / "die_plan" / "stack13_postgen.py").write_text(
+        "import sys\nif '--help' in sys.argv:\n    print('usage: no new flags')\nelse:\n    print('STACK13_POSTGEN PATCHED k: fixture')\n")
+    kitdir = tmp_path / "nokit"
+    kitdir.mkdir()                                                                  # no config.mk
+    cmd = KW.stack13_postgen_cmd(str(root), str(kitdir), "/p.json", "t", "M9", default_stack=True)
+    p = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
+    assert p.returncode == 3 and "could not lift the cons cap" in p.stdout and not KW.stack13_postgen_verdict(p.returncode, p.stdout)[0], p
+    (kitdir / "config.mk").write_text("export MAX_ROUTING_LAYER = M9\n")
+    p = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True)
+    assert p.returncode == 0 and KW.stack13_postgen_verdict(p.returncode, p.stdout)[0], p
+    assert (kitdir / "stack_ceiling.json").is_file()
 
 
 def test_a_postgen_cons_kit_that_asked_a_low_cap_is_refused(tmp_path):

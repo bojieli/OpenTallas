@@ -1,5 +1,6 @@
 """m9apply: the kit keeps signals off the die PG pads AND the clock-tap / reset pin pads; re-running adds nothing twice."""
 import os, shutil, subprocess, sys
+import pytest
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
@@ -51,17 +52,18 @@ def test_a_stack13_kit_is_skipped_loudly_and_left_byte_identical(tmp_path):
     run(t, k)                                             # a kit without it is still converted
     assert (k / "m9stack.tcl").exists()
 
-def test_a_stack13_cons_kit_with_a_low_cap_gets_only_the_cap_lifted(tmp_path):
+@pytest.mark.parametrize("cap", ["M5", "M6", "M7", "M8"])
+def test_a_stack13_cons_kit_with_a_low_cap_gets_only_the_cap_lifted(tmp_path, cap):
     """the one part of m9apply stack13 does not do: OT_CONS_SIGNAL_MAX below M9 on a stack13 kit (the leaf recipe's cons rows asked M9)"""
     import json
     k, t = make_kit(tmp_path), tool(tmp_path)
     (k / "stack13_kit.json").write_text("{}")
-    (k / "config.mk").write_text((k / "config.mk").read_text().replace("M8", "M9") + "export OT_CONS_SIGNAL_MAX = M7\n")
-    (k / "cons_kit.json").write_text(json.dumps({"signal_max_layer": {"signal_max": "M7"}}))
-    (k / "stack_ceiling.json").write_text(json.dumps({"effective_signal_max": "M7", "pending_m9apply": True}))
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("M8", "M9") + "export OT_CONS_SIGNAL_MAX = %s\n" % cap)
+    (k / "cons_kit.json").write_text(json.dumps({"signal_max_layer": {"signal_max": cap}}))
+    (k / "stack_ceiling.json").write_text(json.dumps({"effective_signal_max": cap, "pending_m9apply": True}))
     pdn = (k / "pdn.tcl").read_bytes()
     out = run(t, k)
-    assert "SKIP" in out and "OT_CONS_SIGNAL_MAX M7 -> M9 lifted" in out, out
+    assert "SKIP" in out and "OT_CONS_SIGNAL_MAX %s -> M9 lifted" % cap in out, out
     assert "export OT_CONS_SIGNAL_MAX = M9" in (k / "config.mk").read_text() and (k / "pdn.tcl").read_bytes() == pdn and not (k / "m9stack.tcl").exists()
     assert json.loads((k / "cons_kit.json").read_text())["signal_max_layer"]["signal_max"] == "M9"
     rec = json.loads((k / "stack_ceiling.json").read_text())
@@ -72,3 +74,13 @@ def test_a_stack13_cons_kit_with_a_low_cap_gets_only_the_cap_lifted(tmp_path):
 def test_pin_name_rules_match_the_record_scan(tmp_path):
     tcl = (HERE / "m9_tappads.tcl").read_text()
     assert r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$" in tcl and r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o" in tcl and '"M7"' in tcl
+
+
+def test_a_stack13_cons_kit_already_at_m9_is_left_byte_identical(tmp_path):
+    k, t = make_kit(tmp_path), tool(tmp_path)
+    (k / "stack13_kit.json").write_text("{}")
+    (k / "config.mk").write_text((k / "config.mk").read_text().replace("M8", "M9") + "export OT_CONS_SIGNAL_MAX = M9\n")
+    before = {p.name: p.read_bytes() for p in sorted(k.iterdir()) if p.is_file()}
+    out = run(t, k)
+    assert "SKIP" in out and "lifted" not in out
+    assert {p.name: p.read_bytes() for p in sorted(k.iterdir()) if p.is_file()} == before

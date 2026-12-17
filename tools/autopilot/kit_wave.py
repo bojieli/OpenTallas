@@ -1993,6 +1993,33 @@ def stack13_resume_mode(sp):
     return "" if mode == "default" and str(sp.get("kind") or "") == "core" else mode
 
 
+# LAYER-DEFAULT review round 3: an rt older than the default-stack flags runs stack13_postgen.py in the explicit OT_GEN_STACK13=1 form.  That tool
+# raises MAX_ROUTING_LAYER but neither lifts a cons row's OT_CONS_SIGNAL_MAX nor writes stack_ceiling.json: M9 on paper, M7 routing.  This step (kit host, no rt
+# needed) does both after the old tool succeeded: argv = kit, max layer, the cons row's OT_CONS_MAX_LAYER ('' = not a cons row), the override reason ('' = none).
+STACK13_COMPAT_PY = r"""import json,os,re,sys
+k,mx,req,low=sys.argv[1].rstrip('/'),sys.argv[2],sys.argv[3],sys.argv[4].strip()
+n=lambda v:int(v[1:]) if v and re.fullmatch(r'M\d+',v) else 0
+cfgp=k+'/config.mk'
+cfg=open(cfgp).read()
+def last(key):
+    h=re.findall(r'(?m)^(?:override\s+)?export\s+'+key+r'\s*[:?]?=\s*(M\d+)\s*$',cfg)
+    return h[-1] if h else None
+lifted=''
+cs=last('OT_CONS_SIGNAL_MAX')
+if req and n(req)>=9 and cs and n(cs)<n(mx):
+    st=os.stat(cfgp); os.unlink(cfgp)
+    open(cfgp,'w').write(re.sub(r'(?m)^(export\s+OT_CONS_SIGNAL_MAX\s*=\s*)M\d+\s*$',lambda m:m.group(1)+mx,cfg)); os.utime(cfgp,(st.st_atime,st.st_mtime))
+    cfg=open(cfgp).read(); lifted='; OT_CONS_SIGNAL_MAX %s -> %s'%(cs,mx)
+    if os.path.exists(k+'/cons_kit.json'):
+        r=json.load(open(k+'/cons_kit.json')); r.setdefault('signal_max_layer',{}).update(signal_max=mx,lifted_from=cs); open(k+'/cons_kit.json','w').write(json.dumps(r,indent=1)+'\n')
+m,c=last('MAX_ROUTING_LAYER'),last('OT_CONS_SIGNAL_MAX')
+eff=min((x for x in (m,c) if x),key=n,default=None)
+rec=dict(max_layer=m,effective_signal_max=eff,cons_kit=bool(req),pending_m9apply=bool(req) and n(req)>=9 and (eff is None or n(eff)<9),stack13=True,
+         low_stack_reason=low or None,exception=None,asked_low=[],via='kit_wave old-rt fallback',rule='default routing stack M1-M9; M1-M11 only as a listed exception')
+open(k+'/stack_ceiling.json','w').write(json.dumps(rec,indent=1)+'\n')
+print('KW_NOTE stack_ceiling.json written by the old-rt fallback: effective signal ceiling %s%s'%(eff,lifted))"""
+
+
 def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=False, default_stack=False, low_reason="", stack_off=False, cons_request=""):
     """ONE shell command: rt ROOT's stack13_postgen.py on KIT; a ROOT without the tool prints a FAIL line and exits 3 (never a silent skip)"""
     q = shlex.quote
@@ -2007,9 +2034,10 @@ def stack13_postgen_cmd(root, kit, plan, T, max_layer, runner=None, plan_opt_in=
         # LAYER-DEFAULT review 4: an rt older than 12-17 (a job pinned with flow_refresh_pin) rejects the new flags (argparse rc 2).  The tool then runs
         # in the form every rt supports, = the explicit OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=<max> path (stack13 applied, that max layer); the refusals
         # of a low ceiling were already decided here, before gen.
+        compat = f"python3 -I -c {q(STACK13_COMPAT_PY)} {q(kit)} {q(max_layer)} {q(cons_request)} {q(low_reason)}"
         run = (f"if python3 -I {q(tool)} --help 2>&1 | grep -q -e --default-stack; then {base}{old}{new_flags}; "
-               f"else echo {q('KW_NOTE stack13_postgen.py of ' + str(root) + ' predates the default stack flags: run as OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=' + str(max_layer) + ('; its cons cap OT_CONS_SIGNAL_MAX is NOT lifted (run m9apply.py on the kit before it routes: this old tool writes no stack_ceiling.json, so the route gate cannot see it)' if cons_request else ''))}; "
-               f"{base}{old}; fi")
+               f"else echo {q('KW_NOTE stack13_postgen.py of ' + str(root) + ' predates the default stack flags: run as OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=' + str(max_layer))}; "
+               f"{base}{old}; rc=$?; if [ $rc = 0 ]; then {compat} || {{ echo {q('STACK13_POSTGEN FAIL ' + str(kit) + ': the old-rt fallback could not lift the cons cap / write stack_ceiling.json')}; rc=3; }}; fi; (exit $rc); fi")
     else:
         run = f"{base}{old}"
     return (f"if [ -f {q(tool)} ]; then {run}; "
@@ -12217,7 +12245,9 @@ def stale_goal_mark_cmd(K):
 # row asked M9, m9apply.py / stack13_postgen --cons-request converts it) or when it carries the documented override.  The REFUSAL is here, where the
 # run would route: no routing goal (grt / route / finish) starts on a kit whose effective signal ceiling (the lower of config.mk MAX_ROUTING_LAYER and
 # OT_CONS_SIGNAL_MAX) is below M9 without an override reason (in the kit's stack_ceiling.json, or OT_ALLOW_LOW_STACK + reason in the spec's env).
-# A kit without stack_ceiling.json (made before 12-17) is not judged here: the resume gate and sign-off judge it.  Runs on the kit host, no rt needed.
+# A kit without stack_ceiling.json (made before 12-17, or by an old rt) is judged on its config.mk all the same.  Runs on the kit host, no rt needed.
+# This is the early, specific refusal of a private chain; the ONE admission every route job of every path passes is ot-run's (tools/fleet/ot_m12_hold.py
+# judge_low: autopilot submit, stage1_resume, private chain, a lane's own command), with the same rule.
 ROUTE_GOALS = ("grt", "route", "finish")
 STACK13_CEILING_PY = r"""import json,re,sys
 k,low=sys.argv[1].rstrip('/'),sys.argv[2].strip()
@@ -12231,7 +12261,7 @@ except OSError as e:
 try:
     rec=json.load(open(k+'/stack_ceiling.json'))
 except FileNotFoundError:
-    print('STACK13_CEILING NORECEIPT no stack_ceiling.json (kit made before the default stack): not judged here'); sys.exit(0)
+    rec={}
 except (OSError,ValueError) as e:
     print('STACK13_CEILING REFUSE stack_ceiling.json unreadable (%s)'%e); sys.exit(3)
 mx,cs=last(cfg,'MAX_ROUTING_LAYER'),last(cfg,'OT_CONS_SIGNAL_MAX')
@@ -12239,7 +12269,7 @@ eff=min(x for x in (mx,cs) if x is not None) if (mx is not None or cs is not Non
 if eff is None:
     print('STACK13_CEILING REFUSE config.mk has no MAX_ROUTING_LAYER'); sys.exit(3)
 if eff>=9:
-    print('STACK13_CEILING OK effective signal ceiling M%d'%eff); sys.exit(0)
+    print('STACK13_CEILING OK effective signal ceiling M%d%s'%(eff,'' if rec else ' (no stack_ceiling.json: config.mk judged)')); sys.exit(0)
 why=str(rec.get('low_stack_reason') or '').strip() or low
 if why:
     print('STACK13_CEILING OVERRIDE effective signal ceiling M%d under the documented low-stack override: %s'%(eff,why)); sys.exit(0)
@@ -12250,14 +12280,14 @@ sys.exit(3)"""
 
 
 def stack13_ceiling_check_cmd(kit, low_reason=""):
-    """shell on the kit host: STACK13_CEILING OK | NORECEIPT | OVERRIDE (exit 0) or REFUSE (exit 3) for KIT; low_reason = the spec env's OT_ALLOW_LOW_STACK_REASON"""
+    """shell on the kit host: STACK13_CEILING OK | OVERRIDE (exit 0) or REFUSE (exit 3) for KIT; low_reason = the spec env's OT_ALLOW_LOW_STACK_REASON"""
     return f"python3 -I -c {shlex.quote(STACK13_CEILING_PY)} {shlex.quote(str(kit))} {shlex.quote(low_reason or '')}"
 
 
 def stack13_ceiling_verdict(rc, txt):
     """'' when the kit may route, else the refusal text (fail closed: no verdict line is a refusal)"""
     lines = re.findall(r"(?m)^STACK13_CEILING (\w+)(.*)$", txt or "")
-    if lines and lines[-1][0] in ("OK", "NORECEIPT", "OVERRIDE") and rc == 0:
+    if lines and lines[-1][0] in ("OK", "OVERRIDE") and rc == 0:
         return ""
     if lines and lines[-1][0] == "REFUSE":
         return lines[-1][1].strip()
