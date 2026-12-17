@@ -81339,3 +81339,5 @@ FAILED [AUTOPILOT cf975ba6356c] 2026-12-17 07:00:02 PST AUTOPILOT -> KIT-WAVE-12
   epyc14 | 770 / 1007 | 76 | 40.15 / 96 | ? / ? | -
   intel3 | 370 / 1007 | 105 | 156.94 / 112 | ? / ? | -
   intel2 | 687 / 1007 | 359 | 71.33 / 112 | ? / ? | -
+- OPS-LANE 07:09 PST trend: intel3 scratch2 108273 MB.
+- 2026-12-17 07:09 PST RULING [COORD -> MERGE-QUEUE] COORD APPROVED: claude/kw-clean-1217 @0ce43d9baeb776521a978cc2f048f6dc58dfdcc9 PR231 independent lo8 approved exact head 5 tests, GitHub CI green. Redwatch baseline Clean test failed before transfer because stack13 mock returned no receipt. Fixture and negative assertion only, 29 tests and 7 subtests passed. No runtime change.
