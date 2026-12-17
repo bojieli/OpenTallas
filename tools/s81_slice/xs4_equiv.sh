@@ -42,6 +42,11 @@ case "$MUT" in
   n_off) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_OFF";;
   n_tpar) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_TPAR";;
   n_exp) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_EXP";;
+  # S81-DSDV-OUTLINE 12-17: XOUT x out-leg relay stages (xw_v / xw_d = main + 1 + K edges), must PASS every case;
+  # mutxout4 (K - 1 stages) is its negative control: its two cases must FAIL, so the bench prints PASS when the mutant is detected
+  xout1) D="+define+OT_S81SL_XS4_XOUT1 +define+OT_S81SL_XS4_XOUT_TB";;
+  xout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB";;
+  mutxout4) D="+define+OT_S81SL_XS4_XOUT4 +define+OT_S81SL_XS4_XOUT_TB +define+OT_S81SL_XS4_MUT_XOUT";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
 case "$D" in *RHOP*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
@@ -90,7 +95,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ] || [ "$MUT" = xout1 ] || [ "$MUT" = xout4 ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0

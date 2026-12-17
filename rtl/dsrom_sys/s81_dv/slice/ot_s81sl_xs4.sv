@@ -78,6 +78,25 @@
 `define OT_S81SL_XS4_ROM(n) ot_rom_4096x72_m8 #(.INSTANCE(INSTANCE == "" ? n : {INSTANCE, ".", n}))
 `endif
 
+// XOUT (lane S81-DSDV-OUTLINE 12-17; structural fix "register relays" for the x out leg): XOUT plain flops on xw_v / xw_d
+// (1,101 b) after the output register xw_q, so the 1.1-1.6 mm leg from the streamer to the N-face pin registers (x_o0 /
+// x_o1) is cut into <= 405 um hops (reach 405).  Opt-in, default 0 = byte-identical logic.  Bare plan defines
+// OT_S81SL_XS4_XOUT1 .. OT_S81SL_XS4_XOUT4 select the depth (or +define+OT_S81SL_XS4_XOUT=n).  Latency: xw_v / xw_d = the
+// default form XOUT edges later; fault is NOT delayed (sticky flag, it only shows the fault earlier than the data).
+// Mutant OT_S81SL_XS4_MUT_XOUT (negative control): the chain has XOUT - 1 stages.
+`ifndef OT_S81SL_XS4_XOUT
+`ifdef OT_S81SL_XS4_XOUT4
+`define OT_S81SL_XS4_XOUT 4
+`elsif OT_S81SL_XS4_XOUT3
+`define OT_S81SL_XS4_XOUT 3
+`elsif OT_S81SL_XS4_XOUT2
+`define OT_S81SL_XS4_XOUT 2
+`elsif OT_S81SL_XS4_XOUT1
+`define OT_S81SL_XS4_XOUT 1
+`else
+`define OT_S81SL_XS4_XOUT 0
+`endif
+`endif
 `ifndef OT_S81SL_XS4_RHOP
 `define OT_S81SL_XS4_RHOP 0
 `endif
@@ -1560,10 +1579,18 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     reg [1100:0] xw_q;
     always @(posedge clk) xw_q <= xw_l;
-    assign xw_d = xw_q;
-    assign xw_v = xw_q[0];
+`ifdef OT_S81SL_XS4_MUT_XOUT
+    localparam integer XOUT_N = (`OT_S81SL_XS4_XOUT > 0) ? `OT_S81SL_XS4_XOUT - 1 : 0;
+`else
+    localparam integer XOUT_N = `OT_S81SL_XS4_XOUT;
+`endif
+    wire [1100:0] xw_o;
+    ot_s81sl_xs4_hop #(.W(1101), .N(XOUT_N)) u_xo (.clk(clk), .d(xw_q), .q(xw_o));
+    assign xw_d = xw_o;
+    assign xw_v = xw_o[0];
 
     // ================================================================== sticky fault (registered output)
+    reg fault_p;   // the fault flop of the selected form; the XOUT chain (default 0 = wire) follows it
 `ifdef OT_S81SL_XS4_NARROW
     reg fault_i;
     always @(posedge clk or negedge rst_l[30])
@@ -1571,7 +1598,7 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_i <= 1'b1;
     wire fault_t;
     ot_s81sl_xs4_hop #(.W(1), .N(9 + RHOP + PHOP)) u_nx (.clk(clk), .d(fault_i), .q(fault_t));
-    always @(posedge clk) fault <= fault_t;
+    always @(posedge clk) fault_p <= fault_t;
 `elsif OT_S81SL_XS4_RDQ
     reg fault_i, fault_h;
     always @(posedge clk or negedge rst_l[30])
@@ -1580,12 +1607,16 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     wire fault_t;
     ot_s81sl_xs4_hop #(.W(1), .N(RHOP + PHOP)) u_cx (.clk(clk), .d(fault_h), .q(fault_t));
     always @(posedge clk) fault_h <= fault_i;
-    always @(posedge clk) fault <= fault_t;
+    always @(posedge clk) fault_p <= fault_t;
 `else
     always @(posedge clk or negedge rst_l[30])
-        if (!rst_l[30]) fault <= 1'b0;
-        else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault <= 1'b1;
+        if (!rst_l[30]) fault_p <= 1'b0;
+        else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_p <= 1'b1;
 `endif
+    // XOUT: fault waits the same XOUT edges as xw_v / xw_d (reset-free hop chain on a sticky flag that is 0 after reset)
+    wire fault_o;
+    ot_s81sl_xs4_hop #(.W(1), .N(XOUT_N)) u_xof (.clk(clk), .d(fault_p), .q(fault_o));
+    always @* fault = fault_o;
 `undef OT_XS4_MRD
 `undef OT_XS4_ERD
 `undef OT_XS4_QL0

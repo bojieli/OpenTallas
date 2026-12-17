@@ -28,6 +28,9 @@ module tb_s81sl_xs4_equiv (input wire clk);
 `ifdef OT_S81SL_XS4_RDQ
 `define XS4_TB_RELAY
 `endif
+`ifdef OT_S81SL_XS4_XOUT_TB
+`define XS4_TB_RELAY
+`endif
 `ifdef OT_S81SL_XS4_NARROW
 `define XS4_TB_RELAY
 `endif
@@ -36,11 +39,20 @@ module tb_s81sl_xs4_equiv (input wire clk);
     // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
     // S81-STAGES 12-08: RHOP / PHOP add their edges on top
 `ifdef OT_S81SL_XS4_NARROW
-    localparam integer RLY = 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
+`define XS4_TB_RLY_BASE 11
 `elsif OT_S81SL_XS4_WREG
-    localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
+`define XS4_TB_RLY_BASE 4
+`elsif OT_S81SL_XS4_RDQ
+`define XS4_TB_RLY_BASE 3
 `else
-    localparam integer RLY = 3 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
+`define XS4_TB_RLY_BASE 1
+`endif
+`ifdef OT_S81SL_XS4_NARROW
+    localparam integer RLY = 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
+`elsif OT_S81SL_XS4_WREG
+    localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
+`else
+    localparam integer RLY = `XS4_TB_RLY_BASE + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP + `OT_S81SL_XS4_XOUT;
 `endif
     reg s_rst_n [0:RLY-2];
     reg [2:0] s_gv [0:RLY-2], s_gf [0:RLY-2]; reg [20:0] s_gi [0:RLY-2]; reg [3071:0] s_gd [0:RLY-2];
@@ -156,6 +168,10 @@ module tb_s81sl_xs4_equiv (input wire clk);
         // only where an output does not come from an input: the power-up level of l_sv (controller bits, no reset) reaches xw_d[282:281]
         // at cyc 10 in the reference and at cyc 12 in the DUT, with xw_v = 0 and rst_n still low (first release cyc 14).  Compare from 12.
         if (cyc > 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+`elsif OT_S81SL_XS4_XOUT_TB
+        // XOUT (S81-DSDV-OUTLINE 12-17): same power-up note as RDQ: the unreset controller bits reach xw_d[282:281] (xw_v = 0, rst_n low,
+        // first release cyc 14) at cyc 10 in the reference and at cyc 10 + XOUT - 1 in the DUT.  Compare from 10 + XOUT.
+        if (cyc > 9 + `OT_S81SL_XS4_XOUT && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
 `else
         if (cyc > 2 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
 `endif
