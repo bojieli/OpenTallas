@@ -127,6 +127,9 @@ def command(loc, prior, out=None, image=None):
 def launch(loc, prior, local=False, mem=None, dry=False, image=None, call=subprocess.call):
     cmd = command(loc, prior, image=image)
     if not local:
+        # ot-run constructs a fresh environment on the remote host, even for a same-host backfill.
+        if os.environ.get("OT_AUTO_EXPORT") == "0":
+            cmd = ["env", "OT_AUTO_EXPORT=0"] + cmd
         cmd = ["python3", "-I", str(OT_RUN), "--mem", str(mem or mem_gb(loc["odb"])), "--threads", "4", "--hosts", socket.gethostname().split(".")[0],
                "--dir", loc["kit"], "--"] + cmd
     print("STAGE1-BACKFILL " + ("DRY " if dry else "") + " ".join(shlex.quote(c) for c in cmd), flush=True)
