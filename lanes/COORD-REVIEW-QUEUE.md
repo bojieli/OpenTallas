@@ -82539,3 +82539,5 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
   - epyc7 pid 1658195 289 h lane COL-BFT (last post 265 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 288 h lane CODEX-H2 (last post 283 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 288 h lane QC-WAVE (last post 286 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 11:17 DIE-QC epyc14 scratch2 free 65 GB, falling -1 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-17 11:17 PST FLEET watch: epyc7 MemAvailable 9.3% (line 10%, level 1). Top 3 by memory: 63 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-2808246 paused=false oth-ubuntu-4096835-1797494819;62 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-3660361 paused=false oth-ubuntu-4096807-1797494819;61 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8ef700d7c-2946455 paused=false oth-ubuntu-185355-1797495261; No action by me.
