@@ -194680,3 +194680,4 @@ EXTRACTED r56 private strict retry on matching epyc10 C5 replica under oth-ubunt
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 23.9 h job 27.0 h: no new meaningful log line for 23.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 9.3 h job 9.3 h: no new meaningful log line for 9.3 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 8.0 h job 9.6 h: no new meaningful log line for 7.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-17 02:53 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): slw_su_c__cl19bb38ef STAGE-2 launch FAILED rc 2 (timing pass of the ROUTED kit)
