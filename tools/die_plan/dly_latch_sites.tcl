@@ -154,12 +154,32 @@ namespace eval ot_dly_site {
         return [expr {$x0 < $u1 && $u0 < $x1 && $y0 < $v1 && $v0 < $y1}]
     }
 
+    # name of the net on an instance's CLK pin, "none" when it has none (for messages only)
+    proc clk_net_name {i} {
+        set pin [$i findITerm CLK]
+        if {$pin eq "NULL" || [$pin getNet] eq "NULL"} { return none }
+        return [[$pin getNet] getName]
+    }
+
     proc check_tap {block i tap} {
         set root [$block findBTerm $tap]
         set pin [$i findITerm CLK]
         if {$root eq "NULL" || $pin eq "NULL" || [$root getNet] eq "NULL" ||
             [$pin getNet] ne [$root getNet]} {
-            die_error "clock tap changed for [$i getName], expected $tap"
+            set want [expr {$root eq "NULL" || [$root getNet] eq "NULL" ? "none" : [[$root getNet] getName]}]
+            die_error "clock tap changed for [$i getName], expected $tap (net $want), found net [clk_net_name $i]"
+        }
+    }
+
+    # DLY-TAP-INVARIANT (12-16, kv3_pv_v6): clock_taps.tcl hangs every hop latch on its LAUNCH station's tap, and each kit re-solves
+    # its own tap grid, so the table's clk_t<N> literal is a stale record (clk_t4 here, clk_t7 in the 12-13 canary for the same rows).
+    # The latch side asserts the invariant the flow enforces: the latch CLK net IS the launch flop's CLK net.
+    proc check_latch_tap {i launch} {
+        set lp [$i findITerm CLK]
+        set sp [$launch findITerm CLK]
+        if {$lp eq "NULL" || $sp eq "NULL" || [$lp getNet] eq "NULL" || [$sp getNet] eq "NULL" ||
+            [$lp getNet] ne [$sp getNet]} {
+            die_error "clock tap changed for [$i getName], expected the tap of its launch [$launch getName] (net [clk_net_name $launch]), found net [clk_net_name $i]"
         }
     }
 
@@ -296,6 +316,51 @@ namespace eval ot_dly_site {
         }
     }
 
+    # DLY-TAP-INVARIANT: {net -> tap port} of the block's clk_t<N> tap ports (the nets clock_taps.tcl distributes onto)
+    proc tap_nets {block} {
+        variable tapnets
+        if {![info exists tapnets]} {
+            set tapnets [dict create]
+            foreach b [$block getBTerms] {
+                if {[regexp {^clk_t[0-9]+$} [$b getName]] && [$b getNet] ne "NULL"} { dict set tapnets [[$b getNet] getName] [$b getName] }
+            }
+        }
+        return $tapnets
+    }
+
+    # the tap port an instance's CLK pin hangs on; dies when it is on no tap port (NOCLK, or still the undistributed clock net),
+    # the defect clock_taps.tcl counts as "without a tapped launch flop"
+    proc real_tap {block i role} {
+        set n [clk_net_name $i]
+        set taps [tap_nets $block]
+        if {$n eq "none" || ![dict exists $taps $n]} {
+            die_error "clock tap changed for [$i getName], expected its $role on a clk_t<N> tap port, found net $n"
+        }
+        return [dict get $taps $n]
+    }
+
+    # taps the plan pins explicitly (OT_TAP_GROUP_FIXED = group:clk_tN,...): there the table literal is reviewed intent
+    proc pinned_taps {} {
+        set out {}
+        if {[info exists ::env(OT_TAP_GROUP_FIXED)]} {
+            foreach e [split $::env(OT_TAP_GROUP_FIXED) ,] { lappend out [lindex [split $e :] end] }
+        }
+        return $out
+    }
+
+    # the table's literal tap vs the built one.  Pinned by the plan: a HARD check (the old message).  Elsewhere the literal is a
+    # per-grid record: ADVISORY line (up to 20 printed), returns 1 when it differs.
+    proc literal_tap {block i literal actual role} {
+        if {$literal eq $actual} { return 0 }
+        if {$literal in [pinned_taps]} { check_tap $block $i $literal; return 0 }
+        variable shown
+        if {![info exists shown]} { set shown 0 }
+        if {[incr shown] <= 20} {
+            puts "OT_DLY_LATCH_SITE advisory: table $role tap $literal but [$i getName] is on $actual (plan row recorded from another tap grid)"
+        }
+        return 1
+    }
+
     proc run {mode table} {
         if {$mode ni {place phase}} { die_error "unexpected mode $mode" }
         set block [ord::get_db_block]
@@ -308,7 +373,8 @@ namespace eval ot_dly_site {
         set names {}
         variable leads
         unset -nocomplain leads
-        set renamed 0; set restored 0
+        set renamed 0; set restored 0; set advisory 0
+        variable tapnets; variable shown; unset -nocomplain tapnets shown
         foreach line [split [string trimright $text "\n"] "\n"] {
             set fields [split $line "\t"]
             if {[llength $fields] != 8} { die_error "malformed placement table" }
@@ -336,9 +402,11 @@ namespace eval ot_dly_site {
                 if {[$i getLocation] ne [list $x $y] || [$i getPlacementStatus] ni {FIRM LOCKED}} {
                     die_error "reviewed site changed for $name"
                 }
-                check_tap $block $i $tap
-                check_tap $block $launch $tap
-                check_tap $block $capture $dst_tap
+                check_latch_tap $i $launch
+                set at_launch [real_tap $block $launch launch]
+                set at_capture [real_tap $block $capture capture]
+                incr advisory [literal_tap $block $launch $tap $at_launch launch]
+                incr advisory [literal_tap $block $capture $dst_tap $at_capture capture]
             } else {
                 if {[$i getPlacementStatus] ni {PLACED SUGGESTED}} {
                     die_error "unexpected placement status for $name: [$i getPlacementStatus]"
@@ -351,7 +419,7 @@ namespace eval ot_dly_site {
             puts "OT_DLY_LATCH_SITE $mode: $renamed table names resolved to this netlist's RAM lead index, $restored resized latches restored to the reviewed master"
         }
         if {$mode eq "phase"} {
-            puts "OT_DLY_LATCH_SITE phase PASS [dict size $names] exact launch/latch/capture taps"
+            puts "OT_DLY_LATCH_SITE phase PASS [dict size $names] rows: latch on its launch tap, launch and capture on real taps; $advisory table tap literal(s) differ from the built tap (advisory, regenerate the plan row)"
             return
         }
 

@@ -209,6 +209,36 @@ set ot_pk_stn /src/physical/hbm_accel_die_views/stations/bench/stn_pin_keepout.t
 proc ot_pk_toggle {} { source $::ot_pk_stn }
 set ot_eco_pk [expr {[envd OT_ECO_PK 0] && [file exists $ot_pk_stn]}]
 if {$ot_eco_pk} { puts "OT_ECO face-pin keepout: add (above only [envd OT_PK_ABOVE_ONLY 0])"; ot_pk_toggle }
+# S81-LEAF-OVF F5: DIE PAD KEEPOUT.  A block routed with the plan key pad_keepout (block property OT_PAD_KEEPOUT_ROUTE, set by
+# pad_keepout.tcl) lost its M8 / M9 pad obstructions before 5_2_route.odb was written: lay them again for this pass's GRT / DRT and
+# remove them before 6_final.odb (ot_pad_eco_begin / _end; OT_PAD_ECO=0 opts out).  Any other block: no-op.
+foreach c [list [envd OT_PAD_KEEPOUT_TCL ""] /src/tools/die_plan/pad_keepout.tcl /work/pad_keepout.tcl] {
+  if {$c ne "" && [file exists $c]} { unset -nocomplain ::ot_pad_keepout_version; source $c
+    if {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2} break }   ;# review-177 M1: an older copy -> next candidate
+}
+# review-177 M1: a pad_keepout.tcl counts only at ::ot_pad_keepout_version >= 2 (its ot_pad_eco_end drops tagged leftovers); an older copy
+# (a kit's /work copy from #168: begin / end without the drop) is treated like a missing file, so the fallback below decides.
+proc ot_pad_eco_file_ok {} {
+  expr {[info exists ::ot_pad_keepout_version] && $::ot_pad_keepout_version >= 2 && [llength [info procs ot_pad_eco_begin]] && [llength [info procs ot_pad_eco_end]]}
+}
+# S81-LEAF-OVF N3 (same proc in hold_eco.tcl, eco2_session.tcl, eco_drt_guard.tcl, eco_reroute.tcl): no pad_keepout.tcl reachable.
+# FAIL CLOSED: a block that wants the keepout (OT_PAD_KEEPOUT_ROUTE) or already holds tagged keepouts is refused at begin, before
+# anything is routed or written.  OT_PAD_ECO=0 re-routes without it and removes the tagged leftovers by property (pure OpenDB), so no
+# output carries them; at end any tagged leftover is removed the same way.  A block with neither: nothing happens.
+proc ot_pad_eco_nofile {step tag} {
+  if {[info commands odb::dbIntProperty_find] eq ""} { return 0 }
+  set b [ord::get_db_block]
+  set tagged {}
+  foreach o [$b getObstructions] { if {[odb::dbIntProperty_find $o OT_PAD_KEEPOUT] ne "NULL"} { lappend tagged $o } }
+  set off [expr {[info exists ::env(OT_PAD_ECO)] && $::env(OT_PAD_ECO) ne "" && !$::env(OT_PAD_ECO)}]
+  if {$step eq "begin" && !$off && ([llength $tagged] || [odb::dbIntProperty_find $b OT_PAD_KEEPOUT_ROUTE] ne "NULL")} {
+    error "OT_PAD_ECO REFUSED ($tag): the block wants the die pad keepout (OT_PAD_KEEPOUT_ROUTE, [llength $tagged] tagged obstructions) but no pad_keepout.tcl is reachable: nothing routed or written (OT_PAD_ECO=0 re-routes without it)"
+  }
+  foreach o $tagged { odb::dbObstruction_destroy $o }
+  if {[llength $tagged]} { puts "OT_PAD_ECO $tag: [llength $tagged] tagged pad keepouts removed (no pad_keepout.tcl)" }
+  return [llength $tagged]
+}
+if {[ot_pad_eco_file_ok]} { ot_pad_eco_begin hold_eco } else { ot_pad_eco_nofile begin hold_eco }
 # LAYER-CAP LEAK REFUSAL (s81su qnq/qbe v2, hrow5_cbe/cbw r5c, 2026-10-13): a route whose kit predates dc5594311 detail-
 # routed on the layer ABOVE its cap (GRT top shadow not restored: 281 / 401 / 350 M6 segments under an M5 cap).  The ECO's
 # GRT has only $lo-$hi, so the first incremental update that removed such a wire indexed a per-layer vector out of range
@@ -441,6 +471,7 @@ if {$drt_err} {
 }
 if {$ot_m6_stub ne ""} { ot_m6_apply remove }
 if {$ot_eco_pk} { puts "OT_ECO face-pin keepout: remove"; ot_pk_toggle }
+if {[llength [info procs ot_pad_eco_file_ok]] && [ot_pad_eco_file_ok]} { ot_pad_eco_end hold_eco } elseif {[llength [info procs ot_pad_eco_nofile]]} { ot_pad_eco_nofile end hold_eco }
 if {$ot_eco_meg} { puts "OT_ECO macro-edge via guard: remove"; ot_meg_apply remove }
 # MULTI-VT: one filler pair per VT present (OT_VT); RVT-only fillers leave LVTN/SLVTN implant gaps -> DPL-0050
 # "No fillers found for LVTN" (dshead-ep-r6-60f5a0a90-tt-lvt hold ECO, drive-2041)

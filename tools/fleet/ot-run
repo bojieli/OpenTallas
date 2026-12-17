@@ -3982,12 +3982,22 @@ def main():
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
-    try:     # OWNER 12-08 (ASAP7+4): a block build with MAX_ROUTING_LAYER M12 or above is not admitted
+    try:     # OWNER 12-08 (ASAP7+4): a block build with MAX_ROUTING_LAYER M12 or above is not admitted; LAYER-DEFAULT 12-17: nor a routing build below M9
         import ot_m12_hold as _M12
         _mw = _M12.refusal(d, cmd, [h for h in hosts if hosts is not HOSTS],
-                                          die=os.environ.get("OT_RUN_PRIO_ENV", "").startswith(("OT_HEAVY_PRIO=die", "OT_HEAVY_PRIO=plan")))
-    except Exception:
-        _mw = ""
+                                          die=os.environ.get("OT_RUN_PRIO_ENV", "").startswith(("OT_HEAVY_PRIO=die", "OT_HEAVY_PRIO=plan")),
+                                          low_hosts=[h for h in hosts if h != "localhost"])
+    except Exception as _he:
+        # LAYER-DEFAULT 12-17 (fail loud): a hold that cannot run is never a silent admit.  A command that names a runner or a route step is REFUSED; anything
+        # else is admitted with a loud HOLD-ERROR line on stderr (and in the job log).
+        _joined = " ".join(map(str, cmd))
+        if _re.search(r"run_kit\w*\.sh|stage1_(?:fast|resume)|run_route", _joined):
+            _mw = "HELD (LAYER-DEFAULT 12-17: HOLD-ERROR): the admission hold raised %s: %s; a routing build is refused rather than admitted unjudged" % (type(_he).__name__, _he)
+        else:
+            _mw = ""
+            print("ot-run: HOLD-ERROR the layer admission hold raised %s: %s (not a runner / route command: admitted)" % (type(_he).__name__, _he), file=sys.stderr)
+    for _dl in (list(getattr(sys.modules.get("ot_m12_hold"), "LAST_DECISIONS", [])) if sys.modules.get("ot_m12_hold") else []):
+        print("ot-run: " + _dl, file=sys.stderr)      # GRT-FLOW-FIX 12-16: config value, make-line override, effective ceiling and source of a kit whose runner overrides it
     if _mw:
         not_run(_mw)
     try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard

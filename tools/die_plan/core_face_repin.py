@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check as C   # noqa: E402
 import schema as S  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 from core_pins_orient import CLKRST  # noqa: E402
 
 FACES = "NSEW"
@@ -210,8 +211,7 @@ def main():
         for k in users[tk]:
             hcs[k]["pins_file"] = dst
         rep["tables"][dst] = dict(old=pf, cores=[f"{tn}/{ci}" for tn, ci in users[tk]], ports=trep)
-    raw["note"] = "DIE-HBM-15 core_face_repin (per-port face re-pin, check.py core_faces model) <- " + \
-        raw.get("note", "")[:200]
+    PROV.stamp(raw, "DIE-HBM-15", __file__, a.plan)
     Path(a.out).write_text(json.dumps(raw) + "\n")
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
     print(f"{len(rep['moves'])} ports re-faced in {len(rep['tables'])} tables; {len(rep['skipped'])} skipped")

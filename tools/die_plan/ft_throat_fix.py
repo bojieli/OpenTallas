@@ -27,6 +27,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import ft_spread as FS  # noqa: E402
 import ft_seam_fix as SF  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 
 TARGET = 0.95                   # build target (the gate COORD set is 1.0)
 LIMIT = SF.LIMIT
@@ -444,7 +445,7 @@ def main(argv=None):
                 rec["u_before"] = [round(u, 3) for u in us]
             led.append(rec); print(tn, s["name"], rec.get("u_before"), "->", rec.get("u_after"), rec.get("why", ""), flush=True)
     if not a.dry:
-        raw["note"] = "S81-LEAF-PLAN ft_throat_fix <- " + raw.get("note", "")[:200]
+        PROV.stamp(raw, "S81-LEAF-PLAN", __file__, a.plan, argv)
         if a.rows_only:
             ch = sorted({r["type"] for r in led if r.get("ok")})
             Path(a.out).write_text(json.dumps({tn: raw["partition_types"][tn] for tn in ch}) + "\n")

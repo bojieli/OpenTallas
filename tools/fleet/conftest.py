@@ -40,5 +40,9 @@ os.environ.setdefault("OT_TREE_FORK_GUARD_PCT", "0")
 # GUARD-RUNNING-ONLY 12-06: the pre-12-06 guard rule tests exercise the legacy rule set (OT_GUARD_LEGACY=1); test_guard_running_only.py clears it
 os.environ.setdefault("OT_GUARD_LEGACY", "1")
 
+# DISK-EPYC10 12-16: ot_sweep holds the kit of an ot-run unit that died in the last 4 h, read from THIS host's live ot-status records; the sweep tests
+# build their own trees and expect the other rules to decide (test_ot_sweep_manifest_hold_1216.py sets its own dir and window)
+os.environ.setdefault("OT_SWEEP_DEAD_UNIT_HOLD_S", "0")
+
 # DELETE-SAFETY 12-06: ot-push-main runs the suite below /srv (.push-tmp), where the delete tools write the real per-delete liveness log; keep test deletes out of it
 os.environ.setdefault("OT_LIVENESS_LOG", os.path.join(tempfile.gettempdir(), "ot-liveness-test-%d.jsonl" % os.getpid()))

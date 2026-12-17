@@ -514,6 +514,12 @@ def eco_container(name, pid):
     return "prd-s2eco-%s-%d" % (re.sub(r"[^A-Za-z0-9_.-]", "_", name)[:80], pid)
 
 
+def freeze_unrelated_on(flag, environ=None):
+    """STAGE2-FREEZE 12-17: the ECO route freezes every unrelated net when --freeze-unrelated is given or OT_HEI_FREEZE_UNRELATED=1; unset = today's route"""
+    environ = os.environ if environ is None else environ
+    return bool(flag) or environ.get("OT_HEI_FREEZE_UNRELATED") == "1"
+
+
 def route_exit_note(rc, meminfo):
     """why the router's container stopped (a kill leaves no line in its own log): exit status + host memory just after it"""
     what = {0: "ok", 137: "SIGKILL (memory kill or docker kill)", 143: "SIGTERM (earlyoom / stop)", 139: "SIGSEGV", 134: "abort",
@@ -599,6 +605,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--allow-congestion", type=int, default=0, metavar="N", help="ECO route: pass -allow_congestion to global_route and fail only when the congestion report counts more than N overflows (OT_HEI_ALLOW_CONGESTION; 0 = off, env OT_HEI_ALLOW_CONGESTION is the default)")
+    ap.add_argument("--freeze-unrelated", action="store_true", help="ECO route: hold every net outside the ECO's own nets (nets of the inserted cells, nets a pin moved off) FIXED during the route and give its wire back byte for byte (post_route_drv/eco_freeze_unrelated.tcl; env OT_HEI_FREEZE_UNRELATED=1 is the default; off = today's route that re-routes ~2,000 unrelated nets)")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
     ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
@@ -788,6 +795,9 @@ def main(argv=None):
     allow_cong = a.allow_congestion or int(os.environ.get("OT_HEI_ALLOW_CONGESTION") or 0)
     if allow_cong > 0:
         env += ["-e", "OT_HEI_ALLOW_CONGESTION=%d" % allow_cong]
+    if freeze_unrelated_on(a.freeze_unrelated):
+        env += ["-e", "OT_HEI_FREEZE_UNRELATED=1", "-e", "OT_HEI_CLK_FREEZE=/clk_freeze.tcl", "-v", "%s:/clk_freeze.tcl:ro" % (rt / "tools/die_plan/clk_freeze.tcl")]
+        res["limits"]["freeze_unrelated"] = True
     if a.die_spots:
         env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
     extra = []

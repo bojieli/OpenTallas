@@ -306,6 +306,13 @@ SCHEMA = {
                 "streets": {"type": "object"},   # 12.10c street rule config (streets.config: reach/width/raster/clock/hold/ft/fill, mode, enforce, note)
                 "layer_budget": {"type": "object", "additionalProperties": False, "properties": {
                     "partition_signal_max": _layer,
+                    # LAYER-DEFAULT 12-17 (stack13.resolve): the default routing stack is M1-M9 whatever these say.  stack_layers: 13 = the
+                    # default spelled out; any other value is a LOW stack (refused without OT_ALLOW_LOW_STACK + reason).  stack_exception =
+                    # the plan's listed M1-M10 / M1-M11 exception (a reason is required; OT_GEN_STACK13_MAX must name the same layer).
+                    "stack_layers": {"type": ["integer", "string"]},
+                    "require_signal_m9": {"type": "boolean"},
+                    "stack_exception": {"type": "object", "additionalProperties": False, "required": ["max", "reason"],
+                                        "properties": {"max": {"enum": ["M10", "M11"]}, "reason": {"type": "string", "minLength": 1}}},
                     "die_layers": {"type": "array", "items": _layer},
                     "die_use": {"type": "array", "items": {"enum": ["clock_spine", "pg", "ft_reserved", "reset"]}},
                     "cut_avail": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0,
@@ -1028,8 +1035,9 @@ SCHEMA = {
                     "core_m6_clear": {"type": "boolean"},
                     # clock_pin_access.py rule A: {master: pins.json of the signed child's BTerm shapes}; extra advertised ports are cut
                     "clock_pin_reconcile": {"type": "object", "additionalProperties": {"type": "string"}},
-                    # S81-COL-LANE 12-13 PAD-KEEPOUT (column types only, default off): the die pads (PG via sites on M7 straps, clock / reset
-                    # tap pads) are kept free of signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE)
+                    # S81-COL-LANE 12-13 PAD-KEEPOUT: the die pads (PG via sites on M7 straps, clock / reset tap pads) are kept free of
+                    # signal M8/M9 at route time (pad_keepout.tcl chained onto PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE, removed again at
+                    # POST_DETAIL_ROUTE).  S81-LEAF-OVF 12-17: the key decides for any type; absent = off
                     "pad_keepout": {"type": "boolean"},
                     # hard cores built on PLATFORM tracks (macros inside): a per-core placement offset puts their
                     # boundary pins on the plan tracks (COORD 10-23 08:36; A0: y +0.012)

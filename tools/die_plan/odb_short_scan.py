@@ -155,7 +155,7 @@ class PinSink(Shapes):
         mc = [x for x in sites if x["cls"] == "macro"]
         return dict(schema=SCHEMA, mode="pins-only", shapes=self.count(), pin_shapes=self.npins, shorts=len(net),
                     short_pairs=len({(x["a"], x["b"]) for x in net}), macro_overlaps=len(mc), per_layer={}, sites=net[:max_list],
-                    macro_sites=mc[:max_list], truncated=len(net) > max_list or len(mc) > max_list)
+                    macro_sites=mc[:max_list], truncated=len(net) > max_list or len(mc) > max_list, pairs_full=pairs_full(net))
 
 
 def add_pin_shape(S, layer, x0, y0, x1, y1, owner_id):
@@ -228,6 +228,17 @@ def merge_boxes(boxes):
     return sorted(groups)
 
 
+def pairs_full(net):
+    """every distinct (layer, net a, net b) of the different-net overlaps with its overlap COUNT, as [layer, a, b, count] rows, UNCAPPED:
+    `sites` stops at --max-list, so a reader that must know whether an ECO added or grew a short (stage2_close physical_regression)
+    cannot use it.  Pairs are few even when overlaps are many (hd_lep0N_w 12-16: 29,676 overlaps on 2 pairs)."""
+    n = {}
+    for x in net:
+        k = (x["layer"], *sorted((str(x["a"]), str(x["b"]))))
+        n[k] = n.get(k, 0) + 1
+    return [[*k, n[k]] for k in sorted(n, key=str)]
+
+
 def scan(shapes, dbu=1000, max_list=2000, kind=None):
     """-> report dict.  kind(owner_name) -> 'net' | 'macro:<inst>' ; default: names starting 'inst:' are macro shapes
     ('inst:<instance>:OBS' or 'inst:<instance>:PIN:<net>')."""
@@ -276,7 +287,7 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
     mac = [s for s in sites if s["cls"] == "macro"]
     return dict(schema=SCHEMA, shapes=shapes.count(), shorts=len(net), short_pairs=len({(s["a"], s["b"]) for s in net}),
                 macro_overlaps=len(mac), macro_pin_cover=covered, per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
-                truncated=len(net) > max_list or len(mac) > max_list)
+                truncated=len(net) > max_list or len(mac) > max_list, pairs_full=pairs_full(net))
 
 
 # ---------------------------------------------------------------- database side (inside openroad -python)
@@ -293,6 +304,10 @@ def place_rect(inst, x0, y0, x1, y1):
 
 
 LANDING_RULE = 2            # bump when what counts as suspect changes: older results are then not reused
+SCANNER_VERSION = 1         # bump when this scanner's CONCLUSION about the same database changes (a new gate, an unchecked read no
+                            # longer clean): a stored result without this number, or with another, is not reused -- the database sha
+                            # is unchanged by a scanner fix, so only this number tells a vacuous old PASS from a measured one.
+                            # 1 = die_pads: an unchecked pad scan is not a clean one (#132).  Absent = scanned before that.
 
 
 def suspect_rects(pins, supply, unit=1.0, size=None):
@@ -455,6 +470,63 @@ def die_pad_hits(S, pads, layers=("M8", "M9", "M10", "M11")):
     return got
 
 
+def die_pads_bad(dp):
+    """DIE-PADS-UNCHECKED 12-16 (issue #115): -> why this die_pads record is not a clean pad result, or None.
+
+    Clean requires that the scan LOOKED: checked, pad sites found, and shapes examined -- then no hits.  pg_hits == 0 on its own never
+    means clean, because an all-zero record is what "nothing to check" also produces.  shapes_checked is compared to 0 rather than tested
+    for truth: a record from a scanner predating the field has it ABSENT and probably did look, so absent is not zero."""
+    if dp is None:
+        return None                     # no pad record at all is not a pad failure; the caller decides whether one was required
+    if dp.get("pg_hits") or dp.get("tap_hits"):
+        return "foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp.get("pg_hits") or 0, dp.get("tap_hits") or 0)
+    if dp.get("checked") is False:
+        return "the pad scan examined no pad site (%s)" % (dp.get("reason") or "unchecked")
+    if not dp.get("pg_pads") or not dp.get("tap_pads"):
+        return "no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads"))
+    if dp.get("shapes_checked") == 0:
+        return "no upper-layer shape was examined: the pad scan looked nowhere"
+    return None
+
+
+def die_pads_record(S):
+    """DIE-PADS-UNCHECKED 12-16 (issue #115): the die_pads record for a scanned block, which SAYS WHETHER IT LOOKED.
+
+    Until 12-16 an all-zero record was written whenever the block yielded no pad site, and it was byte-indistinguishable from a real clean
+    scan to any reader looking at pg_hits -- "nothing to check" read as "nothing wrong".  That matters because the pad scan is the acceptance
+    test for die-bay reservation rebuilds, and reserving bays changes what die_pads_of() returns: exactly the case that produced the zeros.
+    `checked` is False when nothing was examined, and `reason` then distinguishes the two ways that happens.  A reader must require
+    checked AND pg_pads AND tap_pads AND shapes_checked before reading pg_hits == 0 as clean."""
+    pads = getattr(S, "die_pads", None)
+    got = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0,
+                                                  pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
+    got["checked"] = bool(pads)
+    if not pads:
+        got["reason"] = ("die pad collection did not run (OT_DIE_PADS was not 1 when this block was scanned): no pad site was examined"
+                         if pads is None else
+                         "this block yielded no die PG or tap pad site: no pad site was examined")
+    got["tap_unpadded_terms"] = sorted(set(getattr(S, "die_pads_unpadded", None) or ()))
+    got["tap_edge_terms"] = sorted(set(getattr(S, "die_pads_edge", None) or ()))
+    return got
+
+
+def open_pin_net(term, sigtype, pg_nets):
+    """OPEN-PG 12-17 (REVIEW-R78 P4).  The net a pin metal belongs to when its ITerm has NO net in the database.
+    A POWER / GROUND pin of a cell whose ITerm was never connected (ECO filler / decap cells inserted after global_connect:
+    21,588 of them on hd_lep0N_w base 01914234146b) is still the metal of the supply: it lies on the VDD / VSS rail by design.
+    Filing it under the one owner "<open>" read every such pin as a different-net short against its own rail (29,676 'M1 VDD vs
+    <open>' on a database the router calls DRC 0).  -> the supply net's name (same name as the pin and of the pin's own type, else
+    the only block net of that type), or None when the pin has no unambiguous supply (the caller skips and counts it: an
+    unmapped pin is never a silent pass).  Signal pins stay "<open>" (an unconnected signal pin owns metal no net owns).
+    term: MTerm name, sigtype: its sig type string, pg_nets: {"POWER": [net names], "GROUND": [net names]}."""
+    if sigtype not in ("POWER", "GROUND"):
+        return "<open>"
+    names = pg_nets.get(sigtype, [])
+    if term in names:
+        return term
+    return names[0] if len(names) == 1 else None
+
+
 def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
@@ -569,7 +641,12 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     # PIN-SHORT-2 12-08 (REVIEW-R22 B2/B3): every instance pin (standard cell and macro) is metal of its ITerm's net, so a wire,
     # via or strap of another net over it is a SHORT.  An unconnected pin belongs to no net.  Macro obstructions stay class "macro"
     # (an abstract's blanket can surround the net's own pin).
-    stats.update(cell_insts=0, cell_pin_shapes=0, macro_pin_shapes=0, macro_obs_shapes=0, instance_pins=bool(instance_pins))
+    stats.update(cell_insts=0, cell_pin_shapes=0, macro_pin_shapes=0, macro_obs_shapes=0, instance_pins=bool(instance_pins),
+                 open_pg_pins_mapped=0, open_pg_pins_skipped=0, open_signal_pins=0)
+    pg_nets = {"POWER": [], "GROUND": []}
+    for net in block.getNets():
+        if str(net.getSigType()) in pg_nets:
+            pg_nets[str(net.getSigType())].append(net.getName())
     mpins = {}                                   # master name -> {term: [(layer, rect)]} in the master frame, routing layers
 
     def master_pins(m):
@@ -608,7 +685,16 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             if not bs:
                 continue
             n = itm.getNet()
-            pid = S.owner(n.getName() if n is not None else "<open>")
+            if n is not None:
+                nn = n.getName()
+            else:
+                mt = itm.getMTerm()
+                nn = open_pin_net(mt.getName(), str(mt.getSigType()), pg_nets)
+                if nn is None:
+                    stats["open_pg_pins_skipped"] += 1
+                    continue
+                stats["open_pg_pins_mapped" if nn != "<open>" else "open_signal_pins"] += 1
+            pid = S.owner(nn)
             for ln, x0, y0, x1, y1 in bs:
                 r = place_rect(inst, x0, y0, x1, y1)
                 S.add(ln, *r, pid)
@@ -1051,14 +1137,11 @@ def main(argv):
         import traceback
         traceback.print_exc()
         return 2
-    rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
+    rep.update(block=name, db=a.db or a.deff or a.rects, scanner_version=SCANNER_VERSION, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
     if a.macro_only:
         rep["mode"] = "macro-only"
     if a.die_pads:
-        pads = getattr(S, "die_pads", None)
-        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, tap_terms=[], shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
-        stats["die_pads"]["tap_unpadded_terms"] = sorted(set(getattr(S, "die_pads_unpadded", None) or ()))
-        stats["die_pads"]["tap_edge_terms"] = sorted(set(getattr(S, "die_pads_edge", None) or ()))
+        stats["die_pads"] = die_pads_record(S)
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     pin_line, pin_bad = pin_count_verdict(stats, expected_pins(a.expect_pins, a.pins_json)) if "block_pins" in stats else (None, None)
     if pin_line:
@@ -1074,7 +1157,7 @@ def main(argv):
     for s in rep["sites"][:40]:
         print("  SHORT %s %s | %s  (%.4f %.4f)-(%.4f %.4f) um  %dx%d nm" % (s["layer"], s["a"], s["b"], *s["bbox_um"], s["w_nm"], s["h_nm"]))
     loaded = {k: stats.get(k) for k in ("wired", "special", "block_pin_shapes", "macros", "macro_pin_shapes", "macro_obs_shapes",
-                                        "cell_insts", "cell_pin_shapes", "unknown_vias") if k in stats}
+                                        "cell_insts", "cell_pin_shapes", "open_pg_pins_mapped", "open_pg_pins_skipped", "open_signal_pins", "unknown_vias") if k in stats}
     print("ODB_SHORT_SCAN LOADED %s %s" % (name, json.dumps(loaded)), flush=True)
     if unrouted:
         print("ODB_SHORT_SCAN FAIL VACUOUS %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
@@ -1093,7 +1176,12 @@ def main(argv):
     if dp is not None:
         print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads, %d upper-layer shapes checked, %d of the tap net itself excluded; foreign metal inside: %d / %d"
               % (name, dp["pg_pads"], dp["tap_pads"], dp["shapes_checked"], dp["own_net_excluded"], dp["pg_hits"], dp["tap_hits"]), flush=True)
-    pad_bad = dp is not None and (dp["pg_hits"] or dp["tap_hits"] or not dp["pg_pads"] or not dp["tap_pads"])
+        if not dp.get("checked"):
+            print("ODB_SHORT_SCAN DIE-PADS-UNCHECKED %s: %s; this is NOT a clean pad result"
+                  % (name, dp.get("reason") or "no pad site was examined"), flush=True)
+    # A pad record is clean only when it looked: sites AND shapes examined, then no hits.  shapes_checked joins the gate because pads
+    # with zero upper-layer shapes examined is also "looked nowhere" (issue #115); pg_hits == 0 alone never means clean.
+    pad_bad = die_pads_bad(dp)
     return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or pad_bad) else 0
 
 

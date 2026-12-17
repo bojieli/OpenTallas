@@ -141,7 +141,7 @@ def run(raw, side, types=r".", reserve=None, factor=1.25, check=False):
     out = copy.deepcopy(raw)
     P = S.Plan(out) if (out.get("die") or {}).get("pg", {}).get("domains") and out.get("partitions") else None
     used = {p["type"] for p in out.get("partitions", [])}
-    rep = dict(moved=[], failed=[], blocked_not_moved=[])
+    rep = dict(moved=[], failed=[], blocked_not_moved=[], skipped_hard_ring=[])
     for tn in sorted(out["partition_types"]):
         if not re.search(types, tn) or (used and tn not in used):
             continue
@@ -155,6 +155,18 @@ def run(raw, side, types=r".", reserve=None, factor=1.25, check=False):
         for bus in sorted(bands):
             b = bands[bus]
             if not b.get("rect_um") or b.get("rects_um") or "width" not in b:
+                continue
+            # KV-CLAND-CLIP 12-16 (HARD-RING-BAND-1): a band whose ring is a signed hard child is a RECORD OF THAT
+            # MACRO, not a placement region -- it holds no rows, so "macro-free area below 1.25 x reserve" is always
+            # true of it (its own child fills it) and re-siting it would move the record off the macro.  On C5 this
+            # pass's resited_from_um sits on 6 hardened bands and all 6 are still SOUND, so it has not yet caused the
+            # defect; the guard is here because the band-to-macro repair (clock_landing_plan.anchor_hard_bands) makes
+            # every repaired band's macro-free area ~0, which is precisely this trigger.
+            if C.hard_ring_band(b, t, bus):
+                rep["skipped_hard_ring"].append(dict(type=tn, bus=bus, hard_core=b.get("hard_core"),
+                                                     rect_um=list(b["rect_um"]), area_um2=round(area(b["rect_um"]), 1),
+                                                     why="hard-ring band: its rect is its macro's box, re-anchor it "
+                                                         "with clock_landing_plan.anchor_hard_bands, never re-site it here"))
                 continue
             r = b["rect_um"]
             if not any(ov(r, m) for m in macros):

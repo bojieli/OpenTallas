@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[1]))
 import schema as S  # noqa: E402
 import check as C  # noqa: E402
+import plan_prov as PROV  # noqa: E402
 from die_hop_scan import pin_table, station_site, input_site, md  # noqa: E402
 from placement_obstacles import placement_boxes  # noqa: E402
 from tools.die_trial.legal_sites import RowAllocator  # noqa: E402
@@ -86,7 +87,7 @@ def main():
         for f in ("stations", "cycles", "natural"):
             r[f] = int(r[f]) + 1
         ledger.append(dict(lane=ln, latency=r))
-    raw["note"] = "DIE-HBM-75 ft_add_station <- " + raw.get("note", "")[:200]
+    PROV.stamp(raw, "DIE-HBM-75", __file__, plan)
     Path(out).write_text(json.dumps(raw) + "\n")
     Path(ledger_f).write_text(json.dumps(ledger, indent=1) + "\n")
     print(json.dumps([{k: v for k, v in r.items() if k != "failed"} | {"failed": len(r.get("failed", []))} for r in ledger]))

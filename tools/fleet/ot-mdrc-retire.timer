@@ -1,0 +1,7 @@
+[Unit]
+Description=Hourly MERGED-DRC per-job retirement pass (guarded)
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1h
+[Install]
+WantedBy=timers.target

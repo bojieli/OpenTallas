@@ -1,5 +1,6 @@
 """dsdv_rebuild_kit: old kit -> stack13 + exact pads + narrow defines, manifest, check.  No OpenROAD.
     python3 -m pytest -q tools/die_plan/test_dsdv_rebuild_kit.py"""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -7,8 +8,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import dsdv_rebuild_kit as D  # noqa: E402
+import gen_phys as G  # noqa: E402
 import stack13 as S  # noqa: E402
 import test_stack13 as T  # noqa: E402
+
+sys.path.insert(0, str(HERE.parent / "autopilot"))
+import stage1_resume as R  # noqa: E402
 
 
 def old_kit(tmp_path, pins):
@@ -126,3 +131,93 @@ def test_check_refuses_a_kit_still_carrying_stale_state(tmp_path, monkeypatch):
     (out / "run/results/asap7/dp_x/base/3_place.odb").write_text("old")                    # an old-LEF odb under run/ is stale too
     assert D.check(out)[1]["stale_state"] == ["run/results/asap7/dp_x/base/3_place.odb"]
     assert D.check(out, keep_run=True)[0]
+
+
+# pre-12-06 shape (md5 4122a5438ba0cfe261a04b8116387162): runs hold_gate.tcl, no OT_S1 token anywhere.  NEW_DRV is a real emitted template (contract, not a hand-spelled guard).
+OLD_DRV = "#!/bin/bash\n# pre-12-06 driver\nbash -lc 'openroad -exit /work/hold_gate.tcl; touch lec_async.on'\n"
+NEW_DRV = G.RUN_KIT
+
+
+def drv_setup(tmp_path, monkeypatch, sibling=None):
+    src = old_kit(tmp_path / "a", PINS)
+    monkeypatch.setattr(S, "plan_taps", lambda plan, tn: TAPS)
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    gen = tmp_path / "gen"
+    gen.mkdir()
+    if sibling is not None:
+        (gen / "run_kit.sh").write_text(sibling)
+    return src, plan, gen / "kit", gen
+
+
+def test_driver_reason_contract_against_real_emitted_templates():
+    """TEST THE CONTRACT, NOT A SNAPSHOT: every driver template gen_phys emits passes, whatever its escaping.  RUN_DIE emits a docker line matching
+    neither stage1_resume anchor and is never retrofitted: a check over docker lines instead of kit runners would trip on it."""
+    for name in ("RUN_KIT", "RUN_DIE"):
+        assert D.driver_reason(getattr(G, name)) is None, name
+    assert "hold_gate.tcl" in G.RUN_KIT and "hold_gate.tcl" not in G.RUN_DIE
+    retro, missed, fatal = R.stage1_runner(G.RUN_KIT)                  # the retrofitted form
+    assert not fatal and D.driver_reason(retro) is None
+
+
+def test_driver_reason_refuses_only_hold_gate_without_ot_s1():
+    assert D.driver_reason(OLD_DRV)
+    assert D.driver_reason("#!/bin/bash\necho no gate\n") is None
+    for spelled in ('-e OT_S1="$S1"', '[ -z \\"\\$OT_S1\\" ]', "[ -z \"$OT_S1\" ]", "# anything OT_S1"):
+        assert D.driver_reason("openroad hold_gate.tcl " + spelled) is None, spelled
+
+
+def test_stale_sibling_driver_is_refused_by_rebuild_and_check(tmp_path, monkeypatch, capsys):
+    src, plan, out, gen = drv_setup(tmp_path, monkeypatch, OLD_DRV)
+    try:
+        D.rebuild(src, out, plan, "dp_x")
+        assert False
+    except SystemExit as e:
+        assert e.code not in (0, None)
+    err = capsys.readouterr().err
+    assert "DSDV_REBUILD REFUSE driver %s" % (gen / "run_kit.sh") in err and "missing OT_S1 token" in err and not out.exists()
+    (gen / "run_kit.sh").write_text(NEW_DRV)
+    ok, man = D.rebuild(src, out, plan, "dp_x")
+    assert ok and man["check"]["driver_stage1_ok"] is True
+    (gen / "run_kit.sh").write_text(OLD_DRV)
+    ok, r = D.check(out)
+    assert not ok and r["driver_stage1_ok"] is False and D.main(["check", str(out)]) == 1
+
+
+def test_no_sibling_driver_is_not_an_error(tmp_path, monkeypatch):
+    src, plan, out, gen = drv_setup(tmp_path, monkeypatch)
+    ok, man = D.rebuild(src, out, plan, "dp_x")
+    assert ok and man["check"]["driver_stage1_ok"] is None and man["driver"]["installed"] is None
+
+
+def test_driver_option_installs_beside_kit_and_manifest_has_both_md5s(tmp_path, monkeypatch, capsys):
+    src, plan, out, gen = drv_setup(tmp_path, monkeypatch)
+    (src.parent / "run_kit.sh").write_text(OLD_DRV)                # the source kit's own (stale) driver
+    good = tmp_path / "good_run_kit.sh"
+    good.write_text(NEW_DRV)
+    ok, man = D.rebuild(src, out, plan, "dp_x", driver=good)
+    err = capsys.readouterr().err
+    assert ok and (gen / "run_kit.sh").read_text() == NEW_DRV and (gen / "run_kit.sh").stat().st_mode & 0o111
+    d = man["driver"]
+    assert d["installed"]["md5"] == hashlib.md5(NEW_DRV.encode()).hexdigest() and d["installed"]["stage1_ok"] and d["installed"]["sha256"]
+    assert d["source"]["md5"] == hashlib.md5(OLD_DRV.encode()).hexdigest() and d["source"]["stage1_ok"] is False
+    assert "DSDV_REBUILD DRIVER stale source %s" % d["source"]["md5"] in err
+    bad = tmp_path / "bad.sh"
+    bad.write_text(OLD_DRV)
+    try:
+        D.rebuild(src, tmp_path / "gen2" / "kit", plan, "dp_x", driver=bad)
+        assert False
+    except SystemExit as e:
+        assert e.code not in (0, None)
+
+
+def test_rt_driver_is_used_when_present_and_missing_is_not_an_error(tmp_path, monkeypatch):
+    src, plan, out, gen = drv_setup(tmp_path, monkeypatch)
+    rt = tmp_path / "rt"
+    (rt / "tools/die_plan").mkdir(parents=True)
+    monkeypatch.setenv("OT_TOOLSTALE_RT", str(rt))
+    ok, man = D.rebuild(src, out, plan, "dp_x")                       # rt ships no run_kit.sh
+    assert ok and man["driver"]["installed"] is None and not (gen / "run_kit.sh").exists()
+    (rt / "tools/die_plan/run_kit.sh").write_text(NEW_DRV)
+    ok, man = D.rebuild(src, gen / "kit2", plan, "dp_x")
+    assert ok and (gen / "run_kit.sh").read_text() == NEW_DRV and man["driver"]["installed"]["stage1_ok"]

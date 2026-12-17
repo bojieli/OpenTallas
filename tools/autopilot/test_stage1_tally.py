@@ -957,3 +957,64 @@ def test_marks_to_clear_handles_the_spacing_deck_fail_class_and_survives_unknown
     assert cnt[("S81", "brand-new-class")] == 1 and cnt[("KV", "router-DRC>0")] == 1
     assert "S81\tbrand-new-class\t1\tunclassified" in summ
     assert capsys.readouterr().err.count("brand-new-class") == 1     # logged once, not per row
+
+
+RECORD_DRC = "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def _publish(coord, items):
+    """the real publish path (S.write) on a copy of the inputs under `coord`; returns (rows, lanes)"""
+    seed_required_ledgers(coord)
+    cache = Path(coord) / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    return S.write(items, cache, coord, "now"), Path(coord) / "lanes"
+
+
+def test_record_drc_mark_goes_through_the_real_publish_path_and_changes_no_count(tmp_path):
+    """COUNT-AUDIT (t15): 187 counted records fail their own DRC rule with no mark.  Test-new-classes-live (#29): publish a row of the new class through
+    S.write, on a copy of the inputs, and require the published numbers to be the same as without it"""
+    src = "x:/ECTLK/q3__302.4x172.8/signoff.json"
+    base, lanes0 = _publish(tmp_path / "before", [item("mod_d", src=src)])
+    rows, lanes1 = _publish(tmp_path / "after", [item("mod_d", src=src, record_drc=RECORD_DRC)])
+    d = by_unit(rows)["d"]
+    assert d["record_drc"] == RECORD_DRC and d["stage1"] == "yes"
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    assert count(rows) == count(base)                                                      # a mark, no count change
+    assert "record-DRC-rule FAIL" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text()
+    assert "record-DRC-rule FAIL" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    head = lambda lanes: [ln for ln in (lanes / "PUBLISHED-COUNT.txt").read_text().splitlines() if ln.startswith("SIGNED OFF") or ln.startswith("ROUTED, stage 1")]
+    assert head(lanes1) == head(lanes0) and head(lanes1)                                     # PUBLISHED-COUNT written, headline identical
+    assert "record_drc" in (lanes1 / "STAGE1-TALLY.tsv").read_text().splitlines()[1].split("\t")
+    assert "KV\td\ttype\tyes" in (lanes1 / "STAGE1-TALLY.tsv").read_text()
+
+
+def test_record_drc_is_a_mark_column_and_has_a_fix_route():
+    import tally_marks as M
+    assert "record_drc" in M.MARK_COLS and "record_drc" in M.COLS
+    assert M.is_marked(dict(record_drc=RECORD_DRC)) if hasattr(M, "is_marked") else M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert ("record-DRC-rule FAIL", RECORD_DRC) in M.mark_classes(dict(record_drc=RECORD_DRC))
+    assert M.class_fix("record-DRC-rule FAIL") != M.UNCLASSIFIED
+    nm = "record DRC NOT MEASURED: PermissionError"                          # #178 review F3: an infrastructure failure is its own class, a re-run not a repair
+    assert ("record-DRC-NOT-MEASURED", nm) in M.mark_classes(dict(record_drc=nm))
+    assert M.class_fix("record-DRC-NOT-MEASURED")[0] == "check-only" and M.class_fix("record-DRC-NOT-MEASURED") != M.UNCLASSIFIED
+
+
+def test_counted_bytes_gone_row_through_the_real_publish_path(tmp_path):
+    """#183: a COUNTED-BYTES-GONE row on a counted+signed unit marks it, raises 'signed units with no database' by one, and moves no count;
+    the writer creates the evidence file header-only when it is missing"""
+    sha = "5" * 64
+    before, lanes0 = _publish(tmp_path / "before", [item("a", odb_sha256=sha)])
+    assert (lanes0 / "evidence" / "COUNTED-BYTES-GONE.tsv").read_text() == "die\tunit\tsha256\treason\n"            # created header-only
+    seed_required_ledgers(tmp_path / "after")
+    ev = tmp_path / "after" / "lanes" / "evidence"
+    ev.mkdir(parents=True)
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text("die\tunit\tsha256\treason\nKV\ta\t%s\tverified absent (test)\n" % sha)
+    after, lanes1 = _publish(tmp_path / "after", [item("a", odb_sha256=sha)])
+    a0, a1 = by_unit(before)["a"], by_unit(after)["a"]
+    assert (a0["stage1"], a0["signed"]) == (a1["stage1"], a1["signed"]) == ("yes", "yes") and a0["bytes_gone"] == "" and a1["bytes_gone"].endswith("verified absent (test)")
+    count = lambda rs: (sum(r["stage1"] == "yes" for r in rs), sum(r["signed"] == "yes" for r in rs))
+    assert count(before) == count(after)
+    assert "counted-bytes-not-found" in (lanes1 / "MARKS-TO-CLEAR.tsv").read_text() and "counted-bytes-not-found" not in (lanes0 / "MARKS-TO-CLEAR.tsv").read_text()
+    pub = lambda lanes: (lanes / "PUBLISHED-COUNT.txt").read_text()
+    nodb = lambda lanes: [ln for ln in pub(lanes).splitlines() if "signed units with no database" in ln][0]
+    assert "signed units with no database 0" in nodb(lanes0) and "signed units with no database 1" in nodb(lanes1)

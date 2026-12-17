@@ -123,6 +123,20 @@ OT_OVF_TCL
   fi
 fi
 # OT_GRT_ABORT end
+# GRT-FLOW-FIX 12-17 (COORD: default routing is M1-M9, never M8): a global route whose first GRT-0021 layer is below the layer the kit asked for (config.mk + the make-line override) holds
+# detailed route before it starts (error, no DRT hours spent).  NO-LINE / UNREADABLE / a layer above the effective one are printed and continue.  Override: OT_ALLOW_LAYER_MISMATCH=<reason>
+# in the launch environment, or `ot_m12_hold.py grt-layer-accept KIT '<reason>'` (recorded in GRT_LAYER_ACCEPTED.json; a resume does not re-trip).  Sourced AFTER the abort gate (line 2 when
+# the abort gate holds line 1).
+if [ -f "$W/ot_m12_hold.py" ] && [ -f "$SD/detail_route.tcl" ] && ! grep -qF "OT_GRT_LAYER gate" "$SD/detail_route.tcl"; then
+  cat > "$W/grt_layer_gate.tcl" <<OT_LAYER_TCL
+if {[catch {exec python3 -I $W/ot_m12_hold.py grt-layer-gate $W} ot_lg_out ot_lg_opts]} {
+  puts \$ot_lg_out
+  if {[lindex [dict get \$ot_lg_opts -errorcode] 2] == 3} { error "OT_GRT_LAYER_HOLD global route layer below the kit's layer: detailed route refused" }
+} else { if {\$ot_lg_out ne ""} { puts \$ot_lg_out } }
+OT_LAYER_TCL
+  if head -n 1 "$SD/detail_route.tcl" | grep -qF "OT_GRT_ABORT gate"; then LGL=2; else LGL=1; fi
+  sed -i "${LGL}i source $W/grt_layer_gate.tcl ;# OT_GRT_LAYER gate" "$SD/detail_route.tcl"
+fi
 # CONG-MACROS-UNKNOWN 12-16: a kit with macro LEFs and no review/macros.tsv gets its macros from its placed ODB at the top of the GRT
 # stage (placement final, the GRT has not loaded its design yet): failfast_rules.py cong-macros -> run/results/.../ot_cong_macros.tsv.
 # The overflow judge reads that file and never starts OpenROAD itself; without it the class of an overflow stop is UNLOCATED
@@ -275,14 +289,27 @@ fi
 # kit args moved exactly those 3 cells by 13 nm and check_placement passed (failed DB replay).  The disposable
 # detail_place.tcl copy runs that pass only when check_placement fails after improve / mirroring; the stage's own
 # check_placement still follows and still fails the stage.  A legal result is untouched.  'export OT_DPL35_RELEGAL = 0' opts out.
+# DPL-WINDOW-CAP 12-16 (S81-NOMOVER-SWEEP, COORD approved): gen_phys now caps the kit's diamond window at
+# budgets.dpl_window_cap_um (400 um) instead of taking the whole outline, and writes the uncapped outline beside it as
+# 'export OT_DPL_WINDOW_FULL = <w> <h>'.  When that line is present this retry ESCALATES to the full window, so the
+# place stage gets the fallback that cts.tcl / global_route.tcl already have (OT_CTS_DPL_ARGS / OT_GRT_DPL_ARGS): the
+# capped pass is the fast path and the exhaustive search is kept for the cells that actually need it.  A kit without
+# that line keeps the retry byte for byte as before (same $dpl_args), so no existing kit changes behaviour.
 DP=$SD/detail_place.tcl
+DPLFULL=$(sed -nE 's/^export OT_DPL_WINDOW_FULL[[:space:]]*=[[:space:]]*([0-9]+[[:space:]]+[0-9]+)[[:space:]]*$/\1/p' "$W/config.mk" 2>/dev/null | tail -1)
 if [ -f "$DP" ] && ! grep -qF "OT_DPL35_RELEGAL" "$DP" && ! grep -Eq '^export OT_DPL35_RELEGAL[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
-  python3 - "$DP" <<'OT_DPL35_PY'
-import re, sys
+  OT_DPL_WINDOW_FULL="$DPLFULL" python3 - "$DP" <<'OT_DPL35_PY'
+import os, re, sys
 from pathlib import Path
 p = Path(sys.argv[1])
-line = ('if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
-        'one more detailed_placement"; log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
+full = (os.environ.get("OT_DPL_WINDOW_FULL") or "").strip()
+if full:
+    line = ('if {[catch {check_placement}]} { set da {-use_diamond_legalizer -max_displacement {%s}}; '
+            'puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
+            'one more detailed_placement, full window: $da"; log_cmd detailed_placement {*}$da } ;# OT_DPL35_RELEGAL' % full)
+else:
+    line = ('if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
+            'one more detailed_placement"; log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
 s, n = re.subn(r'(?m)^( *)(utl::info FLW 12 "Placement violations)', lambda m: m.group(1) + line + '\n' + m.group(1) + m.group(2), p.read_text(), count=1)
 if n == 1:
     p.write_text(s)
@@ -440,7 +467,7 @@ pre_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | h
 stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1); [ -z "$Rc" ] || rm -f "$Rc/5_1_grt.stall_resume.odb" "$Rc/5_1_grt.stall_resume.shapes"; }
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
-[ "$rc" != 0 ] || { stall_clean; pre_clean; exit 0; }
+[ "$rc" != 0 ] || { stall_clean; pre_clean; [ ! -f "$W/ot_m12_hold.py" ] || timeout 60 python3 -I "$W/ot_m12_hold.py" grt-layer "$W" 2>/dev/null || true; exit 0; }   # GRT-FLOW-FIX 12-17: GRT-0021 vs the effective layer, a flag
 # OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
 if [ -f "$FF" ]; then
   oline=""
