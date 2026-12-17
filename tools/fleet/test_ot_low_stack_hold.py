@@ -67,6 +67,7 @@ def test_an_m9_kit_is_admitted(tmp_path, cfg):
     ["bash", "run_kit.sh", "KIT", "route", "16", "8"],
     ["bash", "run_kit.sh", "KIT", "Route"], ["bash", "run_kit.sh", "KIT", "ROUTE"], ["bash", "run_kit.sh", "KIT", "GRT"], ["bash", "run_kit.sh", "KIT", "Finish"],
     ["bash", "run_kit.sh", "KIT", "GOAL=route"], ["bash", "run_kit.sh", "KIT", "--goal=route"], ["bash", "run_kit.sh", "KIT", "--goal", "route"],
+    ["bash", "run_kit.sh", "KIT", "place", "--goal", "route"], ["bash", "run_kit.sh", "KIT", "place", "--goal=ROUTE"],
     ["bash", "run_kit.sh", "KIT", "place", "GOAL=route"],           # an env-form route next to a place positional: run_kit.sh ignores it, a hold does not
     ["bash", "run_kit.sh", "KIT", "routee"], ["bash", "run_kit.sh", "KIT", "do-route"],      # a typo / an unknown goal is not a place goal
     ["/srv/w/gen/run_kit.sh", "KIT"], ["bash", "-c", "cd /x; bash /srv/w/gen/run_kit.sh KIT; echo done"],
@@ -220,7 +221,7 @@ def test_the_launcher_refuses_when_the_hold_raises_for_a_runner_and_says_so():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ot-run")).read()
     i = src.index("import ot_m12_hold as _M12")
     blk = src[i:i + 2600]
-    assert "_M12.refusal(d, cmd" in blk and "low_hosts=" in blk and "except Exception as _he:" in blk
+    assert "_M12.refusal(d, cmd" in blk and 'low_hosts=[h for h in hosts if h != "localhost"]' in blk and "except Exception as _he:" in blk
     assert "HOLD-ERROR" in blk and "_mw = \"HELD (LAYER-DEFAULT 12-17: HOLD-ERROR)" in blk and "not_run(_mw)" in src[i:i + 3200]
     assert "except Exception:\n        _mw = \"\"" not in blk
 
