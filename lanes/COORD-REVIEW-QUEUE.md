@@ -82008,3 +82008,4 @@ intel3: ok
 - OPS-LANE 09:28 PST trend: epyc10 scratch2 73393 MB (floor 50 GB), epyc14 scratch2 65206 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 09:28 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1765740-1797526704 on tolerant-swine: rc=1 after 1834 s, ended 09:28:56, log none, cmd: --mem 84 --threads 4 --disk 1 --hosts localhost --dir /srv/opentallas-scratch2/claude/DIE-QC-R2/phase17 -- bash -c cd /tmp/qcadmit.SxXjiDkL  | class=NO-LOG cause=rc 1 after 1834 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-17 09:29 PST FLEET ALERT epyc8 scratch2 free 75 GB (under 150). Nothing is paused (no pause mechanism): nothing (pause mechanism removed, OWNER 12-13; this line only reports). Other large out-of-scope writers need your OK: tell me which.
+- 2026-12-17 09:30 PST FLEET epyc8 disk 09:30 PST: 99% used, 76 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
