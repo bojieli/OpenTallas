@@ -94,6 +94,20 @@ def layer_level(name):
     return int(m.group(1)) if m else None
 
 
+def env_ok(a):
+    """OT_HEI_* may be read: the repair route (run / apply) started by an operator; NEVER on the far side of a remote apply (apply --local):
+    there the ssh / ot-run shell's own environment is not the operator's choice, only the forwarded flags count"""
+    return getattr(a, "op", "run") in ("run", "apply") and not getattr(a, "local", False)
+
+
+def allow_arg(a, env=True):
+    """the above-M9 exception: --allow-above-m9, else (env=True) OT_HEI_ALLOW_ABOVE_M9; blank = unset"""
+    v = (getattr(a, "allow_above_m9", None) or "").strip()
+    if not v and env:
+        v = (os.environ.get("OT_HEI_ALLOW_ABOVE_M9") or "").strip()
+    return v
+
+
 def max_layer_arg(a, env=True):
     """(value, source) of the routing-ceiling override: --max-layer, else (env=True: the repair route only, run / apply) OT_HEI_MAX_LAYER.
     Blank / whitespace-only = unset.  OT_HEI_MAX_LAYER is PROCESS-WIDE: a stray export in an operator shell would change every repair run
@@ -108,11 +122,12 @@ def max_layer_arg(a, env=True):
 
 class Kit:
     """image, routing layers and DRT args of the kit that made the database (defaults when no --kit)"""
-    def __init__(self, kit, image, max_layer=None, max_layer_src="--max-layer"):
+    def __init__(self, kit, image, max_layer=None, max_layer_src="--max-layer", allow_above_m9=""):
         self.dir = Path(kit).resolve() if kit else None
         # routing ceiling override (max_layer_arg(): --max-layer, else OT_HEI_MAX_LAYER on the repair route); see ceiling()
         self.max_layer = (max_layer or "").strip()
         self.max_layer_src = max_layer_src if self.max_layer else ""
+        self.allow_above_m9 = (allow_above_m9 or "").strip()
         self.image = image or (eco_loop.kit_image(self.dir) if self.dir else "openroad/orfs:asap7lock")
         self.vars = {}
         if self.dir:
@@ -125,18 +140,21 @@ class Kit:
     def ceiling(self):
         """(layer, source) of the routing ceiling: config.mk's MAX_ROUTING_LAYER, unless --max-layer / OT_HEI_MAX_LAYER RAISES it, e.g. for a
         database that already carries wires above it (hd_lep0N_w 12-17: a stage-2 clock ECO left M9 guides on an M8 kit -> DRT-0155 on
-        every rung).  Refused (ValueError, loud): a value that is not exactly M1..M13; above M9 unless OT_HEI_ALLOW_ABOVE_M9=<unit-or-1> is
-        also set (M10+ belong to the die: owner 12-08 stack rule); below config.mk's MAX_ROUTING_LAYER (raise only) or below MIN_ROUTING_LAYER."""
+        every rung).  Refused (ValueError, loud): a value that is not exactly M1..M13; above M9 unless the exception (--allow-above-m9 /
+        OT_HEI_ALLOW_ABOVE_M9=<unit-or-1>) is also given (M10+ belong to the die: owner 12-08 stack rule); below config.mk's MAX_ROUTING_LAYER
+        (raise only) or below MIN_ROUTING_LAYER; any override on a Kit without routing layers (no --kit: nothing to raise)."""
         top = self.vars.get("MAX_ROUTING_LAYER", "")
         if not self.max_layer:
             return top, "config.mk"
         bad = "eco_reroute: %s=%r refused: " % (self.max_layer_src, self.max_layer)
+        if not self.vars.get("MIN_ROUTING_LAYER"):
+            raise ValueError(bad + "no kit routing layers to raise (run with --kit); the session would use the tcl's default ceiling")
         lv, kv, mv = layer_level(self.max_layer), layer_level(top), layer_level(self.vars.get("MIN_ROUTING_LAYER", ""))
         if lv is None:
             raise ValueError(bad + "not a routing layer name M1..M13")
-        allow = (os.environ.get("OT_HEI_ALLOW_ABOVE_M9") or "").strip()
+        allow = self.allow_above_m9
         if lv > 9 and not allow:
-            raise ValueError(bad + "above M9 needs OT_HEI_ALLOW_ABOVE_M9=<unit-or-1> as well")
+            raise ValueError(bad + "above M9 needs --allow-above-m9 / OT_HEI_ALLOW_ABOVE_M9=<unit-or-1> as well")
         if kv is None or lv < kv:
             raise ValueError(bad + "below config.mk's MAX_ROUTING_LAYER %s (the override only raises the ceiling)" % (top or "(none)"))
         if mv is not None and lv < mv:
@@ -368,7 +386,7 @@ def cmd_classify(a):
     if len(ms) > MAX_MARKERS:
         req["requests"].append({"id": "p001", "class": "DRC-MASS", "action": "congestion-reclassify", "evidence": {}, "ask": {}, "alternatives": []})
     else:
-        kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False))
+        kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False), allow_arg(a, env=False))
         rows = facts(kit, a.db, ms, work / "facts", a)
         by = collections.defaultdict(list)
         for m, r, c in zip(ms, rows, classify_facts(rows)):
@@ -425,8 +443,9 @@ def cmd_run(a):
     seed = work / "seed.odb"
     if not seed.is_file():
         shutil.copy2(a.db, seed)
-    kit = Kit(a.kit, a.image, *max_layer_arg(a))
-    ceiling = list(kit.ceiling()) if getattr(kit, "vars", {}).get("MIN_ROUTING_LAYER") else None     # a refused override stops here, before any session
+    kit = Kit(a.kit, a.image, *max_layer_arg(a, env=env_ok(a)), allow_arg(a, env=env_ok(a)))
+    # a refused override (also: an override with no kit layers) stops here, before any session
+    ceiling = list(kit.ceiling()) if (getattr(kit, "vars", {}).get("MIN_ROUTING_LAYER") or getattr(kit, "max_layer", "")) else None
     if ceiling:
         print("ECO_REROUTE ceiling %s from %s" % tuple(ceiling), flush=True)
     cached = work / "seed_check.rpt"          # of work/seed.odb, only ever written here: a re-run in the same --work keeps it
@@ -611,6 +630,13 @@ def apply_remote(a, req, host, out):
     """copy this tool + the request to the kit host, run apply there under ot-run on that host, fetch the response"""
     tag = "%s_%s_i%s" % (req["die"] or "die", req["type"] or "type", req.get("iter", 0))
     rd = "/srv/%s/claude/PHYSLOOP/drcres/auto/%s" % ("opentallas-scratch3" if host == "epyc2" else "opentallas-scratch2", re.sub(r"\W", "_", tag))
+    ml, ml_src = max_layer_arg(a, env=env_ok(a))
+    allow = allow_arg(a, env=env_ok(a))
+    if ml:                                    # the far side takes only flags: refuse here, before the tool tree is copied or ot-run starts
+        lv = layer_level(ml)
+        if lv is None or (lv > 9 and not allow):
+            raise ValueError("eco_reroute: %s=%r refused before the remote apply: %s" % (
+                ml_src, ml, "not a routing layer name M1..M13" if lv is None else "above M9 needs --allow-above-m9 / OT_HEI_ALLOW_ABOVE_M9"))
     tools = HERE.parent.parent
     files = ["die_plan/post_edit_drc.py", "die_plan/eco_loop.py", "die_plan/clk_freeze.tcl", "physloop/actions/eco_reroute.py",
              "physloop/actions/eco_reroute.tcl", "physloop/actions/timing.tcl"]
@@ -620,7 +646,8 @@ def apply_remote(a, req, host, out):
     cmd = ("python3 -u -I %s/tools/physloop/actions/eco_reroute.py apply --local --request %s/phys_request.json --out %s/out --threads %d --mem %d"
            " --end-iter %d --rungs %s%s%s" % (rd, rd, rd, a.threads, a.mem, a.end_iter, a.rungs, " --timing" if a.timing else "",
                                                 # the ceiling override travels as a flag: ssh / ot-run do not carry this shell's environment
-                                                " --max-layer %s" % shlex.quote(max_layer_arg(a)[0]) if max_layer_arg(a)[0] else ""))
+                                                (" --max-layer %s" % shlex.quote(ml) if ml else "") +
+                                                (" --allow-above-m9 %s" % shlex.quote(allow) if ml and allow else "")))
     # ot-run pins to the kit host: the routed database is host-local
     rc = subprocess.run(SSH + ["-n", host, "cd %s && $HOME/.local/bin/ot-run --mem %d --threads %d --hosts $(hostname) --dir %s -- %s"
                               % (rd, a.mem + 4, a.threads, rd, cmd)]).returncode
@@ -677,7 +704,7 @@ def cmd_apply(a):
 
 
 def cmd_verify(a):
-    kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False))
+    kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False), allow_arg(a, env=False))
     work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     seed, new = full_check(kit, a.db, a), full_check(kit, a.edited, a)
@@ -692,7 +719,7 @@ def cmd_verify(a):
 
 
 def cmd_plant(a):
-    kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False))
+    kit = Kit(a.kit, a.image, *max_layer_arg(a, env=False), allow_arg(a, env=False))
     rc, log = session(kit, a.db, a.work, "plant", a)
     print("".join(x + "\n" for x in log.splitlines() if x.startswith("ER ") or "Error" in x), end="")
     return 0 if rc == 0 else 2
@@ -718,10 +745,11 @@ def main(argv=None):
     ap.add_argument("--mem", type=int, default=48)
     ap.add_argument("--timing", action="store_true")
     ap.add_argument("--local", action="store_true", help="apply: this machine holds the kit (set by the remote form)")
+    ap.add_argument("--allow-above-m9", help="exception for a --max-layer above M9 (<unit-or-1>); default OT_HEI_ALLOW_ABOVE_M9 on the repair route")
     ap.add_argument("--max-layer", help="raise the routing ceiling above config.mk's MAX_ROUTING_LAYER (e.g. M9 for a database that already has M9 "
                                         "wires); run / apply default: OT_HEI_MAX_LAYER, else config.mk; see Kit.ceiling() for what is refused")
     a = ap.parse_args(argv)
-    v, src = max_layer_arg(a, env=a.op in ("run", "apply"))
+    v, src = max_layer_arg(a, env=env_ok(a))
     if v and layer_level(v) is None:
         ap.error("%s %r is not a routing layer name M1..M13" % (src, v))
     if not (a.out if a.op == "apply" else a.work) or (a.op == "apply" and not a.request):
