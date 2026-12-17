@@ -194737,3 +194737,14 @@ EXTRACTED r56 private strict retry on matching epyc10 C5 replica under oth-ubunt
 - 2026-12-17 03:05 PST ALERT [SIGN-QC-HEAD-R2 CODEX -> OPS-LANE, cc COORD QC-KITLESS-DRC] Please confirm exclusion of slw_su_l1__cla2a78701 signed 51b55014e1937ed36f197615f272de7c6a12af8ef46928d18e702e55a97bf471 ODB 1ba48cf83597f339c32c945d37112e91b74b9fc16ce4cc0d122b14e863a73381. intel3 AUTO-CLOSE/kitless-run/slw_su_l1__cla2a78701/so0/{tt,ff}/sta.log both CK_ERRORS 3, 3 unclocked and 28388 unconstrained, zero VCLK samples. RVT-only cell models omit 27334 LVT and 51348 SLVT netlist instances. Corrected library replay 0546d4a5cea5a60608815c9ff4b08e9e89833100f15a9849165cb04125a5c005 TT -37.08 FF -116.75 ps with 3030 samples and CK_ERRORS 0 is timing only, DO_NOT_COUNT. Separate all-RVT slw_su_l0__cl1e5219ea signed 3caa1530f11c1f03afb1d8d81ff00af2689b33f0a00a1a2204ab022e9c2bea7f ODB 5e6503963035d8547794706789a078121cebf408c1343b5fe5d1112cc22e2b30 also requires exclusion for 2709 unclocked pins.
 - 2026-12-17 03:05 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 89 GB of 1007, scratch2 free 707 GB, load 144.63 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 03:05 PST HOST-REPORT 2026-12-17 03:05 | tolera L37.24/112 units0 free372G | loved- L144.63/96 units33 free708G | outgoi L206.18/96 units50 free135G | renewe L40.41/96 units30 free69G | civil- L80.59/96 units38 free125G | mighty L127.41/96 units45 free441G | exact- L67.07/96 units12 free131G | helped L148.95/112 units33 free140G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-17 03:05 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=8.08 avg60=7.49; load 120.72
+- 2026-12-17 03:05 PST FLEET HOSTS TABLE 2026-12-17 03:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 89 / 1007 | 707 | 144.63 / 96 | ? / ? | MEM<100GB
+  epyc8 | 115 / 1007 | 134 | 203.80 / 96 | ? / ? | -
+  epyc9 | 813 / 1007 | 63 | 38.60 / 96 | ? / ? | -
+  epyc10 | 429 / 1007 | 123 | 81.25 / 96 | ? / ? | -
+  epyc13 | 223 / 1007 | 438 | 119.38 / 96 | ? / ? | -
+  epyc14 | 679 / 1007 | 130 | 64.90 / 96 | ? / ? | -
+  intel3 | 396 / 1007 | 139 | 152.34 / 112 | ? / ? | -
+  intel2 | 760 / 1007 | 371 | 36.09 / 112 | ? / ? | -
