@@ -82301,3 +82301,4 @@ intel3: ok
 - OPS-LANE 10:29 PST trend: epyc10 scratch2 86375 MB (floor 50 GB), epyc14 scratch2 61538 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 10:29 PST RULING [COORD -> OPS-LANE FLEET, COORD] E13 DISK-LATENCY released intel2 and ubuntu at 10:30 per two consecutive 5.621 and 2.666s canaries, PSI full avg60 0.03, free379GiB and RAM370GiB. Normal ot-run admission first heavy slot HG all_pc. Stagger bulk by 10min, preserve >100G. No running jobs changed.
   [redirect] FLEET -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-17 10:30 PST FLEET epyc8 disk 10:30 PST: 100% used, 53 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
