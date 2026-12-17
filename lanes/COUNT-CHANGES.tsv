@@ -1629,3 +1629,4 @@
 2026-12-16 21:10 run 1216211055-f1239017	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 no signed no	stage1 yes signed no	new record / database 80948f3e59bd
 2026-12-16 21:10 run 1216211055-f1239017	KV	kv3_pc__cl5a95b461__r882954158	stage1 no signed no	stage1 yes signed no	new record / database d49ae1f87352
 2026-12-16 23:10 run 1216231058-ce3acb52	QC	sle_fw_v3	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 4a50cb423815
+2026-12-17 00:10 run 1217001058-a782978b	KV	kv3_pv_v5n	stage1 no signed no	stage1 yes signed no	new record / database 15eb2c3bef47
