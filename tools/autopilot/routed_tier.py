@@ -176,9 +176,14 @@ def record_drc_mark(rec):
     t = ((rec or {}).get("checks") or {}).get("drc_truth")
     if not isinstance(t, dict) or t.get("count_rule_ok") is True:
         return ""
-    if t.get("count_rule"):
-        return "record DRC rule FAIL: %s of %s markers (router %s)" % (t["count_rule"], t.get("report_markers", "?"), t.get("router_drc", "?"))
-    return "record DRC rule NOT MEASURED: %s" % (t.get("error") or "no count rule recorded")
+    rule = str(t.get("count_rule") or "")
+    if rule.startswith("router DRC"):                    # router violations: the router_drc column already says it (28 live rows duplicated it)
+        return ""
+    if rule.startswith("NOT MEASURED") or not rule:      # the classifier did not run (CalledProcessError / PermissionError ...): a re-run, not a repair
+        said = str(t.get("error") or rule)
+        said = re.sub(r"^NOT MEASURED \(absolute DRC count did not run: ", "", said)
+        return "record DRC NOT MEASURED: %s" % (re.split(r"[:)]", said, maxsplit=1)[0].strip()[:60] or "no count rule recorded")
+    return "record DRC rule FAIL: %s of %s markers (router %s)" % (rule, t.get("report_markers", "?"), t.get("router_drc", "?"))
 
 
 def kit_hooks_gate(rec):

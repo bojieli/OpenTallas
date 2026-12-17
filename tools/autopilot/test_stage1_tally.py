@@ -994,3 +994,6 @@ def test_record_drc_is_a_mark_column_and_has_a_fix_route():
     assert M.is_marked(dict(record_drc=RECORD_DRC)) if hasattr(M, "is_marked") else M.mark_classes(dict(record_drc=RECORD_DRC))
     assert ("record-DRC-rule FAIL", RECORD_DRC) in M.mark_classes(dict(record_drc=RECORD_DRC))
     assert M.class_fix("record-DRC-rule FAIL") != M.UNCLASSIFIED
+    nm = "record DRC NOT MEASURED: PermissionError"                          # #178 review F3: an infrastructure failure is its own class, a re-run not a repair
+    assert ("record-DRC-NOT-MEASURED", nm) in M.mark_classes(dict(record_drc=nm))
+    assert M.class_fix("record-DRC-NOT-MEASURED")[0] == "check-only" and M.class_fix("record-DRC-NOT-MEASURED") != M.UNCLASSIFIED

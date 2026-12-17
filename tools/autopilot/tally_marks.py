@@ -73,6 +73,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
     "router-DRC>0": ("ECO", "route-step or fresh check_drc violations to repair"),
     "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
+    "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
@@ -164,7 +165,7 @@ def mark_classes(r):
     if r.get("router_drc"):
         out.append(("router-DRC>0", r["router_drc"]))
     if r.get("record_drc"):
-        out.append(("record-DRC-rule FAIL", r["record_drc"]))
+        out.append(("record-DRC-NOT-MEASURED" if r["record_drc"].startswith("record DRC NOT MEASURED") else "record-DRC-rule FAIL", r["record_drc"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):

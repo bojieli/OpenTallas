@@ -389,6 +389,34 @@ def test_a_passing_rule_or_no_section_carries_no_record_drc_mark():
     assert T.record_drc_mark(None) == "" and T.record_drc_mark({"checks": {"drc_truth": "x"}}) == ""
 
 
-def test_a_rule_that_was_not_measured_is_marked_not_passed():
-    t = {"checks": {"drc_truth": {"count_rule_ok": False, "error": "timeout"}}}
-    assert T.record_drc_mark(t) == "record DRC rule NOT MEASURED: timeout"
+LIVE_NOT_MEASURED = ("NOT MEASURED (absolute DRC count did not run: CalledProcessError: Command '['/usr/local/bin/ot-heavy', '--mem', '40', '--', 'docker', "
+                     "'run', '--rm', '--network', 'none', '--memory', '32g', '--user', '1000:1000', '-v', '/srv/opentallas-scratch2/claude/S81-LANE/bksel_) ")
+LIVE_PERMISSION = ("NOT MEASURED (absolute DRC count did not run: PermissionError: [Errno 13] Permission denied: '/srv/opentallas-scratch2/claude/kw43-wave-1109n/"
+                   "runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pv07945c1e_1210225447/gen/col_h10_r0_p4__t1__pv07945c1) ")
+
+
+def _dt(**kw):
+    return {"checks": {"drc_truth": dict({"count_rule_ok": False}, **kw)}}
+
+
+def test_a_rule_that_did_not_run_is_marked_not_measured_with_a_short_text():
+    """#178 review F3: 48 live rows (live strings below) were labelled FAIL with a docker command line as the fix text"""
+    for live, said in ((LIVE_NOT_MEASURED, "CalledProcessError"), (LIVE_PERMISSION, "PermissionError")):
+        x = T.record_drc_mark(_dt(count_rule=live, router_drc=0))
+        assert x == "record DRC NOT MEASURED: " + said and "docker" not in x and len(x) < 80
+    assert T.record_drc_mark(_dt(error="timeout")) == "record DRC NOT MEASURED: timeout"          # no count_rule at all
+    assert T.record_drc_mark(_dt()) == "record DRC NOT MEASURED: no count rule recorded"
+
+
+def test_router_violations_are_not_marked_twice():
+    """#178 review F3: 28 live rows carried 'router DRC N' as the count rule; the router_drc column already marks them"""
+    assert T.record_drc_mark(_dt(count_rule="router DRC 60", router_drc=60)) == ""
+    assert T.record_drc_mark(_dt(count_rule="19 real DRC candidate(s) (class A 1273, class B 2087)", report_markers=3566, router_drc=0)) == (
+        "record DRC rule FAIL: 19 real DRC candidate(s) (class A 1273, class B 2087) of 3566 markers (router 0)")
+
+
+def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
+    """#178 review F5: `stage1_tally.py --tiers` reads this TSV; without the column the mark vanished on that route"""
+    assert "record_drc" in T.COLS
+    head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
+    assert head.split("\t").index("record_drc") == len(head.split("\t")) - 1 and line.split("\t")[-1] == "record DRC NOT MEASURED: PermissionError"
