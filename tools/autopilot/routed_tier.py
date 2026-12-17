@@ -416,12 +416,18 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
     out["hash_bound"] = True
     src_ = str(ev["drc_router_source"] or "")
     # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
-    binding = (rec.get("route") or {}).get("binding") or {}
+    route = rec.get("route")
+    binding = route.get("binding") if isinstance(route, dict) else None
     native = isinstance(binding, dict) and binding.get("state") == "RECHECKED"
-    if native or ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
+    # Existing rechecks with an actual 5_2_route.json source keep their normal route.
+    # A source substring cannot turn a record:drc binding into one of those records.
+    if native and not (binding.get("report_source") == "5_2_route.json" and src_.startswith("5_2_route.json; ")
+                       and src_ == binding.get("source") == route.get("drc_source")):
         if not clean or ev["drc_router"] != 0 or not verified_recheck(rec, rsha, recheck):
             return no("router DRC count from 5_2_route.json not recorded")
         out["verified_recheck"] = True
+    elif ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
+        return no("router DRC count from 5_2_route.json not recorded")
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):
         return no("short scan was of another database (%s)" % ev["short_scan_odb"][:12])

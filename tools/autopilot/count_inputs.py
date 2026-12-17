@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hub_coord  # noqa: E402  (stdlib only; the name of the ledger-row baseline lives there)
 
 INPUTS = tuple("lanes/" + n for n in (
-    "COUNT-DO-NOT-COUNT.tsv", "COUNT-REVOKED.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+    "CODEX-DNC-LIFT.tsv", "COUNT-DO-NOT-COUNT.tsv", "COUNT-REVOKED.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
     "OUTLINE-AGREED.tsv", "COUNT-ALIAS.tsv", "COUNT-OWNER-RETIRED.tsv", "DIE-OBLIGATION.tsv", "DIE-KEEPOUT-EXTRA.tsv", "SLOT-CHECK.tsv",
     "SLOT-CLEARED.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv", "LEC-UNIT.tsv", "LEC-EVIDENCE.tsv", "LEC-OVERRIDE.tsv",
     "COUNT-LEC-AUDIT.tsv", "SHORT-SCAN.tsv", "PWR-PRECHECK.tsv", "SIGNED-VERIFIED.tsv", "OLD-STACK.tsv", "RECORD-DB.tsv",

@@ -498,3 +498,13 @@ def test_native_recheck_requires_intact_bytes_and_real_zero(tmp_path):
                     dict(by_rule={"ARTIFACT-A": 2}), dict(real_candidates=1), dict(error="timeout"), dict(odb_sha256=R), dict(report_markers=1)):
         bad = json.dumps(dict(json.loads(raw), **changes)).encode()
         assert not c(r, clean=True, recheck=(log, rpt, bad))["routed"]
+
+
+def test_recheck_with_existing_native_router_source_preserved(tmp_path):
+    r, _ = native_recheck(tmp_path)
+    route, drc = r["route"], r["checks"]["drc"]
+    drc["source"] = drc["source"].replace("record:drc", "5_2_route.json")
+    route["drc_source"] = route["binding"]["source"] = drc["source"]
+    assert not c(r, clean=True)["routed"]
+    route["binding"]["report_source"] = "5_2_route.json"
+    assert c(r)["routed"]

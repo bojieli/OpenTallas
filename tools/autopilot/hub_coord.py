@@ -130,6 +130,7 @@ REQUIRED_LEDGERS = (
 # counted, and a waiver that is missing is simply not applied) -- failing safe in the deflating
 # direction, which is the direction we can live with.
 OPTIONAL_LEDGERS = {
+    "CODEX-DNC-LIFT.tsv": "absent, private control holds remain in force for all records",
     "STAGE1-SERIES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     "COUNT-CHANGES.tsv": "an OUTPUT of the count, appended by stage1_tally; never read as credit",
     FLOOR_FILE: "the collapse baseline itself; absent by design until the first successful publish",
