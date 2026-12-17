@@ -200,14 +200,38 @@ def kit_hooks_gate(rec):
     return False, "kit hooks: " + why
 
 
-def _scan_size_text(rec):
+def _scan_outline(rec, odb_sha):
+    """Minimal signoff keeps die_um in the detailed scan, outside checks.short_scan.
+    Never fill a summary from another database or replace an explicit measurement."""
     rec = rec if isinstance(rec, dict) else {}
-    scan = (rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}
-    wh = scan.get("die_um") if isinstance(scan, dict) else None
+    checks = rec.get("checks") or {}
+    summary = checks.get("short_scan") if isinstance(checks, dict) else None
+    detail = rec.get("short_scan")
+    scan = summary or detail
+    if not isinstance(scan, dict):
+        return None
+    if summary and "die_um" not in summary:
+        if not isinstance(detail, dict) or not isinstance(odb_sha, str) or not HEX64.fullmatch(odb_sha):
+            return None
+        for source in (summary, detail):
+            if source.get("odb_sha256") != odb_sha or source.get("verdict") != "PASS":
+                return None
+            if any(source.get(key, 0) != 0 for key in ("shorts", "short_pairs")):
+                return None
+        scan = detail
+    wh = scan.get("die_um")
+    if not isinstance(wh, (list, tuple)) or len(wh) != 2 or any(isinstance(v, bool) for v in wh):
+        return None
     try:
-        return "%gx%g" % (float(wh[0]), float(wh[1])) if wh else ""
-    except (TypeError, ValueError, IndexError):
-        return ""
+        size = tuple(float(v) for v in wh)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return size if all(math.isfinite(v) and v > 0 for v in size) else None
+
+
+def _scan_size_text(rec, odb_sha=None):
+    size = _scan_outline(rec, odb_sha)
+    return "%gx%g" % size if size else ""
 
 
 def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
@@ -223,7 +247,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
                merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
                signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False, hash_bound=False, excluded=False,
                generated=str((rec or {}).get("generated") or ""),
-               scan_die_um=_scan_size_text(rec))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
+               scan_die_um=_scan_size_text(rec, rsha))                       # the record's own short-scan die size "WxH" (outline gate input), '' when absent     # R49-21: the record time, used by the tally to pick the newest of equal-evidence records
 
     def done(reason):
         if out["signed_off"]:
@@ -767,11 +791,9 @@ def drop_wrong_outline(result, rec, outlines, aliases=None):
     changes, not what it does with them.  Stamps excluded=True on the UNREAD demotion so no later gate re-fires on this record."""
     if not _mandatory_evidence_candidate(result):
         return
-    rec = rec if isinstance(rec, dict) else {}
-    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
     element = (aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")   # 12-08: judged as the unit it counts for
     said = outline_verdict(outlines, result.get("die") or "", element, result.get("odb_sha256") or "",
-                           scan.get("die_um") if isinstance(scan, dict) else None)
+                           _scan_outline(rec, result.get("odb_sha256")))
     if said.startswith("MISMATCH"):
         # OWNER 12-13: a type routed at another outline than the current plan slot still counts at stage 1 (the plan change is separate from
         # the routing); the tally marks it (tally_marks.apply: slot_fit + die_obligation "plan row owed") instead of dropping the record.
