@@ -19,6 +19,8 @@ def _env(monkeypatch, mounts=""):
     monkeypatch.delenv("OT_GUARD_FLEET_LIVE", raising=False)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: mounts)
     monkeypatch.setattr(G, "counted_db_refusal", lambda t, *a, **k: None)      # fail-closed on a missing list; the rule has its own tests
+    monkeypatch.setattr(G, "_sudo_find", lambda args, timeout: subprocess.CompletedProcess(["sudo"], 1, "", "sudo: a password is required"))   # no sudo unless a test says so
+    G._KIT_HIT.clear()
 
 
 def _age(root, t=OLD):
@@ -99,7 +101,8 @@ def test_old_idle_kit_does_not_fire(tmp_path, monkeypatch):
     assert G.refuse(str(run)) is None
 
 
-# 4. HOLDER: the only live path in the kit is an ot_input_holder process -> does not fire (the same process under another name does)
+# 4. HOLDER: the only live path in the kit is a fleet ot_input_holder process -> does not fire (the same script under another name, or a copy of that name
+# that is not the fleet's, does)
 HOLDER = """import os, sys, time
 fd = os.open(sys.argv[1], os.O_RDONLY | os.O_DIRECTORY)
 open(sys.argv[2], "w").close()
@@ -107,9 +110,11 @@ time.sleep(60)
 """
 
 
-def _hold(tmp_path, name, path):
-    d = tmp_path / ("bin_" + name); d.mkdir()
+def _hold(tmp_path, sub, name, path, register=False, monkeypatch=None):
+    d = tmp_path / sub; d.mkdir()
     script = d / name; script.write_text(HOLDER)
+    if register:                                                            # stands in for the guard's sibling / a deployed rt copy (by realpath)
+        monkeypatch.setattr(G, "HOLDER_REAL", G.HOLDER_REAL | {os.path.realpath(str(script))})
     ready = d / "ready"
     p = subprocess.Popen([sys.executable, str(script), str(path), str(ready)])
     for _ in range(100):
@@ -123,17 +128,33 @@ def _hold(tmp_path, name, path):
 def test_input_holder_is_not_a_kit_consumer(tmp_path, monkeypatch):
     _env(monkeypatch)
     k, run = kit(tmp_path)
-    p = _hold(tmp_path, "ot_input_holder.py", k / "s2close")
+    p = _hold(tmp_path, "fleet", "ot_input_holder.py", k / "s2close", register=True, monkeypatch=monkeypatch)
     try:
         assert G.kit_scope_refusal(str(run), mounts="") is None
         assert str(k / "s2close") in G.live_text()                          # the scan did see its open dir
     finally:
         p.kill(); p.wait()
-    p = _hold(tmp_path, "other_reader.py", k / "s2close")
+    p = _hold(tmp_path, "fake", "ot_input_holder.py", k / "s2close")       # same name, not the fleet's script: a consumer
     try:
         assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope:")
     finally:
         p.kill(); p.wait()
+    p = _hold(tmp_path, "other", "other_reader.py", k / "s2close")
+    try:
+        assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope:")
+    finally:
+        p.kill(); p.wait()
+
+
+def test_holder_identity():
+    sib = next(iter(G.HOLDER_REAL))
+    assert os.path.basename(sib) == "ot_input_holder.py" and os.path.isfile(sib)
+    assert G.input_holder_process(b"python3\0%s\0hold\0" % sib.encode(), "/")
+    assert G.input_holder_process(b"%s\0hold\0" % sib.encode(), "/")
+    assert not G.input_holder_process(b"bash\0%s\0" % sib.encode(), "/")                       # bash running it: argv[1] after a non-python argv[0]
+    assert not G.input_holder_process(b"bash\0-c\0sleep 60; : %s\0" % sib.encode(), "/")
+    assert G.HOLDER_RT.match("/home/u/rt/abc123/tools/fleet/ot_input_holder.py")
+    assert not G.HOLDER_RT.match("/tmp/x/ot_input_holder.py")
 
 
 # 5. FUTURE-DATED file in the sibling and nothing else recent -> does not fire
@@ -143,6 +164,20 @@ def test_future_dated_file_does_not_count(tmp_path, monkeypatch):
     f = k / "s2close" / "clock_skew.rpt"; f.write_text("x")
     y2033 = time.mktime((2033, 1, 1, 0, 0, 0, 0, 0, 0))
     os.utime(f, (y2033, y2033))
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
+
+
+# the window is 48 h: a file 30 h old refuses, 49 h old does not
+def test_window_is_48h(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    f = k / "s2close" / "day_old.log"; f.write_text("x")
+    t30 = time.time() - 30 * 3600
+    os.utime(f, (t30, t30))
+    assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+    t49 = time.time() - 49 * 3600
+    os.utime(f, (t49, t49))
+    G._KIT_HIT.clear()
     assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
 
 
@@ -179,6 +214,20 @@ def test_kit_root_bounds(tmp_path, monkeypatch):
     assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
 
 
+# every marker level counts (COORD 12-17): a target that carries its own config.mk copy still has its outer kit judged
+def test_every_marker_level_is_checked(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    (run / "config.mk").write_text("copy\n"); _age(k)
+    assert G.kit_roots_of(str(run)) == [str(run), str(k)]
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None         # idle
+    (k / "s2close" / "signoff.log").write_text("running\n")
+    assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope: kit %s " % k)
+    G._KIT_HIT.clear()
+    inner = run / "results"                                                 # target below an inner kit (run/) inside an outer kit (k)
+    assert (G.kit_scope_refusal(str(inner), NOBODY, mounts="") or "").startswith("kit-scope: kit %s " % k)
+
+
 # the lane floor: a lane dir holding config.mk / a *.queue.log is never a kit root (COORD 12-17)
 def test_lane_dir_is_never_a_kit_root(tmp_path, monkeypatch):
     _env(monkeypatch)
@@ -193,6 +242,15 @@ def test_lane_dir_is_never_a_kit_root(tmp_path, monkeypatch):
     assert G.kit_root_of(str(run)) == str(lane / "w")
 
 
+# container mounts: a mount of the lane dir is above the kit (refused); a mount above the lane dir is too broad (ignored)
+def test_mount_floor(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    lane = k.parent.parent
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(lane) + "\n").startswith("kit-scope:")
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(lane.parent) + "\n") is None
+
+
 # a sibling whose name extends the target's (run vs run2) is OUTSIDE the target
 def test_prefix_sibling_is_outside_the_target(tmp_path, monkeypatch):
     _env(monkeypatch)
@@ -202,6 +260,23 @@ def test_prefix_sibling_is_outside_the_target(tmp_path, monkeypatch):
     assert G.kit_scope_refusal(str(run), NOBODY, mounts=str(k / "run2") + "\n").startswith("kit-scope:")
     (k / "run2" / "new.log").write_text("x")
     assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+
+
+# a symlinked sibling is not walked: refused, loudly
+def test_symlinked_sibling_refuses(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    away = tmp_path / "elsewhere" / "s2close"; away.mkdir(parents=True); (away / "signoff.log").write_text("fresh")
+    for f in (k / "s2close" / "steps.txt",):
+        f.unlink()
+    (k / "s2close").rmdir()
+    (k / "s2close").symlink_to(away)
+    assert G.kit_root_of(str(run)) == str(k)
+    why = G.kit_scope_refusal(str(run), NOBODY, mounts="")
+    assert why and why.startswith("kit-scope: kit has symlinked sibling")
+    (k / "s2close").unlink(); (k / "s2close").mkdir(); _age(k)
+    (k / "notes").symlink_to(tmp_path / "elsewhere" / "s2close" / "signoff.log")      # a link to a FILE is not a dir: not this rule
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
 
 
 # holder exclusion is argv-exact: a wrapper that only MENTIONS ot_input_holder.py is a consumer
@@ -215,48 +290,100 @@ def test_wrapper_mentioning_the_holder_is_not_a_holder(tmp_path, monkeypatch):
             assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope:"), argv
         finally:
             p.kill(); p.wait()
-    assert not G.input_holder_process(b"python3\0ot_input_holder.py\0hold\0", str(tmp_path))      # names no real file
-    (tmp_path / "ot_input_holder.py").write_text("")
-    assert G.input_holder_process(b"python3\0ot_input_holder.py\0hold\0", str(tmp_path))
-    assert G.input_holder_process(str(tmp_path / "ot_input_holder.py").encode() + b"\0", "/")
-    assert not G.input_holder_process(b"bash\0" + str(tmp_path / "ot_input_holder.py").encode() + b"\0", "/")
 
 
-# caller exclusion is the exact caller only: the parent's cwd does not count, a grandparent's does
-CHILD = """import sys
+# only THIS process is excluded: the parent (a stage-2 driver shell calling ot-delete from s2close) and every further ancestor count
+CHILD = """import os, sys
 sys.path.insert(0, %r)
 import ot_delete_guard as G
+if len(sys.argv) > 2:
+    os.chdir(sys.argv[2])
 print(G.kit_scope_refusal(sys.argv[1], mounts=""))
 """
 
 
-def test_only_the_exact_caller_is_excluded(tmp_path, monkeypatch):
+def test_only_this_process_is_excluded(tmp_path, monkeypatch):
     _env(monkeypatch)
     k, run = kit(tmp_path)
     child = tmp_path / "child.py"; child.write_text(CHILD % str(Path(G.__file__).parent))
     py = "%s %s %s" % (sys.executable, child, run)
     out = subprocess.run(["bash", "-c", py + "; true"], cwd=str(k / "s2close"), capture_output=True, text=True).stdout
-    assert out.strip() == "None", out                                       # the parent (the caller) sits in the kit: not a consumer
+    assert out.startswith("kit-scope:") and "s2close" in out, out          # the parent (a driver shell) sits in the kit: a consumer
     out = subprocess.run(["bash", "-c", "( cd / && %s; true ); true" % py], cwd=str(k / "s2close"), capture_output=True, text=True).stdout
     assert out.startswith("kit-scope:") and "s2close" in out, out          # the grandparent sits in the kit: a consumer
+    out = subprocess.run(["bash", "-c", "%s %s; true" % (py, k / "s2close")], cwd="/", capture_output=True, text=True).stdout
+    assert out.strip() == "None", out                                       # only the guard process itself sits in the kit: not a consumer
 
 
-# FAIL CLOSED: an unreadable dir, a find error and a timeout refuse (kit walk and the existing recent-write scan)
-def test_unreadable_sibling_refuses(tmp_path, monkeypatch):
+# FAIL CLOSED with a root retry (COORD 12-17): an unreadable dir is re-walked with sudo -n find; refused only when that fails too
+def _locked(k, recent):
+    locked = k / "s2close" / "locked"; locked.mkdir()
+    f = locked / "data.log"; f.write_text("x")
+    if not recent:
+        os.utime(f, (OLD, OLD))
+    for d in (locked, k / "s2close"):
+        os.utime(d, (OLD, OLD))
+    locked.chmod(0)
+    return locked
+
+
+def _root_reads(locked):
+    """a stand-in for sudo -n find: the same walk with the locked dir readable (as root would read it)"""
+    def sudo_find(args, timeout):
+        locked.chmod(0o755)
+        try:
+            return subprocess.run(["find"] + args, capture_output=True, text=True, timeout=timeout)
+        finally:
+            locked.chmod(0)
+    return sudo_find
+
+
+def _needs_non_root():
     if os.geteuid() == 0:
         import pytest
         pytest.skip("root reads a mode-000 dir")
+
+
+def test_unreadable_dir_without_sudo_refuses(tmp_path, monkeypatch):
+    _needs_non_root()
     _env(monkeypatch)
     k, run = kit(tmp_path)
-    locked = k / "s2close" / "locked"; locked.mkdir(); (locked / "new.log").write_text("x")
-    for d in (locked, k / "s2close"):
-        os.utime(d, (OLD, OLD))                                             # only the file find cannot see is recent
-    locked.chmod(0)
+    locked = _locked(k, recent=False)
     try:
         why = G.kit_scope_refusal(str(run), NOBODY, mounts="")
-        assert why and why.startswith("kit-scope:") and "could not read" in why
+        assert why and why.startswith("kit-scope:") and "could not read" in why and "sudo -n find rc 1" in why
+        assert any("locked" in x for x in G.EVID["kit_scope"]["sudo"])     # the path that needed root is logged
         monkeypatch.setattr(G, "RECENT_MIN", 15)
         assert "could not read the whole tree" in (G.recent_write_refusal(str(k / "s2close")) or "")
+
+        def no_sudo(args, timeout):
+            raise FileNotFoundError("sudo")
+        monkeypatch.setattr(G, "_sudo_find", no_sudo)
+        assert "sudo -n find failed" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
+    finally:
+        locked.chmod(0o755)
+
+
+def test_unreadable_dir_readable_via_sudo_continues(tmp_path, monkeypatch):
+    _needs_non_root()
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    locked = _locked(k, recent=False)
+    monkeypatch.setattr(G, "_sudo_find", _root_reads(locked))
+    try:
+        assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None     # idle kit: allowed after the root re-walk
+        assert G.EVID["kit_scope"].get("sudo_ok") and any("locked" in x for x in G.EVID["kit_scope"]["sudo"])
+        monkeypatch.setattr(G, "RECENT_MIN", 15)
+        assert G.recent_write_refusal(str(k / "s2close")) is None
+        assert G.EVID["recent"].get("sudo_ok")
+    finally:
+        locked.chmod(0o755)
+    (locked / "data.log").write_text("fresh"); os.utime(locked, (OLD, OLD)); os.utime(k / "s2close", (OLD, OLD))
+    locked.chmod(0)
+    try:
+        why = G.kit_scope_refusal(str(run), NOBODY, mounts="")              # a recent file found only by the root walk refuses
+        assert why and "was written in the last" in why and "locked/data.log" in why
+        assert "written in the last" in (G.recent_write_refusal(str(k / "s2close")) or "")
     finally:
         locked.chmod(0o755)
 
@@ -268,7 +395,7 @@ def test_find_error_and_timeout_refuse(tmp_path, monkeypatch):
 
     class R:
         returncode, stdout, stderr = 1, "", "find: unknown predicate `-newermt'"
-    monkeypatch.setattr(G.subprocess, "run", lambda *a, **kw: R())
+    monkeypatch.setattr(G.subprocess, "run", lambda *a, **kw: R())         # find AND sudo -n find fail
     assert "find rc 1" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
     assert "could not read the whole tree" in (G.recent_write_refusal(str(run), minutes=15) or "")
 
@@ -276,6 +403,11 @@ def test_find_error_and_timeout_refuse(tmp_path, monkeypatch):
         raise subprocess.TimeoutExpired(a[0], kw.get("timeout"))
     monkeypatch.setattr(G.subprocess, "run", slow)
     assert "did not finish" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
+
+    def boom(*a, **kw):
+        raise OSError("no find binary")
+    monkeypatch.setattr(G.subprocess, "run", boom)
+    assert "failed (OSError)" in (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "")
     monkeypatch.setattr(G.subprocess, "run", real)
     assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
 
@@ -287,16 +419,23 @@ def test_no_process_path_list_refuses(tmp_path, monkeypatch):
     assert "no path list" in (G.kit_scope_refusal(str(run), mounts="") or "")
 
 
-# the per-kit cache: per-file deletes inside one dir reuse it; a write elsewhere in the kit invalidates it
-def test_kit_cache(tmp_path, monkeypatch):
+# the cache only short-circuits toward REFUSE: writes within the TTL that change no dir mtime, or land on the target's own chain, are still seen
+def test_cache_never_allows(tmp_path, monkeypatch):
     _env(monkeypatch)
     k, run = kit(tmp_path)
     base = run / "results" / "asap7" / "dp_kv3_pv_v8" / "base"
-    (base / "a.odb").write_text("x"); _age(k)
-    f1, f2 = base / "5_route.odb", base / "a.odb"
-    assert G.kit_scope_refusal(str(f1), NOBODY, mounts="") is None and G.EVID["kit_scope"]["cache"] == "miss"
-    f1.unlink()                                                             # the delete itself moves base/'s mtime
-    assert G.kit_scope_refusal(str(f2), NOBODY, mounts="") is None and G.EVID["kit_scope"]["cache"] == "hit"
-    (k / "s2close" / "signoff.log").write_text("running\n")
-    assert (G.kit_scope_refusal(str(f2), NOBODY, mounts="") or "").startswith("kit-scope:")
-    assert G.EVID["kit_scope"]["cache"] == "miss"
+    tgt = base / "5_route.odb"
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
+    with open(k / "s2close" / "steps.txt", "a") as f:                       # append to an existing old file: no dir mtime moves
+        f.write("more\n")
+    assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+    _age(k); G._KIT_HIT.clear()
+    assert G.kit_scope_refusal(str(run), NOBODY, mounts="") is None
+    (k / "new.queue.log").write_text("q")                                   # a new file in the kit root itself
+    assert (G.kit_scope_refusal(str(run), NOBODY, mounts="") or "").startswith("kit-scope:")
+    _age(k); G._KIT_HIT.clear()
+    assert G.kit_scope_refusal(str(tgt), NOBODY, mounts="") is None
+    (run / "2_floorplan.log").write_text("x")                               # a new file on the target's own chain
+    assert (G.kit_scope_refusal(str(tgt), NOBODY, mounts="") or "").startswith("kit-scope:")
+    assert G.kit_scope_refusal(str(tgt), NOBODY, mounts="").startswith("kit-scope:")
+    assert G.EVID["kit_scope"]["cache"] == "hit"                            # the remembered recent file refuses without a walk

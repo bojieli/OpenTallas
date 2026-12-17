@@ -243,28 +243,36 @@ def ancestor_pids(pid=None, proc="/proc"):
 
 
 INPUT_HOLDER = "ot_input_holder.py"
-
-
 PYTHON_EXE = re.compile(r"^python[0-9.]*$")
+# KIT-SCOPE: the holder scripts that count -- this guard's sibling, or a deployed runtime copy (<...>/rt/<name>/tools/fleet/ot_input_holder.py); by realpath
+HOLDER_REAL = {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), INPUT_HOLDER))}
+HOLDER_RT = re.compile(r"^/.*/rt/[^/]+/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")
 
 
 def input_holder_process(cmdline, cwd):
-    """True only when the process IS ot_input_holder.py: argv[0] is the script, or argv[0] is a python interpreter and argv[1] the script, and that
-    argument names a real file (relative to the process cwd).  A wrapper that merely mentions the name (bash -c '... ot_input_holder.py', vim, tail -f)
-    is not a holder: an input holder is not a consumer of a kit, anything else may be."""
+    """True only when the process IS the fleet's ot_input_holder.py: argv[0] is the script, or argv[0] is a python interpreter and argv[1] the script,
+    and that argument's realpath (relative to the process cwd) is this guard's sibling ot_input_holder.py or a deployed rt/<name>/tools/fleet copy.
+    A wrapper that merely mentions the name (bash -c '... ot_input_holder.py', vim, tail -f) or a copy of that name anywhere else is a consumer."""
     argv = [os.fsdecode(a) for a in cmdline.split(b"\0")[:2]]
     if not argv or not argv[0]:
         return False
     script = argv[0] if os.path.basename(argv[0]) == INPUT_HOLDER else (argv[1] if len(argv) > 1 and PYTHON_EXE.match(os.path.basename(argv[0])) else "")
-    return os.path.basename(script) == INPUT_HOLDER and os.path.isfile(os.path.join(cwd, script))
+    if os.path.basename(script) != INPUT_HOLDER:
+        return False
+    real = os.path.realpath(os.path.join(cwd, script))
+    return os.path.isfile(real) and (real in HOLDER_REAL or bool(HOLDER_RT.match(real)))
 
 
 def _live_text(skip=()):
-    t, datasets, kit_paths, me = [], set(), set(), {os.getpid(), os.getppid(), *skip}
+    ppid = os.getppid()
+    t, datasets, kit_paths, me = [], set(), set(), {os.getpid(), ppid, *skip}
     anc = ancestor_pids()
     for p in glob.glob("/proc/[0-9]*"):
         pid = int(p[6:])
-        if pid in me:
+        # KIT-SCOPE (PR #154 re-review): the parent stays out of the process TEXT as before, but its cwd / open files are read for kit_paths: a stage-2
+        # driver shell sitting in <kit>/s2close that calls ot-delete is a consumer of the kit.  Only this process itself (and explicit skips) is excluded.
+        kit_only = pid == ppid and pid not in skip and pid != os.getpid()
+        if pid in me and not kit_only:
             continue
         own, cwd = [], ""
         try:
@@ -274,7 +282,9 @@ def _live_text(skip=()):
                     cmdline = f.read()
                 t.append(cmdline.decode("latin1").replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
             cwd = os.readlink(p + "/cwd")
-            t.append(cwd); own.append(cwd)
+            own.append(cwd)
+            if not kit_only:
+                t.append(cwd)
             if b".py" in cmdline and explorer_process(cmdline, cwd):
                 datasets.update(explorer_datasets(p))
         except OSError:
@@ -283,13 +293,15 @@ def _live_text(skip=()):
             for f in os.listdir(p + "/fd"):
                 try:
                     x = os.readlink(p + "/fd/" + f)
-                    t.append(x); own.append(x)
+                    own.append(x)
+                    if not kit_only:
+                        t.append(x)
                 except OSError:
                     pass
         except OSError:
             pass
-        # KIT-SCOPE: every process except the exact caller (this pid and its parent, skipped above) and real input holders; the caller's further
-        # ancestors (a watcher shell, an ot-run job) keep their cwd and open files, like everywhere else in this scan
+        # KIT-SCOPE: every process except this one and real input holders: the parent and every further ancestor (a watcher shell, a timeout / sudo
+        # wrapper, an ot-run job) keep their cwd and open files
         if not input_holder_process(cmdline, cwd):
             kit_paths.update(canon_text(x[:-len(" (deleted)")] if x.endswith(" (deleted)") else x) for x in own if x.startswith("/"))
     _CACHE["n"] = len(t)
@@ -996,12 +1008,57 @@ def sealed_refusal(t):
 RECENT_SCAN_S = float(os.environ.get("OT_GUARD_RECENT_SCAN_S", "900"))
 
 
+def _sudo_find(args, timeout):
+    """`sudo -n find <args>`: the root re-read of a walk the ubuntu user could not finish (COORD 12-17, as ot-delete's sudo_rm: non-interactive, no password
+    prompt).  The one seam for tests."""
+    return subprocess.run(["sudo", "-n", "find"] + args, capture_output=True, text=True, timeout=timeout)
+
+
+def _denied(stderr, n=5):
+    return [ln.strip()[:200] for ln in (stderr or "").splitlines() if "ermission denied" in ln][:n]
+
+
+def run_find(args, cap, ev):
+    """-> (completed find, None) when the walk read the whole tree, else (None, reason).  A walk that exits non-zero (an unreadable dir, a vanished dir,
+    an unsupported predicate) is repeated ONCE as root (sudo -n find, COORD 12-17) and the paths that needed it are logged in ev["sudo"]; when that
+    fails too, or sudo is not available, the reason says so and the caller refuses (fail closed).  A timeout is never retried."""
+    try:
+        r = subprocess.run(["find"] + args, capture_output=True, text=True, timeout=cap)
+    except subprocess.TimeoutExpired:
+        ev["result"] = "timeout"
+        return None, "did not finish in %g s" % cap
+    except Exception as e:  # noqa: BLE001
+        ev["result"] = "error %s" % type(e).__name__
+        return None, "failed (%s)" % type(e).__name__
+    if r.returncode == 0:
+        return r, None
+    err = (r.stderr or "").strip().splitlines()
+    first = "find rc %s: %s" % (r.returncode, (err[0] if err else "no stderr")[:200])
+    ev["sudo"] = _denied(r.stderr) or [first]
+    try:
+        r2 = _sudo_find(args, cap)
+    except subprocess.TimeoutExpired:
+        ev["result"] = "timeout (sudo)"
+        return None, "%s; sudo -n find did not finish in %g s" % (first, cap)
+    except Exception as e:  # noqa: BLE001
+        ev["result"] = "find rc %s, sudo error %s" % (r.returncode, type(e).__name__)
+        return None, "%s; sudo -n find failed (%s)" % (first, type(e).__name__)
+    if r2.returncode == 0:
+        ev["sudo_ok"] = True
+        return r2, None
+    e2 = (r2.stderr or "").strip().splitlines()
+    ev["result"] = "find rc %s, sudo rc %s" % (r.returncode, r2.returncode)
+    return None, "%s; sudo -n find rc %s: %s" % (first, r2.returncode, (e2[0] if e2 else "no stderr")[:200])
+
+
 def recent_write_refusal(t, minutes=None, timeout=None):
     """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
     DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
     lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass.
     DISK-EPYC10 12-16: the same single walk also lists every .ot-keep-until below t; a valid one (same cap and floor as keep_marker_refusal) refuses t.
-    A dir is walked even when the recent-write rule is off (minutes <= 0), so the descendant markers are always read."""
+    A dir is walked even when the recent-write rule is off (minutes <= 0), so the descendant markers are always read.
+    COORD 12-17 (PR #154): a walk find could not finish (an unreadable dir, a vanished dir) read as "idle"; it is repeated as root (run_find) and refuses
+    when that fails too."""
     mins = RECENT_MIN if minutes is None else minutes
     want_marks = os.path.isdir(t) and not os.path.islink(t) and not _below_keep_floor(t)   # under the floor every marker is void: no walk for them
     if mins <= 0 and not want_marks:
@@ -1010,23 +1067,20 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     t0 = time.time()
     ev = EVID.setdefault("recent", {})
     ev.update(mins=mins, cap_s=cap)
-    cmd = ["find", t]
+    args = [t]
     if want_marks:
-        cmd += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
+        args += ["(", "-name", KEEP_MARK, "-type", "f", "-printf", "K%p\\0", ")"]
     if mins > 0:
-        cmd += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=cap)
-    except subprocess.TimeoutExpired:
-        ev.update(result="timeout", secs=round(time.time() - t0, 1))
-        if mins <= 0:
-            return "keep-marker scan did not finish in %g s: cannot tell whether a %s below holds it (retried next pass)" % (cap, KEEP_MARK)
-        return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
-    except Exception as e:  # noqa: BLE001
-        ev.update(result="error %s" % type(e).__name__, secs=round(time.time() - t0, 1))
-        if mins <= 0:
-            return "keep-marker scan failed (%s): cannot tell whether a %s below holds it" % (type(e).__name__, KEEP_MARK)
-        return "recent-write scan failed (%s): cannot tell whether a job still writes here" % type(e).__name__
+        args += ([","] if want_marks else []) + ["(", "-mmin", "-%g" % mins, "-printf", "R%p\\0", "-quit", ")"]
+    r, err = run_find(args, cap, ev)
+    if err:
+        ev["secs"] = round(time.time() - t0, 1)
+        what = "keep-marker scan" if mins <= 0 else "recent-write scan"
+        if ev.get("result") == "timeout":
+            if mins <= 0:
+                return "keep-marker scan did not finish in %g s: cannot tell whether a %s below holds it (retried next pass)" % (cap, KEEP_MARK)
+            return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
+        return "%s could not read the whole tree (%s): cannot tell whether a job still writes here" % (what, err)
     hit, now = "", time.time()
     for rec in r.stdout.split("\0"):
         if rec.startswith("R") and not hit:
@@ -1043,13 +1097,6 @@ def recent_write_refusal(t, minutes=None, timeout=None):
     ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
     if hit and mins > 0:
         return "written in the last %g min: %s" % (mins, hit[:200])
-    if r.returncode != 0:
-        # COORD 12-17 (PR #154 review): an unreadable dir (mode 000, root-owned 700), a vanished dir or a find error made find exit non-zero with no hit,
-        # and that read as "idle".  "cannot tell" is not "idle": refuse this pass, loudly.
-        err = (r.stderr or "").strip().splitlines()
-        ev.update(result="find rc %s" % r.returncode)
-        what = "keep-marker scan" if mins <= 0 else "recent-write scan"
-        return "%s could not read the whole tree (find rc %s: %s): cannot tell whether a job still writes here" % (what, r.returncode, (err[0] if err else "no stderr")[:200])
     return None
 
 
@@ -1063,19 +1110,19 @@ def canon_text(text):
 # run/, no write in run/ for 15 min, no counted sha.  But run/ was the INPUT of the kit's running stage-2 chain: the sibling s2close/ queued signoff.py and
 # hold_eco_internal_run.py with --base .../run/results/asap7/dp_kv3_pv_v8/base, and s2close was being written that hour.  The guard only looked at the path
 # it was handed.  Now a target inside a KIT is judged with the kit around it:
-#   kit root = the nearest dir from the target up (target included, at most KIT_SCOPE_MAX_UP levels, strictly BELOW the lane dir) holding config.mk,
-#   s2close/ or a *.queue.log;  refused when, anywhere in the kit root OUTSIDE the target, (a) a past-dated regular file was written in the last
-#   KIT_SCOPE_RECENT_H (a future-dated file is not "recent") or (b) a live path: the cwd / an open file of a process (real input holders and the exact
-#   caller excluded) or a container mount at, above or below the kit root.  No kit root: nothing changes.  The target's own recency / liveness stays
-#   the other checks' job.  FAIL CLOSED (COORD 12-17): a find error / non-zero exit (unreadable dir, vanished dir), a timeout, no docker answer or no
-#   process path list refuses, with the cause in the reason.
+#   kit roots = EVERY dir from the target up (target included, at most KIT_SCOPE_MAX_UP levels, strictly BELOW the lane dir) holding config.mk, s2close/
+#   or a *.queue.log (COORD 12-17: a target that carries its own config.mk copy still has its outer kit checked);  refused when, for ANY kit root, anywhere
+#   in it OUTSIDE the target: (a) a past-dated regular file was written in the last KIT_SCOPE_RECENT_H (a future-dated file is not "recent"), (b) a live
+#   path: the cwd / an open file of a process (only this process and real fleet input holders excluded) or a container mount at, above or below the kit
+#   root, or (c) a top-level entry is a symlink to a directory (the walk does not follow links, so what is behind one cannot be judged).
+#   No kit root: nothing changes.  The target's own recency / liveness stays the other checks' job.  FAIL CLOSED (COORD 12-17): a walk that cannot
+#   finish even as root (run_find), a timeout, no docker answer or no process path list refuses, with the cause in the reason.
 KIT_SCOPE = "kit-scope"
 KIT_SCOPE_RECENT_H = 48.0
 KIT_SCOPE_MAX_UP = 7                 # COORD 12-17: <kit>/run/results/<tool>/<design>/base/<file> is 6 below the kit
-KIT_SCOPE_CACHE_S = 20.0             # = the live-scan TTL (live_text)
-KIT_SCOPE_HITS_KEEP = 1000           # recent files kept per kit in the cache; beyond that the per-target walk decides
+KIT_SCOPE_CACHE_S = 20.0             # = the live-scan TTL (live_text); the cache only ever REFUSES (a recent file seen in the last walk), never allows
 KIT_MARK_FILE, KIT_MARK_DIR, KIT_MARK_GLOB = "config.mk", "s2close", "*.queue.log"
-_KIT_CACHE = {}                      # kit root -> (monotonic time, {dir: mtime}, recent hits, complete)
+_KIT_HIT = {}                        # kit root -> (monotonic time, a recent file the last walk found)
 
 
 def is_kit_root(d):
@@ -1083,137 +1130,128 @@ def is_kit_root(d):
             or bool(glob.glob(os.path.join(glob.escape(d), KIT_MARK_GLOB))))
 
 
-def kit_root_of(t):
-    """-> the kit root of t (see KIT-SCOPE above), or None.  Never the lane dir itself, nor anything above it."""
+def kit_roots_of(t):
+    """-> every kit root of t, nearest first (see KIT-SCOPE above).  Never the lane dir itself, nor anything above it."""
     parts = t.rstrip("/").split("/")
     floor = _lane_root_n(parts) + 1          # the shortest candidate: one level below the lane dir
+    out = []
     for n in range(len(parts), max(len(parts) - KIT_SCOPE_MAX_UP, floor) - 1, -1):
         d = "/".join(parts[:n])
         if os.path.isdir(d) and not os.path.islink(d) and is_kit_root(d):
-            return d
-    return None
+            out.append(d)
+    return out
+
+
+def kit_root_of(t):
+    """-> the nearest kit root of t, or None"""
+    r = kit_roots_of(t)
+    return r[0] if r else None
 
 
 def _under(p, d):
     return p == d or p.startswith(d + "/")
 
 
-def _kit_find(args, cap):
-    """-> (stdout, None) or (None, reason) for `find <args>`; a timeout, an error or a non-zero exit is a reason (fail closed)"""
+def _in_window(mt, now):
+    return now - KIT_SCOPE_RECENT_H * 3600 < mt <= now + 1
+
+
+def _kit_recent(k, t, now, cap, ev):
+    """-> (a recent regular file in k outside t, or None, None) or (None, reason).  Every call walks the kit (a dir-mtime key cannot see a write to an
+    existing file); the last hit is remembered for KIT_SCOPE_CACHE_S and re-checked by lstat, so a recent kit refuses the next file without a walk."""
+    c = _KIT_HIT.get(k)
+    if c and time.monotonic() - c[0] < KIT_SCOPE_CACHE_S and not _under(c[1], t):
+        try:
+            st = os.lstat(c[1])
+            if stat.S_ISREG(st.st_mode) and _in_window(st.st_mtime, now):
+                ev["cache"] = "hit"
+                return c[1], None
+        except OSError:
+            pass
+    ev["cache"] = "walk"
+    cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
+    r, err = run_find([k, "(", "-samefile", t, "-prune", ")", "-o",
+                       "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "%p\\0", "-quit", ")"], cap, ev)
+    if err:
+        return None, err
+    hit = r.stdout.split("\0", 1)[0] or None
+    if hit:
+        if len(_KIT_HIT) > 10000:
+            _KIT_HIT.clear()
+        _KIT_HIT[k] = (time.monotonic(), hit)
+    return hit, None
+
+
+def _kit_symlinked_sibling(k, t):
+    """-> the first top-level entry of k (other than t) that is a symlink to a directory, '' for none, or None when k cannot be listed"""
     try:
-        r = subprocess.run(["find"] + args, capture_output=True, text=True, timeout=cap)
-    except subprocess.TimeoutExpired:
-        return None, "did not finish in %g s" % cap
-    except Exception as e:  # noqa: BLE001
-        return None, "failed (%s)" % type(e).__name__
-    if r.returncode != 0:
-        err = (r.stderr or "").strip().splitlines()
-        return None, "find rc %s: %s" % (r.returncode, (err[0] if err else "no stderr")[:200])
-    return r.stdout, None
-
-
-def _kit_recent(k, t, now, cap):
-    """-> (hit outside t or None, None) or (None, reason).  One walk of the whole kit is cached per kit root for KIT_SCOPE_CACHE_S, keyed on the
-    mtime of every kit dir (a dir gains or loses an entry -> its mtime moves -> the entry is stale).  The dirs on t's own chain (t's ancestors in
-    the kit) and below t are not compared: deleting t, or one file after another inside it, moves exactly those."""
-    ev = EVID.setdefault("kit_scope", {})
-    out, err = _kit_find([k, "-type", "d", "-printf", "%T@ %p\\0"], cap)
-    if err:
-        return None, err
-    dirs = {}
-    for rec in out.split("\0"):
-        if rec:
-            mt, _, d = rec.partition(" ")
-            dirs[d] = mt
-    chain = set()
-    d = os.path.dirname(t)
-    while _under(d, k):
-        chain.add(d)
-        if d == k:
-            break
-        d = os.path.dirname(d)
-
-    def same(old):
-        for x in set(old) | set(dirs):
-            if x in chain or _under(x, t):
-                continue
-            if old.get(x) != dirs.get(x):
-                return False
-        return True
-    hit = _KIT_CACHE.get(k)
-    if hit and time.monotonic() - hit[0] < KIT_SCOPE_CACHE_S and same(hit[1]):
-        ev["cache"] = "hit"
-        hits, complete = hit[2], hit[3]
-    else:
-        ev["cache"] = "miss"
-        cut = now - KIT_SCOPE_RECENT_H * 3600      # window (cut, now]: a file dated in the future (skewed clock, restored archive) is not a recent write
-        out, err = _kit_find([k, "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "%p\\0"], cap)
-        if err:
-            _KIT_CACHE.pop(k, None)
-            return None, err
-        allh = [x for x in out.split("\0") if x]
-        hits, complete = allh[:KIT_SCOPE_HITS_KEEP], len(allh) <= KIT_SCOPE_HITS_KEEP
-        if len(_KIT_CACHE) > 10000:
-            _KIT_CACHE.clear()
-        _KIT_CACHE[k] = (time.monotonic(), dirs, hits, complete)
-    for h in hits:
-        if not _under(h, t):
-            return h, None
-    if complete:
-        return None, None
-    # more recent files than the cache keeps and every kept one lies inside t: walk the kit without t, first hit only
-    cut = now - KIT_SCOPE_RECENT_H * 3600
-    out, err = _kit_find([k, "(", "-samefile", t, "-prune", ")", "-o",
-                          "(", "-type", "f", "-newermt", "@%d" % int(cut), "!", "-newermt", "@%d" % (int(now) + 1), "-printf", "%p\\0", "-quit", ")"], cap)
-    if err:
-        return None, err
-    return (out.split("\0", 1)[0] or None), None
+        names = os.listdir(k)
+    except OSError:
+        return None
+    for n in sorted(names):
+        p = os.path.join(k, n)
+        if p != t.rstrip("/") and os.path.islink(p) and os.path.isdir(p):
+            return p
+    return ""
 
 
 def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
-    """-> "kit-scope: ..." when t lies in a kit whose other parts are live or were written in the last KIT_SCOPE_RECENT_H, else None.
+    """-> "kit-scope: ..." when t lies in a kit (any marker level) whose other parts are live or were written in the last KIT_SCOPE_RECENT_H, else None.
     t is the real filesystem path.  ptext: a LiveText (its kit_paths are used); default the cached process scan.  mounts: container mount text;
     default the answer live_usage_refusal fetched in this pass (within the live-scan TTL), else container_mount_text().  Every 'cannot tell' refuses."""
-    k = kit_root_of(t)
-    if not k or k == t.rstrip("/") or not os.path.lexists(t):
-        return None                      # no kit, or the target IS the kit root (nothing outside it: the other checks decide)
+    if not os.path.lexists(t):
+        return None
+    kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]     # the target as its own kit root has nothing outside it; its outer kits still count
+    if not kits:
+        return None
     ev = EVID.setdefault("kit_scope", {})
-    ev["kit"] = k
-    kc, tc = canon(k), canon(t)
+    ev["kits"] = kits
     pt = ptext if hasattr(ptext, "kit_paths") else live_text()
     live = getattr(pt, "kit_paths", None)
     if live is None:
         ev["result"] = "no process paths"
-        return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, k)
-    for p in sorted(live):
-        p = p.rstrip("/")
-        if _under(p, kc) and not _under(p, tc):
-            ev["result"] = "live"
-            return "%s: kit %s is in use outside the target (process cwd / open file %s)" % (KIT_SCOPE, k, p[:200])
+        return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
     if mounts is None:
         c = _CACHE.get("mounts")
         mounts = c[1] if c and time.time() - c[0] < KIT_SCOPE_CACHE_S else container_mount_text()
     if mounts is None:
         ev["result"] = "no docker answer"
-        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, k)
-    for m in canon_text(mounts).split("\n"):
-        m = m.strip().rstrip("/")
-        if not m.startswith("/") or len(m.split("/")) < _lane_root_n(m.split("/")):
-            continue                     # above the lane dir: too broad to name one kit (as live_dir_above)
-        if (_under(m, kc) and not _under(m, tc)) or kc.startswith(m + "/"):
-            ev["result"] = "mount"
-            return "%s: a running container mounts %s (kit %s)" % (KIT_SCOPE, m[:200], k)
+        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, kits[0])
     now = time.time() if now is None else now
     cap = RECENT_SCAN_S if timeout is None else timeout
-    t0 = time.time()
-    hit, err = _kit_recent(k, t, now, cap)
-    ev["secs"] = round(time.time() - t0, 1)
-    if err:
-        ev["result"] = "scan error"
-        return "%s: kit scan of %s could not read the whole kit (%s): cannot tell whether the kit is still in use (fail closed)" % (KIT_SCOPE, k, err)
-    ev["result"] = "recent" if hit else "none"
-    if hit:
-        return "%s: kit %s was written in the last %g h outside the target: %s" % (KIT_SCOPE, k, KIT_SCOPE_RECENT_H, hit[:200])
+    tc = canon(t)
+    for k in kits:
+        ev["kit"] = k
+        kc = canon(k)
+        for p in sorted(live):
+            p = p.rstrip("/")
+            if _under(p, kc) and not _under(p, tc):
+                ev["result"] = "live"
+                return "%s: kit %s is in use outside the target (process cwd / open file %s)" % (KIT_SCOPE, k, p[:200])
+        for m in canon_text(mounts).split("\n"):
+            m = m.strip().rstrip("/")
+            if not m.startswith("/") or len(m.split("/")) < _lane_root_n(kc.split("/")):
+                continue                     # above the kit's lane dir: too broad to name one kit (as live_dir_above)
+            if (_under(m, kc) and not _under(m, tc)) or kc.startswith(m + "/"):
+                ev["result"] = "mount"
+                return "%s: a running container mounts %s (kit %s)" % (KIT_SCOPE, m[:200], k)
+        ln = _kit_symlinked_sibling(k, t)
+        if ln is None:
+            ev["result"] = "unlistable"
+            return "%s: kit %s cannot be listed: cannot tell whether it is in use (fail closed)" % (KIT_SCOPE, k)
+        if ln:
+            ev["result"] = "symlinked sibling"
+            return "%s: kit has symlinked sibling %s -> %s: what is behind it is not walked, so the kit cannot be judged (fail closed)" % (KIT_SCOPE, ln, os.path.realpath(ln)[:200])
+        t0 = time.time()
+        hit, err = _kit_recent(k, t, now, cap, ev)
+        ev["secs"] = round(time.time() - t0, 1)
+        if err:
+            ev["result"] = "scan error"
+            return "%s: kit scan of %s could not read the whole kit (%s): cannot tell whether the kit is still in use (fail closed)" % (KIT_SCOPE, k, err)
+        if hit:
+            ev["result"] = "recent"
+            return "%s: kit %s was written in the last %g h outside the target: %s" % (KIT_SCOPE, k, KIT_SCOPE_RECENT_H, hit[:200])
+    ev["result"] = "none"
     return None
 
 
