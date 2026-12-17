@@ -651,6 +651,35 @@ def hook_status_nets(kd, check_problems=None):
     return warns, True
 
 
+def abstract_via_obs(kd):
+    """VIA FIDELITY (S81-COLMERGE-R2 12-16): the kit's own generated views must declare every cut layer their core has at a
+    pin stack.  Reads the abstract_exact receipt the generate_abstract step leaves in the kit, so the check costs nothing and
+    needs no OpenROAD: `cut_missing` names a layer the view omits, and a REFUSED verdict means the cut export failed and the
+    view would have been published cut-blind.  Measured cause 12-15: 17 of 17 S81 column masters carried no V4 while every
+    core has a V4 at each pin-access stack; the parent router then placed its own via 24 nm from the core's (rule 33 nm),
+    giving 447 V4.S.1-2-3 + 2 SHORT.V4 merged-DRC markers in 18 of 18 failing columns.  NA when the kit has no receipt
+    (a kit whose cores ship no generated abstract)."""
+    rec = Path(kd) / "abstract_exact_receipt.json"
+    if not rec.is_file():
+        return [], False
+    try:
+        doc = json.loads(rec.read_text())
+    except (OSError, ValueError) as e:
+        return ["abstract_exact_receipt.json not read: %s: %s" % (type(e).__name__, e)], True
+    errors = []
+    miss = doc.get("cut_missing") or {}
+    if miss:
+        errors.append("the generated view omits cut layers its core has at a pin: %s (view %s); re-form it with --cuts from "
+                      "the core's AE_CUTS_ODB export" % (", ".join("%s core_selected=%s" % (k, v.get("core_selected"))
+                                                                   for k, v in sorted(miss.items())), doc.get("out_sha256")))
+    if doc.get("verdict") == "REFUSED" and any("--require-cuts" in str(p) for p in (doc.get("problems") or [])):
+        errors.append("abstract_exact refused: no cut export was offered, so the view would carry no cut layer "
+                      "(see abstract_exact_cuts.log)")
+    if doc.get("cut_obs_error"):
+        errors.append("the core's cut OBS could not be written into the view: %s" % doc["cut_obs_error"])
+    return errors, True
+
+
 def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False):
     kd = Path(kd).resolve()
     checks = {}
@@ -677,6 +706,7 @@ def lint(kd, plan_dir=None, yosys=True, image=IMAGE, mem_gb=8, probe_only=False)
     put("cfg7_net1454_obs", lambda: cfg7_net1454_obs(kd))
     put("hdly_nets_dnt", lambda: hdly_nets_dnt(kd))
     put("kit_rtl_paths", lambda: kit_rtl_paths(kd))
+    put("abstract_via_obs", lambda: abstract_via_obs(kd))
     cfg = _cfg(kd)
     res = {}
     if yosys and cfg.get("DESIGN_NAME"):

@@ -4991,6 +4991,11 @@ RULES = [
      "(GEN_LINT bump_pin_at_macro; re-GEN on a source with BUMP-AT-PLACED)"),
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL src_skew",
      "kit source older than the queue lint (GEN_LINT src_skew): bump the wave src to the hub commit and re-GEN"),
+    # VIA FIDELITY (S81-COLMERGE-R2 12-16): the generated view omits a cut layer its own core has at a pin stack, so the
+    # parent router cannot keep cut spacing to a via it cannot see (447 V4.S.1-2-3 markers in 18 of 18 failing S81 columns)
+    ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL abstract_via_obs",
+     "generated view omits a cut layer its core has at a pin (GEN_LINT abstract_via_obs): re-form the abstract with --cuts "
+     "from the core's AE_CUTS_ODB export; see abstract_exact_receipt.json / abstract_exact_cuts.log in the kit"),
     # CFG7-NET1454 12-16 (S81-NOMOVER pv291547b4 SHORT.M5): the staged cfg7_seq_bfp abstract leaves the child's own net1454 M5
     # segment unobstructed, so the parent clock route can short onto it; the fix is a re-GEN, never a hand edit of the kit LEF
     ("FLOW", r"^gen_lint$", r"GEN_LINT FAIL cfg7_net1454_obs",
