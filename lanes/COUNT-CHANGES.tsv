@@ -1620,3 +1620,6 @@
 2026-12-16 12:10 run 1216121058-10d8a320	QC	slw_sc_v1__cl64543eaf__cl4590432d	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs; RE-INSTATED 12-16 by SIGN-QC-HEAD-R2 (correcting its own 12-16 00:15 lift): the lift 
 2026-12-16 13:12 run 1216131842-eb70704b	QC	slw_sc_v1__cl64543eaf__cl4590432d	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 6dce7e14bb5e
 2026-12-16 17:41 run 1216174113-df3b76db	KV	kv3_hg_v1__r889141819	stage1 no signed no	stage1 yes signed no	new record / database cdebfa701615
+2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v4	stage1 no signed no	stage1 yes signed no	new record / database b99ad471b411
+2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v5e	stage1 no signed no	stage1 yes signed no	new record / database 6aea2957b936
+2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v6ne	stage1 no signed no	stage1 yes signed no	new record / database ce236b2b84ba
