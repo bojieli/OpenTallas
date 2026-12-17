@@ -188151,3 +188151,25 @@ tools/fleet test_release_tree*.py on the #161 extraction: 127 passed, 3 skipped 
 - Only 3 of the 5 signed-record references for dsdv_bksel_q were read directly from the store.
 - Other tools/fleet tests and the repo's full CI.
 - 2026-12-16 19:59 PST [PLACE-S81-LEAF watch] a37-court14[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN2[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] b57-growN3[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] d56-court[generate_abstract.log  PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] e27-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e54-court[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW-rf[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] e6-growW[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t6  export MAX_ROUTING_LAYER = M8 ] kvt2-flat-1212[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_kv_leaf__t2  export MAX_ROUTING_LAYER = M8 ] s32-sparse-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] s75-sparse-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st14-slot[generate_abstract.log FAIL_route, PSL_GRT_RC 0  no NEXT_ITERATION record (no overflow stop)] st21-court-r250[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st35-court-end[bind  PSL_FAIL bind PSL_BIND_RC nonzero] st41-kvdie[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t41   ] st43-court2[generate_abstract.log  PSL_GRT_RC 21 FAIL_route  overflow 1069 hot [1118.0, 688.0, 1161.0, 731.0]] st43-court3[generate_abstract.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st46-m46d[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] st47-court[3_5_place_dp.log  PSL_GRT_FINAL  ] wt44-1210[5_1_grt.log  PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] wt67-1210[5_1_grt.log FAIL_route, PSL_GRT_FINAL Layer Resource Demand Usage (%) Max H / Max V / Total Congestion OT layer overflow final: total ] LIVE
+- **t9: launched** `oth-ubuntu-2401812-1797479945`, epyc13. Built **from t9row itself** (see the hand-edit
+  finding), `--narrow`, density 0.2. Checks:
+  - `DSDV_REBUILD PASS`; `macro_place.tcl` sha **2d49ef6043e5c124** (= baseline).
+  - **Exactly one STACK13 block.** The strip-before-append in `stack13.patch` worked as read in the code.
+  - **`config.mk` differs from t9row's in exactly one line** (`MAX_ROUTING_LAYER M9 -> M11`).
+  - `pdn.tcl` (200,847 lines) differs only in the keepout layer list `{M8 M9} -> {M8 M9 M10 M11}`, with the
+    **same 241 clock tap pads**, so the plan-derived taps match the baseline.
+  - `resume_auto_none.json`, a record from t9row's own 12-13 run, was moved aside to
+    `stale_reports/ovfstop10-from-t9row-1213/` before launch; state clean.
+  - **Caveat: t9 is NOT a strict one-variable test.** rt moved again before this launch, and the arm is pinned
+    to **`b1d7598e6980`**. t9row's baseline (12-13) records no rt pin I can find, and a carried
+    `.rt_pin_run.json` would not be trustworthy anyway. So baseline and arm may differ in tool version by an
+    unknown amount. The macros and `config.mk` are controlled; the rt is not. The t1 pair is the clean test:
+    both halves on `a315866a827d`.
+  - Std-cell placement and CTS re-run fresh in every arm (as in the reference arms). "Same placement" means
+    byte-identical **macro** placement.
+**Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
+under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
+it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
+the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
+- 2026-12-16 20:00 PST FLEET epyc8 disk 20:00 PST: 97% used, 262 GB free
+- 2026-12-16 20:00 PST FLEET epyc14 scratch2 free 132 GB (< 150): fleet floor alarm
