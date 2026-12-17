@@ -35,6 +35,43 @@ class Base(unittest.TestCase):
         return rc, lines
 
 
+class AbcScript(Base):
+    def setUp(self):
+        super().setUp()
+        self.script = self.kit / "abc_kit.script"
+        self.cfg = self.kit / "config.mk"
+        template = (HERE.parents[1] / "physical/common_flow/abc_kit.script").read_text()
+        (self.ref / self.script.name).write_text(template)
+        self.expected = "".join(line for line in template.splitlines(True)
+                                if not line.lstrip().startswith("#")).replace("@D@", "575.5")
+        self.config = "export OT_ABC_RECIPE = kit\nexport OT_ABC_TARGET_PS = 575.5\n"
+        self.cfg.write_text(self.config)
+
+    def test_generated_and_changed(self):
+        self.script.write_text(self.expected)
+        self.assertEqual(self.run_check(), (0, []))
+        bad = self.expected.replace("-D 575.5", "-D 400")
+        self.script.write_text(bad)
+        self.assertEqual(len(self.run_check()[1]), 1)
+        self.assertEqual(self.script.read_text(), bad)
+        self.run_check({"OT_STALE_KIT_TOOLS": "replace"})
+        self.assertEqual(self.script.read_text(), self.expected)
+        self.assertEqual(next(self.kit.glob("*.stale-*")).read_text(), bad)
+
+    def test_unresolved_never_installs_template(self):
+        self.script.write_bytes(OLD)
+        for cfg in ("", self.config * 2, self.config.replace("kit", "stock"),
+                    self.config.replace("575.5", "0"), self.config.replace("575.5", "$(X)")):
+            self.cfg.write_text(cfg)
+            self.assertTrue(self.run_check({"OT_STALE_KIT_TOOLS": "replace"})[1])
+            self.assertEqual(self.script.read_bytes(), OLD)
+        self.cfg.unlink()
+        self.cfg.symlink_to(self.ref / self.script.name)
+        self.run_check({"OT_STALE_KIT_TOOLS": "replace"})
+        self.assertEqual(self.script.read_bytes(), OLD)
+        self.assertFalse(list(self.kit.glob("*.stale-*")))
+
+
 class Warn(Base):
     def test_a_stale_copy_warns_with_both_md5s_and_sizes_and_changes_nothing(self):
         (self.kit / "grt183_make.sh").write_bytes(OLD)

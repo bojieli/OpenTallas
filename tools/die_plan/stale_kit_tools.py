@@ -17,6 +17,7 @@ A kit being changed in the middle of an experiment is the risk this default avoi
 """
 import hashlib
 import os
+import re
 import shutil
 import sys
 import time
@@ -46,6 +47,30 @@ def only_names(env=None):
     return {n for n in v.split(",") if n} or None
 
 
+def abc_script(kit, reference):
+    """Mirror gen_phys._abc_install for the generated kit recipe. Never execute Make."""
+    config = kit / "config.mk"
+    if config.is_symlink() or not config.is_file():
+        raise OSError("no regular config.mk for ABC recipe")
+    try:
+        lines = config.read_text().splitlines()
+        text = reference.read_text()
+    except UnicodeError as exc:
+        raise OSError("unreadable ABC recipe or configuration") from exc
+    values = {}
+    for key, pattern in (("OT_ABC_RECIPE", "kit"), ("OT_ABC_TARGET_PS", r"[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?")):
+        rows = [line for line in lines if key in line and not line.lstrip().startswith("#")]
+        match = len(rows) == 1 and re.fullmatch(r"\s*export\s+" + key + r"\s*=\s*(" + pattern + r")\s*", rows[0])
+        if not match:
+            raise OSError("missing or ambiguous " + key)
+        values[key] = match[1]
+    target = values["OT_ABC_TARGET_PS"]
+    if not 0 < float(target) < float("inf"):
+        raise OSError("invalid OT_ABC_TARGET_PS")
+    text = text.replace("@D@", target)
+    return "".join(line for line in text.splitlines(True) if not line.lstrip().startswith("#")).encode()
+
+
 def stale_tools(kit, ref, only=None):
     """-> [(name, kit_md5, rt_md5, kit_bytes, rt_bytes)] for kit-local files whose name exists in ref and whose bytes differ"""
     out = []
@@ -62,8 +87,17 @@ def stale_tools(kit, ref, only=None):
             if r.is_symlink() or not r.is_file():
                 continue
             km, rm = md5(kit / name), md5(r)
+            size = r.stat().st_size
+            if name == "abc_kit.script":
+                try:
+                    expected = abc_script(kit, r)
+                except OSError:
+                    # An unresolved kit still needs attention, even for a raw template copy.
+                    out.append((name, km, rm, (kit / name).stat().st_size, size))
+                    continue
+                rm, size = hashlib.md5(expected).hexdigest(), len(expected)
             if km != rm:
-                out.append((name, km, rm, (kit / name).stat().st_size, r.stat().st_size))
+                out.append((name, km, rm, (kit / name).stat().st_size, size))
         except OSError:
             continue
     return out
@@ -81,7 +115,10 @@ def replace_atomic(kit, ref, name, now=None):
     tmp = Path(filename)
     try:
         with os.fdopen(fd, "wb") as dst, (ref / name).open("rb") as src:
-            shutil.copyfileobj(src, dst)
+            if name == "abc_kit.script":
+                dst.write(abc_script(kit, ref / name))
+            else:
+                shutil.copyfileobj(src, dst)
         shutil.copymode(kit / name, tmp)
         os.link(kit / name, keep)
         os.replace(tmp, kit / name)
@@ -101,6 +138,9 @@ def check(kits, env=None, out=print):
         return 0
     for kit in kits:
         for name, km, rm, kb, rb in stale_tools(kit, ref, only):
+            if name == "abc_kit.script" and km == rm:
+                out("STALE-KIT-TOOL abc_kit.script unresolved raw template in %s" % kit)
+                continue
             out("STALE-KIT-TOOL %s md5 %s != rt %s (kit %d B, rt %d B) in %s" % (name, km, rm, kb, rb, kit))
             if replace:
                 try:
