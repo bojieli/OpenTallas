@@ -8897,6 +8897,24 @@ def _last_hook(lines, var):
     return base
 
 
+M9STACK = "m9stack.tcl"     # m9apply.py: prepends `source /work/m9stack.tcl` (destroy every M8 / M9 obstruction, PG pads) to a GRT hook
+
+
+def _hook_sources(kd, path, name, seen=()):
+    """does the kit hook PATH (/work/<file>), directly or through what it sources inside the kit, source a file called NAME?"""
+    if not path or not path.startswith("/work/") or path in seen or len(seen) > 8:
+        return False
+    try:
+        text = (Path(kd) / path[len("/work/"):]).read_text(errors="replace")
+    except OSError:
+        return False
+    for target in re.findall(r"^[ \t]*source[ \t]+(?:-\S+[ \t]+)*(\S+)", text, re.M):
+        target = target.strip('"{}')
+        if os.path.basename(target) == name or _hook_sources(kd, target, name, seen + (path,)):
+            return True
+    return False
+
+
 def install_pad_keepout(kd, tn, t, tool_dir=None):
     """PAD-KEEPOUT: copy pad_keepout.tcl into the kit and chain a wrapper in front of the kit's LAST PRE_GLOBAL_PLACE_TCL (face_flops.tcl or
     its chain: source pad_keepout.tcl, ot_pad_halo = hard placement blockages around the tap pads) and PRE_GLOBAL_ROUTE_TCL
@@ -8915,8 +8933,13 @@ def install_pad_keepout(kd, tn, t, tool_dir=None):
         base = _last_hook(lines, var)
         if base is None:
             raise SystemExit(f"pad_keepout: the kit config.mk sets no {var} to chain")
+        # S81-LEAF-OVF F4: a base chain that already sources m9stack.tcl (m9apply.py ran BEFORE this) destroys every M8 / M9
+        # obstruction, the keepouts included: lay them again after it (ot_pad_keepout is idempotent).  m9apply after this = m9stack
+        # prepended to the wrapper itself, in front of the keepout: nothing to do.
+        again = (f"# the kit's chain sources {M9STACK} (destroys every M8 / M9 obstruction): the pad keepout again after it\n{proc}\n"
+                 if proc == "ot_pad_keepout" and _hook_sources(kd, base, M9STACK) else "")
         (kd / wrapper).write_text(f"# GENERATED (plan pad_keepout): die pads, then the kit's {var}\n"
-                                  f"source /work/pad_keepout.tcl\n{proc}\nsource {base}\n")
+                                  f"source /work/pad_keepout.tcl\n{proc}\nsource {base}\n" + again)
         add.append(f"override export {var} = /work/{wrapper}")
         out.append((var, wrapper, base))
     var, wrapper, proc = PAD_KEEPOUT_POST

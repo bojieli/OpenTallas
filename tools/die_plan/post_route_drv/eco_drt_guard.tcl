@@ -12,6 +12,21 @@
 #       is the database's own marker count.
 #   (2) every FIXED-wired net's whole wire (opcode + data stream) is taken before the router and compared after: any change,
 #       or a vanished wire, is an error (fail closed).  The same fixed-wire guard the ORFS stage has through clk_freeze.tcl.
+#   (3) S81-LEAF-OVF F5: a block routed with the die pad keepout (block property OT_PAD_KEEPOUT_ROUTE, pad_keepout.tcl) gets the
+#       keepout again around this detailed_route and loses it before the caller writes its database (ot_pad_eco_begin / _end); any
+#       other block: no-op.  pad_keepout.tcl from OT_PAD_KEEPOUT_TCL, else the kit's /work copy, else beside this file or one up.
+set ::ot_edg_pad_tcl ""
+foreach c [list [expr {[info exists ::env(OT_PAD_KEEPOUT_TCL)] ? $::env(OT_PAD_KEEPOUT_TCL) : ""}] /work/pad_keepout.tcl \
+               [file join [file dirname [info script]] pad_keepout.tcl] [file join [file dirname [info script]] .. pad_keepout.tcl]] {
+  if {$c ne "" && [file exists $c]} { source $c; set ::ot_edg_pad_tcl $c; break }
+}
+proc ot_edg_pad {step} {
+  if {[llength [info procs ot_pad_eco_$step]]} { return [ot_pad_eco_$step eco_drt] }
+  if {[info commands odb::dbIntProperty_find] ne "" && [odb::dbIntProperty_find [ord::get_db_block] OT_PAD_KEEPOUT_ROUTE] ne "NULL"} {
+    puts "OT_PAD_ECO WARNING: the block was routed with the pad keepout but no pad_keepout.tcl with ot_pad_eco_$step was found: this re-route does NOT keep the pads free"
+  }
+  return 0
+}
 proc ot_edg_wire_ops {w} {
   set l {}
   set n [$w length]
@@ -50,7 +65,9 @@ proc ot_eco_detailed_route {args} {
   }
   set snap [ot_edg_fixed_snapshot]
   puts "OT_ECO_DRT guard: [dict size $snap] FIXED-wired nets snapshotted, droute_end_iter $end"
+  ot_edg_pad begin
   uplevel 1 [list detailed_route -droute_end_iter $end {*}$args]
+  ot_edg_pad end
   set bad {}
   set block [ord::get_db_block]
   dict for {nm ops} $snap {

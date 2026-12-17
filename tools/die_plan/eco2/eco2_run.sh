@@ -31,6 +31,8 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd -P); LOG=${OT_ECO2_LOG:-$OUT/eco2.log}
 TOOLS=${OT_ECO2_TOOLDIR:-$OUT/eco2_tools}; mkdir -p $TOOLS; TOOLS=$(cd $TOOLS && pwd -P)
 [ "$HERE" = "$TOOLS" ] || cp --remove-destination $HERE/eco2_session.tcl $HERE/eco_changes.tcl $TOOLS/
 [ -f $HERE/../seam_tip_final.tcl ] && cp --remove-destination $HERE/../seam_tip_final.tcl $TOOLS/
+# S81-LEAF-OVF F5: the die pad keepout of a block routed with it (eco2_session.tcl ot_eco2_pad; other blocks: no-op)
+[ "$HERE" = "$TOOLS" ] || [ ! -f $HERE/../pad_keepout.tcl ] || cp --remove-destination $HERE/../pad_keepout.tcl $TOOLS/
 CF=${OT_ECO2_CLK_FREEZE:-$HERE/../clk_freeze.tcl}; cp --remove-destination $CF $TOOLS/clk_freeze.tcl
 PGCON=$HERE/pg_connect.tcl; [ -f $PGCON ] || PGCON=$HERE/../pg_connect.tcl
 [ "$PGCON" -ef $TOOLS/pg_connect.tcl ] || cp --remove-destination $PGCON $TOOLS/pg_connect.tcl
