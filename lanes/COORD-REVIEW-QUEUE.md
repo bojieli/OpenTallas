@@ -191858,3 +191858,56 @@ Real stage1_resume.check_sets at head: `MAX_ROUTING_LAYER=M11` accepted for --fr
   (2) METAL SPACING M6, read-only diagnosis. The 36-marker unit slw_fe_v1__clfe325744__cl08d14f0d: its counted bytes exist (plain AGIdock path, sha verified) but I have not fetched/run it. I diagnosed from the sweep marker file of the other fe unit slw_fe_v2__cle312294d (76 M6 markers; I fetched it and a keep-all truth is running): the 20 markers the sweep file lists are ALL on CLOCK nets (clknet_0_clk_t25, clknet_1_0__leaf_clk_t11, clknet_3_4_0_clk_t44 ...), rule Metal Spacing M6, "short or non-net source" (same-net, no neighbour net), each box listed TWICE (two shapes of the same net), height 32 nm, x from 6.3 um to 258 um, i.e. clock-tree M6 trunk pieces of one net spacing against themselves. So these 112 markers are clock-net M6 geometry: the ECO script refuses clock nets (ECO_ALLOW_CLOCK 0, owner clock-lock policy), so no rip is permitted; whether a reroute with M6 ceiling or a widening would clear it is UNMEASURED and it needs an owner decision on touching clock nets. PRL/width table entry not read. Note the per-marker duplicates mean the distinct count may be about half of 112 (ESTIMATE, not verified on the full list).
   (4) CORNER SPACING M2 on su_lane_w_l1 (3 stuck markers at (201731,197496), (262211,233406), (275063,125676)), read-only diagnosis. All 3 are at the RESETN pin of a DFFASRHQNx1_ASAP7_75t_R flop (CORE std cell, PLACED, not a hard core): the cell's own M2 RESETN pin rect (e.g. 201458..201893 x 197478..197496) sits 18 nm below the cell's own M2 OBS rect (201739..202163 x 197514..197532); the marker is the corner between them, with the net's wire landing on the pin. The same cell has 8,568 instances in this unit and only these 3 are flagged, so it needs the router's landing on RESETN plus the cell geometry: a PIN-ACCESS class, not the slw_st_a_v2 hard-core-edge M4/M5 class (different cell type, layer and cause), and not a tap/macro boundary. Rip (plain and 200 nm neighbour) reproduced the identical landing. A unit-level change that could clear it, not a rip: move or flip the 3 flops (a different orientation/site changes where the pin sits against the track grid), swap the cell for DFFHQNx1 plus explicit set/reset logic where legal, or forbid the M2 landing at RESETN (per-pin access rule). Not tested. The 25 Corner markers on su_lane_w and 29 more in other units are ESTIMATED to be the same flop class; only l1 was diagnosed.
   Bases for the batch: coll_ft no verified base (above); slw_fe_v1 (45 real, 36 M6) base = AGIdock plain path (sha verified); sta_cland_w515_s_s10 and qfd_dv_s5_sc2_leaf_up0 use the COUNT-AUDIT copies. Not yet run: any rip on those four.
+## Addendum 5 — column A's GRT result, and the M9 usage figure that undercuts the layer story (2026-12-17 ~06:40 UTC)
+### The result
+`pv88891f20`, first M9 build (work dir `..._1216175748`, spec goal `grt`), staged view
+`7e01bc7b4397e747`, `MAX_ROUTING_LAYER = M9`:
+* router's own layer line: `[INFO GRT-0021] Max routing layer: M9`, and
+  `OT_GRT_LAYERS: odb signal range = config M2-M9 (no change)` — the router did route to M9;
+* **overflow 0**, on two independent lines:
+  * `[INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 … M9 ovf 0`
+  * `[INFO GRT-0096] Final congestion report` — Max H / Max V / Total Congestion `0 / 0 / 0` on every
+    layer and on the Total row;
+* `5_1_grt.odb` written 04:25:49, 701,759,905 B, sha1 `fddd85fdfb27f4ab862e`;
+* global routing runtime 00:04:39, total wirelength 8,837,418 um, routed nets 155,135.
+Neither figure comes from a `congestion-N.rpt`, so the 10,000-per-direction cap is not involved.
+### The usage table, which is the part that matters for the 166 columns
+| layer | resource | demand | usage |
+|---|---|---|---|
+| M2 | 22,537,104 | 4,073,808 | 18.08% |
+| M3 | 25,603,017 | 3,434,218 | 13.41% |
+| M4 | 26,030,551 | 3,254,648 | 12.50% |
+| M5 | 22,362,932 | 1,242,588 | 5.56% |
+| M6 | 18,218,193 | 1,641,113 | 9.01% |
+| M7 | 27,753,127 | 736,327 | 2.65% |
+| M8 | 27,694,067 | 582,631 | **2.10%** |
+| M9 | 27,595,468 | 86,645 | **0.31%** |
+| Total | 197,794,459 | 15,051,978 | 7.61% |
+**The router used M9 for 0.31% of its capacity and M8 for 2.10%.** The overflow went from 472 to 0
+while the two top signal layers carried almost nothing. Whatever closed this column, the extra layer
+is not a plausible mechanism for most of it: there is no congestion relief worth 472 markers hiding
+in 86,645 units of demand on a 27.6M-unit layer. Design area 854,956 um2 at 49% utilization.
+This is consistent with the Addendum 4 finding that A and B differ by view vintage, and it means the
+honest reading of A is **"M9 fresh build on the 1129 view set closed at 0 overflow, with M9 barely
+used"** — not "M9 fixed it". A cell that routes with M9 at 0.31% usage is evidence *against* the
+layer being the lever, and the four arms (same view, same config, four different units) are the test
+that can separate the two, since they hold the view fixed.
+### Status of the three later builds, recorded before their results exist
+* `pv88891f20` route build, work dir `..._1216212052`, spec `..._1216212150` with `goal=route`,
+  `resume_from` the GRT attempt and `latest_start: place`. **It re-ran synthesis** (`1_synth.odb`
+  05:44:36), so it is a third full build, not a route-only resume; `3_place.odb` reproduces the first
+  build's size byte for byte (275,404,557 B), as do `1_synth.odb` and `3_3_place_gp.odb`. Staged view
+  `7e01bc7b4397e747`, `MAX_ROUTING_LAYER = M9` — identical input to the first build. In CTS at
+  06:36.
+* `pvb22875c0`, work dir `..._1216214606`, in global placement at 06:36.
+* The four arms, all in floorplan at 06:36.
+All six live work dirs carry a `.ot-keep-until` marker and a real 72 h `ot_lease.py` lease
+- 2026-12-16 22:38 PST DIED [S81-OVFSTOP-10] ot-run otrun-tolerant-swine-1195506 on tolerant-swine: rc=78 after 4 s, ended 22:38:40, log none, cmd: --check --mem 64 --threads 12 --hosts epyc13 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pv | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+(RELAUNCH-ALL, expiring 2026-12-20 06:37-06:38), since a marker alone is honoured only to
+`mtime + 48 h`.
+### Watcher correction
+The two watchers I had on the columns were pointed at `..._1216175748` and `..._1216180001`. Both
+runs created **new** work dirs when they resumed (`..._1216212052`, `..._1216214606`), so both
+watchers were watching paths nothing would ever write to again, and neither would have reported the
+absence. Replaced with one watcher over the live dirs, regression-tested: it finds both, with their
+containers identified by mounted kit path rather than by name.
