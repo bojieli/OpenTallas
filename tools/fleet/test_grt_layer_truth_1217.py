@@ -111,6 +111,28 @@ def test_a_symlinked_finding_file_is_replaced_not_followed(tmp_path):
     assert H.write_finding(k) is None and not os.path.lexists(Path(k) / H.FINDING_FILE) and victim.read_text() == "precious\n"
 
 
+def test_a_planted_symlink_at_the_old_temp_name_is_never_written(tmp_path):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    victim = tmp_path / "victim2.txt"
+    victim.write_text("precious\n")
+    os.symlink(victim, Path(k) / ("%s.tmp%d" % (H.FINDING_FILE, os.getpid())))          # the name the old writer used
+    assert H.write_finding(k)["finding"] == "GRT-LAYER-MISMATCH"
+    assert victim.read_text() == "precious\n"
+    assert [p.name for p in Path(k).glob("GRT_LAYER_FINDING.json.tmp*")] == [("%s.tmp%d" % (H.FINDING_FILE, os.getpid()))]       # only the planted link: ours was renamed away
+
+
+def test_a_directory_at_the_finding_name_is_a_loud_write_error_not_a_lost_finding(tmp_path, capsys):
+    k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
+    grt_log(k, "M8")
+    (Path(k) / H.FINDING_FILE).mkdir()
+    capsys.readouterr()
+    f = H.write_finding(k)
+    out = capsys.readouterr().out
+    assert f and f["finding"] == "GRT-LAYER-MISMATCH" and "OT_GRT_LAYER_FINDING GRT-LAYER-MISMATCH" in out and "WRITE-ERROR" in out and "CHECK-ERROR" not in out, out
+    assert not list(Path(k).glob("GRT_LAYER_FINDING.json.tmp*"))                          # the temp file was cleaned
+
+
 def test_a_vanished_log_or_an_unstated_layer_is_not_a_clean_run_and_keeps_the_finding(tmp_path, capsys):
     k = kit(tmp_path, M8, "MAX_ROUTING_LAYER=M9 ")
     grt_log(k, "M8")
@@ -188,7 +210,7 @@ def test_the_resume_preflight_reaches_the_same_function(tmp_path):
 # ---- wiring
 def test_the_stage_runs_the_check_after_a_successful_grt_and_the_kit_carries_the_file():
     sh = (HERE.parents[1] / "physical" / "common_flow" / "grt183_make.sh").read_text()
-    line = next(ln for ln in sh.splitlines() if "grt-layer" in ln)
+    line = next(ln for ln in sh.splitlines() if "ot_m12_hold.py\" grt-layer \"$W\"" in ln)
     assert line.startswith('[ "$rc" != 0 ] || {') and "|| true; exit 0" in line, line
     assert "ot_m12_hold.py" in (HERE.parents[0] / "die_plan" / "core_flow.py").read_text()
 

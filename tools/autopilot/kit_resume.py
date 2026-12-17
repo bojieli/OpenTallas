@@ -159,12 +159,30 @@ STAGE_LOCAL_BLOCK_RE = re.compile(r"^(?:[ \t]*(?:#[^\n\r]*)?(?<!\\)\r?\n)*" + _K
 _CONTINUED = ("\\\n", "\\\r\n")
 
 
+_BLOCK_OPEN = re.compile(r"^[ \t]*(?:(?:override|export)[ \t]+)*(?:define\b|ifeq\b|ifneq\b|ifdef\b|ifndef\b)")
+_BLOCK_CLOSE = re.compile(r"^[ \t]*(?:endef\b|endif\b)")
+
+
+def _make_block_depth(prefix):
+    """> 0 when the end of `prefix` lies inside a make `define ... endef` or `ifeq / ifneq / ifdef / ifndef ... endif` block: a knob line there is not a plain top-level assignment (it may be
+    the text of a macro, or conditional).  Nesting is counted over the lines of the prefix (comment lines skipped); an unbalanced file reads as inside"""
+    depth = 0
+    for ln in prefix.splitlines():
+        if ln.lstrip().startswith("#"):
+            continue
+        if _BLOCK_OPEN.match(ln):
+            depth += 1
+        elif _BLOCK_CLOSE.match(ln):
+            depth = max(0, depth - 1)
+    return depth
+
+
 def config_without_stage_local(text):
     """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later), with or without
     the comment / blank lines directly above them.  [] when a knob line follows a line ending in a backslash (it is that line's CONTINUATION for make: PLACE_DENSITY = "0.4 export
     OT_GRT_ABORT = 0"), LF or CRLF: no stripped variant of the file may then be offered as the earlier one"""
     for rx in (STAGE_LOCAL_LINE_RE, STAGE_LOCAL_BLOCK_RE):
-        if any(text[:m.start()].endswith(_CONTINUED) for m in rx.finditer(text)):
+        if any(text[:m.start()].endswith(_CONTINUED) or _make_block_depth(text[:m.start()]) for m in rx.finditer(text)):
             return []
     out = []
     blocks = list(STAGE_LOCAL_BLOCK_RE.finditer(text))
@@ -190,7 +208,9 @@ def config_baseline_sha(K, base):
 
 
 def config_only_stage_local(K, base):
-    """True when K/config.mk, with its stage-local GRT knob lines removed, is byte-identical to the config.mk sha known unchanged: the only edit since is to those knobs"""
+    """True when K/config.mk, with its stage-local GRT knob lines removed, is byte-identical to the config.mk sha known unchanged: the only edit since is to those knobs.
+    'Known unchanged' means: identical to what existed when the file's mtime said it had not changed since the step that reads it (the baseline is recorded by auto_plan / rebaseline
+    from such a file).  It is NOT an independent integrity check: an in-place edit that kept the old mtime is blessed into the baseline exactly as a plain auto_plan already does"""
     import hashlib
     want = config_baseline_sha(K, base)
     try:

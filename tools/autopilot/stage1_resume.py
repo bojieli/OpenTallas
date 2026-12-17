@@ -162,26 +162,43 @@ def _idx(stage):
     return len(STEPS) if stage == "post" else STEPS.index(stage)
 
 
-LAYER_KEYS = ("MIN_ROUTING_LAYER", "MAX_ROUTING_LAYER")
-STACK13_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?TECH_LEF[ \t]*[:?]?=[ \t]*\S*stack13\.lef[ \t]*$", re.M)
+STACK_KIT_FILES = ("stack13_kit.json", "stack14_kit.json")        # the files kit_preflight.layer_reservation / signoff.stack13_keepout_check key on
+
+
+def _layer_number(text):
+    m = re.fullmatch(r"M(\d+)", str(text or "").strip().strip("\"'"))
+    return int(m.group(1)) if m else 0
+
+
+def _config_value(text, key):
+    """the last config.mk value of KEY without a trailing `# comment` and quotes, '' when unset"""
+    found = re.findall(r"^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?%s[ \t]*[:?]?=[ \t]*(.*?)[ \t]*$" % key, text, re.M)
+    return re.sub(r"[ \t]+#.*$", "", found[-1]).strip().strip("\"'") if found else ""
 
 
 def stack13_layer_refusal(kit, key, value):
-    """-> refusal text when KIT is a stack13 kit and `key=value` changes its routing layer window, else ''.  The PG / tap keepouts of a stack13 kit are generated at gen time for
-    the layer cap it was generated with, and preflight layer_reservation refuses a kit routing above them: a resume does not regenerate them"""
-    if kit is None or key not in LAYER_KEYS:
+    """-> refusal text for `key=value` on a stack13 / stack14 kit (it has stack13_kit.json / stack14_kit.json, as the preflight decides), else ''.
+    * MAX_ROUTING_LAYER raised above the kit's current cap: the PG-stack and tap-pad keepouts of the kit were generated for that cap (pdn.tcl, layers M8..MAX) and preflight
+      layer_reservation refuses a kit routing above them; a resume does not regenerate them: regenerate with OT_GEN_STACK13_MAX.
+    * MAX_ROUTING_LAYER lowered below M9: fewer layers pass the keepout check, but LAYER-DEFAULT admission refuses a routing build below M9 (default routing stack M1-M9), so it is
+      refused here, with that reason.
+    * the same value, a lowering to M9 or above, MIN_ROUTING_LAYER and every other variable: not judged here"""
+    if kit is None or key != "MAX_ROUTING_LAYER" or not any((Path(kit) / f).is_file() for f in STACK_KIT_FILES):
         return ""
+    new = _layer_number(value)
     try:
-        text = (Path(kit) / "config.mk").read_text(errors="replace")
+        cur = _layer_number(_config_value((Path(kit) / "config.mk").read_text(errors="replace"), key))
     except OSError:
+        cur = 0
+    if not new or new == cur:
         return ""
-    if not STACK13_RE.search(text):
-        return ""
-    cur = re.findall(r"^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?%s[ \t]*[:?]?=[ \t]*(\S+)[ \t]*$" % key, text, re.M)
-    if cur and cur[-1] == value.strip():
-        return ""                                                    # not a change
-    return ("%s=%s changes the routing layers of a stack13 kit: a resume cannot change the stack13 keepout set (the PG-stack and tap-pad keepouts were generated for the layer cap "
-            "the kit was generated with, and preflight layer_reservation then refuses it); regenerate the kit with OT_GEN_STACK13_MAX=%s" % (key, value.strip(), value.strip()))
+    if cur and new < cur:
+        if new >= 9:
+            return ""
+        return ("%s=%s: M%d is refused by LAYER-DEFAULT admission (the default routing stack is M1-M9; a routing build below M9 needs a recorded low-stack reason), "
+                "so a resume at that layer could not be launched" % (key, value.strip(), new))
+    return ("%s=%s raises the routing cap of a stack13 kit above M%s: a resume cannot change the stack13 keepout set (the PG-stack and tap-pad keepouts were generated for the cap "
+            "the kit was generated with, and preflight layer_reservation then refuses it); regenerate the kit with OT_GEN_STACK13_MAX=%s" % (key, value.strip(), cur or "?", value.strip()))
 
 
 def check_sets(sets, start, kit=None):
