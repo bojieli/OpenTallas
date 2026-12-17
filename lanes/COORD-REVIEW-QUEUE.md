@@ -82473,3 +82473,5 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
 - 2026-12-17 11:09 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-2584466-1797534538 on ubuntu: rc=1 after 8 s, ended 11:09:02, log /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/clk4/m1fit/log, cmd: --strict-host --priority die --no-spill --mem 5 --threads 2 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/cod | class=TOOL-TRACEBACK cause=TypeError: 'list' object is not callable
 - 2026-12-17 11:09 PST FLEET epyc13 hourly: dockerd D-state 1 of 230 threads; io PSI avg10=6.66 avg60=6.53; load 120.40
 - OPS-LANE 11:09 PST trend: epyc10 scratch2 78784 MB (floor 50 GB), epyc14 scratch2 66466 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 11:10 PST FLEET epyc8 disk 11:10 PST: 100% used, 42 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 11:10 PST FLEET epyc14 scratch2 free 65 GB (< 150): fleet floor alarm
