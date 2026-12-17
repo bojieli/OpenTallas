@@ -193341,3 +193341,9 @@ predictions.
   - The prior run's FAIL_route and NEXT_ITERATION.json moved to kit fail_prev/*.s13-grt10-1216 (kept), so a new verdict writes its own marker.
   - Log: <kit>/../kv3_hub_Wi.stage1_resume.log. Watcher armed; result vs the 07:10 pre-registration with the GRT-0096 table.
 - 2026-12-16 23:18 PST DIED [S81-OVFSTOP-10] ot-run otrun-tolerant-swine-2620132 on tolerant-swine: rc=78 after 4 s, ended 23:18:57, log none, cmd: --check --mem 64 --threads 12 --hosts epyc13 --strict-host --priority die --no-spill --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/pv | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: HOLD DISK-LATENCY OPS-LANE canary above 20 s twice in a row (COO
+- 12-17 07:30 UTC (b) prep, not launched:
+  - **ft5 station 6** re-seat (120.45, 598.8) -> **(100.0, 495.0)**: SW of core_prompt's corner (prompt x 120.96-375.84, y 509.76-764.64). The 1,118-bit bus then runs west along y ~490 under the prompt and north up its west side, instead of the (330, 488) -> (120.45, 598.8) hop that cuts across the prompt's south-east.
+    - Hops 330->100: 237 um; 100->W pin: 204 um (reach 340 / 405).
+    - Dry-checked with rt 827e8e7d5c2f rows_kv_station_reseat.apply (the tool merged in #73): **accepted**, inside the outline, outside every hard core. Two alternates (108, 480) and (112.32, 495) were also accepted.
+  - **ft6** (689 of the box markers, hop (696.9, 664.8) -> (415.5, 779.1) through the prompt-peer mouth): still being designed. Station 3 sits just under core_peer's bottom edge (699.84), so moving station 4 alone does not reroute it.
+  - Next if (a) misses: ft5 (and ft6 once designed) re-seat through rows_kv_station_reseat (receipt) -> legaliser --stable-tap-names -> TAPREBIND / PRE / G0 vs C5 -> scoped strict bind -> kit at M9 (stack13 flags) from place.
