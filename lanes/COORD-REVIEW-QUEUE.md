@@ -192249,3 +192249,4 @@ COORD (to the t15 fork, verbatim): "if `ot-run --check` for your next launch say
   - This needs a conn split in plan/RTL: the 769-wide p_2 bundle becomes per-source bundles.
   - Who: KV-PV6 offered the plan analysis. I own v6e and can write the plan event and run the gate if you GO. No v6e stage-2 loop until then.
   v6e s2close copy to intel3 is still running. epyc9 s2close/ is removed only after the manifests match.
+- 2026-12-16 22:50 PST FLEET epyc8 disk 22:50 PST: 94% used, 448 GB free
