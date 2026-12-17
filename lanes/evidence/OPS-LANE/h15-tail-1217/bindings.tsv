@@ -1,0 +1,3 @@
+# Exact drc_truth receipts for selected H15 under 12-17 COORD verified lift, BOUND-RECEIPT. This is a block DRC check only. Merged DRC and die acceptance remain separate. Parent hold, child ODB, face and pin count obligations retained.
+unit	odb_sha256	record	result_sha256	source
+qfd_dv_s8_station_tail1_h15_n9_s11_bt3	2e448249c932d982a7a823f10de54c657e4e1d358b008f1eeabb41688ae7a131	60f023663eb23cb2e0c5074deee218433f4252c40e9ee22d7ac4c37c35b31f45	ea86e1cc7eaeefca34e2cdefb9daccffc6361f784de1ccf9c8f705174d466187	epyc10:/srv/opentallas-scratch2/claude/QC-DRC-REPAIR2/eol1217/qfd_dv_s8_station_tail1_h15_n9_s11_bt3/slide2/ver/truth/result.json
