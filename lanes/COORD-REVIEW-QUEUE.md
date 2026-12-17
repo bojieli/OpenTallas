@@ -194873,3 +194873,4 @@ EXTRACTED scoped r56 private e10 attempt1 elab + R8 exact 5964/5964. 439 collect
 - 2026-12-17 03:20 PST FLEET epyc8 disk 03:20 PST: 99% used, 124 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 03:20 PST FLEET epyc14 scratch2 free 127 GB (< 150): fleet floor alarm
 - OPS-LANE 03:20 PST epyc13 canary 256 MB dsync: 12.218130380 s
+- 2026-12-17 03:20 PST DIED [DIE-QC-R2] ot-run oth-ubuntu-1319571-1797506391 on tolerant-swine: rc=1 after 33 s, ended 03:20:22, log none, cmd: --mem 16 --threads 1 --disk 1 --hosts localhost --dir /srv/opentallas-scratch2/claude/DIE-QC-R2/suchecked17 -- bash -ec python3 -B preflight | class=NO-LOG cause=rc 1 after 33 s: no log at none (the job named no log; stdout/stderr were not files)
