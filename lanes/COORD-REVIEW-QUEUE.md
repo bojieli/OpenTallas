@@ -191412,3 +191412,24 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+# PR-REVIEW-FFEXACT-1217 (REVIEW-FFEXACT, Sonnet, read-only)
+Reviewed: watch.py (ce1f3463), watch.py.patched-1217 (ae54caf1), diff (c942c25c), watch_patch_test.py (3fb225ce). md5s of the three watch files verified on epyc8 copy (epyc9 copy not separately checked).
+Refined version (started = results OR logs base files): NOT yet received; not reviewed.
+## VERDICT: REQUEST-CHANGES (small, on the skip rule; mechanics are sound)
+### Open question: recommendation
+Skip only a STARTED kit or an opt-out marker; swap a not-started kit even if it carries a resume-inputs file. Evidence:
+- The undotted `kit_resume_inputs.json` is not a name kit_resume.py uses anywhere. Only `.kit_resume_inputs.json` (INPUT_SHA_FILE, rt/current/tools/autopilot/kit_resume.py:964) exists, and it is a content baseline written at the end of a resume plan, i.e. only after a step checkpoint exists (~1270-1278). `.kw_inputs.json` is the gen-time record (a file list, K/.kw_inputs.json). In a census of ~30 unsigned kits on epyc8 none had the undotted file; dotted baseline kits all had run outputs, one copied kit had it with run=0. So the premise "most kit-wave kits carry it from generation" is not what I see: the generation-time file is `.kw_inputs.json`, which the patch does not test (correctly).
+- A swap changes macros/*_ff.lib mtime and sha. resume invalidation (kit_resume.py ~1229-1256) only fires for a COMPLETED step whose input is newer than step end and differs from the baseline sha: no completed step = nothing to discard. Agrees with COORD's reading.
+- Residual: the swap lands after kit_wave recorded `.kw_inputs.json` (kit_wave's own ff_exact runs BEFORE that record, line ~15297-15311), so a daemon swap of a not-started kit makes the file differ from the gen-time record. I did not find a consumer that compares the recorded values for a never-started kit (not exhaustively checked); the only measured harm is the checkpoint discard.
+### Checks done
+- Atomicity: ff_lib_exact.apply writes `<name>.ffexact.tmp`, chmod, os.replace: atomic rename; a running process holding the old inode keeps the old bytes, a later open sees new. No torn read. A crash leaves a stray .ffexact.tmp in macros/ (harmless, unlinked next time). Caveat: a container that re-opens the lib mid-run sees new content: that is why started kits must be skipped.
+- Hub ssh: synchronous (subprocess.run, timeout=25, BatchMode, ConnectTimeout=10; child killed on timeout), NOT async. Worst case one swapped kit stalls the 30 s loop up to 25 s; N swapped kits in one pass stall N*25 s (loop sleeps max(10, ...)). Recommend a thread/Popen fire-and-forget or only one hub line per pass. Exceptions are swallowed. Not run against a dead hub.
+- watch.log growth: swap lines only on swaps (existing log 183 KB); skip lines once per kit per process, but every restart re-logs ~all skipped kits once (about 50 lines): acceptable. No rotation: fine at this rate.
+- Test: `python3 -I watch_patch_test.py watch.py.patched-1217 tool` PASS locally (tool dir copied from epyc8 ffre/tool).
+- Mutations (7 mine, all killed except one extra): opt-out check removed; opt-out only at gen level; odb skip removed; skip log every pass; odb glob broken; dotted-only resume name dropped; whole skip disabled: all red. Eighth (remove the 5-day mtime clause, an unpatched original rule) survives: untested rule, not a patch defect.
+- ff_lib_exact.py on epyc8 copy (the first scp'd file was empty because path is tool/ff_lib_exact.py, not ffre/): read apply(), as above.
+### Rollback / relaunch (NOT RUN, reasoning only)
+Unit is a transient systemd user unit (Restart=on-failure, ExecStart python3 -I watch.py), Linger=yes. `systemctl --user stop` unloads a transient unit (after stop it is gone, name free), so `systemd-run --user --unit=funcdefects-ffexact --property=Restart=on-failure python3 -I .../watch.py` works; keep the same --property and working dir. Preferable lower-risk order: `python3 -I patched --once` against FFRE_ROOTS test dir first (done), cp watch.py to watch.py.bak, then `mv` patched over watch.py ONLY if you intend to relaunch; stop+systemd-run back-to-back is a gap of seconds (the loop is 30 s and a missing swap is idempotent: next pass catches it). If systemd-run fails, the gap is unbounded: run `systemctl --user is-active funcdefects-ffexact` and watch.beat (written every pass) right after; rollback = same systemd-run with the .bak. Exposure now: 0 old-lib unsigned kits (COORD dry-run), so a gap costs nothing today.
+### Not done
+epyc9 not examined (assumed identical per brief); the refined patched file; a live hub failure test; systemd-run itself; consumers of .kw_inputs.json values.
+- OPS-LANE 22:25 PST epyc13 canary 256 MB dsync: 67.048644498 s
