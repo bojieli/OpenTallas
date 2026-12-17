@@ -199,3 +199,25 @@ def test_keep_renew_all_passes_the_registry_only_when_asked_and_fresh(tmp_path):
     old = time.time() - 4 * H
     os.utime(tsv, (old, old))
     assert reg(KEEP_RENEW_REGISTRY="1", LIVE_LANES_TSV=str(tsv)) == ""           # older than 3 h: fail open
+
+
+def test_the_measured_path_and_the_alarm_default_per_host_and_are_configurable(tmp_path):
+    home = tmp_path / "home"
+    (home / "coord" / "lanes").mkdir(parents=True)
+    root = tmp_path / "scratch"
+    root.mkdir()
+    base = dict(KEEP_RENEW_DISK_ALARM_GB="", HOME=str(tmp_path / "nohome"))
+    build = _run(root, "--apply", **base)["auto"]
+    assert (build["disk_path"], build["disk_alarm_gb"], build["hub"]) == (str(root), 150.0, False)       # build host: the scratch filesystem, the launch floor
+    hub = _run(root, "--apply", **dict(base, HOME=str(home)))["auto"]
+    assert (hub["disk_path"], hub["disk_alarm_gb"], hub["hub"]) == ("/", 100.0, True)                    # hub: the root filesystem, the rt floor
+    over = _run(root, "--apply", **dict(base, HOME=str(home), KEEP_RENEW_DISK_PATH=str(root), KEEP_RENEW_DISK_ALARM_GB="7"))["auto"]
+    assert (over["disk_path"], over["disk_alarm_gb"]) == (str(root), 7.0)
+
+
+def test_the_alarm_reads_the_configured_path_not_the_scratch_root(tmp_path):
+    d, m = _entry(tmp_path, "LANE", "new", 1)
+    out = _run(tmp_path, "--apply", KEEP_RENEW_DISK_PATH="/", KEEP_RENEW_DISK_ALARM_GB="1000000000")
+    assert out["auto"]["low_disk"] is True and not m.exists()
+    out = _run(tmp_path, "--apply", KEEP_RENEW_DISK_PATH=str(tmp_path), KEEP_RENEW_DISK_ALARM_GB="0")
+    assert out["auto"]["low_disk"] is False and m.exists()

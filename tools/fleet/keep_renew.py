@@ -53,7 +53,12 @@ AUTO_KEY = "new lane-root entry"
 AUTO_TEXT = "[FLEET keep_renew: new lane-root entry < 24 h, auto marker]"
 AUTO_HOLD_H = float(os.environ.get("KEEP_RENEW_AUTO_HOLD_H", "6"))
 AUTO_WARN_H = float(os.environ.get("KEEP_RENEW_AUTO_WARN_H", "2"))
-DISK_ALARM_GB = float(os.environ.get("KEEP_RENEW_DISK_ALARM_GB", "150"))
+# the filesystem that matters differs per host (COORD 12-17): on a build host it is the SCRATCH filesystem the entries live on (ROOT; epyc9 scratch2 was at 32 GB while
+# its root was fine), on the hub (it has ~/coord/lanes) it is the ROOT filesystem "/" (112 GB free on 12-17; the hub's scratch2 is a separate 3.5 TB disk).  Defaults:
+# build hosts: ROOT, 150 GB (the launch floor); hub: "/", 100 GB (the rt floor).  KEEP_RENEW_DISK_PATH and KEEP_RENEW_DISK_ALARM_GB override per host.
+IS_HUB = os.path.isdir(os.path.expanduser("~/coord/lanes"))
+DISK_PATH = os.environ.get("KEEP_RENEW_DISK_PATH") or ("/" if IS_HUB else ROOT)
+DISK_ALARM_GB = float(os.environ.get("KEEP_RENEW_DISK_ALARM_GB") or (100 if IS_HUB else 150))
 AUTO_MEASURE_N = int(os.environ.get("KEEP_RENEW_MEASURE_N", "25"))
 SCRATCH_NAME = re.compile(r"(?i)^review")
 SCRATCH_FLAGS = (".scratch", ".no-auto-keep")
@@ -290,7 +295,7 @@ def recently_written(d, may_cache=True):
     return False
 
 registry = live_lanes()
-_f = free_gb(ROOT)
+_f = free_gb(DISK_PATH)
 low_disk = _f is not None and _f < DISK_ALARM_GB
 auto_dirs = []
 for lane in sorted(os.listdir(ROOT)):
@@ -375,5 +380,5 @@ if APPLY:
     except OSError:
         pass
 measure_auto(sorted(set(auto_dirs)))
-S.update(free_gb=None if _f is None else round(_f, 1), disk_alarm_gb=DISK_ALARM_GB, low_disk=low_disk, registry=None if registry is None else len(registry))
+S.update(free_gb=None if _f is None else round(_f, 1), disk_path=DISK_PATH, disk_alarm_gb=DISK_ALARM_GB, low_disk=low_disk, hub=IS_HUB, registry=None if registry is None else len(registry))
 json.dump({"host": host, "now": int(now), "apply": APPLY, "renewed": fixed, "added": added, "auto": S, "rows": rows}, sys.stdout)
