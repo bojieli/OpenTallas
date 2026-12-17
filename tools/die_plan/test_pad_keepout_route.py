@@ -150,7 +150,7 @@ BASE_HOOKS = {"base_gpl.tcl": 'puts "OT_FIX_BASE_GPL ran"\n',
               "base_drt.tcl": 'puts "OT_FIX_BASE_POST_DRT obstructions=[llength [[ord::get_db_block] getObstructions]]"\n'}
 
 
-def _openroad(run, kit, script, env, python=False, mounts=()):
+def _openroad(run, kit, script, env, python=False, mounts=(), check=True):
     args = (["-python"] if python else []) + ["-no_init", "-exit", script if script.startswith("/") else "/w/" + script]
     if IMAGE:
         cmd = ["docker", "run", "--rm", "-u", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/w" % run, "-v", "%s:/work" % kit,
@@ -164,6 +164,8 @@ def _openroad(run, kit, script, env, python=False, mounts=()):
     else:      # native: /w, /work, /t are the run dir, kit dir and this dir (bind them yourself, e.g. with a container of your own)
         r = subprocess.run([NATIVE] + args, capture_output=True, text=True, env=dict(os.environ, **env))
     (Path(run) / ("%s%s.log" % (os.path.basename(script), "." + env["OT_FIX_DB"] if "OT_FIX_DB" in env else ""))).write_text(r.stdout + r.stderr)
+    if not check:
+        return r
     assert r.returncode == 0, "%s failed rc %d:\n%s" % (script, r.returncode, (r.stdout + r.stderr)[-4000:])
     return r.stdout
 
@@ -291,6 +293,71 @@ def run_eco(root, src, name, extra):
     return res
 
 
+GUIDED = {        # review-168 N3 / N4b: post_route_drv/capskew_eco_route.tcl (eco_drt_guard.tcl ot_eco_detailed_route) on a GRT-stage db with guides
+    # name: (routed arm whose 5_1_grt.odb is the guided input, pad_keepout.tcl reachable, extra env)
+    "n3_refuse": ("keepout", False, {}),                  # hei_grt.odb resume: tagged keepouts + property, no pad_keepout.tcl -> REFUSED
+    "n3_optout": ("keepout", False, {"OT_PAD_ECO": "0"}),  # the same, opted out: the tagged leftovers removed by property, none written
+    "n4b_guided_on": ("control", True, {"OT_PAD_ECO": "1"}),  # guides made WITHOUT the keepout, DRT WITH it (capskew / serdes / fwd form)
+    "n4b_guided_off": ("control", True, {}),              # the same guided db, no keepout (block without the property): control
+}
+ECO_N3 = {"eco_n3_refuse": ("keepout", {}), "eco_n3_optout": ("keepout", {"OT_PAD_ECO": "0"})}   # eco_reroute.tcl, no pad_keepout.tcl
+
+
+def run_guided(root, src, name, pad, extra):
+    """the REAL capskew_eco_route.tcl + eco_drt_guard.tcl, staged as capskew_eco_run.py runs them (post_route_drv read-only at /ro,
+    tools/die_plan at /padko with OT_PAD_KEEPOUT_TCL when PAD), on a copy of a 5_1_grt.odb (its guides); an empty /work"""
+    out, ro, work = root / name, root / (name + "_ro"), root / (name + "_work")
+    for d in (out, ro, work):
+        d.mkdir(parents=True)
+    for f in ("capskew_eco_route.tcl", "eco_drt_guard.tcl"):
+        shutil.copy2(HERE / "post_route_drv" / f, ro / f)
+    shutil.copy2(src["run"] / "5_1_grt.odb", out / "in.odb")
+    (out / "scan.py").write_text(SCAN)
+    (out / "census.tcl").write_text(STAGES["census"])
+    env = dict(X_IN="/w/in.odb", X_OUT="/w/out.odb", X_DIR="/w", X_THREADS="4", **extra)
+    mounts = [(ro, "/ro:ro")]
+    if pad:
+        mounts.append((HERE, "/padko:ro"))
+        env["OT_PAD_KEEPOUT_TCL"] = "/padko/pad_keepout.tcl"
+    r = _openroad(out, work, "/ro/capskew_eco_route.tcl", env, mounts=mounts, check=False)
+    log = r.stdout + r.stderr
+    res = dict(name=name, rc=r.returncode, log=log, written=(out / "out.odb").is_file(), scan=None, census=None, drv=None)
+    if res["written"]:
+        res["scan"] = json.loads(re.search(r"^OT_FIX_SCAN (.*)$", _openroad(out, work, "scan.py", dict(OT_FIX_SCAN_DB="/w/out.odb"), python=True),
+                                           re.M).group(1))
+        res["census"] = json.loads(re.search(r"^OT_FIX_CENSUS (.*)$", _openroad(out, work, "census.tcl", dict(OT_FIX_DB="out")), re.M).group(1))
+    v = re.findall(r"Number of violations = (\d+)", log)
+    res["drv"] = int(v[-1]) if v else None
+    print("OT_FIX_GUIDED %s %s" % (name, json.dumps(dict(
+        rc=r.returncode, written=res["written"], refused="OT_PAD_ECO REFUSED" in log, drv=res["drv"],
+        laid=_grab(r"OT_PAD_KEEPOUT pads=(\d+) pg=(\d+) tap=(\d+) obstructions=(\d+)", log, ("pads", "pg", "tap", "obstructions")),
+        obstructions=len(res["census"]["obstructions"]) if res["census"] else None,
+        marked=sum(o.endswith(" 1") for o in res["census"]["obstructions"]) if res["census"] else None,
+        hits={k: res["scan"][k] for k in ("pg_hits", "tap_hits", "by_layer", "wired")} if res["scan"] else None), sort_keys=True)))
+    return res
+
+
+def run_eco_n3(root, src, name, extra):
+    """eco_reroute.tcl as eco_reroute.py stages it, BUT without pad_keepout.tcl (no copy, empty /work) on a db holding tagged keepouts"""
+    out, work = root / name, root / (name + "_work")
+    out.mkdir(parents=True)
+    work.mkdir()
+    for f in (HERE.parent / "physloop" / "actions" / "eco_reroute.tcl", HERE / "clk_freeze.tcl"):
+        shutil.copy2(f, out / f.name)
+    (out / "rip_nets.txt").write_text("\n".join(RIP) + "\n")
+    (out / "census.tcl").write_text(STAGES["census"])
+    env = dict(ER_DB="/db/5_1_grt.odb", ER_OUT="/w", ER_MODE="nets", ER_THREADS="4", ER_RIPNETS="/w/rip_nets.txt", ER_MIN_LAYER="M8",
+               ER_MAX_LAYER="M9", **extra)
+    r = _openroad(out, work, "eco_reroute.tcl", env, mounts=[(src["run"], "/db:ro")], check=False)
+    res = dict(name=name, rc=r.returncode, log=r.stdout + r.stderr, written=(out / "edited.odb").is_file(), census=None)
+    if res["written"]:
+        res["census"] = json.loads(re.search(r"^OT_FIX_CENSUS (.*)$", _openroad(out, work, "census.tcl", dict(OT_FIX_DB="edited")), re.M).group(1))
+    print("OT_FIX_ECO_N3 %s %s" % (name, json.dumps(dict(rc=r.returncode, written=res["written"], refused="OT_PAD_ECO REFUSED" in res["log"],
+                                                          marked=sum(o.endswith(" 1") for o in res["census"]["obstructions"]) if res["census"] else None,
+                                                          obstructions=len(res["census"]["obstructions"]) if res["census"] else None))))
+    return res
+
+
 def _wanted(names):
     sel = [x for x in os.environ.get("OT_PAD_ROUTE_ARMS", "").split(",") if x]
     return [n for n in names if not sel or n in sel]
@@ -306,14 +373,23 @@ def base_dir(tmp_path_factory):
 @pytest.fixture(scope="module")
 def arms(base_dir):
     """OT_PAD_ROUTE_ARMS=a,b,... routes only those arms (a test that needs another one is skipped, never passed)"""
-    need = set(_wanted(list(ARMS) + list(ECOS)))
-    need |= {ECOS[e][0] for e in ECOS if e in need}
+    need = set(_wanted(list(ARMS) + list(ECOS) + list(GUIDED) + list(ECO_N3)))
+    need |= {ECOS[e][0] for e in ECOS if e in need} | {GUIDED[g][0] for g in GUIDED if g in need} | {ECO_N3[e][0] for e in ECO_N3 if e in need}
     return {n: run_arm(Path("%s_%s" % (base_dir, n)), n) for n in ARMS if n in need}
 
 
 @pytest.fixture(scope="module")
 def ecos(arms, base_dir):
     return {e: run_eco(Path("%s_eco" % base_dir), arms[src], e, extra) for e, (src, extra) in ECOS.items() if e in _wanted(list(ECOS))}
+
+
+@pytest.fixture(scope="module")
+def guided(arms, base_dir):
+    out = {g: run_guided(Path("%s_guided" % base_dir), arms[src], g, pad, extra) for g, (src, pad, extra) in GUIDED.items()
+           if g in _wanted(list(GUIDED))}
+    out.update({e: run_eco_n3(Path("%s_econ3" % base_dir), arms[src], e, extra) for e, (src, extra) in ECO_N3.items()
+                if e in _wanted(list(ECO_N3))})
+    return out
 
 
 def need(d, *names):
@@ -472,3 +548,29 @@ def test_f5_eco_reroute_lays_the_keepout_again(ecos):
     # no keepout at route time -> the ECO path is a no-op: no line, no keepout, the db's own obstructions only
     assert "OT_PAD_ECO" not in ctl["log"] and ctl["laid"] is None and ctl["removed"] is None
     assert len(ctl["census"]["obstructions"]) == len(PRE_OBS) and ctl["scan"]["pg_hits"] > 0
+
+
+@pytest.mark.parametrize("refuse,optout", [("n3_refuse", "n3_optout"), ("eco_n3_refuse", "eco_n3_optout")])
+def test_n3_no_pad_keepout_tcl_fails_closed_or_drops_the_tagged_keepouts(guided, refuse, optout):
+    """review-168 N3: a session that cannot reach pad_keepout.tcl, on a db that holds tagged keepouts (the hei_grt.odb resume form; the
+    keepout arm's 5_1_grt.odb: 46 tagged + OT_PAD_KEEPOUT_ROUTE), REFUSES before routing or writing; with OT_PAD_ECO=0 it routes and the
+    tagged keepouts are removed by property, so the written db holds none.  Real eco_drt_guard (capskew_eco_route.tcl) and eco_reroute.tcl."""
+    a, b = need(guided, refuse, optout)
+    assert a["rc"] != 0 and "OT_PAD_ECO REFUSED" in a["log"] and "46 tagged obstructions" in a["log"], a["log"][-2000:]
+    assert not a["written"], refuse
+    assert b["rc"] == 0 and b["written"], b["log"][-2000:]
+    assert "46 tagged pad keepouts removed (no pad_keepout.tcl)" in b["log"]
+    assert not any(o.endswith(" 1") for o in b["census"]["obstructions"]) and len(b["census"]["obstructions"]) == len(PRE_OBS)
+
+
+def test_n4b_guides_made_without_the_keepout_then_drt_with_it(guided):
+    """review-168 N4b: capskew / serdes_arm / fwd_reconnect form: the guides of the input db were made WITHOUT the keepout (control arm's
+    5_1_grt.odb, guides straight across the pads), then eco_drt_guard's detailed_route runs WITH it (OT_PAD_ECO=1).  Measured: whether
+    DRT honours the obstructions against the guides (pad hits), its violations, and that every net is still routed."""
+    on, off = need(guided, "n4b_guided_on", "n4b_guided_off")
+    for g in (on, off):
+        assert g["rc"] == 0 and g["written"] and g["scan"]["wired"] == len(RIP), g["log"][-2000:]
+    assert off["scan"]["pg_hits"] > 0 and off["scan"]["tap_hits"] > 0          # the guides do cross the pads
+    assert "OT_PAD_ECO eco_drt: pad keepout laid again" in on["log"]
+    assert _clean(on["scan"]), on["scan"]                                       # DRT kept off the pads despite the guides
+    assert not any(o.endswith(" 1") for o in on["census"]["obstructions"])

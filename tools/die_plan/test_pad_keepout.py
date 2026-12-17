@@ -259,6 +259,12 @@ def test_generated_leaf_kit_then_m9apply_runs_m9stack_before_the_keepout(tmp_pat
     pdn = (kd / "pdn.tcl").read_text()
     if "-layer {M7}" not in pdn:                 # the s81_pair example has no M7 die stripe; a leaf kit's pdn.tcl has one
         (kd / "pdn.tcl").write_text(pdn + "\nadd_pdn_stripe -grid top -layer {M7} -width {0.288} -spacing {9.712} -pitch {20.0} -offset {10.0}\n")
+    # LAYER-DEFAULT 12-17 (#146): a generated kit is a stack13 kit by default and m9apply skips it (stack13 already obstructs the pads at
+    # PDN, stack13.keepout_tcl); the m9stack order below is that of a kit made before it (stack13_kit.json absent)
+    if (kd / "stack13_kit.json").exists():
+        r = subprocess.run(["python3", str(HERE / "m9apply.py"), str(kd)], capture_output=True, text=True)
+        assert r.returncode == 0 and "m9apply SKIP" in r.stdout and not (kd / "m9stack.tcl").exists(), r.stdout + r.stderr
+        (kd / "stack13_kit.json").unlink()
     r = subprocess.run(["python3", str(HERE / "m9apply.py"), str(kd)], capture_output=True, text=True)
     assert r.returncode == 0 and "m9stack applied" in r.stdout, r.stdout + r.stderr
     grt = (kd / "pad_grt_pre.tcl").read_text().splitlines()
@@ -323,3 +329,86 @@ def test_eco_reroute_paths_bracket_their_router_with_the_pad_keepout(path, begin
         assert i < src.index("uplevel 1 [list detailed_route") < j
     writes = [m.start() for m in re.finditer(r"^\s*write_db ", src, re.M) if m.start() > i]
     assert not writes or j < writes[0] or path.endswith("hold_eco_internal_route.tcl")   # hei_grt.odb: the documented intermediate
+
+
+# ---- review-168 N2: the staging glue that brings pad_keepout.tcl into each ECO session (mutants M16-M20 of PR-REVIEW-168) ----------------
+
+def test_m16_hold_eco_sh_forwards_ot_pad_eco_into_the_session(tmp_path):
+    """hold_eco.sh: OT_PAD_ECO set by the caller reaches hold_eco.tcl as `-e OT_PAD_ECO=...` in PK_ENV, which every orun passes to docker;
+    unset, nothing is added.  The script's own line is run here as written."""
+    sh = (HERE.parent / "closure_loop" / "hold_eco.sh").read_text()
+    line = [ln for ln in sh.splitlines() if "OT_PAD_ECO" in ln and "PK_ENV" in ln and not ln.lstrip().startswith("#")]
+    assert len(line) == 1, line
+    assert sh.index(line[0]) < sh.index('"${PK_ENV[@]}"')            # forwarded before the docker runs that pass PK_ENV
+    prog = "set -eu; PK_ENV=(-e OT_ECO_PK=0)\n%s\nprintf '%%s\\n' \"${PK_ENV[@]}\"\n" % line[0]
+    for val, want in (("0", ["-e", "OT_ECO_PK=0", "-e", "OT_PAD_ECO=0"]), ("1", ["-e", "OT_ECO_PK=0", "-e", "OT_PAD_ECO=1"]),
+                      (None, ["-e", "OT_ECO_PK=0"])):
+        env = {"PATH": "/usr/bin:/bin"} if val is None else {"PATH": "/usr/bin:/bin", "OT_PAD_ECO": val}
+        r = subprocess.run(["bash", "-c", prog], capture_output=True, text=True, env=env)
+        assert r.returncode == 0 and r.stdout.split() == want, (val, r.stdout, r.stderr)
+
+
+def _copy_tuple(src, member):
+    """the literal tuple of a `for f in (...)` statement that names MEMBER"""
+    import ast
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.For) and isinstance(node.iter, ast.Tuple):
+            vals = [getattr(e, "value", None) for e in node.iter.elts]
+            if member in vals:
+                return vals
+    return None
+
+
+def test_m17_eco2_py_copies_pad_keepout_tcl_into_the_session_tools():
+    """eco2.py stages the session's tool dir from a literal file list; pad_keepout.tcl must be in it, at a path that exists, so
+    eco2_session.tcl finds it beside itself (its loader's third candidate)"""
+    eco2 = HERE / "eco2"
+    vals = _copy_tuple((eco2 / "eco2.py").read_text(), "eco2_session.tcl")
+    assert vals is not None and "../pad_keepout.tcl" in vals, vals
+    assert (eco2 / "../pad_keepout.tcl").resolve() == TCL
+    assert "[file join [file dirname [info script]] pad_keepout.tcl]" in (eco2 / "eco2_session.tcl").read_text()
+
+
+def test_m18_eco2_run_sh_copies_pad_keepout_tcl_into_the_session_tools(tmp_path):
+    """eco2_run.sh: its own copy line, run as written, puts the tree's pad_keepout.tcl (byte-equal) into TOOLS"""
+    sh = (HERE / "eco2" / "eco2_run.sh").read_text()
+    line = [ln for ln in sh.splitlines() if "pad_keepout.tcl" in ln and "cp " in ln and not ln.lstrip().startswith("#")]
+    assert len(line) == 1, line
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    r = subprocess.run(["bash", "-c", "set -eu; HERE=%s; TOOLS=%s\n%s\n" % (HERE / "eco2", tools, line[0])], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert (tools / "pad_keepout.tcl").read_bytes() == TCL.read_bytes()
+
+
+def test_m20_capskew_route_step_mounts_pad_keepout_and_names_it():
+    """capskew_eco_run.py: the docker run of capskew_eco_route.tcl mounts the tree's tools/die_plan read-only at /padko and names
+    /padko/pad_keepout.tcl in OT_PAD_KEEPOUT_TCL, the first candidate of eco_drt_guard.tcl's loader"""
+    src = (HERE / "capskew_eco_run.py").read_text()
+    call = src[src.rindex("HR.run(", 0, src.index('"/ro/capskew_eco_route.tcl"')):src.index('"/ro/capskew_eco_route.tcl"')]
+    assert '"-v", "%s:/padko:ro" % (rt / "tools/die_plan")' in call, call
+    assert '"-e", "OT_PAD_KEEPOUT_TCL=/padko/pad_keepout.tcl"' in call, call
+    guard = (HERE / "post_route_drv" / "eco_drt_guard.tcl").read_text()
+    assert "$::env(OT_PAD_KEEPOUT_TCL)" in guard and (HERE / "pad_keepout.tcl").is_file()
+
+
+NOFILE_SESSIONS = ("closure_loop/hold_eco.tcl", "die_plan/eco2/eco2_session.tcl", "die_plan/post_route_drv/eco_drt_guard.tcl",
+                   "physloop/actions/eco_reroute.tcl")
+
+
+def _nofile_proc(src):
+    i = src.index("proc ot_pad_eco_nofile {step tag} {")
+    return src[i:src.index("\n}\n", i) + 3]
+
+
+def test_n3_the_fail_closed_fallback_is_one_proc_in_every_session():
+    """review-168 N3: the no-pad_keepout.tcl fallback (refuse a block that wants the keepout, drop tagged leftovers by property under
+    OT_PAD_ECO=0) is the SAME proc text in all four sessions; eco_drt_guard's and eco_reroute's copies are routed for real
+    (test_pad_keepout_route.py n3), so the hold_eco / eco2 copies are pinned to them here, and each session calls it at begin and end."""
+    procs = {p: _nofile_proc((HERE.parent / p).read_text()) for p in NOFILE_SESSIONS}
+    assert len(set(procs.values())) == 1, {p: len(v) for p, v in procs.items()}
+    body = next(iter(procs.values()))
+    assert 'error "OT_PAD_ECO REFUSED' in body and "odb::dbObstruction_destroy $o" in body and 'eq "begin"' in body
+    for p in NOFILE_SESSIONS:
+        src = (HERE.parent / p).read_text()
+        assert re.search(r"ot_pad_eco_nofile (begin|\$step)", src) and re.search(r"ot_pad_eco_nofile (end|\$step)", src), p

@@ -123,7 +123,9 @@ def test_keepouts_and_rip_nets_reach_the_session_env(tmp_path, monkeypatch):
 
 def test_tcl_has_the_keepout_and_ripnets_steps():
     t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
-    assert t.index("ER_KEEPOUTS") < t.index("detailed_route -droute_end_iter") < t.index("dbObstruction_destroy") < t.rindex("write_db $out/edited.odb")
+    # the ER_KEEPOUTS obstructions come off after DRT (the exact line: the pad-keepout fallback proc also destroys obstructions, S81-LEAF-OVF N3)
+    keep_off = "foreach o $keepout_obs { odb::dbObstruction_destroy $o }"
+    assert t.index("ER_KEEPOUTS") < t.index("detailed_route -droute_end_iter") < t.index(keep_off) < t.rindex("write_db $out/edited.odb")
     assert "ER_RIPNETS" in t and t.index("ER_RIPNETS") < t.index("global_route -allow_congestion")
 
 
@@ -149,6 +151,25 @@ def test_thaw_nets_reach_the_session_env_and_the_tcl_honours_them(tmp_path, monk
     assert "ER_THAW=/out/thaw.txt" in " ".join(seen["cmd"]) and (out / "thaw.txt").read_text() == "clknet_leaf_1\n"
     t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
     assert "ER_THAW" in t and "clock net thawed" in t and "![dict exists $thaw $nm]" in t
+
+
+def test_m19_session_stages_pad_keepout_tcl_beside_the_script(tmp_path, monkeypatch):
+    """review-168 N2 (mutant M19): session() copies the tree's pad_keepout.tcl into the session dir (/out), beside eco_reroute.tcl, where
+    the tcl's loader looks for it (S81-LEAF-OVF F5); byte-equal to the tree's copy"""
+    import argparse
+
+    class R:
+        returncode = 0
+
+    monkeypatch.setattr(E.subprocess, "run", lambda cmd, **kw: R())
+    (tmp_path / "in").mkdir()
+    db = tmp_path / "in" / "r.odb"
+    db.write_text("x")
+    out = tmp_path / "out"
+    E.session(E.Kit(None, "img"), db, out, "nets", argparse.Namespace(threads=2, mem=8, sdc=None))
+    tree = Path(__file__).resolve().parents[2] / "die_plan" / "pad_keepout.tcl"
+    assert (out / "pad_keepout.tcl").read_bytes() == tree.read_bytes()
+    assert "[file join [file dirname [info script]] pad_keepout.tcl]" in (out / "eco_reroute.tcl").read_text()
 
 
 def test_rip_only_ignores_seed_check_markers():
