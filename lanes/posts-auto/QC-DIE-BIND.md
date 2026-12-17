@@ -1,0 +1,1 @@
+- 2026-12-17 00:04 PST DONE [QC-DIE-BIND] ot-run oth-ubuntu-3829454-1797494390 on ubuntu: rc=0 after 269 s, ended 00:04:10, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/qcdie/d16/run21.log, cmd: --mem 32 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-CL622B/cbf7/replay21_dec16 -- bash -c export OT_REPO_ROOT=$(real
