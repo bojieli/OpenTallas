@@ -7024,3 +7024,4 @@
 - 2026-12-16 19:10 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
 - 2026-12-16 19:20 PST FLEET epyc8 disk 19:20 PST: 99% used, 89 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 19:20 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
+- 2026-12-16 19:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 89G; epyc14 99% 108G; epyc9100% 59G; epyc10 96% 362G; epyc7 83% 1.3T; intel3 86% 491G;
