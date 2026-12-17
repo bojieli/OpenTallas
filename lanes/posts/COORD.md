@@ -7500,3 +7500,4 @@
 - 2026-12-17 11:17 PST FLEET watch: epyc7 MemAvailable 9.3% (line 10%, level 1). Top 3 by memory: 63 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r825eb3cd0-2808246 paused=false oth-ubuntu-4096835-1797494819;62 GB /prd-s2eco-dp_kv3_pc_v1__cl7f648944__r817e6c402-3660361 paused=false oth-ubuntu-4096807-1797494819;61 GB /prd-s2eco-dp_kv3_pc_v1__cl4ea58a5c__r8ef700d7c-2946455 paused=false oth-ubuntu-185355-1797495261; No action by me.
 - 2026-12-17 11:20 PST FLEET epyc8 disk 11:20 PST: 100% used, 41 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 11:20 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
+- 2026-12-17 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 36G; epyc14100% 64G; epyc9 99% 92G; epyc10100% 74G; epyc7 94% 448G; intel3 99% 67G;

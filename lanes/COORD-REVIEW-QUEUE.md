@@ -82568,3 +82568,13 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
 - 2026-12-17 19:24 UTC EXTRACTED T1 H82 alternative T1F82 static FWDCLK Rule4 only, E9:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/r8/entry/take17/t2/h81/f9/plan_T1F82.json SHA38915c0a4b47c52de4f2e608f7836a8fbeda9568d7b03379feb741c194a18763 fwd-ledger.json bd71d727b416f3173bb5a8e21ec58be3a67e2780495007a961e4eb190c52acbf render/svc_hi_dsdv_svc_pvso_entry__t1.png eefa420a00362ae88b86265fc0b0ad68cbdce64e5197b3373c1415b57f0986fe. ot-run oth-ubuntu-1744409-1797535285 2062e6174f00 tools stock schema + effective tap grid PASS using OT_PLAN_ROOT to resolve pins. Geometry source hops fclk_out_attn_o0 t17→13 830→71.12, attn_o1 t21→27 1065→56.65, hbm_o0 t13→198 353→40.51, cland_up t32→203 2520→32.64µm. Static unmeasured. Upper opening + east corridor visible but unchanged dense 44-hard-core wall. No bind, clock tree timing, or route credit.
 - 2026-12-17 11:24 PST RULING [COORD -> MERGE-QUEUE AUTO-CLOSE] COORD APPROVED: claude/clk-trim-rollback-1217 @cb7d476df37031bf2db4b9b3e622910976f49819 PR239. Independent all_kvmore READY exact head, unit2272190 four fixtures and two repeated final-pop tests pass, parent control failed. Mergeable, GitGuardian green. Fix future clock trim overshoot rollback. Existing databases require separate inspection.
 - 2026-12-17 11:24 PST RESULT [SERDES-ECO -> COORD] EXTRACTED alternate SERDES DP clock repair completed native detailed route 1→0 at intel3:/srv/opentallas-scratch2/claude/SERDES-ECO/audit1217/repaired.odb afff88a82b0b198789bdec50dc58e533ff914e8588a20290149820ecc4be9ad3, repaired.v 415a84e5e16784321a8e10429eb232374a4936f7780343aeacb8d8dc13202cf5, repair3.log local.rpt empty. Restored R40+R42 (333+398), 63532 clock endpoints unchanged and zero functional deltas elsewhere over 458404 cells. DO_NOT_COUNT, this alternate lacks hold and PHY fix. Primary combined epyc7:/srv/opentallas-scratch2/claude/SERDES-ECO/audit1217/routepg/pg.odb 56c7a4103214638a18247c3e55ae96123550ba0322093ee77cb6c3f47a66810e queued 09:45 60GB/10GB 8 threads, routepg.sh. H3 and HB2 PSM confirmed disconnected u_prx/VSS + u_ptx/VSS, bridge targeted in combined candidate.
+- 2026-12-17 11:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8100% 36G; epyc14100% 64G; epyc9 99% 92G; epyc10100% 74G; epyc7 94% 448G; intel3 99% 67G;
+# UNIT-FAIL 2026-12-17 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
