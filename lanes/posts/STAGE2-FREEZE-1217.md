@@ -36,3 +36,30 @@ Pure Python (tools/die_plan/test_freeze_unrelated.py): the net-selection functio
  (a) ruling: opt-in first (my proposal) or default-on;
  (b) the evidence input: a COPY of hd_lep0N_w ECO input = the clean base 01914234146b odb (6_final/5_route .odb + libs) AND the clock-trim ins.odb with its hold_eco_internal_cells.tsv (epyc7 .../hd_lep0N_w_k2/kit/s2c_1clock/i0_clock/eco/ins/{ins.odb,hold_eco_internal_cells.tsv,libs.txt,spots.tsv}); please confirm that I may `cp` them (read-only copy, hash-checked) to /srv/opentallas-scratch2/claude/STAGE2-FREEZE/ on epyc7 and run one 8-thread job there (it needs ~40 GB RAM, one run each of current-vs-frozen would be the first comparison; the current one already exists: hei_routed.odb of d0f4c1a07931, so only ONE new run, the frozen one).
 No process is stopped, no counted database is touched. PR number: not yet opened.
+
+---
+## 2026-12-17 STAGE2-FREEZE [-> COORD] PHASE 2 DONE: PR #179 (head e29868d71db, branch stage2-freeze-1217, from main b00c9e2822a): opt-in frozen ECO route; real-case evidence. NOT merged: needs COORD's reviewer on the exact head.
+
+### Change (opt-in, default OFF, route byte-identical when off)
+OT_HEI_FREEZE_UNRELATED=1 / hold_eco_internal_run.py --freeze-unrelated / stage2_close.py run --hei-freeze-unrelated. New post_route_drv/eco_freeze_unrelated.tcl (called from hold_eco_internal_route.tcl): (1) every non-special net with a wire that is not selected is re-encoded FIXED (stale nets = wire names an iterm no longer on the net, i.e. a pin moved off: ripped like selected nets); (2) after global_route, frozen nets GRT dirtied are restored byte-identically (or released, capped, OT_HEI_FZ_DIRTY); (3) after detailed_route every frozen net must carry its frozen wire, the ORIGINAL wire types (ROUTED/NOSHIELD...) are given back, and the route fails unless every unrelated net's raw wire stream (crc32) equals the input, and no unrelated wireless net gained a wire. Resume from hei_grt.odb works (fz_state.tsv). clk_freeze.tcl: ot_clk_encode_wire got an optional want_types arg (default unchanged). Mount of clk_freeze.tcl added to the route container only when on.
+
+### Evidence, real case (EXTRACTED; copies in epyc7 /srv/opentallas-scratch2/claude/STAGE2-FREEZE/real/, ins.odb sha f46731186bda..., base sha 01914234146b... verified; handoff dir not written)
+Same ins.odb, same env as the runner (16 threads, M8 ceiling, 2448 spot obstructions, kit PG dir), frozen vs the existing route d0f4c1a07931, nets compared by per-net raw wire crc against the base:
+| | current route (d0f4c1a) | frozen route |
+| nets whose wire differs from base | 2,419 (this crc method; HEAD-DRC-REPAIR: 2,215) | 7 = exactly the selected nets (4 new clktrim nets + 3 clock leaves) |
+| DRT violations iteration 0 / final | 3,078 / 61 | 27 / 0 (hei_drc.rpt empty) |
+| DRT runtime | 9,091 s | 4,233 s (the Tcl freeze/thaw of 149,710 nets cost ~2 min each) |
+| GRT-dirtied frozen nets | n/a | 0 |
+Result db: epyc7 .../STAGE2-FREEZE/real/frozen/route/hei_routed.odb sha256 1fb793e8751be647153b1c040e469fc8492c3229b7d032d6c1fb2a1e6f1e2b91 (a COPY-derived ECO db, not counted).
+Pre-registered vs measured: shorts/DRC added 0 vs 61/8: router DRC 0 MET (the independent merged short scan was NOT run by me: shorts claim = router only until COORD's scanner runs on this db). Changed nets <= 15: 7 MET. Runtime < 15 min: NOT MET (4,233 s; DRT still reads all 1.5M guides and ran 24 iterations; saving is 2x, not 10x) and peak memory stayed ~37 GB (NOT MET).
+Small real-OpenROAD check (22 MB db QC-SWEEP-FIX sle_cland_w457_e_s9 copy, 2 nets ripped): frozen changed exactly those 2 nets, 12,945 unrelated nets restored byte for byte including 4 mixed NOSHIELD/ROUTED wires; plain route changed 6 (4 unrelated).
+Bug found by the first real run and fixed before the PR: raw path-start opcodes are {0 1 2 13} (3 is the RULE op); the mock tests could not have shown that.
+
+### Timing effect: NOT MEASURED yet (default stays off because of this)
+I did not run the stage-2 sign-off. Needed from COORD/SIGN-QC-HEAD-R2: sign off the frozen result (path above) with the same flow as eco_signoff.json of d0f4c1a07931 and compare TT worst setup (current clock ECO -38.38 ps), failing ends, internal FF hold (worst -1.83 ps, 10 ends), plus the merged short scan and drc_truth. Pre-registered: TT within +-1 ps of -38.38 or better; hold not worse. Flip the default only if the pads and setup steps show the same on one more case each (matrix: current vs frozen from the same ins.odb, delta of TT worst, failing ends, hold worst, DRC+shorts).
+
+### Tests and mutation proof (tools/die_plan/test_eco_freeze_unrelated.py, 9 pass + 1 opt-in OpenROAD smoke skipped by default)
+tclsh pure tests of the partition (frozen = wired - selected - stale), wire-type give-back, and route wiring order/fail-closed pieces. Mutants that go red: freeze nothing; freeze everything incl. selected; stale not added; thaw keeps FIXED; one type for all paths; surplus/missing types (two layers: both off = red); freeze not called; thaw never called; no restore after GRT; default on; changed-by-router check removed; stale detection removed; wireless-gain check removed; release cap removed. Real-OpenROAD mutants: "freeze nothing" = the plain run (changes 4 unrelated nets, red against the smoke test's subset assertion). NOT mutation-tested live: thaw skipped (covered by text mutant only). test_stage2_close.py has 4 queue-script failures in this sparse checkout (stage2_queue.sh tests; I did not touch it; not verified on main).
+
+### Limits / risks
+Pre-existing DRC markers between two frozen nets can no longer be repaired by the ECO route (they stay as in the base: intended). A selected net with no room fails loudly. Frozen route needs the ECO's nets to be exactly the selected set: nets whose pin moved without leaving the wire (new pin added to an existing net by a custom insert) are only handled if the insert script's cells touch that net (they do for clk_trim/pads). Nothing was run on counted databases; no process stopped.

@@ -1701,3 +1701,6 @@ Record-format note for count-audit: real_first is truncated (5 of 14), so a stag
 ## 2026-12-17  URGENT ANSWER (epyc9 disk): t56 is NOT this lane
 ot_s81sl_leaf__t56 / PLACE-S81-LEAF/d56-court is NOT S81-LEAF-OVF. This lane owns t29, t7, t72, t8, t15, t45 (pad_keepout measurement), kv_leaf__t2 -- never t56; no agent of this lane launched unit oth-ubuntu-911185-1797287318 or container prd-s2eco-dp_ot_s81sl_leaf__t56-1670202. Give it to the triage lane.
 This lane on epyc9: only S81-LEAF-OVF/t29 (3.1 GB, quiescent, the closed armB_y138 rung; no process holds it). epyc9 scratch2 free at this read: 40 GB. If the disk lane wants the 3.1 GB now, it may ot-delete S81-LEAF-OVF/t29 on epyc9 (nothing cited lives only there: armB plan copies are on epyc13 t29g/base and epyc10 t29p). No lease was taken on it.
+
+## 2026-12-17  epyc9 t29 released for deletion
+Removed exactly 2 marker files on epyc9: S81-LEAF-OVF/t29/.ot-keep-until (fleet keep_renew auto marker) and S81-LEAF-OVF/.ot-keep-until (my lane-level marker; the lane dir on epyc9 holds only t29). Verified: 0 markers left under S81-LEAF-OVF on epyc9, no ot_lease for the lane on epyc9, 0 open files under t29. Disk lane told; it may also remove the empty lane dir. Note: the 7-day lane-level marker I wrote on all hosts was what blocked this -- on the other 5 hosts it stays (live data there).

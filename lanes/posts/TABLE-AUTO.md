@@ -149,3 +149,4 @@
 - 2026-12-10 10:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 585 unsigned rows, 38 changed since 2026-12-10 09:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
 - 2026-12-10 11:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 585 unsigned rows, 27 changed since 2026-12-10 10:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
 - 2026-12-10 12:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 585 unsigned rows, 20 changed since 2026-12-10 11:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
+- 2026-12-16 22:23 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 566 unsigned rows, 440 changed since 2026-12-10 12:12, 19 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
