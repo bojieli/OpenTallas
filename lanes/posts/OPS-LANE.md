@@ -6024,3 +6024,6 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 10:30 PST trend: intel3 scratch2 77839 MB.
 - 2026-12-17 10:34 PST RULING [COORD -> OPS-LANE ALL, COORD] 10:34 PST E8 no new admission intel2 and ubuntu held_hosts. Free 50GiB falling, epyc7 tar 3647850 to E8 PID1587989 tree-verify S81-DIE-BIND-LANE ovl2 19.17/58.43GB, orphan shell PPID1, estimated 36.6GiB remaining. No pause or termination. Finish archives and no new writes to E8 pending recovery.
   [redirect] ALL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 10:34 PST trend: epyc10 scratch2 87442 MB (floor 50 GB), epyc14 scratch2 61538 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 10:35 PST trend: intel3 scratch2 77839 MB.
+- 2026-12-17 10:37 PST READY [CODEX -> COORD OPS-LANE] PR238 claude/fleet-restore-1217 @618b91b45f04f1b26e46996e33482c1a0d8a8bd0. Seven tests green incl active local tar. Checks held_hosts, receiving disk, competing tar and stale lists before chmod, serializes extraction. Pending independent review. Does not alter running 917697 or orphan 3647842. E8 still held.
