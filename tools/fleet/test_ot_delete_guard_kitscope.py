@@ -586,7 +586,7 @@ def test_sudo_seam_is_non_interactive(monkeypatch):
     seen = []
     monkeypatch.setattr(G.subprocess, "run", lambda argv, **kw: seen.append(argv) or subprocess.CompletedProcess(argv, 0, "", ""))
     G._sudo_find(["/x", "-type", "f"], 5)
-    assert seen[0][:3] == ["sudo", "-n", "find"]
+    assert seen[0][:5] == ["sudo", "-n", "env", "LC_ALL=C", "find"]           # non-interactive, and English messages for the error matchers
 
 
 def test_partial_sudo_output_is_not_a_full_walk(tmp_path, monkeypatch):
@@ -741,7 +741,7 @@ def test_sudo_proc_seam_is_non_interactive(monkeypatch):
     seen_argv = []
     monkeypatch.setattr(G.subprocess, "run", lambda argv, **kw: seen_argv.append(argv) or subprocess.CompletedProcess(argv, 0, "", ""))
     G._sudo_proc(["/proc/1/cwd", "/proc/1/fd"], 5)
-    assert seen_argv[0][:3] == ["sudo", "-n", "find"] and "-maxdepth" in seen_argv[0]
+    assert seen_argv[0][:5] == ["sudo", "-n", "env", "LC_ALL=C", "find"] and "-maxdepth" in seen_argv[0]
 
 
 def test_real_root_consumer_is_seen(tmp_path, monkeypatch):
@@ -773,9 +773,9 @@ def test_real_root_consumer_is_seen(tmp_path, monkeypatch):
 def test_new_marker_after_the_verdict_refuses(tmp_path, monkeypatch, capsys):
     _env(monkeypatch)
     k, run = kit(tmp_path)
-    assert G.kit_live_refusal(str(run), nobody(), mounts="", levels=1) is None
+    assert G.kit_live_refusal(str(run), nobody(), mounts="", levels=[str(k)]) is None
     (k.parent / "late.queue.log").write_text("q")                           # relay/ becomes a second kit level
-    assert "kit marker appeared after the verdict" in (G.kit_live_refusal(str(run), nobody(), mounts="", levels=1) or "")
+    assert "kit marker appeared after the verdict" in (G.kit_live_refusal(str(run), nobody(), mounts="", levels=[str(k)]) or "")
     (k.parent / "late.queue.log").unlink()
     import importlib.util
     sp = importlib.util.spec_from_loader("ot_delete", importlib.machinery.SourceFileLoader("ot_delete", str(Path(G.__file__).with_name("ot-delete"))))
@@ -803,3 +803,100 @@ def test_link_to_a_sibling_of_the_kit_refuses(tmp_path, monkeypatch):
     other = k.parent / "kv3_pv_v9"; other.mkdir(); (other / "f").write_text("x"); _age(other)
     (k / "s2close" / "peer").symlink_to(other)
     assert "leads to a directory outside the kit" in (G.kit_scope_refusal(str(run), nobody(), mounts="") or "")
+
+
+# round 7 F4: the recheck compares the kit LEVELS, not their number: one marker gone and another at a new level is a new kit
+def test_swapped_kit_level_refuses(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    assert G.kit_roots_of(str(run)) == [str(k)]
+    (k / "config.mk").unlink(); (k / "s2close" / "steps.txt").unlink(); (k / "s2close").rmdir()
+    (k.parent / "late.queue.log").write_text("q")                           # same count (1), different level
+    assert G.kit_roots_of(str(run)) == [str(k.parent)]
+    why = G.kit_live_refusal(str(run), nobody(), mounts="", levels=[str(k)])
+    assert why and "kit level %s was not judged" % k.parent in why and "recent:" in why, why     # its recency was judged too (late.queue.log is new)
+
+
+# round 7 F3: within 20 s of boot (a small monotonic clock) the first scan is a real scan, not the empty initial cache entry
+def test_first_scan_near_boot_is_real(monkeypatch):
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("ot_delete_guard_boot", G.__file__)
+    g2 = importlib.util.module_from_spec(sp); sp.loader.exec_module(g2)
+    monkeypatch.setattr(g2.time, "monotonic", lambda: 5.0)
+    v = g2.live_text()
+    assert hasattr(v, "kit_paths") and len(v) > 0 and v.kit_paths
+
+
+# round 7 F1: a process whose LEADER thread exited (pthread_exit) keeps running in a worker thread; its cwd / fds are read from task/<tid>/
+LEADER_EXIT = """import ctypes, os, sys, threading, time
+os.chdir(sys.argv[1])
+threading.Thread(target=lambda: time.sleep(60)).start()
+open(sys.argv[2], "w").write("ready")
+ctypes.CDLL(None).pthread_exit(None)
+"""
+
+
+def test_process_with_exited_leader_is_seen(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    script = tmp_path / "leader_exit.py"; script.write_text(LEADER_EXIT)
+    ready = tmp_path / "leader.ready"
+    p = subprocess.Popen([sys.executable, str(script), str(k / "s2close"), str(ready)])
+    try:
+        for _ in range(100):
+            if ready.exists():
+                break
+            time.sleep(0.05)
+        time.sleep(0.2)
+        try:
+            os.readlink("/proc/%d/cwd" % p.pid)
+            import pytest
+            pytest.skip("the leader did not exit here")
+        except FileNotFoundError:
+            pass
+        _fresh_cache()
+        assert (G.kit_scope_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+        assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope:")
+    finally:
+        p.kill(); p.wait()                                                  # the exact pid this test started
+
+
+def test_hidden_process_with_exited_leader_is_read_through_its_threads(tmp_path, monkeypatch):
+    """the root re-read: no <pid>/cwd for the hidden pid -> its task/<tid>/ entries are read as root too"""
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    pid = _hidden_pid()
+    tid = sorted(os.listdir("/proc/%d/task" % pid))[0]
+    calls = []
+
+    def root(paths, timeout):
+        calls.append(list(paths))
+        if any("/task/" in x for x in paths):
+            return subprocess.CompletedProcess(["sudo"], 1, "/proc/%d/task/%s/cwd %s\n" % (pid, tid, k / "s2close"),
+                                               "find: '/proc/%d/task/%s/cwd': No such file or directory" % (pid, pid))
+        return subprocess.CompletedProcess(["sudo"], 1, "/proc/%d/fd \n" % pid, "find: '/proc/%d/cwd': No such file or directory" % pid)
+    monkeypatch.setattr(G, "_sudo_proc", root)
+    _fresh_cache()
+    assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)
+    assert any("/proc/%d/task/%s/cwd" % (pid, tid) in c for c in calls)
+
+
+# round 7 F2: a root re-read with SOME output plus a real (non-ENOENT) error is blind; a hidden process holding a file open in the kit counts
+def test_partial_root_reread_with_a_real_error_is_blind(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    _hidden_pid()
+    monkeypatch.setattr(G, "_sudo_proc", lambda paths, timeout: subprocess.CompletedProcess(
+        ["sudo"], 1, "/proc/1/cwd /\n", "find: '/proc/1/fd': Permission denied"))
+    _fresh_cache()
+    assert "cannot read other users' processes even as root" in (G.kit_live_refusal(str(run), mounts="") or "")
+
+
+def test_hidden_process_with_an_open_file_in_the_kit(tmp_path, monkeypatch):
+    _env(monkeypatch)
+    k, run = kit(tmp_path)
+    pid = _hidden_pid()
+    monkeypatch.setattr(G, "_sudo_proc", lambda paths, timeout: subprocess.CompletedProcess(
+        ["sudo"], 0, "/proc/%d/cwd /\n/proc/%d/fd \n/proc/%d/fd/7 %s\n" % (pid, pid, pid, k / "s2close" / "steps.txt"), ""))
+    _fresh_cache()
+    assert (G.kit_live_refusal(str(run), mounts="") or "").startswith("kit-scope: kit %s is in use" % k)

@@ -160,7 +160,7 @@ def self_alias():
     return HOST_ALIAS.get(h, h if h in HOST_ALIAS.values() else None)
 
 
-_CACHE = {"t": 0, "v": ""}
+_CACHE = {"t": float("-inf"), "v": ""}    # monotonic stamps (live_text): -inf, so no first call -- even seconds after boot -- reads as a fresh scan
 
 # These managed Explorer/fleet-viz settings each name one absolute local path.
 # Other environment values are never retained or searched.
@@ -240,7 +240,8 @@ def ancestor_pids(pid=None, proc="/proc"):
 
 INPUT_HOLDER = "ot_input_holder.py"
 PYTHON_EXE = re.compile(r"^python[0-9.]*$")
-# KIT-SCOPE: the holder scripts that count -- this guard's sibling, or a deployed runtime copy (<...>/rt/<name>/tools/fleet/ot_input_holder.py); by realpath
+# KIT-SCOPE: the holder scripts that count -- a DEPLOYED runtime copy only (rt/current or rt/<12 hex>/tools/fleet/ot_input_holder.py), by realpath;
+# the guard's own sibling (a lane worktree's copy) is not a holder
 HOLDER_RT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/rt/(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")   # as ot_copy_class.RT_TOOL
 HOLDER_RT_REL = re.compile(r"^(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")
 # on some hosts claude/rt is a symlink (to /home/ubuntu/hub-standby/rt): a deployed holder's realpath then lies under that root's realpath
@@ -250,7 +251,8 @@ PYTHON_FLAGS = re.compile(r"^-[BdEhiIOqsSuvx]+$")     # interpreter flags withou
 
 def input_holder_process(cmdline, cwd):
     """True only when the process IS the fleet's ot_input_holder.py: argv[0] is the script, or argv[0] is a python interpreter and argv[1] the script,
-    and that argument's realpath (relative to the process cwd) is this guard's sibling ot_input_holder.py or a deployed rt/<name>/tools/fleet copy.
+    and that argument's realpath (relative to the process cwd) is a deployed rt/(current|<12 hex>)/tools/fleet copy (HOLDER_RT, or under a symlinked
+    rt root: HOLDER_RT_ROOTS).  The guard's own sibling (a lane worktree's copy) is not a holder.
     A wrapper that merely mentions the name (bash -c '... ot_input_holder.py', vim, tail -f) or a copy of that name anywhere else is a consumer."""
     argv = [os.fsdecode(a) for a in cmdline.split(b"\0")[:8]]
     if not argv or not argv[0]:
@@ -286,11 +288,66 @@ PROC_SUDO_S = float(os.environ.get("OT_GUARD_PROC_SUDO_S", "60"))
 def _sudo_proc(paths, timeout):
     """`sudo -n find /proc/<pid>/cwd /proc/<pid>/fd ... -maxdepth 1 -printf '%p %l\\n'`: the root re-read of the /proc entries this user may not read
     (another user's process: EACCES).  Non-interactive, as ot-delete's sudo_rm.  The one seam for tests."""
-    return subprocess.run(["sudo", "-n", "find"] + list(paths) + ["-maxdepth", "1", "-printf", "%p %l\\n"], capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(["sudo", "-n", "env", "LC_ALL=C", "find"] + list(paths) + ["-maxdepth", "1", "-printf", "%p %l\\n"], capture_output=True, text=True, timeout=timeout)
 
 
 def _strip_deleted(x):
     return x[:-len(" (deleted)")] if x.endswith(" (deleted)") else x
+
+
+def _proc_paths(p):
+    """-> (cwd, [cwd and open-file links]) of the process dir p.  A process whose LEADER thread exited (ENOENT on <pid>/cwd while <pid> still
+    exists; its <pid>/fd is then empty or EACCES) is read through its live threads, <pid>/task/<tid>/{cwd,fd} (PR #154 round 7, F1).
+    PermissionError: another user's process (re-read as root by the caller); FileNotFoundError: the process is gone."""
+    try:
+        cwd = os.readlink(p + "/cwd")
+        dirs, out = [p], [cwd]
+    except FileNotFoundError:
+        if not os.path.isdir(p):
+            raise
+        dirs, out, cwd = [], [], ""
+        for tid in os.listdir(p + "/task"):
+            d = p + "/task/" + tid
+            try:
+                c = os.readlink(d + "/cwd")
+            except FileNotFoundError:
+                continue                      # the exited leader, or a thread gone meanwhile
+            cwd = cwd or c
+            dirs.append(d); out.append(c)
+        if not dirs:
+            raise                             # no live thread: a zombie, as good as gone
+    for d in dirs:
+        try:
+            names = os.listdir(d + "/fd")
+        except PermissionError:
+            raise
+        except OSError:
+            continue
+        for f in names:
+            try:
+                out.append(os.readlink(d + "/fd/" + f))
+            except OSError:
+                pass
+    return cwd, out
+
+
+def _root_read(paths, timeout):
+    """-> ({pid: [(kind, link)]}, blind reason or None) for /proc/<pid>[/task/<tid>]/{cwd,fd} read as root (_sudo_proc).  ENOENT (a process or
+    thread that exited meanwhile) is not a failure; any other error, a failed run with no output, or no sudo makes the result blind."""
+    per = {}
+    try:
+        r = _sudo_proc(paths, timeout)
+    except Exception as e:  # noqa: BLE001
+        return per, "sudo -n find failed (%s)" % type(e).__name__
+    bad = [ln for ln in (r.stderr or "").splitlines() if ln.strip() and "No such file or directory" not in ln]   # a process that exited meanwhile is fine
+    if r.returncode != 0 and (bad or not r.stdout):
+        return per, "sudo -n find rc %s: %s" % (r.returncode, (bad[0] if bad else (r.stderr or "no output").strip())[:200])
+    for ln in r.stdout.splitlines():
+        path, _, link = ln.partition(" ")
+        m = re.match(r"^/proc/(\d+)/(?:task/\d+/)?(cwd|fd/\d+)$", path)
+        if m and link.startswith("/"):
+            per.setdefault(int(m.group(1)), []).append((m.group(2), _strip_deleted(link)))
+    return per, None
 
 
 def _live_text(skip=()):
@@ -312,10 +369,9 @@ def _live_text(skip=()):
                 with open(p + "/cmdline", "rb") as f:
                     cmdline = f.read()
                 t.append(cmdline.decode("latin1").replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
-            cwd = os.readlink(p + "/cwd")
-            own.append(cwd)
+            cwd, own = _proc_paths(p)
             if not kit_only:
-                t.append(cwd)
+                t.extend(own)
             if b".py" in cmdline and explorer_process(cmdline, cwd):
                 datasets.update(explorer_datasets(p))
         except PermissionError:
@@ -323,19 +379,6 @@ def _live_text(skip=()):
             continue
         except OSError:
             continue                              # gone
-        try:
-            for f in os.listdir(p + "/fd"):
-                try:
-                    x = os.readlink(p + "/fd/" + f)
-                    own.append(x)
-                    if not kit_only:
-                        t.append(x)
-                except OSError:
-                    pass
-        except PermissionError:
-            hidden[pid] = (cmdline, kit_only)
-        except OSError:
-            pass
         # KIT-SCOPE: every process except this one and real input holders: the parent and every further ancestor (a watcher shell, a timeout / sudo
         # wrapper, an ot-run job) keep their cwd and open files
         if not input_holder_process(cmdline, cwd):
@@ -345,20 +388,22 @@ def _live_text(skip=()):
         # another user's process: its cwd and open files are re-read as root (sudo -n), like the root walk of run_find.  When that cannot be done,
         # the scan is BLIND for those processes: live_usage_refusal and kit-scope refuse instead of reading "not seen" as "not used".
         args = [q for pid in sorted(hidden) for q in ("/proc/%d/cwd" % pid, "/proc/%d/fd" % pid)]
-        try:
-            r = _sudo_proc(args, PROC_SUDO_S)
-            bad = [ln for ln in (r.stderr or "").splitlines() if ln.strip() and "No such file or directory" not in ln]   # a process that exited meanwhile is fine
-            if r.returncode != 0 and (bad or not r.stdout):
-                blind = "sudo -n find rc %s: %s" % (r.returncode, (bad[0] if bad else (r.stderr or "no output").strip())[:200])
-        except Exception as e:  # noqa: BLE001
-            blind, r = "sudo -n find failed (%s)" % type(e).__name__, None
-        if r is not None and not blind:
-            per = {}
-            for ln in r.stdout.splitlines():
-                path, _, link = ln.partition(" ")
-                m = re.match(r"^/proc/(\d+)/(cwd|fd/\d+)$", path)
-                if m and link.startswith("/"):
-                    per.setdefault(int(m.group(1)), []).append((m.group(2), _strip_deleted(link)))
+        per, blind = _root_read(args, PROC_SUDO_S)
+        if not blind:
+            # F1: a hidden process whose leader thread exited has no <pid>/cwd: read its live threads' cwd / fd as root
+            lead_gone = [pid for pid in sorted(hidden) if not any(kind == "cwd" for kind, _x in per.get(pid, ())) and os.path.isdir("/proc/%d" % pid)]
+            targs = []
+            for pid in lead_gone:
+                try:
+                    tids = os.listdir("/proc/%d/task" % pid)
+                except OSError:
+                    continue
+                targs += [q for tid in tids for q in ("/proc/%d/task/%s/cwd" % (pid, tid), "/proc/%d/task/%s/fd" % (pid, tid))]
+            if targs:
+                per2, blind = _root_read(targs, PROC_SUDO_S)
+                for pid, entries in per2.items():
+                    per.setdefault(pid, []).extend(entries)
+        if not blind:
             for pid, entries in per.items():
                 cmdline, kit_only = hidden.get(pid, (b"", False))
                 cwd = next((x for kind, x in entries if kind == "cwd"), "")
@@ -1076,7 +1121,7 @@ RECENT_SCAN_S = float(os.environ.get("OT_GUARD_RECENT_SCAN_S", "900"))
 def _sudo_find(args, timeout):
     """`sudo -n find <args>`: the root re-read of a walk the ubuntu user could not finish (COORD 12-17, as ot-delete's sudo_rm: non-interactive, no password
     prompt).  The one seam for tests."""
-    return subprocess.run(["sudo", "-n", "find"] + args, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(["sudo", "-n", "env", "LC_ALL=C", "find"] + args, capture_output=True, text=True, timeout=timeout)
 
 
 def _denied(stderr):
@@ -1089,7 +1134,7 @@ def run_find(args, cap, ev):
     an unsupported predicate) is repeated ONCE as root (sudo -n find, COORD 12-17) and the paths that needed it are logged in ev["sudo"]; when that
     fails too, or sudo is not available, the reason says so and the caller refuses (fail closed).  A timeout is never retried."""
     try:
-        r = subprocess.run(["find"] + args, capture_output=True, text=True, timeout=cap)
+        r = subprocess.run(["find"] + args, capture_output=True, text=True, timeout=cap, env=dict(os.environ, LC_ALL="C"))   # English messages (_denied)
     except subprocess.TimeoutExpired:
         ev["result"] = "timeout"
         return None, "did not finish in %g s" % cap
@@ -1322,11 +1367,16 @@ def _kit_live(k, t, live, mounts):
 
 def kit_live_refusal(target, ptext=None, mounts=None, levels=None):
     """the LIVE part of kit-scope only (no walk): ot-delete repeats it just before the rm, so a consumer that started in the kit after refuse() is seen.
-    levels: how many kit levels refuse() saw (EVID["kit_levels"]); more now means a marker appeared after the verdict -> refused."""
+    levels: the kit levels (paths) refuse() judged (EVID["kit_levels"]).  A level that is not among them (a marker created after the verdict, even when
+    another marker went away) is refused; the reason also says what that level's recency walk found."""
     t = os.path.realpath(target)
     kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]
-    if levels is not None and len(kits) > levels:
-        return "%s: %d kit level(s) now, %d when the delete was judged (a kit marker appeared after the verdict): %s" % (KIT_SCOPE, len(kits), levels, kits[0])
+    new = [k for k in kits if levels is not None and k not in levels]
+    if new:
+        ev = {}
+        why, err = _kit_recent(new[0], t, time.time(), RECENT_SCAN_S, ev)
+        seen = "recent: %s" % why if why else ("walk: %s" % err if err else "nothing written in the window")
+        return "%s: kit level %s was not judged when the delete was decided (a kit marker appeared after the verdict; %s)" % (KIT_SCOPE, new[0], seen)
     if not kits:
         return None
     live, mounts, blind = _fresh_live(ptext, mounts)
@@ -1350,7 +1400,7 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
     if not os.path.lexists(t):
         return None
     kits = [k for k in kit_roots_of(t) if k != t.rstrip("/")]     # the target as its own kit root has nothing outside it; its outer kits still count
-    EVID["kit_levels"] = len(kits)       # ot-delete's pre-rm recheck refuses when more levels exist then (a marker created after this verdict)
+    EVID["kit_levels"] = list(kits)      # ot-delete's pre-rm recheck refuses when a level it did not judge exists then (a marker created after this verdict)
     if not kits:
         return None
     ev = EVID.setdefault("kit_scope", {})
