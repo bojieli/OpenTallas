@@ -80343,3 +80343,4 @@ intel3: ok
   NO-PROGRESS epyc14 t2_pv_v1b stats_before stage 10.3 h job 10.3 h: no new meaningful log line for 10.3 h; last: [INFO ORD-0030] Using 8 thread(s).
   NO-PROGRESS intel3 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 9.0 h job 10.6 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 gen 3_5_place_dp stage 7.3 h job 7.3 h: no new meaningful log line for 6.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-17 03:52 PST DIED [KV-HUBC] ot-run oth-ubuntu-931323-1797508339 on ubuntu: rc=1 after 28 s, ended 03:52:41, log /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hc/r56/e10/launch4.log, cmd: --no-spill --hosts epyc10 --mem 52 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hc/r56/e10 -- bash resume4  | class=SETUP cause=mv: cannot move '/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/hc/r56/e10/source4/physical/commo
