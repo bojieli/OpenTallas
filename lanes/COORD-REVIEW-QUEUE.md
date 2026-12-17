@@ -80518,3 +80518,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-17 12:25 UTC EXTRACTED intel3 PVSO t1 ARM-L stock AUTO-GEOM pending PIN-WAIT 48min after placement. Hub ~/coord/autopilot/private_specs/S81-SVC-HI-STACK/*1216180101/geom.live.log shows free below 150GB default floor. No duplicate and no floor bypass. Lspread isolated private partial measured 8713s diamond vs 18470s native, intermediate checks zero. Detailed HPWL44.378M and setup estimate −2587.65ps worse than native −2274.65ps. No promotion. Private LS 3_5 ODB pending report generation.
+- OPS-LANE 04:25 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc8: 1797510023 SIGTERM pid 1875098 openroad 9878MiB;0;]
