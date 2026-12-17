@@ -82048,3 +82048,5 @@ EXTRACTED ot-run E10 359658 rc0, /srv/opentallas-scratch2/claude/CODEX-VISUAL-12
 - 2026-12-17 09:40 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
 - OPS-LANE 09:40 PST trend: intel3 scratch2 81458 MB.
 - 2026-12-17 09:41 PST DIED [KV-HG-V3] ot-run oth-ubuntu-3563458-1797529283 on ubuntu: rc=1 after 9 s, ended 09:41:26, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/wmask.log, cmd: --hosts intel2 --mem 2 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/wmask -- bash run.sh | class=TEST-FAIL cause=AssertionError
+## 2026-12-17T17:41:40Z KV-HG-V3 redwatch follow-up PR 234
+EXTRACTED https://github.com/bojieli/OpenTallas/pull/234 commit 1f1fb4e9c012c9d9b39b4649476d523c9fd86211, all_s81io approved after 57 tests per profile, local 154 default and 103 legacy passed. Native aggregate FAIL negative TT scoped to matching timed inputs now recorded FAIL/NEEDS_PARENT. Minimal verdict policy retained. No self-merge.
