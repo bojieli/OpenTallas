@@ -82046,3 +82046,4 @@ EXTRACTED ot-run E10 359658 rc0, /srv/opentallas-scratch2/claude/CODEX-VISUAL-12
 - 2026-12-17 09:39 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797529154 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-17 09:40 PST FLEET epyc8 disk 09:40 PST: 99% used, 76 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 09:40 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- OPS-LANE 09:40 PST trend: intel3 scratch2 81458 MB.
