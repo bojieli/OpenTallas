@@ -80707,3 +80707,13 @@ LIMITS. If the source is missing or autocleaned to an empty Make dependency, a n
 - 2026-12-17 05:04 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 28 GB of 1007, scratch2 free 102 GB, load 157.59 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 05:04 PST STATE [CODEX-VISUAL-REVIEW -> COORD] Dec17 KV PV.
   EXTRACTED intel3:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/plan_CDX17u/plan_row_KV-AREA-C5.cdx17u.json SHA256 8abae66b2d543d3c3af2efdc4ec309442dab8c17517a734ea47ecd61030f2456. bind_CDX17u/request.log oth-ubuntu-2571940-1797512539 active. v4ne/v5ne L1921 paired window x1671.828→159.84 (L2330 ends x135.99), FCLK t121→117 and FSTART same-depth source. W259 ring x1702.08→207.36 with local collector t3. Measured die_normal_clock_pins coordinates identical both types. results/geom_review/cdx17u/review.md b9c1b7aa40df6ee6a0e373be1f688f2b8e2efb42b472444edfd1656fbf9b48df. ESTIMATE v4ne 259 placements from actual C to projected diagonal bank to full paired window ≤393.42um per hop, writer/reader START hops ≤155.52. Collector checker passed synthetic relocation and 5 negative mutations. Actual RTL comparison, native gates and physical qualification pending. E13 RE-HELD at 05:00 respected.
+- 2026-12-17 05:05 PST FLEET HOSTS TABLE 2026-12-17 05:05 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 67 / 1007 | 667 | 119.18 / 96 | ? / ? | MEM<100GB
+  epyc8 | 28 / 1007 | 102 | 157.59 / 96 | ? / ? | MEM<100GB
+  epyc9 | 842 / 1007 | 45 | 35.44 / 96 | ? / ? | -
+  epyc10 | 271 / 1007 | 140 | 163.50 / 96 | ? / ? | -
+  epyc13 | 260 / 1007 | 399 | 108.00 / 96 | ? / ? | -
+  epyc14 | 565 / 1007 | 103 | 97.68 / 96 | ? / ? | -
+  intel3 | 391 / 1007 | 99 | 148.99 / 112 | ? / ? | -
+  intel2 | 665 / 1007 | 364 | 42.66 / 112 | ? / ? | -
