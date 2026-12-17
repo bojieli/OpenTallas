@@ -1,4 +1,4 @@
-# 2026-12-17 02:05 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
+# 2026-12-17 02:22 EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)
 die	unit	odb_sha256	shorts	wired	nets	pins_inspected	pins_expected	pg	powered_macros	basis	merged_drc_witness_sha_run	scan_flag
 S81	bk_sel__t2	bec3c91afb56a2b8964fa0bd018a90b281a19c61ee2b1a94ca7e502dda3e9cf6	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	6238d9779d743ac4fff3440fa9fcf4852e0cea17fe2b748f592d013c7cba0c62	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
@@ -502,8 +502,8 @@ QC	qfd_dv_s5_su8_rst3	db3f2140b67266e0388b969bc45c8336b0cbe91f623def4a76d3939c69
 QC	qfd_dv_s8_crh_rp1	a6f9421e0a6dcda4b74c9e8f5067c527f1943ad3902c7f69dcb7d9d721c427af	0	16272	16274	1150	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	5584bfb1055ce213e853dfe7789cb33a3c528ac7e9323f9fd19f994657cc6da4	0	63982	64525	634	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	33db64b4f94027cdafa891e476e155e7d762325f86a133a146e82f8ad14798d9	0	64284	64827	634	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	da839e1fce690bee0ea107139737ea69942077f2288e751acc9c2cfd77db6a46	0	64303	64844	634	-	-	0	EVIDENCE	-	pins-expected-unchecked
-QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	79cc5d69d4cb65981c4fc481acb5925efc417d9e7b5410efc9d75eeac23e4b69	0	64298	64841	634	-	-	0	EVIDENCE	-	pins-expected-unchecked
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	c69d4268f0d7c06d62f6b03c1ec344b631f5c904866b56727aae1c3a62aeceec	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d88805665372887d4cc6cac359fa3c2e5969fa2ff928c5ba96c69f	not scanned	-	-	-	-	-	-	EVIDENCE	-	NOT-SCANNED
 QC	qfd_dv_s8_tap_bounded	790e3201db0025122947a835c46f468a1fdc7b002498216ea709f2010546456c	0	28346	28354	3277	-	PASS	0	EVIDENCE	-	pins-expected-unchecked
 QC	qfd_dv_s8x_btab	f2c8b17e1677571034859b26ba1b09cf8c8f66ce00e4a4cf29201270b29a94b0	0	27260	27262	1450	-	-	0	EVIDENCE	-	pins-expected-unchecked
 QC	qfd_dv_s8x_prog	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	0	24145	24255	1509	-	-	0	EVIDENCE	-	pins-expected-unchecked
