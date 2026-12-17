@@ -297,6 +297,12 @@ def main(argv=None):
 
     def buses_hook(self):
         build_buses(self)
+        # This hook exits early. bind.main joins PRE on exception but preserves
+        # the SystemExit status, so wait before publishing the frozen payload.
+        rc = bind._plan_gate_pre_join(0)
+        if rc or self.errors:
+            print(f"SPLIT_LANE_REFERENCE REFUSED pre_rc={rc} bind_errors={len(self.errors)}", flush=True)
+            raise SystemExit(rc or 2)
         ref = build(self, [L for ls in got["lanes"].values() for L in ls], groups)
         out.write_text(json.dumps(ref, separators=(",", ":")) + "\n")
         print("SPLIT_LANE_REFERENCE " + json.dumps(dict(file=str(out), lanes=len(ref["lanes"]), cells=len(ref["cells"]),
