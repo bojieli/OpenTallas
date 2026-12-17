@@ -184553,3 +184553,13 @@ intel3: ok
   CONSEQUENCE 1 -- the v5n headline survives the routing-layer confound. All three ran at identical layers, so "v5n routed, the others did not" cannot be an M8-vs-M9 effect. That is the THIRD potential confound I have checked on this comparison (gen_phys.py byte-identical; face_flops.tcl identical code, differing only by three plan-specified reset-flop seats; now routing layers identical). None explains v5n.
   CONSEQUENCE 2 -- my kits are among the few PROPERLY-CONFIGURED (M9 + stack13) data points in the family. KV-PV-REBUILD called v3e "the only valid P9 data point". My three are also valid M9 data, from a different lineage (KV-A5t9 refloor, not C5 P9). At M9 the two-group pattern DOES appear, on a small but valid basis: v1e EDGE (west edge, OVER-MACRO), v3e EDGE (hotspot 1,021 um from the nearest pdram), v2ne PDRAM-CHANNEL (~1 um from pdram_1). The withdrawal was correct, because M8 data cannot support the split. But withdrawing it means "the M8 data could not test it", not "it is false". It now rests on three valid M9 failures, not on the family, and should be stated that way. Sent to KV-PV-REBUILD, because v1e is a second valid M9 edge-class failure for the edge-class design it was about to write against v3e alone.
   The 72,389 vs 124,355 discrepancy on v1e's overflow remains unreconciled. Neither magnitude affects the location result.
+- 2026-12-16 17:08 PST FLEET HOSTS TABLE 2026-12-16 17:08 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 396 / 1007 | 1223 | 39.62 / 96 | ? / ? | -
+  epyc8 | 781 / 1007 | 5 | 11.48 / 96 | ? / ? | -
+  epyc9 | 227 / 1007 | 35 | 102.07 / 96 | ? / ? | -
+  epyc10 | 621 / 1007 | 42 | 31.52 / 96 | ? / ? | -
+  epyc13 | 788 / 1007 | 365 | 13.23 / 96 | ? / ? | -
+  epyc14 | 925 / 1007 | 114 | 3.31 / 96 | ? / ? | -
+  intel3 | 993 / 1007 | 622 | 1.74 / 112 | ? / ? | -
+  intel2 | 931 / 1007 | 324 | 13.12 / 112 | ? / ? | -
