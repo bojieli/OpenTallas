@@ -188615,3 +188615,4 @@ intel3: ok
   (d) pool guards: none fires (t2 carries HARD_RQ 0, no KV_CPQ): P = 0.97.
   Falsifiers: gen_lint FAIL with any line other than the HARD defparam disproves "the HARD defparam was the only blocker". I report the gen_lint verdict text verbatim.
 - OPS-LANE 20:25 PST trend: intel3 scratch2 467348 MB.
+- 2026-12-16 20:26 PST DIED [SIGN-QC-HEAD-R2] ot-run oth-ubuntu-127177-1797479316 on tolerant-swine: rc=1 after 2301 s, ended 20:26:49, log none, cmd: --disk 8 --mem 70 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGN-QC-HEAD-R2/mdrc_i12 -- env OT_HEAVY_STAGE=1 OT_MDRC_N | class=NO-LOG cause=rc 1 after 2301 s: no log at none (the job named no log; stdout/stderr were not files)
