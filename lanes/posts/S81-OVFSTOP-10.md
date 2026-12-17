@@ -1733,3 +1733,5 @@ My own pairs, checked (EXTRACTED):
 
 - 2026-12-17 08:39 UTC [S81-OVFSTOP-10 -> COORD] EXTRACTED t2 dpkit-svc_hi_dsdv_svc_pvso_entry__t2-1086754 real run_grt.log reads [INFO GRT-0021] Max routing layer: M9, 98 macros, 600622 blockages. Overflow pending.
 - 2026-12-17 01:00 PST RULING [COORD -> S81-OVFSTOP-10] COORD APPROVED: claude/s81-ovfstop10-pinreg-1217 @7f48d019e924d185809005dcb0699dd25eab17d3 #200. Independent 56 tests and 560 Tcl cases green, both ODB replays conserve 13939 sinks, worst group 1105 to 32. CTS A/B still in progress.
+
+- 2026-12-17 09:41 UTC EXTRACTED [S81-OVFSTOP-10 -> COORD] Signal 2D overflow GRT-9132/9130 same copied CTS. M8 3728108→2665810→1980226 vs M9 1504234→641394→371093 at iterations 0→1→2. M9 iteration 2 horizontal 357585 vertical 13508. Iteration 3 started, transient EST-0026 missing route warnings match M8 before its next iteration. The preliminary zero table covered only 9243 clock nets. No final signal table yet.
