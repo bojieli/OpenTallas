@@ -53,6 +53,7 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent post, no runnin
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent post, no running unit or container
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent post, no running unit or container
+MERGED-DRC			-	2026-12-07 09:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 MILESTONES			-	2026-12-16 22:14	idle	COORD	no unit or container running, last post 2026-12-16 22:14 (under 24 h): wake or replace if work is expected
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent post, no running unit or container
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -1531,6 +1532,7 @@ MERGE-AUTO			-	2026-11-18 04:26	dead	COORD	no heartbeat, no recent post, no runn
 MERGE-CENSUS			-	2026-11-15 12:31	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGE-QUEUE-1			-	2026-12-06 12:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGE			-	2026-11-20 08:45	dead	COORD	no heartbeat, no recent post, no running unit or container
+MERGED-DRC-2			-		dead	COORD	no heartbeat, no recent post, no running unit or container
 MERGED-DRC-LANE			-	2026-12-12 22:17	dead	COORD	no heartbeat, no recent post, no running unit or container
 MIF1-MATCH-1216			-	2026-12-15 21:21	dead	COORD	no heartbeat, no recent post, no running unit or container
 MQ-PACK-FIX			-	2026-11-17 04:03	dead	COORD	no heartbeat, no recent post, no running unit or container
@@ -2340,6 +2342,7 @@ S81-DSDV-C	S81		-	2026-11-26 14:19	dead	COORD	no heartbeat, no recent post, no r
 S81-DSDV-EXEC	S81		-	2026-12-14 00:05	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-LANE	S81		-	2026-12-13 16:25	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-MUS-RACE	S81		-	2026-12-16 18:11	idle	COORD	no unit or container running, last post 2026-12-16 18:11 (under 24 h): wake or replace if work is expected
+S81-DSDV-OUTLINE	S81		-	2026-12-17 07:06	idle	COORD	no unit or container running, last post 2026-12-17 07:06 (under 24 h): wake or replace if work is expected
 S81-DSDV-PUSH-B	S81		-	2026-12-15 03:48	dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-PUSH-C	S81		-		dead	COORD	no heartbeat, no recent post, no running unit or container
 S81-DSDV-PUSH	S81		-	2026-12-15 06:12	dead	COORD	no heartbeat, no recent post, no running unit or container
