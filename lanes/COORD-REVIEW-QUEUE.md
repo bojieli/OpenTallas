@@ -184788,3 +184788,241 @@ Each problem assigned to a mover (existing lane where one is live, else a new la
 - Layer rule (new, owner 12-17): default M1-M9, no M8, exception M1-M11: LAYER-CENSUS and LAYER-DEFAULT lanes.
 - 2026-12-16 17:11 PST CORRECTION 12-16: the "pdram-channel vs die-edge" class split in my earlier posts is WITHDRAWN as a finding. 7 of the 8 P9 GRT failures behind it ran at MAX_ROUTING_LAYER = M8 (forbidden), so they are not evidence. It stands only as a description of hotspots in M8 runs.
 - 2026-12-16 17:13 PST DONE 17:12 hourly: 641 any / 506 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+# LAYER-CENSUS-1217 (lane LAYER-CENSUS, read-only, measured 2026-12-16 ~17:00-17:40 PST)
+Owner question: default is M1-M9, M1-M8 should never be attempted, exception M1-M11. Did we check the layer assumptions? Answer: NO, and the census says they were wrong for a large part of the work.
+## Denominator
+- 508 (host, path) probes on 8 hosts (epyc7,8,9,10,13,14, intel2, intel3), keyed on (host, path). Sources: GAP-UNITS.tsv (66 open units, 52 kit paths found in the rows), TYPE-STATUS.tsv (434 type rows with a kit_dir under /srv; the 626-row file has the rest without a kit_dir), and every running container (docker ps: 59 containers on 6 hosts, intel2 and intel3 had 0; 34 added a kit path not already listed).
+- Counts: M9-OK: 245, M8-CEILING: 231, UNREAD: 21, OLD-STACK14-M12 (on M10-M11-EXCEPTIONS.tsv): 8, M11-EXCEPTION: 2, M7-CEILING: 1
+- Read OK: 487. UNREAD: 21 (kit dirs gone or no config.mk at/above the recorded path, and helper containers without a /work mount such as DRC/short-scan/render/merge; per-row reason in the TSV why_unread column, counts by reason not separately tallied). Their layer is UNVERIFIED.
+- Not covered: kits of units that are neither in the GAP/TYPE-STATUS path columns nor in a running container (e.g. old attempts deleted). Counting kit dirs, not units: a unit with several copies appears once per (host, path).
+- Layer read = last `export MAX_ROUTING_LAYER` in the kit's config.mk (measured). stack13 files = stack13.{lef,lyt,lydrc,rcx.rules}+stack13_kit.json present in the kit dir. Stock ASAP7 already has M1-M9, so an M9 kit without stack13 files is legal M9 (M9 needs no added layers); the stack13 files matter only for M10+ and for the die M9 reservation rules.
+## Headline (measured)
+- Of 487 readable kits: M9 245, **M8 231**, M10-M11 2, M12 (old 14-layer stack, hgi) 8, M7 1.
+- Kits with a container running NOW and readable: 46: M11 2, M7 1, M8 15, M9 28.
+- M8 is concentrated in S81 columns: ? 4, HEAD 2, KV 9, QC 7, S81 209 kit dirs at M8 by die. 129 col_h#_r# + 40 col_h#_r#_p# types are M8 kits (of 210 S81 column kits read).
+- Several kits the owner list names are NOT at M8 now: hub_Wi (current copy epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843) reads M9; svc pvso_entry__t1/t2 running copies read M9; dsdv t4/t6 running copies read M11 (m11b arms, stack13 present, 5/5). Still M8 now: kv3_hub_C running (epyc7 .../kv3_hub_C_1216033817), svc_lo_dsdv_svc_rs__t1 (epyc10 dens_gpl9_lo1) and __t7 (epyc10 rowt7_cp), svc_lo_dsdv_svc_rs_w__t1 (epyc7 armE and epyc9 armC), ot_s81sl_leaf__t8 (epyc13 armB1), kv3_pv_v1n/v6n/v7 (KV-PV-REBUILD c5_*_p9r2: in GRT or place), plus slw_su_c (epyc10).
+## Table 1: open units (GAP) and every running container (kit dirs)
+| unit | die | host:path | MAX_ROUTING_LAYER | stack13 files | OT_GEN_* recorded | stage / state | GRT overflow (last log line) | class |
+|---|---|---|---|---|---|---|---|---|
+| ap-render-otc-640950-21313-1184194 | ? | epyc7:- | - | - | - | - / running | unknown | UNREAD |
+| kv3_pv_v6n | ? | epyc7:S2/KV-PV-REBUILD/c5_v6n_p9r2/gen/kv3_pv_v6n | M8 | 0/5 | - | grt / running | total 4 | M8-CEILING |
+| kv3_pv_v7 | ? | epyc7:S2/KV-PV-REBUILD/c5_v7_p9r2/gen/kv3_pv_v7 | M8 | 0/5 | - | grt / running | total 831 | M8-CEILING |
+| otc-1822279-15586 | ? | epyc7:- | - | - | - | - / running | unknown | UNREAD |
+| otc-1822283-14326 | ? | epyc7:- | - | - | - | - / running | unknown | UNREAD |
+| otc-3077684-23113 | ? | epyc13:- | - | - | - | - / running | unknown | UNREAD |
+| otc-3100854-2098 | ? | epyc13:- | - | - | - | - / running | unknown | UNREAD |
+| otc-3111093-13670 | ? | epyc13:- | - | - | - | - / running | unknown | UNREAD |
+| otc-3468503-21646 | ? | epyc14:S2/KV-PV-TRIM/t2_pv_v2e | - | - | - | - / running | unknown | UNREAD |
+| otc-640950-21313 | ? | epyc7:- | - | - | - | - / running | unknown | UNREAD |
+| prd-s2eco-dp_kv3_pv_v8-4187086 | ? | epyc9:S2/KV-PV-STRAP/relay/kv3_pv_v8 | M9 | 5/5 | - | final / running | total 0 | M9-OK |
+| prd-s2eco-dp_sle_fw_v3-1785176 | ? | epyc9:S2/SIGN-QC-HEAD-R2/sle_fw_v3/kit | M7 | 0/5 | - | none / running | unknown | M7-CEILING |
+| prd-s2eco-dp_slw_stm_v1__cle34a73c3-374532 | ? | epyc9:S2/SIGN-QC-HEAD-R2/slw_stm_v1__cle34a73c3/kit | M9 | 5/5 | STACK13 | none / running | unknown | M9-OK |
+| s81colmerge_arml_merge | ? | epyc10:- | - | - | - | - / running | unknown | UNREAD |
+| slw_su_c__cl19bb38ef | ? | epyc10:S2/ot-jobs/slw_su_c__cl19bb38ef-route-civil-redfish-3140045-1797428576/work | M8 | 0/5 | - | grt / running | total 533 | M8-CEILING |
+| so_1179492_ff_9347 | ? | epyc9:S2/KV-PV-STRAP/kv3_pv_v8/kit | M9 | 5/5 | - | final / running | total 0 | M9-OK |
+| so_1312662_ff_31005 | ? | epyc7:S2/SIGN-QC-HEAD-R2/hd_lep0N_w_k2/kit | M8 | 0/5 | - | none / running | unknown | M8-CEILING |
+| so_1454259_ff_77609 | ? | epyc9:S2/S81-DISPATCH/eco_t12le/kit | M9 | 0/5 | - | final / running | unknown | M9-OK |
+| so_357064_pg_19450 | ? | epyc9:- | - | - | - | - / running | unknown | UNREAD |
+| so_446423_ff_5750 | ? | epyc7:S2/KV-PV1/c5_v1b/kv3_pv_v1/work/gen/kv3_pv_v1 | M9 | 5/5 | - | final / running | total 775 | M9-OK |
+| so_988812_pg_94535 | ? | epyc9:- | - | - | - | - / running | unknown | UNREAD |
+| kv3_hg_v1__r889141819 | KV | epyc10:/srv/opentallas-scratch3/claude/KV-OVF-hg/genB3/kv3_hg_v1__r889141819/work/gen/kv3_hg_v1__r889141819 | M9 | 5/5 | - | final / running | total 279 | M9-OK |
+| kv3_hg_v3 | KV | epyc7:S2/KV-HG-REBUILD/sibF8tp1/kv3_hg_v3/work/gen/kv3_hg_v3/run_route.log | M9 | 5/5 | - | cts / failed/dead | total 3203 | M9-OK |
+| kv3_hub_C | KV | epyc7:S2/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_C_1216033817/gen/kv3_hub_C | M8 | 0/5 | - | floorplan / running | unknown | M8-CEILING |
+| kv3_hub_Wi | KV | epyc7:S2/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-HUBC/kv3_hub_Wi_1216141843/gen/kv3_hub_Wi | M9 | 5/5 | DIE_BAYS,STACK13,STACK13_MAX | floorplan / running | unknown | M9-OK |
+| kv3_pc__cl254f2e73__r872e39b5a | KV | epyc13:S2/KV-PC-STUCK/kv3_pc__cl254f2e73__r872e39b5a/work/gen/kv3_pc__cl254f2e73__r872e39b5a | M9 | 5/5 | - | final / running | total 0 | M9-OK |
+| kv3_pc__cl5a95b461__r882954158 | KV | epyc9:S2/PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/gen__s2r1__s2r1__s2r1__s2r1/kv3_pc__cl5a95b461__r882954158/s2close/i3_clock/eco/so_run | M9 | 0/5 | - | none / not running | unknown | M9-OK |
+| kv3_pv_v1e | KV | epyc7:S2/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE | - | - | - | - / failed/dead | unknown | UNREAD |
+| kv3_pv_v1n | KV | epyc7:S2/KV-PV-REBUILD/c5_v1n_p9r2/gen/kv3_pv_v1n | M8 | 0/5 | - | place / running | unknown | M8-CEILING |
+| kv3_pv_v2ne | KV | epyc7:S2/KV-PV-REBUILD/c5_v2ne_p9r2/gen/kv3_pv_v2ne/run_route.log | M8 | 0/5 | - | cts / failed/dead | overflow 140834 | M8-CEILING |
+| kv3_pv_v3 | KV | epyc7:S2/KV-PV-REBUILD/c5_v3_p9r2/gen/kv3_pv_v3/run_route.log | M8 | 0/5 | - | cts / failed/dead | overflow 4630275 | M8-CEILING |
+| kv3_pv_v3e | KV | epyc7:S2/KV-PV-REBUILD/c5_v3e_p9r2/gen/kv3_pv_v3e/run_route.log | M9 | 0/5 | - | cts / failed/dead | total 11608 | M9-OK |
+| kv3_pv_v4 | KV | epyc8:S2/KV-LANE/prod2/sibF8e7/kv3_pv_v4/work/gen/kv3_pv_v4 | M9 | 5/5 | - | final / failed/dead | total 278 | M9-OK |
+| kv3_pv_v4n | KV | epyc7:S2/KV-PV-REBUILD/c5_v4n_p9r2/gen/kv3_pv_v4n/review/ppr.log | M8 | 0/5 | - | cts / failed/dead | total 15394 | M8-CEILING |
+| kv3_pv_v4ne | KV | epyc10:S2/KV-PV-REBUILD/c5_a2_v4ne_m9_ot6drt_p1/gen/kv3_pv_v4ne/run_route.log | M9 | 0/5 | - | cts / failed/dead | overflow 60019 | M9-OK |
+| kv3_pv_v5e | KV | epyc8:S2/KV-PVPC/sibF8e8/kv3_pv_v5e/work/gen__s2r1/kv3_pv_v5e | M9 | 5/5 | - | final / failed/dead | total 445 | M9-OK |
+| kv3_pv_v5n | KV | epyc7:S2/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-PV2NE/kv3_pv_v5n_1216002621/gen/kv3_pv_v5n | M9 | 5/5 | DIE_BAYS,STACK13,STACK13_MAX | final / running | total 194 | M9-OK |
+| kv3_pv_v6 | KV | epyc7:S2/KV-PV-REBUILD/c5_v6_p10/gen/kv3_pv_v6/run_place.log | M8 | 0/5 | - | floorplan / failed/dead | unknown | M8-CEILING |
+| kv3_pv_v6ne | KV | epyc8:S2/KV-PVPC/sibF8hub/kv3_pv_v6ne/work/gen__s2r1/kv3_pv_v6ne | M9 | 5/5 | - | final / running | total 210 | M9-OK |
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | S81 | epyc9:S2/S81-COL-LANE/arm_pv3d0d4d97/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | M9 | 5/5 | - | final / failed/dead | total 0 | M9-OK |
+| col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | S81 | epyc8:S2/F5-S81-COLUMNS-FABLE/h10r0m9/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f/gen/col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | M9 | 5/5 | - | final / failed/dead | total 0 | M9-OK |
+| col_h10_r0_p1__t1__cl911743eb | S81 | intel3:S2/COL-CREDIT/cfg7/roll/col_h10_r0_p1__t1__cl911743eb/col_h10_r0_p1__t1__cl911743eb | M9 | 0/5 | - | final / failed/dead | unknown | M9-OK |
+| col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | S81 | epyc7:S2/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4_1215221900/gen/col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | M9 | 5/5 | - | final / failed/dead | total 0 | M9-OK |
+| col_h9_r0_p5__t1__pvb22875c0 | S81 | intel2:S2/AUTO-CLOSE/snap/col_h9_r0_p5__t1__pvb22875c0-route-tolerant-swine-1345142-1796974505 | M8 | 0/5 | - | final / failed/dead | unknown | M8-CEILING |
+| col_h9_r1__t1__cl49d7a23e__pv36da905c | S81 | epyc14:S2/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv36da905c_1209081954/gen/col_h9_r1__t1__cl49d7a23e__pv36da905c | M9 | 5/5 | - | final / failed/dead | unknown | M9-OK |
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | S81 | epyc8:S2/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pv88891f20/col_h9_r1__t1__cl49d7a23e__pv88891f20 | M8 | 0/5 | - | final / failed/dead | unknown | M8-CEILING |
+| col_h9_r1__t1__clf32cde8d__pv387d6579 | S81 | epyc10:S2/CODEX-VISUAL-1212/drive/h9r1/387d6579/fix/col_h9_r1__t1__clf32cde8d__pv387d6579 | M8 | 0/5 | - | final / failed/dead | unknown | M8-CEILING |
+| dsdv_slice_c1x_C__t1 | S81 | epyc7:S2/S81-OVFSTOP-10/t1_m9/dsdv_slice_c1x_C__t1/run_route.log | M8 | 0/5 | - | cts / failed/dead | unknown | M8-CEILING |
+| dsdv_slice_c1x_C__t10 | S81 | epyc14:S2/S81-SVC-DSDV-LANE/t10rebuild/gen/dsdv_slice_c1x_C__t10/run_route.log | M9 | 5/5 | - | cts / failed/dead | overflow 68380 | M9-OK |
+| dsdv_slice_c1x_C__t4 | S81 | epyc8:S2/S81-DSDV-PREFLOOR/c1x_t4.m11b/gen/dsdv_slice_c1x_C__t4 | M11 | 5/5 | - | cts / running | overflow: 0 | M11-EXCEPTION |
+| dsdv_slice_c1x_C__t5 | S81 | intel3:S2/S81-SVC-DSDV-LANE/xo_dsdv_slice_c1x_C__t5_b/out/gen/dsdv_slice_c1x_C__t5/run_route.log | M9 | 5/5 | - | none / failed/dead | unknown | M9-OK |
+| dsdv_slice_c1x_C__t7 | S81 | epyc13:S2/S81-DSDV-PUSH/reseat_t7/dsdv_slice_c1x_C__t7/run_route.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| dsdv_slice_c1x_C__t8 | S81 | epyc7:S2/S81-SVC-DSDV-LANE/t8rebuild/gen/dsdv_slice_c1x_C__t8/smell_review/5_1_grt-1215-0346PST/render.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| dsdv_slice_c1x_C__t9 | S81 | epyc8:S2/S81-SVC-DSDV-LANE/t9row/dsdv_slice_c1x_C__t9/run_route.log | M9 | 5/5 | - | cts / failed/dead | overflow 6410 | M9-OK |
+| dsdv_slice_c3x_C__t1 | S81 | epyc13:S2/S81-DSDV-PREFLOOR/c3x_t1/gen/dsdv_slice_c3x_C__t1/run_grt.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| dsdv_slice_iq_C__t1 | S81 | intel3:S2/S81-DSDV-REVIVE/wband1/gen/dsdv_slice_iq_C__t1/run_route.log | M9 | 0/5 | - | cts / failed/dead | unknown | M9-OK |
+| dsdv_slice_kv512_C__t1 | S81 | epyc7:S2/PLACE-S81-SVC/dsdv_kv512_revive/gen/dsdv_slice_kv512_C__t1/relaunch_1214.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| dsdv_slice_lepe_mu_C__t1 | S81 | epyc13:S2/S81-DSDV-PREFLOOR/lepe_mu/gen/dsdv_slice_lepe_mu_C__t1/run_grt.log | M9 | 5/5 | - | cts / failed/dead | overflow 60397 | M9-OK |
+| dsdv_slice_lepw_mu_C__t1 | S81 | epyc9:S2/S81-DSDV-CHANLARGE/arm_B/dsdv_slice_lepw_mu_C__t1/run_grt.log | M9 | 5/5 | - | cts / failed/dead | overflow 12704 | M9-OK |
+| dsdv_slice_lepw_mus_C__t1 | S81 | epyc8:S2/S81-DSDV-XSTREET/mus.lowxr2/gen/dsdv_slice_lepw_mus_C__t1/run_grt.log | M9 | 5/5 | - | grt / failed/dead | unknown | M9-OK |
+| ot_s81sl_kv_leaf__t2 | S81 | epyc8:S2/S81-LANE/kvt2f/gen/ot_s81sl_kv_leaf__t2 | M8 | 0/5 | - | none / failed/dead | unknown | M8-CEILING |
+| ot_s81sl_kv_leaf__t2 | S81 | epyc8:S2/S81-LANE/kvt2f/gen/ot_s81sl_kv_leaf__t2/run/logs/asap7/dp_ot_s81sl_kv_leaf__t2/bas | M8 | 0/5 | - | none / failed/dead | unknown | M8-CEILING |
+| ot_s81sl_leaf__t29 | S81 | epyc13:S2/S81-LEAF-OVF/t29g/y190/io/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29/run_route.log | M9 | 0/5 | - | cts / failed/dead | overflow 19065 | M9-OK |
+| ot_s81sl_leaf__t7 | S81 | epyc13:S2/S81-LEAF-OVF/t7/armE_density/io/ot_s81sl_leaf__t7/kit/gen/ot_s81sl_leaf__t7/run_route.log | M9 | 0/5 | - | cts / failed/dead | total 4244 | M9-OK |
+| ot_s81sl_leaf__t72 | S81 | epyc7:S2/S81-LEAF-OVF/t72/armD_vemsparse/io/ot_s81sl_leaf__t72/kit/gen/ot_s81sl_leaf__t72/review/ppr.log | M9 | 0/5 | - | cts / failed/dead | overflow 373719 | M9-OK |
+| ot_s81sl_leaf__t8 | S81 | epyc13:S2/S81-LEAF-OVF/t8/armC_widen/io/ot_s81sl_leaf__t8/kit/gen/ot_s81sl_leaf__t8/run_place.log | M9 | 0/5 | - | place / failed/dead | unknown | M9-OK |
+| ot_s81sl_leaf__t8 | S81 | epyc13:S2/S81-LEAF-OVF/t8/armB1_ln11/io/ot_s81sl_leaf__t8/kit/gen/ot_s81sl_leaf__t8 | M8 | 0/5 | - | floorplan / running | unknown | M8-CEILING |
+| svc_hi_dsdv_svc_pvso_entry__t1 | S81 | epyc10:S2/S81-SVC-HI-RELAUNCH/rowspread/kit_s13/gen/svc_hi_dsdv_svc_pvso_entry__t1 | M9 | 5/5 | - | cts / running | overflow 862048 | M9-OK |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | S81 | epyc13:S2/S81-SVC-HPWL-ARMS/t1rs_armA2/gen/svc_hi_dsdv_svc_pvso_entry__t1_rs/run_route.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| svc_hi_dsdv_svc_pvso_entry__t2_rs | S81 | epyc7:S2/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/svc_hi_dsdv_svc_pvso_entry__t2_rs | - | - | - | - / failed/dead | unknown | UNREAD |
+| svc_hi_dsdv_svc_rs__t1 | S81 | epyc9:S2/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC-HI-RELAUNCH/svc_hi_dsdv_svc_rs__t1_1215182035/gen/svc_hi_dsdv_svc_rs__t1/review/ppr.log | M8 | 0/5 | - | floorplan / failed/dead | unknown | M8-CEILING |
+| svc_hi_dsdv_svc_rs__t3 | S81 | epyc8:S2/S81-RESEAT-REAL2/rs__t3/run_route.log | M9 | 0/5 | - | cts / failed/dead | unknown | M9-OK |
+| svc_hi_dsdv_svc_rs__t4_att | S81 | epyc14:S2/S81-SVC-EXEC/hi_rs__t4_att/gen/svc_hi_dsdv_svc_rs__t4_att/run_route.log | M9 | 5/5 | STACK13,STACK13_MAX | cts / failed/dead | overflow 123163 | M9-OK |
+| svc_hi_dsdv_svc_rs__t5 | S81 | epyc7:S2/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-NOMOVER/svc_hi_dsdv_svc_rs__t5_1215225525 | M9 | 5/5 | - | cts / failed/dead | overflow 2807416 | M9-OK |
+| svc_hi_dsdv_svc_rs__t5_att | S81 | epyc10:S2/S81-SVC-HI-RELAUNCH/t5att_s13/gen/svc_hi_dsdv_svc_rs__t5_att/run_route.log | M9 | 5/5 | - | cts / failed/dead | unknown | M9-OK |
+| svc_hi_dsdv_svc_rs__t6 | S81 | epyc9:S2/S81-RESEAT-REAL2/rs__t6/smell_review/5_1_grt-1216-0730PST/render.log | M9 | 0/5 | - | cts / failed/dead | unknown | M9-OK |
+| svc_hi_dsdv_svc_rs__t6_rs | S81 | epyc14:S2/S81-SVC-HPWL-ARMS/t6rs_armB/gen/svc_hi_dsdv_svc_rs__t6_rs/run_route.log | M9 | 5/5 | - | cts / failed/dead | overflow 577292 | M9-OK |
+| svc_lo_dsdv_svc_rs__t1 | S81 | epyc10:S2/S81-SVC-DSDV-LANE/dens_gpl9_lo1/gen/svc_lo_dsdv_svc_rs__t1 | M8 | 0/5 | - | floorplan / running | unknown | M8-CEILING |
+| svc_lo_dsdv_svc_rs__t3 | S81 | epyc7:S2/S81-SVC-STACK13/rs__t3_s13place/gen/svc_lo_dsdv_svc_rs__t3 | M9 | 5/5 | STACK13 | floorplan / running | unknown | M9-OK |
+| svc_lo_dsdv_svc_rs__t4 | S81 | epyc7:S2/PLACE-S81-SVC/kits/CT_LOT4_WIDE/gen/svc_lo_dsdv_svc_rs__t4/run_route.log | M9 | 0/5 | - | cts / failed/dead | unknown | M9-OK |
+| svc_lo_dsdv_svc_rs__t5 | S81 | epyc14:S2/S81-SVC-HPWL-ARMS/t5_armD/gen/svc_lo_dsdv_svc_rs__t5 | M9 | 5/5 | STACK13 | cts / running | unknown | M9-OK |
+| svc_lo_dsdv_svc_rs__t6 | S81 | epyc7:S2/S81-SVC-EXEC/lo_rs__t6_td0/gen/svc_lo_dsdv_svc_rs__t6/run_route.log | M9 | 5/5 | - | cts / failed/dead | overflow 1029140 | M9-OK |
+| svc_lo_dsdv_svc_rs__t7 | S81 | epyc10:S2/S81-SVC-DSDV-LANE/rowt7_cp/work/gen/svc_lo_dsdv_svc_rs__t7 | M8 | 0/5 | - | floorplan / running | unknown | M8-CEILING |
+| svc_lo_dsdv_svc_rs__t7 | S81 | epyc7:S2/S81-SVC-STACK13/t7_s13place/gen/svc_lo_dsdv_svc_rs__t7 | M9 | 5/5 | STACK13 | floorplan / running | unknown | M9-OK |
+| svc_lo_dsdv_svc_rs_w__t1 | S81 | epyc7:S2/S81-SVC-HPWL-ARMS/armE/svc_lo_dsdv_svc_rs_w__t1/gen/svc_lo_dsdv_svc_rs_w__t1 | M8 | 0/5 | - | cts / running | overflow 3364317 | M8-CEILING |
+| svc_lo_dsdv_svc_rs_w__t1 | S81 | epyc9:S2/S81-SVC-HPWL-ARMS/armC/svc_lo_dsdv_svc_rs_w__t1/gen/svc_lo_dsdv_svc_rs_w__t1 | M8 | 0/5 | - | cts / running | overflow 9730972 | M8-CEILING |
+## Table 2: TYPE-STATUS not-signed types, aggregated (per-kit rows in LAYER-CENSUS-1217.tsv next to this file)
+| die | family | MAX M8 | M9 | M10-M11 | M12 | UNREAD |
+|---|---|---|---|---|---|---|
+| HEAD | hd_lep#N | 0 | 1 | 0 | 0 | 0 |
+| HEAD | hd_lep#N_w | 1 | 0 | 0 | 0 | 0 |
+| HEAD | hd_tile | 1 | 0 | 0 | 0 | 0 |
+| KV | kv#_hg | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_hg_v# | 0 | 3 | 0 | 0 | 0 |
+| KV | kv#_hg_v#p# | 0 | 7 | 0 | 0 | 0 |
+| KV | kv#_hgi | 0 | 0 | 0 | 1 | 0 |
+| KV | kv#_hgi_v# | 0 | 3 | 0 | 7 | 0 |
+| KV | kv#_hub_C | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_hub_Ei | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_hub_Eo | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_hub_Wi | 1 | 0 | 0 | 0 | 0 |
+| KV | kv#_hub_Wo | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_io_cor | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_pc | 0 | 2 | 0 | 0 | 0 |
+| KV | kv#_pc_v# | 0 | 17 | 0 | 0 | 3 |
+| KV | kv#_pv | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_pv_v# | 1 | 5 | 0 | 0 | 2 |
+| KV | kv#_pv_v#e | 0 | 8 | 0 | 0 | 0 |
+| KV | kv#_pv_v#n | 0 | 3 | 0 | 0 | 2 |
+| KV | kv#_pv_v#ne | 0 | 4 | 0 | 0 | 0 |
+| KV | kv#_pve | 0 | 1 | 0 | 0 | 0 |
+| KV | kv#_sys_c | 1 | 0 | 0 | 0 | 0 |
+| QC | cbf_q#_s# | 1 | 1 | 0 | 0 | 0 |
+| QC | cbn_q# | 1 | 1 | 0 | 0 | 0 |
+| QC | cbx_q# | 0 | 1 | 0 | 0 | 0 |
+| QC | coll_core | 1 | 0 | 0 | 0 | 0 |
+| QC | sle_ctl | 1 | 0 | 0 | 0 | 0 |
+| QC | sle_fe_v# | 1 | 0 | 0 | 0 | 0 |
+| QC | sle_su_c | 0 | 1 | 0 | 0 | 0 |
+| QC | slw_stm_v# | 0 | 1 | 0 | 0 | 0 |
+| QC | slw_su_c | 2 | 0 | 0 | 0 | 0 |
+| S81 | bk_sel | 0 | 1 | 0 | 0 | 0 |
+| S81 | col_h#_r# | 129 | 14 | 0 | 0 | 1 |
+| S81 | col_h#_r#_p# | 40 | 27 | 0 | 0 | 0 |
+| S81 | dsdv_slice_c#x_C | 2 | 7 | 1 | 0 | 0 |
+| S81 | dsdv_slice_iq_C | 0 | 1 | 0 | 0 | 0 |
+| S81 | dsdv_slice_kv#_C | 0 | 1 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepe_mu_C | 0 | 1 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepe_mu_LP | 1 | 0 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepe_nh_mus_C | 0 | 1 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepw_mu_C | 1 | 0 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepw_mu_LP | 1 | 0 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepw_mus_C | 0 | 1 | 0 | 0 | 0 |
+| S81 | dsdv_slice_lepw_mus_LP | 0 | 1 | 0 | 0 | 0 |
+| S81 | eng | 1 | 0 | 0 | 0 | 0 |
+| S81 | gunit | 0 | 1 | 0 | 0 | 0 |
+| S81 | ot_s#sl_kv_leaf | 2 | 1 | 0 | 0 | 0 |
+| S81 | ot_s#sl_leaf | 13 | 54 | 0 | 0 | 0 |
+| S81 | serdes | 2 | 1 | 0 | 0 | 0 |
+| S81 | svc_hi_dsdv_svc_pvso_entry | 1 | 3 | 0 | 0 | 0 |
+| S81 | svc_hi_dsdv_svc_rs | 2 | 9 | 0 | 0 | 0 |
+| S81 | svc_lo_dsdv_svc_rs | 1 | 6 | 0 | 0 | 0 |
+| S81 | svc_lo_dsdv_svc_rs_w | 1 | 0 | 0 | 0 | 0 |
+Of the 146 M8 kits whose type is at stage signoff and 43 at route in TYPE-STATUS: those reached routing/signoff holds at M8, i.e. below the owner default; an M8 pass is not a violation of capacity, but it means those databases are not the M9 default and the die assumed M9 (die M8/M9 reservations differ). Unverified whether each can be re-opened at M9.
+## Where the M8 ceiling comes from (code, origin/main 54470e3aba9, read via git archive)
+- tools/die_plan/schema.py:88 `DEFAULT_LAYER_BUDGET = dict(partition_signal_max="M7", die_layers=["M8","M9"], die_use=[clock_spine, reset, pg], cut_avail={M8:0,M9:0})`: the SCHEMA DEFAULT reserves M8 and M9 for the DIE and gives blocks M7. Plans of record carry `partition_signal_max: "M7"` explicitly (e.g. qwen_compute/plan_of_record/plan_qc4*.json, hbm_arch/*/die_plan.json).
+- tools/die_plan/schema.py:1537 `type_top_layer(tn)` = partition_signal_max, raised to M8 (or M9) only by the type's `face_layers` (M8 faces). tools/die_plan/gen_phys.py:2747 writes `export MAX_ROUTING_LAYER = {top}`. So a kit is M7, or M8 when its type has M8 faces: this is the M8 ceiling. (gen_phys.py:3934 hardcodes M9 only in one path-specific config; per-family generators gen_core_kit_{s81,kv,hbm}.py take `--sigmax`, default "M5"/"auto".)
+- M9 is reached by opt-in only: tools/die_plan/stack13.py:470 `wanted()`: OT_GEN_STACK13=1 at generation, or plan `layer_budget.stack_layers == 13` ("opt-in per plan, no global default"). stack13.patch default max is `DEFAULT_MAX = "M9"`; OT_GEN_STACK13_MAX=M10|M11 raises it (gen_phys.py:11040-11042). The M8 tracks are the DIE reservation, released per type by tools/die_plan/m8_grant.py (plan `layer_budget.type_m8_grant` / OT_GEN_M8_GRANT=1, M9 via type_m9_grant / OT_GEN_M9_GRANT=1); die bays by OT_GEN_DIE_BAYS=1 or an automatic die_spots list. `require_signal_m9` + tools/die_plan/kit_m9_cap_check.py fail a kit generated without the cap only when the plan sets that flag.
+- Contradiction with the owner rule: OWNER-RULES-1206.md 12-08 01:30 point 4: "every new or restarted block build has MAX_ROUTING_LAYER <= M11 (default M9)" and 12-08 01:55 point 1 "Default block signals M2-M9". The code default is M7 (M8 with M8 faces) and the 13-layer stack is opt-in; "no global default" is written in the stack13.wanted docstring. YES, the code default contradicts the rule. Nothing in the generator or the kit_wave path forces M9 for a plan that does not set stack_layers=13; the M8 kits above are what that default produces. (Unverified: whether the 121 M9 kits without stack13 files got M9 from a plan M9 grant or from partition_signal_max=M9 in their plan; not traced.)
+- Note stack13.py:15 comment: M9 is a VERTICAL layer; lifting the cap from M7/M8 to M9 adds vertical capacity only; it does not fix horizontal overflow.
+- gen_phys.py:11049 refuses OT_GEN_STACK14 (superseded). The 8 kv3_hgi kits at M12 are on that old stack (stack14 files), listed in M10-M11-EXCEPTIONS.tsv as superseded.
+## Failure verdicts reached at M8 (not evidence at the owner default)
+Rule used: a unit's verdict is an M8 verdict when every probed kit copy of that unit name that is not running is at M8. Verdicts in GAP-UNITS 'DEAD' states are the GRT overflow watchdog stop (OT_GRT_STOP) or no-error-line deaths. Unit names are not unique, so copies are listed by host. UNREAD copies are marked.
+| unit | die | GAP class | copies read (host: MAX) | verdict level | re-run at M9 first? |
+|---|---|---|---|---|---|
+| kv3_hg_v3 | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| kv3_pv_v1e | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9; epyc7: UNREAD | M9 | no, M9 verdict |
+| kv3_pv_v2ne | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M8; epyc7: M9 | mixed | check (mixed) |
+| kv3_pv_v3 | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M8 | M8 | YES |
+| kv3_pv_v3e | KV | KIT-DELETED-COPY-ELSEWHERE | epyc7: M9 | M9 | no, M9 verdict |
+| kv3_pv_v4 | KV | ROUTED-DB-EXPORTED-INDEXED-AWAITING-COUNT | epyc8: M9 | M9 | no, M9 verdict |
+| kv3_pv_v4n | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc10: M9; epyc7: M8 | mixed | check (mixed) |
+| kv3_pv_v4ne | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc10: M9 | M9 | no, M9 verdict |
+| kv3_pv_v5e | KV | ROUTED-DB-EXPORTED-INDEXED-AWAITING-COUNT | epyc8: M9 | M9 | no, M9 verdict |
+| kv3_pv_v6 | KV | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9; epyc7: M8 | mixed | check (mixed) |
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | S81 | RECORD-BOUND-NOT-ROUTED | epyc9: M9 | M9 | no, M9 verdict |
+| col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f | S81 | RECORD-BOUND-NOT-ROUTED | epyc8: M9 | M9 | no, M9 verdict |
+| col_h10_r0_p1__t1__cl911743eb | S81 | RECORD-BOUND-NOT-ROUTED | intel3: M9 | M9 | no, M9 verdict |
+| col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | S81 | RECORD-BOUND-NOT-ROUTED | epyc7: M9 | M9 | no, M9 verdict |
+| col_h9_r0_p5__t1__pvb22875c0 | S81 | RECORD-BOUND-NOT-ROUTED | intel2: M8 | M8 | YES |
+| col_h9_r1__t1__cl49d7a23e__pv36da905c | S81 | RECORD-BOUND-NOT-ROUTED | epyc14: M9; epyc9: M8 | mixed | check (mixed) |
+| col_h9_r1__t1__cl49d7a23e__pv88891f20 | S81 | RECORD-BOUND-NOT-ROUTED | epyc8: M8 | M8 | YES |
+| col_h9_r1__t1__clf32cde8d__pv387d6579 | S81 | RECORD-BOUND-NOT-ROUTED | epyc10: M8; epyc14: M9 | mixed | check (mixed) |
+| dsdv_slice_c1x_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M8 | M8 | YES |
+| dsdv_slice_c1x_C__t10 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc14: M9 | M9 | no, M9 verdict |
+| dsdv_slice_c1x_C__t5 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc10: M9; intel3: M9 | M9 | no, M9 verdict |
+| dsdv_slice_c1x_C__t7 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| dsdv_slice_c1x_C__t8 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| dsdv_slice_c1x_C__t9 | S81 | RETIRED-REBUILD | epyc8: M9 | M9 | no, M9 verdict |
+| dsdv_slice_c3x_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| dsdv_slice_iq_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | intel3: M9 | M9 | no, M9 verdict |
+| dsdv_slice_kv512_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| dsdv_slice_lepe_mu_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| dsdv_slice_lepw_mu_C__t1 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M8; epyc9: M9 | mixed | check (mixed) |
+| dsdv_slice_lepw_mus_C__t1 | S81 | DEAD-AFTER-GRT-NO-ERROR-LINE | epyc8: M9 | M9 | no, M9 verdict |
+| ot_s81sl_kv_leaf__t2 | S81 | DEAD | epyc8: M8 | M8 | YES |
+| ot_s81sl_leaf__t29 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| ot_s81sl_leaf__t7 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| ot_s81sl_leaf__t72 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| ot_s81sl_leaf__t8 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9; epyc7: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc13: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_pvso_entry__t2_rs | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9; epyc7: UNREAD | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t1 | S81 | DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE | epyc9: M8 | M8 | YES |
+| svc_hi_dsdv_svc_rs__t3 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc8: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t4_att | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc14: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t5 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t5_att | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc10: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t6 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc9: M9 | M9 | no, M9 verdict |
+| svc_hi_dsdv_svc_rs__t6_rs | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc14: M9 | M9 | no, M9 verdict |
+| svc_lo_dsdv_svc_rs__t4 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+| svc_lo_dsdv_svc_rs__t6 | S81 | DEAD-AFTER-CTS-GRT-OVERFLOW-STOP | epyc7: M9 | M9 | no, M9 verdict |
+Summary: DEAD units in GAP-UNITS 46; verdict at M8: 6 (kv3_pv_v3, col_h9_r0_p5__t1__pvb22875c0, col_h9_r1__t1__cl49d7a23e__pv88891f20, dsdv_slice_c1x_C__t1, ot_s81sl_kv_leaf__t2, svc_hi_dsdv_svc_rs__t1); mixed: 6 (kv3_pv_v2ne, kv3_pv_v4n, kv3_pv_v6, col_h9_r1__t1__cl49d7a23e__pv36da905c, col_h9_r1__t1__clf32cde8d__pv387d6579, dsdv_slice_lepw_mu_C__t1); M9 verdict: 34; unverified: 0 ().
+### CANCEL-DESIGN-FAIL.tsv (intel2 lanes, 414 rows total, 9 since about 2026-12-11)
+The file has no kit path, so the layer of each cancelled job is joined by unit name to today's probes (a type's other copies may differ): unverified per row. Type -> layers now seen:
+| cancelled unit | host | stage | evidence | layers seen for this unit name today |
+|---|---|---|---|---|
+| kv3_hg_v1__r88f4bfb40 | epyc14 | 5_1_grt | GRT-LABEL DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 2181 -> 567 | epyc14:M9 |
+| kv3_hg_v1__r889141819 | epyc14 | 5_1_grt | GRT-LABEL DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 9942 -> 327 | epyc10:M9 |
+| kv3_pv_v5n | epyc8 | 5_2_route | DRT-PLATEAU flat: 1415 violations at iteration 9, fell 2.2 % (< 5 %) over the last 3 itera | epyc7:M9 |
+| sle_ctl | epyc14 | 5_2_route | DRT-PLATEAU rise: 2742 -> 1819 violations at iteration 26 = 3.9x the best 468 for 2 iterat | not probed |
+| svc_hi_dsdv_svc_rs__t5_att | epyc13 | 5_1_grt | GRT-LABEL DESIGN-FAIL: overflow 40969 at round 10 > 1000; overflow 40969 -> 40969, no 2 %  | epyc10:M9 |
+| sle_ctl | epyc13 | 5_2_route | DRT-PLATEAU rise: 2742 -> 1819 violations at iteration 26 = 3.9x the best 468 for 2 iterat | not probed |
+| kv3_hub_C | epyc13 | 5_2_route | DRT-PLATEAU high: 18558 violations at iteration 7 (> 10000 after iteration 6), fell 9.0 %  | epyc13:M9, epyc7:M8 |
+| dsdv_slice_c1x_C__t4 | epyc13 | 5_1_grt | GRT-LABEL DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 18660 -> 19 | epyc7:M8, epyc8:M11 |
+| dsdv_slice_c1x_C__t6 | epyc14 | 5_1_grt | GRT-LABEL DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 10855 -> 24 | epyc7:M11 |
+## Notes and caveats
+- dsdv_slice_c1x_C__t1 failing copy epyc7 S81-OVFSTOP-10/t1_m9 reads MAX_ROUTING_LAYER = M8 although the arm directory is named m9 (measured config.mk; the name does not prove the layer).
+- kv3_pv_v1e: the failing copy (KV-PV2NE dir) is gone; its M9 label comes from a different copy (kv3_pv_v1e_1216015831): unverified for the failed run.
+- "M9 verdict" rows: the failing run dir (run_route.log path) read M9 in all cases except the one above; those verdicts are valid evidence at M9 (not necessarily at the owner's die-level reservation).
+- Per-kit machine-readable rows: LAYER-CENSUS-1217.tsv (same directory).
+- Nothing was stopped, edited, merged. Probe helper files were copied to /tmp/probe.py and /tmp/in_<host>.tsv on each host (read-only probe, left in place).
+- 2026-12-16 17:13 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
