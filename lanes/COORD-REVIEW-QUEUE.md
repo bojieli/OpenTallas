@@ -189620,3 +189620,4 @@ The family is NOT "no routed example". Five svc_hi databases are counted at stag
 Memory read before launch: epyc13 MemAvailable 788-871 GB (load 24 -> 86 of 96 threads after my launches; memory is the only limit), intel3 715 GB, scratch2 free 571 GB / 442 GB (floors 150 GB). The growth and control arms were launched about 3 min apart.
 What-if GRT (WHAT-IF, never counted): container dpkit-svc_hi_dsdv_svc_rs__t5_att-3475660 (epyc10), resumed at 5_1_grt on the rebuilt 4_cts.odb.
 - 2026-12-16 21:20 PST FLEET epyc14 scratch2 free 137 GB (< 150): fleet floor alarm
+- OPS-LANE 21:20 PST trend: intel3 scratch2 451480 MB.
