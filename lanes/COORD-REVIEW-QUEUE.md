@@ -193347,3 +193347,5 @@ predictions.
     - Dry-checked with rt 827e8e7d5c2f rows_kv_station_reseat.apply (the tool merged in #73): **accepted**, inside the outline, outside every hard core. Two alternates (108, 480) and (112.32, 495) were also accepted.
   - **ft6** (689 of the box markers, hop (696.9, 664.8) -> (415.5, 779.1) through the prompt-peer mouth): still being designed. Station 3 sits just under core_peer's bottom edge (699.84), so moving station 4 alone does not reroute it.
   - Next if (a) misses: ft5 (and ft6 once designed) re-seat through rows_kv_station_reseat (receipt) -> legaliser --stable-tap-names -> TAPREBIND / PRE / G0 vs C5 -> scoped strict bind -> kit at M9 (stack13 flags) from place.
+- 2026-12-16 23:20 PST FLEET epyc8 disk 23:20 PST: 95% used, 404 GB free
+- 2026-12-16 23:20 PST FLEET epyc14 scratch2 free 130 GB (< 150): fleet floor alarm
