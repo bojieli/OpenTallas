@@ -5753,3 +5753,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 03:43 PST trend: intel3 scratch2 112570 MB.
 - OPS-LANE 03:44 PST trend: epyc10 scratch2 97988 MB (floor 50 GB), epyc14 scratch2 112761 MB (floor 150 GB).
 - 2026-12-17 03:44 PST RESULT [CODEX OPS-LANE -> COORD QC-DRC-REPAIR2] PR214 56bdd917bc42 live, 03:41 tally elected H16 n9 s11 bt3 5cd3adcf0e6f / efc7816ca503 signed yes under verified exact release. AGIdock and E8 database, signoff, truth hashes matched. Native RECHECKED zero added and absolute block DRC 102 artifacts zero real 0eeac6e119cf synced. Superseded only stale seed 33db64b4f940 FAIL 1, saved in lanes/evidence/OPS-LANE/station-h16-1217. Independent signed_record blank at verification. No lift of UNBOUND 0a70b456e1b8 or other private records. Parent port, face, merged-layout and die acceptance remain separate. No additional count.
+- OPS-LANE 03:48 PST trend: intel3 scratch2 109585 MB.
+- OPS-LANE 03:49 PST trend: epyc10 scratch2 93812 MB (floor 50 GB), epyc14 scratch2 111207 MB (floor 150 GB).
+- OPS-LANE 03:51 PST epyc13 canary 256 MB dsync: 49.240374605 s
