@@ -513,6 +513,31 @@ class EndToEnd(unittest.TestCase):
         self.tick()
         self.assertEqual((self.d / "mq/log").read_text().count("READY claude/"), n)   # each READY judged once
 
+    def test_pytest_without_a_result_cannot_issue_a_gate_stamp(self):
+        # Missing pytest exits 1 just like a failed test, but produces no FAILED node IDs.
+        runner = self.d / "runner"
+        self.env["MQ_PYTHON"] = str(runner)
+        for rc, phase in ((1, "primary"), (5, "primary"), (1, "baseline"), (1, "serial"), (1, "timeout-retry")):
+            with self.subTest(rc=rc, phase=phase):
+                self.env["MQ_HOME"] = str(self.d / f"mq-{phase}-{rc}")
+                runner.write_text(f"""#!/bin/sh
+phase=primary
+case "$PWD" in */base-*) phase=baseline ;; esac
+case "$*" in *::test_f*) phase=serial ;; *-t\\ *) phase=timeout-retry ;; esac
+if [ "{phase}" = timeout-retry ] && [ "$phase" = primary ]; then exit 124; fi
+if [ "$phase" = "{phase}" ]; then echo "pytest unavailable in $phase" >&2; exit {rc}; fi
+if [ "$phase" = primary ]; then echo 'FAILED tools/x/test_mod.py::test_f'; exit 1; fi
+exit 0
+""")
+                runner.chmod(0o755)
+                r = self._omq("gate", "claude/good")
+                self.assertNotEqual(r.returncode, 0, r.stdout)
+                self.assertIn("INFRA", r.stdout)
+                self.assertIn("pytest unavailable in " + phase, r.stdout)
+                self.assertFalse(list((self.d / "wt").glob("base-*")))
+                self.assertNotIn("GATE main=", r.stdout)
+                self.assertFalse((Path(self.env["MQ_HOME"]) / "gates" / f"{self.shas['good']}.json").exists())
+
     def test_gate_command_prints_the_stamp_for_green_and_touches_no_state(self):
         g = subprocess.run([sys.executable, "-I", P, "gate", "claude/good"], env=self.env, capture_output=True, text=True, timeout=600)
         self.assertEqual(g.returncode, 0, g.stdout + g.stderr)
