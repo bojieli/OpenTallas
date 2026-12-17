@@ -695,3 +695,39 @@ runitem-kv3_hub_Wi-kvhubc-wq4-s13, kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843. 
     - Dry-checked with rt 827e8e7d5c2f rows_kv_station_reseat.apply (the tool merged in #73): **accepted**, inside the outline, outside every hard core. Two alternates (108, 480) and (112.32, 495) were also accepted.
   - **ft6** (689 of the box markers, hop (696.9, 664.8) -> (415.5, 779.1) through the prompt-peer mouth): still being designed. Station 3 sits just under core_peer's bottom edge (699.84), so moving station 4 alone does not reroute it.
   - Next if (a) misses: ft5 (and ft6 once designed) re-seat through rows_kv_station_reseat (receipt) -> legaliser --stable-tap-names -> TAPREBIND / PRE / G0 vs C5 -> scoped strict bind -> kit at M9 (stack13 flags) from place.
+
+## 2026-12-17 07:35 UTC KV-HUBC: intel3 disk check (hub_C M9 arm) and ft6 design data
+
+**intel3 disk (EXTRACTED):**
+- scratch2 has 93 GB free (98%). The fall rate measured just now is **0 GB/h** (94,440 -> 94,427 MB over 120 s).
+- My hub_C M9 arm work dir is **0.8 GB** today. It is still in 2_1 floorplan "Report metrics stage 2, floorplan final", with the log last written 03:31 UTC.
+  - That is slow, not dead: 100% CPU; intel3 load 107/112. The epyc7 run of the same kit took ~3 h for floorplan.
+- **Expected peak:** the epyc7 hub_C kit (same design) is 11 GB at detail place. KV-HUBHG's hub_Wo kit (3818 x 1676, similar size) has 31 GB of results after route + final. So I expect **~30-35 GB** for my arm through route + export.
+  - Alone that leaves ~58 GB, above the 30 GB margin.
+  - **But intel3 also holds KV-PV-REBUILD's 7 kv3_pv kits (218 GB under KV-PV-REBUILD/ now)**, which will grow through place / GRT / route. 7 x ~15 GB more would take intel3 to the floor.
+  - So the aggregate CAN run out. I am telling COORD and the disk lane now, as asked.
+- **Move option:**
+  - The kit is self-contained (stage selfcontained rc 0), so the kit dir (0.8 GB + results) can be copied to epyc8 (403 GB free) sha-verified at low priority.
+  - Moving it now means stopping my own exact unit (runitem-kv3_hub_C-kvhubc-4320-i3-m9 / container dpkit-kv3_hub_C-265115) and losing the ~4.5 h of floorplan already spent.
+  - Waiting until it finishes floorplan and placement, then moving at a stage boundary, loses less.
+  - My proposal: keep it on intel3 while the fall rate stays near 0. Move it at the first stage boundary (end of 3_5 place) if intel3 free drops under 70 GB.
+  - COORD / disk lane, overrule if you prefer the move now.
+
+**ft6 design: where the stations actually sit.** Read-only query of hub_Wi s13's 4_cts.odb (instance bbox centroids of u_ft_ft5_* / u_ft_ft6_* per station bank), unit oth-ubuntu-2902036-1797492163:
+
+| bank | instances | centroid (um) | placed extent (um) |
+|---|---|---|---|
+| ft5.4 | 4,465 | (408.4, 493.3) | (293.8, 400.5)-(580.9, 650.6) |
+| ft5.5 | 6,947 | (190.2, 545.4) | (4.5, 400.5)-(404.3, 772.1) |
+| ft6.3 | 7,002 | (550.0, 753.8) | **(363.7, 593.1)-(948.2, 1033.7)** |
+| ft6.4 | 5,021 | (248.5, 767.0) | (4.7, 620.6)-(469.4, 893.3) |
+
+- Reading: each 1,118-bit station is a 4,500-7,000 cell bank that spreads 200-580 um around its plan point. core_peer (527-838 x 700-1011) and core_prompt (121-376 x 510-765) block the middle, so **ft6.3 spills into the prompt | peer mouth (x 376-527, y 593-700)**. ft5.4 ends at the same mouth from the south (to y 650.6, x 404).
+- The GRT hot box (344,602)-(387,645) is where both banks meet core_prompt's east edge. So the bottleneck is **two station banks plus their pass-through wires packed into one 151 um mouth**, not only wires crossing over the macro.
+- **ft6 move set (proposed, not built):**
+  - ft6 station 3 (696.9, 664.8) leaves the mouth and goes to the open field **south of core_peer and east of the mouth**, e.g. (620, 600). Hops: st2 (1047.3, 686.4) -> (620, 600) = 514 um, **over the 340 um wide-bus reach**. That needs either:
+    - an **extra ft6 station** (+1 lane cycle on ft6; owner 12-03: lower rate / multicycle accepted); or
+    - a st2 move west to ~(860, 650), in the peer | cdc_pc channel.
+  - ft6 station 4 (415.5, 779.1) -> **north of core_prompt with clearance**, e.g. (450, 830), so its bank spreads into the prompt | cdc_ci field (y 765-924) instead of down into the mouth.
+  - Each move goes through rows_kv_station_reseat (receipt), then the legaliser --stable-tap-names (latency repricing / station counts), then TAPREBIND / PRE / G0, bind and kit.
+  - I will dry-check the hop reach and band / station clearance next and post the exact coordinates. It launches only if (a) misses.
