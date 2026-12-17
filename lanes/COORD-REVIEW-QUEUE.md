@@ -83226,3 +83226,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 15:19 PST epyc13 canary 256 MB dsync: 6.242165438 s
 - 2026-12-17 15:20 PST FLEET epyc8 disk 15:20 PST: 100% used, 37 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 15:20 PST FLEET epyc14 scratch2 free 69 GB (< 150): fleet floor alarm
+- 2026-12-17 15:21 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797549659 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
