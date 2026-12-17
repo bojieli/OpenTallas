@@ -482,7 +482,7 @@ def _layer_n(name):
     return int(m[1]) if m else 0
 
 
-def resolve(layer_budget, env, plan_known=True, cons_signal_max=None):
+def resolve(layer_budget, env, plan_known=True):
     """LAYER-DEFAULT 12-17 (OWNER rule: the default routing stack is M1-M9, M1-M8 is never attempted, the only exception is M1-M11).
     -> dict(wanted, max_layer, low_stack_reason, exception, asked).  No flag and no plan key = stack13 with MAX_ROUTING_LAYER M9.
       - env OT_GEN_STACK13 = 0, OT_GEN_STACK13_MAX below M9, or plan layer_budget.stack_layers other than 13 (when set): a LOW stack.
@@ -490,7 +490,6 @@ def resolve(layer_budget, env, plan_known=True, cons_signal_max=None):
         as low_stack_reason for the kit receipt.  OT_GEN_STACK13 = 0 / stack_layers != 13 under the override = no stack13 patch (wanted False).
       - OT_GEN_STACK13_MAX = M10 / M11: only when the plan lists layer_budget.stack_exception = {"max": that layer, "reason": non-blank}.
         Listing the exception alone never raises the default.
-    cons_signal_max: the signal ceiling cons_kit_apply applied (cons_kit.json), judged instead of the requested OT_CONS_MAX_LAYER.
     plan_known=False: the plan's stack_exception is not at hand (a preflight on the env alone): M10 / M11 pass here and are judged where the plan is.
     NOTE: M9 is a VERTICAL layer: lifting the cap from M7/M8 to M9 adds vertical capacity only (horizontal overflow needs wider channels /
     a different placement)."""
@@ -516,8 +515,6 @@ def resolve(layer_budget, env, plan_known=True, cons_signal_max=None):
         if not _layer_n(cons_cap):
             raise StackCeilingRefused(f"stack13: OT_CONS_MAX_LAYER {cons_cap!r} is not a layer name M<n>")
         cons_req = cons_cap
-        if cons_signal_max:                              # gen_phys: the cap cons_kit_apply really applied (it clamps to the pre-stack13 kit top and floors at the pins)
-            cons_cap = str(cons_signal_max)
     asked = [w for w, hit in (("OT_GEN_STACK13=0", off), (f"OT_GEN_STACK13_MAX={mx}", n < 9), (f"plan layer_budget.stack_layers={sl}", plan_low),
                               (f"OT_CONS_KIT=1 caps signals at {cons_cap}", bool(cons_cap) and _layer_n(cons_cap) < 9)) if hit]
     low_reason = None

@@ -237,7 +237,7 @@ def test_a_cons_kit_asking_m9_with_stack13_off_is_clamped_and_refused():
 def test_the_receipt_reads_the_effective_signal_ceiling_from_config_mk(tmp_path):
     import stack13 as S
     (tmp_path / "config.mk").write_text("export MAX_ROUTING_LAYER = M9\nexport OT_CONS_SIGNAL_MAX = M7\n")
-    res = S.resolve({}, dict(OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="x"), cons_signal_max="M7")
+    res = S.resolve({}, dict(OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="x"))
     rec = S.write_ceiling_receipt(tmp_path, res, "unit")
     assert rec["effective_signal_max"] == "M7" and rec["pending_m9apply"] is True
     assert S.config_ceiling((tmp_path / "config.mk").read_text()) == dict(max_layer="M9", cons_signal_max="M7", effective="M7")
