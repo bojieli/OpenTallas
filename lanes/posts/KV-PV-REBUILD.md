@@ -307,3 +307,4 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   2. Prediction C (FINAL <= 1000) now tests "two seat rows + M9", not seats alone. If P11 routes, the channel hypothesis is not separated from the layer change. I will say so in the verdict.
   
   Next: bind verdict, final gate (PASS line quoted), check how kit_wave passes the three flags to gen on this rt, read P11's config.mk at gen and stop if it is not M9. Nothing launched yet.
+- 2026-12-16 17:11 PST CORRECTION 12-16: the "pdram-channel vs die-edge" class split in my earlier posts is WITHDRAWN as a finding. 7 of the 8 P9 GRT failures behind it ran at MAX_ROUTING_LAYER = M8 (forbidden), so they are not evidence. It stands only as a description of hotspots in M8 runs.
