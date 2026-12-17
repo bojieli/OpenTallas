@@ -189938,3 +189938,16 @@ No docker/OpenROAD run; DRT-0155 fix on hd_lep0N_w not reproduced; the FASTROUTE
 Does "(a2) skew within 80 ps at both corners" mean (A) ABSOLUTE related-pair skew <= 80 ps, or (B) CHANGE vs the counted db (proposed: <= +2 ps per clock worst pair, <= 5 ps per sink latency under the 5 nets)?
 Why it matters: the COUNTED db 82730a19, untouched, already measures clk related-pair skew 420.0 ps (TT) / 317.9 ps (FF) setup, -441.3 / -340.2 hold; worst pair flop g_u_lf3_u_vp_driver_hw_d_q[147]/CLK (430.6 ps) vs MACRO pin u_u_lf3_u_vn_u_a/clk (-10.6 ps). Under (A) no arm can ever pass and (i) never launches. Until answered, the (i) gate is UNSATISFIED. (a2) still runs as a measurement and records both (A) and (B) numbers.
 Process note (fork error, recovered): the (a8) launch line redirected ot-run stdout to /dev/null, so otrun_eco.log is empty; full ECO output recovered via docker logs -f of the live container otc-3174885-153 into eco_container.log; post-check waiter replaced by exact pid to read it. Router report files (open.txt, kept_changed.txt, hdb_drc.rpt) unaffected.
+- OPS-LANE 21:30 PST trend: intel3 scratch2 444507 MB.
+- 2026-12-16 21:31 PST DIED [S81-LEAF-OVF] ot-run oth-ubuntu-3438956-1797485407 on loved-redfish: rc=1 after 86 s, ended 05:31:26, log /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/sta/wh_counted.log, cmd: --mem 60 --threads 2 --disk 5 --hosts epyc7 --strict-host --dir /srv/opentallas-scratch2/claude/S81-LEAF-OVF/t15/sta -- bash /srv/opentallas | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./wh_counted.log: AttributeError: module 'odb' has no attribute 'dbWireShapeItr'. Did you mean | evidence=./wh_counted.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./wh_counted.log: [WARNING ORD-0039] .openroad ignored with -python ./wh_counted.log: Traceback (most recent call last): ./wh_counted.log: File "/work/wirehash.py", line 18, in <module
+## 2026-12-17  t15 gate RULED (B) by COORD -- PRE-REGISTERED THRESHOLDS (before a2 finishes)
+Order: (a8) -> (a2) -> (i). (i) launches only when ALL hold, each measured:
+  (a8): DRT 0, opens 0, shorts 0, NO M9 (scanner per_layer M9 = V8 = 0).
+  (a2) vs the untouched counted db 82730a19, same STA script, both corners TT and FF:
+    G-SKEW-a: per clock, worst related-pair skew no more than +2 ps worse (setup and hold).
+    G-SKEW-b: every clock sink pin under the 5 rerouted nets moves <= 5 ps in latency.
+    G-NOCHANGE: no other net changed -- per-net ODB wire fingerprints equal on all nets except the 5, kept_changed 0, netlist byte-equal.
+  Absolute skew per clock RECORDED as measured on every db (not a gate).
+SEPARATE FINDING for the clock-tree owner (standing, not a gate): t15 counted db clk related-pair skew 420.0 ps TT / 317.9 ps FF (setup), -441.3 / -340.2 (hold); worst pair flop g_u_lf3_u_vp_driver_hw_d_q[147]/CLK 430.6 ps vs macro clock pin u_u_lf3_u_vn_u_a/clk -10.6 ps; fclk_in_cland_dn_0/1 hold -161.0 ps both corners. Cause is the macro-clock latency modelling vs the flop tree, unrelated to the pad reroute.
+Process: ot-run output never to /dev/null again; (a8) record = recovered eco_container.log.
+#168: under independent review; COORD merges only after approval.
