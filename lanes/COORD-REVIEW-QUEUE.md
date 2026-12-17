@@ -189050,3 +189050,46 @@ RESULT: GRT FINAL_OVERFLOW 6,387 (GRT-0096 total), route rc 21 FAIL_route. Per l
 SCORE: pre-registered ~2,800 (range 2,500-3,312) -> 6,387 = MISS (~2.3x point). Also above armE (density 0.25 alone, 4,244) and armC2 (XR-MID alone, 3,312) -- pending the rt check.
 auto_geom FAIL: fill_of_free 0.0333 (>=0.15), empty 0.827 (<=0.5), pin_reg_p90 219.8 (<=30), pin_reg_max 389.1 (<=150), pin_unreg 4 (<=0), r2r 1,281 (<=405).
 READING (interpretation, not established): overflow concentrates on horizontal channels M6/M8 and reclass says CHANNEL; the very spread 0.25 placement (83% near-empty bins) lengthens r2r. Candidate next lever = channel width / macro arrangement, not further density or XR-MID. My pre-registration assumed the two levers compose; that assumption is what failed. Nothing new launched.
+## 5. APPEND ~04:36 UTC: the M9 kits' placements, GP stage (3_3_place_gp.odb; read after section 3 was posted)
+**How this was run.**
+## 6. APPEND ~04:42 UTC: E1/E2 private plans, made by script from the plan of record (no plan event)
+All files are on epyc7 in /srv/opentallas-scratch2/claude/KV-PV6/edge/cand/. Base: 79c6c7d44ac51b5e (P11's plan, plan_P10_v6_reseat2.json).
+### E1: plan_E1_ft0fan.json (cafc0f42310c4ba7), receipt_E1.json (df503cf37b433f3f)
+- **Script:** e1_ft0_fan.py. It imports the repo's g3/ft_bit_sites_gen.py (main fd17de9d8a2) for the lattice, face keep and site search.
+- **What it changes:** ft_slots[ft0] gets bit_sites_um for stations 1-6 (6342 sites) and bit_site_cell_um; regs_um is dropped, per the README contract. Nothing else changes.
+- **Turn columns:** fanned over x 2070-2136, the strip only. A turn west of the macro face would put the horizontal leg of bits entering below y 1209.6 over pvg2_p0, where horizontal routing is M8 only.
+- **Checks:**
+  - max per-bit hop is 402.7 um, under the 405 reach (tight);
+  - all 203 dly latch seats are blocked out (no ft0 site lands on a rider);
+  - station-1 x: p10 1988.8, p50 2087.0, p90 2103.7.
+  - max site displacement is 125.1 um, along the travel row (bit 1054, stage 1; ideal x 2112.3, placed x 1987.3).
+- **Prediction from the plan's own sites:** each hop becomes one box per bit (in pin -> face flop at x 2140 -> station 1 -> station 2), fed to the gate's demand_metrics. It equals the uniform-spread numbers in 3B:
+| basis | channel_v | col_v |
+|---|---|---|
+| P11 | 1.286 at [2125,2135, y342.5] | 1.213 at [x480, y267.5] |
+| P12 | 1.355 at [1021,1030, y627.5] | 1.332 at [x1020, y692.5] |
+  ft0 is no longer the max anywhere.
+- **Caveat, with a bracket.** In P11 the station-1 flops sat at x 1950-2050, yet the hop repeaters hugged the face-flop band at x 2100-2150. E1 cannot move the face flops: station 0 is the face band, and bit sites only cover stations 1+. If repeaters hug the face band again, the pessimistic case is ft0 spread over x 2100-2152 only:
+| basis | channel_v | col_v |
+|---|---|---|
+| P11 | 1.286 | **1.358** at [x2120, y1352.5] |
+| P12 | 1.355 | **1.477** at [x2120, y1352.5] |
+  The channel_v edge hotspot at y1207.5 is gone in both brackets. **E1's registered col_v range is 1.21-1.36 (P11 basis) and 1.33-1.48 (P12 basis).**
+### E2: plan_E2_ft0fan_latchfan.json (fd48978a3fdb9527), receipt_E2.json (c5f86198d2745512)
+- **Script:** e2_pdram_latch_fan.py. It works on top of E1.
+- **What it changes:** the 20 east pdram_3 latch seats move from x 2124.5-2130.4 to a fan over x 2073.6-2134.4, keeping each row's y. The largest move is 50.9 um (tap radius 340).
+- **Owed before any launch, as with the earlier reseats:**
+  - the PR #112 latch-on-launch-tap phase check;
+  - per-row reach <= 405;
+  - the kit-level seat occupancy probe (probe_all_sites.tcl) on 2_floorplan. Tapcells are not in the plan, and 3_13/3_10/3_15/3_16 were reseated off a LOCKED tapcell / FIRM seat before.
+- **Prediction:** as in 3B.
+### E3 revised (added after the registration in 3B, so marked as an addition, not an edit)
+- **What I found.** v6e's ft0 runs east to west along y 1410: regs [2160,1410] ... [112,1410]. It then exits v6e's W face at window 1138.3-1230.8. So the bus goes **down** about 225 um in v6e's west strip to meet the seam window, and **back up** about 225 um in v6's east strip. The seam window is about 225 um off the bus's travel row on both sides.
+- **E3' (seam realign):** move the v6|v6e ft0 seam window to the travel row (about 1364-1456). This removes both legs.
+- **Status:**
+  - No plan written yet. This needs the face/pin tool, not a site edit, and I am saying so rather than hand-writing it.
+  - Predicted for v6, if the bits stay ordered within the window: same as E1-optimistic (1.286 / 1.213 on P11).
+  - Unmeasured for v6e (no v6e placement read).
+- **The registered E3 (widen/grow) stays registered, predicted null.** Ranking for COORD: **E1 first** (v6-only, script-derived, cheapest), **E3' if E1's pessimistic bracket comes true**, and E2 only if clear 40 is kept. The geometric levers are not recommended.
+(Timestamp fix, 04:44 UTC: the headers of sections 5 and 6 first said 04:50 and 05:10. Those were estimates, written before the actual post times, ~04:36 and ~04:42. At 04:43 P11 and P12 GRT were both still in phase 2, with no signal overflow line, so the order "registration before result" holds.)
+- 2026-12-16 20:43 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
