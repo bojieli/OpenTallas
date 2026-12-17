@@ -82627,3 +82627,5 @@ intel3: ok
 - 2026-12-17 11:40 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797536393 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-17 11:40 PST FLEET epyc8 disk 11:40 PST: 100% used, 29 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 11:40 PST FLEET epyc14 scratch2 free 63 GB (< 150): fleet floor alarm
+- OPS-LANE 11:40 PST trend: epyc10 scratch2 67959 MB (floor 50 GB), epyc14 scratch2 64380 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 11:40 PST DIED [S81-SVC-OWNER] ot-run oth-ubuntu-3773507-1797536404 on ubuntu: rc=1 after 23 s, ended 11:40:22, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85.log, cmd: --mem 8 --threads 1 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85 -- python3 -IB tr85.py | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: 'T682RS84.patch.json'
