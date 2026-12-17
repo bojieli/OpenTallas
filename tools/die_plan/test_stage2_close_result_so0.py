@@ -162,3 +162,44 @@ def test_tb_a_mismatched_so0_is_signed_again(tmp_path, fake, change, monkeypatch
     rec = json.loads((out / "S2CLOSE.json").read_text())
     assert "signed again" in rec["first_signoff_redo"]
     assert (out / "so0" / MANIFEST).is_file()         # the new sign-off records its own inputs
+
+
+@pytest.mark.parametrize("rc", [1, 137])
+def test_failed_resign_cannot_relabel_old_tables(tmp_path, fake, monkeypatch, rc):
+    kit, base, f = fake
+    out = tmp_path / "out"
+    a = args(kit, base, out, steps="register")
+    S2.run(a)
+    (kit / "constraint.sdc").write_text("# changed\n")
+
+    def stopped(cmd, log, **kwargs):
+        Path(log).write_text("Error: failed sign-off\n" if rc == 1 else "")
+        return rc
+
+    monkeypatch.setattr(S2, "sh", stopped)
+    assert S2.run(a) == 3
+    assert not (out / "so0" / MANIFEST).exists()
+    assert len(list(out.glob("so0.previous.*/signoff.json"))) == 1
+    monkeypatch.setattr(S2, "sh", f)
+    S2.run(a)
+    assert f.signoffs == 2
+
+
+@pytest.mark.parametrize("name", ["core_latency.json", "grt_post.tcl", "child", "tt", "ff"])
+def test_extra_inputs_and_outputs(tmp_path, fake, name):
+    kit, base, f = fake
+    out = tmp_path / "out"
+    a = args(kit, base, out, steps="register")
+    child = kit / "macros" / "signoff.json"
+    if name == "child":
+        (kit / "core_latency.json").write_text(json.dumps({"rows": [{"inst": "u", "lib": str(child.parent / "m_tt.lib")}]}))
+        child.write_text('{"verdict":"SIGNED"}')
+    S2.run(a)
+    if name == "child":
+        child.write_text('{"verdict":"SIGNED","different":true}')
+    elif name in ("tt", "ff"):
+        (out / "so0" / name / ("ep_%s.tsv" % name)).write_text("other\t2\n")
+    else:
+        (kit / name).write_text("{}")
+    S2.run(a)
+    assert f.signoffs == 2
