@@ -81409,3 +81409,4 @@ epyc10: ot-29prod-bind.service,ot-29prod2-bind.service
 epyc13: ot-leaf-1217-t7-route211.service,ot-leaf-1217-t72-route211.service
 epyc14: ok
 intel3: oth-ubuntu-1225206-1797519472.scope
+- 2026-12-17 07:25 PST DIED [KV-HG-V3] ot-run oth-ubuntu-4119218-1797521104 on ubuntu: rc=123 after 12 s, ended 07:25:10, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/ebpc4.log, cmd: --hosts intel2 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/ebpc4 -- bash run.sh | class=SETUP cause=bash: line 1: ../../ebpc3/fp/Vfull: No such file or directory | evidence=./fp.log: g++ verilated.o verilated_timing.o verilated_threads.o Vfull__ALL.a -pthread -lpthread -latomic -o Vfull ./fp.log: rm Vfull__ALL.verilator_deplist.tmp ./fp.log: make: Leaving directory '/srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/ebpc4/fp' ./fp.log: - V e r i l a t i o n R e p o
