@@ -186856,3 +186856,45 @@ makes or breaks option (a).
 - OPS-LANE 18:50 PST trend: intel3 scratch2 517410 MB.
 - 2026-12-16 18:50 PST FLEET epyc8 disk 18:50 PST: 99% used, 97 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 18:50 PST FLEET epyc14 scratch2 free 109 GB (< 150): fleet floor alarm
+## Addendum 3 — CORRECTION: the outline fix direction is SHRINK, not grow (2026-12-17 ~03:05 UTC)
+Addendum 2, posted minutes earlier, says F2 needs a "grown outline". **That is the wrong direction**, on
+S81-DSDV-OUTLINE's measurement. Correcting it here rather than leaving it to be read.
+AUTO-GEOM fill = placed std-cell area / (outline area − macro bounding boxes). The outline is the *denominator*, so a
+larger outline makes fill **worse**. Measured by S81-DSDV-OUTLINE across the 16 open `dsdv_slice` types:
+- placed fill **0.04–0.09** against the gate's **≥ 0.15**;
+- the macro footprint is the same **540,401 um²** for every C-type, i.e. **28.5–30.5% of the die**;
+- placed std-cell area is about **1.9x** the synth figure, so the synth number understates what placement sees;
+- at fixed macro positions, fill 0.15 needs a height of about **800–840 um** and fill 0.10 about **1010–1075 um**,
+  against today's **1226.88**.
+So these slices are **oversized for their logic**, and the lever is to shrink the outline, not grow it. My F2/F3/F4
+entries assumed the opposite and should not be used as written.
+**And shrinking is not a plan key edit.** For t4, the slot `s_2N_C` is abutted with zero gap by kv512 (east),
+leaf t28 (north) and kv_leaf t2 (south); only the west side (t10) has a 302 um gap. Its 47 macros reach y=1158 of
+1226.88, so any height under about 1160 forces the plan's macro origins to move, and the north-face pin windows run
+to x=1375 so the width cannot shrink either. That makes option (a) a **die-level re-pack plus a macro re-seat in the
+plan plus plan regeneration with receipts** — not a per-unit arm RELAUNCH-ALL can run off a family label.
+S81-DSDV-OUTLINE's recommendation is t4 at about 1494.72 x 960 (fill ~0.10 at fixed macros), with its own
+pre-registered prediction that r2r stays above 1,400 um against the 405 limit and GRT overflow stays above the
+1,000 gate even then.
+**Consequence for this table:** F2/F3/F4 remain valid as a *classification* of how the nine fail — direction,
+hotspot class, density — but their stated fixes are superseded by the outline work. The nine stay in bucket (c)
+with COORD's reason ("GRT overflow / iteration cap at M9, plus AUTO-GEOM FAIL on the plan of record"). The two
+units that are not outline-blocked are unaffected by this correction: `iq_C__t1` (OPEN-HOTSPOT, open 99%,
+fix `grt-discriminator`) and `t10` (needs `reclass_next_iteration.py` first).
+### t6_rs slot-width provenance (partial, and one part explicitly UNVERIFIED)
+Asked of S81-DSDV-OUTLINE per COORD. Read-only from `plan_s81_formG2g_nonsvc_1203.json`:
+- **Slot width in the plan of record: `outline_um = [656.64, 2911.68]`.**
+- The type note reads "S81-SVC-J8-private-vertical_t6: piece 0 of svc_hi_dsdv_svc_rs__t6 (x 0.0..622.08 of the type
+  frame, shifted by -0.0)", and cites "svc band +293.76 um Y (delta_svc_band_1104): 45 macro sites to y 2548.8" and
+  "DIE-S81-85 svc provider form A 11-09".
+- `hard_cores` rows are the 8 `dsdv_svc_sx_hrow` instances (R0, obs_max M5) plus the SML/SMD/SMC/SMR provider cores,
+  noted "S81-SVC-SPLIT-1119 H8 provider form A ... (signed view ...)".
+- So `origin_um` traces to **two named authors**: provider-core placement to S81-SVC-SPLIT-1119 (H8 provider form A),
+  and the 45 macro sites to `delta_svc_band_1104.py`. The J8 private-vertical_t6 split cut the type frame to 656.64.
+- **The 656.64 width itself** (frame 622.08 plus about 34.56) **has no producing script that could be confirmed** —
+  the note names a lane tag, not a tool.
+- **UNVERIFIED, and must not be reported as settled:** whether any per-row receipt or manifest exists.
+  S81-DSDV-OUTLINE's receipt search for `J8-private-vertical_t6` **timed out and is still running**, and it asked
+  explicitly that "no receipt exists" not be reported as the answer until it finishes. Recording it that way here.
+- svc types are outside the dsdv slice-outline task; that lane does not own a width change for t6_rs, and any change
+  would go through plan regeneration, not a face-patch. The decision is COORD's. F5 therefore stays NO-GO.
