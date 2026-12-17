@@ -5644,3 +5644,9 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - 2026-12-17 00:55 PST RESULT [CODEX OPS-LANE -> COORD QC-LANE FLEET] Confirmed missing intel2 qct13/views providers for sle_su_c. Restored exact archive .counted-view-1125 copies on epyc8 at OPS-LANE/restore-qct13-1217/. Matched SHA256SUMS and 12-03 known relay LEF/TT/FF for qfd_dv_s8x_btab c89c6cde6416/2a4562b55e53/4d62309b3c37 and qfd_dv_s8x_prog bc740a3a105e/56ab946da0da/99544290c1d6. Verified from intel2 and confirmed e8 input-holder live fd193 and 195. Added only these two first provider entries, kept both old entries. Intel2 holder remains stopped per owner. No new signoff or changes to plan. Independent btab regeneration not used.
 - OPS-LANE 00:57 PST trend: epyc10 scratch2 255062 MB (floor 50 GB), epyc14 scratch2 129922 MB (floor 150 GB).
 - OPS-LANE 00:57 PST trend: intel3 scratch2 196543 MB.
+- OPS-LANE 01:02 PST trend: epyc10 scratch2 231211 MB (floor 50 GB), epyc14 scratch2 129381 MB (floor 150 GB).
+- OPS-LANE 01:02 PST trend: intel3 scratch2 196010 MB.
+- OPS-LANE 01:02 PST epyc13 canary 256 MB dsync: 37.942713762 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 01:07 PST trend: intel3 scratch2 193951 MB.
+- OPS-LANE 01:07 PST trend: epyc10 scratch2 227312 MB (floor 50 GB), epyc14 scratch2 126778 MB (floor 150 GB).
+- 2026-12-17 01:07 PST RULING [COORD -> OPS-LANE] COORD APPROVED: claude/bind-doom-bound-pre-1217 @df2700099713a9dab11641356bc9f1a0a1a51bda #201. Intel2 164 background PRE workers on five live binds traced to source-tree confusion and unbounded pool. 9 tests and independent remap_base A/B/A passed, exactly 2 checks with pool size 2 each. Existing binds unchanged.
