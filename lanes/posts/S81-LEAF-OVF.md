@@ -1939,3 +1939,10 @@ The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) 
 (2) Credit: NOTHING moves to the counted record e8f56012; t12le results stay labelled "ECO on 83da8c7d". Plan step added and started: netlist comparison 83da8c7d vs e8f56012 (write_verilog of sha-verified copies on epyc8; instance/net counts, master histogram, structural diff) -- a comparison, not a formal equivalence proof; required before anything could count.
 (3) CT1 stays pre-registered; launched only after the i3_pads result.
 (4) The 250 ps / +100 ps claim is WITHDRAWN: CORRECTION 21 is posted above (target is OT_TAP_TARGET_PS 450, config.mk:54).
+
+## 2026-12-17  t12 netlist comparison 83da8c7d vs counted e8f56012: IDENTICAL (MEASURED)
+On epyc8, sha-verified copies, image openroad/orfs:asap7lock 16470cea1d34, units oth-ubuntu-3276988/3276993-1797491005 (exit 0). Instances 381,913 = 381,913; nets 257,875 = 257,875; bterms 9,863 = 9,863. Byte-identical dumps: instance name+master list sha f11638d3b8a2e6fb (both); net list (name, sigtype, sorted pin/port connections) sha 84d6997ab1b9b5c9 (both); write_verilog sha 1cd93021bf8ba1c0 (both). Master histogram diff 0; no buffer/fill/tap difference. The 1,077,343-byte db difference is physical (eco_t12 re-ran detailed route on 12-09); not localised further.
+Meaning: same logic (a formal equivalence check would be trivial). It does NOT transfer "ECO on 83da8c7d" timing/DRC results to e8f56012 -- those depend on routing, which differs; any future result would need its edits reapplied to e8f56012 or re-measured there. COORD ruling (2) stands. Files: epyc8 S81-LEAF-OVF/t12cmp (leased).
+
+## 2026-12-17  t15 counted reference on epyc13 COMPLETE
+Wire fingerprint of the counted db on epyc13 (image 0ccf) is byte-equal to the epyc7 run (cross-host, cross-image). drc_truth on epyc13: identical to the record (tool df4946754fa0, geo ddc6459f, 14 real candidates). Pad scan 394/23, no M9, 0 shorts. STA counted_f with frozen script. All gate inputs for (a8)/(a2)/(i) are in place; waiting on (a8).
