@@ -1623,3 +1623,4 @@
 2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v4	stage1 no signed no	stage1 yes signed no	new record / database b99ad471b411
 2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v5e	stage1 no signed no	stage1 yes signed no	new record / database 6aea2957b936
 2026-12-16 18:11 run 1216181119-8acbdf5c	KV	kv3_pv_v6ne	stage1 no signed no	stage1 yes signed no	new record / database ce236b2b84ba
+2026-12-16 19:10 run 1216191059-f664f373	S81	dsdv_bksel_q	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database ac34039bf1b1: reason not recorded
