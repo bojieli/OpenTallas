@@ -82631,3 +82631,4 @@ intel3: ok
 - 2026-12-17 11:40 PST DIED [S81-SVC-OWNER] ot-run oth-ubuntu-3773507-1797536404 on ubuntu: rc=1 after 23 s, ended 11:40:22, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85.log, cmd: --mem 8 --threads 1 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85 -- python3 -IB tr85.py | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: 'T682RS84.patch.json'
 - OPS-LANE 11:40 PST trend: intel3 scratch2 58328 MB.
 - OPS-LANE 11:41 PST epyc13 canary 256 MB dsync: 169.603694431 s
+- 2026-12-17 11:42 PST DIED [S81-SVC-OWNER] ot-run oth-ubuntu-3802101-1797536431 on ubuntu: rc=1 after 100 s, ended 11:42:05, log /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85b.log, cmd: --mem 8 --threads 1 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SVC-OWNER/hi1217/svc6/tr85b -- python3 -IB tr85.py | class=TEST-FAIL cause=AssertionError
