@@ -7237,3 +7237,5 @@
 - 2026-12-17 03:30 PST FLEET watch: epyc8 MemAvailable 4.8% (line 10%, level 2). Top 3 by memory: 71 GB /otc-2150031-21058 paused=false oth-ubuntu-2147461-1797495494;60 GB /prd-s2eco-dp_ot_s81sl_leaf__t36-1963368 paused=false oth-ubuntu-1962236-1797495243;60 GB /prd-s2eco-dp_kv3_pv_v6ne-3062593 paused=false oth-ubuntu-2581725-1797333612; No action by me.
 - 2026-12-17 03:38 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 71 GB of 1007, scratch2 free 690 GB, load 129.47 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 03:38 PST FLEET fleet-watch ALERT epyc8: MEM<100GB. MemAvailable 48 GB of 1007, scratch2 free 114 GB, load 244.83 (hw threads 96), job threads ?/?. Redirect the next launches.
+- 2026-12-17 03:40 PST FLEET epyc8 disk 03:40 PST: 99% used, 115 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 03:40 PST FLEET epyc14 scratch2 free 114 GB (< 150): fleet floor alarm
