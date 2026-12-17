@@ -4950,3 +4950,13 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
 - 2026-12-16 20:46 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 52bb8032af0e: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-16 20:47 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main 187d252228c6 passes (earlier failing: 187d252228c6)
 - 2026-12-16 20:49 PST STATE tools sync recovered after 3 min (rt/current 187d252228c6)
+- 2026-12-16 21:00 PST FLEET HOSTS TABLE 2026-12-16 21:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 233 / 1007 | 1236 | 128.65 / 96 | ? / ? | -
+  epyc8 | 793 / 1007 | 411 | 37.25 / 96 | ? / ? | -
+  epyc9 | 534 / 1007 | 55 | 92.00 / 96 | ? / ? | -
+  epyc10 | 727 / 1007 | 349 | 43.19 / 96 | ? / ? | -
+  epyc13 | 860 / 1007 | 597 | 19.09 / 96 | ? / ? | -
+  epyc14 | 920 / 1007 | 137 | 5.48 / 96 | ? / ? | -
+  intel3 | 760 / 1007 | 445 | 54.17 / 112 | ? / ? | -
+  intel2 | 951 / 1007 | 408 | 12.17 / 112 | ? / ? | -

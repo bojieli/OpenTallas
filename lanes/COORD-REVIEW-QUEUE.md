@@ -189237,3 +189237,13 @@ Changed files: ot_s81sl_rstopt_xo.sv (+6/-2), tb_s81sl_rstop_xout.sv, new tb_s81
   PREDICTIONS (ESTIMATE, one calibration: M4 pitch 48 nm = +20.8 tracks/um over the hcore against M6+M8 28.1): (1) the final GRT total (GRT-0096 table or the watchdog line, quoted with its kind) falls by >= 2x: P 0.80; by >= 10x (an order of magnitude): P 0.15; below 20,000: P 0.10. (2) the share of overflow over macros (hcore) falls below 50 %: P 0.60; the hotspot then sits at the hcore faces / channels. (3) M4 layer overflow falls the most (> 50 % of the M4 63,595): P 0.75. (4) the watchdog still stops the run at iteration 10 (total > 20,000): P 0.85. READ RULE: an order-of-magnitude fall (>= 10x) AND share over macros < 50 % = arm B gets a proper design with the invalidation list; a fall < 2x = arm B dropped.
 - 2026-12-16 21:00 PST FLEET epyc8 disk 21:00 PST: 95% used, 412 GB free
 - 2026-12-16 21:00 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
+- 2026-12-16 21:00 PST FLEET HOSTS TABLE 2026-12-16 21:00 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 233 / 1007 | 1236 | 128.65 / 96 | ? / ? | -
+  epyc8 | 793 / 1007 | 411 | 37.25 / 96 | ? / ? | -
+  epyc9 | 534 / 1007 | 55 | 92.00 / 96 | ? / ? | -
+  epyc10 | 727 / 1007 | 349 | 43.19 / 96 | ? / ? | -
+  epyc13 | 860 / 1007 | 597 | 19.09 / 96 | ? / ? | -
+  epyc14 | 920 / 1007 | 137 | 5.48 / 96 | ? / ? | -
+  intel3 | 760 / 1007 | 445 | 54.17 / 112 | ? / ? | -
+  intel2 | 951 / 1007 | 408 | 12.17 / 112 | ? / ? | -
