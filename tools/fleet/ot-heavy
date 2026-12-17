@@ -400,9 +400,20 @@ while :; do
     echo "${OT_HEAVY_THREADS:-8}" > "$D/thr.$UNIT"   # LOADGATE_1110: counted as fresh load for LOAD_FRESH_S
     echo "${OT_HEAVY_THREADS:-8}" > "$D/cthr.$UNIT"   # THREADCAP_1116: committed for as long as res.$UNIT exists
     echo "$MEM $CLS" > "$D/meta.$UNIT"
+    # FLEET-FIX 12-17: the per-host reserved-memory ledger (written under admit.lock; the gate charges the unramped part of every die / plan / bypass entry)
+    _prio=ordinary
+    case "${OT_HEAVY_PRIO:-}" in plan|die) _prio=$OT_HEAVY_PRIO;; esac
+    case "$WHY" in PLAN_BYPASS*) _prio=bypass;; PLAN_PRIO*) _prio=plan;; esac
+    /usr/local/bin/ot-heavy-reconcile --ledger-add "$UNIT" "$MEM" "$CLS" "$_prio" 2>/dev/null || true
     [ "$RES" != "$MEM" ] && echo "$(date -Is) $UNIT DOWNSIZE request ${MEM}G -> reserved ${RES}G (${WHY##*; })" >> "$D/admit.log"
-    A=${WHY#*available }; G=${WHY#*growth charged }
-    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A%% *}G grow ${G%% *}G: $*" >> "$D/admit.log"
+    # FLEET-FIX 12-17: the real figures come from the gate's machine-readable tail [avail=N grow=N ledger=N]; the old text parse printed the literal
+    # labels "SIMPLE_PEAK:G" / "PLAN_PRIO:G" (no "available " / "growth charged " in those lines).  The plain-rule fallback keeps its own text.
+    case "$GATE" in
+      *"[avail="*) _f=${GATE##*\[avail=}; A=${_f%% *}; _f=${_f#*grow=}; G=${_f%% *}; _f=${_f#*ledger=}; LG=${_f%%]*};;
+      *) A=${WHY#*available }; A=${A%% *}; G=${WHY#*growth charged }; G=${G%% *}; LG=0;;
+    esac
+    echo "$(date -Is) $UNIT mem ${MEM}G avail ${A}G grow ${G}G: $*" >> "$D/admit.log"
+    [ "${LG:-0}" != 0 ] && echo "$(date -Is) $UNIT LEDGER charged ${LG}G of earlier die / plan jobs at admission ($_prio)" >> "$D/admit.log"
     [ "$_dieclass" = 1 ] && die_burst_note "$UNIT" "$MEM"
     flock -u 8; exec 8>&-
     # v7: say that the command starts NOW (after a wait, or for ot-run, which refuses to report an exit status of a
@@ -487,7 +498,9 @@ while :; do
       [ "${KIT_NICE:-10}" != 0 ] && _NI=(nice -n "${KIT_NICE:-10}")   # KITNICE_1125: --crit kit stages too (CPUWeight 1000 stays)
     fi
     if [ "${OT_HEAVY_PRIO:-}" = proof ] || /usr/local/bin/ot-heavy-reconcile --is-proof -- "$@"; then : > "$D/proof.job.$$"; fi   # PROOF-PRIO-1119: ot-oom-age guard spares this job while a wave job can be the victim
-    if [ "${OT_HEAVY_PRIO:-}" = plan ]; then : > "$D/plan.job.$$"; fi   # PLANBYPASS_1114: ot-oom-age sets this job's openroad/yosys/python processes to -1000 (marker = launcher pid)
+    # FLEET-FIX 12-17: the marker is also written for a job the gate classified as plan (PLAN_BYPASS / PLAN_PRIO by command line); before, only the env flag wrote it, so
+    # ot-oom-age never protected those (the live a8 eco_pad run had 0 plan.job markers while PLAN_PRIO-admitted)
+    if [ "${OT_HEAVY_PRIO:-}" = plan ] || [ "${_prio:-}" = bypass ] || [ "${_prio:-}" = plan ]; then : > "$D/plan.job.$$"; fi   # PLANBYPASS_1114: ot-oom-age sets this job's openroad/yosys/python processes to -1000 (marker = launcher pid)
     # Pass argv verbatim. The payload shell owns variable expansion.
     if [ "$_short" = 1 ]; then
       # Keep the lease in this waiting parent: systemd may close inherited FDs.
