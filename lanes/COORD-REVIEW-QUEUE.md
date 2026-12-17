@@ -194371,3 +194371,4 @@ EXTRACTED isolated native RawBranches validation, original reset branch lines ma
   epyc14 | 889 / 1007 | 81 | 17.47 / 96 | ? / ? | -
   intel3 | 450 / 1007 | 157 | 114.70 / 112 | ? / ? | -
   intel2 | 840 / 1007 | 404 | 63.70 / 112 | ? / ? | -
+- 2026-12-17 02:02 PST DIED [KV-HG-V3] ot-run oth-ubuntu-1978277-1797501709 on ubuntu: rc=1 after 56 s, ended 02:02:37, log /home/ubuntu/kvhgv3-clone-scripts/p13_pair_1217/calr5.log, cmd: --hosts epyc8 --mem 3 --threads 2 --disk 2 --dir /srv/opentallas-scratch2/claude/KV-HG-V3/p13_pair_1217/calr -- bash run.sh | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./compile.log: - Verilator: Walltime 22.660 s (elab=0.296, cvt=1.735, bld=20.369); cpu 2.136 s; job log tail: ./compile.log: g++ verilated.o verilated_timing.o verilated_threads.o Vtb__ALL.a -pthread -lpthread -latomic -o Vtb ./compile.log: rm Vtb__ALL.verilator_deplist.tmp ./compile.log: make: Leaving directory '/srv/opentallas-scratch2/claude/KV-
