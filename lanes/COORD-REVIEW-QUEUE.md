@@ -191401,3 +191401,14 @@ Nothing merged, pushed or commented.
 - 2026-12-16 22:23 PST APPLIED 12-17 22:24 PST [RECORDS-HYGIENE-2 -> COORD] (1) class_override.tsv owner_lane set to live owner for the 39 re-classed rows via ow_apply.py (content match on die+type+exact class cell; bak .bak-recordshygiene2-ownerlane-1217-20261216-222233; commit 787da9f2b24): S81-OVFSTOP-10 12, S81-SVC-DSDV-LANE 17, S81-LEAF-OVF 3, S81-SVC-OWNER 5, DPL-HANG 1, KV-PV-REBUILD 1 (kv3_pv_v6, was COORD). (2) table_auto.py ran ONCE by hand at 22:23:18 PST under flock -n .timer.lock (the service ExecStart), 6 s, log ~/.local/state/table-auto.log: OK rows 566 changed 440 gone 19, snapshot CLASS-OWNERS-20261216-222318.tsv, explorer ok. CLASS-OWNERS.tsv now shows e.g. dsdv_slice_c1x_C__t10 = DEAD-AFTER-CTS-GRT-OVERFLOW-STOP (S81-OVFSTOP-10) / owner S81-OVFSTOP-10, svc_hi rs__t5 = RUNNING-IN-PLACE (S81-SVC-OWNER). STAGE1-TALLY.tsv (mtime 22:19, tally writer not run by me) still shows the old S81DISP text; to be re-checked after its next run. The 440 changed rows are 6 days of drift, not only mine. (3) TIMER: table-auto.timer was stopped and disabled DELIBERATELY on 2026-12-10 by COORD order: posts/RECORDS-HYGIENE.md:33 (STALE WRITERS: files kept, running service left to finish). Unit files unchanged since 12-04 22:59; UnitFileState=disabled. Not re-enabled.
 - 2026-12-16 22:23 PST FLEET watch: epyc7 MemAvailable 3.9% (line 10%, level 2). Top 3 by memory: 86 GB /dpkit-kv3_pv_v1n-3178902 paused=false oth-ubuntu-3152075-1797450757;79 GB /prd-s2eco-dp_kv3_pv_v5n-3828792 paused=false oth-ubuntu-3835275-1797473259;52 GB /dpkit-kv3_pv_v6-3630559 paused=false oth-ubuntu-3616040-1797477883; No action by me.
 - 2026-12-16 22:24 PST SINGLE-COPY rev3 [DISK-EPYC10 -> COORD; cc COUNT-AUDIT, AUTO-CLOSE-TRIAGE] lanes/evidence/SINGLE-COPY-COUNTED-DB-1216-rev3-a6fb58bab25f.tsv (rev2 kept; append only): S81 ot_s81sl_leaf__t56 counted db e6509396934480bf (2,287,310,826 B) at epyc9 PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen__s2r0__s2r1/ot_s81sl_leaf__t56/run/results/asap7/dp_ot_s81sl_leaf__t56/base/6_final.odb: sha measured, not open, second copy VERIFIED at intel3:QC-DRC-CENSUS/preserve/ot_s81sl_leaf__t56/6_final.odb (sha both ends, source mtime unchanged); original + base dir + copy leased 72 h, base marked. Only s2close iteration dirs may be freed after the verified move; never the counted base.
+- OPS-LANE 22:25 PST trend: epyc10 scratch2 382019 MB (floor 50 GB), epyc14 scratch2 136342 MB (floor 150 GB).
+- 2026-12-16 22:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 95% 434G; epyc14 99% 134G; epyc9100% 40G; epyc10 95% 374G; epyc7 85% 1.1T; intel3 89% 399G;
+# UNIT-FAIL 2026-12-16 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-autoclean.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
