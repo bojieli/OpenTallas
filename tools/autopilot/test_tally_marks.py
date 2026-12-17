@@ -385,3 +385,41 @@ def test_set_sweep_reads_the_s81_results_file_and_set_dbgone_the_30_list(tmp_pat
     assert M.set_sweep(tmp_path) == 2 and M._SWEEP["b" * 64] == 4 and "c" * 64 not in M._SWEEP     # only status OK rows
     assert M.set_dbgone(tmp_path) == 1 and "u_gone" in M._GONE
     M._SWEEP.clear(); M._GONE.clear()
+
+
+SYN = "e" * 64                                   # a synthetic second unit: slw_fe_v1 turned out to have bytes on AGIdock (COORD correction 12-17)
+COLL = "58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a"
+
+
+def _gone_file(tmp_path):
+    ev = tmp_path / "evidence"
+    ev.mkdir(exist_ok=True)
+    (ev / "COUNTED-BYTES-GONE.tsv").write_text(
+        "die\tunit\tsha256\treason\nQC\tsynthetic_gone_unit\t%s\tsynthetic second row\n"
+        "QC\tcoll_ft__cla4a25d77\t%s\tnot on AGIdock (plain dir holds 410e8ce44e30), no fleet copy of 58a9891160cc (COUNT-AUDIT 12-17)\n" % (SYN, COLL))
+
+
+def test_counted_bytes_not_on_the_fleet_is_a_mark_bound_to_the_sha_and_no_count_change(tmp_path):
+    """COORD 12-17: coll_ft__cla4a25d77 is counted AND signed with no verified bytes anywhere (the one real unit; a synthetic second row)"""
+    _gone_file(tmp_path)
+    rows = M.apply([row("synthetic_gone_unit", odb_sha256=SYN, signed="yes"), row("coll_ft__cla4a25d77", odb_sha256=COLL, signed="yes"),
+                    row("other", odb_sha256=A, signed="yes"), row("coll_ft__cla4a25d77", die="KV", odb_sha256=COLL)], tmp_path)
+    assert rows[0]["bytes_gone"].startswith("counted bytes not on the fleet: synthetic second row") and rows[1]["bytes_gone"]
+    assert rows[2]["bytes_gone"] == "" and rows[3]["bytes_gone"] == ""                    # other units, other die: no mark
+    assert [(r["stage1"], r["signed"]) for r in rows[:2]] == [("yes", "yes")] * 2           # counted and signed stay
+    assert ("counted-bytes-not-found", rows[0]["bytes_gone"]) in M.mark_classes(rows[0])
+    assert M.class_fix("counted-bytes-not-found") != M.UNCLASSIFIED and "bytes_gone" in M.MARK_COLS
+    assert M.db_gone(rows[0]) and not M.db_gone(rows[2])                                  # joins the 'signed with no database' count
+
+
+def test_a_replacement_database_unmarks_the_unit_by_itself(tmp_path):
+    _gone_file(tmp_path)
+    rows = M.apply([row("coll_ft__cla4a25d77", odb_sha256="c" * 64, signed="yes")], tmp_path)     # the QC repair lane re-routed it: new counted sha
+    assert rows[0]["bytes_gone"] == "" and not M.db_gone(rows[0])
+
+
+def test_the_legacy_s81_list_is_read_for_the_mark_too(tmp_path):
+    ev = tmp_path / "evidence"; ev.mkdir()
+    (ev / "S81-SIGNED-DB-GONE-30.tsv").write_text("unit\tsha256\treason\nu_gone\t%s\tno signed-store record\n" % B)
+    rows = M.apply([row("u_gone", die="S81", odb_sha256=B, signed="yes")], tmp_path)
+    assert rows[0]["bytes_gone"] == "counted bytes not on the fleet: no signed-store record"
