@@ -64,12 +64,13 @@ def scan(P, H, S, tabs):
     return rows
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('plan'); ap.add_argument('out'); ap.add_argument('ledger')
     ap.add_argument('--limit', type=float, default=LIMIT)
     ap.add_argument('--repo', default=str(Path(__file__).resolve().parents[2]))
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else list(argv)      # PLAN-PROV: the argv recorded in the note is explicit
     dp = Path(a.repo) / 'tools' / 'die_plan'
     sys.path.insert(0, str(dp)); sys.path.insert(0, str(Path(a.repo)))
     import numpy as np
@@ -165,7 +166,7 @@ def main():
             pr = P.ports[pid]; A = pr['src']['part']
             if A != S.DIE_PART and (P.parts[A]['type'], P.buses(A)[pr['src']['bus']].get('slot')) in changed:
                 ledger['lanes'].setdefault(lid, dict(added_cycles=0, form='re-site last station (c)', ports=[]))['ports'].append(pid)
-    PROV.stamp(raw, 'DIE-QC-97 S1', __file__, a.plan,
+    PROV.stamp(raw, 'DIE-QC-97 S1', __file__, a.plan, argv,
                n=sum(r['moved'] for r in ledger['resite']),
                fields=dict(slots=len(changed), limit_um=a.limit, added_cycles=0))
     Path(a.out).write_text(json.dumps(raw) + '\n')
