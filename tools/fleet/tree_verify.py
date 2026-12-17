@@ -54,7 +54,7 @@ def pick_donor(tree, scans, exclude):
     return None
 
 
-def admission(tree, miss, donor, host):
+def admission(tree, miss, donor, host, *, previous_sha=""):
     """Recheck the scan snapshot before chmod. A timed-out ssh can leave tar on the receiver."""
     if host not in ("local", "-"):
         try:
@@ -76,22 +76,27 @@ print(sum(((os.lstat(p).st_size+4095)//4096+1)*4096 for p in files))
     need = int(r.stdout)
     floor = 50 * 1024**3 if host not in ("local", "-") else 0
     check = """import os,sys
-v = os.statvfs('.')
+root = os.path.abspath(os.fsencode(sys.argv[3]))
+parent = root
+while not os.path.exists(parent):
+    parent = os.path.dirname(parent)
+v = os.statvfs(parent)
 free = v.f_bavail * v.f_frsize
 if free < int(sys.argv[1]) + int(sys.argv[2]):
-    sys.exit('disk reserve: free=%d required=%s reserve=%s' % (free, *sys.argv[1:]))
+    sys.exit('disk reserve: free=%d required=%s reserve=%s' % (free, *sys.argv[1:3]))
 for pid in os.listdir('/proc'):
     if not pid.isdecimal(): continue
     try:
         with open('/proc/'+pid+'/cmdline','rb') as f:
             args = f.read().split(b'\\0')
     except OSError: continue
-    if os.path.basename(args[0]) == b'tar' and args[1:4] == [b'-C',os.getcwdb(),b'-xpf']:
+    if os.path.basename(args[0]) == b'tar' and args[1:4] == [b'-C',root,b'-xpf']:
         sys.exit('active tar receiver pid='+pid)
-if any(os.path.lexists(p) for p in sys.stdin.buffer.read().split(b'\\0')[:-1]):
+if not sys.argv[4] and any(os.path.lexists(os.path.join(root,p)) for p in sys.stdin.buffer.read().split(b'\\0')[:-1]):
     sys.exit('stale scan: paths already restored')
 """
-    r = sh(host, prefix + shlex.quote(check) + f" {need} {floor}", inp=listing)
+    r = sh(host, "python3 -I -c " + shlex.quote(check) +
+           f" {need} {floor} {shlex.quote(tree)} {shlex.quote(previous_sha)}", inp=listing)
     if r.returncode:
         return r.stderr.strip()[:200] or "receiver check failed"
     return None
@@ -159,7 +164,17 @@ def check_required(hosts, entries, dry=False, log=print):
                 res.append((h, path, "NO-DONOR" if not donor else "MISSING-OR-DIFFERENT"))
                 continue
             d = os.path.dirname(path)
-            rx = f"mkdir -p {shlex.quote(d)} && tar -C {shlex.quote(d)} -xpf -"
+            why = admission(d, [os.path.basename(path)], donor, h, previous_sha=have[h])
+            if why:
+                res.append((h, path, f"DEFERRED: {why}"))
+                continue
+            # Keep the old digest as a precondition for a required-file repair.
+            # Another restore finishing in the meantime must not be overwritten.
+            q = shlex.quote(d)
+            condition = (f'test "$(sha256sum {shlex.quote(path)} | cut -c1-64)" = {shlex.quote(have[h])}'
+                         if have[h] else f"test ! -e {shlex.quote(path)}")
+            unpack = f"{condition} && tar -C {q} -xpf -" + ("" if have[h] else " --keep-old-files")
+            rx = f"mkdir -p {q} && flock -n {q} bash -c {shlex.quote(unpack)}"
             tx = f"tar -C {shlex.quote(d)} -cf - {shlex.quote(os.path.basename(path))}"
             pipe = f"set -o pipefail; {tx} | ssh -o ControlPath=none -o BatchMode=yes {h} {shlex.quote(rx)}"
             r = sh(donor, pipe)

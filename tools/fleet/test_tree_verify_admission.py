@@ -44,3 +44,37 @@ class TestAdmission(unittest.TestCase):
             self.assertIn("active tar receiver", V.admission(self.root, [self.name], "local", "local"))
         finally:
             p.communicate(b"\0" * 1024, timeout=5)
+
+    def test_required_respects_admission_for_missing_and_different(self):
+        for old in ["", "c" * 64]:
+            def probe(host, cmd):
+                self.assertTrue(cmd.startswith("sha256sum "))
+                return subprocess.CompletedProcess(cmd, 0, stdout="a" * 64 if host == "D" else old)
+
+            with patch.object(V, "sh", probe), patch.object(V, "admission", return_value="host held"):
+                state = V.check_required(["D", "R"], [("a" * 64, "/missing/file")], log=lambda _: None)
+                self.assertEqual(state, [("R", "/missing/file", "DEFERRED: host held")])
+
+    def test_required_transfer_to_absent_parent_then_repair(self):
+        import hashlib
+        import shlex
+        real = V.sh
+        target = os.path.join(self.root, "absent")
+        filename = os.path.join(target, self.name)
+
+        def private(host, cmd, **kwargs):
+            if host == "D":
+                if " | ssh " in cmd:
+                    send, receive = cmd.split(" | ssh ")
+                    cmd = send.replace(target, self.root) + " | (" + shlex.split(receive)[-1] + ")"
+                else:
+                    cmd = cmd.replace(target, self.root)
+            return real("local", cmd, **kwargs)
+
+        with patch.object(V, "sh", private):
+            for content in (b"retained", b"new value"):
+                with open(os.path.join(self.root, self.name), "wb") as f:
+                    f.write(content)
+                sha = hashlib.sha256(content).hexdigest()
+                states = V.check_required(["D", "local"], [(sha, filename)], log=lambda _: None)
+                self.assertEqual(states, [("local", filename, "RESTORED from D")])
