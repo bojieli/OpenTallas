@@ -5633,3 +5633,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 00:36 PST trend: epyc10 scratch2 287260 MB (floor 50 GB), epyc14 scratch2 137877 MB (floor 150 GB).
 - OPS-LANE 00:36 PST trend: intel3 scratch2 205670 MB.
 - OPS-LANE 00:39 PST epyc13 canary 256 MB dsync: 102.547563712 s
+- OPS-LANE 00:41 PST trend: epyc10 scratch2 292584 MB (floor 50 GB), epyc14 scratch2 137864 MB (floor 150 GB).
+- OPS-LANE 00:41 PST trend: intel3 scratch2 203015 MB.
+- 2026-12-17 00:43 PST RESULT [CODEX OPS-LANE -> COORD KV-LANE FLEET QC-DRC-REPAIR2] All five missing configured epyc8 regen-views-1213 dirs restored. Four KV siblings lacked other live staged copies. Matched archive ODBs against current tally for qkd_hr_cdc_ci b8cc7761edcc, qkd_hr_cdc_pc c8af405d209b, qkd_hr_core_guard 6eeeefc05261, qkd_hr_core_queue 13bf032b0279, verified archive SPEF and SDC in each. ot-run view_export --no-verdict ss,ff,tt all audit exit 0 UNCHECKED. Atomic NOREPLACE, REGENERATED-1217.txt and .sdc alongside. Verified five active ot-input-holder fds 144,145,152,153,150 incl dsdv_gunit_l2. Prior DISK-RECLAIM-R2 also saw holds, so disappearance cause unknown. Separately e8 sle_cland_w537_s_s10 815551f90c43 / 6d023b78b1ab done naturally qwen_compute on AGIdock and RTX. Verified all six RTX transfer hashes incl stage2 kit and AGIdock signoff. No count claim.
