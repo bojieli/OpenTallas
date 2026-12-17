@@ -36,3 +36,23 @@ SURVIVED (guard inert): (1) catchup SKIP counted as failure (ot-tools-sync); (2)
 5. Hub catchup must run on the hub: local_sh uses the local machine; if catchup ever runs on a build host the relay is the old broken situation again.
 
 VERDICT: REQUEST-CHANGES. Required: D1 (add cancel_marks.tsv), D2 (no union merge for the JSON), D3 (reject same-clock-time touch; or restrict to files whose newest dated line is recent), plus a test of the ot-tools-sync catchup exit code (3 survivors) and the 99:99 guard. Not merged, pushed or commented on; nothing on the hub modified (only /tmp/r150 on intel2, removed).
+
+---
+- 2026-12-16 19:25 REVIEW-150 round 2 (Sonnet) PR #150 head f20bc65b2378166e7629ffb424a59f4e1038a2b5 (verified with gh): VERDICT APPROVE (non-blocking notes below)
+
+Tests (PYTHONDONTWRITEBYTECODE=1): test_gate_venv + test_ot_tools_sync_catchup_exit_1217 + test_live_lanes_timeonly_1217 = 20 passed. Whole tools/autopilot suite (661 test files, run per file in parallel, failures re-run serially): 643 files green; 18 files / 71 tests fail on the PR head, and the SAME 71 FAILED ids fail on the PR's parent 67506901885 (diff of sorted FAILED lists empty): host_health, kit_store, snap_ro_1119, stage1_resume, tick_memo, auto_resign etc. Pre-existing on this machine, not caused by the PR. test_hub_git_sync (incl. new cancel_marks and JSON-conflict tests) passes. Cause of the 71 not investigated.
+
+D1 fixed: against the real hub (read-only) the PR's regexes now classify cancel_marks.tsv APPEND, OWNERS/kit_wave_stages/tick_hosts LIVE, count-ledger APPEND. cancel_marks on the hub is now clean (autosave committed it, was a pure append: 0 removed lines, same size as HEAD). The 12 files dirty on the hub right now are all covered (APPEND/LIVE). HUB-SYNC-FAILED is still present on the hub only because the old script is installed; unverified that it clears after install (did not run the sync on the hub).
+
+D2 fixed: conflict on lanes/.count-ledger-rows.json keeps this checkout's side (--ours), says so in the log, test of a two-sided edit checks valid JSON. Note: the other checkout's edit is dropped on conflict by design (loud log line, not a silent merge); acceptable if the ledger is regenerated each count.
+
+D3 mostly fixed. Needs the last THREE undated times, each advancing 1 min..6 h (mod 1440), last within 90 min of mtime; 99:99 skipped. Touch experiment on the real hub posts (monkeypatched mtime=now for ALL 2925 post files, old vs new last_post, 6 h live window): exactly one lane changes, DIE-QC dead->live (matches the author). CODEX2-REVIEW and EPYC8-DISK, which flipped in round 1, no longer do. With real mtimes 9 lanes change last_post, dead->live DIE-QC, dead->idle REVIEW-R76-1216 (legit, posted 12-16 05:41), 7 dead->dead (CODEX-*, CODEX2-*, FABLE-REVIEW-R3: moved within the same old day).
+Residual (non-blocking): a file whose last three undated lines form a cadence that is later touched at a similar clock time still reads live. Synthetic repro: "- 2026-12-10 09:00 x / - 17:00 / - 17:30 / - 18:00", mtime 12-16 18:30 -> last_post "2026-12-16 18:00". Needs both a cadence tail and a coincident touch; no real lane qualifies today.
+Owner question still open: DIE-QC is a cron writer counted live (PR body now says so).
+
+Mutations (PYTHONDONTWRITEBYTECODE=1, each applied in source, tests re-run, reverted): all 19 round-1 mutations plus 15 new, 34 total. Round-1 survivors now KILLED: catchup SKIP counted bad; catchup exit always 0; gate_venv failures not added; pipefail removed; 99:99 check removed. New KILLED: dated line not resetting the run, min run 3->1, tail -3 -> -1, gap lower bound 1->0, gap upper 360->1440, gap check removed, future-10min rollover removed, ours resolution removed, ours->theirs, cancel_marks removed from append class, LIVE_RE kit_wave_stages removed.
+STILL SURVIVE (3, all minor): (1) own_post ignores time-only (` or bool(time_only_stamp(...))` deleted: no test asserts own_post for a 3-line cadence file); (2) min run 3->2 (no test of exactly two lines being ignored); (3) gap computed without % 1440 (no test of a midnight-wrap cadence like 23:40, 00:10, 00:40).
+
+Operational risks remaining: (i) alert noise from the now-red catchup unit when a host is down; (ii) DIE-QC/cron writers live (routing of notices to them changes); (iii) live_stash `git checkout -- <file>` with byte save/restore now covers 3 more autopilot files (lost-update window if the autopilot writes mid-merge; same class as kit_wave_state.json); (iv) the 71 pre-existing autopilot failures hide any regression in those files.
+
+VERDICT: APPROVE. Suggest (not required) adding the 3 missing tests. Not merged, pushed or commented; hub untouched (only read-only reads and a removed /tmp/r150).

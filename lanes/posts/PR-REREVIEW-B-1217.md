@@ -68,3 +68,17 @@ Mutation harness: one exact-count source replacement, pytest -x, restore, __pyca
 - No OpenROAD/real-kit run; CI does not run tools/die_plan. All numbers are local pytest runs on extractions.
 - #89's "213 bad bands / 1,471 bands at 1.0x" and #116's census counts: PR-body claims, unverified.
 - Wide die_plan regression comparison (see above): not completed.
+
+---
+# ROUND 2 (COORD message: #88/#92/#109/#116 merged; author pushed the three test-only fixes)
+Heads verified with gh: #93 f67b239ff9e9 (base now main), #85 71b296257ac4, #89 3a58508bef73. Isolated archive extractions
+(no sparse checkout), python 3.10.12.
+
+| PR | head | verdict | evidence |
+|---|---|---|---|
+| 93 | f67b239ff9e9 | APPROVE | main is an ancestor (0 commits behind current main, 6 ahead); diff vs main is exactly the 8 group (b) files; the 15 lines removed from plan_prov.py / 8 from test_plan_prov.py are only the old group (a) KEEP=1000 / note / stamp / budget-test lines that group (b) replaces (superset kept; #88's integration test and the 4 artefacts present); 119 passed (prov, drop_dead, fit_phy, qc_s1_reach, ten converted tools' suites). Survivors now red: qc `n=0` and `slots=0` both fail test_the_stamp_records_the_nonzero_counts_it_acted_on. Fresh: qc stamp strip, added_cycles, dd n, fit domains, KEEP red. 7/7 applied red (one limit_um mutation skipped: pattern occurs twice, not retried). |
+| 85 | 71b296257ac4 | APPROVE | 50 passed. Survivor (a.require_cuts dropped from the CLI call) now red: test_cli_form_require_cuts_refuses_a_cut_blind_view_with_rc_2. Fresh: flag store_true->store_false, CLI return code swallowed, require_cuts refusal, first-macro break, post-condition: all red. 6/6. Merges onto current main (14 behind) with 0 unmerged paths. |
+| 89 | 3a58508bef73 | APPROVE | 54 passed. Survivor (delete uniform-branch _ring_release) now red: test_the_no_cuts_path_keeps_and_rigidly_moves_every_ring_record. Fresh: dx sign, key-order restore, rects_um, collector_local_sources hold, window dispatch: red. 6/7; the one green (passing windows=None into the uniform release) is an equivalent mutant: a uniform shift is a pure translation, so window/pin/uniform dispatch give the same displacement. Merges onto current main (41 behind) with 0 unmerged paths. |
+
+#93 against current main: main is its ancestor, so it merges trivially; #88/#92/#109/#116 are already in main, nothing further to stack.
+Not run: the wider die_plan regression comparison (see above), unchanged.
