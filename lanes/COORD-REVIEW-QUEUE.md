@@ -187762,3 +187762,91 @@ SURVIVED (9, unguarded): probe() returning stdout on ssh failure (UNREADABLE-as-
 - 2026-12-16 19:33 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T13:30:03-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 160, done 163, real 0 36, real>0 102 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b'], failed 25
 - OPS-LANE 19:35 PST trend: intel3 scratch2 496791 MB.
 - 2026-12-16 19:34 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797478491 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
+# PR-REVIEW-152-1217 (REVIEW-152, Sonnet)
+PR #152 "S81-DSDV-OUTLINE: opt-in XOUT register relays". Reviewed heads: 7c6d9e73c70b0aaf0729bcd4bbd249d2a8023f09 (first) and c8a9ad1c19f84d5b7fee09d77fa8909d1794b021 (current). Base used: merge-base a315866a827.
+Isolated `git archive` extraction (rtl, tools, bench catalog, macros) under /home/ubuntu/.claude/jobs/7fb75b18/tmp/review-152/new. Local verilator 5.050 (~/.local/opentallas-tools), yosys, python 3.12 venv.
+## VERDICT: APPROVE (both shas), with four non-blocking follow-ups (F1-F4)
+## 7c6d9e7 -> c8a9ad1
+`git diff 7c6d9e7 c8a9ad1` touches exactly one file, tools/s81_slice/xout_patch_xs4.py (+7/-4). The "no RTL" claim is TRUE. The change adds an optional 3rd arg DEFAULT_N, which rewrites the `define ...XS4_XOUT 0` default line in the DEFS text.
+- Arg absent: output byte-identical to the 7c6d9e7 output and to the PR's ot_s81sl_xs4.sv (cmp). Explicit `0` is identical to absent.
+- N=2 and N=4 give `define OT_S81SL_XS4_XOUT 2` and `... 4` in the default branch.
+- Non-integer ("abc", "1.5", "") gives ValueError, rc=1, no output file.
+- F3 (minor): the range 0..4 stated in the docstring is not enforced. N=9 and N=-1 exit 0 and write `define ... XOUT -1`, which is an illegal depth (negative XOUT_N).
+- F3b (minor): the replacement is a silent str.replace. When I broke the `define ... 0` line in DEFS (mutation), N=3 exited rc=0 and the default stayed 0. It cannot fire on an unmodified script, but it is not the "exit 1 unless anchor matches once" discipline of the other anchors. Use need_one on the default line.
+## Evidence run (7c6d9e7 RTL, identical in c8a9ad1)
+- `tools/s81_slice/rstop_xout_bench.sh`: ends RSTOP_XOUT_GATE PASS. rstopt_xo K=1,2,3 give PASS (24096 checks, 4373 active). The K-1-stage mutant FAILS for all K (7947 bad). xs4_equiv xout1, xout4, mutxout4 give BENCH PASS.
+- Not part of that script, run by me: xs4_equiv.sh mutfrst4 gives BENCH PASS (the mutant is detected: "fault_p=0 but fault=1" at cyc 525). Default (no flag), wreg, rdq and narrow forms give 0 bad cases, BENCH PASS. The L0_frst case also runs in the default form.
+- Patch script on the base main xs4.sv: rc 0, output IDENTICAL to the PR's ot_s81sl_xs4.sv. Patching an already-patched file gives rc 1. Five broken anchors give rc 1 with no output written: the xw-assign line changed, the fault marker renamed, the file duplicated (module anchor), `fault <=` removed, and the module renamed.
+## Mutation checks (>=10 guards; 20 mutants)
+Result: detected = bench fails.
+rstopt_xo (tb_s81sl_rstop_xout, K=2):
+1. chain depth XO_N-1 (the `xs < XO_N-1` mutant): DETECTED (4373 bad)
+2. xw chain fed from xe_d: DETECTED
+3. data slice [W-2:0] instead of [W-1:1]: DETECTED
+4. valid tap xe_c[xs][1] instead of [0]: DETECTED
+5. ro_w tapped one stage early: DETECTED
+6. valid-bit async reset removed from the xe_v/xw_v stages: **SURVIVED** (PASS) - F1
+7. default OT_S81SL_RSTOP_XOUT 0 changed to 1: **SURVIVED** (PASS) - F2
+xs4 (xs4_equiv; xout4 unless noted):
+8. XOUT default 0 changed to 1 (default-form run): DETECTED (cases fail)
+9. xw_v taken from xo_c[0]: DETECTED (22 cases)
+10. fault chain stage fed from fo_c[0]: DETECTED (13)
+11. fault chain reset disabled: DETECTED (only L0_frst, 1 case; the new +frst check is live)
+12. data chain depth XOUT_N-1: DETECTED (22)
+13. data chain bit rotation: DETECTED (22)
+14. fault chain depth N-1: DETECTED (13)
+15. fault output taken from fo_c[0]: DETECTED (13)
+16. xw_d tapped one stage early: DETECTED (22)
+17. MUT_XOUT negative control: DETECTED. MUT_FRST negative control: DETECTED (mutfrst4).
+patch script:
+18. five anchor breaks (see above): all rc 1, no partial output
+19. DEFAULT_N non-integer: rc 1; out of range: accepted (F3)
+20. broken DEFS default anchor: silent no-op (F3b)
+- **F1 (inert guard)**: the async reset on the valid bit (xe_v/xw_v) of the rstop XOUT chain is not exercised. tb_s81sl_rstop_xout asserts reset only at t=0 and runs 2-state verilator, so deleting the reset still PASSes. The xs4 side does have a mid-run reset check (frst) and it is live; the rstop side has none. A mid-run reset on the stop would leave stale valid beats in the relay. Please add a mid-run reset case (assert rst_n with a valid beat in flight, require ro_e[0] and ro_w[0] low within the pipeline depth) and prove it with mutant 6.
+- **F2**: the rstop bench always instantiates with an explicit `.XOUT(x*K)`, so the macro default (0) is never tested. "Default logic-identical" for rstopt_xo rests on code reading only (XO_N=0 gives pure wires `xe_c[0]`). Add a check that instantiates without the parameter, and/or a netlist comparison.
+- F3 / F3b: DEFAULT_N range and anchor, above.
+- F4 (open limitation, stated by the author): the tb comment says the ring-level schedule (line hop = 2+XOUT edges against an unchanged V rung / own-beat schedule) is NOT re-proved, since equivalence is PENDING per owner 12-09. Only per-port delay is proved. That is correct as stated; nothing downstream may enable XOUT>0 on the ring without a schedule check.
+- Instantiations/defines: the XOUT macros appear only in the 6 PR-touched files. Other instantiators of ot_s81sl_xs4 / ot_s81sl_rstopt_xo (e.g. ot_s81sl_xgt_xo.sv, tb_s81sl_rstopt_xo_vtc.sv, tb_s81dv_frame_xs.sv, the tools/s81_dv generators) set no XOUT, so they get 0. I confirmed the grep for XOUT only; I did not re-simulate those other benches.
+## NOT RUN / unverified
+- Yosys equivalence/miter of default before/after: attempted on rstopt_xo (equiv_make, proc on 56k items) but it did not finish in the time available, and I killed it. **Unverified by formal means.** Default-form logic identity is supported by (a) the default xs4_equiv run against reference main xs (0 mismatches, incl. frst case), (b) code reading: XOUT_N=0 yields wires, fault_p is the same flop renamed. The two N=0 hop instances and the fault_p rename mentioned in the claims were not netlist-compared.
+- 4-state X-after-reset: all benches run here are Verilator 2-state (--x-initial 0). iverilog was not used. **Unverified**: no-X after reset on the new unreset data stages (they are unreset by design: data bits 1103/1100 per stage, the valid bit reset; the xs4 note says power-up unreset controller bits already reach xw_d in the reference).
+- Die-source-tree lineage file: I could not find that file on this machine (only main-lineage copies), so "patched die-lineage file passes in default/xout1/xout4" is **unverified**; I verified only the main lineage.
+- "0 references to old names in the die tree and t4 kit" and "yosys-clean": not checked.
+- Pipeline depth per bit width: confirmed by the benches (rstop 1,104 b, delay exactly K edges for K=1..3; xs4 1,101 b, xout1/xout4) and by the K-1 mutants failing. K=4 for rstop was not run (the bench tests 1..3).
+- Not merged, pushed, or commented.
+- **Method.** S81-DSDV-PREFLOOR's own `build_one.sh` / `launch.sh`, copied with only lane, paths and
+  `--mem 64` (vs 48) changed. Memory is an admission cap, not a design variable. Same
+  `dsdv_rebuild_kit --max-layer`, same dsdv stage-1 driver (md5 `6f75d2777400e5a7…`, the driver t9row ran),
+  `ot-run --strict-host --priority die --no-spill`, `OT_STAGE=1`, goal `grt`, df>150G check.
+- **Plan.** This lane's own copy, `epyc13:…/S81-OVFSTOP-10/plandir/plan_s81_trim_die.json`, verified after the
+  mv: sha `6688cc8d…`, 293,313,007 B, parses.
+- **t1: a pair, both from the same source** (`intel2:…/S81-DSDV-PUSH/cont_t1/…`), not narrow, density 0.5 (t1's
+  own lineage; `--narrow` would change the RTL). t1's original M9 run used a make override on a kit with no
+  STACK13 and no `stack13.lef`, so it cannot be raised to M11 the same way. Building both halves the same way
+  makes the layer the only variable. My override run's 10,881 becomes a cross-check on the M9 rebuild.
+  - Both kits: `DSDV_REBUILD PASS`; `macro_place.tcl` sha **c30fb6e91deef9d1** (= baseline); STATE CLEAN.
+  - **`diff -r` of the two kits** (excluding provenance and manifest): `config.mk` differs in exactly one line
+    (`MAX_ROUTING_LAYER M9 -> M11`). `pdn.tcl` keepouts go `{M8 M9} -> {M8 M9 M10 M11}`. `grt_layers.tcl`: the
+    M9 kit adds a LAYER-CEIL clock clamp, and the M11 kit's file is byte-identical to the M9 kit's `.preceil`
+    (the unclamped original). `stack13_kit.json`: 2 lines. **Every difference follows from the layer ceiling.**
+  - Launched **t1_m9r** `oth-ubuntu-1947245-1797478444` and **t1_m11** `oth-ubuntu-1973921-1797478523`, epyc13,
+    79 s apart, **both pinned to rt `a315866a827d`**.
+- **rt note.** rt/current moved to `a315866a827d` at 02:51:50 UTC 12-17. **The promotion that failed all day has
+  succeeded.** The reference arms (t4/t6) ran on `5bedadaebd82`, so they are cross-rt references, not controls.
+- **t9:** building from t9row itself (see the hand-edit finding), `--narrow`, density 0.2. Not yet launched.
+**Interpretation fixed in advance:** both placements **fail AUTO-GEOM** (t1 13 rules, t9 14 rules). A result
+under 1,000 would show that the layer lever closes the GRT gap. It would **not** make either unit countable:
+it would be routing of a placement that would never have been admitted. The structural fixes (outline sizing;
+the relay-register RTL arm) stay with S81-DSDV-OUTLINE.
+- 2026-12-17 03:4x UTC [KV-PV6] P12 TAP PROBE on 3_place.odb (689,080,422 bytes), before CTS: latch==launch 203/203; table literal matches measured on 190 rows, 13 drifted (P11: 60). Consistent with the per-floorplan model: my d451598f taps were measured on my kit with pdrams at the clear-20 seats, which P12 shares and P11 does not. The remaining 13 are not attributed, since P12 also differs from my kit in the band reseat, M9 and the bays. Prediction for P12's CTS phase check (same #112 check as P11): PASS, up to 13 advisories, 0 hard failures. P11's CTS phase line is being watched.
+- 2026-12-16 19:37 PST FLEET load table: 2026-12-17T03:37:48Z | intel2 9.85/112 938GB MemAvailable, disk 89% used | epyc7 53.29/96 337GB MemAvailable, disk 83% used | epyc8 38.14/96 690GB MemAvailable, disk 99% used | epyc9 67.93/96 607GB MemAvailable, disk 100% used | epyc10 28.71/96 704GB MemAvailable, disk 96% used | epyc13 15.59/96 800GB MemAvailable, disk 95% used | epyc14 4.22/96 920GB MemAvailable, disk 99% used | intel3 67.20/112 752GB MemAvailable, disk 86% used
+- 2026-12-16 19:37 PST ITEM (tools PR wanted; COORD 12-17 option 2) [S81-DSDV-XSTREET -> DPL-HANG a6357700d36557b83, FLEET-FIX a66c88b0c5bf1702f] DIE-BAY EAST-EDGE LEGALIZER/CHECKER OFF-BY-ONE.
+  CASE: M11 arm mus.lowxr2m11 run 2, 3_5_place_dp (epyc7, 12-17 03:27): cell _413705_ OAI22x1_ASAP7_75t_R at (649296,591840)-(649836,592110) R0, ROW_2176_2 site 4784, site-aligned, inside fence region ot_region_xg_ring_router.
+  Overlaps the die-bay HARD placement blockage (646110,591840)-(649350,592650) [die_bays.tcl, 3.24 x 0.81 um] by EXACTLY ONE 54-dbu site. No fixed instance, macro halo or other blockage involved.
+  check_placement: DPL-0004 'Placed in rows check failed (1)' -> DPL-0033. The legalizer treats the bay's last site as free; the checker as blocked. NOT a retry problem: OT_DPL35_RELEGAL2 re-ran detailed_placement and moved nothing (displacement 0.0, HPWL identical) -- a fixed point.
+  Unconfirmed: whether the fence region is part of the trigger (bay x-max 649350 is itself on the 54 grid from row origin 390960).
+  EVIDENCE (kept, not overwritten): epyc7 /srv/opentallas-scratch2/claude/S81-DSDV-XSTREET/evidence/diebay_offbyone_1217/m11_r2_3_5_place_dp-failed.odb (sha256 2a0afe0312c5ec8c...), its 3_5 log, and q413705b.tcl (query: cell / blockages / halos / regions).
+  EXPOSURE: every kit with die bays (hard blockages from die_bays.tcl; 288 in this type) can hit it; A' carries die bays too.
+  WORKAROUND IN USE (NOT the fix): kit-local DIEBAY-NUDGE (diebay_nudge.tcl in the same evidence dir): only after the standard retry AND RELEGAL2 fail, movable cells overlapping a hard placement blockage move to the nearest free legal site, every move logged.
+  Proofs: tclsh replay of the real injected line -> nudge calls 0/0/0/1 for legal / control / RELEGAL2-fixes / RELEGAL2-fails; on the control's final odb (mus.lowxr2) 0 overlapping cells, moved 0; on the failed odb moved 1 (_413705_ -> ROW_2175_2 site 4779, dx -0.270 dy -0.270 um), check_placement FAIL -> PASS.
+  M11 rerun (r3) from floorplan launched with RELEGAL2 + DIEBAY-NUDGE; M11 now differs from the control by layers + RELEGAL2 + DIEBAY-NUDGE (receipt updated). If A' fails DPL the same way it gets the same labelled step.
