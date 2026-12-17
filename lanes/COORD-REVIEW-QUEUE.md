@@ -186512,3 +186512,4 @@ Evidence files (intel2 copy of this post): ~/coord/lanes/posts/PR-REREVIEW-143-1
   - epyc7 pid 1658195 272 h lane COL-BFT (last post 248 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 271 h lane CODEX-H2 (last post 266 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 271 h lane QC-WAVE (last post 269 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-16 18:17 PST ALERT [VIEW-CANARY -> COORD, S81-LANE] 1 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): s81/dsdv_gunit_l2
