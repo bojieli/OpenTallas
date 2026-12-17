@@ -2779,23 +2779,40 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
 
 
-def _kit_max_routing_layer(cfg):
-    """Read literal MAX_ROUTING_LAYER assignments from generated config.mk files.
+_UNRESOLVED_LAYER = "unresolved"
 
-    An ECO kit may append an override to the original export. Make keeps that
-    override until another override replaces it. A conditional default never
-    replaces an existing value.
+
+def _kit_max_routing_layer(cfg):
+    """Resolve generated config.mk literals without executing the kit.
+
+    A later override can supersede the original export. Unsupported active
+    assignments must not silently leave an earlier ceiling in force.
     """
-    layer = None
-    overridden = False
-    for line in cfg.splitlines():
-        match = re.fullmatch(r"\s*(?:(override)\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*([:?]?=)\s*(M\d+)\s*(?:#.*)?", line)
+    layer, overridden, depth = None, False, 0
+    for line in re.sub(r"\\\r?\n", " ", cfg).splitlines():
+        line = line.partition("#")[0].strip()
+        if re.match(r"(?:ifeq|ifneq|ifdef|ifndef)\b", line):
+            depth += 1
+        elif line == "endif":
+            depth = max(0, depth - 1)
+        match = re.fullmatch(r"((?:(?:override|export|private)\s+)*)(?:(undefine|define)\s+)?MAX_ROUTING_LAYER\b(.*)", line)
         if not match:
             continue
-        override, op, value = match.groups()
-        if (overridden and not override) or (layer is not None and op == "?="):
+        modifiers, directive, rhs = match.groups()
+        override = "override" in modifiers.split()
+        if overridden and not override:
             continue
-        layer, overridden = value, bool(override)
+        rhs = rhs.strip()
+        if not directive and (not rhs or (rhs.startswith("?=") and layer is not None)):
+            continue
+        if depth:
+            return _UNRESOLVED_LAYER
+        if directive == "undefine":
+            layer, overridden = None, False
+            continue
+        literal = re.fullmatch(r"(?:\?|:{1,3})?=\s*(M[1-9]\d*)", rhs)
+        layer = literal[1] if literal and not directive else _UNRESOLVED_LAYER
+        overridden = override
     return layer
 
 
@@ -2809,6 +2826,8 @@ def m9_reservation_check(kit):
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
     top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     for n in (13, 14):
         if top in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
             return stack13_keepout_check(kit, cfg, top, n)
@@ -2878,6 +2897,8 @@ def die_pad_rule(kit):
     except (OSError, TypeError):
         return None
     top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return "enforce"
     if not top or int(top[1:]) < 8:
         return None
     return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
@@ -3021,6 +3042,8 @@ def route_layer_check(kit, scan):
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
     top = _kit_max_routing_layer(cfg)
+    if top == _UNRESOLVED_LAYER:
+        return dict(verdict="FAIL", reason="unresolved MAX_ROUTING_LAYER assignment in config.mk")
     used = (scan or {}).get("wire_layers")
     grt = grt_max_layer(kit)
     if not top or not (isinstance(used, dict) and used or grt):
