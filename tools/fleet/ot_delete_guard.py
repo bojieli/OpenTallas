@@ -172,8 +172,8 @@ SCRATCH_DATASET = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[^/]+(?:/[^/
 
 class LiveText(str):
     """The usual process text plus separate canonical service datasets for overlap checks.
-    kit_paths (KIT-SCOPE 12-17): the cwd and open-file paths of every process the scan could read, EXCEPT input holders (ot_input_holder.py:
-    they pin only their exact path, owner rule 6) and the caller's own process chain (the delete request is not a consumer of the kit)."""
+    kit_paths (KIT-SCOPE 12-17): the cwd and open-file paths of every process the scan could read, EXCEPT this process itself and real fleet input
+    holders (ot_input_holder.py: they pin only their exact path, owner rule 6).  The parent and every further ancestor ARE included."""
 
     def __new__(cls, text, datasets, kit_paths=()):
         entry = super().__new__(cls, text)
@@ -247,7 +247,10 @@ INPUT_HOLDER = "ot_input_holder.py"
 PYTHON_EXE = re.compile(r"^python[0-9.]*$")
 # KIT-SCOPE: the holder scripts that count -- this guard's sibling, or a deployed runtime copy (<...>/rt/<name>/tools/fleet/ot_input_holder.py); by realpath
 HOLDER_REAL = {os.path.realpath(os.path.join(os.path.dirname(os.path.realpath(__file__)), INPUT_HOLDER))}
-HOLDER_RT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/rt/[0-9a-f]+/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")   # the deploy root (ot-tree-fork, ot_copy_class)
+HOLDER_RT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/rt/(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")   # as ot_copy_class.RT_TOOL
+HOLDER_RT_REL = re.compile(r"^(?:current|[0-9a-f]{12})/tools/fleet/" + re.escape(INPUT_HOLDER) + r"$")
+# on some hosts claude/rt is a symlink (to /home/ubuntu/hub-standby/rt): a deployed holder's realpath then lies under that root's realpath
+HOLDER_RT_ROOTS = {os.path.realpath(r) for r in glob.glob("/srv/opentallas-scratch*/claude/rt")}
 PYTHON_FLAGS = re.compile(r"^-[BdEhiIOqsSuvx]+$")     # interpreter flags without an argument that may stand before the script (python3 -u holder.py)
 
 
@@ -269,7 +272,11 @@ def input_holder_process(cmdline, cwd):
     if os.path.basename(script) != INPUT_HOLDER:
         return False
     real = os.path.realpath(os.path.join(cwd, script))
-    return os.path.isfile(real) and (real in HOLDER_REAL or bool(HOLDER_RT.match(real)))
+    if not os.path.isfile(real):
+        return False
+    if real in HOLDER_REAL or HOLDER_RT.match(real):
+        return True
+    return any(real.startswith(r + "/") and HOLDER_RT_REL.match(real[len(r) + 1:]) for r in HOLDER_RT_ROOTS)
 
 
 def _live_text(skip=()):
@@ -1044,7 +1051,7 @@ def run_find(args, cap, ev):
         return r, None
     err = (r.stderr or "").strip().splitlines()
     first = "find rc %s: %s" % (r.returncode, (err[0] if err else "no stderr")[:200])
-    ev["sudo"] = _denied(r.stderr) or [first]
+    ev.setdefault("sudo", {})[args[0]] = _denied(r.stderr) or [first]     # per walk root: one kit's list never overwrites another's
     try:
         r2 = _sudo_find(args, cap)
     except subprocess.TimeoutExpired:
@@ -1054,7 +1061,7 @@ def run_find(args, cap, ev):
         ev["result"] = "find rc %s, sudo error %s" % (r.returncode, type(e).__name__)
         return None, "%s; sudo -n find failed (%s)" % (first, type(e).__name__)
     if r2.returncode == 0:
-        ev["sudo_ok"] = True
+        ev.setdefault("sudo_ok", []).append(args[0])
         return r2, None
     e2 = (r2.stderr or "").strip().splitlines()
     ev["result"] = "find rc %s, sudo rc %s" % (r.returncode, r2.returncode)
@@ -1139,14 +1146,14 @@ _KIT_HIT = {}                        # kit root -> (monotonic time, a recent fil
 
 
 def is_kit_root(d):
-    """True when d holds config.mk, s2close/ or a *.queue.log (dot-named included), or when d cannot be listed (unknown: judged as a kit, fail closed)"""
+    """True when d holds an entry named config.mk, s2close or *.queue.log (dot-named included; any type), or when d cannot be listed (unknown: a kit)"""
     try:
         names = os.listdir(d)
     except OSError:
         return True
-    return ((KIT_MARK_FILE in names and os.path.isfile(os.path.join(d, KIT_MARK_FILE)))
-            or (KIT_MARK_DIR in names and os.path.isdir(os.path.join(d, KIT_MARK_DIR)))
-            or any(n.endswith(KIT_MARK_SUFFIX) for n in names))
+    # a marker is present when its NAME exists, whatever it is (re-review F1): config.mk / s2close as a broken or looping link, config.mk as a dir,
+    # s2close as a file all mark the kit; the walk then judges what is there (an unresolvable link refuses)
+    return KIT_MARK_FILE in names or KIT_MARK_DIR in names or any(n.endswith(KIT_MARK_SUFFIX) for n in names)
 
 
 def kit_roots_of(t):
@@ -1229,13 +1236,18 @@ def _kit_recent(k, t, now, cap, ev):
     return None, None
 
 
-def _fresh_live(ptext=None, mounts=None):
-    """-> (kit_paths or None, mount text or None): a process scan and a container mount list at most KIT_LIVE_MAX_AGE_S old.  A supplied ptext that is
-    older (kit_slim passes a scan taken at its start) or has no path list is replaced by a fresh scan; an explicit mounts text is used as given."""
-    pt = ptext if hasattr(ptext, "kit_paths") and time.time() - getattr(ptext, "t", 0) <= KIT_LIVE_MAX_AGE_S else live_text(ttl=KIT_LIVE_MAX_AGE_S)
+def _fresh_live(ptext=None, mounts=None, not_before=None):
+    """-> (kit_paths or None, mount text or None): a process scan and a container mount list at most KIT_LIVE_MAX_AGE_S old and, when not_before is
+    given, taken at or after it (kit_scope_refusal: after its walks started, so a consumer that started during a long walk is seen).  A supplied ptext
+    that fails either test (kit_slim passes a scan taken at its start) or has no path list is replaced by a fresh scan; an explicit mounts text is used."""
+    def ok(t0):
+        return time.time() - t0 <= KIT_LIVE_MAX_AGE_S and (not_before is None or t0 >= not_before)
+    pt = ptext if hasattr(ptext, "kit_paths") and ok(getattr(ptext, "t", 0)) else live_text(ttl=KIT_LIVE_MAX_AGE_S)
+    if hasattr(pt, "kit_paths") and not ok(getattr(pt, "t", 0)):
+        pt = live_text(ttl=0)
     if mounts is None:
         c = _CACHE.get("mounts")
-        if c and time.time() - c[0] <= KIT_LIVE_MAX_AGE_S:
+        if c and ok(c[0]):
             mounts = c[1]
         else:
             mounts = container_mount_text()
@@ -1288,21 +1300,11 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
         return None
     ev = EVID.setdefault("kit_scope", {})
     ev["kits"] = kits
-    live, mounts = _fresh_live(ptext, mounts)
-    if live is None:
-        ev["result"] = "no process paths"
-        return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
-    if mounts is None:
-        ev["result"] = "no docker answer"
-        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, kits[0])
     now = time.time() if now is None else now
     cap = RECENT_SCAN_S if timeout is None else timeout
-    for k in kits:
+    t_walk = time.time()
+    for k in kits:                       # the walks first ...
         ev["kit"] = k
-        why = _kit_live(k, t, live, mounts)
-        if why:
-            ev["result"] = "live"
-            return "%s: %s" % (KIT_SCOPE, why)
         try:
             os.listdir(k)
         except OSError as e:
@@ -1316,9 +1318,29 @@ def kit_scope_refusal(t, ptext=None, mounts=None, now=None, timeout=None):
             return "%s: kit scan of %s could not read the whole kit (%s): cannot tell whether the kit is still in use (fail closed)" % (KIT_SCOPE, k, err)
         if why:
             ev["result"] = "recent" if " was written in the last " in why else "symlink"
+            return "%s: %s%s" % (KIT_SCOPE, why, _sudo_note(ev, k))
+    # ... the live check LAST, on a process scan and mount list taken after the walks started (re-review F2: a walk can take minutes, and most callers
+    # delete straight after refuse())
+    live, mounts = _fresh_live(ptext, mounts, not_before=t_walk)
+    if live is None:
+        ev["result"] = "no process paths"
+        return "%s: the process scan gave no path list: cannot tell whether kit %s is in use" % (KIT_SCOPE, kits[0])
+    if mounts is None:
+        ev["result"] = "no docker answer"
+        return "%s: docker did not answer: cannot tell whether a container uses kit %s (retried next pass)" % (KIT_SCOPE, kits[0])
+    for k in kits:
+        why = _kit_live(k, t, live, mounts)
+        if why:
+            ev["kit"], ev["result"] = k, "live"
             return "%s: %s" % (KIT_SCOPE, why)
     ev["result"] = "none"
     return None
+
+
+def _sudo_note(ev, k):
+    """the paths of kit k that were read as root, for the refusal text (all of them are in EVID)"""
+    paths = (ev.get("sudo") or {}).get(k)
+    return " (read as root: %d path(s), e.g. %s)" % (len(paths), paths[0][:160]) if paths else ""
 
 
 def live_dir_above(text, t, min_comps=4, rx=None):
