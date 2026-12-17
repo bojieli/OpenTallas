@@ -1245,6 +1245,7 @@ KV	kv3_pv_v4	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (g
 KV	kv3_pv_v4e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
+KV	kv3_pv_v5n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v5ne	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v6e	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
 KV	kv3_pv_v6n	layout-to-replace	KV outline change 1080x1520.64 -> 2160x1520.64 (gate C3 plan d4d0f9ec2aab)	KV-PV	re-route	replacement layout of the block (owner of the type)	routed
@@ -1313,6 +1314,7 @@ KV	kv3_pv_v4	router-DRC>0	router DRC 22	KV-PV	ECO	route-step or fresh check_drc 
 KV	kv3_pv_v4e	router-DRC>0	router DRC 90	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v5	router-DRC>0	router DRC 3	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v5e	router-DRC>0	router DRC 78	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
+KV	kv3_pv_v5n	router-DRC>0	router DRC 57	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v5ne	router-DRC>0	router DRC 54	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v6e	router-DRC>0	router DRC 36	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
 KV	kv3_pv_v6n	router-DRC>0	router DRC 75	KV-PV	ECO	route-step or fresh check_drc violations to repair	routed
