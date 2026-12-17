@@ -641,3 +641,91 @@ so that it cannot patch an input under a kit that has already started.
 
 All four M9 arms were in detail placement (`3_5_place_dp`) at 07:28 UTC with live containers and
 logs 0-3 s old. `pv88891f20`'s route build and `pvb22875c0` are both still pre-GRT.
+
+## Addendum 9 — the 1129 view's own generation receipt answers the open question, and records the PIN anomaly itself (2026-12-17 ~07:45 UTC)
+
+The 1129 cfg7 view directory carries its generator's receipt. It settles several things I had been
+treating as open, and it was sitting next to the LEF the whole time.
+
+`…/pin_eol_fix_views_1129/ot_s81_cfg7_seq_bfp_4af60998/` holds exactly three files, all read-only,
+all dated 2026-11-29 10:42: the 710,923 B LEF, `receipt.json` (2,342 B) and `receipt.json.src`
+(169 B).
+
+### `receipt.json.src`, verbatim
+
+```
+source=abstract_exact.form with the -bloat_factor 0 export of the signed 6_final.odb; base view is
+the plan LEF; lib unchanged; S81-INT-R3-T31 C-VIEW-OBS-PIN-ABUT 11-29
+```
+
+### 1. It confirms the corrected percentages, from the generator rather than from me
+
+`receipt.json` records, for the macro:
+
+| | M4 | M5 |
+|---|---|---|
+| `obs_before` | 48.08%, 1,612 rects | 36.95%, 445 rects |
+| `obs_after` | **24.6%**, 9,867 rects | **22.92%**, 4,489 rects |
+
+My independent measurement of the same file gave M4 24.6% / 9,867 and M5 22.9% / 4,489. **The
+generator's own `obs_after` agrees to the digit.** The figures I published earlier (M4 40.2%, M5
+38.6%) are therefore wrong beyond any doubt, and the 1,828.915 um2 `SIZE` denominator is right.
+
+### 2. It confirms that the blanket predicate never fired
+
+`"blanket": {}` — empty. No layer qualified as blanket on this view. What actually triggered the
+replacement is recorded as `stale.<layer>.pin_eol`: **523 M4 pins / 523 shapes** and **1 M5 pin / 1
+shape**, with named examples (`a[0]` on M4, `rst_n[0]` on M5). `regrow` then reports M4
+`exact_rects` 4,731 of 9,867 at `exact_area_pct` 7.03 and `blocked_pct` 24.6, M5 1,244 of 4,489 at
+8.72 / 22.92, with 147 and 216 slivers found and 139 and 215 regrown.
+
+So Addendum 4's conclusion stands and is now confirmed at source: **the ">=80% blanket with <40% real
+metal" rule is not what produced this view.** Any reasoning that labelled these views "exact-metal"
+or "un-replaced" by that rule was reasoning about a predicate that never ran.
+
+### 3. The PIN discrepancy COORD asked about is a DEFECT THE GENERATOR ITSELF RECORDED
+
+```
+"splice": { ..., "problems": ["detailed export PIN section != base (different ODB?)"] }
+```
+
+The question COORD originally sent me to the abstract owner — why the views differ in PIN geometry
+when `abstract_detail` claims PINs byte-identical — has its answer written into the receipt at
+generation time, on 11-29, by the tool: **the detailed export's PIN section did not match the base,
+and the tool suspected it had been handed a different ODB.** It recorded the problem and produced
+the view anyway (`check_ok: true`, `verdict: OK`), adding 573 pin rects
+(`pin_wire_merge.merged_rects` 573, `pin_rects_added` 573, `skipped_long` 1).
+
+This is a stronger answer than the one I was going to ask for, and it needs no message to anyone: the
+PIN mismatch is a known, logged condition of the 1129 cfg7 view, not an inconsistency between two
+kits' staging.
+
+### 4. What the receipt does NOT establish: that 1129 came from 1125d
+
+I had been close to claiming the 1129 view is the abstract-exact regeneration of 1125d. **The
+receipt does not support that and I am not claiming it.** The recorded base is
+`/srv/opentallas-scratch2/claude/S81-INT-R3-T31/exp/seq_bfp_base.lef`, sha256 `6a3888b3b6c8b449…`,
+`lef_bytes_before` **200,157** — and 1125d is 287,411 B, a different file. Comparing against my own
+measurements of 1125d:
+
+* M5 agrees exactly: base 445 rects at 36.95%, 1125d 445 rects at 36.95%;
+* M4 does not: base 1,612 rects at 48.08%, 1125d 3,237 rects at 46.84%.
+
+So the base and 1125d share M5 exactly and differ on M4. They are related, but 1125d is not the base,
+and the direction "1129 supersedes 1125d" is **supported by vintage and by construction from a signed
+routed database, not by a direct derivation I have measured.**
+
+The base (`seq_bfp_base.lef`) and the detail export (`seq_bfp_b0.lef`, sha256 `822bf611d47c8ad0…`)
+are **absent on intel3, intel2 and epyc8**. I did not check epyc7, epyc9, epyc10, epyc13 or epyc14,
+so that is not a fleet-wide absence.
+
+### 5. Consequence for the regeneration I still owe
+
+The owed item was "regenerate the view from current main and compare against both shas".
+`abstract_exact.form` needs the **signed `6_final.odb`** of the core, per its own receipt line. The
+OVFSTOP lane reports that for its five macros the signed databases are on archived scratch paths that
+no longer resolve, with `/archive` unmounted and the view dirs carrying `ARCHIVED.json` pointing at
+the AGIdock archive. If cfg7's signed database is in the same state, **the regeneration cannot be
+run without an archive restore**, and this receipt is the best available evidence instead — it
+records the inputs, the predicate that fired, the resulting percentages and the known PIN problem.
+I have not yet confirmed cfg7's signed database state specifically, and say so.

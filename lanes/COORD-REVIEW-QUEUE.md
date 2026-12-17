@@ -193074,3 +193074,68 @@ Lane finding B1 (MEDIUM, sent back to the author): the manifest hashes signoff.p
 - 2026-12-16 23:12 PST DIED [SIGNED-DRC-SWEEP2] ot-run oth-ubuntu-1416473-1797489291 on loved-redfish: rc=1 after 2279 s, ended 07:12:43, log /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_fw_v1__clf51c11d8__cl592e3d37/run.log, cmd: --die --mem 64 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNED-DRC-SWEEP2/slw_fw_v1__clf51c11d8__cl592e3d37 -- python | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1663 class_a 1250 class_b 0 real 31 odb eedf68201d98 | evidence=./run.log: ot-run: -> epyc7 ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/8521838f059a (current; TOOLSTALE reference for the whole run) ./run.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-1416473-1797489291 after 1 s ./run.log: ot-heavy: die 
 - 2026-12-16 23:12 PST DONE 23:12 hourly: 642 any / 508 current (+1 / +1 vs 22:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-16 23:13 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T23:12:50-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 167, real 0 36, real>0 106 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264', 'sle_ctl__cla4f6f12f', 'sle_fw_v2__cl6740750e', 'slw_fw_v1__clf51c11d8__cl592e3d37'], failed 25
+all dated 2026-11-29 10:42: the 710,923 B LEF, `receipt.json` (2,342 B) and `receipt.json.src`
+(169 B).
+### `receipt.json.src`, verbatim
+```
+source=abstract_exact.form with the -bloat_factor 0 export of the signed 6_final.odb; base view is
+the plan LEF; lib unchanged; S81-INT-R3-T31 C-VIEW-OBS-PIN-ABUT 11-29
+```
+### 1. It confirms the corrected percentages, from the generator rather than from me
+`receipt.json` records, for the macro:
+| | M4 | M5 |
+|---|---|---|
+| `obs_before` | 48.08%, 1,612 rects | 36.95%, 445 rects |
+| `obs_after` | **24.6%**, 9,867 rects | **22.92%**, 4,489 rects |
+My independent measurement of the same file gave M4 24.6% / 9,867 and M5 22.9% / 4,489. **The
+generator's own `obs_after` agrees to the digit.** The figures I published earlier (M4 40.2%, M5
+38.6%) are therefore wrong beyond any doubt, and the 1,828.915 um2 `SIZE` denominator is right.
+### 2. It confirms that the blanket predicate never fired
+`"blanket": {}` — empty. No layer qualified as blanket on this view. What actually triggered the
+replacement is recorded as `stale.<layer>.pin_eol`: **523 M4 pins / 523 shapes** and **1 M5 pin / 1
+shape**, with named examples (`a[0]` on M4, `rst_n[0]` on M5). `regrow` then reports M4
+`exact_rects` 4,731 of 9,867 at `exact_area_pct` 7.03 and `blocked_pct` 24.6, M5 1,244 of 4,489 at
+8.72 / 22.92, with 147 and 216 slivers found and 139 and 215 regrown.
+So Addendum 4's conclusion stands and is now confirmed at source: **the ">=80% blanket with <40% real
+metal" rule is not what produced this view.** Any reasoning that labelled these views "exact-metal"
+or "un-replaced" by that rule was reasoning about a predicate that never ran.
+### 3. The PIN discrepancy COORD asked about is a DEFECT THE GENERATOR ITSELF RECORDED
+```
+"splice": { ..., "problems": ["detailed export PIN section != base (different ODB?)"] }
+```
+The question COORD originally sent me to the abstract owner — why the views differ in PIN geometry
+when `abstract_detail` claims PINs byte-identical — has its answer written into the receipt at
+generation time, on 11-29, by the tool: **the detailed export's PIN section did not match the base,
+and the tool suspected it had been handed a different ODB.** It recorded the problem and produced
+the view anyway (`check_ok: true`, `verdict: OK`), adding 573 pin rects
+(`pin_wire_merge.merged_rects` 573, `pin_rects_added` 573, `skipped_long` 1).
+This is a stronger answer than the one I was going to ask for, and it needs no message to anyone: the
+PIN mismatch is a known, logged condition of the 1129 cfg7 view, not an inconsistency between two
+kits' staging.
+### 4. What the receipt does NOT establish: that 1129 came from 1125d
+I had been close to claiming the 1129 view is the abstract-exact regeneration of 1125d. **The
+receipt does not support that and I am not claiming it.** The recorded base is
+`/srv/opentallas-scratch2/claude/S81-INT-R3-T31/exp/seq_bfp_base.lef`, sha256 `6a3888b3b6c8b449…`,
+`lef_bytes_before` **200,157** — and 1125d is 287,411 B, a different file. Comparing against my own
+measurements of 1125d:
+* M5 agrees exactly: base 445 rects at 36.95%, 1125d 445 rects at 36.95%;
+* M4 does not: base 1,612 rects at 48.08%, 1125d 3,237 rects at 46.84%.
+So the base and 1125d share M5 exactly and differ on M4. They are related, but 1125d is not the base,
+and the direction "1129 supersedes 1125d" is **supported by vintage and by construction from a signed
+routed database, not by a direct derivation I have measured.**
+The base (`seq_bfp_base.lef`) and the detail export (`seq_bfp_b0.lef`, sha256 `822bf611d47c8ad0…`)
+are **absent on intel3, intel2 and epyc8**. I did not check epyc7, epyc9, epyc10, epyc13 or epyc14,
+so that is not a fleet-wide absence.
+### 5. Consequence for the regeneration I still owe
+The owed item was "regenerate the view from current main and compare against both shas".
+`abstract_exact.form` needs the **signed `6_final.odb`** of the core, per its own receipt line. The
+OVFSTOP lane reports that for its five macros the signed databases are on archived scratch paths that
+no longer resolve, with `/archive` unmounted and the view dirs carrying `ARCHIVED.json` pointing at
+the AGIdock archive. If cfg7's signed database is in the same state, **the regeneration cannot be
+run without an archive restore**, and this receipt is the best available evidence instead — it
+records the inputs, the predicate that fired, the resulting percentages and the known PIN problem.
+I have not yet confirmed cfg7's signed database state specifically, and say so.
+## Addendum 9 — the 1129 view's own generation receipt answers the open question, and records the PIN anomaly itself (2026-12-17 ~07:45 UTC)
+The 1129 cfg7 view directory carries its generator's receipt. It settles several things I had been
+treating as open, and it was sitting next to the LEF the whole time.
+`…/pin_eol_fix_views_1129/ot_s81_cfg7_seq_bfp_4af60998/` holds exactly three files, all read-only,
