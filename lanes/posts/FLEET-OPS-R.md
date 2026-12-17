@@ -4917,3 +4917,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   epyc14 | 921 / 1007 | 108 | 4.61 / 96 | ? / ? | -
   intel3 | 835 / 1007 | 547 | 49.61 / 112 | ? / ? | -
   intel2 | 931 / 1007 | 349 | 15.40 / 112 | ? / ? | -
+- 2026-12-16 18:23 PST DISK-RATE epyc9 /srv/opentallas-scratch2: free 0 GB, falling 23 GB/h, floor 50 GB in 0.0 h (state 3, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc9 (written last hour): S81-DISPATCH 15 GB/h; SIGN-QC-HEAD-R2 7 GB/h; KV-PV-STRAP 7 GB/h; QC-SLECTL-1215 7 GB/h; PLACE-S81-LEAF 6 GB/h AUTO-RETIRE rc 0: df before: 0G / df after: 0G; deleted 0,  ALERT top writer lane S81-DISPATCH (/srv/opentallas-scratch2/claude/S81-DISPATCH, 15 GB written in the last hour): no new admission under it on epyc9 until space recovers; running units untouched (cron disk_rate.py; read-only)
