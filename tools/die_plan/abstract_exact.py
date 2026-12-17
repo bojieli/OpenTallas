@@ -474,10 +474,18 @@ def select_cuts(cuts, pins, W_nm, H_nm, near=CUT_NEAR_NM):
 
 
 def existing_cut_obs(lines):
-    """{cut layer: {nm rect}} already in the OBS section"""
-    got, obs, lay = {}, False, None
+    """{cut layer: {nm rect}} already in the OBS section of the FIRST macro.
+
+    First-macro scope, like non_pg_pin_rects and the SIZE / MACRO name add_cut_obs and cut_lint read: a staged LEF can hold
+    several MACROs, and a sibling's cut OBS is not the core's (review of #85: a two-MACRO LEF whose core is cut-blind but
+    whose sibling declares a V4 OBS passed cut_lint with {})."""
+    got, obs, lay, seen = {}, False, None, False
     for ln in lines:
         t = ln.split()
+        if t[:1] == ["MACRO"]:
+            if seen:
+                break
+            seen = True
         if t == ["OBS"]:
             obs, lay = True, None
         elif t == ["END"]:
