@@ -143,6 +143,42 @@ RUNNER_VARS = {
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
 }
+# GRT-FLOW-FIX 12-16 (OUTLINE lane, S81-DSDV-OUTLINE): the GRT overflow stop / residual-allowance knobs are read only by the global-route stage (grt183_make.sh and
+# failfast_rules.py, which the stage runs, and the Tcl gates it installs in 5_1_grt): changing one cannot change synth / floorplan / place / cts.  STAGE_LOCAL_GRT
+# is the one list: RUNNER_VARS below (var -> grt) and auto_plan's config.mk content check both read it.
+STAGE_LOCAL_GRT = ("OT_GRT_ABORT", "OT_GRT_ABORT_ITER", "OT_GRT_ABORT_ITER_OVF", "OT_GRT_ABORT_FINAL_OVF", "OT_GRT_ABORT_FALL_SPAN", "OT_GRT_ABORT_FALL_PCT",
+                   "OT_GRT_ABORT_LAST_WAIT", "OT_GRT_RESID_MAX", "OT_GRT_RESID_BINS", "OT_GRT_RESID_SINGLE", "OT_GRT_STOP")
+RUNNER_VARS.update({v: "grt" for v in STAGE_LOCAL_GRT})
+STAGE_LOCAL_LINE_RE = re.compile(r"^[ \t]*(?:override[ \t]+)?export[ \t]+(?:%s)[ \t]*[:?]?=[^\n]*(?:\n|\Z)" % "|".join(STAGE_LOCAL_GRT), re.M)
+
+
+def config_without_stage_local(text):
+    """config.mk text without its stage-local GRT knob lines: the variants of it an earlier (pre-edit) file can have been (the knob lines appended or edited later)"""
+    stripped = STAGE_LOCAL_LINE_RE.sub("", text)
+    return [stripped, stripped.rstrip("\n"), stripped.rstrip("\n") + "\n"]
+
+
+def config_baseline_sha(K, base):
+    """the sha of config.mk known unchanged: the content baseline, else the sha gen recorded (.kw_inputs.json); None = none"""
+    if base.get("config.mk"):
+        return base["config.mk"]
+    try:
+        return (json.load(open(os.path.join(K, INPUTS_FILE))).get("files") or {}).get("config.mk")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def config_only_stage_local(K, base):
+    """True when K/config.mk, with its stage-local GRT knob lines removed, is byte-identical to the config.mk sha known unchanged: the only edit since is to those knobs"""
+    import hashlib
+    want = config_baseline_sha(K, base)
+    try:
+        text = open(os.path.join(K, "config.mk"), errors="surrogateescape").read()
+    except OSError:
+        return False
+    return bool(want) and any(hashlib.sha256(v.encode("utf-8", "surrogateescape")).hexdigest() == want for v in config_without_stage_local(text))
+
+
 # TOOL-ORPATCH image knobs (gen_phys.ORPATCH_FLAG_KNOBS + OT_GRT_NET_LAYERS): the patched OpenROAD binary reads them, no kit script names them.
 # Each maps to the first step whose tool call reads it (TOOL-RESUME 12-04: OT_DRT_TOP_WRONGWAY was unmapped -> synth -> resume_cts_refused).
 RUNNER_VARS.update({"OT_DRT_TOP_WRONGWAY": "route",                                   # detailed_route wrong-way edges on the top layer (patch 80)
@@ -1246,6 +1282,11 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
                     same.append(rel)
             except OSError:
                 pass
+        # GRT-FLOW-FIX 12-16: config.mk edited ONLY in stage-local GRT knob lines (STAGE_LOCAL_GRT, read at grt) cannot change a step before grt; proved by content
+        # (the file minus those lines equals the known-unchanged sha), never by name or mtime.  Any other edit stays a synth input.
+        if "config.mk" in newer and IDX[s] < IDX["grt"] and config_only_stage_local(K, base):
+            newer.remove("config.mk")
+            same.append("config.mk")
         if same:
             notes.append(f"{len(same)} input(s) with a newer mtime but the baseline content ({','.join(sorted(same)[:3])}) are not counted")
         if newer:
