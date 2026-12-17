@@ -192763,3 +192763,4 @@ The entry `hard_cores[42]` is `inst u_r0.u_s4`, `module ot_s81_cfg7_seq_bfp`, `o
 `halo_um: 5.0`, which this unit's entry does not — **a second input difference between columns A and
 B beyond the view vintage**, recorded here and not corrected, since arm 5 deliberately changes the
 view key alone.
+- 2026-12-16 23:00 PST SMELL [SMELL-WATCH -> S81-OVFSTOP-10; cc COORD] 1 kit-class(es): t9_m11 5_1_grt [GRT] epyc13: overflow 1765 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-OVFSTOP-10/m11arms/t9_m11/gen/dsdv_slice_c1x_C__t9/smell_review/5_1_grt-1216-2300PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
