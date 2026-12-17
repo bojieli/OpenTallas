@@ -193025,3 +193025,5 @@ logs 0-3 s old. `pv88891f20`'s route build and `pvb22875c0` are both still pre-G
 - 2026-12-16 23:09 PST 22:05 hourly: signed any plan 641 | current 507 (was 641/507 at 21:05; +0/+0). Types signed: S81 71 + 47t HEAD 5 + 24t QC 69 + 108t KV 83 + 6t HBM 90 + 4t. Deferred head:1,kv:2,qc:6,s81:4, retired kv:16,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 ## 2026-12-17  t15 counted reference on epyc13 COMPLETE
 Wire fingerprint of the counted db on epyc13 (image 0ccf) is byte-equal to the epyc7 run (cross-host, cross-image). drc_truth on epyc13: identical to the record (tool df4946754fa0, geo ddc6459f, 14 real candidates). Pad scan 394/23, no M9, 0 shorts. STA counted_f with frozen script. All gate inputs for (a8)/(a2)/(i) are in place; waiting on (a8).
+- 2026-12-16 23:10 PST FLEET epyc8 disk 23:10 PST: 95% used, 403 GB free
+- 2026-12-16 23:10 PST FLEET epyc14 scratch2 free 129 GB (< 150): fleet floor alarm
