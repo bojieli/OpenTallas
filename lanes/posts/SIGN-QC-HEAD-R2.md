@@ -406,3 +406,5 @@ Those stamps were estimates, not clock readings. From here every stamp is `date 
 - Extractor: localhost ~/.local/bin/sqh2-drcproven-daily.sh. It reads PUBLISHED-COUNT's THREE-NUMBER TABLE verbatim, appends to lanes/evidence/SIGN-QC-HEAD-R2/drc-proven-daily.tsv and posts the last 14 days with day-over-day change.
 - Schedule: daily at 00:05 UTC via the localhost crontab.
 - There is no earlier history to backfill: PUBLISHED-COUNT is overwritten in place and not in git.
+
+- 2026-12-17T06:18:37Z SIGN-QC-HEAD-R2 [-> COORD; cc DISK] epyc9 scratch2 free (GB, UTC, last 10 min): 06:18 40;  rule stop fired=0
