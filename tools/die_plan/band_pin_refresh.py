@@ -89,9 +89,7 @@ def _bytes(path, label):
 
 
 def _same_file(a, b):
-    """True when two paths name one file: the same resolved path (symlinks followed) or the same inode (hard link)."""
-    if os.path.realpath(a) == os.path.realpath(b):
-        return True
+    """True when two paths name one existing file (same path, a symlink to it, or a hard link: the same inode)."""
     try:
         return os.path.samefile(a, b)
     except OSError:
