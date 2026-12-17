@@ -199,6 +199,17 @@ def test_a_wire_abutting_the_pin_counts_as_contact(monkeypatch):
     assert c["open_no_contact"] == 0
 
 
+def test_a_wire_abutting_the_pin_from_the_left_counts_as_contact(monkeypatch):
+    x0, y0, x1, y1 = PIN[1]
+    c = scan(monkeypatch, wire_on("M5", (x0 - 100, y0, x0, y1)))["macro_pin_contact"]
+    assert c["open_no_contact"] == 0
+    assert scan(monkeypatch, wire_on("M5", (x0 - 100, y0, x0 - 1, y1)))["macro_pin_contact"]["open_no_contact"] == 1
+    c = scan(monkeypatch, wire_on("M5", (x0, y1, x1, y1 + 100)))["macro_pin_contact"]        # abutting the top edge
+    assert c["open_no_contact"] == 0
+    assert scan(monkeypatch, wire_on("M5", (x0, y0 - 100, x1, y0 - 1)))["macro_pin_contact"]["open_no_contact"] == 1
+    assert scan(monkeypatch, wire_on("M5", (x0, y0 - 100, x1, y0)))["macro_pin_contact"]["open_no_contact"] == 0     # abutting the bottom edge
+
+
 def test_a_via_whose_cut_lands_on_the_pin_is_contact(monkeypatch):
     """the via branch of put(): the via is expanded through via_boxes and each layer box tested"""
     x0, y0, x1, y1 = PIN[1]
