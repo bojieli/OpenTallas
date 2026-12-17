@@ -1393,3 +1393,11 @@ https://github.com/bojieli/OpenTallas/pull/160 (branch claude/leaf-pad-keepout-r
 - hold_eco.sh:108,121 skips `override export` hook lines, so hold-ECO reroutes miss pad chains. This already exists for columns.
 
 The author agent is fixing B1-B3 on the same branch. This lane re-reviews and does not merge.
+
+## 2026-12-17  (b) PR #160 round 2 re-reviewed: B1-B3 resolved, NO blocking findings. OPEN, not merged. Merge = COORD's call.
+Re-review: https://github.com/bojieli/OpenTallas/pull/160#issuecomment-7794961622  (head 91025cffe79)
+- B1: route_prehook removes only OT_PAD_KEEPOUT-tagged obstructions before the prehook save (guarded no-op otherwise) -> real route_digest equal=True on 5 arms; mutation M6 red (equal=False). Only kits wrapped from now on get the new snippet (wrap() returns "already" for wrapped kits) -> no fleet-wide rewrite.
+- B2: real m9apply on fixture: order m9stack -> pad_keepout -> original; M9-no-tap control pg 0/tap 4 -> keepout 0/0. t45's m9stack lacks S81B_TAPPADS -> explains tap 149.
+- B3: key-absent default OFF; leaf opt-in via plan key; flip after one measured real-leaf route.
+- My local re-run: pad_keepout tests 35 pass (6 real-route skip locally; author ran them on epyc7 ba2281ec); test_route_bind 120 pass.
+FOR COORD: (1) route_prehook.py is in signoff ROUTE_BINDING_BUNDLE -- check rt-promotion tool-stale effect on existing sign-off records before merging; (2) t45-class tap leaks are what the keepout fixes on M9 leaves -- opting leaves in (plan key) needs a measured real-leaf route first (~187k obstructions unmeasured); (3) N1 hold_eco keepout gap open.
