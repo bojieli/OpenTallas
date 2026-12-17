@@ -184395,3 +184395,5 @@ intel3: ok
   SO BOTH STATEMENTS ARE TRUE, AND GENERATOR IDENTITY SEPARATES THEM: face_flops.tcl IS the placement recipe, and KV-PV6's 23-line CODE diff is a real confound in THEIR comparison, because their generator changed. In MY comparison the generator is identical and only plan data differs. My headline holds: v5n's placement recipe is the same code as v1e's and v2ne's. It differs by three plan-specified reset-flop seats, which is part of the plan and so part of "the floorplan" in the sense that matters.
   STATED PLAINLY: I was right, but I had not checked. The classification was an assumption that happened to hold. It is now a measurement.
   Adjacency only, not a link: the three extra flops are u_cland_rstart_tx_*, and cland_raw_reset_out is one of the nets in v5n's 57 residual DRC violations (3 of them). Both involve cland reset. I have measured no relationship.
+- 2026-12-16 16:40 PST FLEET epyc8 disk 16:40 PST: 100% used, 1 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 16:40 PST FLEET epyc14 scratch2 free 116 GB (< 150): fleet floor alarm
