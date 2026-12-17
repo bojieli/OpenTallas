@@ -164,3 +164,71 @@ def test_rect_index_matches_brute_force():
         touching = [i for i, p in enumerate(rs) if p[0] <= q[2] and p[2] >= q[0] and p[1] <= q[3] and p[3] >= q[1]]
         near = ix.near(q)
         assert near == sorted(near) and set(touching) <= set(near)
+
+
+# OWN-PIN 12-17: the shapes of the signed qkd_kvs_pcc core (ODB c303603e) at the three kv3_pc_v1 r8f64f1de3 "Short M4"
+# markers: pin pc__land_es[187] on M4 with its own wire running east from under it, and pin pc__po[273] on M5 (south face)
+# with its own wire running north.  The core has NO other metal within 60 nm of either pin.
+OWNPIN_LEF = """VERSION 5.8 ;
+MACRO core
+  CLASS BLOCK ;
+  SIZE 10 BY 50 ;
+  PIN b
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT  0 28.86 0.192 28.884 ;
+    END
+  END b
+  PIN c
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    PORT
+      LAYER M5 ;
+        RECT  5.356 0 5.38 0.192 ;
+    END
+  END c
+  OBS
+    LAYER M4 ;
+{m4}    LAYER M5 ;
+{m5}  END
+END core
+"""
+PIN_B, PIN_C = (0, 28.86, 0.192, 28.884), (5.356, 0, 5.38, 0.192)
+OWN_B = "     RECT  0.168 28.86 4.017 28.884 ;\n"        # pin b's own wire (overlaps the pin by 24 nm)
+OWN_C = "     RECT  5.356 0.16 5.38 4.596 ;\n"           # pin c's own wire
+FOREIGN_B = "     RECT  0 28.812 4 28.836 ;\n"           # another net's wire one min spacing (24 nm) below pin b
+
+
+def _grow(tmp_path, m4, m5):
+    src, out = tmp_path / "in.lef", tmp_path / "out.lef"
+    src.write_text(OWNPIN_LEF.format(m4=m4, m5=m5))
+    st = K.grow_merge(src, out, 0.048)
+    return st, out.read_text()
+
+
+def _hits(rects, pin, d):
+    """rects whose interior meets pin grown by d (d = min spacing 0.024: a rect there sits flush on / against the pin)"""
+    q = (pin[0] - d, pin[1] - d, pin[2] + d, pin[3] + d)
+    return [r for r in rects if r[0] < q[2] - 1e-9 and r[2] > q[0] + 1e-9 and r[1] < q[3] - 1e-9 and r[3] > q[1] + 1e-9]
+
+
+def test_v4_own_wire_leaves_no_halo_on_its_pin(tmp_path):
+    st, new = _grow(tmp_path, OWN_B, OWN_C)
+    assert _hits(_rects(new, "M4"), PIN_B, 0.024) == []     # was OBS 0.12 28.836 4.073 28.86 flush under the pin
+    assert _hits(_rects(new, "M5"), PIN_C, 0.024) == []     # was OBS 5.38 0.112 5.428 0.192 flush beside the pin
+    # the own wire away from the pin is still covered (grown), only the pin zone opened
+    assert any(r[0] <= 0.3 and r[2] >= 4.017 and r[1] <= 28.86 and r[3] >= 28.884 for r in _rects(new, "M4"))
+    assert any(r[1] <= 0.3 and r[3] >= 4.596 and r[0] <= 5.356 and r[2] >= 5.38 for r in _rects(new, "M5"))
+    assert st["M4"]["own_pin_rects"] == 1 and st["M5"]["own_pin_rects"] == 1
+
+
+def test_v4_foreign_wire_beside_pin_keeps_its_grown_obs(tmp_path):
+    # the other way round: FOREIGN metal one min spacing from the pin keeps its whole grown shape, inside the pin zone too
+    st, new = _grow(tmp_path, OWN_B + FOREIGN_B, OWN_C)
+    m4 = _rects(new, "M4")
+    assert any(r[0] <= 0 and r[2] >= 4 and r[1] <= 28.812 and r[3] >= 28.836 for r in m4)     # foreign core covered
+    assert _hits(m4, PIN_B, 0.024)                                                          # and its growth reaches the pin
+    assert not any(r[0] < 0.192 and r[2] > 0 and r[1] < 28.884 and r[3] > 28.86 for r in m4)   # pin shape itself never OBS
+    assert st["M4"]["own_pin_rects"] == 1
