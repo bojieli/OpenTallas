@@ -194851,3 +194851,4 @@ EXTRACTED scoped r56 private e10 attempt1 elab + R8 exact 5964/5964. 439 collect
   - epyc7 pid 1658195 281 h lane COL-BFT (last post 257 h ago): bash -c cd /srv/opentallas-scratch2/claude/COL-BFT/drcadd/v; until grep -q "RAN on" otrun3.log; do sleep 20; d
   - epyc8 pid 4031062 280 h lane CODEX-H2 (last post 275 h ago): python3 -IB watch.py
   - epyc10 pid 1984037 280 h lane QC-WAVE (last post 278 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-WAVE/pubq; while pgrep -f "ot-run --die --mem 64 --threads 8 --d
+- 2026-12-17 03:17 PST AUTO-EXPORT s81/ot_s81sl_leaf__t6 (spool epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/e6-growW-rf/ot_s81sl_leaf__t6/kit/gen__s2r1/ot_s81sl_leaf__t6/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t6__ax_cf3fe2bf8a (full record rtx-pro, metadata+display AGIdock), ODB sha cf3fe2bf8a83, record f2430625ba14, TT None FF None, INDEX rows on both
