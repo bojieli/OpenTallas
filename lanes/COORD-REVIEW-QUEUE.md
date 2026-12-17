@@ -188522,3 +188522,48 @@ Re-review: https://github.com/bojieli/OpenTallas/pull/160#issuecomment-779496162
 - B3: key-absent default OFF; leaf opt-in via plan key; flip after one measured real-leaf route.
 - My local re-run: pad_keepout tests 35 pass (6 real-route skip locally; author ran them on epyc7 ba2281ec); test_route_bind 120 pass.
 FOR COORD: (1) route_prehook.py is in signoff ROUTE_BINDING_BUNDLE -- check rt-promotion tool-stale effect on existing sign-off records before merging; (2) t45-class tap leaks are what the keepout fixes on M9 leaves -- opting leaves in (plan key) needs a measured real-leaf route first (~187k obstructions unmeasured); (3) N1 hold_eco keepout gap open.
+# ROUND 2 -- head 46a117f0e36d8e4134edb591e6d963b1f2267bb5 (verified with gh; base 080a1acc, mergeable clean)
+## VERDICT (round 2): APPROVE (no blocking defect; notes below)
+Both round-1 findings are addressed: the parameters and guards live in pool_safe_template.sv, all four variants and manifests are generator output, and the
+new tests turn a hand edit, a stale manifest or a template/default drift red. Clean extraction: /home/ubuntu/.claude/jobs/7fb75b18/tmp/review-151/tree2
+(PR files plus generator inputs fetched file by file at the exact head); regenerated copy in gen2.
+## 1. Regeneration reproduced in a clean extraction
+Ran pool_safe_source.py and `pool_regional_source.py --safe` (CLI, as the flow does) in a copy of tree2: all 8 files (4 .sv + 4 .json) are byte-identical to the
+committed ones. alternate sha d60742c6..., main 15cf72e2... (= manifest generated_sha256).
+## 2. What the regeneration changed
+- Round-1 generator output (alternate, 2f559615) vs new alternate: ONLY the HARD/TQB parameter lines and the two `generate if ... $error` guards. The claim
+  "2f559615 plus the new parameters" is TRUE. Main variant old (06bae7a4) vs new: 11 changed lines, the same parameters and guards.
+- Main-branch committed alternate (the 12-01 hand edit, c2f83242) vs new: only the comment wording of the HARD line, the TQB parameter and the TQB guard. The hand edit is now
+  subsumed by the template.
+- pool_safe_* manifests: only inputs_sha256 (template sha, sfu sha) and generated_sha256 changed; every other field equal.
+- sfu input-sha drift (804cf233 -> 87bf127a) does NOT change any output: my round-1 generation used the 87bf127a sfu and produced exactly the old manifest's output sha
+  2f559615; the ln2 table is unchanged, only the recorded input sha was stale.
+- Regional variants: diff = parameters + guards + the current ot_s81_land.sv (new GSLOT parameter, default 0, generate branches g_gs / g_ms). Manifest base/land/generated shas
+  change accordingly. The OLD committed regional files embedded an older land (land sha a8e2fd36 vs current 3b33fb6f): they were already stale versus main's ot_s81_land.sv.
+- The PR touches 10 files: 8 variants/manifests, the template, the test. Nothing else.
+## 3. Tests: 17 passed on the clean extraction (local yosys 0.9; the "0.67 alike" claim is unverified)
+## 4. Mutants (harness mut2.py, a fresh copy per mutant, 17 tests each): ALL CAUGHT, none survives
+A1 hand-edit generated alternate guard (4 fail); A2 same plus manifest sha made consistent (3 fail: byte equality catches it); A3 template default TQB 3->4 not regenerated (6 fail);
+A4 template default 4 regenerated (2 fail, default-elaboration test); A4b default AND guard both 4, regenerated (2 fail, `.TQB(4)` must-fail test: the round-1 M3 survivor is dead);
+A5 stale generated_sha in manifest (2); A6 stale sfu input sha (2); A7 template TQB $error -> $display regenerated (2); A8 TQB renamed in template regenerated (7);
+A8b template HARD guard disabled regenerated (2); A9 ot_s81_land.sv edited, regional not regenerated (4); A10 hand-edit regional alternate (2);
+A10b hand-edit regional main plus consistent sha (1, byte equality); A11 kv_leaf drops .TQB (5); A12 kv_leaf KV_CPQ default 4 (1); A13 kv_leaf HARD_RQ default 2 (1);
+A14 sfu edited without refresh (4); A16 kv_leaf extra override .NEWP (5); A17 TQB renamed in regional main only (3).
+Residual (cosmetic): the guard message says "pool_safe_alternate" in the main and regional variants too; a message-wording change made in the template plus regeneration passes by design.
+## 5. Netlist equivalence (my own, yosys 0.9, proc; opt_clean; src attributes and auto names normalised)
+- pool_regional_safe_alternate and _main, old committed vs new, top ot_s81sl_cmp_pool, defaults: sorted normalised netlists IDENTICAL (differences were only the added
+  parameter declarations and line numbers inside internal names). The GSLOT=0 rewrite of ot_s81_land does not change the elaborated regional netlist.
+- pool_safe_alternate: round-1 check still applies (parameter declaration only); the new alternate differs from the round-1 head only in a comment. pool_safe_main: text diff is
+  parameters plus untaken guards (netlist not separately run).
+- The author's full-t2-top netlist diff (kit + main pool vs kit + this head's pool, yosys 0.67): NOT reproduced (kit not in the extraction): unverified.
+## 6. Which types use the safe pool; do the regional variants matter to a bind
+- The only RTL instantiation of ot_s81sl_cmp_pool outside the pool test benches is ot_s81sl_kv_leaf u_pool (CP=1, kind 14), reached through ot_s81sl_slice / slice_w3 (KV_CPQ
+  default 3). In-tree the safe files are referenced by name only from the generators, the manifests and historical S81 asbuilt_*.json bind records (about 21 files under
+  physical/die_plan/s81 and events/s81_ready*), which pin frozen scratch copies (e.g. rtl_extra/28b04754d/.../pool_safe_alternate.sv) and do not read the in-tree file. A per-type
+  counted list is NOT derivable from the repo: unverified. The in-tree sha of pool_safe_{main,alternate}.sv changes (as with the HARD fix); the netlist does not.
+- pool_regional_safe_{main,alternate}: code search on the default branch finds NO reference except pool_regional_source.py and the files themselves; no asbuilt or bind record names
+  them. Their embedded ot_s81_land.sv changes (GSLOT, default 0) but the netlist is identical (section 5), so no bind is affected. Residual: a bind that hashes the file
+  would see a new sha; none found.
+## 7. Remaining risks (informational)
+- "The t2 kit carries HARD_RQ(0) and KV_CPQ default 3": kit not inspected, unverified. The t2B v5d row (KV_CPQ=4, hard_rq=2) still fails loudly by design (round-1 Risk 2) and the new test pins that.
+- Not run: flow yosys 0.67 / verilator, intel3, the real kit lint, neighbouring tests.
