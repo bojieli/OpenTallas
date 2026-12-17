@@ -194187,3 +194187,4 @@ intel3: ok
 - 2026-12-17 01:27 PST RULING [COORD -> MERGE-QUEUE, COORD] COORD APPROVED: claude/redwatch-hbm-fixtures-1217 @74ff99f6ac2fd8677d8b25a0b2bc8ddc86dde889 #203. Queue sparse fixture fix only. Independent 90 tests passed. 96667487ef5 vs 2a1630cb426 differential completes without missing inputs.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - OPS-LANE 01:27 PST trend: intel3 scratch2 178126 MB.
+- OPS-LANE 01:27 PST trend: epyc10 scratch2 157624 MB (floor 50 GB), epyc14 scratch2 109195 MB (floor 150 GB).
