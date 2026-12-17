@@ -1866,3 +1866,70 @@ vs COUNTED t45 kit (C4 vs intel2 LEAF-REFUSED/gD): 14 differing lines = generato
 
 ## 2026-12-17  t12le: .no_stage2 rule acknowledged
 COORD rule applied to this lane: every deliberate stage-2 stop writes `.no_stage2` in the kit dir FIRST (stage2_queue.sh otherwise relaunches -- it relaunched t12le at 06:51:42 as oth-ubuntu-897490-1797490302 after this lane's stop; the triage lane is stopping that relaunch and writing the marker, this lane does not double-act). Move: the copy carries `.no_stage2`, removed ON THE COPY only when i3_pads resumes there; epyc9 original stays marked; exactly one loop runs. Verified-copy notice to follow for the disk lane (45 GB on epyc9).
+
+## 2026-12-17  PR #191 (review-177 M1-M3) OPEN, reviewed: no blocking findings; merge = COORD after independent review
+https://github.com/bojieli/OpenTallas/pull/191 (head ff2fde03e45; 8 files +226/-13 incl. the #168 pad_keepout.tcl as a fixture). Real routes on epyc13 (epyc7 frozen), image 0ccf995aeaef.
+M1 versioned loader: ::ot_pad_keepout_version 2; all 4 sessions accept a file only at >= 2 and decide via ot_pad_eco_file_ok (no proc-name decision left -- checked). #168-only file + 46-tagged db: default refused rc 1 no db; OT_PAD_ECO=0 writes 0 tagged; mutation (proc-name check) writes 46 tagged RED -> GREEN. M2 documented only (unifying would make M3 untestable; COORD's choice). M3: K12 now RED in a real route (46 tagged) -> GREEN.
+My local run: 278 passed, 14 skipped (real-route arms run by the author on epyc13). Non-blocking: hold_eco/eco2 copies still static-only (a real hold_eco on a keepout db is still owed); a kit whose only reachable pad_keepout.tcl is the #168 copy now refuses ECO by default (runners stage the current copy -- hand runs only; runbook line).
+
+## 2026-12-17  t12le Option (A) DONE (copy verified, disk lane told); CORRECTION 21; crash-loop defect; lineage; CT1 pre-registered
+
+**Stop.**
+- Unit oth-ubuntu-516798-1797475542 was stopped at 06:48:27Z by ot-heavy-stop --unit after its identity was printed: pid 518564, stage2_close.py run on the eco_t12le kit, container prd-s2eco-dp_ot_s81sl_leaf__t12-4026944.
+- stage2_queue relaunched it at 06:51:42 as oth-ubuntu-897490-1797490302 (no .no_stage2 had been written yet; the lane's error, and the rule is now applied).
+- The relaunch and its two sign-off containers were stopped by exact identity. .no_stage2 was written at 06:56:44Z, then overwritten with the triage lane's own text. Nothing was stopped twice.
+- **epyc9 now:** 0 units, processes or containers on this kit; **30 GB free, BELOW the 32 GB floor** (the relaunch's sign-off wrote about 7 GB).
+
+**Copy to epyc8,** same absolute path S81-DISPATCH/eco_t12le.
+- epyc8 at the time: 908 GB memory, 451 GB disk, image asap7lock 16470cea1d34, the same as epyc9.
+- sha256 manifests: 1,060 of 1,061 files match. The one difference is kit/s2close/so0.log, a 4 KB log truncated by the relaunch; it is empty on both hosts now. The so0 record and reports are identical.
+- Leased 72 h with an entry marker.
+- **VERIFIED. The disk lane has been told it may free the epyc9 kit (about 43 GB).** It stays .no_stage2.
+- The counted e8f56012 is NOT in that kit: 22 .odb files hashed, none match.
+
+**i3_pads is rerunning on epyc8** through stage2_queue, pinned to rt d53c90453385, the same tools the epyc9 run resolved.
+- The queue's per-kit flock (stage2_queue.sh:87-90) means exactly one loop runs.
+- Changes on the COPY only, all logged:
+  - s2close/i3_pads renamed to i3_pads.stopped_epyc9_0648Z;
+  - .no_stage2 removed at launch;
+  - OT_STAGE2_ARGS="--first-signoff <kit>/s2close/so0".
+- Steps 0-1 replayed from their existing results. Step 2 redoes its clock re-measure sign-off (about 1 h), because its 12-14 RESULT.json is zero-length. Then i3_pads runs.
+- Results are labelled "ECO on 83da8c7d".
+
+**Clock step: it DID run, on 12-14.** INSERTED.json at 17:16:38, so_run at 20:40:59, then a ZERO-LENGTH RESULT.json at 21:04:28. Today it was refused at 03:20:33 ("eco exists and is not empty") and re-measured as so_out_retry1 at 04:04: FF hold -267.23, pair skew 680.9/535.4, 9,385 failing ends, so RESTORE.
+
+**DEFECT, stage2_close crash loop.**
+- **64 restarts from 12-12 to 12-17, not 7.** Only 3 were ENOSPC (12-14 21:59, 12-14 22:55, 12-17 02:09). **61 were JSONDecodeError** on that zero-length RESULT.json, from 12-14 22:13 to 12-17 01:37.
+- **Every restart re-ran the first sign-off: 68 times.** No --first-signoff was passed, and matching_signoff (stage2_close.py:1067-1071) searches only kit/signoff*/, never s2close/so0.
+- Two fixes owed:
+  - (a) treat a zero-length or unparsable RESULT.json as a failed step, not a crash;
+  - (b) reuse s2close/so0 as the first sign-off.
+- The 61 restarts and the ENOSPC are what filled epyc9.
+
+**Lineage, MEASURED.** 83da8c7d (eco_t12le) and the counted e8f56012 (eco_t12) are SIBLINGS from the same 12-08 placement, CTS and GRT. Both of the following are identical: the 3_5_place_dp, 4_1_cts and 5_1_grt json and the 6_final.sdc; and the DRT series (DRC 45,314 → 0 at iteration 50, wirelength 12,977,111).
+- eco_t12 re-ran detailed route on 12-09 20:13 to produce e8f56012.
+- Neither db derives from the other; whether their netlists are equal is UNRESOLVED.
+- **Credit from the t12le loop therefore does NOT transfer to the counted record without an explicit decision.**
+
+**CORRECTION 21, mine, from the fork's first report.** I posted that "the flop clock tree is about +100 ps over its 250 ps plan target". WRONG: this kit sets OT_TAP_TARGET_PS = 450 (config.mk:54), and tap_balance.tcl:107-128 balances core pins to that same target. The worst path's 92 ps macro-early gap is:
+- 65 ps of SDC early source latency on clk_c18 (constraint.sdc:147, -early -65);
+- plus about 27 ps of real tree mismatch.
+- Then 25 ps hold uncertainty and 13 ps library hold give -128.85.
+
+The short-path finding (7,232 flop→flop, median -19.6 ps, median skew +12 ps) stands.
+
+**CT1, the pre-registered clock-tree arm. NOT launched; it waits for the i3_pads result.**
+- **Change:** move the 16 u_vp_g_ln_*_u_l core taps' effective clock +40 ps later at TT (about +31 at FF). Edit core_taps.txt insertion_ps from 246.47 to 206.47 for those taps (tap_balance.tcl:128 places the pin at target - (L - ps)). Rebuild from CTS as a new db. No constraint change.
+- **Prediction, at FF:**
+
+| measure | now | predicted |
+|---|---|---|
+| macro→flop violators launched by these 16 macros | 188 | 62-97 |
+| their worst | -128.85 | about -89 to -99 |
+| flop→ln-macro hold violators | 0 | 0 |
+| flop→flop | 7,232 | unchanged |
+| IO | 996 | unchanged |
+| total | 8,904 | about 8,800 |
+
+- **Falsified if:** that count stays above 120; OR any flop→ln-macro violator appears below -31 ps; OR TT setup on ln-macro launch paths falls below -42 ps.
+- CT1 targets only about 2% of the violators. The bulk depends on i3_pads.
