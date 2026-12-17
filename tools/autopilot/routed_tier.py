@@ -234,7 +234,90 @@ def _scan_size_text(rec, odb_sha=None):
     return "%gx%g" % size if size else ""
 
 
-def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
+def read_recheck(lanes, row, bodies):
+    """Optional evidence for an INDEX record verified by record_bodies, never an unverified fallback."""
+    rid, db = row.get("record"), row.get("sha256")
+    if not all(isinstance(x, str) and HEX64.fullmatch(x) for x in (rid, db)) or rid not in bodies:
+        return None
+    root = Path(lanes) / "evidence/OPS-LANE/routed-rechecks" / rid
+    if not root.is_dir() or root.is_symlink():
+        return None
+    stem = "route_binding." + db[:16]
+    paths = [root / name for name in (stem + ".router.log", stem + ".drc.rpt", "drc_truth.json")]
+    try:
+        if any(p.is_symlink() or not p.is_file() or p.stat().st_size > 1 << 20 for p in paths):
+            return None
+        return tuple(p.read_bytes() for p in paths)
+    except OSError:
+        return None
+
+
+def verified_recheck(rec, db, evidence):
+    """A native RECHECKED zero is distinct from the original route's DRC count.
+    Require both the final database receipt and its independently measured absolute DRC."""
+    if not evidence or rec.get("verdict") != "SIGNED" or rec.get("schema") != "opentallas.signoff.v1":
+        return False
+    try:
+        log, report, raw = evidence
+        route, drc = rec["route"], rec["checks"]["drc"]
+        b = route["binding"]
+        if (b["schema"] != "opentallas.route_binding.v1" or b["state"] != "RECHECKED" or b["rechecked_state"] != "RECHECKED"
+                or drc["binding"] != "RECHECKED added=0" or drc["verdict"] != "PASS"
+                or not (route["drc_source"] == b["source"] == drc["source"])
+                or not b["source"].endswith("check_drc added 0 markers, 0 open nets")):
+            return False
+        antenna = rec["checks"]["antenna"]
+        if (antenna["verdict"] != "NOT RUN" or antenna["count"] is not None or antenna["source"] is not None
+                or route["antenna_nets"] is not None or route["antenna_source"] is not None
+                or b["antenna_source"] != "check_antennas on the final database"
+                or any(b[k] is not None for k in ("receipt", "iter0", "reason"))
+                or b["source"] != b["report_source"] + "; final DB differs from the router DB (nets): check_drc added 0 markers, 0 open nets"):
+            return False
+        truth = json.loads(raw)
+        if not (db == b["odb_sha256"] == rec["inputs"]["odb_sha256"] == drc["odb_sha256"] == rec["checks"]["short_scan"]["odb_sha256"] == truth["odb_sha256"]):
+            return False
+        seed, digest = b["seed"], b["digest"]
+        if (seed != drc["seed"] or {k: digest[k] for k in ("seed_digest", "final_digest", "equal", "added_fillers")} != drc["digest"] or not seed["anchor"] or seed["sha256"] == db
+                or digest["equal"] is not False or digest["seed_digest"] == digest["final_digest"]):
+            return False
+        hashes = (db, seed["sha256"], digest["seed_digest"], digest["final_digest"], truth["tool_sha256"], truth["geo_sha256"])
+        if not all(isinstance(v, str) and HEX64.fullmatch(v) for v in hashes):
+            return False
+        markers, opens = b["markers"], digest["opens"]
+        if type(opens["checked"]) is not int or opens["checked"] <= 0 or opens["first"] != []:
+            return False
+        zero = (route["drc"], b["drc"], b["report_drc"], b["added"], b["antenna"], markers["exempt"], digest["rejected"], opens["open"], opens["unresolved"],
+                drc["count"], drc["report_count"], drc["added"], drc["open_nets"], drc["antenna_measured"], truth["real_candidates"])
+        if not all(type(v) is int and v == 0 for v in zero):
+            return False
+        counts = [markers["seed"], markers["final"], truth["report_markers"], *truth["by_rule"].values(), *(truth["class_" + x] for x in "abcde")]
+        if not all(type(v) is int and v >= 0 for v in counts) or markers["final"] > markers["seed"]:
+            return False
+        if (truth["schema"] != "opentallas.drc_truth.v1" or truth.get("error") or truth["real_first"] != []
+                or markers["added"] != [] or markers["final"] != truth["report_markers"]
+                or markers["final"] != sum(truth["class_" + x] for x in "abcde")
+                or markers["final"] != sum(truth["by_rule"].values())):
+            return False
+        if (markers["exempt_first"] != [] or not isinstance(markers["file"], str)
+                or not markers["file"].endswith("/added_markers.rpt") or markers["file"] != drc["added_markers"]):
+            return False
+        totals = {"ARTIFACT-" + x: 0 for x in "ABCDE"}
+        for name, n in truth["by_rule"].items():
+            label, _, rule = name.partition(" ")
+            if label not in totals or not rule.strip() or not n:
+                return False
+            totals[label] += n
+        if any(totals["ARTIFACT-" + x] != truth["class_" + x.lower()] for x in "ABCDE"):
+            return False
+        ev = b["evidence"]
+        stem = "route_binding." + db[:16]
+        return bool(log and report == b"" and ev["log"] == stem + ".router.log" and ev["rpt"] == stem + ".drc.rpt"
+                    and ev["log_sha256"] == hashlib.sha256(log).hexdigest() and ev["rpt_sha256"] == hashlib.sha256(report).hexdigest())
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
+def classify_record(rec, row, *, clean=False, recheck=None, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
     from merged_drc_gate import record_db_sha
@@ -257,7 +340,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
         else:
             top = NONE
         return dict(out, tier=top, reason=reason)
-    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean)
+    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean, recheck)
     if why:
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
@@ -268,7 +351,8 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["record_drc"] = record_drc_mark(rec)
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
-    return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"]
+    source = "RECHECKED DRC 0 verified" if out.get("verified_recheck") else "router DRC %s recorded" % ev["drc_router"]
+    return done("routed export, hash-bound, %s, short scan 0, powered" % source
                 + ("" if truth_ok else "; routed+DRC withheld, " + truth_note))
 
 
@@ -303,7 +387,7 @@ def pin_metal_missing(rec, odb_sha=None):
     return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
 
 
-def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
+def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False, recheck=None):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
     no = lambda r: r
@@ -332,7 +416,17 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
     out["hash_bound"] = True
     src_ = str(ev["drc_router_source"] or "")
     # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
-    if ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
+    route = rec.get("route")
+    binding = route.get("binding") if isinstance(route, dict) else None
+    native = isinstance(binding, dict) and binding.get("state") == "RECHECKED"
+    # Existing rechecks with an actual 5_2_route.json source keep their normal route.
+    # A source substring cannot turn a record:drc binding into one of those records.
+    if native and not (binding.get("report_source") == "5_2_route.json" and src_.startswith("5_2_route.json; ")
+                       and src_ == binding.get("source") == route.get("drc_source")):
+        if not clean or ev["drc_router"] != 0 or not verified_recheck(rec, rsha, recheck):
+            return no("router DRC count from 5_2_route.json not recorded")
+        out["verified_recheck"] = True
+    elif ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
         return no("router DRC count from 5_2_route.json not recorded")
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):
@@ -1008,7 +1102,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     for r in rows:
         rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
         c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
-                            record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
+                            record_db=recdb, recheck=read_recheck(lanes, r, bodies), merged=merged_column(coord, r["record"], r["sha256"]))
         join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
         drop_known_short(c, held, scans)
         nest(c)
