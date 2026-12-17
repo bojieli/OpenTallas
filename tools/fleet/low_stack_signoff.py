@@ -16,6 +16,7 @@ in-job CEILING-GUARD of run_kit.sh honours it only under OT_STAGE=2 on that path
 unit, kit, fork, host, reason): on the hub itself (a coord with bin/post.sh) directly, from any other host over ssh to the hub (the way ot_status posts); when the hub
 cannot be reached it returns '' and the caller keeps the row beside the fork and says so.  Nothing else sets this reason: a fork command queued without the launcher's
 environment, a route / finish / stage-1 resume of the fork, or a copy of the fork directory is held.  Never raises."""
+import fcntl
 import glob
 import json
 import os
@@ -122,6 +123,40 @@ def _row(unit, kit, fork, host, reason, now):
     return "\t".join(clean(x) for x in (time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), unit, kit, fork, host, reason))
 
 
+def append_rows_locked(path, rows, head, dedupe=True):
+    """append rows to the hub list under an exclusive flock on <list>.lock, RE-READING the list under the lock (so a concurrent writer's rows are seen): -> the rows appended.
+    The header is written when the list is missing or empty; a list that lacks its final newline gets one first.  dedupe=True skips a row that is already a line of the list
+    (exact text); the list is read as bytes and decoded with errors='replace' (a stray non-UTF-8 byte never stops the writer)"""
+    with open(path + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        try:
+            try:
+                with open(path, "rb") as fh:
+                    raw = fh.read()
+            except FileNotFoundError:
+                raw = b""
+            have = set(raw.decode("utf-8", "replace").splitlines())
+            fresh = []
+            for r in rows:
+                if dedupe and r in have:
+                    continue
+                have.add(r)
+                fresh.append(r)
+            if not fresh:
+                return []
+            data = b""
+            if not raw:
+                data += (head + "\n").encode("utf-8", "backslashreplace")
+            elif not raw.endswith(b"\n"):
+                data += b"\n"
+            data += "".join(r + "\n" for r in fresh).encode("utf-8", "backslashreplace")
+            with open(path, "ab") as fh:
+                fh.write(data)
+            return fresh
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN)
+
+
 def record(unit, kit, fork, reason, host=None, now=None, coord=None, run=subprocess.run):
     """append one row to lanes/LOW-STACK-SIGNOFF.tsv and post it with post.sh.  A coord counts as the hub only when it has bin/post.sh (a stray ~/coord/lanes on a build host
     is not the hub: hub reads never see it): then the row is written there, else it is sent to the hub over ssh (OT_STATUS_HUB, default intel2).
@@ -135,12 +170,7 @@ def record(unit, kit, fork, reason, host=None, now=None, coord=None, run=subproc
         post_text = clean("LOW-STACK-SIGNOFF %s %s on %s: %s" % (unit, kit, host, reason))
         post = os.path.join(coord, "bin", "post.sh")
         if os.path.isdir(os.path.join(coord, "lanes")) and os.path.isfile(post):
-            path = os.path.join(coord, LEDGER)
-            new = not os.path.exists(path)
-            with open(path, "a", encoding="utf-8") as fh:
-                if new:
-                    fh.write(head + "\n")
-                fh.write(row + "\n")
+            append_rows_locked(os.path.join(coord, LEDGER), [row], head, dedupe=False)
             run(["bash", post, "LOW-STACK-SIGNOFF", post_text, LEDGER], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
             return "local"
         hub = os.environ.get("OT_STATUS_HUB", "intel2")

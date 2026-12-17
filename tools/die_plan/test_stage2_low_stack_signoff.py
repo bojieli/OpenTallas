@@ -4,6 +4,7 @@ database and a fork command that does not come from the stage2 launcher are held
     python3 -m pytest -q tools/die_plan/test_stage2_low_stack_signoff.py"""
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -355,6 +356,7 @@ def test_the_row_is_one_clean_line_even_for_a_hostile_or_non_utf8_name(tmp_path,
     assert LSS.record("u\t1\n2", bad, "/f\r1", "why\tnot\nso", host="h", now=0) == "local"
     rows = ledger(_env)
     assert len(rows) == 2 and len(rows[1]) == 6 and rows[1][1] == "u 1 2" and "\\udcff" in rows[1][2] and rows[1][5] == "why not so"
+    LSS._row("u", bad, "/f", "h", "r", 0).encode("utf-8")                                                  # the row is plain text any writer can encode (the fork-side fallback file)
     assert LSS._row("a\tb", "c\nd", "e", "f", "g\rh", 0).count("\t") == 5 and "\n" not in LSS._row("a\tb", "c\nd", "e", "f", "g", 0)
 
 
@@ -363,24 +365,128 @@ def test_record_never_raises(tmp_path, monkeypatch):
     assert LSS.record("u", "/k", "/f", "r") == ""
 
 
-@pytest.mark.parametrize("last", ["OT_STAGE=1", "OT_STAGE=", "OT_STAGE=3"])
-@pytest.mark.parametrize("form", ["OT_STAGE=2 %s bash /g/run_kit_stage1.sh {f} route 64 16", "env OT_STAGE=2 %s bash /g/run_kit_stage1.sh {f} route 64 16",
-                                  "OT_STAGE=2 env %s bash /g/run_kit_stage1.sh {f} route 64 16"])
-def test_the_last_ot_stage_assignment_decides(tmp_path, popen, form, last):
+def canon(tmp_path, popen):
     fork, _ = forked(tmp_path, popen)
-    cmd = ["bash", "-c", (form % last).format(f=fork)]
+    return fork, job_of(fork)
+
+
+def test_the_canonical_launcher_command_is_admitted_with_an_empty_environment(tmp_path, popen):
+    fork, job = canon(tmp_path, popen)
+    assert job[:2] == ["bash", "-c"] and len(job) == 3 and job[2].startswith("OT_STAGE=2 bash ") and job[2].endswith("; rc=$?; exit $rc")
+    assert H.canonical_stage2_kit(job) == fork
+    assert H.refusal(fork, job, env={}) == ""
+    # whitespace normalisation: runs of spaces / tabs, leading and trailing blanks, another mem / thread count
+    assert H.refusal(fork, ["bash", "-c", "  " + job[2].replace(" ", "\t  ") + "\t"], env={}) == ""
+    assert H.refusal(fork, ["bash", "-c", job[2].replace(" 64 16;", " 128 32;")], env={}) == ""
+    # the very command stage1_resume.plan builds for the fork, byte for byte
+    _, c = S1.plan(fork, stage=2, mode="cts")
+    assert c[c.index("--") + 1:] == job
+
+
+@pytest.mark.parametrize("run", ["{run}", "OT_STAGE=2 bash {r} {f} route 64 16"])
+@pytest.mark.parametrize("before", [
+    "(export OT_STAGE=2)", "export OT_STAGE=2 | cat", "export OT_STAGE=2 &", "false && export OT_STAGE=2", "echo $(export OT_STAGE=2)", "echo `export OT_STAGE=2`",
+    "f() { export OT_STAGE=2; }; f", "f() { OT_STAGE=2; }", "cat <<EOF\nexport OT_STAGE=2\nEOF", "true || export OT_STAGE=2",
+    "env -S '-u OT_STAGE'", "env --split-string='-i' true", "env -u OT_STAG* true", "env -u OT_STAGE$X true", "env -S '-i' true",
+    "export $N=1", "printf -v $N 1", 'eval "$(echo export OT_STAGE=1)"', "eval $X", "$X", "$X;", ". /tmp/x", "source /tmp/x", "OT_STAGE+=1", "OT_STAGE[0]=1",
+    "for OT_STAGE in 1; do true; done", "read OT_STAGE", "declare -x OT_STAGE=1", "typeset OT_STAGE=1", "export OT_STAGE=1", "unset OT_STAGE", "OT_STAGE=1",
+    "set -a", "trap 'OT_STAGE=1' DEBUG", "alias bash='OT_STAGE=1 bash'", "shopt -s expand_aliases", "exec env -i bash -c true"])
+def test_every_residual_shell_state_form_is_held(tmp_path, popen, before, run):
+    """the non-canonical forms the reviewers found, each in front of the stage-2 runner: held with an empty environment (the grant is for the canonical command only)"""
+    fork, _ = canon(tmp_path, popen)
+    r = str(Path(fork).parent / "run_kit_stage1.sh")
+    plain = "bash %s %s route 64 16" % (r, fork)
+    cmd = ["bash", "-c", before + "; " + run.format(run=plain, r=r, f=fork)]
     assert H.refusal(fork, cmd, env={}).startswith("HELD (LAYER-DEFAULT"), cmd
-    ok = ["bash", "-c", (form % "OT_STAGE=2").format(f=fork).replace("OT_STAGE=2 OT_STAGE=2", "OT_STAGE=1 OT_STAGE=2", 1)]
-    assert H.refusal(fork, ok, env={}) == "", ok                                       # a later OT_STAGE=2 wins over an earlier one
 
 
-def test_the_launcher_command_typed_by_hand_for_the_exact_fork_is_admitted(tmp_path, popen):
-    """stated plainly in the PR: `OT_STAGE=2 bash run_kit_stage1.sh FORK route` for the exact fork dir IS what the launcher queues, byte for byte, and is admitted"""
-    fork, _ = forked(tmp_path, popen)
-    queued = job_of(fork)[-1]
-    assert "OT_STAGE=2 bash " in queued
-    hand = ["bash", "-c", "OT_STAGE=2 bash %s/run_kit_stage1.sh %s route 64 16" % (Path(fork).parent, fork)]
-    assert H.refusal(fork, hand, env={}) == ""
+@pytest.mark.parametrize("form", [
+    "OT_STAGE=2 bash -c 'OT_STAGE=1 bash {r} {f} route 64 16'", "OT_STAGE=02 bash {r} {f} route 64 16", "OT_STAGE=2x bash {r} {f} route 64 16",
+    "OT_STAGEX=2 bash {r} {f} route 64 16", "OT_STAGE=2 env -u OT_STAGE bash {r} {f} route 64 16", "OT_STAGE=2 env -i bash {r} {f} route 64 16",
+    "OT_STAGE=2 bash -c 'export OT_STAGE=1; bash {r} {f} route 64 16'", "OT_STAGE=2 xargs bash {r} {f} route 64 16",
+    # forms that ARE stage 2 for the shell, but are not the canonical launcher command: held as well
+    "OT_STAGE=2 bash -c 'bash {r} {f} route 64 16'", "OT_STAGE=1 bash -c 'OT_STAGE=2 bash {r} {f} route 64 16'", "env -i OT_STAGE=2 bash {r} {f} route 64 16",
+    "OT_STAGE=2 bash {r} {f} route 64 16", "OT_STAGE=2 bash {r} {f} route 64 16; rc=$?", "OT_STAGE=2 bash {r} {f} finish 64 16; rc=$?; exit $rc",
+    "OT_STAGE=2 bash {r} {f} 64 16; rc=$?; exit $rc", "OT_STAGE=2 bash {r} {f} route 64; rc=$?; exit $rc", "OT_STAGE=2 bash {r} {f} route 64 16 extra; rc=$?; exit $rc",
+    "OT_STAGE=2 bash {r} {f}x route 64 16; rc=$?; exit $rc", "OT_STAGE=2 bash /elsewhere/run_kit_stage1.sh {f} route 64 16; rc=$?; exit $rc",
+    "OT_STAGE=2 bash {r} {f} route 64 16; rc=$?; exit $rc; bash run_kit.sh {f} route", "OT_STAGE=2 bash {r} {f} route 64 16; rc=$?; exit 0",
+    "OT_STAGE=2 bash {r} {f} route 64 16; rc=$?; exit $rc # x", "OT_STAGE=2 sh {r} {f} route 64 16; rc=$?; exit $rc", "OT_STAGE=2 bash '{r}' {f} route 64 16; rc=$?; exit $rc",
+    "OT_STAGE=2  OT_STAGE=2 bash {r} {f} route 64 16; rc=$?; exit $rc", "OT_STAGE=2 bash {r} $F route 64 16; rc=$?; exit $rc"])
+def test_the_scoped_receipt_needs_the_canonical_command(tmp_path, popen, form):
+    fork, _ = canon(tmp_path, popen)
+    runner = str(Path(fork).parent / "run_kit_stage1.sh")
+    assert H.refusal(fork, ["bash", "-c", form.format(r=runner, f=fork)], env={}).startswith("HELD (LAYER-DEFAULT"), form
+
+
+def test_the_canonical_command_for_another_fork_or_a_copy_is_held(tmp_path, popen):
+    import shutil
+    fork, job = canon(tmp_path, popen)
+    copy = str(tmp_path / "copy_of_fork")
+    shutil.copytree(fork, copy, symlinks=True)
+    other = ["bash", "-c", job[2].replace(fork, copy).replace(str(Path(fork).parent), str(tmp_path))]
+    assert H.canonical_stage2_kit(other) == copy
+    assert H.refusal(copy, other, env={}).startswith("HELD (LAYER-DEFAULT")               # the receipt of the copy names the fork, not the copy
+    assert H.refusal(copy, job, env={}).startswith("HELD (LAYER-DEFAULT")                 # the canonical command of the fork, judged against the copy
+
+
+FUZZ_TOKENS = [";", "&&", "||", "|", "&", "(", ")", "{", "}", "!", "env", "time", "nohup", "exec", "eval", "source", ".", "x", "$X", "$(true)", "`true`", "-x", "--", ">", "2>&1",
+               "<", "<<<", "OT_STAGE=1", "OT_STAGE=2", "OT_STAGE=", "unset", "export", "xargs", "bash", "sh", "-c", "'", '"', "\\", "\n", "*", "$((1))", "${X}", "~"]
+FUZZ_OPS = [";", "&&", "||", "|", "&", "\n", "; ", " | tee x ; "]
+FUZZ_CMDS = ["true", "echo x", "export OT_STAGE=2", "(export OT_STAGE=2)", "env -u OT_STAGE true", "cd /", "x=1", "unset OT_STAGE", "eval true", "source /dev/null"]
+
+
+def is_the_canonical_argv(cmd):
+    """independent of the code under test: exactly [bash, -c, <payload>] whose payload is the launcher's, up to runs of blanks"""
+    return (isinstance(cmd, list) and len(cmd) == 3 and cmd[0] == "bash" and cmd[1] == "-c" and isinstance(cmd[2], str)
+            and re.sub(r"[ \t]+", " ", cmd[2].strip(" \t")) == CANON_PAYLOAD[0])
+
+
+CANON_PAYLOAD = [""]
+
+
+def never_admitted(fork, cmd):
+    """a command that is not the canonical one must be held (or not route-class at all: a comment, an echo)"""
+    if is_the_canonical_argv(cmd):
+        return True
+    return (not H.is_route(cmd)) or H.refusal(fork, cmd, env={}).startswith("HELD (LAYER-DEFAULT")
+
+
+def test_fuzz_any_extra_token_or_operator_around_the_canonical_command_is_held(tmp_path, popen):
+    fork, job = canon(tmp_path, popen)
+    canonical = job[2]
+    CANON_PAYLOAD[0] = canonical
+    words = canonical.split(" ")
+    n = 0
+    for i in range(len(words) + 1):                                   # one extra token at every word boundary
+        for tok in FUZZ_TOKENS:
+            payload = " ".join(words[:i] + [tok] + words[i:])
+            assert never_admitted(fork, ["bash", "-c", payload]), payload
+            n += 1
+    for op in FUZZ_OPS:                                               # any command on either side of any operator
+        for c in FUZZ_CMDS:
+            for payload in (c + op + canonical, canonical + op + c, c + op + canonical + op + c, "(" + canonical + ")", "{ " + canonical + "; }", "$(" + canonical + ")"):
+                assert never_admitted(fork, ["bash", "-c", payload]), payload
+                n += 1
+    for wrapper in ("env", "nohup", "time", "exec", "sudo", "timeout 1h", "nice -n 5", "setsid", "env -i", "env -u OT_STAGE", "stdbuf -o0"):       # any wrapper in front
+        assert never_admitted(fork, ["bash", "-c", wrapper + " " + canonical]), wrapper
+        assert never_admitted(fork, wrapper.split() + ["bash", "-c", canonical]), wrapper
+        n += 2
+    for argv in (["bash", "-c", canonical, "extra"], ["bash", "-c", canonical, "$0"], ["sh", "-c", canonical], ["bash", "-lc", canonical], ["bash", "-ec", canonical],
+                 ["bash", "-c", "-x", canonical], ["bash", "--norc", "-c", canonical], ["dash", "-c", canonical], ["bash", "-c"] + [canonical] * 2, [canonical], ["bash", canonical],
+                 ["python3", "-c", canonical], ["bash", "-c", canonical + "\n"], ["bash", "-c", "\n" + canonical], ["bash", "-c", canonical.replace("; ", "\n")],
+                 ["bash", "-c", canonical.replace("; rc=$?; exit $rc", "")], ["bash", "-c", canonical.replace("OT_STAGE=2 ", "")]):
+        assert never_admitted(fork, argv), argv
+        n += 1
+    assert n > 800
+
+
+def test_fuzz_the_canonical_command_with_only_blank_changes_stays_admitted(tmp_path, popen):
+    fork, job = canon(tmp_path, popen)
+    for sep in (" ", "  ", "\t", " \t ", "   "):
+        for pad in ("", " ", "\t", "  "):
+            payload = pad + job[2].replace(" ", sep) + pad
+            assert H.canonical_stage2_kit(["bash", "-c", payload]) == fork, repr(payload)
+            assert H.refusal(fork, ["bash", "-c", payload], env={}) == "", repr(payload)
 
 
 def test_the_non_regular_database_is_no_route(tmp_path, monkeypatch):
@@ -419,3 +525,51 @@ def test_the_same_directory_reached_through_a_symlink_is_the_same_path(tmp_path,
     (other / "config.mk").write_text(M8)
     (other / "stack_ceiling.json").write_text((Path(fork) / "stack_ceiling.json").read_text())
     assert H.refusal(str(other), job_of(str(other)), env={}).startswith("HELD (LAYER-DEFAULT")
+
+
+@pytest.mark.parametrize("form", [
+    "OT_STAGE=2 bash -c 'OT_STAGE=1 bash {r} {f} route 64 16'", "OT_STAGE=02 bash {r} {f} route 64 16", "OT_STAGE=2x bash {r} {f} route 64 16",
+    "OT_STAGEX=2 bash {r} {f} route 64 16", "OT_STAGE=2 env -u OT_STAGE bash {r} {f} route 64 16", "OT_STAGE=2 env --unset=OT_STAGE bash {r} {f} route 64 16",
+    "OT_STAGE=2 env -i bash {r} {f} route 64 16", "OT_STAGE=2 bash -c 'export OT_STAGE=1; bash {r} {f} route 64 16'",
+    "OT_STAGE=2 bash -c 'unset OT_STAGE; bash {r} {f} route 64 16'", "OT_STAGE=2 xargs bash {r} {f} route 64 16"])
+def test_the_scoped_receipt_needs_the_effective_stage_2(tmp_path, popen, form):
+    fork, _ = forked(tmp_path, popen)
+    runner = str(Path(fork).parent / "run_kit_stage1.sh")
+    assert H.refusal(fork, ["bash", "-c", form.format(r=runner, f=fork)], env={}).startswith("HELD (LAYER-DEFAULT"), form
+
+
+def test_a_relative_canonical_command_is_held_even_when_it_resolves_to_the_fork(tmp_path, popen, monkeypatch):
+    fork, _ = canon(tmp_path, popen)
+    monkeypatch.chdir(Path(fork).parent)
+    rel = ["bash", "-c", "OT_STAGE=2 bash ./run_kit_stage1.sh ./%s route 64 16; rc=$?; exit $rc" % Path(fork).name]
+    assert H.canonical_stage2_kit(rel) is None
+    assert H.refusal(fork, rel, env={}).startswith("HELD (LAYER-DEFAULT")
+
+
+def test_the_receipt_of_one_fork_is_not_a_licence_for_the_canonical_command_of_another_kit(tmp_path, popen):
+    """--dir names the fork (scoped receipt, M8) while the canonical command names a different, M9 kit: the fork's own route is not what is queued"""
+    fork, _ = canon(tmp_path, popen)
+    other = tmp_path / "gen" / "other_m9"
+    other.mkdir()
+    (other / "config.mk").write_text(M9)
+    cmd = ["bash", "-c", "OT_STAGE=2 bash %s/run_kit_stage1.sh %s route 64 16; rc=$?; exit $rc" % (other.parent, other)]
+    assert H.canonical_stage2_kit(cmd) == str(other)
+    assert H.refusal(str(other), cmd, env={}) == ""                                                       # the M9 kit itself needs nothing
+    assert H.low_stack_reason(fork, "local", env={}, stage2=str(other)) == ""                             # ... and does not unlock the fork
+    assert H.low_stack_reason(fork, "local", env={}, stage2=fork) != ""
+
+
+def test_the_state_machine_is_a_tripwire_it_can_only_add_a_hold(tmp_path, popen, monkeypatch):
+    fork, job = canon(tmp_path, popen)
+    assert H.refusal(fork, job, env={}) == ""
+    real = H.route_runs_ex
+    monkeypatch.setattr(H, "route_runs_ex", lambda cmd: [(k, r, False) for k, r, _ in real(cmd)])        # the state machine reads the command as NOT stage 2
+    assert H.refusal(fork, job, env={}).startswith("HELD (LAYER-DEFAULT")
+
+
+
+@pytest.mark.parametrize("kit", ["/p/$X", "/p/$(x)", "/p/`x`", "/p/*", "/p/~", "/p/{a,b}", "/p/a;b", "/p/a'b", '/p/a"b', "/p/a\\b", "/p/a|b", "/p/a&b", "/p/a>b", "/p/a<b", "/p/a(b", "/p/a#b"])
+def test_a_path_word_with_a_shell_character_is_not_canonical(kit):
+    cmd = ["bash", "-c", "OT_STAGE=2 bash /p/run_kit_stage1.sh %s route 64 16; rc=$?; exit $rc" % kit]
+    assert H.canonical_stage2_kit(cmd) is None
+    assert H.canonical_stage2_kit(["bash", "-c", cmd[2].replace(kit, "/p/unit_a")]) == "/p/unit_a"
