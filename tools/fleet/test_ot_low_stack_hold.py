@@ -122,6 +122,79 @@ def test_the_explain_cli_prints_the_verdict_and_the_exit_code(tmp_path):
     assert p.returncode == 0
 
 
+# COORD ruling 12-17: the explicit ECO allow-list (stage-2 ECO / sign-off repair of an ALREADY-ROUTED counted kit)
+def routed(tmp_path, cfg=M8, name="routed_kit"):
+    k = kit(tmp_path, cfg, name=name)
+    d = os.path.join(k, "run", "results", "asap7", "x", "base")
+    os.makedirs(d)
+    open(os.path.join(d, "6_final.odb"), "w").write("odb")
+    return k
+
+
+def eco_cmd(k, entry):
+    """an ECO job whose payload also names a route-class runner (the case the allow-list exists for)"""
+    return ["bash", "-c", "%s; bash /srv/w/gen/run_kit.sh %s route 64 16" % (entry, k)]
+
+
+ECO_ENTRIES = ["python3 -I tools/die_plan/eco_loop.py run --kit KIT", "python3 -I tools/die_plan/hold_eco_internal_run.py KIT --name x", "python3 capskew_eco_run.py KIT",
+               "python3 tools/die_plan/eco2/eco2.py run KIT", "bash tools/die_plan/eco2/eco2_run.sh KIT OUT", "python3 -I tools/die_plan/stage2_close.py run KIT",
+               "python3 -I tools/die_plan/pg_connectivity.py KIT", "bash tools/closure_loop/hold_eco.sh KIT",
+               "docker run --name prd-s2eco-sle_fw_v3-4242 img", "docker run --name so_4242_ff_sle_fw_v3 img", "docker run --name so_77_pg_ab12cd34ef img"]
+
+
+@pytest.mark.parametrize("entry", ECO_ENTRIES)
+def test_an_allow_listed_eco_entry_on_a_routed_kit_is_admitted_and_the_route_goal_is_not(tmp_path, entry):
+    k = routed(tmp_path)
+    assert H.refusal(k, eco_cmd(k, entry.replace("KIT", k))) == "", entry                                  # the ECO on the routed M8 kit
+    assert H.refusal(k, ["bash", "run_kit.sh", k, "route"]).startswith("HELD (LAYER-DEFAULT")              # a route goal on the same kit
+    assert H.refusal(k, ["bash", "run_kit.sh", k]).startswith("HELD (LAYER-DEFAULT")
+
+
+@pytest.mark.parametrize("entry", ECO_ENTRIES[:3] + ECO_ENTRIES[8:9])
+def test_an_eco_entry_on_a_kit_without_a_routed_database_is_held(tmp_path, entry):
+    k = kit(tmp_path, M8)
+    assert H.refusal(k, eco_cmd(k, entry.replace("KIT", k))).startswith("HELD (LAYER-DEFAULT"), entry
+
+
+@pytest.mark.parametrize("entry", [
+    "python3 eco_loop.py.bak run KIT", "python3 my_eco_loop.py KIT", "python3 eco_loops.py KIT", "python3 neco2.py KIT", "bash eco2_run.sh.old KIT",
+    "python3 tool.py --runner eco_loop.py KIT", "python3 tool.py --kit eco_loop.py",
+    "docker run --name prd-s2eco-x img", "docker run --name prd-s2eco-x-12a img", "docker run --name xprd-s2eco-x-12 img", "docker run --name prd-s2ecoX-x-12 img",
+    "docker run --name so_abc_ff_x img", "docker run --name so_12_xx_tag img", "docker run --name so_12_ff_ img", "docker run --name my_so_12_ff_x img", "docker run --name so-12-ff-x img",
+])
+def test_a_name_that_merely_resembles_an_eco_name_is_held(tmp_path, entry):
+    k = routed(tmp_path)
+    assert H.eco_entry(["bash", "-c", entry]) == "" and H.refusal(k, eco_cmd(k, entry)).startswith("HELD (LAYER-DEFAULT"), entry
+
+
+@pytest.mark.parametrize("fresh", ["python3 -I rt/tools/autopilot/stage1_resume.py KIT --from cts --launch", "python3 -I rt/tools/autopilot/stage1_fast.py apply KIT", "bash run_route.sh KIT"])
+def test_a_fresh_restart_is_held_even_next_to_an_eco_name(tmp_path, fresh):
+    k = routed(tmp_path)
+    cmd = ["bash", "-c", "python3 -I tools/die_plan/eco_loop.py run --kit %s; %s" % (k, fresh.replace("KIT", k))]
+    assert H.eco_entry(cmd) == "eco_loop.py" and H.fresh_restart_step(cmd)
+    assert H.refusal(k, cmd).startswith("HELD (LAYER-DEFAULT"), fresh
+
+
+def test_the_eco_admission_never_covers_an_unreadable_kit_or_other_kits(tmp_path):
+    k, other = routed(tmp_path), kit(tmp_path, M8, name="other_unrouted")
+    cmd = ["bash", "-c", "python3 -I tools/die_plan/eco_loop.py run --kit %s; bash run_kit.sh %s route" % (k, other)]
+    assert H.refusal(k, cmd).startswith("HELD (LAYER-DEFAULT") and other in H.refusal(k, cmd)          # the unrouted second kit is still held
+    assert "HOLD-UNREADABLE" in H.refusal(str(tmp_path / "gone"), eco_cmd(str(tmp_path / "gone"), "python3 eco_loop.py run"))
+
+
+def test_the_routed_database_check_reads_a_remote_kit(tmp_path):
+    def run(argv, **kw):
+        c = argv[-1]
+        out = M8 if "config.mk" in c else ("ROUTED\n" if "6_final.odb" in c else "")
+        return subprocess.CompletedProcess(argv, 0, out, "")
+    cmd = ["bash", "-c", "python3 -I eco_loop.py run --kit /srv/x/kit; bash run_kit.sh /srv/x/kit route"]
+    assert H.refusal("/srv/x/kit", cmd, hosts=["intel1"], run=run) == ""
+
+    def run2(argv, **kw):
+        return subprocess.CompletedProcess(argv, 0, M8 if "config.mk" in argv[-1] else "", "")
+    assert H.refusal("/srv/x/kit", cmd, hosts=["intel1"], run=run2).startswith("HELD (LAYER-DEFAULT")
+
+
 def test_the_kit_named_in_the_command_is_judged_even_when_dir_is_another(tmp_path):
     other, k = kit(tmp_path, "export MAX_ROUTING_LAYER = M9\n", name="lane"), kit(tmp_path, M8, name="unit_b")
     assert H.refusal(other, route(k)).startswith("HELD (LAYER-DEFAULT")
