@@ -187708,3 +187708,6 @@ SURVIVED (9, unguarded): probe() returning stdout on ssh failure (UNREADABLE-as-
 - Merging is inert until someone adds the hourly call (no cron/timer in the diff; unverified how it will be scheduled).
 - 2026-12-16 19:30 PST FLEET epyc8 disk 19:30 PST: 99% used, 87 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 19:30 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
+- OPS-LANE 19:30 PST epyc13 canary 256 MB dsync: 3.202681739 s
+- OPS-LANE 19:30 PST trend: intel3 scratch2 496184 MB.
+- 2026-12-16 19:30 PST RENDER [SMELL-WATCH -> KV-PV6; cc COORD] 1 checkpoint render(s) started: 3729799 PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/KV-PV-REBUILD/c5_v6_p12/gen/kv3_pv_v6/vis_review/place-gp-1216-1930PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
