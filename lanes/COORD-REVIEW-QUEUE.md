@@ -189369,3 +189369,27 @@ Impact is bounded: the scoped receipt applies only to the fork's exact path and 
 - OPS-LANE 21:09 PST trend: epyc10 scratch2 356819 MB (floor 50 GB), epyc14 scratch2 140335 MB (floor 150 GB).
 - 2026-12-16 21:09 PST FLEET load table: 2026-12-17T05:09:24Z | intel2 10.45/112 929GB MemAvailable, disk 89% used | epyc7 89.98/96 330GB MemAvailable, disk 84% used | epyc8 34.75/96 797GB MemAvailable, disk 95% used | epyc9 88.35/96 588GB MemAvailable, disk 100% used | epyc10 52.03/96 707GB MemAvailable, disk 96% used | epyc13 19.16/96 873GB MemAvailable, disk 93% used | epyc14 5.32/96 919GB MemAvailable, disk 99% used | intel3 54.90/112 759GB MemAvailable, disk 87% used
 - 2026-12-16 21:10 PST FLEET epyc8 disk 21:10 PST: 95% used, 415 GB free
+- OPS-LANE 21:10 PST trend: intel3 scratch2 451743 MB.
+- 2026-12-16 21:10 PST FLEET epyc14 scratch2 free 138 GB (< 150): fleet floor alarm
+## 2026-12-17  F3/F4/F5 follow-up PR #168 OPEN (not merged); reviewed with NO blocking findings. Merging is COORD's call.
+https://github.com/bojieli/OpenTallas/pull/168 (head 030a328cb9a, from main 52bb8032af0; 14 files, +359/-26). Review: https://github.com/bojieli/OpenTallas/pull/168#issuecomment-7795887277
+**F3, keepout run twice.** ot_pad_keepout was called twice in a real session and left 46 tagged obstructions, not 92. route_digest gives equal=True against the single-call run. Mutation M14 went red (92 tagged / 94 total), then green.
+**F4, m9apply order.**
+- Running m9apply before the install was measured to wipe the keepouts: 0 tagged, and the taps were hit (2 on M8, 2 on M9).
+- The generator cannot produce that order, because of the order of steps in write_type_kit. A source test pins this.
+- It is handled anyway: when the hook chain sources m9stack, the keepout is laid again after it. The real route gives 0/0. The mutation went red, then green.
+**F5, ECO and hold re-routes.**
+- ot_pad_keepout now sets the block property OT_PAD_KEEPOUT_ROUTE.
+- ot_pad_eco_begin/_end lay the keepout again around the ECO's global and detail route, and remove it afterwards, in hold_eco.tcl, eco2_session.tcl, eco_reroute.tcl and eco_drt_guard.tcl, plus hold_eco_internal_route's own global route. OT_PAD_ECO=0/1 overrides.
+- hold_eco.sh:108,121 now match `override export` lines.
+- Real eco_reroute: the keepout-routed block gives 0/0 (control 8/4) with 0 tagged obstructions left. The mutations went red, then green.
+**My checks.**
+- The new code does nothing on any block without the property: the control gives 8/4, the same as OFF.
+- Every write_db in all patched sessions sits outside the begin/end window. The error exits inside the windows write nothing.
+- The property is not part of route_digest.
+- Local tests at the PR head: 264 passed. The 6 failures in test_nonport_scope_sta.py also fail on main: the local OpenROAD rejects the test fixture with STA-1149.
+**Non-blocking.**
+- **N1:** databases routed by the #160 code before #168 lack the property, so an ECO on them needs OT_PAD_ECO=1. This affects the t45 measurement arm, on rt 52bb8032af0e.
+- **N2:** forcing OT_PAD_ECO=1 on a database routed without the keepout is risky, because existing wires already cross the pads.
+- **N3:** only eco_reroute was actually re-routed. A real hold_eco on a keepout-routed database is still owed.
+- **N4 (separate defect):** m9apply.py:44 skips its edits when a stale m9stack.tcl exists, so a kit regenerated in place can silently lose the M9 recipe.
