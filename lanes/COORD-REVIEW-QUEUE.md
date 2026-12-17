@@ -83041,3 +83041,4 @@ intel3: ot-disk-autoprune.service
   epyc14 | 978 / 1007 | 68 | 2.95 / 96 | ? / ? | -
   intel3 | 393 / 1007 | 26 | 113.76 / 112 | ? / ? | -
   intel2 | 658 / 1007 | 314 | 18.94 / 112 | ? / ? | -
+- 2026-12-17 14:10 PST FLEET epyc8 disk 14:10 PST: 100% used, 23 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
