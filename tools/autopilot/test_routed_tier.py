@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import routed_tier as T
 
@@ -308,3 +310,52 @@ def test_pin_pair_evidence_of_another_database_is_not_this_records_evidence():
     assert x["routed"]                                           # classify reads the summary, which does name this database
     T.drop_unswept(x, r, swept={})
     assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_pin_pair_evidence_in_a_stage1_record_is_still_taken_from_checks():
+    """PR-REVIEW-C 12-16: the other layout.  A stage-1 record keeps the FULL scan under checks.short_scan and nothing at top
+    level; reading only the top-level key would drop every one of them.  Breaks if the checks.short_scan place is removed from
+    the loop in drop_unswept."""
+    r = rec(drc=0)
+    r["checks"]["short_scan"]["block_pin_shapes"] = 18817
+    assert "short_scan" not in r
+    x = c(r)
+    assert x["routed"]
+    T.drop_unswept(x, r, swept={})
+    assert x["routed"] and not x["excluded"] and x["reason"] != T.NO_PIN_PAIR
+
+
+@pytest.mark.parametrize("place", ["checks", "top"])
+def test_a_failing_scan_with_block_pin_shapes_is_not_pin_pair_evidence(place):
+    """PR-REVIEW-C 12-16: the evidence is a scan that PASSED and read block pins.  A FAIL scan that read 18,817 pin shapes proves
+    the database was looked at and found bad; it must not buy the record a place in the count.  The candidate is made routed
+    through a passing summary, so the only thing under test is drop_unswept's own verdict test.  Breaks if `verdict == "PASS"`
+    is removed from the loop."""
+    r = stage2_profile()                                        # summary PASS under checks, full scan at top level
+    if place == "checks":
+        r["checks"]["short_scan"] = dict(r["checks"]["short_scan"], verdict="FAIL", shorts=3, block_pin_shapes=18817)
+        r["short_scan"] = dict(r["short_scan"], block_pin_shapes=0)
+    else:
+        r["short_scan"] = dict(r["short_scan"], verdict="FAIL", shorts=3)
+        assert r["short_scan"]["block_pin_shapes"] == 18817
+    x = c(stage2_profile())                                    # routed through the passing form of the same record
+    assert x["routed"]
+    T.drop_unswept(x, r, swept={})
+    assert not x["routed"] and x["excluded"] and x["reason"] == T.NO_PIN_PAIR
+
+
+def test_a_pins_only_sweep_of_the_database_is_evidence_without_any_scan():
+    """the sidecar path: the database's sha is in `swept`.  Breaks if `sha in swept` stops returning early."""
+    r = rec(drc=0)
+    x = c(r)
+    T.drop_unswept(x, r, swept={H: ["sweep"]})
+    assert x["routed"] and not x["excluded"]
+
+
+def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
+    """an earlier gate's more specific diagnosis is not overwritten.  Breaks if the candidate guard is removed."""
+    r = rec(drc=0)
+    x = c(r)
+    x.update(routed=False, excluded=True, reason="known short (x)")
+    T.drop_unswept(x, r, swept={})
+    assert x["reason"] == "known short (x)"
