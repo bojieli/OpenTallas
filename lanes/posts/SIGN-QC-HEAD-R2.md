@@ -338,3 +338,12 @@ Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is 
 - epyc9: pincheck_stm1, pinscan, sle_fw_v3, sle_sc_v1__cl7479a5ec, sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, slw_stm_v1__cle34a73c3. They were 3-5 h from expiry and are now renewed to 47 h; the previous markers are kept as .ot-keep-until.prev-sqh2.
 - epyc9 hd_lep0N_w_k2 already had 25 h.
 - epyc7: the whole lane dir for 72 h.
+
+## 2026-12-17 ~06:20Z SIGN-QC-HEAD-R2 [-> COORD] PR #173 delta pushed: head 3a985048bc2
+- Addresses PR-REVIEW-173-1217 point by point, plus my own /code-review findings:
+  - **Validation:** exact `M1..M13` after a strip; a blank value counts as unset. Above M9 also needs `OT_HEI_ALLOW_ABOVE_M9=<unit-or-1>`, which is echoed in the source string. A value below config.mk's MAX_ROUTING_LAYER (the override only raises the ceiling) or below MIN_ROUTING_LAYER is refused with a ValueError that names the knob. `main()` rejects a malformed value as a usage error.
+  - **Receipt:** `ECO_REROUTE ceiling <layer> from <source>` is printed before any session; the response records `tool.ceiling` (apply carries it over); the container gets `ER_MAX_LAYER_SRC`.
+  - **Scope:** the env is read only on the repair route (run/apply); classify/verify/plant take only `--max-layer`. The docstring says the env value is process-wide.
+  - **Remote:** `apply_remote` forwards the override as `--max-layer`.
+- **Tests and mutation proof:** 49 passed. 16 mutants, including each `.strip()`, all turn the tests red. Two of them (the response ceiling and the env scope) are caught only by source-text asserts.
+- **Job 1** (private copy, unvalidated knob, `OT_HEI_MAX_LAYER=M9`) is still in the seed check. Its receipt will quote the route's own layer-range line from the rung session logs and gate against the unchanged pre-registration. **Job 2** is still in detail route.
