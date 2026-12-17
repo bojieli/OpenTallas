@@ -4948,3 +4948,4 @@ ot_input_holder only holds paths matching /srv/opentallas-scratch*/claude/<lane>
   intel2 | 937 / 1007 | 411 | 10.23 / 112 | ? / ? | -
 - 2026-12-16 20:45 PST NEEDS-ACTION [OT-TOOLS-SYNC -> KVPC_EXACT_M45] rt/current replay FAILED on main 187d252228c6, current stays 52bb8032af0e (attempt 1/3): tools/die_plan/test_row_gate_cow.py::test_mount_private_lower
 - 2026-12-16 20:46 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 52bb8032af0e: exit 6 (see /home/ubuntu/merge-queue/log)
+- 2026-12-16 20:47 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main 187d252228c6 passes (earlier failing: 187d252228c6)
