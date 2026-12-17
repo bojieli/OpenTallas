@@ -1,5 +1,6 @@
 """S81-COL-LANE 12-13 PAD-KEEPOUT: pad_keepout.tcl pad / halo counts (Tcl proc run against a fake odb in tclsh; the 94134-pad
-unit itself needs OpenROAD and is not reproduced here) and the gen_phys wiring (column types only, opt-in plan key pad_keepout)."""
+unit itself needs OpenROAD and is not reproduced here; test_pad_keepout_route.py routes a fixture in real OpenROAD) and the gen_phys
+wiring (plan key pad_keepout decides for any type; key absent = on for S81 leaves only; S81-LEAF-OVF 12-17)."""
 import json
 import shutil
 import subprocess
@@ -27,7 +28,8 @@ proc TECH {m args} { return [expr {$args eq "M8" ? "L8" : "L9"}] }
 mk DB {getTech TECH}
 proc ord::get_db_block {} { return BLK }
 proc ord::get_db {} { return DB }
-proc odb::dbObstruction_create {blk lay x0 y0 x1 y1} { lappend ::made [list obs [$lay getName] $x0 $y0 $x1 $y1] }
+proc odb::dbObstruction_create {blk lay x0 y0 x1 y1} { lappend ::made [list obs [$lay getName] $x0 $y0 $x1 $y1]; return OBS[llength $::made] }
+proc odb::dbIntProperty_create {o name v} { lappend ::props_made [list $o $name $v] }
 proc odb::dbBlockage_create {blk x0 y0 x1 y1} { lappend ::made [list blk $x0 $y0 $x1 $y1] }
 mk DIE {xMin 0 yMin 0 xMax 100000 yMax 100000}
 box W1 L7 10000 0 10400 100000
@@ -49,7 +51,7 @@ mk BT4 {getName data_o getBPins BP4}
 box TB5 L7 80000 80000 80200 80200
 mk BP5 {getBoxes TB5}
 mk BT5 {getName strap_clk getBPins BP5}
-mk BLK [dict create getDefUnits 1000 getDieArea DIE getNets [list PG1 SIG] getBTerms [list BT1 BT2 BT3 BT4 BT5]]
+mk BLK [dict create getDefUnits 1000 getDieArea DIE getNets [list PG1 SIG] getBTerms [list BT1 BT2 BT3 BT4 BT5] getObstructions {}]
 source $env(PAD_TCL)
 puts "KEEP [ot_pad_keepout]"
 puts "HALO [ot_pad_halo]"
@@ -57,6 +59,7 @@ puts "OBS [llength [lsearch -all -glob $::made obs*]] BLK [llength [lsearch -all
 puts "M8 [llength [lsearch -all -glob $::made {obs M8 *}]] M9 [llength [lsearch -all -glob $::made {obs M9 *}]]"
 puts "FIRSTBLK [lindex [lsearch -inline -glob $::made blk*] 0]"
 puts "BLK1 [lsearch -inline -glob $::made blk*]"
+puts "MARKED [llength $::props_made] [lsort -unique [lmap r $::props_made {lrange $r 1 2}]]"
 """
 
 
@@ -73,11 +76,13 @@ def test_pad_list_obstruction_and_halo_counts_on_a_fake_database(tmp_path):
     assert "KEEP 46" in out
     assert "OT_PAD_HALO tap pads=2 halo_dbu=500" in out and "HALO 2" in out
     assert "OBS 46 BLK 2" in out and "M8 23 M9 23" in out
+    assert "MARKED 46 {OT_PAD_KEEPOUT 1}" in out           # every keepout carries the property the removal keys on
+    assert "OT_PAD_KEEPOUT_REMOVE removed=0 pad_matched=0 kept=0" in out
 
 
 def test_tcl_proc_contract():
     t = TCL.read_text()
-    for proc in ("ot_pad_list", "ot_pad_keepout", "ot_pad_halo"):
+    for proc in ("ot_pad_list", "ot_pad_keepout", "ot_pad_keepout_remove", "ot_pad_halo"):
         assert "proc %s " % proc in t
     assert "OT_PAD_HALO_UM" in t and "foreach L {M8 M9}" in t
 
@@ -94,24 +99,55 @@ def kit(tmp_path, gpl="/work/face_flops.tcl", grt="/work/hold_repair_pre.tcl", e
     return kd
 
 
-def test_column_type_with_the_key_gets_the_two_chained_hooks(tmp_path):
+LEAF = "ot_s81sl_leaf__t15"
+KV_LEAF = "ot_s81sl_kv_leaf__t4"
+COL = "col_h9_r0_p5__t1__pv5c8f2166"
+
+
+@pytest.mark.parametrize("tn,t,want", [
+    (LEAF, {}, True), (KV_LEAF, {}, True), (LEAF + "__pv5c8f2166", {}, True),        # S81 leaves: key absent -> on
+    (LEAF, {"pad_keepout": False}, False), (KV_LEAF, {"pad_keepout": False}, False),  # an explicit false wins
+    (COL, {}, False), (COL, {"pad_keepout": True}, True), (COL, {"pad_keepout": False}, False),   # columns unchanged
+    ("hd_serdes_n", {}, False), ("slice_kv_x", {}, False), ("svc_lo_dsdv_svc_rs__t1", {}, False),  # other dies / types: absent -> off
+    ("s81sl_leaf__t15", {}, False), ("xot_s81sl_leaf__t15", {}, False), ("ot_s81sl_leafy__t1", {}, False),
+    ("hd_serdes_n", {"pad_keepout": True}, True), (None, {}, False)])                 # an explicit true wins for any type
+def test_keepout_wanted_rule(tn, t, want):
+    assert G.pad_keepout_wanted(tn, t) is want
+
+
+def test_column_type_with_the_key_gets_the_chained_hooks(tmp_path):
     kd = kit(tmp_path, grt="/work/grt_pre_nonport.tcl")      # the LAST assignment is the one chained
     before = (kd / "config.mk").read_text()
-    rows = G.install_pad_keepout(kd, "col_h9_r0_p5__t1__pv5c8f2166", {"pad_keepout": True})
+    rows = G.install_pad_keepout(kd, COL, {"pad_keepout": True})
     assert rows == [("PRE_GLOBAL_PLACE_TCL", "pad_gpl_pre.tcl", "/work/face_flops.tcl"),
-                    ("PRE_GLOBAL_ROUTE_TCL", "pad_grt_pre.tcl", "/work/grt_pre_nonport.tcl")]
+                    ("PRE_GLOBAL_ROUTE_TCL", "pad_grt_pre.tcl", "/work/grt_pre_nonport.tcl"),
+                    ("POST_DETAIL_ROUTE_TCL", "pad_drt_post.tcl", None)]
     assert (kd / "pad_keepout.tcl").read_bytes() == TCL.read_bytes()
     assert (kd / "pad_gpl_pre.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_halo", "source /work/face_flops.tcl"]
     assert (kd / "pad_grt_pre.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout",
                                                                       "source /work/grt_pre_nonport.tcl"]
+    # no POST_DETAIL_ROUTE_TCL in the kit: the removal runs alone (never a refusal)
+    assert (kd / "pad_drt_post.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout_remove"]
     mk = (kd / "config.mk").read_text()
     assert mk.startswith(before)
-    assert mk[len(before):].splitlines()[-2:] == ["override export PRE_GLOBAL_PLACE_TCL = /work/pad_gpl_pre.tcl",
-                                                   "override export PRE_GLOBAL_ROUTE_TCL = /work/pad_grt_pre.tcl"]
+    assert mk[len(before):].splitlines()[-3:] == ["override export PRE_GLOBAL_PLACE_TCL = /work/pad_gpl_pre.tcl",
+                                                   "override export PRE_GLOBAL_ROUTE_TCL = /work/pad_grt_pre.tcl",
+                                                   "override export POST_DETAIL_ROUTE_TCL = /work/pad_drt_post.tcl"]
 
 
-@pytest.mark.parametrize("tn,t", [("col_h9_r0_p5__t1__pv5c8f2166", {}), ("col_h9_r0_p5__t1__pv5c8f2166", {"pad_keepout": False}),
-                                  ("hd_serdes_n", {"pad_keepout": True}), ("slice_kv_x", {"pad_keepout": True})])
+def test_the_post_route_removal_chains_the_kits_last_post_detail_route_hook(tmp_path):
+    kd = kit(tmp_path, extra="export POST_DETAIL_ROUTE_TCL = /work/post_drt_chain.tcl\n"
+                             "export POST_DETAIL_ROUTE_TCL = /work/ot_post_drt_prehook.tcl\n")
+    rows = G.install_pad_keepout(kd, LEAF, {})
+    assert rows[-1] == ("POST_DETAIL_ROUTE_TCL", "pad_drt_post.tcl", "/work/ot_post_drt_prehook.tcl")
+    # the kit's own hook first (keepouts still in place), then the removal; nothing after it, so ORFS writes the db next
+    assert (kd / "pad_drt_post.tcl").read_text().splitlines()[1:] == ["source /work/ot_post_drt_prehook.tcl", "source /work/pad_keepout.tcl",
+                                                                       "ot_pad_keepout_remove"]
+    assert (kd / "config.mk").read_text().splitlines()[-1] == "override export POST_DETAIL_ROUTE_TCL = /work/pad_drt_post.tcl"
+
+
+@pytest.mark.parametrize("tn,t", [(COL, {}), (COL, {"pad_keepout": False}), (LEAF, {"pad_keepout": False}),
+                                  ("hd_serdes_n", {}), ("slice_kv_x", {})])
 def test_other_types_and_absent_key_leave_the_kit_byte_identical(tmp_path, tn, t):
     kd = kit(tmp_path)
     before = sorted((p.name, p.read_bytes()) for p in kd.iterdir())
@@ -119,12 +155,60 @@ def test_other_types_and_absent_key_leave_the_kit_byte_identical(tmp_path, tn, t
     assert sorted((p.name, p.read_bytes()) for p in kd.iterdir()) == before
 
 
-def test_a_kit_without_the_hooks_to_chain_is_refused(tmp_path):
+def test_a_kit_without_the_pre_hooks_to_chain_is_refused(tmp_path):
     kd = tmp_path / "kit"
     kd.mkdir()
     (kd / "config.mk").write_text("export PRE_GLOBAL_PLACE_TCL = /work/face_flops.tcl\n")
     with pytest.raises(SystemExit):
         G.install_pad_keepout(kd, "col_x", {"pad_keepout": True})
+
+
+def _gen(tmp_path, tn, t_extra, monkeypatch=None, noop=False):
+    """a real write_type_kit run of the s81_pair example plan, its type fa renamed tn (plus the plan type keys t_extra)"""
+    from test_g2 import PAIR
+    d = json.loads(json.dumps(PAIR).replace('"fa"', '"%s"' % tn))
+    d["partition_types"][tn].update(t_extra)
+    if noop:
+        monkeypatch.setattr(G, "install_pad_keepout", lambda *a, **k: [])
+    return Path(G.write_type_kit(S.Plan(d), tn, tmp_path / "out", [], root=tmp_path))
+
+
+def _tree(kd):
+    return {str(p.relative_to(kd)): p.read_bytes() for p in sorted(kd.rglob("*")) if p.is_file()}
+
+
+def test_generated_leaf_kit_carries_the_three_chained_overrides(tmp_path):
+    """T4: a leaf kit from the real generator, no plan key: PRE_GLOBAL_PLACE / PRE_GLOBAL_ROUTE / POST_DETAIL_ROUTE all go through the
+    pad wrappers, each wrapper sources the hook the kit had, pad_keepout.tcl is in the kit; then the generator's last step, the
+    SIGNOFF-INTEG prehook wrap, puts the router-database save in front of the removal wrapper."""
+    import route_prehook
+    kd = _gen(tmp_path, LEAF, {})
+    mk = (kd / "config.mk").read_text().splitlines()
+    last = {v: G._last_hook(mk, v) for v in ("PRE_GLOBAL_PLACE_TCL", "PRE_GLOBAL_ROUTE_TCL", "POST_DETAIL_ROUTE_TCL")}
+    assert last == {"PRE_GLOBAL_PLACE_TCL": "/work/pad_gpl_pre.tcl", "PRE_GLOBAL_ROUTE_TCL": "/work/pad_grt_pre.tcl",
+                    "POST_DETAIL_ROUTE_TCL": "/work/pad_drt_post.tcl"}
+    assert (kd / "pad_keepout.tcl").read_bytes() == TCL.read_bytes()
+    gpl = (kd / "pad_gpl_pre.tcl").read_text().splitlines()
+    grt = (kd / "pad_grt_pre.tcl").read_text().splitlines()
+    assert gpl[1:] == ["source /work/pad_keepout.tcl", "ot_pad_halo", "source /work/face_flops.tcl"]
+    assert grt[1:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout", "source /work/grt_pre_nonport.tcl"]
+    for w in (gpl, grt):                        # the base each wrapper sources is a file of the kit
+        assert (kd / w[3].split("/work/")[1]).is_file()
+    assert (kd / "pad_drt_post.tcl").read_text().splitlines()[1:] == ["source /work/pad_keepout.tcl", "ot_pad_keepout_remove"]
+    info = route_prehook.wrap(kd)
+    assert info == {"status": "wrapped", "original": "/work/pad_drt_post.tcl"}
+    assert (kd / route_prehook.NAME).read_text().splitlines()[-1] == "source /work/pad_drt_post.tcl"
+
+
+@pytest.mark.parametrize("tn,t_extra", [("fa", {}), ("col_h9_r0_p5__t1", {}), (LEAF, {"pad_keepout": False})])
+def test_generated_kit_without_the_keepout_is_byte_identical(tmp_path, monkeypatch, tn, t_extra):
+    """T4: key absent on a non-leaf type, and an explicit false on a leaf: the generated kit is byte for byte the kit generated with
+    install_pad_keepout switched off."""
+    real = _tree(_gen(tmp_path / "real", tn, t_extra))
+    off = _tree(_gen(tmp_path / "off", tn, t_extra, monkeypatch, noop=True))
+    assert len(real) > 50 and "config.mk" in real                       # a whole kit was compared, not an empty dir
+    assert "pad_keepout.tcl" not in real and "pad_drt_post.tcl" not in real
+    assert real.keys() == off.keys() and real == off
 
 
 def test_schema_key_and_generator_call_site():
