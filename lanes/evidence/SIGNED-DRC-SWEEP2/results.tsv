@@ -443,3 +443,4 @@ qfd_dv_s8_station_tail1_h17_n9_s10_bt3	c6f80412a2d88805665372887d4cc6cac359fa3c2
 qfd_tile_nk_a0c	f13163598a4b7448f7d5d70f9c2d56cc928ec4ad65a393ff90ebc2cdf2972436	OK	0	426	2026-12-17T03:15:14-08:00	0		final	OPS-LANE receipt lanes/evidence/OPS-LANE/nk-a0c-1217/qfd_tile_nk_a0c.json	epyc8
 kv3_hg_v1__r889141819	cdebfa7016155fb391edab6e1799bdeb621d9cca4fc874eb84d64ca0e089a49b	FAILED-rc1			2026-12-17T03:16:26-08:00	1	64		./run.log:	intel3
 kv3_hg_v1__r88f4bfb40	023767de79c38ef1566ec8e0a1582523eee04b785612cb4f9a900a938aa46aa3	FAILED-rc1			2026-12-17T03:29:05-08:00	2	110		./run.log:	epyc13
+qfd_dv_s8_station_tail1_h16_n9_s11_bt3	efc7816ca503f602f1ec79543554e357cf5a3e6b253d05006bacdf6da44b73ef	OK	0	102	2026-12-17T03:42:47-08:00	0		final	OPS-LANE receipt lanes/evidence/OPS-LANE/station-h16-1217/qfd_dv_s8_station_tail1_h16_n9_s11_bt3.json	epyc8
