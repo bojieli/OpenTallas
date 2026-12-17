@@ -80854,3 +80854,4 @@ intel3: ok
 - OPS-LANE 05:28 PST trend: intel3 scratch2 118150 MB.
 - OPS-LANE 05:29 PST epyc13 canary 256 MB dsync: 215.586134980 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - 2026-12-17 05:30 PST FLEET epyc8 disk 05:30 PST: 99% used, 96 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 05:30 PST FLEET epyc14 scratch2 free 92 GB (< 150): fleet floor alarm
