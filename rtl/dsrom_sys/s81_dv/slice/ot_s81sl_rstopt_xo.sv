@@ -67,7 +67,7 @@
 // Latency: ro_e / ro_w = the default form XOUT edges later; every other output (vo, nx_*, g_*, dl_*, fault) is NOT delayed, so
 // the line hop time becomes 2 + XOUT edges against an unchanged V rung / own-beat schedule: bench tb_s81sl_rstop_xout
 // proves the per-port delay only, the ring-level schedule is not re-proved (equivalence PENDING, owner 12-09).
-// Mutant OT_S81SL_RSTOP_MUT_XOUT (negative control): the chain has XOUT - 1 stages.
+// Mutants (negative controls): OT_S81SL_RSTOP_MUT_XOUT = the chain has XOUT - 1 stages; OT_S81SL_RSTOP_MUT_XORST = the chain valid bits have no reset.
 `ifndef OT_S81SL_RSTOP_XOUT
 `ifdef OT_S81SL_RSTOP_XOUT4
 `define OT_S81SL_RSTOP_XOUT 4
@@ -453,9 +453,13 @@ module ot_s81sl_rstopt_xo #(
     generate for (xs = 0; xs < XO_N; xs = xs + 1) begin : g_xo
         (* keep = "true" *) reg xe_v, xw_v;
         (* keep = "true" *) reg [W-1:1] xe_d, xw_d;
+`ifdef OT_S81SL_RSTOP_MUT_XORST
+        always @(posedge clk) begin xe_v <= xe_c[xs][0]; xw_v <= xw_c[xs][0]; end
+`else
         always @(posedge clk or negedge rs_b)
             if (!rs_b) begin xe_v <= 1'b0; xw_v <= 1'b0; end
             else begin xe_v <= xe_c[xs][0]; xw_v <= xw_c[xs][0]; end
+`endif
         always @(posedge clk) begin xe_d <= xe_c[xs][W-1:1]; xw_d <= xw_c[xs][W-1:1]; end
         assign xe_c[xs+1] = {xe_d, xe_v};
         assign xw_c[xs+1] = {xw_d, xw_v};

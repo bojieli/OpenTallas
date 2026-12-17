@@ -77,7 +77,12 @@ def need_one(s, old, what):
 def main(a, b, dflt=0):
     s = open(a).read()
     global DEFS
-    DEFS = DEFS.replace("`else\n`define OT_S81SL_XS4_XOUT 0\n", f"`else\n`define OT_S81SL_XS4_XOUT {dflt}\n")
+    if not isinstance(dflt, int) or not 0 <= dflt <= 4:
+        sys.exit(f"xout_patch_xs4: DEFAULT_N {dflt!r} outside 0..4")
+    dline = "`else\n`define OT_S81SL_XS4_XOUT 0\n"
+    if DEFS.count(dline) != 1:
+        sys.exit("xout_patch_xs4: the default define line was not found exactly once")
+    DEFS = DEFS.replace(dline, f"`else\n`define OT_S81SL_XS4_XOUT {dflt}\n")
     if "XOUT" in s:
         sys.exit("xout_patch_xs4: input already carries XOUT")
     # 1 defines, right before the top module
@@ -105,7 +110,14 @@ def main(a, b, dflt=0):
     print(f"xout_patch_xs4: {n} fault assignment(s) renamed fault_p; wrote {b}")
 
 
+def _n(t):
+    try:
+        return int(t)
+    except ValueError:
+        sys.exit(f"xout_patch_xs4: DEFAULT_N {t!r} is not an integer")
+
+
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) == 4 else 0)
+    main(sys.argv[1], sys.argv[2], _n(sys.argv[3]) if len(sys.argv) == 4 else 0)

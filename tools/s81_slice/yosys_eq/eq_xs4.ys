@@ -1,0 +1,20 @@
+read_verilog -sv -DSYNTHESIS -DOT_S81SL_XS4_RHOP=0 -DOT_S81SL_XS4_PHOP=0 stubs/ot_rom_4096x72_m8.v stubs/ot_sram_1r1w_128x256_m1_r2c2.v stubs/ot_sram_1r1w2c_128x64_m1.v lib/ot_rst_relay.sv lib/ot_v41_kreg.sv lib/ot_prefix.sv lib/ot_s81_pq_calendar_reader.sv lib/ot_s81_pq_stream_rom4_sel.sv lib/ot_s81sl_xs_ctl.sv before/ot_s81sl_xs4.sv
+hierarchy -top ot_s81sl_xs4
+proc; setattr -mod -unset keep_hierarchy; flatten; memory; memory_map; opt -full; opt_clean -purge; async2sync; opt_clean -purge
+rename ot_s81sl_xs4 gold
+design -stash g
+read_verilog -sv -DSYNTHESIS -DOT_S81SL_XS4_RHOP=0 -DOT_S81SL_XS4_PHOP=0 stubs/ot_rom_4096x72_m8.v stubs/ot_sram_1r1w_128x256_m1_r2c2.v stubs/ot_sram_1r1w2c_128x64_m1.v lib/ot_rst_relay.sv lib/ot_v41_kreg.sv lib/ot_prefix.sv lib/ot_s81_pq_calendar_reader.sv lib/ot_s81_pq_stream_rom4_sel.sv lib/ot_s81sl_xs_ctl.sv after/ot_s81sl_xs4.sv
+hierarchy -top ot_s81sl_xs4
+proc; setattr -mod -unset keep_hierarchy; flatten; memory; memory_map; opt -full; opt_clean -purge; async2sync; opt_clean -purge
+rename ot_s81sl_xs4 gate
+design -stash a
+design -copy-from g -as gold gold
+design -copy-from a -as gate gate
+tee -o gold_stat.txt stat gold
+tee -o gate_stat.txt stat gate
+equiv_make gold gate eq
+hierarchy -top eq
+equiv_simple -seq 3
+equiv_induct -seq 3
+tee -o status.txt equiv_status
+equiv_status -assert

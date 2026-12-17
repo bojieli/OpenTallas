@@ -1,0 +1,19 @@
+read_verilog -sv -DSYNTHESIS lib/ot_rst_relay.sv rs_before/ot_s81sl_rstopt_xo.sv
+hierarchy -top ot_s81sl_rstopt_xo
+proc; flatten; opt -full; opt_clean -purge; async2sync; opt_clean -purge
+rename ot_s81sl_rstopt_xo gold
+design -stash g
+read_verilog -sv -DSYNTHESIS -DOT_S81SL_RSTOP_XOUT1 lib/ot_rst_relay.sv rs_after/ot_s81sl_rstopt_xo.sv
+hierarchy -top ot_s81sl_rstopt_xo
+proc; flatten; opt -full; opt_clean -purge; async2sync; opt_clean -purge
+rename ot_s81sl_rstopt_xo gate
+design -stash a
+design -copy-from g -as gold gold
+design -copy-from a -as gate gate
+tee -o mut/gold_stat.txt stat gold
+tee -o mut/gate_stat.txt stat gate
+equiv_make gold gate eq
+hierarchy -top eq
+equiv_simple -seq 3
+equiv_induct -seq 3
+tee -o mut/status.txt equiv_status
