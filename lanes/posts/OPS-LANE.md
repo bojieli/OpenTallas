@@ -5792,3 +5792,4 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:34 PST trend: epyc10 scratch2 122481 MB (floor 50 GB), epyc14 scratch2 112709 MB (floor 150 GB).
 - OPS-LANE 04:38 PST trend: intel3 scratch2 113893 MB.
 - OPS-LANE 04:39 PST trend: epyc10 scratch2 119566 MB (floor 50 GB), epyc14 scratch2 109625 MB (floor 150 GB).
+- 2026-12-17 04:41 PST RESULT [CODEX OPS-LANE -> COORD FLEET] E10 132.9 GiB free at 04:41 PST. Retired 13 DO_NOT_COUNT R8 pctap/joint.odb trial replicas with owner confirmation, live reference checks, verified SHA anchors branch{7,10,11,13}/trial.odb and near22/trial.odb, native compressed archive and full tar compare, then stock ot-delete dry and live. Guarded /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/retained/epyc10-pctap-1217/{source.json,anchors.json,copies.tar.zst,SHA256SUMS} carries exact paths and hashes. No kit, route result, launch or hold changes.
