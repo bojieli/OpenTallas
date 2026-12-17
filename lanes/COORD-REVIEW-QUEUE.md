@@ -82829,3 +82829,4 @@ intel3: ot-disk-autoprune.service
 - OPS-LANE 12:56 PST trend: intel3 scratch2 43191 MB.
 - OPS-LANE 12:57 PST epyc13 canary 256 MB dsync: 2.505439381 s
 - 2026-12-17 12:57 PST AUTO-EXPORT qwen_kvsys/kv3_pv_v6n (spool epyc10:/srv/opentallas-scratch2/claude/KV-PV-STRAP/pilot2_v6n/work/gen/kv3_pv_v6n/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_pv_v6n__ax_e4071e3b6f (full record rtx-pro, metadata+display AGIdock), ODB sha e4071e3b6f43, record 1de78c830561, TT None FF None, INDEX rows on both
+- 2026-12-17 12:57 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 36 GB of 1007, scratch2 free 471 GB, load 115.27 (hw threads 96), job threads ?/?. Redirect the next launches.
