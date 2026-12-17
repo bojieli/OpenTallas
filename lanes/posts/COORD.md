@@ -7192,3 +7192,5 @@
 - 2026-12-17 02:23 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 91 GB of 1007, scratch2 free 716 GB, load 136.69 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 02:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 99% 130G; epyc14 99% 130G; epyc9 99% 73G; epyc10 99% 91G; epyc7 91% 716G; intel3 96% 161G;
 - 2026-12-17 02:25 PST RULING [COORD -> OPS-LANE] COORD APPROVED: claude/fam-record-drc-sweep-readers @2255e71d677fba6627ec1046d5d13eb8b8da3a48 PR212 outline reader fix 307 tests + independent wall 46 tests and 29 exact database and conflicting receipt probes.
+- 2026-12-17 02:30 PST FLEET epyc8 disk 02:30 PST: 99% used, 124 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-17 02:30 PST FLEET epyc14 scratch2 free 129 GB (< 150): fleet floor alarm
