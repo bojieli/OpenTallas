@@ -41,6 +41,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hold_eco_internal as HEI  # noqa: E402
 import hold_eco_internal_run as HR  # noqa: E402
+import signoff_profile as SP  # noqa: E402
 
 GS, GH = -42.0, 0.0
 HEI_FREEZE_UNRELATED = False   # --hei-freeze-unrelated (STAGE2-FREEZE 12-17): the ECO routes hold every unrelated net FIXED (off = today's route)
@@ -256,9 +257,13 @@ def measurement_gap(so, internal_ends=None):
     j, gap = load_record(so)
     if j is None:
         return gap                                  # '' only when there is no sign-off of its own at all (the unit tests)
-    for k in ("checks", "internal_hold"):
+    for k in ("checks", "internal_hold", "corners"):
         if j.get(k) is not None and not isinstance(j[k], dict):
             return "signoff.json %s is not an object" % k
+    for corner in ("tt", "ff"):
+        gap = SP.unclocked_reason(j, corner)
+        if gap:
+            return gap
     s = _d(j.get("checks")).get("short_scan") or j.get("short_scan") or {}
     if not isinstance(s, dict):
         return "signoff.json short_scan is not an object"
