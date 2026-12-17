@@ -731,3 +731,9 @@ runitem-kv3_hub_Wi-kvhubc-wq4-s13, kit epyc7 .../KV-HUBC/kv3_hub_Wi_1216141843. 
   - ft6 station 4 (415.5, 779.1) -> **north of core_prompt with clearance**, e.g. (450, 830), so its bank spreads into the prompt | cdc_ci field (y 765-924) instead of down into the mouth.
   - Each move goes through rows_kv_station_reseat (receipt), then the legaliser --stable-tap-names (latency repricing / station counts), then TAPREBIND / PRE / G0, bind and kit.
   - I will dry-check the hop reach and band / station clearance next and post the exact coordinates. It launches only if (a) misses.
+
+### 2026-12-17 08:04 UTC Codex takeover
+
+EXTRACTED existing jobs continue. Intel3 hub_C advanced to PDN, e7 hub_C at detailed place report (07:42 UTC update, OpenROAD pid 2603473 ~101% CPU). Macro and FT plan files on those kits have identical respective SHA256s ca23eaf352e805d2 and d73c4d5ef502069c. E7 probe postplace review shows hub_C worst ideal-clock path u_hp_v32_7 to _8 of 1448.124 um at -4182.843 ps, and _11 to _12 of 921.803 um at -1415.938 ps. Do not infer intel3 postplace from these. E7 hub_Wi retry signal iter 3/15 25458. Visual review ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/review.png and stations.png.
+ 
+Backup only if Wi retry fails. EXTRACTED epyc7:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/corridor.json SHA256 1472346f7ed1f41a9ea78c74dbc832c5acb5cd97601c48650a0f7124fed89042 from wq4 using spec.json and native rows_kv_station_reseat, nine coordinates, TAPREBIND 0 rebound and 0 vanished vs wq4. ESTIMATE register-center L1 maximum FT5 392.19 to 336, FT6 395.68 to 332.06 um. Route FT5 south of prompt, FT6 above. No bank occupancy guarantee. C5 legalization in progress. No second physical launch.
