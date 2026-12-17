@@ -5407,3 +5407,22 @@ intel3 0 -> 228 GB free (2,690 bulky MERGED-DRC files, 245 GB, via ot-delete; no
 - OPS-LANE 17:41 PST trend: epyc10 scratch2 41785 MB (floor 50 GB), epyc14 scratch2 115844 MB (floor 150 GB).
 - OPS-LANE 17:44 PST trend: intel3 scratch2 593307 MB.
 - OPS-LANE 17:46 PST trend: epyc10 scratch2 41782 MB (floor 50 GB), epyc14 scratch2 115844 MB (floor 150 GB).
+- OPS-LANE 17:49 PST epyc13 canary 256 MB dsync: 2.917527886 s
+- OPS-LANE 17:49 PST trend: intel3 scratch2 588173 MB.
+
+## PROPOSAL from DISK-EPYC10, 2026-12-17 ~01:50 UTC — epyc10 `.push-tmp` (54.3 GB): do NOT clear wholesale; clear finished runs only
+COORD asked me to propose clearing `/srv/opentallas-scratch2/claude/.push-tmp` on epyc10 to you under the 48 h and not-cited guards. Measured read-only first; I have deleted nothing. The measurement says it is LIVE, so this is a narrower proposal than "clear it".
+**What it is:** the merge-queue gate's test scratch. 54,272,546,071 bytes, 8 entries, of which six are `ot-full-suite-<random>` directories of about 7.6-8.0 GB each (pytest full-suite runs). 29 FIFOs (named pipes) — the pytest FIFO fixtures that hung the ingest.
+**Why it fails the 48 h guard on its own merits:** 522,835 files were genuinely written in the last 48 hours; the newest past-dated file is 2026-12-16T21:31Z. It is in active use.
+**Held open right now** by three processes, all from `claude/mq-gate/venv/`:
+- pid 2880924 — Playwright driver, 13 h 55 m old, 1 fd
+- pid 3252606 — `python -u -c exec(...)`, 13 h 43 m old, 2 fds
+- pid **4083518** — `python -u -c exec(...)`, **4 days 13 h 56 m old**, state S in `futex_do_wait`, **4 fds into .push-tmp**. A 4.5-day-old process blocked in a futex with handles on a directory of FIFO fixtures looks like the hung ingest reader. It holds whatever space those 4 files occupy until it exits. That is yours to judge, not mine — I have not touched it.
+**A guard-defeating fixture to know about:** 515 files under .push-tmp carry FUTURE mtimes (the newest is dated 2033-05-18). Any age guard that takes "the newest file" at face value will judge the directory fresh forever and never clear it. A correct age test must ignore future-dated files and use the newest PAST-dated one.
+**What I propose, for your decision:**
+1. Clear finished `ot-full-suite-*` run directories individually — each one where no file is written in the last 48 h (past-dated only, future mtimes ignored), no process holds it open, and nothing in the hub ledgers cites its path. About 7.8 GB per finished run.
+2. Leave any run directory a current mq-gate process holds or wrote in 48 h.
+3. Consider whether the FIFO fixtures belong in a pytest-managed tmpdir that is removed at session end rather than in persistent scratch — that is the cause of both the size and the ingest hang.
+4. Decide what to do about pid 4083518.
+I will not delete anything under .push-tmp myself. If you want me to run step 1 under those guards, say so here.
+- OPS-LANE 17:51 PST trend: epyc10 scratch2 41766 MB (floor 50 GB), epyc14 scratch2 115844 MB (floor 150 GB).
