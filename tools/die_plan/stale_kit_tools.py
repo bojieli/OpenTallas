@@ -57,6 +57,16 @@ def abc_script(kit, reference):
         text = reference.read_text()
     except UnicodeError as exc:
         raise OSError("unreadable ABC recipe or configuration") from exc
+    # gen_phys emits flat assignments. Do not infer the effective target in
+    # hand-edited Make programs with includes, conditionals or continuations.
+    assignment = re.compile(r" *(?:override +)?(?:export +)?[a-zA-Z0-9_]+ *[:+?]?=")
+    for line in lines:
+        if line.rstrip().endswith(chr(92)):
+            raise OSError("continued config.mk line")
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not assignment.match(line) or re.search(r"\$[({]\s*eval\b", line):
+            raise OSError("not a flat generated config.mk")
     values = {}
     for key, pattern in (("OT_ABC_RECIPE", "kit"), ("OT_ABC_TARGET_PS", r"[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?")):
         rows = [line for line in lines if key in line and not line.lstrip().startswith("#")]
@@ -67,6 +77,9 @@ def abc_script(kit, reference):
     target = values["OT_ABC_TARGET_PS"]
     if not 0 < float(target) < float("inf"):
         raise OSError("invalid OT_ABC_TARGET_PS")
+    number = float(target)
+    if str(int(number) if number.is_integer() else number) != target:
+        raise OSError("noncanonical OT_ABC_TARGET_PS")
     text = text.replace("@D@", target)
     return "".join(line for line in text.splitlines(True) if not line.lstrip().startswith("#")).encode()
 

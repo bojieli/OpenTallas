@@ -60,7 +60,12 @@ class AbcScript(Base):
 
     def test_unresolved_never_installs_template(self):
         self.script.write_bytes(OLD)
-        for cfg in ("", self.config * 2, self.config.replace("kit", "stock"),
+        for cfg in ("ifeq (1,0)\n" + self.config + "endif\n",
+                    "define inactive\n" + self.config + "endef\n",
+                    "a = b " + chr(92) + "\n" + self.config,
+                    self.config + "include other.mk\n",
+                    self.config + "a := $(eval foo)\n",
+                    self.config.replace("575.5", "0575.5"), "", self.config * 2, self.config.replace("kit", "stock"),
                     self.config.replace("575.5", "0"), self.config.replace("575.5", "$(X)")):
             self.cfg.write_text(cfg)
             self.assertTrue(self.run_check({"OT_STALE_KIT_TOOLS": "replace"})[1])
