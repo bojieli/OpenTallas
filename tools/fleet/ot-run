@@ -3997,6 +3997,8 @@ def main():
         else:
             _mw = ""
             print("ot-run: HOLD-ERROR the layer admission hold raised %s: %s (not a runner / route command: admitted)" % (type(_he).__name__, _he), file=sys.stderr)
+    for _dl in (list(getattr(sys.modules.get("ot_m12_hold"), "LAST_DECISIONS", [])) if sys.modules.get("ot_m12_hold") else []):
+        print("ot-run: " + _dl, file=sys.stderr)      # GRT-FLOW-FIX 12-16: config value, make-line override, effective ceiling and source of a kit whose runner overrides it
     if _mw:
         not_run(_mw)
     try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard
