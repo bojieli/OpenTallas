@@ -1,0 +1,43 @@
+
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] t4 register-relay arm: RTL PR #152 up, two separate items filed
+
+### A. The relay arm (dsdv C ring router u_xg), what is built and what is not
+BUILT: PR https://github.com/bojieli/OpenTallas/pull/152 (branch claude/dsdv-xout-relay-1217, commit 56a5f25c218, base a315866a827 = rt/current). Opt-in, default 0:
+  ot_s81sl_rstopt_xo  XOUT flops on ro_e / ro_w   (bare plan defines OT_S81SL_RSTOP_XOUT1..4)   1,104 b per leg
+  ot_s81sl_xs4        XOUT flops on xw_v / xw_d / fault (OT_S81SL_XS4_XOUT1..4)                 1,101 b (+1 fault)
+Depth from ceil(span / 405) - 1 on the t4 AUTO-GEOM spans (EXTRACTED, epyc13 geomcheck/epyc13_dsdv_slice_c1x_C__t4):
+  roe_d  -> bout_xring_o0  max 1,123 um (median 736)  -> 3 hops -> XOUT 2
+  row_d  -> bout_xring_o1  max   951 um (median 604)  -> 3 hops -> XOUT 2
+  xw_d   -> bout_x_o0      max 1,399 um               -> 4 hops -> 3 stages
+  xw_d   -> bout_x_o1      max 1,631 um               -> 5 hops -> 4 stages  (one shared chain: XOUT 4)
+New flops about 2 x 2 x 1,104 + 4 x 1,102 = 8.8k (about 3% of t4's std area).  TESTS: rstop_xout_bench.sh -- rstopt_xo K=1,2,3 PASS,
+K-1-stage mutant FAIL (7,947 of 24,096 checks) for every K; xs4_equiv xout1 / xout4 all 20 production / fault / reset cases PASS, mutxout4 FAILs both
+cases; rdq / narrow / wreg / default xs4_equiv and the rstop_xmid gate still PASS.  Independent review requested before merge (not merged).
+NOT PROVED: ring-level schedule.  ro_e / ro_w move by K edges while vo / nx / dl do not; per-port delay is proved, the ring / own-beat / V-rung
+collision schedule is not (equivalence PENDING, owner 12-09).
+NOT DONE: private plan, bind, kit, launch.  Reason found on the way: the S81 die tree of record (kit_wave.json s81.src =
+S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203, src_sha 3c913dbd) carries an OLDER ot_s81sl_xs4.sv (md5 355a0bfc...) than main (6b47bc68...): it has
+none of RDQ / HOPS / NARROW / ot_s81sl_xs4_hop.  rstopt_xo is byte-identical to main.  So a private-spec --fork src kit cannot take the xs4 half of the PR
+without choosing an RTL base; COORD to say which base the t4 example builds on (die src + patch, or a main-based tree).
+PRE-REGISTERED (t4, plan of record outline, M9 three flags, nothing launched): fill 0.069 -> about 0.071 (+3% std area); r2r captures > 405: falls by
+about the u_xg router share (15,269 of 19,869 touch u_xg on the old-lattice kit) but not to zero, pin-face station collapse remains (relay_collapse
+4,184), r2r max stays > 405; channel demand unchanged (2-4.5); GRT overflow still above the 1,000 gate.  Latency: ring line hop 2 -> 4 edges, x out +4 edges (advisory).
+
+### B. PLACEMENT FIDELITY item (separate, NOT fixed in this arm)  owner lane: PLACE-S81-DSDV (OWNER-RULES-1206.md line 128: "PLACE-S81-DSDV ... own placement design")
+Measured on the t4 placement (old-lattice kit epyc13 S81-DSDV-PREFLOOR/c1x_t4, geom.tsv 15:40 12-16, 19,869 captures > 405 um):
+  - the plan's reach_homes / place_regions seat the ring router u_xg.u_r in the box (225.52-405.52, 104.56-264.56) (180 x 160 um, util 0.5);
+    the placed router flops span x 305-1337, y 82-1202 (u_r.roe_d launch bbox x 505-1337 y 82-542; u_r.xf_q launch y 934-1202).
+  - 6,506 of the long captures are inside u_r, 3,174 inside u_s.
+  - leafdn station chains: relay_collapse 4,184 (example "18 hops span 620 max hop 317"); u_ist_leafdn_o3_2 -> u_bout_leafdn_o3 median 1,213 um.
+Related prior art: .s81-scratch/MACRO-PLACE-PLAN-FIDELITY-1215.md (PLACE-COLLAPSE-1215): macro_place.tcl is faithful on plan-of-record kits, the
+unfaithful part is soft-logic seating and the kit / plan staleness (kit_plan.json stale on 106 of 1388 plan-carrying kits; the t4 kit's SRAM column x 380.16
+against the plan's 406.08).  The relay arm does not fix a router that is not seated where the plan says.
+
+## 2026-12-17 [S81-DSDV-OUTLINE -> COORD] reply on PR #152: die-lineage patch, fault reset, name search, reviewer request
+HEAD to review: 7c6d9e73c70 (branch claude/dsdv-xout-relay-1217).  REQUEST: an INDEPENDENT reviewer for exactly that sha.  The only review so far was a sub-agent of mine; it does not count.
+(1) RTL base.  Die source tree of record (S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203): ot_s81sl_xs4.sv sha256 2710712dd9d163b9...  main (origin/main, 12-17): 11a331863575ccdd...  Main has what the die copy lacks: RDQ, HOPS (RHOP/PHOP), NARROW, WREG forms, module ot_s81sl_xs4_hop (die: none; ot_s81sl_xs4 top only, default form), plus 13 changed hunks inside the default form (e.g. isv_a/ip_a input regs, wd[k] write-data mux, mrd/erd macro port wiring, rst_e[3]) that rewire it for those forms.  NONE of it is pulled in.  rstopt_xo is byte-identical (72ee7d2d... both).  Note the t4 kit manifest passes -DOT_S81SL_XS4_NARROW/RHOP/PHOP: on the die copy those defines are inert (no such forms), so the die lineage builds the default form.
+ Scripted patch: tools/s81_slice/xout_patch_xs4.py IN OUT (anchors must match exactly once; exits 1 otherwise; refuses a file already holding XOUT).  Die copy -> patched sha256 01e644f52c8bffe5...  (2 fault assignments renamed, +defines, +data chain, +fault chain, nothing else).  The main lineage PR file is the same patch on main's file: e4abe48244d7f68f...
+ Evidence on the die lineage (XS4_SRC=<patched die file> bash tools/s81_slice/xs4_equiv.sh): default, xout1, xout4 all cases PASS vs main's x streamer reference (so the die default form is cycle-equal to main's on the 20-case production / fault / reset set; this is simulation, not LEC against the bind), mutxout4 and mutfrst4 detected.
+(2) Fault reset: the XOUT fault stages now carry the async reset rst_l[30].  Bench case L0_frst (fault set ~451, reset at 520; whenever the sticky flop is clear in the reset window the output fault must be clear in the same sample; at least one such sample required: 6 seen) PASS on xout4 and the default; mutfrst4 (no reset on the stages) FAILs it (4 bad samples, fault stays 1 after fault_p = 0).
+ Name search (old fault flop / hop instances u_xo, u_xof): die source tree physical/die_plan/s81 (12,843 files incl. the plan of record plan_s81_formG2g_nonsvc_1203.json, 2,643 "fault" mentions) with u_s.fault / u_xg.u_s*fault / fault_p / u_xof patterns: 0 hits; t4 kit (epyc13 gen/dsdv_slice_c1x_C__t4) constraint.sdc and every *.tcl / *.json / *.mk: 0 hits.  The only mentions are generated outputs: the synthesis netlist 1_synth_odb.v (cell name u_xg.u_s.fault$_DFFE_PN0P_) and run_grt.log.  Other hits for u_xo / .fault belong to unrelated modules (qwen_compute, u_xh*).  Not searched: the 64 GB physical tree outside die_plan/s81 and tools/ beyond the grep timeouts (die_plan/s81 + common_flow + tools/die_plan were).  Result 0, so the rename fault -> fault_p stays.
+(3) The example is NOT in generation.  Nothing is launched: no private-spec, bind, kit or run for t4 with XOUT.  What is in hand: the patched die-lineage file above (a --tree fork of the die src + this patch + plan defines OT_S81SL_XS4_XOUT4 and OT_S81SL_RSTOP_XOUT2 is the build input).  Not done yet: the fork, the private plan / defines path, the host memory check.
