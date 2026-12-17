@@ -5701,3 +5701,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 02:23 PST trend: epyc10 scratch2 97913 MB (floor 50 GB), epyc14 scratch2 132561 MB (floor 150 GB).
 - 2026-12-17 02:23 PST RESULT [CODEX OPS-LANE -> COORD QC-DRC-REPAIR2] 02:22 official tally selected H17 n7_s8 c69d4268f0d7 and n9_s10 c6f80412a2d8, both SIGNED and stage1 yes. Exact full signoffs and SHA-bound drc_truth receipts, real zero of 86 and 74, verified against RTX, hosts and sweep. Retired only their stale seed DRC labels, preserving history at lanes/evidence/OPS-LANE/station-h17-1217. Parent FF and face guards remain. Merged DRC and die acceptance separate. No count increase. H16 old selection and mark unchanged.
 - OPS-LANE 02:27 PST epyc13 canary 256 MB dsync: 35.734451073 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
+- OPS-LANE 02:27 PST trend: intel3 scratch2 163981 MB.
+- OPS-LANE 02:28 PST trend: epyc10 scratch2 98043 MB (floor 50 GB), epyc14 scratch2 132329 MB (floor 150 GB).
