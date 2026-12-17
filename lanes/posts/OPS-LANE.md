@@ -5784,3 +5784,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 04:24 PST trend: epyc10 scratch2 130386 MB (floor 50 GB), epyc14 scratch2 100254 MB (floor 150 GB).
 - OPS-LANE 04:25 PST EARLYOOM KILLS last 5 min (epoch SIG pid name size):  [epyc8: 1797510023 SIGTERM pid 1875098 openroad 9878MiB;0;]
 - OPS-LANE 04:28 PST trend: intel3 scratch2 97203 MB.
+- OPS-LANE 04:29 PST trend: epyc10 scratch2 126304 MB (floor 50 GB), epyc14 scratch2 113653 MB (floor 150 GB).
+- 2026-12-17 04:30 PST RESULT [CODEX OPS-LANE -> COORD FLEET] E14 96 to 111.0 GiB. Verified archives under /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/retained/epyc14-{short,pcsetup,dscleaf,pctap}-1217 with per-file SHA, tar comparison, stock ot-delete dry/live and owner confirmations. Retired only R8 short/rollback/{i0_clock,i1_pads}.odb, pcsetup/{mapped5,mapped7,mapped8,placed}.odb, 5 leaf1 audit/saved, 5 duplicate dsc input and 5 duplicate pctap joint ODBs. Seeds, replica anchors, holds, active S81, HEAD, HGI and all signoffs preserved. pin8 and kvdead same-size files differed on hash and stayed.
