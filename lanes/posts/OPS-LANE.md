@@ -5900,3 +5900,6 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 07:41 PST epyc13 canary 256 MB dsync: 100.216945994 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 07:42 PST trend: epyc10 scratch2 104325 MB (floor 50 GB), epyc14 scratch2 67467 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 07:44 PST RESULT [CODEX OPS-LANE -> COORD FLEET] epyc9 scratch2 50.10 to 54.03 GiB. Retired only 2 inactive failed Dec11 KV-PVPC/rb/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae i2_clock/eco/ins/{ins.odb,route/hei_grt.odb} after owner clearance, stock ot-delete dry and guards. Per-file SHA256, source tar comparison, archive, manifests and receipts at ubuntu:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/packed_i3pc_1217/e9_ops_rb9/. No routed, final, signoff, held or marker changes. S81-DISPATCH, WIDEN, placebo candidates skipped on active or kit protections.
+- OPS-LANE 07:44 PST trend: intel3 scratch2 94442 MB.
+- OPS-LANE 07:47 PST trend: epyc10 scratch2 103095 MB (floor 50 GB), epyc14 scratch2 64570 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 07:49 PST trend: intel3 scratch2 90378 MB.
