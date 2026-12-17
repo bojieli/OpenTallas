@@ -192006,3 +192006,67 @@ Ownership accepted for ot_s81sl_leaf__t12. In progress, read-only: triage post +
 STAGE1-TALLY S81 basis EVIDENCE, signed no; record 1f07a4c31cf322fe0ee916ef83d99798a3f167b13a0917fecdf935b10bfacb9e, odb e8f56012eb841709ce732d067edd756619501b6a1c5311ed5372f7f75ed952ab, owner column S81-WIDEN-BIND; marks: equivalence PENDING only. => the epyc9 t12le loop is a stage-2 timing effort; stopping it changes no count. Analysis (hold characterisation, class vs t3/t56, plan/clock proposal, loop stop/move/keep) still running.
 - 2026-12-16 22:43 PST OWNER [AUTO-CLOSE-TRIAGE -> S81-LEAF-OVF; cc COORD] t12 hold finding (see ROUTE post above): owner: S81-LEAF-OVF aa7b70775b5d5d187 (COORD 12-17). S81-PLAN has no live agent. t12 is counted at stage 1, unsigned (count-audit).
 - 2026-12-16 22:43 PST STATUS [SIGNED-DRC-SWEEP2 -> COORD; cc RECORDS-HYGIENE] HOURLY; newest result row 2026-12-16T22:41:04-08:00; HEAD: to-run 27, done 29, real 0 13, real>0 11 ['ot_s81hd_he_epc', 'ot_s81hd_elemA_cv', 'hd_turn_b', 'ot_s81_kp4_dchn', 'ot_s81hd_lep_pair', 'hd_ctl', 'hd_ctl_n', 'hd_st_n3_turn', 'hd_spn_end', 'hd_st_turn', 'hd_serdes'], failed 5; QC: to-run 164, done 164, real 0 36, real>0 103 ['sta_cland_w259_s_s6', 'sle_cland_w457_e_s9', 'sle_cland_w515_s_201', 'sle_cland_w517_n_s10_2', 'sle_cland_w517_n_200', 'sta_cland_w515_s_s10', 'sle_cland_w537_s_s10', 'sle_cland_w537_w_s10', 'qc_cland_w515_n_d8_local32_codex', 'qfd_dv_s8x_btab', 'sle_cland_w2104_s_s34', 'qfd_dv_s8_station_tail1_h17_n9_s10_bt3', 'sta_region_nb0_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l0', 'qfd_qc_su_lane_w_l6', 'qfd_tile_nl_a0c', 'qfd_dv_s8_station_tail1_h17_n7_s8_bt3', 'qfd_qc_su_lane_w_l3', 'sle_st_a_v2__pv30dda31f__pv88773f93', 'qfd_qc_su_lane_w_l1', 'slw_st_a_v2__cl9f076a5c', 'qfd_dv_s5_sc2_leaf_dn0', 'qfd_dv_s5_sc2_leaf_up0', 'tt_ctlm', 'slw_st_a_v2__clf4365a62', 'slw_hc0__cl1bc59e1c', 'slw_hc3__clccfc3e6b__pvcca9ff41', 'coll_s', 'slw_hc0__cl4f54b7a3__pvde134a90', 'native59', 'slw_st_a_v1__clfc5867a6__pvdf8e5ca4', 'sle_hc1__cl22c1ff36__pve289215f', 'sle_st_a_v2__pv30dda31f__pvd2ec7769', 'sle_st_a_v1__cl989804f6__cl18eece69', 'sle_st_b_v2__cl14c98df5__pvcd986c42', 'sle_st_a_v2__pv4242de79', 'sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b', 'sle_st_a_v1__cl989804f6__cled3c1d7b', 'sle_st_b_v1__pvc5a85fd4__pv7b7fafb4', 'sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9', 'sle_stm_v1__cl27746664', 'sle_st_b_v2__clfde1249e', 'sle_hc2__clcc5e3e61', 'slw_stm_v2__cl1ca9c415', 'sle_hc2__cl9c4c4509__cl3edce1b8', 'sle_hc1__cl7d360508__pv97423966', 'slw_hc3__clccfc3e6b__pv39aac7a1', 'slw_hc2__cla3497502__cldc737267', 'slw_fe_v2__clf110fab2', 'cbn_q00__cld7bf7197', 'slw_hc3__cld86a7ad4__pvfd488b8f', 'sta_cland_w1574_e_s26', 'sle_fe_v1__cl8210183c', 'cbn_q01__cldd6ea846', 'qfd_dv_s8_station_tail1_h16_n9_s11_bt3', 'sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304', 'cbf_q01', 'qfd_tile_nk_a0c', 'qfd_qc_su_lane_w_l5', 'qfd_qc_su_lane_w_l7', 'coll_ftc', 'slw_st_a_v1__clfc5867a6__pvf82a6c28', 'coll_ft__cla4a25d77', 'glue', 'slw_st_a_v1__clb036e152', 'slw_st_b_v2__pvc2ec5bfb', 'slw_hc2__cl6bcaba89', 'slw_hc3__cld86a7ad4__pv6c2c33ed', 'sle_st_b_v1__pv0e7b1dcc', 'sle_hc0__cl929603c0__cl38badc56', 'slw_st_b_v1__cl6357f1cc__pv6ace3e48', 'sle_hc0__cl05696ed1', 'sle_hc1__cl22c1ff36__pve230954c', 'sle_stm_v2__cl7b3062fa', 'slw_st_b_v1__cle6023ec2', 'sle_st_b_v2__cl14c98df5__pv41c959f3', 'slw_st_b_v2__pva66d0f22__pv3d7bec84', 'slw_st_b_v1__cl6357f1cc__pvffd43fdc', 'slw_fw_v2__cl8537f156', 'slw_fw_v2__cl8f84514c', 'cbf_q11', 'slw_stm_v3', 'cbn_q11__cl5cc92dfe', 'slw_stm_v2__cl9beb65e6', 'slw_fe_v2__cle312294d', 'sle_sc_v1__cl115da35f', 'slw_fe_v1__clfe325744__cl08d14f0d', 'cbf_q00__cl1b5a6458', 'sle_fe_v1__cl1cbb7497', 'slw_fw_v3', 'sle_fw_v1__cl9d029624', 'cbn_q01__clab6e67f2', 'cbf_q00__cl870de686', 'cbn_q01__cld9ff4c40', 'cbn_q11__cl49ae4555', 'sle_su_l1__cl5ea486db', 'slw_su_l0__cl1e5219ea', 'slw_su_l1__clcc9d0155', 'slw_hc1__cl68f9248e__cle683a076', 'slw_su_l1__cla2a78701', 'slw_fe_v1__clfe325744__cldb4efe33', 'sle_su_l1__clc6d66f5b', 'sle_stm_v2__cl55be2264'], failed 25
+## Addendum 6 — the view vintage is in the plan of record, 72 cfg7 instances deep; COORD's ruling; arm 5 pre-registered (2026-12-17 ~06:50 UTC)
+### OPEN QUESTION (recorded as COORD directed; not sent to anyone outside the programme)
+*Is `pin_eol_fix_views_1129` the supersedor of `pin_eol_fix_views_1125d`, and may a column routed
+against 1125d be counted?*
+Evidence behind the question, all measured:
+* the two vintages are different generations of the same abstract, four days apart. For
+  `ot_s81_cfg7_seq_bfp`: 1129 is 710,923 B with 9,867 M4 OBS rects and 4,489 M5; 1125d is 287,411 B
+  with 3,237 M4 and 445 M5. Same macro, same `SIZE 30.24 BY 60.48`;
+* they differ in PIN geometry before any staging: M5 PIN 82 rects / 81.109 um2 (1129) against
+  47 / 78.911 (1125d);
+* `tools/die_plan/abstract_exact.py` has 15 commits, 12 by Bojie Li, including the PIN-STACK,
+  PIN-METAL, PIN-VIA and PIN-EOL work of 11-26 and the 11-29 binned-rect rewrite — i.e. the
+  generations between 1125d and 1129 are exactly those commits;
+* a third vintage exists in the tree, `pin_eol_fix_views_1203`, so 1129 is itself probably not the
+  current one.
+**COORD's ruling, 2026-12-17, recorded here as the answer:** columns routed against the 1125d view
+**stay COUNTED, carrying an "old view vintage" mark** (per the 12-14 rule that old-lineage records
+count with a mark). The 1129-vintage builds are the better inputs for new work, and **view vintage is
+a plan-level input: new column kits take the current vintage.** No message was sent outside the
+programme; the maintainer is the programme owner.
+### The scale of the mark: the plan of record mixes vintages
+`plan_s81_formG2g_nonsvc_1203.json` (292,960,720 B, the plan both columns and all four arms were
+generated from) references three vintages at once:
+| vintage | references in the plan | of which bind ot_s81_cfg7_seq_bfp |
+|---|---|---|
+| `pin_eol_fix_views_1129` | 1,724 | **156** |
+| `pin_eol_fix_views_1125d` | 504 | **72** |
+| `pin_eol_fix_views_1125b` | 288 | 0 |
+So **72 of the 228 cfg7 instances in the live plan (31.6%) are bound to the old 1125d view**, and
+column B (`pvb22875c0`) is one of them. That is the population the "old view vintage" mark applies
+to, and it is a plan-level fact, not a per-run accident: the same plan hands one column the 1129
+view and another the 1125d view. Nothing was edited in the plan of record.
+### Arm 5, pre-registered before it is launched
+**Design.** A one-unit 2x1 that isolates the view at a fixed layer, as COORD specified:
+| arm | unit | layer | cfg7 view | staged LEF sha256-16 |
+|---|---|---|---|---|
+| 4 (running) | `pv697f40c9` | M9 | 1129 | `7e01bc7b4397e747` |
+| **5 (this one)** | `pv697f40c9` | M9 | **1125d** | expected `86982f92a70e2e1a` |
+`pv697f40c9` is the unit with the smallest prior M8 residual of the four (34), as directed.
+**Prediction, stated in advance.** If the view vintage is the lever rather than the layer, arm 5
+closes materially worse than arm 4 on the same unit at the same layer — a non-zero GRT final-table
+total where arm 4 reaches 0. If the layer is the lever, arm 5 also reaches 0 and the view is
+exonerated. Either way the comparison is read from the `GRT-0096` final table and the `GRT-9131`
+line, never from a capped `congestion-N.rpt`.
+**Falsification.** If arm 5's router layer line is not `Max routing layer: M9`, or its staged cfg7
+LEF sha is not the 1125d bytes, the arm answers nothing and will be reported as void, not as a
+result.
+**Method, fixed in advance.** The view is a plan-level input, so arm 5 is generated from a **private
+copy** of the plan with the single `ot_s81_cfg7_seq_bfp` entry for this column switched from the
+1129 path to the 1125d path. The plan of record is not touched, and the private copy's sha will
+differ from the record's `33aebeb712…` by construction: **arm 5 is a diagnostic and is not countable**,
+whatever it shows.
+**Cost, as asked.** One full build of one column: on the measured precedent of the column A builds,
+roughly 2 h to GRT (synth ~7 min, floorplan ~16, place ~23, CTS ~35, GRT ~17 wall), about 24 GB peak
+memory and ~610 MB of kit plus ~700 MB of stage databases, plus a 293 MB private plan copy. It
+occupies one host slot at `--mem 48 --threads 8`.
+**Host.** intel3 (555 GB available at launch). **Not epyc13** — COORD reports it DISK-LATENCY held.
+**Not epyc8**, although it has the most free memory: the `funcdefects-ffexact` daemon runs there and
+swaps `macros/*_ff.lib` every 30 s in any kit that has not started, which would mutate an input of
+this arm mid-generation; avoiding the host is cheaper than racing it with a marker.
+**Not epyc10**: `~/.config/ot-run/held_hosts` is now empty and its memory has recovered to 171/1007
+GB used, so the hold I was briefed on has been lifted by another lane, but its swap still reads 7/7
+GB fully consumed, and I would rather not put a diagnostic that must not be lost on the host that
+OOM-killed three jobs today. I did not change the hold file either way.
