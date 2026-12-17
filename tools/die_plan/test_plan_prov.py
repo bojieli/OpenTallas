@@ -85,18 +85,96 @@ def test_three_generations_survive_repeated_application(plan, monkeypatch):
 
 
 def test_the_budget_covers_three_worst_case_prefixes_and_the_old_200_covered_none(plan, monkeypatch):
-    """Why KEEP was raised from 200.  Worst case per generation: a 20-char tag, a 20-char tool name, a dirty 12-hex
-    sha, the input sha, a full-width argv and the arrow -- which alone overruns the old 200-char budget."""
+    """Why KEEP is what it is.  Worst case per generation: a full-width tag and tool name, a dirty 12-hex sha, the
+    input sha, the group (b) aggregate block, a full-width argv and the arrow -- which alone overruns the old 200."""
     no_git(monkeypatch)
-    # argv renders at most ARGV_MAX plus its own "+<n>more" marker; n cannot exceed the OS argument limit's width.
+    # argv and fields each render at most their cap plus their own "+<n>more" marker.
     widest_argv = PROV.ARGV_MAX + len("+9999999more")
-    worst = len("%s %s@%s+dirty in=%s argv=[%s] <- " % ("T" * 20, "t" * 20, "0" * 12, "0" * 12, "a" * widest_argv))
+    widest_fields = PROV.FIELDS_MAX + len("+9999999more")
+    worst = len("%s %s@%s+dirty in=%s %s argv=[%s] <- " % (
+        "T" * PROV.TAG_MAX, "t" * PROV.TOOL_MAX, "0" * 12, "0" * 12, "f" * widest_fields, "a" * widest_argv))
     assert len(PROV.render_argv(["z" * 10_000_000])) <= widest_argv
+    assert len(PROV.render_fields(n="9" * 10_000, fields={"k": "v" * 10_000})) <= widest_fields
     assert worst > 200                                          # one generation did not fit the old budget
-    assert PROV.KEEP >= 3 * worst                               # three do fit the new one
-    real = PROV.note("S81-LEAF-PLAN", str(HERE / "ft_hop_fix.py"), plan,
-                     argv_of(plan, "--grow-gaps", "--passes", "3")).partition(" <- ")[0]
-    assert len(real) <= worst
+    assert PROV.WORST_CASE >= worst                             # the module's declared bound covers this arithmetic
+    assert PROV.KEEP >= 3 * PROV.WORST_CASE                     # the invariant the module declares
+    assert PROV.KEEP >= 3 * worst                               # and it holds against this independent arithmetic
+    assert 3 * worst > 1000                                     # so the pre-group-(b) budget of 1000 is now too small
+
+
+def test_a_maximal_real_note_fits_inside_one_worst_case_generation(plan, monkeypatch):
+    """The derived WORST_CASE is not merely arithmetic: a real note built at full width must fit inside it."""
+    no_git(monkeypatch)
+    real = PROV.note("T" * PROV.TAG_MAX, str(HERE / "ft_hop_fix.py"), plan,
+                     ["/very/long/scratch/path/" + "p" * 80 + "/plan.json"] * 12,
+                     n=99999, fields={"slots": 9999, "limit_um": 400.0, "added_cycles": 0}).partition(" <- ")[0]
+    assert len(real) <= PROV.WORST_CASE, (len(real), PROV.WORST_CASE)
+
+
+# ------------------------------------------- group (b): fixed tag + runtime aggregate (n= and extra k=v fields)
+
+def test_group_a_note_is_byte_identical_when_no_aggregate_is_reported(plan, monkeypatch):
+    """The ten group (a) tools pass no n=/fields, so adding the block must not change a single byte of their notes."""
+    no_git(monkeypatch)
+    args = ("S81-LEAF-PLAN", str(HERE / "ft_hop_fix.py"), plan, argv_of(plan, "--grow-gaps"))
+    assert PROV.note(*args, prior=PRIOR) == (
+        "S81-LEAF-PLAN ft_hop_fix@unknown in=%s argv=[.../plan_s81_formG2g_nonsvc_1203.json .../out.json "
+        ".../led.json --grow-gaps] <- %s" % (SHA[:12], PRIOR))
+    assert " n=" not in PROV.note(*args)
+
+
+def test_primary_count_and_extra_fields_land_between_the_input_sha_and_argv(plan, monkeypatch):
+    no_git(monkeypatch)
+    head = PROV.note("DIE-QC-97 S1", str(HERE / "qc_s1_reach.py"), plan, argv_of(plan),
+                     n=12, fields=dict(slots=3, limit_um=400.0, added_cycles=0)).partition(" <- ")[0]
+    assert head.startswith("DIE-QC-97 S1 qc_s1_reach@unknown in=%s n=12 slots=3 limit_um=400.0 added_cycles=0 argv=["
+                           % SHA[:12])
+
+
+def test_a_zero_count_is_recorded_not_omitted(plan, monkeypatch):
+    """n=0 is a real measurement ("this tool changed nothing"); omitting it is the vacuous-check failure."""
+    no_git(monkeypatch)
+    assert " n=0 " in PROV.note("T", str(HERE / "qc_s1_reach.py"), plan, argv_of(plan), n=0)
+
+
+def test_every_token_after_the_tool_is_a_parseable_key_value_pair(plan, monkeypatch):
+    """One parse shape across group (a) and (b): everything after "<TAG> <tool>@<sha>" is k=v, argv included."""
+    no_git(monkeypatch)
+    for kw in ({}, {"n": 7}, {"n": 7, "fields": dict(buses=2, types=3)}):
+        head = PROV.note("DIE-HBM-90-ISTA", str(HERE / "drop_dead_istations.py"), plan, argv_of(plan),
+                         **kw).partition(" <- ")[0]
+        rest = head.split("@", 1)[1].split(" ", 1)[1]            # drop "<TAG> <tool>@<sha>"
+        toks = rest.split(" argv=[")[0].split()
+        assert toks and all("=" in t for t in toks), (kw, toks)
+
+
+def test_a_field_value_containing_whitespace_cannot_break_the_token_shape(plan, monkeypatch):
+    no_git(monkeypatch)
+    head = PROV.note("T", str(HERE / "qc_s1_reach.py"), plan, argv_of(plan),
+                     fields={"why": "no legal site within both hops"}).partition(" <- ")[0]
+    assert "why=no_legal_site_within_both_hops" in head
+    # the collapsed value stays ONE token, so the k=v block is still exactly "in=<sha>" + "why=<value>"
+    assert [t for t in head.split(" argv=[")[0].split() if "=" in t] == [
+        "in=%s" % SHA[:12], "why=no_legal_site_within_both_hops"]
+
+
+def test_an_empty_field_value_is_an_explicit_placeholder_not_a_dangling_key(plan, monkeypatch):
+    no_git(monkeypatch)
+    assert "why=_" in PROV.note("T", str(HERE / "qc_s1_reach.py"), plan, argv_of(plan), fields={"why": "   "})
+
+
+def test_long_field_block_is_truncated_visibly_and_says_how_much_was_cut(plan):
+    full = PROV.render_fields(n=1, fields={"k%d" % i: "v" * 20 for i in range(20)}, limit=10_000)
+    s = PROV.render_fields(n=1, fields={"k%d" % i: "v" * 20 for i in range(20)})
+    assert s == full[:PROV.FIELDS_MAX] + "+%dmore" % (len(full) - PROV.FIELDS_MAX)   # exact, and states the cut
+    assert len(s) <= PROV.FIELDS_MAX + PROV.MARKER_MAX
+
+
+def test_fields_keep_their_given_order(plan, monkeypatch):
+    no_git(monkeypatch)
+    head = PROV.note("T", str(HERE / "qc_s1_reach.py"), plan, argv_of(plan),
+                     n=1, fields=[("b", 2), ("a", 1)]).partition(" <- ")[0]
+    assert head.index("n=1") < head.index("b=2") < head.index("a=1")
 
 
 def test_history_is_evicted_at_the_budget_not_before(plan, monkeypatch):
