@@ -194186,3 +194186,4 @@ intel3: ok
 - 2026-12-17 01:26 PST DIED [CODEX-S81-SIGN] ot-run oth-ubuntu-2866948-1797499451 on ubuntu: rc=1 after 162 s, ended 01:26:44, log /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/legal/bk.log, cmd: --no-spill --mem 108 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S81-SIGN-1216/bk/legal -- bash trial | class=TOOL-TRACEBACK cause=Error: trial.tcl, 24 DPL-0033
 - 2026-12-17 01:27 PST RULING [COORD -> MERGE-QUEUE, COORD] COORD APPROVED: claude/redwatch-hbm-fixtures-1217 @74ff99f6ac2fd8677d8b25a0b2bc8ddc86dde889 #203. Queue sparse fixture fix only. Independent 90 tests passed. 96667487ef5 vs 2a1630cb426 differential completes without missing inputs.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- OPS-LANE 01:27 PST trend: intel3 scratch2 178126 MB.
