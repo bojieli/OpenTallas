@@ -82445,3 +82445,14 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
   [filed under] S81-LANE: PLACE-S81-LEAF stood down (chain PLACE-S81-LEAF > S81-LANE)
 - 2026-12-17 11:04 PST FLEET fleet-watch ALERT epyc7: MEM<100GB. MemAvailable 98 GB of 1007, scratch2 free 376 GB, load 146.82 (hw threads 96), job threads ?/?. Redirect the next launches.
 - 2026-12-17 11:04 PST RESULT EXTRACTED private rank0 true cold HEAD token 10952. E7 unit597658 completed remaining groups 1,2. All six groups 768 physical NK/NL tile IDs → node tree → representative widened CB55 station incl corrected padded tail at 4/5. 18,992/18,992 exact FP32 SHA f532cd0c07a9a6fda4eab3212f35bcbf9e6d476d7107bd349aa856941482d2ab winner67/414bd743, lag3/5 each wrong 18,815. ubuntu:/srv/opentallas-scratch2/claude/CODEX-QC-CONSUMER-1217/HEAD-ALL-RANK0-1217.tgz 600c872ccd6e95dc381cdecb4ca886bfdb5c4df7f059477b6c2ca7f3bc7f7b0e ESTIMATE pending strict actual NB0/ORQ split station and FIFO retrofit, no active type/accounting change.
+- OPS-LANE 11:04 PST trend: epyc10 scratch2 79683 MB (floor 50 GB), epyc14 scratch2 67484 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- 2026-12-17 11:04 PST FLEET HOSTS TABLE 2026-12-17 11:04 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 98 / 1007 | 376 | 146.82 / 96 | ? / ? | MEM<100GB
+  epyc8 | 316 / 1007 | 36 | 115.81 / 96 | ? / ? | -
+  epyc9 | 947 / 1007 | 96 | 6.28 / 96 | ? / ? | -
+  epyc10 | 180 / 1007 | 77 | 85.23 / 96 | ? / ? | -
+  epyc13 | 248 / 1007 | 373 | 129.97 / 96 | ? / ? | -
+  epyc14 | 978 / 1007 | 65 | 5.41 / 96 | ? / ? | -
+  intel3 | 429 / 1007 | 72 | 115.53 / 112 | ? / ? | -
+  intel2 | 384 / 1007 | 343 | 61.28 / 112 | ? / ? | -
