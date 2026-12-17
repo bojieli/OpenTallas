@@ -4300,7 +4300,7 @@ class Binder:
             self.errors.append(f"HARD_CORE_PARAM_WRAP {_m}")
         # KV-HG-V3 12-16 (issue #129): a bound instance of a module with a g_param_mismatch guard must carry the values its
         # hardened cores were built at; name it here, not as a missing-module yosys error late in gen_lint.  OT_CORE_CONST_CHECK=0 off.
-        if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0":
+        if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0" and getattr(self, "base", None):
             import core_const_check
             for _m in core_const_check.check_bound_text(self.base, f.read_text(), f"type {tn} "):
                 self.errors.append(f"CORE_CONST_MISMATCH {_m}")

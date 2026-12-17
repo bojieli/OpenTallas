@@ -66,7 +66,7 @@ def test_bind_emit_is_wired_to_the_check():
     src = (HERE / "bind.py").read_text()
     i = src.index("import core_const_check")
     seg = src[i - 200:i + 400]
-    assert 'if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0":' in seg and "check_bound_text(self.base" in seg
+    assert 'if os.environ.get("OT_CORE_CONST_CHECK", "1") != "0"' in seg and "check_bound_text(self.base" in seg
     assert 'self.errors.append(f"CORE_CONST_MISMATCH' in seg
 
 
