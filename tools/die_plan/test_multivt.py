@@ -319,7 +319,10 @@ class Wiring(unittest.TestCase):
 
     def test_tt_setup_repair_reads_the_limit(self):
         t = (HERE / "tt_setup_repair.tcl").read_text()
-        self.assertIn("|OT_MULTIVT|OT_MULTIVT_LEAKAGE_LIMIT)", t)
+        # Check both names as complete alternatives even if later flags follow them.
+        exports = re.search(r"regexp \{\^export\\s\+\(([^)]+)\)", t).group(1).split("|")
+        self.assertIn("OT_MULTIVT", exports)
+        self.assertIn("OT_MULTIVT_LEAKAGE_LIMIT", exports)
         i, j = t.index("read_db $::env(ODB)"), t.index("set_opt_config -sizing_leakage_limit $::env(OT_MULTIVT_LEAKAGE_LIMIT)")
         self.assertLess(i, j)
         self.assertLess(j, t.rindex("repair_timing -setup"))
