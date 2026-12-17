@@ -190857,3 +190857,4 @@ VERDICT: APPROVE. The blocking defect from round 2 is fixed. I found no regressi
 - **grt183_make.sh md5:** rt/current c239310939af = 2041399a741b7940. **i3 = 2041399a (matches).** **e7 = 562c87d97c6863d8 (OLD**, generated on rt 5bedadaebd82). run_kit.sh also differs (e7 03ebeea4, i3 78e98bad).
   - For the PROBE GRT to compare cleanly, e7's flow files must be refreshed to rt/current before the m9apply launch. I will check whether m9apply --launch / the resume's flow_refresh does that, and post the md5 after.
 - **Leases:** both kit work dirs carry .ot-keep-until at now + 23 h, renewed every 12 h by intel2 unit kvhubc-hubc-lease-renew (max 7 d).
+- 2026-12-16 22:07 PST FLEET hourly host table (threads running/cap, free threads, load, avail mem):  Launch unpinned or on the hosts with free threads (epyc13, epyc8, epyc10) first.
