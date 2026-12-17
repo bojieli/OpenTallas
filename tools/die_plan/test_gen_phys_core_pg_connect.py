@@ -18,14 +18,6 @@ import schema  # noqa: E402
 from test_g2 import PAIR  # noqa: E402
 
 
-@pytest.fixture(autouse=True)
-def _low_stack_fixture(monkeypatch):
-    """LAYER-DEFAULT 12-17: the default kit is M9 + stack13; this file tests a non-stack13 kit feature, so it pins the documented low-stack override"""
-    monkeypatch.setenv("OT_GEN_STACK13", "0")
-    monkeypatch.setenv("OT_ALLOW_LOW_STACK", "1")
-    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON", "test fixture: kit feature independent of stack13")
-
-
 def _lef(d, name="core", vdd="M5", vss="M5"):
     def pin(p, use, lay):
         geo = f"    PORT\n      LAYER {lay} ;\n        RECT 3.0 1.0 3.2 9.0 ;\n    END\n" if lay else ""
@@ -98,7 +90,7 @@ def _same_tree(a, b):
         _same_tree(Path(a) / sub, Path(b) / sub)
 
 
-def test_kit_byte_identical_off_and_grid_on(monkeypatch):
+def test_kit_byte_identical_off_and_grid_on(monkeypatch, low_stack_optin):
     P0 = schema.Plan(copy.deepcopy(PAIR))
     raw = copy.deepcopy(PAIR)
     raw["partition_types"]["fa"]["core_pg_connect"] = True                  # opted in, no macro: nothing to add
@@ -392,3 +384,17 @@ def test_signed_s81_col3_view_gets_its_grid_without_a_plan_flag():
     for inst, _m, lef, _l, x, y, o in mac:                        # every supply rail has a strap that can via it
         assert gen_phys.core_pg_reach(lef, x, y, o, ll, gen_phys.pg_top_stripes(pdn)) == {"VDD": (46, 46),
                                                                                          "VSS": (46, 46)}, inst
+
+
+def test_default_kit_is_the_m9_stack_and_a_low_stack_is_refused_without_the_optin(monkeypatch):
+    """LAYER-DEFAULT 12-17: no low_stack_optin in this test: the kit this file generates is M1-M9 by default, and OT_GEN_STACK13=0 alone is refused."""
+    from stack13 import StackCeilingRefused
+    for k in ("OT_GEN_STACK13", "OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON"):
+        monkeypatch.delenv(k, raising=False)
+    P = schema.Plan(copy.deepcopy(PAIR))
+    with tempfile.TemporaryDirectory() as d:
+        kd = gen_phys.write_type_kit(P, "fa", d, [])
+        assert "export MAX_ROUTING_LAYER = M9" in (kd / "config.mk").read_text()
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    with tempfile.TemporaryDirectory() as d, pytest.raises(StackCeilingRefused, match="OT_ALLOW_LOW_STACK"):
+        gen_phys.write_type_kit(P, "fa", d, [])

@@ -18,9 +18,6 @@ TINY = json.loads((HERE / "examples" / "tiny_plan.json").read_text())
 CONS_KEYS = ("OT_GEN_STACK13", "OT_ALLOW_LOW_STACK", "OT_ALLOW_LOW_STACK_REASON", "OT_CONS_KIT", "OT_CONS_UTIL", "OT_CONS_MAX_LAYER", "OT_CONS_PIN_LAYER_ADJ", "OT_MIDFLOP_RE")
 
 
-# the documented low-stack override (stack13.resolve): a cons kit caps signals below M9, so it needs it; OT_GEN_STACK13=0 keeps the legacy
-# non-stack13 config.mk these feature tests were written against
-OLD = dict(OT_GEN_STACK13="0", OT_ALLOW_LOW_STACK="1", OT_ALLOW_LOW_STACK_REASON="test: cons kit feature, no stack13")
 
 
 @pytest.fixture(autouse=True)
@@ -60,10 +57,10 @@ def test_off_by_default_byte_identical():
         assert b"OT_CONS" not in fa["config.mk"]
 
 
-def test_caps_apply_and_pin_floor_holds():
+def test_caps_apply_and_pin_floor_holds(low_stack_optin):
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-        base, cons = _cfg(_kit(a, **OLD)), None
-        kd = _kit(b, OT_CONS_KIT="1", **OLD)
+        base, cons = _cfg(_kit(a)), None
+        kd = _kit(b, OT_CONS_KIT="1")
         cons = _cfg(kd)
         top = schema.Plan(copy.deepcopy(TINY)).type_top_layer("src")
         assert base["MAX_ROUTING_LAYER"] == top and base["PLACE_DENSITY"] == "0.5"
@@ -91,19 +88,19 @@ def test_caps_apply_and_pin_floor_holds():
         assert changed <= {"PLACE_DENSITY", "MAX_ROUTING_LAYER", "PRE_GLOBAL_PLACE_TCL", "PRE_GLOBAL_ROUTE_TCL"}
 
 
-def test_midflop_hook_opt_in():
+def test_midflop_hook_opt_in(low_stack_optin):
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-        off = _kit(a, OT_CONS_KIT="1", **OLD)
+        off = _kit(a, OT_CONS_KIT="1")
         assert "POST_GLOBAL_PLACE_TCL" not in _cfg(off) and not (off / "cons_midflop.tcl").exists()
-        kd = _kit(b, OT_CONS_KIT="1", OT_MIDFLOP_RE="u_u_xh[0-9].n_d", **OLD)
+        kd = _kit(b, OT_CONS_KIT="1", OT_MIDFLOP_RE="u_u_xh[0-9].n_d")
         c = _cfg(kd)
         assert c["POST_GLOBAL_PLACE_TCL"] == "/work/cons_midflop.tcl" and c["OT_MIDFLOP_RE"] == "u_u_xh[0-9].n_d"
         assert (kd / "cons_midflop.tcl").is_file()
 
 
-def test_density_cap_is_min_and_layer_override():
+def test_density_cap_is_min_and_layer_override(low_stack_optin):
     with tempfile.TemporaryDirectory() as a:
-        c = _cfg(_kit(a, util=0.3, OT_CONS_KIT="1", OT_CONS_UTIL="0.4", OT_CONS_MAX_LAYER="M5", **OLD))
+        c = _cfg(_kit(a, util=0.3, OT_CONS_KIT="1", OT_CONS_UTIL="0.4", OT_CONS_MAX_LAYER="M5"))
         assert c["PLACE_DENSITY"] == "0.3"          # min(kit, cap): never raised
         assert c["OT_CONS_SIGNAL_MAX"] == "M5"
 
@@ -222,14 +219,18 @@ def test_a_cons_kit_asking_m9_on_the_default_stack_is_m9_without_an_override():
         assert rec["effective_signal_max"] == "M9" and rec["low_stack_reason"] is None and rec["pending_m9apply"] is False and rec["cons_kit"] is True
 
 
-def test_a_cons_kit_asking_m9_with_stack13_off_is_clamped_and_refused():
-    """with the documented low-stack form the clamp to the kit top is real: a low stack, refused without the override"""
+def test_a_cons_kit_asking_m9_with_stack13_off_is_refused_without_the_optin():
+    """with the documented low-stack form the clamp to the kit top is real: a low stack, refused without the override (no low_stack_optin here)"""
     from stack13 import StackCeilingRefused
     with tempfile.TemporaryDirectory() as a:
         with pytest.raises(StackCeilingRefused, match="OT_GEN_STACK13=0"):
             _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", OT_GEN_STACK13="0")
+
+
+def test_a_cons_kit_asking_m9_with_stack13_off_is_clamped_to_the_kit_top(low_stack_optin):
+    """the old (M7 kit top) path, kept explicit: with the opt-in the M9 ask is clamped to M7 and the receipt owes m9apply"""
     with tempfile.TemporaryDirectory() as a:
-        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9", **OLD)
+        kd = _kit(a, OT_CONS_KIT="1", OT_CONS_MAX_LAYER="M9")
         rec = json.loads((kd / "stack_ceiling.json").read_text())
         assert rec["effective_signal_max"] == "M7" and rec["pending_m9apply"] is True and rec["low_stack_reason"]
 
