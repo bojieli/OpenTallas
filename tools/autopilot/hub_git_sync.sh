@@ -45,7 +45,7 @@ git() { command git "$@" 9>&-; }
 # --out) and lanes/posts/<LANE>.md (post.sh appends, then commits; a post left between the two, or a lane appending by hand); both are lane
 # text the hub may commit, and the failure line now names each refused file's mtime and any process holding it open
 # TABLE-HYGIENE 12-05: automated posts use the same append semantics under lanes/posts-auto/.
-APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|lanes/\.count-ledger-rows\.json|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
+APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|lanes/\.count-ledger-rows\.json|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign|cancel_marks)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-2000 d): lanes/NOPROG*.tsv, FLOW-HEALTH.tsv, STALE.tsv, VISUAL-QUEUE.tsv are rewritten on the hub by timers that commit them
 # themselves; a dirty copy between the write and the commit raised HUB-SYNC-FAILED 494 times (19:02-20:22), so they are generated files too
 GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv|lanes/NOPROG-TABLE\.md)$'
@@ -170,6 +170,10 @@ merge_union() {   # merge $1; union-resolve append-only conflicts; 0 = merged, 1
   for f in $(git diff --name-only --diff-filter=U); do
     if is_generated "$f"; then
       git checkout -q --theirs -- "$f" && git add -- "$f" || bad="$bad $f"
+    elif [ "$f" = lanes/.count-ledger-rows.json ]; then
+      # PR-REVIEW-150 D2: JSON is not a line log; a union merge of a two-sided edit is invalid JSON that this script would then commit.
+      # Keep THIS checkout's committed version (stage 2, deterministic, valid), say so loudly, and never union-merge it.
+      git checkout -q --ours -- "$f" && git add -- "$f" && say coord "conflict in $f: kept this checkout's version (JSON is never union-merged)" || bad="$bad $f"
     elif is_append "$f"; then
       t=$(mktemp -d)
       git show ":1:$f" > "$t/base" 2>/dev/null || : > "$t/base"

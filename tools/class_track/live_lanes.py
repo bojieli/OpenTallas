@@ -63,24 +63,32 @@ def hub_stamp(day, hhmm, utc="", now=None):
 
 
 def time_only_stamp(path, lines, now=None):
-    """-> "YYYY-MM-DD HH:MM" for the last undated "HH:MM" line of `lines`, anchored to the mtime of `path`; "" when absent or not plausibly the last write"""
-    last = None
+    """-> "YYYY-MM-DD HH:MM" for the last undated "HH:MM" line of `lines` when the trailing run of them is a cadence, anchored to the mtime of `path`; "" otherwise"""
+    run = []                                 # the undated HH:MM lines after the last dated line, in file order
     for ln in lines:
         m = TIME_ONLY.match(ln)
         if m:
-            last = m
+            hh, mm = int(m.group(1)), int(m.group(2))
+            if hh > 23 or mm > 59:           # "- 99:99 x" is not a time; it neither counts nor breaks the run
+                continue
+            run.append(hh * 60 + mm)
         elif STAMP.match(ln):
-            last = None                      # a dated line after it is the newer evidence
-    if last is None:
+            run = []                         # a dated line after them is the newer evidence
+    # R78 PR-REVIEW-150 D3: ONE undated line proves nothing (a touch of a file at the same clock time on another day, rsync / git rewriting it,
+    # stamps it as today).  A cron-style cadence is the evidence: the last THREE undated times must strictly advance by 1 min .. 6 h each
+    # (one midnight wrap allowed); a single line or a flat / backwards series is ignored.
+    if len(run) < 3:
         return ""
+    tail = run[-3:]
+    for x, y in zip(tail, tail[1:]):
+        gap = (y - x) % 1440
+        if not 1 <= gap <= 360:
+            return ""
     try:
         mt = datetime.datetime.fromtimestamp(os.path.getmtime(path), datetime.timezone(datetime.timedelta(hours=-8))).replace(tzinfo=None)
     except OSError:
         return ""
-    hh, mm = int(last.group(1)), int(last.group(2))
-    if hh > 23 or mm > 59:
-        return ""
-    t = mt.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    t = mt.replace(hour=run[-1] // 60, minute=run[-1] % 60, second=0, microsecond=0)
     if t > mt + datetime.timedelta(minutes=10):
         t -= datetime.timedelta(days=1)
     return t.strftime("%Y-%m-%d %H:%M") if mt - t <= datetime.timedelta(minutes=90) else ""
