@@ -1343,7 +1343,7 @@ def run(a):
         kdir = Path(a.out).resolve() / "kit"
         try:
             made = KL.build_kit(a.kitless, a.odb, a.sha, kdir, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay, spef_manifest=a.spef_manifest) if not (kdir / "KITLESS.json").is_file() \
-                else json.loads((kdir / "KITLESS.json").read_text())
+                else KL.cached_kit(kdir / "KITLESS.json", a.sha)
         except KL.KitlessError as e:
             Path(a.out).mkdir(parents=True, exist_ok=True)
             (Path(a.out) / "S2CLOSE.json").write_text(json.dumps({"name": a.name, "exit": 3, "verdict": "FAILED-INPUT: kitless: %s" % e}) + "\n")
