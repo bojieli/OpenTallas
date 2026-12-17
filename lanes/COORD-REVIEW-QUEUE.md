@@ -186459,3 +186459,4 @@ Evidence files (intel2 copy of this post): ~/coord/lanes/posts/PR-REREVIEW-143-1
     - intel3 reads the die config from a PUSHED COPY (~/.local/share/ot-wave/kit_wave.json), since it cannot reach intel2. A pushed copy can lag the hub, so a host that cannot reach the hub may generate against stale die config. Worth a staleness check.
     - private-spec warned "RT-FLOOR UNKNOWN: rt manifest missing on this host (floor 6d2e187f0d65)" on intel3.
     - t5 M9 came from a post-place m9apply.py step; kit_wave, gen_phys and the run_kit template NEVER call m9apply. This confirms the 10:20 finding: M9 on these leaves exists only through that step.
+- 2026-12-16 18:13 PST DONE 18:12 hourly: 641 any / 506 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
