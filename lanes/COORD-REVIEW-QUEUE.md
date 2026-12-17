@@ -187378,3 +187378,4 @@ the kit. Consequences:
   epyc14 | 920 / 1007 | 107 | 4.02 / 96 | ? / ? | -
   intel3 | 751 / 1007 | 497 | 78.80 / 112 | ? / ? | -
   intel2 | 928 / 1007 | 411 | 11.08 / 112 | ? / ? | -
+- 2026-12-16 19:10 PST FLEET epyc8 disk 19:10 PST: 99% used, 93 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
