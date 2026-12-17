@@ -137,3 +137,37 @@ def test_no_sweep_from_tests_or_a_non_hub_dir(tmp_path):
     a = B.single_flight(str(tmp_path / "l"))
     assert a is not None and B.single_flight(str(tmp_path / "l")) is None
     a.close()
+
+
+def test_same_repo_different_bind_cwds_use_one_bounded_check(tmp_path):
+    import os
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    rt = tmp_path / "rt"
+    dp = rt / "tools" / "die_plan"
+    dp.mkdir(parents=True)
+    fake = dp / "bind.py"
+    fake.write_text("import time; time.sleep(60)")
+    (dp / "plan_gate_pre.py").write_text(
+        "import os, sys\n"
+        f"with open({str(tmp_path / 'checks')!r}, 'a') as f:\n"
+        "    print(sys.argv[sys.argv.index('--tree') + 1], os.getenv('OT_RESET_POOL_J'), file=f)\n"
+        "print('PLAN-GATE-PRE PASS')\n")
+    workers = []
+    try:
+        for wd in (repo, tmp_path):
+            (wd / "p.json").write_text("{}")
+            workers.append(subprocess.Popen([sys.executable, "-I", str(fake), "bind", "p.json", "--out", "o"],
+                                            cwd=wd, env=dict(os.environ, OT_REPO_ROOT=str(repo))))
+        arg = json.dumps(dict(rt=str(rt), classes=B.ONLY, all_classes=B.ALL_CLASSES, skip=[], timeout=30, par=4))
+        data = json.loads(subprocess.check_output([sys.executable, "-I", "-c", B.REMOTE, arg],
+                                                env=dict(os.environ, OT_RESET_POOL_J="64"), timeout=60))
+        ours = [b for b in data["binds"] if b["pid"] in {w.pid for w in workers}]
+        assert {b["plan"] for b in ours} == {str(wd / "p.json") for wd in (repo, tmp_path)}
+        assert all(b["rc"] == 0 for b in ours)
+        assert [s for s in (tmp_path / "checks").read_text().splitlines()
+                if s.startswith(str(tmp_path))] == [f"{repo} 2"]
+    finally:
+        for w in workers:
+            w.kill()
+            w.wait()

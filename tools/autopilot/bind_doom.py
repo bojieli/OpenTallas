@@ -4,7 +4,7 @@ died 2.6 h and 3.3 h in on one coll_core tap name that plan_gate_pre TAPNAME (la
 
 Every tick the autopilot calls step(): it posts the findings of the last sweep and, when a sweep is due, starts one detached
 (`python3 -I bind_doom.py sweep`).  A sweep lists every live `tools/die_plan/bind.py bind|elab` process on the fleet, and on that
-host runs plan_gate_pre of the host's rt/current (the newest pre-checks) against the bind's own plan, tree (the process cwd) and
+host runs plan_gate_pre of the host's rt/current (the newest pre-checks) against the bind's own plan, tree (OT_REPO_ROOT or process cwd) and
 --asbuilt, with only the classes a bind dies of late: TAPNAME, EMITNAME and RESETPUB (COORD: QC V3 n3/cr/b2r reset edge mismatch).  A bind is re-checked when it is new (launch), when
 rt/current changed (a new pre-check landed) and at least every RECHECK_S (hourly).
 
@@ -74,13 +74,23 @@ for p in os.listdir("/proc"):
         sha = hashlib.sha256(open(plan_abs, "rb").read()).hexdigest()
     except OSError:
         continue
-    b = {"pid": int(p), "start": start, "key": f"{p}@{start}", "age_s": round(up - start / hz), "sub": argv[i + 1], "cwd": cwd,
+    # Forked bind workers may chdir into the source tree. Command-line
+    # paths still belong to cwd, but PRE needs the actual repo root.
+    tree = cwd
+    try:
+        with open(f"/proc/{p}/environ", "rb") as f:
+            root = next((os.fsdecode(x[13:]) for x in f.read().split(b"\0") if x.startswith(b"OT_REPO_ROOT=")), "")
+        if root:
+            tree = os.path.realpath(ab(root))
+    except OSError:
+        pass
+    b = {"tree": tree, "pid": int(p), "start": start, "key": f"{p}@{start}", "age_s": round(up - start / hz), "sub": argv[i + 1], "cwd": cwd,
          "plan": plan_abs, "plan_sha": sha, "asbuilt": ab(opt.get("asbuilt")), "out": ab(opt.get("out")), "findings": None}
     out["binds"].append(b)
 jobs = {}
 for b in out["binds"]:
     if b["key"] + "|" + b["plan_sha"] + "|" + rt not in a["skip"] and out["has_pgp"]:
-        jobs.setdefault((b["plan_sha"], b["cwd"], b["asbuilt"]), []).append(b)
+        jobs.setdefault((b["plan_sha"], b["tree"], b["asbuilt"]), []).append(b)
 
 
 def check(job):
@@ -95,7 +105,9 @@ def check(job):
             if c not in classes:
                 cmd += ["--skip", c]
         try:
-            r = subprocess.run(["nice", "-n", "10", "timeout", str(a["timeout"])] + cmd, cwd=cwd, capture_output=True, text=True)
+            # Bound every background solve independently of the live bind.
+            env = dict(os.environ, OT_RESET_POOL_J="2", OT_REPO_ROOT=cwd)
+            r = subprocess.run(["nice", "-n", "10", "timeout", str(a["timeout"])] + cmd, cwd=cwd, env=env, capture_output=True, text=True)
             lines = (r.stdout + r.stderr).splitlines()
             b["rc"] = r.returncode
             b["findings"] = [x for x in lines if x.startswith("FAIL ")][:20]
@@ -222,7 +234,7 @@ def posts(state, posted, lanes=()):
         lane = lane_of(b, lanes)
         rules = sorted({x.split()[1] for x in d})
         txt = (f"BIND-DOOMED {b['host']}:{b['pid']} {'+'.join(rules)} ({b.get('sub')} {round(float(b.get('age_s') or 0) / 3600, 1)} h in, plan "
-               f"{b.get('plan')} sha {str(b.get('plan_sha'))[:12]}, tree {b.get('cwd')}): plan_gate_pre of rt {Path(str(b.get('rt') or '')).name} "
+               f"{b.get('plan')} sha {str(b.get('plan_sha'))[:12]}, tree {b.get('tree') or b.get('cwd')}): plan_gate_pre of rt {Path(str(b.get('rt') or '')).name} "
                f"refuses this plan, so the bind will die at the same check: " + " | ".join(x[:300] for x in d[:3])
                + f" -- cancel it and fix the plan; DOOMED-PLANS.tsv marks this plan sha so no lane composes on it")
         posted[k] = b.get("plan_sha")
