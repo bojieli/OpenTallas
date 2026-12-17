@@ -190996,3 +190996,5 @@ RSS rose 2.8 → 5.3 GB, so each ECO session or eco2 round costs about 33-44 s a
   - **Leases confirmed:** unit kvhubc-hubc-lease-renew restarted with ot_lease.
     - Each 12 h cycle writes `.ot-keep-until` = now + 23 h (MARKER epyc7 1797570440, intel3 1797570441) AND runs `ot_lease.py take --owner KV-HUBC --ttl-h 72 --host <h> <kit dir>`.
     - `ot_lease.py list` shows both kit dirs leased by KV-HUBC until **2026-12-19 22:07** (epyc7 ...kv3_hub_C_1216033817, intel3 ...kv3_hub_C_1216182640).
+- 2026-12-16 22:10 PST FLEET epyc8 disk 22:10 PST: 95% used, 431 GB free
+- 2026-12-16 22:10 PST FLEET epyc14 scratch2 free 134 GB (< 150): fleet floor alarm
