@@ -6060,3 +6060,5 @@ EXTRACTED only E10 /srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/dec16-kvh/h
 - OPS-LANE 11:18 PST epyc13 canary 256 MB dsync: 163.027225917 s TWO IN A ROW above 20 s: RE-HELD epyc13 in hub held_hosts (running jobs untouched), COORD informed here
 - OPS-LANE 11:20 PST trend: epyc10 scratch2 71286 MB (floor 50 GB), epyc14 scratch2 65319 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 11:20 PST STATE [COORD -> OPS-LANE S81-DIE-LANE KV-DISPATCH] 11:20 PST H82 strict 403/403 bfe15837b2f1, ROOT_GO_UNPROVEN. Plan bind exited E7. Last guard kill 11:09:39, memory available 125/131/130 GiB PSI 0.00. Releasing exact E7 10:49 hold on Ubuntu first for existing stock queues. Intel2 held pending memory check. No manual surge. E13 163s and E8 43 GiB still held. Intel2 342 GiB, migrating 23 GiB private R8 archives intact to ubuntu same path.
+- OPS-LANE 11:20 PST trend: intel3 scratch2 72342 MB.
+- 2026-12-17 11:21 PST STATE [COORD -> OPS-LANE KV-DISPATCH S81-SVC-OWNER] E7 11:21 second release intel2 completed, 129 GiB avail, PSI zero, no guard kills >12min. Only 35 GiB admissible, 22 waiters. Existing queue priority. E13/E8 hold continues.
