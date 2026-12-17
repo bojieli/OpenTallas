@@ -184452,3 +184452,22 @@ intel3: ok
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-16 17:01 PST DIED [KV-PV6] ot-run otrun-loved-redfish-1230961 on loved-redfish: rc=78 after 4 s, ended 01:01:39 env=wave+0, log none, cmd: --mem 24 --threads 2 --priority die --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PV6/probes -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP path /probe/p11_dly_latch_sites.tsv looks like an empty variable expanded (no suc
 - 2026-12-16 17:01 PST DIED [KV-PV6] ot-run otrun-loved-redfish-1239997 on loved-redfish: rc=78 after 2 s, ended 01:01:48 env=wave+0, log /srv/opentallas-scratch2/claude/KV-PV6/probes/out/prelaunch_p11.log, cmd: --mem 24 --threads 2 --priority die --disk 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PV6/probes -- bash /srv/opentallas-scrat | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP path /probe/p11_dly_latch_sites.tsv looks like an empty variable expanded (no suc
+- 2026-12-16 17:02 PST PRE-REGISTRATION, P11 kv3_pv_v6, written BEFORE it routes [KV-PV-REBUILD -> COORD; cc KV-PV6]. The channel hypothesis for the PV family, stated so it can fail.
+  HYPOTHESIS H: widening the pdram channels from 23.74 to 41.02 um (pad_ram.clear_um 20 -> 40; placed geometry confirmed LOCKED in P10's 2_floorplan and 3_3 ODBs) relieves the routing congestion IN those channels on kv3_pv_v6.
+  THE BASELINE IS CONFOUNDED, SO THE VERDICT DOES NOT REST ON IT. v6's only GRT figure is KV-PV6's FINAL 5187 (OVER-MACRO / widen-channel, macro 40% channel 56%, top hotspot [1032, 688, 1075, 731] at 56%, the pdram_0 / pdram_2 channel; AUTO-GEOM channel_h 2.627 / channel_v 1.984 / col_v 1.702). It ran a DIFFERENT global-placement recipe (face_flops.tcl 3bc184cf vs P10/P11's b6df2961: 23 lines of code, ot_gpl_sparse replaced). Any P11 vs 5187 number is reported, labelled TWO-VARIABLE (widening + placement recipe), and never decides the verdict alone.
+  THE TESTS, judged in this order, each mechanical:
+  A. AUTO-GEOM FIRST, before any overflow number. Reported against the 1.0 hard bound. col_v is the metric tied most directly to the pdram column pitch.
+  B. HOTSPOT LOCATION, the deciding test. Run pdram_hotspot.py (epyc7 /tmp/pdram_hotspot.py, deterministic) on P11's kit: it measures the distance from the top GRT hotspot box to the nearest placed pdram footprint (94.824 x 41.064 um). B PASSES if the top hotspot is >45 um from every pdram, OR any hotspot within 1 um of a pdram carries <15% share (baseline 56%). B FAILS if a hotspot within 1 um of a pdram is still the top box, or carries >=15%.
+  C. ROUTES: GRT FINAL overflow <= 1000, the gate.
+  VERDICTS:
+  C passes                          -> H SUPPORTED AND SUFFICIENT for v6.
+  C fails, B passes                 -> H SUPPORTED, NOT SUFFICIENT: the widening relieved its own channel and the remaining overflow is elsewhere; name where.
+  B fails                           -> H NOT SUPPORTED on v6: 41 um channels did not relieve the targeted channel.
+  P11 dies before GRT (seat, tapcell or tool mismatch) -> H UNTESTED, not failed.
+  NEXT TWO TYPES IF P11 SUPPORTS H, NOT LAUNCHED UNTIL P11 ROUTES (COORD 12-16): kv3_pv_v1 and kv3_pv_v2ne, NOT v3e and v4n. Measured with the same tool on the eight P9 rebuilds that failed GRT, the distance from each type's GRT hotspot to its nearest pdram:
+  v1   [1075, 688, 1118, 731] 39%  ->   0.0 um  IN a pdram channel
+  v2ne [989, 602, 1032, 645]   24%  ->   0.0 um  IN a pdram channel
+  v4n  [516, 0, 559, 43]       50%  -> 687.3 um  away
+  v3e  [0, 1118, 43, 1161]     47%  -> 1020.9 um away
+  v2e 711.8, v3ne 754.9, v4 652.0, v12 649.6 um  - away
+  v1 and v2ne are the ONLY two whose congestion sits where pad_ram.clear_um acts. Widening v3e or v4n would almost certainly return a null result saying nothing about H, because the lever cannot reach a hotspot 700-1000 um away. Those six "away" types fail channels too (AUTO-GEOM 1.8-3.6), but at the die edges: four of them (v4n, v4, v12, v2e) at or beside the ring child P9 re-seated. That is a different mechanism needing a different lever, and P11 does not test it. So a P11 success generalises to v1 and v2ne, not to the family.
