@@ -80,13 +80,13 @@ def test_existing_auto_markers_on_scratch_are_removed_but_human_markers_are_not(
 
 # ---- renewal horizon
 def test_an_auto_marker_is_renewed_to_8_hours_when_under_4_hours_are_left(tmp_path):
-    d, m = _entry(tmp_path, "LANE", "w", 20, (1, AUTO))
+    d, m = _entry(tmp_path, "LANE", "w", 20, (3, AUTO))
     _run(tmp_path, "--apply")
     assert abs(_until(m) - (NOW + 8 * H)) < 5                                    # not now + 47 h
 
 
 def test_an_auto_marker_with_more_than_4_hours_left_is_not_rewritten(tmp_path):
-    d, m = _entry(tmp_path, "LANE", "w", 20, (6, AUTO))
+    d, m = _entry(tmp_path, "LANE", "w", 20, (4.5, AUTO))
     before = m.read_text()
     _run(tmp_path, "--apply")
     assert m.read_text() == before

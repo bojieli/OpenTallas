@@ -42,8 +42,8 @@ RENEW_TAG = "[renewed by FLEET keep_renew]"
 # below) is a short-lived bridge for work that is being written, not a lease.
 #  * never on scratch: lanes / entries named review-* / REVIEW-*, or holding a `.scratch` or `.no-auto-keep` file (an existing auto marker there is REMOVED; only
 #    keep_renew's own marker, never a human or lane marker);
-#  * AUTO_HOLD_H (6 h) ahead instead of 30 h at creation and 47 h at renewal, renewed only when < AUTO_WARN_H (2 h) is left and the entry was written in the last
-#    RECENT_H (24 h): an auto marker lapses at most RECENT_H + AUTO_HOLD_H = 30 h after the entry's last write (it was up to ~71 h);
+#  * AUTO_HOLD_H (8 h) ahead instead of 30 h at creation and 47 h at renewal, renewed only when < AUTO_WARN_H (4 h) is left and the entry was written in the last
+#    RECENT_H (24 h): an auto marker lapses at most RECENT_H + AUTO_HOLD_H = 32 h after the entry's last write (it was up to ~71 h);
 #  * an existing auto marker on an entry NOT written in the last 24 h is clamped down to now + AUTO_HOLD_H;
 #  * below DISK_ALARM_GB free on the root's filesystem no auto marker is created or renewed (lane, critical, merged-DRC evidence and human markers are untouched);
 #  * with --live-lanes FILE (LIVE-LANES.tsv: a lane is live when it posted in the last 6 h, rebuilt hourly on the hub) no NEW auto marker is created in a lane the
