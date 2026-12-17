@@ -513,6 +513,9 @@ def _common_flow_file(name, repo):
 IO_BUDGET = 0.2
 PIN_LEN_UM = 0.192
 LAYER_W = dict(M2=0.018, M3=0.018, M4=0.024, M5=0.024, M6=0.032, M7=0.032, M8=0.04, M9=0.04)
+# DPL-WINDOW-CAP 12-16: per-direction cap in um for the diamond legalizer search window (_dpl_args / _dpl_window_cap).
+# 2.31x the 173.3 um worst-case displacement any finished 3_5 has reported on this fleet.
+DPL_WINDOW_CAP_UM = 400
 
 
 # DIE-KV-63 11-03 (default-on, no-op on legal kits): a FIRM CLAND cell that the resizer upsized IN PLACE after packing
@@ -581,7 +584,30 @@ def _dpl_args(budgets, tn=None, diamond=False, landing=False, outline=None):
     q_b011pv1, q_su00pv1, q_su10, q_su20, each fixed one by one with --dpl-diamond / dpl_legalizer_types): a kit whose
     type carries a partition FT reservation (FT station flops and repair buffers between macro walls and reserved
     tracks) counts like a landing kit (landing=True), so every fresh gen of such a type gets the diamond legalizer.
-    budgets.dpl_legalizer_off_types keeps the ORFS default for named types."""
+    budgets.dpl_legalizer_off_types keeps the ORFS default for named types.
+    DPL-WINDOW-CAP 12-16 (S81-NOMOVER-SWEEP, COORD approved): the outline window is CAPPED at budgets.dpl_window_cap_um
+    (default DPL_WINDOW_CAP_UM = 400) in each direction.  Taking the whole outline has no absolute bound, so the search
+    cost grows without limit as dies get taller and denser, and on S81 service blocks it stalls the stage for hours: six
+    units sat in one detailed_placement call for 2.3-8.6 h each, single-threaded, with no log line after DPL-1101, and
+    svc_hi_dsdv_svc_rs__t5_att measured 21,022 s (5.84 h) in that one call on a 1106 x 2878 window.  The cost is in the
+    SEARCH, not the landing: 92k-206k cells enter 3_5 displaced by the dpl_unstick hook and each is searched outward
+    (tools/die_plan/dpl_unstick.py, "millions of sites per cell, no log output").
+    The cap is sized from what passing runs actually use, never from the outline: across every run that finished this
+    stage the largest displacement OpenROAD reported was 173.3 um (dsdv arm_A; the others 24.9 / 104.0 / 112.2 / 142.7
+    um), so t5_att searched a 2878 um half-window to move nothing further than 142.7 um -- 95 % of the vertical extent it
+    was given is dead.  400 um is 2.31x that 173.3 um worst case, 7.3x the 55 um face block that motivated widening past
+    the 27 um ORFS default above, and 3.7x the deepest macro escape dpl_unstick has ever needed (farthest 109.3 um, "0
+    without an exit" in every run).
+    HONEST LIMIT, unsoftened: the tallest macro and the tallest fully-occupied contiguous band in these blocks have NOT
+    been measured, so 400 um is not promised to clear every obstruction; a saturated band taller than the cap would
+    leave a cell illegal where the whole-outline window would have placed it.  That is why the cap is a budget key --
+    raise dpl_window_cap_um per plan, no code change -- and why the uncapped pass stays as the place-stage fallback
+    (physical/common_flow/grt183_make.sh OT_DPL35_RELEGAL escalates the retry to the full core area).  Capability is
+    deferred to the cells that need it, not removed.
+    A small window is NOT automatically faster, and this change does not claim it is: col_h9_r2 pve3ab90e7 legalized in
+    33 s on the 27 um ORFS default where its core-wide sibling pv11b6518d took 15 s, because a small window does more
+    incremental row shifting.  On an easy block the window barely matters; the case rests on the hard blocks, where it
+    is 85 s against 21,022 s."""
     v=budgets.get("dpl_legalizer")
     if v is None and tn is not None:
         on=list(budgets.get("dpl_legalizer_types") or [])
@@ -592,7 +618,23 @@ def _dpl_args(budgets, tn=None, diamond=False, landing=False, outline=None):
     if v!="diamond":raise SystemExit(f"gen phys: budgets.dpl_legalizer {v!r} is not 'diamond'")
     if outline is None:return ["export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer"]
     w,h=(int(math.ceil(float(x))) for x in outline)
-    return [f"export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {{{w} {h}}}"]
+    fw,fh=w,h
+    cap=_dpl_window_cap(budgets)
+    if cap:w,h=min(w,cap),min(h,cap)
+    out=[f"export DETAIL_PLACEMENT_ARGS = -use_diamond_legalizer -max_displacement {{{w} {h}}}"]
+    if (w,h)!=(fw,fh):out.append(f"export OT_DPL_WINDOW_FULL = {fw} {fh}")
+    return out
+
+
+def _dpl_window_cap(budgets):
+    """DPL-WINDOW-CAP 12-16: the per-direction cap in um for the diamond search window, or 0 for the old uncapped
+    whole-outline behaviour.  budgets.dpl_window_cap_um overrides DPL_WINDOW_CAP_UM; 0 / false disables the cap so a
+    plan that really needs the whole outline can have it without a code change.  Sizing and limits: _dpl_args."""
+    v=budgets.get("dpl_window_cap_um", DPL_WINDOW_CAP_UM)
+    if v is None or v is False:return 0
+    c=int(math.ceil(float(v)))
+    if c<0:raise SystemExit(f"gen phys: budgets.dpl_window_cap_um {v!r} is negative")
+    return c
 
 
 def _dpl_off(budgets, tn):
