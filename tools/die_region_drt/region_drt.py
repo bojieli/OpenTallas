@@ -1152,6 +1152,45 @@ def terminal_box(edge, win, t, w, length):
             'N': (t - w // 2, y1 - length, t + w // 2, y1), 'S': (t - w // 2, y0, t + w // 2, y0 + length)}[edge]
 
 
+def _pin_apertures(pins, margin, size=4000):
+    """Index local pin access windows. Preserve all other parts of each OBS."""
+    table = {}
+    for layer, q in pins:
+        a, b, c, d = q.xMin() - margin, q.yMin() - margin, q.xMax() + margin, q.yMax() + margin
+        for ix in range(a // size, (c - 1) // size + 1):
+            for iy in range(b // size, (d - 1) // size + 1):
+                table.setdefault((layer, ix, iy), []).append((a, b, c, d))
+    return table
+
+
+def _outside_pin_access(layer, box, apertures, size=4000):
+    if not apertures:
+        return [box]
+    x0, y0, x1, y1 = box
+    hits = set()
+    for ix in range(x0 // size, (x1 - 1) // size + 1):
+        for iy in range(y0 // size, (y1 - 1) // size + 1):
+            hits.update(apertures.get((layer, ix, iy), ()))
+    fragments = [box]
+    for l, b, r, t in sorted(hits):
+        remaining = []
+        for x, y, u, v in fragments:
+            left, right = max(x, l), min(u, r)
+            if left >= right or b >= v or t <= y:
+                remaining.append((x, y, u, v))
+                continue
+            if x < l:
+                remaining.append((x, y, l, v))
+            if r < u:
+                remaining.append((r, y, u, v))
+            if y < b:
+                remaining.append((left, y, right, b))
+            if t < v:
+                remaining.append((left, t, right, v))
+        fragments = remaining
+    return fragments
+
+
 def cut(db=None, reg=None):
     """cut a window (DRD_REGION_JSON) out of the die GRT checkpoint.  `reg['terms']` (tiles.py) = {net: [[edge, layer,
     track]]}: the boundary terminals are the ones the die-wide seam plan assigned, so neighbouring tiles meet"""
@@ -1287,12 +1326,22 @@ def cut(db=None, reg=None):
             if k == 1: d[1] = max(d[1], r.yMax() + mg)
             if k == 2: d[2] = min(d[2], r.xMin() - mg)
             if k == 3: d[3] = min(d[3], r.yMin() - mg)
+        # An interior clock or reset pin must not open an entire macro face to die routes.
+        local = ("M4", "M5", "M6", "M7") if reg.get("local_pin_obs") else ()
+        local_pins = [(ln, r) for ln, r in myp if ln in local]
+        for ln in local:
+            pull.pop(ln, None)
+        apertures = _pin_apertures(local_pins, round(0.096 * dbu)) if local_pins else {}
         cached = OBS_ARRAYS.get((i.getMaster().getLib().getId(), i.getMaster().getId(), str(i.getOrient())))
         if cached is not None:         # arrays read once before the cut forked: select the window, no per-box loop
             for ln, arrays in cached[0].items():
                 lx0, ly0, lx1, ly1 = pull.get(ln, [b.xMin(), b.yMin(), b.xMax(), b.yMax()])
-                for box in clipped_boxes(arrays, (b.xMin(), b.yMin()), (max(x0, lx0), max(y0, ly0), min(x1, lx1), min(y1, ly1))):
-                    odb.dbObstruction_create(block, layers[ln], *box)
+                boxes = clipped_boxes(arrays, (b.xMin(), b.yMin()),
+                                      (max(x0, lx0), max(y0, ly0), min(x1, lx1), min(y1, ly1)))
+                if apertures and ln in local:
+                    boxes = (piece for box in boxes for piece in _outside_pin_access(ln, box, apertures))
+                for piece in boxes:
+                    odb.dbObstruction_create(block, layers[ln], *piece)
                     nobs += 1
         for ob in (() if cached is not None else i.getMaster().getObstructions()):
             L = ob.getTechLayer()
@@ -1304,8 +1353,9 @@ def cut(db=None, reg=None):
             ox0, oy0 = max(r.xMin(), x0, lx0), max(r.yMin(), y0, ly0)
             ox1, oy1 = min(r.xMax(), x1, lx1), min(r.yMax(), y1, ly1)
             if ox1 > ox0 and oy1 > oy0:
-                odb.dbObstruction_create(block, layers[ln], ox0, oy0, ox1, oy1)
-                nobs += 1
+                for piece in _outside_pin_access(ln, (ox0, oy0, ox1, oy1), apertures):
+                    odb.dbObstruction_create(block, layers[ln], *piece)
+                    nobs += 1
     print(f'DRD window dbu=[{x0} {y0} {x1} {y1}] keep={len(keep)} intruders={len(intr)} drop={len(drop)} obs={nobs}'
           f' intruder_pin_nets={len(ipins)}', flush=True)
     grids = {}
