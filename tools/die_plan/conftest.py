@@ -89,3 +89,13 @@ def _row_gate_preflight_off(monkeypatch):
     """FLOW-RESUME 12-06: row_gate.main() runs the gate pre-flight (gate_preflight.py) first; the row-gate unit tests drive main() with stub
     rt / source trees, so it is off here.  test_gate_preflight.py turns it on (monkeypatch.delenv) and tests it against a full stub rt."""
     monkeypatch.setenv("OT_ROW_GATE_PREFLIGHT", "0")
+
+
+@pytest.fixture
+def low_stack_optin(monkeypatch):
+    """LAYER-DEFAULT 12-17: NOT autouse.  A test that drives the generator or the exported run script on a fake M7 kit and is not about the
+    stack ceiling asks for this by name: it records the documented low-stack override (OT_ALLOW_LOW_STACK=1 + reason) and skips the stack13 patch.
+    A test about the ceiling must not use it; test_kit_preflight.py::test_runner_refuses_low_stack_kit_without_optin runs without it."""
+    monkeypatch.setenv("OT_GEN_STACK13", "0")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK", "1")
+    monkeypatch.setenv("OT_ALLOW_LOW_STACK_REASON", "test opt-in: fake M7 kit, test not about the ceiling")

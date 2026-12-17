@@ -1285,8 +1285,9 @@ def _lef_obs_top(path):
     return top
 
 
-def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
-    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers."""
+def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=(), cap_top=None):
+    """rewrite the kit config lines in place for the conservative form; write cons_kit.json + the two hook wrappers.
+    cap_top (LAYER-DEFAULT 12-17): the layer the signal cap may reach; the kit top `top` (M7 / M8) unless the stack13 patch will lift the kit to M9 or above."""
     pins, obs = {}, {}
     for ln in _CONS_PLACE_PIN_LAYER.findall(io_text):
         pins.setdefault(ln, "io.tcl place_pin")
@@ -1303,11 +1304,12 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
     # CONS-OVERMACRO-1: one routing layer pair above the highest macro OBS stays a signal layer (no pin-access cut)
     over = f"M{_lnum(max(obs.values(), key=_lnum)) + 2}" if obs else None
     sig = max(want, over, key=_lnum) if over else want
-    if _lnum(sig) > _lnum(top):
-        sig = top
+    ctop = cap_top or top
+    if _lnum(sig) > _lnum(ctop):
+        sig = ctop
     new_max = max(sig, floor, key=_lnum)
-    if _lnum(new_max) > _lnum(top):        # the cap only lowers; a ceiling above the kit top is the kit top
-        new_max = top
+    if _lnum(new_max) > _lnum(ctop):       # the cap only lowers; a ceiling above the kit top (the stack13 top when it lifts the kit) is that top
+        new_max = ctop
     access = [f"M{k}" for k in range(_lnum(sig) + 1, _lnum(new_max) + 1)]
     i_max = cfg.index(f"export MAX_ROUTING_LAYER = {top}")
     cfg[i_max] = f"export MAX_ROUTING_LAYER = {new_max}"
@@ -1343,7 +1345,7 @@ def cons_kit_apply(cfg, kd, cons, io_text, top, mlef=()):
            "cland_strip_rows": strip,
            "place_density": {"kit": pd0, "cap": cons["util"], "used": pd,
                              "floor": "GPL uniform-density lower bound + 0.01 (cons_gpl_pre.tcl, logged OT_CONS_KIT)"},
-           "signal_max_layer": {"requested": want, "kit_top": top, "pin_floor": floor,
+           "signal_max_layer": {"requested": want, "kit_top": top, "cap_top": ctop, "pin_floor": floor,
                                 "macro_obs_top": {k: obs[k] for k in sorted(obs)}, "over_macro_floor": over,
                                 "signal_max": sig,
                                 "pin_layers": {k: pins[k] for k in sorted(pins, key=_lnum)},
@@ -10240,7 +10242,9 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     PC.write_contract(P, tn, kd)
     cons = cons_kit_settings()
     if cons:
-        cons_kit_apply(cfg, kd, cons, io_text, top, mlef)
+        import stack13 as _S13
+        _pre = _S13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: the default stack lifts the kit top to M9: a cons row asking M9 gets M9, not the M7 clamp
+        cons_kit_apply(cfg, kd, cons, io_text, top, mlef, cap_top=_pre["max_layer"] if _pre["wanted"] else None)
     cfg += explicit_pg_cfg(cfg)  # Explicit PG intent survives an ordinary RFLOW=0 profile.
     cfg += txl_mid_exports(cfg, kd, defines=type_verilog_defines(t, kit_defines))
     install_head_post_gpl_reseat(cfg, kd, P.name, tn, P.raw)
@@ -11066,13 +11070,15 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
     import stack13
-    if stack13.wanted(P.layer_budget, os.environ):   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation; GRT-TOOLING: or the plan says layer_budget.stack_layers = 13
-        stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX), pins=planned_pins)
+    _ceil = stack13.resolve(P.layer_budget, os.environ)   # LAYER-DEFAULT 12-17: default M1-M9; refuses a low stack / M10-M11 without the documented override / listed exception
+    if _ceil["wanted"]:   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation (the default since 12-17)
+        stack13.patch(kd, stack13.taps_of(P, tn), _ceil["max_layer"], pins=planned_pins)
         if P.layer_budget.get("require_signal_m9"):
             import kit_m9_cap_check as _M9C
             _mf = _M9C.kit_findings(kd)
             if _mf:
                 raise ValueError(f"type {tn}: " + "; ".join(_mf))
+    stack13.write_ceiling_receipt(kd, _ceil, "gen_phys")      # after the patch: the receipt reads the kit's own config.mk
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1" and os.environ.get("OT_ALLOW_STACK14") != "1":
         raise SystemExit("gen phys: stack14 is superseded (OWNER 12-08): use OT_GEN_STACK13=1")
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:
@@ -11688,6 +11694,43 @@ RUN_KIT = r"""#!/bin/bash
 # The FF structural hold gate (OT_HOLD_GATE, rc 4) is unchanged.
 set -uo pipefail
 K=$(cd "$1" && pwd); GOAL=${2:-route}; MEM=${3:-16}; CPUS=${4:-8}
+# LAYER-DEFAULT 12-17 CEILING-GUARD (OWNER: the default routing stack is M1-M9, M1-M8 is never attempted): a refusal check only, no physical step, judged here so a run
+# OUTSIDE ot-run is judged too (ot-run's admission, tools/fleet/ot_m12_hold.py, is the same rule).  Any goal but synth / floorplan / place / geom / cts routes (the
+# default goal is route; the goal is read case-insensitively).  The kit's effective signal ceiling = the lower of config.mk MAX_ROUTING_LAYER (unset = M7, the platform
+# default) and OT_CONS_SIGNAL_MAX; below M9 it stops (exit 17) unless a reason is on record: OT_ALLOW_LOW_STACK=1 + OT_ALLOW_LOW_STACK_REASON in the environment, or
+# K/stack_ceiling.json low_stack_reason.  There is no opt-out switch.  An unreadable config.mk stops too.  # KWRS-BEGIN
+case "$(printf %s "$GOAL" | tr 'A-Z' 'a-z')" in synth|floorplan|place|geom|cts) ;; *)
+  python3 -I - "$K" <<'LSG_EOF' >&2 || { echo "run_kit: CEILING-GUARD refused (LAYER-DEFAULT 12-17): goal $GOAL on a kit below the default stack M1-M9; convert it (m9apply.py / regenerate) or record OT_ALLOW_LOW_STACK=1 OT_ALLOW_LOW_STACK_REASON=<reason>" >&2; exit 17; }
+import json, os, re, sys
+k = sys.argv[1]
+def last(t, key):
+    h = re.findall(r'(?m)^(?:override\s+)?export\s+' + key + r'\s*[:?]?=\s*M(\d+)\s*$', t)
+    return int(h[-1]) if h else None
+try:
+    cfg = open(k + '/config.mk').read()
+except OSError as e:
+    print('CEILING-GUARD: config.mk unreadable (%s)' % e); sys.exit(3)
+mx, cs = last(cfg, 'MAX_ROUTING_LAYER'), last(cfg, 'OT_CONS_SIGNAL_MAX')
+eff = min(mx if mx is not None else 7, cs if cs is not None else 99)
+if eff >= 9:
+    sys.exit(0)
+why = os.environ.get('OT_ALLOW_LOW_STACK_REASON', '').strip() if os.environ.get('OT_ALLOW_LOW_STACK', '').strip() == '1' else ''
+if not why:
+    try:
+        rec = json.load(open(k + '/stack_ceiling.json'))
+        why = str(rec.get('low_stack_reason') or '').strip()
+        sc = rec.get('low_stack_scope')       # the stage-2 sign-off receipt: this path, under OT_STAGE=2, nothing else
+        if sc is not None and not (os.environ.get('OT_STAGE') == '2' and isinstance(sc, dict) and sc.get('scope') == 'stage2' and os.path.realpath(str(sc.get('path'))) == os.path.realpath(k)):
+            why = ''
+    except (OSError, ValueError, AttributeError):
+        why = ''
+if why:
+    print('CEILING-GUARD: low-stack override on record: ' + why); sys.exit(0)
+print('CEILING-GUARD: effective signal ceiling M%d (MAX_ROUTING_LAYER %s, OT_CONS_SIGNAL_MAX %s) is below the default stack M1-M9 and no reason is on record' % (eff, mx if mx is not None else 'unset (M7)', cs if cs is not None else 'unset'))
+sys.exit(3)
+LSG_EOF
+  ;; esac
+# KWRS-END
 # AUTO-RESUME block (FLOW-FIX-2045; S81-GEOM-OPUS 39ed0e56: an in-place restart with no resume.json redid floorplan onward): a kit that already has stage results and no wave resume plan gets K/resume.json for
 # the newest valid step (complete, passed, inputs not newer); OT_RESUME=0 opts out; any doubt = the full flow as before.  Refusal-free; no physical step  # KWRS-BEGIN
 # FLEET-OPS 11-25 (F-06): a kit whose physical/ holds a symlink into another lane's scratch tree is reported (1 h), then refused; OT_SEAL_GATE=0 disables

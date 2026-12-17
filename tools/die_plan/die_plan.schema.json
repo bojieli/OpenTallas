@@ -302,6 +302,35 @@
        "type": "string",
        "pattern": "^M([1-9]|1[0-3])$"
       },
+      "stack_layers": {
+       "type": [
+        "integer",
+        "string"
+       ]
+      },
+      "require_signal_m9": {
+       "type": "boolean"
+      },
+      "stack_exception": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "max",
+        "reason"
+       ],
+       "properties": {
+        "max": {
+         "enum": [
+          "M10",
+          "M11"
+         ]
+        },
+        "reason": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
       "die_layers": {
        "type": "array",
        "items": {

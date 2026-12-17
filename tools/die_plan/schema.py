@@ -306,6 +306,13 @@ SCHEMA = {
                 "streets": {"type": "object"},   # 12.10c street rule config (streets.config: reach/width/raster/clock/hold/ft/fill, mode, enforce, note)
                 "layer_budget": {"type": "object", "additionalProperties": False, "properties": {
                     "partition_signal_max": _layer,
+                    # LAYER-DEFAULT 12-17 (stack13.resolve): the default routing stack is M1-M9 whatever these say.  stack_layers: 13 = the
+                    # default spelled out; any other value is a LOW stack (refused without OT_ALLOW_LOW_STACK + reason).  stack_exception =
+                    # the plan's listed M1-M10 / M1-M11 exception (a reason is required; OT_GEN_STACK13_MAX must name the same layer).
+                    "stack_layers": {"type": ["integer", "string"]},
+                    "require_signal_m9": {"type": "boolean"},
+                    "stack_exception": {"type": "object", "additionalProperties": False, "required": ["max", "reason"],
+                                        "properties": {"max": {"enum": ["M10", "M11"]}, "reason": {"type": "string", "minLength": 1}}},
                     "die_layers": {"type": "array", "items": _layer},
                     "die_use": {"type": "array", "items": {"enum": ["clock_spine", "pg", "ft_reserved", "reset"]}},
                     "cut_avail": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0,

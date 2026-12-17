@@ -26,7 +26,7 @@ def fixture(tmp_path):
     return raw,fl
 
 
-def test_actual_bound_kit_outputs_equal_retained_die_emitter_path(tmp_path,monkeypatch,record_property):
+def test_actual_bound_kit_outputs_equal_retained_die_emitter_path(tmp_path,monkeypatch,low_stack_optin,record_property):
     raw,fl=fixture(tmp_path);validate=S.validate;calls=[]
     def counted(plan):
         calls.append(plan)
@@ -53,7 +53,7 @@ def test_actual_bound_kit_outputs_equal_retained_die_emitter_path(tmp_path,monke
     print(f'BOUND_ONLY_MEASURE retained={slow_s:.6f}s optimized={fast_s:.6f}s kit_files={len(before)} identical')
 
 
-def test_bound_only_does_not_call_rtl_emitter(tmp_path,monkeypatch):
+def test_bound_only_does_not_call_rtl_emitter(tmp_path,monkeypatch,low_stack_optin):
     raw,fl=fixture(tmp_path)
     monkeypatch.setattr(GR,'write_rtl',lambda *a,**k:pytest.fail('unused die emitter called'))
     assert GP.write_phys(raw,tmp_path/'out',types=['mid'],kit_rtl={'mid':str(fl)},trial=True,skip_ir=True,rc_cal=False)
@@ -84,7 +84,7 @@ def landing_fixture(raw):
     return dict(regions=[dict(tag="all", box_um=[0, 0, 3456, 864])], ports=[])
 
 
-def test_bound_landing_outputs_equal_retained_emitter_path(tmp_path,monkeypatch,record_property):
+def test_bound_landing_outputs_equal_retained_emitter_path(tmp_path,monkeypatch,low_stack_optin,record_property):
     raw,fl=fixture(tmp_path);landing=landing_fixture(raw)
     emit=GR.write_rtl;calls=[]
     def tracked(*args,**kwargs):
@@ -111,7 +111,7 @@ def test_bound_landing_outputs_equal_retained_emitter_path(tmp_path,monkeypatch,
     print(f'BOUND_LANDING_MEASURE retained={retained_s:.6f}s optimized={bound_s:.6f}s identical')
 
 
-def test_bound_landing_never_emits_unused_wrappers(tmp_path,monkeypatch):
+def test_bound_landing_never_emits_unused_wrappers(tmp_path,monkeypatch,low_stack_optin):
     raw,fl=fixture(tmp_path)
     monkeypatch.setattr(GR,'write_rtl',lambda *a,**k:pytest.fail('unused landed die emitter called'))
     assert GP.write_phys(raw,tmp_path/'out',types=['mid'],kit_rtl={'mid':str(fl)},
@@ -143,6 +143,16 @@ def test_bound_landing_rejects_ring_absent_from_sidecar(tmp_path):
     with pytest.raises(GR.GenError,match='bound count-aligned rings not declared'):
         GP.write_phys(raw,tmp_path/'out',types=['mid'],kit_rtl={'mid':str(fl)},
                       landing=landing_fixture(raw),trial=True)
+
+
+def test_low_stack_generation_is_refused_without_the_optin(tmp_path,monkeypatch):
+    """LAYER-DEFAULT 12-17: no low_stack_optin here: a low-stack request on the bound-only kit path stops."""
+    import stack13
+    for k in ('OT_ALLOW_LOW_STACK','OT_ALLOW_LOW_STACK_REASON'): monkeypatch.delenv(k,raising=False)
+    monkeypatch.setenv('OT_GEN_STACK13','0')
+    raw,fl=fixture(tmp_path)
+    with pytest.raises(stack13.StackCeilingRefused):
+        GP.write_phys(raw,tmp_path/'o',types=['mid'],kit_rtl={'mid':str(fl)},trial=True,skip_ir=True,rc_cal=False)
 
 
 def test_bound_landing_still_rejects_mixed_unbound_soft_type(tmp_path):
