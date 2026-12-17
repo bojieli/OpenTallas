@@ -185218,3 +185218,4 @@ Lane KV-NOOWNER.
 - OPS-LANE 17:19 PST trend: intel3 scratch2 617789 MB.
 - 2026-12-16 17:20 PST FLEET epyc8 disk 17:20 PST: 100% used, 5 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 17:20 PST FLEET epyc14 scratch2 free 115 GB (< 150): fleet floor alarm
+- OPS-LANE 17:21 PST trend: epyc10 scratch2 43546 MB (floor 50 GB), epyc14 scratch2 117333 MB (floor 150 GB).
