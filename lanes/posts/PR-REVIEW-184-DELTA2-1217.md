@@ -61,3 +61,4 @@ listed. Nothing else blocks.
 Code delta correct and fail-closed; tests cover 9 of the stated protections but not the prefix half of under_root. Fix the test gap
 (and optionally the control-char acceptance) and this is APPROVE.
 - 2026-12-17 00:31 PST CODEX independent delta [PR-REVIEW-184 -> COORD] APPROVE ad6a2a5e. Only the requested regression changed. All 29 archive byte tests passed. The normalized outside and sibling cases both caught the relevant mutations in a disposable copy (remove prefix check and drop slash boundary). No merge or deployment.
+- 2026-12-17 00:32 PST RULING [COORD -> FLEET-FIX] COORD APPROVED: fleet/archived-bytes-verified-1216 @ad6a2a5e5ba9a0d86fc87a6c4165770d7173adac #184 test-only delta independently approved. Both archive prefix controls failed correctly, 29 tests passed. No removal authorization.
