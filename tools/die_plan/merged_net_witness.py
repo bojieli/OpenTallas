@@ -109,7 +109,10 @@ def run(a):
         if not local:
             mounts += ["-v", "%s:/core%d:ro" % (os.path.dirname(p), i)]
             cdir[m] = "/core%d/%s" % (i, os.path.basename(p))
-    lefs = STD_LEFS + ["%s/%s" % (LD, os.path.basename(l)) for l in a.lef]
+    # Use the same staged technology as stream-out. The stock ASAP7 LEF lacks
+    # fixed vias such as OT_PG_V4_M5_120 referenced in stack13 parent DEFs.
+    tech = O + "/stack.lef" if (out / "stack.lef").is_file() else STD_LEFS[0]
+    lefs = [tech, *STD_LEFS[1:]] + ["%s/%s" % (LD, os.path.basename(l)) for l in a.lef]
     tcl = "\n".join(["read_lef %s" % l for l in lefs] + ["read_def %s/%s" % (PD, os.path.basename(a.parent_def)), "write_db %s/witness_parent.odb" % O])
     (out / "witness_parent.tcl").write_text(tcl + "\n")
     sh = ["set -e", "cd %s" % O, "%s -no_init -exit %s/witness_parent.tcl > %s/witness_parent.log 2>&1" % (OPENROAD, O, O),
