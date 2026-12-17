@@ -1457,3 +1457,104 @@ https://github.com/bojieli/OpenTallas/pull/168 (head 030a328cb9a, from main 52bb
 - **N2:** forcing OT_PAD_ECO=1 on a database routed without the keepout is risky, because existing wires already cross the pads.
 - **N3:** only eco_reroute was actually re-routed. A real hold_eco on a keepout-routed database is still owed.
 - **N4 (separate defect):** m9apply.py:44 skips its edits when a stale m9stack.tcl exists, so a kit regenerated in place can silently lose the M9 recipe.
+
+## 2026-12-17  t15 (a) RESULT: pad hits 394/23 -> 5/0; NOT a candidate (used M9); M8-only rerun (a8) launched
+
+**Setup.** (a) is a reroute of a COPY of the counted db 82730a19, the full 408-net list, layers M2-M9, ECO_ALLOW_CLOCK=0. It ran on epyc7, image ba2281ec34eb, unit oth-ubuntu-2682979-1797476321, exit 0, about 2 h.
+
+**Database shas.**
+- Before: 82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f.
+- After: b3199dc859e4dfe94b77912eceb6223963dc1781c8fa0df46d9e916e404e7199.
+- The input copy is still 82730a19 after the run, so the counted db is untouched.
+
+**Router.** DRT violations 0, opens 0, kept_lost 0, kept_changed 0; frozen nets changed 0.
+
+**Pad re-scan** (same scanner; denominators pg_pads 93,342, tap_pads 93, shapes_checked 46,293):
+
+| | counted | (a) |
+|---|---|---|
+| pg hits | 394 | **5** |
+| tap hits | 23 | **0** |
+
+- Also: shorts 0, short_pairs 0, macro_overlaps 0, and 132,131 of 132,219 nets wired.
+- **Residual R = 5, inside the pre-registered 0 <= R <= 9.** All 5 are M8 wires on FROZEN clock nets, exactly the ECO's frozen-clock-skip list: clknet_4_0__leaf_clk_t37_regs, clknet_2_3_0_clk_t40, clknet_4_0__leaf_clk_t40, net60455 (clock-typed), clk_tb0_tree.
+- **The DIE-PAD-HITS mark is REDUCED, not cleared.**
+
+**M9: (a) is OUT.** The reroute put M9 on 28 of the 408 nets (373 M9 segments). The counted record is M8-only and the kit has no M9 reservation obstructions, so the M9 reservation rule fails by construction. Per COORD ruling 1, (a) is NOT a candidate.
+
+**(a8) LAUNCHED without asking, per that ruling.** It is identical to (a) except ECO_MAXL=M8. It runs on a fresh copy of the pristine 82730a19 (sha verified), dir t15/padfix_a8, epyc7, unit oth-ubuntu-3173654-1797484935.
+
+**Still running on (a), informational because (a) is out:**
+- drc_truth: the first attempt died on a missing work dir, a fork error. It is re-running as oth-ubuntu-3221676-1797485030.
+- STA and netlist diff: running with the identical extended script on both dbs.
+
+**(a2) PRE-REGISTERED, NOT LAUNCHED.** It launches after (a8) unless COORD objects.
+- Arm: a fresh pristine copy of 82730a19, with nets.txt holding exactly the 5 clock nets above, ECO_ALLOW_CLOCK=1, ECO_MAXL=M8.
+- Every unlisted net stays frozen. eco_pad.tcl:74 errors on any change to a frozen clock wire.
+- Targets:
+  - pg -> 0 on those 5 nets; tap 0; shorts, DRT, opens and kept_changed all 0.
+  - The signal hits stay at the counted 389, so (a2) alone cannot clear the mark.
+- Pair skew (related flop pairs, CPPR, <= 80 ps at TT and FF) is PREDICTED to hold, measured before and after with the same STA. A step around a 0.288 um window should cost far less than 1 ps. The real risk is a layer hop of a whole long M8 trunk: clk_tb0_tree is about 118 um and net60455 about 102 um.
+
+**FOR COORD, ruling needed on how to build the candidate.** A mark-CLEARING db needs BOTH the signal reroute (a8) AND the 5 clock nets. Two options:
+- **(i)** run (a2) on top of the (a8) output: one copy, both changes.
+- **(ii)** keep (a2) on a pristine copy as ruled. This proves the clock-only move in isolation but yields no single db with 0 hits.
+
+Lane recommendation: (ii) as the measurement, then (i) as the candidate. Nothing is done toward (i) without your ruling.
+
+**Lease.** .ot-keep-until is set for 7 days on every dir under /srv/opentallas-scratch2/claude/S81-LEAF-OVF to depth 2:
+- epyc7, 24 dirs: t15 padfix_a / padfix_a8 / sta, plus t45pk, t72, t8, padko_pr, rt.
+- epyc13, 33 dirs: the t7 arms.
+
+Nothing has disappeared.
+
+## 2026-12-17  t15 (a2)/(i) PRE-REGISTRATION + BLOCKING: the skew gate fails on the COUNTED db itself
+
+**FOR COORD, RULING NEEDED before (i) can ever launch.** The gate "related-pair skew <= 80 ps at TT and FF" FAILS on the counted db 82730a19, before any change. Measured with the same STA script (report_clock_skew, OpenSTA related launch/capture pairs, CRPR on):
+
+| clock | setup skew TT | setup skew FF | hold skew TT | hold skew FF |
+|---|---|---|---|---|
+| clk | 420.0 ps | 317.9 ps | -441.3 ps | -340.2 ps |
+| fclk_in_cland_dn_0/1 | | | -161.0 ps | -161.0 ps |
+| fclk_in_ft1_i / ft2_i / leafdn_i0 | ~25 ps | ~25 ps | ~25 ps | ~25 ps |
+
+- The worst clk pair is flop g_u_lf3_u_vp_driver_hw_d_q[147]/CLK (latency 430.6 ps at TT) against macro pin u_u_lf3_u_vn_u_a/clk (-10.6 ps at TT). On hold it is the macro pin against flop u_y_xd_u_lf3_u_vn_u_b_c_v_0_0.q/CLK.
+- This is a pre-existing property of t15's macro-clock modelling, not of any reroute. No arm can pass an absolute 80 ps.
+
+**Proposed DELTA gate.** The 5 clock reroutes can only change the delay to their own sinks.
+- **G-SKEW-a:** for every clock, report_clock_skew(a2) minus counted <= +2 ps, setup and hold, at TT and FF.
+- **G-SKEW-b:** every sink clock pin under the 5 nets moves <= 5 ps in latency, counted vs (a2), at TT and FF. Per-sink arrivals are dumped on both dbs with the same script.
+- G-SKEW-b also covers pairs that the worst-pair report in G-SKEW-a would hide.
+
+The absolute 420/318 ps clk skew goes on file as a SEPARATE pre-existing t15 item; t15 is held anyway. If COORD keeps the absolute gate, (i) does not launch.
+
+**(a2), the measurement. It launches after (a8) finishes.**
+- **Input:** a fresh copy of the pristine counted db 82730a196782014ec49d3656dd1fcc6bb8cc60e21b26c92877bce7294d57517f, sha checked before and after. Dir epyc7 t15/padfix_a2.
+- **Tools:** eco_pad.tcl a825766da248485d, pad_keepout.tcl f23401db11982711, clk_freeze.tcl 8a05e258870c9a06, image ba2281ec34eb.
+- **Settings:** ECO_ALLOW_CLOCK=1, layers M2-M8.
+- **nets.txt** = exactly the 5 clock nets: clknet_4_0__leaf_clk_t37_regs, clknet_2_3_0_clk_t40, clknet_4_0__leaf_clk_t40, net60455, clk_tb0_tree.
+- **Targets:**
+  - hits on those 5 nets -> 0;
+  - total pg 389 exactly, tap 23 unchanged (signal nets untouched, so the mark stays);
+  - shorts, DRT, opens, kept_lost and kept_changed all 0; no M9;
+  - ripped nets == 5.
+- **"No other net changed"** = kept_changed 0, a netlist byte-equal to counted, and per-net ODB wire hashes equal on every net except the 5.
+
+**(i), the candidate.** It launches itself only if ALL of these hold, each measured:
+- (a8): DRT 0, opens 0, shorts 0, and M9 = V8 = 0 in the scanner's per_layer;
+- (a2): G-SKEW (or COORD's ruling) at TT and FF, and no other net changed.
+
+Arm definition:
+- Input is a COPY of the (a8) output db, its sha verified equal to (a8)'s after-sha. Same tools, ECO_ALLOW_CLOCK=1, M2-M8, nets.txt = the 5 nets.
+- **Targets:**
+  - pg 0 and tap 0 (denominators pg_pads 93,342, tap_pads 93, shapes_checked > 0), so the DIE-PAD-HITS mark CLEARS;
+  - shorts, DRT, opens, kept_changed and M9 all 0;
+  - netlist byte-equal to counted.
+- **Reports:**
+  - timing as counted vs (i), setup/hold WNS/TNS at TT and FF; |Δ setup WNS| <= 10 ps at TT, otherwise the paths are listed;
+  - a skew table counted / a8 / a2 / i at TT and FF;
+  - a fresh drc_truth;
+  - the counted sha 82730a19 verified at the end.
+- **Output:** the candidate sha plus a receipt, to the lane only, then the export/credit path through COORD. No ledger write.
+
+**Risk.** If M8 alone cannot clear the signal hits ((a8) DRT > 0 or residual signal hits), the gate fails and the arm stops.
