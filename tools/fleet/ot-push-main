@@ -29,6 +29,7 @@ stderr line, all stdout and stderr are teed into it) and every nonzero exit ends
 `ot-push-main: rc N: <reason>` (rc 2 = usage error, not inside a git clone, or uncommitted tracked changes; 3 rebase conflict; 4 tests failed;
 6 kit staging import; 1 fetch / push refused or a crash).  A job that "died after 0 s with no log" now always has that log and reason."""
 import argparse
+import ast
 import os
 import re
 import shlex
@@ -106,8 +107,54 @@ def touched(base):
     return [l for l in out("diff", "--name-only", "--no-renames", f"{base}..HEAD").splitlines() if l]
 
 
+_IMPORTERS = {}            # directory -> {imported stem: [test files in that directory importing it]}
+
+
+def _dir_import_index(directory):
+    """{stem: [test files]} for one directory, built in a single pass and cached.
+
+    Keyed by DIRECTORY, not by (directory, stem): a push that touches several files in the same directory
+    then costs one pass, not one per file."""
+    key = str(directory)
+    if key in _IMPORTERS:
+        return _IMPORTERS[key]
+    idx = {}
+    for d in (directory, directory / "tests"):
+        if not d.is_dir():
+            continue
+        for t in sorted(d.glob("test_*.py")):
+            try:
+                tree = ast.parse(t.read_text(encoding="utf-8", errors="replace"))
+            except (OSError, SyntaxError):
+                continue                    # unreadable or unparseable: skipped, never guessed at
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for a in node.names:
+                        idx.setdefault(a.name.split(".")[0], []).append(t)
+                elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                    idx.setdefault(node.module.split(".")[0], []).append(t)
+    _IMPORTERS[key] = idx
+    return idx
+
+
+def importers_of(stem, directory):
+    """test files in `directory` (and its tests/ subdir) that really IMPORT `stem`.
+
+    PUSH-SELECT-1 (12-16): the stem rule alone left 579 of the 2,325 tools/ modules that have a test
+    importing them selected by NOTHING, and 5,006 covering (module, test) pairs unselected in all -- half of
+    the covered modules.  ot-push-main is the only gate that runs (Actions has been off repo-wide since
+    2026-09-30), so an unselected covering test is a live hole, not a tidiness problem.
+
+    The import name is the bare stem because every suite's conftest puts its own directory on sys.path, so
+    this looks only in the changed file's own directory rather than scanning the repository.  The AST, never
+    the text, decides: `import x` inside a docstring does not select a test, and a FUNCTION-LOCAL import does
+    (these suites import inside the test body constantly)."""
+    return _dir_import_index(directory).get(stem, [])
+
+
 def select_tests(files, root="."):
-    """touched test files + test_<stem>*.py in the dir of a touched source (and its tests/ dir); only files that exist"""
+    """touched test files, test_<stem>*.py beside a touched source (and in its tests/ dir), and every test in
+    that directory that IMPORTS the touched module; only files that exist"""
     found = []
     for f in files:
         p = Path(root, f)
@@ -120,6 +167,8 @@ def select_tests(files, root="."):
             stem = name[:-3] if name.endswith(".py") else name
             cands = sorted(p.parent.glob(f"test_{stem}*.py")) + sorted((p.parent / "tests").glob(f"test_{stem}*.py")) \
                 + sorted(p.parent.glob(f"test_{stem.replace('-', '_')}*.py"))
+            if name.endswith(".py"):           # importers only make sense for a python module
+                cands += importers_of(stem, p.parent)
         for c in cands:
             if c.is_file() and str(c) not in found:
                 found.append(str(c))
