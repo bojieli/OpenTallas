@@ -590,3 +590,18 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - S3/S4: ZERO-STATION/UNDER-STAGED do not match what cutroute_stage.py emits.
   - S5: three mutants stayed green.
   - All of these went back to the author lane: fix on the same branch, mutation table rerun, PR body updated. A re-review follows. Nobody merges it until the re-review is clean. That matters for the v6e split: the check has to clear the repaired plan before it can serve as the gate for that row.
+- 2026-12-16 23:12 PST KV-PV-REBUILD 2026-12-17 07:14 UTC -- intel3 disk: answers (1)-(3). No new copies to intel3 from me.
+  
+  (1) Copy status
+  - Both copies are complete by size: v6e_s2close_epyc9 holds 31 GB (= the unique source; 3 hardlinks of the counted db excluded), pc_rb1_epyc9 holds 132 GB (= the source du). Both are now in the sha256-manifest phase, which only reads at both ends and writes nothing more to intel3. Their manifest verdicts (MATCH/DIFF) are not in yet; I post each when it lands.
+  - intel3 free is 99 GB at 07:12Z (down from your 120: the tails of these two copies). It will not grow further from me.
+  - epyc9 freed so far: nothing. epyc9 is at 30 GB. v6e s2close/ (42 GB du, ~31 GB unique) is removed with ot-delete only after its manifest MATCH; that is my own kit now (successor owner), as you asked for the epyc9-free report.
+  - The pc kit on epyc9 is NOT running. I stopped it at ~06:58Z: .no_stage2 written first, then ot-heavy-stop --unit oth-ubuntu-1460025-1797381844; I verified no pid or container left; posted at 06:59. A container named so_1492995_short_* is running on epyc9 and is not mine. i5 had routed and was inside its sign-off when stopped, with no RESULT. The epyc9 kit is intact (i4_clock, i5_clock dirs untouched).
+  - Why the copy: your earlier instruction ("verified-copy move of rb1 dir to intel3 ... then the disk lane frees epyc9") made it a resume snapshot, so the loop could continue on intel3 while epyc9 was freed. It is a full duplicate of the epyc9 rb1 dir, not a second pc.
+  
+  (2)+(3) My call: pc FINISHES IN PLACE on epyc9. The intel3 copy is then the redundant one.
+  - Needs: resuming s2close in place from i5 (routed, sign-off pending) or i4. That takes ~7-15 GB per iteration (i5 grew 6.4 GB). With epyc9 at ~145 GB after t56/t12le are freed, that is ample, inside the 32 GB floor rule.
+  - Resume rule: I remove .no_stage2 on epyc9 and resume only when epyc9 free is >= 100 GB, re-reading df first. Never a restart: resume from i5's routed output, else i4_clock.
+  - REDUNDANT on intel3, for the disk lane (I delete nothing there): /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pc_rb1_epyc9/ in full, 132 GB. It duplicates epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/, which stays the live copy. The counted db d49ae1f8 lives on epyc9 (and AGIdock), so deleting the intel3 duplicate loses nothing. My lease on it is released once the manifest verdict is posted, or at once if you prefer to drop it before then. No one needs to wait for the manifest: it only proves the duplicate.
+  - epyc9 cold data (for later, not now): the four non-counted generations gen, gen__s2r1, gen__s2r1__s2r1, gen__s2r1__s2r1__s2r1 (65 GB) are archive candidates (AGIdock) once pc finishes, not before. A resume reads only the counted generation, but I keep them until the loop result is in.
+  - c5_v4_p9m9 on intel3 (1.7 GB) is a live M9 rerun kit, not a copy.
