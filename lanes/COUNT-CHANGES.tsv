@@ -1638,3 +1638,4 @@
 2026-12-17 03:12 run 1217031952-ecfa51c7	QC	slw_su_l1__cla2a78701	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-17 03:10 selected ea416ceb4298 ODB bfd909d09b7c TT and FF both CK_ERRORS 3, 28379 unconstrained. Older 51b55014e193 ODB 1ba48cf83597 also missing clocks. Restore only after complete fresh signoff. Stage 1 retained.
 2026-12-17 10:12 run 1217101208-9cb1544b	S81	col_h9_r1__t1__clf32cde8d__pv387d6579	stage1 no signed no	stage1 yes signed no	new record / database 984fe6ab1e23
 2026-12-17 10:12 run 1217101208-9cb1544b	KV	kv3_hg_v3	stage1 no signed no	stage1 yes signed no	new record / database 08671ec21036
+2026-12-17 13:40 run 1217134101-83a730c9	S81	col_h9_r0_p5__t1__pvb22875c0	stage1 no signed no	stage1 yes signed no	new record / database 840057f96a57
