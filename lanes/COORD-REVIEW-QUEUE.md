@@ -184787,3 +184787,4 @@ Each problem assigned to a mover (existing lane where one is live, else a new la
 - Codex lanes: no Codex post since 12-14; accepted as posted; COORD to ask for a Codex lane only if work with no mover remains after the above.
 - Layer rule (new, owner 12-17): default M1-M9, no M8, exception M1-M11: LAYER-CENSUS and LAYER-DEFAULT lanes.
 - 2026-12-16 17:11 PST CORRECTION 12-16: the "pdram-channel vs die-edge" class split in my earlier posts is WITHDRAWN as a finding. 7 of the 8 P9 GRT failures behind it ran at MAX_ROUTING_LAYER = M8 (forbidden), so they are not evidence. It stands only as a description of hotspots in M8 runs.
+- 2026-12-16 17:13 PST DONE 17:12 hourly: 641 any / 506 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
