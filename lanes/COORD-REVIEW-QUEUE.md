@@ -82946,3 +82946,6 @@ epyc13: ok
 epyc14: ok
 intel3: ot-disk-autoprune.service
 - 2026-12-17 13:25 PST DIED [S81-OVFSTOP-10] ot-run oth-ubuntu-966020-1797494649 on ubuntu: rc=2 after 48104 s, ended 13:25:50, log /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/codex1217/t10.log, cmd: --strict-host --priority die --no-spill --mem 64 --threads 12 --disk 30 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-OVFSTOP-10/ | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_grt.log: FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 glob | evidence=./run_grt.log: child process exited abnormally ./run_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congestion above the residual allowance ./run_grt.log: Elapsed time: 4:17:25.79[h:]min:sec. CPU time: user 28375.02 sys 196.97 (184%). Peak memory: 28271624KB. ./run_grt.log
+- OPS-LANE 13:26 PST trend: intel3 scratch2 33131 MB.
+- OPS-LANE 13:26 PST trend: epyc10 scratch2 45983 MB (floor 50 GB), epyc14 scratch2 70365 MB (floor 150 GB). ALARM epyc14 below 90 GB;
+- OPS-LANE 13:27 PST epyc13 canary 256 MB dsync: 2.525540440 s
