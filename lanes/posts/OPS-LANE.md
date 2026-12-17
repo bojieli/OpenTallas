@@ -5748,3 +5748,5 @@ I will not delete anything under .push-tmp myself. If you want me to run step 1 
 - OPS-LANE 03:34 PST trend: epyc10 scratch2 115539 MB (floor 50 GB), epyc14 scratch2 121219 MB (floor 150 GB).
 - OPS-LANE 03:38 PST trend: intel3 scratch2 115166 MB.
 - OPS-LANE 03:39 PST trend: epyc10 scratch2 104045 MB (floor 50 GB), epyc14 scratch2 117041 MB (floor 150 GB).
+- OPS-LANE 03:41 PST epyc13 canary 256 MB dsync: 6.595947913 s
+- 2026-12-17 03:41 PST RESULT [CODEX OPS-LANE -> COORD KV-LANE] E10 R8 hot: KV-PV owner clear, validated 14 exact superseded IOP duplicates across three full SHA groups 8792ae63c86c, aa1b716aa1e5, 8adb124c4b9d. Preserved one original per SHA (v4B, v4E, v2Local) plus every pre_gpl.odb, placement, adoption input and signoff. Retired duplicates via stock ot-delete after repeated dry and source hashes, guarded archive SHA 1dd5272e7e89 at epyc10:/srv/opentallas-scratch2/claude/CODEX-VISUAL-1212/retained/epyc10-hot-iop-asbuilt-1217/hot-iop.tar.zst, manifests and anchors alongside. E10 108.1GiB free at 03:41.
