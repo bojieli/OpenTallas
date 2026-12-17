@@ -517,15 +517,16 @@ class EndToEnd(unittest.TestCase):
         # Missing pytest exits 1 just like a failed test, but produces no FAILED node IDs.
         runner = self.d / "runner"
         self.env["MQ_PYTHON"] = str(runner)
-        for rc, phase in ((1, "primary"), (5, "primary"), (1, "baseline"), (1, "serial"), (1, "timeout-retry")):
-            with self.subTest(rc=rc, phase=phase):
-                self.env["MQ_HOME"] = str(self.d / f"mq-{phase}-{rc}")
+        for rc, phase, prefix in ((1, "primary", ""), (5, "primary", ""), (1, "baseline", ""), (1, "serial", ""),
+                                  (1, "timeout-retry", ""), (1, "serial", "ERROR "), (1, "primary", "FAILED ")):
+            with self.subTest(rc=rc, phase=phase, prefix=prefix):
+                self.env["MQ_HOME"] = str(self.d / f"mq-{phase}-{rc}-{prefix.strip()}")
                 runner.write_text(f"""#!/bin/sh
 phase=primary
 case "$PWD" in */base-*) phase=baseline ;; esac
 case "$*" in *::test_f*) phase=serial ;; *-t\\ *) phase=timeout-retry ;; esac
 if [ "{phase}" = timeout-retry ] && [ "$phase" = primary ]; then exit 124; fi
-if [ "$phase" = "{phase}" ]; then echo "pytest unavailable in $phase" >&2; exit {rc}; fi
+if [ "$phase" = "{phase}" ]; then echo "{prefix}pytest unavailable in $phase" >&2; exit {rc}; fi
 if [ "$phase" = primary ]; then echo 'FAILED tools/x/test_mod.py::test_f'; exit 1; fi
 exit 0
 """)
@@ -1000,6 +1001,18 @@ class Case({base}):
 
 
 class FailureOutputRetention(unittest.TestCase):
+    def test_collection_error_and_failure_ids_belong_to_the_selected_files(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            m = load({'MQ_HOME': str(root / 'mq'), 'MQ_WT': str(root / 'wt')})
+            output = ("ERROR worker unavailable\nFAILED unrelated.py::test_wrong\n"
+                      "ERROR tools/test_import.py - ImportError\nFAILED tools/test_case.py::test_a\n")
+            with patch.object(m, 'run', return_value=subprocess.CompletedProcess([], 1, output, '')), \
+                 patch.object(m, 'missing_src', return_value=[]):
+                items = ['tools/test_import.py', 'tools/test_case.py::test_a']
+                self.assertEqual(m.pytest(root, items, 'mixed', 1)[1], set(items))
+
     def test_primary_and_followup_failures_keep_distinct_immutable_output(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as td:

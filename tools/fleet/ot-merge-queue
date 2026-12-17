@@ -695,7 +695,11 @@ def pytest(wt, items, tag, n):
         with record.open("x") as stream:
             stream.write(f"cwd={wt}\ncommand={shlex.join(cmd)}\nrc={p.returncode}\n\n" + out)
         log(f"pytest failure output retained: {record}")
-    fails = {m.group(2) for m in map(FAIL_RE.match, out.splitlines()) if m}
+    # A runner diagnostic such as "ERROR worker unavailable" is not a test ID.
+    # Collection errors name just the file, ordinary failures include ::node.
+    selected = {item.split("::", 1)[0] for item in items}
+    fails = {m.group(2) for m in map(FAIL_RE.match, out.splitlines())
+             if m and m.group(2).split("::", 1)[0] in selected}
     tail = " | ".join(l for l in out.strip().splitlines()[-2:])[:300]
     if p.returncode == 124:
         fails.add(f"TIMEOUT({timeout}s):{' '.join(items)[:120]}")
