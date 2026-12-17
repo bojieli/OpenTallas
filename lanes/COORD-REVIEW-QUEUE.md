@@ -184379,3 +184379,4 @@ intel3: ok
 - OPS-LANE 16:34 PST trend: intel3 scratch2 644360 MB.
 - 2026-12-16 16:34 PST [DIE-ASSEMBLY] WATCH (ESTIMATES in notes): T4kit[newestlog_age_s=1797467638 run/ctree=0 ] follower[1 ] T3cut[done cut fixed workers: 778 851 851 2] STALL-T4(log>30min, no ctree.v)
 - 2026-12-16 16:35 PST FLEET load table: 2026-12-17T00:34:56Z | intel2 7.94/112 958GB MemAvailable, disk 94% used | epyc7 38.43/96 463GB MemAvailable, disk 85% used | epyc8 18.28/96 729GB MemAvailable, disk 100% used | epyc9 101.57/96 307GB MemAvailable, disk 100% used | epyc10 36.27/96 639GB MemAvailable, disk 100% used | epyc13 23.88/96 765GB MemAvailable, disk 98% used | epyc14 3.18/96 926GB MemAvailable, disk 99% used | intel3 2.72/112 991GB MemAvailable, disk 82% used
+- OPS-LANE 16:35 PST trend: epyc10 scratch2 41138 MB (floor 50 GB), epyc14 scratch2 118702 MB (floor 150 GB).
