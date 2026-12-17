@@ -54,8 +54,56 @@ def pick_donor(tree, scans, exclude):
     return None
 
 
+def admission(tree, miss, donor, host):
+    """Recheck the scan snapshot before chmod. A timed-out ssh can leave tar on the receiver."""
+    if host not in ("local", "-"):
+        try:
+            with open(os.path.expanduser("~/.config/ot-run/held_hosts")) as f:
+                if any(line.split()[:1] == [host] for line in f):
+                    return "host held"
+        except FileNotFoundError:
+            pass
+    listing = "\0".join(miss) + "\0"
+    # Use the donor's apparent sizes, since tar can expand sparse files.
+    size = """import os,sys
+files = sys.stdin.buffer.read().split(b'\\0')[:-1]
+print(sum(((os.lstat(p).st_size+4095)//4096+1)*4096 for p in files))
+"""
+    prefix = f"cd {shlex.quote(tree)} && python3 -I -c "
+    r = sh(donor, prefix + shlex.quote(size), inp=listing)
+    if r.returncode or not r.stdout.strip().isdigit():
+        return "donor size unavailable"
+    need = int(r.stdout)
+    floor = 50 * 1024**3 if host not in ("local", "-") else 0
+    check = """import os,sys
+v = os.statvfs('.')
+free = v.f_bavail * v.f_frsize
+if free < int(sys.argv[1]) + int(sys.argv[2]):
+    sys.exit('disk reserve: free=%d required=%s reserve=%s' % (free, *sys.argv[1:]))
+for pid in os.listdir('/proc'):
+    if not pid.isdecimal(): continue
+    try:
+        with open('/proc/'+pid+'/cmdline','rb') as f:
+            args = f.read().split(b'\\0')
+    except OSError: continue
+    if os.path.basename(args[0]) == b'tar' and args[1:4] == [b'-C',os.getcwdb(),b'-xpf']:
+        sys.exit('active tar receiver pid='+pid)
+if any(os.path.lexists(p) for p in sys.stdin.buffer.read().split(b'\\0')[:-1]):
+    sys.exit('stale scan: paths already restored')
+"""
+    r = sh(host, prefix + shlex.quote(check) + f" {need} {floor}", inp=listing)
+    if r.returncode:
+        return r.stderr.strip()[:200] or "receiver check failed"
+    return None
+
+
+
 def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=yes -c aes128-gcm@openssh.com"):
     """copy exactly `miss` (relative paths) from donor:tree to host:tree; -> (copied, sha_ok)"""
+    why = admission(tree, miss, donor, host)
+    if why:
+        print(f"{host} {tree}: restore deferred: {why}", file=sys.stderr, flush=True)
+        return False, False
     anc = set()
     for p in miss:
         q = os.path.dirname(p)
@@ -66,7 +114,7 @@ def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=
     sh(host, f"cd {shlex.quote(tree)} && while read x; do [ -d \"$x\" ] && chmod u+w \"$x\"; done", inp="\n".join(anc) + "\n")
     lf = f"/tmp/tree-verify-{os.getpid()}.lst"
     sh(donor, f"cat > {lf}", inp="\0".join(miss) + "\0")
-    rx = f"tar -C {shlex.quote(tree)} -xpf -"
+    rx = f"flock -n {shlex.quote(tree)} tar -C {shlex.quote(tree)} -xpf - --keep-old-files"
     tx = f"tar -C {shlex.quote(tree)} --null -T {lf} -cf -"
     pipe = f"set -o pipefail; {tx} | " + (f"({rx})" if host in ("local", "-") else f"ssh {ssh_opts} {host} {shlex.quote(rx)}")
     r = sh(donor, pipe)
