@@ -7009,3 +7009,5 @@
 - 2026-12-16 18:30 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
 - 2026-12-16 18:37 PST FLEET load table: 2026-12-17T02:36:55Z | intel2 11.02/112 943GB MemAvailable, disk 89% used | epyc7 40.99/96 390GB MemAvailable, disk 85% used | epyc8 13.05/96 759GB MemAvailable, disk 99% used | epyc9 28.44/96 681GB MemAvailable, disk 100% used | epyc10 26.18/96 682GB MemAvailable, disk 96% used | epyc13 22.00/96 776GB MemAvailable, disk 95% used | epyc14 4.01/96 920GB MemAvailable, disk 99% used | intel3 91.45/112 808GB MemAvailable, disk 85% used
 - 2026-12-16 18:38 PST FLEET bigproc intel2 18:38 PST: POOL parent pid 3626508 has 35 'python3' workers outside ot-run; parent cmd: /usr/lib/systemd/systemd --user (outside ot-run; reported only, nothing stopped)
+- 2026-12-16 18:40 PST FLEET epyc8 disk 18:40 PST: 99% used, 97 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
+- 2026-12-16 18:40 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
