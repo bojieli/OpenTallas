@@ -2211,7 +2211,7 @@ def die_like(argv, cwd="", environ=()):
     if "OT_HEAVY_PRIO=die" in environ:
         return True
     text = " ".join(argv) + " " + cwd
-    if DIE_RE.search(text):
+    if DIE_RE.search(_JC.legacy_die_text(text)):
         return True
     if DIE_LEVEL_RE.search(" ".join(argv)) and not re.search(r"\bkit-rtl\b", " ".join(argv)):   # DIECLASS_1125: on the command only (a kit's cwd may sit under a bind dir)
         return True

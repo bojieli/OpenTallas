@@ -46,3 +46,12 @@ def plan_default(text):
 def die_level(text):
     """True when the command line names a die-level tool (never a `kit-rtl` wave-kit bind)"""
     return bool(DIE_LEVEL_RE.search(text or "")) and not re.search(r"\bkit-rtl\b", text or "")
+
+
+_REPAIR_SCRIPT = re.compile(r"(?i)(?:eco|repair|reroute|padfix).*\.(?:sh|tcl|py)$")
+
+
+def legacy_die_text(text):
+    """Keep legacy die directory and job names, ignoring incidental matches in repair script paths."""
+    return " ".join(word for word in text.split()
+                    if not _REPAIR_SCRIPT.search(word.rsplit("/", 1)[-1]))

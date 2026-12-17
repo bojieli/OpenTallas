@@ -223,6 +223,7 @@ class OneClassifier(unittest.TestCase):
     def test_type_wrappers_do_not_inherit_gate_priority(self):
         for stem in ("run_chain_eco", "chain_release", "chain_meta", "chain_mut", "chain_gated",
                      "chain_halo", "die_chain_reuse", "run_lg_chain_banklat", "chain_eco",
+                     "die_chain-eco", "die_chain_padfix-a8", "die_bind_eco", "run_gate_die_gen_eco",
                      "run_gate_eco", "x_g0eco", "run_bind_repair", "launch_strict_reroute",
                      "bind_padfix", "run_gate_repair", "g0eco", "chain3.sh.bak", "strict-bind_eco"):
             cmd = ["bash", "/x/" + stem + ".sh"]

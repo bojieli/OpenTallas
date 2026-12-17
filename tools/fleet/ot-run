@@ -1713,7 +1713,7 @@ def die_like(cmd, d):
     text = " ".join(cmd)
     if DIE_LEVEL_RE.search(text) and not re.search(r"\bkit-rtl\b", text):
         return True
-    return bool(DIE_RE.search(text + " " + (d or "")))
+    return bool(DIE_RE.search(_JC.legacy_die_text(text + " " + (d or ""))))
 
 
 def ratio(r, threads):
