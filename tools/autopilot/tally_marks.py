@@ -31,8 +31,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins")   # slot_unchecked is a label, not a mark
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending", "record_drc")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins", "record_drc")   # slot_unchecked is a label, not a mark
 
 
 def is_marked(r):
@@ -72,6 +72,8 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "open-pins-cfg7_seq": ("ECO", "view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)"),
     "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
     "router-DRC>0": ("ECO", "route-step or fresh check_drc violations to repair"),
+    "record-DRC-rule FAIL": ("ECO", "the cited record's own drc_truth count rule is not met (real DRC candidates); repair or classify"),
+    "record-DRC-NOT-MEASURED": ("check-only", "the record's own drc_truth classifier did not run (infrastructure error): re-run it, then classify"),
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
@@ -162,6 +164,8 @@ def mark_classes(r):
         out.append(("open-pins-cfg7_seq", r["open_pins"]))
     if r.get("router_drc"):
         out.append(("router-DRC>0", r["router_drc"]))
+    if r.get("record_drc"):
+        out.append(("record-DRC-NOT-MEASURED" if r["record_drc"].startswith("record DRC NOT MEASURED") else "record-DRC-rule FAIL", r["record_drc"]))
     if r.get("slot_fit"):
         out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
@@ -620,9 +624,11 @@ def apply(rows, lanes):
     evid = evidence_checked(lanes)
     drc_read = router_drc_read(lanes)
     for r in rows:
+        rdrc = r.get("record_drc", "")                       # COUNT-AUDIT: set by tally() from the cited record's own drc_truth; the reset below must not drop it
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
+        r["record_drc"] = rdrc
         sha_ = r.get("odb_sha256") or ""
         if (r["die"], r["unit"]) in gates and sha_ not in passed:
             r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"

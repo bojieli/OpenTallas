@@ -362,3 +362,61 @@ def test_drop_unswept_leaves_an_already_excluded_record_with_its_own_reason():
     x.update(routed=False, excluded=True, reason="known short (x)")
     T.drop_unswept(x, r, swept={})
     assert x["reason"] == "known short (x)"
+
+
+def _t15():
+    """the REAL ot_s81sl_leaf__t15 record the S81 leaf lane found counted while failing its own DRC rule (abbfece4c0df, db 82730a196782)"""
+    r = json.loads((Path(__file__).resolve().parent / "fixtures" / "t15_record_abbfece4.json").read_text())
+    row = {"die": "s81", "element": "ot_s81sl_leaf__t15", "record": "abbfece4c0df75c4c078ad4b16a42c456c46f03d61615ed8d4769d145eb0ba9c",
+           "sha256": r["inputs"]["odb_sha256"], "db": "/a/6_final.odb", "status": "ARCHIVED-BOTH"}
+    return r, row
+
+
+def test_real_t15_record_counts_at_routed_and_carries_the_record_drc_mark():
+    r, row = _t15()
+    x = T.classify_record(r, row)
+    assert (x["routed"], x["routed_drc"], x["tier"]) == (True, False, "ROUTED")                 # counting does not change
+    assert x["record_drc"] == "record DRC rule FAIL: 14 real DRC candidate(s) (class A 576, class B 0) of 691 markers (router 0)"
+
+
+def test_a_passing_rule_or_no_section_carries_no_record_drc_mark():
+    r, row = _t15()
+    r["checks"]["drc_truth"]["count_rule_ok"] = True
+    assert T.classify_record(r, row)["record_drc"] == ""
+    del r["checks"]["drc_truth"]
+    x = T.classify_record(r, row)
+    assert x["routed"] and x["record_drc"] == ""                                               # a record from before the classifier: unchanged
+    assert T.record_drc_mark(None) == "" and T.record_drc_mark({"checks": {"drc_truth": "x"}}) == ""
+
+
+LIVE_NOT_MEASURED = ("NOT MEASURED (absolute DRC count did not run: CalledProcessError: Command '['/usr/local/bin/ot-heavy', '--mem', '40', '--', 'docker', "
+                     "'run', '--rm', '--network', 'none', '--memory', '32g', '--user', '1000:1000', '-v', '/srv/opentallas-scratch2/claude/S81-LANE/bksel_) ")
+LIVE_PERMISSION = ("NOT MEASURED (absolute DRC count did not run: PermissionError: [Errno 13] Permission denied: '/srv/opentallas-scratch2/claude/kw43-wave-1109n/"
+                   "runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h10_r0_p4__t1__pv07945c1e_1210225447/gen/col_h10_r0_p4__t1__pv07945c1) ")
+
+
+def _dt(**kw):
+    return {"checks": {"drc_truth": dict({"count_rule_ok": False}, **kw)}}
+
+
+def test_a_rule_that_did_not_run_is_marked_not_measured_with_a_short_text():
+    """#178 review F3: 48 live rows (live strings below) were labelled FAIL with a docker command line as the fix text"""
+    for live, said in ((LIVE_NOT_MEASURED, "CalledProcessError"), (LIVE_PERMISSION, "PermissionError")):
+        x = T.record_drc_mark(_dt(count_rule=live, router_drc=0))
+        assert x == "record DRC NOT MEASURED: " + said and "docker" not in x and len(x) < 80
+    assert T.record_drc_mark(_dt(error="timeout")) == "record DRC NOT MEASURED: timeout"          # no count_rule at all
+    assert T.record_drc_mark(_dt()) == "record DRC NOT MEASURED: no count rule recorded"
+
+
+def test_router_violations_are_not_marked_twice():
+    """#178 review F3: 28 live rows carried 'router DRC N' as the count rule; the router_drc column already marks them"""
+    assert T.record_drc_mark(_dt(count_rule="router DRC 60", router_drc=60)) == ""
+    assert T.record_drc_mark(_dt(count_rule="19 real DRC candidate(s) (class A 1273, class B 2087)", report_markers=3566, router_drc=0)) == (
+        "record DRC rule FAIL: 19 real DRC candidate(s) (class A 1273, class B 2087) of 3566 markers (router 0)")
+
+
+def test_the_tiers_tsv_route_carries_the_record_drc_column(tmp_path):
+    """#178 review F5: `stage1_tally.py --tiers` reads this TSV; without the column the mark vanished on that route"""
+    assert "record_drc" in T.COLS
+    head, line = T.to_tsv([dict(record_drc="record DRC NOT MEASURED: PermissionError")]).splitlines()
+    assert head.split("\t").index("record_drc") == len(head.split("\t")) - 1 and line.split("\t")[-1] == "record DRC NOT MEASURED: PermissionError"
