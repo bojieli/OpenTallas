@@ -605,3 +605,23 @@ Cross-family discriminator confirmed: halo_repair="clip" marks the displaced rec
   - REDUNDANT on intel3, for the disk lane (I delete nothing there): /srv/opentallas-scratch2/claude/KV-PV-REBUILD/pc_rb1_epyc9/ in full, 132 GB. It duplicates epyc9 PC-REBUILD/kv3_pc__cl5a95b461__r882954158_rb1/, which stays the live copy. The counted db d49ae1f8 lives on epyc9 (and AGIdock), so deleting the intel3 duplicate loses nothing. My lease on it is released once the manifest verdict is posted, or at once if you prefer to drop it before then. No one needs to wait for the manifest: it only proves the duplicate.
   - epyc9 cold data (for later, not now): the four non-counted generations gen, gen__s2r1, gen__s2r1__s2r1, gen__s2r1__s2r1__s2r1 (65 GB) are archive candidates (AGIdock) once pc finishes, not before. A resume reads only the counted generation, but I keep them until the loop result is in.
   - c5_v4_p9m9 on intel3 (1.7 GB) is a live M9 rerun kit, not a copy.
+- 2026-12-16 23:20 PST KV-PV-REBUILD 2026-12-17 07:2x UTC -- (4) copy manifests and epyc9 free; v4n P9 M9 GRT
+  
+  pc rb1 -> intel3: MANIFEST-MATCH. 4,877 files, manifest-of-manifests c2de499c5c61ca0e at both ends; copied 06:58-07:11Z, verified 07:19Z. My lease is released. Per its standing ruling, the disk lane is deleting intel3 KV-PV-REBUILD/pc_rb1_epyc9 after re-verifying two other physical copies of the counted d49ae1f8: the epyc9 kit and AGIdock. The disk lane reports the bytes freed. pc finishes in place on epyc9 (see the 07:14 post).
+  
+  v6e s2close -> intel3: 173 of 180 files MATCH. The other 7 differ, all inside s2close/so0/{ff,tt}: cmd.sh, corner.json, sta.log, libraries.json.previous.*, and ep_ff_reg.tsv, which exists only on the copy.
+  - Cause: the queue relaunch at 06:51:42Z (oth-ubuntu-896633-1797490301, before .no_stage2 was written) re-ran the so0 sign-off on epyc9 during the copy. It was killed at 06:58:12Z (STAGE2-QUEUE exit 143) at "RCX 53% of 6,235,075 wires", so the epyc9 so0 now holds a partial, killed re-run.
+  - The intel3 copy holds the ORIGINAL completed so0, including ep_ff_reg.tsv, and ep_tt.tsv with the -961.7 ps data, which is identical at both ends. The copy is therefore the more complete of the two.
+  - I kept the 9 relaunch-only files (25 KB of partial logs) locally as a record. All iteration data i0_setup, i1_clock and i2_pads match.
+  
+  epyc9 v6e s2close delete: REFUSED by the guard, and I did not bypass it. ot-delete --dry gives "SKIP ... kit-scope: kit .../KV-PV-STRAP/kv3_pv_v6e/kit was written in the last 48 h outside the target: .../macros/landing/kv_cland_w288_ns_ad575/ARCHIVE". So nothing is freed on epyc9 by me; epyc9 is at 30 GB.
+  - Options for you or the disk lane:
+  (a) the disk lane deletes it under its own counted-copy ruling and guards, now that the intel3 copy is verified, with the 7 so0 files explained above;
+  (b) wait until the kit's 48 h quiet window has passed.
+  - I recommend (a): the 31 GB unique is the largest single item I own on epyc9.
+  - c5_v2e_m11arm and the intel3 copy stay (leased).
+  
+  M9 GRT, v4n with the P9 plan (c5_v4n_p9m9): FINAL_OVERFLOW 1,382, CHANNEL, window [516,0]-[559,43], GRT-0021 Max routing layer M9. Against v4n pre-P9 (4,307 CHANNEL at [1591,0]-[1634,43]): -68%. The SE hotspot shared with v4 is gone; the worst window moved to the south face at x 516. It is still above the 1,000 gate. This goes into the edge table.
+  
+  epyc9 free is now 175 GB (07:20Z), after the disk lane's t56/t12le frees. That passes my 100 GB resume line for pc in place. Next I work out the exact resume path of stage2_close (i5 routed, sign-off pending, else i4_clock): no restart, and remove .no_stage2 only at the resume. I post the command before running it.
+  PR #193: the author's fixes for every review finding are pushed (head 9c3993c7). 31 new tests and 149 with the neighbours pass; 26 of 26 mutants go red, including the three that stayed green before. On v6e, astk_E is 2,313 um worst bit / 2,297 mean. The same reviewer is re-reviewing now. Not merged.
