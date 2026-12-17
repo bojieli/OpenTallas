@@ -1,0 +1,15 @@
+unit	sha256	status	real	markers	source
+dsdv_eng_rr_h0	e85ca92d5794c62955f1d9e3d95b8544074b32704e7fc38ee78cac209f6635ae	OK	7	391	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsdv_gunit_l4r	85fe04f1d36d7035bd12ddd3a9e43a1ac74c0c3b15b32b6bbe1e3adf31f86976	OK	0	112	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsdv_gunit_l5f	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	OK	4	209	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_node_LLd	932488f00d60758bae20087894806a0b2467d3c4c4c8331c74d16704c33aec3a	OK	1	48	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_node_LLfd	f9cb03b476b4181314a4d1e6277bef1ece6268cd416e0eba2ea1e0add4424f00	OK	0	15	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_node_LLfu	db095894cb860bfacf04db9041d23e498022f34210060ca6db8491b909a2d7e5	OK	0	12	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_node_NNfd	8b35d3feaf5791000cf1f89cfbf3de54db3067520d4d21bf3cb146b152c7a8be	OK	0	15	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_qbank_N	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	OK	0	0	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_rstg	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	OK	0	1	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+dsfd_su_t_rxsb	c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66	OK	1	124	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+ot_s81_cfg7_seq	9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	OK	0	0	S81-SIGNOFF-OTHER-LANE drc_done.tsv (epyc9/epyc10), odb prefix matches tally sha; OPS-LANE 12-13
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	973d821302f1c91f0c4474a50a2af9d1a54849d25ef1c280d94a2fe83a7aea7b	OK	20	3599	S81-COL-LANE hub post 83 (RE-MEASURED fresh drc_truth, tool df4946754fa0; COORD 12-14: OPS-LANE appends); OPS-LANE 12-14
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	b3c4be001819a030dcd6577a934ad2671497d856cfca0b034441f00105ff3063	OK	71	2578	S81-COL-LANE hub post 83 (RE-MEASURED fresh drc_truth, tool df4946754fa0; COORD 12-14: OPS-LANE appends); OPS-LANE 12-14
+col_h9_r0_p1__t1__pva2e3974f	595397bd616d32cc72b84195a3c6e9d1896586cf0b6983d76ec6dbc0dfb9fe14	OK	24	4175	S81-COL-LANE msg (Codex round-8 hei_routed.odb, fresh drc_truth RE-MEASURED, tool df4946754fa0; db is NOT the counted a645e533..., no tally row yet; COORD 12-14: OPS-LANE appends); OPS-LANE 12-14
