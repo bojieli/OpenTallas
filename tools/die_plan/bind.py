@@ -9466,6 +9466,13 @@ def _plan_expect(B, p, a):
     return None
 
 
+def _read_bind_seed(a):
+    try:
+        return json.loads((Path(a.out) / "provenance_bind.json").read_text())["provenance"]["plan"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def _prev_bind_plan(a):
     """REMAP-BASE-1122: the plan of OUT/provenance_bind.json (a seeded / re-used out dir), else None (plan_gate_pre then falls back to
     <plan dir>/bind_of_record/provenance_bind.json itself)"""
@@ -9477,10 +9484,13 @@ def _prev_bind_plan(a):
     except Exception:  # noqa: BLE001 - the checker resolves (and fails closed on) a broken chain itself
         pass
     try:
-        prev = json.loads((Path(a.out) / "provenance_bind.json").read_text())["provenance"]["plan"]
-        return prev if prev and Path(prev).is_file() else None
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
+        prev = a._pre_bind_seed if hasattr(a, "_pre_bind_seed") else _read_bind_seed(a)
+        # A retry can seed itself. Let PRE resolve the configured base in that case.
+        if prev and Path(prev).is_file() and Path(prev).resolve() != Path(a.plan).resolve():
+            return prev
+    except (OSError, ValueError, TypeError):
+        pass
+    return None
 
 
 def _landremap_prev(a, G):
@@ -9774,6 +9784,9 @@ def _plan_gate_pre_start(a):
     try:
         Path(a.out).mkdir(parents=True, exist_ok=True)
         log = Path(a.out) / "plan_gate_pre.log"
+        # The parent can replace provenance_bind.json before the child runs.
+        # Snapshot even an absent seed so a late reader cannot select this bind.
+        seed = _read_bind_seed(a)
         sys.stdout.flush()
         sys.stderr.flush()
         pid = os.fork()
@@ -9787,6 +9800,7 @@ def _plan_gate_pre_start(a):
             os.dup2(f.fileno(), 1)
             os.dup2(f.fileno(), 2)
             sys.stdout = sys.stderr = f                  # a wrapped stdout (pytest capture, a pipe wrapper) writes to the log too
+            a._pre_bind_seed = seed
             rc = _plan_gate_pre(a)
         except BaseException as e:                       # noqa: BLE001 -- any crash is a gate that could not judge
             try:
