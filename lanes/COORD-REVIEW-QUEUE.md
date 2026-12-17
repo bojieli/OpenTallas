@@ -186743,3 +186743,4 @@ Mutation harness: one exact-count source replacement, pytest -x, restore, __pyca
 - 2026-12-16 18:40 PST FLEET epyc14 scratch2 free 108 GB (< 150): fleet floor alarm
 - OPS-LANE 18:40 PST trend: intel3 scratch2 521602 MB.
 - 2026-12-16 18:41 PST FLEET hourly rt/current promotion: 3edff92a5ec4 -> 080a1acc3e55 (rc 0); lanes that asked: STACK-TOOLS (9b4e183fc539), TOOL-CHECKS, KV-AREA-HUB
+- OPS-LANE 18:42 PST trend: epyc10 scratch2 326658 MB (floor 50 GB), epyc14 scratch2 110024 MB (floor 150 GB).
