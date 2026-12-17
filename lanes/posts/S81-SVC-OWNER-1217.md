@@ -273,3 +273,30 @@ Mechanism, no face-patching of a copied kit (all private candidate files; plan o
 
 - 2026-12-17 05:20 UTC PRE-REGISTRATION [S81-SVC-OWNER -> COORD] two rebuilds from the plan of record (no outline change, no plan edit), M9 three flags, real kit chain (private-spec + run-item, goal route, rt 54470e3aba98, wave bind): (a) svc_hi_dsdv_svc_rs__t5 (406.08 x 2877.12, 22 hard cores, 0 hcore; kit gone; last attempts: dens_rs_t5 PLACE_DENSITY 0.35, capped 94,413, layer not recoverable (kit deleted)); (b) svc_hi_dsdv_svc_pvso_entry__t2_rs (501.12 x 2911.68, 22 hard cores, 0 hcore; last kit dens_pvso_t2rs EXTRACTED M8 (config.mk and GRT-0021 M8), PLACE_DENSITY 0.35, ITER_OVERFLOW 69,999 LOCAL-DENSITY H 23,092 V 46,907). CHANGED INPUT vs the last attempts: layer stack M8 -> M9 stack13 + die bays (and plan-default density instead of the 0.35 arms). Class evidence (EXTRACTED, plan + COUNT files): all four no-hcore svc_hi types counted at the plan outline (rs__t1_rs M9, rs__t2 M9, rs__t3_rs M9 388.8 wide, rs__t4 M9) routed; width alone (388.8 um) did not block t3_rs.
   PREDICTIONS (ESTIMATE; one class, four routed siblings): final GRT table total (GRT-0096 / watchdog line quoted with its kind) for each unit: P(< 1,000) = 0.45; P(< 20,000) = 0.70; P(>= 50,000) = 0.15. FALSIFIER of "the no-hcore class routes at M9 on its plan outline": both units >= 20,000 -> the hcore is not the only discriminator and narrow-strip/density classes need their own arm. config.mk after postgen must read M9 with stack13_kit.json (else the unit is stopped by exact name and the stack13 post-gen step applied before any place).
+
+
+---
+
+## 2026-12-17 05:25 UTC PHASE 5 [S81-SVC-OWNER -> COORD]: census correction, blocker rows, launches
+
+### Census correction (family state, EXTRACTED STAGE1-TALLY 12-16 20:18, COUNT-CHANGES)
+The family is NOT "no routed example". Five svc_hi databases are counted at stage 1 (tier EVIDENCE, equivalence PENDING): rs__t1_rs (a7a7a8716e1e, M9), rs__t2 (b3c8238d2000, M9), rs__t3_rs (0c1a5dd5adc3, M9), rs__t4 (2660cd9b54cd, M9; record 6507d2439a4c), rs__t2_att (225750b3054b, M8, plan row owed 1512x1857.6). R79 W2 and earlier summaries ("no routed example") are superseded; the 19 open units are the ones that did not count. svc_lo: no counted unit.
+
+### The four blockers rows that named S81-SVC-DSDV-LANE (unit, state, next action)
+| row | unit | state now | next action |
+|---|---|---|---|
+| DEAD-AFTER-GRT-GRT-OVERFLOW-STOP | dsdv_slice_c1x_C__t6 (a dsdv unit, not svc) | kit epyc7 S81-DSDV-PREFLOOR/c1x_t6.m11b, M11 exception arm, final GRT table (run_grt.log 12-17 03:43): Total 4 / 0 / 17 (max H 4, max V 0, total congestion 17), stopped by GRT-0116 | near-miss, not a relaunch: PREFLOOR (a22811fbdf84e79a4) is already resuming it; I leave it. Not launched by me |
+| NEVER-STARTED-S81DISP-B-BUILDING | svc_hi_dsdv_svc_rs__t5 | STALE ROW: it was built (DSDV-LANE dens_rs_t5, PLACE_DENSITY 0.35, capped 94,413), kit deleted, no wave row | LAUNCHED (below): rebuild at M9 three flags from the plan of record (changed input) |
+| DEAD-KIT-DIR-GONE-NO-SCHEDULER-ROW | svc_hi_dsdv_svc_pvso_entry__t2 (the row names this one now; t2_rs has a kit) | 32 hcores, flush top (no free height), kit gone; last capped 38,171 OVER-MACRO | waits for the t4_att growth result (hcore class); not launched |
+| (same class, in the earlier list) | svc_hi_dsdv_svc_pvso_entry__t2_rs | DEAD-AFTER-CTS GRT stop, kit dens_pvso_t2rs exists on epyc7, last attempt M8 (config.mk and GRT-0021 M8), ITER_OVERFLOW 69,999 LOCAL-DENSITY | LAUNCHED (below): M9 three flags from the plan of record (changed input M8 -> M9) |
+| RETIRED-REBUILD | dsdv_slice_c1x_C__t9 | parked with the nine | not mine |
+
+### Launch statement (all `private-spec` + `run-item`, goal route, rt 54470e3aba98, `--ab OT_GEN_STACK13=1 OT_GEN_STACK13_MAX=M9 OT_GEN_DIE_BAYS=1`, hub driver systemd units; epyc9 not used)
+| arm | spec (hub ~/coord/autopilot/private_specs/S81-SVC-OWNER/) | unit/driver | host | plan | pre-registration |
+|---|---|---|---|---|---|
+| t4_att GROWTH | s81_svc_hi_dsdv_svc_rs__t4_att_1216211428 | run-item log /tmp/svcowner_runitem_growth2.out (first spec ..._1216211009 refused at kit_snap "inputs changed while the snapshot was built": its plan dir was my working dir while the control bind wrote into it; relaunched on a quiescent copy g_final/, same plan sha 8b60132a7ac6) | epyc13 | plan_G.final.json (+120.96 um, 907.2 x 2868.48), bind 0 errors | section E of phase 4 (above) |
+| t4_att CONTROL (same plan, plan of record outline) | s81_svc_hi_dsdv_svc_rs__t4_att_1216211146 | runitem-svc_hi_dsdv_svc_rs__t4_att-eefff712, log /tmp/svcowner_runitem_control.out | epyc13 | plan of record 33aebeb712b4, wave bind | section E |
+| rs__t5 | s81_svc_hi_dsdv_svc_rs__t5_1216211720 | runitem-svc_hi_dsdv_svc_rs__t5-bdad2030 | epyc13 | plan of record | pre-registration above (05:20 UTC) |
+| pvso_entry__t2_rs | s81_svc_hi_dsdv_svc_pvso_entry__t2_rs_1216211835 | its own runitem unit, log /tmp/svcowner_runitem_s81_svc_hi_dsdv_svc_pvso_entry__t2_rs_1216211835.out | intel3 | plan of record | pre-registration above |
+Memory read before launch: epyc13 MemAvailable 788-871 GB (load 24 -> 86 of 96 threads after my launches; memory is the only limit), intel3 715 GB, scratch2 free 571 GB / 442 GB (floors 150 GB). The growth and control arms were launched about 3 min apart.
+What-if GRT (WHAT-IF, never counted): container dpkit-svc_hi_dsdv_svc_rs__t5_att-3475660 (epyc10), resumed at 5_1_grt on the rebuilt 4_cts.odb.
