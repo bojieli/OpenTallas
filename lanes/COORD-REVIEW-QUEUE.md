@@ -191014,3 +191014,7 @@ Record intel2:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/ot_s81sl_leaf__t15
 ## 2026-12-17  t15 DRC gate: the counted record lists only 5 of its 14 real candidates
 checks.drc_truth.real_first in the counted signoff.json (sha abbfece4) holds the FIRST 5 of 14 real candidates (all Lef58EolKeepOut: M2 _09710_ own-metal cover; M2 u_cland_leafdn_i0 dch[7] _024_/_181_; M2 _05239_/net35619; M4 _19189_/clknet_1_0__leaf_clk_t60; M5 net42410/net56752). So "no NEW candidate vs the record own list" is checkable against the record for those 5 only; the full 14 reference = like-for-like run on the counted copy (dt_counted.json, running). Tool-version check: the 5 record entries must appear in dt_counted, and its count must be 14 -- otherwise reported. Per-arm table (a8/a2/i) will use dt_counted as reference with the 5 record entries flagged.
 Record-format note for count-audit: real_first is truncated (5 of 14), so a stage-1 record cannot by itself support a marker-level "no new DRC" comparison.
+## 2026-12-17T06:12Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1216221159-fd5f3d4a written 2026-12-16 22:05; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 |  |

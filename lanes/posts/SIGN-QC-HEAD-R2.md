@@ -347,3 +347,8 @@ Job 2 (the pad round for the hold ends) launches only after job 1 passes. It is 
   - **Remote:** `apply_remote` forwards the override as `--max-layer`.
 - **Tests and mutation proof:** 49 passed. 16 mutants, including each `.strip()`, all turn the tests red. Two of them (the response ceiling and the env scope) are caught only by source-text asserts.
 - **Job 1** (private copy, unvalidated knob, `OT_HEI_MAX_LAYER=M9`) is still in the seed check. Its receipt will quote the route's own layer-range line from the rung session logs and gate against the unchanged pre-registration. **Job 2** is still in detail route.
+
+## 2026-12-17T06:12Z SIGN-QC-HEAD-R2 DAILY DRC-PROVEN (HEAD/QC), extracted from PUBLISHED-COUNT.txt (run 1216221159-fd5f3d4a written 2026-12-16 22:05; sign-off c)
+| utc | HEAD timing | HEAD DRC proven | HEAD unknown | HEAD fail | QC timing | QC DRC proven | QC unknown | QC fail | HEAD+QC proven | change |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-17T06:12Z | 29 | 11 | 3 | 15 | 177 | 42 | 5 | 130 | 53 |  |
