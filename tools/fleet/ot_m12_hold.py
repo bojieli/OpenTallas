@@ -64,7 +64,20 @@ def exceptions(path=None):
             rows = [[c.strip() for c in ln.rstrip("\n").split("\t")] for ln in f if ln.strip() and not ln.startswith("#")]
     except OSError:
         return set()
-    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")}
+    return {r[0] for r in rows if len(r) > 4 and r[0] and r[0] != "unit" and r[1] in ("M10", "M11") and r[4].startswith("arm")
+            and grantable(r[0])}
+
+
+# names that are never an exception unit: path components shared by many kits (judge() matches ANY component), and lane dirs
+# (S81-DSDV-PREFLOOR, DIE-QC: upper-case dash names), which hold every kit of a lane
+GENERIC_UNITS = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results",
+                           "opentallas-scratch2", "hub-coord", "coord", "lanes", "evidence", "objects", "reports"})
+LANE_DIR = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
+
+
+def grantable(name):
+    """a name an exception row may grant: not generic, not a lane dir, no space or slash"""
+    return bool(name) and name not in GENERIC_UNITS and not LANE_DIR.match(name) and not re.search(r"[\s/]", name)
 
 
 def is_build(cmd):

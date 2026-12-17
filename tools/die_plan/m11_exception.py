@@ -45,6 +45,7 @@ import fcntl
 import glob as globmod
 import hashlib
 import importlib.util
+import json
 import os
 import re
 import shlex
@@ -71,11 +72,14 @@ HOLD = _load_hold()
 COLUMNS = ("unit", "layer", "reason", "owner", "counted", "die", "db_sha12")
 STACK13_BLOCK = re.compile(r"^# STACK13 BEGIN\b.*?^# STACK13 END\b", re.M | re.S)
 MACRO_TCL = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?MACRO_PLACEMENT_TCL\s*[:?]?=\s*(\S+)\s*$", re.M)
-GRT_LAYER = re.compile(r"\[INFO GRT-0021\] Max routing layer: (M\d+)")
+GRT_LAYER = re.compile(r"^\[INFO GRT-0021\] Max routing layer: (M\d+)")      # anchored: a quoted / commented line is not the tool's
 GRT_CONG = "[INFO GRT-0096] Final congestion report:"
 TOTAL = re.compile(r"^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)\s*$")
 GRT_LOGS = ("run/logs/asap7/*/base/5_1_grt.log", "run/logs/asap7/*/base/5_1_grt.tmp.log")
-GENERIC = frozenset({"gen", "run", "work", "srv", "home", "ubuntu", "claude", "tmp", "logs", "base", "asap7", "results"})
+# the hub's own watchdog cancel table: a CANCEL-DESIGN-FAIL cite must resolve to one of these on its host, never any readable file
+HUB_CANCEL = ("~/coord/lanes/CANCEL-DESIGN-FAIL.tsv", "/srv/opentallas-scratch2/claude/hub-coord/lanes/CANCEL-DESIGN-FAIL.tsv")
+# ot-run's status records on the launching host: {"unit": "oth-...", "cmd": "... --hosts H ... run_kit.sh KIT grt ..."}
+OT_STATUS_DIR = "~/.local/state/ot-status"
 DENSITY = re.compile(r"^\s*(?:override\s+)?(?:export\s+)?PLACE_DENSITY\s*[:?]?=\s*(\S+)\s*$", re.M)
 OVERFLOW = re.compile(r"overflow (\d+)(?:\s*->\s*(\d+))?")
 M9_FAIL_GATE = 999                  # COORD 12-17: an M9 overflow above this is a failed M9 route
@@ -137,6 +141,37 @@ class Fs:
         except ValueError:
             return None
 
+    def _remote_path(self, path):
+        """a path for a remote shell: a leading ~/ becomes "$HOME"/ (expanded by the remote shell), the rest is quoted"""
+        return '"$HOME"/' + shlex.quote(path[2:]) if path.startswith("~/") else shlex.quote(path)
+
+    def realpath(self, path):
+        """the resolved path of an EXISTING file or dir on this host, or None"""
+        if not self.host:
+            p = os.path.expanduser(path)
+            return os.path.realpath(p) if os.path.exists(p) else None
+        rc, out = self._ssh("realpath -e -- %s" % self._remote_path(path))
+        got = out.decode(errors="replace").strip()
+        return got if rc == 0 and got else None
+
+    def grep_json(self, text, d):
+        """(path, bytes) of every *.json directly in d on this host that contains `text` literally"""
+        if not self.host:
+            out = []
+            for f in sorted(globmod.glob(os.path.join(globmod.escape(os.path.expanduser(d)), "*.json"))):
+                try:
+                    b = Path(f).read_bytes()
+                except OSError:
+                    continue
+                if text.encode() in b:
+                    out.append((f, b))
+            return out
+        # find -exec, not a */*.json glob: the hub's ot-status holds >100k records, past the argument-list limit
+        rc, out = self._ssh("find %s -maxdepth 1 -name '*.json' -type f -exec grep -lF -- %s {} + 2>/dev/null; true"
+                            % (self._remote_path(d), shlex.quote(text)))
+        files = [ln for ln in out.decode(errors="replace").split("\n") if ln]
+        return [(f, self.read(f) or b"") for f in files]
+
     def glob(self, pattern_rel, root):
         """files matching root/pattern_rel (only the pattern globs, not the root)"""
         if not self.host:
@@ -144,6 +179,11 @@ class Fs:
         rc, out = self._ssh("for p in %s/%s; do [ -f \"$p\" ] && printf '%%s\\n' \"$p\"; done; true"
                             % (shlex.quote(root), pattern_rel))
         return sorted(ln for ln in out.decode(errors="replace").split("\n") if ln)
+
+
+def is_cong(line):
+    """a GRT-0096 final congestion report line as the tool writes it: at the start of the line, never a quoted or commented copy"""
+    return line.startswith(GRT_CONG)
 
 
 def kit_text(fs, kit):
@@ -155,9 +195,11 @@ def kit_text(fs, kit):
 
 def check_stack13(text, where):
     """(a) -> 'M10' / 'M11'"""
-    n = HOLD.top_layer(text)
+    eff, n, cs = HOLD.effective_ceiling(text)
     if n not in (10, 11):
         raise Refused("STACK13", "%s MAX_ROUTING_LAYER is %s, not M10 or M11" % (where, "M%d" % n if n else "unset"))
+    if eff != n:
+        raise Refused("STACK13", "%s routes at M%d, not M%d: OT_CONS_SIGNAL_MAX = M%d caps the signal layers" % (where, eff, n, cs))
     blocks = STACK13_BLOCK.findall(text)
     if not blocks or not any(HOLD.is_stack13(b) for b in blocks):
         raise Refused("STACK13", "%s has no '# STACK13 BEGIN' .. '# STACK13 END' block with TECH_LEF stack13.lef" % where)
@@ -177,12 +219,12 @@ def grt_log(fs, kit):
 def grt_total(lines, start):
     """the first GRT-0096 at or after line index `start` and its Total row -> (cong_lineno, total_lineno, numbers) or None"""
     for i in range(start, len(lines)):
-        if GRT_CONG in lines[i]:
+        if is_cong(lines[i]):
             for j in range(i + 1, min(len(lines), i + 1 + TABLE_SPAN)):
                 m = TOTAL.match(lines[j].strip())
                 if m:
                     return i + 1, j + 1, m.groups()
-                if GRT_CONG in lines[j]:
+                if is_cong(lines[j]):
                     break
             return None
     return None
@@ -252,16 +294,22 @@ def check_fresh(fs, kit, log, text):
                                              " | ".join("%s / %s" % (c, e) for c, e, _ in pairs), hashlib.sha256(blob.encode()).hexdigest()))
 
 
+def last_grt_layer(lines):
+    """(index, 'Mn') of the last anchored GRT-0021 line, or None"""
+    hits = [(i, m.group(1)) for i, ln in enumerate(lines) for m in [GRT_LAYER.match(ln)] if m]
+    return hits[-1] if hits else None
+
+
 def check_grt(fs, kit, layer, text=""):
     """(b) + (c) -> (log path, GRT-0021 line, GRT-0096 line, Total line, Total numbers, freshness evidence)"""
     log = grt_log(fs, kit)
     fresh = check_fresh(fs, kit, log, text)
     raw = fs.read(log)
     lines = (raw or b"").decode(errors="replace").split("\n")
-    hits = [(i, m.group(1)) for i, ln in enumerate(lines) for m in [GRT_LAYER.search(ln)] if m]
+    hits = last_grt_layer(lines)
     if not hits:
         raise Refused("GRT-LAYER", "%s has no '[INFO GRT-0021] Max routing layer:' line" % fs.where(log))
-    i21, got = hits[-1]
+    i21, got = hits
     if got != layer:
         raise Refused("GRT-LAYER", "%s:%d GRT-0021 Max routing layer is %s, config.mk says %s" % (fs.where(log), i21 + 1, got, layer))
     tot = grt_total(lines, i21 + 1)
@@ -302,9 +350,12 @@ def same_density(a, b):
 def check_m9(fs9, kit9, sha, where, text):
     """(d) the M9 kit is the same placement at M9 -> (M9 config.mk text, M9 config.mk mtime)"""
     text9 = kit_text(fs9, kit9)
-    n = HOLD.top_layer(text9)
+    eff, n, cs = HOLD.effective_ceiling(text9)
     if n != 9:
         raise Refused("M9-PAIR", "M9 kit %s MAX_ROUTING_LAYER is %s, not M9" % (fs9.where(kit9), "M%d" % n if n else "unset"))
+    if eff != 9:
+        raise Refused("M9-PAIR", "M9 kit %s routes at M%d, not M9: OT_CONS_SIGNAL_MAX = M%d caps the signal layers"
+                      % (fs9.where(kit9), eff, cs))
     sha9, where9, _ = macro_sha(fs9, kit9, text9)
     if sha9 is None:
         raise Refused("M9-PAIR", "M9 kit has no macro placement file at %s" % where9)
@@ -336,14 +387,28 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
     ln = int(ln)
     kit9_types = os.path.basename(kit9)
     if path.startswith(kit9 + "/"):                          # the M9 kit's own GRT log, read where the kit is
+        real, real_kit = fs9.realpath(path), fs9.realpath(kit9)
+        if real is None or real_kit is None or not real.startswith(real_kit.rstrip("/") + "/"):
+            raise Refused("M9-FAIL", "%s resolves to %s, not inside the M9 kit %s" % (fs9.where(path), real, real_kit))
+        newest = grt_log(fs9, kit9)
+        if fs9.realpath(newest) != real:
+            raise Refused("M9-FAIL", "%s is not the M9 kit's newest GRT log (%s): cite the run that failed last"
+                          % (fs9.where(path), fs9.where(newest)))
         raw = fs9.read(path)
         if raw is None:
             raise Refused("M9-FAIL", "cannot read %s" % fs9.where(path))
         lines = raw.decode(errors="replace").split("\n")
-        if ln > len(lines) or GRT_CONG not in lines[ln - 1]:
+        if ln > len(lines) or not is_cong(lines[ln - 1]):
             raise Refused("M9-FAIL", "%s:%d is not a '%s' line" % (fs9.where(path), ln, GRT_CONG))
-        tot = grt_total(lines, ln - 1)
-        if tot is None or tot[0] != ln:
+        last = max(i for i, x in enumerate(lines) if is_cong(x)) + 1
+        if ln != last:
+            raise Refused("M9-FAIL", "%s:%d is not the log's LAST GRT-0096 report (line %d): a later run superseded it"
+                          % (fs9.where(path), ln, last))
+        l21 = last_grt_layer(lines)
+        if l21 is None or l21[1] != "M9":
+            raise Refused("M9-FAIL", "%s: the last GRT-0021 Max routing layer is %s, not M9" % (fs9.where(path), l21 and l21[1]))
+        tot = grt_total(lines, ln - 1)                       # ln is a GRT-0096 line, so tot is that report's table or None
+        if tot is None:
             raise Refused("M9-FAIL", "%s:%d has no Total row in its congestion table" % (fs9.where(path), ln))
         over = int(tot[2][5])
         if over <= M9_FAIL_GATE:
@@ -354,7 +419,12 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
             raise Refused("M9-FAIL", "%s (mtime %s) is not newer than the M9 config.mk (mtime %s)" % (fs9.where(path), log_t, cfg9_t))
         return "M9 failed: GRT-0096 %s:%d Total overflow %d (H/V/total %s/%s/%s) %s:%d" % (
             fs9.where(path), ln, over, tot[2][3], tot[2][4], tot[2][5], fs9.where(path), tot[1])
-    raw = fs_cite.read(path)                                 # a watchdog row: lanes/CANCEL-DESIGN-FAIL.tsv
+    real = fs_cite.realpath(path)                            # a watchdog row: the HUB's lanes/CANCEL-DESIGN-FAIL.tsv only
+    hub = {r for r in (fs_cite.realpath(h) for h in HUB_CANCEL) if r}
+    if real is None or real not in hub:
+        raise Refused("M9-FAIL", "%s resolves to %s, not the hub's lanes/CANCEL-DESIGN-FAIL.tsv (%s)"
+                      % (fs_cite.where(path), real, ", ".join(sorted(hub)) or "none on this host"))
+    raw = fs_cite.read(path)
     if raw is None:
         raise Refused("M9-FAIL", "cannot read %s" % fs_cite.where(path))
     lines = raw.decode(errors="replace").split("\n")
@@ -378,7 +448,32 @@ def check_m9_fail(fs9, kit9, cfg9_t, cite, fs_cite):
         t = None
     if cfg9_t is None or t is None or not t > cfg9_t:
         raise Refused("M9-FAIL", "%s (time %s) is not after the M9 config.mk (mtime %s): it failed another config" % (where, t, cfg9_t))
-    return "M9 failed: %s %s %s overflow %d (%s)" % (where, f[1], f[5], over, clean(f[7])[:160])
+    bound = bind_unit(fs_cite, f[1], kit9, f[2])
+    return "M9 failed: %s %s %s overflow %d (%s); unit bound to the M9 kit by %s" % (where, f[1], f[5], over, clean(f[7])[:160], bound)
+
+
+def bind_unit(fs, unit, kit9, host9):
+    """prove the cancelled unit ran THIS M9 kit: ot-run's status record of the unit (on the launching host, the hub) names it
+    as its unit and its command names the M9 kit dir as an argument and the M9 host in --hosts.  No such record: refused."""
+    seen = []
+    for f, b in fs.grep_json(unit, OT_STATUS_DIR):
+        try:
+            j = json.loads(b.decode(errors="replace"))
+        except ValueError:
+            continue
+        if not isinstance(j, dict) or j.get("unit") != unit:
+            continue
+        try:
+            toks = shlex.split(str(j.get("cmd", "")))
+        except ValueError:
+            toks = []
+        hosts = {h for i, t in enumerate(toks[:-1]) if t == "--hosts" for h in toks[i + 1].split(",")}
+        dirs = {os.path.normpath(t) for t in toks if t.startswith("/")}
+        seen.append(fs.where(f))
+        if os.path.normpath(kit9) in dirs and host9 in hosts:
+            return "%s (unit %s, --hosts %s, kit %s)" % (fs.where(f), unit, host9, kit9)
+    raise Refused("M9-FAIL", "cannot bind unit %s to the M9 kit %s on %s: no ot-run status record in %s names both%s"
+                  % (unit, kit9, host9, fs.where(OT_STATUS_DIR), " (records: %s)" % ", ".join(seen) if seen else ""))
 
 
 def header_columns(text):
@@ -404,11 +499,9 @@ def unit_tokens(kit):
     """the admission tokens a row may use, the default first: the arm dir (the component above gen/, which is in the
     path ot-run judges whether the lane launches the arm root or gen/<unit>) and the kit dir itself"""
     parts = [c for c in kit.split("/") if c]
-    out = []
-    if len(parts) >= 3 and parts[-2] == "gen":
-        out.append(parts[-3])
-    out.append(parts[-1] if parts else "")
-    return [t for t in dict.fromkeys(out) if t and not re.search(r"\s", t) and t not in GENERIC]
+    if len(parts) < 3 or parts[-2] != "gen":
+        return []                                    # not a single kit dir: a lane or arm dir would admit every kit under it
+    return [t for t in dict.fromkeys((parts[-3], parts[-1])) if not re.search(r"\s", t) and HOLD.grantable(t)]
 
 
 def build_row(args, fs=None, fs9=None):
@@ -417,6 +510,9 @@ def build_row(args, fs=None, fs9=None):
     fs = fs or Fs(args.host)
     fs9 = fs9 or Fs(args.m9_host if args.m9_host is not None else args.host)
     tokens = unit_tokens(kit)
+    if not tokens:
+        raise Refused("UNIT", "%s is not a kit directory <arm>/gen/<unit> with a grantable name: a row for a lane or arm dir "
+                      "would admit every M10/M11 kit under it" % kit)
     unit = args.unit or tokens[0]
     if unit not in tokens:
         raise Refused("UNIT", "unit %r is not the arm dir or the kit dir of %s (allowed: %s): judge() admits every kit whose "

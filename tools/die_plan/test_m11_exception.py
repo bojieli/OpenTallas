@@ -5,6 +5,7 @@ fetched 12-17) and the REAL config.mk / 5_1_grt.log of the first intended arm (e
 M9 config.mk of its comparison kit (epyc14 c1x_t6).  A row the tool writes must be read back by exceptions() and admitted by
 judge() / refusal(); a kit not listed must stay HELD; every refusal must fire on its own broken condition."""
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -154,7 +155,7 @@ def test_all_existing_rows_parse_and_grant_nothing(tmp_path):
                         for r in (ln.split("\t") for ln in as_arms.split("\n") if ln))
     p = tmp_path / "as_arms.tsv"
     p.write_text(as_arms + "\n")
-    assert H.exceptions(str(p)) == {r[0] for r in rows}
+    assert H.exceptions(str(p)) == {r[0] for r in rows if H.grantable(r[0])} and len(H.exceptions(str(p))) == 19
     allowed = {r[0] for r in rows}                                             # read by unit alone (the rejected reading):
     # judge() matches whole path components: a column-0 value with a space ("QC tile t9_38") matches only a directory
     # literally named that way -- no kit path has one -- so none of its words is granted on its own
@@ -256,7 +257,7 @@ def test_refuse_m9_pair_not_m9(env, capsys):
     p = m9 / "config.mk"
     p.write_text(p.read_text().replace("MAX_ROUTING_LAYER = M9", "MAX_ROUTING_LAYER = M10"))
     err = refused(capsys, "M9-PAIR", add(m11, m9, exc))
-    assert "not M9" in err
+    assert "MAX_ROUTING_LAYER is M10, not M9" in err
 
 
 def test_refuse_duplicate_unit(env, capsys):
@@ -358,21 +359,45 @@ def ssh_as(host):
     return X.Fs(host, run)
 
 
-def test_cancel_row_cite_accepted(env, capsys):
-    """the real CANCEL-DESIGN-FAIL row (host epyc14, type dsdv_slice_c1x_C__t6, overflow 10855 -> 24868) cites the M9 kit on epyc14"""
+OTSTATUS = FIX / "otrun-tolerant-swine-3196801.json"     # the real ot-run status record of the cancelled M9 unit (hub, 12-17)
+REAL_M9 = "/srv/opentallas-scratch2/claude/S81-DSDV-PREFLOOR/c1x_t6"
+
+
+@pytest.fixture
+def hub(env, monkeypatch):
+    """a hub: the real CANCEL-DESIGN-FAIL row at line 2 of its lanes file, and the real ot-status record of that unit with the
+    M9 kit path moved to the test's M9 kit -> (cite of the real row, cancel file path, ot-status dir)"""
+    root, m11, m9, exc = env
+    lanes = root / "hub" / "lanes"
+    lanes.mkdir(parents=True)
+    cancel = lanes / "CANCEL-DESIGN-FAIL.tsv"
+    shutil.copy(CANCEL, cancel)
+    st = root / "ot-status"
+    st.mkdir()
+    (st / OTSTATUS.name).write_text(OTSTATUS.read_text().replace(REAL_M9, str(m9.parent.parent)))
+    monkeypatch.setattr(X, "HUB_CANCEL", (str(cancel),))
+    monkeypatch.setattr(X, "OT_STATUS_DIR", str(st))
+    return "%s:2" % cancel, cancel, st
+
+
+def test_cancel_row_cite_accepted(env, hub, capsys):
+    """the real CANCEL-DESIGN-FAIL row (host epyc14, type dsdv_slice_c1x_C__t6, overflow 10855 -> 24868) + the real ot-status
+    record binding its unit to the M9 kit dir and --hosts epyc14"""
     _, m11, m9, exc = env
-    assert add(m11, m9, exc, cite="%s:2" % CANCEL, fs9=ssh_as("epyc14")) == 0, capsys.readouterr().err
+    cite, cancel, st = hub
+    assert (REAL_M9 + "/gen/dsdv_slice_c1x_C__t6 grt") in json.loads(OTSTATUS.read_text())["cmd"]
+    assert add(m11, m9, exc, cite=cite, fs9=ssh_as("epyc14")) == 0, capsys.readouterr().err
     row = exc.read_text().rstrip("\n").split("\n")[-1].split("\t")
-    assert ("M9 failed: %s:2 oth-ubuntu-2956126-1797415368 5_1_grt overflow 24868" % CANCEL) in row[2]
+    assert ("M9 failed: %s oth-ubuntu-2956126-1797415368 5_1_grt overflow 24868" % cite) in row[2]
+    assert "unit bound to the M9 kit by %s/%s" % (st, OTSTATUS.name) in row[2]
 
 
-def cancel_with(tmp_path, **kw):
+def cancel_with(cancel, **kw):
     f = CANCEL.read_text().split("\n")[1].split("\t")
     for i, v in kw.items():
         f[int(i[1:])] = v
-    p = tmp_path / "cancel.tsv"
-    p.write_text(CANCEL.read_text().split("\n")[0] + "\n" + "\t".join(f) + "\n")
-    return "%s:2" % p
+    cancel.write_text(CANCEL.read_text().split("\n")[0] + "\n" + "\t".join(f) + "\n")
+    return "%s:2" % cancel
 
 
 @pytest.mark.parametrize("cite,why", [
@@ -388,19 +413,167 @@ def cancel_with(tmp_path, **kw):
     ({"f7": "GRT-LABEL DESIGN-FAIL: no overflow number"}, "overflow None"),
     ({"f7": "GRT-LABEL STALL: overflow 10855 -> 24868"}, "is not a CANCEL-DESIGN-FAIL row"),
     ({"f0": "999999"}, "it failed another config"),                             # before the M9 config.mk
+    ({"f1": "oth-ubuntu-1-1"}, "cannot bind unit oth-ubuntu-1-1"),              # a unit with no ot-run record
 ])
-def test_refuse_without_m9_failure(env, tmp_path, capsys, cite, why):
+def test_refuse_without_m9_failure(env, hub, capsys, cite, why):
     _, m11, m9, exc = env
+    _, cancel, _ = hub
     fs9 = None
     if cite == "GRT:357":
         cite = "%s/%s:357" % (m9, GRT9)
     elif isinstance(cite, str) and cite.startswith("CANCEL"):
-        cite, fs9 = "%s:%s" % (CANCEL, cite.split(":")[1]), ssh_as("epyc14")
+        cite, fs9 = "%s:%s" % (cancel, cite.split(":")[1]), ssh_as("epyc14")
     elif isinstance(cite, dict):
-        cite, fs9 = cancel_with(tmp_path, **cite), ssh_as("epyc14")
+        cite, fs9 = cancel_with(cancel, **cite), ssh_as("epyc14")
     err = refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=cite or False, fs9=fs9))
     assert why in err, err
     assert exc.read_bytes() == REAL.read_bytes()
+
+
+# review R1-172 (5): only the hub's own cancel table, and only a unit that ran THIS M9 kit
+def test_refuse_cancel_row_outside_the_hub_file(env, hub, capsys):
+    root, m11, m9, exc = env
+    copy = root / "elsewhere" / "CANCEL-DESIGN-FAIL.tsv"
+    copy.parent.mkdir()
+    shutil.copy(CANCEL, copy)
+    err = refused(capsys, "M9-FAIL", add(m11, m9, exc, cite="%s:2" % copy, fs9=ssh_as("epyc14")))
+    assert "not the hub's lanes/CANCEL-DESIGN-FAIL.tsv" in err
+
+
+@pytest.mark.parametrize("edit,why", [
+    (lambda j, m9: dict(j, cmd=j["cmd"].replace(str(m9), str(m9).replace("/c1x_t6/", "/c1x_t6.other/"))), "cannot bind"),
+    (lambda j, m9: dict(j, cmd=j["cmd"].replace("--hosts epyc14", "--hosts epyc8")), "cannot bind"),
+    (lambda j, m9: dict(j, unit="oth-ubuntu-9-9", note="follows " + j["unit"]), "cannot bind"),   # names the unit, is not it
+])
+def test_refuse_unit_not_bound_to_this_m9_kit(env, hub, capsys, edit, why):
+    """another M9 kit with the same name on the same host, another host in --hosts, or a record of another unit"""
+    _, m11, m9, exc = env
+    cite, _, st = hub
+    p = st / OTSTATUS.name
+    p.write_text(json.dumps(edit(json.loads(p.read_text()), m9)))
+    assert why in refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=cite, fs9=ssh_as("epyc14")))
+
+
+# review R1-172 (1)-(4): a GRT cite must be the M9 kit's OWN last failed run, at M9
+def test_refuse_grt_cite_traversing_out_of_the_m9_kit(env, capsys):
+    root, m11, m9, exc = env
+    make_kit(root, "c1x_t6.other", M9_CFG, grt=M9_LOG)
+    cite = "%s/../../../c1x_t6.other/gen/%s/%s:358" % (m9, UNIT, GRT9)
+    (m9 / GRT9).write_text(M9_LOG.replace("9 /  3 / 24868", "0 /  0 / 0"))      # the kit's own run passed
+    os.utime(m9 / GRT9, (2_000_000, 2_000_000))
+    assert "not inside the M9 kit" in refused(capsys, "M9-FAIL", add(m11, m9, exc, cite=cite))
+
+
+def test_refuse_grt_cite_of_an_older_run_in_the_same_log(env, capsys):
+    _, m11, m9, exc = env
+    log = m9 / GRT9
+    passing = M9_LOG[M9_LOG.index("[INFO GRT-0021]"):].replace("9 /  3 / 24868", "0 /  0 / 0")
+    log.write_text(M9_LOG + passing)                                            # failed, then a rerun appended that passed
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "is not the log's LAST GRT-0096 report" in refused(capsys, "M9-FAIL", add(m11, m9, exc))
+
+
+def test_refuse_grt_cite_of_an_older_log(env, capsys):
+    _, m11, m9, exc = env
+    tmp = m9 / GRT9.replace("5_1_grt.log", "5_1_grt.tmp.log")
+    tmp.write_text(M9_LOG.replace("9 /  3 / 24868", "0 /  0 / 0"))              # a newer rerun log
+    os.utime(tmp, (2_500_000, 2_500_000))
+    assert "is not the M9 kit's newest GRT log" in refused(capsys, "M9-FAIL", add(m11, m9, exc))
+
+
+def test_refuse_grt_cite_whose_run_was_not_m9(env, capsys):
+    _, m11, m9, exc = env
+    log = m9 / GRT9
+    log.write_text(M9_LOG.replace("Max routing layer: M9", "Max routing layer: M8"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "last GRT-0021 Max routing layer is M8, not M9" in refused(capsys, "M9-FAIL", add(m11, m9, exc))
+
+
+def test_refuse_grt_cite_of_a_commented_line(env, capsys):
+    _, m11, m9, exc = env
+    log = m9 / GRT9
+    log.write_text(M9_LOG.replace("[INFO GRT-0096] Final congestion report:", "# [INFO GRT-0096] Final congestion report:"))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "is not a '[INFO GRT-0096]" in refused(capsys, "M9-FAIL", add(m11, m9, exc))
+
+
+def test_refuse_m9_kit_capped_below_m9(env, capsys):
+    _, m11, m9, exc = env
+    (m9 / "config.mk").write_text(M9_CFG + "export OT_CONS_SIGNAL_MAX = M8\n")
+    os.utime(m9 / "config.mk", (1_000_000, 1_000_000))
+    assert "routes at M8, not M9" in refused(capsys, "M9-PAIR", add(m11, m9, exc))
+
+
+def test_refuse_arm_capped_below_its_layer(env, capsys):
+    _, m11, m9, exc = env
+    edit_config(m11, "export MAX_ROUTING_LAYER = M11", "export MAX_ROUTING_LAYER = M11\nexport OT_CONS_SIGNAL_MAX = M9")
+    assert "routes at M9, not M11" in refused(capsys, "STACK13", add(m11, m9, exc))
+
+
+# review R1-172 MEDIUM: a lane / arm dir is never a unit
+def test_refuse_kit_that_is_not_a_single_kit_dir(env, capsys):
+    root, m11, m9, exc = env
+    lane = root / "S81-DSDV-PREFLOOR"
+    lane.mkdir()
+    shutil.copy(m11 / "config.mk", lane / "config.mk")
+    assert "is not a kit directory <arm>/gen/<unit>" in refused(capsys, "UNIT", X.main(
+        ["add", "--kit", str(lane), "--m9-kit", str(m9), "--coord-ref", "R", "--file", str(exc)]))
+
+
+def test_exceptions_never_grant_generic_or_lane_names(tmp_path):
+    f = tmp_path / "exc.tsv"
+    rows = ["S81-DSDV-PREFLOOR", "DIE-QC", "gen", "run", "home", "ok_unit"]
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+                 + "".join("%s\tM11\tx\to\tarm (not counted)\tS81\t-\n" % u for u in rows))
+    assert H.exceptions(str(f)) == {"ok_unit"}
+
+
+# review R1-172 INERT GUARDS ---------------------------------------------------------------------------------------------
+def test_exceptions_layer_filter_and_short_rows(tmp_path):
+    f = tmp_path / "exc.tsv"
+    f.write_text("# unit\tlayer\treason\towner\tcounted\tdie\tdb_sha12\n"
+                 "arm_m12\tM12\tx\to\tarm (not counted)\tS81\t-\n"                 # an arm row at a die layer: never granted
+                 "short_row\tM11\n"                                                # a truncated row: parsed, granted nothing
+                 "arm_m11\tM11\tx\to\tarm (not counted)\tS81\t-\n")
+    assert H.exceptions(str(f)) == {"arm_m11"}
+
+
+def test_append_waits_for_the_directory_lock(env):
+    """append_row takes an exclusive flock on the file's directory: a holder of that lock makes it wait"""
+    import fcntl
+    import threading
+    _, _, _, exc = env
+    dfd = os.open(str(exc.parent), os.O_RDONLY)
+    fcntl.flock(dfd, fcntl.LOCK_EX)
+    done = []
+    t = threading.Thread(target=lambda: done.append(X.append_row(str(exc), ["lock_unit", "M11"] + ["x"] * 5)))
+    t.start()
+    t.join(0.5)
+    try:
+        assert t.is_alive() and not done and exc.read_bytes() == REAL.read_bytes()
+    finally:
+        fcntl.flock(dfd, fcntl.LOCK_UN)
+        os.close(dfd)
+    t.join(5)
+    assert done and exc.read_text().rstrip("\n").split("\n")[-1].startswith("lock_unit\t")
+
+
+def test_append_refuses_when_another_writer_changed_the_file(env, monkeypatch):
+    """a writer that does not take the lock edits the file between our read and the rename: its edit is kept, ours refused"""
+    _, _, _, exc = env
+    real_fsync = os.fsync
+
+    def fsync(fd):
+        real_fsync(fd)
+        with open(exc, "a") as f:
+            f.write("hand_edit\tM10\tx\to\tc\tQC\t-\n")
+
+    monkeypatch.setattr(X.os, "fsync", fsync)
+    with pytest.raises(X.Refused) as e:
+        X.append_row(str(exc), ["race_unit", "M11"] + ["x"] * 5)
+    assert e.value.code == "RACE"
+    assert exc.read_text().endswith("hand_edit\tM10\tx\to\tc\tQC\t-\n") and "race_unit" not in exc.read_text()
+    assert not list(exc.parent.glob(".m11exc.*"))                            # no temp file left behind
 
 
 def test_refuse_m9_grt_total_at_or_below_gate(env, capsys):
@@ -502,3 +675,26 @@ def test_newer_config_without_labels_is_stale_even_with_a_snapshot(env, capsys):
     _, m11, m9, exc = env
     armset(m11, (FIX / "m11_config.mk").read_text())                  # touched, unlabelled, identical content
     assert "has no ARM-SETTING lines" in refused(capsys, "GRT-STALE", add(m11, m9, exc))
+
+
+def test_commented_grt_0021_is_not_the_tools(env, capsys):
+    """the arm's last REAL GRT-0021 says M10; a later commented copy saying M11 must not stand in for it"""
+    _, m11, m9, exc = env
+    log = m11 / "run/logs/asap7/dp_x/base/5_1_grt.log"
+    t = log.read_text().replace("[INFO GRT-0021] Max routing layer: M11", "[INFO GRT-0021] Max routing layer: M10")
+    log.write_text(t.replace("[INFO GRT-0096]", "# [INFO GRT-0021] Max routing layer: M11\n[INFO GRT-0096]", 1))
+    os.utime(log, (2_000_000, 2_000_000))
+    assert "Max routing layer is M10" in refused(capsys, "GRT-LAYER", add(m11, m9, exc))
+
+
+def test_cancel_row_cite_accepted_with_the_hub_over_ssh(env, hub, capsys):
+    """--m9-fail-host: realpath, the cancel row and the ot-status search all run as remote shell commands (find -exec grep)"""
+    _, m11, m9, exc = env
+    cite, _, st = hub
+
+    def run(argv, capture_output=True, timeout=None):
+        assert argv[0] == "ssh" and argv[-2] in ("epyc14", "hub")
+        return subprocess.run(["sh", "-c", argv[-1]], capture_output=True)
+
+    assert add(m11, m9, exc, "--m9-fail-host", "hub", cite=cite, fs9=X.Fs("epyc14", run)) == 0, capsys.readouterr().err
+    assert "unit bound to the M9 kit by hub:%s/%s" % (st, OTSTATUS.name) in exc.read_text()
