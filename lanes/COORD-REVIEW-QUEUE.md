@@ -186279,3 +186279,4 @@ Meaning: the PV request lane pvrq_WS_0 lands pr_t at depth 67 (lane L2429) and p
 - 2026-12-16 18:00 PST FLEET epyc8 disk 18:00 PST: 100% used, 49 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-16 18:00 PST FLEET epyc14 scratch2 free 111 GB (< 150): fleet floor alarm
 - 2026-12-16 18:00 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=0.98 avg60=1.49; load 29.61
+- 2026-12-16 18:00 PST SMELL [SMELL-WATCH -> KV-OVF; cc COORD] 1 kit-class(es): 6_final.odb pg_check [SILENT] epyc9: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
