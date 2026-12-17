@@ -4,6 +4,8 @@ For every <root>/claude/<lane>/<entry>/.ot-keep-until and <lane>/.ot-keep-until:
 the first line to now+47h (text kept) when the entry was written in the last RECENT_H hours.  Also: for the CRITICAL lanes, an entry written in the last
 RECENT_H hours with no valid marker (and no lane marker) gets one (apply)."""
 import os, re, sys, time, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_marker as M                    # MARKER-READ-1216: the one safe marker read (FIFO, byte, non-directory and message rules)
 APPLY = "--apply" in sys.argv
 WARN_H = 6.0
 NEWDIR = "--newdir" in sys.argv or APPLY
@@ -21,12 +23,14 @@ host = os.uname().nodename
 rows = []; fixed = 0; added = 0
 
 def classify(m):
-    try: txt = open(m).readline()
-    except OSError: return "unreadable", None
+    # MARKER-READ-1216: was a bare open(m).readline() catching only OSError -- a FIFO at the marker path blocked for ever and a non-UTF-8 marker
+    # raised UnicodeDecodeError straight out of the audit.  Instances 5 and 6 of the class PR #63 fixed; read_marker_line owns both rules now.
+    txt, mt, state = M.read_marker_line(m)
+    if state != M.OK or mt is None: return "unreadable", None
     tok = txt.split()
     if not tok or not tok[0].isdigit() or len(tok[0]) < 9: return "wrong-format", txt
-    until = int(tok[0]); mt = os.stat(m).st_mtime
-    eff = min(until, mt + 172800)
+    until = int(tok[0])
+    eff = min(until, mt + M.KEEP_MAX_S)
     if eff <= now: return "expired", txt
     if eff - now < WARN_H * 3600: return "expiring<%gh" % WARN_H, txt
     if until - now > 49 * 3600: return "ahead>48h(capped by mtime)", txt
@@ -162,9 +166,13 @@ def top_stamp(d):
         return None
 
 def marker_left_s(m):
+    # MARKER-READ-1216: same read as classify above, through the one helper (a FIFO here blocked for ever; the 172800 was a third copy of the cap)
+    line, mt, state = M.read_marker_line(m)
+    if state != M.OK or mt is None:
+        return 0
     try:
-        return min(int(open(m).readline().split()[0]), os.stat(m).st_mtime + 172800) - now
-    except (OSError, ValueError, IndexError):
+        return min(int(line.split()[0]), mt + M.KEEP_MAX_S) - now
+    except (ValueError, IndexError):
         return 0
 
 def recently_written(d, may_cache=True):
