@@ -193970,3 +193970,4 @@ intel3: ok
 - 00:46 DIE-QC epyc14 scratch2 free 131 GB, falling 9 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
 - OPS-LANE 00:46 PST trend: epyc10 scratch2 281170 MB (floor 50 GB), epyc14 scratch2 133875 MB (floor 150 GB).
 - OPS-LANE 00:46 PST trend: intel3 scratch2 202433 MB.
+- 2026-12-17 00:47 PST SMELL [SMELL-WATCH -> SIGNED-DRC-SWEEP2; cc COORD] 1 kit-class(es): kv3_hg_v1 run [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
