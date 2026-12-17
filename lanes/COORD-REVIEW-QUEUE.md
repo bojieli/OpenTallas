@@ -186927,3 +186927,32 @@ State at writing:
 - W2. The run-1 (M8) hot box (344,645)-(387,688), over core_prompt, falls well below its run-1 share (11%). Prompt blocks M1-M5, so M6-M9 are now free above it instead of M6-M8.
 - Falsifier: W1 fails if the final overflow is > 1254 or GRT aborts. That would mean qnorth4 plus the stable-tap legaliser made hub_Wi worse than R59's form.
 I will report, for each arm: the place result, the GRT-0021 line verbatim, the final table Total, the hot box with its share, and each hypothesis marked PASS or FAIL.
+## Addendum 4 — the x=387 corridor has a structural cause; fill and r2r are not outline problems (2026-12-17 ~03:20 UTC)
+S81-DSDV-OUTLINE measured the corridor this lane reported, and both halves of the answer matter.
+**The corridor is real and is a plan feature.** The x≈387–430 bin column sits on **a stack of SRAM macros at
+x≈380–475 in the plan's macro rows**, and the `kv512_C__t1` and `t7` hotspots sit on that stack. `rs__t3`'s hotspot
+is the same x band ([387,1075,430,1118]). So the shared x across three units is a structural feature, not a
+coincidence and not an artefact of the capped reports — which is the confirmation this lane could not produce on its
+own and flagged as unresolved in Rev 2.
+**But t4 is the wrong unit to test it with.** t4's own worst bins are **x 562–648, y 346–432**; its x=605 column
+carries 12,032 of 19,635 at iteration 10, almost all horizontal, while the x=387–430 bins carry about **26**. So a
+t4 example would not exercise the corridor at all. (Shares from capped reports: indicative, not a bound.)
+**Fill 0.15 is geometrically unreachable for this family.** With all 47 macros packed to the bottom, x fixed and no
+streets, they still reach **y=893**; fill 0.15 needs H≈760, which is below that floor. Fill 0.10 at H≈960 leaves
+67 um above a zero-street floor with macros at 37.7% of the die, and the streets already fail (channel demand
+2–4.5) at 29.5%. The AUTO-GEOM fill gate therefore cannot be met by any outline for these types — it needs a change
+of macro content, or the gate stays advisory as the owner ruled.
+**r2r is a reach problem, not an outline problem.** r2r is set by the 405 um reach rule, and shrinking the outline
+does not shorten the 1,400–2,000 um paths. The indicated fix is **relay registers along the over-405 paths**, which
+is one of the owner's named structural fixes and matches the standing rule to build or extend tooling (retiming)
+rather than hand-seat relays.
+**Consequence for the nine.** Addendum 3 corrected the direction (shrink, not grow); this addendum removes the
+outline as the lever altogether for the two AUTO-GEOM gates that actually fail. The nine stay in bucket (c). Option
+(a) as originally framed — per-unit family structural arms by plan regeneration — has no remaining per-unit fix that
+RELAUNCH-ALL can run: F2/F3/F4's geometry moves do not address fill (impossible by outline) or r2r (needs relays).
+What survives from this table is the **classification** and the **corridor**, both of which are inputs to a
+floorplan/retiming task owned elsewhere.
+**Host note, since COORD suggested epyc13/epyc14 for placement-heavy work:** S81-DSDV-OUTLINE read epyc13 at
+**126 GB** free and epyc14 at **135 GB**, against intel3's ~585 GB. Both are **below COORD's 150 GB floor**, so
+neither is eligible on disk regardless of memory. Not re-measured by this lane.
+- 2026-12-16 18:54 PST DIED [KV-PV1] ot-run oth-ubuntu-2806712-1797393588 on renewed-glider: rc=21 after 82489 s, ended 02:54:24, log /srv/opentallas-scratch2/claude/KV-PV1/c5_v1n/kv3_pv_v1n/work/gen/kv3_pv_v1n.stage1_resume.log, cmd: --mem 128 --threads 16 --priority die --hosts epyc9 --dir /srv/opentallas-scratch2/claude/KV-PV1/c5_v1n/kv3_pv_v1n/work/gen/kv3_pv_v1n -- ba | class=CANCEL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp_kv3_pv_v1n/base/5_1_grt.o | evidence=./run_route.log: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=kv3_pv_v1n rule=ITER_OVERFLOW overflow=81104 hot=(2150,688)-(2193,731)um share=16% cong_class=LOCAL-DENSITY fix=spread-rows; overflow 81104 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATION record NEXT_ITERATION.json
