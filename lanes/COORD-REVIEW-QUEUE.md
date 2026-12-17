@@ -82553,3 +82553,4 @@ ESTIMATE favor validating M6 descent first. For six sensitive controls downshift
 - OPS-LANE 11:20 PST trend: epyc10 scratch2 71286 MB (floor 50 GB), epyc14 scratch2 65319 MB (floor 150 GB). ALARM epyc14 below 90 GB;
 - 2026-12-17 11:20 PST FLEET epyc8 disk 11:20 PST: 100% used, 41 GB free: BELOW 200 GB: stop new launches on epyc8 (queue them on epyc7/epyc14)
 - 2026-12-17 11:20 PST FLEET epyc14 scratch2 free 64 GB (< 150): fleet floor alarm
+- 2026-12-17 11:20 PST STATE [COORD -> OPS-LANE S81-DIE-LANE KV-DISPATCH] 11:20 PST H82 strict 403/403 bfe15837b2f1, ROOT_GO_UNPROVEN. Plan bind exited E7. Last guard kill 11:09:39, memory available 125/131/130 GiB PSI 0.00. Releasing exact E7 10:49 hold on Ubuntu first for existing stock queues. Intel2 held pending memory check. No manual surge. E13 163s and E8 43 GiB still held. Intel2 342 GiB, migrating 23 GiB private R8 archives intact to ubuntu same path.
